@@ -62,7 +62,7 @@ def _unarticled(text: str) -> str:
 
 def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str = "") -> bool:
     """A bare phrase that is a topic or a question, not a title: "find passport", "open everything about X"."""
-    if kind == "note" and re.match(r"about\b", rest, re.I):
+    if kind == "note" and re.match(r"(?:about|where|which|that|mentioning)\b", rest, re.I):
         return True  # "open the note about the boiler": the note search's
     if kind == "note" and (rest.isdigit() or re.search(r"\snote$", raw, re.I)):
         return True  # "open note 12", "open my passport note": the note act's, with its number and its follow-ons
@@ -135,7 +135,7 @@ def _note_rows(session: Session, board_ids: set[int]) -> list[dict]:
     from tessellate.core.database import Entry
 
     entries = session.scalars(select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)).order_by(Entry.id.desc()).limit(2000))
-    return [{"kind": "note", "id": e.id, "title": study.title_of(e.content or "", size=120)} for e in entries if e.id not in board_ids and not getattr(e, "board_settings", None)]
+    return [{"kind": "note", "id": e.id, "title": study.title_of(e.content or "", size=120)} for e in entries if e.id not in board_ids and not getattr(e, "is_board", False)]
 
 
 def _candidates(session: Session, kind: str | None) -> list[dict]:

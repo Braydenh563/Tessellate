@@ -13,24 +13,6 @@
 //: bulleted and task lists. Where Shift+7 types "/" (German, Spanish, Italian, the Nordic layouts)
 //: CodeMirror sees a character, drops Shift for it and runs Mod-/ (toggle comment) first, so the
 //: line was wrapped in an HTML comment. `event.code` names the key whatever it types.
-//: One grip drag (the diagram split, the prose panel, the code run panel):
-//: `move` takes each pointermove, `after` runs once on release. A property of
-//: the function, so the shared scope gains no name. Here, not in sheets-selects.js: only
-//: Documents grips use it, and the boot scripts have no room (test_static_compression.py).
-trackSeparatorValue.drag = (move, after) => {
-  document.body.classList.add("resizing-sidebar");
-  const stop = () => {
-    document.body.classList.remove("resizing-sidebar");
-    window.removeEventListener("pointermove", move);
-    window.removeEventListener("pointerup", stop);
-    window.removeEventListener("pointercancel", stop);
-    after?.();
-  };
-  window.addEventListener("pointermove", move);
-  window.addEventListener("pointerup", stop);
-  window.addEventListener("pointercancel", stop);
-};
-
 //: State that moved here from documents.js (L-documents-118).
 //: The CodeMirror view once it exists, null before the bundle has loaded and
 //: null for good if it fails to. Read by `docSurface()` on every call, so the
@@ -253,6 +235,8 @@ function docCmKeymap(CM) {
     //: Ctrl+K on selected text makes a link; with none it declines, and the
     //: app's palette answers.
     ...[1, 2, 3, 4, 5, 6].map((n) => ({ key: `Mod-Alt-${n}`, run: () => docProseChord(() => { applyMarkdown(`h${n}`); }) })),
+    //: L-documents-251: Ctrl+Alt+F is Replace's (below), so the footnote takes Word's endnote chord.
+    { key: "Mod-Alt-e", run: () => docProseChord(() => { applyMarkdown("footnote"); }) },
     { key: "Mod-k", run: () => docCmKeymap.link(docSurface()) },
     //: Google Docs' list chords; the base key is read, so Shift's `*` is 8.
     { key: "Mod-Shift-8", run: () => docProseChord(() => { applyMarkdown("ul"); }) },
@@ -404,8 +388,7 @@ function docCmExtensions(CM) {
     //: the control does not move when the engine takes over from the
     //: fallback. Its chrome is restyled in 09-editor.css onto this app's
     //: field and button recipe.
-    CM.search.search({ top: true }),
-    docCmSearchCount(CM),
+    docCmSearch(CM, { scopes: true }),
     CM.view.rectangularSelection(),
     CM.view.crosshairCursor(),
     docCmParts.wrap.of(docCmDrawFor(CM, type)),
@@ -472,14 +455,21 @@ function docCmExtensions(CM) {
     //: Named (WCAG 4.1.2, INBOX 433: axe, aria-input-field-name): the
     //: editable had a role of textbox and no name at all.
     //: And described (W26): Tab indents here, so the way out is said where a screen reader finds it.
-    CM.view.EditorView.contentAttributes.of({ "aria-label": "Document text", "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
+    CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
   ];
 }
 
 //: The browser's checker is the fallback, not the default: it is on exactly
 //: while this app has no dictionary of its own to check against.
+//: The editor's name rides with it: a code file says it is code and which language (L-documents-288).
+function docCmEditorName() {
+  const type = docFileType();
+  return type.previewable ? "Document text" : `Code editor, ${type.label}`;
+}
+
 function docCmSpellcheck(CM) {
   return CM.view.EditorView.contentAttributes.of({
+    "aria-label": docCmEditorName(),
     //: A code file never takes the browser's squiggles (`docCodeSpellFindings`).
     spellcheck: docWordlistReady() || !docFileType().previewable ? "false" : "true",
   });
@@ -492,7 +482,7 @@ function docCmSpellcheck(CM) {
 function docCmApplySpellcheck() {
   const CM = window.CM6;
   if (!docCmView || !CM || !docCmParts.spell) return;
-  if (!docCmChanged("spell", String(docWordlistReady() || !docFileType().previewable))) return;
+  if (!docCmChanged("spell", `${docWordlistReady() || !docFileType().previewable}|${docCmEditorName()}`)) return;
   docCmView.dispatch({ effects: docCmParts.spell.reconfigure(docCmSpellcheck(CM)) });
 }
 
@@ -845,11 +835,14 @@ function docCmSyncFileType() {
   if (!docCmView || !CM || !docCmParts.language) return;
   const type = docFileType();
   const effects = docCmLanguageEffects(CM);
-  if (docCmChanged("type", `${type.ext}|${docView === "plain"}`)) {
+  const typeChanged = docCmChanged("type", `${type.ext}|${docView === "plain"}`);
+  if (typeChanged) {
     effects.push(docCmParts.wrap.reconfigure(docCmDrawFor(CM, type)));
     if (docCmParts.code) effects.push(docCmParts.code.reconfigure(docCodeTools(CM)));
   }
   if (effects.length) docCmView.dispatch({ effects });
+  //: After, not in the same transaction: a nested compartment keeps its content when its parent is reconfigured, so the slot still held the previous type's pass (L-documents-278).
+  if (typeChanged) window.docIdeExtensions?.reconfigure();
 }
 
 //: **What Plain means, in one function.** The owner: "I want to be able to
@@ -882,6 +875,7 @@ function docCmSyncLanguage() {
   if (!effects.length) return;
   docCmView.dispatch({ effects });
   docCmSyncCodeTools();
+  window.docIdeExtensions?.reconfigure();
 }
 
 //: **A setting the view already has is not sent again** (lagfix-1031:

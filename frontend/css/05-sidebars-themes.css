@@ -1324,8 +1324,6 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
 .rich-picker-sample .md-toc,
 .rich-picker-sample .doc-cols {
   margin-block: 0;
-}
-.rich-picker-sample .doc-cols {
   gap: var(--space-4);
 }
 /* --- callouts ("specialised boxes and frames") -------------------------------
@@ -1950,9 +1948,6 @@ math .math-xcancel {
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-}
-
-#skills-sidebar {
   max-height: 100cqh;
 }
 #skills-sidebar #skills-logs-list {
@@ -2024,8 +2019,6 @@ math .math-xcancel {
 .sidebar-resize:focus-visible {
   background: var(--accent);
   opacity: 0.5;
-}
-.sidebar-resize:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -4680,6 +4673,29 @@ html[data-chrome="native"] #top-bar #brand-logo {
   .doc-finding-line-row > .doc-finding-why {
     grid-column: 2;
   }
+  /* The stacked line takes the button's width (a flex item with min-width 0 shrank
+     to its content's floor, so the word showed as "c...", L-documents-268). The
+     flagged text wraps in full; the reason keeps two lines and the rest is the
+     title on hover and focus. */
+  .doc-finding-line-row {
+    flex: 1 1 0;
+    align-items: start;
+  }
+  .doc-finding-line-row > .doc-finding-words {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+  .doc-finding-line-row > .doc-finding-why {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+  }
+  .doc-prose-rowhead {
+    align-items: start;
+  }
 }
 /* The head of the menu says the same three things stacked, because the menu is
    a column 15rem wide and the reason is a sentence. */
@@ -5107,12 +5123,13 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   font-size: var(--text-sm);
   line-height: 1.5;
 }
-/* A note template's page (INBOX 410) is its text as the Capture box will hold
-   it: plain, with its own line breaks, not rendered markdown. */
-.note-template-text {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+/* A note template's page (INBOX 410, L-chat-720) is the note as it will read,
+   drawn by the note renderer: headings, checklists, callouts and tables as
+   themselves. The row beside it leads its name with a glyph (inside the name,
+   so it takes the name's colour and needs no layout of its own). */
+/* A picture, not a table to use: the renderer's Copy bar has nothing to offer here. */
+.note-template-page .code-bar {
+  display: none;
 }
 .doc-template-page .md-h1,
 .doc-template-page .md-h2,
@@ -6147,3 +6164,13 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     --atl-iris-c: color-mix(in oklab, oklch(from var(--accent) 0.6 clamp(0.06, c, 0.17) h) 30%, #4a62b8);
   }
 }
+
+/* L-mindmap-46: the named fills of a map boundary, the frame palette's own colours. */
+.wb-map-boundary[data-fill="red"] { --wb-boundary: #da5252; }
+.wb-map-boundary[data-fill="amber"] { --wb-boundary: #c99a1c; }
+.wb-map-boundary[data-fill="green"] { --wb-boundary: #15952b; }
+.wb-map-boundary[data-fill="teal"] { --wb-boundary: #159172; }
+.wb-map-boundary[data-fill="blue"] { --wb-boundary: #387fe3; }
+.wb-map-boundary[data-fill="violet"] { --wb-boundary: #9b63e9; }
+.wb-map-boundary[data-fill="pink"] { --wb-boundary: #ce5591; }
+.wb-map-sticky-text { fill: #2b2a1f; }

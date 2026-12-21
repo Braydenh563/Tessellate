@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 
 from tessellate.api import document_files, paging
@@ -34,7 +35,7 @@ from tessellate.core.database import (
 )
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.entry import link_offers, private_space
+from tessellate.entry import link_offers, manager_text, private_space
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import DOCUMENTS, unshelved
 from tessellate.repo import bookmarks as bookmark_repo
@@ -56,8 +57,18 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/documents", tags=["documents"])
 
 # A generous cap: this is long-form writing, but an unbounded column is how a
-# runaway paste takes the database with it.
-MAX_CONTENT = 500_000
+# runaway paste takes the database with it. A code file has its own, larger one
+# (`filetypes.max_chars`, L-documents-291); the fields below take the larger of
+# the two as a ceiling and `_within_limit` applies the one the type names.
+MAX_CONTENT = filetypes.MAX_PROSE_CHARS
+MAX_CODE_CONTENT = filetypes.MAX_CODE_CHARS
+
+
+def _within_limit(file_type: str | None, content: str | None) -> None:
+    """Refuse a text over its type's cap, in the one 422 shape every too-long field has (so the message names the right limit)."""
+    limit = filetypes.max_chars(file_type)
+    if content is not None and len(content) > limit:
+        raise RequestValidationError([{"type": "string_too_long", "loc": ("body", "content"), "msg": "", "input": "", "ctx": {"max_length": limit}}])
 
 #: The AI-edit changelog (DocumentAiEdit) is a per-document log, not a
 #: process-lifetime ring buffer like taskhistory.py's: it has to survive a
@@ -72,7 +83,7 @@ SELECTION_EXCERPT_CHARS = 160
 
 class DocumentBody(BaseModel):
     title: str = Field(default="Untitled", min_length=1, max_length=200)
-    content: str = Field(default="", max_length=MAX_CONTENT)
+    content: str = Field(default="", max_length=MAX_CODE_CONTENT)
     #: A bare extension ("md", "py"), a dotted one or a filename. An unknown
     #: type is refused, 422 naming the valid ones: it used to become markdown
     #: unseen, so `exe` and `../../etc` were stored as `md` (audit 1031 DC8).
@@ -88,7 +99,7 @@ class DocumentBody(BaseModel):
 
 class DocumentPatch(BaseModel):
     title: bounds.name_of(200) | None = None
-    content: str | None = Field(default=None, max_length=MAX_CONTENT)
+    content: str | None = Field(default=None, max_length=MAX_CODE_CONTENT)
     #: None means "leave it alone", the same convention as the two fields
     #: above, so an autosave sending only `content` cannot reset a
     #: document's type back to markdown.
@@ -135,7 +146,7 @@ class AiEditBody(BaseModel):
     # When set: "edit"/"remove" rewrite or strip from just this passage;
     # "write" inserts new text directly after it. Empty means "the whole
     # document" for edit/remove, or "at the end" for write.
-    selection: str = Field(default="", max_length=MAX_CONTENT)
+    selection: str = Field(default="", max_length=MAX_CODE_CONTENT)
     #: "edit" (default, unchanged): rewrite the target to the instruction.
     #: "write": generate a new passage and insert it, the target is
     #: context, not something to overwrite. "remove": delete what the
@@ -165,14 +176,14 @@ _HIGHLIGHT = re.compile(r"==([^=\n]+)==")
 def _preview_line(line: str) -> str:
     """One line as plain words: a table row becomes its cells ("REM, 25%"), the
     `| --- |` rule under its header nothing, and bold, links and code lose
-    their markers. dog3-1026 D7: the list card showed raw `| Stage | Share |`."""
+    their markers; a `[[link]]` shows the words it draws. dog3-1026 D7: the list card showed raw `| Stage | Share |`."""
     if line.startswith("|") and line.endswith("|"):
         if _TABLE_RULE.match(line):
             return ""
         line = ", ".join(cell.strip() for cell in line.strip("|").split("|") if cell.strip())
     if _HORIZONTAL_RULE.match(line):
         return ""
-    line = strip_inline_markdown(_HIGHLIGHT.sub(r"\1", readable_embeds(line))).lstrip("#>-*+ \t")
+    line = strip_inline_markdown(_HIGHLIGHT.sub(r"\1", manager_text.wiki_plain(readable_embeds(line)))).lstrip("#>-*+ \t")
     return _CALLOUT_HEAD.sub("", _LEAD_TASK.sub("", _LEAD_ORDERED.sub("", line)))
 
 
@@ -237,7 +248,7 @@ def _summary(document: Document) -> dict:
         "id": document.id,
         "title": document.title,
         "updated_at": document.updated_at.isoformat(),
-        "words": cjk.word_count(document.content),
+        "words": cjk.prose_word_count(document.content),
         #: What describes a code file better than its words (1031 CE8: "19
         #: words just now" for a script); the card says lines and type.
         #: A last newline ends a line, it does not start one: the status bar counts this way, so the two agree.
@@ -554,6 +565,7 @@ def create_document(
     body: DocumentBody, session: Session = Depends(get_session)
 ) -> dict:
     parent_id = _parent_or_refuse(session, None, body.parent_id)
+    _within_limit(body.file_type, body.content)
     document = document_repo.create(
         session,
         title=body.title.strip() or "Untitled",
@@ -576,7 +588,7 @@ MAX_IMPORT_BYTES = 50 * 1024 * 1024
 
 class ContentItem(BaseModel):
     id: int
-    content: str = Field(max_length=MAX_CONTENT)
+    content: str = Field(max_length=MAX_CODE_CONTENT)
     #: The `content_hash` of the text this item was worked out from (audit
     #: 1028 D11): an undo of a replace wrote the old text back over any edit
     #: made since. One stale item refuses the batch, which lands whole.
@@ -627,6 +639,8 @@ def write_contents(body: ContentBatch, session: Session = Depends(get_session)) 
         raise HTTPException(status_code=422, detail="A document is listed twice.")
     documents = {doc.id: doc for doc in (DOCUMENTS.writable(session, doc_id) for doc_id in ids)}
     _refuse_unwritable(body.documents, documents)
+    for item in body.documents:
+        _within_limit(documents[item.id].file_type, item.content)
     updated = []
     for item in body.documents:
         document = documents[item.id]
@@ -721,12 +735,9 @@ def import_document(
     #: showing `# Hi`. An *import* wants the opposite: this is a document from
     #: now on, and a document of tags is not one anybody can edit.
     if suffix in docview.HTML_SUFFIXES and viewed.text.strip():
-        viewed = docview.ViewedFile(
-            text=docview.html_to_markdown(viewed.text),
-            kind="markdown",
-            source="converted",
-            truncated=viewed.truncated,
-        )
+        #: The page is source to the viewer (the code limit) but prose once converted: kept to the prose view.
+        converted, cut = docview._clip(docview.html_to_markdown(viewed.text))  # noqa: SLF001
+        viewed = docview.ViewedFile(text=converted, kind="markdown", source="converted", truncated=viewed.truncated or cut)
 
     if not viewed.text.strip():
         # The extractor's own message says *why*, a scan with no text layer
@@ -761,7 +772,7 @@ def import_document(
     return {
         **_full(document, session),
         "truncated": viewed.truncated,
-        "kept_chars": docview.MAX_VIEW_CHARS,
+        "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
     }
 
 
@@ -781,6 +792,7 @@ def update_document(
 
 def _save_document(document_id: int, body: DocumentPatch, session: Session) -> dict:
     document = unshelved(DOCUMENTS.writable(session, document_id), unarchive=body.unarchive)
+    _within_limit(body.file_type or document.file_type, body.content)
     if body.threads is not None and docthreads.too_large(body.threads):
         raise HTTPException(
             status_code=422,
@@ -1054,9 +1066,7 @@ def document_connections(document_id: int, session: Session = Depends(get_sessio
 
 
 @router.get("/{document_id}/export.md")
-def export_markdown(
-    document_id: int, session: Session = Depends(get_session)
-) -> Response:
+def export_markdown(document_id: int, session: Session = Depends(get_session)) -> Response:
     """The document's own text, as a download.
 
     Still routed at `export.md`, the path is what the frontend and any saved
@@ -1073,14 +1083,7 @@ def export_markdown(
     document = _existing(session, document_id)
     kind = filetypes.get(document.file_type)
     if kind.ext == "md":
-        #: A comment leaves as a footnote (DOCUMENTS_PLAN Phase 5 item 1): the
-        #: remarks in `==words== %%about them%%` are part of the work, and a
-        #: download that dropped them would be the one copy of this document
-        #: that silently says less than the editor does. Markdown only, for the
-        #: same reason the `# Title` preamble is markdown only: `%%` is not a
-        #: comment in python, so in a code file it is text somebody typed.
-        content = docexport.citations_to_footnotes(docexport.comments_to_footnotes(document.content or ""))
-        body = docexport.with_title(content, document.title)
+        body = docexport.markdown_download(document.content, document.title)
         media_type = "text/markdown; charset=utf-8"
     else:
         body = document.content
@@ -1088,12 +1091,21 @@ def export_markdown(
         # the file, not to run or render it, and a specific type here buys
         # nothing while inviting a helpful handler to open it.
         media_type = "text/plain; charset=utf-8"
-    return Response(
-        content=body,
-        media_type=media_type,
-        headers=attachment_headers(document_files.export_name(document.title, kind.ext)),
-    )
+    headers = attachment_headers(document_files.export_name(document.title, kind.ext))
+    return Response(content=body, media_type=media_type, headers=headers)
 
+
+
+@router.get("/{document_id}/export.txt")
+def export_text(document_id: int, session: Session = Depends(get_session)) -> Response:
+    """The words without the markdown marks, as a download (L-documents-316). A code file is its own text."""
+    document = _existing(session, document_id)
+    if filetypes.get(document.file_type).ext == "md":
+        body = docexport.to_plain_text(docexport.markdown_download(document.content, document.title))
+    else:
+        body = document.content
+    headers = attachment_headers(document_files.export_name(document.title, "txt"))
+    return Response(content=body, media_type="text/plain; charset=utf-8", headers=headers)
 
 
 @router.get("/{document_id}/export.zip")
@@ -1222,7 +1234,7 @@ def _ai_rewrite(target: str, instruction: str, selection: str) -> dict:
 class AiCheckBody(BaseModel):
     """What to check: the selection when there is one, else the document."""
 
-    selection: str = Field(default="", max_length=MAX_CONTENT)
+    selection: str = Field(default="", max_length=MAX_CODE_CONTENT)
 
 
 @router.post("/{document_id}/ai-check")
@@ -1346,6 +1358,9 @@ class DocumentRevisionOut(BaseModel):
     words: int
     #: Signed, against the version that replaced it: +120 words, -8 words.
     word_delta: int
+    #: The same two for a code file, which is counted in lines (L-documents-297).
+    lines: int = 0
+    line_delta: int = 0
     preview: str
 
 
@@ -1370,9 +1385,11 @@ def document_revisions(
     #: Newest first, and each row is compared with the version that *came
     #: after* it: for the newest revision that is the document as it stands
     #: now, which is why this walks with `newer` seeded from the document.
-    newer_words = cjk.word_count(document.content)
+    newer_words = cjk.prose_word_count(document.content)
+    newer_lines = len((document.content or "").splitlines())
     for row in rows:
-        words = cjk.word_count(row.content)
+        words = cjk.prose_word_count(row.content)
+        lines = len((row.content or "").splitlines())
         out.append(
             DocumentRevisionOut(
                 id=row.id,
@@ -1382,10 +1399,13 @@ def document_revisions(
                 name=row.name or None,
                 words=words,
                 word_delta=newer_words - words,
+                lines=lines,
+                line_delta=newer_lines - lines,
                 preview=_preview(row.content or ""),
             )
         )
         newer_words = words
+        newer_lines = lines
     return out
 
 
@@ -1487,9 +1507,9 @@ class DocumentAiEditLogBody(BaseModel):
 
     verb: Literal["edit", "write", "remove"] = "edit"
     instruction: str = Field(default="", max_length=500)
-    selection: str = Field(default="", max_length=MAX_CONTENT)
-    before_content: str = Field(max_length=MAX_CONTENT)
-    after_content: str = Field(max_length=MAX_CONTENT)
+    selection: str = Field(default="", max_length=MAX_CODE_CONTENT)
+    before_content: str = Field(max_length=MAX_CODE_CONTENT)
+    after_content: str = Field(max_length=MAX_CODE_CONTENT)
 
 
 class DocumentAiEditOut(BaseModel):

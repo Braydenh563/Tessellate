@@ -11,7 +11,6 @@ from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from fastapi.exceptions import RequestValidationError
 
 from tessellate.api import bounds, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
@@ -383,6 +382,7 @@ def _hydrate_acts(messages: list[dict]) -> None:
 def _frame_fields(turn: TurnBody) -> dict:
     """What the next turn leans on, kept only when the answer had any (O4)."""
     frame = turn.frame.model_dump() if turn.frame else {}
+    frame = {k: v for k, v in frame.items() if v or k not in ("refs", "pickup", "walk")}  # these keys are kept only when the answer used a typed source, offered a pickup or walked
     kept = {k: v for k, v in (("frame", frame if any(frame.values()) else None), ("objects", turn.objects)) if v}
     return kept | ({"held": turn.held} if turn.held is not None else {})
 
@@ -496,6 +496,9 @@ def _summary(conversation: Conversation) -> dict:
         "preview": first_question[:120],
         "tokens": sum(int(m.get("tokens") or 0) for m in messages),
         "archived_at": conversation.archived_at.isoformat() if conversation.archived_at else None,
+        #: Where a fork came from and the last turn it kept (L-chat-1654); None on a chat never forked.
+        "forked_from": conversation.forked_from_id,
+        "forked_at_turn": conversation.forked_at_turn,
         # When the chat was last spoken in, for the sessions list: the last
         # message's own stamp, or the row's time for a chat saved before
         # messages carried one.
@@ -572,7 +575,7 @@ def list_conversations(
         total, rows = conversations_repo.live_page(session, limit, offset)
         response.headers["X-Total-Count"] = str(total)
         paging.finish(response, offset, limit, total)
-        return [_summary(c) for c in rows]
+        return _with_fork_counts(session, rows)
 
     # A cheap SQL prefilter, which over-matches (JSON keys count as text), so
     # everything it returns is then checked properly in Python. The page is
@@ -583,7 +586,15 @@ def list_conversations(
     matched = [c for c in candidates if conversation_matches(c, term)]
     response.headers["X-Total-Count"] = str(len(matched))
     paging.finish(response, offset, limit, len(matched))
-    return [_summary(c) for c in matched[offset : offset + limit]]
+    return _with_fork_counts(session, matched[offset : offset + limit])
+
+
+def _with_fork_counts(session: Session, rows: list[Conversation]) -> list[dict]:
+    """The page's summaries, each with how many chats were forked from it, in
+    one grouped query: the sidebar marks a chat that has forks as well as a
+    fork, so the tree is reachable from where it starts (L-chat-1654)."""
+    counts = conversations_repo.fork_counts(session, [c.id for c in rows])
+    return [{**_summary(c), "forks": counts.get(c.id, 0)} for c in rows]
 
 
 class ViewBody(BaseModel):
@@ -722,6 +733,7 @@ def _media_cards(session: Session, ids: set) -> dict:
             # picture reads the same way wherever it appears.
             "caption": upload.caption or "",
             "text": (upload.vision_ocr_text or upload.ocr_text or "").strip(),
+            "private": bool(upload.board_only),  # not yet filed: "Add to library" (L-chat-680)
         }
         for upload in uploads_repo.by_ids(session, ids)
     }
@@ -1002,67 +1014,6 @@ def restore_truncated(
     return _summary(conversation)
 
 
-class ForkBody(BaseModel):
-    """Where to cut the copy. Omitted means the whole conversation."""
-
-    #: The turn to keep *up to and including*. Same indexing `truncate` uses: 
-    #: one turn is a user message and its answer, so the message slice is
-    #: `(up_to + 1) * 2`. `None` means "all of it", which is the plain
-    #: duplicate case.
-    up_to: int | None = Field(default=None, le=bounds.HISTORY_MAX_TURNS * 100)
-    title: str | None = Field(default=None, max_length=120)
-    #: Words after the chat's own title, "Planning (before the edit)" (audit 1028
-    #: E48): the chat client holds no title, so it cannot build one. A `title` wins.
-    suffix: str | None = Field(default=None, max_length=40)
-
-
-@router.post("/{conversation_id}/fork", status_code=201)
-def fork_conversation(
-    conversation_id: int, body: ForkBody, session: Session = Depends(get_session)
-) -> dict:
-    """Copy a conversation, optionally only as far as one turn.
-
-    Asked for directly: *"ability to fork conversations"*. The need is the one
-    every chat interface eventually grows: a thread reaches a good state and
-    you want to try a different direction **without losing the one you have**.
-    Today the only way is to keep asking and then delete what you did not
-    want, which is destructive and cannot be undone.
-
-    A copy rather than a branch pointer, deliberately. Conversations here are
-    one JSON blob per row (see `Conversation`'s own docstring on why that is
-    the right size for a single-user app), and a real branch would mean
-    turning that into a tree with shared ancestry, a merge story and a
-    migration: an enormous amount of machinery so that two threads can share
-    the bytes of the first three messages. Copying is O(one chat) of disk and
-    behaves exactly as a reader expects: the fork is a normal conversation
-    from the moment it exists, and editing it cannot reach back into its
-    parent.
-    """
-    conversation = _existing(session, conversation_id)
-    messages = json.loads(conversation.messages)
-    if body.up_to is not None:
-        if body.up_to >= (len(messages) + 1) // 2:
-            #: Past the last turn is not a place to cut (audit AI18: 999 forked
-            #: the whole chat and answered 201): the one error shape names it.
-            raise RequestValidationError([{"loc": ("body", "up_to"), "msg": "That turn is past the end of this chat.", "type": "value_error"}])
-        #: `max(0, …)` rather than refusing a negative: a fork with nothing in
-        #: it is a new chat, which is a reasonable thing to have asked for and
-        #: a silly thing to return an error about.
-        messages = messages[: max(0, (body.up_to + 1) * 2)]
-    #: The name says where it came from, because a Library listing two
-    #: identically-named chats is the thing that makes forking unusable.
-    title = (body.title or "").strip() or f"{conversation.title} ({(body.suffix or '').strip() or 'fork'})"
-    fork = Conversation(
-        title=title[:120],
-        messages=json.dumps(messages),
-        workspace_id=conversation.workspace_id,
-    )
-    conversations_repo.add(session, fork)
-    session.commit()
-    log_action(session, "created", "conversation", fork.id)
-    return _summary(fork)
-
-
 class FollowupsBody(BaseModel):
     """The "what to ask next" chips a finished turn produced."""
 
@@ -1284,6 +1235,8 @@ def _restore_row(conversation: Conversation) -> dict:
         "created_at": iso(conversation.created_at),
         "updated_at": iso(conversation.updated_at),
         "workspace_id": conversation.workspace_id,
+        "forked_from_id": conversation.forked_from_id,
+        "forked_at_turn": conversation.forked_at_turn,
     }
 
 
@@ -1309,6 +1262,8 @@ class RestoreBody(BaseModel):
     created_at: datetime | None = None
     updated_at: datetime | None = None
     workspace_id: str | None = Field(default=None, max_length=60)
+    forked_from_id: int | None = None
+    forked_at_turn: int | None = None
 
 
 @router.post("/restore", status_code=201)
@@ -1332,6 +1287,8 @@ def restore_conversation(body: RestoreBody, session: Session = Depends(get_sessi
         archived_at=plain(body.archived_at),
         created_at=plain(body.created_at) or utcnow(),
         updated_at=plain(body.updated_at) or utcnow(),
+        forked_from_id=body.forked_from_id,
+        forked_at_turn=body.forked_at_turn,
     )
     if body.workspace_id:
         conversation.workspace_id = body.workspace_id

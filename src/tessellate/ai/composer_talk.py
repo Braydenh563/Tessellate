@@ -292,8 +292,10 @@ def reply(session: Session, question: str, history: list[dict], today: date, *, 
     said = _clean(question).rstrip("?!. ")
     if not said:
         return None
-    if asks := follow_items.read(question, history, datetime.combine(today, time(9)))[1]:
+    if asks := follow_items.ask(session, question, history, datetime.combine(today, time(9))):
         return [{"type": "answer", "delta": asks}]
+    if (again := _kind_corrected(session, said, history, today)) is not None:
+        return again
     prev = from_history(history, today)
     held = _SAYING.set((voice, said))
     try:
@@ -304,6 +306,26 @@ def reply(session: Session, question: str, history: list[dict], today: date, *, 
     finally:
         _SAYING.reset(held)
     return None
+
+
+#: "that's a map tho", "no, I meant boards": a short correction naming a kind (L-chat-675).
+_KIND_FIXED = re.compile(r"^(?:no[, ]+|nope[, ]+|but |um[, ]+)?(?:that(?:'s| is| was)|thats|i meant|i mean|i said|they(?:'re| are)) (?:a |an |the |my )?(?P<kind>[a-z ]{3,22}?)(?: (?:tho|though|not [a-z ]+|instead))?$", re.I)
+
+
+def _kind_corrected(session: Session, said: str, history: list[dict], today: date) -> list[dict] | None:
+    """A short correction after a list or pick answer redoes that question with the kind the person named, never
+    a fresh search for the words (L-chat-675: "that's a map tho" found two unrelated notes)."""
+    from tessellate.ai import composer_kinds
+
+    m = _KIND_FIXED.match(said.strip())
+    kind = composer_kinds._kind_said(m.group("kind")) if m else None
+    before = str((history or [{}])[-1].get("question") or "") if history else ""
+    old = re.search(composer_kinds._KIND_WORDS, before, re.I) if before else None
+    if not kind or not old or composer_kinds._kind_said(old.group("kind")) == kind:
+        return None
+    fixed = before[:old.start("kind")] + m.group("kind") + before[old.end("kind"):]
+    found = composer_kinds.listed(session, fixed, datetime.combine(today, time(9)), finds=False)
+    return [{**e, "records": True} if e.get("type") == "answer" else e for e in found] if found else None
 
 
 def chart_ask(session: Session, question: str, history: list[dict], today: date) -> list[dict] | None:
@@ -421,7 +443,7 @@ def cited_question(question: str, history: list[dict] | None, now: datetime) -> 
     named, the leading note the last answer cited, so it is never searched by its own words."""
     from tessellate.ai import reading
 
-    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or []} for t in (history or [])[-reading.FOLLOW_TURNS:]]
+    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or [], "done_act": t.get("done_act") or ""} for t in (history or [])[-reading.FOLLOW_TURNS:]]
     if not history:
         return None
     from tessellate.ai import composer_dialogue, composer_shown
@@ -588,13 +610,19 @@ class Closing:
         #: A social turn ("heyy", "its been hot") has no subject: no statistics chips under it (INBOX 1749).
         social = social_turn(self.question, self.history)
         asks = [] if self.chipped or not answer.strip() or social else self.asks(answer)
-        if not asks and not self.offered and answer.strip() and not self.framed and social:
+        if not asks and not self.offered and answer.strip() and not self.framed and social and not self._signs_off():
             #: "thanks" has no subject of its own: it offers the last answer's chips (F5).
             asks = composer_chips.resume_chips(self.session, self.history, self.today.isoformat(), self.question)
             #: A hello or thanks with nothing before it has no answer to resume: the starters (L48).
             asks = asks or self._starters()
         asks = self._topped(asks, answer)
         return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else []
+
+    def _signs_off(self) -> bool:
+        """A goodbye or a "what's up" closes the exchange: no chips from the answer before (L-chat-951)."""
+        from tessellate.ai import question_noise  # lazy: see `social_turn`
+
+        return question_noise.social_kind(self.question) in ("bye", "how")
 
     def _topped(self, asks: list[str], answer: str) -> list[str]:
         """A hello ends with two or three chips: the notebook's subjects fill in behind its own (2026-12-13)."""

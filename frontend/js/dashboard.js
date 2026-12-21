@@ -38,7 +38,7 @@ const DASH_WIDGETS = {
   //: your behalf, which is the one thing no other widget can say.
   activity: { title: "ph:pulse Recent activity", description: "What changed in your notebook lately, and whether you, Atlas or a skill changed it.", render: (...args) => renderActivityWidget(...args) },
   //: WORLD_CLASS_PLAN I1's morning card over `GET /night/latest`.
-  night: { title: "ph:moon-stars While you were away", description: "What Atlas worked out reading your notes on its own, with each finding to open or dismiss.", render: renderNightWidget },
+  night: { title: "ph:moon-stars While you were away", description: "What Atlas worked out reading your notes on its own, with each finding to open or dismiss, and one pair of old notes you never linked.", render: renderNightWidget },
   //: L591: the backup schedule and its last success, off by default like the other status cards (dash-day.js).
   backups: { title: "ph:shield-check Backups", description: "When the last backup was taken, whether the daily one worked, and when the next is due.", render: renderBackupsWidget },
   "most-used": { title: "ph:flame Most used", description: "The notes you open and ask about most often.", render: (...args) => renderMostUsedWidget(...args) },
@@ -334,7 +334,7 @@ function cachedGreetingPhrase(now = new Date()) {
 //: function, not as a new shared global name.
 async function refreshAiGreeting(forced = false) {
   const now = new Date();
-  if (!forced && cachedGreetingPhrase(now)) return; // still fresh for this block
+  if (!forced && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
   const block = greetingBlock(now.getHours());
   const rotate = forced ? (refreshAiGreeting.rotation = (refreshAiGreeting.rotation || 0) + 1) : 0;
   const body = await apiJson(`/insights/greeting?block=${block}&rotate=${rotate}`, { silent: true }).catch(
@@ -346,11 +346,11 @@ async function refreshAiGreeting(forced = false) {
   const appendName = !(body && body.append_name === false);
   prefs.set(
     "greetingCache",
-    JSON.stringify({ slot: greetingCacheSlot(now), phrase, punctuation, appendName })
+    JSON.stringify({ slot: greetingCacheSlot(now), phrase, punctuation, appendName, fact: body.fact?.text || "" })
   );
   const el = $("dash-greeting");
   if (el) el.textContent = withDisplayName(phrase, punctuation, appendName);
-  return true;
+  return refreshAiGreeting.paintFact(), true;
 }
 
 //: The stopper `startMinuteTicker` (shell-reminders.js) hands back, not a timer id: a
@@ -525,11 +525,10 @@ async function renderDashSubmessage() {
   ]);
   const bits = [];
   if (space) bits.push(["space", space]);
-  if (composed) bits.push(["notes", composed]);
-  else if (stats && !space) {
-    const n = noteEngine.shownTotal(stats.total_entries); // the status bar's number (L-general-470)
-    bits.push(["notes", n === 0 ? "No notes yet" : `You have ${nounCount(n, "note")}`]);
-  }
+  const n = stats && noteEngine.shownTotal(stats.total_entries); // the status bar's number (L-general-470)
+  if (n === 0 && !space) bits.push(["first", "Write your first note."]);
+  else if (composed) bits.push(["notes", composed]);
+  else if (stats && !space) bits.push(["notes", `You have ${nounCount(n, "note")}`]);
   //: One count for every surface that says it (ai/due_summary.py, audit 2 G3).
   const counted = dashGlanceFacts({ reminders, goals }).find((f) => f.id === "due");
   if (counted.today + counted.overdue) bits.push(["reminders", counted.say]);
@@ -561,6 +560,7 @@ async function renderDashSubmessage() {
       if (whole) bit.title = whole;
       //: B84: its words open its notes; its ⋯ asks if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
+      if (kind === "first") refreshAiGreeting.firstNote(bit);
       return bit;
     })
   );
@@ -913,7 +913,7 @@ sizeDashWidgets.read = function sizeDashWidgetsRead() {
   //: Never while hidden (dashcls-1031: a hidden grid measured every card 0px, layout shift 0.34); the
   //: class test avoids the visibility API's whole-page style flush (129 ms at 4x, W25 D7, INBOX 1741).
   if (!grid || grid.closest(".hidden")) return null;
-  const cards = [...grid.querySelectorAll(".dash-widget")];
+  const cards = sizeDashWidgets.letGo(grid, [...grid.querySelectorAll(".dash-widget")]);
   //: One layout a call, reads before writes (INBOX 1591, 85ms forced layout); `align-items: start` makes a
   //: card its content height at any span. Observer-reported heights are used as is (L-world-class-620:
   //: the rect read cost 49 to 307 ms at 4x on 500 notes); only unreported cards are read.
@@ -945,7 +945,7 @@ function watchDashWidgets() {
     }
     //: Not behind the veil (INBOX 1741): the grid is hidden while its cards fill and `renderDashboard`'s settle
     //: sizes it once as it lifts; a pass per fill was 5 or 6 forced layouts at boot.
-    return { follow: dashSizeJob.follow?.read(), plan: grid.classList.contains("dash-filling") ? null : sizeDashWidgets.read() };
+    return { follow: dashSizeJob.follow?.read(), plan: sizeDashWidgets.held(entries, grid) || grid.classList.contains("dash-filling") ? null : sizeDashWidgets.read() };
   };
   dashSizeJob.write = ({ follow, plan }) => {
     dashSizeJob.follow?.write(follow);
@@ -954,7 +954,7 @@ function watchDashWidgets() {
   //: Observing fires once for every card, so the first sizing is the observer's, a frame on,
   //: with the widgets drawn rather than empty: sizing here as well was a whole-page layout
   //: (46 + 25ms at 4x) inside the response that delivered the notes.
-  for (const card of grid.querySelectorAll(".dash-widget")) {
+  for (const card of [...grid.querySelectorAll(".dash-widget"), grid]) {
     dashSizeJob.cards.push(card);
     observeSize(card, dashSizeJob);
   }
@@ -1255,8 +1255,7 @@ function dashboardMarkSeed() {
 }
 
 function paintDashFace(holder, face, size) {
-  //: The logo's sketch stops first: a p5 loop on a canvas that is no
-  //: longer in the page still draws every frame.
+  //: The logo's sketch stops first: a p5 loop on a canvas no longer in the page still draws every frame.
   const sketch = typeof emblemInstances !== "undefined" ? emblemInstances.get(holder) : null;
   if (sketch) {
     sketch.remove();
@@ -1270,7 +1269,7 @@ function paintDashFace(holder, face, size) {
 function paintDashEmblem() {
   const holder = $("dash-hero-emblem");
   if (!holder) return;
-  dashEmblemDrawn = true;
+  dashEmblemDrawn = true; paintDashEmblem.drawnFor = paintDashEmblem.key(); //: `applyDashDensity` redraws only when this moved (L-general-564)
   const size = DASH_EMBLEM_SIZE[dashDensity()] ?? DASH_EMBLEM_SIZE.full;
   //: A sketch drawn into a hidden holder measures zero (the holder is
   //: `display: none` at Focused), so the level that does not carry the mark
@@ -1290,6 +1289,7 @@ function paintDashEmblem() {
   holder.querySelector(".nm-live")?.remove();
   renderEmblem(holder, size, { animate: true });
 }
+paintDashEmblem.key = () => `${DASH_EMBLEM_SIZE[dashDensity()] ?? DASH_EMBLEM_SIZE.full}|${dashboardMarkSeed() || ""}`;
 
 //: **The mark chooses itself where it is** (the owner: "I want to be able to
 //: right click the dashboard widget and be able to change it between atlas,
@@ -1367,7 +1367,7 @@ function applyDashDensity(value, { persist = true } = {}) {
   //: `DASH_EMBLEM_SIZE`), so the level change redraws it, but only once the
   //: dashboard has drawn one: this function also runs at wiring time, before
   //: the first render, and drawing there would race the render's own call.
-  if (page && dashEmblemDrawn) paintDashEmblem();
+  if (page && dashEmblemDrawn && paintDashEmblem.drawnFor !== paintDashEmblem.key()) paintDashEmblem();
 }
 
 //: Once: the level is applied to the page before the first render reads it.

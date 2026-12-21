@@ -812,7 +812,27 @@ def fetch(repo: str, build: OnnxBuild | None = None) -> None:
             allow_patterns=[build.model_file, *build.extra_files, *CONFIG_FILES],
             cache_dir=str(cache_root()),
             revision=build.revision or None,
+            token=hub_token() or None,
         )
+
+
+#: Where the saved Hub token is read from: `core/deps.py` hands it in (`set_token_source`), since it builds this service and may not be imported back.
+_token_source: Callable[[], str] = lambda: ""  # noqa: E731
+
+
+def set_token_source(source: Callable[[], str]) -> None:
+    global _token_source
+    _token_source = source
+
+
+def hub_token() -> str:
+    """The Hugging Face token saved in Settings (a secret setting: keyring or owner-only file), or empty. It goes to
+    the Hub's own download call and nowhere else (L-general-735)."""
+    try:
+        return str(_token_source() or "").strip()
+    except Exception:  # noqa: BLE001  # no config in a bare script: an anonymous download, as before
+        logger.debug("hub token unreadable: the download goes anonymous", exc_info=True)
+        return ""
 
 
 def _sha256_of(path: Path) -> str:

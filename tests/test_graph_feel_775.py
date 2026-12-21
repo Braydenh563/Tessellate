@@ -94,7 +94,7 @@ def test_the_frame_is_fitted_before_the_playback_and_the_fits_wait_for_it():
     body = CANVAS[CANVAS.index("\nfunction gcFrameIntro(") : CANVAS.index("\n}\n", CANVAS.index("\nfunction gcFrameIntro("))]
     assert 'fitGraphToView(s.svg, s.zoom, target, s.dims.w, s.dims.h, s.canvas?.style.opacity === "0");' in body
     assert "gcReveal(s);" in body
-    assert "if (!gcAutoFitDone(s) && s.nodes.length && !s.intro) {" in CANVAS
+    assert "if (!gcAutoFitDone(s) && s.nodes.length && !s.intro && !s.tree) {" in CANVAS  # a tree layout is computed, not settled, so it has no fit to wait for
     # Balancing on dots still on their way would undo the frame.
     assert "|| s.intro || s.fitPart) return;" in CANVAS
 
@@ -219,7 +219,7 @@ def test_a_computed_layout_glides_from_where_the_notes_were_and_new_ones_fade_in
 
 def test_topic_hulls_belong_to_the_force_layout_and_a_tree_fits_at_0_4():
     assert '|| s.tree || graphColourMode() !== "topic"' in CANVAS
-    assert "const fit = radial || whole || both >= 0.4 ? both : (width - 20) / spanX;" in GRAPH  # the arc moved to `arcFrame` (lane AF)
+    assert "const fit = radial || whole || both >= 0.4 ? both : (width - 20 - over) / spanX;" in GRAPH  # the arc moved to `arcFrame` (lane AF); `over` keeps the names that overhang the right edge in (L-graph-1800)
     assert "gcTweenFromPrior(s, nodes, prior);" in CANVAS
 
 

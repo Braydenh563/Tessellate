@@ -324,12 +324,12 @@
     const size = which === "size" ? docCycleChoice(DOC_TEXT_SIZES, now.size) : now.size;
     const spacing = which === "spacing" ? docCycleChoice(DOC_LINE_SPACINGS, now.spacing) : now.spacing;
     try {
-      prefs.set("doc-text-size", size);
       prefs.set("doc-line-spacing", spacing);
     } catch {
       // A private window can refuse storage; the choice still applies for now.
     }
-    applyDocTypography(size, spacing);
+    if (which === "size") docViewSize.set(size);
+    else applyDocTypography(size, spacing);
   }
 
 
@@ -422,10 +422,19 @@
   const DOC_FOCUS_SIDEBAR_KEY = "doc-focus-sidebar";
   const DOC_FOCUS_NARROW = "(max-width: 720px)";
 
+  //: The sidebar's own class for "shown as focus mode's panel" (L-documents-310). The rules that undo the folded sidebar's hiding end in
+  //: `> *`; written under `#tab-documents.doc-focus` they made the toggle restyle the tab's whole subtree (about 2,800 elements, 11 to 16 ms),
+  //: and under this class only the sidebar's own.
+  function syncDocSidebarFocus() {
+    const tab = $("tab-documents");
+    $("doc-sidebar")?.classList.toggle("doc-sbf", !!tab?.classList.contains("doc-focus") && tab.classList.contains("doc-focus-sidebar"));
+  }
+
   function setDocFocusSidebar(on) {
     const tab = $("tab-documents");
     if (!tab) return;
     tab.classList.toggle("doc-focus-sidebar", on);
+    syncDocSidebarFocus();
     const button = $("doc-focus-sidebar");
     if (button) {
       button.setAttribute("aria-pressed", String(on));
@@ -451,6 +460,7 @@
     const on = typeof force === "boolean" ? force : !tab.classList.contains("doc-focus");
     tab.classList.toggle("doc-focus", on);
     tab.classList.remove("doc-focus-idle");
+    syncDocSidebarFocus();
     //: The suggestions panel's grip is offered in the mode as well (INBOX 1408).
     applyDocProseDock();
     try {
@@ -491,12 +501,7 @@
     } else {
       docFocusWatch(false);
       clearTimeout(docFocusIdleTimer);
-      if (docFocusOwnsFullscreen && docDesktopFs().full) {
-        docDesktopFullscreenToggle().then(docFocusSyncFullscreen);
-      } else if (docFocusOwnsFullscreen && document.fullscreenElement) {
-        document.exitFullscreen?.().catch(() => {});
-      }
-      docFocusOwnsFullscreen = false;
+      docViewSize.release();
     }
     //: The caret goes back to the page either way: entering, so the next key
     //: is writing; leaving, because the control that was pressed (the floating
@@ -524,8 +529,7 @@
       docDesktopFs().asked = true;
       apiJson("/desktop/fullscreen")
         .then((state) => {
-          docDesktopFs().available = !!state?.available;
-          docDesktopFs().full = !!state?.fullscreen;
+          appFullscreen.set(state);
           if (full) full.hidden = !document.fullscreenEnabled && !docDesktopFs().available;
           docFocusSyncFullscreen();
         })
@@ -616,19 +620,7 @@
   //: function rather than a `let`: `docFocusFill` can run before this part of
   //: the file has, and a `let` would be in its temporal dead zone then.
   function docDesktopFs() {
-    docDesktopFs.state ||= { asked: false, available: false, full: false };
-    return docDesktopFs.state;
-  }
-
-  async function docDesktopFullscreenToggle() {
-    try {
-      const state = await apiJson("/desktop/fullscreen", { method: "POST" });
-      docDesktopFs().available = !!state?.available;
-      docDesktopFs().full = !!state?.fullscreen;
-      return docDesktopFs().available;
-    } catch {
-      return false;
-    }
+    return appFullscreen.state();
   }
 
   function docFocusSyncFullscreen() {
@@ -644,7 +636,7 @@
 
   async function docFocusToggleFullscreen() {
     if (docDesktopFs().available) {
-      if (await docDesktopFullscreenToggle()) {
+      if (await appFullscreen.desktopToggle()) {
         docFocusOwnsFullscreen = docDesktopFs().full;
       } else {
         toast("Full screen is not available in this window.", "info");
@@ -705,7 +697,11 @@
 
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docReadingModes, docReadingPlugin, docTypewriterExtension, docFocusOn, DOC_FOCUS_NARROW, setDocFocusSidebar, toggleDocFocus });
+  Object.assign(window, { docReadingModes, docReadingPlugin, docTypewriterExtension, docFocusOn, DOC_FOCUS_NARROW, setDocFocusSidebar, toggleDocFocus, docFocusKit: {
+    //: What doc-view.js reads at call time (one name, the shared scope's names are capped); `ownsFullscreen` reads or sets the full-screen claim.
+    textSizes: DOC_TEXT_SIZES, setTypography: applyDocTypography, typographyNow: docTypographyNow, desktopFs: docDesktopFs,
+    desktopFsToggle: appFullscreen.desktopToggle, syncFullscreen: docFocusSyncFullscreen, ownsFullscreen: (value) => (value === undefined ? docFocusOwnsFullscreen : (docFocusOwnsFullscreen = value)),
+  } });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [
@@ -747,11 +743,6 @@
     //: menu row cycles and wraps; a wheel that wrapped from the largest to the
     //: smallest would be a jolt, so this clamps.
     let lastAt = 0;
-    function docZoomStep(current, delta) {
-      const at = DOC_TEXT_SIZES.indexOf(current);
-      const next = Math.min(DOC_TEXT_SIZES.length - 1, Math.max(0, (at < 0 ? 1 : at) + delta));
-      return DOC_TEXT_SIZES[next];
-    }
 
     //: Ctrl+wheel over a prose document steps the text size. A code file keeps its
     //: own metrics (the gutter is measured from the font), and the browser's page
@@ -763,12 +754,12 @@
       //: A trackpad sends dozens of events in one flick; one step per 150 ms keeps it a step, not a leap to the end.
       if (event.timeStamp - lastAt < 150) return;
       const now = docTypographyNow();
-      const size = docZoomStep(now.size, event.deltaY < 0 ? 1 : -1);
+      const size = docViewSize.zoomStep(now.size, event.deltaY < 0 ? 1 : -1);
       if (size === now.size) return;
       lastAt = event.timeStamp;
-      prefs.set("doc-text-size", size);
-      applyDocTypography(size, now.spacing);
+      docViewSize.set(size);
     }, { passive: false });
+
   })();
 
   $("doc-text-size")?.addEventListener("click", () => docStepTypography("size"));
@@ -787,7 +778,6 @@
   $("doc-focus-toggle")?.addEventListener("click", () => toggleDocFocus());
 
   $("doc-focus-exit")?.addEventListener("click", () => toggleDocFocus(false));
-
   $("doc-focus-fullscreen")?.addEventListener("click", docFocusToggleFullscreen);
 
   $("doc-focus-tools")?.addEventListener("click", () =>

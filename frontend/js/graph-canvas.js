@@ -299,6 +299,7 @@
   //: filter, and so are drawn even where they overlap something already there.
   //: See the label pass in `gcDraw` for what happens past it.
   const GC_LABEL_FORCE_MAX = 12;
+  const GC_LABEL_ITEMS_MAX = 300; // names turned into items per frame; the rest of the ranked list cannot be seated
 
   //: **Landmarks** (`scratchpad/ui-sweeps/graphlabels.js`). Below the zoom gate
   //: on a map past GC_LABEL_ALL_MAX, the best-connected notes in view still get
@@ -688,7 +689,8 @@
       //: A landmark, or a spare under the cap (L-graph-65: else 0 names at k 1 on 2,000 notes), takes the least-crossed
       //: clear place, else the ring (`gcLabelRing`), else `far` (`gcLabelFar`); any other name only a line-free place.
       //: On a phone's overview a landmark with none stands on its plate over the dots, clear of names (L-graph-68).
-      let mark = box.landmark || box.cand, pick = best(spots, clear) || (mark ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
+      //: A tree's name (set beside, `align` left) has the one place: led out, it piled names at the map's edges (L-graph-96).
+      let mark = box.landmark || box.cand, pick = best(spots, clear) || (mark && box.align !== "left" ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
       if (pick && (mark || fewest === 0 || (box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE)))) {
         placed.push(pick);
         if (box.cand) at.cand += 1;
@@ -1352,6 +1354,6 @@
     },
   };
 
-  Object.assign(GC, { GC_DIM_ALPHA, GC_DRAG_THRESHOLD_PX, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_SPARE_FACTOR, GC_LABEL_ZOOM, GC_LOD_PX, GC_MAX_RADIUS, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, GC_SIM_FLOOR, GC_SLOP_PX, gcArrows, gcAutoFitDone, gcBowPoint, gcBowScratch, gcBoxLineCount, gcCurvedLinks, gcEdgeLook, gcEdgeStyle, gcEnsureCanvas, gcHexToRgb, gcHoverMark, gcHubSpokeMin, gcIsNote, gcKeyboardId, gcLabelPlates, gcLabelZoom, gcLineGrid, gcLinkWidth, gcMaxDegree, gcNodeSprite, gcPlaceLabels, gcPlacePill, gcPruneSimilarity, gcRadius, gcReadTokens, gcResize, gcSetAutoFitDone, gcSetHovered, gcSimilarityCutoff, gcStill, gcSurface, gcTab, gcThemeChanged });
+  Object.assign(GC, { GC_DIM_ALPHA, GC_DRAG_THRESHOLD_PX, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_SPARE_FACTOR, GC_LABEL_ZOOM, GC_LOD_PX, GC_MAX_RADIUS, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, GC_SIM_FLOOR, GC_SLOP_PX, gcArrows, gcAutoFitDone, gcBowPoint, gcBowScratch, gcBoxLineCount, gcCurvedLinks, gcEdgeLook, gcEdgeStyle, gcEnsureCanvas, gcHexToRgb, gcHoverMark, gcHubSpokeMin, gcIsNote, gcKeyboardId, gcLabelPlates, gcLabelZoom, gcLineGrid, gcLinkWidth, gcMaxDegree, gcNodeSprite, gcPlaceLabels, gcPlacePill, gcPruneSimilarity, gcRadius, gcReadTokens, gcResize, gcSetAutoFitDone, gcSetHovered, gcSimilarityCutoff, gcStill, gcSurface, gcTab, gcThemeChanged });
   Object.assign(window, { gcStill, gcTab, gcThemeChanged });
 })();

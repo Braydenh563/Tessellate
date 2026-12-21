@@ -394,12 +394,22 @@
 }
 .graph-hovercard[hidden] {
   display: none;
+  opacity: 0;
+  pointer-events: none;
 }
-/* --- motion: a note's hover card fades in (INBOX 1462) -------------------
-   `opacity` only: the card is placed by its own `transform`, which a rise
-   would fight, and it leaves at once. */
+/* --- motion: a note's hover card fades and grows from its dot ------------
+   The menus' way in (ui-reveal-lazy.css): `ui-fade` over `--ui-base`, `ui-grow`
+   over `--ui-slow`, eased out, no spring for a card that follows the pointer
+   (the owner, 2026-12-21: "it kinda just appears there"; it was a 120 ms fade).
+   `scale` is its own property, so it composes with the `transform` that places
+   the card; the origin is the dot (`gcHoverCardFrame`). It leaves faster, over
+   `--ui-exit`, `display` held as a discrete transition with no pointer on it.
+   Opacity and scale only: composited, no layout or repaint per frame. */
+.graph-hovercard {
+  transition: opacity var(--ui-exit) var(--ease-out), display var(--ui-exit) linear allow-discrete;
+}
 .graph-hovercard:not([hidden]) {
-  animation: ui-fade var(--ui-fast) var(--ease-out);
+  animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-out) 1ms;
 }
 .graph-hovercard-head {
   display: flex;

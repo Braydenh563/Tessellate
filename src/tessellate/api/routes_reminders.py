@@ -10,8 +10,10 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import paging
+from tessellate.api import paging, reminder_events
 from tessellate.api.downloads import attachment_headers
+from tessellate.api.reminder_calendar import complete_or_refuse, reject_if_off_the_calendar
+from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
@@ -19,7 +21,7 @@ from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
 from tessellate.ai import recognise as rec
-from tessellate.ai import recognise_reminders
+from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.core import activity, deps, ics_import, reminder_token
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
@@ -52,7 +54,7 @@ Recurring = Annotated[
 AlertMinutes = Annotated[int, Field(ge=1, le=43200)]
 
 
-class ReminderCreate(BaseModel):
+class ReminderCreate(DetailIn):
     text: str = Field(min_length=1, max_length=500)
     due_at: datetime
     entry_id: int | None = None
@@ -87,7 +89,7 @@ class MagicAddBody(BaseModel):
     entry_id: int | None = None
 
 
-class ReminderUpdate(BaseModel):
+class ReminderUpdate(DetailEdit):
     text: str | None = Field(default=None, min_length=1, max_length=500)
     due_at: datetime | None = None
     done: bool | None = None
@@ -193,9 +195,14 @@ def _to_out(session: Session, reminder) -> dict:
         "priority": reminder.priority,
         "recurring": reminder.recurring,
         "alert_minutes": reminder.alert_minutes,
+        "description": reminder.description or "",
+        "location": reminder.location or "",
+        "people": reminder_detail.people_out(reminder.people),
+        "importance": reminder.importance or "normal",
         #: How the repeat and the alert read back, from the reader that read them.
         "repeat_words": _repeat_words(reminder.recurring),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
+        **reminder_events.fields(reminder),
     }
 
 
@@ -372,13 +379,15 @@ def _ics_event(session: Session, reminder, stamp: str) -> list[str]:
         f"UID:reminder-{reminder.id}@memorymap.local",
         f"DTSTAMP:{stamp}",
         f"DTSTART:{_ics_time(reminder.due_at)}",
-        f"DTEND:{_ics_time(reminder.due_at + timedelta(minutes=15))}",
+        f"DTEND:{_ics_time(reminder.end_at if reminder.kind == 'event' and reminder.end_at else reminder.due_at + timedelta(minutes=15))}",
         f"SUMMARY:{_ics_text(reminder.text)}",
         f"PRIORITY:{_ICS_PRIORITY.get(reminder.priority, 5)}",
     ]
-    opening = _event_details(session, reminder)
+    opening = " ".join(filter(None, (reminder.description, _event_details(session, reminder))))
     if opening:
         lines.append(f"DESCRIPTION:{_ics_text(opening)}")
+    if reminder.location:
+        lines.append(f"LOCATION:{_ics_text(reminder.location)}")
     rule = _ICS_RRULE.get(reminder.recurring)
     if rule:
         lines.append(f"RRULE:FREQ={rule}")
@@ -431,17 +440,16 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
     """Where "Add to Google Calendar" and "Add to Outlook" open: the provider's
     add-event page with this reminder filled in. Only addresses are built here;
     the browser opens one when the person presses the item, so nothing is sent
-    before then. The details follow the .ics file's rule (`_event_details`)."""
+    before then. **The title only** (L-general-993, the owner): an address goes
+    to a third party and into its history, so the note's text is not in it; the
+    .ics file, saved here, keeps its description (`_event_details`)."""
     reminder = _existing(session, reminder_id)
-    details = _event_details(session, reminder)
     end = reminder.due_at + timedelta(minutes=15)
     google = {
         "action": "TEMPLATE",
         "text": reminder.text,
         "dates": f"{_ics_time(reminder.due_at)}/{_ics_time(end)}",
     }
-    if details:
-        google["details"] = details
     rule = _ICS_RRULE.get(reminder.recurring)
     if rule:
         google["recur"] = f"RRULE:FREQ={rule}"
@@ -454,8 +462,6 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "startdt": _outlook_time(reminder.due_at),
         "enddt": _outlook_time(end),
     }
-    if details:
-        outlook["body"] = details
     return {
         "google": f"https://calendar.google.com/calendar/render?{urlencode(google, quote_via=quote)}",
         "outlook": f"https://outlook.live.com/calendar/0/deeplink/compose?{urlencode(outlook, quote_via=quote)}",
@@ -554,7 +560,10 @@ def list_reminders(
 
 @router.post("", status_code=201)
 def create_reminder(body: ReminderCreate, session: Session = Depends(get_session)) -> dict:
-    if not body.restore:
+    reject_if_off_the_calendar(body.due_at)
+    reminder_events.check(body.kind, body.due_at, body.end_at)
+    #: A logged event may already be over (a contact you had); only a reminder must lie ahead.
+    if not body.restore and body.kind != "event":
         _reject_if_in_the_past(body.due_at)
     if body.entry_id is not None and body.document_id is not None:
         raise HTTPException(status_code=422, detail="A reminder is about a note or a document, not both.")
@@ -574,7 +583,9 @@ def create_reminder(body: ReminderCreate, session: Session = Depends(get_session
         priority=body.priority,
         recurring=body.recurring,
         alert_minutes=body.alert_minutes,
-        done=body.restore and body.done,
+        done=(body.restore and body.done) or (body.kind == "event" and reminder_events.has_ended(body.due_at, body.end_at, utcnow())),
+        **reminder_detail.stored(body.model_dump()),
+        **reminder_events.stored(body.kind, body.end_at),
     )
     session.commit()
     return {**_to_out(session, reminder), "duplicate": twin is not None}
@@ -716,36 +727,42 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
     return _to_out(session, reminder)
 
 
-def _naive_utc(moment: datetime) -> datetime:
-    """A moment as naive UTC, to tell whether an edit moved the due time."""
-    if moment.tzinfo is not None:
-        moment = moment.astimezone(timezone.utc).replace(tzinfo=None)
-    return moment
+def _apply_done(session: Session, reminder, done: bool | None, tz_offset_minutes: int) -> None:
+    """`done` from a PUT. Done on a repeating reminder rolls it to its next time, as `/complete` does (L-general-664)."""
+    if done and not reminder.done and reminder.recurring not in (None, "none"):
+        reminder_repo.complete(session, reminder, tz_offset_minutes)
+    elif done is not None and done != reminder.done:
+        reminder.done = done
+        log_action(session, "edited", "reminder", reminder.id, "done" if done else "reopened")
 
 
-def _is_its_own_time(new: datetime, current: datetime) -> bool:
-    """The time a reminder already has, as the edit form hands it back: its
-    datetime field is cut to the minute, so "unchanged" is the same minute.
-    An overdue reminder saved with its own past time is not a new past date
-    (INBOX 1468: it was refused, so no overdue reminder could be edited)."""
-    return abs(_naive_utc(new) - _naive_utc(current)) < timedelta(minutes=1)
+def _move_start(reminder, body: ReminderUpdate) -> None:
+    """A new start. Its own time handed back (the edit form's minute) changes nothing, so a
+    rule's chosen day (`repeat_day`) and its seconds stay."""
+    if body.due_at is None or not (body.restore or not reminder_events.is_its_own_time(body.due_at, reminder.due_at)):
+        return
+    if not body.restore and "event" not in (body.kind, reminder.kind):
+        _reject_if_in_the_past(body.due_at)
+    if reminder_events.naive_utc(body.due_at) != reminder_events.naive_utc(reminder.due_at):
+        reminder.repeat_day = None
+    reminder.due_at = body.due_at
 
 
 @router.put("/{reminder_id}")
 def update_reminder(
-    reminder_id: int, body: ReminderUpdate, session: Session = Depends(get_session)
+    reminder_id: int,
+    body: ReminderUpdate,
+    tz_offset_minutes: int = Query(default=0, ge=-840, le=840),
+    session: Session = Depends(get_session),
 ) -> dict:
     reminder = _writable(session, reminder_id)
     if body.text is not None:
         reminder.text = body.text
-    #: Its own time handed back (the edit form's minute) changes nothing, so a
-    #: rule's chosen day (`repeat_day`) and its seconds stay.
-    if body.due_at is not None and (body.restore or not _is_its_own_time(body.due_at, reminder.due_at)):
-        if not body.restore:
-            _reject_if_in_the_past(body.due_at)
-        if _naive_utc(body.due_at) != _naive_utc(reminder.due_at):
-            reminder.repeat_day = None
-        reminder.due_at = body.due_at
+    reject_if_off_the_calendar(body.due_at)
+    _move_start(reminder, body)
+    sent = {name: getattr(body, name) for name in ("kind", "end_at") if name in body.model_fields_set}
+    if sent or (body.due_at is not None and reminder.kind == "event"):
+        reminder_events.apply_update(reminder, sent, start=reminder.due_at)
     if body.priority is not None:
         reminder.priority = body.priority
     if body.recurring is not None:
@@ -754,15 +771,9 @@ def update_reminder(
         reminder.recurring = body.recurring
     if body.alert_minutes is not None:
         reminder.alert_minutes = body.alert_minutes or None
-    if body.done is not None and body.done != reminder.done:
-        reminder.done = body.done
-        log_action(
-            session,
-            "edited",
-            "reminder",
-            reminder.id,
-            "done" if body.done else "reopened",
-        )
+    for field, value in reminder_detail.stored_edit(body.model_dump(exclude_unset=True)).items():
+        setattr(reminder, field, value)
+    _apply_done(session, reminder, body.done, tz_offset_minutes)
     session.commit()
     return _to_out(session, reminder)
 
@@ -800,8 +811,12 @@ def complete_reminder(
             "reminder": _to_out(session, reminder),
         })
     was = reminder.due_at.isoformat()
-    reminder_repo.complete(session, reminder, tz_offset_minutes)
+    complete_or_refuse(session, reminder, tz_offset_minutes)
     session.commit()
+    #: A reminder that names a task on its note ticks it (L-general-992).
+    from tessellate.api.routes_note_tasks import task_of_reminder
+
+    task_of_reminder(session, reminder)
     return {**_to_out(session, reminder), "was_due_at": was}
 
 
@@ -838,7 +853,7 @@ def act_from_notification(
         raise HTTPException(status_code=401, detail="That notification can no longer do this.")
     reminder = _writable(session, reminder_id)
     if body.action == "done":
-        reminder_repo.complete(session, reminder, body.tz_offset_minutes)
+        complete_or_refuse(session, reminder, body.tz_offset_minutes)
     else:
         reminder_repo.snooze(session, reminder, NOTIFICATION_SNOOZE)
     session.commit()

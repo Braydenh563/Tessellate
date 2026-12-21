@@ -26,13 +26,13 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise, slash_more, tool_history
-from tessellate.ai.slash_more import _more, _notes, _rows, _tags_of
+from tessellate.ai import realise, slash_extra, slash_more, slash_repair, tool_history
+from tessellate.ai.slash_more import _made, _more, _notes, _rows, _tags_of, _window
 from tessellate.ai.slash_table import TABLE
 
 @dataclass(frozen=True)
@@ -79,43 +79,6 @@ def _count(session: Session, arg: str, now: datetime) -> str:
     return f"No note is tagged #{word}, filed in {arg.strip()} or mentions it. You have {realise.count_noun(total, 'note')} in all."
 
 
-def _window(arg: str, today: date) -> tuple[date, date, str] | None:
-    """The days `arg` names ("yesterday", "last week", "since 3 October"),
-    read the way a question is (`composer.plan`)."""
-    from tessellate.ai import composer
-
-    plan = composer.plan(f"what did I write {arg}", today)
-    if plan.window:
-        return plan.window[0], plan.window[1], plan.window_phrase or arg
-    return None
-
-
-def _made(session: Session, arg: str, now: datetime) -> str:
-    if not arg.strip():
-        return "Say when: /made today, /made yesterday, /made last week or /made since 3 October."
-    span = _window(arg.strip(), now.date())
-    if span is None:
-        return f"I couldn't read “{arg.strip()}” as a day or a span. Try /made yesterday, /made last week or /made in March."
-    start, end, phrase = span
-    entry, visible = _notes()
-    rows = list(session.scalars(
-        select(entry).where(*visible, entry.created_at >= datetime.combine(start, datetime.min.time()),
-                            entry.created_at < datetime.combine(end + timedelta(days=1), datetime.min.time()))
-        .order_by(entry.created_at.desc(), entry.id.desc())
-    ))
-    if not rows:
-        from tessellate.ai import composer
-        from tessellate.ai import composer_empty
-
-        first, last = session.execute(select(func.min(entry.created_at), func.max(entry.created_at)).where(*visible)).one()
-        return composer_empty.empty_window(phrase, first.date() if first else None, last.date() if last else None, seed=arg, today=now.date())
-    from tessellate.ai import composer
-    from tessellate.ai import composer_empty
-
-    lead = f"You wrote {realise.count_noun(len(rows), 'note')} {composer.window_said(phrase)}:"
-    return f"{lead}\n\n{_rows(session, rows)}{_more(len(rows))}"
-
-
 def _untagged(session: Session, arg: str, now: datetime) -> str:
     entry, visible = _notes()
     rows = [e for e in session.scalars(select(entry).where(*visible).order_by(entry.created_at.desc())) if not _tags_of(e.tags)]
@@ -138,6 +101,8 @@ def _help(session: Session, arg: str, now: datetime) -> str:
     lines = "\n".join(f"- **{c.usage}**: {c.summary}" for c in COMMANDS.values())
     if asked in _NEARBY:
         return f"There's no /{asked} command. Try {_NEARBY[asked]}."
+    if asked and (found := slash_repair.near(asked, list(COMMANDS))):
+        return f"There's no /{asked} command. Did you mean {slash_repair.asked(found)}?"
     lead = f"There's no /{asked} command. " if asked else ""
     return f"{lead}Type one of these in the chat box; each answers from your notes with no AI:\n\n{lines}"
 
@@ -158,6 +123,7 @@ _RUN: dict[str, Callable[[Session, str, datetime], str]] = {
     "today": _today,
     "yesterday": _yesterday,
     **slash_more.RUN,
+    **slash_extra.RUN,
     "tools": lambda session, arg, now: tool_history.slash(session, slash_more.count_arg(arg), now),
     "help": _help,
 }
@@ -165,6 +131,16 @@ _RUN: dict[str, Callable[[Session, str, datetime], str]] = {
 COMMANDS: dict[str, Command] = {row[0]: Command(*row, _RUN[row[0]]) for row in TABLE}
 
 _TYPED = re.compile(r"^\s*/([a-z]+)\b\s*(.*)$", re.I | re.S)
+
+
+def spoken(text: str) -> str:
+    """A typed sentence command as the sentence it stands for ("/time perth"
+    is "what's the time in perth", `slash_extra.SAID`); anything else as it
+    was typed. Read where the question is cleaned, so every reader of the
+    turn sees the sentence."""
+    read = parse(text)
+    said = slash_extra.SAID[read[0]](read[1]) if read and read[0] in slash_extra.SAID else None
+    return said or text
 
 
 def parse(text: str) -> tuple[str, str] | None:
@@ -203,10 +179,12 @@ _INFERRED = (
     ("pinned", re.compile(_ASKING + r".*\bpinn?ed\b.*\bnotes?\b|" + _ASKING + r".*\bnotes?\b.*\bpinn?ed\b", re.I)),
     #: A note's "favourite" is the pin: the one place the notebook keeps them (W10 B31).
     ("pinned", re.compile(_ASKING + r".*\b(?:favou?rite|starred|bookmarked) notes?\b|^(?:what|which|show|list)\b.*\bmy (?:favou?rites|bookmarks|starred)\W*$", re.I)),
-    ("oldest", re.compile(_ASKING + r".*?\b(?:(\d+) )?oldest notes?\b", re.I)),
+    #: "oldest note about pottery" asks the search for a topic, not the notebook's oldest (L-chat-1574).
+    ("oldest", re.compile(_ASKING + r".*?\b(?:(\d+) )?oldest notes?\b(?!(?:\s+i\s+\w+)?\s+(?:about|on|regarding|for|mentioning|containing|with|where|that|from)\b)", re.I)),
     ("todo", re.compile(_ASKING + r".*\b(?:open|unchecked|outstanding)\s+(?:to-?dos?|check ?boxes|tick ?boxes)\b", re.I)),
     ("random", re.compile(_ASKING + r".*\b(?:a|one) (?:random|rando?m) notes?\b", re.I)),
     ("random", _VAGUE_PICK),
+    *slash_extra.INFERRED,
 )
 
 
@@ -242,9 +220,23 @@ def answer(session: Session, text: str, now: datetime, *, typed_only: bool = Fal
         return None
     name, arg = read
     command = COMMANDS.get(name)
+    if command is None and name not in _NEARBY and (meant := slash_repair.sure(name, list(COMMANDS))):
+        #: One clear reading is run, and said (L-chat-853): "/recnt 5" is /recent 5.
+        return f"Read as /{meant} {arg}".rstrip() + f".\n\n{COMMANDS[meant].run(session, arg, now)}"
     if command is None:
         return _help(session, name, now)
+    if spoken(text) != text:
+        return None  # a sentence command: the turn answers the sentence
     return command.run(session, arg, now)
+
+
+def chips(session: Session, text: str, now: datetime) -> list[str]:
+    """The lines to tap under a typed command's answer (`slash_repair.chips`): the nearest
+    commands for a slip, the examples for a bare one; none for anything else."""
+    read = parse(text)
+    if read is None or spoken(text) != text or read[0] in _NEARBY:
+        return []
+    return slash_repair.chips(session, read[0], read[1], list(COMMANDS), now)
 
 
 def timeline(session: Session, name: str, arg: str, now: datetime) -> dict | None:

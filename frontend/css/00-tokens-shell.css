@@ -1220,6 +1220,20 @@ body {
   --ui-font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 }
+/* Appearance, Note text and Code (L-ui-modernisation-507): a note's face and
+   code's face apart from the app's. "app" and "mono" set nothing, so a note
+   keeps the app's face and code each rule's own `--mono` fallback; Courier
+   New is written to `--mono` by applyAppearance (settings.js), which every
+   code rule already reads, so no token is added (test_style_scale's budget). */
+:root[data-note-font="serif"] :is(.note-composer :is(.note-surface, #entry-content), #quick-note-text) {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+:root[data-note-font="readable"] :is(.note-composer :is(.note-surface, #entry-content), #quick-note-text) {
+  font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root[data-note-font="mono"] :is(.note-composer :is(.note-surface, #entry-content), #quick-note-text) {
+  font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+}
 /* Appearance → Font. Default (system) leaves --ui-font unset → the fallback. */
 @layer tokens {
 :root[data-font="serif"] {
@@ -1786,6 +1800,11 @@ button.scroll-row-arrow[hidden] {
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
   font-family: var(--mono, ui-monospace, monospace);
+}
+/* The one prose measure applies to block prose, not to inline `.muted` spans. */
+p.muted,
+p.status {
+  max-inline-size: 72ch; /* comfortable reading is 45 to 80 characters (L-ui-modernisation-606); one literal, the token count only falls */
 }
 .extras-caveat {
   margin: var(--space-2) 0 0;
@@ -2549,7 +2568,8 @@ button.scroll-row-arrow[hidden] {
    stays in the accessibility tree (the visually-hidden recipe, never
    `display: none`), the button's aria-label is that word, and its title
    says what it does and its keys. */
-#status-bar :is(#status-agent, #status-guide, #status-find) > span {
+#status-bar :is(#status-agent, #status-guide, #status-find) > span,
+.doc-status:empty {
   position: absolute;
   width: 1px;
   height: 1px;

@@ -443,14 +443,8 @@
     tile.dataset.ref = entry.ref;
     tile.id = `wb-lib-${entry.ref.replace(/[^a-z0-9]+/gi, "-")}`;
     const kindWord = { element: "", shape: "shape", style: "style", palette: "palette", preset: "preset", branch: "branch", template: "template" }[entry.kind] || "";
-    const said = [entry.name, kindWord, entry.set, entry.favourite ? "favourite" : ""].filter(Boolean).join(", ");
-    tile.setAttribute("aria-label", said);
-    //: No `title`: the browser's tooltip would sit over the peek, which names the tile and its tags.
-    tile.append(wbLibThumb(entry));
-    const name = document.createElement("span");
-    name.className = "wb-lib-name";
-    name.textContent = entry.name;
-    tile.append(name);
+    //: Named from content, not an aria-label (axe label-content-name-mismatch, L-whiteboard-182); the rest follows hidden.
+    const rest = [kindWord, entry.set, entry.favourite ? "favourite" : ""].filter(Boolean).join(", "); if (rest) tile.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: `, ${rest}` }));
     if (entry.favourite) {
       const star = document.createElement("i");
       star.className = "ph ph-star star-fill wb-lib-star";
@@ -484,12 +478,13 @@
     details.append(summary);
     const grid = document.createElement("div");
     grid.className = "wb-lib-grid";
-    grid.setAttribute("role", "group");
-    grid.setAttribute("aria-label", title);
     //: **A closed fold draws its tiles when it is opened** (INBOX 1726, `whiteboard-library.js
     //: Response.json.then 94ms`; 86.7ms at 4x, 220 tiles with their thumbnails, 196 behind a closed
     //: fold): the header and its count are all a closed group shows.
+    //: The grid, not the list of folds, is the listbox its tiles are options of (L-whiteboard-140).
     const fill = () => {
+      if (entries.length) grid.setAttribute("role", "listbox");
+      if (entries.length) grid.setAttribute("aria-label", title);
       for (const entry of entries) grid.append(wbLibTile(entry));
     };
     if (details.open) fill();
@@ -650,7 +645,6 @@
     tile.classList.add("is-active");
     tile.tabIndex = 0;
     tile.setAttribute("aria-selected", "true");
-    list.setAttribute("aria-activedescendant", tile.id);
     if (focus) tile.focus({ preventScroll: false });
   }
 
@@ -1855,7 +1849,7 @@
 
   function wbPagePresent(id) {
     const at = wbFramesInOrder().findIndex((f) => f.id === id);
-    wbStartPresenting();
+    wbStartPresenting({ from: "start" });
     if (at > 0 && wbPresent) requestAnimationFrame(() => requestAnimationFrame(() => wbPresentShow(at)));
   }
 

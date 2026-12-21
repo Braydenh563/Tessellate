@@ -8,13 +8,17 @@ ones are pruned so the folder can't grow forever.
 
 from __future__ import annotations
 
+import contextlib
+import gzip
 import logging
 import json
 import os
 import shutil
 import sqlite3
+import tempfile
 import threading
 import time
+import zlib
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
@@ -40,7 +44,13 @@ ORIGINS: dict[str, str] = {
     "manual": "Made by you",
     "update": "Before an update",
     "restore": "Before a restore",
+    "erase": "Before deleting everything",
+    "skill": "Before a skill run",
 }
+
+#: A skill run's silent snapshot (L-chat-832) is kept this long, then pruned, and not taken again inside it.
+SKILL_SNAPSHOT_HOURS = 24
+SKILL_SNAPSHOT_GAP_MINUTES = 30
 
 
 def _record_path(path: Path) -> Path:
@@ -73,6 +83,49 @@ def backups_dir(data_dir: Path) -> Path:
     folder = data_dir / "backups"
     folder.mkdir(parents=True, exist_ok=True)
     return folder
+
+
+#: A backup is written gzip-compressed (`.db.gz`, L-general-1562): a notebook's
+#: pages compress several times over. Backups from before that stay plain
+#: `.db`, so every reader goes through `readable`, which tells the two apart by
+#: the file's first bytes and not by its name.
+GZIP_MAGIC = b"\x1f\x8b"
+_DAMAGED_READ = "the backup could not be read back"
+
+
+def is_compressed(path: Path) -> bool:
+    try:
+        with open(path, "rb") as handle:
+            return handle.read(2) == GZIP_MAGIC
+    except OSError:
+        return False
+
+
+@contextlib.contextmanager
+def readable(path: Path):
+    """A plain SQLite file for `path`: itself when it is one, else a temp
+    decompression of it, removed on exit. A truncated or damaged gzip is an
+    `OSError`, the same as a plain copy that cannot be read."""
+    if not is_compressed(path):
+        yield path
+        return
+    handle, name = tempfile.mkstemp(suffix=".db", prefix="tessellate_backup_read_")
+    plain = Path(name)
+    try:
+        try:
+            with os.fdopen(handle, "wb") as out, gzip.open(path, "rb") as source:
+                shutil.copyfileobj(source, out, 1 << 20)
+        except (OSError, EOFError, zlib.error) as exc:
+            raise OSError(0, _DAMAGED_READ) from exc
+        yield plain
+    finally:
+        plain.unlink(missing_ok=True)
+
+
+def compress_file(source: Path, destination: Path) -> None:
+    """gzip `source` into `destination`, a copy that is whole or absent."""
+    with open(source, "rb") as plain, gzip.open(destination, "wb", compresslevel=6) as out:
+        shutil.copyfileobj(plain, out, 1 << 20)
 
 
 def backup_path(name: str, data_dir: Path) -> Path | None:
@@ -118,7 +171,7 @@ def _newest_key(path: Path) -> tuple[str, int]:
     `...-051358.db` sorts after `...-051358-1.db` (a dot is after a dash),
     which put the older of two same-second backups first, and marked it
     "Latest"."""
-    stem = path.name.removesuffix(".db")
+    stem = path.name.removesuffix(".gz").removesuffix(".db")
     head, _, tail = stem.rpartition("-")
     if tail.isdigit() and len(tail) < 6 and head.count("-") == 2:
         return head, int(tail)
@@ -295,9 +348,13 @@ def backup_now(  # noqa: ANN001
     #: Same directory, so the rename is atomic and cannot itself run out of
     #: space; `.partial` is outside the `tessellate-*.db` glob, so a stray one
     #: is never listed, restored or counted against retention.
+    plain = destination.with_suffix("").with_name(f"{destination.stem}.partial")
     partial = destination.with_name(f"{destination.name}.partial")
     try:
-        snapshot(db_path, partial)
+        snapshot(db_path, plain)
+        halt()
+        compress_file(plain, partial)
+        plain.unlink(missing_ok=True)
         halt()
         os.replace(partial, destination)
         run.step(1)
@@ -314,11 +371,13 @@ def backup_now(  # noqa: ANN001
         more = _second_copy(destination, origin, aside, keep, run)
         _write_record(destination, origin, checked=True, **more)
     except BackupStopped:
+        _discard_partial(plain)
         _discard_partial(partial)
         destination.unlink(missing_ok=True)
         _record_path(destination).unlink(missing_ok=True)
         raise
     except BaseException:
+        _discard_partial(plain)
         _discard_partial(partial)
         raise
 
@@ -343,17 +402,20 @@ class _NoRun:
 
 def _snapshots(folder: Path, suffix: str = ".db") -> list[Path]:
     """Snapshots under either name: those made before the rename keep theirs."""
-    return [*folder.glob(f"tessellate-*{suffix}"), *folder.glob(f"memorymap-*{suffix}")]  # brand: keep
+    found = [*folder.glob(f"tessellate-*{suffix}"), *folder.glob(f"memorymap-*{suffix}")]  # brand: keep
+    if suffix == ".db":
+        found += [*folder.glob("tessellate-*.db.gz"), *folder.glob("memorymap-*.db.gz")]  # brand: keep
+    return found
 
 
 def _free_destination(folder: Path, stamp: str) -> Path:
     """The backup's path, never one already taken: two backups in the same
     second (e.g. the pre-restore safety copy right after a manual one) must
     never overwrite each other."""
-    destination = folder / f"tessellate-{stamp}.db"
+    destination = folder / f"tessellate-{stamp}.db.gz"
     counter = 1
-    while destination.exists():
-        destination = folder / f"tessellate-{stamp}-{counter}.db"
+    while destination.exists() or destination.with_suffix("").exists():
+        destination = folder / f"tessellate-{stamp}-{counter}.db.gz"
         counter += 1
     return destination
 
@@ -392,13 +454,14 @@ def verify_copy(path: Path) -> None:
     """Open the finished copy and run SQLite's quick check, so a backup that
     cannot be read fails now rather than the day it is needed. Raises
     `OSError` (the caller already words that) when the copy is unreadable."""
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    try:
-        row = connection.execute("PRAGMA quick_check").fetchone()
-    except sqlite3.DatabaseError as exc:
-        raise OSError(0, "the backup could not be read back") from exc
-    finally:
-        connection.close()
+    with readable(path) as plain:
+        connection = sqlite3.connect(f"file:{plain}?mode=ro", uri=True)
+        try:
+            row = connection.execute("PRAGMA quick_check").fetchone()
+        except sqlite3.DatabaseError as exc:
+            raise OSError(0, _DAMAGED_READ) from exc
+        finally:
+            connection.close()
     if not row or row[0] != "ok":
         raise OSError(0, "the backup did not pass its check")
 
@@ -408,6 +471,14 @@ def notebook_counts(path: Path) -> dict | None:
     them (not binned, archived, drafts or boards), read-only, so a restore
     confirm can say what it brings back (audit 1028 S69). None when the file
     cannot be read: the confirm then says nothing rather than failing."""
+    try:
+        with readable(path) as plain:
+            return _counts(plain)
+    except OSError:
+        return None
+
+
+def _counts(path: Path) -> dict | None:
     try:
         connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     except sqlite3.Error:
@@ -495,7 +566,8 @@ def damaged_notebook_words(db_path: Path, data_dir: Path) -> str:
         way_back = (
             f"Restore the newest backup: with the app closed, move {db_path.name} and any "
             f"{db_path.name}-wal and {db_path.name}-shm beside it somewhere safe, then copy "
-            f"{backups_dir(data_dir) / newest['name']} to {db_path}."
+            f"{backups_dir(data_dir) / newest['name']}"
+            + (f" (unzip it first) to {db_path}." if newest["name"].endswith(".gz") else f" to {db_path}.")
         )
     return f"Your notebook file is damaged and could not be opened ({answer['result']}). {way_back}"
 
@@ -510,12 +582,41 @@ def prune(data_dir: Path, keep: int = KEEP_BACKUPS) -> int:
     """Delete every backup past the newest `keep`. Returns how many were
     removed, so a caller changing the limit can say how much that freed up
     rather than the user having to reload the list to find out."""
+    _expire_skill_snapshots(data_dir)
     stale = backup_files(data_dir)[max(0, keep) :]
     for path in stale:
         path.unlink(missing_ok=True)
         forget_record(path)
     _sweep_partials(data_dir)
     return len(stale)
+
+
+def _age_hours(path: Path) -> float:
+    return (clock.utc() - datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)).total_seconds() / 3600
+
+
+def _expire_skill_snapshots(data_dir: Path) -> None:
+    """A skill run's snapshot is a short-lived safety net: past its window it goes,
+    and it never takes one of the regular backups' places for long."""
+    for path in backup_files(data_dir):
+        if _read_record(path).get("origin") == "skill" and _age_hours(path) > SKILL_SNAPSHOT_HOURS:
+            path.unlink(missing_ok=True)
+            forget_record(path)
+
+
+def skill_snapshot(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> Path | None:
+    """The silent copy before a skill run that can write (L-chat-832), or None when
+    one younger than the gap exists or the copy failed: never an error for the run."""
+    try:
+        if not Path(db_path).exists():
+            return None
+        for path in backup_files(data_dir):
+            if _read_record(path).get("origin") == "skill" and _age_hours(path) * 60 < SKILL_SNAPSHOT_GAP_MINUTES:
+                return None
+        return backup_now(db_path, data_dir, keep, origin="skill")
+    except Exception:  # noqa: BLE001  # a snapshot is a courtesy; the run goes on without it
+        logger.warning("skill snapshot skipped: the skill runs without one", exc_info=True)
+        return None
 
 
 #: How long a `.partial` has to sit there before it is assumed abandoned.
@@ -529,7 +630,7 @@ _PARTIAL_GRACE_SECONDS = 3600
 
 def _sweep_partials(data_dir: Path) -> None:
     now = clock.utc().timestamp()
-    for path in _snapshots(backups_dir(data_dir), ".db.partial"):
+    for path in [*_snapshots(backups_dir(data_dir), ".db.partial"), *_snapshots(backups_dir(data_dir), ".db.gz.partial")]:
         try:
             if now - path.stat().st_mtime > _PARTIAL_GRACE_SECONDS:
                 path.unlink(missing_ok=True)
@@ -568,10 +669,7 @@ logger = logging.getLogger(__name__)
 #: What the person reads when a backup fails its integrity check; the check's
 #: own output goes to the log, where it can be of use to somebody who can act
 #: on it.
-DAMAGED_BACKUP = (
-    "That backup is damaged, so it was not restored. Your current notes "
-    "have not been touched."
-)
+DAMAGED_BACKUP = "That backup is damaged, so it was not restored. Your current notes have not been touched."
 
 
 def restore_backup(name: str, db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> None:
@@ -584,6 +682,30 @@ def restore_backup(name: str, db_path: Path, data_dir: Path, keep: int = KEEP_BA
     if source_path is None or not source_path.is_file():
         raise FileNotFoundError("That backup could not be found.")
     restore_file(source_path, db_path, data_dir, keep, label=name)
+
+
+def _copy_source(source_path: Path, tmp_path: Path, name: str) -> None:
+    """Copy a backup (plain or gzip) into the restore temp file; bytes that are
+    not a database raise `ValueError(DAMAGED_BACKUP)`, plain or gzip (L-general-1891)."""
+    try:
+        #: Read-only, so a missing source is an error rather than a new
+        #: empty database created in the backups folder (L-general-446).
+        with (
+            readable(source_path) as plain,
+            contextlib.closing(sqlite3.connect(f"file:{plain}?mode=ro", uri=True)) as source,
+            contextlib.closing(sqlite3.connect(tmp_path)) as target,
+        ):
+            source.backup(target)
+    except sqlite3.DatabaseError as exc:
+        #: Bytes that are not a database are a damaged backup.
+        logger.warning("Backup %s is not a readable database: %s", safe_value(name, 120), exc)
+        raise ValueError(DAMAGED_BACKUP) from exc
+    except OSError as exc:
+        #: A gzip that will not unpack is a damaged backup, the same words.
+        if exc.args[:2] == (0, _DAMAGED_READ):
+            logger.warning("Backup %s could not be unpacked: %s", safe_value(name, 120), exc)
+            raise ValueError(DAMAGED_BACKUP) from exc
+        raise
 
 
 def restore_file(
@@ -605,17 +727,7 @@ def restore_file(
     # temp file nobody depends on.
     tmp_path = db_path.with_name(f"{db_path.name}.restore-tmp")
     try:
-        #: Read-only, so a missing source is an error rather than a new
-        #: empty database created in the backups folder (L-general-446).
-        source = sqlite3.connect(f"file:{source_path}?mode=ro", uri=True)
-        try:
-            target = sqlite3.connect(tmp_path)
-            try:
-                source.backup(target)
-            finally:
-                target.close()
-        finally:
-            source.close()
+        _copy_source(source_path, tmp_path, name)
 
         checker = sqlite3.connect(tmp_path)
         try:

@@ -776,7 +776,7 @@
     docPropsLookRow(host, fm);
     for (const entry of fm.entries) {
       //: The look row owns these two keys: a second, plain text field for each would be two ways to say one thing.
-      if (entry.key === "icon" || entry.key === "cover") continue;
+      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns") continue;
       const row = document.createElement("div");
       row.className = "doc-prop-row";
       const key = document.createElement("span");
@@ -801,6 +801,7 @@
       row.append(key, value, remove);
       host.appendChild(row);
     }
+    docColumnsField.propsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, entry: docFrontmatterEntry, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
     docPropsTypeRows(host, fm);
     docPropsAddRow(host);
   }

@@ -1452,3 +1452,46 @@ L-documents-69 to 71: built, see the line above.
 **Row 10, a board editable from a document (built 2026-11-11).** The whiteboard is one page-wide instance (`wbState`, `#whiteboard-container`, ids all through 25,000 lines), so there is no second one to mount in a document. A board card (`![[board:12]]`) has Edit here, which lends `#library-view-whiteboard` to a dialog over the document (`documents-board.js`, lazy `docBoard`) and puts it back on close. Whiteboard side, two hooks only: `openWhiteboardBoard(id, { stay: true })`, and a cancelable `wb-leave` event before `wbShowBoardsLanding`.
 - **Cost:** while the dialog is open the Library has no board window (closing puts the Library back: its open board again with its camera, or its list); the dialog is modal, so the document cannot be typed in meanwhile.
 - **Decision 83 (L-documents-11, 2026-11-14): a board in a document is a window of its own, read-only; editing stays in the one whiteboard.** Measured blockers to a second editor: `wbState` (299 uses in 40 files), `currentBoardId` (109), `wbSelectedItem` (159), `wbMultiSelection` (155), `wbUndoStack` (50) and the d3 zoom on `#whiteboard-container`; per-instance editing is that refactor, the whiteboard owner's (LEDGER row). So each board card has Show live, which mounts a window object per card in `documents-board.js` (`{id, host, ...}` in a closure, nothing shared): it reads `GET /whiteboard/?board_id=`, draws its own SVG (cards, notes, text, shapes, frames, images, sketches, links), and zooms and pans through `diagramModel.view.wire` (DESIGN.md, a zoom control on a picture that scrolls). It never reads or writes `wbState`, `currentBoardId` or a whiteboard id, and has no selection, undo or save, so two windows and the whiteboard cannot cross; no re-entrancy rule is needed. Edit here (above) is kept; when it closes, every window on that board refetches, and Refresh refetches one.
+
+## 27. Feature matrix against everyday editors (L-documents-248, 2026-12-20)
+
+Measured by call-site grep in `frontend/js` (files that name the feature), then driven where a row says so.
+
+| Feature | State | Where |
+| --- | --- | --- |
+| Smart quotes | built | 11 files, autocorrect |
+| Find and replace, in selection | built | the find bar |
+| Go to heading | built | outline panel, breadcrumbs; a dock command is L-documents-317 |
+| Word count goal | built | status line |
+| Paste as plain, Markdown, code, quote | built | `#doc-paste-special` |
+| Keep with next | partly | print stylesheet breaks after headings (L-documents-246 styles); no on-screen setting |
+| Footnotes | built | Live and Read |
+| Comments | built | `documents-comments.js` |
+| Track changes | built | Suggest changes |
+| Table tools | built | table menu, live table, CSV grid |
+| Headers and footers | built | print dialog title head and page-number foot (L-documents-246) |
+| Page breaks | built | 5 files |
+| Spell check | built | 23 files |
+| Drop caps | missing, not wanted in a notebook | no row |
+| Hyphenation | built | 11 files |
+| Page view (paper, margins on screen) | missing | L-documents-315 |
+| Export formats from the print dialog | missing | L-documents-316 |
+
+The `ux-auditor` and `blind-tester` pass over the result is L-documents-318.
+
+### 27a. Design for the rest of the matrix (worker docsA2, 2026-12-20)
+
+Measured first (call-site grep): emoji, paste special (eight forms, Ctrl+Shift+V plain), line spacing, highlight, super and subscript, clear formatting, special characters, table of contents, focus, typewriter and read aloud are built. What is left, one row each, every form saved as plain Markdown that reads elsewhere:
+
+| Row | Build | Saved as |
+| --- | --- | --- |
+| L-documents-251 | Insert footnote (next free number, definition at the end, renumbered in reading order on insert); a References block listing every `[@key]` definition in citation order; a signature block (name, date line, optional image); print setup gains "different first page", "mirror odd and even" and a number format (1, i, a, Page 1 of N). Endnotes are the footnote list at the end of the document: no second kind | `[^n]`, `[@key]: ...`, a `## References` section, plain lines, print setup in the document's stored setup |
+| L-documents-253 | Image click selects (outline), corner grip keeps the ratio, a menu with small, medium, full width, left, centre, right, wrap; Enter and arrows put the caret above or below, Delete removes | the existing alt form `![name\|300\|center](url)`, wrap as a fourth value |
+| L-documents-254 | "Columns" on a selection wraps it in the existing `:::columns` block; a whole-document setting in properties (`columns: 2`); "Page break" in Insert with Ctrl+Enter, drawn as a rule in Live, honoured in print | `:::columns`, front matter, `\newpage` |
+| L-documents-256 | Pasted and dropped pictures upload private (no OCR, caption, AI read or library entry); the image menu gains "Add to the image library", "Read the text", "Caption it"; one Settings switch, shared with chat (L-chat-1108), restores the old behaviour | a flag on the media row |
+| L-documents-257 | The matrix answer: each candidate marked built, built here, or a row | section 27 |
+| L-documents-260 | Align left, centre, right, justify on the current blocks; video in Insert | `<p align="center">` wrappers, which other Markdown readers honour; a video is a plain link on its own line |
+| L-documents-300 | The AI panel gains an Ask mode: a question about the document answered in a thread kept per document, never an edit | a thread table row per document |
+| L-documents-308 | One figure menu (`kebabMenu`) on chat and document diagrams: copy as image, copy source, save as SVG or PNG, open in the diagram editor, save to the library | none |
+| L-documents-1103 | Status bar chip "Spaces: 2" (or "Tabs"), a menu to change it for this document only | a per-document setting |
+| L-documents-252 | The owner's umbrella message: closed when 253, 254 and 256 are | none |

@@ -624,6 +624,8 @@ def follow(text: str, turns: list[dict] | None, now: datetime) -> tuple[str, str
         return str(turns[-1]["text"]), "again"
     if re.match(_UNDO_THAT, low):
         return _untick_of(turns[-1], now)
+    if _acted_on(low, turns[-1]):
+        return _follow_made(raw, low, turns[-1])
     cited = _follow_referent(raw, low, turns)
     if cited:
         return cited, "pronoun"
@@ -636,6 +638,33 @@ def follow(text: str, turns: list[dict] | None, now: datetime) -> tuple[str, str
         return _follow_pronoun(raw, pronoun, turns, now)
     same = re.match(_SAME_FOR, low) or re.match(_TOO, low)
     return _follow_same(raw[same.start("x"):same.end("x")], turns, now) if same else None
+
+
+_MADE_NEW = re.compile(r"^make a new note:?\s*“([^”]+)”", re.I)
+
+
+def _acted_on(low: str, last: dict) -> bool:
+    """A pronoun verb said right after an act the person confirmed (L-chat-731)."""
+    return bool(str(last.get("done_act") or "").strip() and re.match(_PRONOUN, low))
+
+
+def _follow_made(raw: str, low: str, last: dict) -> tuple[str, str] | None:
+    """"Delete it" right after a confirmed act: "it" is the note that act made
+    or renamed, ahead of any note the answer before cited. An act that made no
+    note names nothing, so the composer asks which."""
+    ran = str(last["done_act"]).strip().rstrip(".")
+    quotes = re.findall(r"“([^”]+)”", ran)
+    made = _MADE_NEW.match(ran)
+    if made:
+        title = made.group(1)
+    elif re.match(r"rename the note", ran, re.I) and quotes:
+        title = quotes[-1]
+    elif re.match(r"[a-z]+ the note", ran, re.I) and quotes:
+        title = quotes[0]
+    else:
+        return None
+    pron = re.match(_PRONOUN, low)
+    return f"{pron['verb']} the {title.rstrip('…').strip()} note{raw[pron.start('rest'):]}", "pronoun"
 
 
 def _leaned_on(turns: list[dict] | None, now: datetime) -> list[dict]:

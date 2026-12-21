@@ -30,6 +30,7 @@ from tessellate.core.database import (
     INCLUDE_BINNED,
     Document,
     DocumentAiEdit,
+    DocumentAskTurn,
     DocumentBookmark,
     DocumentLink,
     DocumentRevision,
@@ -57,7 +58,7 @@ def including_binned(session: Session) -> Iterator[Session]:
 def purge_document(session: Session, document: Document) -> None:
     """Delete a document for good, with every row that points at it.
 
-    **All four tables that point at a document**, the whole of
+    **All five tables that point at a document**, the whole of
     `grep 'ForeignKey("documents.id")'` in `core/database.py`: a revision, an
     AI edit, a note attached to it and a saved link each hold a real foreign
     key with no cascade, and a document with any of them could not be deleted
@@ -68,6 +69,7 @@ def purge_document(session: Session, document: Document) -> None:
     for model, column in (
         (DocumentRevision, DocumentRevision.document_id),
         (DocumentAiEdit, DocumentAiEdit.document_id),
+        (DocumentAskTurn, DocumentAskTurn.document_id),
         (DocumentLink, DocumentLink.document_id),
         (DocumentBookmark, DocumentBookmark.document_id),
     ):

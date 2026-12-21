@@ -13,6 +13,7 @@
 const PREFS_FILLS = [
   ["pref-display-name", "value", () => prefsCache.display_name || ""],
   ["pref-semantic-auto-install", "checked", () => prefsCache.semantic_auto_install ?? false],
+  ["pref-search-rerank", "checked", () => prefsCache.search_rerank_enabled ?? false],
   ["pref-bin-days", "value", () => prefsCache.recycle_bin_days],
   ["pref-chat-retention", "value", () => prefsCache.conversation_retention_days ?? 0],
   ["pref-search-min-sim", "value", () => prefsCache.search_min_similarity],
@@ -21,6 +22,8 @@ const PREFS_FILLS = [
   ["pref-voice", "value", () => prefsCache.composer_voice],
   ["pref-writing-style", "value", () => prefsCache.writing_style || "notes"],
   ["pref-week-start", "value", () => prefsCache.week_start || "auto"],
+  ["pref-briefing-frequency", "value", () => prefsCache.briefing_frequency || "off"],
+  ["pref-briefing-time", "value", () => prefsCache.briefing_time || "08:00"],
   ["pref-season-hemisphere", "value", () => prefsCache.season_hemisphere || "auto"],
   ["pref-birthday", "value", () => prefsCache.birthday || ""],
   ["pref-date-order", "value", () => prefsCache.date_order || "auto"],
@@ -119,9 +122,35 @@ async function renderPrefs() {
 // settings reset the moment anything on it was touched without the
 // Web-search tab having been opened first in the same session.
 function renderAutonomousSettings() {
+  //: **The standing rules a held topic files by** (L-general-599), under the switch they are the
+  //: narrow form of: "Health notes file into Health & Fitness", each with a way to stop it.
+  function renderSensitiveRules() {
+    const row = $("pref-auto-file-sensitive").closest("label");
+    let list = row.parentNode.querySelector(".sensitive-rules");
+    if (!list) {
+      list = document.createElement("div");
+      list.className = "sensitive-rules";
+      row.after(list);
+    }
+    const rules = Object.entries(prefsCache.sensitive_filing || {});
+    list.hidden = !rules.length;
+    list.replaceChildren(...rules.map(([topic, category]) => {
+      const line = document.createElement("p");
+      line.className = "muted";
+      line.textContent = `${topic} notes file into ${category}. `;
+      line.appendChild(smallButton("Stop", `${topic} notes wait for you to choose again`, async () => {
+        const kept = { ...(prefsCache.sensitive_filing || {}) };
+        delete kept[topic];
+        await setPreference("sensitive_filing", kept);
+        renderSensitiveRules();
+      }));
+      return line;
+    }));
+  }
   $("pref-autonomous-tasks").checked = Boolean(prefsCache.autonomous_tasks_enabled);
   $("pref-ai-first-filing").checked = prefsCache.ai_first_filing ?? true;
   $("pref-auto-file-sensitive").checked = Boolean(prefsCache.auto_file_sensitive);
+  renderSensitiveRules();
   $("pref-ask-when-unsure").checked = Boolean(prefsCache.ask_when_unsure);
   $("pref-filing-style").value = prefsCache.filing_style || "topic";
   $("pref-background-filing").checked = prefsCache.background_filing ?? true;
@@ -139,6 +168,7 @@ function renderAutonomousSettings() {
   $("pref-autonomous-interval").value = prefsCache.autonomous_tasks_interval_hours || 6;
   $("pref-autonomous-model").value = prefsCache.autonomous_tasks_model || "";
   $("pref-battery-mode").checked = Boolean(prefsCache.battery_efficient_mode);
+  for (const [item, source] of Power.switches) $(`pref-power-${item}-${source}`).checked = prefsCache[`power_${item}_${source}`] !== false;
   $("pref-smart-model-routing").checked = prefsCache.smart_model_routing_enabled ?? true;
   toggleAutonomousPanel();
 }
@@ -148,6 +178,8 @@ async function renderWebSearch() {
   prefsCache = await setPreference.read();
   $("pref-web-search").checked = Boolean(prefsCache.web_search_enabled);
   $("pref-web-store").checked = prefsCache.web_store_enabled !== false;
+  $("pref-web-browser-reads").checked = Boolean(prefsCache.web_browser_reads);
+  $("pref-web-expand").checked = prefsCache.web_search_expand === true;
   $("pref-searxng").value = prefsCache.searxng_url || "";
   renderAutonomousSettings();
   $("searxng-autostart").checked = Boolean(prefsCache.searxng_autostart);

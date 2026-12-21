@@ -261,6 +261,11 @@ function selectionBarShow(textarea) {
     selectionBarHide();
     return false;
   }
+  //: **Stepping through find matches is not a selection to format** (L-documents-1345): the match under the find panel is the selection, and the bar drew over the text beside it.
+  if (editorSurfaceKind(textarea) === "document" && document.querySelector("#doc-editor .cm-searchMatch-selected")) {
+    selectionBarHide();
+    return false;
+  }
   const bar = selectionBarElement();
   selectionBarState.textarea = textarea;
   //: Shown only where it can run. A control that is present and refuses is

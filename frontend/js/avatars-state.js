@@ -32,7 +32,7 @@
       return nmb.absent && nameMarkBuddyMotion().mode !== "full";
     },
     //: Far moves (companion-travel.js, lazy): the player it sets, the last move, a move to force, and what a move has out.
-    travelPlay: null, poseWas: "", travelLast: "", travelForce: "", travelFx: [], travelTimers: [],
+    travelPlay: null, menuAsked: false, poseWas: "", travelLast: "", travelForce: "", travelFx: [], travelTimers: [],
     x: NaN, y: NaN, pose: "", legs: "", perch: "", tab: "", act: "", lastAct: "", timer: 0,
     lastInput: Date.now(), lastCheer: 0, lastPoke: 0, pointer: null, watchTimer: 0, watchAt: 0,
     cueTimer: 0, startledAt: 0, errandTimer: 0, readingErrand: false, shyAt: 0, shyTimer: 0, readTimer: 0, keyAt: 0, keyRun: 0,
@@ -134,6 +134,8 @@
     //: since that frame (`pageAt`, the views observer) or inside
     //: `uiSettlingUntil`, it waits one frame more, six at most.
     pageAt: 0,
+    //: True while `nameMarkBuddyGo` ends the act it wrote over: the hand-over then makes its change without reading (L-chat-1642).
+    goWrote: false,
     //: When the layout hook last ran (`nmb.afterLayout`): the frame had laid out every write before it.
     laidAt: 0,
     //: Written to within the last 100ms (a frame at 4x CPU is 50): a read now would settle it (`nameMarkBuddyBlend`, the pacer).
@@ -191,12 +193,14 @@
       kst.nmbCoverCache = new Map();
       try {
         nameMarkBuddyIndexReset();
-        let tried = 0;
+        //: **Sixty tries for each edge, not sixty in all** (perchall 1440x900, CI shard 2: graph, timeline, reminders and
+        //: three Library tabs on "dock/float on nothing"): a cat whose temper puts the bar first spent all sixty on the
+        //: crowded bottom bar, never reached the hang, and settled on the Chat dock, which a tab change leaves behind.
+        const tried = { hang: 0, bar: 0 };
         for (const perch of K.nameMarkBuddyPerches(tab, null, false)) {
           if (perch.kind !== "hang" && perch.kind !== "bar") break;
           if (perch.x < 0 || perch.y < 0 || perch.y + NMB_H > innerHeight + 2) continue;
-          tried += 1;
-          if (tried > 60) break;
+          if (++tried[perch.kind] > 60) continue;
           if (K.nameMarkBuddyHits(perch.x, perch.y, perch.pose, obstacles, perch.legs)) continue;
           if (K.nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs) <= K.NMB_WORDS_PX) return { ...perch, fit: K.NMB_FIT_SCALE };
         }

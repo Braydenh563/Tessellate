@@ -123,10 +123,8 @@ function personaOptions() {
   ];
   // name -> its prompt, so the dropdown can describe each persona on hover.
   const overrides = new Map(custom.map((p) => [p.name, p]));
-  const describe = (name) => {
-    const prompt = (overrides.get(name) || {}).prompt || builtinPersonas()[name] || "";
-    return prompt.length > 200 ? prompt.slice(0, 199) + "…" : prompt;
-  };
+  const fullPrompt = (name) => (overrides.get(name) || {}).prompt || builtinPersonas()[name] || "";
+  const describe = (name) => fullPrompt(name).replace(/^([^]{199})[^]{2,}/, "$1…");
   select.replaceChildren();
   for (const name of names) {
     const option = document.createElement("option");
@@ -140,8 +138,6 @@ function personaOptions() {
   select.title = describe(active);
   // The full prompt, not the hover excerpt: the preview panel exists precisely so
   // the instructions the model is given aren't a 200-character preview.
-  const fullPrompt = (name) =>
-    (overrides.get(name) || {}).prompt || builtinPersonas()[name] || "";
   //: The preview shows the text the model gets, so `{ai_name}` is filled
   //: here the way `librarian.fill_ai_name` fills it on the server.
   const showPrompt = (name) => {
@@ -166,7 +162,8 @@ function personaOptions() {
 //: (`chat_service_composed._in_persona`) and the length cuts or extends it (`composer_tone.fit`).
 //: A property of `personaOptions`, not a global of its own (`tests/test_global_scope_ratchet.py`).
 personaOptions.pill = function chatVoicePill() {
-  const slot = $("chat-voice-slot");
+  //: Not `$`: for the unbuilt Chat page's id it builds the whole page, 103 ms at 4x inside the Notes build's idle slot (L-general-653); Chat's own build paints again (`onSurface("chat", paint)`).
+  const slot = document.getElementById("chat-voice-slot");
   const persona = $("persona-select");
   const length = $("response-mode-select");
   if (!slot || !persona || !length || !persona.options.length) return;
@@ -207,7 +204,8 @@ personaOptions.pill = function chatVoicePill() {
     })),
   ];
   const hadFocus = slot.contains(document.activeElement);
-  const wrap = kebabMenu(items, "Persona and answer length");
+  //: Rows are built on the first press (the Library card's recipe): a persona mark per row was 42 to 91 ms at 4x in the idle slot (L-general-653).
+  const wrap = kebabMenu([], "Persona and answer length");
   const opener = wrap.querySelector(":scope > button");
   opener.id = "chat-voice-pill";
   opener.classList.remove("icon-only", "kebab-opener");
@@ -227,8 +225,13 @@ personaOptions.pill = function chatVoicePill() {
   opener.setAttribute("aria-label", `Persona and answer length: ${named.replace(" · ", ", ")}`);
   //: The whole name where the words are cut (a narrow dock, a long persona name).
   opener.title = `${named.replace(" · ", ", ")}: who answers, and how long the answers are`;
-  const heading = wrap.querySelector(".menu-heading");
-  wrap.addEventListener("click", () => (heading.textContent = personaHeading()), true);
+  //: At a phone's width the pill sits in the options panel, so the gear says who is answering (L-chat-787).
+  const gear = $("chat-dock-more-btn");
+  if (gear) gear.title = `Chat options: answering as ${persona.value}`;
+  wrap.addEventListener("click", () => {
+    wrap.querySelector(".menu-heading") || kebabMenu.rows(wrap.lastChild, items);
+    wrap.querySelector(".menu-heading").textContent = personaHeading();
+  }, true);
   slot.replaceChildren(wrap);
   if (hadFocus) opener.focus();
 };

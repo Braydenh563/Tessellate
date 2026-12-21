@@ -32,7 +32,7 @@ from starlette.formparsers import MultiPartException
 
 from tessellate.core import activity, deps, jobruns
 from tessellate.core.deps import get_session
-from tessellate.entry import app_import, export_folder, import_report, manager
+from tessellate.entry import app_import, export_folder, filing_background, import_report, manager
 
 #: Files in one request: a vault picked as a folder is many files.
 MAX_FILES = 5000
@@ -166,7 +166,8 @@ def _progress(run: jobruns.Run, job: activity.Job) -> export_folder.Progress:
 def _summary(written: dict, label: str) -> str:
     made = written["imported"]
     return f"imported {made} note{'' if made == 1 else 's'} from {label}" + (
-        f", {written['already']} already here" if written["already"] else "")
+        f", {written['already']} already here" if written["already"] else "") + (
+        f", {written['attachments']} file{'' if written['attachments'] == 1 else 's'} kept" if written.get("attachments") else "")
 
 
 def _excluded(text: str) -> set[str]:
@@ -206,7 +207,7 @@ DROPPED_LABEL = "dropped files"
 def import_app(
     response: Response,
     files: list[UploadFile] = File(default_factory=list),
-    source: str = Query(pattern="^(notion|obsidian|evernote|apple|memorymap)$"),
+    source: str = Query(pattern="^(notion|obsidian|evernote|apple|memorymap|readwise|kindle)$"),
     dry_run: bool = Query(False),
     batch: str = Query(""),
     dropped: bool = Query(False),
@@ -273,7 +274,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         if source == "memorymap":
             written = export_folder.write(session, read, deps.get_config().uploads_dir, progress)
         else:
-            written = app_import.write(session, source, read.notes, progress)
+            written = app_import.write(session, source, read.notes, progress, deps.get_config().uploads_dir)
         made = written.pop("entries")
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept
@@ -289,6 +290,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         job.label = f"Import from {label}"  # the finished line's name
     manager.log_action(session, "imported", "data", detail=f"{source} x{written['imported']}")
     session.commit()
+    if source != "memorymap":  # a notebook folder's notes were filed where they were exported
+        filing_background._queue_filing_many(made)  # committed first: the thread reads them
     if written["imported"]:
         deps.mark_index_stale(written["imported"])
     written.pop("idmap", None)

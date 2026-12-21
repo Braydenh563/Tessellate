@@ -265,9 +265,12 @@ const { boot } = require('./lib.js');
         const r = el.getBoundingClientRect();
         return cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) !== 0 && (r.width > 0 || r.height > 0);
       };
+      //: A card selected alone has its grips in `.wb-handle-frame`, owned by the card (L-whiteboard-121).
+      const cardGrips = (cls) => [...document.querySelectorAll(`.node-card.wb-selected ${cls}, .wb-handle-frame ${cls}`)]
+        .filter((el) => !el.closest('.wb-handle-frame') || el.closest('.wb-handle-frame').__owner?.matches('.node-card.wb-selected'));
       return {
-        cardResize: [...document.querySelectorAll('.node-card.wb-selected .wb-resize-handle')].filter(seen).length,
-        cardRotate: [...document.querySelectorAll('.node-card.wb-selected .wb-rotate-handle')].filter(seen).length,
+        cardResize: cardGrips('.wb-resize-handle').filter(seen).length,
+        cardRotate: cardGrips('.wb-rotate-handle').filter(seen).length,
         sketchResize: [...document.querySelectorAll('.wb-sketch-resize-handle')].filter(seen).length,
         sketchRotate: [...document.querySelectorAll('.wb-sketch-rotate-handle')].filter(seen).length,
         outlines: [...document.querySelectorAll('.wb-sketch-selection-box')].filter(seen).length,

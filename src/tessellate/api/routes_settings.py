@@ -334,6 +334,9 @@ class PreferencesBody(BaseModel):
     #: a Python weekday, 0 Monday to 6 Sunday).
     week_start: Literal["auto", "monday", "saturday", "sunday"] | None = None
     week_start_locale: int | None = Field(default=None, ge=0, le=6)
+    #: The scheduled briefing written into Chat (`ai/briefing.py`): how often, and at what time of day.
+    briefing_frequency: Literal["off", "daily", "weekdays", "weekly"] | None = None
+    briefing_time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     #: Whether `before:` in a search counts its own day (Q25); off by default.
     before_includes_day: bool | None = None
     #: The order a numeric date such as 3/4 is read in; "auto" follows the browser's region.
@@ -463,6 +466,18 @@ class PreferencesBody(BaseModel):
     # copy still says two.
     web_search_enabled: bool | None = None
     web_store_enabled: bool | None = None
+    web_browser_reads: bool | None = None
+    power_animations_battery: bool | None = None
+    quick_capture_hotkey: str | None = None
+    quick_capture_hotkey_on: bool | None = None
+    power_animations_mains: bool | None = None
+    power_art_battery: bool | None = None
+    power_art_mains: bool | None = None
+    power_jobs_battery: bool | None = None
+    power_jobs_mains: bool | None = None
+    power_warmup_battery: bool | None = None
+    power_warmup_mains: bool | None = None
+    web_search_expand: bool | None = None
     # Q22 (audit 1028 K13): whether an outside MCP client may change notes.
     mcp_writes_enabled: bool | None = None
     # The other opt-in network call (Settings -> About): see core.config.
@@ -476,6 +491,7 @@ class PreferencesBody(BaseModel):
     searxng_autostart: bool | None = None
     # Whether the app may install search by meaning itself: see core.config.
     semantic_auto_install: bool | None = None
+    search_rerank_enabled: bool | None = None
     #: Past a week the seven-day cap ends a session first (L-general-122: 100000000 was taken).
     session_idle_ttl_minutes: int | None = Field(default=None, ge=1, le=7 * 24 * 60)
     private_space_idle_minutes: int | None = Field(default=None, ge=1, le=240)
@@ -585,7 +601,9 @@ class PreferencesBody(BaseModel):
     #: WORLD_CLASS 23, decision 6: health, money, relationships, the law and
     #: identity are suggested, not filed, unless this is on.
     auto_file_sensitive: bool | None = None
-    #: The owner, 2026-11-11: a filing under `lexical_filing.UNSURE_LINE` is
+    #: L-general-599: `{topic: category}`, the held topics the person lets file themselves.
+    sensitive_filing: dict[str, str] | None = Field(default=None, max_length=60)
+    #: The owner, 2026-11-11: a filing under `lexical_hold.UNSURE_LINE` is
     #: not applied; the capture offers the top choices instead. Off by default.
     ask_when_unsure: bool | None = None
     #: INBOX 1695 (Q30): a new note is sealed from its first write; off by default.
@@ -792,6 +810,7 @@ def _prefs_notebook(config) -> dict:
         "recycle_bin_days": config.get_preference("recycle_bin_days", 30),
         "ai_first_filing": config.get_preference("ai_first_filing", True),
         "auto_file_sensitive": config.get_preference("auto_file_sensitive", False),
+        "sensitive_filing": config.get_preference("sensitive_filing", None) or {},
         "ask_when_unsure": config.get_preference("ask_when_unsure", False),
         "new_notes_private": config.get_preference("new_notes_private", False),
         "filing_style": config.get_preference("filing_style", "topic"),
@@ -810,6 +829,8 @@ def _prefs_notebook(config) -> dict:
         "writing_style": config.get_preference("writing_style", "notes"),
         "week_start": config.get_preference("week_start", "auto"),
         "week_start_locale": config.get_preference("week_start_locale", 0),
+        "briefing_frequency": config.get_preference("briefing_frequency", "off"),
+        "briefing_time": config.get_preference("briefing_time", "08:00"),
         "before_includes_day": config.get_preference("before_includes_day", False),
         "date_order": config.get_preference("date_order", "auto"),
         "time_format": config.get_preference("time_format", "auto"),
@@ -882,6 +903,18 @@ def _prefs_web_updates_voice(config) -> dict:
     return {
         "web_search_enabled": config.get_preference("web_search_enabled", False),
         "web_store_enabled": config.get_preference("web_store_enabled", True),
+        "web_browser_reads": config.get_preference("web_browser_reads", False),
+        "power_animations_battery": config.get_preference("power_animations_battery", True),
+        "quick_capture_hotkey": config.get_preference("quick_capture_hotkey", "Ctrl+Alt+N"),
+        "quick_capture_hotkey_on": config.get_preference("quick_capture_hotkey_on", True),
+        "power_animations_mains": config.get_preference("power_animations_mains", True),
+        "power_art_battery": config.get_preference("power_art_battery", True),
+        "power_art_mains": config.get_preference("power_art_mains", True),
+        "power_jobs_battery": config.get_preference("power_jobs_battery", True),
+        "power_jobs_mains": config.get_preference("power_jobs_mains", True),
+        "power_warmup_battery": config.get_preference("power_warmup_battery", True),
+        "power_warmup_mains": config.get_preference("power_warmup_mains", True),
+        "web_search_expand": config.get_preference("web_search_expand", False) is True,
         "update_check_enabled": config.get_preference("update_check_enabled", False),
         "auto_update_enabled": config.get_preference("auto_update_enabled", False),
         "show_update_bar": config.get_preference("show_update_bar", True),
@@ -891,6 +924,7 @@ def _prefs_web_updates_voice(config) -> dict:
         "searxng_url": config.get_preference("searxng_url", ""),
         "searxng_autostart": config.get_preference("searxng_autostart", False),
         "semantic_auto_install": config.get_preference("semantic_auto_install", False),
+        "search_rerank_enabled": config.get_preference("search_rerank_enabled", False) is True,
         "semantic_choice_made": config.get_preference("semantic_choice_made", False) is True,
         #: The old engine's copy of the model is here, the new one's is not:
         #: the welcome card's question says the engine moved (semantic-notice.js).
@@ -1096,7 +1130,39 @@ def update_preferences(
         changed_keys.add(key)
     session.commit()
     _wake_autonomous(config, changed_keys)
+    _apply_hotkey(config, changed_keys)
     return get_preferences()
+
+
+def _apply_hotkey(config, changed_keys: set) -> None:  # noqa: ANN001
+    if changed_keys & {"quick_capture_hotkey", "quick_capture_hotkey_on"}:
+        from tessellate.core import hotkey
+
+        hotkey.apply(
+            config.get_preference("quick_capture_hotkey", hotkey.DEFAULT),
+            bool(config.get_preference("quick_capture_hotkey_on", True)),
+        )
+
+
+@router.get("/hotkey/status")
+def hotkey_status() -> dict:
+    """Whether the global capture key is registered, and why not (core/hotkey.py)."""
+    from tessellate.core import hotkey
+
+    return hotkey.status().as_dict()
+
+
+class PowerStateBody(BaseModel):
+    on_battery: bool
+
+
+@router.post("/power/state")
+def power_state(body: PowerStateBody) -> dict:
+    """The browser's battery reading (core/power.py): the server cannot read it itself."""
+    from tessellate.core import power
+
+    power.report(body.on_battery)
+    return {"on_battery": power.on_battery()}
 
 
 @router.get("/preferences/defaults")
@@ -1114,7 +1180,7 @@ SETTINGS_FILE_VERSION = 1
 #: not a choice a person would carry to another one: the detected time zone, a
 #: folder path on this disk, and the one-time "seen it" flags.
 _NOT_EXPORTED = frozenset(
-    {"timezone", "week_start_locale", "season_locale", "export_save_dir", "backup_copy_dir", "console_view_intro_seen", "tray_hide_explained"}
+    {"timezone", "week_start_locale", "briefing_last_slot", "season_locale", "export_save_dir", "backup_copy_dir", "console_view_intro_seen", "tray_hide_explained"}
 )
 
 

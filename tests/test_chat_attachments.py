@@ -452,7 +452,16 @@ def test_a_library_upload_reaches_the_model_as_its_own_table(client, session):
 def test_a_library_upload_only_a_locked_private_note_holds_is_refused(client, session, monkeypatch):
     from tessellate.api.chat_attach import _attached_media_files
 
-    private = _library_upload(session, "diary.txt", "secret", in_private_note=True)
+    from sqlalchemy import update
+
+    from tessellate.core.database import MediaUpload
+
+    private = _library_upload(session, "diary.txt", "secret")
+    #: Flagged as the note's save leaves it; an ORM write of a flagged row needs
+    #: the key since L-general-784 (its text goes in sealed), so it is set in SQL.
+    session.execute(update(MediaUpload).where(MediaUpload.id == private.id).values(in_private_note=True))
+    session.commit()
+    session.refresh(private)
     monkeypatch.setattr("tessellate.entry.manager.note_is_sealed", bool)
     assert _attached_media_files(session, [private.id]) == []
 

@@ -9,7 +9,7 @@ from tessellate.ai import (
     composer,
     composer_aliases,
     composer_ask, composer_digest_cues,
-    composer_frame, composer_naming,
+    composer_frame, composer_naming, composer_note_time,
     composer_overview, composer_quote,
     composer_read, composer_stale,
     composer_story,
@@ -1372,8 +1372,10 @@ def _framed(out: _Out, question: str, members, facts, today: date, groups: list)
     lead = composer_frame.lead_line(groups, notes, len(members))
     if lead and out.lines:
         out.lines[0] = f"{out.lines[0]} {lead}"
+    #: A note whose quoted name says "this week" or "tomorrow" is named by its day once that day has gone (L-general-744).
+    stale = composer_note_time.stale_ids(members, today)
     for n, group in enumerate(groups):
-        line = composer_frame.group_line(group, notes, topic, _heading_said, n)
+        line = composer_frame.group_line(group, notes, topic, _heading_said, n, stale)
         if _below_the_floor(group, by_id, question):
             continue
         shelf = out.lines if budget > 0 else out.more
@@ -1387,7 +1389,7 @@ def _framed(out: _Out, question: str, members, facts, today: date, groups: list)
         #: A quote the group's line made of a whole note is not said again.
         again = composer_frame.echoed(group, notes, " ".join(out.lines[from_lines:] + out.more[from_more:]))
         if again:
-            shelf[at] = composer_frame.group_line(group, notes, topic, _heading_said, n, again)
+            shelf[at] = composer_frame.group_line(group, notes, topic, _heading_said, n, again | stale)
 
 
 def _in_named_category(question: str, members) -> set[int]:  # noqa: ANN001

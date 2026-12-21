@@ -1207,8 +1207,14 @@
     S.root.classList.toggle("dgm-plain", !parsed);
     //: The five MORE kinds draw no overlay boxes, so a press on their picture picks nothing (L-documents-129): the line says where to edit.
     const picOnly = Boolean(parsed) && MORE.test(A.name);
-    S.note.classList.toggle("hidden", Boolean(parsed) && !picOnly);
-    S.note.textContent = picOnly ? `Pick a block in the list to edit it. The picture of this ${A.noun} is not clickable.` : parsed ? "" : big ? `This diagram has more than ${ops.MAX} blocks, so it opens in Source with its picture.` : `Blocks cannot read this ${A.noun}, so it opens in Source with its picture.`;
+    //: The hint rides on the picture (a muted one-liner in its corner, read aloud through aria-description), never a row of its own (L-whiteboard-132).
+    const picHint = picOnly ? `Pick a block in the list to edit it. The picture of this ${A.noun} is not clickable.` : "";
+    if (picHint) S.fig.dataset.picHint = picHint;
+    else delete S.fig.dataset.picHint;
+    if (picHint) S.fig.setAttribute("aria-description", picHint);
+    else S.fig.removeAttribute("aria-description");
+    S.note.classList.toggle("hidden", Boolean(parsed));
+    S.note.textContent = parsed ? "" : big ? `This diagram has more than ${ops.MAX} blocks, so it opens in Source with its picture.` : `Blocks cannot read this ${A.noun}, so it opens in Source with its picture.`;
     S.m = parsed || A.empty();
     //: With a block the phone's list is a sheet (diagram-touch.js) and the picture takes the page, as a flowchart's with an arrow.
     S.root.classList.toggle("dgm-listless", !A.blank(S.m));

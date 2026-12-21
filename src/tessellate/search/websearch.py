@@ -18,6 +18,7 @@ DuckDuckGo rather than breaking search entirely.
 
 from __future__ import annotations
 
+import sys
 import html
 import ipaddress
 import logging
@@ -37,6 +38,7 @@ from tessellate.core import egress
 from tessellate.core.logbuffer import safe_value
 from tessellate.core.security import UnsafeUrl, is_internal_address, public_addresses
 from tessellate.core import webclip
+from tessellate.search import browser_reads
 from tessellate.core.privacy_http import (  # noqa: F401 - the old names stay importable from here
     PRIVACY_HEADERS,
     PinnedAdapter as _PinnedAdapter,
@@ -615,8 +617,9 @@ def _search_duckduckgo(query: str, limit: int) -> list[dict]:
                 "DuckDuckGo served a challenge page (matched %r), not results", hit
             )
             raise WebSearchError(
-                "DuckDuckGo is rate-limiting this app rather than returning "
-                "results, and no SearXNG instance was found on this machine. "
+                "DuckDuckGo answered with a check page instead of results, "
+                "which usually means it is rate-limiting this app, and no "
+                "SearXNG instance was found on this machine. "
                 "Waiting a few minutes usually clears it; running your own "
                 "SearXNG avoids it entirely, and Settings, Web search has a "
                 "one-press install for it."
@@ -860,6 +863,10 @@ def _fetch_page(url: str):  # noqa: ANN202
         # friends fingerprint the TLS handshake itself), which no local
         # reader can pass. Say so, instead of leaving a raw status to explain.
         status = exc.response.status_code if exc.response is not None else 0
+        if status in (403, 429, 503) and browser_reads.enabled():
+            walled = browser_reads.read(url)
+            if walled:
+                return walled
         if status in (403, 429, 503):
             raise WebSearchError(
                 f"{domain_of(url)} refused the reader ({status}): its bot "
@@ -1087,3 +1094,5 @@ def _readable_text(page: str) -> str:
             continue
         kept.append(line)
     return "\n".join(kept).strip()
+
+browser_reads.bind(sys.modules[__name__])

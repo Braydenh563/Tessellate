@@ -358,7 +358,8 @@
     //: Only onto a turn that exists: a card confirmed while the chat was empty (the popup Agent) left `ran.turns` at 0,
     //: and `{ ...undefined, done_act }` went as a turn with no question, so every send was refused (422, "The question
     //: is missing.") until a reload (the owner, 2026-12-06: "hello", "test" all answered that way).
-    if (ran && turns.length && ran.turns === turns.length) turns = [...turns.slice(0, -1), { ...turns.at(-1), done_act: ran.label }];
+    //: What the act made or changed is that turn's frame (`made`, the run's reply), so "tag it home" next is that note (L-chat-944).
+    if (ran && turns.length && ran.turns === turns.length) turns = [...turns.slice(0, -1), { ...turns.at(-1), ...(ran.made ? { frame: ran.made } : {}), done_act: ran.label }];
     if (chatHistoryToSend.heldOffer && turns.length) turns = [...turns.slice(0, -1), { ...turns.at(-1), offer_id: chatHistoryToSend.heldOffer }];
     if (!chatSummary || chatSummary.covered <= 0) {
       return turns.slice(-MAX_CLIENT_HISTORY);
@@ -373,8 +374,9 @@
     ];
   }
 
-  chatHistoryToSend.settle = (card, event, outcome, extra = {}) => {
-    chatHistoryToSend.ran = outcome === "done" ? { label: event.label || event.name || "", turns: chatConv.turns.length } : null;
+  chatHistoryToSend.settle = (card, event, outcome, { made, ...extra } = {}) => {
+    const framed = made && (made.note_ids?.length || made.refs?.length) ? made : null;
+    chatHistoryToSend.ran = outcome === "done" ? { label: event.label || event.name || "", turns: chatConv.turns.length, ...(framed ? { made: framed } : {}) } : null;
     const msg = card.closest(".msg.assistant");
     const send = () => {
       const index = msg.turnIndex ?? [...$("chat-messages").querySelectorAll(".msg.assistant")].indexOf(msg);
@@ -791,6 +793,10 @@
     });
   }
 
+  // Coalesce scroll-to-end into one write per animation frame. It used to run
+  // on every streamed token, forcing a synchronous reflow each time, a big
+  // source of jank on long answers.
+  let chatScrollQueued = false;
   function chatScrollToEnd() {
     if (chatScrollQueued) return;
     chatScrollQueued = true;
@@ -971,7 +977,8 @@
         //: 0 a direct match, 1 one link away, 2 two (`sourcesByFirstMention`).
         tier: linked.has(entry.id) ? (meta.match_info?.[entry.id]?.type === "connected_2hop" ? 2 : 1) : 0,
         label,
-        snippet: board ? "" : preview(rest),
+        //: The sentence the answer cited from this note leads (L-chat-1651), else the note's own next words.
+        snippet: board ? "" : preview((sentences || []).find((g) => g.note_id === entry.id && !Kit.isItemRow(g) && g.sentence)?.sentence || rest),
         //: The note itself rides along, so the card can show its picture and its
         //: attached files rather than only a line of its text. Reported: "the
         //: sources in the chat responses dont render inline md, images or files."
@@ -1133,6 +1140,12 @@
     return mode && mode !== "none" && fromSearch ? ` · ${SEARCH_MODE_LABELS[mode] || mode}` : "";
   }
 
+  //: Category and date under a card's title, as the Matching records card has them (L-chat-1651): [] or one span.
+  function chatSourceMeta(entry) {
+    const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean).join(" · ");
+    return facts ? [Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts })] : [];
+  }
+
   function chatSourcesPanel(input) {
     //: `input.sources` when the caller has already built the list, so the
     //: numbers on these rows are the same numbers the inline citations used.
@@ -1223,7 +1236,7 @@
       title.className = "chat-source-title";
       setLabel(title, `${icons[source.kind] || "ph:note"} ${source.label}`);
       head.append(number, title);
-      card.appendChild(head);
+      card.append(head, ...chatSourceMeta(source.entry));
       //: **A source card is a note preview, and every other note preview in this
       //: app renders.** Reported: *"the sources in the chat responses dont render
       //: inline md, images or files etc."*, the snippet was `textContent`, so a

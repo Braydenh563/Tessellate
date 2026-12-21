@@ -26,8 +26,7 @@
       // `api()` (F5) throws the server's own sentence on a refusal.
       const response = await api(`/documents/${currentDoc.id}/${path}`);
       const disposition = response.headers.get("content-disposition") || "";
-      const match = disposition.match(/filename="([^"]+)"/);
-      await saveFile(match ? match[1] : fallbackName, await response.blob());
+      await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
       const assets = Number(response.headers.get("X-Assets") || 0);
       if (assets > 0) {
         toast(`Saved with ${nounCount(assets, "image")} beside it`);
@@ -70,12 +69,13 @@
   //: first press: no server extra to install, so no 501.
   async function exportDocumentDocx() {
     if (docCodeExportRefused("The Word export")) return;
-    if (!(await lazyScript("/js/documents-word.js"))) return toast("The Word writer could not be loaded.", true, { action: ["Try again", exportDocumentDocx] });
-    return docWordExport();
+    return docExportVia("docx");
   }
 
   //: The same fetch, name and save as the zip and the Word file (audit FE-16:
-  //: this was a second copy of `downloadDocumentExport`).
+  //: this was a second copy of `downloadDocumentExport`). One click, no dialog:
+  //: the print dialog (L-documents-316) can still choose Markdown, but the
+  //: Export submenu's own row is a direct download.
   function exportDocumentMarkdown() {
     return downloadDocumentExport("export.md", "document.md");
   }
@@ -213,9 +213,8 @@
 
   //: The HTML and PDF exports live in documents-export.js, fetched on the first
   //: press of either (audit 1031 DC13).
-  async function exportDocumentHtml() {
-    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentHtml] });
-    return docExportHtmlRun();
+  function exportDocumentHtml() {
+    return docExportVia("html");
   }
 
   //: The deck is the same export cut at its headings, so it is a property of the
@@ -226,9 +225,14 @@
   };
 
   async function exportDocumentPdf() {
-    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentPdf] });
-    await docExportPdfRun();
+    await docExportVia("pdf");
     document.dispatchEvent(new Event("doc-menu-done"));
+  }
+
+  //: The print and export dialog, with the format the row asked for chosen (L-documents-316); its code is fetched on the first press.
+  async function docExportVia(format) {
+    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", () => docExportVia(format)] });
+    return docExportHtmlRun.dialog(format);
   }
 
 
@@ -243,6 +247,11 @@
   async function deleteDocumentWithUndo(doc, ask = false) {
     //: `ask`: the menus' own question first; false means it was declined and nothing was deleted.
     if (ask && !(await confirmDialog(`Delete "${doc.title || "Untitled"}"? You can undo this straight after.`))) return false;
+    //: Words typed inside the autosave pause are saved first, or Undo restores the text from before them (L-documents-273).
+    if (currentDoc?.id === doc.id && docDirty) {
+      clearTimeout(docSaveTimer);
+      await saveDocument({ silent: true });
+    }
     await apiJson(`/documents/${doc.id}`, { method: "DELETE" });
     const title = doc.title || "Untitled";
     const action = pushUndo(
@@ -429,7 +438,7 @@
     //: The write above reads as an edit and starts the autosave; the text is the server's own,
     //: and a save of it after an Undo had changed it again was a false 409 (L-documents-41).
     clearTimeout(docSaveTimer);
-    $("doc-saved").textContent = "Saved";
+    $("doc-saved").textContent = "Saved"; docStampSaved();
     renderDocList();
   }
 
@@ -462,7 +471,7 @@
   }
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docExportName, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
+  Object.assign(window, { docExportName, downloadDocumentExport, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
 
   $("doc-connections").addEventListener("click", () => {
     if (!currentDoc) return;

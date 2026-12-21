@@ -73,6 +73,9 @@ REACHES_THE_NETWORK = {
     # Configured: the two clients above go through this, which is `requests`
     # with a redirect off the configured host and port refused (S6).
     "ai/provider_http.py": "configured",
+    # Configured: a model download asked of the person's own model server (`/api/pull` at the
+    # address they set), through `provider_http` like the two clients; split out of ollama_client.
+    "ai/ollama_pull.py": "configured",
     "ai/captions.py": "configured",
     "api/routes_bench.py": "configured",  # this server over 127.0.0.1 only (the live budgets)  # TESSELLATE_CAPTIONS_URL, refused unless loopback
     # Configured: the captions helper the app starts itself (INBOX 1777): a

@@ -304,6 +304,8 @@ def vision_ocr_and_store(upload_id: int, image_path: Path, force: bool = False) 
     taskhistory = importlib.import_module("tessellate.core.taskhistory")
     from tessellate.core.database import MediaUpload
 
+    sealed_files = importlib.import_module("tessellate.core.sealed_files")
+    vault = importlib.import_module("tessellate.core.vault")
     with deps.get_db().session() as session:
         upload = session.get(MediaUpload, upload_id)
         if upload is None:
@@ -311,6 +313,8 @@ def vision_ocr_and_store(upload_id: int, image_path: Path, force: bool = False) 
         if upload.vision_ocr_text is not None and not force:
             #: "" is a finished read that found no text, not an unread file.
             return upload.vision_ocr_text
+        if sealed_files.private_picture(session, upload, image_path):
+            return _left_sealed(upload.original_name)  # no model on a private picture
         original, before = upload.original_name, upload.vision_ocr_text
     model = deps.get_model_manager().resolve_vision_model(deps.get_ollama())
     if not model:
@@ -329,6 +333,8 @@ def vision_ocr_and_store(upload_id: int, image_path: Path, force: bool = False) 
             #: Typed by hand (or read again) while this read ran: that text
             #: stands, a late read never overwrites it (sm-1111 row 9).
             return upload.vision_ocr_text
+        if vault.key() is None and sealed_files.private_picture(session, upload, image_path):
+            return _left_sealed(original)  # flagged while the model ran: dropped, not failed
         if text is None:
             # The attempt itself failed (unreachable backend, request
             # error): the genuine failure case, distinct from "asked the
@@ -396,8 +402,8 @@ def pdf_vision_ocr_and_store(upload_id: int, pdf_path: Path, force: bool = False
         logger.debug("no text layer read from %s, trying the model", pdf_path, exc_info=True)
 
     reader = pdf_reader_or_none()
-    if reader is None:
-        return None  # no model, no rasteriser, or the backend is down
+    if not _may_read(upload_id, pdf_path, reader):
+        return None  # no model, no rasteriser, the backend is down, or a private file (T10)
     started = time.monotonic()
     try:
         text = (reader(pdf_path) or "").strip()
@@ -414,7 +420,7 @@ def pdf_vision_ocr_and_store(upload_id: int, pdf_path: Path, force: bool = False
     jobs.check_stop()  # Stop pressed while the pages were read: nothing is stored
 
     model = deps.get_model_manager().resolve_ocr_model(deps.get_ollama()) or ""
-    stored, standing = _store_pdf_read(upload_id, before, text, model)
+    stored, standing = _store_pdf_read(upload_id, before, text, model, pdf_path)
     if not stored:
         return standing
     taskhistory.record(
@@ -428,7 +434,7 @@ def pdf_vision_ocr_and_store(upload_id: int, pdf_path: Path, force: bool = False
     return text or None
 
 
-def _store_pdf_read(upload_id: int, before: str | None, text: str, model: str) -> tuple[bool, str | None]:
+def _store_pdf_read(upload_id: int, before: str | None, text: str, model: str, path: Path) -> tuple[bool, str | None]:
     """`(stored, the text that stands)`: nothing is written to a row deleted, or
     written by hand or by another read, while this read ran (sm-1111 row 9)."""
     deps = importlib.import_module("tessellate.core.deps")
@@ -440,12 +446,40 @@ def _store_pdf_read(upload_id: int, before: str | None, text: str, model: str) -
             return False, None
         if upload.vision_ocr_text != before:
             return False, upload.vision_ocr_text or None
+        sealed_files = importlib.import_module("tessellate.core.sealed_files")
+        if importlib.import_module("tessellate.core.vault").key() is None and sealed_files.private_picture(session, upload, path):
+            _left_sealed(upload.original_name)  # flagged while the pages were read: dropped, not failed
+            return False, None
         #: "" (not NULL) records a scan the model read and found blank, so
         #: filing the note again does not read it again (INBOX 1484).
         upload.vision_ocr_text = text
         upload.vision_ocr_model = model if text else None
         session.commit()
     return True, text or None
+
+
+def _may_read(upload_id: int, path: Path, reader) -> bool:  # noqa: ANN001
+    """Whether a model may be run on this file: there is a reader, and the file
+    is not a private note's (T10; recorded as skipped when it is)."""
+    if reader is None:
+        return False
+    deps = importlib.import_module("tessellate.core.deps")
+    from tessellate.core.database import MediaUpload
+
+    with deps.get_db().session() as session:
+        upload = session.get(MediaUpload, upload_id)
+        if upload is None or not importlib.import_module("tessellate.core.sealed_files").private_picture(session, upload, path):
+            return True
+        _left_sealed(upload.original_name)
+    return False
+
+
+def _left_sealed(original: str) -> None:
+    """A private file is not read by the AI (T10): recorded as skipped (a
+    `cancelled` entry with its reason), never as a failed run."""
+    importlib.import_module("tessellate.core.taskhistory").record(
+        "vision_ocr", f"Reading text from {original}", "cancelled", detail="skipped: a private note holds this file"
+    )
 
 
 def pdf_vision_ocr_in_background(upload_id: int, pdf_path: Path) -> None:

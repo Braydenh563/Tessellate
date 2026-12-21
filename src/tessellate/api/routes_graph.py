@@ -185,7 +185,7 @@ def _label(entry: Entry, length: int = 40) -> str:
     #: (`service.connection_label`, audit 1031): its words show in its own row and editor only (L-general-464).
     if entry.is_private:
         return SEALED_LABEL
-    return _preview(manager_text.readable_content(entry), length)
+    return manager_text.display_title(manager_text.readable_content(entry), length)
 
 
 def _words(entry: Entry) -> int:
@@ -235,48 +235,11 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int]]:
 deps.register_cache_reset(reset_graph_cache)
 
 
-_HEADING_MD = re.compile(r"^\s{0,3}#{1,6}\s+", re.M)
-# A callout's own opening line, `> [!tip] Remember`, is a blockquote marker
-# plus the `[!kind]` tag (editor.js's mdCalloutElement parses the same shape).
-# Left unstripped, a note that opens with a callout showed as a graph node
-# label reading literally "Review > [!tip] Remem…", reported directly, and
-# the fix is the callout equivalent of what _HEADING_MD already does for `#`.
-_CALLOUT_MD = re.compile(r"^\s{0,3}>\s*\[!\w+\]\s*", re.M)
-_WIKI_LINK = re.compile(r"\[\[([^\[\]]{1,120})\]\]")
-
-
 def _preview(text: str, length: int = 40) -> str:
-    """One line of a note as plain words, markers stripped, not rendered.
-
-    Mirrors the frontend's notePreviewText: these labels are clipped to ~40
-    characters, and a clip that lands mid-`**` shows scaffolding
-    ("**Seraphine…") instead of the note. Inline marker stripping is
-    `manager.strip_inline_markdown`, heading/wiki-link handling stays here
-    since those are specific to what a graph label is for.
-
-    The first line with words in it (INBOX 446 (5)): every line used to be
-    joined, so "# Tomato soup" over a paragraph was labelled "Tomato soup A
-    few lin…", its title run into its body, while a longer title happened
-    to clip before the body and read correctly. A line that strips to
-    nothing (a picture, a bare rule) is passed over for the next one.
-    """
-    from tessellate.entry.properties import strip as strip_properties
-
-    #: KG4: a note's properties block is never its label.
-    for line in manager_text.strip_bidi(strip_properties(text)).splitlines():
-        words = _preview_line(line)
-        if words:
-            return words if len(words) <= length else words[: length - 1] + "…"
-    return ""
-
-
-def _preview_line(line: str) -> str:
-    """One line as plain words: the marker stripping `_preview` applies."""
-    line = _HEADING_MD.sub("", line)
-    line = _CALLOUT_MD.sub("", line)
-    line = _WIKI_LINK.sub(lambda m: manager_text.wiki_shown(m.group(1)), line)
-    line = manager_text.strip_inline_markdown(line)
-    return " ".join(line.split())
+    """A node's one line of a note as plain words (`manager_text.display_title`, the one title every surface
+    reads): the first line with words in it, markers stripped, never rendered. A clip that landed mid-`**`
+    showed scaffolding ("**Seraphine…") instead of the note, and a properties block is never the label."""
+    return manager_text.display_title(text, length)
 
 
 def _similarity_edges(
@@ -766,6 +729,7 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
     feed(categories_repo.id_names(session))
     feed(relations_repo.columns(session, ordered=True))
     feed(graph_layers.fingerprint_attachments(session))
+    feed(graph_layers.fingerprint_references(session))
     feed(graph_layers.fingerprint_map_objects(session))
     digest.update(repr(sorted(relation_types.kinds(session).items())).encode())
     config = deps.get_config()
@@ -882,7 +846,7 @@ def _note_nodes(session: Session, entries: list, node_ids: set[int]) -> list[dic
     #: Each note's label and word count, read once per version (`_note_texts`).
     labels = _note_texts(entries)
     type_of = graph_layers.note_types_of(session, node_ids)
-    return [
+    nodes = [
         {
             "id": e.id,
             "kind": "note",
@@ -942,6 +906,12 @@ def _note_nodes(session: Session, entries: list, node_ids: set[int]) -> list[dic
         }
         for e in entries
     ]
+    #: A note with a saved link attached (its References) says so; the key is left out when false (L-graph-127).
+    with_refs = graph_layers.referenced_note_ids(session)
+    for node in nodes:
+        if node["id"] in with_refs:
+            node["has_refs"] = True
+    return nodes
 
 
 def _link_edges(session: Session, node_ids: set[int], taken: set[frozenset[int]]) -> list[dict]:

@@ -24,6 +24,7 @@ from tessellate.core.database import (
     Conversation,
     Document,
     DocumentAiEdit,
+    DocumentAskTurn,
     DocumentRevision,
     Entry,
     Reminder,
@@ -32,12 +33,11 @@ from tessellate.core.database import (
     MediaUpload,
     Attachment,
     Space,
-    WhiteboardObject,
-    WhiteboardSketch,
     seal_row,
     unseal_row,
 )
 from tessellate.core.database_models_more import AuditLog
+from tessellate.entry import private_board
 
 #: The note's Private switch, locked on inside a private space.
 MOVE_OUT_TO_SHARE = "Move it out of this space to share it."
@@ -88,19 +88,6 @@ def _key() -> bytes:
     return key
 
 
-def _board_items(session: Session, board_id: int) -> list:
-    rows: list = list(session.scalars(select(WhiteboardSketch).where(WhiteboardSketch.board_id == board_id)))
-    rows += list(session.scalars(select(WhiteboardObject).where(WhiteboardObject.board_id == board_id)))
-    return rows
-
-
-def _forget_thumb(board_id: int) -> None:
-    """A board's cached picture is the board in the clear."""
-    from tessellate.core import board_thumbs
-
-    board_thumbs.forget(board_thumbs.data_dir_source(), [board_id])
-
-
 def starts_private(ask: bool | None = None) -> bool:
     """INBOX 1695: a new note is sealed from its first write, by its own ask,
     else by Settings' "New notes start private". A locked vault refuses rather
@@ -134,41 +121,8 @@ def seal_entry(session: Session, entry: Entry) -> bool:
         sealed = True
     _seal_files(_entry_files(session, entry), True)
     if entry.is_board:
-        session.flush()
-        for item in _board_items(session, entry.id):
-            seal_row(item, every_column=True)
-        _seal_board_log(session, entry.id, key=_key())
-        _forget_thumb(entry.id)
+        private_board.seal_board_items(session, entry, _key(), hide_log=True)
     return sealed
-
-
-def _seal_board_log(session: Session, board_id: int, *, key: bytes) -> None:
-    """The board's items' logged states carry their text: sealed with it, and
-    its own lines stop naming it."""
-    from tessellate.core import crypto
-
-    session.execute(
-        update(AuditLog)
-        .where(AuditLog.entity_type == "board", AuditLog.entity_id == board_id)
-        .values(detail="a private board", payload=None)
-    )
-    rows = session.scalars(
-        select(AuditLog).where(
-            AuditLog.entity_type.in_(("whiteboard_sketch", "whiteboard_object")), AuditLog.payload.is_not(None)
-        )
-    )
-    for row in rows:
-        payload = row.payload if isinstance(row.payload, dict) else None
-        if not payload:
-            continue
-        changed = {}
-        for side in ("before", "after"):
-            state = payload.get(side)
-            if isinstance(state, dict) and state.get("board_id") == board_id and isinstance(state.get("data"), str):
-                if not crypto.is_encrypted(state["data"]):
-                    changed[side] = {**state, "data": crypto.encrypt(key, state["data"])}
-        if changed:
-            row.payload = {**payload, **changed}
 
 
 def unseal_entry(session: Session, entry: Entry) -> bool:
@@ -181,16 +135,13 @@ def unseal_entry(session: Session, entry: Entry) -> bool:
         raise VaultLocked("unlock the private spaces first")
     entry.sealed_by_space = False
     _seal_files(_entry_files(session, entry), False)
-    if entry.is_board:
-        session.flush()
-        for item in _board_items(session, entry.id):
-            unseal_row(item)
     return True
 
 
 def _document_history(session: Session, document_id: int) -> list:
     rows: list = list(session.scalars(select(DocumentRevision).where(DocumentRevision.document_id == document_id)))
     rows += list(session.scalars(select(DocumentAiEdit).where(DocumentAiEdit.document_id == document_id)))
+    rows += list(session.scalars(select(DocumentAskTurn).where(DocumentAskTurn.document_id == document_id)))
     return rows
 
 
@@ -266,13 +217,17 @@ def file_of(row: object):  # noqa: ANN201  # Path | None
 def _seal_files(rows: list, sealed: bool) -> int:
     """L-world-class-52: the bytes go with the row, sealed or written back plain."""
     from tessellate.core import sealed_files
+    from tessellate.entry import private_files
 
     _key()
     count = 0
-    for row in rows:
-        path = file_of(row)
-        if path is not None:
-            count += int(sealed_files.seal(path) if sealed else sealed_files.unseal(path))
+    # L-general-792: the sweep and the request path write a file's seal under
+    # this lock; a space's own seal is a writer too.
+    with private_files._settling:
+        for row in rows:
+            path = file_of(row)
+            if path is not None:
+                count += int(sealed_files.seal(path) if sealed else sealed_files.unseal(path))
     return count
 
 
@@ -353,22 +308,46 @@ def seal_space_members(session: Session, space_id: str) -> int:
     return count
 
 
+def _not_privately_noted(session: Session, rows: list) -> list:
+    """`rows` less the files of notes private in their own right (private and
+    not by the space), which stay sealed with their note (L-general-643)."""
+    from tessellate.core.database import impersonate_workspace
+
+    def own(row) -> bool:  # noqa: ANN001
+        if isinstance(row, MediaUpload):
+            return bool(row.in_private_note)  # a picture a private note still embeds (L-general-784)
+        if not isinstance(row, Attachment) or row.entry_id is None:
+            return False
+        with impersonate_workspace(session, ""):
+            note = session.get(Entry, row.entry_id)
+        return note is not None and bool(note.is_private) and not note.sealed_by_space
+
+    return [row for row in rows if not own(row)]
+
+
 def unseal_space_members(session: Session, space_id: str) -> int:
     """"Make them ordinary": everything the space sealed, nothing else."""
+    from tessellate.entry import private_files
+
     entries, documents = _members(session, space_id)
     count = sum(int(unseal_entry(session, entry)) for entry in entries)
-    owned = _owned_rows(session, space_id)
+    owned = _not_privately_noted(session, _owned_rows(session, space_id))
     for row in owned:
         unseal_row(row)
     _seal_files(owned, False)
+    private_files.read_after_commit(session, owned)
     return count + sum(int(unseal_document(session, document)) for document in documents)
 
 
 def unseal_space_files(session: Session, space_id: str) -> int:
     """The files of a private space's own rows written back plain, and nothing
     else: its rows move out to an ordinary space that has no key to read them
-    with (L-world-class-670)."""
-    return _seal_files(_owned_rows(session, space_id), False)
+    with (L-world-class-670). Its pictures are read once it commits (L-general-805)."""
+    from tessellate.entry import private_files
+
+    owned = _not_privately_noted(session, _owned_rows(session, space_id))
+    private_files.read_after_commit(session, owned)
+    return _seal_files(owned, False)
 
 
 def forget_sealed_by_space(session: Session, space_id: str) -> tuple[list[int], list[int]]:

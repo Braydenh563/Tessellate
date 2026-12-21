@@ -150,8 +150,14 @@ _OPENINGS = (
     #: The four chat controls the audit found led by another topic's sentence (L-chat-560): each names the topic and its own line.
     (re.compile(r"\bwhat\b.{0,12}\bevidence\b", re.I), "why-this-answer", r"Under an answer"),
     (re.compile(r"\bregenerat\w*\b|\brun (?:an answer )?again\b", re.I), "chat-controls", r"Each message"),
-    (re.compile(r"\bwhat(?:'s| is) ask\b(?! (?:a|an|the|for|about|my|me)\b)", re.I), "ask-chat", r'"Ask your notebook"'),
+    (re.compile(r"\bwhat(?:'s| is) ask\b(?! (?:a|an|the|for|about|my|me)\b)", re.I), "ask-chat", r'"Ask your notes"'),
     (re.compile(r"\bwhat(?:'s| is)\b.{0,6}\bagent mode\b", re.I), "ask-chat", r"Agent mode"),
+    #: Audit A42 (L-chat-806): five questions led by a topic's first sentence, which answered another one.
+    (re.compile(r"\b(?:change|switch|pick|choose|set)\b.{0,15}\bpersona\b", re.I), "personas", r"Pick one"),
+    (re.compile(r"\bthinking words\b", re.I), "personas", r"Each persona also has thinking words"),
+    (re.compile(r"\b(?:leaves?|leaving|leave|sent|sends?)\b.{0,12}\b(?:my|this|the) (?:computer|machine|device)\b", re.I), "privacy", r"The app binds"),
+    (re.compile(r"\bwhat happens\b.{0,15}\b(?:no|without a|without any) (?:model|ai)\b", re.I), "troubleshooting", r"Everything except"),
+    (re.compile(r"\b(?:can|does|do|will)\b.{0,12}\b(?:read|see|access|know)\b.{0,12}\b(?:my|the|all my) (?:notes|notebook)\b", re.I), "ask-chat", r'"Ask your notebook"'),
 )
 _OFF = re.compile(r"\b(?:turn|switch|shut|get rid of|disable|hide|stop)\b.{0,10}\boff\b|\b(?:turn off|switch off|disable|hide|get rid of)\b", re.I)
 _OFF_SENTENCE = re.compile(r"\bOff\b|\bturn(?:ed)? off\b")
@@ -343,11 +349,22 @@ def state_line(topic_id: str, preference) -> str:  # noqa: ANN001
     return f"{name} is {'on' if preference(key, default) else 'off'} now."
 
 
-def related_titles(topics: list[dict], shown: str, title_of) -> list[str]:  # noqa: ANN001
+def related_titles(topics: list[dict], shown: str, title_of, question: str = "") -> list[str]:  # noqa: ANN001
     """The other topics' titles, none the topic just given nor one already
-    said in the answer (G5 h: "Related: Set a reminder" under that answer)."""
+    said in the answer (G5 h: "Related: Set a reminder" under that answer).
+    With the question, only a topic one of whose keywords is a whole word or
+    phrase of it (L-chat-780: "what is a persona" matched People and things
+    through "person", and the link had nothing to do with the asking)."""
     first, said = title_of(topics[0]), shown.lower()
-    return [t for t in (title_of(topic) for topic in topics[1:]) if t != first and t.lower() not in said]
+    asked = f" {re.sub(r'[^a-z0-9]+', ' ', question.lower())} " if question else ""
+
+    def shares(topic: dict) -> bool:
+        if not asked:
+            return True
+        words = [*topic.get("keywords", ()), title_of(topic)]
+        return any(f" {re.sub(r'[^a-z0-9]+', ' ', str(w).lower()).strip()} " in asked for w in words if str(w).strip())
+
+    return [t for t, topic in ((title_of(topic), topic) for topic in topics[1:]) if t != first and t.lower() not in said and shares(topic)]
 
 
 # --- the topic's opening line, and where a place goes (L-chat-41) -----------

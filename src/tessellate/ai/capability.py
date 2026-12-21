@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import persona_voices
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 
@@ -35,6 +36,8 @@ _OVERVIEW = lazy_compile(
     r"|^what (?:are )?(?:your|atlas'?s?) (?:abilities|capabilities|features|skills|powers|tools)$"
     r"|^(?:what can i (?:ask|say|do)(?: (?:you|here|in (?:this|the) app|on (?:this|the) app))?)$"
     r"|^how can you help(?: me)?$|^what do you do$"
+    #: What it cannot do is the same tour, never the newest notes (L-chat-740).
+    r"|^what (?:can't|cannot|can not|couldn't|don't) (?:you|u|atlas) do(?: (?:here|for me))?$"
     #: "what can you do without a model", "are you a model": about Atlas, never the notes' "service models" (L-chat-480).
     r"|^what (?:can|could) (?:you|u) do (?:without|with no|offline)(?: (?:a|an|the|any))? ?(?:model|ai|llm|internet|wifi|connection)?$"
     r"|^(?:are|r) (?:you|u) (?:a |an )?(?:model|ai|llm|bot|robot|chatbot|language model|real person|human|person)$",
@@ -138,17 +141,18 @@ _LONG = lazy_compile(
     r"\b(?:everything|all (?:of )?(?:it|your|the)|in detail|detailed|full|complete|list|every|properly|fully|explain)\b", re.I
 )
 
+#: No opening names a speaker: the voice that says it is the active persona's (L-chat-769, 790), so none says "Atlas here" under Coach.
 _OPENING = {
     "natural": (
-        "I'm Atlas. I work without a model: I answer from your notes, do sums, times and dates, and act on the app for you.",
-        "I'm Atlas, the one that comes with Tessellate. On my own I read your notes, work things out and do small jobs.",
-        "Atlas here. Without a model I can still answer from your notes, do the maths and dates, and run the app for you.",
-        "I'm Atlas. With no model connected I still cover your notes, quick sums and dates, and jobs in the app.",
+        "I work without a model: I answer from your notes, do sums, times and dates, and act on the app for you.",
+        "On my own I read your notes, work things out and do small jobs in the app.",
+        "Without a model I can still answer from your notes, do the maths and dates, and run the app for you.",
+        "With no model connected I still cover your notes, quick sums and dates, and jobs in the app.",
     ),
     "professional": (
-        "I am Atlas. Without a model I answer from your notes, calculate times and dates, and carry out tasks in the app.",
-        "I am Atlas. On my own I search your notes, perform calculations and act on the app on request.",
-        "This is Atlas. It answers from your notes, works out sums and dates, and performs small tasks in the app.",
+        "Without a model I answer from your notes, calculate times and dates, and carry out tasks in the app.",
+        "On my own I search your notes, perform calculations and act on the app on request.",
+        "I answer from your notes, work out sums and dates, and perform small tasks in the app.",
     ),
 }
 _GROUPS = (
@@ -193,9 +197,9 @@ _MODEL = {
         "Connect a model in Settings, Models and I add writing and translating.",
     ),
     True: (
-        "Atlas, the model you connected, can also write and translate.",
-        "A model is connected, so Atlas can write and translate as well.",
-        "With your model running, Atlas can also write drafts and translate.",
+        "With the model you connected I can also write and translate.",
+        "A model is connected, so I can write and translate as well.",
+        "With your model running I can also write drafts and translate.",
     ),
 }
 _TRY = (
@@ -208,20 +212,24 @@ _TRY = (
 
 
 def overview(
-    question: str = "", *, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = ""  # noqa: ANN001
+    question: str = "", *, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = "", speaker: str = ""  # noqa: ANN001
 ) -> str:
     """The composed rundown of what the assistant can do: shorter for "briefly",
-    longer for "everything", the same words never twice in a row."""
+    longer for "everything", the same words never twice in a row. `speaker` is
+    who says it: the chat's default voice is Atlas (L-chat-862, the owner's "the
+    Atlas voice stays"), so the chat names it; a persona's reply and the text a
+    model is handed name no one (L-chat-769, 790), which is the default here."""
     from tessellate.ai import phrasing
 
     pick = lambda key, options: phrasing.choose(options, f"capability:{key}", recent, seed)  # noqa: E731
     professional = voice == "professional"
     model = pick("model", _MODEL[model_running])
     asked = question or ""
+    named = f"I'm {speaker}. " if speaker else ""
     if _SHORT.search(asked):
-        return " ".join([pick("short", _SHORT_LINE), model])
+        return named + " ".join([pick("short", _SHORT_LINE), model])
     count = 6 if _LONG.search(asked) else 3
-    lines = [pick("open", _OPENING["professional" if professional else "natural"])]
+    lines = [named + pick("open", _OPENING["professional" if professional else "natural"])]
     for label, options in _GROUPS[:count]:
         lines.append(f"**{label}:** {pick(label, options)}")
     lines.append(model)
@@ -252,7 +260,10 @@ _SELF_FORMS = lazy_compile(
     r"|^what (?:can|could|do) (?:you|u) do (?:that(?:'s| is) )?" + _PRAISE + r"+$"
     r"|^what (?:are|r) (?:the|your|atlas'?s?) " + _PRAISE + r"*(?:features|abilities|capabilities|skills|tricks|functions|options)$"
     r"|^(?:do|have) (?:you|u) (?:have |got )?(?:any |some )?" + _PRAISE + r"*(?:features|abilities|capabilities|skills|tricks|functions|options)$"
-    r"|^what (?:are|r) (?:you|u) (?:good|useful|there) for$",
+    r"|^what (?:are|r) (?:you|u) (?:good|useful|there) for$"
+    #: "list your abilities", "what can the coach do": the persona is the one asked (L-chat-802).
+    r"|^(?:list|show|name|give|tell)(?: me)? (?:all )?(?:of )?(?:your|the) " + _PRAISE + r"*(?:features|abilities|capabilities|skills|tricks|functions|options)$"
+    rf"|^what (?:can|could|does) (?:the |this |my )?(?:atlas|assistant|bot|app|ai|persona|{'|'.join(persona_voices.NAMES)}) (?:do|offer)(?: for me| here)?$",
     re.I,
 )
 
@@ -322,7 +333,7 @@ def privacy_line(question: str) -> str | None:
 
 
 def answer(
-    question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = ""  # noqa: ANN001
+    question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = "", speaker: str = ""  # noqa: ANN001
 ) -> str:
     """The capability line for `question`: whether, how, and the switch.
     `prefs` are the saved preferences (the switches' state)."""
@@ -332,7 +343,7 @@ def answer(
     if _PRIVACY.match(text):
         found = [c for c in CAPABILITIES if c.key == "privacy"]
     if not found:
-        return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed, subject=subject)
+        return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed, subject=subject, speaker=speaker)
     c = found[0]
     if c.key == "privacy":
         return _private(c, text)

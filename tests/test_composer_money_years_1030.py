@@ -11,6 +11,7 @@ from datetime import datetime
 import pytest
 
 from tessellate.ai import composer_money
+from tessellate.ai import composer_money_scan
 from tessellate.entry import manager
 from tests._clock import pin_clock
 
@@ -161,11 +162,11 @@ def test_the_money_scan_reads_past_the_first_page_of_notes():
 def test_the_money_scan_keeps_the_newest_few_hundred_hits():
     notes = [_Note(f"Paid ${i} for the lamp.") for i in range(900)]
     found = composer_money.recorded_notes(_page(notes))
-    assert len(found) == composer_money.SCAN_HITS and found[0].content == "Paid $0 for the lamp."
+    assert len(found) == composer_money_scan.SCAN_HITS and found[0].content == "Paid $0 for the lamp."
 
 
 def test_the_route_scans_past_the_page_it_reads(ask, monkeypatch):
-    monkeypatch.setattr(composer_money, "SCAN_PAGE", 3)
+    monkeypatch.setattr(composer_money_scan, "SCAN_PAGE", 3)
     old = [("Old lamp", "2026-01-02", "Paid $100 for the lamp.")]
     fillers = [(f"Filler {i}", f"2026-10-{10 + i}", "Nothing to see here.") for i in range(8)]
     said = ask("How much have I spent?", old + fillers)

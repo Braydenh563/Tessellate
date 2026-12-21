@@ -35,10 +35,10 @@ from starlette.routing import BaseRoute, Match, NoMatchFound, get_route_path
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 
 from tessellate import __version__
-from tessellate.ai import autonomous, embeddings
+from tessellate.ai import autonomous, briefing, embeddings
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
-from tessellate.api import asset_strip, paging, routes_auth, routes_diag, routes_update
+from tessellate.api import asset_strip, paging, routes_auth, routes_diag, routes_update, vault_scope
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
@@ -269,6 +269,12 @@ class _UnversionedStatic(StaticFiles):
         return await super().get_response(path, scope)
 
 
+def _tags_of(scope) -> set[str]:  # noqa: ANN001
+    """The entity tags a request's `If-None-Match` lists (weak marks dropped)."""
+    raw = Headers(scope=scope).get("if-none-match", "")
+    return {part.strip().removeprefix("W/") for part in raw.split(",") if part.strip()}
+
+
 class RevalidatedStatic(StaticFiles):
     """The frontend, served so a cache can never hand back yesterday's build.
 
@@ -345,9 +351,14 @@ class RevalidatedStatic(StaticFiles):
             #: lock card shows "Install the certificate" by CSS alone.
             if not netbind.arrived_on_loopback(scope.get("server")):
                 body = body.replace(b"<html ", b'<html data-lan="1" ', 1)
-            response = HTMLResponse(content=body)
-            response.headers["Cache-Control"] = "no-cache"
-            return response
+            #: A validator of the page as served (L-general-674): a hash of this very body, so the stamps and the
+            #: LAN marker are in it and an edited asset can never be confirmed stale. The bypass above stays: the
+            #: tag is computed here from the real body, never from the file's own constant etag.
+            tag = '"' + hashlib.sha256(body).hexdigest()[:32] + '"'
+            headers = {"Cache-Control": "no-cache", "ETag": tag}
+            if tag in _tags_of(scope):
+                return Response(status_code=304, headers=headers)
+            return HTMLResponse(content=body, headers=headers)
         if path in STAMPED_PAGES and scope["method"] in ("GET", "HEAD"):
             response = HTMLResponse(content=await run_in_threadpool(served_offline_html, path))
             response.headers["Cache-Control"] = "no-cache"
@@ -955,6 +966,7 @@ def _start_services() -> Path:
     startup_status.set_phase("Starting local services…")
     _start_searxng_if_asked()
     _start_autonomous_loop()
+    briefing.configure(deps.get_config())  # the scheduled briefing's check, only when it is on (L-general-749)
     startup_status.set_phase("Warming up search…")
     # The session factory is handed in so embeddings never has to import the
     # dependency container that imports it.
@@ -981,6 +993,7 @@ def _start_services() -> Path:
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
+    afterunlock.defer("tidy-warmup", _warm_tidy_at_launch)
     # The filing model's warm-up and the retry of stand-ins are *not* started
     # here: `create_app` runs for every test app too, and a model call at
     # construction was an extra round on every fake model in the suite. The
@@ -1003,11 +1016,34 @@ def _has_password() -> bool:
         return False
 
 
+def _warm_extras_footprints() -> None:
+    """Read the installed extras' sizes on a thread at launch, so the first Settings open finds them
+    cached (L-general-566)."""
+    from tessellate.core import extras
+
+    jobs.thread("extras-footprints", extras.warm_footprints)
+
+
+def _warm_tidy_at_launch() -> None:
+    """The Notes badge's first `GET /tidy`, paid after the boot reads settle
+    rather than queued behind them (L-general-1112)."""
+    from tessellate.core import power
+
+    if power.allowed("warmup"):
+        from tessellate.api import routes_tidy
+
+        routes_tidy.warm_summary()
+
+
 def _warm_search_at_launch() -> None:
     """The search model's load (the session factory is handed in so
     embeddings never has to import the dependency container) and the speller's
     lists and the UK/US pairs (INBOX 895), about a second built once on the
     job pool, so the first question does not wait for them."""
+    from tessellate.core import power
+
+    if not power.allowed("warmup"):
+        return
     embeddings.start_warmup(deps.get_embeddings(), deps.get_db().session)
     from tessellate.ai import spelling
 
@@ -1092,7 +1128,7 @@ MIDDLEWARE: tuple[Layer, ...] = (
         "Innermost, so it sees real Content-Length headers and its minimum_size works (above).",
     ),
     Layer(security.OriginCheckMiddleware, dict, "Refuses a cross-origin request before anything reads it."),
-    Layer(routes_auth.VaultScope, dict, "Who is asking, for the vault's per-session grants."),
+    Layer(vault_scope.VaultScope, dict, "Who is asking, for the vault's per-session grants."),
     Layer(security.HostCheckMiddleware, dict, "LAN mode's rebinding guard: a no-op on loopback (core/netbind.py)."),
     Layer(SpaceGuard, dict, "Refuses a request whose workspace header names no space (422, audit 1031 BK3)."),
     Layer(RequestPulse, dict, "Counts requests in flight, which a restore waits on."),
@@ -1497,6 +1533,8 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
         from tessellate.api import routes_models
 
         routes_models.prewarm_installed()
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            _warm_extras_footprints()
         _warm_routes(_app)
         if not os.environ.get("PYTEST_CURRENT_TEST"):
             from tessellate.api import routes_websearch

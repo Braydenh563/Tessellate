@@ -209,14 +209,6 @@ const EMBLEM_SLOTS = [
   ["about-emblem", 96, true],
 ];
 
-//: The About page's emblem is in its own pane (L675), built on first open and parked on close, which
-//: releases its art: drawn at each open of About (`OPEN_REFRESH`) when the holder has none. On the
-//: "settings" surface it ran before the pane existed, so About showed no logo (the owner, 2026-12-07).
-function drawAboutEmblem() {
-  const holder = document.getElementById("about-emblem");
-  if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 96, true);
-}
-
 function renderBrandLogo() {
   //: Until the page has loaded the calls become one, after it: drawing needs
   //: to know which slots have a box, which lays the whole page out in the
@@ -1082,7 +1074,7 @@ function dockChatAttachments(toStrip) {
   const movers = [composer.querySelector(":scope > .note-picker"), composer.querySelector(":scope > #attach-image")]
     .filter(Boolean);
   const parked = [...strip.querySelectorAll(":scope > [data-composer-home]")];
-  //: The placeholder gives too: "Ask your notebook anything..." wraps to two
+  //: The placeholder gives too: "Ask your notes anything..." wraps to two
   //: lines in the 182px the box has beside its two buttons, and autogrow
   //: sizes the box to its placeholder (measured: 59px tall, empty). Five
   //: words become two on the phone and come back with the width.
@@ -1259,7 +1251,7 @@ function sheetOverOpener(overlay, returnFocus) {
 function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null, headless = false }) {
   const overlay = document.createElement("div");
   overlay.className = `modal-overlay sheet-overlay${variant ? ` sheet-${variant}` : ""}`;
-  overlay.dataset.sheet = name || "";
+  overlay.dataset.sheet = name || ""; if (name && !document.getElementById(`sheet-${name}`)) overlay.id = `sheet-${name}`; // the opener's aria-controls (L-general-655)
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-label", label);
   //: **Modeless above 600** (`modal: false`, the Guide; guideia): no scrim,
@@ -1431,14 +1423,14 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
       if (!card.hasAttribute("tabindex")) card.tabIndex = -1;
       for (const target of [
         field,
-        card.querySelector('.sheet-row[aria-current="true"]'),
-        card.querySelector(".sheet-row"),
+        card.querySelector('.sheet-row[aria-current="true"]'), card.querySelector(".sheet-row"), card.querySelector('[role="treeitem"][tabindex="0"]'), // a tree's roving stop (L-chat-1654)
+        //: An action menu in a sheet lands on its chosen row, else its first: not the header's Close (L-chat-787).
+        card.querySelector('.menu-item[aria-checked="true"]'), card.querySelector(".menu-item"),
         card.querySelector("button, [href]"),
         card,
       ]) {
-        if (!target) continue;
-        target.focus?.();
-        if (document.activeElement === target) break;
+        target?.focus?.();
+        if (target && document.activeElement === target) break;
       }
     }
     //: Again once focus has settled the card (a movable panel adopts it and it
@@ -1706,7 +1698,7 @@ function initPrimaryFab() {
   const query = window.matchMedia(PHONE_FAB);
   floatPrimaryActions(query.matches);
   query.addEventListener("change", (event) => floatPrimaryActions(event.matches));
-  for (const name of ["notes", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
+  for (const name of ["notes", "notesTasks", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
 }
 
 initPrimaryFab();

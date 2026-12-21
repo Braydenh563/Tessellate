@@ -86,7 +86,7 @@ def test_each_half_is_named_and_says_what_it_does() -> None:
     assert take["label"] == "ph:plus study" and take["name"] == "Add tag study"
     assert take["title"] == "Add tag study. It mentions “assignment”."
     assert dismiss["label"] == "ph:x" and dismiss["name"] == "Dismiss tag study"
-    assert dismiss["title"] == "Dismiss: stop suggesting #study for this note"
+    assert dismiss["title"] == "Stop suggesting #study"
     for text in (take["name"], dismiss["name"], dismiss["title"]):
         assert chr(0x2014) not in text and "!" not in text and text[0].isupper()
 

@@ -42,7 +42,7 @@ def test_the_page_style_follows_the_choice_until_the_person_picks_one() -> None:
 
 
 def test_the_choice_is_asked_at_first_run_and_kept_in_settings() -> None:
-    assert 'key: "writing_style"' in _text("frontend", "js", "onboarding.js")
+    # L-chat-956: no longer asked on the welcome (one slide); the Settings row is where it is set.
     assert 'id="pref-writing-style"' in _text("frontend", "index.html")
     assert '"pref-writing-style"' in _text("frontend", "js", "settings-rows.js")
     assert 'setPreference("writing_style"' in _text("frontend", "js", "settings-controls.js")

@@ -998,11 +998,11 @@
     if (value == null) return "default";
     if (value === "") return "empty";
     if (Array.isArray(value)) return nounCount(value.length, "item");
-    if (typeof value === "object") return "changed";
+    if (typeof value === "object") return nounCount(Object.keys(value).length, "item"); // was "changed to changed" (L-general-599)
     const text = String(value);
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
-  const SETTING_NAMES = { bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-intensity": "background intensity", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
+  const SETTING_NAMES = { sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-intensity": "background intensity", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
   function settingName(key) {
     const words = SETTING_NAMES[key] || String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
@@ -1117,11 +1117,11 @@
     }
     if (quiet) return;
     //: One notice, with the Undo and long enough to use: the toast the control
-    //: raised for its own change (a "Saved", found by its enter animation still
-    //: running) makes way for this one, which waits for it.
+    //: raised for its own change (a "Saved", found by its age: `toastAt`, stamped when it was drawn;
+    //: `getAnimations()` here forced a layout of the whole page, 87 to 189 ms per change, L-general-649) makes way for this one, which waits for it.
     settingFresh.last.timer = setTimeout(() => {
       for (const note of toastHost().querySelectorAll(".toast:not(.error)")) {
-        if (note.getAnimations().some((a) => a.currentTime < 700)) note.remove();
+        if (Date.now() - (note.toastAt || 0) < 700) note.remove();
       }
       toastAction(change.label, "Undo", () => settingsHistoryUndo(change), { ms: 10000, record: false });
     }, 600);

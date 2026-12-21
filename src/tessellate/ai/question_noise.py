@@ -33,13 +33,14 @@ from __future__ import annotations
 import json
 import difflib
 import re
+import sys
 from pathlib import Path
 
 from tessellate.core.lazyre import lazy_compile
 from tessellate.data import LazyTable
 from tessellate.ai.question_meaning import EMBED_FLOOR, EXAMPLES, MARGIN, TRIGRAM_FLOOR, _EMBED_CACHE, _EXAMPLE_GRAMS, _cosine, _example_grams, _trigrams, _vector_cosine, guess_kind  # noqa: F401
 
-from tessellate.ai import act_registry, composer_aboutme, repair_turn, spelling, typo_context, variants
+from tessellate.ai import act_registry, composer_aboutme, noise_asides, repair_turn, spelling, typo_context, variants
 from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the speller owns it, so the two modules do not import each other
 
 # --- 1. slang and text-speak ----------------------------------------------------
@@ -181,14 +182,27 @@ def _rating_words(text: str) -> str:
     return _RATING_SLASH.sub(say, text) if "/" in text else text
 
 
+_WEDGED_COMMA = lazy_compile(r"\b([A-Za-z]+)[,;]([A-Za-z]+)\b")
+
+
+def unwedged(text: str) -> str:
+    """A comma typed inside a word ("i,mages", owner 2026-12-21) dropped when the
+    letters joined are a listed word; "apples,pears" joins to no word and keeps it."""
+    def join(m: re.Match) -> str:
+        whole = m.group(1) + m.group(2)
+        return whole if spelling.is_word(whole.lower(), strict=True) else m.group(0)
+
+    return _WEDGED_COMMA.sub(join, text) if ("," in text or ";" in text) else text
+
+
 def tidy(text: str) -> str:
     """A question as it was meant before anything reads it (INBOX 801): stray
     keys off its edges, runs of spaces made one (line breaks kept, a pasted
     passage keeps its shape), and a sentence typed all in capitals
     ("NOTEBOOK STATS") put in lower case. One capitalised word ("NASA") is a
-    name and stays. Words are never changed here: `repair` does that, for
+    name and stays. A comma wedged inside a word goes (`unwedged`). Words are never changed here: `repair` does that, for
     the readers that want it."""
-    text = _rating_words(strip_strays(text))
+    text = unwedged(_rating_words(strip_strays(text)))
     words = re.findall(r"[A-Za-z]{2,}", text)
     if len(words) >= 2 and len(text) <= 200 and not re.search(r"[a-z]", text):
         text = text.lower()
@@ -268,11 +282,6 @@ def destretch(text: str) -> str:
 #: Sounds typed while thinking ("errrmmm", "umm", "uhh", "hmm"): read past,
 #: never searched for (INBOX 1485). Not "er", "um" inside a word, or "hum".
 _FILLER = lazy_compile(r"^(?:u+m+|u+h+m*|e+r+m+|e+r{2,}|h+m+|m{2,}|e+h+m+|a+h+m+)$", re.I)
-#: A whitespace-bounded run is one word; the shape check is on that run alone
-#: (letters, then the punctuation typed after them), so no pattern scans a long
-#: run twice (CodeQL 1890, 1894).
-_WORD_RUN = lazy_compile(r"\S+")
-_FILLER_SHAPE = lazy_compile(r"([A-Za-z]+)[.,;:!…]*")
 
 
 def is_filler(word: str) -> bool:
@@ -291,7 +300,7 @@ PRAISE_WORDS = frozenset(
 #: Words typed around a note, not naming one ("a random ahh note"): a chip
 #: about "random ahh" asks for nothing (INBOX 1496).
 _NO_SUBJECT = PRAISE_WORDS | frozenset(
-    "random randomly ahh ahhh ahhhh lol lmao ngl tbh bruh idk whatever some any one thing things stuff something "
+    "random randomly ahh ahhh ahhhh lol lmao ngl tbh bruh idk ig whatever some any one thing things stuff something "
     "anything like just really very kinda sorta old new little bit".split()
 )
 
@@ -300,11 +309,6 @@ def filler_subject(text: str) -> bool:
     """Whether every word of `text` is filler, so it names no subject."""
     words = re.findall(r"[a-z']+", (text or "").lower())
     return bool(words) and all(w in _NO_SUBJECT or is_filler(w) for w in words)
-
-
-def _without_filler(run: re.Match[str]) -> str:
-    word = _FILLER_SHAPE.fullmatch(run.group(0))
-    return "" if word and _FILLER.match(word.group(1)) else run.group(0)
 
 
 #: "What am I reading", "what have I been reading lately": the books the
@@ -327,18 +331,40 @@ def media_kind(text: str) -> str:
 
 def drop_filler(text: str) -> str:
     """`text` without its filler words and the punctuation typed after them
-    ("errrmmm. hi test test" is "hi test test"); as typed when nothing else
-    is left ("hmm" alone is a turn of its own)."""
-    if not text or not re.search(r"(?i)\b(?:u|e|h|m|a)", text):
+    ("errrmmm. hi test test" is "hi test test"), and without the asides at its
+    ends ("erm, recent notes ig"); as typed when nothing else is left ("hmm"
+    alone is a turn of its own). `ai/noise_asides` holds both passes."""
+    return noise_asides.drop_filler(text)
+
+
+#: A courtesy closing a request ("hide the companion, thanks", "gym routine thank you"). Plain words in a
+#: fixed order, anchored at the end, so it stays linear (CodeQL).
+_COURTESY_TAIL = re.compile(
+    r"[\s,;:.!-]+(?:(?:and|ok|okay|cheers)\s+)?(?P<closer>thanks|thank you|thx|ty|cheers|ta|much appreciated)"
+    r"(?:\s+(?:a lot|so much|very much|heaps|again|mate|in advance|kindly))?[\s.!]*$",
+    re.I,
+)
+#: Words a request cannot end on, so "thank you" after one of them is part of the sentence ("write a thank you").
+_OPEN_END = frozenset("a an the my your our their of for to say said send sent write wrote with and or about from by in on at is are was got get see saw".split())
+#: Closers that are also names or words (who is Ty, what is cheers): dropped only after a comma or stop.
+_BARE_CLOSERS = frozenset("ty ta cheers".split())  # one string: a quoted name reads as an icon name to scripts/subset_phosphor.py
+
+
+def drop_courtesy(text: str) -> str:
+    """`text` without a "thanks" or "thank you" that closes a request ("hide the companion, thanks" is
+    "hide the companion"), so the request is routed and not read as thanks (L-chat-795). A message that is
+    only thanks, or only pleasantries ("ok thanks"), stays whole: the closer lane answers it. A closer
+    after a question mark is already read as the question's."""
+    found = _COURTESY_TAIL.search(text or "")
+    if not found:
         return text
-    kept = _WORD_RUN.sub(_without_filler, text)
-    if kept == text:
+    if found.group("closer").lower() in _BARE_CLOSERS and not re.match(r"\s*[,;:.!-]", found.group(0)):
         return text
-    #: Spaces fold within a line; the line breaks stay (a numbered list after a
-    #: colon is steps, and "make this a flowchart:\n1. ..." must keep them).
-    lines = [" ".join(line.split()) for line in kept.split("\n")]
-    kept = "\n".join(line for line in lines if line).lstrip(",.;: \n")
-    return kept if re.search(r"\w", kept) else text
+    rest = text[: found.start()].rstrip(" ,;:.!-")
+    last = rest.split()[-1].lower() if rest.split() else ""
+    if not rest or not re.search(r"[^\W\d_]{2}", rest) or last in _OPEN_END or social_kind(rest):
+        return text
+    return re.sub(r"[\s,;:-]+(?:please|pls|plz)$", "", rest, flags=re.I)
 
 
 #: "r u an ai??", "are you a real person", "am I talking to a bot", "who are
@@ -351,6 +377,7 @@ _IDENTITY = lazy_compile(
     rf"(?:^| )(?:are|r) (?:you|u|ya) (?:even |actually |really |just )?{_WHAT_I_AM}(?: or (?:not|what|an? \w+|\w+))?(?: (?:lol|haha|though|tho|then|too|right|now|or what))*$"
     rf"|^(?:who|what) (?:are|r) (?:you|u|ya)(?: (?:exactly|even|actually|really|then|again|lol|anyway))*$"
     rf"|(?:^| )am i (?:talking|speaking|chatting|texting) (?:to|with) {_WHAT_I_AM}(?: or \w+(?: \w+)?)?$"
+    r"|^(?:please )?(?:introduce|tell me about|describe) yourself(?: (?:please|to me))?$"
     r"|^(?:is this|is it|this is) (?:an? )?(?:ai|bot|robot|chatbot|real person|human|machine)(?: or \w+(?: \w+)?)?$"
 )
 
@@ -453,7 +480,7 @@ def social_kind(message: str) -> str | None:
     text = strip_symbols(raw).lower()
     if re.fullmatch(r"[?\s]+", text):
         return "confused"
-    text = " ".join(re.split(r"[^\w']+", text)).strip()
+    text = noise_asides.undoubled(" ".join(re.split(r"[^\w']+", text)).strip())
     kinds, text = _social_phrases(text)
     words = [w for w in text.split() if w and w not in _SOCIAL_FILLER]
     if not words and not kinds:
@@ -1000,3 +1027,6 @@ def catching_up(question: str) -> bool:
 
 #: Names other modules and tests read through this one (a re-export is not an unused import).
 __all__ = ['EMBED_FLOOR', 'EXAMPLES', 'MARGIN', 'TRIGRAM_FLOOR', '_EMBED_CACHE', '_EXAMPLE_GRAMS', '_cosine', '_example_grams', '_trigrams', '_vector_cosine', 'guess_kind', 'distance']
+
+
+noise_asides.bind(sys.modules[__name__])

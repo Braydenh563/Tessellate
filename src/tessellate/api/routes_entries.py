@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import extractor, librarian
 from tessellate.ai.ollama_client import OllamaError
-from tessellate.api import paging
+from tessellate.api import chat_pinned, paging
 from tessellate.api.downloads import attachment_headers, safe_filename
 from tessellate.api.edit_conflicts import (
     content_hash,
@@ -691,14 +691,9 @@ def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Resp
     _refuse_while_sealed(entry)
     content = manager_text.readable_content(entry)
     found = manager_text.extract_title(content)
-    first, _, rest = content.strip().partition("\n")
-    title = found or first.strip()[:60] or "Untitled note"
-    if found:
-        body = content
-    else:  # the first line becomes the heading and is not repeated under it
-        body = f"# {title}" + (f"\n\n{rest.strip()}" if rest.strip() else "")
-        if len(first.strip()) > 60:
-            body = f"# {title}\n\n{content.strip()}"
+    title = manager_text.display_title(content, 60)
+    #: A derived title is a filename, not a heading: the note's own words already start with it (L-general-617).
+    body = content if found else content.strip()
     return Response(
         content=body,
         media_type="text/markdown; charset=utf-8",
@@ -734,6 +729,7 @@ def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Re
         current=lambda: entry_out.to_out(session, entry),
         noun="note",
     )
+    chat_pinned.refuse_if_unpinnable(session, entry, body)
     try:
         rename = editing.update(session, entry, body)
     except private_space.NeedsKey as exc:

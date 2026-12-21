@@ -107,7 +107,7 @@
       id: "sort-up",
       group: "arrange",
       label: "Sort A to Z",
-      title: "Order the rows by this column, numbers as numbers",
+      title: "Order rows by this column", description: "Order the rows by this column, numbers as numbers",
       enabled: (context) => context.table.rows.length > context.table.delim + 2,
       run: (context) =>
         docTableGo(context, docTableSortEdits(context.table, context.cell.col, false),
@@ -117,7 +117,7 @@
       id: "sort-down",
       group: "arrange",
       label: "Sort Z to A",
-      title: "Order the rows by this column, the other way",
+      title: "Order rows the other way", description: "Order the rows by this column, the other way",
       enabled: (context) => context.table.rows.length > context.table.delim + 2,
       run: (context) =>
         docTableGo(context, docTableSortEdits(context.table, context.cell.col, true),
@@ -127,7 +127,7 @@
       id: "filter",
       group: "filter",
       label: "Filter rows…",
-      title: "Show only the rows whose cell in this column holds some text. The markdown keeps every row",
+      title: "Show only rows with text here", description: "Show only the rows whose cell in this column holds some text. The markdown keeps every row",
       enabled: (context) => !!context.surface.view && context.table.rows.length > context.table.delim + 1,
       run: (context) => {
         docViewState.tableFilter.ask(context);
@@ -167,7 +167,7 @@
       id: "select-column",
       group: "select",
       label: "Select column",
-      title: "Select this column's cells, to copy or clear them",
+      title: "Select this column's cells", description: "Select this column's cells, to copy or clear them",
       run: (context) => docTableSelect(context, "column"),
     },
     {

@@ -28,14 +28,15 @@
   //: a 4px dot at k=0.3 is a one-pixel target otherwise.
   function gcNodeAtWorld(x, y, s = gcTab, dotOnly = false) {
     if (!s.nodes.length) return null;
+    //: Q31, L-graph-131: in the Tessellation view the cell is the note and no
+    //: dot is drawn, so the whole cell answers a hover and a click. A gesture
+    //: (`dotOnly`: the pan filter, the lasso) finds no note at all: cells tile
+    //: the whole view, so a cell that refused the pan left only borders to drag
+    //: by (the owner, 2026-11-11: "it's hard to drag pan on the tessellation view").
+    if (s.tree && s.tree.tess) return dotOnly ? null : gcTess.nodeAt(x, y, s);
     const slop = GC_SLOP_PX / ((s.transform && s.transform.k) || 1);
     const found = gcTreeIndex(s).find(x, y, GC_MAX_RADIUS + slop + 8);
-    if (found && gcVisibleAtTime(found, s) && Math.hypot(found.x - x, found.y - y) <= gcDotR(found, s) + slop) return found;
-    //: Q31: in the Tessellation view the whole cell answers, not only its dot.
-    //: A gesture asks for the dot alone (`dotOnly`): cells tile the whole view,
-    //: so a cell that refused the pan left only borders to drag by (the owner,
-    //: 2026-11-11: "it's hard to drag pan on the tessellation view").
-    return !dotOnly && s.tree && s.tree.tess ? gcTess.nodeAt(x, y, s) : null;
+    return found && gcVisibleAtTime(found, s) && Math.hypot(found.x - x, found.y - y) <= gcDotR(found, s) + slop ? found : null;
   }
 
   //: **A finger has its own point** (L-graph-35): `d3.pointer` follows
@@ -87,10 +88,12 @@
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
       const c = curved ? gcBowPoint(a, b, gcBowScratch) : a;
-      const x0 = Math.floor(Math.min(a.x, b.x, c.x) / GC_EDGE_CELL);
-      const x1 = Math.floor(Math.max(a.x, b.x, c.x) / GC_EDGE_CELL);
-      const y0 = Math.floor(Math.min(a.y, b.y, c.y) / GC_EDGE_CELL);
-      const y1 = Math.floor(Math.max(a.y, b.y, c.y) / GC_EDGE_CELL);
+      //: A layout that draws its own shape (`tree.box`) says where it reaches: the matrix's squares, a timeline's arcs.
+      const own = s.tree && s.tree.box ? s.tree.box(edge) : null;
+      const x0 = Math.floor((own ? own[0] : Math.min(a.x, b.x, c.x)) / GC_EDGE_CELL);
+      const x1 = Math.floor((own ? own[2] : Math.max(a.x, b.x, c.x)) / GC_EDGE_CELL);
+      const y0 = Math.floor((own ? own[1] : Math.min(a.y, b.y, c.y)) / GC_EDGE_CELL);
+      const y1 = Math.floor((own ? own[3] : Math.max(a.y, b.y, c.y)) / GC_EDGE_CELL);
       for (let cx = x0; cx <= x1; cx++) {
         for (let cy = y0; cy <= y1; cy++) {
           const key = cx * 100003 + cy;
@@ -103,6 +106,9 @@
     s.edgeGrid = { tree, edges: s.edges, cells, curved };
     return s.edgeGrid;
   }
+
+  //: What the map under a point is called when no note, line or plate answers: a layout's own words, or the category rectangle's.
+  const gcTitleAt = (x, y, s) => (s.tree && s.tree.titleAt ? s.tree.titleAt(x, y) : gcTess.titleAt(x, y, s));
 
   function gcEdgeAtWorld(x, y, s = gcTab) {
     const tolerance = 8 / ((s.transform && s.transform.k) || 1);
@@ -133,6 +139,8 @@
   function gcEdgeDistance(edge, x, y, tolerance, curved, s) {
     const a = edge.source;
     const b = edge.target;
+    //: The layout's own shape measures itself (`tree.dist`, graph-matrix.js and its siblings).
+    if (s.tree && s.tree.dist) return gcVisibleAtTime(a, s) && gcVisibleAtTime(b, s) ? s.tree.dist(edge, x, y) : Infinity;
     //: A line whose box (its ends, and the bow a curve stays inside) is out of
     //: reach is passed over before any distance is measured.
     const c = curved ? gcBowPoint(a, b, gcBowScratch) : a;
@@ -616,8 +624,8 @@
       s.canvas.classList.toggle("graph-cat-hover", hoverCat != null);
       gcRequestDraw(s, true);
     }
-    if (!node && !edge && !plate && s.tree && s.tree.treemap) {
-      const title = gcTess.titleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
+    if (!node && !edge && !plate && s.tree && (s.tree.treemap || s.tree.titleAt)) {
+      const title = gcTitleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
       if (s.canvas.title !== title) s.canvas.title = title;
     }
     if (id !== s.hoveredId || edge !== s.hoverEdge) {
@@ -632,7 +640,7 @@
       // applies.
       //: On the tab a note answers with its hover card (`gcHoverCardFrame`),
       //: so the native tooltip is only the pane's.
-      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? "Click to see this connection" : plate ? gcPlateTitle(plate, s) : gcTess.titleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
+      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? (s.tree && s.tree.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection") : plate ? gcPlateTitle(plate, s) : gcTitleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
       gcRequestDraw(s, true);
     }
   }

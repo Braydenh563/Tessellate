@@ -111,7 +111,7 @@ def purge_side_tables(session: Session, ids: dict[str, list]) -> None:
     foreign key into a row that is about to go. Each is the table a plain
     DELETE of its parent tripped over (real FKs, enforced)."""
     from tessellate.core.database import (
-        DocumentAiEdit, DocumentBookmark, DocumentLink, DocumentRevision, EmbeddingRecord,
+        DocumentAiEdit, DocumentAskTurn, DocumentBookmark, DocumentLink, DocumentRevision, EmbeddingRecord,
         EntityMention, EntryBookmark, EntryDate, EntryOpen, EntryProperty, EntryRevision, PageRead,
     )
 
@@ -130,6 +130,7 @@ def purge_side_tables(session: Session, ids: dict[str, list]) -> None:
         (DocumentBookmark, DocumentBookmark.document_id),
         (DocumentLink, DocumentLink.document_id),
         (DocumentAiEdit, DocumentAiEdit.document_id),
+        (DocumentAskTurn, DocumentAskTurn.document_id),
         (DocumentRevision, DocumentRevision.document_id),
     ):
         purge_ids(session, model, column, ids["document"])
@@ -326,3 +327,16 @@ def move_back(session: Session, merged: list[dict], moved: dict[str, list[int]],
                 .where(table.c.id.in_(ids[start:start + 500]), table.c.workspace_id == move_to)
                 .values(workspace_id=sid)
             )
+
+
+def erase_derived(session: Session, names: tuple[str, ...]) -> None:
+    """Empty the named tables, dependents before parents by the schema's own order."""
+    for table in reversed(Base.metadata.sorted_tables):
+        if table.name in names:
+            session.execute(sa_delete(table))
+
+
+def delete_all_but(session: Session, kept_ids) -> None:  # noqa: ANN001
+    """Delete every space row whose id is not in `kept_ids`; contents are purged first."""
+    for space in session.query(Space).filter(Space.id.notin_(kept_ids)).all():
+        session.delete(space)

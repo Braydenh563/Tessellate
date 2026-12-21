@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import captioning, docreader, vision_ocr
-from tessellate.api import bounds, paging
+from tessellate.api import bounds, paging, svg_upload
 from tessellate.api.downloads import sealed_aware, unsealed
 from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
 from tessellate.api.entry_out import to_out
@@ -134,7 +134,8 @@ ATTACHMENT_SUFFIXES = frozenset(
 
 def _write_upload(file: UploadFile, destination: Path, sealed: bool) -> int:
     """Stream an upload to disk, at most 50 MB; sealed as it lands when it is
-    a private space's (L-world-class-52), so its bytes are never plain on disk."""
+    a private space's or a private note's (L-world-class-52, L-general-643),
+    so its bytes are never plain on disk."""
     size = 0
     with diskspace.partial_write(destination):
         destination.write_bytes(b"")
@@ -156,6 +157,9 @@ def upload_file(
     entry_id: int, file: UploadFile, session: Session = Depends(get_session)
 ) -> EntryOut:
     entry = _existing_entry(session, entry_id)
+    if manager.note_is_sealed(entry.is_private):
+        # L-general-643: its bytes are sealed as they land, which needs the key.
+        raise HTTPException(status_code=409, detail="Unlock first.")
     suffix = Path(file.filename or "file").suffix[:12].lower()
     if suffix not in ATTACHMENT_SUFFIXES:
         raise HTTPException(
@@ -185,7 +189,7 @@ def upload_file(
     #: nothing would ever remove. On a disk with 30 MB left and a 40 MB file
     #: that is 30 MB of orphan, and the person is further from being able to
     #: save anything than before they started.
-    size = _write_upload(file, destination, sealed_files.wanted(session, entry.workspace_id))
+    size = _write_upload(file, destination, sealed_files.wanted_for_note(session, entry))
 
     attachment = manager_purge.add_attachment(
         session,
@@ -1205,8 +1209,13 @@ def reveal_folder(folder: Path, what: str) -> None:
 #: the page's `media-src 'self' blob:` is what lets a `<video>` play it, and
 #: `FileResponse` answers a Range request with 206 so a seek does not refetch.
 MEDIA_SUFFIXES = frozenset(
-    {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf", ".mp4", ".webm"}
+    {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf", ".mp4", ".webm", ".svg"}
 )
+
+#: An SVG is served only as a picture a board upload made (L-whiteboard-202): cleaned of script on the way in
+#: (`core/svg_clean.py`) or kept as the owner trusted it, and in both cases under a sandbox policy so that opening
+#: its address runs nothing and reaches nothing. A `.svg` planted in the folder with no upload row is not served.
+SVG_CSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:"
 
 #: The two video types, each served as itself (anything else here is a picture
 #: or a PDF, which Starlette types from the suffix).
@@ -1218,6 +1227,7 @@ def upload_media(
     file: UploadFile,
     direct: bool = Form(False),
     board: bool = Form(False),
+    trust_svg: bool = Form(False),
     session: Session = Depends(get_session),
 ) -> dict:
     """General file/image upload for drag-and-drop in markdown (documents &
@@ -1237,6 +1247,7 @@ def upload_media(
     media_dir.mkdir(parents=True, exist_ok=True)
 
     suffix = Path(file.filename or "file").suffix[:12].lower()
+    removed = svg_upload.prepare(file, suffix, board and not direct, trust_svg)
     if suffix not in MEDIA_SUFFIXES:
         raise HTTPException(
             status_code=415,
@@ -1252,7 +1263,8 @@ def upload_media(
     size = _write_upload(file, destination, sealed_files.wanted(session, None))
 
     try:
-        bounds.check_image_upload(sealed_files.read_range(destination, 0, 63), size, suffix)
+        if suffix != ".svg":
+            bounds.check_image_upload(sealed_files.read_range(destination, 0, 63), size, suffix)
     except HTTPException:
         destination.unlink(missing_ok=True)
         raise
@@ -1277,7 +1289,11 @@ def upload_media(
     # attachment chip, removable with a click) call DELETE /media/{id}
     # instead of just detaching the markdown reference and leaving the
     # file behind: asked for directly.
-    return {"id": upload.id, "url": f"/media/{stored_name}", "filename": original_name}
+    out = {"id": upload.id, "url": f"/media/{stored_name}", "filename": original_name}
+    if removed is not None:
+        #: What cleaning took out, so the page can offer to keep the original.
+        out["removed"] = removed
+    return out
 
 
 class MediaUploadOut(BaseModel):
@@ -1843,6 +1859,9 @@ def get_media(
     path = deps.get_config().data_dir / "media" / name
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That media file could not be found.")
+    is_svg = Path(name).suffix.lower() == ".svg"
+    if is_svg and not uploads_repo.is_listed(session, name):
+        raise HTTPException(status_code=404, detail="That media file could not be found.")
     # SEC-A2: a picture only a locked private note uses is part of that note.
     if media_gc.sealed_only(session, name):
         raise HTTPException(status_code=409, detail="Unlock first.")
@@ -1857,7 +1876,7 @@ def get_media(
     return sealed_aware(
         path,
         media_type=VIDEO_TYPES.get(Path(name).suffix.lower()) or mimetypes.guess_type(name)[0],
-        headers={"Content-Disposition": f'inline; filename="{name}"'},
+        headers={"Content-Disposition": f'inline; filename="{name}"', **({"Content-Security-Policy": SVG_CSP} if is_svg else {})},
         request_range=range,
     )
 

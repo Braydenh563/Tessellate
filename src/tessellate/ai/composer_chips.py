@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer_chat, composer_figures, composer_frame, realise, recognise_questions
 
 MAX_CHIPS = 4
@@ -122,8 +123,9 @@ def _rows_chips(shown: list[dict], text: str) -> list[str]:
     """What a pair of budgets raises, and the other rows of a list (an Open for each, not the first only).
     "Which is higher?" only when two budgets list their lines or the answer holds two figures (L-chat-320)."""
     titles = [composer_frame.note_title(n) for n in shown]
+    #: Pressed, it weighs the figures of the answer above; none there and it says it sees no two numbers (L-chat-756).
     budgets = len(shown) >= 2 and all(composer_figures.budget_lines(str(n.get("content") or "")) for n in shown[:2])
-    out = ["Which is higher?"] if budgets or composer_chat.comparable(text) else []
+    out = ["Which is higher?"] if composer_chat.pressable(text) and (budgets or composer_chat.comparable(text)) else []
     named = composer_frame.title_line(shown[1].get("content") or "") if len(shown) >= 2 else ""
     return out + ([f"What does {realise.in_quotes(titles[1])} say?"] if named and titles[1] else [])
 
@@ -138,10 +140,23 @@ _SUMMARY_ASK = re.compile(
 )
 
 
+_WEEKDAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+#: A weekday and a time said in the present tense, or "every week": a routine, not a day (L-chat-752).
+_WEEKLY = lazy_compile(rf"\b(?:every|each) (?:week|{_WEEKDAY})\b|\b(?:i|we|you) (?!(?:will|plan|planned|am|are|have|had|was|were|went|played|did|got|saw|met|need|want|should|must|can|could|would|might|may)\b)[a-z]+(?: [a-z]+){{0,4}} (?:on )?{_WEEKDAY}s? (?:at|in the) ", re.I)
+_DATED = lazy_compile(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b|\b(?:next|this|last|tomorrow|yesterday)\b|\b\d{4}-\d\d-\d\d\b", re.I)
+
+
+def is_routine(text: str) -> bool:
+    """A weekday and a time said as a habit ("I play golf Saturday at 9am", "every week"): it has no coming day to remind of or to build a week on (L-chat-752, 756)."""
+    return bool(_WEEKLY.search(text) and not _DATED.search(text))
+
+
 _CLAUSE = re.compile(r"\b(?:is|was|are|were|woke|skipped)\b|\d", re.I)
+#: A past-tense or mood opening ("Felt good today", "Went for a run") is a diary line, no thing to be reminded of (L-chat-756).
+_DIARY = re.compile(r"^(?:felt|feel|feeling|went|had|got|did|saw|spent|bought|made|took|was|woke|slept|skipped|today|yesterday|i)\b|\b(?:today|yesterday)$|^\w+ed\b", re.I)
 
 
-def _day_chips(frame: dict, title: str, today: str) -> list[str]:
+def _day_chips(frame: dict, title: str, today: str, said: str = "") -> list[str]:
     """A reminder for a coming day, naming what it is for; a day already past is not reminded of,
     and a summary ask is not offered one."""
     if _SUMMARY_ASK.search(str(frame.get("ask") or "")):
@@ -149,9 +164,9 @@ def _day_chips(frame: dict, title: str, today: str) -> list[str]:
     #: One day only: "the day before" of two dates (flights out and back) is not one day (L-chat-327);
     #: today beside it (a note written today) is no second one.
     dates = {d for d in frame.get("dates") or [] if d != today}
-    coming = len(dates) == 1 and next(iter(dates)) > today
+    coming = len(dates) == 1 and next(iter(dates)) > today and not is_routine(said)
     #: A title that is a clause ("Maya's birthday is 9 March") or ends clipped is no name to remind about.
-    if title and (_CLAUSE.search(title) or title.endswith(("…", "..."))):
+    if title and (_CLAUSE.search(title) or _DIARY.search(title) or title.endswith(("…", "..."))):
         return []
     return [f"Remind me about {title} the day before" if title else "Remind me the day before"] if coming else []
 
@@ -173,7 +188,7 @@ def week_chips(frame: dict, today: str, said: str = "") -> list[str]:
     """The agenda of a coming day's week; offered after the other chips, only where they leave room,
     and where the answer itself cites a date (a month, a weekday or a day number) to build the week on."""
     cited = not said or recognise_questions.cites_a_date(said)
-    return [WEEK_CHIP] if cited and any(d > today for d in (frame or {}).get("dates") or []) else []
+    return [WEEK_CHIP] if cited and not is_routine(said) and any(d > today for d in (frame or {}).get("dates") or []) else []
 
 
 def frame_chips(frame: dict, notes: list[dict], text: str, today: str = "") -> list[str]:
@@ -187,7 +202,7 @@ def frame_chips(frame: dict, notes: list[dict], text: str, today: str = "") -> l
     body, asked, person = str(shown[0].get("content") or ""), str(frame.get("ask") or ""), str(frame.get("person") or "")
     out = _person_chips(person, body, text) if person else []
     out += _fact_chips(body, text, asked) if (len(shown) == 1 or not person) and not _is_a_list(body) else []
-    return out + _day_chips(frame, composer_frame.note_title(shown[0]) if composer_frame.title_line(body) else "", today) + _rows_chips(shown, text)
+    return out + _day_chips(frame, composer_frame.note_title(shown[0]) if composer_frame.title_line(body) else "", today, text) + _rows_chips(shown, text)
 
 
 def asks_time(text: str) -> bool:

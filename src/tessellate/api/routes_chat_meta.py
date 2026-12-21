@@ -16,6 +16,7 @@ from tessellate.api import chat_extra, chat_turn, once_routes
 from tessellate.api.chat_agent import _refuse_failed, _refuse_if_off
 from tessellate.api.chat_recent import (
     ASK_SURFACE,
+    EMPTY_STARTERS,
     STARTER_SUGGESTIONS,
     _about,
     _asked_key,
@@ -38,6 +39,7 @@ from tessellate.entry import manager
 from tessellate.entry.manager import UNCATEGORISED
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -82,7 +84,8 @@ def suggestions(session: Session = Depends(get_session)) -> list[str]:
     asked = {_asked_key(question) for question in _recent_questions(session)}
 
     if not categories:
-        return _fill(STARTER_SUGGESTIONS, asked)
+        empty = not notes_repo.any_live(session)
+        return _fill(EMPTY_STARTERS if empty else STARTER_SUGGESTIONS, asked)
 
     # The first four are what this endpoint has always offered, in the order it
     # offered them. The rest are reserves, reached only when one of the four is
@@ -128,6 +131,14 @@ def list_commands() -> dict:
     from tessellate.ai import slash
 
     return {"commands": slash.catalogue()}
+
+
+@router.get("/commands/args")
+def command_arguments(session: Session = Depends(get_session)) -> dict:
+    """What each command takes after its name, as chips (`ai/slash_args.py`)."""
+    from tessellate.ai import slash_args
+
+    return {"args": slash_args.arguments(session)}
 
 
 @router.get("/modes")

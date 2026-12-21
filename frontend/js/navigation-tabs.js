@@ -1,6 +1,16 @@
 // navigation-tabs.js: tab switching and skeletons, out of navigation.js (L-world-class-914 size cap).
 // Classic script, loaded right after navigation.js, so top-level order is unchanged.
 
+//: **The arriving page takes focus after the frame** (L-general-1107, 1111: `focus()` settles style and layout, and inside
+//: `switchTab` that was the whole arriving page, 49 + 22ms at 4x on a Notes jump from Tasks): checked then, since a field
+//: focused meanwhile keeps it and a tab left meanwhile is not pulled back.
+function focusArrivingPage(name) {
+  afterFrames(() => setTimeout(() => {
+    if (prefs.get("activeTab", null) !== name || (document.activeElement && document.activeElement !== document.body)) return;
+    document.getElementById(`tab-${name}`)?.focus({ preventScroll: true });
+  }), 1);
+}
+
 async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   surfaceBuild(name);
@@ -21,12 +31,22 @@ async function switchTab(name) {
   const from = prefs.get("activeTab", null);
   if (name === "library" || name === "documents") window.docParked = false;
   else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
+  if (from === "documents" && name !== "documents") window.docViewSize?.release(); //: the full screen the editor took is given back on leaving it (L-documents-258)
   recordTabVisit(name, switchTab.sectionOnScreen(name));
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
   //: main thread's frames go to the new page.
   window.uiSettlingUntil = performance.now() + 400;
   revealTab(name);
+  //: A tab with its own accent (Settings, Appearance) recolours as it opens, and the one it leaves goes back (L-ui-modernisation-508).
+  if (prefs.has("accent-tabs")) applyEffectiveAccent();
+  //: **A switch from the keyboard's blind side starts the Tab walk in the page** (L-ui-modernisation-609): with focus on
+  //: the body (a chord, the palette, a back press) the first Tab began in the chrome, 22 to 23 stops before the page.
+  //: The page itself (`tabindex="-1"`, no ring: `.tab-page:focus-visible`) takes it; a press on a tab button keeps its own.
+  if (!document.activeElement || document.activeElement === document.body) focusArrivingPage(name);
+  //: L-general-689: a screen reader hears which page it landed on; the tab press moves no focus, so nothing else says it.
+  const tabLabel = document.querySelector(`#tab-bar [data-tab="${name}"]`)?.textContent.trim();
+  if (tabLabel && from !== name) announce(`${tabLabel} page`, { settle: 250 });
   if (leavingGraph) {
     //: `typeof` first: leaving Graph before its bundle has arrived (a press on
     //: another tab inside the fetch) reads a name graph.js declares, and a
@@ -336,7 +356,6 @@ function stripMarkdownPreview(text) {
     .replace(/!?\[([^[\]\n|]*)(?:\|[^[\]\n]*)?\]\([^()\n]*\)?/g, "$1");
 }
 
-
 // --- Notes sub-tabs ---------------------------------------------------------------
 // Four full-height cards stacked on one page meant scrolling past three forms
 // you weren't using to reach your notes (roadmap §10). Folding each card
@@ -347,7 +366,7 @@ function stripMarkdownPreview(text) {
 // Notes sections not collapsing at all a few sessions ago, one implementation
 // quietly undoing the other.
 
-const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals"];
+const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals", "tasks"];
 const NOTES_SECTION_STORE = "notesSection";
 
 // --- a new session starts at the front of every tab ----------------------------
@@ -425,15 +444,20 @@ function activeNotesSection() {
 //: question when an answer lands (ask-compose.js), and without one when Ask is shown.
 async function askReloadAnswer(asked) {
   try {
-    if (asked) return sessionStorage.setItem("ask-open-question", asked);
+    if (asked) return sessionStorage.setItem("ask-open-question", JSON.stringify({ q: asked, at: Date.now() }));
   } catch {
     return;
   }
-  let question = null;
-  try { question = sessionStorage.getItem("ask-open-question"); } catch {}
+  let kept = null;
+  try { kept = JSON.parse(sessionStorage.getItem("ask-open-question") || "null"); } catch {}
+  const question = kept?.q;
   if (!question || $("ai-answer")?.textContent.trim()) return;
   const body = await apiJson(`/ask-history?${new URLSearchParams({ q: question, limit: "5" })}`, { silent: true }).catch(() => null);
-  const turn = body?.turns?.find((row) => row.question === question);
+  //: Only a turn written for this ask: an answer that was never saved (a quiz reply, a private turn) must not
+  //: bring back an older turn that asked the same words, which read "asked 13h ago" under a fresh answer
+  //: (L-chat-694). A minute of slack for the clocks of the page and the server.
+  const since = (kept.at || 0) - 60000;
+  const turn = body?.turns?.find((row) => row.question === question && (parseServerTime(row.created_at)?.getTime() || 0) >= since);
   if (turn && !$("ai-answer")?.textContent.trim() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
 }
 
@@ -485,6 +509,10 @@ function showNotesSection(name, { focus = false } = {}) {
   if (name === "goals") {
     ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
   }
+  //: Tasks (L-general-992) re-reads too: a box ticked in a note shows here.
+  if (name === "tasks") {
+    ensureModule("tasksView").then((ok) => ok && document.dispatchEvent(new Event("tasks:show")));
+  }
   //: A sub-tab move is a history step, **only when Notes is the tab on screen** (INBOX 311): boot sets a
   //: hidden tab's default section twice (`initNotesSubtabs`, the first `loadEntries`), and recording those
   //: left `["notes:browse", "dashboard", "notes:browse"]` while the Dashboard was drawn, so Back went nowhere real.
@@ -508,7 +536,8 @@ function showNotesSection(name, { focus = false } = {}) {
   //: it again for the class). A panel loses the class as it is hidden, and an animation starts
   //: when a `display: none` element is shown wearing it, so the class goes on with the write.
   for (const id of NOTES_SECTIONS) {
-    const card = $(id);
+    //: A section not wanted and not built yet stays unbuilt (`$` would build it): Questions, Goals and Tasks are templates.
+    const card = id === wanted ? $(id) : document.getElementById(id);
     if (!card) continue;
     card.classList.toggle("hidden", id !== wanted);
     if (id !== wanted) card.classList.remove("section-arriving");
@@ -536,3 +565,37 @@ function showNotesSection(name, { focus = false } = {}) {
   //: In the next frame, where the layout it reads is the one the frame draws, not a second one forced here.
   afterFrames(() => autoGrowVisible($(wanted) || document), 1);
 }
+
+//: **A plain paragraph of `renderMarkdown`**, moved here whole from its loop (its size and branch seeds only shrink) with two
+//: additions (L-documents-260): `<p align="center">text</p>` is drawn as a paragraph with that `align` (only the four values, the
+//: attribute is never copied from the text), and a link on its own line to an uploaded mp4 or webm is a `<video controls>` player.
+//: On the function, not in the shared scope (its name count is capped).
+renderMarkdown.paragraph = function (container, para) {
+  //: A link on a line of its own is a card (CHAT_PLAN.md decision 12): a thing being handed to you deserves a title, its host and a
+  //: hit area; a link inside a sentence stays inline, because a card in the middle of one breaks it.
+  const lone = para.length === 1 ? LONE_LINK.exec(para[0]) : null;
+  if (lone) {
+    const url = lone[2] || lone[3];
+    if (isRenderableUrl(url)) {
+      container.appendChild(linkCard(url, lone[1] || ""));
+      return;
+    }
+  }
+  const clip = para.length === 1 ? /^\s*\[([^\]]{0,300})\]\((\/media\/[^\s)]{1,300})\)\s*$/.exec(para[0]) : null;
+  if (clip && window.imageLayout?.isVideo(clip[2])) {
+    container.appendChild(imageLayout.video(clip[2], clip[1]));
+    return;
+  }
+  const wrapped = /^\s*<p align="(left|center|right|justify)">([\s\S]*)<\/p>\s*$/.exec(para.join("\n"));
+  const p = document.createElement("p");
+  if (wrapped) {
+    p.setAttribute("align", wrapped[1]);
+    para = wrapped[2].trim().split("\n");
+  }
+  //: `<br>` is the one tag models write inside prose that means something (INBOX 172): a line break within the paragraph.
+  para.join(" ").split(/<br\s*\/?>/i).forEach((piece, index) => {
+    if (index) p.appendChild(document.createElement("br"));
+    appendInline(p, piece);
+  });
+  container.appendChild(p);
+};

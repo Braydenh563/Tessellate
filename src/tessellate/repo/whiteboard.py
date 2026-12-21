@@ -99,6 +99,18 @@ def items_logged_on(db: Session, entity_types: list[str], board_id: int | None) 
     )
 
 
+def logged_rows_on(db: Session, entity_types: list[str], board_id: int | None) -> list[AuditLog]:
+    """Every event row whose before or after names this board, filtered in SQL."""
+    return list(
+        db.scalars(
+            select(AuditLog).where(
+                AuditLog.entity_type.in_(entity_types),
+                or_(_names_board("after", board_id), _names_board("before", board_id)),
+            )
+        )
+    )
+
+
 def events_of(db: Session, entity_type: str, ids: list[int]) -> list[AuditLog]:
     """The named items' events, oldest first."""
     return list(

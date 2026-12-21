@@ -31,7 +31,7 @@ class SpaceCreate(BaseModel):
     # "default" could be created and break the reserved sentinels, so the
     # server no longer trusts it at all rather than merely validating it.
     id: str | None = None
-    name: str = Field(min_length=1)
+    name: str  # an empty name gets routes_spaces' one sentence (L-general-634)
     icon: str = Field(min_length=1, default="ph-circles-four")
     #: A private space (INBOX 1727): made sealed, so it needs the vault key.
     is_private: bool = False
@@ -40,7 +40,7 @@ class SpaceUpdate(BaseModel):
     # Optional: update_space only writes fields the caller actually sent,
     # so omitting one (e.g. renaming without touching the icon) can't
     # blank out the other with None (see routes_spaces.update_space).
-    name: str | None = Field(default=None, min_length=1)
+    name: str | None = None
     icon: str | None = Field(default=None, min_length=1)
     #: None means "leave as it is", the same convention as the two above.
     hidden_from_all: bool | None = None
@@ -216,6 +216,8 @@ class EntryUpdate(BaseModel):
             return None
         return normalise_tags(tags)
     pinned: bool | None = None
+    #: Keep it in every chat turn (L-chat-846).
+    pinned_context: bool | None = None
     #: A swatch key to set the colour, null to clear it; left out, it stays.
     colour: str | None = None
 
@@ -374,6 +376,7 @@ class EntryOut(BaseModel):
     edited_at: datetime | None = None
     parent_id: int | None = None
     pinned: bool = False
+    pinned_context: bool = False
     #: The note's own colour, a swatch key (INBOX 1479); null for none.
     colour: str | None = None
     user_filed: bool = False
@@ -458,6 +461,10 @@ class EntryOut(BaseModel):
         for key in ("kind", "kind_source", "kind_ref"):
             if key in out and out[key] is None:
                 del out[key]
+        #: "" on every note written here (the page reads each as `|| ""`): about 50 bytes a row against the byte budget.
+        for key in ("source_path", "source_kind", "source_label"):
+            if key in out and out[key] == "":
+                del out[key]
         return out
 
 
@@ -466,7 +473,7 @@ class EntryOut(BaseModel):
 class TurnFrame(BaseModel):
     """What a composed answer showed (`composer_dialogue.turn_frame`), echoed back by the page so
     the next turn binds to it before searching (fable-composer-1110 F1). Client input: bounded
-    here, and its note ids are read only through `chat_turn._cited_scope`, which checks each."""
+    here, and its note ids are read only through `chat_service_scope._cited_scope`, which checks each."""
 
     note_ids: list[int] = Field(default_factory=list, max_length=5)
     subject: str = Field(default="", max_length=80)
@@ -475,8 +482,20 @@ class TurnFrame(BaseModel):
     ask: str = Field(default="", max_length=200)
     dates: list[Annotated[str, Field(max_length=10)]] = Field(default_factory=list, max_length=5)
     items: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=12)
+    #: The reminders, goals and documents the answer used, as {"kind", "id"} (L-chat-734); not note ids.
+    refs: list[dict] = Field(default_factory=list, max_length=5)
+    #: The open note the answer offered to pick up, and where a walk through its open items stands (`chat_service_walk`, L-chat-700).
+    pickup: dict = Field(default_factory=dict)
+    walk: dict = Field(default_factory=dict)
+
+    def _real_walk(self) -> None:
+        """Only the fields `chat_service_walk` writes come back in: a client cannot plant others."""
+        self.pickup = {k: v for k, v in self.pickup.items() if k == "note_id" and type(v) is int and v > 0}
+        self.walk = {k: v for k, v in self.walk.items() if (k in ("note_id", "skip") and type(v) is int and v >= 0) or (k == "editing" and v is True)}
 
     @model_validator(mode="after")
     def _real_days(self):  # noqa: ANN202
+        self._real_walk()
+        self.refs = [{"kind": r["kind"], "id": r["id"]} for r in self.refs if r.get("kind") in ("reminder", "goal", "document") and type(r.get("id")) is int]
         self.dates = [d for d in self.dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
         return self

@@ -167,7 +167,8 @@
         pos(dx + step, dy, { opacity: 0, offset: 0.42, easing: NMB_CURVE.in }),
         pos(-step, 0, { opacity: 0, offset: 0.43 }),
         pos(-step, 0, { opacity: 0, offset: 0.6 }),
-        pos(-step, 0, { opacity: 1, offset: 0.61 }),
+        //: A fade over 170ms, not a cut (L-general-1766: a frame from nothing to full, which the entry sweep counts as a pop).
+        pos(-step, 0, { opacity: 1, offset: 0.68 }),
         pos(0, 0, { opacity: 1, offset: 0.9, easing: NMB_CURVE.out }),
         pos(0, 0, { opacity: 1, offset: 1 }),
       ];

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 
+from tessellate.core import crypto, vault
 from tessellate.core.database import Attachment, Conversation, Document, Entry
 
 # `client` and `session` come from tests/conftest.py: one throwaway data
@@ -370,12 +371,17 @@ def test_a_sketchs_own_drawing_wins_over_its_caption_markdown(client, session):
     assert item["thumb_url"] is None
 
 
-def test_a_private_note_never_leaks_a_thumbnail(client, session):
+def test_a_private_note_never_leaks_a_thumbnail(client, session, unlocked_vault):
     """Hiding a private note's text but showing a thumbnail of what it's a
     photo of would be the same encryption bypass showing the preview text
     already isn't allowed to be. Covers both thumbnail sources, an
     Attachment (a private sketch) and inline content (a private pasted
-    image): since only checking one would leave the other leaking."""
+    image): since only checking one would leave the other leaking.
+
+    The row is written with the vault open, since a private row is sealed as
+    it is written (a locked vault refuses the write), and listed with it
+    locked again: the state a thumbnail would leak in."""
+    vault.set_key(crypto.new_dek())
     entry = Entry(
         content="secret photo ![leak](/media/should-never-show.png)",
         tags="[]",
@@ -393,6 +399,7 @@ def test_a_private_note_never_leaks_a_thumbnail(client, session):
         )
     )
     session.commit()
+    vault.close()
 
     body = client.get("/library").json()
     item = next(i for i in _of_kind(body, "note") if i["entry_id"] == entry.id)

@@ -106,6 +106,9 @@
 .select-option.select-face-mono {
   font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
 }
+.select-option.select-face-courier {
+  font-family: "Courier New", Courier, "Liberation Mono", monospace;
+}
 .select-option.select-face-arial {
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -1456,8 +1459,6 @@ input.md-task-inline:disabled,
    by an ancestor: the pre scrolls, the code does not wrap. */
 .bubble-answer pre code {
   white-space: pre;
-}
-.bubble-answer pre code {
   background: none;
   padding: 0;
 }
@@ -3063,6 +3064,10 @@ body.notebook-locked #toast-box {
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
+/* Hover or Alt reads it again (L-general-1767); clicks still pass through. */
+#toast-box.is-yielding.is-peek > .toast.toast {
+  opacity: 1;
+}
 .toast {
   /* Opaque, never the glass card (INBOX 1306): the map read through it. */
   background: var(--modal-bg-opaque);
@@ -3414,6 +3419,9 @@ mark.global-find-hit.global-find-current {
     max-height: none;
     border-radius: 0;
     border-width: 0;
+    /* The head's Guide and close buttons sat in the notch (y 13 to 57 under an inset of 47 or 59,
+       iphone1011.js sheets settings; L-ui-modernisation-1361). */
+    padding-top: calc(var(--card-pad-y) + env(safe-area-inset-top, 0px));
   }
 }
 .modal-body {
@@ -3841,6 +3849,11 @@ html.modal-open body {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
+/* The one true thing the greeting names (L-chat-954): a line of its own, hidden when there is none. */
+.dash-fact {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-md);
+}
 .dash-submessage {
   margin: var(--space-1) 0 0;
   color: var(--muted);
@@ -4114,12 +4127,24 @@ html.modal-open body {
 }
 .dash-list li {
   padding: 0.25rem 0.4rem;
+  /* A row is one target, so it is never shorter than one (L-general-632:
+     a one-line row measured 23px, and 23px on a phone too). The padding
+     grows evenly, so the words stay in the middle of the row. */
+  padding-block: max(0.25rem, calc((var(--target-min) - 1lh) / 2));
   border-radius: var(--radius-md);
   cursor: pointer;
 }
+/* The pattern's words are a link inside a sentence (dash-day.js), 16px tall.
+   Padding is the hit area and the equal negative margin takes it back, so
+   the line keeps its height (L-general-632). */
+.dash-pattern-open {
+  display: inline-block;
+  padding-block: max(0px, calc((var(--target-min) - 1lh) / 2));
+  margin-block: min(0px, calc((1lh - var(--target-min)) / 2));
+}
 @media (hover: hover) {
-  .dash-list li:not(.digest-day-said):hover,
-  .dash-list li:not(.digest-day-said):is(:focus-visible, :has(:focus-visible)) {
+  .dash-list li:not(.digest-day-said):not(.empty-state):hover,
+  .dash-list li:not(.digest-day-said):not(.empty-state):is(:focus-visible, :has(:focus-visible)) {
     background: var(--accent-soft);
   }
 }
@@ -4447,8 +4472,6 @@ html.modal-open body {
 .typing-dots .typing-dot {
   position: relative;
   z-index: 1;
-}
-.typing-dots .typing-dot {
   width: 0.45rem;
   height: 0.45rem;
   border-radius: var(--radius-pill);
@@ -5599,19 +5622,6 @@ select {
 #settings-modal .settings-group .help-head > h4 {
   margin: 0;
 }
-#settings-modal .settings-group > .help-head {
-  margin: var(--space-6) 0 var(--space-3);
-}
-#settings-modal .settings-group > .help-head:first-child {
-  margin-top: 0;
-}
-/* Same proximity rule the bare-heading case already has: the one short line
-   left under a heading belongs to it, so it sits tight underneath and the
-   next control keeps its distance. */
-#settings-modal .settings-group .help-head + p.muted:not(.empty-line) {
-  margin-top: calc(var(--space-2) * -1);
-  margin-bottom: var(--space-4);
-}
 
 .help-head .atlas-mark-agent {
   width: var(--control-h-dense);
@@ -5619,15 +5629,6 @@ select {
   font-size: var(--text-base);
 }
 
-#settings-modal details.settings-group[data-fold-key] > summary > h3,
-#settings-modal details.settings-group[data-fold-key] > summary > .help-head {
-  flex: 1 1 auto;
-  margin: 0;
-}
-
-#settings-modal details.settings-group[data-fold-key][open] {
-  padding-bottom: var(--space-6);
-}
 /* Collapsed, it is `.hidden` and renders nothing; open, `wireHelpPopover`
    moves it to <body> and adds `.help-popover`, which brings the padding,
    width cap, scroll and caret. So all this needs is the rhythm between the
@@ -6296,6 +6297,18 @@ select {
 .bench-row-actions {
   align-self: center;
 }
+/* The one suggested model above the rows (L-chat-1650): the line, then its two buttons, wrapping on a phone. */
+.bench-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.bench-suggestion > p {
+  flex: 1 1 100%;
+  margin: 0;
+}
 @media (max-width: 599.98px) {
   .bench-row {
     grid-template-columns: minmax(0, 1fr);
@@ -6687,4 +6700,31 @@ select {
 /* No lines to show: the empty state takes the list's place, not an empty bar. */
 .log-none {
   display: none;
+}
+
+/* The underline over a corrected word (Brief 94): a button over the word for five seconds; a click puts
+   the word back. In an eager sheet because autocorrect runs on every page (it sat in library-lazy.css,
+   which Reminders never loads, and fell unstyled into the page's flow). */
+.autocorrect-mark {
+  position: fixed;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding-right: 0;
+  padding-left: 0;
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.autocorrect-mark:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.autocorrect-mark:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }

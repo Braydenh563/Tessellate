@@ -352,6 +352,20 @@ def _plural(n: int, word: str) -> str:
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
 
+#: The most notes a sum line names; the rest are counted (L-chat-709: a 450-note total named 400 in one
+#: 8.7 KB line, sent once per row as a 3.56 MB grounding event).
+LIST_MOST = 12
+
+
+def listed_most(by_note: dict[str, float], said) -> str:  # noqa: ANN001
+    """Each note's share said in the order given, or past `LIST_MOST` the largest of them and a count of the rest."""
+    if len(by_note) <= LIST_MOST:
+        parts = [said(name, value) for name, value in by_note.items()]
+        return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    ranked = sorted(by_note.items(), key=lambda kv: -kv[1])[:LIST_MOST]
+    return ", ".join(said(name, value) for name, value in ranked) + f" and {len(by_note) - LIST_MOST} more notes"
+
+
 def _cite(out, view, sentence, said: str) -> None:  # noqa: ANN001
     out.rows.append(_h.row(said, _h.fact(view, sentence, "", sentence.text)))
 

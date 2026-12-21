@@ -74,6 +74,13 @@
     //: land between the two `%%` pairs rather than after the whole insertion.
     annotate: { custom: "annotate" },
     image: { custom: "image" },
+    //: A video is a plain link on its own line (the picker takes mp4 and webm); Read draws the player (L-documents-260).
+    video: { custom: "video" },
+    //: Paragraph alignment, saved as a `<p align>` wrapper (documents-md-actions.js); left takes the wrapper off.
+    "align-left": { custom: "align", mode: "left" },
+    "align-center": { custom: "align", mode: "center" },
+    "align-right": { custom: "align", mode: "right" },
+    "align-justify": { custom: "align", mode: "justify" },
     //: Properties (DOCUMENTS_PLAN Phase 3 item 4). `custom`, because the block
     //: goes at the top of the document rather than at the caret: it is the one
     //: markdown construct whose position is fixed by what it means.
@@ -100,6 +107,14 @@
     wikilink: { pre: "[[", post: "]]", placeholder: "note name" },
     footnote: { custom: "footnote" },
     cite: { custom: "cite" },
+    //: L-documents-251, run by documents-notes.js (`docNotesRun`).
+    renumber: { custom: "notes", note: "renumber" },
+    references: { custom: "notes", note: "references" },
+    citekey: { custom: "notes", note: "cite-key" },
+    signature: { custom: "notes", note: "signature" },
+    //: L-documents-254, run by documents-columns.js (`docColumnsField.run`).
+    columnsel: { custom: "columns", note: "columns" },
+    pagebreak: { custom: "columns", note: "page-break" },
     indent: { custom: "indent" },
     outdent: { custom: "outdent" },
     undo: { custom: "undo" },
@@ -170,18 +185,18 @@
   //: the media store as a pasted or imported picture does (`/media/upload`) and
   //: the embed is written where the caret was. The old stub is the fallback when
   //: the upload fails, so the button never ends in nothing.
-  function docImagePick(box, boxId) {
+  function docImagePick(box, boxId, video = false) {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "image/*,video/mp4,video/webm,.mp4,.webm";
+    input.accept = video ? "video/mp4,video/webm,.mp4,.webm" : "image/*,video/mp4,video/webm,.mp4,.webm";
     input.addEventListener("change", () => {
       const file = input.files && input.files[0];
-      if (file) docImageUpload(box, boxId, file);
+      if (file) docImageUpload(box, boxId, file, "", video);
     });
     input.click();
   }
 
-  async function docImageUpload(box, boxId, file, said = "") {
+  async function docImageUpload(box, boxId, file, said = "", video = false) {
     const { selectionStart: start, selectionEnd: end, value } = box;
     const alt = said || value.slice(start, end) || file.name.replace(/\.[^.]+$/, "") || "image";
     try {
@@ -191,8 +206,11 @@
       if (!uploaded || !uploaded.url) throw new Error("no address");
       docUndoBreak();
       const at = Math.min(start, box.value.length);
-      const embed = `![${alt}](${uploaded.url})`;
-      box.value = `${box.value.slice(0, at)}${embed}${box.value.slice(Math.min(end, box.value.length))}`;
+      //: A video is a link alone in its paragraph (blank lines round it), which is what Read turns into a player.
+      const before = box.value.slice(0, at);
+      const lead = !video || !before.length || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+      const embed = video ? `${lead}[${alt.replace(/[[\]]/g, "")}](${uploaded.url})\n\n` : `![${alt}](${uploaded.url})`;
+      box.value = `${before}${embed}${box.value.slice(Math.min(end, box.value.length))}`;
       box.setSelectionRange(at + embed.length, at + embed.length);
       finishMarkdownEdit(box, boxId);
     } catch {
@@ -206,7 +224,7 @@
           box.value = before;
           box.setSelectionRange(start, end);
         }
-        docImageUpload(box, boxId, file, said);
+        docImageUpload(box, boxId, file, said, video);
       };
       toast(voiceLine("failed", "upload that picture", "add its address by hand"), true, { action: ["Try again", retry] });
     }
@@ -379,8 +397,12 @@
       finishMarkdownEdit(box, boxId);
       return;
     }
-    if (action.custom === "image") {
-      docImagePick(box, boxId);
+    if (action.custom === "image" || action.custom === "video") {
+      docImagePick(box, boxId, action.custom === "video");
+      return;
+    }
+    if (action.custom === "align") {
+      docAlign.run(action, box, boxId);
       return;
     }
     if (action.custom === "properties") {
@@ -421,14 +443,14 @@
       });
       return;
     }
-    if (action.custom === "footnote") {
-      //: A reference *and* its definition, because a footnote marker with
-      //: nothing to point at renders as literal text and reads as a bug.
-      const marker = `[^${docNextFootnote(value)}]`;
-      box.value = `${value.slice(0, start)}${marker}${value.slice(end)}\n\n${marker}: `;
-      const at = box.value.length;
-      box.setSelectionRange(at, at);
-      finishMarkdownEdit(box, boxId);
+    if (action.custom === "columns") {
+      docColumnsField.run(action.note, box, () => finishMarkdownEdit(box, boxId));
+      return;
+    }
+    if (action.custom === "footnote" || action.custom === "notes") {
+      //: A footnote is a reference *and* its definition (a marker with nothing to point at renders as literal
+      //: text and reads as a bug), renumbered in reading order: `docNotes.footnote`.
+      docNotesRun(action.note || "footnote", box, () => finishMarkdownEdit(box, boxId));
       return;
     }
     const selection = { start, end, value, selected };
@@ -468,14 +490,6 @@
       .join("\n");
     box.value = value.slice(0, lineStart) + shifted + value.slice(lineEnd);
     box.setSelectionRange(lineStart, lineStart + shifted.length);
-  }
-
-  //: The next free footnote number in this document. Counting the definitions
-  //: rather than the references: a reference can appear twice and share one
-  //: definition, which is what a footnote is for.
-  function docNextFootnote(text) {
-    const used = [...String(text || "").matchAll(/^\[\^(\d+)\]:/gm)].map((m) => Number(m[1]));
-    return used.length ? Math.max(...used) + 1 : 1;
   }
 
   // The bookkeeping every toolbar edit ends with. The document editor has a
@@ -578,6 +592,140 @@
     //: dirty that the user was not editing.
     finishMarkdownEdit(box, boxId);
   }
+
+  // docAlign: align the paragraphs the selection touches (L-documents-260; the Video insert is the picker above).
+  // Folded in here so the lazy documents bundle needs no extra script. `applyMarkdown` calls `docAlign.run` at press time.
+  // Saved as `<p align="center">text</p>`, the one wrapper other Markdown readers honour. Left takes the wrapper off.
+  // docAlign:begin
+  const MODES = ["left", "center", "right", "justify"];
+  const OPEN = /^<p align="(left|center|right|justify)">/;
+  const CLOSE = /<\/p>[ \t]*$/;
+  //: Not a plain paragraph: a heading, list item, quote, table row, rule, maths or column fence, TOC line, footnote
+  //: definition, indented code or other raw HTML. These are left alone (the wrapper would break them or mean nothing).
+  const NOT_PROSE = /^(?:[ \t]*(?:#{1,6}[ \t]|[-*+][ \t]|\d+[.)][ \t]|>|\||:::|\$\$|\\newpage|\[TOC\]|\[\^[^\]]+\]:|```|~~~)|(?: {4}|\t)|[ \t]*([-*_])([ \t]*\1){2,}[ \t]*$)/;
+
+  //: Which lines are inside front matter or a fence, so a line of code is never taken for a paragraph.
+  function protectedLines(lines) {
+    const hold = new Array(lines.length).fill(false);
+    let fence = "";
+    let from = 0;
+    if (lines[0] === "---") {
+      const close = lines.indexOf("---", 1);
+      if (close > 0) {
+        for (let i = 0; i <= close; i += 1) hold[i] = true;
+        from = close + 1;
+      }
+    }
+    for (let i = from; i < lines.length; i += 1) {
+      const mark = /^[ \t]*(```|~~~)/.exec(lines[i]);
+      if (fence) {
+        hold[i] = true;
+        if (mark && mark[1] === fence) fence = "";
+      } else if (mark) {
+        fence = mark[1];
+        hold[i] = true;
+      }
+    }
+    return hold;
+  }
+
+  //: One paragraph's lines, wrapped for `mode` (or bare for left); null when it is not a plain paragraph.
+  function alignParagraph(block, mode) {
+    const lines = block.slice();
+    const wrapped = OPEN.test(lines[0]) && CLOSE.test(lines[lines.length - 1]);
+    if (wrapped) {
+      lines[0] = lines[0].replace(OPEN, "");
+      lines[lines.length - 1] = lines[lines.length - 1].replace(CLOSE, "");
+    } else if (lines.some((line) => NOT_PROSE.test(line))) {
+      return null;
+    }
+    if (mode === "left") return lines;
+    lines[0] = `<p align="${mode}">${lines[0]}`;
+    lines[lines.length - 1] += "</p>";
+    return lines;
+  }
+
+  //: The text after aligning every paragraph from `start` to `end`, with the range it now fills; null when none could change.
+  function edit(value, start, end, mode) {
+    if (!MODES.includes(mode)) return null;
+    const lines = String(value).split("\n");
+    const hold = protectedLines(lines);
+    const offsets = [];
+    let at = 0;
+    for (const line of lines) {
+      offsets.push(at);
+      at += line.length + 1;
+    }
+    const lineOf = (pos) => {
+      let row = 0;
+      while (row + 1 < lines.length && offsets[row + 1] <= pos) row += 1;
+      return row;
+    };
+    const first = lineOf(Math.min(start, end));
+    //: A selection that ends at the very start of a line has not touched that line.
+    const last = lineOf(Math.max(start, end) > Math.min(start, end) && offsets[lineOf(end)] === end ? end - 1 : end);
+    const out = [];
+    let changed = false;
+    let row = 0;
+    let range = null;
+    while (row < lines.length) {
+      if (!lines[row].trim()) {
+        out.push(lines[row]);
+        row += 1;
+        continue;
+      }
+      let stop = row;
+      while (stop + 1 < lines.length && lines[stop + 1].trim()) stop += 1;
+      const block = lines.slice(row, stop + 1);
+      const touched = stop >= first && row <= last;
+      const free = !hold.slice(row, stop + 1).some(Boolean);
+      const done = touched && free ? alignParagraph(block, mode) : null;
+      if (done) {
+        if (done.join("\n") !== block.join("\n")) changed = true;
+        const from = out.join("\n").length + (out.length ? 1 : 0);
+        range = range ? [range[0], from + done.join("\n").length] : [from, from + done.join("\n").length];
+        out.push(...done);
+      } else {
+        out.push(...block);
+      }
+      row = stop + 1;
+    }
+    if (!range) return null;
+    return { value: out.join("\n"), from: range[0], to: range[1], changed };
+  }
+
+  //: The editor's press: the paragraphs under the caret or selection, as one undo step (the caller's `docUndoBreak` came first).
+  function run(action, box, boxId) {
+    const done = edit(box.value, box.selectionStart, box.selectionEnd, action.mode);
+    if (!done) {
+      toast("Alignment applies to plain paragraphs, not headings, lists, tables or code.", "info");
+      return;
+    }
+    if (!done.changed) return;
+    box.value = done.value;
+    box.setSelectionRange(done.from, done.to);
+    finishMarkdownEdit(box, boxId);
+  }
+
+  //: Live view: the paragraph's lines take the alignment and the tags hide off the caret (`docLiveMarkScans` hands its scanner in).
+  function liveScan(scan, c, d) {
+    const { ranges, doc, rangeRevealed, hide } = c;
+    const { Decoration } = d;
+    scan(/^<p align="(left|center|right|justify)">(?:[^\n]*(?:\n(?![ \t]*\n)[^\n]*)*?)<\/p>[ \t]*$/gm, (match, from, to) => {
+      const mode = match[1];
+      for (let pos = from; pos <= to;) {
+        const line = doc.lineAt(pos);
+        ranges.push(Decoration.line({ class: `cm-md-align cm-md-align-${mode}` }).range(line.from));
+        pos = line.to + 1;
+      }
+      if (rangeRevealed(from, to)) return;
+      hide(from, from + 12 + mode.length);
+      hide(to - 4 - (match[0].length - match[0].trimEnd().length), to);
+    });
+  }
+
+  window.docAlign = { edit, run, liveScan, MODES };
+  // docAlign:end
 
   //: The file's surface: what other files call (L-documents-117).
   Object.assign(window, { MD_ACTIONS, applyMarkdown, finishMarkdownEdit, wrapDocSelection });

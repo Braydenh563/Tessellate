@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -49,7 +50,7 @@ def _run(state: dict, *, front: bool) -> dict:
     if not node:
         pytest.skip("node is not installed")
     fns = "".join(_function(n) for n in ("wbStackBand", "wbStackCompare", "wbStackOrder", "wbZOrderPeers", "wbSetZOrder", "wbWriteZ"))
-    script = SCRIPT % {"state": json.dumps(state), "fns": fns, "src": frontend_text("whiteboard-layers-more.js"), "front": json.dumps(front)}
+    script = SCRIPT % {"state": json.dumps(state), "fns": fns, "src": (lambda whole: whole.split("//: Folded in from whiteboard-layers-more.js", 1)[1].split("\n", 1)[1])(frontend_text("whiteboard-workspace.js")), "front": json.dumps(front)}
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True)
     return json.loads(out.stdout)
 
@@ -95,10 +96,10 @@ def test_the_layer_menu_the_bundle_and_the_help_agree():
     menu = library[library.index("function wbNamedLayerMenu(") :]
     menu = menu[: menu.index("\n}\n")]
     assert "...wbFmtState.layersMore.rows(layer)," in menu
-    src = script_file_text("whiteboard-layers-more.js")
+    src = textwrap.dedent((lambda whole: whole.split("//: Folded in from whiteboard-layers-more.js", 1)[1].split("\n", 1)[1].rsplit("})();", 1)[0])(script_file_text("whiteboard-workspace.js")))
     for words in ("Bring the layer to the front", "Send the layer to the back", "Duplicate the layer"):
         assert words in src
-    assert "/js/whiteboard-layers-more.js" in script_file_text("lazy-entries.js")
+    assert "/js/whiteboard-workspace.js" in script_file_text("lazy-entries.js")
     assert _js_scope.is_wrapped(src) and _js_scope.global_names(src) == set()
     #: Duplicate is one Undo step: the copy, the new layer and the move are bundled.
     assert 'action: "batch"' in src and "wbStacks.undo.splice(mark)" in src  # L-whiteboard-52: read through the wbStacks surface

@@ -95,7 +95,8 @@ def with_relation_types(offered: list[dict], session: Session) -> list[dict]:
 # prompt, the retrieved notes, the history and the answer, and tool RESULTS,
 # which is what makes a generous share a false economy: schemas the model never
 # calls cost the same as ones it does.
-TOOL_SCHEMA_WINDOW_SHARE = 0.25
+#: 0.27, was 0.25, with `context.TOOL_SCHEMA_SHARE`: the toolbox grew to 33,123 chars, over a 32k model's 32,768.
+TOOL_SCHEMA_WINDOW_SHARE = 0.27
 
 #: Below this much room for schemas, the model is a small one (roughly: a 3B
 #: on a 4k window) and the tools below come off the list.
@@ -201,13 +202,7 @@ def compact_schemas(offered: list[dict]) -> list[dict]:
     return out
 
 
-#: Plan mode's own sentence (`PLAN_PREFIX`, frontend/js/wiring.js): the request
-#: names the tool, so a small model must be handed it (owner, 2026-10-17).
-_PLAN_MODE_CUE = re.compile(r"\bcall make_plan\b", re.IGNORECASE)
-
-
-def asks_for_plan(question: str) -> bool:
-    return bool(_PLAN_MODE_CUE.search(question or ""))
+asks_for_plan = toolwords.asks_for_plan  # plan mode's own sentence names the tool (owner, 2026-10-17)
 
 
 def keep_first_for(question: str) -> list[str] | None:
@@ -220,6 +215,11 @@ def keep_first_for(question: str) -> list[str] | None:
         return ["web_search", "read_url", *CORE_TOOLS]
     if asks_for_plan(question):
         return ["make_plan", *CORE_TOOLS]
+    #: "show me where X is on screen" is answered by `find_on_screen` or not at all: last of 27, a tight budget cut it (L-chat-990).
+    from tessellate.ai import act_registry
+
+    if act_registry.cued_tool(question) == "find_on_screen":
+        return ["find_on_screen", *CORE_TOOLS]
     return None
 
 

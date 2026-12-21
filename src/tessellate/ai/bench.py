@@ -141,6 +141,36 @@ class Failure:
 RECOMMEND_FLOOR = 0.5
 
 
+def _plain(name: str) -> str:
+    return name[: -len(":latest")] if name.endswith(":latest") else name
+
+
+def _percent(value) -> str:  # noqa: ANN001
+    return "n/a" if value is None else f"{round(value * 100)}%"
+
+
+def suggestion(report: dict | None, installed: list[str], chat_model: str) -> dict | None:
+    """One model to offer as the default, from the last finished report (L-chat-834).
+
+    The report's own recommendation, when that model is installed and is not already the
+    chat model. The reason is one line of the scores the report holds, so the offer can be
+    checked rather than trusted. Nothing here switches anything: the welcome offers it and a
+    click applies it."""
+    wanted = (report or {}).get("recommended")
+    if not wanted:
+        return None
+    by_plain = {_plain(name): name for name in installed}
+    found = by_plain.get(_plain(wanted))
+    if not found or _plain(found) == _plain(chat_model):
+        return None
+    row = next((r for r in report["models"] if r["model"] == wanted), {})
+    return {
+        "model": found,
+        "reason": f"Scored {_percent(row.get('score'))} on {report.get('items', 0)} of your notes: "
+        f"filing {_percent(row.get('filing'))}, answers {_percent(row.get('citation'))}, tools {_percent(row.get('tools'))}.",
+    }
+
+
 @dataclass
 class ModelScore:
     model: str
@@ -267,6 +297,12 @@ def too_few(session: Session) -> str | None:
         noun = "note is" if unfiled == 1 else "notes are"
         text += f" {unfiled:,} {noun} not filed yet: open Notes, Tidy to file them."
     return text
+
+
+NO_ITEMS = (
+    "None of your filed notes has two words of its own to test with, so there is nothing to ask a model. "
+    "Add more varied notes and try again."
+)
 
 
 def build_set(session: Session, size: int = DEFAULT_SIZE, seed: int = 0) -> list[Item]:

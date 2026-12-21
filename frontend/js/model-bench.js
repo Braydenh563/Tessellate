@@ -92,11 +92,42 @@
       return p ? `ph:spin Testing ${p.model}, task ${p.done + 1} of ${p.total}…` : "ph:spin Starting…";
     }
     const report = state.report;
-    if (!report) return "";
+    //: No report yet (a fresh notebook): the next step, so the box is not blank (L-chat-1466).
+    if (!report) return state.short || "Not tested yet. Test my models runs the ticked ones on your filed notes, then suggests one.";
     if (report.stopped === "budget") return `Stopped at the time limit after ${report.seconds} s, so no recommendation.`;
     if (report.stopped) return "Stopped, so no recommendation.";
     const tested = `Tested on ${report.items} of your notes in ${Math.round(report.seconds)} s.`;
     return report.recommended || !report.models?.length ? tested : `${tested} None of these passed.`;
+  }
+
+  //: **A default model from the last bench** (L-chat-834, L-chat-1650): the one installed model the report
+  //: recommended, in one line above the rows. It only offers: "Use this one" is the click that switches the
+  //: chat model (with Undo), "Not now" drops the line, and nothing downloads.
+  async function renderBenchSuggestion(before) {
+    const said = (await apiJson("/models/bench/suggestion").catch(() => null))?.suggestion;
+    const host = $("bench-results");
+    host.parentNode.querySelector(".bench-suggestion")?.remove();
+    if (!said || said.model === before) return;
+    const row = document.createElement("div");
+    row.className = "bench-suggestion";
+    const line = document.createElement("p");
+    line.className = "muted text-sm";
+    line.textContent = `Suggested chat model: ${said.model}. ${said.reason}`;
+    const use = smallButton("Use this one", `Answer in chat with ${said.model}; nothing is downloaded`, async () => {
+      use.disabled = true;
+      const set = (name) => apiJson("/models/chat-model", { method: "POST", body: JSON.stringify({ name }) });
+      try {
+        await set(said.model);
+        offerUndo("Changed the chat model", `${said.model} now answers in chat.`, () => set(before), () => set(said.model));
+        renderModelBench();
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "switch the chat model"), true);
+        use.disabled = false;
+      }
+    }, false);
+    const later = smallButton("Not now", "Keep the current chat model", () => row.remove());
+    row.append(line, use, later);
+    host.before(row);
   }
 
   async function renderModelBench() {
@@ -133,6 +164,7 @@
     $("bench-stop").classList.toggle("hidden", !state.running);
     setLabel($("bench-status"), benchStatusLine(state));
     benchShowReport(state.report, status.chat_model);
+    if (!state.running) renderBenchSuggestion(status.chat_model);
     clearTimeout(benchPoll.timer);
     if (state.running && !box.closest(".hidden")) benchPoll.timer = setTimeout(renderModelBench, 1500);
   }

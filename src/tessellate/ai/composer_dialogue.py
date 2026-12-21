@@ -10,15 +10,14 @@ the layer list in `composer.py`'s docstring, never back to `composer`.
 
 from __future__ import annotations
 
-import calendar
 import hashlib
 import re
 from dataclasses import dataclass, field
-from datetime import date as date_type, datetime, time as time_type
+from datetime import date as date_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
-from tessellate.ai import composer_chip_subject, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai import composer_chip_subject, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
@@ -27,9 +26,10 @@ from tessellate.ai.composer_read import NoteView
 from tessellate.core import clock
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
-
 if TYPE_CHECKING:
     from tessellate.ai.composer_answer import _Answer
+from tessellate.ai.composer_turn_frame import _frame_days, turn_frame
+__all__ = ["_frame_days", "turn_frame"]  # the chat routes' front door to the turn frame (tests/test_composer_boundary.py)
 
 
 # --- what to ask next -----------------------------------------------------------
@@ -173,7 +173,7 @@ def refers_back(question: str) -> bool:
     question with a name, a number or a time window of its own, nor one that
     compares: those stand alone."""
     q = " ".join((question or "").split()).rstrip("?.! ")
-    if not q or not _ASKS_SLOT.match(q) or _NOT_REFERRING.search(q) or rec.without_windows(q) != q:
+    if not q or not _ASKS_SLOT.match(q) or _NOT_REFERRING.search(q) or composer_stands_alone.stands_alone(q) or rec.without_windows(q) != q:
         return False
     if re.search(r"\b[A-Z][a-z]|\d|\b(?:compare|versus|vs|than|between)\b", q[1:]):
         return False
@@ -249,7 +249,7 @@ class FollowOn:
     #: property of the subject ("what should I pack"): the subject's own question stays the one.
     stands: str = ""
     #: The notes the last answer's frame says this turn is about ("who is it with" after the
-    #: dentist answer): read like an open note, rechecked by the server (`chat_turn._cited_scope`).
+    #: dentist answer): read like an open note, rechecked by the server (`chat_service_scope._cited_scope`).
     note_ids: tuple = ()
     #: Asked instead when the reading gives the answer before again ("and kyoto?" after the
     #: budget is not the budget twice): the new subject asked plainly (fable-composer-1110 F1).
@@ -341,7 +341,7 @@ def follow_on(question: str, history: list[dict] | None) -> FollowOn | None:
         return None
     standing = _standing(turns)
     #: Said plainly last: after an answer these bind to the framed note first (F13 a); the server
-    #: lets the binding go when that note has no such line (`chat_turn._framed_scope`).
+    #: lets the binding go when that note has no such line (`chat_service_scope._framed_scope`).
     return _follow_one(question, standing) or _follow_one_repaired(question, standing) or said_plainly(question)
 
 
@@ -450,7 +450,7 @@ def _follow_correction(text: str, previous: str, last: dict, turns: list[dict]) 
 def _follow_length(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     if not _LENGTH.match(text):
         return _NOT_THIS
-    shorter = text.lstrip().lower().startswith(("shorter", "briefer", "briefly", "in short", "tl;dr", "tldr", "summarise that", "summarize that", "less"))
+    shorter = bool(re.match(r"\s*(?:(?:make it|say it|be|can you be) )?(?:shorter|briefer|briefly|in short|tl;?dr|summari[sz]e that|less)\b", text, re.I))
     base = _without_length(previous)
     return FollowOn(f"briefly, {base}" if shorter else f"{base.rstrip('?.!')} in detail?", previous, "", "length", str(last.get("prefer") or ""))
 
@@ -649,7 +649,7 @@ def _follow_pronoun(text: str, previous: str, last: dict, turns: list[dict]) -> 
     kind = _pronoun_kind(text)
     if not kind:
         return _NOT_THIS
-    if _DEMONSTRATIVE_THING.search(text):
+    if _DEMONSTRATIVE_THING.search(text) or composer_stands_alone.own_phrase(text):
         return None
     bound = _bound_pronoun(text, kind, previous, last, turns)
     if bound is not None:
@@ -740,7 +740,7 @@ def _follow_slot(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     the note that answer showed, read on that note, not searched for "temperature"
     (fable-composer-1110 F1, step 3). Asked of the note's subject; the server keeps the person's
     own words when the note holds them, and lets go when they are another note's
-    (`chat_turn._framed_scope`)."""
+    (`chat_service_scope._framed_scope`)."""
     q = " ".join(text.split()).rstrip("?.! ")
     if not _ASKS_SLOT.match(q) or len(q.split()) > _SLOT_WORDS_MAX or _OWNED.search(q) or _APP_NOUNS.search(q) or _COMPARES.search(q):
         return _NOT_THIS
@@ -967,104 +967,6 @@ def _WORDED_PHRASES() -> list[str]:  # noqa: N802  # a cached table, read like o
     if not _WORDED:
         _WORDED.extend(v for v in set(PHRASES.values()) if len(v.strip()) >= 6 and _TEMPLATE_WORDS.search(v))
     return _WORDED
-
-
-# --- the frame a composed answer sends (fable-composer-1110 F1) ---------------------
-
-FRAME_NOTES = 5
-FRAME_ITEMS = 12
-FRAME_TEXT = 80
-_LINKED = lazy_compile(r"\]\(#/notes/(\d+)\)")
-_NAME = lazy_compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{1,20}\b", re.M)
-_CALENDAR_NAMES = frozenset([*calendar.month_name[1:], *calendar.day_name])
-_THIRD_PERSON = lazy_compile(r"\b(?:she|he|her|his|him)\b", re.I)
-_LIST_LINE = lazy_compile(r"^\s*(?:[-*]|\d+[.)])\s+(?P<line>\S.*)$", re.M)
-_MARKS = lazy_compile(r"\[([^\]]*)\]\([^)]*\)|[*_`]|\[\s*[xX ]?\s*\]")
-
-
-def _frame_ids(result: dict) -> list[int]:
-    ids: list[int] = []
-    for row in result.get("grounding") or []:
-        if isinstance(row.get("note_id"), int) and row["note_id"] not in ids:
-            ids.append(row["note_id"])
-    ids += [int(i) for i in _LINKED.findall(str(result.get("text") or "")) if int(i) not in ids]
-    return list(dict.fromkeys(ids))[:FRAME_NOTES]
-
-
-def _plain(text: str) -> str:
-    return " ".join(_MARKS.sub(lambda m: m.group(1) or "", text).split())[:FRAME_TEXT]
-
-
-def _person(asked: str, lead: dict) -> str:
-    """The person the answer was about: a name the question used that the lead note writes as a
-    name (in its title or mid-sentence) and says "she" or "he" of."""
-    body = str(lead.get("content") or "")
-    if not _THIRD_PERSON.search(body):
-        return ""
-    names = set(re.findall(r"\b[A-Z][a-z]{1,20}\b", composer_frame.note_title(lead))) | set(_NAME.findall(body))
-    #: A word the note also writes in lower case is a title's capital, not a name ("Social", 2026-12-07).
-    names = {n for n in names if not re.search(rf"\b{n.lower()}\b", body)}
-    #: "28 November" names a day, not a person.
-    return next((n for n in sorted(names) if re.search(rf"\b{n}\b", asked, re.I) and n not in _CALENDAR_NAMES), "")
-
-
-#: "flew to Lisbon", "stayed in Porto": a motion or stay verb, or in/at/near, then the name; the fact graph
-#: types "to X" as a person, so the verb is what tells a place from "talked to Anna".
-_PLACE_CUE = lazy_compile(r"\b(?:flew|flights?|flying|went|drove|travell?ed|moved|visited|trip|walked|sailed|stayed|lived|in|at|near)\s+(?:(?:out |back )?to\s+|in\s+|at\s+)?(?:the\s+)?$", re.I)
-
-
-def _place(text: str, today) -> str:  # noqa: ANN001  # a date
-    """The first place the answer's lead names ("We flew to Lisbon"), read by the fact graph."""
-    from tessellate.ai import factgraph
-
-    #: The whole answer, not its lead: "You have three notes about the Lisbon trip." names it only in a later line ("flights to Lisbon").
-    lead = text.strip()
-    found = factgraph.of_kind({"id": 0, "content": lead, "created_at": today.isoformat()}, "entity")
-    return next((str(f.attrs.get("name") or "") for f in found if f.attrs.get("type") == "place" or (f.attrs.get("type") in ("person", "unknown") and _PLACE_CUE.search(lead[: f.start]))), "")[:60]
-
-
-def _frame_days(text: str, today) -> list[str]:  # noqa: ANN001  # a date
-    lead = text.strip().split("\n\n", 1)[0]
-    found = [when_words.resolve(phrase, datetime.combine(today, time_type(9))) for _s, _e, phrase in when_words.find(lead)]
-    #: A yearless day `resolve` rolled a year on was this year's, said of the past (L-chat-327).
-    days = [d.replace(year=d.year - 1) if (d.date() - today).days > 300 and not re.search(r"\d{4}", p) else d for d, p in zip(found, [x[2] for x in when_words.find(lead)]) if d]
-    return list(dict.fromkeys(d.date().isoformat() for d in days))[:FRAME_NOTES]
-
-
-#: The question's own words inside or at the edge of a subject span: "book am I reading" holds
-#: "am I", "left on my to-do list" starts with a state word and "on my" (L125).
-_SPAN_VERB = re.compile(r"\b(?:am|is|are|do|does|did|have|has|was|were|will|can|could|would)\s+(?:i|we|you)\s+", re.I)
-_SPAN_EDGE = re.compile(r"^(?:(?:left|on|in|my|the|of|about|for)\s+)+", re.I)
-
-
-def _noun_span(span: str) -> str:
-    """A subject span as a noun phrase: no question verb inside it, no leading state word."""
-    return _SPAN_EDGE.sub("", _SPAN_VERB.sub("", span)).strip()
-
-
-def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # noqa: ANN001  # a date
-    """What a composed answer showed, sent with it and echoed back by the page with the next
-    turn: the notes it used (ids, at most five), the thing and person it was about, the
-    question it answered, the days its lead named and its list lines. Small, and nothing a
-    later turn could not already read: ids, names and the answer's own words, never a note's
-    body. Empty when the answer used no note."""
-    ids = _frame_ids(result)
-    if not ids:
-        return {}
-    lead = {n.get("source_id", n.get("id")): n for n in notes or []}.get(ids[0]) or {}
-    span = _noun_span(_asked_span(asked, subject_terms(asked)).strip(" “”\"'")) if asked else ""
-    text = str(result.get("text") or "")
-    place = _place(text, today)
-    return {
-        "note_ids": ids,
-        "subject": _plain(span or composer_frame.note_title(lead)),
-        "person": _person(asked, lead) if lead else "",
-        **({"place": place} if place else {}),
-        "ask": " ".join(asked.split())[:200],
-        "dates": _frame_days(text, today),
-        "window": composer_shift.frame_window(asked, today),
-        "items": [_plain(m.group("line")) for m in _LIST_LINE.finditer(text)][:FRAME_ITEMS],
-    }
 
 
 def repeats(text: str, history: list[dict] | None) -> bool:

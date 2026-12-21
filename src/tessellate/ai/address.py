@@ -125,20 +125,30 @@ def run_step(config, args: dict) -> dict:  # noqa: ANN001
 
 
 #: A hello that can take ", Name" before its first full stop.
-_HELLO = re.compile(r"^(Good (?:morning|afternoon|evening)|Morning|Evening|Hello|Hi|Hey)(?=[.,])")
+_HELLO = re.compile(r"^(Good (?:morning|afternoon|evening)|Morning|Evening|Hello|Hi|Hey|Welcome)(?=[.,])")
 
 
-def greet(text: str, name: str, history: list[dict] | None) -> str:
+_GREETS = re.compile(r"\b(?:good (?:morning|afternoon|evening)|morning|evening|hello|hi|hey|welcome)\b", re.I)
+
+
+def greet(text: str, name: str, history: list[dict] | None, welcome: bool = False) -> str:
     """The name on the first hello of a chat only ("Good morning, Alex."); a
     second hello, any chat that has begun, or a hello that already calls the
-    person something ("Good morning, friend.") is left as it is."""
+    person something ("Good morning, friend.") is left as it is. `welcome`: a
+    welcome with no greeting word ("Your notebook is new.", an empty notebook's
+    line) opens with one, so the first hello still names you."""
     if not name or any(turn.get("answer") for turn in history or []) or addressed(text.split(". ", 1)[0]):
         return text
+    if welcome and text and not _GREETS.search(text.split(". ", 1)[0]):
+        return f"Welcome, {name}. {text}"
     return _HELLO.sub(lambda m: f"{m.group(1)}, {name}", text, count=1)
 
 
 #: Words a hand-written persona line calls you by that no record's `a` part lists.
-_MORE_ADDRESS = ("captain", "early bird", "hearty", "our hero", "sir or madam", "young apprentice", "traveller")
+_MORE_ADDRESS = (
+    "captain", "early bird", "hearty", "our hero", "sir or madam", "young apprentice", "traveller", "night owl",
+    "dear viewer", "champion", "beautiful", "bestie", "good soul", "dear student", "fellow traveller",
+)
 
 
 @cache
@@ -189,17 +199,52 @@ def one_address(phrase: str, name: str, append: bool) -> tuple[str, bool]:
     return phrase, False
 
 
+def one_comma_fits(phrase: str) -> bool:
+    """Whether ", Name" can end the phrase with one comma in the line: "Fine, come in, Brayden." has two (L-chat-766)."""
+    return "," not in (unaddressed(phrase) if addressed(phrase) else phrase)
+
+
 #: The last composed dashboard greeting that took the name: its day and whether it did.
 _LAST: dict = {"day": None, "named": False}
 
 
-def dashboard_append(name: str, mark: str, today: date, slot: str) -> bool:
+#: Short greetings that take ", Name" ("Good morning, Alex."): an opener, then nothing that is a clause.
+_OPENER = re.compile(
+    r"^(?:good (?:morning|afternoon|evening|day|to see you)|nice to see you|morning|afternoon|evening|hello(?: again| there)?|hi|hey|"
+    r"welcome(?: back| aboard| home| in)?|greetings|ahoy|salutations|well met)\b(?P<rest>.*)$",
+    re.I,
+)
+_CLAUSE = re.compile(r"\b(?:i|i'm|we|let's|you|you're|your|is|are|am|was|will|and|but|so|because|if|for|that|to|the)\b", re.I)
+
+
+def reads_with_name(phrase: str) -> bool:
+    """Whether ", Name" can follow `phrase` and read as a greeting: a short opener
+    ("Good morning", "Welcome back", "Good to see you this morning") with no clause
+    after it. A sentence that ends in a clause ("I am so glad you came") would have
+    the name bolted on, so the banner leaves the name off it."""
+    found = _OPENER.match(phrase.strip().rstrip(".?"))
+    if not found or "," in phrase:
+        return False
+    rest = found.group("rest").strip()
+    return len(phrase.split()) <= 6 and not _CLAUSE.search(rest.removeprefix("to see you").strip())
+
+
+def name_fits(phrase: str) -> bool:
+    """Whether a composed sentence can take the person's name: a short greeting that
+    reads with ", Name", or a line that already calls them something (one address
+    replaces another). A `{name}` prompt asks for the name, never for a bolted-on one
+    (L-chat-1102)."""
+    return reads_with_name(phrase) or addressed(phrase)
+
+
+def dashboard_append(name: str, mark: str, today: date, slot: str, phrase: str = "", persona: bool = False) -> bool:
     """Whether a composed greeting takes the name: always for the first of the
     day, then about one in three, never on a question (it reads as a challenge:
-    "Work on your mind lately, Alex?") and never twice running."""
+    "Work on your mind lately, Alex?") and never twice running. A persona's whole
+    sentence takes it only where it reads naturally (`reads_with_name`)."""
     if not name:
         return True  # nothing to append: the page adds no name it does not have
-    if mark == "?":
+    if mark == "?" or (phrase and not one_comma_fits(phrase)) or (persona and phrase and not (reads_with_name(phrase) or addressed(phrase))):
         return False
     first = _LAST["day"] != today
     named = first or (not _LAST["named"] and sum(map(ord, f"{today}|{slot}")) % 3 == 0)

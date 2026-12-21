@@ -267,9 +267,9 @@ async function docRunCode(options = {}) {
   }
   const doc = docCmView.state.doc;
   const range = options.range || null;
-  //: A Python file that asks for input with the box closed: open it, so the
+  //: A file that asks for input (Python `input(`, JavaScript `prompt(`) with the box closed: open it, so the
   //: lines it reads have somewhere to be typed (the run still goes ahead).
-  if (page === "python" && docRun.stdinWrap.classList.contains("hidden") && /\binput\s*\(/.test(doc.toString())) {
+  if (docRunReads() && docRun.stdinWrap.classList.contains("hidden") && new RegExp(`\\b${docRunReads().replace("()", "")}\\s*\\(`).test(doc.toString())) {
     docRun.stdinWrap.classList.remove("hidden");
     docRun.stdinButton.setAttribute("aria-expanded", "true");
   }
@@ -510,8 +510,8 @@ window.addEventListener("message", (event) => {
 });
 
 //: Go to a symbol, from the palette: the file's symbols in the menu at the
-//: caret, VS Code's Ctrl+Shift+O list. Not on that chord: this app's
-//: registry gives Ctrl+Shift+O to starting a new chat.
+//: caret, VS Code's Ctrl+Shift+O list, on Ctrl+Alt+O too. Outside the editor
+//: the registry gives Ctrl+Shift+O to starting a new chat.
 function docOpenSymbols() {
   const CM = window.CM6;
   const view = docCmView;
@@ -1491,7 +1491,7 @@ function docCodeIndentAt(cx, pos) {
 function docCodeEditing(CM, type) {
   const ext = type.ext;
   const parts = [
-    CM.language.indentUnit.of(type.indent || "  "),
+    CM.language.indentUnit.of(docDetectIndent(currentDoc?.content, type.indent || "  ")),
     CM.autocomplete.closeBrackets(),
     CM.view.keymap.of([
       ...CM.autocomplete.closeBracketsKeymap,
@@ -1500,15 +1500,16 @@ function docCodeEditing(CM, type) {
       { key: "Shift-Alt-f", run: () => { docFormatCode("auto"); return true; } },
       //: VS Code's word-wrap toggle (INBOX 402); free in the registry.
       { key: "Alt-z", run: () => { docToggleCodeDraw("codeWrap"); return true; } },
-      //: Run (INBOX 404). Not F5, which reloads the page in a browser, and
-      //: not Ctrl+Alt+R, which the registry gives to a forced reload.
+      //: Run (INBOX 404): not F5 (reloads the page) nor Ctrl+Alt+R (forced reload).
       { key: "Mod-Shift-Enter", run: () => { if (!docRunnable(docFileType())) return false; docRunCode(); return true; } },
+      ...docRunKeys(),
       //: VS Code's own keys for these two (INBOX 404), free in the registry.
       { key: "F12", run: () => docGoToDefinition() },
       { key: "Shift-F12", run: () => docShowReferences() },
       { key: "F2", run: () => { docRenameSymbol(); return true; } },
       //: Go to symbol (L-documents-168): VS Code's Ctrl+Shift+O is a new chat here, so Ctrl+Alt+O.
       { key: "Mod-Alt-o", run: () => docOpenSymbols() },
+      { key: "Mod-Shift-o", run: () => docOpenSymbols() }, //: VS Code's own chord; the app's new chat chord stands aside (L-documents-299)
       //: The quick fixes at the caret, on the prose menu's own chord, and the
       //: problems one at a time on the prose findings' own keys.
       { key: "Alt-Enter", run: () => docOpenCodeFixes() },

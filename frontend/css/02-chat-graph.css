@@ -1350,7 +1350,10 @@ body.graph-fullscreen-on .sidebar-panel {
   justify-content: center;
   align-items: flex-start;
   padding-top: 12vh;
-  z-index: var(--layer-panel);
+  /* Ctrl+K works over any open panel or dialog (L-general-881): the palette's
+     tier is the finder's (later in the page, so it draws over it), under the
+     confirm tier. At the panel layer it opened underneath Settings. */
+  z-index: calc(var(--layer-over-modal) + 1);
 }
 #palette-card {
   width: min(44rem, 92vw);
@@ -1571,8 +1574,6 @@ button.recording.live-level {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-.meeting-actions-more {
   margin-left: auto;
 }
 /* The transcribing state's bar, the width of the stage it sits in. */
@@ -1802,14 +1803,16 @@ kbd {
   transition: none;
 }
 /* The old sky over the new one for a theme change, fading out (dashboard.js,
-   refreshArtForTheme). Three times `--ui-slow`, which is 0 with interface
-   animations off, so that case is instant. */
+   refreshArtForTheme). One and a half times `--ui-slow` (360ms), which is 0
+   with interface animations off, so that case is instant. It was three times:
+   five quick theme switches measured 735ms from the last one to a clear sky,
+   and the owner read that as the constellation loading (L-general-584). */
 .art-holder > .art-veil {
   position: absolute;
   inset: 0;
   opacity: 1;
   pointer-events: none;
-  transition: opacity calc(var(--ui-slow) * 3) var(--ease-in-out);
+  transition: opacity calc(var(--ui-slow) * 1.5) var(--ease-in-out);
 }
 .art-holder > .art-veil.is-leaving {
   opacity: 0;
@@ -3632,19 +3635,22 @@ mark.lightbox-hit {
   cursor: crosshair;
   color: var(--accent-text);
 }
-.graph-minimap > * {
+/* **The map inside is full strength while it is the only overview** (L-graph-103): at 0.55 its dots
+   were 1.4 to 2.1:1 on the panel and the viewport frame 2.4:1 (light, zoomed in). The box that shows
+   nothing new still fades whole (`.graph-minimap-redundant`); only the fold button rests quiet. */
+.graph-minimap > :not(#graph-minimap-svg) {
   opacity: 0.55;
   transition: opacity var(--motion-fast) var(--ease-out);
 }
-.graph-minimap:hover > :is(.graph-minimap-toggle, #graph-minimap-svg),
-.graph-minimap:is(:focus-visible, :has(:focus-visible)) > :is(.graph-minimap-toggle, #graph-minimap-svg),
+.graph-minimap:hover > .graph-minimap-toggle,
+.graph-minimap:is(:focus-visible, :has(:focus-visible)) > .graph-minimap-toggle,
 .graph-minimap:focus-within > * {
   opacity: 1;
 }
 
 /* Someone who asked for less motion still gets the full-strength panel on
    hover: only the fade between the two states goes. */
-:where(:root[data-motion="reduced"]) .graph-minimap > * {
+:where(:root[data-motion="reduced"]) .graph-minimap > :not(#graph-minimap-svg) {
   transition: none;
 }
 .graph-minimap.hidden {
@@ -3737,7 +3743,9 @@ mark.lightbox-hit {
    that says "this cluster is dense and that one is a chain", and drawn at the
    dots' own weight they swamp the notes they join. `currentColor` so they take
    the panel's accent with everything else in it. */
+/* `fill: none` for the arcs, which are paths (L-graph-92). */
 .graph-minimap-edge {
+  fill: none;
   stroke: currentColor;
   stroke-width: 0.5;
   opacity: 0.3;
@@ -3863,8 +3871,6 @@ mark.lightbox-hit {
 .answer-citation-link:focus-visible {
   background: var(--accent);
   color: var(--on-accent);
-}
-.answer-citation-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -4047,8 +4053,6 @@ mark.lightbox-hit {
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 1.2;
-}
-.evidence-signal-value {
   min-width: 4ch;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -4544,7 +4548,8 @@ details[open] > :is(.fold-summary, .agent-step-group-summary)::after {
    query. */
 .chat-sources-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  /* `min(17rem, 100%)`: the 17rem floor was wider than a phone bubble's 230px, so one card ran 42px past it (W34 sweep). */
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   gap: var(--space-2);
   /* A long list of web pages scrolls inside the bubble instead of stretching it (L730, decision 37). */
   max-height: min(24rem, 55vh);
@@ -4651,8 +4656,13 @@ details[open] > :is(.fold-summary, .agent-step-group-summary)::after {
   min-width: 0;
   font-weight: 600;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.chat-source-meta {
+  font-size: var(--text-xs);
 }
 /* The preview. Two lines, clamped: enough to tell whether this is the source
    you meant, and never enough to become a second answer under the answer. */
@@ -5284,15 +5294,12 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   display: flex;
   gap: var(--space-2);
   min-height: max(var(--control-h), var(--target-min));
+  align-items: stretch;
 }
 .graph-group-add-row > input {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-}
-
-.graph-group-add-row {
-  align-items: stretch;
 }
 .graph-groups {
   display: flex;
@@ -5511,3 +5518,4 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   max-height: min(18rem, 60vh);
   overflow-y: auto;
 }
+

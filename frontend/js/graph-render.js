@@ -157,11 +157,6 @@ function graphCalmScheme() {
   return graphCalmSchemeCache;
 }
 
-function graphCategoryScale(categories) {
-  const scale = d3.scaleOrdinal(categories, graphCalmScheme());
-  return (name) => categoryColour(name, scale(name));
-}
-
 async function renderGraph() {
   const visit = renderGraph.visit === true; // taken before any early return
   renderGraph.visit = false;
@@ -509,7 +504,12 @@ function initGraphKeyboard() {
         event.preventDefault();
         return;
       }
-      if (!GraphCanvasKit.gcClearSelection(gcTab)) box.blur();
+      if (GraphCanvasKit.gcClearSelection(gcTab)) return;
+      //: One thing per press: a trace, a selection, Focus mode, then the map itself (L-graph-104).
+      if (graphFocusModeId) {
+        event.preventDefault();
+        graphExitFocus();
+      } else box.blur();
     }
   });
 }
@@ -696,10 +696,13 @@ function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false
   //: still lands a frame late.
   //: The tab's canvas then balances the fit on what it actually drew
   //: (`gcBalanceFit`): the pad above is a guess at the labels.
+  const kindAtFit = typeof gcTab !== "undefined" ? gcTab.layoutKind : null;
   const balance = () => {
     //: The whole map only: a fit to some of it (a topic, `showTopicInGraph`)
     //: is framed on those notes, and balancing on all of them would undo it.
-    if (typeof gcTab !== "undefined" && gcTab.svg === svg && nodes.length === gcTab.nodes.length) {
+    //: And the layout it fitted: a force fit's glide ending after a switch to a tree layout balanced the
+    //: new one on its own dots and moved it (L-graph-130: 1 switch in 35, k 0.741 to 0.765).
+    if (typeof gcTab !== "undefined" && gcTab.svg === svg && nodes.length === gcTab.nodes.length && gcTab.layoutKind === kindAtFit) {
       gcTab.fitCheck = 2;
       gcRequestDraw(gcTab);
     }

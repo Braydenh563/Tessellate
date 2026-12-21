@@ -118,15 +118,10 @@ class _Config:
         return default
 
 
-def test_a_name_with_no_meaning_gets_a_stable_voice_of_its_own():
-    voices = {name: _names(name, NEUTRAL) for name in MEANINGLESS}
-    for name, names in voices.items():
-        assert names and names[0] in pv.ROLES and names[0] not in ("coach", "analyst"), (name, names)
-        assert _names(name, NEUTRAL) == names, name
-    assert len(set(voices.values())) >= 10, voices
-    #: A cute name is warm or playful.
-    for name in ("Sprout", "Biscuit", "Pumpkin"):
-        assert _names(name, NEUTRAL)[1] in ("warm", "playful"), name
+def test_a_name_with_no_meaning_gets_plain_atlas_voice():
+    #: Intent moved by L-chat-770 (2026-12-20): a persona with no cue is not given a hashed role-play.
+    for name in MEANINGLESS:
+        assert _names(name, NEUTRAL) == ("atlas",), name
 
 
 #: The words of a prompt that say what a persona is for, not how it sounds (L-world-class-933).
@@ -134,12 +129,10 @@ GENERIC = ["You are {n}, a helpful assistant.", "You are {n}. Help me with my no
 
 
 @pytest.mark.parametrize("template", GENERIC)
-def test_a_generic_prompt_keeps_each_made_up_name_its_own_voice(template):
-    #: "helpful" is not a tone: VADER read it glad, and 50 made-up personas shared 5 voices (the review, 2026-12-12).
-    voices = {name: _names(name, template.format(n=name)) for name in MEANINGLESS}
-    for name, names in voices.items():
-        assert names and names[0] in pv.ROLES and names[0] not in ("coach", "analyst"), (name, names)
-    assert len(set(voices.values())) >= 10, voices
+def test_a_generic_prompt_gives_each_made_up_name_plain_atlas_voice(template):
+    #: "helpful" is not a tone (the review, 2026-12-12); with no cue the voice is Atlas's (L-chat-770).
+    for name in MEANINGLESS:
+        assert _names(name, template.format(n=name)) == ("atlas",), name
 
 
 def test_a_prompt_that_states_a_tone_still_leans_on_it():
@@ -156,8 +149,10 @@ def test_every_voice_has_a_deep_pool():
     for name in pv.MOODS:
         assert len(pv.own("open", name)) >= 20 and len(pv.own("close", name)) >= 20, name
     for name in pv.NAMES:
-        assert all(len(tables.SLOTS[name][slot]) >= 12 for slot in tables.SLOTS[name]), name
-        assert len(tables.ANY[name]) >= 8, name
+        #: Reviewed sentences, not a product of parts (L-chat-765). The pet-name templates are retired
+        #: (L-chat-954): each hour has its own sentence and the hand lines, and the any-hour pool two or more.
+        assert all(tables.SLOTS[name][slot] for slot in tables.SLOTS[name]), name
+        assert len(tables.ANY[name]) >= 2, name
 
 
 def _diverse(pool: tuple[str, ...], label: str) -> None:
@@ -169,6 +164,19 @@ def _diverse(pool: tuple[str, ...], label: str) -> None:
         for j in range(i):
             mine, theirs = set(w), set(words[j])
             assert len(mine & theirs) / len(mine | theirs) <= 0.6, (label, pool[j], pool[i])
+
+
+def _varied(pool: tuple[str, ...], label: str) -> None:
+    """A welcome pool is whole sentences, some sharing a template's opening (L-chat-765): no
+    more than two start alike, and no two are nearly the same words (was: none start alike,
+    which only a fragment product of twelve distinct time phrases could meet)."""
+    words = [_WORDS.findall(line.lower()) for line in pool]
+    starts = [tuple(w[:2]) for w in words]
+    assert all(starts.count(s) <= 2 for s in starts), (label, pool)
+    for i, w in enumerate(words):
+        for j in range(i):
+            mine, theirs = set(w), set(words[j])
+            assert len(mine & theirs) / len(mine | theirs) <= 0.8, (label, pool[j], pool[i])
 
 
 def _answer_line_ok(line: str) -> None:
@@ -190,7 +198,7 @@ def test_greeting_pools_vary_in_shape_and_keep_the_copy_rules():
     for name in pv.NAMES:
         for slot, lines in tables.SLOTS[name].items():
             pool = tuple(dict.fromkeys((*lines, *tables.ANY[name])))
-            _diverse(pool, f"{name} {slot}")
+            _varied(pool, f"{name} {slot}")
             for line in pool:
                 assert len(line) <= 56 and len(line.split()) <= 9, line
                 assert not re.search(r"[\d:!\u2014]", line) and "oops" not in line.lower(), line
@@ -204,7 +212,6 @@ def test_no_line_quotes_the_prompt():
         grams = {" ".join(words[i:i + 3]) for i in range(len(words) - 2)}
         lines = [*pv.lines("open", voice.names), *pv.lines("close", voice.names)]
         lines += [*pb.built("open", voice.names, voice.who), *pb.built("close", voice.names, voice.who)]
-        lines += [line for slot in tables.SLOTS[voice.names[0]] for line in pb.greetings(voice.names, slot)]
         lines += [line for n in voice.names for slot in tables.SLOTS[n].values() for line in slot]
         for line in lines:
             assert not any(g in " ".join(_WORDS.findall(line.lower())) for g in grams), (name, line)
@@ -218,24 +225,26 @@ def test_the_facts_between_the_lines_stay_byte_for_byte(name, prompt, _want):
     voice = gv.voice_of(prompt, name)
     for turn in range(4):
         out = persona_answer.dressed(BODY, voice, "chat", turn=turn)
-        first, *body, last = out.split("\n\n")
-        assert "\n\n".join(body) == BODY, out
-        #: Each line is the voice's own: a hand line or one built from its parts.
+        if turn % 3:
+            assert out == BODY, out  # an opening on one turn in three, never a closer (L-chat-772)
+            continue
+        first, body = out.split("\n\n", 1)
+        assert body == BODY, out
+        #: The line is the voice's own: a hand line or one built from its parts.
         opens = {*pv.lines("open", voice.names), *pb.built("open", voice.names, voice.who)}
-        closes = {*pv.lines("close", voice.names), *pb.built("close", voice.names, voice.who)}
-        assert first in opens and last in closes, out
+        assert first in opens, out
 
 
-def test_twelve_turns_in_a_row_never_repeat_an_opening_or_a_closing():
+def test_twelve_turns_in_a_row_never_repeat_an_opening_and_never_close():
     blends = [(n,) for n in pv.NAMES] + [("pirate", "tired"), ("pirate", "cheerful"), ("detective", "noir"), ("dry", "coach")]
     for names in blends:
         voice = gv.Voice(names=names)
         said: list[str] = []
         for turn in range(12):
             said.append(persona_answer.dressed(BODY, voice, "chat about bread", turn=turn, said=said[-3:]))
-        openings = [s.split("\n\n")[0] for s in said]
-        closings = [s.split("\n\n")[-1] for s in said]
-        assert len(set(openings)) == 12 and len(set(closings)) == 12, (names, openings, closings)
+        openings = [s.split("\n\n")[0] for s in said if s != BODY]
+        assert len(openings) == 4 and len(set(openings)) == 4, (names, openings)
+        assert all(s.endswith(BODY) for s in said), names
 
 
 def test_a_mood_colours_the_role_and_a_blend_opens_and_closes_in_each():

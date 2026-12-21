@@ -677,7 +677,8 @@
       keep.type = "button";
       keep.className = "ghost small";
       keep.textContent = "Keep it";
-      keep.title = "This one stands: clear the flag and do not flag it again";
+      keep.title = "This one stands";
+      keep.setAttribute("aria-description", "Clear the flag and do not flag it again");
       keep.addEventListener("click", async () => {
         keep.disabled = true;
         const body = JSON.stringify({ fact_id: Number(li.dataset.factId) });

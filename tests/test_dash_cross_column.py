@@ -27,9 +27,12 @@ def _fn(name: str) -> str:
 
 
 def _read() -> str:
-    """`sizeDashWidgets.read = function ...};` (the reads of a sizing; the function itself places)."""
+    """`sizeDashWidgets.read = function ...};` (the reads of a sizing; the function itself places), with the
+    `letGo` it calls (L-ui-modernisation-477: a new grid width lets the placements go for the read)."""
     start = DASH.index("sizeDashWidgets.read = function")
-    return DASH[start : DASH.index("\n};\n", start) + 4]
+    widgets = frontend_text("dashboard-widgets.js")
+    let_go = widgets.index("sizeDashWidgets.letGo = ")
+    return widgets[let_go : widgets.index("\n};\n", let_go) + 4] + DASH[start : DASH.index("\n};\n", start) + 4]
 
 
 def _prop(name: str) -> str:

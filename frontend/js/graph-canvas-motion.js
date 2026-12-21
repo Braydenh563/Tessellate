@@ -47,8 +47,12 @@
     const W = s.dims.w;
     const H = s.dims.h;
     let dMinX = Infinity, dMaxX = -Infinity, dMinY = Infinity, dMaxY = -Infinity;
-    for (const node of s.nodes) {
-      if (!Number.isFinite(node.x) || !GC.gcVisibleAtTime(node, s)) continue;
+    //: **A tree-kind layout's dots are where they are going** (`_toX`; L-graph-94): `x` is the old place until
+    //: the glide ends, so a fit run first measured the previous layout and zoomed the new one to 1.23.
+    const at = (node) => (s.tree && node._toX !== undefined ? { x: node._toX, y: node._toY, r: node.r } : node);
+    for (const dot of s.nodes) {
+      const node = at(dot);
+      if (!Number.isFinite(node.x) || !GC.gcVisibleAtTime(dot, s)) continue;
       const r = node.r || 6;
       dMinX = Math.min(dMinX, node.x - r);
       dMaxX = Math.max(dMaxX, node.x + r);
@@ -71,8 +75,9 @@
       bottom: (cMaxY - dMaxY) * t.k,
     };
     const box = { minX: dMinX, maxX: dMaxX, minY: dMinY, maxY: dMaxY };
+    if (s.tree?.arc) return GC.gcBalanceArc(s, placed, W, H, t);
     const insets = gcFitInsets(s);
-    const shown = s.nodes.filter((n) => Number.isFinite(n.x) && GC.gcVisibleAtTime(n, s));
+    const shown = s.nodes.filter((n) => Number.isFinite(at(n).x) && GC.gcVisibleAtTime(n, s)).map(at);
     const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over), box, W, H, insets, over, shown, (n) => n.r || 6);
     if (!graphMinimapFinite(x, y, k)) return;
     //: Within a pixel and a percent is already balanced: no motion for nothing.
@@ -566,6 +571,12 @@
 
   const GC_COOL_MIN_MS = 16;
 
+  //: **A costly map is drawn four times a second while hot** (L-graph-110: 2,000 notes at 4x, 59 long tasks in
+  //: 30 s): above `GC_COOL_HOT_ALPHA`, a draw costing over `GC_COOL_HOT_COST_MS` waits `GC_COOL_HOT_MS`; a hand never.
+  const GC_COOL_HOT_ALPHA = 0.3;
+  const GC_COOL_HOT_MS = 250;
+  const GC_COOL_HOT_COST_MS = 8;
+
   //: Points every note at the tick's position and answers how far (document
   //: units) the one furthest from where it was last drawn now is.
   function gcAimNodes(s, positions, count) {
@@ -618,9 +629,10 @@
     //: **A frame is owed only to motion the eye can see** (INBOX 1519): a hot
     //: layout that has not moved a note half a pixel (a reheat of a placed map)
     //: is no more drawn than a cooling one. A note in the hand always is.
-    if (!gcCooling(s)) return s.dragNode || seen >= GC_COOL_MOVE_PX ? gcDrawTick(s, now) : undefined;
+    const hot = !s.dragNode && s.alpha > GC_COOL_HOT_ALPHA && (s.drawCost || 0) > GC_COOL_HOT_COST_MS;
+    if (!hot && !gcCooling(s)) return s.dragNode || seen >= GC_COOL_MOVE_PX ? gcDrawTick(s, now) : undefined;
     if (seen < GC_COOL_MOVE_PX || s.coolTimer) return;
-    const wait = (s.lastTickDraw || 0) + gcCoolGap(s, seen) - now;
+    const wait = (s.lastTickDraw || 0) + (hot ? GC_COOL_HOT_MS : gcCoolGap(s, seen)) - now;
     if (wait <= 0) return gcDrawTick(s, now);
     s.coolTimer = setTimeout(() => {
       s.coolTimer = 0;

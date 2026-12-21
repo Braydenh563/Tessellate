@@ -102,6 +102,8 @@
       installed,
       pull,
       roles: modelRoles(installed, status),
+      //: The runner's digest is no longer the one it had when the app downloaded it (a Hub tag that moved).
+      changed: !!(status.installed_models || []).find((m) => m.digest_changed && modelSame(m.name, installed)),
       kind: running ? "downloading" : installed ? "installed" : pull && pull.status === "error" ? "failed" : "available",
       //: No backend answering (audit 1028 E38): the cards still show, Download waits.
       offline: !status.ollama_running,
@@ -155,7 +157,8 @@
     if (model.ram_gb) {
       const span = document.createElement("span");
       span.textContent = `about ${modelGb(model.ram_gb)} of memory`;
-      span.title = "An estimate for a normal conversation length.";
+      span.title = "An estimate for a normal chat";
+      span.setAttribute("aria-description", "An estimate for a normal conversation length.");
       facts.push(span);
     }
     //: The licence the Hub card states (INBOX 1851): a re-upload is not assumed open.
@@ -167,7 +170,8 @@
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = `${model.licence} licence`;
-        link.title = "Open the model card, where the licence is stated.";
+        link.title = "Open the model card";
+        link.setAttribute("aria-description", "The model card is where the licence is stated.");
         span.appendChild(link);
       } else {
         span.textContent = `${model.licence} licence`;
@@ -269,7 +273,7 @@
         if (purpose === "utility") {
           items.push({
             label: "ph:lightning Use for background jobs",
-            title: "Filing, the digest and writing fixes run on this model",
+            title: "Filing, digest and fixes use it", description: "Filing, the digest and writing fixes run on this model",
             group: "use",
             run: async () => {
               try {
@@ -329,6 +333,8 @@
   function modelProgressText(pull) {
     if (!pull || !pull.total) return "Starting…";
     const pct = Math.min(100, Math.round((pull.done / pull.total) * 100));
+    //: A download that has sent nothing for half a minute says so (L-chat-813); Stop still works.
+    if (pull.idle >= 30) return `${pct}% · nothing received for ${pull.idle} s. You can stop it and try again.`;
     return `${pct}% · ${modelBytes(pull.done)} of ${modelBytes(pull.total)}`;
   }
 
@@ -399,23 +405,16 @@
     head.appendChild(name);
     if (model.recommended) {
       const pick = chip("ph:star Our starting pick", "item-label");
-      pick.title = "Chosen for being small and dependable for this job. Not a benchmark.";
+      pick.title = "Small and dependable for this job";
+      pick.setAttribute("aria-description", "Chosen for being small and dependable for this job. Not a benchmark.");
       head.appendChild(pick);
     }
     card.appendChild(head);
 
-    if (model.purpose) {
-      const purpose = document.createElement("p");
-      purpose.className = "model-card-purpose muted";
-      purpose.textContent = model.purpose;
-      card.appendChild(purpose);
-    } else if (model.detail) {
-      const detail = document.createElement("p");
-      detail.className = "model-card-purpose muted";
-      detail.textContent = model.detail;
-      card.appendChild(detail);
-    }
+    const blurb = model.purpose || model.detail;
+    if (blurb) card.appendChild(Object.assign(document.createElement("p"), { className: "model-card-purpose muted", textContent: blurb }));
     if (model.size || model.ram_gb) card.appendChild(modelFacts(model));
+    if (state.changed) card.appendChild(Object.assign(document.createElement("p"), { className: "muted model-card-changed", textContent: "Changed since you downloaded it. Its files differ from the copy you first got." }));
     const good = (model.good_for || []).map((tag) => MODEL_GOOD_FOR[tag] || tag);
     const hf = /^hf\.co\/([^/]+)\//.exec(model.name);
     const about = [];

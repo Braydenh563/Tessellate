@@ -7,11 +7,11 @@ skills/chat-history handlers live in their own modules alongside it.
 
 from __future__ import annotations
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai import loose_match
+from tessellate.ai import loose_match, mermaid_check
 from tessellate.core import cjk
 from tessellate.entry import manager
 
@@ -60,7 +60,14 @@ def _window_filter(session: Session, args: dict):  # noqa: ANN202
 
 def _document_filters(session: Session, args: dict, term: str) -> list:
     """One list of filters, applied to both the page and the count, so the total can never describe a different set than the rows."""
-    filters = [_text_filter(session, term)] if term else []
+    #: A saved quiz or flashcard deck is the Library's own kind, not a document (L-chat-691).
+    import tessellate.ai.tools.everything as everything
+    from tessellate.core.database import Document
+
+    asked_for_decks = everything.kind_of(str(args.get("kind") or "").strip()) == "deck"
+    filters = [] if asked_for_decks else [or_(Document.properties.is_(None), Document.properties.notlike('%"study"%'))]
+    if term:
+        filters.append(_text_filter(session, term))
     if args.get("since") or args.get("until") or str(args.get("kind") or "").strip():
         filters.append(_window_filter(session, args))
     return filters
@@ -94,7 +101,7 @@ def _list_documents(session: Session, args: dict) -> dict:
             {
                 "id": d.id,
                 "title": d.title,
-                "words": cjk.word_count(d.content),
+                "words": cjk.prose_word_count(d.content),
                 "made": everything.on(d.created_at),
                 "updated_at": d.updated_at.isoformat(),
                 #: **Around the match, not the start of the document.**
@@ -186,7 +193,7 @@ def _get_document(session: Session, args: dict) -> dict:
         "title": document.title,
         "content": clipped,
         "truncated": len(clipped) < len(text),
-        "words": len(text.split()),
+        "words": cjk.prose_word_count(text),
         "label": f"ph:file-text Read the document “{_clip(document.title, 40)}”"
         + (
             " (extracted snippets for query)"
@@ -239,6 +246,8 @@ def _create_document(session: Session, args: dict) -> dict:
             f"That document is too long to save in one call "
             f"({len(content):,} characters, limit {MAX_NEW_DOCUMENT_CHARS:,})."
         )
+    if bad := mermaid_check.refusal(content):
+        raise ToolError(bad)
     document = Document(title=title, content=content)
     session.add(document)
     session.flush()
@@ -247,7 +256,7 @@ def _create_document(session: Session, args: dict) -> dict:
     return {
         "id": document.id,
         "title": document.title,
-        "words": cjk.word_count(content),
+        "words": cjk.prose_word_count(content),
         "label": f"ph:file-text Created the document “{_clip(title, 40)}”",
         # Same contract every other write follows, so the run summary can offer
         # an Undo beside it rather than listing a change nobody can take back.
@@ -295,6 +304,8 @@ def _edit_document(session: Session, args: dict) -> dict:
         raise ToolError("Send the whole new text in `content`; to remove a document use delete_document.")
     if len(content) > MAX_NEW_DOCUMENT_CHARS:
         raise ToolError(f"That text is too long to save in one call ({len(content):,} characters, limit {MAX_NEW_DOCUMENT_CHARS:,}).")
+    if bad := mermaid_check.refusal(content, document.content):
+        raise ToolError(bad)
     before = document.content
     if content == before:
         return {"id": document.id, "title": document.title, "changed": False, "label": f"ph:file-text “{_clip(document.title, 40)}” already says that"}
@@ -307,7 +318,7 @@ def _edit_document(session: Session, args: dict) -> dict:
         "id": document.id,
         "title": document.title,
         "changed": True,
-        "words": cjk.word_count(content),
+        "words": cjk.prose_word_count(content),
         "label": f"ph:file-text Edited the document “{_clip(document.title, 40)}”",
         "undo": {"tool": "edit_document", "arguments": {"document_id": document.id, "content": before}},
     }

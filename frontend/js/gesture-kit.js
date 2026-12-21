@@ -16,541 +16,568 @@
 //: order: a thinking step only while open, a plan step as its text, a tool
 //: chip as one "Tool:" line, every body as its text; `text` is the raw
 //: Markdown of the final answer, so headings and links survive.
-function chatTurnTranscript(bubble, text) {
-  const parts = [];
-  const seen = new Set();
-  const nodes = bubble
-    ? [...bubble.querySelectorAll(".agent-step, .tool-chip, .msg-body")]
-    : [];
-  const bodies = nodes.filter((n) => n.classList.contains("msg-body"));
-  for (const node of nodes) {
-    if ([...seen].some((s) => s.contains(node))) continue;
-    seen.add(node);
-    if (node.classList.contains("thinking-fold")) {
-      if (!node.open) continue;
-      const body = node.querySelector(".thinking")?.innerText.trim();
-      if (body) parts.push(`Thinking:\n${body}`);
-    } else if (node.classList.contains("step-plan")) {
-      const body = node.innerText.replace(/^\s*Plan\s*/i, "").trim();
-      if (body) parts.push(`Plan:\n${body}`);
-    } else if (node.classList.contains("tool-chip")) {
-      const label = node.querySelector("summary")?.innerText.trim() || node.innerText.trim();
-      const args = node.querySelector(".tool-chip-args")?.textContent.trim();
-      const result = node.querySelector(".tool-chip-result")?.textContent.trim();
-      let line = `Tool: ${label}`;
-      if (args) line += `\n${args}`;
-      if (result) line += `\nResult: ${result}`;
-      parts.push(line);
-    } else if (node.classList.contains("msg-body")) {
-      const last = node === bodies.at(-1);
-      const body = last && text ? text : bodyTextWithCitations(node);
-      if (body) parts.push(body);
-    } else {
-      const body = bodyTextWithCitations(node);
-      if (body) parts.push(body);
+(() => {
+  function chatTurnTranscript(bubble, text) {
+    const parts = [];
+    const seen = new Set();
+    const nodes = bubble
+      ? [...bubble.querySelectorAll(".agent-step, .tool-chip, .msg-body")]
+      : [];
+    const bodies = nodes.filter((n) => n.classList.contains("msg-body"));
+    for (const node of nodes) {
+      if ([...seen].some((s) => s.contains(node))) continue;
+      seen.add(node);
+      if (node.classList.contains("thinking-fold")) {
+        if (!node.open) continue;
+        const body = node.querySelector(".thinking")?.innerText.trim();
+        if (body) parts.push(`Thinking:\n${body}`);
+      } else if (node.classList.contains("step-plan")) {
+        const body = node.innerText.replace(/^\s*Plan\s*/i, "").trim();
+        if (body) parts.push(`Plan:\n${body}`);
+      } else if (node.classList.contains("tool-chip")) {
+        const label = node.querySelector("summary")?.innerText.trim() || node.innerText.trim();
+        const args = node.querySelector(".tool-chip-args")?.textContent.trim();
+        const result = node.querySelector(".tool-chip-result")?.textContent.trim();
+        let line = `Tool: ${label}`;
+        if (args) line += `\n${args}`;
+        if (result) line += `\nResult: ${result}`;
+        parts.push(line);
+      } else if (node.classList.contains("msg-body")) {
+        const last = node === bodies.at(-1);
+        const body = last && text ? text : bodyTextWithCitations(node);
+        if (body) parts.push(body);
+      } else {
+        const body = bodyTextWithCitations(node);
+        if (body) parts.push(body);
+      }
     }
+    return parts.length ? parts.join("\n\n") : text || "";
   }
-  return parts.length ? parts.join("\n\n") : text || "";
-}
 
-async function openChatModelPanel() {
-  const name = modelStatus && modelStatus.chat_model;
-  const panel = $("chat-model-panel");
-  if (!panel || !name) return;
-  panel.replaceChildren();
-  const head = document.createElement("div");
-  head.className = "row space-between chat-model-panel-head";
-  const title = document.createElement("strong");
-  title.textContent = name;
-  title.className = "chat-model-panel-name";
-  head.appendChild(title);
-  const close = smallButton("ph:x", "Close", () => panel.classList.add("hidden"));
-  close.classList.add("icon-only");
-  head.appendChild(close);
-  panel.appendChild(head);
-
-  const list = document.createElement("dl");
-  list.className = "chat-model-facts";
-  const loading = document.createElement("p");
-  loading.className = "muted";
-  setLabel(loading, "ph:spin Reading the model's own specification…");
-  panel.append(list, loading);
-  panel.classList.remove("hidden");
-  placeChatModelPanel();
-  //: Escape and a press outside shut it, and focus goes back to the badge
-  //: (audit 1030 A27). One pair of listeners at a time, dropped on the first
-  //: event that finds the panel closed, so reopening never stacks them.
-  if (panel._dismiss) off(panel._dismiss);
-  const dismiss = (event) => {
-    if (panel.classList.contains("hidden")) return off(dismiss);
-    const key = event.type === "keydown";
-    if (key ? event.key !== "Escape" : panel.contains(event.target) || event.target.closest?.("#chat-active-model")) return;
-    panel.classList.add("hidden");
-    off(dismiss);
-    if (key) $("chat-active-model")?.focus();
-  };
-  function off(fn) {
-    document.removeEventListener("keydown", fn);
-    document.removeEventListener("mousedown", fn);
-    if (panel._dismiss === fn) panel._dismiss = null;
+  //: The panel with no model: what answers instead, the model this chat would use, and the one action (L-chat-778).
+  function showChatModelPanelOff(panel, name) {
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = `Answers come from your notes (the composer). ${name} is the model this chat would use.`;
+    panel.appendChild(note);
+    panel.appendChild(smallButton("ph:plugs Connect a model", "Open Settings, Models", () => {
+      panel.classList.add("hidden");
+      openSettingsModal("models");
+    }));
+    panel.classList.remove("hidden");
+    placeChatModelPanel();
   }
-  panel._dismiss = dismiss;
-  document.addEventListener("keydown", dismiss);
-  document.addEventListener("mousedown", dismiss);
 
-  const spec = await apiJson(`/models/spec?name=${encodeURIComponent(name)}`).catch(() => null);
-  //: The panel was measured empty a moment ago; it is a different height now.
-  placeChatModelPanel();
-  loading.remove();
-  if (!spec) {
-    const failed = document.createElement("p");
-    failed.className = "muted";
-    //: Named as a *backend* silence rather than a model fault: the usual cause
-    //: is that Ollama is not running, and "unknown" with no reason sends
-    //: people looking at the wrong thing.
-    failed.textContent =
-      "The backend didn't answer. This needs the model runner to be up, everything else in this panel comes from it.";
-    panel.appendChild(failed);
-    return;
+  function wireChatModelPanelDismiss(panel) {
+    //: Escape and a press outside shut it, and focus goes back to the badge
+    //: (audit 1030 A27). One pair of listeners at a time, dropped on the first
+    //: event that finds the panel closed, so reopening never stacks them.
+    if (panel._dismiss) off(panel._dismiss);
+    const dismiss = (event) => {
+      if (panel.classList.contains("hidden")) return off(dismiss);
+      const key = event.type === "keydown";
+      if (key ? event.key !== "Escape" : panel.contains(event.target) || event.target.closest?.("#chat-active-model")) return;
+      panel.classList.add("hidden");
+      off(dismiss);
+      if (key) $("chat-active-model")?.focus();
+    };
+    function off(fn) {
+      document.removeEventListener("keydown", fn);
+      document.removeEventListener("mousedown", fn);
+      if (panel._dismiss === fn) panel._dismiss = null;
+    }
+    panel._dismiss = dismiss;
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("mousedown", dismiss);
   }
-  const fact = (label, value, why) => {
-    if (value === null || value === undefined || value === "") return;
-    const dt = document.createElement("dt");
-    dt.textContent = label;
-    const dd = document.createElement("dd");
-    dd.textContent = String(value);
-    if (why) dd.title = why;
-    list.append(dt, dd);
-  };
-  fact("Family", spec.family, "The architecture this model is built on");
-  fact("Size", spec.parameters, "How many parameters it has");
-  fact("Quantisation", spec.quantisation, "How much its weights were compressed to fit in memory");
-  if (spec.context_length) {
-    fact(
-      "Declared window",
-      `${compactTokens(spec.context_length)} tokens`,
-      "What the model says it can hold"
-    );
-  }
-  if (spec.usable_context) {
-    fact(
-      "Used here",
-      `${compactTokens(spec.usable_context)} tokens`,
-      "What this app actually runs it at, often lower on purpose, to leave room for the key/value cache"
-    );
-  }
-  //: Tri-state, and rendered as three states. `null` means this backend does
-  //: not say, and drawing that as "No" would be a confident lie about a model
-  //: that works fine: the endpoint's own docstring makes the same point.
-  const flag = (value) => (value === null || value === undefined ? "Not reported" : value ? "Yes" : "No");
-  fact("Can call tools", flag(spec.supports_tools), "Whether agent mode can work with this model");
-  fact("Can show its reasoning", flag(spec.supports_thinking));
-  fact("Can see images", flag(spec.supports_vision), "Whether it can read a picture or a scanned page");
 
-  const change = smallButton("ph:gear Change the model", "Open Settings, Models", () => {
-    panel.classList.add("hidden");
-    openSettingsModal("models", "chat-model-select");
-  });
-  panel.appendChild(change);
-}
+  async function openChatModelPanel() {
+    const name = modelStatus && modelStatus.chat_model;
+    const panel = $("chat-model-panel");
+    if (!panel || !name) return;
+    panel.replaceChildren();
+    //: **Off is its own state** (L-chat-778): no model answers, so the panel says that and names the
+    //: one this chat would use, never the window and tool numbers of a model that is not running.
+    const noModel = aiIsOff();
+    const head = document.createElement("div");
+    head.className = "row space-between chat-model-panel-head";
+    const title = document.createElement("strong");
+    title.textContent = noModel ? "No model is connected" : name;
+    title.className = "chat-model-panel-name";
+    head.appendChild(title);
+    const close = smallButton("ph:x", "Close", () => panel.classList.add("hidden"));
+    close.classList.add("icon-only");
+    head.appendChild(close);
+    panel.appendChild(head);
 
-// Editing questions has worked for a while; answers were fixed forever, so a
-// model that got one detail wrong left you regenerating the whole thing and
-// hoping. Editing in place keeps the rest of the thread intact.
-function editChatAnswer(handles, turnIndex, current) {
-  if (handles.bubble.querySelector(".answer-editor")) return; // already open
-  const editor = document.createElement("div");
-  editor.className = "answer-editor";
-  const box = document.createElement("textarea");
-  box.value = current;
-  box.rows = Math.min(20, Math.max(4, current.split("\n").length + 1));
-  box.setAttribute("aria-label", "Edit this answer");
+    if (noModel) return showChatModelPanelOff(panel, name);
+    const list = document.createElement("dl");
+    list.className = "chat-model-facts";
+    const loading = document.createElement("p");
+    loading.className = "muted";
+    setLabel(loading, "ph:spin Reading the model's own specification…");
+    panel.append(list, loading);
+    panel.classList.remove("hidden");
+    placeChatModelPanel();
+    wireChatModelPanelDismiss(panel);
 
-  const target = handles.timeline.answerElement();
-  const finish = (markdown) => {
-    editor.remove();
-    target.classList.remove("hidden");
-    if (markdown !== null) handles.timeline.replaceAnswer(markdown);
-  };
-
-  const save = document.createElement("button");
-  save.className = "small";
-  save.type = "button";
-  save.textContent = "Save";
-  save.addEventListener("click", async () => {
-    const next = box.value.trim();
-    if (!next) {
-      toast("An empty answer isn't a correction: delete the message instead.", "info");
+    const spec = await apiJson(`/models/spec?name=${encodeURIComponent(name)}`).catch(() => null);
+    //: The panel was measured empty a moment ago; it is a different height now.
+    placeChatModelPanel();
+    loading.remove();
+    if (!spec) {
+      const failed = document.createElement("p");
+      failed.className = "muted";
+      //: Named as a *backend* silence rather than a model fault: the usual cause
+      //: is that Ollama is not running, and "unknown" with no reason sends
+      //: people looking at the wrong thing.
+      failed.textContent =
+        "The backend didn't answer. This needs the model runner to be up, everything else in this panel comes from it.";
+      panel.appendChild(failed);
       return;
     }
-    if (chatConv.id) {
-      const priorAnswer = chatConv.turns[turnIndex]?.answer;
-      const chatId = chatConv.id;
-      try {
-        await apiJson(`/conversations/${chatConv.id}/turns/${turnIndex}/answer`, {
-          method: "PUT",
-          body: JSON.stringify({ content: next }),
-        });
-      } catch (error) {
-        toast(error.message, true);
-        return; // leave the editor open rather than losing the edit
+    const fact = (label, value, why) => {
+      if (value === null || value === undefined || value === "") return;
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      dd.textContent = String(value);
+      if (why) dd.title = why;
+      list.append(dt, dd);
+    };
+    fact("Family", spec.family, "The architecture this model is built on");
+    fact("Size", spec.parameters, "How many parameters it has");
+    fact("Quantisation", spec.quantisation, "How much its weights were compressed to fit in memory");
+    if (spec.context_length) {
+      fact(
+        "Declared window",
+        `${compactTokens(spec.context_length)} tokens`,
+        "What the model says it can hold"
+      );
+    }
+    if (spec.usable_context) {
+      fact(
+        "Used here",
+        `${compactTokens(spec.usable_context)} tokens`,
+        "What this app actually runs it at, often lower on purpose, to leave room for the key/value cache"
+      );
+    }
+    //: Tri-state, and rendered as three states. `null` means this backend does
+    //: not say, and drawing that as "No" would be a confident lie about a model
+    //: that works fine: the endpoint's own docstring makes the same point.
+    const flag = (value) => (value === null || value === undefined ? "Not reported" : value ? "Yes" : "No");
+    fact("Can call tools", flag(spec.supports_tools), "Whether agent mode can work with this model");
+    fact("Can show its reasoning", flag(spec.supports_thinking));
+    fact("Can see images", flag(spec.supports_vision), "Whether it can read a picture or a scanned page");
+
+    const change = smallButton("ph:gear Change the model", "Open Settings, Models", () => {
+      panel.classList.add("hidden");
+      openSettingsModal("models", "chat-model-select");
+    });
+    panel.appendChild(change);
+  }
+
+  // Editing questions has worked for a while; answers were fixed forever, so a
+  // model that got one detail wrong left you regenerating the whole thing and
+  // hoping. Editing in place keeps the rest of the thread intact.
+  function editChatAnswer(handles, turnIndex, current) {
+    if (handles.bubble.querySelector(".answer-editor")) return; // already open
+    const editor = document.createElement("div");
+    editor.className = "answer-editor";
+    const box = document.createElement("textarea");
+    box.value = current;
+    box.rows = Math.min(20, Math.max(4, current.split("\n").length + 1));
+    box.setAttribute("aria-label", "Edit this answer");
+
+    const target = handles.timeline.answerElement();
+    const finish = (markdown) => {
+      editor.remove();
+      target.classList.remove("hidden");
+      if (markdown !== null) handles.timeline.replaceAnswer(markdown);
+    };
+
+    const save = document.createElement("button");
+    save.className = "small";
+    save.type = "button";
+    save.textContent = "Save";
+    save.addEventListener("click", async () => {
+      const next = box.value.trim();
+      if (!next) {
+        toast("An empty answer isn't a correction: delete the message instead.", "info");
+        return;
       }
-      if (priorAnswer != null) {
-        pushRequestUndo(
-          "Edited an answer",
-          `/conversations/${chatId}/turns/${turnIndex}/answer`,
-          "PUT",
-          { content: priorAnswer },
-          { content: next },
-          () => (chatConv?.id === chatId ? openConversation(chatId) : null)
+      if (chatConv.id) {
+        const priorAnswer = chatConv.turns[turnIndex]?.answer;
+        const chatId = chatConv.id;
+        try {
+          await apiJson(`/conversations/${chatConv.id}/turns/${turnIndex}/answer`, {
+            method: "PUT",
+            body: JSON.stringify({ content: next }),
+          });
+        } catch (error) {
+          toast(error.message, true);
+          return; // leave the editor open rather than losing the edit
+        }
+        if (priorAnswer != null) {
+          pushRequestUndo(
+            "Edited an answer",
+            `/conversations/${chatId}/turns/${turnIndex}/answer`,
+            "PUT",
+            { content: priorAnswer },
+            { content: next },
+            () => (chatConv?.id === chatId ? openConversation(chatId) : null)
+          );
+        }
+      }
+      if (chatConv.turns[turnIndex]) chatConv.turns[turnIndex].answer = next;
+      finish(next);
+      if (!handles.bubble.querySelector(".edited-marker")) {
+        handles.bubble.insertBefore(
+          editedMarker(),
+          handles.bubble.querySelector(":scope > .msg-actions")
         );
       }
-    }
-    if (chatConv.turns[turnIndex]) chatConv.turns[turnIndex].answer = next;
-    finish(next);
-    if (!handles.bubble.querySelector(".edited-marker")) {
-      handles.bubble.insertBefore(
-        editedMarker(),
-        handles.bubble.querySelector(":scope > .msg-actions")
-      );
-    }
-    toast("Answer updated.");
-  });
-
-  const cancel = document.createElement("button");
-  cancel.className = "ghost small";
-  cancel.type = "button";
-  cancel.textContent = "Cancel";
-  cancel.addEventListener("click", () => finish(null));
-
-  const row = document.createElement("div");
-  row.className = "row";
-  row.append(save, cancel);
-  editor.append(box, row);
-  target.classList.add("hidden");
-  target.after(editor);
-  box.focus();
-}
-
-//: **Explain this note** (WORLD_CLASS_PLAN section 17 row 6, from the owner's
-//: first notes: "the AI reads answers aloud; explains what you entered"). The
-//: note's words, then each note it links to with the reason the link carries,
-//: read with the browser's own voices (`speakText`, which a second press stops)
-//: and shown in a sheet as it is read. From the links' reasons, so it works
-//: with the model off; a link nobody gave a reason says so.
-async function explainNote(entry) {
-  const full = await apiJson(`/entries/${entry.id}`).catch(() => null);
-  if (!full) return toast(voiceLine("failed", "read this note"), true, { action: ["Try again", () => explainNote(entry)] });
-  const words = stripFrontmatter(full.content || "").replace(/^#+\s*/gm, "").trim();
-  const links = full.links || [];
-  const name = (link) => noteNamePlain(link.preview).slice(0, 80) || "a note";
-  const lines = links.map((link) => `“${name(link)}”: ${link.reason ? link.reason : "no reason was given for this link"}.`);
-  const about = links.length
-    ? `It links to ${nounCount(links.length, "note")}. ${lines.join(" ")}`
-    : "It links to no other notes yet.";
-  speakText(`${words}\n\n${about}`);
-  openSheet({
-    label: "Explain this note",
-    name: "explain-note",
-    onClose: () => {
-      if ("speechSynthesis" in window) speechSynthesis.cancel();
-    },
-    build: (card) => {
-      const body = document.createElement("div");
-      body.className = "explain-note-body";
-      const text = document.createElement("p");
-      text.className = "explain-note-text";
-      text.textContent = words || "This note has no words of its own.";
-      const head = document.createElement("p");
-      head.className = "muted text-sm";
-      head.textContent = links.length ? `It links to ${nounCount(links.length, "note")}:` : "It links to no other notes yet.";
-      body.append(text, head);
-      if (links.length) {
-        const list = document.createElement("ul");
-        list.className = "explain-note-links";
-        for (const [i, link] of links.entries()) {
-          const li = document.createElement("li");
-          li.textContent = lines[i];
-          list.appendChild(li);
-        }
-        body.appendChild(list);
-      }
-      const again = smallButton("ph:speaker-high Read again", "Read it aloud again, or stop", () => speakText(`${words}\n\n${about}`));
-      body.appendChild(again);
-      card.appendChild(body);
-    },
-  });
-}
-
-//: The extract preview's Save (from chat-attach.js, which keeps the preview itself):
-//: reached only by its button, which wiring.js binds to the stand-in.
-async function commitExtractPreview() {
-  if (!extractProposal) return;
-  const keptRefs = new Set();
-  const notes = [];
-  for (const card of $("extract-notes-list").querySelectorAll(".extract-note-card")) {
-    if (!card.querySelector(".extract-note-keep").checked) continue;
-    const ref = card.dataset.ref;
-    const original = extractProposal.notes.find((n) => n.ref === ref);
-    if (!original) continue;
-    const content = card.querySelector(".extract-note-content").value.trim();
-    if (!content) continue; // an edited-down-to-nothing note is dropped, not saved empty
-    keptRefs.add(ref);
-    notes.push({
-      ref,
-      title: card.querySelector(".extract-note-title").value.trim(),
-      content,
-      category: original.category,
-      tags: card
-        .querySelector(".extract-note-tags")
-        .value.split(",")
-        .map((t) => t.trim())
-        .filter(Boolean),
+      toast("Answer updated.");
     });
-  }
-  if (!notes.length) {
-    toast("Keep at least one note to save.");
-    return;
-  }
 
-  const links = [];
-  for (const row of $("extract-links-list").querySelectorAll(".extract-link-row")) {
-    if (!row.querySelector(".extract-link-keep").checked) continue;
-    const sourceRef = row.dataset.sourceRef;
-    const targetRef = row.dataset.targetRef;
-    if (!keptRefs.has(sourceRef)) continue; // its source note was dropped
-    if (!targetRef.startsWith("existing:") && !keptRefs.has(targetRef)) continue; // its sibling was dropped
-    const original = extractProposal.links.find(
-      (l) => l.source_ref === sourceRef && l.target_ref === targetRef
-    );
-    if (original) links.push({ source_ref: sourceRef, target_ref: targetRef, reason: original.reason });
-  }
+    const cancel = document.createElement("button");
+    cancel.className = "ghost small";
+    cancel.type = "button";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => finish(null));
 
-  $("extract-commit").disabled = true;
-  const status = $("extract-status");
-  status.classList.remove("error");
-  status.textContent = "Saving…";
-  try {
-    const result = await apiJson("/entries/extract/commit", {
-      method: "POST",
-      body: JSON.stringify({
-        notes,
-        links,
-        source_document_id: extractProposal.source_document_id || null,
-      }),
-    });
-    closeExtractPreview();
-    const madeIds = result.notes.map((n) => n.id).filter((id) => id != null);
-    if (madeIds.length) {
-      pushRoutePairUndo(
-        `Saved ${madeIds.length} extracted note${madeIds.length === 1 ? "" : "s"}`,
-        madeIds.map((id) => [`/entries/${id}`, "DELETE"]),
-        madeIds.map((id) => [`/entries/${id}/restore`, "POST"]),
-        () => refreshEntries(madeIds)
-      );
-    }
-    toast(`Saved ${nounCount(result.notes.length, "note")}.`);
-    await loadEntries();
-  } catch (error) {
-    status.classList.add("error");
-    status.textContent = error.message;
-    $("extract-commit").disabled = false;
-  }
-}
-
-//: **Dictation** (Wave H, local Whisper), moved from media.js for the gzip
-//: budget: only a mic button's click reaches it, and nobody reads its return.
-//: The meter (`startMicLevelMeter`) and `voiceStatus` stay in media.js, which
-//: meetings.js shares.
-let recorder = null; // the active MediaRecorder, if any
-let recorderTarget = null; // which input gets the transcript
-
-//: Ask's "as of" line (moved from capture-ask.js for the gzip budget; row 23, H8). The slider runs back
-//: to the oldest note (L-world-class-352) and a typed day moves it.
-function showAskAsOf(on) {
-  const row = $("ask-as-of-row");
-  const box = $("ask-as-of");
-  if (!row || !box) return;
-  row.classList.toggle("hidden", !on);
-  const travel = $("ask-time-travel");
-  travel?.setAttribute("aria-pressed", on ? "true" : "false");
-  //: The glyph says the state too (L457): a calendar while a day is picked.
-  const glyph = travel?.querySelector("i");
-  if (glyph) glyph.className = on ? "ph ph-calendar-check" : "ph ph-clock-counter-clockwise";
-  if (on) {
-    const slider = $("ask-as-of-slider");
-    box.max = new Date().toLocaleDateString("sv");
-    slider.value = "0";
-    const back = (day) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(`${day}T00:00`)) / 864e5);
-    box.oninput = () => {
-      //: A typed future day was taken with nothing said (deep audit 1212 ai row 26): it is today's notebook.
-      const later = box.value > box.max;
-      if (later) box.value = box.max;
-      const status = $("ask-status");
-      if (status) status.textContent = later ? "That day has not come yet, so this reads your notes as they are today." : "";
-      slider.value = back(box.value) || 0;
-    };
-    fetchDashStats().then((stats) => { slider.max = Math.max(stats.oldest_day ? back(stats.oldest_day) : 0, 1); }, () => {});
+    const row = document.createElement("div");
+    row.className = "row";
+    row.append(save, cancel);
+    editor.append(box, row);
+    target.classList.add("hidden");
+    target.after(editor);
     box.focus();
-  } else {
-    box.value = "";
   }
-}
 
-async function toggleDictation(button, targetInput) {
-  //: Inside the function: a top-level name would join the shared scope (the global names ratchet).
-  const MIN_DICTATION_MS = 500;
-  if (recorder) {
-    recorder.stop(); // second press = stop → transcribe
-    return;
+  //: **Explain this note** (WORLD_CLASS_PLAN section 17 row 6, from the owner's
+  //: first notes: "the AI reads answers aloud; explains what you entered"). The
+  //: note's words, then each note it links to with the reason the link carries,
+  //: read with the browser's own voices (`speakText`, which a second press stops)
+  //: and shown in a sheet as it is read. From the links' reasons, so it works
+  //: with the model off; a link nobody gave a reason says so.
+  async function explainNote(entry) {
+    const full = await apiJson(`/entries/${entry.id}`).catch(() => null);
+    if (!full) return toast(voiceLine("failed", "read this note"), true, { action: ["Try again", () => explainNote(entry)] });
+    const words = stripFrontmatter(full.content || "").replace(/^#+\s*/gm, "").trim();
+    const links = full.links || [];
+    const name = (link) => noteNamePlain(link.preview).slice(0, 80) || "a note";
+    const lines = links.map((link) => `“${name(link)}”: ${link.reason ? link.reason : "no reason was given for this link"}.`);
+    const about = links.length
+      ? `It links to ${nounCount(links.length, "note")}. ${lines.join(" ")}`
+      : "It links to no other notes yet.";
+    speakText(`${words}\n\n${about}`);
+    openSheet({
+      label: "Explain this note",
+      name: "explain-note",
+      onClose: () => {
+        if ("speechSynthesis" in window) speechSynthesis.cancel();
+      },
+      build: (card) => {
+        const body = document.createElement("div");
+        body.className = "explain-note-body";
+        const text = document.createElement("p");
+        text.className = "explain-note-text";
+        text.textContent = words || "This note has no words of its own.";
+        const head = document.createElement("p");
+        head.className = "muted text-sm";
+        head.textContent = links.length ? `It links to ${nounCount(links.length, "note")}:` : "It links to no other notes yet.";
+        body.append(text, head);
+        if (links.length) {
+          const list = document.createElement("ul");
+          list.className = "explain-note-links";
+          for (const [i, link] of links.entries()) {
+            const li = document.createElement("li");
+            li.textContent = lines[i];
+            list.appendChild(li);
+          }
+          body.appendChild(list);
+        }
+        const again = smallButton("ph:speaker-high Read again", "Read it aloud again, or stop", () => speakText(`${words}\n\n${about}`));
+        body.appendChild(again);
+        card.appendChild(body);
+      },
+    });
   }
-  if (voiceStatus === null) {
-    voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
-  }
-  if (!voiceStatus.available) {
-    toast(voiceStatus.hint || "Voice capture isn't available.");
-    return;
-  }
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });
-  } catch {
-    toast("Microphone access was blocked, allow it in your browser.", "info");
-    return;
-  }
-  //: **The button's resting label, read once and kept.** Reported: the word
-  //: "Dictate" disappears the first time you record and never comes back.
-  //: `setLabel` replaces every child of the button, so the two calls below
-  //: were swapping the glyph and dropping the word with it; the stop handler
-  //: then restored a bare microphone, which is the state the report describes.
-  //:
-  //: Read here rather than inside the stop handler because by then the only
-  //: label on the button is "Stop", and kept on the element rather than in a
-  //: closure because a second recording starts a new one. The chat mic
-  //: (`#mic-chat`) is `icon-only` and has no `.ph-text` at all: it reads as an
-  //: empty string and must stay that way, or it gains a word and stops being
-  //: square.
-  if (button.dataset.restLabel === undefined) {
-    button.dataset.restLabel = button.querySelector(".ph-text")?.textContent?.trim() || "";
-  }
-  const resting = button.dataset.restLabel;
-  const chunks = [];
-  recorder = new MediaRecorder(stream);
-  recorderTarget = targetInput;
-  let stopLevelMeter = () => {};
-  let startedAt = 0;
-  //: `stop` fires after the recorder's last `dataavailable`, so the clip is built there and not at the press: a clip
-  //: cut at the press has no end for the decoder (the owner's 16 s wait and 422, `av.error.EOFError`).
-  recorder.addEventListener("dataavailable", (e) => e.data?.size && chunks.push(e.data));
-  recorder.addEventListener("stop", async () => {
-    stream.getTracks().forEach((t) => t.stop());
-    stopLevelMeter();
-    button.classList.remove("recording");
-    setLabel(button, resting ? `ph:microphone ${resting}` : "ph:microphone");
-    recorder = null;
-    const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
-    //: Under half a second holds no word, and its header may be all there is; say so now, not after the upload.
-    if (performance.now() - startedAt < MIN_DICTATION_MS || !blob.size) {
-      toast("That was too short. Hold on a little longer, then press Stop.", "info");
+
+  //: The extract preview's Save (from chat-attach.js, which keeps the preview itself):
+  //: reached only by its button, which wiring.js binds to the stand-in.
+  async function commitExtractPreview() {
+    if (!extractProposal) return;
+    const keptRefs = new Set();
+    const notes = [];
+    for (const card of $("extract-notes-list").querySelectorAll(".extract-note-card")) {
+      if (!card.querySelector(".extract-note-keep").checked) continue;
+      const ref = card.dataset.ref;
+      const original = extractProposal.notes.find((n) => n.ref === ref);
+      if (!original) continue;
+      const content = card.querySelector(".extract-note-content").value.trim();
+      if (!content) continue; // an edited-down-to-nothing note is dropped, not saved empty
+      keptRefs.add(ref);
+      notes.push({
+        ref,
+        title: card.querySelector(".extract-note-title").value.trim(),
+        content,
+        category: original.category,
+        tags: card
+          .querySelector(".extract-note-tags")
+          .value.split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
+      });
+    }
+    if (!notes.length) {
+      toast("Keep at least one note to save.");
       return;
     }
-    const form = new FormData();
-    form.append("file", blob, "clip.webm");
-    toast("Transcribing…");
-    try {
-      // `api.upload` (F5); a refusal throws the server's sentence.
-      const body = await (await api.upload("/voice/transcribe", form)).json();
-      const box = recorderTarget;
-      box.value = box.value ? `${box.value.trimEnd()} ${body.text}` : body.text;
-      box.focus();
-    } catch (error) {
-      toast(error.message, true);
+
+    const links = [];
+    for (const row of $("extract-links-list").querySelectorAll(".extract-link-row")) {
+      if (!row.querySelector(".extract-link-keep").checked) continue;
+      const sourceRef = row.dataset.sourceRef;
+      const targetRef = row.dataset.targetRef;
+      if (!keptRefs.has(sourceRef)) continue; // its source note was dropped
+      if (!targetRef.startsWith("existing:") && !keptRefs.has(targetRef)) continue; // its sibling was dropped
+      const original = extractProposal.links.find(
+        (l) => l.source_ref === sourceRef && l.target_ref === targetRef
+      );
+      if (original) links.push({ source_ref: sourceRef, target_ref: targetRef, reason: original.reason });
     }
-  });
-  recorder.start();
-  startedAt = performance.now();
-  button.classList.add("recording");
-  setLabel(button, resting ? "ph:stop Stop" : "ph:stop");
-  // Appended after setLabel, not before: setLabel's replaceChildren() wipes
-  // every child on the button, and the bar meter startMicLevelMeter() builds
-  // is one: appending it earlier just got it discarded a line later.
-  stopLevelMeter = startMicLevelMeter(stream, button);
-}
 
-//: From sheets-selects.js (2026-11-22, the gzip budget): a phone ⋯ tap is its only caller.
-function openKebabSheet(menu, opener, label) {
-  closeActionMenus();
-  //: A scroll already on its way (the list settling after a note opened) would
-  //: reach `closeActionMenusOnScroll` and empty this sheet 100ms after it opened
-  //: (traced in deepflows' Find at 390): stamped like `openActionMenu`, which
-  //: gives a menu 200ms of grace from such a scroll.
-  window._menuOpenedAt = performance.now();
-  const home = menu.parentElement;
-  let closeSheet = null;
-  let sheetCard = null;
-  // A group's row and a level's back row move inside the sheet (`buildMenuGroupButton`), so they leave it open.
-  const onRow = (event) => {
-    const row = event.target.closest(".menu-item");
-    if (row && !row.matches(".has-submenu, .menu-back") && closeSheet) closeSheet();
-  };
-  closeSheet = openSheet({
-    label,
-    name: "action-menu",
-    returnFocus: opener,
-    build: (card) => {
-      card.classList.add("action-menu-card");
-      sheetCard = card;
-      menu._inSheet = true;
-      menu.style.left = "";
-      menu.style.top = "";
-      menu.classList.remove("hidden", "action-menu-flip", "action-menu-escaped");
-      card.appendChild(menu);
-      card.addEventListener("click", onRow, true);
-    },
-    onClose: () => {
-      closeSheet = null;
-      opener.setAttribute("aria-expanded", "false");
-    },
-    //: After the sheet's exit (`openSheet`'s `onGone`), so the card is not an
-    //: empty rectangle while it leaves. Skipped when the menu has already
-    //: been taken into a newer sheet (the same ⋯ pressed again inside the
-    //: exit window): sending it home then would empty the sheet that is open.
-    onGone: () => {
-      if (menu.parentElement !== sheetCard) return;
-      menu.classList.add("hidden");
-      if (home) home.appendChild(menu);
-      // After the observer has seen the class change above, so it does not
-      // escape a menu that is on its way home.
-      queueMicrotask(() => {
-        menu._inSheet = false;
+    $("extract-commit").disabled = true;
+    const status = $("extract-status");
+    status.classList.remove("error");
+    status.textContent = "Saving…";
+    try {
+      const result = await apiJson("/entries/extract/commit", {
+        method: "POST",
+        body: JSON.stringify({
+          notes,
+          links,
+          source_document_id: extractProposal.source_document_id || null,
+        }),
       });
-    },
-  });
-  opener.setAttribute("aria-expanded", "true");
-}
-
-//: Clear all, undoable (L-ui-modernisation-355); the click handler is in phone-shell.js, and a
-//: click is the only way here (stand-in `gestureKit`), so it left the boot's status.js.
-function clearNotifications() {
-  const kept = [prefs.get(NOTIFICATIONS_KEY, null), prefs.get(NOTIFICATIONS_READ_KEY, null)];
-  prefs.remove(NOTIFICATIONS_KEY);
-  prefs.set(NOTIFICATIONS_READ_KEY, String(Date.now()));
-  //: Clearing is undoable, as every other clearing act here is (L-ui-modernisation-355); focus
-  //: goes to Close, since the Clear button has nothing left to act on.
-  const back = async () => {
-    if (kept[0] !== null) prefs.set(NOTIFICATIONS_KEY, kept[0]);
-    if (kept[1] !== null) prefs.set(NOTIFICATIONS_READ_KEY, kept[1]);
-    await openNotifications();
-  };
-  const action = pushUndo("Cleared the notifications", back, async () => {
-    prefs.remove(NOTIFICATIONS_KEY);
-    await openNotifications();
-  });
-  if (kept[0] !== null) {
-    toastAction("Notifications cleared.", "Undo", async () => {
-      settleUndoFromToast(action);
-      await back();
-    });
+      closeExtractPreview();
+      const madeIds = result.notes.map((n) => n.id).filter((id) => id != null);
+      if (madeIds.length) {
+        pushRoutePairUndo(
+          `Saved ${madeIds.length} extracted note${madeIds.length === 1 ? "" : "s"}`,
+          madeIds.map((id) => [`/entries/${id}`, "DELETE"]),
+          madeIds.map((id) => [`/entries/${id}/restore`, "POST"]),
+          () => refreshEntries(madeIds)
+        );
+      }
+      toast(`Saved ${nounCount(result.notes.length, "note")}.`);
+      await loadEntries();
+    } catch (error) {
+      status.classList.add("error");
+      status.textContent = error.message;
+      $("extract-commit").disabled = false;
+    }
   }
-  openNotifications().then(() => $("notif-close")?.focus()); // redraw in place: the panel stays open, now empty
-}
+
+  //: **Dictation** (Wave H, local Whisper), moved from media.js for the gzip
+  //: budget: only a mic button's click reaches it, and nobody reads its return.
+  //: The meter (`startMicLevelMeter`) and `voiceStatus` stay in media.js, which
+  //: meetings.js shares.
+  let recorder = null; // the active MediaRecorder, if any
+  let recorderTarget = null; // which input gets the transcript
+
+  //: Ask's "as of" line (moved from capture-ask.js for the gzip budget; row 23, H8). The slider runs back
+  //: to the oldest note (L-world-class-352) and a typed day moves it.
+  function showAskAsOf(on) {
+    const row = $("ask-as-of-row");
+    const box = $("ask-as-of");
+    if (!row || !box) return;
+    row.classList.toggle("hidden", !on);
+    const travel = $("ask-time-travel");
+    travel?.setAttribute("aria-pressed", on ? "true" : "false");
+    //: The glyph says the state too (L457): a calendar while a day is picked.
+    const glyph = travel?.querySelector("i");
+    if (glyph) glyph.className = on ? "ph ph-calendar-check" : "ph ph-clock-counter-clockwise";
+    if (on) {
+      const slider = $("ask-as-of-slider");
+      box.max = new Date().toLocaleDateString("sv");
+      slider.value = "0";
+      const back = (day) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(`${day}T00:00`)) / 864e5);
+      box.oninput = () => {
+        //: A typed future day was taken with nothing said (deep audit 1212 ai row 26): it is today's notebook.
+        const later = box.value > box.max;
+        if (later) box.value = box.max;
+        const status = $("ask-status");
+        if (status) status.textContent = later ? "That day has not come yet, so this reads your notes as they are today." : "";
+        slider.value = back(box.value) || 0;
+      };
+      fetchDashStats().then((stats) => { slider.max = Math.max(stats.oldest_day ? back(stats.oldest_day) : 0, 1); }, () => {});
+      box.focus();
+    } else {
+      box.value = "";
+    }
+  }
+
+  async function toggleDictation(button, targetInput) {
+    //: Inside the function: a top-level name would join the shared scope (the global names ratchet).
+    const MIN_DICTATION_MS = 500;
+    if (recorder) {
+      recorder.stop(); // second press = stop → transcribe
+      return;
+    }
+    if (voiceStatus === null) {
+      voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
+    }
+    if (!voiceStatus.available) {
+      toast(voiceStatus.hint || "Voice capture isn't available.");
+      return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });
+    } catch {
+      toast("Microphone access was blocked, allow it in your browser.", "info");
+      return;
+    }
+    //: **The button's resting label, read once and kept.** Reported: the word
+    //: "Dictate" disappears the first time you record and never comes back.
+    //: `setLabel` replaces every child of the button, so the two calls below
+    //: were swapping the glyph and dropping the word with it; the stop handler
+    //: then restored a bare microphone, which is the state the report describes.
+    //:
+    //: Read here rather than inside the stop handler because by then the only
+    //: label on the button is "Stop", and kept on the element rather than in a
+    //: closure because a second recording starts a new one. The chat mic
+    //: (`#mic-chat`) is `icon-only` and has no `.ph-text` at all: it reads as an
+    //: empty string and must stay that way, or it gains a word and stops being
+    //: square.
+    if (button.dataset.restLabel === undefined) {
+      button.dataset.restLabel = button.querySelector(".ph-text")?.textContent?.trim() || "";
+    }
+    const resting = button.dataset.restLabel;
+    const chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorderTarget = targetInput;
+    let stopLevelMeter = () => {};
+    let startedAt = 0;
+    //: `stop` fires after the recorder's last `dataavailable`, so the clip is built there and not at the press: a clip
+    //: cut at the press has no end for the decoder (the owner's 16 s wait and 422, `av.error.EOFError`).
+    recorder.addEventListener("dataavailable", (e) => e.data?.size && chunks.push(e.data));
+    recorder.addEventListener("stop", async () => {
+      stream.getTracks().forEach((t) => t.stop());
+      stopLevelMeter();
+      button.classList.remove("recording");
+      setLabel(button, resting ? `ph:microphone ${resting}` : "ph:microphone");
+      recorder = null;
+      const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
+      //: Under half a second holds no word, and its header may be all there is; say so now, not after the upload.
+      if (performance.now() - startedAt < MIN_DICTATION_MS || !blob.size) {
+        toast("That was too short. Hold on a little longer, then press Stop.", "info");
+        return;
+      }
+      const form = new FormData();
+      form.append("file", blob, "clip.webm");
+      toast("Transcribing…");
+      try {
+        // `api.upload` (F5); a refusal throws the server's sentence.
+        const body = await (await api.upload("/voice/transcribe", form)).json();
+        const box = recorderTarget;
+        box.value = box.value ? `${box.value.trimEnd()} ${body.text}` : body.text;
+        box.focus();
+      } catch (error) {
+        toast(error.message, true);
+      }
+    });
+    recorder.start();
+    startedAt = performance.now();
+    button.classList.add("recording");
+    setLabel(button, resting ? "ph:stop Stop" : "ph:stop");
+    // Appended after setLabel, not before: setLabel's replaceChildren() wipes
+    // every child on the button, and the bar meter startMicLevelMeter() builds
+    // is one: appending it earlier just got it discarded a line later.
+    stopLevelMeter = startMicLevelMeter(stream, button);
+  }
+
+  //: From sheets-selects.js (2026-11-22, the gzip budget): a phone ⋯ tap is its only caller.
+  function openKebabSheet(menu, opener, label) {
+    closeActionMenus();
+    //: A scroll already on its way (the list settling after a note opened) would
+    //: reach `closeActionMenusOnScroll` and empty this sheet 100ms after it opened
+    //: (traced in deepflows' Find at 390): stamped like `openActionMenu`, which
+    //: gives a menu 200ms of grace from such a scroll.
+    window._menuOpenedAt = performance.now();
+    const home = menu.parentElement;
+    let closeSheet = null;
+    let sheetCard = null;
+    // A group's row and a level's back row move inside the sheet (`buildMenuGroupButton`), so they leave it open.
+    const onRow = (event) => {
+      const row = event.target.closest(".menu-item");
+      if (row && !row.matches(".has-submenu, .menu-back") && closeSheet) closeSheet();
+    };
+    closeSheet = openSheet({
+      label,
+      name: "action-menu",
+      returnFocus: opener,
+      build: (card) => {
+        card.classList.add("action-menu-card");
+        sheetCard = card;
+        menu._inSheet = true;
+        menu.style.left = "";
+        menu.style.top = "";
+        menu.classList.remove("hidden", "action-menu-flip", "action-menu-escaped");
+        card.appendChild(menu);
+        card.addEventListener("click", onRow, true);
+      },
+      onClose: () => {
+        closeSheet = null;
+        opener.setAttribute("aria-expanded", "false");
+      },
+      //: After the sheet's exit (`openSheet`'s `onGone`), so the card is not an
+      //: empty rectangle while it leaves. Skipped when the menu has already
+      //: been taken into a newer sheet (the same ⋯ pressed again inside the
+      //: exit window): sending it home then would empty the sheet that is open.
+      onGone: () => {
+        if (menu.parentElement !== sheetCard) return;
+        menu.classList.add("hidden");
+        if (home) home.appendChild(menu);
+        // After the observer has seen the class change above, so it does not
+        // escape a menu that is on its way home.
+        queueMicrotask(() => {
+          menu._inSheet = false;
+        });
+      },
+    });
+    opener.setAttribute("aria-expanded", "true");
+  }
+
+  //: Clear all, undoable (L-ui-modernisation-355); the click handler is in phone-shell.js, and a
+  //: click is the only way here (stand-in `gestureKit`), so it left the boot's status.js.
+  function clearNotifications() {
+    const kept = [prefs.get(NOTIFICATIONS_KEY, null), prefs.get(NOTIFICATIONS_READ_KEY, null)];
+    prefs.remove(NOTIFICATIONS_KEY);
+    prefs.set(NOTIFICATIONS_READ_KEY, String(Date.now()));
+    //: Clearing is undoable, as every other clearing act here is (L-ui-modernisation-355); focus
+    //: goes to Close, since the Clear button has nothing left to act on.
+    const back = async () => {
+      if (kept[0] !== null) prefs.set(NOTIFICATIONS_KEY, kept[0]);
+      if (kept[1] !== null) prefs.set(NOTIFICATIONS_READ_KEY, kept[1]);
+      await openNotifications();
+    };
+    const action = pushUndo("Cleared the notifications", back, async () => {
+      prefs.remove(NOTIFICATIONS_KEY);
+      await openNotifications();
+    });
+    if (kept[0] !== null) {
+      toastAction("Notifications cleared.", "Undo", async () => {
+        settleUndoFromToast(action);
+        await back();
+      });
+    }
+    openNotifications().then(() => $("notif-close")?.focus()); // redraw in place: the panel stays open, now empty
+  }
+
+  //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  Object.assign(window, { chatTurnTranscript, clearNotifications, commitExtractPreview, editChatAnswer, explainNote, openChatModelPanel, openKebabSheet, showAskAsOf, toggleDictation });
+})();

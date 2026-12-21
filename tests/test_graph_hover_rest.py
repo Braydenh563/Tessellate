@@ -78,3 +78,10 @@ def test_the_frame_hides_the_card_while_waiting_and_the_highlight_is_not_gated()
     # the highlight (hoveredId, the grow ease) is set in the pointer handler, ungated
     handler = CANVAS[CANVAS.index("gcSetHovered(s, id);") - 200 :][:400]
     assert "gcHoverChanged(id, s)" in handler and "gcCardRested" not in handler
+
+
+def test_the_card_waits_a_tooltips_half_second():
+    """The owner, 2026-12-20: the card raised at 120 ms covered the dots behind
+    it while they were being skimmed; it fills after a half-second rest."""
+    rest = int(re.search(r"const GC_CARD_REST_MS = (\d+);", CANVAS).group(1))
+    assert 450 <= rest <= 700, rest

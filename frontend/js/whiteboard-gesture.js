@@ -46,6 +46,35 @@
     return String(event?.type || "").startsWith("touch") && (event.touches?.length || 0) > 1;
   }
 
+  //: **The presentation bar holds still between pages** (L-whiteboard-141). The bar is centred and
+  //: its picker sized to its words, so Next moved under a presenter who clicked one spot (x 674,
+  //: 778, 686, 760 across four frames at 1440): the words keep the widest page's caption as a
+  //: hidden sizer (`.wb-present-pick-title::after`). And an arrow that goes dead while focused
+  //: hands focus to the other arrow, or to End, never to the body. `held` is read before the
+  //: caption disables it: a disabled button has lost focus by the time anyone asks.
+  function wbPresentSteady(held, at, steps) {
+    const prev = document.getElementById("wb-present-prev");
+    const next = document.getElementById("wb-present-next");
+    if (held?.disabled && (held === prev || held === next)) {
+      const live = [held === next ? prev : next, document.getElementById("wb-present-end")].find((b) => b && !b.disabled);
+      live?.focus({ preventScroll: true });
+    }
+    const words = document.querySelector("#wb-present-count .wb-present-pick-title");
+    if (!words) return;
+    //: The caption's lead ("of 4 · ") is the caption's own: only the titles are compared here.
+    const now = steps[at].title();
+    const lead = now && words.textContent.endsWith(now) ? words.textContent.slice(0, -now.length) : "";
+    const ctx = (wbPresentSteady.ctx ||= document.createElement("canvas").getContext("2d"));
+    ctx.font = getComputedStyle(words).font;
+    let widest = now;
+    let width = ctx.measureText(now).width;
+    for (const step of steps) {
+      const w = ctx.measureText(step.title()).width;
+      if (w > width) [widest, width] = [step.title(), w];
+    }
+    words.dataset.widest = lead + widest;
+  }
+
   function wbTrashTarget() {
     if (wbTrash.el?.isConnected) return wbTrash.el;
     const host = document.getElementById("wb-present-bar")?.parentElement;
@@ -252,12 +281,21 @@
     return created;
   }
 
+  //: The server's `MAX_PASTE_ITEMS`: one paste is one request, capped (L-whiteboard-142; parity in
+  //: `tests/test_wb_paste_limit_142.py`). Over it nothing is sent: the raw 422 gave no next step.
+  const WB_PASTE_MAX = 500;
+
   //: Make copies of `items` ({kind, payload}) moved by (dx, dy), and return
   //: their "create" undo entries. The one maker behind Alt-drag, Ctrl+D and
   //: paste, so a copy is the same thing however it was asked for: a group
   //: copied whole is a new group, and a shape moves by its path, not its x/y
   //: (see `wbTransformPathD`: a sketch's own x/y do not place it).
   async function wbCreateCopies(items, dx, dy, noComments = false) {
+    if (items.length > WB_PASTE_MAX) {
+      //: A notice, not a fault: nothing broke, so the toast offers no report.
+      toast(`Paste up to ${WB_PASTE_MAX} items at a time. Select fewer and try again.`, "info", { exempt: true });
+      return [];
+    }
     const groups = new Map();
     const wire = items.map(({ kind, payload, key, src, dst }, i) => {
       const body = { ...payload, board_id: window.currentBoardId ?? null };
@@ -471,5 +509,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbBeginGesture, wbEndGesture, wbCancelGesture, wbTouchSlopStep, wbIsSecondTouch, wbTrashTarget, wbTrashSetHot, wbTrashHide, wbTrashTake, wbTrashDelete, wbRestoreMove, wbRestoreBox, wbAxisLock, wbCreateCopies, wbPushDragUndo, wbFinishDrag, wbCarryWaypoints, wbSaveBulkMove });
+  Object.assign(window, { wbPresentSteady, wbBeginGesture, wbEndGesture, wbCancelGesture, wbTouchSlopStep, wbIsSecondTouch, wbTrashTarget, wbTrashSetHot, wbTrashHide, wbTrashTake, wbTrashDelete, wbRestoreMove, wbRestoreBox, wbAxisLock, wbCreateCopies, wbPushDragUndo, wbFinishDrag, wbCarryWaypoints, wbSaveBulkMove });
 })();

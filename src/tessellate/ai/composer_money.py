@@ -17,6 +17,11 @@ import re
 from datetime import date, timedelta
 from typing import NamedTuple
 
+from tessellate.ai import composer_money_scan
+#: `left_out_line` is read by the chat routes through this front door (tests/test_composer_boundary.py).
+from tessellate.ai.composer_money_scan import Scanned, left_out_line
+
+__all__ = ["left_out_line"]
 from tessellate.ai import composer, composer_frame, composer_lists, recognise
 from tessellate.core.lazyre import lazy_compile
 
@@ -491,7 +496,7 @@ def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, floa
             by_label[item.label] = by_label.get(item.label, 0) + item.value
         listed = _listed([f"{label.lower() if i else label} {_money(symbol, v)}" for i, (label, v) in enumerate(by_label.items())])
         return f"You spent {_money(symbol, total)}{on}{when}, going by {next(iter(by_note))}: {listed}.", total
-    listed = _listed([f"{name[:1].upper()}{name[1:]} {_money(symbol, v)}" for name, v in by_note.items()])
+    listed = composer_lists.listed_most(by_note, lambda name, v: f"{name[:1].upper()}{name[1:]} {_money(symbol, v)}")
     return f"Your notes record {_money(symbol, total)} spent{on}{when}: {listed}.", total
 
 
@@ -572,13 +577,13 @@ def _say_rates(out, rates: list[tuple[str, Item]], lead: str) -> bool:  # noqa: 
     return True
 
 
-def _spent_nothing(out, every: list, rates: list, on: str, when: str) -> bool:  # noqa: ANN001
+def _spent_nothing(out, every: list, rates: list, on: str, when: str, others: bool = False) -> bool:  # noqa: ANN001
     """No amount spent: only prices (nothing paid yet), a regular amount, or nothing."""
     if every:
         return _only_priced(out, every) and (not rates or _say_rates(out, rates, "Your notes also give a regular amount:"))
     if rates:
         return _say_rates(out, rates, "Your notes give a regular amount:")
-    out.lines.append(f"I found no amounts spent{on}{when} in your notes.")
+    out.lines.append(f"I found no amounts spent{on}{when} in your notes." if not others else f"Your notes hold amounts, but I could not tell which were spent{on}{when}.")
     return True
 
 
@@ -593,6 +598,11 @@ def _spent_by_sign(out, items: list, views: list, ask: tuple, on: str, when: str
         _refunds_and_due(out, views, win, subject, "money", sign, total)
 
 
+def _holds_other_amounts(views: list, win, named: tuple) -> bool:  # noqa: ANN001
+    """Whether the notebook records amounts a named subject did not match."""
+    return bool(all(named) and _items(views, win, []))
+
+
 def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(rest, today, views)
     subject, said = _subject(_PERIOD_ASKED.sub(" ", rest))
@@ -601,7 +611,8 @@ def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     on = f" on {said}" if said else ""
     when = f" {win.said}" if win else ""
     if not items:
-        return _spent_nothing(out, every, [] if win else _rates(views, subject), on, when)
+        #: Amounts the subject did not match say so plainly, rather than "no amounts" (L-chat-1103, the last argument).
+        return _spent_nothing(out, every, [] if win else _rates(views, subject), on, when, _holds_other_amounts(views, win, (subject, said)))
     if len({i.symbol for i in items}) == 1 and _one_of_several(items, views, win, subject):
         return False
     _spent_by_sign(out, items, views, (win, subject), on, when)
@@ -867,8 +878,8 @@ def _measures_line(items: list[Item], unit: str, tail: str) -> str:
         #: One figure is said once ("14 km cycled, going by Bike commute"), several are listed after it.
         listed = f": {_listed([_figure(i.value, i.symbol) for i in items])}" if len(items) > 1 else ""
         return f"Your notes record {total}{tail}, going by {next(iter(by_note))}{listed}."
-    ranked = sorted(by_note.items(), key=lambda kv: -kv[1])
-    return f"Your notes record {total}{tail}: {_listed([f'{name} {_figure(v, unit)}' for name, v in ranked])}."
+    ranked = dict(sorted(by_note.items(), key=lambda kv: -kv[1]))
+    return f"Your notes record {total}{tail}: {composer_lists.listed_most(ranked, lambda name, v: f'{name} {_figure(v, unit)}')}."
 
 
 def _which_measure(items: list[Item], noun: str) -> str:
@@ -1191,7 +1202,7 @@ def _side(items: list[Item], win: _Win, unit: str) -> str:
     for item in items:
         name = _note_name(item.view)
         by_note[name] = by_note.get(name, 0) + item.value
-    return f"{_say(unit, sum(by_note.values()))} {win.said} ({_listed([f'{name} {_say(unit, v)}' for name, v in by_note.items()])})"
+    return f"{_say(unit, sum(by_note.values()))} {win.said} ({composer_lists.listed_most(by_note, lambda name, v: f'{name} {_say(unit, v)}')})"
 
 
 def _in_one_currency(*sets: list[Item]) -> tuple[list[list[Item]], list[Item]]:
@@ -1334,33 +1345,15 @@ def sums_a_measure(question: str) -> bool:
     return _measure_asked(q) is not None or _left_asked(q) is not None or _target_asked(q) is not None or _difference_asked(q) is not None or _versus_asked(q) is not None
 
 
-#: The notes the money path reads: a page at a time, newest first, so a
-#: notebook past one page is scanned whole, and at most this many hits are
-#: read (the composer's cost, not the notebook's size, is the bound).
-SCAN_PAGE = 400
-SCAN_HITS = 400
-
-
-def recorded_notes(list_page, holds=None) -> list:  # noqa: ANN001
-    """The newest notes `holds` is true of (by default, that record an amount or a measure). `list_page` is
-    `manager.list_entries` bound to a session; scanning stops at `SCAN_HITS` hits, never at the first page
-    (second eye F1: a notebook past 400 notes answered "no amounts"). `chat_pool` scans through it too."""
-    holds = holds or (lambda text: bool(re.search(r"\d", text)) and records_amounts(text))
-    found: list = []
-    offset = 0
-    while len(found) < SCAN_HITS:
-        page = list_page(limit=SCAN_PAGE, offset=offset)
-        found += [e for e in page if holds(e.content or "")]
-        if len(page) < SCAN_PAGE:
-            break
-        offset += SCAN_PAGE
-    return found[:SCAN_HITS]
-
-
 def records_amounts(text: str) -> bool:
     """A note that names spending, a refund or a budget and holds an amount, or holds a measure."""
     #: A standing amount ("£412 a year") is an amount a note records, whatever its words (R9-10).
     return bool(_read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text))) or bool(_RATE.search(text)) or any(m[0] != "money" for m in recognise.measures(text))
+
+
+def recorded_notes(list_page, holds=None) -> Scanned:  # noqa: ANN001
+    """The newest notes `holds` is true of (by default, that record an amount or a measure); see `composer_money_scan`."""
+    return composer_money_scan.recorded_notes(list_page, holds or (lambda text: bool(re.search(r"\d", text)) and records_amounts(text)))
 
 
 def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001

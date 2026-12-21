@@ -129,3 +129,21 @@
 .entry-list li.lan-network-row .entry-actions {
   opacity: 1;
 }
+/* A network row: name and address on the left, the actions at the right edge
+   on the name's line (L-general-1774, owner: Stop trusting and Forget sat
+   against the name). The facts line keeps its own row beneath. */
+.entry-list li.lan-network-row > .entry-meta {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.entry-list li.lan-network-row > .entry-meta > strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.entry-list li.lan-network-row > .entry-meta > .row-actions {
+  flex: 0 0 auto;
+  margin-left: auto;
+}

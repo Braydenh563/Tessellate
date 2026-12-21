@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CSS = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+CSS = "".join((ROOT / "frontend" / "css" / n).read_text(encoding="utf-8") for n in ("07-whiteboard-misc.css", "board-lazy.css"))
 
 
 #: The board's chrome is on the layer token (L-ui-modernisation-263): a level

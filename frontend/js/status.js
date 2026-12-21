@@ -103,15 +103,6 @@ function recordNotification({ kind, title, detail = "", key = "", action = null,
   return id;
 }
 
-//: "Finished: X, took 4 s", "Failed: X" with the reason, "Stopped: X".
-function taskEndingWords(ended, label) {
-  const took = ended ? jobDurationWords(ended.duration_ms) : "";
-  const name = ended?.label || label;
-  if (ended?.outcome === "failed") return { kind: "error", title: `Failed: ${name}`, detail: ended.detail || "" };
-  if (ended?.outcome === "cancelled") return { kind: "task", title: `Stopped: ${name}`, detail: ended.detail || "" };
-  return { kind: "task", title: `Finished: ${name}${took ? `, took ${took}` : ""}`, detail: ended?.detail || "" };
-}
-
 function notificationsReadAt() {
   return Number(prefs.get(NOTIFICATIONS_READ_KEY, null) || 0);
 }
@@ -355,11 +346,13 @@ function closeNotifications() {
 //: rather than every due reminder quietly falling back to a toast.
 function syncNotifBlocked() {
   const blocked = "Notification" in window && Notification.permission === "denied";
-  for (const line of document.querySelectorAll(".notif-blocked")) line.classList.toggle("hidden", !blocked);
+  //: The Reminders line has an x (owner, 2026-12-21: "can I close this notification"); Settings keeps its line.
+  for (const line of document.querySelectorAll(".notif-blocked")) line.classList.toggle("hidden", !blocked || prefs.get("notifOff") && line.querySelector("#notif-x"));
 }
 
 //: Both lines are built lazily, so each surface syncs when it is built; the Reminders
 //: one stayed hidden until the next poll before (L914).
+document.addEventListener("click", e => e.target.closest("#notif-x") && syncNotifBlocked(prefs.set("notifOff", 1)));
 onSurface("settings-general", syncNotifBlocked);
 onSurface("reminders", syncNotifBlocked);
 
@@ -744,41 +737,6 @@ function agentActivityNotice(message, { isError = false, kind = "task", detail =
   else toast(message, isError);
 }
 
-//: **An answer that finished while its panel was shut** (the owner,
-//: 2026-09-23: "if an AI response is started in the popup agent or the Atlas
-//: guide and the user closes the panel before it finishes, post a
-//: notification"). Closing either panel never stopped the run, the answer was
-//: still written into a transcript nobody could see, and nothing said it had
-//: arrived. Called by both panels at the end of a turn, only when that panel
-//: is closed at that moment: a panel that is open is its own notice.
-//:
-//: The action is plain data because notifications live in localStorage: the
-//: panel's name and the answer's id, which `reopenAnswerPanel` turns back
-//: into "open the panel on that answer". After a reload the transcript is
-//: gone and the id finds nothing, so it opens the panel and stops there.
-const ANSWER_PANEL_NAMES = { agent: "Popup agent", guide: "Atlas" };
-
-function reopenAnswerPanel({ panel, answer } = {}) {
-  let list = null;
-  if (panel === "agent") {
-    surfaceBuild("palette");
-    if (cmdPaletteOverlay.classList.contains("hidden")) toggleAgentPalette();
-    list = cmdPaletteResults;
-  } else if (panel === "guide") {
-    openHelpChat();
-    list = $("help-chat-messages");
-  }
-  if (!list || !answer) return;
-  const row = [...list.querySelectorAll("[data-answer-id]")].find((el) => el.dataset.answerId === answer);
-  if (!row) return;
-  //: The list's own scrollTop, never `scrollIntoView`, which walks every
-  //: scrolling ancestor and moves the page under the panel (DESIGN.md's
-  //: recipe for a list that says where you are). After a frame, because the
-  //: guide's sheet is built by the call above and has no size until then.
-  requestAnimationFrame(() => {
-    list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top;
-  });
-}
 
 function renderAgentActivityMode() {
   const select = $("notif-activity-mode");
@@ -1020,17 +978,16 @@ document.addEventListener("keydown", (e) => lockFieldWants(e)?.focus(), true);
 //: Tab stop under it on six tabs). Fades and lets clicks through until focus
 //: moves off it; focus inside the toast itself never counts, nor the body
 //: (the first-Tab reset focuses it, and its box covers every toast).
-//: A lasting toast (no timer: a question kept up until it is answered) also
-//: steps aside for the buttons of the form or section being worked in: at
-//: 1280 by 720 the search-by-meaning question sat on the composer's Save
-//: and Save as draft for as long as it went unanswered (E2E first-run,
-//: 2026-10-27), and the dialog's too: the search-by-meaning question sat on
-//: the import preview's Import press (E2E import, 2026-11-01). Checked again
-//: when a toast arrives over a focused control.
+//: A lasting toast (no timer: a question kept up until answered) also steps
+//: aside for the buttons of the form or dialog being worked in (E2E first-run
+//: 2026-10-27, import 2026-11-01: it sat on Save and on the preview's Import).
+//: Checked again when a toast arrives over a focused control.
 function toastYield(target = document.activeElement) {
   const box = $("toast-box");
   //: Nothing focused: the open sheet is still where the work is. On CI the focus never reached the import preview, so the box was never measured (E2E import, 2026-11-02: no class at all).
   if (!target || target === document.body) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
+  //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
+  target = target?.closest?.(".action-menu:not(.hidden)") || target;
   if (!box?.children.length || !target || box.contains(target) || target === document.body) return box?.classList.remove("is-yielding");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
@@ -1055,6 +1012,15 @@ function toastYield(target = document.activeElement) {
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
+//: L-general-1767: hover or Alt draws a dimmed toast whole; clicks pass through.
+{
+  const peek = (on) => $("toast-box")?.classList.toggle("is-peek", on);
+  document.addEventListener("pointermove", ({ clientX: x, clientY: y }) => {
+    const r = $("toast-box")?.getBoundingClientRect();
+    peek(r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  });
+  for (const k of ["keydown", "keyup"]) document.addEventListener(k, (e) => e.key === "Alt" && peek(k === "keydown"));
+}
 
 //: **A toast never sits over a Settings switch on a phone** (L-general-94, owner 2026-12-01): at 390 the
 //: toast stands on the bottom of the window, where Settings' last switches scroll to, and a tap on its
@@ -1347,11 +1313,12 @@ function toastActions(...buttons) {
 
 //: One action on a toast (INBOX 584): a small button after the message,
 //: spaced by the toast's own gap, never a bare link glued to the words.
-function toastActionButton(note, label, run) {
+function toastActionButton(note, label, run, title = "") {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "small toast-action";
   button.textContent = label;
+  if (title) button.title = title;
   button.addEventListener("click", async () => {
     clearTimeout(note.toastTimer);
     dismissToast(note);
@@ -1381,7 +1348,8 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   // file) is not timed out; its close button is the way to put it away.
   note.toastTimer = opts.sticky ? null : setTimeout(() => dismissToast(note), opts.ms || 8000);
   const buttons = [toastActionButton(note, actionLabel, run)];
-  if (opts.also) buttons.push(toastActionButton(note, opts.also.label, opts.also.run));
+  //: `also` is one more button or a list of them (a waiting note's categories, L-general-614).
+  for (const more of [opts.also || []].flat()) buttons.push(toastActionButton(note, more.label, more.run, more.title));
   note.append(text, toastActions(...buttons), toastCloseButton(note, note.toastTimer));
   toastMark(note, key, { act: onAction, life: opts.sticky ? 0 : opts.ms || 8000, text: String(message) });
   note.toastKept = true;
@@ -1461,29 +1429,6 @@ function insightVerdictItems({ rule, confirmed } = {}) {
 
 function insightSend(insight, verdict) {
   return apiJson(`/insights/${verdict}`, { method: "POST", body: JSON.stringify(insight) });
-}
-
-//: `send` is where the verdict goes: an insight's own route by default; a
-//: cited line's peek (B31, B32) sends it to `/learned/verdict` instead.
-function insightVerdicts(insight, onDone, send = insightSend) {
-  const group = document.createElement("span");
-  group.className = "insight-verdicts";
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-label", "Is this right?");
-  for (const item of insightVerdictItems(insight)) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `insight-verdict is-${item.verdict}`;
-    if (item.title) button.title = item.title;
-    setLabel(button, item.label);
-    button.addEventListener("click", () =>
-      send(insight, item.verdict)
-        .then((result) => onDone?.(item.verdict === "confirm" ? "confirmed" : item.verdict === "done" ? "done" : "dismissed", result))
-        .catch((error) => toast(error.message, true))
-    );
-    group.appendChild(button);
-  }
-  return group;
 }
 
 //: **Rule 1.8's one shape** (WORLD_CLASS 1.8) for an act that reached the

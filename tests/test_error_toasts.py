@@ -60,11 +60,9 @@ EXPECTED = {
         '"Name the new category first."',
         '"Tick the notes to move first."',
     ],
-    'chat-turn.js': [
-        # Moved with `askSkillInputs` from skills.js (the boot gzip cap); the same toast.
-        '`“${skill.name}” needs ${item.label || item.name}.`',
-    ],
     'chat-turn-after.js': [
+        # `askSkillInputs` moved here from chat-turn.js (its line cap, L-chat-831); the same toast.
+        '`“${skill.name}” needs ${item.label || item.name}.`',
         '"The model returned nothing that time. Try again."',
     ],
     'web-panel.js': [
@@ -309,6 +307,7 @@ FAULTS = {
     },
     'chat-turn.js': {
         'voiceLine("failed", "delete that message")': 'delete request failed',
+        '"The picture could not be added to the Library."': "the request filing a chat picture failed (a server error); Try again repeats it",
     },
     'chat-turn-after.js': {
         'voiceLine("failed", "save this chat turn")': 'saving a chat turn failed after the model answered: lost data',
@@ -326,9 +325,11 @@ FAULTS = {
         'voiceLine("failed", "open that version")': 'fetching a saved version failed',
     },
     'documents-export-ops.js': {
-        '"The Word writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"Replace in every document could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'documents-export.js': {
+        '"The Word writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'documents-surface.js': {
         'voiceLine("failed", "open that document", "the one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',

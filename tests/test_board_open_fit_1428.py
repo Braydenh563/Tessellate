@@ -55,5 +55,5 @@ def test_a_view_off_the_content_is_not_kept():
 
 def test_a_board_without_its_own_view_is_framed():
     restore = _function("wbRestoreOrFrameBoard")
-    assert "if (bounds) wbZoomToFit({ animate: false });" in restore
+    assert "if (bounds) wbFrameBoardOnOpen();" in restore  # fits, floored on a phone (L-whiteboard-147)
     assert "d3.zoomTransform(container)" not in restore

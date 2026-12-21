@@ -23,7 +23,8 @@ GAPS_TOPICS.extend([
         "body": (
             "Settings, Account & security, Address names. The short name opens the app at name.localhost on "
             "this computer (no DNS or hosts file; browsers answer every .localhost name themselves). The app "
-            "accepts only that one, and only from this computer. It is a new address, so you sign in once and "
+            "accepts only that one, and only from this computer. With none set it opens at tessellate.localhost, "
+            "or at 127.0.0.1 where that name does not work. A new name is a new address, so you sign in once and "
             "per-browser settings start fresh; the window and tray use it from the next launch. A domain "
             "name is for a reverse proxy (Caddy, nginx, Traefik) that ends https and forwards to the app: "
             "list the name the proxy serves, such as notes.example.com, and the app accepts it. The app does "
@@ -97,7 +98,8 @@ GAPS_TOPICS.extend([
         "body": (
             "Private notes are encrypted at rest with a key made from your unlock "
             "password; without it their words cannot be read from the data folder. "
-            "Their tags are not: a private note's tags show in the tag list and a backup. "
+            "Their tags are sealed the same way: while the app is locked they are not in the tag list, "
+            "and a backup holds them only as ciphertext (copies made before this stay as they were). "
             "Other notes are stored as they are written, in the data folder on your "
             "computer, so your disk's own encryption is what keeps them. A full "
             "backup can be sealed with a password (Settings, Import & export). A "
@@ -114,9 +116,11 @@ GAPS_TOPICS.extend([
             "A deleted note, document or reminder goes to the bin first: Undo or the "
             "bin's Restore brings it back, and the bin clears itself after the time "
             "set in Settings, General, Bin (or Empty the bin at once). Everything "
-            "else is in the data folder (Settings, Import & export shows where): to "
-            "erase the notebook, save a backup if you want one, close the app and "
-            "delete that folder, then uninstall. Nothing is kept anywhere else."
+            "else is in the data folder (Settings, Import & export shows where). To "
+            "empty the notebook, press Delete everything in Settings, Import & export: it asks "
+            "for your password and the word DELETE, saves a copy first (Undo restores it, notes only) and keeps your password "
+            "and settings. To remove the app and its data too, close it, delete the data folder, then "
+            "uninstall. Nothing is kept anywhere else."
         ),
         "badge": {"label": "General", "section": "general"},
     },
@@ -277,3 +281,56 @@ GAPS_TOPICS.append({
     "badge": {"label": "Chat", "tab": "chat"},
 })
 GAPS_META["answer-items"] = {"title": "Tables, pictures and files in answers", "path": "Chat, under an answer"}
+
+#: L-documents-300: the AI panel's Ask mode (documents-ai.js, routes_document_ask.py).
+GAPS_TOPICS.append({
+    "id": "document-ai-ask",
+    "keywords": (
+        "ask the document", "ask about this document", "question about a document", "ai panel ask", "ask mode",
+        "document thread", "answer from the document", "clear the thread",
+    ),
+    "body": (
+        "The AI panel in a document has two modes at the top: Edit and Ask. Edit is the panel as it has always been: "
+        "Atlas proposes a change and you accept or discard it. Ask answers a question about the document and never "
+        "proposes a change. Type the question and press Ask (or Enter). Atlas answers from the document's text only, and "
+        "says so when the document does not say. Each question and answer is kept in a thread for that document, "
+        "newest at the bottom, and is still there when you open the panel again, even after a reload. The ... menu above "
+        "the thread has Clear, which empties it. The mode you chose is remembered for each document until the app is "
+        "closed. Ask needs a model: with none running it says so and keeps nothing. Answers are shown as text with "
+        "Markdown formatting, and the document itself is never changed."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "path": "Library tab, Documents, the AI button, Ask"}
+#: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
+GAPS_TOPICS.append({
+    "id": "document-notes",
+    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "different first page", "mirror odd and even pages", "page number format", "roman page numbers"),
+    "body": (
+        "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation by key, References and Signature block, and the command palette has the same. "
+        "Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end, then renumbers every numbered footnote 1, 2, 3 in reading order, marks and texts together; "
+        "named footnotes such as [^note] and anything in code are left alone. Renumber footnotes does that on demand. "
+        "Citation by key lists the keys already used and takes a new one; it writes [@key] at the caret and an empty [@key]: line at the end if the key has no source yet. "
+        "References adds or refreshes a numbered ## References list at the end, in the order the keys are first cited; a cited key with no source reads key (no source yet). "
+        "Signature block adds a line to sign on, a name line and today's date; a picture of a signature is the ordinary Image row. "
+        "Print or save as PDF also offers Different first page (no title or number on page one), Mirror odd and even pages (the number on the outer side) and a Number format: 1, i, a or Page 1 of 3."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-notes"] = {"title": "Footnotes, references and signatures", "path": "A document, Insert; Print, Page setup"}
+#: L-documents-254: columns on a selection or the whole document, and the page break command.
+GAPS_TOPICS.append({
+    "id": "document-columns",
+    "keywords": ("columns", "two columns", "three columns", "remove columns", "columns property", "page break", "newpage", "new page", "newspaper columns"),
+    "body": (
+        "In a document, Insert (the / menu) and the command palette have Columns and Page break. "
+        "Columns with lines selected wraps those whole lines in a two-column block, split at the blank line nearest the middle; the block is plain text, :::columns, :::column and :::. "
+        "With the caret inside a block, Columns offers Two columns, Three columns and Remove columns, which takes the block apart and keeps the text in order. "
+        "To set the whole document in columns, open its properties (Insert, Properties) and choose Two columns or Three columns in the columns row; that writes columns: 2 or columns: 3 in the front matter, and One column removes it. "
+        "The whole-document columns show in Read view and in print or PDF, with headings kept whole, and tables, code blocks and the title across every column. Editing stays one column. "
+        "Page break writes \\newpage on a paragraph of its own: Live view draws it as a Page break rule while the caret is elsewhere, Read view shows a thin dashed rule, and a print or PDF starts a new page there with no rule. "
+        "Page break has no key of its own: Ctrl+Enter already leaves a table and runs a cell in a code file."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-columns"] = {"title": "Columns and page breaks", "path": "A document, Insert, Columns and Page break; Properties, columns"}

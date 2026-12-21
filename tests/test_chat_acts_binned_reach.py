@@ -69,7 +69,7 @@ def test_an_accented_word_is_still_found_beyond_ascii_case_folding(session):
     assert [row.id for row in object_acts._binned(session, {"about": "équipe"})] == [note.id]
 
 
-def test_the_private_hold_reads_the_tags_column_only(session, monkeypatch):
+def test_the_private_hold_reads_the_tags_column_only(session, monkeypatch, unlocked_vault):
     from tessellate.core import vault
 
     monkeypatch.setattr(vault, "key", lambda: None)

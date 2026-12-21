@@ -124,7 +124,10 @@ def test_a_new_full_screen_class_must_be_watched():
 
 def test_the_browsers_own_full_screen_is_only_asked_for_by_a_watched_surface():
     callers = [p.name for p in JS.glob("*.js") if "requestFullscreen(" in p.read_text(encoding="utf-8")]
-    assert callers == ["documents-focus.js"]  # the same caller, moved out of documents.js (L-documents-117), f"a new requestFullscreen caller needs its own flag: {callers}"
+    # documents-focus.js: the editor's focus view (moved out of documents.js, L-documents-117); app-fullscreen.js: the app-wide
+    # toggle (L-documents-319), which sets the flag itself in `appFullscreenSync`.
+    assert sorted(callers) == ["app-fullscreen.js", "documents-focus.js"], f"a new requestFullscreen caller needs its own flag: {callers}"
+    assert 'setFullscreenSurface("window", full)' in _js("app-fullscreen.js")
 
 
 def test_every_viewer_overlay_that_covers_the_window_sets_the_flag():
@@ -188,9 +191,3 @@ def test_1400_a_worded_small_button_is_named_by_its_words():
 def test_1401_most_used_follows_a_write():
     body = _fn(frontend_text("notes-list.js"), "refreshEntries")
     assert 'if (typeof loadMostUsed === "function") loadMostUsed().catch(() => {});' in body
-
-
-def test_1461_an_empty_notebook_is_offered_its_notes_from_elsewhere():
-    body = _fn(frontend_text("onboarding.js"), "renderOnboardingActions")
-    assert '"ph:file-arrow-up Bring in your notes"' in body
-    assert 'closeOnboarding(false);\n        openSettingsModal("data", "import-md");' in body

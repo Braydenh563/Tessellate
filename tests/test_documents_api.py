@@ -16,7 +16,7 @@ def test_create_read_update_delete(client):
         "/documents", json={"title": "My essay", "content": "# Intro\n\nSome text."}
     ).json()
     assert created["title"] == "My essay"
-    assert created["words"] == 4  # "#" counts as a token, like most editors
+    assert created["words"] == 3  # the editor's dock count: "#" is a mark, not a word (L-chat-672)
 
     fetched = client.get(f"/documents/{created['id']}").json()
     assert fetched["content"] == "# Intro\n\nSome text."

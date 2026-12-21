@@ -8,6 +8,52 @@
 
   wire("profile-delete").addEventListener("click", deleteProfile);
 
+  //: Delete everything (L-general-991): a copy offered first, then the word and the password; the
+  //: server takes its own copy before it deletes. The page reloads on an empty notebook.
+  wire("erase-backup").addEventListener("click", () => {
+    const now = $("backup-now");
+    $("erase-backup-status").textContent = now ? "Saving a copy. It is listed in Backups." : "Open Backups to save a copy.";
+    if (now) now.click();
+  });
+  wire("erase-submit").addEventListener("click", async () => {
+    const status = $("erase-status");
+    status.textContent = "";
+    if ($("erase-word").value.trim().toUpperCase() !== "DELETE") {
+      status.textContent = "Type DELETE to confirm.";
+      return $("erase-word").focus();
+    }
+    if (!$("erase-password").value) {
+      status.textContent = "Enter your password.";
+      return $("erase-password").focus();
+    }
+    const button = $("erase-submit");
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      const done = await apiJson("/notebook/erase", {
+        method: "POST",
+        body: JSON.stringify({ password: $("erase-password").value, word: $("erase-word").value }),
+        ownsAuthErrors: true,
+      });
+      $("erase-password").value = $("erase-word").value = "";
+      button.disabled = false;
+      status.textContent = "Deleted. A copy was saved first.";
+      //: Undo restores that copy (the notes, not attached files); redo points back here, as it needs the password again.
+      offerUndo("Deleted everything", "Everything was deleted. Undo brings your notes back from the copy.",
+        async () => {
+          await apiJson("/backups/restore", { method: "POST", body: JSON.stringify({ name: done.backup }) });
+          toast("Notes restored from the copy. Attached files are not in it.");
+          location.reload();
+        },
+        async () => toast("To delete everything again, use Delete everything in Settings.", "info"));
+      loadEntries().catch(() => {});
+    } catch (error) {
+      $("erase-password").value = "";
+      button.disabled = false;
+      status.textContent = error.message || "Nothing was deleted.";
+    }
+  });
+
   // ---- from wiring.js (search-boot-1005): renderDuplicateGroups ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.
 
@@ -355,15 +401,12 @@
     const box = $("status-bar-items");
     if (!box) return;
     const hidden = hiddenStatusSlots();
-    // The clock's own row lives inside this same container now (index.html): 
-    // moved there so it wraps as one more compact chip alongside STATUS_SLOTS'
-    // instead of stretching full-width as a lone sibling after the flex box.
-    // `replaceChildren()` below is only ever meant to clear the *generated*
-    // rows this loop is about to rebuild; without pulling the static clock
-    // label out first, it would delete that markup along with them on every
-    // call and silently orphan `#status-bar-clock-toggle` for the rest of
-    // this function.
-    const clockLabel = document.getElementById("status-bar-clock-toggle")?.closest("label");
+    // The clock's and "Hide until needed" rows are static markup in this same
+    // container (settings.html), wrapping as chips alongside STATUS_SLOTS'.
+    // `replaceChildren()` below clears only the *generated* rows: the static
+    // labels are pulled out first and put back, or a redraw deletes them and
+    // settings-rows.js finds no `#status-autohide-toggle` (a load-time throw).
+    const fixedLabels = ["status-bar-clock-toggle", "status-autohide-toggle"].map((id) => document.getElementById(id)?.closest("label")).filter(Boolean);
     //: The clock's own opt-in toggle, not one of STATUS_SLOTS (it is off by default, so it is wired apart).
     const wireClock = () => {
       const clockToggle = $("status-bar-clock-toggle");
@@ -376,7 +419,7 @@
       };
     };
     //: Drawn once; a later open only sets the ticks (perf audit 1108 P12: 11 listeners and their rows per open).
-    const drawn = box.querySelectorAll(".status-bar-item");
+    const drawn = [...box.querySelectorAll(".status-bar-item")].filter((el) => !fixedLabels.includes(el));
     if (drawn.length === STATUS_SLOTS.length) {
       STATUS_SLOTS.forEach((slot, at) => { drawn[at].querySelector("input").checked = !hidden.has(slot.key); });
       wireClock();
@@ -404,10 +447,8 @@
       label.append(box_, text);
       box.appendChild(label);
     }
-    // Put the clock's row back: see the comment above `clockLabel`'s
-    // declaration. Appended last, so it reads as the odd one out it actually
-    // is (off by default) without visually separating from its siblings.
-    if (clockLabel) box.appendChild(clockLabel);
+    // The static rows go back last (see `fixedLabels`): off by default, they read as the odd ones out.
+    box.append(...fixedLabels);
     wireClock();
   }
 
@@ -483,7 +524,7 @@
     $("mcp-oauth-head").classList.toggle("hidden", !requests.length);
     list.replaceChildren(...requests.map(mcpSignInRow));
     clearTimeout(settingsControlState.signInPoll);
-    if (list.offsetParent) settingsControlState.signInPoll = setTimeout(renderMcpSignIns, 4000);
+    if (list.checkVisibility()) settingsControlState.signInPoll = setTimeout(renderMcpSignIns, 4000);
   }
 
   function mcpSignInRow(request) {
@@ -508,7 +549,7 @@
       renderMcpClients();
     };
     const actions = rowActions([
-      { label: "Approve", title: "Let this app in with the notes chosen above", run: answer("approve") },
+      { label: "Approve", title: "Let this app in", description: "Let this app in with the notes chosen above", run: answer("approve") },
       { label: "Deny", title: "Refuse this sign-in", danger: true, run: answer("deny") },
     ], `${request.client_name} sign-in actions`);
     row.append(name, facts, actions);
@@ -521,8 +562,9 @@
     try {
       const made = await apiJson("/mcp-clients", {
         method: "POST",
-        body: JSON.stringify({ name: field.value.trim() || "An app", writes: $("mcp-client-writes").checked, scope: mcpScope() }),
+        body: JSON.stringify({ name: field.value.trim() || "An app", writes: $("mcp-client-writes").checked, scope: mcpScope(), current_password: $("mcp-client-password").value || null }),
       });
+      $("mcp-client-password").value = "";
       const text = JSON.stringify({ mcpServers: { tessellate: { type: "http", url: `${location.origin}/mcp`, headers: { Authorization: `Bearer ${made.token}` } } } }, null, 2);
       $("mcp-client-snippet").textContent = text;
       $("mcp-client-copy").onclick = () => copyToClipboard(text, $("mcp-client-copy"));

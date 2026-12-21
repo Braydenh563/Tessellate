@@ -75,7 +75,8 @@ def test_the_views_are_named_for_what_they_are_with_a_hint_and_a_guide_line():
     embed = _js("diagram-embed.js")
     for words in ('"Picture", "Picture first:', '"List", "List first:'):
         assert words in docs, words
-    assert '["canvas", "Picture"], ["blocks", "List"]' in embed
+    #: Each view is a name and an icon since the foot went narrow (test_diagram_foot_narrow_133).
+    assert '["canvas", "Picture", "image"], ["blocks", "List", "list-bullets"]' in embed
     # The ids stay: stored views and the layout rules read them.
     assert 'dataset.docView = mode' in docs and '[data-dgm-layout="canvas"]' in CSS
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

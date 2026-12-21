@@ -77,7 +77,7 @@ def test_the_find_bar_sits_above_the_format_panel():
     import re
 
     # The Format panel's rules moved to the board's lazy sheet (INBOX 1510a).
-    css = "".join((ROOT / "frontend" / "css" / f).read_text(encoding="utf-8") for f in ("07-whiteboard-misc.css", "library-lazy.css"))
+    css = "".join((ROOT / "frontend" / "css" / f).read_text(encoding="utf-8") for f in ("07-whiteboard-misc.css", "board-lazy.css", "library-lazy.css"))
 
     # A level is a number or `calc(var(--layer-raised) +/- n)` (L-ui-modernisation-263).
     raised = int(re.search(r"--layer-raised:\s*(\d+);", (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")).group(1))

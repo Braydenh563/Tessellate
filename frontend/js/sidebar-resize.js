@@ -338,6 +338,44 @@
     }
   }
 
+  //: One grip drag, for every grip (sidebars, the web panel, the notes rail, the
+  //: diagram split, the prose panel, the code run panel): `move` takes each
+  //: pointermove, `after` runs once at the end. A drag whose release never
+  //: arrived (over a webview edge, a blur, the grip redrawn under the press)
+  //: once left `body.resizing-sidebar` and the move listener live, the cursor
+  //: stuck on col-resize (INBOX 1921 q, 1922 k). So: one drag at a time, the
+  //: grip captures the pointer, and it ends on release, cancel, lost capture,
+  //: blur, Escape, the grip leaving the page, or a move with no button held.
+  trackSeparatorValue.drag = (move, after, event) => {
+    trackSeparatorValue.drag.end?.();
+    const grip = event?.currentTarget;
+    try { grip?.setPointerCapture(event.pointerId); } catch { /* a synthetic press has no live pointer */ }
+    document.body.classList.add("resizing-sidebar");
+    const step = (e) => (e.buttons === 0 || (grip && !grip.isConnected) ? end() : move(e));
+    //: Escape ends the drag and goes no further: it also closed the ER builder underneath (L-ui-modernisation-502).
+    const esc = (e) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      e.preventDefault();
+      end();
+    };
+    const ENDS = ["pointerup", "pointercancel", "blur"];
+    const end = () => {
+      trackSeparatorValue.drag.end = null;
+      document.body.classList.remove("resizing-sidebar");
+      window.removeEventListener("pointermove", step);
+      for (const kind of ENDS) window.removeEventListener(kind, end);
+      window.removeEventListener("keydown", esc, true);
+      grip?.removeEventListener("lostpointercapture", end);
+      after?.();
+    };
+    trackSeparatorValue.drag.end = end;
+    window.addEventListener("pointermove", step);
+    for (const kind of ENDS) window.addEventListener(kind, end);
+    window.addEventListener("keydown", esc, true);
+    grip?.addEventListener("lostpointercapture", end);
+  };
+
   function makeSidebarResizable(aside) {
     if (!aside || aside.dataset.resizable) return;
     aside.dataset.resizable = "1";
@@ -432,19 +470,10 @@
       event.preventDefault();
       const startX = event.clientX;
       const startWidth = aside.getBoundingClientRect().width;
-      document.body.classList.add("resizing-sidebar");
-
-      const move = (e) => {
+      trackSeparatorValue.drag((e) => {
         const delta = e.clientX - startX;
         applySidebarWidth(aside, startWidth + (onRight ? -delta : delta));
-      };
-      const stop = () => {
-        document.body.classList.remove("resizing-sidebar");
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", stop);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", stop);
+      }, null, event);
     };
     handle.addEventListener("pointerdown", startDrag);
 
@@ -587,19 +616,10 @@
       event.preventDefault();
       const startX = event.clientX;
       const startWidth = panel.getBoundingClientRect().width;
-      document.body.classList.add("resizing-sidebar");
-
       // The panel sits to the *right* of the conversation, so dragging the
       // handle left (a negative clientX delta) is what widens it, the mirror
       // image of the sidebars, whose handle is on their trailing (right) edge.
-      const move = (e) => applyWebPanelWidth(panel, startWidth - (e.clientX - startX));
-      const stop = () => {
-        document.body.classList.remove("resizing-sidebar");
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", stop);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", stop);
+      trackSeparatorValue.drag((e) => applyWebPanelWidth(panel, startWidth - (e.clientX - startX)), null, event);
     };
     handle.addEventListener("pointerdown", startDrag);
 
@@ -620,5 +640,6 @@
     });
     handle.addEventListener("dblclick", () => resetWebPanelWidth(panel));
   }
+
   Object.assign(window, { initResizableSidebars, setSidebarSheet, trackSeparatorValue, webPanelIsNarrow });
 })();

@@ -380,6 +380,16 @@
   "notice": "frontend/vendor/mammoth/LICENSE"
  },
  {
+  "path": "frontend/vendor/mammoth/VERSION.txt",
+  "sha256": "071795f171e802413204d23918d0547e7eab1aed7c71f04fb3cbd1000c851e5c",
+  "size": 312,
+  "library": "Mammoth",
+  "version": "1.13.0 (mammoth.browser.min.js)",
+  "upstream": "https://github.com/mwilliamson/mammoth.js",
+  "licence": "BSD-2-Clause",
+  "notice": "frontend/vendor/mammoth/LICENSE"
+ },
+ {
   "path": "frontend/vendor/mammoth/mammoth.browser.min.js",
   "sha256": "92914a3708cfdf1e62cb553d1856a7fedab21da83d8ee82845de2f897b368cab",
   "size": 405060,
@@ -721,8 +731,8 @@
  },
  {
   "path": "frontend/vendor/phosphor/Phosphor-fill.woff2",
-  "sha256": "19003295a4905315fb1547c5fb87d53524ccb59bcae95acbab009e6ad5fed63e",
-  "size": 1472,
+  "sha256": "fe4efcb5eb28e29c3ec09c688a8d0807787f748b941fc558ede3568610a8b80f",
+  "size": 1168,
   "library": "Phosphor Icons",
   "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",
@@ -761,8 +771,8 @@
  },
  {
   "path": "frontend/vendor/phosphor/Phosphor.woff2",
-  "sha256": "1d3897a5504febb8c46a24d25afe856538f9f413acfbf9eef3b2b796321738ca",
-  "size": 56420,
+  "sha256": "3952b88e941d93fe681e3c09c16a2db4fae151d3e92167dcaa1b5cafd667d2dc",
+  "size": 56980,
   "library": "Phosphor Icons",
   "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",

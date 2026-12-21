@@ -83,7 +83,7 @@ _GENERIC = frozenset(
     "what whats when who whom which where how is are was were do does did can could should would will the a an this that these it its "
     "here there left remaining outstanding still next step steps todo todos action actions item items task tasks need needs have has "
     "to of in on at for by deadline deadlines due date day time main key point points idea takeaway takeaways important matters "
-    "gist involved mentioned named people person me my i you we be get about any all open done packed ticked checked finished "
+    "happen happens happening start starts end ends finish finishes over gist involved mentioned named people person me my i you we be get about any all open done packed ticked checked finished "
     "anything forget forgetting forgot forgotten complete completed not yet un total many much dates days deadlines mention mentions mentioning include includes included contain contains contained given".split()
 )
 

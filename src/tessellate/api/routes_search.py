@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import companion_events, deps
 from tessellate.core.deps import get_session
 from tessellate.search import engine
+from tessellate.search import code_literal
 from tessellate.search import extras as search_extras
 from tessellate.search import index as search_index
 from tessellate.search import nearest_title
@@ -133,12 +134,19 @@ def search(
     #: The kinds the index does not hold (spaces, saved searches, templates, study sets, meetings): read when asked
     #: (L-general-183). A filter naming only those leaves the index out.
     extras = search_extras.find(session, deps.get_config(), q, asked, space)
+    #: One-letter and symbol queries reach no word of the index: the code files are read for the characters (L-documents-296).
+    extras = [*extras, *code_literal.find(session, q, asked, space)]
     ctx = _scope_of(entry_id, space)
     #: Paged by ranking deeper and slicing: one more than the page asks for,
     #: so `more` is known without a count of the whole notebook.
     want = page * limit + 1
     index_off = bool(asked) and not kinds
-    hits = [] if index_off else engine.search(session, q, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
+    #: One ranking gives the page and the count of all it could reach (L-general-797).
+    hits, reach = (
+        ([], lambda: 0)
+        if index_off
+        else engine.search_with_reach(session, q, ctx=ctx or None, limit=want, reach=MAX_LIMIT * MAX_PAGE, hybrid=hybrid, kinds=kinds or None)
+    )
     hits, corrected = _with_typo_fix(session, q, hits, ctx, want, hybrid, kinds)
     notices = _notices_for(q, hits)
     near = _first_page_said(session, q, hits, page)
@@ -148,7 +156,7 @@ def search(
         #: How many answer the query, so the count reads "30 of 152" rather than the page's 30
         #: (L-ui-modernisation-330). Counted by ranking to the deepest page, and only on page 1
         #: when there is a next page; null when the later pages are being read.
-        "total": _page_total(page, more, len(hits), len(extras), lambda: _deep_total(session, q, ctx, hybrid, kinds)),
+        "total": _page_total(page, more, len(hits), len(extras), lambda: _deep_total(reach)),
         #: Said beside the results: a filter nothing answers, and a `title:`
         #: nothing is called (audit 1029 N4, N16).
         "notices": notices,
@@ -164,7 +172,7 @@ def search(
         "counts": engine.index_counts(session),
         #: What this search found per kind, every kind present: a query with no hits says zero
         #: everywhere, where `counts` (the index's size) reads as matches (L-general-132).
-        "found": _found_per_kind([*hits, *extras], (*search_index.KINDS, *search_extras.EXTRA_KINDS)),
+        "found": _found_per_kind([*hits, *extras], (*search_index.KINDS, *search_extras.EXTRA_KINDS), reach.by_kind() if more and page == 1 and hasattr(reach, "by_kind") else None),
     }
     session.info.pop(hit_facts.SPACE_NAMES, None)  # read for this search only: a later rename in the session is seen
     return found
@@ -195,8 +203,13 @@ def _merged(page_hits: list[dict], extras: list[dict]) -> list[dict]:
     return sorted([*kept, *extras], key=lambda hit: -hit["score"])
 
 
-def _found_per_kind(hits: list, kinds) -> dict[str, int]:
+def _found_per_kind(hits: list, kinds, deep: dict[str, int] | None = None) -> dict[str, int]:
+    """Hits per kind. `deep`: the whole ranking's count per kind when the page is not all of it (L-chat-1605); the
+    extra kinds are always counted whole, so they are read from `hits` either way."""
     found = dict.fromkeys(kinds, 0)
+    if deep:
+        found.update({kind: n for kind, n in deep.items() if kind in found})
+        hits = [hit for hit in hits if (hit.get("kind") if isinstance(hit, dict) else getattr(hit, "kind", None)) not in deep]
     for hit in hits:
         kind = hit.get("kind") if isinstance(hit, dict) else getattr(hit, "kind", None)
         if kind in found:
@@ -204,10 +217,10 @@ def _found_per_kind(hits: list, kinds) -> dict[str, int]:
     return found
 
 
-def _deep_total(session: Session, q: str, ctx: dict, hybrid: bool, kinds: list[str]) -> int:
-    """Every hit the deepest page can reach, for the finder's "30 of 152"."""
-    deep = engine.search(session, q, ctx=ctx or None, limit=MAX_LIMIT * MAX_PAGE, hybrid=hybrid, kinds=kinds or None)
-    return len(deep)
+def _deep_total(reach) -> int:  # noqa: ANN001
+    """Every hit the deepest page can reach, for the finder's "30 of 152": counted from the ranking the page came
+    from, never by searching again."""
+    return reach()
 
 
 def _with_categories(session: Session, hits: list) -> list[dict]:

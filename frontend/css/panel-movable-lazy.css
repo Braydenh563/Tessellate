@@ -12,14 +12,14 @@
   }
   /* A sized or docked panel keeps its width inside a padded overlay (measured:
      a maximised Settings shrank by the overlay's 48px of padding). */
-  .panel-movable-on[style*="width"] {
+  .panel-movable-on.panel-sized-w {
     flex-shrink: 0;
   }
   /* A docked, maximised or resized agent gives its height to the conversation
      (CHAT_PLAN B4, the owner: "the bottom footer of te popup agent is really
      really tall"): the card took the zone's 803px and its rows kept their
      floating 453px, so 350px sat empty under the status row. */
-  .command-palette-card.panel-movable-on[style*="height"] > :is(.command-palette-results, .command-palette-intro):not(.hidden) {
+  .command-palette-card.panel-movable-on.panel-sized-h > :is(.command-palette-results, .command-palette-intro):not(.hidden) {
     flex: 1 1 auto;
     max-height: none;
   }
@@ -82,7 +82,11 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);
-    background: linear-gradient(135deg, transparent 62%, var(--muted) 62%, var(--muted) 70%, transparent 70%, transparent 82%, var(--muted) 82%, var(--muted) 90%, transparent 90%);
+    /* Two hairlines in the corner, drawn in an 11px image set 5px in from
+       both edges: across the whole square they were 4.5px bands, and the
+       card's corner radius cut the outer one (measured on Settings). The
+       square itself stays the full target. */
+    background: linear-gradient(135deg, transparent 50%, var(--muted) 50%, var(--muted) 59%, transparent 59%, transparent 73%, var(--muted) 73%, var(--muted) 82%, transparent 82%) no-repeat right 5px bottom 5px / 11px 11px;
     opacity: 0.55;
     cursor: nwse-resize;
     touch-action: none;

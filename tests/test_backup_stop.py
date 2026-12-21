@@ -47,7 +47,7 @@ def test_without_a_stop_the_backup_is_whole(client, monkeypatch):
     config = deps.get_config()
     config.db_path.touch()
     path = backup.backup_now(config.db_path, config.data_dir, origin="manual", should_stop=lambda: False)
-    assert path.name == "tessellate-20261112-030000.db" and path.stat().st_size > 0
+    assert path.name == "tessellate-20261112-030000.db.gz" and path.stat().st_size > 0
 
 
 def test_the_backup_pass_is_stoppable_and_ends_without_a_file(client):

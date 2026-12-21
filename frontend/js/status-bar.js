@@ -243,7 +243,6 @@ function toggleAiStatusPopup(force) {
   popup.classList.toggle("pinned", open);
 }
 
-
 // What to call the backend on screen. The whole UI was written when there was
 // only Ollama, and the word is in a dozen strings; this is the one place that
 // decides, so the rest read from it (§6).
@@ -277,9 +276,9 @@ function renderChatModeSeg() {
     agentButton.setAttribute("aria-disabled", gated);
     agentButton.classList.toggle("ai-unavailable", gated);
     agentButton.title = gated
-      ? `Agent mode needs a model, or the Needle extra, to call tools. ${AI_OFFLINE_HINT}.`
+      ? "Agent mode needs a model"
       : engine
-        ? "Agent, app tools only. With no model, Agent answers with the app's own tools: the time, sums, counts, notes on a topic and acts. Needle picks a tool for the rest. A model does more."
+        ? "Agent: the app's own tools only"
         : agentButton.dataset.enabledTitle;
   }
   renderWebSearchToggle();
@@ -376,6 +375,7 @@ async function refreshBackgroundTasks() {
   }
   const body = await apiJson("/tasks", { silent: true }).catch(() => null);
   backgroundTasks = body?.tasks || [];
+  document.dispatchEvent(new Event("mm-tasks")); // the media chips (MediaBusy, lightbox.js) repaint
   //: While anything runs, the slot keeps its own beat (INBOX 805, B77): on
   //: the status loop alone it waited behind `/models/status`, which a busy
   //: runner makes slow exactly while jobs run, and it said "running" for 12 s
@@ -652,7 +652,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: beside it) and says so, the popup agent cannot and says that.
   renderAiOfflineNotice(
     document.getElementById("ask-offline"),
-    "No model connected. Ask shows the matching records below.",
+    "No model needed: Ask answers from your notes. Connect one for AI answers.",
     { dismissible: true, detail: "Ask answers from your notes alone until one is connected." }
   );
   //: The Ask box is on the Notes tab: its switch is drawn right when Notes is shown (`revealTab` asks too).
@@ -662,7 +662,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: what a model adds rather than that nothing runs.
   renderAiOfflineNotice(
     document.getElementById("command-palette-offline"),
-    "No model connected. The agent runs acts and reads your notes.",
+    "No model needed: the agent runs acts and reads your notes. Connect one to draft.",
     { dismissible: true, detail: "Reminders, notes, tags, links and the day's changes work now. Open questions and drafting need a model." }
   );
   //: The Chat tab (INBOX 266 part 1, then 725): with no model a message is
@@ -670,7 +670,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: line says what a model would add rather than that nothing answers.
   renderAiOfflineNotice(
     document.getElementById("chat-offline"),
-    "No model connected. Chat answers from your notes. Plan and Agent need a model.",
+    "No model needed: Chat answers from your notes. Connect one for Plan and Agent.",
     { dismissible: true, detail: "Chat quotes your notes until one is connected. A model adds AI answers, Plan and Agent mode." }
   );
   //: And the writing desk, which is the third surface that is nothing but
@@ -678,7 +678,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: thing that said so was a title on a button that could not be pressed.
   renderAiOfflineNotice(
     document.getElementById("draft-offline"),
-    "No model connected. Carry on and Translate are off; the rest writes by rule."
+    "No model needed: the rest writes by rule. Connect one for Carry on and Translate."
   );
   //: UX-12: any other AI-only widget names its own line.
   for (const line of document.querySelectorAll("[data-offline-line]")) renderAiOfflineNotice(line, line.dataset.offlineLine);
@@ -754,3 +754,16 @@ let lastAnswerFacts = null;
 //: needs counts, and holding the reminders themselves here would be a second
 //: copy of state the Reminders tab already owns.
 let reminderCounts = { open: 0, due: 0 };
+
+//: L-ui-modernisation-640. The bar hides (`:root[data-status-hide]`, 10-responsive.css) on a short wide screen
+//: (under 650px tall from 600px wide) and, whatever the size, when Settings asks for it (`status-autohide`).
+const statusHideShort = window.matchMedia("(min-width: 600px) and (max-height: 649.98px)");
+const statusHideWide = window.matchMedia("(min-width: 600px)");
+function syncStatusHide() {
+  const on = statusHideShort.matches || (statusHideWide.matches && prefs.get("status-autohide", "off") === "on");
+  if (on) lazyScript("/css/status-hide.css");
+  document.documentElement.dataset.statusHide = on ? "on" : "off";
+}
+statusHideShort.addEventListener("change", syncStatusHide);
+statusHideWide.addEventListener("change", syncStatusHide);
+syncStatusHide();

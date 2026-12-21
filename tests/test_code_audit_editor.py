@@ -27,7 +27,7 @@ def test_assistant_clips_to_the_routes_cap_and_says_so():
 
 
 def test_prompt_dialog_checks_a_value_in_place():
-    assert "check = null" in _read("app.js")
+    assert "check = null" in _read("dialogs.js")
     assert "check: (text)" in _read("documents-code-tools.js")
 
 
@@ -51,7 +51,8 @@ def test_gutters_and_the_run_panel_have_names_for_a_screen_reader():
     assert ".cm-color-swatch::after" in _read("documents-cm-theme-rules.js")
 
 
-def test_a_disabled_run_button_is_described_by_the_why_line():
-    """L-documents-231: the Run button points at the install line while it is off."""
+def test_a_disabled_run_button_says_why_in_its_title():
+    """L-documents-231, moved by L-documents-294 (the dock line is gone): the title carries the reason."""
     tools = _read("documents-code-tools.js")
-    assert 'run.setAttribute("aria-describedby", "doc-code-run-why")' in tools
+    assert "Running Python needs the Python package: install it in Settings, Packages" in tools
+    assert "doc-code-run-why" not in tools

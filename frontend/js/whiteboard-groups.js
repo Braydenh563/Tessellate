@@ -151,6 +151,31 @@
     return el;
   }
 
+  //: **A turned shape's own frame.** Its turn is baked into the path (`turned` keeps the angle), so the path's axis-aligned box
+  //: is a superset: grips and ports on it float off the shape (L-whiteboard-1575). The frame is the path turned back upright
+  //: (`d0`, in its own coordinates, `local` its box) and the box that frame occupies on the board (`box`, centred on `centre`),
+  //: which `turned` degrees about `centre` is the shape. Null for an upright or link shape.
+  const wbFrameCache = new Map();
+  function wbSketchFrame(item) {
+    const parsed = wbSketchParsedData(item);
+    const turned = Number(parsed?.turned) || 0;
+    if (!turned) return null;
+    const d = typeof item._dragLiveD === "string" ? item._dragLiveD : typeof item._liveD === "string" ? item._liveD : parsed.d;
+    const held = wbFrameCache.get(item.id);
+    if (held && held.d === d && held.turned === turned) return held.frame;
+    const bb = wbPathBBox(d);
+    if (!bb) return null;
+    const pivot = wbBoxCenter(bb);
+    const d0 = wbTransformPathD(d, { rotate: -turned, anchorX: pivot.x, anchorY: pivot.y });
+    const local = wbPathBBox(d0);
+    if (!local) return null;
+    const centre = wbRotatePoint(wbBoxCenter(local), pivot, turned);
+    const hw = (local.maxX - local.minX) / 2, hh = (local.maxY - local.minY) / 2;
+    const frame = { d0, local, pivot, turned, centre, transform: `rotate(${turned} ${pivot.x} ${pivot.y})`, box: { minX: centre.x - hw, minY: centre.y - hh, maxX: centre.x + hw, maxY: centre.y + hh } };
+    wbFrameCache.set(item.id, { d, turned, frame });
+    return frame;
+  }
+
   //: A kind-agnostic bounding box (board coordinates, top-left/bottom-right)
   //: for alignment/distribute/nudge math, which all need to compare items of
   //: different kinds against each other. A sketch has no width/height of its
@@ -231,6 +256,24 @@
     return { minX: item.x, minY: item.y, maxX: item.x + w, maxY: item.y + h };
   }
 
+  //: **Any point along an edge** (L-whiteboard-152): none of the fixed points is near, but the click is within
+  //: `thresholdPx` of the item's border, so the end sits there as a fraction of the box (read back by `wbAnchorPoint`,
+  //: turned with the item). Further in, `null` still means a floating end.
+  wbItemBBox.edgeAnchor = (kind, item, px, py, thresholdPx) => {
+    const box = wbItemBBox(kind, item);
+    if (!box) return null;
+    const w = box.maxX - box.minX, h = box.maxY - box.minY;
+    if (w <= 0 || h <= 0) return null;
+    const q = wbRotatePoint({ x: px, y: py }, wbBoxCenter(box), -wbItemRotation(kind, item));
+    const fx = (q.x - box.minX) / w, fy = (q.y - box.minY) / h;
+    const sides = [[Math.abs(q.y - box.minY), "t"], [Math.abs(box.maxY - q.y), "b"], [Math.abs(q.x - box.minX), "l"], [Math.abs(box.maxX - q.x), "r"]];
+    const [dist, side] = sides.reduce((a, b) => (b[0] < a[0] ? b : a));
+    const inBand = side === "t" || side === "b" ? fx >= 0 && fx <= 1 : fy >= 0 && fy <= 1;
+    if (dist > thresholdPx || !inBand) return null;
+    const clamp = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
+    return side === "t" ? { x: clamp(fx), y: 0 } : side === "b" ? { x: clamp(fx), y: 1 } : side === "l" ? { x: 0, y: clamp(fy) } : { x: 1, y: clamp(fy) };
+  };
+
   // --- Getting around a board bigger than the screen -------------------------
   //
   // Three things any canvas needs once it holds more than one screenful, none
@@ -288,12 +331,17 @@
       const r = el.getBoundingClientRect();
       const x0 = r.left - box.left, x1 = r.right - box.left, y0 = r.top - box.top, y1 = r.bottom - box.top;
       if (r.width < 4 || r.height < 4 || x1 <= 0 || x0 >= box.width || y1 <= 0 || y0 >= box.height) continue;
-      const tall = r.height >= box.height * 0.5 && r.width < box.width * 0.6;
-      if (tall) {
-        if (x0 + x1 < box.width) sides.left = Math.max(sides.left, x1);
-        else sides.right = Math.min(sides.right, x0);
-      } else if (y0 + y1 < box.height) sides.top = Math.max(sides.top, y1);
-      else sides.bottom = Math.min(sides.bottom, y0);
+      //: The edge it hugs, then the cut that loses the least canvas: a short
+      //: rail at the left is a left cut (a band across the top would have
+      //: taken 282px at 1440x900, L-whiteboard-1574), a bar across the top a
+      //: top cut, a tall panel its side.
+      const cuts = [
+        [x0 + x1 < box.width ? x1 * box.height : Infinity, () => (sides.left = Math.max(sides.left, x1))],
+        [x0 + x1 >= box.width ? (box.width - x0) * box.height : Infinity, () => (sides.right = Math.min(sides.right, x0))],
+        [y0 + y1 < box.height ? y1 * box.width : Infinity, () => (sides.top = Math.max(sides.top, y1))],
+        [y0 + y1 >= box.height ? (box.height - y0) * box.width : Infinity, () => (sides.bottom = Math.min(sides.bottom, y0))],
+      ];
+      cuts.reduce((a, b) => (b[0] < a[0] ? b : a))[1]();
     }
     area.top = sides.top;
     area.bottom = sides.bottom;
@@ -578,7 +626,23 @@
     if (wbIsMap()) return wbFrameMapOnOpen();
     //: With no view of its own the camera on screen is the last board's, so
     //: it is never kept: the board is framed (INBOX 1428).
-    if (bounds) wbZoomToFit({ animate: false });
+    if (bounds) wbFrameBoardOnOpen();
+  }
+
+  //: **A board on a narrow canvas never opens illegible** (L-whiteboard-147).
+  //: Fit when the fit reads; otherwise the floor scale from the content's top
+  //: left. `wbFit.on` goes off so a panel opening does not refit it back down.
+  function wbFrameBoardOnOpen() {
+    wbZoomToFit({ animate: false });
+    const container = wbInstances.container();
+    if (!container || wbIsMap() || container.clientWidth > WB_MAP_PHONE_MAX_WIDTH) return;
+    if (d3.zoomTransform(container).k >= WB_BOARD_PHONE_MIN_SCALE) return;
+    const bounds = wbContentBounds();
+    if (!bounds) return;
+    const free = wbFreeArea(container);
+    const k = WB_BOARD_PHONE_MIN_SCALE;
+    wbFit.on = false;
+    d3.select(container).call(wbZoom.transform, d3.zoomIdentity.translate(free.left + 16 - k * bounds.minX, free.top + 16 - k * bounds.minY).scale(k));
   }
 
   //: **The canvas is panned by its transform and never by scrolling** (mapdeeppan.js:
@@ -663,5 +727,11 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbMapFrameScales, wbFrameMapOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
+  wbItemBBox.frame = wbSketchFrame;
+  //: The box and turn an item's ports and hit test use: a turned shape's frame, else its box and `wbItemRotation`.
+  wbItemBBox.turned = (kind, item) => {
+    const f = kind === "sketch" ? wbSketchFrame(item) : null;
+    return f ? { box: f.box, rot: f.turned } : { box: wbItemBBox(kind, item), rot: wbItemRotation(kind, item) };
+  };
+  Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbMapFrameScales, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
 })();

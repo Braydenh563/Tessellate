@@ -52,7 +52,7 @@ _SMALLTALK_PATTERNS = (
     r"(?:good ?)?(?:bye|night)|see (?:ya|you)|later|cya|catch ya|peace|farewell",
     r"you'?re welcome|no worries|np|not at all|anytime|my pleasure",
     r"sorry|my bad|apologies|excuse me|whoops",
-    r"who are you|what(?:'?s| is) your name|tell me about yourself",
+    r"who are you|introduce yourself|what(?:'?s| is) your name|tell me about yourself",
     r"are you (?:there|awake|ok|okay|alive|real|human|(?:an )?ai|a (?:robot|bot|person|real person))",
     r"nice to meet you|glad to meet you",
     r"(?:tell|say) (?:me )?(?:a joke|something funny)(?: (?:about|on|regarding) [a-z][a-z '-]{0,30})?|make me laugh|know any jokes",
@@ -252,6 +252,14 @@ def _reads_as_app_question(text: str) -> bool:
     )
 
 
+_WHAT_DO_YOU_DO = re.compile(r"^(?:so )?what (?:do|does) (?:you|u|atlas) (?:actually |really )?do$")
+
+
+def _social_intent(text: str) -> str:
+    #: "what do you do??" reads as a social line too; it asks what the app can do (L-chat-683), so it gets the tour.
+    return ABOUT_APP if _WHAT_DO_YOU_DO.match(text) else SMALLTALK
+
+
 def _classify(message: str) -> str:
     text = _normalise(message)
     if not text:
@@ -262,7 +270,7 @@ def _classify(message: str) -> str:
     from tessellate.ai import question_noise
 
     if question_noise.social_kind(message):
-        return SMALLTALK
+        return _social_intent(text)
 
     #: "can you search the web?" asks about Atlas (CHAT_PLAN decision 65):
     #: before the acts and the note words, which read "search" as a search.

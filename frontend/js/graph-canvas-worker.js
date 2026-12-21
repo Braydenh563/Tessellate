@@ -105,7 +105,8 @@
 
   const GC_ADD_MAX = 8;
 
-  const GC_ADD_MIN_NOTES = 200;
+  //: From a map big enough to have a shape (it was 200: at 60 notes one new note moved the rest a median 111 px, L-graph-101).
+  const GC_ADD_MIN_NOTES = 10;
 
   //: What the worker's forces depend on, apart from the notes themselves.
   function gcForcesKey(s) {
@@ -309,7 +310,7 @@
     //: The warm-up's playback (`frame`, below) is framed already: the
     //: fits wait for the live layout, which starts where it ends.
     if (!message.intro) s.intro = false;
-    if (!gcAutoFitDone(s) && s.nodes.length && !s.intro) {
+    if (!gcAutoFitDone(s) && s.nodes.length && !s.intro && !s.tree) {
       if (!s.fittedOnce) {
         s.fittedOnce = true;
         //: Instant (INBOX 738): a glide from the default camera is the
@@ -340,6 +341,7 @@
   //: then the balance's own move were two cameras, each a reseat, a fade and a full redraw of 320 to 420 ms
   //: at 4x CPU on 2,000 notes; `gcBalanceFit` frames the dots and their names in one move.
   function gcFitAtEnd(s) {
+    if (s.tree) return; // a tree-kind layout frames itself (`frameTree`); a force run that outlived the switch must not refit it (L-graph-94)
     if (s.size === "full" && GC.gcTickSnaps(s)) {
       s.fitCheck = 1;
       gcRequestDraw(s);

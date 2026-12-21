@@ -31,6 +31,7 @@ HTTP_METHODS = frozenset(
 )
 ROUTER_NAMES = frozenset({"router", "app"})
 SCRIPT_SRC = re.compile(r'<script src="/js/([^"?]+)', re.IGNORECASE)
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 ID_ATTRIBUTE = re.compile(r'(?<![\w-])id="([^"]*)"')
 FUNCTION_DECLARATION = re.compile(r"^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(")
 ARROW_CONSTANT = re.compile(r"^const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?\(")
@@ -135,7 +136,11 @@ def _frontend_ids(root: Path) -> list[tuple[str, str, int]]:
     pages = [root / "frontend" / "index.html", *sorted((root / "frontend" / "surfaces").glob("*.html"))]
     for path in pages:
         rel = _rel(root, path)
-        for number, line in enumerate(_lines(path.read_bytes().decode("utf-8", errors="replace")), 1):
+        text = path.read_bytes().decode("utf-8", errors="replace")
+        # An id written inside an HTML comment is prose, not an element (index.html:3466 names persona-prompt):
+        # blank the comment's characters but keep its newlines, so the line numbers still match the file.
+        text = HTML_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+        for number, line in enumerate(_lines(text), 1):
             found.extend((match, rel, number) for match in ID_ATTRIBUTE.findall(line))
     return sorted(found)
 

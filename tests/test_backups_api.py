@@ -64,7 +64,10 @@ def test_retention_is_a_setting_and_prunes_immediately(client):
         client.post("/backups")
     assert len(client.get("/backups").json()) >= 4
 
-    trimmed = client.put("/backups/retention", json={"keep": 2})
+    asked = client.put("/backups/retention", json={"keep": 2}).json()
+    assert asked["removed"] == 0 and asked["would_remove"] >= 2  # nothing is deleted until it is confirmed (L-general-644)
+    assert len(client.get("/backups").json()) >= 4
+    trimmed = client.put("/backups/retention", json={"keep": 2, "confirm": True})
     assert trimmed.status_code == 200
     assert trimmed.json()["keep"] == 2
     assert trimmed.json()["removed"] >= 2
@@ -143,7 +146,9 @@ def test_restore_leaves_live_db_untouched_when_backup_is_corrupt(app_state):
     bogus = backup.backups_dir(config.data_dir) / "memorymap-bogus.db"
     bogus.write_bytes(b"not a sqlite database")
 
-    with pytest.raises(sqlite3.DatabaseError):
+    #: Intent unchanged (live db and temp file untouched); a plain non-database
+    #: now raises the sentence, not a raw DatabaseError (L-general-1891).
+    with pytest.raises(ValueError, match="damaged"):
         backup.restore_backup(bogus.name, config.db_path, config.data_dir)
 
     assert config.db_path.read_bytes() == before
@@ -191,7 +196,13 @@ def test_restore_rejects_a_backup_that_fails_integrity_check(app_state):
     config = deps.get_config()
     before = config.db_path.read_bytes()
 
-    good = backup.backup_now(config.db_path, config.data_dir)
+    #: Corrupt the pages of a plain-format backup (the older `.db` files are
+    #: still restorable); a corrupt compressed one is in test_backup_gzip.py.
+    made = backup.backup_now(config.db_path, config.data_dir)
+    good = made.with_name(made.name.removesuffix(".gz"))
+    with backup.readable(made) as plain:
+        good.write_bytes(plain.read_bytes())
+    made.unlink()
     data = bytearray(good.read_bytes())
     assert len(data) > 8192, "fixture db too small to corrupt past the header"
     for i in range(4096, 8192):
@@ -340,3 +351,14 @@ def test_an_abandoned_partial_copy_is_swept_up(app_state):
 
     assert not abandoned.exists()
     assert fresh.exists(), "a partial written seconds ago is not abandoned"
+
+
+
+def test_the_restore_route_says_a_plain_non_database_file_is_damaged(client):
+    """L-general-1891: a plain file that is not a database was a raw 500."""
+    config = deps.get_config()
+    bogus = backup.backups_dir(config.data_dir) / "memorymap-29990102-000000.db"
+    bogus.write_bytes(b"not a sqlite database")
+    response = client.post("/backups/restore", json={"name": bogus.name})
+    assert response.status_code == 422
+    assert response.json()["detail"] == backup.DAMAGED_BACKUP

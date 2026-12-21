@@ -99,9 +99,6 @@
       ".cm-run-ask": { flex: "1", display: "flex", alignItems: "baseline", gap: "var(--space-2)", minWidth: "0" },
       ".cm-run-ask .cm-run-text": { flex: "none" },
       ".cm-run-ask-field": { flex: "1", minWidth: "0", fontFamily: "inherit", fontSize: "inherit" },
-      //: Run on a .py file before the Pyodide extra is installed: the row's
-      //: one action, kept whole beside the sentence it answers.
-      ".cm-run-install": { flex: "none", whiteSpace: "nowrap" },
       //: The Debug tab: the five actions and where it stopped, the exception
       //: if that is why, then Variables, Watch, Call stack and Breakpoints as
       //: columns that fold to a stack on a narrow panel.
@@ -400,6 +397,11 @@
       //: `1.6em` is the width of a marker and its space at this type size,
       //: measured rather than chosen: a `-` plus a space is 2 characters of a
       //: 0.8em-per-character face.
+      //: `<p align>` paragraphs (documents-md-actions.js): the line's own alignment, drawn as Read draws it.
+      ".cm-md-align-left": { textAlign: "left" },
+      ".cm-md-align-center": { textAlign: "center" },
+      ".cm-md-align-right": { textAlign: "right" },
+      ".cm-md-align-justify": { textAlign: "justify" },
       ".cm-md-li": { paddingLeft: "1.6em", textIndent: "-1.6em" },
       ".cm-md-li-1": { paddingLeft: "3.2em", textIndent: "-1.6em", ...docListGuides(1) },
       ".cm-md-li-2": { paddingLeft: "4.8em", textIndent: "-1.6em", ...docListGuides(2) },
@@ -538,7 +540,11 @@
         background: "none",
         border: "none",
         padding: "0 0.4em",
-        minHeight: "0",
+        minWidth: "24px",
+        minHeight: "24px",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         cursor: "pointer",
         userSelect: "none",
       },
@@ -546,7 +552,7 @@
       //: Copy, over the first code line's corner (L-documents-65). Absolute, so the fence row keeps its 8px; shown while the line is hovered or the button focused, always on a touch screen, where a pseudo-element grows the hit area to 44px.
       ".cm-md-fence-copy": {
         position: "absolute",
-        right: "0.6em",
+        right: "calc(0.6em + 32px)",
         top: "0",
         fontSize: "0.85em",
         lineHeight: "1.6",
@@ -554,20 +560,21 @@
         background: "none",
         border: "none",
         padding: "0 0.3em",
-        minHeight: "0",
+        minWidth: "24px",
+        minHeight: "24px",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         cursor: "pointer",
         userSelect: "none",
         opacity: "0",
       },
       ".cm-md-fence:hover .cm-md-fence-copy, .cm-md-fence-copy:focus-visible, .cm-md-fence-copy.is-touch": { opacity: "1" },
       ".cm-md-fence-copy:hover, .cm-md-fence-copy:focus-visible": { color: "var(--ink)" },
-      ".cm-md-fence-copy.is-touch::after": {
-        content: '""',
-        position: "absolute",
-        top: "-8px",
-        right: "-8px",
-        width: "44px",
-        height: "44px",
+      //: Side by side in the fence's corner (L-documents-274): 24px each, 44px on a coarse pointer, so neither hides the other.
+      "@media (pointer: coarse)": {
+        ".cm-md-fence-label, .cm-md-fence-copy": { minWidth: "44px", minHeight: "44px" },
+        ".cm-md-fence-copy": { right: "calc(0.6em + 48px)" },
       },
     };
   }

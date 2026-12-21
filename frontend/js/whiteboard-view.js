@@ -55,10 +55,11 @@ function wbCompanionHeld(event, why) {
 //: is not one, its hit band is canvas), an object or a handle. One test for
 //: the touch pan above and the area select in initWhiteboard, which must
 //: agree about what a press on nothing is.
+//: `.wb-handle-frame`: a lone item's grips sit there, outside the item (L-whiteboard-121).
 function wbIsBareCanvas(target) {
   return !target?.closest?.(
     ".node-card, .sketch-group:not(.wb-link-sketch), .wb-object,"
-    + " .wb-sketch-handle-group, .wb-resize-handle",
+    + " .wb-sketch-handle-group, .wb-resize-handle, .wb-handle-frame",
   );
 }
 
@@ -371,9 +372,11 @@ function wbZoomFrameWork() {
   //: cannot change size while a pointer is held on the overview.
   const container = wbInstances.container();
   const drag = wbNavState.drag;
+  //: **Kept, not read each frame** (L-whiteboard-144): the read made the browser restyle inside this callback and
+  //: again in the frame's own rendering step (two style passes a frame in a 250-topic trace at 4x, 3 to 8ms the first).
   const size = drag
     ? { width: drag.width, height: drag.height }
-    : container ? { width: container.clientWidth, height: container.clientHeight } : null;
+    : container ? wbZoomFrameWork.size(container) : null;
   wbSyncGridToTransform(t);
   wbFmtState.opts?.drawRulers(t);
   if (typeof nameMarkBuddyCanvasZoom === "function") nameMarkBuddyCanvasZoom(t.k);
@@ -404,6 +407,32 @@ function wbZoomFrameWork() {
   wbNavigatorUpdateViewport(t, size);
   wbShowZoomLevel(t.k);
 }
+
+//: The canvas size, read once and kept; a resize reads it again in the shared size observer's read phase (prefs.js),
+//: where layout is already clean, so no frame pays for the read. The observer's first report (on `observe`) must
+//: refresh, never drop, what was kept: dropped, every zoom step read again (reads144.js). On the frame's own name,
+//: so the shared scope does not grow.
+wbZoomFrameWork.size = (container) => {
+  const kept = wbZoomFrameWork.kept;
+  if (kept && kept.el === container) return kept;
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+  //: A hidden board measures 0: read again next time, not kept.
+  if (!width || !height || typeof ResizeObserver === "undefined") return { width, height };
+  wbZoomFrameWork.sizeJob ||= {
+    read: () => {
+      const now = wbZoomFrameWork.kept;
+      if (!now) return;
+      now.width = now.el.clientWidth;
+      now.height = now.el.clientHeight;
+      if (!now.width || !now.height) wbZoomFrameWork.kept = null;
+    },
+  };
+  if (kept) observeSize.stop(kept.el, wbZoomFrameWork.sizeJob);
+  wbZoomFrameWork.kept = { el: container, width, height };
+  observeSize(container, wbZoomFrameWork.sizeJob);
+  return wbZoomFrameWork.kept;
+};
 
 //: The zoom dock says the level (INBOX 1352 gap 5: three icons and no
 //: number). Written only when the rounded percent changes, to an element
@@ -522,6 +551,15 @@ const WB_INV_ZOOM_GRIPS = [
   ".wb-embed .wb-map-node[data-flow=down] .wb-map-actions",
   ".wb-map-collapse",
   ".wb-map-count",
+  //: Their 44 px touch areas on a phone (L-whiteboard-138): listed as readers, but they take the value from the
+  //: row or chevron they belong to, so `wbInvZoomRules` leaves them out of the sheet.
+  ".wb-map-actions > button:not(#wb-map-actions-row)::after",
+  ".wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after",
+  ".wb-map-actions > button:not(#wb-map-actions-row).wb-map-ref::after",
+  "#whiteboard-container .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after",
+  ".wb-embed .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after",
+  ".wb-map-collapse::after",
+  ".wb-map-down .wb-map-collapse::after",
   //: A task box's and a note mark's reach (L-ui-modernisation-442).
   ".wb-map-task::after",
   ".wb-map-note::after",
@@ -581,7 +619,10 @@ function wbInvZoomRules() {
     ".wb-map-node:is(:hover, .wb-selected, :focus-visible) .wb-map-actions",
     ".wb-map-actions:focus-within",
   ];
-  const all = [...WB_INV_ZOOM_GRIPS.filter((sel) => !sel.endsWith(".wb-map-actions")), ...WB_INV_ZOOM_SHOWN];
+  //: A row's buttons and the chevron's touch area inherit from the row or chevron, so naming them would re-style
+  //: every hidden row's buttons too.
+  const inherits = (sel) => sel.includes(".wb-map-actions") || sel.includes(".wb-map-collapse::");
+  const all = [...WB_INV_ZOOM_GRIPS.filter((sel) => !inherits(sel)), ...WB_INV_ZOOM_SHOWN];
   const grips = all.join(", ");
   //: `:is()` drops a pseudo-element, so an embed names a `::after` outside it.
   const parts = all.filter((sel) => sel.includes("::"));

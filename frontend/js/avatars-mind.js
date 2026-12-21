@@ -3,6 +3,11 @@
 (() => {
   const K = window.AvatarKit;
   const { NAME_MARK_BUDDY_ACTS, NAME_MARK_BUDDY_KINDS, NAME_MARK_BUDDY_MOODS, NAME_MARK_FACES, NMB_BOARD_WANDER, NMB_CURVE, NMB_DROWSY_MS, NMB_LOUD_ACTS, NMB_LOUD_GAP_MS, NMB_QUIET_ACTS, NMB_RESTING_ACTS, NMB_SLEEP_MS, NMB_STANCES, NMB_W, NMB_YAWN_MS, characterRendererFor, isAtlasSeed, nameCharacterFigure, nameMarkBuddyAct, nameMarkBuddyActOff, nameMarkBuddyActions, nameMarkBuddyActivitiesOff, nameMarkBuddyAim, nameMarkBuddyBehindCover, nameMarkBuddyCurlUp, nameMarkBuddyEmote, nameMarkBuddyHasAtlas, nameMarkBuddyLieRoom, nameMarkBuddyMenuOpen, nameMarkBuddyMind, nameMarkBuddyNoTravel, nameMarkBuddyOnBoard, nameMarkBuddyPickVariant, nameMarkBuddyRelease, nameMarkBuddySchedule, nameMarkBuddySpellFactor, nameMarkBuddyState, nameMarkBuddyStill, nameMarkBuddyTraits, nameMarkSay, nameMood, nmb, nmbTempo, placeNameMarkBuddy, queueNameMarkBuddyCheck } = K;
+  //: A nap's weight: wanted after 90s of quiet; at night after a quiet half minute, and none just after it was woken (it nodded off again at once).
+  function nameMarkBuddyNapWeight(idle, night, now) {
+    if (idle > 90 * 1000) return 3;
+    return night && idle > 30 * 1000 && now >= (nmb.awakeUntil || 0) ? 1 : 0;
+  }
   //: The weighted pick: every behaviour that suits where it is and is off
   //: its cooldown, weighted by the moment. No layout is read here: the pose,
   //: the perch and the times are all kept in `nmb`.
@@ -41,7 +46,7 @@
       let w = spec.w * nameMarkBuddySpellFactor(act, hour, nmb.cat.state.mood);
       if (act === "yawn") w = idle > NMB_YAWN_MS ? 4 : night ? 2 : 0;
       //: At night a nap still wants a quiet half minute, and none just after it was woken (it nodded off again at once).
-      if (act === "nap") w = idle > 90 * 1000 ? 3 : night && idle > 30 * 1000 && now >= (nmb.awakeUntil || 0) ? 1 : 0;
+      if (act === "nap") w = nameMarkBuddyNapWeight(idle, night, now);
       if (act === "glance" && !nmb.pointer) w = 0;
       //: The wave is the pointer-idle trigger's alone (`nmb.waveRest`); the card nap needs a card under it (INBOX 1711).
       if (act === "wavepointer" || (act === "cardnap" && !nmb.cardEdge())) w = 0;
@@ -69,7 +74,7 @@
       //: A stance is Atlas's, in the look it was drawn for.
       const stance = NMB_STANCES[act];
       if (stance && (!nmb.atlasLook || nmb.atlasLook !== stance.look)) w = 0;
-      if (spec.atlas && !nmb.atlasLook) w = 0;
+      if (spec.atlas && !spec.plain && !nmb.atlasLook) w = 0;
       if (spec.generated && nmb.atlasLook) w = 0;
       if (!NMB_QUIET_ACTS.includes(act)) w *= { off: 0, fewer: nmb.visit ? 1 : 0.33, normal: 1 }[actions] ?? 0.33;
       w *= drive[act] ?? 1;

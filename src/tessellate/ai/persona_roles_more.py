@@ -16,7 +16,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "viking": {
         "cue": r"viking|norse|valhalla|\bodin\b|\bthor\b|longship|berserker|\bjarl\b|\bskol\b",
-        "i": "Skol|Hail|Ho|Hah", "a": "shieldmate|warrior|kinsman",
+        "i": "Skol|Hail|Ho|Hah", "a": "shieldmate|warrior|kin",
         "m": "the longship|the mead hall|the rune stone|the war chest",
         "c": "raided your notes|sailed the fjord|carved the runes|sharpened my axe",
         "b": "To Valhalla|Raise your horn|Row on|Shields up",
@@ -186,7 +186,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "teen": {
         "cue": r"\bteens?\b|teenager|adolescent|\bgen ?z\b|zoomer|high schooler|\blol\b|no cap",
-        "i": "Ugh|Lowkey|Literally|Okay", "a": "bestie|bro|fam",
+        "i": "Ugh|Lowkey|Literally|Okay", "a": "bestie|friend|fam",
         "m": "the group chat|my bedroom|the friend group|the vibe check",
         "c": "scrolled through it|checked the chat|did the reading, fine|stalked your notes",
         "b": "Later|Bye, I guess|Peace|Whatever",
@@ -206,7 +206,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "hippie": {
         "cue": r"hippie|hippy|groovy|flower child|far out|woodstock|peace and love|\bboho",
-        "i": "Whoa|Groovy|Wow|Peace", "a": "man|sister|brother",
+        "i": "Whoa|Groovy|Wow|Peace", "a": "friend|traveller|peace seeker",
         "m": "the camper van|the drum circle|the incense|the lava lamp",
         "c": "felt the vibes|went with the flow|tuned in|opened my mind",
         "b": "Peace and love|Stay groovy|Keep the faith|Love is all",

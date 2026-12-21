@@ -205,3 +205,34 @@ def test_live_words_in_the_recorder_are_not_saved_as_a_note(client, helper):
     after = client.get("/entries").json()
     assert done["entry_id"] is None and done["text"].split() == ["this", "is"]
     assert len(after) == len(before)
+
+
+def test_start_answers_while_the_own_helper_loads_l579(monkeypatch):
+    """L-general-579: `begin` took 4.9 s (the model load); it now answers at once and the
+    audio waits (`warming`) until the helper is up, and a failed start shows on the next chunk."""
+    import threading
+
+    monkeypatch.delenv("TESSELLATE_CAPTIONS_URL", raising=False)
+    monkeypatch.setattr(captions, "status", lambda: {"available": True, "hint": None})
+    gate = threading.Event()
+
+    def slow():
+        gate.wait(5)
+        raise captions.CaptionsError("No model.")
+
+    monkeypatch.setattr(captions, "_own_helper", slow)
+    monkeypatch.setattr(captions.captions_process, "url", lambda: "")
+    session = captions.begin()
+    try:
+        assert session.warming
+        out = session.feed(b"\x10\x27" * 800)
+        assert out["warming"] is True
+        gate.set()
+        for _ in range(100):
+            if session.warm_error:
+                break
+            threading.Event().wait(0.02)
+        with pytest.raises(captions.CaptionsError):
+            session.feed(b"\x00\x00" * 160)
+    finally:
+        captions.end(session.id)

@@ -3,6 +3,15 @@
 // budget: lazy, the `statusTasks` bundle with a stand-in in lazy-entries.js. `QUIET_TASK_KINDS` stays in
 // status.js, because chat-tasks.js reads it without this file.
 
+//: "Finished: X, took 4 s", "Failed: X" with the reason, "Stopped: X".
+function taskEndingWords(ended, label) {
+  const took = ended ? jobDurationWords(ended.duration_ms) : "";
+  const name = ended?.label || label;
+  if (ended?.outcome === "failed") return { kind: "error", title: `Failed: ${name}`, detail: ended.detail || "" };
+  if (ended?.outcome === "cancelled") return { kind: "task", title: `Stopped: ${name}`, detail: ended.detail || "" };
+  return { kind: "task", title: `Finished: ${name}${took ? `, took ${took}` : ""}`, detail: ended?.detail || "" };
+}
+
 // --- a background job starting and finishing, said out loud --------------------
 //
 // Half of this existed and half did not, which is why it read as broken rather
@@ -74,6 +83,8 @@ function noticeTaskTransitions(running, history) {
       name: task.label,
       icon: "ph:gear",
       detail: task.detail || "",
+      //: Stop is the same cancel the Running tab's Stop sends, for a job that can stop part way.
+      stop: task.cancellable ? () => ensureModule("activity").then(() => ActivityKit.stopJob(`task:${task.kind}:${task.name || ""}`, task.kind)) : null,
     });
     run.progress = typeof task.progress === "number" ? task.progress : null;
     renderAgentRunSummary(run);
@@ -117,7 +128,7 @@ function noticeTaskTransitions(running, history) {
       settleNotification(task.noticeId, { key: endKey, ...taskEndingWords(ended, task.label) });
     }
     if (ended?.outcome === "failed") {
-      endAgentRun(row, { state: "failed" });
+      endAgentRun(row, { state: "failed", detail: ended.detail || "" });
       agentActivityNotice(`Failed: ${ended.label || task.label}`, { isError: true });
     } else if (ended?.outcome === "cancelled") {
       endAgentRun(row, { state: "stalled", detail: "cancelled" });

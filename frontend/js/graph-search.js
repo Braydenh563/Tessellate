@@ -90,6 +90,7 @@ function graphSearchCountText(n) {
 }
 
 //: "2 of 4" once Enter has stepped onto a match (L-graph-70: the position was only announced).
+graphSearch.listMax = 100;
 graphSearch.positionText = (at, n) => (at >= 0 && at < n ? `${at + 1} of ${n}` : graphSearchCountText(n));
 
 //: Matches the filters took off the map (L-graph-70): the legend, a group, Hide unlinked or a note
@@ -129,8 +130,10 @@ function graphSearchRefresh(query) {
   const items = query ? found.list : [];
   if (list && list._src !== items) {
     list._src = items;
+    //: **The first `graphSearch.listMax`, newest first** (L-graph-97): "note 1" at 2,000 notes made ~1,100
+    //: items per key, 160 ms of layout in a list nobody sees; the count beside the box still says the total.
     list.replaceChildren(
-      ...items.map((n) => {
+      ...items.slice(0, graphSearch.listMax).map((n) => {
         const li = document.createElement("li");
         li.dataset.id = String(n.id);
         li.textContent = n.preview || "Untitled note";
@@ -188,6 +191,18 @@ function graphSearchTyped() {
 }
 
 $("graph-search").addEventListener("input", graphSearchTyped);
+
+//: L-graph-112: a phone's toolbar leaves the box about 100 px, which cut "Highlight notes" short
+//: (97 px of text beside the field's own padding). One word fits; the label read aloud is unchanged.
+//: Wrapped: nothing else calls them (the global-name ratchet).
+(() => {
+  const graphSearchNarrow = window.matchMedia("(max-width: 600px)");
+  function graphSearchPlaceholder() {
+    $("graph-search").placeholder = graphSearchNarrow.matches ? "Highlight" : "Highlight notes";
+  }
+  graphSearchNarrow.addEventListener("change", graphSearchPlaceholder);
+  graphSearchPlaceholder();
+})();
 
 //: GRAPH_PLAN 514: what each new control redraws. The kinds of node are a fetch (renderGraph),
 //: the drawing ones a frame, the local ones a fetch of their own surface.

@@ -30,12 +30,28 @@ def markitdown_available() -> bool:
     return importlib.util.find_spec("markitdown") is not None
 
 
+#: Plain text needs no converter (L-general-613): read as UTF-8 so a .txt, .md
+#: or .csv imports with the add-on absent.
+PLAIN_SUFFIXES = (".txt", ".md", ".markdown", ".csv")
+
+
+def can_read(name: str | None) -> bool:
+    """Whether a file of this name can be read here: plain text always, anything else with the add-on."""
+    return markitdown_available() or is_plain_text(name)
+
+
+def is_plain_text(name: str | None) -> bool:
+    return Path(name or "").suffix.lower() in PLAIN_SUFFIXES
+
+
 @parse_guard.isolated("document", timeout=180)
 def convert_to_markdown(path: Path) -> str:
     """The file's text, as markdown. Raises RuntimeError with the install
     hint when markitdown isn't available, and `parse_guard.ParseStopped`
     when the file hung, crashed or overfilled the reader's child process
     (L-world-class-321)."""
+    if path.suffix.lower() in PLAIN_SUFFIXES:
+        return path.read_text(encoding="utf-8", errors="replace").strip()
     if not markitdown_available():
         raise RuntimeError(INSTALL_HINT)
     from markitdown import MarkItDown  # imported only when present
@@ -62,3 +78,17 @@ def split_into_sections(text: str) -> list[str]:
         end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
         sections.append(text[match.start() : end].strip())
     return [section for section in sections if section]
+
+
+def read_markdown_upload(file, limit: int) -> tuple[str, str, str]:  # noqa: ANN001  # a Starlette UploadFile
+    """(name, text, why it is refused): a file over `limit` bytes, one that is not UTF-8 and one holding a NUL
+    (binary; a note's text refuses it, `schemas.not_blank`: L-general-1120) are passed over."""
+    raw = file.file.read(limit + 1)
+    name = file.filename or "note.md"
+    if len(raw) > limit:
+        return name, "", "larger than 1 MB"
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return name, "", "not a text file"
+    return name, text, "not a text file" if "\x00" in text else ""

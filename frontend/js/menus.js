@@ -216,10 +216,12 @@
     title.setAttribute("role", "button");
     title.tabIndex = 0;
     if (name) title.setAttribute("aria-label", name);
-    title.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      open();
+    //: A list that delegates its keys (the Library's grid) passes no `open`.
+    if (open) title.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        open();
+      }
     });
     return title;
   }
@@ -307,6 +309,9 @@
     //: `visibility: hidden` is the difference: the box is laid out and
     //: measurable, and it paints nothing until the last line puts it back. The
     //: same two-step `showSelectionPopupAt` uses, and for the same reason.
+    //: Reads first (L-general-554): a read after a write restyled again, five forced passes a click.
+    const openerBox = opener.getBoundingClientRect();
+    const bound = nearestScrollParent(opener).getBoundingClientRect();
     const wasVisibility = menu.style.visibility;
     menu.style.visibility = "hidden";
     //: A cap `fitActionMenuInWindow` wrote on the last open is this open's
@@ -323,7 +328,7 @@
     //: min-width would otherwise win over it.
     menu.style.minWidth = "";
     if (opener.getAttribute("aria-haspopup") === "menu" && !opener.classList.contains("icon-only")) {
-      const match = Math.min(Math.round(opener.getBoundingClientRect().width), 384);
+      const match = Math.min(Math.round(openerBox.width), 384);
       if (match > 200) menu.style.minWidth = `${match}px`;
     }
     menu._openedBy = opener;
@@ -338,7 +343,6 @@
     // Opens downward by default; flip upward only when that would spill past
     // the nearest clipping ancestor, so a menu near the top of a short list
     // still opens the normal way.
-    const bound = nearestScrollParent(opener).getBoundingClientRect();
     if (menu.getBoundingClientRect().bottom > bound.bottom) {
       menu.classList.add("action-menu-flip");
     }
@@ -351,7 +355,6 @@
     //: would otherwise run past its container.
     menu.classList.remove("action-menu-start");
     if (opener.closest(".select-shell")) {
-      const openerBox = opener.getBoundingClientRect();
       const width = menu.getBoundingClientRect().width;
       if (openerBox.left + width <= Math.min(bound.right, window.innerWidth) - 4) {
         menu.classList.add("action-menu-start");
@@ -1206,6 +1209,7 @@
     button.className = "menu-item" + (item.danger ? " menu-danger" : "") + (item.disabled ? " menu-item-unavailable" : "");
     setLabel(button, item.label);
     if (item.title) button.title = item.title;
+    if (item.description) button.setAttribute("aria-description", item.description); //: the long sentence a title of 40 characters at most may not carry
     //: `current` marks the chosen row of a choice or the "on" row of a setting, as `kebabMenu.rows` does. A row with
     //: `radio` is one of a set of which exactly one is on (a goal's term): `menuitemradio`, `aria-checked` says which.
     if (item.radio) button.setAttribute("aria-checked", item.current ? "true" : "false");

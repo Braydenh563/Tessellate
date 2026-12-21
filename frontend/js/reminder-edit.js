@@ -309,9 +309,37 @@
     field()?.focus();
   }
 
+  //: **The event fold** of the compose form (L-timeline-22, 23): the checkbox shows an end, a place (`location`) and people (names,
+  //: by commas); an event may start in the past, so the date's floor goes while it is on. Loaded on the first tick.
+  const EVENT_IDS = ["reminder-end-date", "reminder-end-time", "reminder-location", "reminder-people"];
+  const eventFold = {
+    toggle() {
+      const on = $("reminder-is-event").checked;
+      $("reminder-event-fields").classList.toggle("hidden", !on);
+      if (on) $("reminder-date").removeAttribute("min"); else $("reminder-date").min = toLocalInputValue(new Date()).slice(0, 10);
+    },
+    //: The one builder (the calendar add sheet's Event tab calls it too): `startValue` is a local "YYYY-MM-DDTHH:MM", `people` names by commas.
+    build(startValue, { endDate = "", endTime = "", place = "", people = "" }) {
+      const [day, clock] = startValue.split("T");
+      const endClock = endTime || (clock && endDate ? clock : "");
+      const end = endClock ? new Date(`${endDate || day}T${endClock}`) : null;
+      if (end && end < new Date(startValue)) throw new Error("The event ends before it starts.");
+      const names = people.split(",").map((name) => name.trim()).filter(Boolean);
+      return { kind: "event", end_at: end ? end.toISOString() : null, location: place.trim(), people: names };
+    },
+    fields(startValue) {
+      return eventFold.build(startValue, { endDate: $("reminder-end-date").value, endTime: $("reminder-end-time").value, place: $("reminder-location").value, people: $("reminder-people").value });
+    },
+    reset() {
+      $("reminder-is-event").checked = false;
+      for (const id of EVENT_IDS) $(id).value = "";
+      eventFold.toggle();
+    },
+  };
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: The outcome prompt and the triage sheet ride on `snoozeReminderTo`, which is
   //: already global: two more names would break the shared-scope cap.
-  Object.assign(snoozeReminderTo, { askOutcome: askReminderOutcome, triage: openOverdueTriage });
+  Object.assign(snoozeReminderTo, { askOutcome: askReminderOutcome, triage: openOverdueTriage, event: eventFold });
   Object.assign(window, { reminderEditForm, snoozeReminderTo, reminderComposeOpen });
 })();

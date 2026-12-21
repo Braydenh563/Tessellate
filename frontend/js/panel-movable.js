@@ -289,18 +289,13 @@
     //: docked or resized is put where it is to see what is beside it; at its
     //: default place the dim stays. The panel is still modal (focus, Esc).
     panelScrimLift(panel, st);
-    if (st.w === null) {
-      panel.style.width = panel.style.maxWidth = "";
-    } else {
-      panel.style.width = `${st.w}px`;
-      panel.style.maxWidth = "none";
-    }
-    if (st.h === null) {
-      panel.style.height = panel.style.maxHeight = "";
-    } else {
-      panel.style.height = `${st.h}px`;
-      panel.style.maxHeight = "none";
-    }
+    //: The size is a class too: no stylesheet reads the `style` attribute (L-general-1778, test_style_attr_selectors).
+    panel.classList.toggle("panel-sized-w", st.w !== null);
+    panel.classList.toggle("panel-sized-h", st.h !== null);
+    panel.style.width = st.w === null ? "" : `${st.w}px`;
+    panel.style.maxWidth = st.w === null ? "" : "none";
+    panel.style.height = st.h === null ? "" : `${st.h}px`;
+    panel.style.maxHeight = st.h === null ? "" : "none";
   }
   //: The dimmed layer behind a panel: its `dialog` (the ::backdrop) or the
   //: fixed overlay that holds it.
@@ -531,7 +526,8 @@
     }
     panelHeadOf(panel)?.classList.add("panel-drag-head");
     if (head0) {
-      const head = panelHeadOf(panel);
+      const head = panelHeadOf(panel); //: A sheet's card is built again around the same head: the last card's buttons go first (L-chat-721).
+      head?.querySelectorAll(".panel-reset, .panel-push, .panel-min").forEach((old) => old.remove());
       const actions = head && head.querySelector(":scope > .dialog-head-actions");
       if (head) {
         const btn = document.createElement("button");
@@ -571,8 +567,7 @@
           minIcon.setAttribute("aria-hidden", "true");
           min.appendChild(minIcon);
           min.addEventListener("click", () => panelMinimise(panel));
-          const close = panelCloseBtn(panel);
-          if (close) close.parentElement.insertBefore(min, close);
+          if (closeBtn) closeBtn.parentElement.insertBefore(min, closeBtn);
           else (actions || head).appendChild(min);
           st.min = min;
         }
@@ -784,6 +779,7 @@
       panel.style.width = `${c.w}px`;
       panel.style.height = `${c.h}px`;
       panel.style.maxWidth = panel.style.maxHeight = "none";
+      panel.classList.add("panel-sized-w", "panel-sized-h");
       //: One read per axis, once the size has moved enough to tell.
       const sw = c.w - rect.width;
       const sh = c.h - rect.height;
@@ -878,16 +874,15 @@
     if (!head || !closeBtn || !st.reset || !st.push) return;
     const tail = closeBtn.parentElement;
     if (st.min && st.min.nextElementSibling !== closeBtn) tail.insertBefore(st.min, closeBtn);
-    let host = [...head.querySelectorAll("[data-help-for], .menu-wrap, .atlas-menu")].find((el) => !el.closest(".panel-reset, .panel-push"));
-    //: Stops at the row that also holds Close: climbing past it to the head put
-    //: the reset beside the title, floating mid-head (Appearance, the owner
-    //: 2026-11-01: "this header's arrangement is wierd").
-    while (host && host.parentElement !== head && host.parentElement !== tail && !host.parentElement.contains(tail)) host = host.parentElement;
-    const ref = host || st.min || closeBtn;
-    const box = ref.parentElement;
-    if (ref.previousElementSibling === st.reset && st.reset.previousElementSibling === st.push) return;
-    box.insertBefore(st.push, ref);
-    box.insertBefore(st.reset, ref);
+    //: One order on every head (the owner, 2026-12-16, L-chat-725): glyph, title, help, then one group at the
+    //: right: reset, push, the head's own (star, pin, more), minimise, Close. Reset and push open the group
+    //: that holds Close; a group that also holds the title or its help starts after those.
+    const own = [...tail.children].filter((el) => el !== st.reset && el !== st.push);
+    const lead = own.findLast((el) => el.matches(".dialog-head-title, .help-head, [data-help-for]") || el.querySelector(".dialog-head-title"));
+    const ref = own[own.indexOf(lead) + 1] || st.min || closeBtn;
+    if (ref.previousElementSibling === st.push && st.push.previousElementSibling === st.reset) return;
+    tail.insertBefore(st.reset, ref);
+    tail.insertBefore(st.push, ref);
   }
   function panelCloseBtn(panel) {
     const head = panelHeadOf(panel);

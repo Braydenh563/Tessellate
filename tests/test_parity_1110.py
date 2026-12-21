@@ -91,10 +91,12 @@ def test_a_hello_with_no_model_says_the_days_numbers(client, seeded):
     assert "reminder" in said and "feeling pretty tired today" in said, said
 
 
-def test_a_hello_with_a_model_is_handed_the_same_numbers(ai_client, fake_ollama, seeded):
-    stream(ai_client, "good morning")
-    sent = prompt_of(fake_ollama)
-    assert "reminder" in sent and "feeling pretty tired today" in sent, sent[-700:]
+def test_a_hello_with_a_model_says_the_same_numbers(ai_client, fake_ollama, seeded):
+    # Intent moved with L-chat-791: a bare hello costs no model round, so the
+    # numbers are not handed to the model, the reply says them itself.
+    said = stream(ai_client, "good morning")["text"]
+    assert "reminder" in said and "feeling pretty tired today" in said, said
+    assert not prompt_of(fake_ollama)
 
 
 # --- chips under a model's answer (F14) -------------------------------------------
@@ -128,12 +130,14 @@ def test_the_greeting_with_no_model_is_composed_from_the_notebook(client, seeded
     assert body["source"] == "composed" and body["greeting"]
 
 
-def test_the_greeting_with_a_model_is_handed_the_composed_line(ai_client, fake_ollama, seeded):
+def test_the_greeting_with_a_model_is_handed_the_true_fact(ai_client, fake_ollama, seeded):
+    """L-chat-955: the model gets the notebook's one fact, as the composed greeting does (the hello is plain)."""
     routes_insights._GREETING_FLIGHT.clear()
-    composed = routes_insights._composed_greeting(seeded, routes_insights.deps.get_config(), "morning")[0]
+    fact = routes_insights._composed_greeting(seeded, routes_insights.deps.get_config(), "morning")[5]
+    assert fact, "the seeded notebook has a reminder due"
     ai_client.get("/insights/greeting?block=morning")
     system = str(fake_ollama.chat_calls[-1][0]["content"])
-    assert composed in system, system
+    assert fact["text"] in system, system
 
 
 # --- reads the model has tools for: the bin, earlier chats, export -------------------

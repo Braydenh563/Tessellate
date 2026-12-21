@@ -11,13 +11,14 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise, run_query
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise, run_query
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout
 from tessellate.core import deps
+from tessellate.core.config import user_now
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import notes as notes_repo
@@ -47,6 +48,12 @@ def _older_open(session: Session, pool: list[dict]):  # noqa: ANN202
     return older
 
 
+def _open_more(session: Session):  # noqa: ANN202
+    from tessellate.ai import open_work  # noqa: PLC0415
+
+    return lambda: open_work.beyond_notes(session, _goals(session))
+
+
 def _documents_made(session: Session):  # noqa: ANN202
     """The documents made on some days, as note-shaped rows: a list by date names them beside the notes (L-chat-315)."""
     from tessellate.repo import documents as documents_repo
@@ -63,6 +70,12 @@ def _documents_of(session: Session):  # noqa: ANN202
     from tessellate.repo import documents as documents_repo
 
     return lambda file_type: [{"id": d.id, "title": d.title} for d in documents_repo.live(session, limit=40, file_type=file_type)]
+
+
+def _documents_read(session: Session):  # noqa: ANN202
+    from tessellate.repo import documents as documents_repo
+
+    return lambda: [{"id": d.id, "title": d.title or "Untitled", "content": d.content or ""} for d in documents_repo.live(session, limit=200, file_type="md")]
 
 
 def _tags(raw: str | None) -> list[str]:
@@ -98,7 +111,9 @@ _CONTRADICTIONS = re.compile(r"\b(?:contradict\w*|conflicting notes?|changed my 
 #: (second eye F13d), which the older readers list as titles.
 _FORGETTING = re.compile(
     r"\bwhat (?:am i|have i been|did i) forget\w*\b|\banything (?:i(?:'m| am)|i have) forgett\w+\b"
-    r"|^(?:is there )?anything (?:i(?:'ve| have)? )?(?:forgot|forgotten|missed|overlooked)\b|\bdid i forget (?:anything|something)\b",
+    r"|^(?:is there )?anything (?:i(?:'ve| have)? )?(?:forgot|forgotten|missed|overlooked)\b|\bdid i forget (?:anything|something)\b"
+    #: "do I need to follow up on anything": the open loops, not a word match on a note about follow-up questions (L-chat-676).
+    r"|\b(?:do i (?:need|have) to|should i|anything (?:i|to)(?: (?:need|have|ought) to)?|is there anything (?:i (?:need|have) )?to|what (?:do|should) i (?:need to )?)\s*follow(?:ing)? up(?: on| with)?\s*(?:anything|something|on anything)?\W*$",
     re.IGNORECASE,
 )
 
@@ -232,7 +247,7 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
     try:
         if _FORGETTING.search(text):
             pool = _notes(session)
-            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool))
+            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool), open_more=_open_more(session))
             reply = composer_plan._left(ctx)  # noqa: SLF001
             said = reply.text if reply else ""
         elif _CONTRADICTIONS.search(text):
@@ -274,6 +289,8 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
 def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = True) -> list[dict] | None:
     """A kind that is not notes listed, picked or found, with a model up: the reader the no-model turn reads
     in `_early_events` (decision 75, lane P)."""
+    if act_registry.cued_tool(typed) == "find_on_screen":
+        return None  # the tool's, not a find of saved views (L-chat-990)
     try:
         #: The tables, pictures and checklists inside notes first ("show me my tables"), then the kinds' own.
         found = composer_kinds.composer_items.answer(session, typed) or composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
@@ -288,6 +305,10 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
                   bare: str = "", ask: bool = False) -> list[dict] | None:
     """The readers that go before any note is read. Each reads what was typed, not the rewritten
     question: a follow-on rewrites that ("no cancel it" became a question about a note)."""
+    #: "show me where the graph view is on screen" names the tool that takes the person there, not a find
+    #: of saved graph views, which answered it before any model was asked (L-chat-990).
+    if act_registry.cued_tool(typed) == "find_on_screen":
+        return None
     #: "cancel" while a card waits drops that card (CHAT_PLAN X17); the card waiting is not a topic.
     if (dropped := composer_cancel.reply(typed, history)) is not None:
         return dropped
@@ -326,9 +347,9 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
         return read
     pool = _notes(session)
-    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool),
+    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool), open_more=_open_more(session),
               follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
-              documents_made=_documents_made(session), documents_of=_documents_of(session))
+              documents_made=_documents_made(session), documents_of=_documents_of(session), documents_read=_documents_read(session))
     said = _extra_events(ctx)
     if said and opened:
         #: Only notes matched: the composer's own answer and link stay (the ranker's defining note, the follow-ons
@@ -456,7 +477,8 @@ def persona_talk(question: str, persona: tuple[str, ...], recent: list[str], see
     or any other turn (`ai/persona_smalltalk`)."""
     from tessellate.ai import composer_smalltalk, persona_smalltalk
 
-    return persona_smalltalk.line(composer_smalltalk.social_kind(question), persona, question, recent, seed) if persona else ""
+    hour = user_now(deps.get_config()).hour
+    return persona_smalltalk.line(composer_smalltalk.social_kind(question), persona, question, recent, seed, hour) if persona else ""
 
 
 def casual_greeting(question: str, voice: str, recent: list[str], seed: str, history: list[dict] | None, persona: tuple[str, ...] = ()) -> str:

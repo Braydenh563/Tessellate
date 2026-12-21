@@ -253,8 +253,11 @@ async function finderSearch(append = false) {
   //: is on, so the other chips still say how many of theirs the query
   //: found. A kind the index holds none of stays a zero either way.
   if (!finderKind) {
-    const found = hits.length ? {} : { ...(body.found || {}) };
-    for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
+    //: Past the first page the route counts every kind the search reaches (`found`), so a kind's chip is not capped at one page (L-chat-1605).
+    const found = hits.length && !finderState.more ? {} : { ...(body.found || {}) };
+    if (!finderState.more) for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
+    //: Actions are matched here, so their count is exact: the row ranks and shows it like any other kind's.
+    found.action = actions.length;
     for (const [kind, total] of Object.entries(body.counts || {})) {
       if (!total) found[kind] = 0;
     }
@@ -417,67 +420,8 @@ async function finderFeatureOffer(query) {
   };
 }
 
-//: **Built once, updated in place.** Every search refreshes the counts, and a
-//: first version rebuilt the whole row to show them. Measured: the chip you
-//: had just pressed was replaced by a new node a moment later, so it reported
-//: itself unpressed to anything reading it, and a keyboard user lost focus to
-//: <body> on every filter change. The row is furniture; only its numbers and
-//: its pressed state change.
-function finderRenderFilters() {
-  const bar = document.getElementById("finder-filters");
-  if (!bar) return;
-  edgeFadeWire(bar);
-  const wanted = [
-    { key: "", label: "Everything", count: null },
-    ...FINDER_KINDS.map((kind) => ({
-      key: kind.key,
-      label: kind.many.charAt(0).toUpperCase() + kind.many.slice(1),
-      //: A kind with nothing indexed still gets a chip, showing its own zero,
-      //: because "there are no files" is an answer and a missing chip is not.
-      //: Actions are counted by whatever the current query matches, so they
-      //: carry no number at all rather than a misleading one.
-      count: kind.key === "action" ? null : finderCounts[kind.key] ?? 0,
-    })),
-  ];
-  if (!bar.children.length) {
-    for (const row of wanted) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      //: `.library-chip`, the app's own interactive filter chip
-      //: (UI_MODERNISATION_PLAN Phase 2), not `.chip`, which is a *display*
-      //: chip: accent-soft, 0.75rem, weight 600, meant for a status label.
-      //: Reported with a screenshot: eight of them in a row read as eight
-      //: badges rather than eight controls, at a size nothing else here uses.
-      chip.className = "library-chip finder-chip";
-      chip.dataset.kind = row.key;
-      chip.addEventListener("click", () => {
-        finderKind = finderKind === row.key ? "" : row.key;
-        finderSearch();
-      });
-      bar.appendChild(chip);
-    }
-  }
-  [...bar.children].forEach((chip, index) => {
-    const row = wanted[index];
-    if (!row) return;
-    //: **A count only once there is something to count.** The chips used to
-    //: read "Notes 0, Documents 0, Boards 0" before a single character had
-    //: been typed, which is eight confident zeroes about a notebook nobody
-    //: had searched: they are the index's counts for the *query*, and with
-    //: no query they mean nothing. Reported with a screenshot.
-    const showCount = row.count != null && finderQuery.trim();
-    chip.textContent = showCount ? `${row.label} ${row.count}` : row.label;
-    //: Kept, by the decision above ("there are no files" is an answer), but
-    //: quieter: a zero is a fact, not a filter worth reaching for.
-    chip.classList.toggle("is-zero", Boolean(showCount && row.count === 0 && finderKind !== row.key));
-    //: `aria-pressed`, not a class alone: this is a filter that is on or off
-    //: and a screen reader has to hear which. `.active` is the class the
-    //: chip recipe paints from, and it is painted from the same fact rather
-    //: than being the fact.
-    chip.setAttribute("aria-pressed", String(finderKind === row.key));
-    chip.classList.toggle("active", finderKind === row.key);
-  });
-}
+//: The kind row (Everything, the kinds found by count, More) is drawn by search-kinds.js (L-chat-724).
+const finderRenderFilters = () => finderState.filters.render();
 
 //: Where a row's group goes when grouped by kind: a place named in full first
 //: (L-ui-modernisation-32), then the chips' order, an unknown kind last.
@@ -507,6 +451,7 @@ function finderRender() {
       finderState.corrected ? `, showing results for “${finderState.corrected}”` : ""
     }${finderState.notices.length ? `. ${finderState.notices.join(" ")}` : ""}`;
   }
+  const sameSpace = rows.length > 1 && new Set(rows.map((hit) => hit.space || "default")).size === 1;
   const icons = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k.icon]));
   const names = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k]));
   //: **Grouped by kind, once there is more than one kind on screen.**
@@ -539,6 +484,8 @@ function finderRender() {
     rows = [...rows].sort((a, b) => first.get(groupOf(a)) - first.get(groupOf(b)));
   }
   let lastKind = null;
+  //: "In Default space" under every row says nothing when every row says it (L-chat-959).
+  const oneSpace = rows.length > 1 && /^In /.test(rows[0].where || "") && rows.every((row) => row.where === rows[0].where);
   rows.forEach((hit, index) => {
     if (grouped && groupOf(hit) !== lastKind) {
       lastKind = groupOf(hit);
@@ -606,40 +553,15 @@ function finderRender() {
     }
     row.appendChild(head);
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
-    if (hit.snippet && hit.snippet !== hit.title) {
-      const snippet = document.createElement("span");
-      snippet.className = "finder-row-snippet muted";
-      //: **Rendered, not printed.** Reported: "in the universal search,
-      //: inline md isnt rendered or handled". `textContent` on a note's own
-      //: text prints its asterisks and the literal text of any image it
-      //: holds, which is the same report the chat's source cards had and is
-      //: fixed here the same way. `compact`, because this is a two-line
-      //: preview inside a row rather than a note body, and wiki links are
-      //: unwrapped first since `renderInlineMarkdown` is inline-only and does
-      //: not know `[[…]]`: without that a linked note prints its brackets.
-      renderInlineMarkdown(
-        snippet,
-        //: Block markers go too: the snippet is a note's lines run together,
-        //: so a heading's `##` lands mid-line ("test ## Introduction ... ###
-        //: Adding"), where an inline renderer prints it. Stripped wherever
-        //: one starts a word, the same rule the link labels use.
-        hit.snippet
-          .slice(0, 200)
-          .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
-          .replace(/(^|\s)#{1,6}\s+/g, "$1")
-          .replace(/(^|\s)>\s+/g, "$1"),
-        null,
-        true
-      );
-      row.appendChild(snippet);
-    }
+    const snippet = finderState.kinds.snippetLine(hit);
+    if (snippet) row.appendChild(snippet);
     //: One line of facts, not a row of chips: this is what the row *is*,
     //: which is DESIGN.md's `.library-file-meta` recipe ("short statements,
     //: dot separators, `--text-xs`, `--muted`, one rank"). Chips here read as
     //: things you could press, and two of them under every row turned the
     //: list into a field of badges. Reported with a screenshot.
     //: Where it lives first (L-general-179): the space, or the note a file hangs on.
-    const reasons = [hit.where, ...(hit.explain || [])].filter(Boolean);
+    const reasons = [oneSpace ? "" : hit.where, ...(hit.explain || [])].filter(Boolean);
     if (reasons.length) {
       const why = document.createElement("span");
       why.className = "finder-why muted";
@@ -664,6 +586,8 @@ function finderRender() {
     more.addEventListener("click", () => finderSearch(true));
     results.after(more);
   }
+  //: The suggestion list gives way once rows are drawn (search-suggest.js `data-suggest-pane`, L-chat-958).
+  window.fillSearchSuggest?.();
 }
 
 //: Up and down move a highlight rather than focus, so the input keeps the

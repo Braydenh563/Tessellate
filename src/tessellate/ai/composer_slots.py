@@ -450,7 +450,7 @@ def _not_said(out, views: list, obj, words: list[str], today: date, verb: frozen
     thing = _yours(_asked_thing(words))
     seen = _first_did(views, frozenset(), obj)
     if seen:
-        _say_line(out, seen[0], seen[1], f"I found nothing in your notes that says so. {_cap(_named(seen[0], today))} mentions {thing}")
+        _say_line(out, seen[0], seen[1], f"No note of yours says so. {_cap(_named(seen[0], today))} mentions {thing}")
     elif empty := next((v for v in views if not v.sentences and _titled_for(v, obj)), None):
         line = f"Your {composer_lists._title(empty)} note has a title but nothing written under it, so it does not say."  # noqa: SLF001
         out.lines.append(line)
@@ -459,10 +459,10 @@ def _not_said(out, views: list, obj, words: list[str], today: date, verb: frozen
     elif titled := _titled_first(views, obj, verb):
         _say_line(out, *titled, f"Your {composer_lists._title(titled[0])} note does not say it outright, but it has")  # noqa: SLF001
     elif near := _nearest(views, obj):
-        _say_line(out, *near, f"I found nothing in your notes that says so. The closest is {_note_of(near[0], today)}")
+        _say_line(out, *near, f"No note of yours says so. The closest is {_note_of(near[0], today)}")
     elif words[0].lower() in _TRIP_VERBS and (place := _titled_any(views, obj)):
         #: "have I been to Tokyo" with a Tokyo trip note: the note is the nearest thing, not "nothing" (R3-21, E3).
-        _say_line(out, *place, f"I found nothing in your notes that says so. Your {composer_lists._title(place[0])} note only has")  # noqa: SLF001
+        _say_line(out, *place, f"No note of yours says so. Your {composer_lists._title(place[0])} note only has")  # noqa: SLF001
     else:
         out.lines.append(f"I found nothing in your notes about {thing}.")
 
@@ -1032,7 +1032,7 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
     subject = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)(?:\s+|$))+", "", flat)
     if not near:
-        out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give.")
+        out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
     line = f"Your notes do not say a {missing}{f' for {subject}' if subject else ''}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001

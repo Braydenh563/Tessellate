@@ -47,7 +47,7 @@ def test_a_backup_is_copied_and_the_copy_opens_as_the_notebook(client, tmp_path)
     assert row["copied_to"] == str(folder) and row["copy_error"] == ""
     copy = folder / row["name"]
     assert copy.exists() and copy.stat().st_size == (backup.backups_dir(config.data_dir) / row["name"]).stat().st_size
-    with sqlite3.connect(copy) as db:  # the copy is a whole notebook
+    with backup.readable(copy) as plain, sqlite3.connect(plain) as db:  # the copy is a whole notebook
         assert db.execute("select count(*) from entries where content like ?", ("%dead disk%",)).fetchone()[0] == 1
     listed = client.get("/backups")
     assert listed.json()[0]["copied_to"] == str(folder)
@@ -62,8 +62,8 @@ def test_the_copy_folder_is_held_to_the_retention_number(client, tmp_path):
     config.db_path.touch()
     for _ in range(4):
         backup.backup_now(config.db_path, config.data_dir, keep=2, origin="manual")
-    kept = sorted(p.name for p in folder.glob("tessellate-*.db"))
-    assert len(kept) == 2 and kept == sorted(p.name for p in backup.backups_dir(config.data_dir).glob("tessellate-*.db"))
+    kept = sorted(p.name for p in folder.glob("tessellate-*.db.gz"))
+    assert len(kept) == 2 and kept == sorted(p.name for p in backup.backups_dir(config.data_dir).glob("tessellate-*.db.gz"))
     assert (folder / "photo.jpg").exists()
     assert not list(folder.glob("*.partial"))
 
@@ -109,7 +109,7 @@ def test_the_copy_folder_gets_the_database_and_its_record_and_no_secret(client, 
     client.put("/preferences", json={"backup_copy_dir": str(folder)})
     backup.backup_now(config.db_path, config.data_dir, origin="manual")
     names = sorted(p.name for p in folder.iterdir())
-    assert names and all(n.endswith((".db", ".db.json")) for n in names), names
+    assert names and all(n.endswith((".db.gz", ".db.gz.json")) for n in names), names
     for p in folder.iterdir():
         assert CANARY not in p.read_bytes(), p.name
 
@@ -134,7 +134,7 @@ def test_a_backup_is_one_file_with_no_sqlite_sidecars_here_or_in_the_copy_folder
     for where in (path.parent, folder):
         names = sorted(p.name for p in where.iterdir())
         assert not [n for n in names if n.endswith(("-wal", "-shm"))], names
-    with sqlite3.connect(path) as db:
+    with backup.readable(path) as plain, sqlite3.connect(plain) as db:
         assert db.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     # Reading it back (what a restore does) still leaves nothing behind.
     backup.verify_copy(path)

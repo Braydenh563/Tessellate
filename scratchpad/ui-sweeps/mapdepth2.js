@@ -8,7 +8,7 @@
 // choice survives a reopen, and one Undo takes it back.
 //   BASE=http://127.0.0.1:8860 W=1440 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapdepth2.js mapbranchstructure
 async function mapbranchstructure() {
-  const { openFresh, checker, openMap, overlapIn } = require("./cd2lib.js");
+  const { openFresh, checker, openMap, overlapIn } = require("./cdlib.js");
   const OUTLINE = ["# Plan", "- Plan", "  - Alpha", "    - A1", "    - A2", "    - A3", "  - Beta", "    - B1", "    - B2", "      - B21", "  - Gamma", "    - G1", "    - G2"].join("\n");
     const W = Number(process.env.W || 1440);
     const { browser, page, errors } = await openFresh({ width: W });
@@ -90,7 +90,7 @@ async function mapbranchstructure() {
 // overlap), it survives a reopen, and one Undo takes it off.
 //   BASE=http://127.0.0.1:8860 W=1440 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapdepth2.js mapcallout
 async function mapcallout() {
-  const { openFresh, checker, openMap, overlapIn, contrast } = require("./cd2lib.js");
+  const { openFresh, checker, openMap, overlapIn, contrast } = require("./cdlib.js");
   const OUTLINE = ["# Trip", "- Trip", "  - Book", "    - Flights", "    - Hotel", "    - Car", "  - Pack", "    - Clothes", "    - Charger"].join("\n");
     const W = Number(process.env.W || 1440);
     const { browser, page, errors } = await openFresh({ width: W });
@@ -141,7 +141,7 @@ async function mapcallout() {
 // room, they read in both themes, survive a reopen, and Undo takes them off.
 //   BASE=http://127.0.0.1:8860 W=1440 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapdepth2.js maplabels
 async function maplabels() {
-  const { openFresh, checker, openMap, overlapIn, contrast } = require("./cd2lib.js");
+  const { openFresh, checker, openMap, overlapIn, contrast } = require("./cdlib.js");
   const OUTLINE = ["# Trip", "- Trip", "  - Book", "    - Flights", "    - Hotel", "    - Car", "  - Pack", "    - Clothes"].join("\n");
     const W = Number(process.env.W || 1440);
     const { browser, page, errors } = await openFresh({ width: W });
@@ -186,7 +186,7 @@ async function maplabels() {
 // the tidy makes room, counts survive a reopen, Undo takes one back.
 //   BASE=http://127.0.0.1:8860 W=1440 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapdepth2.js mapstamps
 async function mapstamps() {
-  const { openFresh, checker, openMap, overlapIn, contrast } = require("./cd2lib.js");
+  const { openFresh, checker, openMap, overlapIn, contrast } = require("./cdlib.js");
     const W = Number(process.env.W || 1440);
     const { browser, page, errors, phone } = await openFresh({ width: W });
     const { check, summary } = checker();
@@ -259,7 +259,7 @@ async function mapstamps() {
 // content.json in it, and the file reads back in as the same map.
 //   BASE=http://127.0.0.1:8860 W=1440 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapdepth2.js mapxmind
 async function mapxmind() {
-  const { openFresh, checker, openMap } = require("./cd2lib.js");
+  const { openFresh, checker, openMap } = require("./cdlib.js");
     const W = Number(process.env.W || 1440);
     const { browser, page, errors } = await openFresh({ width: W });
     const { check, summary } = checker();
@@ -300,7 +300,7 @@ async function mapxmind() {
 // puts the gesture's result back, compared topic by topic (ids aside).
 //   BASE=http://127.0.0.1:8860 W=1440 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapdepth2.js mapredo
 async function mapredo() {
-  const { openFresh, checker, openMap } = require("./cd2lib.js");
+  const { openFresh, checker, openMap } = require("./cdlib.js");
     const W = Number(process.env.W || 1440);
     const { browser, page, errors } = await openFresh({ width: W });
     const { check, summary } = checker();

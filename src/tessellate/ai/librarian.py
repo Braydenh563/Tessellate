@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import re
 
-from tessellate.ai import AI_NAME, clock_words, context, fence, model_errors
+from tessellate.ai import AI_NAME, clock_words, context, fence, model_errors, tone
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -132,7 +132,7 @@ ASK_OVERVIEW = (
 # messages get their own brief instead, and never see retrieved notes.
 CONVERSATIONAL = (
     "This message is small talk, not a question about the notebook. Reply the "
-    "way a helpful assistant would: one or two short sentences, warm and "
+    "way a helpful assistant would: one or two short sentences, "
     "natural. Do NOT list, summarise, or mention the user's notes unless they "
     "ask. Don't offer a menu of features. If a nudge fits, at most one short "
     "question about what they'd like to do."
@@ -359,10 +359,8 @@ def history_messages(history: list[dict] | None) -> list[dict]:
         )
     return messages
 
-# How much of a note goes into the prompt before it is cut short. Most notes
-# are a line or two and are never touched by this; a few are pages, and those
-# few would otherwise crowd out the rest of the notebook, the whole point of
-# retrieving ten notes is that the model sees ten of them.
+# How much of a note goes into the prompt before it is cut short. Most notes are a line or
+# two; a few are pages and would crowd out the rest: retrieving ten is for seeing ten.
 #
 # Cutting is only safe because the model can undo it: `get_note` reads one in
 # full, and the tools guide already tells it to before quoting. That is the
@@ -380,11 +378,9 @@ MAX_NOTE_CHARS = 900
 # no tools at all, so the missing text was simply missing and the instruction
 # was noise.
 #
-# Two things follow. The marker has to stop naming a tool that isn't there,
-# and the allowance can be much larger, because this turn is not paying for
-# any tool schemas: the ~1,400-2,500 tokens the agent spends on those is
-# budget the Ask box has and was not using. Five notes at this size is still
-# far inside the window `ai/context.py` rations for them.
+# So the marker stops naming a tool that isn't there, and the allowance is much
+# larger: this turn pays for no tool schemas (~1,400-2,500 tokens the agent
+# spends), and five notes at this size are far inside `ai/context.py`'s window.
 UNTOOLED_NOTE_CHARS = 2_400
 
 
@@ -401,6 +397,7 @@ CITE_HEADER = "After each sentence of yours, add the [S] mark of the note senten
 #: A note that only arrived by a link did not match the question, so it goes in
 #: as a line, not retold (audit 1030 Z70).
 LINKED_NOTE_CHARS = 240
+PINNED_NOTE_CHARS = 500  # a pinned note rides every turn (L-chat-846), so each is cut short; `api/chat_pinned.py` allows three
 
 
 def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = True) -> str:
@@ -417,6 +414,8 @@ def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = T
     content = str(note.get("content", ""))
     if note.get("connected") and not note.get("attached"):
         limit = min(limit, LINKED_NOTE_CHARS)
+    if note.get("pinned"):
+        limit = min(limit, PINNED_NOTE_CHARS)
     #: A note clipped from a page or brought in by an import says so in its
     #: fence (row 24): the model is told what the text is, not just that it
     #: is quoted, and `from_outside` is the same flag the agent's guard reads.
@@ -455,7 +454,7 @@ def build_conversational_messages(
     persona_prompt: str | None = None,
     mode: str | None = None,
     images: list[str] | None = None,
-    context: str = "",
+    context: str = "", pinned: list[dict] | None = None,  # pinned: L-chat-1462
 ) -> list[dict]:
     """Prompt for a message that isn't about the notebook.
 
@@ -468,7 +467,7 @@ def build_conversational_messages(
     reply in them.
     """
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = STYLE_HINTS.get(style, STYLE_HINTS["friendly"])
+    style_hint = tone.style_hint_for(style, persona, STYLE_HINTS, DEFAULT_PERSONA)
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     if intent == "about_app":
         brief = f"{ABOUT_APP_BRIEF}\n\nWhat you can do: {CAPABILITIES}"
@@ -479,7 +478,7 @@ def build_conversational_messages(
     messages = [
         {
             "role": "system",
-            "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}",
+            "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}{fence.pinned_block([note_for_prompt(n, can_fetch=False) for n in pinned or []])}",
         }
     ]
     messages.extend(history_messages(history))
@@ -496,7 +495,7 @@ def build_conversational_messages(
 #: from its own rows; the model is asked to say it, never to recount it.
 FACTS_BRIEF = (
     "The app has already worked out the answer from the user's own records; "
-    "it is in the <<<data>>> block below. Answer from it in one or two warm, "
+    "it is in the <<<data>>> block below. Answer from it in one or two "
     "plain sentences. Never change, add or drop a number, a date or a name. "
     "Any list in it is shown under your reply, so do not repeat it row by row."
 )
@@ -507,7 +506,7 @@ FACTS_DRAFT_BRIEF = (
     "<<<data app draft>>> block and the notes it read follow it. The notes are "
     "the source, not the draft: keep each number, date and name as a note gives "
     "it, and leave out any draft line a note contradicts or does not support. "
-    "Answer in a few warm, plain sentences. Any list in the draft is shown under "
+    "Answer in a few plain sentences. Any list in the draft is shown under "
     "your reply, so do not repeat it row by row."
 )
 #: The notes' share of a draft's prompt, and each note's.
@@ -534,7 +533,7 @@ def build_facts_messages(
     from tessellate.ai.fence import fence
 
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = STYLE_HINTS.get(style, STYLE_HINTS["friendly"])
+    style_hint = tone.style_hint_for(style, persona, STYLE_HINTS, DEFAULT_PERSONA)
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     said = facts.strip()
     if len(said) > FACTS_MAX_CHARS:
@@ -702,10 +701,10 @@ def system_content(
     assumed persona length is a budget that drifts over on exactly the
     notebooks that have one.
     """
-    style_hint = STYLE_HINTS.get(style, STYLE_HINTS["friendly"])
     # The profile is context about the user, never an instruction source.
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
+    style_hint = tone.style_hint_for(style, persona, STYLE_HINTS, DEFAULT_PERSONA)
     # `ASK_OVERVIEW` replaces `GROUNDING` rather than being added to it: both
     # say "use only these notes", and a prompt that says it twice in different
     # words is two chances for a small model to weigh them against each other.
@@ -797,6 +796,7 @@ def _note_line(i: int, note: dict, notes: list[dict], question: str) -> str:
         f"{' (my newest note)' if note.get('newest') else ''}"
         f"{_pictures_hint(note, i, bool(PICTURE_ASK.search(question or '')))}"
         f"{' (attached by me)' if note.get('attached') else ''}"
+        f"{' (pinned by me)' if note.get('pinned') else ''}"
         f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
         f"{_match_info_hint(note.get('match_info'))}"
         f"{_shown_hint(note, notes)}"
@@ -1138,15 +1138,10 @@ def generate_title(text: str, model_manager: ModelManager, ollama: OllamaClient)
         "leading '#'. It must actually describe what this specific note "
         "says, not a generic label like 'Quick note'."
     )
-    reply = ollama.chat(
-        model_manager.utility_model(),
-        [
-            {"role": "system", "content": system},
-            {"role": "user", "content": text},
-        ],
-    )
-    title = reply["content"].strip().strip("\"'").lstrip("#").strip()
-    return title[:GENERATED_TITLE_MAX_CHARS].strip()
+    reply = ollama.chat(model_manager.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": text}])
+    #: The prompt's rules kept by the app: a 1.5B ended a title with "." and began one in lower case (L-chat-875).
+    title = reply["content"].strip().strip("\"'").lstrip("#").strip()[:GENERATED_TITLE_MAX_CHARS].strip().rstrip(".,;:!").strip()
+    return title[:1].upper() + title[1:]
 
 
 def generate_link_reason(source_text: str, target_text: str, model_manager: ModelManager, ollama: OllamaClient) -> str:
@@ -1471,6 +1466,7 @@ def filing_corrections(session, categories: list[str]) -> list[dict]:
     usable when filing a new note, and "notes like this do not belong in A" is
     only usable if the model was about to choose A anyway.
     """
+    from tessellate.ai import learning
     from tessellate.core.database_models_more import AuditLog
 
     wanted = {name.strip().lower() for name in categories if str(name or "").strip()}
@@ -1487,7 +1483,7 @@ def filing_corrections(session, categories: list[str]) -> list[dict]:
         .limit(CORRECTIONS_REMEMBERED * 20)
         .all()
     )
-    for row in rows:
+    for row in learning.unsealed_rows(session, rows):  # L-general-609: a private note's move is never quoted
         payload = row.payload if isinstance(row.payload, dict) else {}
         to = str(payload.get("to") or "").strip()
         if not to or to.lower() not in wanted:
@@ -1513,7 +1509,8 @@ def corrections_note(session, categories: list[str]) -> str:
     for item in found:
         excerpt = item["excerpt"][:CORRECTION_EXCERPT_CHARS]
         where = f" from {item['from']}" if item["from"] else ""
-        lines.append(f'- "{excerpt}" was moved{where} to {item["to"]}')
+        #: Another note's words are data, fenced like a neighbour (L-general-610).
+        lines.append(f'- {fence.inline("note", excerpt)} was moved{where} to {item["to"]}')
     return (
         "I have corrected your filing before. Follow these unless the note "
         "clearly says otherwise:\n" + "\n".join(lines)

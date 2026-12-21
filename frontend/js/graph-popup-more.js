@@ -467,7 +467,7 @@ function graphPopupActionList(entry) {
       short: "Focus",
       title: "Focus: show only this note and its neighbours",
       run: async () => {
-        if (!(await closeGraphPopup())) return;
+        if (!(await closeGraphPopup(true))) return; //: The keyboard goes to the map, where Esc leaves Focus (L-graph-104).
         graphFocusModeId = (graphFocusNamed = { id: entry.id, title: entry.title || clipText(notePreviewText(entry.content), 60) }).id;
         recordTabVisit("graph", `focus:${entry.id}`);
         graphSyncFocusChip();
@@ -534,7 +534,7 @@ function graphPopupActionList(entry) {
       title: "Remind me about this note",
       run: async () => {
         if (!(await closeGraphPopup())) return;
-        switchTab("reminders");
+        switchTab("reminders"); revealReminderMore();
         $("reminder-text").value = `Follow up: ${stripFrontmatter(entry.content).trim().slice(0, 60)}`;
         setDue(defaultDueValue()); // keeps the visible date/time fields in step
         $("reminder-text").focus();

@@ -36,6 +36,8 @@
     { key: "personal_wording", id: "pref-personal-wording" },
     { key: "writing_style", id: "pref-writing-style" },
     { key: "week_start", id: "pref-week-start" },
+    { key: "briefing_frequency", id: "pref-briefing-frequency" },
+    { key: "briefing_time", id: "pref-briefing-time" },
     { key: "season_hemisphere", id: "pref-season-hemisphere" },
     { key: "holiday_region", id: "pref-holiday-region" },
     { key: "before_includes_day", id: "pref-before-includes-day" },
@@ -52,6 +54,7 @@
     { key: "session_idle_ttl_minutes", id: "account-idle-ttl" },
     { key: "private_space_idle_minutes", id: "account-private-idle" },
     { key: "semantic_auto_install", id: "pref-semantic-auto-install" },
+    { key: "search_rerank_enabled", id: "pref-search-rerank" },
     { key: "ai_first_filing", id: "pref-ai-first-filing" },
     { key: "auto_file_sensitive", id: "pref-auto-file-sensitive" },
     { key: "ask_when_unsure", id: "pref-ask-when-unsure" },
@@ -82,6 +85,18 @@
     { key: "run_budget_seconds", id: "run-budget-seconds" },
     { key: "web_search_enabled", id: "pref-web-search" },
     { key: "web_store_enabled", id: "pref-web-store" },
+    { key: "web_browser_reads", id: "pref-web-browser-reads" },
+    { key: "quick_capture_hotkey", id: "pref-capture-hotkey" },
+    { key: "quick_capture_hotkey_on", id: "pref-capture-hotkey-on" },
+    { key: "power_animations_battery", id: "pref-power-animations-battery" },
+    { key: "power_animations_mains", id: "pref-power-animations-mains" },
+    { key: "power_art_battery", id: "pref-power-art-battery" },
+    { key: "power_art_mains", id: "pref-power-art-mains" },
+    { key: "power_jobs_battery", id: "pref-power-jobs-battery" },
+    { key: "power_jobs_mains", id: "pref-power-jobs-mains" },
+    { key: "power_warmup_battery", id: "pref-power-warmup-battery" },
+    { key: "power_warmup_mains", id: "pref-power-warmup-mains" },
+    { key: "web_search_expand", id: "pref-web-expand" },
     { key: "searxng_url", id: "pref-searxng" },
     { key: "searxng_autostart", id: "searxng-autostart" },
     { key: "update_check_enabled", id: "pref-update-check" },
@@ -109,6 +124,8 @@
     { key: "fontsize", id: "fontsize-seg", seg: "fontsize" },
     { key: "font", id: "font-seg" },
     { key: "density", id: "density-seg", ui: "auto" },
+    { key: "note-font", id: "note-font" },
+    { key: "code-font", id: "code-font" },
     { key: "read-leading", id: "read-leading" },
     { key: "read-measure", id: "read-measure" },
     { key: "contrast", id: "contrast-toggle", on: "on", base: "off" },
@@ -308,7 +325,8 @@
     if (!row.look || rowEl.querySelector(".setting-scope")) return;
     if (mirroredUiKeys().includes(row.key)) return;
     const scope = chip("On this device", "setting-scope");
-    scope.title = "Kept on this device only: another browser, computer or phone has its own";
+    scope.title = "Kept on this device only";
+    scope.setAttribute("aria-description", "Another browser, computer or phone has its own.");
     const place = settingMarkHost(rowEl, $(row.id));
     place.host.insertBefore(scope, place.before);
   }
@@ -380,7 +398,8 @@
     if (!button) return;
     button.hidden = !changed.length;
     button.textContent = changed.length === 1 ? "Reset 1 change" : `Reset ${changed.length} changes`;
-    button.title = "Put every changed setting in this section back to its default";
+    button.title = "Put changed settings back to default";
+    button.setAttribute("aria-description", "Every changed setting in this section goes back to its default.");
   }
 
   // --- resetting ------------------------------------------------------------------
@@ -642,12 +661,26 @@
     });
   });
 
+  //: Settings, Account, "Screensaver after the lock screen" (L-documents-264, 265): on this device (screensaver.js);
+  //: the default, the companion's home, keeps no key.
+  onSurface("settings-account", () => {
+    const pick = $("screensaver-kind");
+    pick.value = prefs.get("screensaver", "home");
+    pick.addEventListener("change", () => {
+      if (pick.value === "home") prefs.remove("screensaver");
+      else prefs.set("screensaver", pick.value);
+    });
+  });
+
   onSurface("settings-appearance", () => {
     for (const [id, key] of [["reply-motion-toggle", "reply-motion"], ["panel-restore-toggle", "panel-pos"], ["panel-push-toggle", "panel-push"]]) {
       const box = $(id);
       box.checked = prefs.get(key, "on") !== "off";
       box.addEventListener("change", () => prefs.set(key, box.checked ? "on" : "off"));
     }
+    const hide = $("status-autohide-toggle");
+    hide.checked = prefs.get("status-autohide", "off") === "on";
+    hide.addEventListener("change", () => { prefs.set("status-autohide", hide.checked ? "on" : "off"); syncStatusHide(); });
   });
 
   Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });

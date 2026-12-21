@@ -87,7 +87,7 @@ function featureCatalog() {
       { name: "Bin", desc: "Deleted notes, documents, reminders and OCR readings are recoverable until the bin is cleared.", reveal: "recycle-bin" },
     ]},
     { group: "Ask & chat", items: [
-      { name: "Ask your notebook", desc: "Questions answered strictly from your own notes.", reveal: "notes-ask" },
+      { name: "Ask your notes", desc: "Questions answered strictly from your own notes.", reveal: "notes-ask" },
       { name: "Chat", desc: "A full conversation with your notebook, saved and resumable.", reveal: "chat-input" },
       { name: "Attach to a message", desc: "Point a message at notes, documents, files, images or a map you already have.", reveal: "chat-attach" },
       { name: "Saved conversations", desc: "Every chat is kept, searchable, and can be picked up later.", reveal: "chat-conversations" },
@@ -413,15 +413,13 @@ function paletteCommands() {
     { label: "ph:file-text New document", reveal: "doc-new", chord: "newDocument" },
     { label: "ph:flow-arrow New diagram", about: "A flowchart, sequence, mind map or timeline built from blocks.", act: () => lazyScript("/js/documents-mermaid.js").then(() => diagramModel.door({ doc: true })) },
     { label: "ph:code New code file", act: () => ensureModule("library").then(() => LIBRARY_CREATE_BY_KIND.code.run()) },
-    { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room" },
+    { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room", keywords: "writing room desk draft" },
     { label: "ph:sparkle New chat", reveal: "chat-new", chord: "newChat" },
     { label: "ph:ghost Private chat", reveal: "chat-private", about: "A chat that is not saved or remembered." },
-    // The popup agent (Ctrl+Shift+A) has real capability, it's the same
-    // tool-calling agent as Chat's agent mode, just reachable from anywhere
-    //, but was reachable only by already knowing that chord. This palette
-    // is the app's own "what can I do here" list; it belongs in it.
+    // The popup agent (Ctrl+Shift+A) is Chat's tool-calling agent, reachable from anywhere but
+    // only by knowing its chord; this "what can I do here" list is where it belongs.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },
-    { label: "ph:palette New sketch", reveal: "sketch", chord: "quickSketch", keywords: "draw drawing keep note save picture", about: "Draw something and keep it as a note." },
+    { label: "ph:palette New sketch", reveal: "sketch", chord: "quickSketch", keywords: "quick sketch draw drawing keep note save picture", about: "Draw something and keep it as a note." },
     //: A command, not a search (INBOX 666: the palette is commands and
     //: places; finding a meeting is Find anything's). INBOX 644: there was
     //: no way to start a meeting note by name anywhere in the app.
@@ -533,6 +531,7 @@ function paletteCommands() {
     { label: "ph:trash Open the bin", reveal: "library-bin", keywords: "bin trash deleted binned restore recover", about: "Everything you threw away, in the Library, ready to restore." }, //: UX-08: places Ctrl+K could not reach (tests/test_palette_synonyms.py).
     { label: "ph:archive Archived notes", reveal: "library-archived", keywords: "archive archived shelved hidden put away", about: "Notes you archived, in the Library, out of the notes list." },
     { label: "ph:question Questions your notes ask", reveal: "notes-questions", keywords: "questions open questions", about: "The open questions found in your notes." },
+    { label: "ph:check-square Tasks in your notes", reveal: "notes-tasks", keywords: "tasks to do todo checklist sub-tasks projects someday", about: "Every checklist line of your notes in one list, by project." },
     { label: "ph:target Goals and lists", reveal: "notes-goals", keywords: "goals lists checklist shopping packing progress", about: "Goals with steps and progress, and lists you tick off." },
     { label: "ph:chat-text Ask your notes", reveal: "notes-ask", keywords: "ask question answer search my notes", about: "An answer quoted from your own notes, with or without a model." },
     //: The Guide had no row: "guide" found the tour (CHAT_PLAN 9 row 3).
@@ -559,14 +558,15 @@ function paletteCommands() {
     { label: "ph:floppy-disk Settings, Import & export", reveal: "settings:data", keywords: "backup backups restore import export data", about: "Bring notes in, take everything out, and back up." },
     { label: "ph:brain Settings, What it remembers", reveal: "settings:memory" },
     { label: "ph:note-blank Settings, Templates", reveal: "settings:templates", about: "The shapes a new note or document can start from." },
-    { label: "ph:shield-check Settings, Account & security", reveal: "settings:account", about: "The password, the lock and when it asks for it." },
+    { label: "ph:shield-check Settings, Account & security", reveal: "settings:account", keywords: "recovery key forgot forgotten password reset", about: "The password, the lock and when it asks for it." },
     { label: "ph:globe-hemisphere-west Settings, Privacy", reveal: "settings:privacy", about: "The two things that can go online, both off by default." },
     { label: "ph:list-checks Settings, Background tasks", reveal: "settings:tasks", about: "What the app is working on while you write." },
     { label: "ph:magnifying-glass Settings, Search and index", reveal: "settings:searchindex", keywords: "reindex rebuild strict match relevance engine", about: "The search engine, the index it builds, and how strict a match must be." },
     { label: "ph:lightbulb Settings, What it learned", reveal: "settings:learned", keywords: "learned facts forget clear check", about: "What the app picked up from your notes, to check or clear." },
     { label: "ph:globe Settings, Web search", reveal: "settings:websearch", keywords: "searxng online internet", about: "Whether answers may search the web, and through which engine." },
     { label: "ph:heartbeat Health", reveal: "settings:about", keywords: "integrity check last backup last error data folder size status storage disk space files", about: "How the notebook is: last backup, last error, what is running, size, integrity." },
-    { label: "ph:chart-bar Statistics", quick: "statistics", keywords: "stats numbers counts usage week review growth", about: "Your notebook, reminders and usage, counted, with this week against last.", act: () => openStatistics() },
+    { label: "ph:chart-bar Statistics", quick: "statistics", keywords: "stats numbers counts usage what you use week review growth", about: "Your notebook, reminders and usage, counted, with this week against last.", act: () => openStatistics() },
+    { label: "ph:sliders-horizontal Customise the dashboard", keywords: "customize quick access tiles arrange layout highlights", about: "Add, remove and reorder the Quick access tiles.", reveal: "dash-customise" },
     { label: "ph:book-open-text Open the manual", reveal: "manual" },
     //: The small tools (Brief 89, UI_MODERNISATION utilities rows 2 to 4):
     //: "timer 10 minutes" and "insert template ..." also build their own rows
@@ -598,6 +598,7 @@ function paletteCommands() {
     { label: "ph:archive Back up now", keywords: "backup snapshot save a copy", about: "Save a copy of the whole notebook, now.", act: () => { openSettingsModal("data"); backupNow(); } },
     { label: "ph:export Export markdown", about: "Every note as a Markdown file, in one download.", act: () => downloadExport("markdown") },
     { label: "ph:palette Appearance panel", keywords: "pop out theme colour text font layout background art motion peek look panel", about: "Every look setting in a panel beside the app.", act: () => openAppearancePanel() },
+    { label: "ph:arrows-out Toggle full screen", keywords: "fullscreen maximise window f11", about: "The whole window fills the screen, and back (F11 outside the editor).", act: () => appFullscreen.toggle() },
     { label: "ph:circle-half Toggle light/dark", keywords: "theme dark mode light mode night", chord: "toggleTheme", act: toggleTheme },
     //: INBOX 430: also in Find anything, which lists these same commands;
     //: the row says which it will do, since this list is built per query.

@@ -688,7 +688,7 @@ def plan_cancel(session: Session, parsed: dict, card, title) -> dict:  # noqa: A
     """The card that bins the reminders named or removes the checklist lines
     named, run at once with Undo (a binned reminder is restored, an edited note
     put back), or the question that asks which."""
-    return _plan_each(session, parsed, card, title, "Cancel", "", lambda i: {"name": "bin_reminder", "arguments": {"reminder_id": i["id"]}}, _without_line)
+    return _plan_each(session, parsed, card, title, "Cancel", "", lambda i: {"name": "delete_reminder", "arguments": {"reminder_id": i["id"]}}, _without_line)
 
 
 def _without_line(content: str, line: str) -> str:
@@ -752,14 +752,14 @@ def run_step(session: Session, name: str, args: dict) -> dict:
     try:
         if name == "restore_reminder":
             rr.restore_reminder(reminder_id, session)
-            return {"label": f"Restored reminder {_named(session, reminder_id)}", "undo": {"tool": "bin_reminder", "arguments": {"reminder_id": reminder_id}}}
+            return {"label": f"Restored reminder {_named(session, reminder_id)}", "undo": {"tool": "delete_reminder", "arguments": {"reminder_id": reminder_id}}}
         #: restore=True: the time was checked against the person's clock when
         #: planned, and Undo's old time is usually past (see ReminderUpdate).
         try:
             due = datetime.fromisoformat(str(args["due_at"]))
         except ValueError:
             return {"error": "That time is not a date I can read, such as 31 February."}
-        rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=due, restore=True), session)
+        rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=due, restore=True), tz_offset_minutes=0, session=session)
     except HTTPException as exc:
         return {"error": str(exc.detail)}
     back = {"reminder_id": reminder_id, "due_at": args["was"], "was": args["due_at"], **({"moved": True} if args.get("moved") else {})} if args.get("was") else None

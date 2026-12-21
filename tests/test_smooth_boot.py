@@ -128,8 +128,10 @@ def test_a_page_never_arrives_from_nothing():
 
 def test_the_small_popups_and_the_hover_card_arrive_on_the_menu_recipe():
     """INBOX 1462: the selection popup, the spelling menu and the OCR region popover
-    join the shared fade and grow (no per-surface rule); the graph's hover card
-    fades by opacity alone, since its own `transform` places it."""
+    join the shared fade and grow (no per-surface rule). The graph's hover card
+    fades and grows from its dot (the owner, 2026-12-21: "it kinda just appears
+    there"; it faded alone over `--ui-fast` before) by the `scale` property, which
+    composes with the `transform` that places it, and leaves over `--ui-exit`."""
     resp = sheets(*FORMER_10)
     at = resp.index(".action-menu:not(.hidden),\n.dock-menu[open]")
     head = resp[at : resp.index("{", at)]
@@ -138,7 +140,12 @@ def test_the_small_popups_and_the_hover_card_arrive_on_the_menu_recipe():
     graph = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
     rule = graph[graph.index(".graph-hovercard:not([hidden]) {") :]
     rule = rule[: rule.index("}")]
-    assert "animation: ui-fade var(--ui-fast) var(--ease-out);" in rule and "transform" not in rule
+    assert "animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-out) 1ms;" in rule
+    assert "transform" not in rule and "spring" not in rule
+    assert "display var(--ui-exit) linear allow-discrete" in graph
+    hidden = graph[graph.index(".graph-hovercard[hidden] {") :].split("}")[0]
+    assert "pointer-events: none;" in hidden and "opacity: 0;" in hidden
+    assert "card.style.transformOrigin = `${Math.round(sx - left)}px ${Math.round(sy - top)}px`;" in (ROOT / "frontend" / "js" / "graph-canvas-card.js").read_text(encoding="utf-8")
 
 
 def test_every_popup_has_one_way_in():

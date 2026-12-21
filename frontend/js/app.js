@@ -18,9 +18,9 @@
 // Settings, Logs alongside the server's records.
 
 const browserLogs = [];
-const MAX_BROWSER_LOGS = 500;
 
 function recordBrowserLog(level, parts) {
+  const MAX_BROWSER_LOGS = 500;
   const record = {
     time: new Date().toISOString(),
     level,
@@ -418,12 +418,8 @@ api.refuse = async (response, path, fetchOptions, silent) => {
   //: `editConflictPrompt`) can read it rather than parse a message.
   //: A space deleted in another window falls back to "All spaces" (1031 BK3).
   if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
-  const error = new Error(errMsg);
-  error.status = response.status;
   if (response.status < 500) toast.refused.add(errMsg);
-  error.detail = detail.detail;
-  error.body = detail;
-  throw error;
+  throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail });
 };
 // F5 (tests/test_no_bare_fetch.py)
 api.upload = (path, body, options) => api(path, { method: "POST", body, ...options });
@@ -529,10 +525,9 @@ async function apiJson(path, options = {}) {
 //: `lockedByHand`: the person pressed Lock, so a 401 afterwards must not
 //: quietly start a new session; the next load does (the decision taken).
 //: `vaultOpen`: null until an unlock, the auto-session or the account
-//: answer says; false only when it is known to be locked.
+//: answer says; false only when it is known to be locked (store.js).
 let autoSessionOffered = false;
 let lockedByHand = false;
-let vaultOpen = null;
 let autoSessionPending = null;
 //: The open prompt: `{ submit, resolve }`, or null.
 let lockPrompt = null;
@@ -605,7 +600,7 @@ function showLockScreen(setupMode) {
   //: length rule, which was only ever shown after a failed attempt, and that
   //: `/auth/setup` derives an encryption key from this password on the spot.
   $("lock-message").textContent = setupMode
-    ? "A notebook that runs on this machine. Your notes stay here, and nothing goes online unless you turn it on later."
+    ? "A notebook that runs on this machine. Your notes stay here. Only model downloads, web search and the update check use the internet."
     : ""; // unlock wording is `lockFieldForPin`'s, below
   //: The setup words are the page's own (#lock-setup-note in index.html, out
   //: of the boot scripts' gzip budget), kept here before a restore's
@@ -618,6 +613,7 @@ function showLockScreen(setupMode) {
   }
   $("lock-submit").textContent = setupMode ? "Set password and start" : "Unlock";
   $("lock-overlay").dataset.mode = setupMode ? "setup" : "unlock";
+  screensaverArm(); // the companion's home after a while locked (lazy-entries.js)
   lockFieldForPin(setupMode ? false : pinHere);
   // One field in two modes (no separate setup form), autocomplete has to
   // switch with it, or a password manager offers to fill an *existing*
@@ -687,6 +683,13 @@ const LOCK_PURGE_IDS = [
 //:
 //: Safe because unlocking runs `startApp()`, which re-fetches and re-renders all of it. The codebase already reasons this way elsewhere, `hideBootSplash` removes itself from the DOM rather than leaving a hidden overlay, on the same principle that nothing should sit over the viewport invisibly.
 function purgeLockedContent() {
+  const draftBox = $("entry-content");
+  if (draftBox) {
+    clearTimeout(draftBox.draftTimer);
+    draftBox.held = draftBox.value.trim() && draftBox.value; //: memory only while locked, never localStorage (L-general-1119)
+    draftBox.value = "";
+  }
+  prefs.remove("captureDraft");
   for (const id of LOCK_PURGE_IDS) {
     const el = $(id);
     if (el) el.replaceChildren();
@@ -804,6 +807,10 @@ async function initAuth() {
 }
 
 function startApp() {
+  //: Put the draft back from memory after an unlock (L-general-1119); `input` re-saves it.
+  const draftBox = $("entry-content");
+  if (draftBox?.held && !draftBox.value) { draftBox.value = draftBox.held; draftBox.dispatchEvent(new Event("input")); }
+  if (draftBox) draftBox.held = "";
   // Whatever the shell was last saying about being unable to reach the server
   // is now provably false, we are about to talk to it. Left uncleared, the
   // "check it's running, then refresh" line sat under the capture form for the
@@ -826,6 +833,7 @@ function startApp() {
   apiJson("/desktop/fullscreen", { silent: true })
     .then((state) => {
       const chrome = state?.available ? "native" : "";
+      appFullscreen.set(state);
       document.documentElement.dataset.chrome = chrome;
       prefs.set("windowChrome", chrome);
     })
@@ -861,9 +869,8 @@ function startApp() {
     // preferences arrived grew from the placeholder name; regrow it from the
     // real one. A no-op for every other style and when nothing changed.
     bgArtRefreshSeed();
-    // Always check battery efficient mode regardless of ui_state seeding
-    const indicator = $("power-saver-indicator");
-    indicator?.classList.toggle("hidden", !prefsCache?.battery_efficient_mode);
+    //: Low power (chat-progress.js): the saver chip, and the battery reading sent now and at each plug or unplug.
+    Power.start((body) => api("/power/state", { method: "POST", silent: true, readOnly: true, body }));
     // The bell's own icon reads the mute preference, re-render now that
     // prefsCache actually has it, rather than leaving the pre-load default
     // (unmuted) on screen until the notifications panel happens to be opened.
@@ -928,7 +935,7 @@ function startApp() {
 
   // Re-render whichever tab is on screen. This used to be switchTab() itself, called at module level before initAuth() has a token, so a tab that fetches its own data painted itself from a pile of 401s and then never tried again. On the dashboard that meant an empty grid until you opened Edit layout and cancelled out of it, which re-ran renderDashboard by hand (user-reported). Now the module-level call is revealTab(), DOM only, no fetch: and this is the one place the real data load happens. *After* the entries land, not alongside them. These two ran concurrently, so on a cold load the dashboard rendered against an `allEntries` that was still `[]` and drew its brand-new-notebook card instead of the widgets, reported as "the dashboard widgets are missing until I refresh or change tabs". Every tab wants the notes; none of them wants to guess.
   //: The view the address names, when the page was opened on one (a reload, a bookmark, a pasted link: router.js); it loads its own tab, so the Dashboard is not loaded under it first.
-  const tabReady = entriesReady.then(() => step("load this tab", async () => {
+  const tabReady = entriesFirstPage(entriesReady).then(() => step("load this tab", async () => {
     if (await routerRestore()) return;
     return refreshActiveTab();
   }));
@@ -1123,244 +1130,6 @@ function setBusy(button, busy, label = null) {
   button.disabled = was.disabled;
 }
 
-// --- asking before something irreversible (§35F) ----------------------------------
-//
-// `window.confirm` is not dependable in pywebview: a backend without it
-// returns `undefined`, which `if (!confirm(...)) return;` reads as "no", so
-// the button silently did nothing ("the recycle bin empty now button doesn't
-// work either"). This dialog is styled like the app and can mark danger.
-//: `checkbox` (`{label, title, checked}`) adds one optional second decision ("also take this picture out of the notes that show it") and resolves to `{ok, checked}`; without it callers still get a plain boolean. **The button says what it does**, never "OK" where a verb fits: with no label, the question's first word is used when it is one of these actions.
-const CONFIRM_VERBS = new Set(
-  "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock".split(" ")
-);
-function confirmVerb(message) {
-  const first = String(message || "").trim().split(/\s+/)[0]?.replace(/[^A-Za-z]/g, "") || "";
-  return CONFIRM_VERBS.has(first.toLowerCase())
-    ? first[0].toUpperCase() + first.slice(1).toLowerCase()
-    : "OK";
-}
-
-// One confirm at a time (HR20): a second ask waits for the first to close, so
-// each takes focus and Esc answers the one the person can see.
-//: `host`: inside the open modal `<dialog>` (top layer, makes the rest inert), else the page: a confirm on <body> sat beneath it (L453). A property, not a global (the scope ratchet).
-confirmDialog.host = () => [...document.querySelectorAll("dialog:modal")].pop() || document.body;
-
-function confirmDialog(message, options = {}) {
-  confirmDialog.n = confirmDialog.n || 0;
-  const {
-    confirmLabel = confirmVerb(message),
-    cancelLabel = "Cancel",
-    danger = true,
-    checkbox = null,
-  } = options;
-  const show = () => new Promise((resolve) => {
-    const overlay = document.createElement("div");
-    overlay.className = "modal-overlay confirm-overlay";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    const card = document.createElement("div");
-    card.className = "card modal-card confirm-card";
-    const text = document.createElement("p");
-    text.className = "confirm-text";
-    // Blank lines in these messages are deliberate paragraphs, the second is
-    // usually the consequence ("This cannot be undone"), which is the part
-    // worth reading, so it is not run together with the first.
-    //: With more than one paragraph the first is the question ("Quit Tessellate?", "Delete this note?") and is set as the dialog's title, the consequence under it in the body voice, the shape every native confirm has. One paragraph stays one paragraph.
-    const parts = String(message).split(/\n{2,}/);
-    parts.forEach((part, index) => {
-      const line = document.createElement(index === 0 && parts.length > 1 ? "strong" : "span");
-      if (index === 0 && parts.length > 1) line.className = "confirm-title";
-      line.textContent = part;
-      text.append(line, document.createElement("br"));
-      //: Named and described as every reference dialog is (APG alert dialog, Radix AlertDialog): the question is the name, the whole text the description.
-      if (index === 0) line.id = `confirm-name-${++confirmDialog.n}`;
-    });
-    text.id = `confirm-text-${confirmDialog.n}`;
-    overlay.setAttribute("aria-labelledby", parts.length > 1 ? `confirm-name-${confirmDialog.n}` : text.id);
-    overlay.setAttribute("aria-describedby", text.id);
-    const row = document.createElement("div");
-    row.className = "row confirm-actions";
-
-    //: Built before `close`, which reads it.
-    let extra = null;
-    if (checkbox) {
-      const label = document.createElement("label");
-      label.className = "checkbox-label confirm-extra";
-      extra = document.createElement("input");
-      extra.type = "checkbox";
-      extra.checked = Boolean(checkbox.checked);
-      const caption = document.createElement("span");
-      caption.textContent = checkbox.label;
-      label.append(extra, caption);
-      if (checkbox.title) label.title = checkbox.title;
-      card.appendChild(label);
-    }
-
-    let settled = false;
-    const close = (answer) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      resolve(checkbox ? { ok: answer, checked: answer && !!extra?.checked } : answer);
-    };
-    const onKey = (event) => {
-      // Escape cancels and Enter confirms, but only while this dialog is up, 
-      // captured, so a keyboard shortcut elsewhere can't fire underneath it.
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close(); // undefined, not false: leaving is not a "no" (X12)
-      } else if (event.key === "Enter" && event.target.tagName !== "BUTTON") {
-        event.stopPropagation();
-        close(true);
-      }
-    };
-
-    const returnFocus = document.activeElement;
-    const cancel = smallButton(cancelLabel, cancelLabel, () => close(false));
-    const go = smallButton(confirmLabel, confirmLabel, () => close(true), false);
-    if (danger) go.classList.add("danger");
-    row.append(cancel, go);
-    //: `insertBefore`, because the checkbox above was appended to the card already and the buttons belong under it.
-    card.insertBefore(text, card.firstChild);
-    card.appendChild(row);
-    overlay.appendChild(card);
-    // Clicking the backdrop cancels, the way every other overlay here behaves.
-    wireBackdropClose(overlay, () => close());
-    document.addEventListener("keydown", onKey, true);
-    confirmDialog.host().appendChild(overlay);
-    // Cancel takes focus, not the dangerous one: a stray Enter or Space
-    // arriving with the dialog must not be the thing that deletes the notes.
-    cancel.focus();
-  });
-  return (confirmDialog.q = (confirmDialog.q || Promise.resolve()).then(show, show));
-}
-
-// `confirmDialog`'s missing sibling: ask for a line of text.
-//
-// DESIGN.md bans `window.confirm` because the desktop shell does not reliably
-// implement it, and a button gated behind one that returns `undefined`
-// silently does nothing. `window.prompt` is the same trap with the same shell,
-// and the app has been calling it for every rename, so this is not a new
-// dialog for a new feature, it is the one the rule always implied.
-//
-// Resolves to the trimmed text, or "" for cancel/empty. "" rather than null so
-// every caller's guard is the same shape as the confirm one.
-//: `segment`, when given, adds **one** segmented control under the field: `{label, options: [{value, label, title}], value}`. The dialog then resolves `{text, choice}` instead of a bare string.  One extra control in the dialog that already exists, rather than a second dialog after this one. CLAUDE.md records why in as many words: bookmark URL editing was reported broken five times while working end-to-end every time, and the fault was never the handler, "a second modal that only appears *after* you commit the first is a bad way to expose a second field". Naming a new board and saying what kind of board it is are one decision.
-//: `required: true` (L-general-135): a rename or a name is never blank. Save and Enter then keep the dialog open
-//: with "Type a name first" on the field (spaces count as blank), and Cancel and Escape still answer "".
-function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null } = {}) {
-  return new Promise((resolve) => {
-    const overlay = document.createElement("div");
-    overlay.className = "modal-overlay confirm-overlay";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-
-    const card = document.createElement("div");
-    card.className = "card modal-card confirm-card prompt-card";
-    //: **A title row, not a sentence above a field.** Reported as one of two dialogs off the modal recipe: this card's first child was a `<p>`, so the "New board" dialog had no heading at all while every other dialog in the app leads with one. Every `promptDialog` message is a short prompt ("Name the new board", "Rename this chat", "Tag to add to the selected notes"), which is a title, so all twenty-odd callers are right to promote it rather than only this one.  `confirmDialog`'s message stays a `<p>`: that one really is a sentence, often two, and a question is body copy.
-    const head = document.createElement("div");
-    head.className = "row confirm-head";
-    const text = document.createElement("h3");
-    text.className = "confirm-title";
-    text.textContent = message;
-    text.id = `prompt-name-${promptDialog.n = (promptDialog.n || 0) + 1}`;
-    overlay.setAttribute("aria-labelledby", text.id);
-    head.appendChild(text);
-    const input = document.createElement("input");
-    //: `type: "date"` asks for a day: the page watcher gives it the date field recipe (`enhanceDateField`:
-    //: a month grid, a typed phrase read by ai/when, Today and Clear).
-    input.type = type;
-    input.value = initial;
-    input.setAttribute("aria-label", message);
-
-    //: The optional segmented control. `.seg`, the app's own recipe: the same one the Library's Cards/Rows switch and the dashboard's range pickers use: so this is a control the user has already met.
-    let chosen = segment?.value ?? segment?.options?.[0]?.value ?? null;
-    //: The choice's builder is menus.js's `promptSegmentField` (its three callers are lazy files).
-    const segField = segment?.options?.length ? promptSegmentField(segment, message, chosen, (value) => {
-      chosen = value;
-      input.focus();
-    }) : null;
-
-    let settled = false;
-    const accept = () => {
-      const text = input.value.trim();
-      //: A blank required name, or the sentence `check(text)` returns, keeps the dialog open and is said on the page (L-world-class-948, menus.js).
-      if (required && !text) input.setCustomValidity("Type a name first");
-      else if (check) input.setCustomValidity(check(text) || "");
-      if (input.checkValidity()) close(text);
-      else promptDialog.says(input);
-    };
-    const close = (answer) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      // The shape changes only when a segment was asked for, so every existing
-      // caller keeps the bare string it has always awaited.
-      resolve(segment ? { text: answer, choice: chosen } : answer);
-    };
-    const onKey = (event) => {
-      // Captured, so a shortcut elsewhere cannot fire underneath the dialog.
-      // preventDefault, not just stopPropagation: close() hands focus back to
-      // the opener while this Enter is still in flight, and the browser would
-      // then click that button again and open a second, blank dialog.
-      //: **A key pressed in the date field's panel, or on a button, is not the dialog's** (the Goals Target day
-      //: check, 2026-12-06): this capture listener took the Enter of the typed phrase ("next friday") and saved the
-      //: unchanged day before ai/when answered, took the Enter that picks a day or opens the calendar, and an Escape
-      //: that only meant to shut the calendar cancelled the whole dialog.
-      const inPanel = !!event.target.closest?.(".timeline-monthpop");
-      if (event.key === "Escape" && inPanel) return;
-      if (event.key === "Enter" && (inPanel || event.target.closest?.("button"))) return;
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        close("");
-      } else if (event.key === "Enter") {
-        event.preventDefault();
-        event.stopPropagation();
-        accept();
-      }
-    };
-    //: Create with nothing typed said nothing (dog2 item 15).
-
-    const returnFocus = document.activeElement;
-    const row = document.createElement("div");
-    row.className = "row confirm-actions";
-    row.append(
-      smallButton(cancelLabel, cancelLabel, () => close("")),
-      smallButton(confirmLabel, confirmLabel, accept, false)
-    );
-    card.append(head, input);
-    if (segField) card.append(segField);
-    card.append(row);
-    overlay.appendChild(card);
-    wireBackdropClose(overlay, () => close(""));
-    document.addEventListener("keydown", onKey, true);
-    confirmDialog.host().appendChild(overlay);
-    // The text, selected: a rename usually replaces the name rather than
-    // editing it, and a caret at position 0 makes you clear it by hand first.
-    input.focus();
-    input.select();
-  });
-}
-
-//: Shared by every overlay's backdrop-click-to-close.  Reported directly: "when I try to highlight text in text boxes in popup displays, the popup often just closes." `click` fires wherever the mouse went *up*, not where it went down, so starting a text selection inside the card and releasing outside it (a completely normal way to select the last word or two) fires a click whose target is the backdrop, which every one of these listeners used to read as "the backdrop was clicked" and close on. Recording where the *mousedown* started tells the two apart: a real backdrop click starts and ends on the backdrop; a selection drag starts inside the card. `alsoBackdrop` is a selector for elements that *look* like empty space even though they are not the overlay itself, a full-width layout column whose own box extends well past the thing it is centring.  Reported: "I cant click off the documents or images to close the lightbox and the close button doesnt work all the time." Measured with the viewer open on a 1440x900 window: `.lightbox-column` is **1396px wide and 134px tall**, so the whole horizontal band either side of the picture belongs to the column, not the backdrop. The four screen edges did close it, which is why this reads as intermittent rather than broken: whether a click "off the image" works depends on whether it landed above or beside it.  The elements named by the caller are the ones with no content of their own. `e.target === el` still has to hold for each: a click that lands on the picture, the caption, a button or any other real child is a click on that child, and closes nothing.
-function wireBackdropClose(overlay, close, alsoBackdrop = "") {
-  const isBackdrop = (target) =>
-    target === overlay || (alsoBackdrop && target instanceof Element && target.matches(alsoBackdrop));
-  let downOnBackdrop = false;
-  overlay._backdropWired = true;
-  overlay.addEventListener("mousedown", (e) => {
-    downOnBackdrop = isBackdrop(e.target);
-  });
-  overlay.addEventListener("click", (e) => {
-    if (isBackdrop(e.target) && downOnBackdrop) close();
-  });
-}
-
 function smallButton(label, title, onClick, ghost = true) {
   const button = document.createElement("button");
   button.className = ghost ? "ghost small" : "small";
@@ -1383,7 +1152,7 @@ function smallButton(label, title, onClick, ghost = true) {
 //: **A tab's code arrives when the tab does** (WORLD_CLASS_PLAN A1). Measured on this head before the change: 13 blocking scripts and 1,699 KB of compressed JS parsed before the first tab could draw, of which whiteboard (678 KB), documents (640 KB), library (404 KB) and the two graph files (334 KB) are surfaces most sessions never open. `ensureP5` above is the same idea for the one decoration that was bigger than all of them.  Two bundles, not five, because the five files are not five independent modules: library.js renders the boards gallery from whiteboard.js and the documents list from documents.js, whiteboard.js calls back into both, and documents.js renders the library's own filters. That cycle is real (it is one surface split across three files, not three surfaces), so splitting it further would only mean loading two thirds of it and waiting for the rest. The graph pair has no edge into it at all once `formatFileSize` moved to this file, so it stands alone.  `async = false` on a dynamically inserted script is what keeps them in document order: a dynamic script defaults to async, and library.js running before documents.js would be a different program.
 const LAZY_MODULES = {
   //: The image viewer (2026-09-27, the boot-script gzip budget): see lightbox-view.js's header.
-  lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/value-field.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
+  lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/value-field.js", "/js/media-busy.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
   //: Run, preview and test for a code document (DOCUMENTS_PLAN 23, D1): the protocol and its languages, loaded on the first Run.
   run: ["/js/run-core.js", "/js/run-tests.js", "/js/run-debug.js"],
   editConflict: ["/js/edit-conflict.js"],
@@ -1397,16 +1166,17 @@ const LAZY_MODULES = {
   noteHistory: ["/js/note-history.js"],
   //: The chart maker (ask-chart.js).
   chartMaker: ["/css/utilities-lazy.css", "/js/ask-chart.js"],
-  askHistory: ["/js/capture-ask-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/ask-chart.js"],
+  askHistory: ["/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/ask-chart.js"],
   //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
   wikiPeek: ["/js/capture-ask-late.js", "/js/citation-peek.js", "/js/wiki-peek.js"],
-  askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/status-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
+  askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/goals-view.js"],
+  tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/tasks-view.js"],
   settingsData: ["/js/settings-data.js"],
-  //: settings-pane-tools.js is in settingsControls too: the palette's settings rows (settings-find.js) read `settingsSectionText` without the Settings window.
+  //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
   //: The NDJSON stream reader (L170), for streamed answers only.
@@ -1455,22 +1225,22 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-regions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
+  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/media-busy.js", "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-regions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
   //: The Capture box's template picker (note-templates.js's header).
-  noteTemplates: ["/js/note-templates.js"],
+  noteTemplates: ["/js/editor.js", "/js/note-templates.js"],
   meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
-  quickAdd: ["/css/quickadd-lazy.css", "/js/quickadd.js"],
+  quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
   statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],
-  utilities: ["/css/utilities-lazy.css", "/js/utility-tools.js"],
+  utilities: ["/css/utilities-lazy.css", "/js/shell-reminders-late.js", "/js/utility-tools.js"],
   //: Live captions (captions.js's header; Brief 82).
   captions: ["/css/captions-lazy.css", "/js/media-late.js", "/js/captions.js"],
   //: Translate this, the offline translator's sheet (translate.js's header).
   translate: ["/css/utilities-lazy.css", "/js/translate.js"],
   //: The search box, Find anything, and its saved searches (search.js's header).
-  search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/search.js", "/js/search-kinds.js"],
+  search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/notes-list-view-late.js", "/js/search.js", "/js/sheets-selects-late.js", "/js/search-kinds.js"],
   //: Atlas the Guide as a chat (help-chat.js's header), on first ask.
-  helpChat: ["/css/help-chat-lazy.css", "/js/capture-ask-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/help-chat.js", "/js/help-chat-stream.js"],
+  helpChat: ["/css/help-chat-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/help-chat.js", "/js/help-chat-stream.js"],
   //: Atlas's mood cues and bold small-size brows (atlas.js `atlasSheet`).
   atlasFaces: ["/css/atlas-lazy.css"],
   //: A selection's Move to space (batch-space.js's header).
@@ -1493,9 +1263,10 @@ const LAZY_MODULES = {
   //: "Forgot your password?" and the recovery key (INBOX 663): account-recovery.js.
   accountRecovery: ["/css/recovery-lazy.css", "/js/account-recovery.js"],
   //: The bell's panel and what a row's action does (notifications.js's header).
-  notifications: ["/js/notifications.js"],
+  notifications: ["/js/status-late.js", "/js/notifications.js"],
   //: Tidy, the reviews with no AI (INBOX 691): tidy.js's header.
   tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js"],
+  selectionPopup: ["/js/selection-popup.js"],
   semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
   library: [
@@ -1507,6 +1278,7 @@ const LAZY_MODULES = {
     "/css/value-field.css",
     "/js/value-field.js",
     "/js/image-layout.js",
+    "/js/media-busy.js",
     //: Before the editors: it holds the file-type table they read.
     "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-regions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
     "/js/boards-gallery.js", //: The Boards & maps gallery: also its own module (`boardsGallery`), and the board code calls it.
@@ -1536,6 +1308,7 @@ const LAZY_MODULES = {
     "/js/documents-embeds.js",
     "/js/documents-tables.js",
     "/js/documents-columns.js",
+    "/js/documents-notes.js",
     "/js/autocorrect.js",
     "/js/documents-view.js", //: Before documents.js, which calls into it at load.
     //: Wrapped pieces of documents.js (L335), before it: each only declares, and documents.js calls them (at load too).
@@ -1564,11 +1337,12 @@ const LAZY_MODULES = {
     "/js/documents-ai-edit.js",
     "/js/documents-findings.js",
     "/js/documents-focus.js",
+    "/js/doc-view.js",
     "/js/documents-instruments.js",
     "/js/documents-wiring.js",
     "/js/documents.js",
     "/js/documents-callouts.js", //: After documents.js: its top level binds through `docListen`.
-    "/js/documents-tabs.js", //: After documents.js: the open code files as a strip; documents.js calls it only once a document opens.
+    "/js/documents-tabs.js", //: After documents.js; called only once a document opens.
     "/js/margin-reader.js",
   ],
 };
@@ -1765,7 +1539,8 @@ const LAZY_ENTRY_POINTS = {
   sharedIntake: ["takeSharedIntake"],
   undoKit: ["pushEntryCreateUndo", "pushLinkCreateUndo", "pushRequestUndo", "pushEntriesPutUndo", "pushBinPairUndo", "pushRoutePairUndo", "pushTensionLinkUndo", "pushTokenUndo", "pushUploadUndo", "pushCorrectionUndo", "pushMadeUndo", "pushTextUndo", "pushWikiRenameUndo"],
   tidy: ["openTidySheet"],
-  semanticNotice: ["semanticOffer", "semanticOnboardingOffer"],
+  selectionPopup: ["showSelectionPopupAt"],
+  semanticNotice: ["semanticOffer"],
   questionsView: ["initQuestionsView", "loadQuestions"],
   //: 2026-10-05, the next six: async or unread, reached by a gesture.
   reveal: ["revealFeature", "packagesNoticeOpen", "openShortcuts", "flashRevealed", "renderShortcutList"],
@@ -1833,8 +1608,7 @@ function installStandIns(table) {
           const real = window[name];
           //: The module failed to load (offline, or the file is gone). Calling
           //: the stand-in again here would recurse forever, so this is where it stops.
-          if (typeof real !== "function" || real === standIn) return lazyLoadFailed();
-          return real(...args);
+          return typeof real !== "function" || real === standIn ? lazyLoadFailed() : real(...args);
         });
       window[name] = standIn;
     }

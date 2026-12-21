@@ -135,7 +135,6 @@ async function exportGraphPng() {
       out.toBlob((result) => (result ? resolve(result) : reject(new Error("Couldn't export the graph."))), "image/png")
     );
     await saveFile("graph.png", blob);
-    toast("Graph exported as PNG.");
   } catch (error) {
     toast(error.message || voiceLine("failed", "export the graph"), true);
   }
@@ -254,6 +253,77 @@ function graphMinimapSet(el, name, value) {
   el.setAttribute(name, value);
 }
 
+//: The arcs of an arc layout as paths (L-graph-92); `toMini` maps a map point to the picture.
+graphMinimapPaint.arcs = (edgesGroup, arcLinks, toMini) => {
+  if (edgesGroup.dataset.kind !== "arc") {
+    edgesGroup.replaceChildren();
+    edgesGroup.dataset.kind = "arc";
+  }
+  const paths = graphMinimapChildren(edgesGroup, arcLinks.length, "path", "graph-minimap-edge graph-minimap-arc");
+  for (let i = 0; i < paths.length; i++) {
+    const [ax, ay] = toMini(arcLinks[i].source.x, arcLinks[i].source.y);
+    const [bx, by] = toMini(arcLinks[i].target.x, arcLinks[i].target.y);
+    const along = Math.abs(bx - ax) < 0.01 && by !== ay;
+    const half = Math.max((along ? Math.abs(by - ay) : bx - ax) / 2, 0.5);
+    const rise = half * ARC_FIT.rise * (arcLinks[i].riseBy ?? 1);
+    const d = along
+      ? `M${ax.toFixed(1)},${ay.toFixed(1)}A${rise.toFixed(1)},${half.toFixed(1)} 0 0,${ay <= by ? 0 : 1} ${bx.toFixed(1)},${by.toFixed(1)}`
+      : `M${ax.toFixed(1)},${ay.toFixed(1)}A${half.toFixed(1)},${rise.toFixed(1)} 0 0,1 ${bx.toFixed(1)},${by.toFixed(1)}`;
+    graphMinimapSet(paths[i], "d", d);
+  }
+};
+
+//: A layout that draws its own links (Matrix, Timeline, Subway: `tree.miniPath`) as paths, at most 600.
+graphMinimapPaint.paths = (edgesGroup, tree, toMini) => {
+  if (edgesGroup.dataset.kind !== "own") edgesGroup.replaceChildren();
+  edgesGroup.dataset.kind = "own";
+  const stride = Math.max(1, Math.ceil(tree.links.length / 600));
+  const shown = tree.links.filter((l, i) => i % stride === 0 && Number.isFinite(l.source?.x) && Number.isFinite(l.target?.x));
+  const paths = graphMinimapChildren(edgesGroup, shown.length, "path", "graph-minimap-edge");
+  for (let i = 0; i < paths.length; i++) graphMinimapSet(paths[i], "d", tree.miniPath(shown[i], toMini));
+};
+
+//: The straight links of the other layouts, at most 600 of them.
+graphMinimapPaint.lines = (edgesGroup, nodes, toMini) => {
+  if (["arc", "own"].includes(edgesGroup.dataset.kind)) edgesGroup.replaceChildren();
+  edgesGroup.dataset.kind = "";
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const pairs = graphMinimapEdgePairs();
+  const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));
+  const ends = [];
+  for (let i = 0; i < pairs.length; i += edgeStride) {
+    const from = byId.get(pairs[i][0]);
+    const to = byId.get(pairs[i][1]);
+    if (from && to) ends.push(from, to);
+  }
+  const lines = graphMinimapChildren(edgesGroup, ends.length / 2, "line", "graph-minimap-edge");
+  for (let i = 0; i < lines.length; i++) {
+    const [ax, ay] = toMini(ends[i * 2].x, ends[i * 2].y);
+    const [bx, by] = toMini(ends[i * 2 + 1].x, ends[i * 2 + 1].y);
+    const line = lines[i];
+    graphMinimapSet(line, "x1", ax.toFixed(1));
+    graphMinimapSet(line, "y1", ay.toFixed(1));
+    graphMinimapSet(line, "x2", bx.toFixed(1));
+    graphMinimapSet(line, "y2", by.toFixed(1));
+  }
+};
+
+//: **A dot holds 3:1 on its panel** (L-graph-103, WCAG 1.4.11): the category colour, eased toward
+//: the ink where it is too pale (measured on white: green 1.8, pink 1.9 at full strength). The
+//: panel's colours are read once per theme (`gcThemeChanged` makes a new token object).
+graphMinimapPaint.fill = (box, colour) => {
+  const tokens = window.GraphCanvasKit?.s.gcTokens;
+  let look = graphMinimapPaint.look;
+  if (!look || look.tokens !== tokens) {
+    const style = getComputedStyle(box);
+    //: A mixed token computes to `color(srgb 1 1 1)`, channels 0 to 1.
+    const ground = style.backgroundColor.replace(/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+).*$/, (_, ...c) => `rgb(${c.slice(0, 3).map((v) => Math.round(v * 255)).join(",")})`);
+    look = graphMinimapPaint.look = { tokens, ground, ink: style.getPropertyValue("--ink").trim(), fills: new Map() };
+  }
+  if (!look.fills.has(colour)) look.fills.set(colour, gcTess.readable(colour, look.ground, look.ink));
+  return look.fills.get(colour);
+};
+
 function graphMinimapPaint() {
   if (graphMinimapQueued) {
     cancelAnimationFrame(graphMinimapQueued);
@@ -265,19 +335,32 @@ function graphMinimapPaint() {
     graphMinimapShown(false);
     return;
   }
-  const nodes = graphNodesRef.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
+  //: An arc layout's notes sit where they are going (`_toX`); the others the tree does not place are left out.
+  const arcs = typeof gcTab !== "undefined" && gcTab.tree?.arc ? gcTab.tree : null;
+  const nodes = graphNodesRef.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y) && (!arcs || n._toX !== undefined));
+  const px = (n) => (arcs ? n._toX : n.x);
+  const py = (n) => (arcs ? n._toY : n.y);
   if (!nodes.length) {
     graphMinimapShown(false);
     return;
   }
   graphMinimapShown(true);
 
-  const xs = nodes.map((n) => n.x);
-  const ys = nodes.map((n) => n.y);
-  const minX = Math.min(...xs);
+  const xs = nodes.map(px);
+  const ys = nodes.map(py);
+  let minX = Math.min(...xs);
   const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
+  let minY = Math.min(...ys);
   const maxY = Math.max(...ys);
+  //: **An arc layout's minimap draws its arcs** (L-graph-92: its notes share one baseline, so the straight
+  //: lines between them were one dotted line that said nothing). The picture takes the tallest arc's room.
+  const spot = (n) => ({ x: n._toX ?? n.x, y: n._toY ?? n.y });
+  const arcLinks = arcs ? arcs.links.map((l) => ({ source: spot(l.source), target: spot(l.target), riseBy: l.riseBy })).filter((l) => Number.isFinite(l.source.x) && Number.isFinite(l.target.x)) : [];
+  const arcRise = (l) => (Math.abs(l.target.x - l.source.x) < 0.5 ? Math.abs(l.target.y - l.source.y) : l.target.x - l.source.x) / 2 * ARC_FIT.rise * (l.riseBy ?? 1);
+  for (const l of arcLinks) {
+    if (arcs.vertical) minX = Math.min(minX, l.source.x - arcRise(l));
+    else minY = Math.min(minY, l.source.y - arcRise(l));
+  }
   // A single node, or a perfectly straight line of them, gives a zero-width
   // extent and a division by zero further down.
   const spanX = Math.max(maxX - minX, 1);
@@ -303,26 +386,11 @@ function graphMinimapPaint() {
   //: than drawn to the origin, which is the obvious way for this to produce a
   //: starburst out of the top-left corner.
   const edgesGroup = document.getElementById("graph-minimap-edges");
+  const own = typeof gcTab !== "undefined" && gcTab.tree?.miniPath ? gcTab.tree : null;
   if (edgesGroup) {
-    const byId = new Map(nodes.map((n) => [n.id, n]));
-    const pairs = graphMinimapEdgePairs();
-    const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));
-    const ends = [];
-    for (let i = 0; i < pairs.length; i += edgeStride) {
-      const from = byId.get(pairs[i][0]);
-      const to = byId.get(pairs[i][1]);
-      if (from && to) ends.push(from, to);
-    }
-    const lines = graphMinimapChildren(edgesGroup, ends.length / 2, "line", "graph-minimap-edge");
-    for (let i = 0; i < lines.length; i++) {
-      const [ax, ay] = toMini(ends[i * 2].x, ends[i * 2].y);
-      const [bx, by] = toMini(ends[i * 2 + 1].x, ends[i * 2 + 1].y);
-      const line = lines[i];
-      graphMinimapSet(line, "x1", ax.toFixed(1));
-      graphMinimapSet(line, "y1", ay.toFixed(1));
-      graphMinimapSet(line, "x2", bx.toFixed(1));
-      graphMinimapSet(line, "y2", by.toFixed(1));
-    }
+    if (own) graphMinimapPaint.paths(edgesGroup, own, toMini);
+    else if (arcs) graphMinimapPaint.arcs(edgesGroup, arcLinks, toMini);
+    else graphMinimapPaint.lines(edgesGroup, nodes, toMini);
   }
 
   // One <circle> per node, over the lines above. Deliberately not reusing the
@@ -346,12 +414,12 @@ function graphMinimapPaint() {
   const circles = graphMinimapChildren(dots, Math.ceil(nodes.length / stride), "circle", null);
   for (let i = 0, c = 0; i < nodes.length; i += stride, c++) {
     const node = nodes[i];
-    const [mx, my] = toMini(node.x, node.y);
+    const [mx, my] = toMini(px(node), py(node));
     const dot = circles[c];
     graphMinimapSet(dot, "cx", mx.toFixed(1));
     graphMinimapSet(dot, "cy", my.toFixed(1));
     graphMinimapSet(dot, "r", "1.6");
-    graphMinimapSet(dot, "fill", node.colour || "currentColor");
+    graphMinimapSet(dot, "fill", node.colour ? graphMinimapPaint.fill(svg.parentElement, node.colour) : "currentColor");
   }
 
   //: **Where you are, and not only what you can see.** The viewport rectangle
@@ -377,7 +445,7 @@ function graphMinimapPaint() {
     //: `replaceChildren` of an empty group with an empty fragment.
     for (const node of marked.size ? nodes : []) {
       if (!marked.has(node.id) || drawn >= 12) continue;
-      const [mx, my] = toMini(node.x, node.y);
+      const [mx, my] = toMini(px(node), py(node));
       const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       ring.setAttribute("class", "graph-minimap-here");
       ring.setAttribute("cx", mx.toFixed(1));
@@ -563,12 +631,9 @@ function graphMinimapFrame() {
   const [x1, y1] = transform.invert([graphDims.w, graphDims.h]);
   const [fx0, fy0] = toMini(x0, y0);
   const [fx1, fy1] = toMini(x1, y1);
-  // Clamped to the minimap's own box. Zoomed far enough out, the viewport is
-  // wider than every node in the map, so the raw rectangle runs past the edge
-  //, measured at 201x39 inside a 168x112 box. The SVG would clip it anyway,
-  // but a rectangle with two edges off-screen reads as "the frame is broken"
-  // rather than "you are looking at all of it"; clamped, it sits flush with
-  // the border and says the second thing.
+  // Clamped to the minimap's own box. Zoomed far enough out, the raw rectangle runs past the edge (201x39
+  // inside a 168x112 box); clipped, two edges off-screen read as "the frame is broken", while clamped it sits
+  // flush with the border and says "you are looking at all of it".
   const clampedX0 = Math.max(0, Math.min(fx0, fx1));
   const clampedY0 = Math.max(0, Math.min(fy0, fy1));
   const clampedX1 = Math.min(GRAPH_MINIMAP_W, Math.max(fx0, fx1));
@@ -711,7 +776,9 @@ function initGraphToastClearance() {
   let lift = 0;
   watchGraphPopupSize(row, () => apply(lift), () => { lift = row.closest(".tab-page.hidden") ? 0 : read(); });
   onViewportResize({ read, write: apply }); // the one resize phase (prefs.js)
-  write();
+  //: **No read at wiring** (L-general-1107: reading the legend row's rect as the page showed cost 127ms of forced style at
+  //: 4x); a shown row is measured by the observer's read pass above, a hidden one only has its lift cleared here.
+  if (row.closest(".tab-page.hidden")) apply(0);
 }
 
 // Wired at parse time as well as from the first render: the token has to be

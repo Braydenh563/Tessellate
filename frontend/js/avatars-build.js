@@ -369,6 +369,9 @@
       nmb.caughtMid = nmb.flight ? performance.now() : 0;
       nmb.grabbed = true;
       face.setPointerCapture(event.pointerId);
+      //: The grabbing cursor of a press, from here and not from `:active` (characters-lazy.css): the browser's `:active` flip at a
+      //: pointerup restyled the whole rig under the release's first read. It is cleared after the release's reads (`release`).
+      face.style.cursor = "grabbing";
     });
     face.addEventListener("pointermove", (event) => {
       if (!drag) return;
@@ -421,7 +424,9 @@
     });
     const release = (event) => {
       nmb.grabbed = false;
+      queueMicrotask(() => { face.style.cursor = ""; });
       const held = drag;
+      nmb.place.free(true);
       if (drag?.moved && nameMarkBuddyAfterWarm(() => drag === held && release(event))) return;
       const flipped = drag?.flipped;
       if (drag?.moved) {
@@ -437,13 +442,15 @@
         //: Reads first, then writes: one restyle of the rig, not three (Atlas at 4x).
         const v = nameMarkBuddyReleaseVelocity(drag.samples || [], event?.timeStamp ?? performance.now());
         const thrown = !!v && Math.hypot(v[0], v[1]) > NMB_TOSS_SPEED && typeof nameMarkBuddyThrow === "function";
-        if (thrown) {
+        //: The world read while it was carried, when nothing under it has changed: the release then reads nothing.
+        let world = thrown && nmb.worldKept(nameMarkBuddyTab(), drag.pickedAt);
+        if (thrown && !world) {
           //: The tab's control boxes read since the pick-up (`nmb.warmCovers`) are kept: the observers drop them on any change.
           const kept = nmb.covers?.at >= drag.pickedAt ? nmb.covers : null;
           nameMarkBuddyIndexReset();
           nmb.covers = kept;
+          world = nameMarkBuddyWorld(nameMarkBuddyTab());
         }
-        const world = thrown && nameMarkBuddyWorld(nameMarkBuddyTab());
         //: The whole flight and where it comes down, before any write (companion-throw.js).
         const plan = thrown && companionThrowPlan(Math.round(box.left), Math.round(box.top), v[0], v[1], world);
         //: Let go too slowly to fly, it comes down the same way: near, or straight down.
@@ -599,7 +606,7 @@
           //: whole-body hop, so the large view keeps INBOX 669's limits.
           const move = { pleased: "wave", wave: "wave", playful: "wiggle", laugh: "wiggle", curious: "look", spin: "" }[how];
           if (!nameMarkBuddyStill() && move !== "") nameMarkBuddyAct(nmb.pose === "hang" ? "swing" : move);
-          nameMarkSay(buddy, nameMarkLine(buddy.dataset.seed || ""));
+          nameMarkBuddyRemark(buddy);
         };
         react();
         if (nose && !wasAsleep) nmb.touch.boop(buddy);

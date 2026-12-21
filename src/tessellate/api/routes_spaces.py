@@ -293,6 +293,20 @@ def _purge_forget_index(session: Session, ids: dict[str, list]) -> None:
 
 
 
+def purge_space_contents(session: Session, space_id: str) -> list:
+    """Every row a space holds, bin included, gone and forgotten by the search index;
+    the files they named come back, to unlink after the commit. The space row stays
+    (`delete everything` empties the default space and keeps it)."""
+    from tessellate.entry import bin as other_bin
+
+    with impersonate_workspace(session, "all"), other_bin.including_binned(session):
+        ids, to_unlink = _purge_collect(session, space_id)
+        _purge_forget_index(session, ids)
+        space_repo.purge_side_tables(session, ids)
+        space_repo.purge_rows(session, space_id, ids["category"])
+    return to_unlink
+
+
 def _purge_space(session: Session, space: Space) -> SpaceDeleted:
     """**Deleting a space deletes what was in it** (owner: "make sure that if
     a specific space is deleted too, that all the content including notes
@@ -305,8 +319,6 @@ def _purge_space(session: Session, space: Space) -> SpaceDeleted:
     "personal" while browsing "work" would remove nothing. Files on disk are
     unlinked after the commit: a row that is gone and a file that is still
     there is recoverable; the reverse is not."""
-    from tessellate.entry import bin as other_bin
-
     space_id = space.id
     # Capture the response body before deleting: reading attributes off an
     # instance after the delete and commit raises ObjectDeletedError.
@@ -315,11 +327,7 @@ def _purge_space(session: Session, space: Space) -> SpaceDeleted:
     # with contents deletes them for good (files on disk included).
     restorable = not space_repo.has_rows(session, space_id)
     response = SpaceDeleted(**body, restore={"space": body} if restorable else None)
-    with impersonate_workspace(session, "all"), other_bin.including_binned(session):
-        ids, to_unlink = _purge_collect(session, space_id)
-        _purge_forget_index(session, ids)
-        space_repo.purge_side_tables(session, ids)
-        space_repo.purge_rows(session, space_id, ids["category"])
+    to_unlink = purge_space_contents(session, space_id)
     space_repo.delete(session, space)
     session.commit()
     for path in to_unlink:

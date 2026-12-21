@@ -24,7 +24,7 @@ needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 SCRIPT = r"""
 const vm = require("vm");
-const ctx = { Math, Number, Object };
+const ctx = { Math, Number, Object, document: {} };
 vm.createContext(ctx);
 vm.runInContext(process.argv[1] + "\n;globalThis.__spring = atlasRigSpring;", ctx);
 const [x0, v0, target] = JSON.parse(process.argv[2]);

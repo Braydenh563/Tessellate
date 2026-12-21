@@ -68,5 +68,80 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Account & security", "section": "account"},
         },
+        #: L-general-992: tasks-view.js.
+        {
+            "id": "note-tasks",
+            "keywords": (
+                "tasks in my notes", "task list", "sub-task", "sub-tasks", "subtasks", "projects", "new project",
+                "someday", "park a task", "to dos", "my to do list", "checklist lines", "tasks tab", "task due",
+            ),
+            "body": (
+                "Notes, Tasks shows every checklist line in your notes as one list. "
+                "A task is a line written as - [ ] something; a box indented under it "
+                "is its sub-task; the note that holds them is the project, named by its "
+                "first line. New project makes a note with its first task, and the add "
+                "line on a card adds a task to that note. Ticking a box edits the note, "
+                "kept in its History. A task's menu adds a sub-task, sets a reminder "
+                "(shown as the task's due time; ticking either ticks the other) or parks "
+                "it for Someday, which writes #someday on the line; a note tagged someday "
+                "parks all of its tasks. The bar shows Open, Someday or Done. Private "
+                "notes stay out of the list. Ask Atlas to list, add, tick or park a "
+                "task by its words, such as tick off the book flights task; it edits "
+                "the note as the tab does and asks first."
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
+        #: L-chat-990: screen-driver.js, ai/screen_places.py.
+        {
+            "id": "screen-driving",
+            "keywords": (
+                "show me where", "take me to", "walk me through", "show me around", "agent drives the screen",
+                "atlas is showing you", "frame around the window", "stop atlas", "drive the app", "screen audit log",
+            ),
+            "body": (
+                "Ask Atlas in Chat where something is (show me where reminders are, take me to "
+                "the graph) and it takes you there: it opens the tab or the menu and rings the "
+                "control. While it does, a frame rings the window and a bar at the top says "
+                "Atlas is showing you, with a Stop button. Stop, Escape, or any click, key or "
+                "scroll of yours ends it at once. Atlas only moves and points at places listed "
+                "in Tools and features; it never presses, types or changes anything this way, "
+                "and changes still ask you first. Every place it showed, could not find or was "
+                "stopped before is a row in Library, Activity. Switch it off in "
+                "Settings, Tools it can use, Which ones it may use (find_on_screen)."
+            ),
+            "badge": {"label": "Chat", "tab": "chat"},
+        },
+        #: L-general-749: ai/briefing.py, Settings, General, Briefing.
+        {
+            "id": "briefing",
+            "keywords": ("briefing", "morning briefing", "daily briefing", "schedule a briefing", "brief me", "weekday briefing", "what is due today"),
+            "body": (
+                "Settings, General, Briefing writes a chat for you on a schedule: never (the "
+                "default), every day, on weekdays or every Monday, at the time you pick. It "
+                "lists what is due today, what is overdue and which notes changed since the "
+                "last one, and is kept in Chat titled with the day. It is written once when "
+                "its time comes while Tessellate is open; if the app was closed then, one "
+                "briefing is written when it next opens, not one per missed day. Switching it "
+                "on never writes one for a time that has already passed today."
+            ),
+            "badge": {"label": "General", "section": "general", "target": "briefing-row"},
+        },
+        {
+            "id": "pinned-chat-context",
+            "keywords": (
+                "keep in every chat", "pin a note to chat", "pinned note in chat", "pinned context", "always in chat",
+                "stop keeping in chat", "chat always knows", "remember this note in chat",
+            ),
+            "body": (
+                "Keep in every chat is a note's menu row (the three dots, under Atlas). A note kept this way "
+                "rides every chat and agent turn, ahead of what the search finds: the first few hundred "
+                "characters, marked as pinned by you, so the model can read the rest with get_note when it needs "
+                "it. Three notes at most; a fourth is refused until you stop one with Stop keeping in chat, "
+                "which also undoes from the undo bar. A private note is never offered: it stays out of the AI, "
+                "and one made private after pinning is left out until it is readable again. A chat about an "
+                "earlier day leaves pinned notes out."
+            ),
+            "badge": {"label": "Chat", "tab": "chat"},
+        },
     ]
 )

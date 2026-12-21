@@ -84,7 +84,12 @@ def test_a_paint_moves_the_dots_it_has() -> None:
     assert "dots.replaceChildren(" not in paint
     assert "edgesGroup.replaceChildren(" not in paint
     assert 'graphMinimapChildren(dots,' in paint
-    assert 'graphMinimapChildren(edgesGroup,' in paint
+    # The edges are drawn by `graphMinimapPaint.lines` and `.arcs` now; each reuses its elements, and clears the group only
+    # when the layout kind changes (`dataset.kind`), never on a plain repaint.
+    graph = _source("graph.js")
+    assert 'graphMinimapChildren(edgesGroup, ends.length / 2, "line"' in graph
+    assert 'graphMinimapChildren(edgesGroup, arcLinks.length, "path"' in graph
+    assert '["arc", "own"].includes(edgesGroup.dataset.kind)' in graph and 'if (edgesGroup.dataset.kind !== "arc") {' in graph
     assert "createElementNS" not in paint.split("const here")[0]
     assert "el[key] === value" in _body(_source("graph.js"), "graphMinimapSet")
 
@@ -205,7 +210,7 @@ def test_a_tab_switch_grows_only_the_boxes_that_could_be_wrong() -> None:
     #: A closure, so the frame time is not read as `root` (L603 gave it one).
     assert "requestAnimationFrame(() => autoGrowVisible());" in _body(app, "revealTab")
     grow = _body(app, "autoGrow")
-    assert "el._autoGrownFor = autoGrowInputs(el);" in grow
+    assert "inp = autoGrowInputs(el);" in grow and "el._autoGrownFor = inp;" in grow  # read before the write, L-general-1116
 
 
 def test_a_keystroke_that_changes_no_height_writes_nothing() -> None:

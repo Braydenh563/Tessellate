@@ -13,14 +13,13 @@
   const CAPTURE_FILE_LIMIT = 8;
 
   //: The attach button in the foot, the hidden picker, the strip of thumbnails and the row of
-  //: chips under the words. `pick`: the bar's picture button took the click that fetched this
-  //: file, so the picker opens now (the click's permission to open it is still live).
-  function mountCaptureStage(pick = false) {
+  //: chips under the words. The bar's attach button has its own picker (notes-list-view.js `captureBarPick`).
+  function mountCaptureStage() {
     const card = captureCard.root;
     if (!card.dataset.stage) {
       card.dataset.stage = "1";
-      const attach = captureCardButton("ghost small icon-only", "Add pictures or files", "ph-paperclip", "picture");
-      const file = captureCardEl("input", "hidden", { type: "file", accept: ATTACH_ACCEPT, multiple: "", tabindex: "-1", "aria-hidden": "true", "aria-label": "Choose pictures or files for this note", "data-cc": "file" });
+      const attach = captureCardButton("ghost small icon-only", "Attach files", "ph-paperclip", "picture");
+      const file = captureCardEl("input", "hidden", { type: "file", accept: ATTACH_ACCEPT, multiple: "", tabindex: "-1", "aria-hidden": "true", "aria-label": "Choose files to attach to this note", "data-cc": "file" });
       card.querySelector(".capture-card-modes").after(attach, file);
       const thumbs = captureCardEl("div", "capture-card-thumbs", { "data-cc": "thumbs", hidden: "" });
       const chips = captureCardEl("div", "chat-attachments capture-card-chips hidden", { "data-cc": "chips", role: "group", "aria-label": "Files for this note" });
@@ -50,7 +49,6 @@
         addCaptureFiles(files);
       });
     }
-    if (pick) captureCardField("file").click();
   }
 
   //: A file the chat picker would take: any picture, or a suffix on the one list.

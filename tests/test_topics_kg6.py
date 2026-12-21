@@ -73,8 +73,8 @@ def test_cost_at_10k_notes():
     with cpu_time() as cpu:
         found = topics.build(index, {})
     took = cpu.took
-    print(f"topics n=10000: {took * 1000:.0f} ms, {len(found)} topics")
-    assert took < 5.0
+    print(f"topics n=10000: {took * 1000:.0f} ms, {len(found)} topics; {cpu.why}")
+    assert took < 5.0, f"{took:.2f} s of thread CPU; {cpu.why}"
     assert len(found) > 100
 
 

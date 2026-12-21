@@ -79,7 +79,7 @@ GitHub and the docs site draw these fences; any mermaid viewer does too.
 ```mermaid
 flowchart TB
   subgraph Browser["Browser: frontend/, vanilla JS, no build step"]
-    Shell["42 classic scripts, one global scope<br/>index.html order: app, status, library, chat ..."]
+    Shell["44 classic scripts, one global scope<br/>index.html order: app, status, library, chat ..."]
     Lazy["Lazy modules<br/>LAZY_MODULES + ensureModule:<br/>board, graph, docs, code, meetings, mermaid"]
     SW["sw.js: offline cache, hash-stamped assets"]
     Shell -- "first use" --> Lazy
@@ -468,7 +468,7 @@ Tessellate/
 │   ├── theme-boot.js · boot-guard.js # before first paint: theme, perf mode,
 │   │                        #   and the guard that reports a boot failure
 │   ├── app.js … agent-activity.js # the shell, notes, chat and settings
-│   │                        #   glue: 42 classic scripts, one file until
+│   │                        #   glue: 44 classic scripts, one file until
 │   │                        #   2026-09-26, in index.html's order (app.js
 │   │                        #   first: api, auth, the lazy loader;
 │   │                        #   agent-activity.js, Agent Activity's list of
@@ -1028,15 +1028,19 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
   on a note's links and redacts the old "linked" rows, un-private restores them
   unless the other end is still private, and `/rotate-vault-key` moves them with
   the notes (`manager.rekey_private_extras`, which also moves the version
-  snapshots and event payloads, left under the old key before).
-  **Decision, 2026-10-04: a private note's tags stay in the clear**, in
-  `entries.tags` and in `entry_revisions.tags` (a copy of the same list). The
-  note list, the filter chips and the tag cloud show a private note's tags by
-  design, so hiding them in the database would hide nothing a reader of the
-  app cannot already see and would break tag filtering; what the privacy
-  promises cover is the *text*, the embedding and the dates. Anyone who wants a
-  tag kept out should not put it on a private note. `tests/test_private_link_reason.py`
-  pins this.
+  snapshots and event payloads, left under the old key before); the sealed
+  files on disk follow after the commit from a marker written before it
+  (`core/sealed_rekey.py`, L-general-850), so a rotation cut off is finished
+  at the next unlock.
+  **Decision, 2026-12-20 (L-general-779, replacing 2026-10-04): a private
+  note's tags are sealed with its text.** `entries.tags`, `suggested_tags`,
+  `discarded_tags` and `entry_revisions.tags` are `SealedText` columns (read as
+  `[]` while locked), the audit payloads seal their `tags` list as they seal
+  `content` (`events.tags_in` reads either form), and the search index,
+  vocabulary and backups follow because they copy the column. A tag is found
+  in SQL only on ordinary notes; a private one is read in Python while the key
+  is loaded. `entry/private_tags.py` seals on make-private and at unlock for
+  what an older version left plain; `tests/test_private_note_tags_779.py`.
 - **derived_facts**: what the app worked out about a note rather than what
   anybody wrote (`ai/facts.py`, WORLD_CLASS_PLAN 15 I1 and I9): a claim the
   note makes or a question it leaves open, with the span it came from, the
@@ -1413,10 +1417,10 @@ fetched by `ensureP5` the first time something draws: the dashboard's art asks f
 is ever loaded from a CDN, consistent with the offline-first rule. The
 JavaScript is split by surface (`dashboard.js`, `timeline.js`,
 `library.js`, `documents.js`, `graph.js`, `whiteboard.js`, `settings.js`); `app.js`
-and the 41 files after it hold the shell and everything shared, cut on
+and the 43 files after it hold the shell and everything shared, cut on
 2026-09-26 from one 50,000-line file into contiguous ranges kept in the old
 order, so a file may call into the ones above it while the page loads and
-never into one below (`tests/test_frontend_load_order.py`; tests read the 42
+never into one below (`tests/test_frontend_load_order.py`; tests read the 44
 as one text through `tests/_app_js.py`). The two biggest lazy surfaces are split
 further by concern: `documents-code.js` and `documents-prose.js` hold the
 document editor's code and prose tools, and `whiteboard-map.js` the mind map
@@ -1495,7 +1499,7 @@ top-level read of a later file's constant, and on a lazy name read at load
 with no stand-in; `tests/test_lazy_bundle_calls.py` covers the lazy bundles.
 `scratchpad/appjs-map.js --check FROM TO [AFTER]` answers the same question
 for a range of lines before it moves. The app's own code was one 50,000-line
-`app.js` until 0.3.3; it was cut into the 42 files above as contiguous
+`app.js` until 0.3.3; it was cut into the 44 files above as contiguous
 ranges in their old order, so every reference that was backward stayed
 backward (git history: appjs-split.md). A test
 that means "the app's code" reads all of them as one text through
@@ -1838,7 +1842,7 @@ ANALYSIS, AUDIT, MODERNISATION_AUDIT, REDESIGN, PLAN, AGENT_SKILLS_REFORM and FA
 - Licence rule for taking code in: MIT, ISC, BSD, Apache-2.0 and GPL-3.0 may come in with notices; EPL-2.0 (ELK.js), CC share-alike and non-commercial licences are refused; tldraw (own licence) and a ProseMirror/Tiptap swap are refused; model weights and voices are licensed per file. (was ANALYSIS.md:4420; topic: CLAUDE.md section 3 licence line / docs/THIRD_PARTY.md header)
 - Library verdicts: drop networkx, Whoosh, NLTK, textblob, snips-nlu, adapt-parser, hunspell, pyspellchecker, rapidfuzz, transformers.js, ruff-wasm, KaTeX; Pyodide, sql.js and eslint-linter stay optional downloads, never vendored; Harper's 16 MB stays lazy and off the boot gzip budget; model2vec potion is the torch-free embedding candidate, unmeasured against bge-small. (was ANALYSIS.md:4112; topic: ARCHITECTURE.md vendoring section or docs/THIRD_PARTY.md)
 - Algorithm verdicts: build bigram LLR collocations, pair-count co-occurrence, Naive Bayes (only if it beats TF-IDF on the filing eval), SimHash, K-means; skip BK-tree; drop t-SNE/UMAP/HMM/CRF/SVM. (was ANALYSIS.md:4096; topic: BACKLOG.md filing section)
-- Architecture review verdicts: keep FastAPI+SQLite in one process, the no-build frontend, imperative DOM helpers, the event log and job runtime as the spine (finish B2 before new background features); change to cascade layers, ES modules (rejected as of CLAUDE.md: 42 classic scripts stay), and move the 20 stable sweeps into CI. (was ANALYSIS.md:3676; topic: ARCHITECTURE.md decisions)
+- Architecture review verdicts: keep FastAPI+SQLite in one process, the no-build frontend, imperative DOM helpers, the event log and job runtime as the spine (finish B2 before new background features); change to cascade layers, ES modules (rejected as of CLAUDE.md: 44 classic scripts stay), and move the 20 stable sweeps into CI. (was ANALYSIS.md:3676; topic: ARCHITECTURE.md decisions)
 - Vendor shortlist ranked: Silero VAD via faster-whisper plus browser audio constraints and language/initial_prompt (built), then Piper, Kokoro-82M via kokoro-onnx (no code yet), perfect-freehand, model2vec potion; rbush, dagre, MiniSearch, chrono-node, GLiNER, lingua-py, DeepFilterNet left until a measurement asks. (was ANALYSIS.md:4488; topic: BACKLOG.md voice/whiteboard sections)
 - A tool argument is either intent (the model's) or a fact the app can compute (never asked of the model): reminder arithmetic, dates, offsets are computed by the harness. (was AGENT_SKILLS_REFORM.md:134; topic: ARCHITECTURE.md agent harness section)
 - Real-model reach for tests is two env vars, TESSELLATE_EVALS_URL and TESSELLATE_EVALS_MODEL, read at import by the eval module; no pytest option or conftest hook, so 'every eval skipped' is the default. (was AGENT_SKILLS_REFORM.md:143; topic: CLAUDE.md section 4 / WORKING.md evals)
@@ -1850,3 +1854,4 @@ ANALYSIS, AUDIT, MODERNISATION_AUDIT, REDESIGN, PLAN, AGENT_SKILLS_REFORM and FA
 - Tessellate's notification history lives in localStorage while reminders are rows, so a reminder notification's Done cannot complete the reminder (AUDIT A15/B13, MODERNISATION H2c); W7-3 is the fix. (was MODERNISATION_AUDIT.md:803; topic: WORLD_CLASS_PLAN.md reminders section)
 - OpenAPI/docs/redoc are disabled (docs_url, redoc_url, openapi_url None in create_app) so the route surface is not served; do not re-raise. (was MODERNISATION_AUDIT.md:611; topic: ARCHITECTURE.md security section)
 - Assets are content-hash stamped (`app.asset_hash`): a `?v=` URL is served `public, max-age=31536000, immutable`, an unstamped one `no-cache` with an ETag. (was MODERNISATION_AUDIT.md:536; topic: ARCHITECTURE.md static assets)
+- **No whole-notebook compression** (L-general-763, measured 2026-12-20 on a scratch notebook of 1,800 notes, 500 of them edited one to four times, 40 small pictures; folder 44.9 MB). SQLite is 28.6 MB of it, media 7.2 MB, the static gzip cache 3.3 MB, one backup 0.8 MB. By table (after a `VACUUM`, 27.2 MB): `audit_log` 45.6% (its payloads alone 8.5 MB: whole note bodies in `created.after`, `edited.before/after`, `revised.before`), `search_index_*` 24.1%, `entries` with indexes 16.1%, `entries_fts_*` 7.0%, `entry_revisions` 4.5%, the rest 2.7%. Running `events.compact` with every event 200 days old moved `audit_log` only from 12.4 to 11.3 MB, since each entity keeps its newest five events whole. Packed vectors are not in this split (no embedder in the scratch run). Text is far over the 30% line, but there is no cheap lever: SQLite has no page compression in the standard build; gzip of the whole file is 3.0x (26.1 to 8.6 MB) and is only possible for a backup copy, not the live file; zlib on `audit_log.payload` saves 4.3 of 8.5 MB (about 10% of the folder) and would turn the column into a blob that `json_extract`, `payload["private"]` and the compaction query (`core/events.py`, `repo/whiteboard.py`, `repo/audit.py`, `entry/manager_purge.py`) cannot read; `entry_revisions` is 4.5%, too small to matter. Decision: no compression. The lever that does pay is not storing a note body in the log twice over (L-general-1571). Reproduce: seed through `POST /entries` and `PUT /entries/{id}`, `VACUUM INTO` a copy, then `select name, sum(pgsize) from dbstat group by name`.

@@ -30,22 +30,15 @@
   color: var(--ink);
 }
 
-.reply-open-rows {
+/* Open chips (L-chat-677): one wrapping row of ghost chips under the answer, no head, no box, no label column. */
+.reply-panel.reply-open {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-.reply-open-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.reply-open-kind {
-  flex: 0 0 4.5rem;
-  font-size: var(--text-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .reply-open-button {
@@ -752,6 +745,8 @@ button.reply-by {
 :is(#raw-results, .records-cards) > li.record-card > .record-links-toggle {
   min-height: 0;
   margin-top: var(--space-1);
+  /* The box steps out by its own padding so the words sit on the card's text edge (L-chat-714, measured 7.4px in). */
+  margin-inline-start: calc(-1 * var(--space-2) - 1px); /* 1px: the button's border */
   padding: var(--space-1) var(--space-2);
   justify-content: flex-start;
   color: var(--muted);

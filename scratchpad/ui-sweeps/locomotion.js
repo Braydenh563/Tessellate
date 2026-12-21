@@ -7,7 +7,9 @@
 // largest frame-to-frame move while it could be seen, the largest change of
 // speed between frames (a velocity jump), and whether it ended where it was
 // sent. Env: KIND (atlas|me), VW, VH.
-// Exits 1 when a visible frame moves over 14px, or the speed changes by over
+// Exits 1 when a visible frame moves over 14px (a far move, a planned run, over 30px:
+// COMPANION_PATH_PEAK in companion-menu.js, "never a teleport": its fastest frame is
+// held to 30, the teleport line being 40; INBOX 1305), or the speed changes by over
 // 8px a frame in one frame, or a move does not end at its place.
 const { boot } = require('./lib.js');
 const VW = Number(process.env.VW || 1440);
@@ -31,11 +33,13 @@ const KIND = process.env.KIND || 'me';
       nameMarkBuddyMoveTo(buddy, { x: 200, y: y0, pose: 'stand', kind: 'bar' }, true);
       await new Promise((r) => setTimeout(r, 1200));
       const log = [];
-      const sample = () => {
+      //: `t` is the frame's own time (the rAF timestamp), not the time the callback ran: a callback a busy machine ran late
+      //: read the figure at the frame's place but stamped it later, and a 16 px frame came out at 38 to 50 (3 runs of 8).
+      const sample = (ts) => {
         const r = char.getBoundingClientRect();
         let op = 1;
         for (let el = char; el && el !== document.body; el = el.parentElement) op *= Number(getComputedStyle(el).opacity);
-        log.push({ t: performance.now(), x: r.left, y: r.top, nx: nmb.x, ny: nmb.y, op, how: buddy.classList.contains('nmb-poofing') ? 'poof' : buddy.classList.contains('nmb-walking') ? 'walk' : (nmb.hopAnim && nmb.hopAnim.playState === 'running') ? 'hop/float' : (nmb.anim && nmb.anim.playState === 'running') ? 'anim' : '' });
+        log.push({ t: typeof ts === 'number' ? ts : performance.now(), x: r.left, y: r.top, nx: nmb.x, ny: nmb.y, op, how: buddy.classList.contains('nmb-poofing') ? 'poof' : buddy.classList.contains('nmb-walking') ? 'walk' : (nmb.hopAnim && nmb.hopAnim.playState === 'running') ? 'hop/float' : (nmb.anim && nmb.anim.playState === 'running') ? 'anim' : '' });
       };
       let target;
       if (name === 'panel') {
@@ -60,7 +64,7 @@ const KIND = process.env.KIND || 'me';
       }
       const t0 = performance.now();
       await new Promise((resolve) => {
-        const tick = () => { sample(); if (performance.now() - t0 < 2200) requestAnimationFrame(tick); else resolve(); };
+        const tick = (ts) => { sample(ts); if (performance.now() - t0 < 2200) requestAnimationFrame(tick); else resolve(); };
         requestAnimationFrame(tick);
       });
       window.__box?.remove();
@@ -90,5 +94,5 @@ const KIND = process.env.KIND || 'me';
   }
   console.log(JSON.stringify({ kind: KIND, vw: VW, rows }));
   await browser.close();
-  process.exit(rows.some((r) => r.maxStepPx > 14 || r.maxSpeedChangePx > 8 || r.poofMaxFadePerFrame > 0.35 || r.endOff > 2) ? 1 : 0);
+  process.exit(rows.some((r) => r.maxStepPx > (r.name === 'far' ? 30 : 14) || r.maxSpeedChangePx > 8 || r.poofMaxFadePerFrame > 0.35 || r.endOff > 2) ? 1 : 0);
 })();

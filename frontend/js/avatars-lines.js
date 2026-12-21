@@ -17,11 +17,17 @@
     cute: ["Hi.", "Boop."], drunk: ["Heyyy.", "Who moved the floor."], greedy: ["Time is money.", "Stonks."],
   };
 
+  //: Lines any mood may say beside its own, about the work rather than the weather (L-chat-781): with them
+  //: every mood has ten or more to draw from, and a poke is not the same two for ever.
+  const NAME_MARK_COMMON = [
+    "Anything to jot down?", "Your notes are all here.", "Ask me where something went.", "A quick note keeps a thought.",
+    "Try searching for it.", "Tags find things later.", "Ctrl+K finds anything.", "Nothing is lost while it is written down.",
+  ];
   let lastNameMarkLine = "";
 
   function nameMarkLine(seed) {
     const reading = nameMood(seed);
-    const lines = NAME_MARK_LINES[reading.mood] || ["Hello.", "Need anything?", "Still here."];
+    const lines = [...(NAME_MARK_LINES[reading.mood] || ["Hello.", "Need anything?", "Still here."]), ...NAME_MARK_COMMON];
     //: Never the line just said: with two lines a mood, a plain random pick repeated one a poke in two (audit G8).
     const fresh = lines.filter((line) => line !== lastNameMarkLine);
     const pool = fresh.length ? fresh : lines;
@@ -52,8 +58,61 @@
     setTimeout(() => svg.classList.remove("nm-react"), 800);
   }
 
+  //: **The bubble never sits over text** (L-general-877): it opens above the face; when that lands on card text or a
+  //: control, it is tried below, then left, then right of the face, and the place with the fewest covered samples wins, a sample off screen counting as covered
+  //: (the first, on a tie). Samples are a 5 by 3 grid of the bubble's box; the topmost element at each (the bubble and
+  //: the figure ignore the pointer, so they are skipped) counts when it holds a text node of its own or is a control.
+  function nameMarkSayCovered(bubble) {
+    const box = bubble.getBoundingClientRect();
+    let hits = 0;
+    for (let i = 0; i < 5; i += 1) {
+      for (let j = 0; j < 3; j += 1) {
+        const x = box.left + (box.width * (i + 0.5)) / 5;
+        const y = box.top + (box.height * (j + 0.5)) / 3;
+        if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) {
+          hits += 1;
+          continue;
+        }
+        const hit = document.elementsFromPoint(x, y).find((el) => !el.closest("#nm-buddy, .nm-say"));
+        if (!hit) continue;
+        const own = [...hit.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        if (own || hit.matches("button, a, input, textarea, select, [role=button]")) hits += 1;
+      }
+    }
+    return hits;
+  }
+  function nameMarkSayPlace(bubble) {
+    let best = nameMarkSayCovered(bubble);
+    if (!best || bubble.closest(".nm-viewer-stage")) return;
+    let bestSide = "";
+    for (const side of ["below", "left", "right"]) {
+      bubble.dataset.side = side;
+      const hits = nameMarkSayCovered(bubble);
+      if (hits < best) {
+        best = hits;
+        bestSide = side;
+      }
+      if (!best) break;
+    }
+    if (bestSide) bubble.dataset.side = bestSide;
+    else delete bubble.dataset.side;
+  }
+
   //: A speech bubble beside a face, for a moment.
   function nameMarkSay(anchor, text, ms = 2600) {
+    //: In the enlarged view the card clips what leaves it (L-chat-1655: a bubble with a "Set a reminder" button ran
+    //: 35px past the card's right edge), so the bubble is kept inside the card, not just the window. It hangs from the
+    //: figure's corner (left auto), so it is moved by `translate`, which the card's rule leaves free; the last shift
+    //: is taken off before it is measured, so a second call re-fits rather than stacks.
+    const fitInCard = (bubble, card) => {
+      bubble.style.translate = "none";
+      const box = bubble.getBoundingClientRect();
+      const edge = card.getBoundingClientRect();
+      const gap = 8;
+      const over = Math.max(0, box.right - (edge.right - gap)) || -Math.max(0, edge.left + gap - box.left);
+      if (over) bubble.style.translate = `${-Math.ceil(over)}px 0`;
+      else bubble.style.removeProperty("translate");
+    };
     if (!anchor) return;
     anchor.querySelector(".nm-say")?.remove();
     const bubble = document.createElement("span");
@@ -67,9 +126,18 @@
     //: page's whole pending restyle to it (INBOX 1716: release 239ms, 106 of them layout).
     afterFrames(() => {
       if (!bubble.isConnected) return;
+      nameMarkSayPlace(bubble);
+      const card = bubble.closest(".nm-viewer-card");
+      if (card) {
+        fitInCard(bubble, card);
+        //: The figure's own fit runs over its first frames and moves the face under the bubble, so it is kept in
+        //: again once that has settled (measured: the corner moved 33px between the first frame and 500ms).
+        setTimeout(() => bubble.isConnected && fitInCard(bubble, card), 800);
+        return;
+      }
       const box = bubble.getBoundingClientRect();
       const shift = Math.max(0, box.right - (innerWidth - 8)) || -Math.max(0, 8 - box.left);
-      if (shift) bubble.style.left = `calc(50% - ${Math.ceil(shift)}px)`;
+      if (shift && !bubble.dataset.side) bubble.style.left = `calc(50% - ${Math.ceil(shift)}px)`;
     }, 1);
     setTimeout(() => bubble.remove(), ms);
   }

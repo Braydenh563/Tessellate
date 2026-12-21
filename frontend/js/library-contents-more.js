@@ -399,6 +399,8 @@ async function remindAbout({ title, entryId = null, documentId = null }) {
   });
   const text = answer && typeof answer.text === "string" ? answer.text.trim() : "";
   if (!text) return false;
+  //: Loaded here, not in the list's pack: the one library caller (boards carry the pack too).
+  await lazyScript("/js/shell-reminders-late.js");
   return addReminder(text, presetDate(answer.choice || "tomorrow"), entryId, { documentId }).catch((error) => {
     toast(error.message, true);
     return false;
@@ -453,16 +455,28 @@ function libraryWarmDocEngine() {
     //: The file-type table last: `loadDocuments` awaits it before the list, so a cold one was a serial fetch in the click.
     //: One idle slot per step (L-documents-239): the four steps ran as one 222ms slice at 4x, and a press after the Library tab queued behind it.
     const idle = (run) => new Promise((go) => (window.requestIdleCallback || setTimeout)(() => go(run())));
-    Promise.all(bytes.map((file) => fetch(file, { priority: "low" }).catch(() => 0))).then(() =>
-      setTimeout(async () => {
+    //: `settled` resolves when the last step has run, so a sweep that counts listeners can tell this one-time warm (about 600 listeners) from growth (leaks.js).
+    libraryWarmDocEngine.settled = Promise.all(bytes.map((file) => fetch(file, { priority: "low" }).catch(() => 0))).then(
+      () => new Promise((done) => setTimeout(async () => {
         await idle(() => ensureModule("library"));
-        if (!(await idle(() => window.warmDocumentEngine()))) return;
+        if (!(await idle(() => window.warmDocumentEngine()))) return done();
         if (await idle(() => window.loadCodeMirror())) {
           await idle(() => ensureDocEditor());
           await idle(() => loadDocTypeTable());
+          //: The surface laid out before the press (L-documents-302): `display: none` keeps no styles, so the first show styled the whole
+          //: Documents tab (30 to 60 ms of the click). Shown out of flow and invisible for one synchronous read, then hidden again: no frame sees it.
+          await idle(() => {
+            const tab = $("tab-documents");
+            if (!tab?.classList.contains("hidden") || libraryWarmDocEngine.laidOut) return;
+            libraryWarmDocEngine.laidOut = true;
+            tab.classList.replace("hidden", "doc-layout-warm");
+            tab.getBoundingClientRect();
+            tab.classList.replace("doc-layout-warm", "hidden");
+          });
         }
-      }, 1000)
-    );
+        done();
+      }, 1000))
+    ).catch(() => {});
 }
 if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4) {
   if ($("tab-library")?.classList.contains("hidden") === false) (window.requestIdleCallback || setTimeout)(libraryWarmDocEngine);

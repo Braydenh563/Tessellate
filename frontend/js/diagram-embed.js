@@ -304,7 +304,7 @@
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-label", title);
-    const dialog = el("div", "card modal-card space-dialog dgm-dialog");
+    const dialog = el("div", "card modal-card space-dialog dgm-dialog dialog-large");
     dialog.tabIndex = -1;
     const returnFocus = document.activeElement;
     const host = el("div", "dgm-host");
@@ -464,13 +464,15 @@
     const seg = el("div", "seg dgm-views");
     seg.setAttribute("role", "group");
     seg.setAttribute("aria-label", "Diagram view");
-    for (const [name, label] of [["canvas", "Picture"], ["blocks", "List"], ["source", "Source"]]) {
-      const b = smallButton(label, { canvas: "Picture first: the drawing is wide, with a narrow list of its blocks beside it", blocks: "List first: the blocks list is wide, with the drawing beside it", source: "The diagram as text, with its picture" }[name], () => {
+    for (const [name, label, icon] of [["canvas", "Picture", "image"], ["blocks", "List", "list-bullets"], ["source", "Source", "code"]]) {
+      //: An icon and the word; the word hides under 720px (CSS) and the name stays as the label (L-whiteboard-133).
+      const b = smallButton(`ph:${icon} ${label}`, { canvas: "Picture first: the drawing is wide, with a narrow list of its blocks beside it", blocks: "List first: the blocks list is wide, with the drawing beside it", source: "The diagram as text, with its picture" }[name], () => {
         //: A phone shows the picture alone, and its blocks are a sheet (the dock's list button): the List view opens that sheet, not a view that shows nothing new.
         const sheet = name === "blocks" && phone.matches ? pane?.root?.querySelector(".dgm-listbtn") : null;
         sheet ? sheet.click() : view(name);
       });
       b.dataset.view = name;
+      b.setAttribute("aria-label", label);
       seg.append(b);
     }
     let timer = 0;
@@ -551,7 +553,7 @@
     const go = smallButton("Done", "Keep the diagram", () => finish(true), false);
     go.classList.add("accent");
     //: The door's dialog also opens a diagram that exists (1679 slice 9): `existing.pick()` answers a row or nothing, `existing.open(row)` shows it.
-    const known = existing ? smallButton("ph:folder-open Open an existing diagram", "Leave this one and open a diagram you already made", async () => {
+    const known = existing ? smallButton("ph:folder-open Open…", "Open an existing diagram: leave this one and open a diagram you already made", async () => {
       const row = await existing.pick();
       //: Opening another diagram leaves this one, so it asks as Cancel does (a reviewer found it dropped edits silently).
       if (!row || closing || !(await mayDiscard())) return;
@@ -607,6 +609,7 @@
       "Press N to add a box, Tab on the last box to add one joined to it, Enter to name it.",
       "[ and ] fold the list and the picture, F6 leaves the blocks, Ctrl+Enter keeps the diagram and ? lists every key.",
       "On a sequence picture, double press a part to name it, drag a head to reorder and drag from one lifeline to another to add a message. The shelf in the picture's corner adds a block by a press or a drag onto the picture, joined from the box nearest the drop; on a touch screen hold a tile a moment, then drag.",
+      "Drag the window by its title bar to move it; the picture pans by dragging empty space or with the wheel, and Fit brings it back.",
       "Kind asks before it clears a diagram that has blocks.",
       "If the page closes with this window open, the next open offers your changes back.",
     ];
@@ -633,6 +636,30 @@
       titlebar = el("label", "dgm-titlebar");
       titlebar.append(el("span", "muted", "Title"), titleField);
     }
+    //: **The window moves by its whole head** (the owner, 1922 (k), "hard to move around the panel"; L-whiteboard-134): a press
+    //: on the head's empty space (not its buttons or field) drags the card by `translate`, kept inside the window. One drag
+    //: at a time, ended by release, cancel, lost capture or the head leaving; a phone's card is full, so it stays put.
+    head.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || phone.matches || event.target.closest("button, a, input, select, textarea, [role=button]") || dialog.dataset.moving) return;
+      const card = dialog.getBoundingClientRect();
+      const [x0, y0] = (dialog.style.translate || "0px 0px").split(" ").map(parseFloat);
+      const grab = { x: event.clientX, y: event.clientY };
+      const room = { l: -card.left + x0 + 40 - card.width, r: innerWidth - card.left + x0 - 40, t: -card.top + y0, b: innerHeight - card.top + y0 - 40 };
+      dialog.dataset.moving = "1";
+      head.setPointerCapture?.(event.pointerId);
+      const move = (e) => {
+        const dx = Math.min(room.r, Math.max(room.l, x0 + e.clientX - grab.x));
+        const dy = Math.min(room.b, Math.max(room.t, y0 + e.clientY - grab.y));
+        dialog.style.translate = `${dx}px ${dy}px`;
+      };
+      const end = () => {
+        delete dialog.dataset.moving;
+        head.removeEventListener("pointermove", move);
+        for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) head.removeEventListener(type, end);
+      };
+      head.addEventListener("pointermove", move);
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) head.addEventListener(type, end);
+    });
     dialog.append(head, ...(titlebar ? [titlebar] : []), viewbar, body, foot);
     document.addEventListener("keydown", onKey, true);
     wireBackdropClose(overlay, () => finish(false));

@@ -17,26 +17,24 @@ from collections.abc import Iterator
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
+from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, memory, question_noise, verdicts, why
 from tessellate.ai import cite_marks, composer_digest_sentences
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ONLINE_TOOLS
-from tessellate.api import chat_degrade, chat_recent
+from tessellate.api import chat_degrade, chat_pool_linked, chat_recent
 from tessellate.api.chat_agent import _starter_read
+from tessellate.api.chat_meta import lean_row
 from tessellate.api.chat_pool import _Found
 from tessellate.api.chat_turn_change import _asks_change
-from tessellate.api.chat_extra import _turn_label
-from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full
-from tessellate.api.chat_said import _app_answers, _asks_capability, _cited_titles, _first_cited_has_list, _in_notes
-from tessellate.core import deps, private_turn
+from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full, _meta_event
+from tessellate.api.chat_cited import _cited_titles, _first_cited_has_list
+from tessellate.api.chat_said import _app_answers, _asks_capability, _in_notes
+from tessellate.core import deps, private_turn, read_counts
 from tessellate.core.config import user_now
-from tessellate.core.logbuffer import safe_value
 from tessellate.entry import manager
-from tessellate.repo import chat_pool as chat_pool_repo
-from tessellate.repo import visible_notes
 from tessellate.search import chunks as search_chunks
 
 
@@ -67,22 +65,19 @@ def _log_question(session: Session, found: "_Found", question: str, surface: str
         #: again; the log line carries no words of it either.
         logging.getLogger("tessellate.chat").info("chat: %d note(s) via %s search (private)", len(found.entries), found.mode)
         return
-    # Every entry this question surfaced counts as "used": one UPDATE that names
-    # `updated_at`, which stops its `onupdate` moving the note's edit time. Reading a
-    # note is not editing it, and everything keyed on the newest edit (the abbreviation
-    # glossary: every note re-read per question, 40 to 130 ms) was dropped by the bump.
+    # Every entry this question surfaced counts as "used", written off the request
+    # (`core/read_counts.py`, L-general-676) by one UPDATE that names `updated_at`, which stops
+    # its `onupdate` moving the note's edit time. Reading a note is not editing it, and everything
+    # keyed on the newest edit (the abbreviation glossary: every note re-read per question,
+    # 40 to 130 ms) was dropped by the bump.
     used = list(dict.fromkeys(entry.id for entry in found.entries if getattr(entry, "id", None) is not None))
-    if used:
-        chat_pool_repo.count_reads(session, used)
+    read_counts.bump(used)
     manager.log_action(session, "queried", surface, detail=question)
     session.commit()
+    #: The question is the person's own words, sealed in the log row; the
+    #: terminal and the in-app viewer cannot be sealed, so they get its length (L-general-637).
     logging.getLogger("tessellate.chat").info(
-        "chat: %d note(s) via %s search for %r",
-        len(found.entries),
-        found.mode,
-        # The question is the user's own text, and it reaches the terminal as
-        # well as the in-app viewer, a bare %r of it can forge a log line.
-        safe_value(question, 80),
+        "chat: %d note(s) via %s search for a question of %d characters", len(found.entries), found.mode, len(question)
     )
 
 
@@ -249,6 +244,10 @@ def _meaning_loading() -> bool:
 
 
 def _notes_messages(req: _StreamRequest, prepared: dict) -> list:
+    return memory.with_recalled(_notes_prompt(req, prepared), prepared.get("recalled", ""))
+
+
+def _notes_prompt(req: _StreamRequest, prepared: dict) -> list:
     return librarian.build_messages(
         f"{_in_full(req)}\n\n{req.image_context}" if req.image_context else _in_full(req),
         prepared.get("model_notes", prepared["notes"]),
@@ -381,69 +380,6 @@ def _may_digest(prepared: dict, question: str) -> bool:
     return not str(prepared.get("search_mode") or "").endswith("recent") or composer_lists.computed_kind(question) is not None or composer_digest_sentences.shows_the_lot(question)
 
 
-def _cited_scope(req: _StreamRequest, follow) -> list[int]:  # noqa: ANN001
-    """The note the last answer led with, when this question only leans on it
-    ("when is it", "how much does it cost", "what time", "what did we decide
-    about it": audit 1030 Z53). It is read like an open note: the follow-on
-    keeps its subject, and the slot runs on that note rather than on
-    whichever note best matches the bare words."""
-    if follow is not None and follow.note_ids and not req.body.note_ids:
-        return _framed_scope(req, follow)
-    objects = ((req.history or [{}])[-1].get("objects") or []) if req.history else []
-    if not objects or req.body.note_ids or (follow is not None and follow.kind != "pronoun") or not composer_dialogue.refers_back(req.question):
-        return []
-    label = str(objects[0]).strip().lower()
-    rows = visible_notes.holding(req.session, label, limit=25)
-    return [row.id for row in rows if _turn_label(row.content).lower() == label][:1]
-
-
-def _framed_scope(req: _StreamRequest, follow) -> list[int]:  # noqa: ANN001
-    """The notes the last answer's frame binds this turn to (fable-composer-1110 F1). The ids are
-    client input, so each is read again: a deleted or private note is never reached through them.
-    Not bound, and searched instead, when the turn's own words are held by another note and not by
-    this one ("what is the standard deviation" after the Harbor answer), or the thing it names is
-    another note's title ("did I finish it" when the answer before cited the wrong note)."""
-    rows = visible_notes.by_ids(req.session, follow.note_ids)
-    ids = [row.id for row in rows]
-    bound = " ".join(row.content or "" for row in rows).lower()
-    if _said_plainly_instead(req, follow, bound):
-        return []
-    asked = composer_dialogue.subject_terms(req.question) if follow.kind == "bound" else []
-    own = _own_words(asked, bound)
-    if follow.kind == "bound" and not own and not _slot_cue(req.question):
-        follow.question = req.question  # "how many sets": the note holds the words, so they are asked as typed
-    if not ids or any(_visible_elsewhere(req.session, t, ids) for t in own) or any(_visible_elsewhere(req.session, t, ids, titled=True) for t in [*asked, *composer_dialogue.subject_terms(follow.question)]):
-        follow.question = req.question if follow.kind == "bound" else follow.question  # let go: the turn's own words, searched
-        return []
-    return ids
-
-
-def _said_plainly_instead(req: _StreamRequest, follow, bound: str) -> bool:  # noqa: ANN001
-    """"who am I going with" after an answer binds to that note; when it has no such line the question is the trip note's (F13 a)."""
-    plain = composer_dialogue.said_plainly(req.question)
-    if follow.kind != "bound" or plain is None or not plain.question.endswith("travelling with") or "going with" in bound:
-        return False
-    follow.question, follow.kind, follow.note_ids = plain.question, "subject", ()
-    return True
-
-
-def _own_words(asked: list[str], bound: str) -> list[str]:
-    """The question's words the bound notes do not hold; a cue ("fast") is never one."""
-    return [t for t in asked if t.lower() not in bound and t.lower() not in composer_slots.SLOT_CUES]
-
-
-def _slot_cue(question: str) -> bool:
-    """"how fast", "how long": a cue to read on the note before, not words to find in another note;
-    the rewritten question ("how long about banana bread?") is kept, not the bare typed one."""
-    return bool(composer_slots.SLOT_CUES.intersection(question.lower().replace("?", " ").split()))
-
-
-def _visible_elsewhere(session, term: str, ids: list[int], *, titled: bool = False) -> bool:  # noqa: ANN001
-    """Whether a visible note outside `ids` holds `term`, or with `titled`, is titled `term` ("Mia")."""
-    rows = visible_notes.holding(session, term, limit=25 if titled else 1, besides=ids)
-    return any(_turn_label(row.content).lower() == term.lower() for row in rows) if titled else bool(rows)
-
-
 def _composed_support(result: dict) -> dict:
     """The support of an answer no model wrote (`grounding.composed_support`)."""
     return composed_support(result["support"], result.get("grounding") or [])
@@ -471,13 +407,6 @@ def _with_frame(result: dict, follow, req: _StreamRequest, current: list, today)
 
 def _frame_events(result: dict) -> list[dict]:
     return [{"type": "frame", "frame": result["frame"]}] if result.get("frame") else []
-
-
-def _searched_question(req: _StreamRequest, follow) -> str:
-    """A correction ("no, the gym one") searches the question it corrects with the note it names (decision 35);
-    "why" or "what else" to a model searches its follow-on, though the model reads the question (L-chat-637)."""
-    follow = follow or (composer_dialogue.follow_on(req.question, req.history) if req.history and req.ollama.is_running() else None)
-    return req.question if follow is None else f"{follow.question} {follow.prefer}" if follow.prefer else follow.question
 
 
 def _checks_grounding(prepared: dict, agentic: bool, composing: bool, conversational: bool) -> bool:
@@ -569,9 +498,12 @@ def _uncut(title: str) -> str:
 def _find_act_facts(req: _StreamRequest, prepared: dict, planned) -> list[dict]:
     """A find said as an act ("find my gym notes", L-chat-239): its rows are facts the model words under
     the figure check, as a list is; no model, or the Ask box, keeps the act's own path."""
-    from tessellate.ai import acts
+    from tessellate.ai import act_registry, acts
 
     if prepared["intent"] != intent.ACT or req.body.notes_only:
+        return []
+    #: "show me where the graph view is on screen" names a tool, not a find of saved views (L-chat-990).
+    if act_registry.cued_tool(req.question or "") == "find_on_screen":
         return []
     parsed = acts.parse(req.question, user_now(deps.get_config()), req.history)
     return list(planned(req, parsed)) if parsed and parsed["intent"] == "find" else []
@@ -684,6 +616,21 @@ def _scrubbed_answer(payload: dict, marks, scrubber) -> dict:  # noqa: ANN001
     return {**kept, "delta": marks.feed(scrubber.feed(payload.get("delta") or ""))}
 
 
+def _linked_records(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
+    """Matching records lists the notes a composed answer links in its words (L-chat-962): a date or command
+    reader names its notes and carries no grounding row, so the column read "No matching records" beside
+    an answer that named four. A second meta with every row, after the ones the search found."""
+    if prepared.get("quiz_turn") or not (t.composing or t.composed or prepared["stats"] is not None):
+        return  # a quiz names its own sources (L-chat-690)
+    #: A tool read lists no search hits (`_meta_event`): only the notes its words link are its records.
+    shown = [] if prepared.get("tool_read") else prepared["raw_results"]
+    more = chat_pool_linked.linked_rows(req.session, t.answer_text, {row.id for row in shown if getattr(row, "kind", None) is None})
+    if more:
+        rows = [*shown, *more]
+        prepared.update(search_mode=prepared["search_mode"] if shown else "named")
+        yield _event({**_meta_event(req, prepared, t), "raw_results": [lean_row(r.model_dump(mode="json")) for r in rows]})
+
+
 def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iterator[str]:  # noqa: ANN001
     live_grounder = _live_grounder(req, prepared, t)
     #: The fence markers a small model echoes back are taken out of the answer
@@ -694,8 +641,10 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
     #: A composed turn ends with Next chips (INBOX 1729 a).
     closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history, own=lambda: chat_recent.own_asks(req.session))
     try:
+        framed = False
         for payload in events:
             kind = payload.get("type")
+            framed = framed or kind == "frame"
             payload = closing.see(payload, t.answer_text)
             _note_kind(t, kind, payload)
             if kind == "answer":
@@ -709,7 +658,11 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
             if live_rows:
                 yield _event({"type": "grounding_live", "sentences": list(live_grounder.rows)})
         yield from _flush_held(marks, scrubber, t)
+        yield from _linked_records(req, prepared, t)
         yield from map(_event, closing.finish(t.answer_text))
+        #: A model's answer read from the framed note keeps that frame, so the next "it" is the same subject (L-chat-961).
+        if prepared.get("kept_frame") and not framed:
+            yield _event({"type": "frame", "frame": prepared["kept_frame"]})
     except Exception as exc:  # noqa: BLE001  # a failure partway through rather
         # than before the first event (a later skill step, say): say what
         # happened instead of the stream just stopping.
@@ -767,6 +720,7 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
         context=will_answer and ollama_running and _asks_capability(req, prepared),
         loading=bool(prepared.get("meaning_loading")),
         read_by=str(prepared.get("read_by") or ""),
+        told_none=bool(prepared.get("raw_results")) and not prepared.get("notes"),
         marks=marks,
         web_failed=web_failed,
     )

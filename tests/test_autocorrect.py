@@ -251,3 +251,17 @@ def test_the_document_editor_shows_the_same_underline_and_menu():
     # A word put back in the menu is not corrected again in the document.
     assert "autocorrectRefused" in fn
     assert "autocorrectShow(box, start," in fn
+
+
+def test_a_document_correction_is_put_back_by_backspace_and_learnt_by_undo_l242():
+    """L-documents-242 (measured in the app: "I teh " corrected to "I the ", Backspace gives "I teh ", the word is
+    then left alone; Ctrl+Z also stops it for the session; a per-document switch keeps one document as typed)."""
+    from pathlib import Path
+
+    ac = Path("frontend/js/autocorrect.js").read_text(encoding="utf-8")
+    native = ac.split("if (entry.native) {", 1)[1].split("setTimeout(() => autocorrectMoved", 1)[0]
+    assert 'event.key === "Backspace"' in native and "autocorrectUndo(entry)" in native
+    assert "autocorrectRefused.add(entry.typed.toLowerCase())" in native
+    prose = Path("frontend/js/documents-prose-check.js").read_text(encoding="utf-8")
+    assert '$("doc-autocorrect-here")?.checked !== false' in prose
+    assert 'document.addEventListener("doc-shown", docAutocorrectHere)' in prose

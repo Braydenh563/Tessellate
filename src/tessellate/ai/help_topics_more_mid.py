@@ -136,7 +136,7 @@ MID_TOPICS.extend(
                 "Timeline): the picture or a kind icon, its name, kind, size and "
                 "date. Click the card to open it; its ... menu has Open, Download, "
                 "Rename, Describe with AI, Edit description, Annotate a copy, Copy "
-                "as a link and Remove. Removing a file can be undone, and the "
+                "as a link, Save as a document and Remove. Removing a file can be undone, and the "
                 "upload is only deleted once nothing else uses it."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
@@ -162,7 +162,7 @@ MID_TOPICS.extend(
             "keywords": (
                 "search chats", "search my chats", "find a chat", "find an old chat", "old chats",
                 "saved chats", "chat list", "chats list", "chat sidebar", "sort chats", "pin a chat",
-                "group chats", "group my chats", "tidy my chats",
+                "group chats", "group my chats", "tidy my chats", "fork tree", "forks of a chat", "branch icon",
             ),
             "body": (
                 "The Chats list beside the chat shows your latest saved chats. "
@@ -173,12 +173,14 @@ MID_TOPICS.extend(
                 "button makes one, drag a chat onto another chat to group the two in a new folder "
                 "(its name is ready to type) or onto a folder to file it, and a folder's menu renames it or "
                 "deletes it, asking whether its chats stay or go with it, with Undo. Each chat's menu "
-                "renames, pins, files it in a folder (Move to folder: pick one, New folder or Manage folders), archives or deletes it. In "
+                "renames, pins, files it in a folder (Move to folder: pick one, New folder or Manage folders), archives or deletes it. "
+                "A fork, or a chat with forks, wears a branch mark: press it, or Forks of this chat in the chat's ⋯ menu, for the tree of "
+                "every copy, each with the turn it was forked after; press one to open it. In "
                 "Chat, say sort my chats by name, group my chats by "
                 "week, rename the chat about Paris to Trip plans, pin the chat "
                 "about Paris or move the chat about Paris to the folder Trips; "
                 "each waits for Confirm and has Undo. All in Library opens every chat. "
-                "The agent can also list chats sorted or grouped, or run the Tidy my chats skill."
+                "The agent can also list chats sorted or grouped, or run the Pin the chats I return to skill."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -208,20 +210,20 @@ MID_TOPICS.extend(
                 "notebook card", "attachment card in chat", "preview an attachment", "chat attachment",
             ),
             "body": (
-                "What you attach to a chat message from the notebook (a note, a "
-                "document, a mind map or a library file) is one card: a glyph for "
-                "what it is, its name in words, and one line under it (a note's "
-                "age, or its next words once sent). In the box it is a small pill, the glyph, the name, "
-                "its kind in brackets and an x to take it off (hover it for the full "
-                "name); a passage you asked about and a web page you cited are the same "
-                "pill. Once sent, the cards sit above your message, on its side, "
-                "and a reopened chat draws the same. Press a card, or Tab to it and "
-                "press Enter, for a preview with an Open button (Open note, Open "
-                "document, Open mind map, Open file); Escape closes the preview and "
-                "returns to the card. The Attach panel's Files tab lists both files "
-                "you uploaded in the Library and files attached to notes, and "
-                "anything you drag in from the tray is already ticked there; "
-                "untick a row to take it off."
+                "What you attach to a chat message from the notebook (a note, a document, a mind "
+                "map or a library file) is one card: a glyph for what it is, its name in words, and"
+                " one line under it (a note's age, or its next words once sent). In the box it is a"
+                " small pill, the glyph, the name, its kind in brackets and an x to take it off "
+                "(hover it for the full name); a passage you asked about and a web page you cited "
+                "are the same pill. Once sent, the cards sit above your message, on its side, and a"
+                " reopened chat draws the same. Press a card, or Tab to it and press Enter, for a "
+                "preview with an Open button (Open note, Open document, Open mind map, Open file); "
+                "Escape closes the preview and returns to the card. The Attach panel's Files tab "
+                "lists both files you uploaded in the Library and files attached to notes, and "
+                "anything you drag in from the tray is already ticked there; untick a row to take "
+                "it off. A picture pasted or dropped into the box stays private to that chat (not "
+                "in the Library, not searched, not read for text; the model still sees it); Add to "
+                "library under it files it, with Undo."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -246,15 +248,16 @@ MID_TOPICS.extend(
                 "95%, a pick your other notes disagree with is lowered, and so is "
                 "a pick for a category with few notes. A filing under 50% shows "
                 "check this, and the line under the note box offers the other "
-                "categories as one-tap buttons; a note you filed yourself shows "
+                "categories as one-tap buttons; a note its words filed is read again when you edit it, and shows check this instead of moving if the words now point elsewhere; a note you filed yourself shows "
                 "Filed by you and no percentage. With no AI model running, a "
                 "note is filed by your other notes and a built-in topic list, "
-                "only into a category you have, not by a stray word, and says "
+                "only into a category you have, never on a shared everyday word "
+                "alone such as ask or booked (it needs a telling word or a topic), and says "
                 "why (It mentions squat (Fitness), like the 9 notes in Gym). Unsure, "
                 "it stays in Uncategorised with the closest two or three, and New: "
                 "Fitness when none fits. Health, money and family notes wait unless File "
                 "health, money and family notes by their words too is on in "
-                "Settings, Background tasks. While a "
+                "Settings, Background tasks. File two by hand into one category and the saved line offers that as a rule (Stop is under the switch). While a "
                 "note shows Filing, its chip offers File by meaning now, Leave it "
                 "where it is and File it myself, and Stop in Settings, Background "
                 "tasks files every waiting note by meaning. A note you file "
@@ -439,7 +442,7 @@ MID_TOPICS.extend(
                 "count after a name shows its notes. A category chip on a note opens "
                 "Show notes in the category, Move to another category and Manage "
                 "categories; dragging a note's category label onto another "
-                "category moves it too."
+                "category moves it too. Moving a note Atlas filed teaches it (Learned: X goes to Y); Undo takes it back."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -483,7 +486,7 @@ MID_TOPICS.extend(
                 "(\"note 2\" before \"note 10\"), Most used or Forgotten first; "
                 "the choice is remembered. A note's menu has Copy wiki link to "
                 "paste a [[link]] to it into another note, and Copy app link for "
-                "an address that opens it in the app. To edit a note, press the pencil on its row (or F2 on a focused note), change it in place, then Save. Editing a note has the title, "
+                "an address that opens it in the app. To edit a note, press the pencil on its row (or F2 on a focused note; on a phone, its menu, Manage, Edit), change it in place, then Save. Editing a note has the title, "
                 "a line of properties and the text in one box: the category is its "
                 "chip with a menu, tags are chips after it (Add tag: Enter or a "
                 "comma adds one, pressing one removes it), and the formatting "
@@ -734,25 +737,15 @@ MID_TOPICS.extend(
                 "tell me more", "what about", "the second one", "two meanings", "open chip",
             ),
             "body": (
-                "Under a finished answer, Chat and Ask both offer Next "
-                "questions. A question sent from one of them shows a "
-                "Follow-up of line above it: each earlier question in the "
-                "chain, as a link. In Chat a link scrolls to that question and "
-                "lights it; in Ask, which shows one answer at a time, it opens "
-                "that earlier answer under the line, and a second press folds "
-                "it. The line is saved with the chat, so it is there when the "
-                "chat is reopened. A question you type yourself starts a new "
-                "chain. A short follow-up you type (what about running?, and "
-                "Oppenheimer?, the second one) is answered like a first "
-                "question; no, the data structures one stays chosen for the "
-                "next shorter; and tell me more, once everything is said, "
-                "says that is all your notes hold. When one word means two "
-                "things in your notes (python the code, python the snake), "
-                "the answer takes the newer and offers one chip for the other. A "
-                "question the answer itself suggests (ask me \"...\", Try \"...\") joins them, and its quoted words in "
-                "the answer are a button that asks it too. After a hello or what can you do?, the chips ask about your "
-                "own most used categories and tags. A chip that reads Open “title” opens that note or document at once, with or "
-                "without a model, and so does typing it."
+                "Under a finished answer, Chat and Ask both offer Next questions. A question sent from one of them shows a Follow-up of line above it: each earlier question in the chain, as a link. In "
+                "Chat a link scrolls to that question and lights it; in Ask, which shows one answer at a time, it opens that earlier answer under the line, and a second press folds it. The line is saved "
+                "with the chat, so it is there when the chat is reopened. A question you type yourself starts a new chain. A short follow-up you type (what about running?, and Oppenheimer?, the second "
+                "one) is answered like a first question; no, the data structures one stays chosen for the next shorter; and tell me more, once everything is said, says that is all your notes hold. When "
+                "one word means two things in your notes (python the code, python the snake), the answer takes the newer and offers one chip for the other. A question the answer itself suggests (ask me "
+                '"...", Try "...") joins them, and its quoted words in the answer are a button that asks it too. After a hello or what can you do?, the chips ask about your own most used categories and '
+                "tags. A chip that reads Open “title” opens that note or document at once, with or without a model, and so does typing it. With a note open, a hello, what is next, or an answer drawn on "
+                "it ends with an offer to pick it up, and its chips Open it, Go through it and Not now do each; a yes does the same as Go through it. That is a walk through the note's open checklist "
+                "items, one at a time, each with Done, Skip and Edit; Done and Edit change the note with Undo."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -970,7 +963,7 @@ MID_TOPICS.extend(
                 "EmbeddingGemma, asks you to accept them first. Installed models shows the models you have "
                 "as the same cards, with their size on this computer and what "
                 "each is in use for; a card's menu puts it to use, copies its "
-                "name or removes it (not while it is in use)."
+                "name or removes it (not while it is in use); one that changed since you downloaded it says so."
             ),
             "badge": {"label": "Models", "section": "models"},
         },
@@ -1170,7 +1163,7 @@ MID_TOPICS.extend(
                 "text size for some words", "different font for some words", "colour some words", "highlight colour on a board",
             ),
             "body": (
-                "A sticky (N, or the note "
+                "A note from your notebook is a card, not a sticky: its note button, or right-click, Open the note, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
                 "on the tool dock) is paper: its colour, a lift, and a folded "
                 "corner. A text box (T) is words on the board, with no fill and a "
                 "faint dashed edge. Select a sticky and its bar starts with a Paper "
@@ -1284,7 +1277,7 @@ MID_TOPICS.extend(
                 "first row the columns; a CSV's panel has Query as SQL, which opens a SQL "
                 "document selecting its first 50 rows); Python runs "
                 "once Python is installed in Settings, Packages (until then Run is "
-                "greyed and the line beside it goes there), and input() reads its "
+                "greyed and the line beside it goes there), and input() (prompt() in JS) reads its "
                 "lines from the panel's Input box. HTML, CSS (over a sample page), "
                 "SVG and a p5.js sketch (New from a template, p5.js sketch) show as "
                 "a page, and a CSV or TSV as a read-only table (Run, the first 500 rows); Grid edits a CSV or TSV as cells (see the CSV grid topic; Add and Delete row and column; Ctrl+Z undoes); Live in the panel refreshes it as you type (the panel's buttons are icons: point at one for its name). A file of "

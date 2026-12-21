@@ -16,10 +16,12 @@ from tessellate.core.database import (
     Entity,
     EntityMention,
     Entry,
+    EntryBookmark,
     NoteType,
     WhiteboardObject,
 )
 from tessellate.entry import manager
+from tessellate.entry import private_board
 from tessellate.repo import properties as properties_repo
 
 
@@ -147,14 +149,14 @@ GRAPH_COLUMNS = (
     Entry.parent_id,
     Entry.is_board,
     Entry.is_private,
-    Entry.board_settings,
+    private_board.SETTINGS_COLUMN,
     Entry.source_path,
 )
 
 _FINGERPRINT_COLUMNS = (
     Entry.id, Entry.updated_at, Entry.access_count, Entry.pinned, Entry.graph_pin_x,
     Entry.graph_pin_y, Entry.category_id, Entry.tags, Entry.is_private, Entry.workspace_id,
-    Entry.parent_id, Entry.is_board, Entry.board_settings, Entry.source_path, Entry.created_at,
+    Entry.parent_id, Entry.is_board, private_board.SETTINGS_COLUMN, Entry.source_path, Entry.created_at,
 )
 
 
@@ -229,6 +231,15 @@ def attachments_on(session: Session, node_ids, limit: int) -> list[Attachment]:
 def attached_note_ids(session: Session) -> set[int]:
     """Notes that carry at least one file."""
     return set(session.scalars(select(Attachment.entry_id).distinct()))
+
+
+def referenced_note_ids(session: Session) -> set[int]:
+    """Notes with at least one saved link attached (their References)."""
+    return set(session.scalars(select(EntryBookmark.entry_id).distinct()))
+
+
+def fingerprint_references(session: Session):
+    return session.execute(select(EntryBookmark.entry_id).distinct().order_by(EntryBookmark.entry_id))
 
 
 def fingerprint_notes(session: Session):

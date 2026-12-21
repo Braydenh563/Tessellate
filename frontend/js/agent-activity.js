@@ -133,6 +133,7 @@
     run.metaEl.classList.toggle("agent-run-count", Boolean(run.stepCount));
     setLabel(run.stateEl, runStateLabel(run.state));
     run.stateEl.className = `agent-run-state plan-step-${run.state}`;
+    ActivityKit.paintRunExtras?.(run); // the kebab and the facts block, once the activity bundle is in (activity-runs.js)
     // A fraction, or nothing at all, the same rule the Tasks panel follows for
     // exactly the same reason (`renderTasks`): a bar that guesses is worse than
     // one that admits it cannot say.
@@ -154,10 +155,15 @@
     run.el.classList.toggle("is-running", run.state === "running");
   }
 
+  //: What the lazy activity files add on (activity-runs.js: removing runs, the kebab, the filter), one name in the shared scope.
+  //: `statusItem` is the one thing they need from in here.
+  const ActivityKit = { statusItem: renderActivityStatusItem };
+
   //: A run row. Built once and updated in place, re-rendering the list on every
   //: event would slam shut any `<details>` the reader had just opened, which is
   //: the one thing this panel exists to let them do.
-  function addAgentRun({ kind, name, icon = "", steps = [], detail = "" }) {
+  //: `origin` says who started it (a chat turn, a skill, the app) and `stop` ends it, when it can be ended (activity-runs.js).
+  function addAgentRun({ kind, name, icon = "", steps = [], detail = "", origin = "", stop = null }) {
     //: A desktop shell running a cached `index.html` against a fresh `app.js`
     //: is a thing that has actually happened here (CLAUDE.md, the static-cache
     //: header bug), and the failure mode must be "no run list", not a TypeError
@@ -171,6 +177,10 @@
       icon,
       detail,
       state: "running",
+      origin,
+      stop,
+      startedAt: Date.now(),
+      endedAt: null,
       steps: [],
       stepCount: steps.length,
       currentIndex: null,
@@ -214,19 +224,8 @@
     run.body.className = "agent-run-body";
     el.append(summary, run.body);
     run.el = el;
-    //: **A run with no steps must not offer a fold.** Reported twice (INBOX 69,
-    //: "a 'Starting SearXNG' row with a caret that does nothing"; and again on
-    //: 2026-09-09 against "Loading the embedding model"). Both are background
-    //: jobs, which is exactly the case that declares no steps: the `<details>`
-    //: still drew the marker and still toggled, onto an empty body. The step
-    //: rows have had this rule since Phase C (`:not(.has-tools)`), the run row
-    //: never got it. `has-steps` is set by `agentRunAddStep`; the guard below
-    //: is the half the CSS cannot do, since a hidden marker is still a summary
-    //: and a click on it still toggles.
-    summary.addEventListener("click", (event) => {
-      if (!el.classList.contains("has-steps")) event.preventDefault();
-    });
-
+    //: **Every run opens**, with or without steps: its facts block (activity-runs.js) is the body, so a background job
+    //: with no steps has something to show (L-chat-860; INBOX 69 had the empty fold the other way round).
     for (const [index, text] of steps.entries()) agentRunAddStep(run, index, text);
 
     agentMonitorRuns.appendChild(el);
@@ -264,7 +263,6 @@
     el.append(summary, step.tools);
     step.el = el;
     run.body.appendChild(el);
-    run.el.classList.add("has-steps");
     run.steps.push(step);
     agentRunPaintStep(run, step);
     return step;
@@ -281,6 +279,7 @@
   function endAgentRun(run, { state = "done", detail = "" } = {}) {
     if (!run || run.state !== "running") return;
     run.state = state;
+    run.endedAt = Date.now();
     if (detail) run.detail = detail;
     run.currentStep = null;
     // Anything still marked running when the run ended did not finish. Saying so
@@ -483,20 +482,10 @@
       setAgentMonitorLogVisible(agentMonitorLogs.classList.contains("hidden"));
     });
     $("agent-monitor-clear").addEventListener("click", () => {
-      const kept = [];
-      for (const run of agentRuns) {
-        if (run.state === "running") kept.push(run);
-        else run.el.remove();
-      }
-      agentRuns.length = 0;
-      agentRuns.push(...kept);
       agentMonitorLogs.textContent = "";
-      $("activity-count-runs").textContent = String(agentRuns.length);
-      $("agent-monitor-empty").classList.toggle(
-        "hidden",
-        agentRuns.length > 0 || !agentMonitorLogs.classList.contains("hidden"),
-      );
-      renderActivityStatusItem();
+      //: Once the activity bundle is in (opening this panel brings it), the clearing is at once.
+      if (ActivityKit.clearFinished) ActivityKit.clearFinished();
+      else ensureModule("activity").then(() => ActivityKit.clearFinished());
     });
     $("agent-monitor-close").addEventListener("click", () => {
       agentMonitorDismissedAt = Date.now();
@@ -600,5 +589,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, streamAgentLogs });
+  Object.assign(window, { ActivityKit, agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, streamAgentLogs });
 })();

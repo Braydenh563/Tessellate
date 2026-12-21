@@ -31,6 +31,16 @@ def test_the_hover_painter_uses_the_rim_at_both_ends():
     start = GRAPH.index("function gcDrawEdgeHover(")
     body = GRAPH[start : GRAPH.index("\n}\n", start)]
     # The trim is handed to the shared edge path, which applies it to both ends toward the curve's control point.
-    assert "gcEdgePath(ctx, a, b, curved && !s.tree, null, (node, toward) => gcDrawEdgeHover.rim(node, toward, k, s.dotScale))" in body
+    assert "gcEdgePath(ctx, a, b, curved, edge._side, (node, toward) => gcDrawEdgeHover.rim(node, toward, k, s.dotScale))" in body
     assert "const from = trim ? trim(a, bow || b) : a;" in GRAPH and "const to = trim ? trim(b, bow || a) : b;" in GRAPH
     assert "ctx.moveTo(a.x, a.y)" not in body
+
+
+def test_the_hovered_link_keeps_the_curve_of_the_line_it_lights():
+    """Owner, 2026-12-21: on the map of meaning, hovering a curved link drew a
+    straight one over it. The lit line takes the frame's own curve switch and
+    the link's bow side, as `gcDrawFrame` does, with no extra map exception."""
+    start = GRAPH.index("function gcDrawEdgeHover(")
+    body = GRAPH[start : GRAPH.index("\n}\n", start)]
+    assert "curved && !s.tree" not in body
+    assert "gcEdgePath(bucket.path, a, b, curvedLinks, edge._side," in GRAPH

@@ -127,7 +127,9 @@ async function expandNoteIntoDocument(entry) {
 // every match, takes regular expressions and replaces as one undo step.
 function docOpenReplace() {
   toggleDocFindBar(true);
-  docCmView?.dom.querySelector(".cm-search input[name=replace]")?.focus();
+  //: The Replace row opens under Find (the chevron's state); the caret goes to Find, since the term comes first (L-documents-277).
+  docCmView?.dom.querySelector(".cm-search")?.docFindReplace?.(true);
+  docCmView?.dom.querySelector(".cm-search input[name=search]")?.focus();
   return true;
 }
 

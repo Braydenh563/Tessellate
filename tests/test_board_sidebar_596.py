@@ -44,7 +44,7 @@ def test_the_library_menu_hangs_from_its_button_right_edge():
 def test_a_side_dock_moves_the_sidebar_beside_it_not_under_it():
     wb = frontend_text("whiteboard.js")
     assert 'viewHost?.setAttribute("data-wb-dock", dock)' in wb
-    css = (FRONTEND / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    css = "".join((FRONTEND / "css" / n).read_text(encoding="utf-8") for n in ("07-whiteboard-misc.css", "board-lazy.css"))
     rule = css[css.index('[data-wb-dock="side"] .wb-sidebar {') :]
     rule = rule[: rule.index("}")]
     # Beside the column, and its height no longer the column's.
@@ -86,7 +86,7 @@ def test_the_side_column_is_one_width_and_one_grid_and_a_phone_has_no_side():
     no icon lined up; at 390 the open sidebar's sheet covered the collapsed
     picker (7,554px²). Now the column is `--wb-w-tools` on both, every row
     four cells, and below 600 a side dock is the bottom strip."""
-    css = (FRONTEND / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    css = "".join((FRONTEND / "css" / n).read_text(encoding="utf-8") for n in ("07-whiteboard-misc.css", "board-lazy.css"))
     col = css[css.index('.whiteboard-floating-panel.bottom-center[data-dock="side"] {\n  width: var(--wb-w-tools);') :]
     grid = col[col.index('[data-dock="side"] .wb-tool-section-row {') :]
     grid = grid[: grid.index("}")]

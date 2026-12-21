@@ -290,9 +290,13 @@
       const used = (c) => paletteUsage.get(paletteFeature(c)) || 0;
       const recent = paletteRecentRows(base);
       const seen = new Set(recent.map((c) => paletteFeature(c)));
-      const rest = base.filter((c) => !seen.has(paletteFeature(c)));
+      //: Places before tools, and not the tab you are already on (L-ui-modernisation-496): Go to Dashboard is no
+      //: answer on the Dashboard, and Copy diagnostics is not what a first press looks for.
+      const here = prefs.get("activeTab", "") || "";
+      const rest = base.filter((c) => !seen.has(paletteFeature(c)) && !(c.tab && c.tab === here && /^go to /.test(paletteName(c))));
       const groups = [...new Set(rest.map((c) => c.group))];
-      return [...recent, ...groups.flatMap((g) => rest.filter((c) => c.group === g).sort((a, b) => used(b) - used(a)))];
+      const place = (c) => (c.tab ? 1 : 0);
+      return [...recent, ...groups.flatMap((g) => rest.filter((c) => c.group === g).sort((a, b) => place(b) - place(a) || used(b) - used(a)))];
     }
     //: Typed text reaches the generated rows too (Brief 90): every feature,
     //: every act and every setting, ranked by `paletteRanked`. At rest the
@@ -493,7 +497,7 @@
       typed.act = null;
       clearTimeout(typed.timer);
       typed.timer = setTimeout(() => {
-        apiJson(`/read/act?q=${encodeURIComponent(text)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true })
+        apiJson(`/read/act?q=${encodeURIComponent(text.slice(0, 2000))}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true })
           .then((got) => {
             if (typed.q !== text) return;
             typed.act = got.act || null;

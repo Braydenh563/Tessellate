@@ -362,10 +362,15 @@ function glideStrip(strip) {
       const m = new DOMMatrix(getComputedStyle(strip, "::before").transform);
       from = { x: at.x + m.e, y: at.y + m.f, w: at.w * m.a, h: at.h * m.d };
     }
-    //: Read before the writes: after them the read paid a style pass (3 to 30ms at a tab switch).
-    const tokens = getComputedStyle(strip);
-    const ms = parseFloat(tokens.getPropertyValue("--ui-slow")) * 1000;
-    return { next, from, ms, ease: tokens.getPropertyValue("--ease-in-out").trim() || "ease-in-out" };
+    //: Read and animated before the writes, in the observer's read phase: a pseudo-element `animate` settles
+    //: style, and in the write phase that settle paid for the batch's other writers (L-general-568).
+    if (from && window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype) {
+      const tokens = getComputedStyle(strip);
+      const ms = parseFloat(tokens.getPropertyValue("--ui-slow")) * 1000;
+      glided?.cancel();
+      if (ms) glided = strip.animate([{ transform: `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})` }, { transform: "none" }], { duration: ms, easing: tokens.getPropertyValue("--ease-in-out").trim() || "ease-in-out", pseudoElement: "::before" });
+    }
+    return next;
   };
   const draw = (seen) => {
     if (seen === false) return;
@@ -374,17 +379,9 @@ function glideStrip(strip) {
       at = null;
       return;
     }
-    const { next, from, ms, ease } = seen;
-    //: Animate BEFORE the writes: `animate` on a pseudo-element settles style, and after the `--glide-*` writes
-    //: that was a pass over every inheriting descendant (L-world-class-952). Not `getAnimations`: also a pass.
-    if (from && ms && window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype) {
-      glided?.cancel();
-      const lift = `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})`;
-      glided = strip.animate([{ transform: lift }, { transform: "none" }], { duration: ms, easing: ease, pseudoElement: "::before" });
-    }
-    for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${next[k]}px`);
+    for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${seen[k]}px`);
     if (!strip.classList.contains("has-glide")) strip.classList.add("has-glide");
-    at = next;
+    at = seen;
   };
   const place = (move) => draw(measure(move));
   strip.glide = place;
@@ -534,12 +531,6 @@ onViewportResize({
 // the wrong place.
 const SCROLL_EDGE_BARS = "header#top-bar, .dock, .notes-subtabs, .library-subtabs";
 
-// How close a bar's bottom edge has to be to the top of the scrolling region
-// to count as "the bar over it". A few pixels of margin between the two is
-// normal (`.dock` carries `margin-bottom: var(--space-4)`); half a control
-// height is not, and means the bar belongs to something else.
-const SCROLL_EDGE_GAP = 24;
-
 // Regions that have actually scrolled at least once. Switching tabs has to
 // restore the effect on a page that was left mid-scroll, and re-scanning
 // every element of a page for scrollability on each tab change is a lot of
@@ -562,6 +553,11 @@ const scrollEdgeLastState = new WeakMap();
 const scrollEdgeOwner = new WeakMap();
 
 function markScrollEdge(region, force = false) {
+  // How close a bar's bottom edge has to be to the top of the scrolling region
+  // to count as "the bar over it". A few pixels of margin between the two is
+  // normal (`.dock` carries `margin-bottom: var(--space-4)`); half a control
+  // height is not, and means the bar belongs to something else.
+  const SCROLL_EDGE_GAP = 24;
   if (!region || typeof region.getBoundingClientRect !== "function") return;
   const wasScrolled = scrollEdgeLastState.get(region);
   const nowScrolled = region.scrollTop > 1;
@@ -670,7 +666,7 @@ function markTabBarRecede(region) {
 let scrollEdgeFrame = 0;
 function onScrollEdge(event) {
   const region = event.target === document ? document.scrollingElement : event.target;
-  if (!region || region.nodeType !== 1) return;
+  if (!region || region.nodeType !== 1 || (scrollEdgeLastState.get(region) === true && performance.now() - (Number(region.dataset?.appScrollAt) || -1e9) < 250)) return;
   //: The same guard the edge effect uses: a menu, a dialog or a sheet scrolls *over* the page, and nothing
   //: under it reacts. Before the timer, not in it (INBOX 1696 f): a Settings section switch scrolls its pane,
   //: and the timer's scrollTop read paid the pane's pending style (274 ms at 4x CPU) for no change at all.
@@ -990,7 +986,7 @@ async function loadReminders() {
   clearSkeletons($("reminder-groups"));
   if (!openRows || !donePage) return surfaceFailed($("reminders-empty"), "your reminders", loadReminders);
   loadReminders.loaded = true;
-  surfaceRecovered($("reminders-empty"));
+  surfaceRecovered($("reminders-empty")), announce(`Reminders: ${nounCount(openRows.length, "open reminder")}`, { settle: 600, once: true });
   remindersDone.cursor = wantDone ? donePage.cursor : null;
   reminderCountsCache.clear();
   const groupsBox = $("reminder-groups");
@@ -1197,7 +1193,7 @@ function reminderItem(reminder, label) {
       reminder.entry_id && loadReminders.act("outcome", reminder);
       return;
     }
-    await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked });
+    await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "");
     //: A reminder ticked off: Atlas looks proud (INBOX 742).
     if (checkbox.checked) {
       atlasOn("done");
@@ -1217,15 +1213,13 @@ function reminderItem(reminder, label) {
   //: it to nothing at 320 ("every last Friday of the month" is 118px).
   const when = document.createElement("div");
   when.className = "entry-links";
-  //: The coloured edge and the weight say "high" to the eye, so no chip
+  //: The coloured edge, the weight and a flag say "high" to the eye, so no chip
   //: repeats it (unslop 1103, 13); the words go to a screen reader in the
   //: row (uisweep-1011: a state shown only by colour). Low has no edge, only
   //: a quieter text, so its chip stays.
   if (reminder.priority === "high") {
-    const said = document.createElement("span");
-    said.className = "visually-hidden";
-    said.textContent = "High priority. ";
-    text.prepend(said);
+    const said = Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "High priority. " });
+    text.prepend(Object.assign(document.createElement("i"), { className: "ph ph-flag reminder-flag", ariaHidden: "true" }), " ", said);
   } else if (reminder.priority === "low") {
     const level = chip("ph:flag Low priority", "tag");
     level.title = "Set in Edit this reminder";
@@ -1530,7 +1524,7 @@ function reminderComposeIsPristine() {
     !$("reminder-text").value.trim() &&
     !$("reminder-magic").value.trim() &&
     $("reminder-priority").value === "normal" &&
-    $("reminder-recurring").value === "none"
+    $("reminder-recurring").value === "none" && !$("reminder-is-event").checked
   );
 }
 
@@ -1549,13 +1543,14 @@ function refreshReminderDefaults() {
 //: **Every reminder act undoes** (TIMELINE_PLAN 11 row 1): create, complete
 //: and edit join delete, snooze and clear on the app's one stack. A PUT's
 //: inverse is the PUT of the fields it changed, as they were.
-async function reminderPutUndoably(id, label, before, after) {
+async function reminderPutUndoably(id, label, before, after, message = "") {
   const put = (body) => async () => {
     await apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(body) });
     loadReminders();
   };
   await put(after)();
-  //: `restore`: the time it goes back to may be past (an overdue one edited).
+  //: `restore`: the time it goes back to may be past (an overdue one edited); `message` adds a toast with Undo (L-general-659).
+  if (message) { const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return offerUndo(label, message, undo, redo); }
   return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
 }
 
@@ -1568,45 +1563,6 @@ function reminderMadeUndo(reminder) {
     loadReminders();
   };
   pushUndo("Added a reminder", call(`/reminders/${reminder.id}`, "DELETE"), call(`/reminders/${reminder.id}/restore`, "POST"));
-}
-
-async function addReminder(text, dueValue, entryId = null, opts = {}) {
-  if (!text || !dueValue) {
-    //: Names the one that is missing (not an error: an expected condition).
-    toast(!text && !dueValue ? "A reminder needs text and a due time." : !text ? "Write what to be reminded of." : "Pick a due time for this reminder.");
-    return false;
-  }
-  //: **The time is checked before the request** (1031 SH13: a past time went
-  //: to the server and came back a 422 in the console). The server's own
-  //: minute of slack and its sentence; the callers already say what a thrown
-  //: error says.
-  if (new Date(dueValue).getTime() < Date.now() - 60000) {
-    throw new Error("That reminder's due time is in the past. Pick a time that hasn't happened yet.");
-  }
-  const made = await apiJson("/reminders", {
-    method: "POST",
-    body: JSON.stringify({
-      text,
-      due_at: new Date(dueValue).toISOString(),
-      entry_id: entryId,
-      document_id: opts.documentId ?? null,
-      priority: opts.priority || "normal",
-      recurring: opts.recurring || "none",
-    }),
-  });
-  // Asked here, when a reminder actually lands, and not on first load, a
-  // permission prompt with no context is refused by default, and a refusal is
-  // close to permanent (§36C).
-  askNotificationPermission();
-  reminderMadeUndo(made);
-  toast("Reminder set.");
-  //: The card's reminder chip (INBOX 309) reads a cached count, and this is
-  //: the moment that count became wrong. Dropped rather than adjusted: the
-  //: next render asks, and a number kept in step by hand is a number that
-  //: eventually is not.
-  if (entryId != null) reminderCountsCache.delete(Number(entryId));
-  loadReminders();
-  return true;
 }
 
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.

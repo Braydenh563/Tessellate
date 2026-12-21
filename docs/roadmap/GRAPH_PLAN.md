@@ -586,6 +586,8 @@ The owner: "make sure all the vendored repositories are made full use of. I want
 
 Built 2026-11-10 (q31-1110): the Tessellation layout with Cells and Hexes, and the Map's link-weighted tiles and uncut names; see HISTORY.md, "Moved from the plans, 2026-11-10 (q31-1110)". Left: `q31-1110.md` (git history).
 
+Brief, 2026-12-20 (L-graph-131, built in the same commit; the owner: one dot in each section "looks weird"): the cell is the note. No dot is drawn in this view; each tile is filled with its category colour mixed opaquely into the ground, deeper for more links (`tessShade`, eased until ink on it holds 4.5:1), and carries its name inside its own polygon on up to three centred lines of whole words (`tessTitle`; nothing under six characters, so a small tile is plain and the hover card names it). Hover, the keyboard's ring, a match and a selection are strokes on the tile's edge; a hovered note's links are thin edges on the linked tiles. A drag anywhere pans (no invisible dot refuses it). Measured at 1440 by 900 (`tessnote.js`): 60 notes 58 named at the fit, 500 notes 479 named at 5x, 2,000 notes 610 named at 5x, no name corner outside its own cell in any read, a whole repaint 1.6, 4.2 and 11.7 ms.
+
 ## Decisions made, 2026-11-12 (graph-plan session)
 
 1. **No balance pass riding the layer paint** (the owner, 2026-11-12: no).
@@ -628,3 +630,14 @@ INBOX 1400 and 1306, measured with `gm.js` (numbers in `graph-1026.md` (git hist
 - Hub crossings: built 2026-11-12, moved to HISTORY.md ("Moved from the plans, 2026-11-12 (graph-plan session)").
 - Balance pass riding the layer paint: the owner said no 2026-11-12; parked in BACKLOG.md §9.
 - Incremental crossing count: built 2026-11-12, moved to HISTORY.md ("Moved from the plans, 2026-11-12 (graph-plan session)").
+
+## Design brief: the Subway layout (L-graph-116, 2026-12-20)
+
+- **What it is:** a picker entry `subway` (graph-subway.js, `gcLayouts.subway`, the hooks Matrix and Timeline already use). Hidden from the picker until it works.
+- **Lines:** the eight biggest categories are lines, the rest one grey "Other" line. Each line's notes are ordered by a greedy chain (start at the best-linked, then the best-linked unvisited neighbour, else the next best-linked), so linked notes are neighbours on their line.
+- **Stations on a grid:** a line fills a block of grid cells (22 px) as a snake, row by row, turning at the ends, so the coloured line is horizontal and vertical runs with rounded corners; blocks are shelf-packed biggest first, two cells apart. Every note has its own cell: no overlap by construction.
+- **Edges:** each link is one horizontal run, one 45 degree run and one horizontal (or vertical) run, corners rounded (radius 8 px); `tree.path`, `box`, `dist` as the Matrix hooks.
+- **Interchanges:** a station whose links reach two or more other lines gets a ring.
+- **Deterministic:** all ties by id; the same notebook is the same map.
+- **Routes (L-graph-1510):** a link steps half a cell at 45 degrees into the channels on the cell edges and runs along them, so it never crosses a station; line names sit in a band over their block that routes keep out of; up to 1,200 links a channel search keeps them in the gutters between blocks. Subway sits under the picker's More: clear at 40 notes, crowded at 500.
+- **Check:** pure tests (cells unique, on the grid, a line's order, routes only horizontal, vertical or 45 degrees), then a sweep at 40, 500 and 2,000 notes (no task over 200 ms beyond the shared edge-layer draw).

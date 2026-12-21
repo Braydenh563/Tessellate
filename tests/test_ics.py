@@ -146,3 +146,17 @@ def test_the_import_runs_off_the_event_loop():
     from tessellate.api import routes_reminders
 
     assert not inspect.iscoroutinefunction(routes_reminders.import_ics)
+
+
+def test_description_place_and_people_come_in_from_a_calendar_l_general_1566(client):
+    body = "\r\n".join([
+        "BEGIN:VCALENDAR", "BEGIN:VEVENT", "SUMMARY:Planning", "DTSTART:20301005T140000Z",
+        "DESCRIPTION:Bring the draft\\, please", "LOCATION:Room 4",
+        'ATTENDEE;CN="Sam Lee":mailto:sam@example.com', "ATTENDEE:mailto:priya@example.com",
+        "BEGIN:VALARM", "DESCRIPTION:alarm text", "TRIGGER:-PT10M", "END:VALARM",
+        "END:VEVENT", "END:VCALENDAR",
+    ])
+    assert _upload(client, body).status_code == 200
+    got = next(r for r in client.get("/reminders").json() if r["text"] == "Planning")
+    assert got["description"] == "Bring the draft, please" and got["location"] == "Room 4"
+    assert got["people"] == ["Sam Lee", "priya"], got

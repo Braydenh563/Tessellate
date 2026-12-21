@@ -81,7 +81,11 @@ def test_a_stamped_asset_is_immutable_and_gzipped(client):
 #: 322,228 after the note edit form (renderEditForm, now note-edit-panels.js
 #: behind a stand-in) and eight one-caller helpers moved to their lazy files.
 #: Caps are the measure rounded up to the next 100.
-APP_JS_CAP = 14_300
+#: **2026-12-20, dialogs.js.** app.js measured 14,299, one byte under the cap.
+#: The confirm and prompt dialogs and `wireBackdropClose` (237 lines, nothing
+#: run at load) moved to dialogs.js, loaded after store.js: app.js 12,670,
+#: dialogs.js 1,966, total 249,345. The cap is the measure plus 2%, the rule above.
+APP_JS_CAP = 12_950
 PIECE_CAP = 32_000
 #: After claude/notes-flow-rebuild 143b240 merged: total 321,331 (the
 #: embedding models list into settings-packages.js), app.js unchanged.
@@ -173,6 +177,8 @@ PIECE_CAP = 32_000
 #: 2026-11-22, -273 (250,468 to 250,195): eight more board files (L634) in the boards list
 #: put the total 18 over; the phone's ⋯ sheet (`openKebabSheet`) moved from sheets-selects.js
 #: to the lazy gesture-kit.js behind a stand-in, since only a tap reaches it. The cap did not move.
+#: 2026-12-20, L-general-1764: the hub head (chat.js tooltip, whiteboard-boards.js, whiteboard-map-record.js) read 250,452, 2 over. Folding five
+#: small boards-pack files into neighbours and splitting 13 branchy functions put it at 250,431 with those merges in. The cap did not move.
 TOTAL_CAP = 250_450
 
 

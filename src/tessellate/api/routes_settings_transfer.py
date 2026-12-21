@@ -42,12 +42,12 @@ from tessellate.api.this_computer import this_computer_only
 router = APIRouter(tags=["settings"])
 
 
-def _export_rows(session: Session) -> tuple[list, list[Entry], list]:
+def _export_rows(session: Session, kinds: tuple = ("note", "board")) -> tuple[list, list[Entry], list]:
     """Everything the user owns, including binned entries, an export
     should never silently drop data. The notes and boards come from the one
     export walker (`repo/content.walk`), the folder export's own."""
     categories = categories_repo.all_rows(session)
-    entries = [row for _adapter, row in content_walk(session, ("note", "board"))]
+    entries = [row for _adapter, row in content_walk(session, kinds)]
     links = relations.all_rows(session)
     return categories, entries, links
 
@@ -176,7 +176,7 @@ def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfi
     """The export's .md files written into `archive` under `prefix`, and its
     audit line. The board folder writes them straight into its spool (review
     of #222): it used to build this zip in memory and copy it note by note."""
-    _categories, entries, _links = _export_rows(session)
+    _categories, entries, _links = _export_rows(session, ("note",))  # not a board's stub, an empty note (L-general-660)
     #: A selection (WORLD_CLASS_PLAN 5 item 6, section 8 row 30): the same
     #: files the whole export writes, for these notes only.
     if ids is not None:
@@ -683,15 +683,9 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
     known = _already_imported(session)
     already = 0
     for file in files:
-        raw = file.file.read(MAX_IMPORT_BYTES + 1)
-        name = file.filename or "note.md"
-        if len(raw) > MAX_IMPORT_BYTES:
-            skipped.append(f"{name}: larger than 1 MB")
-            continue
-        try:
-            text = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            skipped.append(f"{name}: not a text file")
+        name, text, refusal = importer.read_markdown_upload(file, MAX_IMPORT_BYTES)
+        if refusal:
+            skipped.append(f"{name}: {refusal}")
             continue
         meta, body = _parse_frontmatter(text)
         if not body.strip():
@@ -704,7 +698,7 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
         #: the only kind stored.
         relative = import_path(name, "imported.md")
         seen = known.get(relative)
-        if seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen):
+        if (seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen)) or frontmatter_keys.is_own_note(session, meta.get("created"), body.strip()):  # or your own export again (L-general-660)
             already += 1
             continue
         entry = manager.create_entry(
@@ -753,7 +747,7 @@ def import_document(file: UploadFile, session: Session = Depends(get_session)) -
     otherwise: `import_markdown`'s "each file becomes a note" for the common
     case, once markitdown has turned it into something with that shape.
     """
-    if not importer.markitdown_available():
+    if not importer.can_read(file.filename):
         raise HTTPException(status_code=503, detail=importer.INSTALL_HINT)
 
     data = file.file.read(MAX_DOCUMENT_IMPORT_BYTES + 1)

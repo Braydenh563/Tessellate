@@ -51,6 +51,15 @@
   // and the documents bundle is not.
   const noteTemplateState = { choice: null, made: false };
 
+  //: One glyph per built-in, so a row is told apart by shape before it is read;
+  //: a template of the person's own gets the plain note.
+  const NOTE_TEMPLATE_ICONS = {
+    "Journal": "book-open-text", "Daily plan": "calendar-check", "Weekly review": "calendar-dots",
+    "Meeting": "users-three", "Project": "kanban", "Decision": "scales", "Idea": "lightbulb",
+    "Book notes": "book-bookmark", "Class notes": "graduation-cap", "Trip": "airplane-tilt",
+    "Recipe": "cooking-pot", "Contact": "address-book",
+  };
+
   //: The text a template puts in the Capture box. One function for the preview
   //: and the fill, so the preview cannot show something the button would not
   //: write (the recipe's rule, `docTemplateFill`'s for documents).
@@ -106,18 +115,18 @@
     showNoteTemplatePreview(template);
   }
 
-  //: The chosen template's text as it will land in the box, inert and hidden
-  //: from a screen reader (each row already says what it is). A note is plain
-  //: text in the box, so the preview is the text itself, wrapped as it would be.
+  //: The chosen template as the note will read once saved (L-chat-720): the
+  //: filled text through the note renderer, so a heading, a checklist, a callout
+  //: or a table shows as itself and not as `#`, `- [ ]` and `|` marks. Inert and
+  //: hidden from a screen reader (each row already says what it is). The text
+  //: is still `noteTemplateFill`'s, the very text the button writes. A
+  //: front-matter block is the note's properties, not its body, so it is left out.
   function showNoteTemplatePreview(template) {
     const pane = $("note-template-preview");
     if (!pane || !template) return;
     const page = document.createElement("div");
     page.className = "doc-template-page note-template-page";
-    const text = document.createElement("p");
-    text.className = "note-template-text";
-    text.textContent = noteTemplateFill(template);
-    page.appendChild(text);
+    renderMarkdown(page, noteTemplateFill(template).replace(/^---\n[\s\S]*?\n---\n+/, ""));
     pane.replaceChildren(page);
   }
 
@@ -172,6 +181,36 @@
     }
   }
 
+  //: One row: glyph, name, and the one line saying what it is for.
+  function noteTemplateRow(template) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ghost doc-template-choice note-template-choice";
+    button.setAttribute("role", "radio");
+    button.setAttribute("aria-checked", "false");
+    button.dataset.template = template.name;
+    const glyph = document.createElement("i");
+    glyph.className = `ph ph-${NOTE_TEMPLATE_ICONS[template.name] || "note"} note-template-glyph`;
+    glyph.setAttribute("aria-hidden", "true");
+    const name = document.createElement("strong");
+    //: The glyph leads the name from inside it: the name's colour and weight carry it, chosen or not.
+    name.append(glyph, ` ${template.name}`);
+    //: The row's one line: the template's own description when it has one,
+    //: else which group it is in, so a row never repeats its preview.
+    const hint = document.createElement("span");
+    hint.className = "muted text-sm";
+    //: A phrasing with slots of its own ("Log a workout: {what}") says what is left to fill.
+    const slots = noteTemplateState.slots(template.content);
+    hint.textContent = template.description || (slots.length ? `Fill in: ${slots.join(", ")}` : template.builtin ? (template.overridden ? "Built-in, edited" : "Built-in") : "Yours");
+    const check = document.createElement("i");
+    check.className = "ph ph-check doc-template-check";
+    check.setAttribute("aria-hidden", "true");
+    button.append(name, hint, check);
+    button.addEventListener("click", () => chooseNoteTemplate(template));
+    button.addEventListener("dblclick", useNoteTemplate);
+    return button;
+  }
+
   function openNoteTemplateDialog() {
     const dialog = $("note-template-dialog");
     const list = $("note-template-list");
@@ -186,28 +225,7 @@
     for (const template of templates) {
       const li = document.createElement("li");
       li.setAttribute("role", "presentation");
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "ghost doc-template-choice";
-      button.setAttribute("role", "radio");
-      button.setAttribute("aria-checked", "false");
-      button.dataset.template = template.name;
-      const name = document.createElement("strong");
-      name.textContent = template.name;
-      //: The row's one line: the template's own description when it has one,
-      //: else which group it is in, so a row never repeats its preview.
-      const hint = document.createElement("span");
-      hint.className = "muted text-sm";
-      //: A phrasing with slots of its own ("Log a workout: {what}") says what is left to fill.
-      const slots = noteTemplateState.slots(template.content);
-      hint.textContent = template.description || (slots.length ? `Fill in: ${slots.join(", ")}` : template.builtin ? (template.overridden ? "Built-in, edited" : "Built-in") : "Yours");
-      const check = document.createElement("i");
-      check.className = "ph ph-check doc-template-check";
-      check.setAttribute("aria-hidden", "true");
-      button.append(name, hint, check);
-      button.addEventListener("click", () => chooseNoteTemplate(template));
-      button.addEventListener("dblclick", useNoteTemplate);
-      li.appendChild(button);
+      li.appendChild(noteTemplateRow(template));
       list.appendChild(li);
     }
     dialog.showModal();

@@ -61,7 +61,7 @@ MCP_LINKS: dict = {
         "Settings, Tools it can use, Use these tools from another app: a snippet to paste into an MCP client such as "
         "Claude Desktop, which can then read your notes (never a private one) and use your skills as prompts. It reads "
         "only until you tick Let that app add and change notes, which lets it write notes and documents only (never settings, skills, chats, goals, reminders or boards); deleting is never offered. Make a link gives an app an "
-        "address and its own token, shown once, to revoke; Categories and Tags limit it to those notes only, so it cannot "
+        "address and its own token, shown once, to revoke, and asks for your password when you set one; Categories and Tags limit it to those notes only, so it cannot "
         "search, read or change any other. An app such as claude.ai can sign in with OAuth instead: its page waits, the "
         "sign-in shows under Waiting to sign in with a short code, and you press Approve on this computer. The link works "
         "only on this computer unless LAN mode is on, and nothing is sent anywhere else. An agent with a shell but no MCP "
@@ -72,4 +72,51 @@ MCP_LINKS_META = {
     "title": "Use your notes from another app",
     "path": "Settings, Tools it can use, Use these tools from another app",
     "target": "mcp-config-group",
+}
+
+#: Switches that sit beside a larger topic, kept apart so that topic stays inside the Guide's reply budget.
+EXTRA_TOPICS: list[dict] = [
+    {
+        "id": "search-wording-rerank",
+        "keywords": (
+            "also search a shorter wording",
+            "shorter wording of my question",
+            "web search variants",
+            "re-rank search results",
+            "rerank search",
+            "order the search results",
+        ),
+        "badge": {"label": "Web search", "section": "websearch"},
+        "body": (
+            "Two switches sharpen a search, both off until you turn them on. Settings, Web search, "
+            "Also search a shorter wording of my question sends up to two rewrites to the web engine "
+            "(filler words cut, the main word swapped for a close one) and merges the answers by page. "
+            "Settings, Search and index, Re-rank search results with the helper model has the helper model order the "
+            "top 20 hits with one short call; the first answer is never held back if it cannot."
+        ),
+    },
+    {
+        "id": "import-files",
+        "keywords": ("import attachments", "evernote attachments", "images from notion", "files from obsidian", "import files"),
+        "badge": {"label": "Import & export", "section": "data"},
+        "body": (
+            "Importing from another app keeps the files a note carries: an Evernote attachment, or an image or "
+            "file a Notion or Obsidian note points at when it is in the same export. They come along as the "
+            "note's attachments, and the import summary counts them."
+        ),
+    },
+    {
+        "id": "skill-backup",
+        "keywords": ("backup before a skill", "skill snapshot", "undo a skill", "skill run backup"),
+        "badge": {"label": "Import & export", "section": "data"},
+        "body": (
+            "Before a skill that can write to your notes runs, the app takes a backup (Settings, Import & export, "
+            "Backups; the list labels it Before a skill run). It keeps at most one every 30 minutes and drops them after a day."
+        ),
+    },
+]
+EXTRA_META: dict = {
+    "search-wording-rerank": {"title": "Sharper search switches", "path": "Settings, Web search and Settings, Search"},
+    "skill-backup": {"title": "Backup before a skill", "path": "Settings, Import & export, Backups"},
+    "import-files": {"title": "Files in an import", "path": "Settings, Import & export, Import from another app"},
 }

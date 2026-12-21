@@ -717,7 +717,13 @@ def test_it_peeks_down_from_under_the_top_bar() -> None:
     # 12px, back to hanging with no clip.
     assert 'peekdown: { ms: 9000, w: 1.5, cool: 60000, poses: ["hang"] },' in AV
     act = _fn("nameMarkBuddyAct")
-    assert 'if (was === "peekdown" && act !== "peekback" && !nameMarkBuddyStill()) act = act || "peekback";' in act
+    # L-general-1764: both peek exits share `nameMarkBuddyPeekExit`; the same rule.
+    assert 'act = nameMarkBuddyPeekExit(was, act, ["peekdown"], "peekback");' in act
+    assert 'if (from.includes(was) && act !== back && !nameMarkBuddyStill()) return act || back;' in AV
+    # L-world-class-1039: the peek back is chosen before `joined` is planned and is not blended (its first frame is
+    # peekdown's last), which took the exit jump from 33 to 10-13 px a frame.
+    assert act.index('act = nameMarkBuddyPeekExit(was, act, ["peekdown"], "peekback");') < act.index("let joined =")
+    assert 'if (lidsOnly || (was === "peekdown" && act === "peekback")) change();' in act
     assert "&:is(.nmb-act-peekdown, .nmb-act-peekback) .nm-buddy-face { clip-path: inset(5px -80px -80px -80px); }" in CSS08
     for name in ("nmb-peekdown", "nmb-peekback"):
         assert f"@keyframes {name} {{" in CSS08
@@ -1569,7 +1575,8 @@ def test_atlas_pupils_stay_inside_its_eyes():
     assert "Math.max(-1, Math.min(1, (dx / reach)" not in aim
     css = sheets(*FORMER_08)
     assert "#nm-buddy .nm-atlas .nm-eyes { translate: none !important; }" in css
-    assert "#nm-buddy:is(.nmb-attend, .nmb-watch) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }" in css
+    # The same rule also centres them asleep (L-general-593 widened the list; attend and watch stay in it).
+    assert "#nm-buddy:is(.nmb-attend, .nmb-watch, .nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }" in css
     iris = re.search(r"#nm-buddy:is\(\.nmb-attend, \.nmb-watch\) \.nm-atlas \.atl-iris \{ translate: calc\(var\(--nmb-ex\) \* ([0-9.]+)px\) calc\(var\(--nmb-ey\) \* ([0-9.]+)px\)", css)
     assert iris, "the iris follows the aim"
     gx, gy = float(iris.group(1)), float(iris.group(2))

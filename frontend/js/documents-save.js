@@ -95,6 +95,8 @@
     const title = $("doc-title").value.trim() || currentDoc.title || docNextName();
     const content = docText();
     try {
+      //: Over the type's own limit (docMaxChars) is said here, with the same sentence the server gives, rather than sent (L-documents-291).
+      if (content.length > docMaxChars()) throw Object.assign(new Error(`The text can be at most ${docMaxChars().toLocaleString("en-US")} characters.`), { status: 422 });
       const saved = await apiJson(`/documents/${currentDoc.id}`, {
         method: "PUT",
         // `file_type` every time, not only when it changed: the server treats
@@ -128,7 +130,12 @@
       }
       forgetDocEditLocally(saved.id);
       docSaveFailedSaid = false;
-      $("doc-saved").textContent = "Saved";
+      //: A failure's sentence ("Kept on this device until Tessellate answers.") goes when a save succeeds (L-documents-272).
+      if ($("doc-status").classList.contains("error")) {
+        $("doc-status").classList.remove("error");
+        $("doc-status").textContent = "";
+      }
+      $("doc-saved").textContent = "Saved"; docStampSaved();
       if (!silent) toast("Document saved.");
       //: An open preview shows what was saved (D6).
       docRunAfterSave();
@@ -234,7 +241,7 @@
     renderDocComments();
     renderDocPreview();
     docDirty = false;
-    $("doc-saved").textContent = "Saved";
+    $("doc-saved").textContent = "Saved"; docStampSaved();
     docs = docs.map((d) => (d.id === current.id ? { ...d, ...current } : d));
     renderDocList();
   }

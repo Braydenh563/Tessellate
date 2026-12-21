@@ -7,6 +7,23 @@
   //: a copy would silently move the original instead of duplicating it), and
   //: a menu offering two buttons guaranteed to fail is worse than one that
   //: only ever offers what this selection can actually do.
+  //: The "Lines" rows that undo what was done to the line into a topic (its label, bend or slide, and moved ends);
+  //: a root has no line into it. Each is `[label, title, run]`.
+  function wbMapLineRows(mapNode, rooted) {
+    const data = mapNode.data;
+    if (rooted || !data) return [];
+    const rows = [];
+    if (data.edge_label) {
+      rows.push(["Take the label off the line", "The line into this topic keeps its shape", async () => {
+        await wbMapSetNodeStyle(mapNode, { edge_label: null, edge_label_dx: null, edge_label_dy: null });
+        renderWhiteboardNow();
+      }]);
+    }
+    if (data.edge_bend || data.edge_slide) rows.push(["Straighten the line into this topic", "Or double-click the dot on the line", () => wbMapStraightenEdge(mapNode)]);
+    if (data.edge_from || data.edge_to) rows.push(["Line ends: back to Auto", "Or double-click an end of the line", () => wbMapAutoEdgeEnds(mapNode)]);
+    return rows;
+  }
+
   function wbBuildContextMenu(kind) {
     if (!wbCtxMenuEl) {
       const menu = document.createElement("div");
@@ -90,6 +107,7 @@
       }
       for (const row of rows) item(...row);
     };
+    if (kind === "node" && wbSelectedItem?.kind === "node") item("Open the note", "Opens it in Notes; the toast brings you back", () => wbMapOpenReference.card(wbSelectedItem.id));
     if (kind !== "node") {
       item("Copy", "Ctrl/Cmd+C", () => wbCopySelection());
       item("Cut", "Ctrl/Cmd+X", () => wbCutSelection());
@@ -171,6 +189,7 @@
           sub("Remove the callout", "The topic stays; Ctrl+Z brings it back", () =>
             wbMapSetExtra(mapNode, { callout: null }, "Callout removed."));
         }
+        wbMapLazy.stickyMenuItems(sub, mapNode);
         //: Labels under the topic (XMind; canvasdepth2).
         const labelled = Boolean(mapNode.data?.labels?.length);
         sub(labelled ? "Change the labels…" : "Add labels…", "Short tags drawn under this topic", () => wbMapEditLabels(mapNode));
@@ -234,22 +253,7 @@
       });
 
       subItem("Lines", sub => {
-        if (!rooted && mapNode.data?.edge_label) {
-          sub("Take the label off the line", "The line into this topic keeps its shape", async () => {
-            await wbMapSetNodeStyle(mapNode, { edge_label: null, edge_label_dx: null, edge_label_dy: null });
-            renderWhiteboardNow();
-          });
-        }
-        if (!rooted && (mapNode.data?.edge_bend || mapNode.data?.edge_slide)) {
-          sub("Straighten the line into this topic", "Or double-click the dot on the line", () =>
-            wbMapStraightenEdge(mapNode)
-          );
-        }
-        if (!rooted && (mapNode.data?.edge_from || mapNode.data?.edge_to)) {
-          sub("Line ends: back to Auto", "Or double-click an end of the line", () =>
-            wbMapAutoEdgeEnds(mapNode)
-          );
-        }
+        for (const [label, title, run] of wbMapLineRows(mapNode, rooted)) sub(label, title, run);
         sub("Connect this topic to another", "Shift+C, then drag to the other topic", () => {
           //: Through the module's handle: `selectWbTool` lives inside
           //: `initWhiteboard`, so a bare call from this top-level builder threw
@@ -303,7 +307,7 @@
           sub("Draw a boundary round the selected topics", "One shape round just these topics, whichever branches they are on", () => wbMapLazy.boundaryDraw());
         }
         if (!boundary) {
-          sub("Draw a boundary round this branch", "A shaded shape round this topic and everything under it, in the branch colour", () =>
+          sub("Box this branch", "A shaded frame round this topic and everything under it; fill and a title come after", () =>
             wbMapSetStructure(mapNode, { boundary: "rounded" }, "Boundary drawn."));
         } else {
           for (const [style, words] of [["rounded", "Make the boundary solid"], ["dashed", "Make the boundary dashed"], ["cloud", "Make the boundary a cloud"]]) {
@@ -311,8 +315,7 @@
           }
           sub(mapNode.data?.boundary_label ? "Change the boundary's label…" : "Label the boundary…", "Words over its top edge", () =>
             wbMapAskStructureWords(mapNode, "boundary_label", "What should the boundary say?", "Label it"));
-          sub("Remove the boundary", "The topics stay; Ctrl+Z brings it back", () =>
-            wbMapSetStructure(mapNode, { boundary: null, boundary_label: null, boundary_set: null }, "Boundary removed."));
+          wbMapLazy.boundaryTailItems(sub, mapNode);
         }
         //: A summary beside a run of siblings (decision 20); a root takes none.
         if (!rooted && mapNode.data?.summary) {
@@ -415,8 +418,7 @@
     if (linkRow && commentOn) item(wbItemLink(commentOn.kind, commentItem) ? "Link: open, change or remove…" : "Link…", "Link this to a note or a web page", () => wbEditItemLink());
     //: A frame is an export scope (WHITEBOARD_PLAN decision 18).
     const frameOn = commentOn?.kind === "object" && commentItem?.kind === "frame" ? commentItem : null;
-    if (frameOn) item("Fit to contents", "Snug the frame to what is inside it, with a margin all round", () => wbFrameFit(frameOn, "nesw"));
-    if (frameOn) item("Export this frame…", "The frame and what is inside it, as a picture, PDF or SVG", () => wbExportFrame(frameOn));
+    if (frameOn) wbExportFrame.rows(frameOn, item);
     //: L-whiteboard-12: a frame bound to a note property is a kanban column; a
     //: card dropped inside sets that property on its note to the frame's title.
     if (frameOn) item(frameOn.data?.binds ? `Unbind from ${frameOn.data.binds.property}` : "Bind to a property…", "Cards dropped in this frame set a property on their note to the frame's title", async () => {
@@ -445,9 +447,9 @@
     }
     //: Into the library's "Yours" (decision 25): the rows the table says apply.
     subItem("Library", (sub) => {
+      wbFmtState.imageLibraryRow?.(sub);
       for (const id of ["save-selection", "update-from-library", "unlink-library", "save-branch", "save-shape", "save-style", "save-preset", "save-palette"]) {
-        const row = wbCommandMenuRow(id);
-        if (row) sub(...row);
+        const row = wbCommandMenuRow(id); if (row) sub(...row);
       }
     });
     //: The rows the Arrange menu also has come from `WB_COMMANDS`, so the two

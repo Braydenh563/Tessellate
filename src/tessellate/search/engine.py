@@ -38,15 +38,18 @@ writing a second one.
 """
 from __future__ import annotations
 
+import collections
+import functools
+
 import importlib
 import itertools
 import json
 import logging
-import math
 import re
 import sys
 import threading
 from dataclasses import dataclass, field
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from sqlalchemy import event, or_, select, text
@@ -63,7 +66,8 @@ from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search import query as query_understanding
-from tessellate.search import related_pass, search_manager, title_rank
+from tessellate.search import related_pass, rerank, search_manager, title_rank
+from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
 from tessellate.search.snippet import clip_words, window_words
 
@@ -78,15 +82,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("tessellate.search.engine")
 
-#: How the three signals are weighted into one order. Keyword relevance leads
-#: because it is the signal that is always there: a notebook with no embedding
-#: backend still has to rank well, and an app whose search quality depends on a
-#: model being warm is not an offline app. Cosine is the second because it is
-#: what finds the note you cannot remember the words of. Graph proximity is
-#: deliberately the smallest: it is context, not evidence, the same judgement
-#: `search_manager.graph_expansion` already makes by appending rather than
-#: interleaving its neighbours.
-WEIGHTS = {"bm25": 0.5, "cosine": 0.35, "graph": 0.15}
 #: The cosine a word match needs before its explanation also says "similar meaning".
 EXPLAIN_MEANING_MIN = 0.6
 
@@ -99,13 +94,6 @@ CANDIDATE_DEPTH = 200
 #: Graph proximity stops here. A third hop reaches most of a well-linked
 #: notebook, at which point the signal says nothing about any one note.
 MAX_HOPS = 2
-
-#: Below this blended score a hit is noise and is dropped rather than shown at
-#: the bottom of the list. Deliberately low: the keyword index only returns
-#: rows that matched at all, so this is a floor against near-zero graph-only
-#: dust, not a relevance opinion.
-MIN_SCORE = 0.01
-
 
 @dataclass
 class Hit:
@@ -1029,22 +1017,6 @@ def _hops_from(session: Session, root_id: int, wanted: set[int]) -> dict[int, in
     return hops
 
 
-def _normalised_bm25(raw: float, best: float) -> float:
-    """FTS5's bm25 as a 0-to-1 score, best in this result set being 1.
-
-    bm25() is negative and lower-is-better, which is neither comparable with a
-    cosine nor renderable. Dividing by the best score in the same result set
-    keeps the *order* exactly as FTS5 ranked it while putting it on the scale
-    the other two signals live on. Deliberately relative: an absolute mapping
-    would need a constant that depends on notebook size and document length,
-    which is precisely the tuning-per-notebook that RRF exists to avoid
-    elsewhere in this app.
-    """
-    if best == 0:
-        return 0.0
-    return max(0.0, min(1.0, raw / best))
-
-
 def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | None) -> list[str]:
     """Why this hit is here, in the words the Notes list renders.
 
@@ -1386,41 +1358,30 @@ def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
     return snippet
 
 
-def _hit_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict, terms: list) -> Hit | None:  # noqa: ANN001
-    """One row as a ranked, explained hit, or None when it scores too low."""
-    is_entry = row["kind"] in search_index.ENTRY_KINDS
-    hop = hops.get(row["ref_id"]) if is_entry else None
-    scores = {
-        "bm25": _normalised_bm25(row["score"], best_raw),
-        "cosine": max(0.0, cosines.get(row["ref_id"], 0.0)) if is_entry else 0.0,
-        "graph": (1.0 / (1 + hop)) if hop else 0.0,
-    }
-    blended = sum(WEIGHTS[name] * value for name, value in scores.items())
-    if filters_only:
-        # A filter matched, nothing was ranked: every row is equally an
-        # answer, and MIN_SCORE would throw the whole list away.
-        blended = max(blended, MIN_SCORE)
-    # Three floats from three subsystems: a NaN here would sort
-    # unpredictably and do its damage nowhere near its cause, which is a
-    # shape this project has already paid an afternoon for once.
-    if not math.isfinite(blended) or blended < MIN_SCORE:
-        return None
+def _hit_for(scored: Scored, terms: list) -> Hit:
+    """A ranked row written up: its title, its quoted line and why it matched.
+
+    Only for the rows a caller returns (L-general-797): the snippet and the
+    explanation are the dear half of ranking, and writing them for all 200
+    candidates to hand back 21 was over a third of a search."""
+    row = scored.row
     return Hit(
         kind=row["kind"],
         ref_id=row["ref_id"],
         source=row["source"],
         title=row["title"] or _snippet(row["body"], terms, 60),
         snippet=_own_snippet(row, terms),
-        scores=scores,
-        score=blended,
-        explain=_explain(scores, row, terms, hop),
+        scores=scored.scores,
+        score=scored.score,
+        explain=_explain(scored.scores, row, terms, scored.hop),
         space=row["space"],
         written=row["written"],
         flags=row["flags"],
     )
 
 
-def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, context: dict, hybrid: bool) -> list[Hit]:
+def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, context: dict, hybrid: bool) -> list[Scored]:
+    """Every row that scores, best first, not yet written up as hits."""
     best_raw = min(row["score"] for row in rows)  # bm25: more negative is better
     filters_only = best_raw == 0 and not any(row.get("by_meaning") for row in rows)
     rows, levels = title_rank.lift_rows(rows, best_raw, subject or q)
@@ -1433,8 +1394,8 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
         note_ids = {row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS}
         if note_ids:
             hops = _hops_from(session, int(open_entry), note_ids)
-    made = [(_hit_for(row, best_raw, filters_only, cosines, hops, terms), level) for row, level in zip(rows, levels, strict=True)]
-    return title_rank.listed([(hit, level) for hit, level in made if hit is not None])
+    made = [(score_for(row, best_raw, filters_only, cosines, hops), level) for row, level in zip(rows, levels, strict=True)]
+    return title_rank.listed([(scored, level) for scored, level in made if scored is not None])
 
 
 #: One term of the Notes list's filter box, read as written: a `-`, then a "quoted phrase" or a word.
@@ -1496,6 +1457,41 @@ def match_ids(session: Session, q: str) -> list[int] | None:
     return sorted(found)
 
 
+def _asks_for_something(terms: list, asked) -> bool:  # noqa: ANN001
+    return bool(terms or asked.phrases or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.groups or asked.tag_count is not None or asked.has_range)
+
+
+def _ranked(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool, kinds: list[str] | None, depth: int) -> tuple[list[Scored], list, bool]:
+    """Every row that answers `q`, best first, the terms they matched on, and
+    whether `limit` decided how many rows were read (only a filter with no
+    words reads `max(depth, limit)` rows; words read `depth` whatever is asked)."""
+    asked = query_understanding.understand(q)
+    subject, terms = _plan_terms(q, asked)
+    context = ctx or {}
+    space = _search_space(session, context, asked)
+    wanted_kinds = [kind for kind in (kinds or asked.filters["kind"]) if kind in search_index.KINDS]
+
+    # Something has to be *asked for*. An empty box, or a query that is only
+    # `-rice`, names nothing to find: listing the whole notebook for it would
+    # be the search box answering a question nobody put. The Notes list is
+    # already showing every note when the box is empty; a search that also
+    # returns every note is not an answer, it is noise with a scrollbar.
+    if not _asks_for_something(terms, asked):
+        return [], terms, False
+    #: Indexed, not unpacked, and no local for the limit flag: CodeQL read names set
+    #: before these calls as possibly unset at the returns (alerts 2648 to 2656).
+    candidates = _candidate_rows(session, q, subject, terms, asked, wanted_kinds, space, hybrid, limit, depth)
+    rows = _filter_rows(session, candidates[0], asked) if candidates[0] else candidates[0]
+    if not rows:
+        return [], candidates[1], _reads_by_limit(terms, asked)
+    return _rank_rows(session, rows, subject, q, candidates[1], context, hybrid), candidates[1], _reads_by_limit(terms, asked)
+
+
+def _reads_by_limit(terms: list, asked) -> bool:  # noqa: ANN001
+    """Whether `limit` decides how many rows are read: only a filter with no words."""
+    return not (terms or asked.phrases or _title_terms(asked))
+
+
 def search(
     session: Session,
     q: str,
@@ -1517,24 +1513,42 @@ def search(
     FTS-only answer in under 50ms on 5,000 notes) and the mode a notebook with
     no embedding backend is permanently in.
     """
-    asked = query_understanding.understand(q)
-    subject, terms = _plan_terms(q, asked)
-    context = ctx or {}
-    space = _search_space(session, context, asked)
-    wanted_kinds = [kind for kind in (kinds or asked.filters["kind"]) if kind in search_index.KINDS]
+    found = _ranked(session, q, ctx, limit, hybrid, kinds, depth)
+    return rerank.apply([_hit_for(scored, found[1]) for scored in found[0][:limit]], q)
 
-    # Something has to be *asked for*. An empty box, or a query that is only
-    # `-rice`, names nothing to find: listing the whole notebook for it would
-    # be the search box answering a question nobody put. The Notes list is
-    # already showing every note when the box is empty; a search that also
-    # returns every note is not an answer, it is noise with a scrollbar.
-    if not (terms or asked.phrases or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.groups or asked.tag_count is not None or asked.has_range):
-        return []
-    rows, terms = _candidate_rows(session, q, subject, terms, asked, wanted_kinds, space, hybrid, limit, depth)
-    rows = _filter_rows(session, rows, asked) if rows else rows
-    if not rows:
-        return []
-    return _rank_rows(session, rows, subject, q, terms, context, hybrid)[:limit]
+
+def search_with_reach(
+    session: Session,
+    q: str,
+    ctx: dict | None = None,
+    *,
+    limit: int = 20,
+    reach: int,
+    hybrid: bool = True,
+    kinds: list[str] | None = None,
+) -> tuple[list[Hit], Callable[[], int]]:
+    """`search`'s hits, and a count of every hit a search `reach` deep would return.
+
+    The finder's "30 of 152" used to run the whole search a second time to
+    `reach` and take its length (L-general-797): the same candidates, ranked
+    and written up twice, on every first page with a next one. The ranking
+    this page was cut from already holds that number whenever words chose the
+    candidates; only a filter with no words reads deeper for a deeper limit,
+    and that one is counted when asked, without writing a hit."""
+    found = _ranked(session, q, ctx, limit, hybrid, kinds, CANDIDATE_DEPTH)
+    count = functools.partial(_reach_count, found, session, q, ctx, limit, reach, hybrid, kinds)
+    #: The same ranking per kind, for the finder's chips: a kind's count is what the search reaches, not the first page's share (L-chat-1605).
+    count.by_kind = lambda: dict(collections.Counter(scored.row["kind"] for scored in found[0][:reach]))  # type: ignore[attr-defined]
+    return rerank.apply([_hit_for(scored, found[1]) for scored in found[0][:limit]], q), count
+
+
+def _reach_count(found: tuple, session: Session, q: str, ctx: dict | None, limit: int, reach: int, hybrid: bool, kinds: list[str] | None) -> int:
+    """How many hits a search `reach` deep returns: the ranking already in hand
+    unless a filter with no words would read deeper for the deeper limit."""
+    ranked, _terms, by_limit = found
+    if by_limit and max(CANDIDATE_DEPTH, reach) > max(CANDIDATE_DEPTH, limit):
+        return min(len(_ranked(session, q, ctx, reach, hybrid, kinds, CANDIDATE_DEPTH)[0]), reach)
+    return min(len(ranked), reach)
 
 
 #: Notes meaning alone may add to a search: a handful at the end of the

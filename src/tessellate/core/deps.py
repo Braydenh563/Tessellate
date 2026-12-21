@@ -361,6 +361,7 @@ def _embedding_model_in_use(repo: str) -> bool:
 
 
 embedmodels.set_in_use_check(_embedding_model_in_use)
+embedmodels.set_token_source(lambda: get_config().get_preference("hf_token", ""))
 
 
 #: The ids of the spaces that exist, so a request header is checked without a

@@ -178,9 +178,29 @@ const PROBE = `(() => {
   };
 })()`;
 
+//: A step that does not come back (a page that is busy or a dialog that never closes) stops the run and says which
+//: step it was (exit 1), instead of the sweep sitting silent: the 2026-12-20 run printed its last line, "390x844
+//: dark", and nothing for 400 s because the rows are printed when a size is done. STEP_MS (default 45 s) each.
+let STEP = 'boot';
+function guard(page, cdp) {
+  const ms = Number(process.env.STEP_MS || 45000);
+  const wrap = (obj, name) => {
+    const real = obj[name].bind(obj);
+    obj[name] = (...args) => {
+      let timer;
+      const stuck = new Promise((_, rej) => { timer = setTimeout(() => { console.log(`STEP TIMEOUT after ${ms} ms: ${STEP} (${name})`); process.exit(1); rej(new Error('step timeout')); }, ms); });
+      return Promise.race([real(...args), stuck]).finally(() => clearTimeout(timer));
+    };
+  };
+  wrap(page, 'evaluate');
+  wrap(cdp, 'send');
+}
+
+const T0 = Date.now();
 async function sweepTabs(page, inset) {
   const rows = [];
   for (const tab of TABS) {
+    STEP = `tab ${tab}`;
     await page.evaluate((t) => switchTab(t), tab);
     await page.waitForTimeout(1200);
     const r = await page.evaluate(({ inset }) => {
@@ -237,6 +257,8 @@ async function closeAll(page) {
 async function sweepSheets(page, cdp, inset) {
   const rows = [];
   for (const [label, call, tab] of SHEETS) {
+    STEP = `sheet ${label}`;
+    if (process.env.PROGRESS) console.log(`  ... ${STEP} ${Math.round((Date.now() - T0) / 1000)} s`);
     if (tab) { await page.evaluate((t) => switchTab(t), tab); await page.waitForTimeout(700); }
     const opened = await page.evaluate(async (call) => {
       const fn = call.split('(')[0];
@@ -340,6 +362,8 @@ function report(row) {
       const { browser, ctx, page } = booted;
       page.on('pageerror', (e) => errors.add(`${W} ${theme} pageerror: ${e.message.slice(0, 100)}`));
       const cdp = await ctx.newCDPSession(page);
+      guard(page, cdp);
+      const tSize = Date.now();
       await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom, left: 0, right: 0 } });
       await page.waitForTimeout(400);
       await page.evaluate(PROBE);
@@ -356,6 +380,7 @@ function report(row) {
         for (const b of bad) console.log(`      ${b}`);
         failures += bad.length;
       }
+      console.log(`  ${Math.round((Date.now() - tSize) / 1000)} s for ${W}x${H} ${theme}`);
       await browser.close();
     }
   }

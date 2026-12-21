@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import time
 import uuid
+from sqlalchemy.exc import StatementError
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -88,7 +89,7 @@ def _register_client_error_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(RequestValidationError)
-    async def _validation_handler(_request, exc: RequestValidationError) -> JSONResponse:
+    async def _validation_handler(request, exc: RequestValidationError) -> JSONResponse:
         """**One error shape for a request that did not validate** (audit
         2026-10-05, ARCH-12). FastAPI's own answer was `{"detail": [{type,
         loc, msg, input}]}`: no `code`, a list where every other error has a
@@ -97,7 +98,7 @@ def _register_client_error_handlers(app: FastAPI) -> None:
         Now the sentence the frontend already built from that list
         (`plainHttpError`), `code: "invalid"`, and the fields, never the input.
         """
-        detail, fields = validation_copy.describe(exc.errors())
+        detail, fields = validation_copy.describe(exc.errors(), request.url.path)
         return JSONResponse(
             status_code=422,
             content={"detail": detail, "code": "invalid", "hint": None, "fields": fields},
@@ -175,6 +176,17 @@ def _register_server_error_handlers(app: FastAPI) -> None:
         text = str(exc).lower()
         return "database is locked" in text or "database is busy" in text
 
+    @app.exception_handler(StatementError)
+    async def _statement_error_handler(request, exc: StatementError) -> JSONResponse:  # noqa: ANN001
+        """L-whiteboard-164: a write to a private row (a board's settings, its objects)
+        with the vault locked is the same 423 `locked` a lock answers."""
+        if not _sealed_write_refused(exc):
+            return await _unhandled_exception_handler(request, exc)
+        return JSONResponse(
+            status_code=423,
+            content={"detail": "Unlock your private notes to change this.", "code": "locked", "hint": None},
+        )
+
     @app.exception_handler(OSError)
     async def _os_error_handler(request, exc: OSError) -> JSONResponse:  # noqa: ANN001
         if not _is_out_of_space(exc):
@@ -233,6 +245,19 @@ def _register_server_error_handlers(app: FastAPI) -> None:
                 "ref": ref,
             },
         )
+
+
+def _sealed_write_refused(exc: BaseException) -> bool:
+    """The failure is (or was raised through SQLAlchemy by) a sealed write with the vault locked."""
+    from tessellate.core.database_base import SealedWriteRefused
+
+    seen: set[int] = set()
+    while exc is not None and id(exc) not in seen:
+        if isinstance(exc, SealedWriteRefused):
+            return True
+        seen.add(id(exc))
+        exc = getattr(exc, "orig", None) or exc.__cause__ or exc.__context__  # type: ignore[assignment]
+    return False
 
 
 def _register_error_handlers(app: FastAPI) -> None:

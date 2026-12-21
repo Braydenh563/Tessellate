@@ -3171,3 +3171,16 @@ Measured from `NAME_MARK_BUDDY_ACTS` (avatars.js) and `ACTIVITIES` (behaviour.py
 - Both (56): blink, look, turn, glance, stretch, yawn, nap, hop, wave, scratch, dangle, kick, shrug, facepalm, the 56 `any` rows
 - Generated-only (7): groom, sniff, shake (built: `generated: true`); ear twitch, tail flick, crouch_watch, lie_down (the ground gait or a part Atlas lacks; behaviour.py)
 
+
+## Tasks, 2026-12-20 (L-general-992, the owner: build tasks beyond checklists)
+
+Built (1ea8d741, 91ec8247); moved to HISTORY.md, "Moved from the plans, 2026-12-20 (L-general-992, tasks)". Open: Atlas and MCP tools for tasks, its own LEDGER row.
+
+
+## Brief, L-general-695: the janitor's second category (design, 2026-12-20)
+
+- Rule: after the best match (`_best_centroid_match`) is confident, a second category is proposed when its centroid similarity is at least `CONFIDENT_MATCH` and within a margin of 0.04 of the best (a near tie, not a runner up). One extra category at most.
+- `CentroidMatch` gains `also: list[CentroidMatch]`; the excluded set (`learning.excluded_categories`) has no vote, and a category the person removed from this note by hand is never added again.
+- The write is `EntryCategory` through the same door as the by-hand second category, marked auto-filed, so the existing Undo for a filing move removes both together; one audit event names both categories.
+- Tests first: a fixture with two centroids inside the margin gives two; outside it gives one; an excluded second gives one; Undo restores the single category.
+- Not decided here: whether the card shows the second as a chip (copy and help come with the build).

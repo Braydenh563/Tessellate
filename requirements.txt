@@ -99,6 +99,8 @@ httpx>=0.29.0,<1.0  # FastAPI's TestClient needs this
 # Runs the suite across every core (`pytest -n auto`): 25 minutes serial,
 # under 9 on four cores. Every test already has its own data dir.
 pytest-xdist>=3.8.0,<4.0
+# Property-based tests (L-general-558): invariants over generated inputs, fixed seed (derandomize).
+hypothesis>=6.100.0,<7.0
 
 # Optional extras (Wave H) — NOT installed automatically. These are plain
 # comments so pip skips them; install by hand only if you want the feature:
@@ -114,6 +116,8 @@ pytest-xdist>=3.8.0,<4.0
 #   pip install pypdfium2 Pillow # read scanned PDFs (core/pdfpages.py): turns
 #     pages with no text layer into images a vision/OCR model can read;
 #     without it a scanned PDF is only ever reported as one.
+#   pip install curl_cffi  # read bot-walled sites like a browser (search/browser_reads.py);
+#     used only when Settings, Web search, "Read walled sites like a browser" is on.
 #   pip install "markitdown[pdf,docx,pptx]"  # import PDF/Word/PowerPoint as notes
 #   pip install sherpa-onnx   # label who speaks in a recording (speaker
 #     labels); its two small voice models are a download in Settings.

@@ -282,7 +282,7 @@ function chatSlashRows(afterPress, boxId = "chat-input", send = sendChatMessage)
   const fill = (name) => {
     const box = $(boxId);
     box.value = `/${name} `;
-    box.focus();
+    box.focus(); ensureModule("slashArgs").then(() => ensureModule.slashArgs(boxId, name));
   };
   return chatSlash.list.map((c) => ({
     id: `chat-cmd-${c.name}`, group: "Commands", icon: "ph:terminal", label: c.usage, hint: c.summary.replace(/\.$/, ""), keywords: [c.name, "command", "slash"],
@@ -383,53 +383,25 @@ function skillCommands() {
     editorSplice(surface, start, surface.selectionEnd, text);
   };
   const commands = [];
+  const row = (id, group, icon, label, hint, keywords, text = label) =>
+    ({ id, primary: true, group, icon, label, hint, keywords, run: insert(text) });
   //: `name` or `name: question`, one per line, which is what `textToInputs`
   //: in app.js parses. Only the name goes in the braces.
   const inputs = (document.getElementById("skill-inputs")?.value || "")
     .split("\n")
     .map((line) => line.split(":")[0].trim())
     .filter(Boolean);
-  for (const name of inputs) {
-    commands.push({
-      id: `skill-input-${name}`,
-      primary: true,
-      group: "Answers you will be asked for",
-      //: The same rule as the board row above: an icon, not a typed glyph.
-      icon: "ph:chat-teardrop-text",
-      label: `{{${name}}}`,
-      hint: "the answer goes here",
-      keywords: ["input", "placeholder", "ask", "variable", name],
-      run: insert(`{{${name}}}`),
-    });
-  }
+  //: The same rule as the board row above: an icon, not a typed glyph.
+  for (const name of inputs) commands.push(row(`skill-input-${name}`, "Answers you will be asked for", "ph:chat-teardrop-text", `{{${name}}}`, "the answer goes here", ["input", "placeholder", "ask", "variable", name]));
   //: The checked tools, not the whole catalogue: a step naming a tool this
   //: skill is not allowed to use is a step that cannot run.
   const tools = [...document.querySelectorAll("#skill-tool-list input:checked")].map((box) => box.value);
-  for (const tool of tools) {
-    commands.push({
-      id: `skill-tool-${tool}`,
-      primary: true,
-      group: "Tools this skill may use",
-      icon: "ph:wrench",
-      label: tool,
-      hint: "name it in a step",
-      keywords: ["tool", "use", tool],
-      run: insert(tool),
-    });
-  }
+  for (const tool of tools) commands.push(row(`skill-tool-${tool}`, "Tools this skill may use", "ph:wrench", tool, "name it in a step", ["tool", "use", tool]));
   //: An empty menu with no explanation reads as a broken menu. This row says
   //: where the two lists come from, and pressing it does nothing rather than
   //: writing a word nobody asked for.
   if (!commands.length) {
-    commands.push({
-      id: "skill-nothing-yet",
-      primary: true,
-      group: "Nothing to offer yet",
-      icon: "ph:info", label: "Add an input or tick a tool",
-      hint: "then they appear here",
-      keywords: ["input", "tool", "help", "empty"],
-      run: () => {},
-    });
+    commands.push({ ...row("skill-nothing-yet", "Nothing to offer yet", "ph:info", "Add an input or tick a tool", "then they appear here", ["input", "tool", "help", "empty"]), run: () => {} });
   }
   return commands;
 }
@@ -601,7 +573,8 @@ function editorBlockRows(context) {
   add({ id: "break-dots", group: "Structure", icon: "ph:asterisk", label: "Section break", about: "Three dots: a pause inside one topic", keys: "***", keywords: ["break", "section", "dots", "asterism", "divider", "pause"], sample: "End of one part.\n\n***\n\nStart of the next.", run: (t) => editorBlock(t, "***") });
   add({ id: "break-strong", group: "Structure", icon: "ph:equals", label: "Strong divider", about: "A heavy rule: one part ends here", keys: "___", keywords: ["divider", "rule", "thick", "strong", "heavy", "end"], sample: "Part one.\n\n___\n\nPart two.", run: (t) => editorBlock(t, "___") });
   if (inDocument) {
-    add({ id: "page-break", group: "Structure", icon: "ph:file-dashed", label: "Page break", about: "What follows starts on a new page when printed", keys: "\\newpage", keywords: ["page", "break", "new page", "print", "pdf", "pagebreak"], sample: "End of chapter one.\n\n\\newpage\n\nChapter two.", run: (t) => editorBlock(t, "\\newpage") });
+    add({ id: "page-break", group: "Structure", icon: "ph:file-dashed", label: "Page break", about: "What follows starts on a new page when printed", keys: "\\newpage", keywords: ["page", "break", "new page", "print", "pdf", "pagebreak"], sample: "End of chapter one.\n\n\\newpage\n\nChapter two.", run: (t) => editorApplyNamed(t, "pagebreak") });
+    add({ id: "columns-selection", group: "Structure", icon: "ph:columns-plus-right", label: "Columns", about: "Wrap the selected lines in two columns, or change a block", keys: ":::columns", keywords: ["columns", "column", "wrap", "selection", "layout", "split", "newspaper"], run: (t) => editorApplyNamed(t, "columnsel") });
     add({ id: "properties", group: "Structure", icon: "ph:tag", label: "Properties", about: "Tags, status and dates at the top of the document", keys: "---", keywords: ["properties", "frontmatter", "metadata", "tags", "yaml", "status", "aliases"], run: (t) => editorApplyNamed(t, "properties") });
   }
 
@@ -627,9 +600,8 @@ function editorBlockRows(context) {
 
   // --- Media ----------------------------------------------------------------
   add({ id: "image", group: "Media", icon: "ph:image", label: "Image", about: "From a file or a link; pasting or dropping works too", keys: "![](url)", keywords: ["image", "picture", "photo", "figure", "screenshot"], run: (t) => editorApplyNamed(t, "image") });
-  if (inDocument) {
-    add({ id: "image-caption", group: "Media", icon: "ph:image-square", label: "Image with caption", about: "Centred, with a line under it", keys: "![Caption|center](url)", keywords: ["image", "caption", "figure", "photo", "centre", "center"], run: (t) => editorBlock(t, "![A caption|center](", "https://", ")") });
-  }
+  if (inDocument) add({ id: "image-caption", group: "Media", icon: "ph:image-square", label: "Image with caption", about: "Centred, with a line under it", keys: "![Caption|center](url)", keywords: ["image", "caption", "figure", "photo", "centre", "center"], run: (t) => editorBlock(t, "![A caption|center](", "https://", ")") });
+  if (inDocument) add({ id: "video", group: "Media", icon: "ph:video-camera", label: "Video", about: "Pick a video file; it plays in Read view", keys: "[name](video.mp4)", keywords: ["video", "movie", "clip", "mp4", "webm", "film", "recording"], run: (t) => editorApplyNamed(t, "video") });
   add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { t.codeBlockStart = { text: t.value, from: t.selectionStart, to: t.selectionEnd }; editorBlock(t, "```", "", "\n\n```", { caretInside: true }); editorOpenMenu(t, "```"); } });
   if (inDocument) {
     //: A starter the document's Live view draws at once (OPEN 1119): an empty
@@ -673,8 +645,8 @@ function editorBlockRows(context) {
   }
 
   // --- Advanced --------------------------------------------------------------
-  add({ id: "footnote", group: "Advanced", icon: "ph:push-pin", label: "Footnote", about: "A reference here, its text at the foot", keys: "[^1]", keywords: ["footnote", "reference", "aside", "note"], run: (t) => editorApplyNamed(t, "footnote") });
-  if (inDocument) add({ id: "cite", group: "Advanced", icon: "ph:quotes", label: "Citation", about: "A source, listed at the foot", keys: "[@]", keywords: ["cite", "source"], run: (t) => editorApplyNamed(t, "cite") });
+  add({ id: "footnote", group: "Advanced", icon: "ph:push-pin", label: "Footnote", about: "A numbered mark here, its text at the foot; all renumbered", keys: "[^1]", keywords: ["footnote", "reference", "aside", "note"], run: (t) => editorApplyNamed(t, "footnote") });
+  if (inDocument) { add({ id: "cite", group: "Advanced", icon: "ph:quotes", label: "Citation", about: "A source, listed at the foot", keys: "[@]", keywords: ["cite", "source"], run: (t) => editorApplyNamed(t, "cite") }); docNotesRows().forEach((row) => add(row)); }
   add({ id: "comment", group: "Advanced", icon: "ph:eye-slash", label: "Hidden comment", about: "Hidden while reading, a footnote in exports", keys: "%% %%", keywords: ["comment", "private", "hidden", "note to self"], run: (t) => editorApplyNamed(t, "comment") });
   if (inDocument) {
     add({ id: "remind", group: "Advanced", icon: "ph:bell", label: "Remind me about this", about: "Opens this document when due", keys: "", keywords: ["remind", "reminder", "follow up"], run: () => (currentDoc?.id ? ensureModule("library").then((ok) => ok && remindAbout({ title: currentDoc.title || "this document", documentId: currentDoc.id })) : toast("Save the document first.", "info")) });
@@ -698,6 +670,25 @@ function editorBlockRows(context) {
 //: by the lazy file that owns those surfaces (whiteboard.js
 //: `WB_EDITOR_CONTEXT_ROWS`), so the lists cost the boot nothing.
 const EDITOR_CONTEXT_ROWS = {};
+
+//: **More variables, and fields** (L-world-class-22). `{{title}}` is the
+//: Capture title field's text, `{{weekday}}` the day's name, `{{space}}` the
+//: space the window is in (empty under All spaces). `${Label}` is a prompted
+//: field, the documents' `${Name}` (`docSectionFill`) for a note: asked for
+//: once and filled at every place it stands (`noteTemplateForUse`). Here, not in capture-ask-late.js: the "/" menu's template preview is its caller in every pack that carries editor.js, and the two Capture-box packs list this file for it.
+function noteTemplateText(raw, clipboard = "[clipboard]", fields = {}) {
+  const now = new Date();
+  return String(raw || "")
+    .replace(/\{\{?date\}\}?/g, stampDate(now))
+    .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() }))
+    //: One brace or two, as {date} is: the Journal's `{weekday}` came out as written from the "/" menu.
+    .replace(/\{\{?weekday\}\}?/g, now.toLocaleDateString(undefined, { weekday: "long" }))
+    .replaceAll("{{title}}", document.getElementById("entry-title")?.value.trim() || "")
+    .replaceAll("{{space}}", activeSpaceId() === SPACE_ALL ? "" : (spacesCache.find((space) => space.id === activeSpaceId())?.name || ""))
+    .replaceAll("{{clipboard}}", clipboard)
+    //: Last, so an answer is text and never a variable.
+    .replace(/\$\{([^}]+)\}/g, (whole, label) => (Object.hasOwn(fields, label.trim()) ? fields[label.trim()] : whole));
+}
 
 function editorCommands(context) {
   if (context === "chat") return chatCommands();
@@ -937,8 +928,8 @@ function editorTokenAt(textarea, trigger) {
   if (trigger === "/") {
     const before = open === 0 ? "\n" : upto[open - 1];
     if (!/\s/.test(before)) return null;
-    // A slash command runs on past a space only while some row still holds the
-    // words typed so far; otherwise a space makes it prose.
+    if (doc && window.docCmParts?.caretInCode(textarea.view.state, caret)) return null;
+    // A slash command runs on past a space only while some row still holds the words typed so far; else it is prose.
     if (/\s/.test(fragment) && !editorTokenAt.phrase(textarea, fragment)) return null;
   }
   //: The fence is only ever its own line's start, and a language is a word.
@@ -1153,12 +1144,13 @@ function editorRenderMenu() {
   const { items, index, trigger, query } = editorMenuState;
   //: **A command that matches nothing says so** (audit 1206 row 21): "/zzzz"
   //: closed the menu without a word. One dimmed row stays until Escape or a
-  //: space; with no items, Enter and the arrows go on to the text as before.
-  if (!items.length && !(trigger === "/" && query)) return editorCloseMenu();
+  //: space; with no items, Enter and the arrows go on to the text as before. `[[` says "No notes yet" or "No match" (L-ui-modernisation-476).
+  if (!items.length && trigger !== "[[" && !(trigger === "/" && query)) return editorCloseMenu();
 
   list.replaceChildren();
   if (!items.length) {
-    const none = richPickerRow({ icon: "ph:magnifying-glass", label: "No command matches", about: "Press Escape, or a space to keep writing", className: "editor-menu-empty" });
+    const linking = trigger === "[[";
+    const none = richPickerRow({ icon: "ph:magnifying-glass", label: !linking ? "No command matches" : query ? "No match" : "No notes yet", about: linking && !query ? "Notes you write appear here to link to" : "Press Escape, or a space to keep writing", className: "editor-menu-empty" });
     none.setAttribute("aria-disabled", "true");
     list.removeAttribute("aria-activedescendant");
     editorMenuState.textarea?.el?.removeAttribute("aria-activedescendant");

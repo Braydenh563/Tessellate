@@ -42,10 +42,14 @@ latest dated additions are at the top of
    remaining file. The orchestrator merges, gates and pushes. Briefs begin
    with `.claude/skills/orient/agent_common.md` and the `orient` skill.
 5. **Quality does not drop with the model:** tests first, measure before
-   claiming, one commit per step, push per batch, five-line reports.
+   claiming, one commit per step, push per batch, five-line reports. Owner,
+   2026-12-20 (standing): efficient and token-saving, nothing unnecessary,
+   but thorough: fix at the cause, no shortcuts that leave issues for later.
 5a. **Speed without losing quality:** targeted tests plus `scripts/gate.sh`
-   per step; never push while the head's CI Tests run is unfinished unless it is red (a push cancels it), at most one push per 45 minutes; the full suite only at session end or for changes targeted tests
+   per step; before every push, docs-only included, the lint set (`pytest` over `gate.sh --list-lints`, two minutes); never push while the head's CI Tests run is unfinished unless it is red (a push cancels it), at most one push per 45 minutes; the full suite only at session end or for changes targeted tests
    cannot see (migrations, event bus, conftest), never by agents (four cores);
+   before a push that carries agent merges also run `GATE_BASE=<last pushed head> scripts/gate.sh --changed` (tests naming the changed files); after an agent merge also run the ratchets outside the lint set (`test_atlas_access`, `test_composer_boundary`,
+   `test_typo_routing`, `test_phosphor_subset`, `test_connected_results`);
    run merged agents' tests serially (the repo-`data/` guard and some ratchets
    fail only serially); agents landing close together are merged, gated and
    swept in one pass; briefs name files, selectors, line areas, measured
@@ -123,7 +127,7 @@ Run targeted tests against the base branch first.
   2026-12-06); time it with `-n auto` before quoting one.
 - `scripts/gate.sh` (`--changed`, `--staged`, `--full`, `--sweeps`) is the
   merge gate; `node --check` after JS edits.
-- The app's code is 42 classic scripts sharing one global scope (index.html
+- The app's code is 44 classic scripts sharing one global scope (index.html
   order); a file calls only upwards at load. Tests read `app_js_text()` from
   `tests/_app_js.py`, never `frontend/js/app.js`. Only `frontend/sw.js` stays
   at the root. `python scripts/codemap.py` regenerates CODEMAP

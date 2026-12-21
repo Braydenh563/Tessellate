@@ -109,7 +109,9 @@ def _expand(frames: tuple[str, ...], heads: tuple[str, ...], slots: dict[str, tu
 def _records(names: tuple[str, ...], kind: str) -> tuple[str, dict[str, str], dict[str, str]]:
     """The voice that speaks `kind` (the first opens, the last closes), its record and its partner's."""
     me, other = (names[0], names[-1]) if kind == "open" else (names[-1], names[0])
-    return me, pv.ROLES.get(me) or pv.MOODS[me], pv.ROLES.get(other) or pv.MOODS[other]
+    #: The role owns the address and the sign-off; a mood only picks among its lines (L-chat-771).
+    owner = next((n for n in names if n in pv.ROLES), other)
+    return me, pv.ROLES.get(me) or pv.MOODS[me], pv.ROLES.get(owner) or pv.MOODS[owner]
 
 
 @cache
@@ -125,23 +127,6 @@ def built(kind: str, names: tuple[str, ...], who: str = "") -> tuple[str, ...]:
     frames = (*(OPEN_FRAMES if kind == "open" else CLOSE_FRAMES), *(WHO_FRAMES[kind] if who else ()))
     stances = (STANCE_OPEN if kind == "open" else STANCE_CLOSE)[_mood(names, kind)]
     return _expand(frames, stances, slots, (MAX_WORDS, 200))
-
-
-#: Welcomes put together the same way: `S`/`s` a phrase of the time of day.
-GREETING_FRAMES = ("{I}, {a}. {S}", "{S}, {a}", "{I}, {s}", "{S}. {I}, {a}")
-#: A welcome is shorter than an answer line (the banner's headline): words, characters.
-GREETING_MAX = (9, 56)
-
-
-@cache
-def greetings(names: tuple[str, ...], slot: str) -> tuple[str, ...]:
-    """Every welcome the blend `names` can build for one time of day: the
-    first voice's interjections, either voice's address."""
-    from tessellate.ai import persona_frames as frames
-
-    _me, mine, theirs = _records(names, "open")
-    slots = {"I": _parts(mine, "i"), "a": tuple(dict.fromkeys((*_parts(mine, "a"), *_parts(theirs, "a"))))}
-    return _expand(GREETING_FRAMES, _parts({"t": frames.TIMES[slot]}, "t"), slots, GREETING_MAX)
 
 
 @cache

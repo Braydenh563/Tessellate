@@ -63,7 +63,7 @@ SERVER_VERSION = "0.1.0"
 #: `make_plan`, `run_skill`, `compress_chat`): a bare client has no card to
 #: answer, so the call would park for ever. The two names are read-only but
 #: describe this app's own screens and one conversation's history.
-CHAT_ONLY = frozenset({"get_app_navigation", "search_chat_history"})
+CHAT_ONLY = frozenset({"get_app_navigation", "search_chat_history", "find_on_screen"})
 
 
 #: The HTTP client a request came from (`routes_mcp`, INBOX 1860): its name and

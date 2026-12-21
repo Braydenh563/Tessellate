@@ -251,7 +251,7 @@ def _join_scraps(chunks: list[str]) -> None:
 
 
 #: A single paragraph this long, in this many sentences, may hold more than one subject.
-SUBJECT_WORDS = 30
+SUBJECT_WORDS = 20
 SUBJECT_SENTENCES = 3
 #: A group of sentences this short is not a note: it stays with its neighbour.
 SUBJECT_MIN_WORDS = 8

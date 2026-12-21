@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-from tessellate.core import deps
+from tessellate.core import deps, read_counts
 from tessellate.core.database import AskTurn, Conversation, Entry, UserPreference
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
@@ -35,6 +35,7 @@ def _answer(events):
 
 def _footprint(session):
     """Everything a turn could leave in the notebook, as numbers."""
+    read_counts.settle()
     session.expire_all()
     return {
         "audit": session.query(AuditLog).count(),
@@ -43,6 +44,18 @@ def _footprint(session):
         "preferences": session.query(UserPreference).count(),
         "uses": sum(e.access_count or 0 for e in session.query(Entry)),
     }
+
+
+@pytest.fixture(autouse=True)
+def _vault_open(session):
+    """The Ask again row is read back from sealed audit text (L-general-637): an account has a vault."""
+    from tessellate.core import vault
+
+    vault.close()
+    vault.create(session, "test-passphrase")
+    session.commit()
+    yield
+    vault.close()
 
 
 @pytest.fixture()

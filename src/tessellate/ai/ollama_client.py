@@ -23,7 +23,7 @@ from collections.abc import Iterator
 # `requests` with redirects held to the configured address (§12, S6).
 from tessellate.ai import provider_http as requests
 
-from tessellate.ai import sampling
+from tessellate.ai import ollama_pull, sampling
 from tessellate.ai.provider import (
     Provider,
     ProviderError,
@@ -644,26 +644,9 @@ class OllamaClient(Provider):
             raise OllamaError(f"Could not list Ollama models: {exc}") from exc
 
     def pull(self, name: str) -> Iterator[dict]:
-        """Download a model. Ollama streams JSON lines with 'status' and
-        'completed'/'total' bytes: yield each so a progress bar can be
-        driven from them (used by the Model Manager)."""
-        try:
-            with requests.post(
-                f"{self.base_url}/api/pull",
-                json={"name": name},
-                stream=True,
-                #: No total timeout (a multi-GB download takes what it takes),
-                #: but a connection silent for five minutes is dead: it froze
-                #: the progress bar for good (audit 1028 E39). Ollama's
-                #: slowest quiet step, the digest check, is well inside it.
-                timeout=(10, 300),
-            ) as response:
-                response.raise_for_status()
-                for line in response.iter_lines():
-                    if line:
-                        yield json.loads(line)
-        except (requests.RequestException, ValueError) as exc:
-            raise OllamaError(f"Downloading '{name}' failed: {exc}") from exc
+        """Download a model: Ollama's progress lines, plus `{"idle": seconds}`
+        beats while it is quiet (`ollama_pull`; L-chat-812, 813)."""
+        return ollama_pull.stream(self.base_url, name)
 
     def delete(self, name: str) -> None:
         """Uninstall a model from Ollama (frees the disk it used). Raises

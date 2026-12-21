@@ -380,7 +380,7 @@ main { max-width: none; margin: 0; }
     for (let tries = 0; tries < 30 && waiting(); tries++) await new Promise((resolve) => setTimeout(resolve, 100));
   };
 
-  async function docExportHtmlRun(slides = false) {
+  async function docExportHtmlRun(slides = false, setup = null) {
     if (!currentDoc || (slides && !docFileType().previewable)) return;
     const status = $("doc-status");
     //: No rendered form means the preview is empty: the page came out as the
@@ -419,7 +419,7 @@ main { max-width: none; margin: 0; }
         const savedOn = `${currentDoc.title || "Untitled"} · exported ${new Date().toLocaleDateString()}`;
         const html = slides
           ? docExportHtmlDocument.deck(currentDoc.title, clone, iconCss)
-          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss);
+          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + docPrintSetupRead.styleCss(setup?.style, "main"));
         await saveFile(docExportName(slides ? `${currentDoc.title || "Untitled"} slides` : currentDoc.title, "html"), new Blob([html], { type: "text/html" }));
         if (images.dropped) {
           toast(voiceLine("done", `Saved. ${images.dropped} image(s) could not be embedded and are named in the text`));
@@ -440,14 +440,14 @@ main { max-width: none; margin: 0; }
   }
 
   //: The one step before the browser's dialog: four choices and Print.
-  function docPrintSetupDialog() {
+  function docPrintSetupDialog(format = "pdf") {
     return new Promise((resolve) => {
-      const setup = docPrintSetupRead();
+      const setup = { ...docPrintSetupRead(), format };
       const overlay = document.createElement("div");
       overlay.className = "modal-overlay confirm-overlay";
       overlay.setAttribute("role", "dialog");
       overlay.setAttribute("aria-modal", "true");
-      overlay.setAttribute("aria-label", "Print or save as PDF");
+      overlay.setAttribute("aria-label", "Print or export");
       const card = document.createElement("div");
       card.className = "card modal-card space-dialog doc-print-card";
       const returnFocus = document.activeElement;
@@ -473,6 +473,7 @@ main { max-width: none; margin: 0; }
       const seg = (label, key, options) => {
         const row = document.createElement("div");
         row.className = "doc-print-row";
+        row.dataset.key = key;
         const name = document.createElement("span");
         name.className = "doc-print-label";
         name.textContent = label;
@@ -489,6 +490,8 @@ main { max-width: none; margin: 0; }
           b.classList.toggle("active", setup[key] === value);
           b.addEventListener("click", () => {
             setup[key] = value;
+            if (key === "format") showFormat();
+            paintSheet();
             for (const other of group.children) {
               other.setAttribute("aria-pressed", String(other === b));
               other.classList.toggle("active", other === b);
@@ -499,15 +502,40 @@ main { max-width: none; margin: 0; }
         row.append(name, group);
         return row;
       };
+      //: The live preview: a miniature sheet in the chosen size, orientation and margin, with the head
+      //: and foot lines when they will print, and the style's face.
+      const sheet = document.createElement("div");
+      sheet.className = "doc-print-page";
+      sheet.setAttribute("aria-hidden", "true");
+      sheet.innerHTML = '<div class="doc-print-page-head"></div><div class="doc-print-page-text"><b></b><i></i><i></i><i></i><i class="short"></i></div><div class="doc-print-page-foot"></div>';
+      function paintSheet() {
+        const wide = setup.orientation === "landscape";
+        const [w, h] = docPrintSetupRead.paper[setup.size];
+        const ratio = wide ? h / w : w / h;
+        const widthRem = wide ? 11 : 8;
+        sheet.style.width = `${widthRem}rem`;
+        sheet.style.aspectRatio = String(ratio);
+        //: Padding as a share of the sheet's own width (a % padding would be read against the dialog's).
+        sheet.style.padding = `${(widthRem * parseFloat(docPrintSetupRead.margins[setup.margin]) / (wide ? h : w)).toFixed(3)}rem`;
+        sheet.dataset.style = setup.style;
+        //: The sheet stands for page one: a different first page leaves it bare, and mirroring puts the number
+        //: on the outer side, which on page one (a right-hand page) is the right.
+        const marks = setup.numbers && docPrintMarginBoxes() && !setup.firstPage;
+        sheet.dataset.mirror = String(setup.mirror);
+        sheet.querySelector(".doc-print-page-head").textContent = marks ? (currentDoc?.title || "Title") : "";
+        sheet.querySelector(".doc-print-page-foot").textContent = marks ? docPrintExtraControls.formats[setup.format].sample : "";
+      }
+      const extra = docPrintExtraControls(setup, () => paintSheet());
       const numbers = document.createElement("label");
       numbers.className = "setting-check doc-print-numbers";
+      numbers.dataset.key = "numbers";
       const box = document.createElement("input");
       box.type = "checkbox";
       box.id = "doc-print-numbers";
       const can = docPrintMarginBoxes();
       box.checked = setup.numbers && can;
       box.disabled = !can;
-      box.addEventListener("change", () => { setup.numbers = box.checked; });
+      box.addEventListener("change", () => { setup.numbers = box.checked; extra.refresh(); paintSheet(); });
       const words = document.createElement("span");
       words.textContent = "Page numbers and the title";
       const small = document.createElement("small");
@@ -519,6 +547,13 @@ main { max-width: none; margin: 0; }
       numbers.append(box, words);
       const foot = document.createElement("div");
       foot.className = "row space-dialog-actions";
+      //: What each format can carry: a file with no pages (Markdown, plain text) has no page rows and no sheet, HTML carries the style, Word the page and the style, PDF all of it.
+      const carries = { pdf: ["size", "orientation", "margin", "style", "numbers", "sheet"], docx: ["size", "orientation", "margin", "style", "sheet"], html: ["style"], md: [], txt: [] };
+      function showFormat() {
+        for (const row of body.querySelectorAll("[data-key]")) if (row.dataset.key !== "format") row.classList.toggle("hidden", !carries[setup.format].includes(row.dataset.key));
+        sheet.classList.toggle("hidden", !carries[setup.format].includes("sheet"));
+        setLabel(go, setup.format === "pdf" ? "ph:printer Print" : "ph:download-simple Download");
+      }
       const cancel = document.createElement("button");
       cancel.type = "button";
       cancel.className = "ghost";
@@ -527,18 +562,23 @@ main { max-width: none; margin: 0; }
       const go = document.createElement("button");
       go.type = "button";
       go.id = "doc-print-go";
-      setLabel(go, "ph:printer Print");
       go.addEventListener("click", () => close(true));
       foot.append(cancel, go);
       const body = document.createElement("div");
       body.className = "doc-print-body";
       body.append(
+        ...(docIsCodeFile() ? [] : [seg("Format", "format", [["pdf", "PDF"], ["docx", "Word"], ["html", "HTML"], ["md", "Markdown"], ["txt", "Plain text"]])]),
         seg("Page size", "size", [["A4", "A4"], ["Letter", "Letter"]]),
         seg("Orientation", "orientation", [["portrait", "Portrait"], ["landscape", "Landscape"]]),
         seg("Margins", "margin", [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]]),
+        seg("Style", "style", [["plain", "Plain"], ["report", "Report"], ["academic", "Academic"]]),
         numbers,
+        ...extra.nodes,
       );
-      card.append(dialogHead("Print or save as PDF", () => close(false)), body, foot);
+      body.prepend(sheet);
+      showFormat();
+      paintSheet();
+      card.append(dialogHead("Print or export", () => close(false)), body, foot);
       overlay.appendChild(card);
       wireBackdropClose(overlay, () => close(false));
       document.addEventListener("keydown", onKey, true);
@@ -547,7 +587,10 @@ main { max-width: none; margin: 0; }
     }).then((setup) => {
       if (!setup) return null;
       try {
-        prefs.set(DOC_PRINT_KEY, JSON.stringify(setup));
+        //: The format is the entry point's choice for this one export, not a setting that sticks.
+        const { format: _format, ...saved } = setup;
+        prefs.set(DOC_PRINT_KEY, JSON.stringify(saved));
+        window.docViewSize?.applyPage?.();
       } catch {
         /* this print still uses it */
       }
@@ -569,13 +612,26 @@ main { max-width: none; margin: 0; }
     setTimeout(() => window.print(), 150);
   }
 
+  //: The dialog's Word choice: the writer is fetched here, on the first press, and the file is made with the dialog's page and style.
+  async function docWordVia(setup) {
+    if (!(await lazyScript("/js/documents-word.js"))) return toast("The Word writer could not be loaded.", true, { action: ["Try again", () => docWordVia(setup)] });
+    return docWordExport(setup);
+  }
+
   // PDF via the browser's own print dialog: it renders the preview exactly as
   // shown and every platform already has "Save as PDF" there. Bundling a PDF
   // engine would add a heavy dependency to produce a worse-looking result.
-  async function docExportPdfRun() {
+  //: **One dialog, five formats** (L-documents-316): the Download as and Print rows of the menu and the palette all
+  //: land here with their format chosen, and the dialog can change it. A code file has no pages or styles, so it
+  //: keeps its direct routes (its own text, its listing) and only Print opens the dialog.
+  async function docExportDialogRun(format = "pdf") {
     if (!currentDoc) return;
-    const setup = await docPrintSetupDialog();
+    if (docIsCodeFile() && format !== "pdf") return format === "html" ? docExportHtmlRun() : downloadDocumentExport("export.md", "document.md");
+    const setup = await docPrintSetupDialog(format);
     if (!setup) return;
+    if (setup.format === "md" || setup.format === "txt") return downloadDocumentExport(`export.${setup.format}`, `document.${setup.format}`);
+    if (setup.format === "html") return docExportHtmlRun(false, setup);
+    if (setup.format === "docx") return docWordVia(setup);
     docApplyPrintSetup(setup);
     //: A code file has no rendered form to show: it prints its listing.
     if (docIsCodeFile()) return docCodePrintNow();
@@ -600,5 +656,6 @@ main { max-width: none; margin: 0; }
       docMermaidWhenDrawn().then(() => setTimeout(() => window.print(), 150));
     });
   }
-  Object.assign(window, { docExportHtmlRun, docExportPdfRun });
+  docExportHtmlRun.dialog = docExportDialogRun;
+  Object.assign(window, { docExportHtmlRun });
 })();

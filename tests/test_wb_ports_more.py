@@ -89,7 +89,8 @@ def test_ports_with_no_flag_never_touch_the_outline():
 def test_an_offset_moves_the_port_in_pixels_and_turns_with_the_item():
     got = _node(
         "const wbItemBBox = () => ({ minX: 0, minY: 0, maxX: 100, maxY: 50 }); let rotation = 0;"
-        "const wbItemRotation = () => rotation; const wbBoxCenter = (b) => ({ x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 });"
+        "const wbItemRotation = () => rotation; wbItemBBox.turned = (k, i) => ({ box: wbItemBBox(k, i), rot: wbItemRotation(k, i) });"  # an unframed item (whiteboard-groups.js)
+        "const wbBoxCenter = (b) => ({ x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 });"
         "const wbPortFractions = () => [{ x: 1, y: 0.5, dx: 10, dy: -5 }, { x: 0, y: 0 }, { x: 0.5, y: 0.5, dx: 'x' }];"
         + _function("wbRotatePoint") + _function("wbAnchorPositions") + _function("wbAnchorPoint")
         + "const flat = wbAnchorPositions('sketch', {}).map((p) => [p.x, p.y]); const point = wbAnchorPoint('sketch', {}, { x: 1, y: 0.5, dx: 10, dy: -5 });"

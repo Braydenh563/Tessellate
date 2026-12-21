@@ -44,7 +44,7 @@ from datetime import timedelta
 
 from sqlalchemy import func, or_, select
 
-from tessellate.core import events
+from tessellate.core import events, sealed_tags
 from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, utcnow, writes
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import link_facts, link_wording, manager
@@ -294,7 +294,8 @@ def _tag_states(payload) -> tuple[dict, dict]:  # noqa: ANN001
 
 
 def _new_tags(after: dict, before: dict) -> set[str]:
-    return {str(t).casefold() for t in (after.get("tags") or [])} - {str(t).casefold() for t in (before.get("tags") or [])}
+    now, was = sealed_tags.tags_in(after.get("tags")) or [], sealed_tags.tags_in(before.get("tags")) or []  # L-general-779: sealed on a private note
+    return {t.casefold() for t in now} - {t.casefold() for t in was}
 
 
 def _auto_added(session) -> dict[int, dict[str, str]]:  # noqa: ANN001
@@ -409,27 +410,33 @@ def _rows_lookalike_tags(session, _level: str) -> list[dict]:  # noqa: ANN001
     return rows
 
 
-def _rows_uncategorised(session, _level: str) -> list[dict]:  # noqa: ANN001
+def _uncategorised_row(session, entry) -> dict:  # noqa: ANN001
+    """One uncategorised note's row; one nothing files reads the note's own status (`service.by_hand_offer`)."""
     from tessellate.ai import lexical_filing
+    from tessellate.entry import manager_text, service
 
+    decision = lexical_filing.decide(session, manager_text.readable_content(entry) or "", exclude_entry_id=entry.id)
+    best = decision.filed or (decision.ranked[0] if decision.held and decision.ranked else None)
+    if best is not None and best.name != manager.UNCATEGORISED:
+        row = _row(f"note:{entry.id}", _title(entry), best.why, f"Move to {best.name}", [entry.id])
+        if decision.held:
+            #: A sensitive note (WORLD_CLASS 23, decision 6): listed for the
+            #: person, unticked, and never moved by the automatic run.
+            row["detail"] = f"Waits for you: it reads as {decision.sensitive}. {best.why}"
+            row["sensitive"] = True
+        return row
+    detail, change = service.by_hand_offer(session, entry)
+    return _row(f"note:{entry.id}", _title(entry), detail, change, [entry.id], selectable=False)
+
+
+def _rows_uncategorised(session, _level: str) -> list[dict]:  # noqa: ANN001
     entries = [e for e in _live_entries(session)]
     names = manager.bulk_category_names(session, entries)
     rows = []
     for entry in entries:
         if names.get(entry.category_id, manager.UNCATEGORISED) != manager.UNCATEGORISED:
             continue
-        decision = lexical_filing.decide(session, entry.content or "", exclude_entry_id=entry.id)
-        best = decision.filed or (decision.ranked[0] if decision.held and decision.ranked else None)
-        if best is not None and best.name != manager.UNCATEGORISED:
-            row = _row(f"note:{entry.id}", _title(entry), best.why, f"Move to {best.name}", [entry.id])
-            if decision.held:
-                #: A sensitive note (WORLD_CLASS 23, decision 6): listed for the
-                #: person, unticked, and never moved by the automatic run.
-                row["detail"] = f"Waits for you: it reads as {decision.sensitive}. {best.why}"
-                row["sensitive"] = True
-            rows.append(row)
-        else:
-            rows.append(_row(f"note:{entry.id}", _title(entry), "No clear match in your other notes", "File it by hand", [entry.id], selectable=False))
+        rows.append(_uncategorised_row(session, entry))
     return rows
 
 

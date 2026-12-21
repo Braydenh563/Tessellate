@@ -15,7 +15,7 @@ def _t(name):
 
 def test_the_word_writer_has_a_text_entry_and_the_document_export_uses_it():
     word = _t("documents-word.js")
-    assert "async function docWordSave(title, text)" in word
+    assert "async function docWordSave(title, text, setup = null)" in word
     assert "docWordExport.save = docWordSave" in word
     assert "return docWordSave(currentDoc.title" in word
 

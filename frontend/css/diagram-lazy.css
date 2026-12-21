@@ -218,7 +218,9 @@
   min-width: 6rem;
 }
 
-.dgm-sideways-acts {
+/* `.dgm-sideways >`: `.notice > :not(.ph, button, .notice-end)` (07-whiteboard-misc.css) is more specific than the class alone and
+   gave this group `flex: 1 1 6rem; min-width: 0`, so it shrank under its buttons and Keep ran 19px past the row (W34 sweep, 1440). */
+.dgm-sideways > .dgm-sideways-acts {
   display: flex;
   flex: none;
   gap: var(--space-2);
@@ -258,10 +260,19 @@
 }
 
 .dgm-split-handle.sidebar-resize {
-  position: static;
+  position: relative;
+  z-index: 1;
   height: auto;
   width: auto;
   align-self: stretch;
+}
+
+/* The divider is 13 px between the panes (the grid gap it replaces); the hit area is `--target-min` across (24 with a mouse, 44 under touch),
+   centred on it and reaching over the edges of both panes (L-ui-modernisation-500). */
+.dgm-split-handle.sidebar-resize::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc((var(--space-5) - var(--target-min)) / 2);
 }
 
 .dgm-plain .dgm-split-handle {
@@ -323,6 +334,20 @@
   flex: 1 1 auto;
   min-width: 0;
   user-select: text;
+}
+
+/* The "pick a block in the list" line for the kinds whose picture is not clickable: a muted one-liner in the
+   picture's lower corner, taking no row (L-whiteboard-132). */
+.dgm-picture[data-pic-hint]::after {
+  content: attr(data-pic-hint);
+  position: absolute;
+  inset: auto var(--space-3) var(--space-2) var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 
 /* The stage (diagram-view.js): the picture, which scrolls, and the zoom bar, which stays in its corner. */
@@ -791,11 +816,14 @@
 
 .dgm-join-label {
   flex: none;
-  max-inline-size: 40%;
+  max-inline-size: 50%;
+  overflow-wrap: break-word;
 }
 
+/* A no-break space, not a plain one: `overflow-wrap: anywhere` above let the line break between the dot and a short word, so a label that fit
+   ("· Yes") drew two lines, 38px against its neighbour's 19 (L-ui-modernisation-497). */
 .dgm-join-label::before {
-  content: "· ";
+  content: "·\00a0";
 }
 
 /* A block a flow step under the one that points at it is indented a step (diagram-outline.js, 1679 slice 6). */
@@ -1569,12 +1597,26 @@
 }
 
 /* The builder in a dialog (diagram-embed.js, 1546 D6): the dialog head, the blocks and picture, the foot.
-   The window is large because the pane and the picture are side by side; on a phone it takes the screen. */
+   The window is large because the pane and the picture are side by side, sized by `.dialog-large` below; on a phone it takes the screen. */
 .dgm-dialog {
   gap: var(--space-4);
-  width: min(76rem, 96vw);
-  height: min(48rem, 92dvh);
   max-height: none;
+}
+
+/* The head moves the window (diagram-embed.js); its buttons and fields keep their own cursors. */
+.dgm-dialog > .dialog-head {
+  cursor: grab;
+  touch-action: none;
+}
+
+.dgm-dialog[data-moving] > .dialog-head {
+  cursor: grabbing;
+}
+
+/* A builder-class dialog (DESIGN.md recipe index): grows with the window, capped. Two classes, so `.modal-card`'s width loses. */
+.modal-card.dialog-large {
+  width: min(96vw, max(76rem, 85vw), 120rem);
+  height: min(92dvh, max(48rem, 88dvh), 80rem);
 }
 
 /* The diagram in a document taken to the full screen builder (Expand, diagram-embed.js `expand`): the card fills the window less
@@ -2027,6 +2069,30 @@
   align-self: center;
   margin-inline-end: auto;
   font-size: var(--text-xs);
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* The foot is one line per control at every width (L-whiteboard-133): no label wraps, the views are one row of three,
+   icons only under 720px, and the note leaves before it would wrap. */
+.dgm-views {
+  flex-wrap: nowrap;
+}
+
+.dgm-dialog .space-dialog-actions button {
+  white-space: nowrap;
+}
+
+@media (max-width: 819.98px) {
+  .dgm-viewnote {
+    display: none;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .dgm-views .ph-text {
+    display: none;
+  }
 }
 
 @media (max-width: 599.98px) {
@@ -2169,18 +2235,6 @@
      20 + 24 = 44 across (measured: 8 gave 36, 10 gave 40). */
   .dgm-handle::after {
     inset: -12px;
-  }
-
-  /* The divider is 13 px between the panes (the grid gap it replaces); a finger gets 44 across, over the edges of both. */
-  .dgm-split-handle.sidebar-resize {
-    position: relative;
-    z-index: 1;
-  }
-
-  .dgm-split-handle.sidebar-resize::after {
-    content: "";
-    position: absolute;
-    inset: 0 calc((var(--space-5) - 44px) / 2);
   }
 }
 

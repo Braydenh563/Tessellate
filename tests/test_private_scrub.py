@@ -10,12 +10,14 @@ and the `GET /export/backup` zip. The repro's own tokens are used here.
 
 from __future__ import annotations
 
+import gzip
 import io
 import sqlite3
 import zipfile
 
 import pytest
 
+from tessellate.core import backup as backup_module
 from tessellate.core import deps, vault
 from tessellate.entry import manager_private
 
@@ -72,8 +74,9 @@ def test_a_backup_and_the_export_zip_carry_none_of_its_words(client):
     client.post(f"/entries/{entry_id}/privacy", json={"private": True})
     made = client.post("/backups")
     assert made.status_code == 201, made.text
-    backups = sorted((deps.get_config().data_dir / "backups").glob("tessellate-*.db"))
-    assert backups and _leaks(backups[-1].read_bytes()) == []
+    # Backups are gzip-compressed (L-general-1562): the words are looked for in what it holds.
+    backups = sorted((deps.get_config().data_dir / "backups").glob("tessellate-*.db.gz"))
+    assert backups and _leaks(gzip.decompress(backups[-1].read_bytes())) == []
     exported = client.get("/export/backup")
     assert exported.status_code == 200
     with zipfile.ZipFile(io.BytesIO(exported.content)) as zf:
@@ -95,8 +98,8 @@ def test_a_backup_strips_what_an_older_version_left_behind(client, session):
     # same second are `<stamp>.db` and `<stamp>-1.db`, and "-" sorts before
     # ".", so the last name in the folder can be the older copy (seen on CI).
     backup = deps.get_config().data_dir / "backups" / made.json()["name"]
-    assert _leaks(backup.read_bytes()) == []
+    assert _leaks(gzip.decompress(backup.read_bytes())) == []
     # And the copy is a whole, searchable database.
-    with sqlite3.connect(backup) as db:
+    with backup_module.readable(backup) as plain, sqlite3.connect(plain) as db:
         assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert db.execute("SELECT count(*) FROM entries_fts WHERE entries_fts MATCH 'bread'").fetchone()[0] == 12

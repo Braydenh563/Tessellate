@@ -49,6 +49,11 @@
     //: ends), so it comes with none, and the geometry rows skip it.
     return item ? [{ kind: wbSelectedItem.kind, id: wbSelectedItem.id, item, bbox: wbItemBBox(wbSelectedItem.kind, item) }] : [];
   }
+  //: A picture on a board is the board's own until asked for (L-whiteboard-129): the right-click Library row files it.
+  wbFmtState.imageLibraryRow = (sub) => {
+    if (!wbFmtEntries().some((e) => e.kind === "object" && e.item.kind === "image")) return;
+    sub("Add to the image library", "Keep the selected pictures in the Library, searchable and captioned", () => wbFmtState.saveImagesToLibrary());
+  };
 
   //: What one entry is, for the panel: which fields it shows.
   function wbFmtKind(entry) {
@@ -83,7 +88,7 @@
     arrow: ["stroke", "strokealpha", "width", "dash", "caps", "alpha", "shadow", "shadowset", "rough", "geometry", "flip", "style-lib", "props", "tags", "rawstyle", "pattern", "round", "linestyle", "flow", "tip"],
     link: ["stroke", "width", "dash", "alpha", "rough", "route", "edgeshape", "arrowbody", "arrowhead", "waypoints", "textpath", "jumps", "caps", "label-t", "linklook", "props", "tags", "rawstyle", "pattern", "round", "linestyle", "flow", "jumpsize", "gapstart", "gapend", "tip", "loop", "label2", "label2-t"],
     text: ["stroke", "fill", "fillalpha", "alpha", "shadow", "shadowset", "radii", "pad", "fold", "text", "tshadow", "flip", "geometry", "angle", "style-lib", "props", "tags", "rawstyle"],
-    image: ["alpha", "shadow", "shadowset", "radii", "imageborder", "crop", "trim", "cropbox", "pixels", "replace", "flip", "geometry", "angle", "props", "tags"],
+    image: ["alpha", "shadow", "shadowset", "radii", "imageborder", "crop", "trim", "cropbox", "pixels", "replace", "alt", "flip", "geometry", "angle", "props", "tags"],
     frame: ["alpha", "pad", "stack", "collapse", "flip", "geometry", "props", "tags"],
     table: ["alpha", "shadow", "shadowset", "radii", "tableheader", "stripes", "geometry", "props", "tags"],
     note: ["geometry", "angle"],
@@ -139,6 +144,8 @@
     const kind = wbFmtKind(entry);
     const s = entry.kind === "sketch" ? wbFmtSketch(entry) : null;
     const o = entry.kind === "object" ? entry.item.data || {} : null;
+    //: An arrow's ends are a sketch's caps; any other line's are the link's.
+    const caps = () => (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s));
     switch (field) {
       case "stroke": return s ? s.color || "#888888" : (o.border_color && o.border_color !== "transparent" ? o.border_color : "#8888aa");
       case "width": return s?.width || 3;
@@ -147,6 +154,7 @@
       case "round": return Number(s?.round) || 0;
       case "linestyle": return s?.curve ? "curved" : s?.round ? "rounded" : "sharp";
       case "crop": return o?.crop || "";
+      case "alt": return typeof o?.alt === "string" ? o.alt : "";
       case "ibcolor": return o?.border_color && o.border_color !== "transparent" ? o.border_color : "#333333";
       case "ibwidth": return o?.border_width || "";
       case "turn": return Number(o?.turn) || 0;
@@ -184,10 +192,10 @@
       case "tip": return typeof s?.tip === "string" ? s.tip : "";
       case "gapstart": return wbLinkGap(s)?.start || 0;
       case "gapend": return wbLinkGap(s)?.end || 0;
-      case "startcap": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).startCap;
-      case "endcap": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).endCap;
-      case "startsize": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).startSize || "m";
-      case "endsize": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).endSize || "m";
+      case "startcap": return caps().startCap;
+      case "endcap": return caps().endCap;
+      case "startsize": return caps().startSize || "m";
+      case "endsize": return caps().endSize || "m";
       case "label-t": return Math.round(wbLinkLabelT(s) * 100);
       case "label2": return typeof s?.label2 === "string" ? s.label2 : "";
       case "label2-t": return Math.round(wbFmtState.drawMore.label2T(s) * 100);
@@ -446,7 +454,7 @@
           sy: axis === "v" ? -1 : 1,
           anchorX: (e.bbox.minX + e.bbox.maxX) / 2,
           anchorY: (e.bbox.minY + e.bbox.maxY) / 2,
-        }));
+        }), parsed.turned ? (t) => -t : null);
         rows.push({ kind: "sketch", item: e.item });
       }
       rows.push(...(wbFmtState.effects?.flipObjects(axis, objects) ?? []));
@@ -716,7 +724,7 @@
       ["wb-fmt-fill", "fill", "fill"], ["wb-fmt-route", "route", "route"], ["wb-fmt-edgeshape", "edgeshape", "edgeshape"], ["wb-fmt-jumps", "jumps", "jumps"], ["wb-fmt-startcap", "startcap", "caps"],
       ["wb-fmt-fillstyle", "fillstyle", "fillstyle"], ["wb-fmt-gradient-dir", "gradient-dir", "gradient"], ["wb-fmt-gradient", "gradient", "gradient"],
       ["wb-fmt-waypoints", "waypoints", "waypoints"], ["wb-fmt-arrowbody", "arrowbody", "arrowbody"], ["wb-fmt-arrowhead", "arrowhead", "arrowhead"], ["wb-fmt-jumpsize", "jumpsize", "jumpsize"], ["wb-fmt-gapstart", "gapstart", "gapstart"], ["wb-fmt-gapend", "gapend", "gapend"], ["wb-fmt-tip", "tip", "tip"], ["wb-fmt-label2", "label2", "label2"], ["wb-fmt-label2-t", "label2-t", "label2-t"],
-      ["wb-fmt-pattern", "pattern", "pattern"], ["wb-fmt-round", "round", "round"], ["wb-fmt-linestyle", "linestyle", "linestyle"], ["wb-fmt-crop", "crop", "crop"], ["wb-fmt-endcap", "endcap", "caps"], ["wb-fmt-startsize", "startsize", "caps"], ["wb-fmt-endsize", "endsize", "caps"], ["wb-fmt-label-t", "label-t", "label-t"], ["wb-fmt-lsize", "lsize", "linklook"], ["wb-fmt-lcolor", "lcolor", "linklook"], ["wb-fmt-size", "size", "text"],
+      ["wb-fmt-pattern", "pattern", "pattern"], ["wb-fmt-round", "round", "round"], ["wb-fmt-linestyle", "linestyle", "linestyle"], ["wb-fmt-crop", "crop", "crop"], ["wb-fmt-alt", "alt", "alt"], ["wb-fmt-endcap", "endcap", "caps"], ["wb-fmt-startsize", "startsize", "caps"], ["wb-fmt-endsize", "endsize", "caps"], ["wb-fmt-label-t", "label-t", "label-t"], ["wb-fmt-lsize", "lsize", "linklook"], ["wb-fmt-lcolor", "lcolor", "linklook"], ["wb-fmt-size", "size", "text"],
       ["wb-fmt-shx", "shx", "shadowset"], ["wb-fmt-shy", "shy", "shadowset"], ["wb-fmt-shb", "shb", "shadowset"], ["wb-fmt-pad", "pad", "pad"],
       ["wb-fmt-bright", "bright", "pixels"], ["wb-fmt-contrast", "contrast", "pixels"], ["wb-fmt-trim0", "trim0", "trim"], ["wb-fmt-trim1", "trim1", "trim"], ["wb-fmt-trim2", "trim2", "trim"], ["wb-fmt-trim3", "trim3", "trim"],
       ["wb-fmt-ibcolor", "ibcolor", "imageborder"], ["wb-fmt-ibwidth", "ibwidth", "imageborder"],
@@ -954,6 +962,18 @@
     return { startCap: caps.startCap, endCap: caps.endCap, endStyle: undefined, ...wbCapSizeFields(caps) };
   }
 
+  //: Escape closes the Format panel; so does its own shortcut (Ctrl or Cmd, Shift, P), which the page must not also act on.
+  function wbFmtPanelKeydown(e) {
+    if (e.key === "Escape" && !e.defaultPrevented) {
+      e.preventDefault();
+      wbFormatClose();
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") {
+      e.preventDefault();
+      e.stopPropagation();
+      wbFormatClose();
+    }
+  }
+
   onSurface("board", () => {
     const panel = wbFormatPanel();
     if (!panel) return;
@@ -993,16 +1013,7 @@
       wbFormatSync();
       panel.querySelector(`[data-format-tab="${wbFmtState.fmtTab}"]`)?.focus();
     });
-    panel.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !e.defaultPrevented) {
-        e.preventDefault();
-        wbFormatClose();
-      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") {
-        e.preventDefault();
-        e.stopPropagation();
-        wbFormatClose();
-      }
-    });
+    panel.addEventListener("keydown", wbFmtPanelKeydown);
 
     on("wb-fmt-stroke", "change", (e) => wbFmtApply("stroke", (entry) => (entry.kind === "sketch" ? { color: e.target.value } : { border_color: e.target.value }), "Line colour changed."));
     on("wb-fmt-width", "change", (e) => {
@@ -1022,6 +1033,7 @@
       }
       wbFmtApply("pattern", () => ({ dashPattern: numbers ? numbers.join(" ") : undefined }), numbers ? "Custom dashes set." : "Custom dashes cleared.");
     });
+    on("wb-fmt-alt", "change", (e) => { const alt = e.target.value.replace(/\s+/g, " ").trim().slice(0, 200); wbFmtApply("alt", () => ({ alt: alt || undefined }), alt ? "Alt text set." : "Alt text removed."); }); //: Alt text, L-whiteboard-181
     on("wb-fmt-crop", "change", (e) => {
       const crop = e.target.value;
       wbFmtApply("crop", () => ({ crop: crop || undefined }), crop ? `Picture cropped to ${e.target.selectedOptions[0].textContent.toLowerCase()}.` : "Picture crop taken off.");
@@ -1029,7 +1041,7 @@
     //: Save to Library and Show captions (owner-1026b K18). A picture on a board stays on the board: it is
     //: not in the Library, not searched, not read. Save to Library files it (and starts its readers); Show
     //: captions draws a saved picture's caption as one muted line under it, off until asked for.
-    on("wb-fmt-tolibrary", "click", async () => {
+    wbFmtState.saveImagesToLibrary = async () => {
       const urls = wbFmtEntries().filter((e) => e.kind === "object" && e.item.kind === "image").map((e) => e.item.data?.url).filter(Boolean);
       let saved = 0;
       try {
@@ -1041,10 +1053,11 @@
           saved += 1;
         }
       } catch (err) {
-        return toast(err?.message || "The picture could not be saved to the Library.", true, { action: ["Try again", () => document.getElementById("wb-fmt-tolibrary")?.click()] });
+        return toast(err?.message || "The picture could not be saved to the Library.", true, { action: ["Try again", () => wbFmtState.saveImagesToLibrary()] });
       }
       toast(saved ? "Saved to the Library. Its caption is written in the background." : "That picture is already in the Library.");
-    });
+    };
+    on("wb-fmt-tolibrary", "click", () => wbFmtState.saveImagesToLibrary());
     on("wb-fmt-showcaption", "click", (e) => {
       const next = prefs.get("wb-show-captions", null) !== "1";
       prefs.set("wb-show-captions", next ? "1" : "0");
@@ -1097,8 +1110,7 @@
       }
     };
     const cropClose = () => {
-      cropBox.frame?.remove();
-      cropBox.frame = null;
+      const cropHost = cropBox.frame?.parentNode; cropBox.frame?.remove(); cropBox.frame = null; if (cropHost) wbArmHandles.mirror(cropHost);
       wbFmtState.cropEdit = null;
       document.getElementById("wb-fmt-cropbox")?.setAttribute("aria-pressed", "false");
       document.removeEventListener("keydown", cropKey, true);
@@ -1120,7 +1132,7 @@
         grip.setAttribute("aria-label", `Crop handle ${name.toUpperCase()}`);
         rect.append(grip);
       }
-      el.append(frame);
+      el.append(frame); wbArmHandles.mirror(el);
       cropBox.frame = frame;
       wbFmtState.cropEdit = { id: entry.id, close: cropClose };
       document.getElementById("wb-fmt-cropbox")?.setAttribute("aria-pressed", "true");
@@ -1518,7 +1530,7 @@
           if (typeof parsed?.d !== "string") continue;
           wbSketchSetD(e.item, wbTransformPathD(parsed.d, {
             rotate: degrees, anchorX: (e.bbox.minX + e.bbox.maxX) / 2, anchorY: (e.bbox.minY + e.bbox.maxY) / 2,
-          }));
+          }), (t) => t + degrees);
           saves.push({ kind: "sketch", item: e.item });
         } else {
           if (wbFmtKind(e) === "topic") continue;

@@ -315,6 +315,8 @@
     if (/^stateDiagram(-v2)?\b/.test(first)) return "state";
     if (/^classDiagram(-v2)?\b/.test(first)) return "class";
     if (/^sequenceDiagram\b/.test(first)) return "sequence";
+    if (/^timeline\b/i.test(first)) return "timeline";
+    if (/^mindmap\b/i.test(first)) return "mindmap";
     return null;
   }
 
@@ -595,9 +597,10 @@
   async function wbImportMermaid(source, at = wbViewCentre(), parsed = null) {
     const kind = parsed ? "flowchart" : wbMermaidKind(source) || "flowchart";
     if (kind === "sequence") return wbImportMermaidSequence(source, at);
-    const graph = parsed || (kind === "state" ? wbMermaidStateParse(source) : kind === "class" ? wbMermaidClassParse(source) : diagramModel.parse(source) || { nodes: [], edges: [] });
+    if (kind === "timeline") return kit.wbImportMermaidTimeline(source, at);
+    const graph = parsed || (kind === "mindmap" ? wbMermaidKind.mindmap(source) : kind === "state" ? wbMermaidStateParse(source) : kind === "class" ? wbMermaidClassParse(source) : diagramModel.parse(source) || { nodes: [], edges: [] });
     if (!graph.nodes.length) {
-      toast("No diagram found. Start with a line like: flowchart TD, stateDiagram, classDiagram or sequenceDiagram", "info");
+      toast("No diagram found. Start with a line like: flowchart TD, stateDiagram, classDiagram, sequenceDiagram or timeline", "info");
       return 0;
     }
     const place = graph.positioned ? wbMermaidLayout.positioned(graph) : wbMermaidLayout(graph);
@@ -797,7 +800,6 @@
   async function wbExportOutline() {
     const text = wbBoardOutline(wbState, { frames: wbFramesInOrder(), title: wbBoardTitleForExport(), cardTitle: wbCardTitleForExport });
     await saveFile(wbExportFileName("whole", "md"), new Blob([text], { type: "text/markdown" }));
-    toast("Board exported as an outline.");
   }
 
   //: The Import dialog: paste a Mermaid flowchart, or choose a .mmd file or a board SVG this app exported.
@@ -1140,7 +1142,6 @@
   // change redraws it and an edit is one Save. Double-click edits it in the block builder; "Turn
   // into shapes" (in its menu) hands the source to `wbImportMermaid` for editable shapes.
 
-
   //: The drawing already made for this item's source in the theme in force, as
   //: an image address, or "": export and the thumbnail are synchronous.
   //: The look a diagram object stored (INBOX 1486): its fill colour (`bg`), the
@@ -1185,7 +1186,7 @@
   //: one line in the box instead of a broken picture.
   function wbPaintDiagram(node, d) {
     const source = d.data?.mermaid || "";
-    node.setAttribute("aria-label", `Mermaid ${wbMermaidKind(source) || ""} diagram`.replace("  ", " "));
+    node.setAttribute("aria-label", wbItemSpokenName("object", d));
     //: 1621 D3, the snapshot rule: a linked diagram redraws from its Library row and rewrites `data.mermaid`
     //: as an ordinary silent save when they differ; a row that is gone draws the snapshot and says so.
     if (d.data?.diagram_id && !node._wbRow) {
@@ -1487,5 +1488,5 @@
     return { plan, build, pictures, choices: CHOICES, savedChoice, saveChoice, boardChoice, SIZES, pagePx };
   })();
   Object.assign(kit, { wbDrawioCells, wbMermaidLayout });
-  Object.assign(window, { wbBoardToMermaid, wbBoardSvgMetadata, wbExportRows, wbImportMermaid, wbImportMermaidSequence, wbCardTitleForExport, wbMermaidFrameOf, wbExportMermaid, wbExportDrawio, wbExportOutline, wbOpenImportDialog, wbDiagramFillColour, wbDiagramFillShare, wbDiagramDataUrl, wbBuildDiagram, wbPaintDiagram, wbEditDiagram, wbPdf });
+  Object.assign(window, { wbMermaidKind, wbBoardToMermaid, wbBoardSvgMetadata, wbExportRows, wbImportMermaid, wbImportMermaidSequence, wbCardTitleForExport, wbMermaidFrameOf, wbExportMermaid, wbExportDrawio, wbExportOutline, wbOpenImportDialog, wbDiagramFillColour, wbDiagramFillShare, wbDiagramDataUrl, wbBuildDiagram, wbPaintDiagram, wbEditDiagram, wbPdf });
 })();

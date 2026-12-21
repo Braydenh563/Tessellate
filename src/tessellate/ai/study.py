@@ -180,6 +180,13 @@ def sections(content: str) -> list[Section]:
 _TITLE_MARK = re.compile(r"^(?:[-*+]\s+|\d{1,3}[.)]\s+)?(?:\[[ xX]\]\s+)?")
 
 
+def note_title(content: object, *, size: int = 80) -> str:
+    """`title_of` for the text or a note dict, without a label's colon
+    ("Ice Breakers:" over its list is named "Ice Breakers", L-chat-481). ""
+    for a note with no words; a caller that wants "Untitled" says so itself."""
+    return title_of(content.get("content") if isinstance(content, dict) else content, size=size).rstrip(":").rstrip()
+
+
 def title_of(content: str, *, size: int = 80) -> str:
     """**The one reader of a note's name from its text** (second eye F13: eight
     readers named one note eight ways; `composer_frame.note_title` is its
@@ -200,7 +207,9 @@ def title_of(content: str, *, size: int = 80) -> str:
 
 def _prose(para: str) -> str:
     """The prose lines of a paragraph, or "" when it is a list or a table."""
-    lines = [_FOOTNOTE.sub("", ln.strip()) for ln in para.splitlines() if ln.strip() and not _FOOTNOTE_LINE.match(ln) and not _MARKER_ONLY.match(ln)]
+    #: A label line ("Schedule:") leads the lines under it and is no sentence: never joined into one (L-chat-685, 688).
+    lines = [_FOOTNOTE.sub("", ln.strip()) for ln in para.splitlines()
+             if ln.strip() and not _FOOTNOTE_LINE.match(ln) and not _MARKER_ONLY.match(ln) and not _LABEL_ONLY.match(clean(ln).strip(" -*+"))]
     if not lines or all(_BULLET.match(ln) or _CHECK.match(ln) or ln.startswith("|") for ln in lines):
         return ""
     return " ".join(ln for ln in lines if not (_BULLET.match(ln) or _CHECK.match(ln) or ln.startswith(("|", ">", "```"))))
@@ -399,7 +408,7 @@ _MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
 #: What a plain fact turns on: a date, a sum, a time, a count with its unit, in the order a sentence leans on them.
 _FACT_VALUE = re.compile(
     rf"\b\d{{1,2}}\s+{_MONTH}(?:\s+\d{{4}})?\b|\b{_MONTH}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
-    r"|\b\d[\d,.]*\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*\b", re.I)
+    r"|\b\d[\d,.]*(?:\s?[-–]\s?\d[\d,.]*)?\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*(?:\s?[-–]\s?\d[\d,]*)?\b", re.I)
 _FACT_NAME = re.compile(r"(?<=\s)[A-Z][a-z]+(?:\s[A-Z][a-z]+)*")
 #: Fewer real cards than this and a note (or a set of notes) is asked from its plain facts.
 _FACT_BELOW = 2
@@ -445,7 +454,22 @@ def cards(content: str, *, facts: bool = False) -> list[Card]:
             out.append(card)
     #: One fact is no quiz: a note needs two to be asked from.
     more = _fact_cards(content, title) if facts and len(out) < _FACT_BELOW else []
-    return out + more if len(more) >= 2 else out
+    return [c for c in (out + more if len(more) >= 2 else out) if answerable(c)]
+
+
+def answerable(card: Card) -> bool:
+    """A question a person can answer: it has an answer that is not a label, and a gap has exactly one blank in a
+    sentence that is not itself a label (L-chat-693: three gaps blanked "Frequency:", each marked wrong, and a retry
+    of them was offered). Authored Q and A pairs are the note's own words and stay."""
+    if card.kind == "pair":
+        return True
+    answer = card.a.strip()
+    if not answer or answer.endswith(":"):
+        return False
+    if card.kind == "gap":
+        said = card.q.split(":", 1)[1] if card.q.startswith("Fill the gap:") else card.q
+        return said.count("____") == 1 and len(said.replace("____", " ").split()) >= 3 and not said.rstrip().endswith(":")
+    return True
 
 
 def pool_needs_facts(contents: list[str]) -> bool:
@@ -648,6 +672,11 @@ def _grade_list(said: set[str], card: Card) -> str:
     return "right" if hit >= max(1, round(len(card.items) * 0.6)) else "close" if hit else "wrong"
 
 
+def _names_subject(card: Card, said: set[str]) -> bool:
+    """A gap answer that names the sentence's subject ("gym" for "Go to the gym ____ a week") is a near miss (L-chat-689)."""
+    return card.kind == "gap" and bool(set(content_stems(card.q.split(":", 1)[-1])) & said)
+
+
 def grade(reply: str, card: Card) -> str:
     """"right", "close" or "wrong": how many of the answer's own content words
     (less the question's) the reply uses. Loose on purpose: a student's own
@@ -663,7 +692,7 @@ def grade(reply: str, card: Card) -> str:
         return "right" if clean(reply).lower() == card.a.lower() else "wrong"
     if card.kind in ("term", "gap") or len(want) <= 2:
         share = len(set(want) & said) / len(want)
-        return "right" if share >= 1 else "close" if share >= 0.5 else "wrong"
+        return "right" if share >= 1 else "close" if share >= 0.5 or _names_subject(card, said) else "wrong"
     key = sorted(want, key=lambda s: -len(s))[:6]
     share = len(set(key) & said) / len(key)
     return "right" if share >= 0.6 else "close" if share >= 0.3 else "wrong"
@@ -682,3 +711,10 @@ def hint(card: Card) -> str:
     if len(words) <= 3:
         return f"it starts with “{card.a[0]}” and is {len(words)} word{'s' if len(words) != 1 else ''} long."
     return "it begins “" + " ".join(words[:3]) + " ...”."
+
+
+def whole(card: Card) -> str:
+    """A gap card's sentence with its answer put back ("Go to the gym 4-5 days a week."), "" for any other card."""
+    if card.kind != "gap" or "____" not in card.q:
+        return ""
+    return card.q.split(":", 1)[-1].strip().replace("____", card.a, 1)

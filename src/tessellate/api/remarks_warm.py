@@ -1,0 +1,97 @@
+"""The remarks memo, built after a write instead of on the request that follows it (L-general-675).
+
+`GET /insights/remarks` keeps its answer until a write lands (`writes_total()`), the date changes or five
+minutes pass. The build is 0.2 to 0.8 s of server time, so the first dashboard visit after any write paid
+it. Once the dashboard has asked for remarks, a commit schedules one listed background build (`jobs.thread`)
+that waits until the notebook has been quiet for `WARM_QUIET` seconds, so a burst of writes is one build,
+and fills the same memo the route reads. A notebook whose dashboard was never opened is never built for."""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+
+from sqlalchemy import event
+from sqlalchemy.orm import Session
+
+from tessellate.core import jobs
+from tessellate.core.config import user_now
+from tessellate.core.database import writes_total as _writes_total
+from tessellate.core.database_models_more import JobRun, JobRunLog
+
+logger = logging.getLogger("tessellate.remarks_warm")
+
+#: Models no remark is built from: background jobs write them all the time.
+_NOT_NOTES = (JobRun, JobRunLog)
+
+
+def writes_total() -> int:
+    return _writes_total(_NOT_NOTES)
+
+
+#: Seconds without a write before the build starts.
+WARM_QUIET = 1.5
+MEMO: dict = {}
+_lock = threading.Lock()
+_worker: threading.Thread | None = None
+_here = threading.local()
+
+
+def memo_key(session: Session, now) -> tuple:  # noqa: ANN001
+    return (str(session.get_bind().url), writes_total(), now.date(), now.hour * 12 + now.minute // 5)
+
+
+def found_for(session: Session, now) -> list:  # noqa: ANN001
+    """The six best remarks for `now`, from the memo when nothing moved since it was built."""
+    from tessellate.api import remarks_proactive
+
+    key = memo_key(session, now)
+    if MEMO.get("key") != key:
+        MEMO.update(key=key, found=remarks_proactive.build(session, now.date(), now)[:6])
+    return MEMO["found"]
+
+
+@event.listens_for(Session, "after_commit")
+def _after_commit(session) -> None:  # noqa: ANN001
+    global _worker  # noqa: PLW0603
+    if "key" not in MEMO or getattr(_here, "warming", False):
+        return
+    with _lock:
+        #: A commit that wrote nothing (every read request ends in one) moves no total and builds nothing.
+        if _worker is not None or writes_total() == MEMO["key"][1]:
+            return
+        _worker = jobs.thread("remarks-warm", _warm)
+
+
+def _warm() -> None:
+    global _worker  # noqa: PLW0603
+    from tessellate.core import deps
+
+    _here.warming = True
+    try:
+        seen = writes_total()
+        while True:
+            time.sleep(WARM_QUIET)
+            if writes_total() == seen:
+                break
+            seen = writes_total()
+        config = deps.get_config()
+        if "key" not in MEMO:
+            return
+        if config.get_preference("personal_wording", True) is False:
+            return
+        with deps.get_db().session() as session:
+            found_for(session, user_now(config))
+    except Exception as exc:  # noqa: BLE001  # top of a worker thread; the route builds it itself if this failed
+        logger.warning("remarks not warmed: %s", exc)
+    finally:
+        with _lock:
+            _worker = None
+
+
+def settle(timeout: float = 10.0) -> None:
+    """Wait for a scheduled build to finish."""
+    end = time.monotonic() + timeout
+    while (worker := _worker) is not None and time.monotonic() < end:
+        worker.join(0.05)

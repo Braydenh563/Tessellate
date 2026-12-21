@@ -41,7 +41,7 @@ def test_the_view_is_mounted_empty_in_idle_after_the_editor_has_loaded():
     # The phone and data-saving guard of the warm is the guard of the mount too: carried by the warm's return value,
     # since `docWarmed` is local to documents-cm-load.js (CI E2E on 392de364f: "docWarmed is not defined").
     #: One idle slot per step now (L-documents-239); the warm's return value still gates the rest.
-    assert "if (!(await idle(() => window.warmDocumentEngine()))) return;" in tail
+    assert "if (!(await idle(() => window.warmDocumentEngine()))) return done();" in tail
     assert "docWarmed" not in tail
 
 

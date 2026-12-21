@@ -5,10 +5,11 @@
 //
 // A double click on a day or an hour, the head's Add and N open one sheet with
 // the day filled (the owner: "double click on a date and be able to add an
-// event and set a reminder"): a reminder, or an event, which is a meeting note
-// on the day (decision 27: no events table) with a reminder at its start. The
-// words are quick add's, and a chip naming a day or a time moves the fields,
-// so what the fields show is what is saved.
+// event and set a reminder"): a reminder, or an event, which is a reminder of
+// kind "event" (decision 27: no events table) with an end, a place and people,
+// written through `addReminder` like the compose form's. The words are quick
+// add's, and a chip naming a day or a time moves the fields, so what the
+// fields show is what is saved.
 
 //: Where the fields open: an hour cell's hour, else nine, or on today once
 //: nine has gone the next hour (late at night, the day's last quarter).
@@ -35,8 +36,10 @@
     timelineCal.focus = key;
     openSheet({
       label: `Add to ${TIMELINE_CAL_LONG.format(timelineCalDate(key))}`,
-      sub: "A reminder, or an event saved as a meeting note.",
+      sub: "A reminder, or an event with an end, a place and people.",
       name: "calendar-add",
+      //: Back to the day cell the add came from, not BODY (L-general-658): the sheet's default is the element focused at open, which a repaint may have replaced.
+      returnFocus: { focus: () => document.querySelector(`#timeline-calendar .timeline-cal-stop[data-cal-day="${key}"]`)?.focus() },
       build: (card, close) => timelineCalAddBuild(card, close, key, timelineCalAddStart(key, hour, new Date())),
     });
   }
@@ -83,7 +86,7 @@
     });
     for (const [kind, label, surface, hint] of [["reminder", "Reminder", "reminder", "Call the dentist at 3pm"], ["event", "Event", "meeting", "Lunch with Sam at 1pm"]]) {
       const tab = Object.assign(document.createElement("button"), { type: "button", textContent: label });
-      tab.title = kind === "event" ? "An event: a meeting note on the day, at its time" : "A reminder at the day and time";
+      tab.title = kind === "event" ? "An event on the day, with an end, a place and people" : "A reminder at the day and time";
       tab.setAttribute("role", "tab");
       tab.dataset.addKind = kind;
       tab.id = `timeline-cal-add-tab-${kind}`;
@@ -105,12 +108,13 @@
         timelineCalAddSave(form);
       });
     }
-    const remind = document.createElement("label");
-    remind.className = "check-row timeline-cal-addremind";
-    form.remind = Object.assign(document.createElement("input"), { type: "checkbox", checked: true });
-    remind.append(form.remind, Object.assign(document.createElement("span"), { textContent: "Remind me at the start" }));
-    form.remindRow = remind;
-    body.append(timelineCalAddRow("Day", form.date, "timeline-cal-add-date"), timelineCalAddRow("Time", form.time, "timeline-cal-add-time"), remind);
+    form.endDate = field("date", "");
+    form.endTime = field("time", "");
+    form.place = Object.assign(field("text", ""), { maxLength: 200, placeholder: "Where" });
+    form.people = Object.assign(field("text", ""), { maxLength: 200, placeholder: "Names, by commas" });
+    form.eventRows = document.createElement("div");
+    form.eventRows.append(timelineCalAddRow("Ends on", form.endDate, "timeline-cal-add-end-date"), timelineCalAddRow("Ends at", form.endTime, "timeline-cal-add-end-time"), timelineCalAddRow("Place", form.place, "timeline-cal-add-place"), timelineCalAddRow("People", form.people, "timeline-cal-add-people"));
+    body.append(timelineCalAddRow("Day", form.date, "timeline-cal-add-date"), timelineCalAddRow("Time", form.time, "timeline-cal-add-time"), form.eventRows);
     form.status = Object.assign(document.createElement("p"), { className: "status" });
     form.status.setAttribute("role", "status");
     const actions = document.createElement("div");
@@ -140,7 +144,7 @@
     }
     form.kind = kind;
     for (const [name, { holder }] of Object.entries(form.words)) holder.hidden = name !== kind;
-    form.remindRow.hidden = kind !== "event";
+    form.eventRows.hidden = kind !== "event";
     for (const tab of form.tabs.children) {
       const on = tab.dataset.addKind === kind;
       tab.classList.toggle("active", on);
@@ -168,12 +172,12 @@
     }
     form.add.disabled = true;
     try {
-      const made = form.kind === "event" ? await timelineCalAddEvent(form, title, due, slots) : await timelineCalAddReminder(title, due, slots);
+      const made = form.kind === "event" ? await timelineCalAddEvent(form, title, slots) : await timelineCalAddReminder(title, due, slots);
       form.close();
       timelineCal.url = "";
       paintTimeline();
       loadReminders();
-      toast(voiceLine("done", `Added “${made}” on ${TIMELINE_CAL_SHORT.format(due)}, ${TIMELINE_CAL_TIME.format(due)}`));
+      if (form.kind !== "event") toast(voiceLine("done", `Added “${made}” on ${TIMELINE_CAL_SHORT.format(due)}, ${TIMELINE_CAL_TIME.format(due)}`));
     } catch (error) {
       form.status.classList.add("error");
       form.status.textContent = error.message;
@@ -190,30 +194,14 @@
     return reminder.text;
   }
 
-  //: The meeting first, then its reminder linked to it; Undo bins both.
-  async function timelineCalAddEvent(form, title, due, slots) {
-    const pad = (n) => String(n).padStart(2, "0");
-    const when = `${form.date.value}T${pad(due.getHours())}:${pad(due.getMinutes())}`;
-    const made = await apiJson("/meetings", { method: "POST", body: JSON.stringify({ title, when, attendees: slots?.people || [] }) });
-    const back = [[`/entries/${made.id}`, "DELETE"]];
-    const again = [[`/entries/${made.id}/restore`, "POST"]];
-    //: An event already past gets no reminder (the reminders refuse a past time).
-    const remind = form.remind.checked && due > new Date();
-    if (remind) {
-      const reminder = await apiJson("/reminders", {
-        method: "POST",
-        body: JSON.stringify({ text: title, due_at: due.toISOString(), entry_id: made.id, priority: "normal", recurring: "none" }),
-      });
-      back.push([`/reminders/${reminder.id}`, "DELETE"]);
-      again.push([`/reminders/${reminder.id}/restore`, "POST"]);
-    }
-    await refreshEntries([made.id]).catch(() => {});
-    pushRoutePairUndo(remind ? "Added an event and its reminder" : "Added an event", back, again, async () => {
-      timelineCal.url = "";
-      paintTimeline();
-      loadReminders();
-    });
-    return title;
+  //: An event is one `kind: "event"` reminder through `addReminder`, the compose form's writer, its fields built by `snoozeReminderTo.event.build`
+  //: (the chips' people join the People field). It may start in the past; Undo is `addReminder`'s.
+  async function timelineCalAddEvent(form, title, slots) {
+    await lazyScript("/js/reminder-edit.js");
+    const start = `${form.date.value}T${form.time.value || "09:00"}`;
+    const people = [form.people.value, ...(slots?.people || [])].filter(Boolean).join(",");
+    const event = snoozeReminderTo.event.build(start, { endDate: form.endDate.value, endTime: form.endTime.value, place: form.place.value, people });
+    await addReminder(title, start, null, { event });
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

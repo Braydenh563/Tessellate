@@ -66,6 +66,24 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # Pages read in a chat are kept here for a week, on this computer only
     # (search/webstore.py); off keeps nothing new.
     "web_store_enabled": True,
+    # Read bot-walled pages with a browser-like handshake: needs the optional
+    # curl_cffi extra too (search/browser_reads.py). Off by default.
+    "web_browser_reads": False,
+    # Low power (core/power.py): what may run on battery and on mains.
+    "power_last_on_battery": False,
+    # Global quick-capture hotkey (core/hotkey.py, L-general-999).
+    "quick_capture_hotkey": "Ctrl+Alt+N",
+    "quick_capture_hotkey_on": True,
+    "power_animations_battery": True,
+    "power_animations_mains": True,
+    "power_art_battery": True,
+    "power_art_mains": True,
+    "power_jobs_battery": True,
+    "power_jobs_mains": True,
+    "power_warmup_battery": True,
+    "power_warmup_mains": True,
+    # Also send rule-based variants of a web query, fused by URL (search/websearch.py). Off: more requests to the engine.
+    "web_search_expand": False,
     # Asked for directly, alongside the Windows installer: since a release
     # only ships when someone remembers to tag one, nothing ever told a
     # person running an installed build that a newer version existed. The
@@ -120,6 +138,8 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # download on the first save, unasked): off means nothing is fetched and
     # search stays on keywords, and Settings, Packages keeps its manual Install.
     "semantic_auto_install": False,
+    # Re-rank a search's top hits with the helper model (search/rerank.py). Off: one short model call per search.
+    "search_rerank_enabled": False,
     # The one-time question has been answered, either way (the same ask-once
     # shape as `update_choice_made`): the notice is not offered again.
     "semantic_choice_made": False,
@@ -128,6 +148,11 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # for en-AU, en-NZ, en-ZA and the other southern regions), or the person's
     # pick, "north" or "south" (ai/recognise.py `configure_hemisphere`).
     "season_hemisphere": "auto",
+    # The scheduled briefing (`ai/briefing.py`): off, daily, weekdays or weekly at `briefing_time`;
+    # `briefing_last_slot` is the newest slot written, kept so one slot is one briefing.
+    "briefing_frequency": "off",
+    "briefing_time": "08:00",
+    "briefing_last_slot": "",
     "season_locale": "",
     # Whose public holidays the calendar and holiday phrases use (L-timeline-20): "AU-QLD", a country and one of its
     # subdivisions in the `holidays` library; empty is the day most states keep (ai/recognise_holidays.py).

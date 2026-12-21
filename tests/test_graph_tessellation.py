@@ -243,7 +243,8 @@ def test_the_view_is_a_lazy_layout_beside_the_others():
     assert "graph-tessellate.js" not in HTML  # not a boot script
     options = HTML[HTML.index('<select id="graph-layout"') :]
     options = options[: options.index("</select>")]
-    assert re.findall(r'value="(\w+)"', options)[-2:] == ["treemap", "tessellation"]
+    layouts = re.findall(r'value="(\w+)"', options)
+    assert layouts[layouts.index("treemap") + 1] == "tessellation"
     assert '"tessellation"' in GRAPH[GRAPH.index("function graphLayout()") :][:300]
     assert 'if (kind === "tessellation") return gcTess.layout(' in GRAPH
     look = HTML[HTML.index('<select id="graph-tess-look"') :]
@@ -254,13 +255,15 @@ def test_the_view_is_a_lazy_layout_beside_the_others():
 
 
 def test_the_drawing_and_hit_test_are_wired():
-    assert "gcTess.paint(ctx, s, k);" in CANVAS
+    # L-graph-131: the tiles are the notes, painted where every other layout paints its dots.
+    assert "if (tess) gcInkFloor(s), gcTess.paint(f, haloByColour);" in CANVAS
+    assert "else gcPaintNodes(f, haloByColour, hotHalos);" in CANVAS
     assert "gcTess.nodeAt(" in _function(CANVAS, "gcNodeAtWorld")
     assert "gcTess.titleAt(" in CANVAS
     assert "gcTess.fit(" in _function(CANVAS, "gcDrawTreemap")
     assert "gcEllipsize(" not in _function(CANVAS, "gcDrawTreemap")
     # L-world-class-175 added the sliders as a sixth argument; the info still rides fifth.
-    assert "layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, width, height, gcTess.info(visibleEdges), gcWorkerParams(s))" in CANVAS
+    assert "layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, cells, height, gcTess.info(visibleEdges), gcWorkerParams(s))" in CANVAS
 
 
 def test_the_module_adds_one_name_to_the_shared_scope():
@@ -278,13 +281,17 @@ def test_the_help_names_the_view():
     assert "Tessellation" in view_help and "Cells" in view_help and "Hexes" in view_help
 
 
-def test_a_cell_pans_and_only_its_dot_is_a_node_for_a_gesture():
+def test_a_cell_pans_and_no_note_is_a_node_for_a_gesture():
     """The owner, 2026-11-11: "it's hard to drag pan on the tessellation view".
     Cells tile the whole view, so a cell that refused the pan left only the
-    borders to drag by. The pan filter and the lasso ask for the dot alone; a
-    hover and a click still take the whole cell."""
+    borders to drag by. The pan filter and the lasso ask with `dotOnly`; a
+    hover and a click still take the whole cell. Since L-graph-131 no dot is
+    drawn in this view (the cell is the note), so a gesture finds no note at
+    all there: an invisible dot may not refuse a pan."""
     body = _function(CANVAS, "gcNodeAtWorld")
-    assert "dotOnly = false" in body and "!dotOnly && s.tree && s.tree.tess" in body
+    assert "dotOnly = false" in body
+    assert "if (s.tree && s.tree.tess) return dotOnly ? null : gcTess.nodeAt(x, y, s);" in body
+    assert body.index("s.tree.tess") < body.index("gcTreeIndex(s)"), "the cell answers before any dot is looked for"
     assert "!gcNodeAtWorld(x, y, s, true) && !(s.layoutKind" in CANVAS
     assert "if (gcNodeAtWorld(x, y, s, true)) return;" in CANVAS
     # A wobble under the drag threshold is still a click on the cell.
@@ -397,43 +404,176 @@ def test_a_new_note_glides_into_its_cell_from_its_category_header():
     assert "fresh <= 12" in body
 
 
-@needs_node
-def test_a_hovered_cell_lights_the_cells_of_the_notes_it_links_to():
-    """INBOX 1744 (q31-1110, mock A): the Tessellation draws no lines, so the
-    hovered note's links show as softer lit cells (0.27) between the hovered
-    one (0.38) and the rest (0.14); a note with no links lights none."""
-    r = _run(
-        """
+PAINT_STUB = """
 globalThis.Path2D = class { moveTo() {} lineTo() {} arcTo() {} closePath() {} };
-globalThis.gcTokens = { ink: "#000" };
+globalThis.gcTokens = { ink: "#1b1f2a", card: "#ffffff", ground: [247, 245, 243], font: "sans-serif" };
+globalThis.performance = globalThis.performance || { now: () => 0 };
+globalThis.gcStill = () => true;
 const { nodes, info } = build(3);
 const L = layoutTessellation(nodes, 1400, 800, info, "cells");
-const hub = [...info.near].find(([, set]) => set.size >= 2)[0];
-let alpha = 0;
-const ctx = {
-  save() {}, restore() {}, stroke() {}, set globalAlpha(v) { alpha = v; }, get globalAlpha() { return alpha; },
-  set fillStyle(v) {}, set strokeStyle(v) {}, set lineWidth(v) {}, set lineJoin(v) {},
-  fill() {},
-};
 const byId = new Map(nodes.map((n) => [n.id, n]));
-const paint = (hoveredId) => {
-  const order = [];
-  ctx.fill = () => order.push(alpha);
-  window.gcTess.paint(ctx, { tree: L, selected: new Set(), hoveredId, byId, colourOf: () => "#888" }, 1);
-  return order;
+const cellOf = new Map(L.tess.cells.map((c) => [c.id, c]));
+const calls = [];
+let alpha = 1, width = 1, fillStyle = "";
+const ctx = {
+  save() {}, restore() {}, translate() {}, rotate() {},
+  set globalAlpha(v) { alpha = v; }, get globalAlpha() { return alpha; },
+  set fillStyle(v) { fillStyle = v; }, set strokeStyle(v) {}, set lineWidth(v) { width = v; }, set lineJoin(v) {},
+  set textAlign(v) {}, set textBaseline(v) {}, set font(v) {},
+  measureText: (t) => ({ width: t.length * 6 }),
+  fill(path) { calls.push({ op: "fill", path, alpha, fillStyle }); },
+  stroke(path) { calls.push({ op: "stroke", path, alpha, width }); },
+  fillText(text, x, y) { calls.push({ op: "text", text, x, y }); },
+  arc() { calls.push({ op: "arc" }); }, drawImage() { calls.push({ op: "image" }); }, beginPath() {},
 };
-const lit = paint(hub);
-const cold = paint(null);
-const idx = new Map(L.tess.cells.map((c, i) => [c.id, i]));
+const frame = (hoveredId, k = 1, extra = {}) => {
+  calls.length = 0;
+  for (const n of L.nodes) { n._lit = 1; n._dim = false; n._marked = false; }
+  const halo = new Map([["#4e79a7", { colour: "#4e79a7", nodes: L.nodes }]]);
+  const s = { tree: L, selected: new Set(), hoveredId, byId };
+  window.gcTess.paint({ s, ctx, k, over: false, litAlpha: (v) => 0.15 + 0.85 * v, labelsOn: true, ...extra }, halo);
+  return s;
+};
+"""
+
+
+@needs_node
+def test_a_hovered_cell_is_edged_and_so_are_the_cells_it_links_to():
+    """INBOX 1744 (q31-1110, mock A): the Tessellation draws no lines, so a
+    hover shows a note's links on the cells themselves. L-graph-131 (the owner,
+    2026-12-20: the dot in each cell "looks weird") moved the mark from a fill
+    alpha (0.38, 0.27, 0.14 over a dot) to the tile's edge: the hovered tile a
+    2.2 px ink stroke, each linked tile a 1.2 px one, no other tile a stroke.
+    The frame's own dimming (`gcCollectNodes`) does the rest."""
+    r = _run(
+        PAINT_STUB
+        + """
+const hub = [...info.near].find(([, set]) => set.size >= 2)[0];
 const near = [...info.near.get(hub)];
+frame(hub);
+const strokes = calls.filter((c) => c.op === "stroke");
+const of = (id) => strokes.filter((c) => c.path === cellOf.get(id)._path).map((c) => c.width);
+frame(null);
 console.log(JSON.stringify({
-  hub: lit[idx.get(hub)], neighbour: lit[idx.get(near[0])],
-  other: lit.filter((a, i) => i !== idx.get(hub) && !near.some((n) => idx.get(n) === i)).every((a) => a === 0.14),
-  coldAll: cold.every((a) => a === 0.14), nearCount: near.length, hasNear: L.tess.near instanceof Map,
+  hub: of(hub), near: near.map((id) => of(id)), strokes: strokes.length, nearCount: near.length,
+  cold: calls.filter((c) => c.op === "stroke").length,
 }));
 """
     )
-    assert r["hub"] == 0.38 and r["neighbour"] == 0.27 and r["other"] and r["coldAll"] and r["hasNear"]
+    assert r["hub"] == [2.2] and all(w == [1.2] for w in r["near"])
+    assert r["strokes"] == 1 + r["nearCount"] and r["cold"] == 0
+
+
+@needs_node
+def test_the_cell_is_the_note_no_dot_and_every_tile_filled_with_its_shade():
+    """L-graph-131: one opaque fill per note, deeper for more links, and not
+    one arc or sprite (the dot every other layout draws)."""
+    r = _run(
+        PAINT_STUB
+        + """
+frame(null);
+const fills = calls.filter((c) => c.op === "fill");
+const shadeOf = (id) => fills.find((c) => c.path === cellOf.get(id)._path).fillStyle;
+const byLinks = [...L.nodes].sort((a, b) => (info.near.get(a.id).size) - (info.near.get(b.id).size));
+const lum = (rgb) => rgb.match(/\\d+/g).map(Number).reduce((a, b) => a + b, 0);
+console.log(JSON.stringify({
+  fills: fills.length, notes: L.nodes.length, dots: calls.filter((c) => c.op === "arc" || c.op === "image").length,
+  opaque: fills.every((c) => c.alpha === 1 && /^rgb\\(/.test(c.fillStyle)),
+  least: lum(shadeOf(byLinks[0].id)), most: lum(shadeOf(byLinks[byLinks.length - 1].id)),
+  leastLinks: info.near.get(byLinks[0].id).size, mostLinks: info.near.get(byLinks[byLinks.length - 1].id).size,
+}));
+"""
+    )
+    assert r["fills"] == r["notes"] and r["dots"] == 0 and r["opaque"]
+    assert r["mostLinks"] > r["leastLinks"] and r["most"] < r["least"], "more links, a deeper tile (light ground)"
+
+
+@needs_node
+def test_a_title_sits_inside_its_own_cell_whole_words_only():
+    """L-graph-131 and the L-graph-99 class: a name drawn for a cell stays
+    inside that cell's polygon at every zoom (no name over a neighbour or a
+    neighbouring category), is cut only between words, and a cell too small
+    for six characters carries none."""
+    r = _run(
+        PAINT_STUB
+        + """
+const widthOf = (t) => t.length * 6;
+let outside = 0, titled = 0, whole = 0, midWord = 0, tiny = 0;
+for (const k of [0.6, 1, 2.5, 6]) {
+  for (const cell of L.tess.cells) {
+    const text = "Quarterly planning notes for the design review";
+    const tile = window.gcTess.inset(cell.poly, 1.5);
+    const fit = tile.length ? window.gcTess.title(tile, k, text, widthOf) : null;
+    if (!fit) continue;
+    titled++;
+    if (fit.whole) whole++;
+    const words = new Set(text.split(" "));
+    for (const [n, line] of fit.lines.entries()) {
+      for (const dx of [-line.w / 2, line.w / 2]) for (const dy of [-6.5 / k, 6.5 / k]) {
+        if (!d3.polygonContains(cell.poly, [line.x + dx, line.y + dy])) outside++;
+      }
+      const last = n === fit.lines.length - 1;
+      for (const word of line.text.replace(/\\u2026$/, "").split(" ")) if (!words.has(word)) midWord++;
+      if (!fit.whole && last && !line.text.endsWith("\\u2026")) midWord++;
+    }
+    if (fit.lines.map((l) => l.text).join(" ").replace("\\u2026", "").length < 6) tiny++;
+  }
+}
+const small = window.gcTess.title([[0, 0], [20, 0], [20, 12], [0, 12]], 1, "Budget", widthOf);
+const big = window.gcTess.title([[0, 0], [300, 0], [300, 80], [0, 80]], 1, "Budget for the Japan trip", widthOf);
+// The server clips a name at forty characters, mid-word ("... plan wo..."): the half word goes, the mark stays.
+const cut = window.gcTess.title([[0, 0], [400, 0], [400, 80], [0, 80]], 1, "Research note 84: sketch system plan wo...", widthOf);
+// 32 characters at 6 px in a 200 px tile: the name fits one line, the mark does not, so the last word wraps with it.
+const wrap = window.gcTess.title([[0, 0], [200, 0], [200, 80], [0, 80]], 1, "Research note 294: gate notebook wor...", widthOf);
+console.log(JSON.stringify({ outside, titled, whole, midWord, tiny, small, bigLines: big.lines.length, bigWhole: big.whole, cut: cut.lines.map((l) => l.text), wrap: wrap.lines.map((l) => l.text) }));
+"""
+    )
+    assert r["cut"] == ["Research note 84: sketch system plan\u2026"]
+    assert r["wrap"] == ["Research note 294: gate", "notebook\u2026"]
+    assert r["titled"] > 100 and r["whole"] > 0
+    assert r["outside"] == 0 and r["midWord"] == 0 and r["tiny"] == 0
+    assert r["small"] is None and r["bigLines"] == 1 and r["bigWhole"] is True
+
+
+@needs_node
+def test_a_title_is_drawn_in_the_tile_and_text_holds_contrast_on_every_shade():
+    """The painter writes the fitted lines, and ink on the tile's fill holds
+    4.5:1 (WCAG 1.4.3) for the whole automatic palette on a light and a dark
+    ground, at none and at many links."""
+    r = _run(
+        PAINT_STUB
+        + """
+frame(null, 4);
+const texts = calls.filter((c) => c.op === "text").length;
+const palette = ["#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f", "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#bab0ab", "#1b1f2a", "#ffffff"];
+let worst = 99;
+for (const [ground, ink] of [["rgb(247,245,243)", "#1b1f2a"], ["#14161c", "#e8eaf0"]]) {
+  for (const colour of palette) for (const links of [0, 3, 8, 20]) {
+    const shade = window.gcTess.shade(colour, ground, ink, links).match(/\\d+/g).map(Number);
+    const inkRgb = ink.match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16));
+    worst = Math.min(worst, window.gcTess.contrast(shade, inkRgb));
+  }
+}
+console.log(JSON.stringify({ texts, worst }));
+"""
+    )
+    assert r["texts"] > 50 and r["worst"] >= 4.5, r
+
+
+def test_rings_and_the_selection_are_strokes_on_the_tile_and_names_float_only_when_they_must():
+    """L-graph-131: the keyboard's ring, a match, an open note and a selected
+    note are stroked on the tile's edge, a cell is in view while its box is,
+    and the floating names are left to the pointed-at or matched notes whose
+    title their tile could not hold whole."""
+    rings = _function(CANVAS, "gcDrawRings")
+    assert "const tile = gcTess.outline(s, node);" in rings and "ctx.stroke(...(tile ? [tile] : []));" in rings
+    assert "const tile = gcTess.outline(s, node);" in _function(CANVAS, "gcDrawSelection")
+    draw = _function(CANVAS, "gcDraw")
+    assert "? (n) => gcTess.inView(n, view)" in draw
+    assert "if (!tess) gcAddLandmarkLabels(f, wanted, drawn);" in draw
+    assert "const labelled = tess ? gcTess.loose(f, wanted) : wanted;" in draw
+    assert "!node._tessTitled && (node.id === s.hoveredId || node._marked || (hl.active && hl.searchOk(node)))" in TESS
+    assert "gcTess.paint(" not in _function(CANVAS, "gcDrawUnder"), "nothing of a note is drawn under the lines any more"
 
 
 def test_tessellate_is_defined_before_the_canvas_can_draw() -> None:

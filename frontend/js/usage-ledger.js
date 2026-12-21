@@ -80,6 +80,26 @@
     if (!code) return;
     const reply = await apiJson("/capture/command", { silent: true }).catch(() => null);
     if (reply && reply.command) code.textContent = reply.command;
+    renderCaptureHotkey();
+  }
+
+  //: The global key (core/hotkey.py): its saved combination, and the system's answer when
+  //: another program already holds it, so the person can pick another.
+  async function renderCaptureHotkey() {
+    const input = $("pref-capture-hotkey");
+    if (!input) return;
+    input.value = prefsCache.quick_capture_hotkey || "Ctrl+Alt+N";
+    const on = $("pref-capture-hotkey-on");
+    if (on) on.checked = prefsCache.quick_capture_hotkey_on !== false;
+    const s = await apiJson("/hotkey/status", { silent: true }).catch(() => null);
+    const line = $("capture-hotkey-status");
+    if (!s || !s.supported) {
+      input.disabled = $("pref-capture-hotkey-on").disabled = true;
+      line.textContent = s ? s.reason : "";
+      return;
+    }
+    line.textContent = s.registered ? `${s.combo} opens a new note from any app.` : s.reason;
+    line.classList.toggle("warn", Boolean(s.reason) && !s.registered && prefsCache.quick_capture_hotkey_on !== false);
   }
 
   //: Wired when Settings is built, never by asking for its ids here: this file is preloaded after boot, and
@@ -92,6 +112,13 @@
       else toast(voiceLine("failed", "copy here", "select the command and copy it"), "info");
     });
 
+    const saveHotkey = async () => {
+      await setPreference("quick_capture_hotkey", $("pref-capture-hotkey").value.trim());
+      await setPreference("quick_capture_hotkey_on", $("pref-capture-hotkey-on").checked);
+      renderCaptureHotkey();
+    };
+    SURFACES.wire("pref-capture-hotkey", "change", saveHotkey);
+    SURFACES.wire("pref-capture-hotkey-on", "change", saveHotkey);
     SURFACES.wire("pref-simple-mode", "change", (event) => applySimpleMode(event.target.checked));
     SURFACES.wire("usage-clear", "click", async () => {
       try {

@@ -14,6 +14,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from tessellate.api.chat_request import ChatRequest
+from tessellate.core import question_seal
 from tessellate.repo import chat_pool as chat_pool_repo
 
 log = logging.getLogger("tessellate.chat")
@@ -68,6 +69,8 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
     history writes a `cleared` row, and walking back stops there; forgetting
     one chip writes a `forgot` row naming it, which hides the earlier askings
     of that question and not a later one."""
+    if question_seal.hiding(session):
+        return []  # locked: a sealed question reads as the placeholder, an older plain one is hidden too (L-general-804)
     rows = chat_pool_repo.ask_log(session, ("queried", "forgot", "cleared", "remembered"), ASK_SURFACE, 100)
     questions: list[str] = []
     forgotten: set[str] = set()
@@ -84,7 +87,7 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
             break
         if row.action == "forgot":
             forgotten.add(row.detail or "")
-        elif row.detail and row.detail not in questions and row.detail not in forgotten:
+        elif row.detail and row.detail != question_seal.QUESTION_HIDDEN and row.detail not in questions and row.detail not in forgotten:
             questions.append(row.detail)
         if len(questions) == limit:
             break
@@ -141,6 +144,15 @@ STARTER_SUGGESTIONS = [
 ]
 
 
+#: Shown when the notebook has no notes at all (L-chat-792): each one works with nothing saved, unlike
+#: "What have I saved recently?", which can only answer "Nothing yet".
+EMPTY_STARTERS = [
+    "Write my first note",
+    "What can you do?",
+    "How do I get started?",
+]
+
+
 def _about(name: str) -> str:
     """A category name as the object of "What have I saved about ...?".
 
@@ -183,6 +195,15 @@ def own_subjects(session: Session, limit: int = OWN_SHOWN) -> list[str]:
         if about and not fence.carries_marker(about) and about.lower() not in {s.lower() for s in subjects}:
             subjects.append(about)
     return subjects[:limit]
+
+
+def space_name(session: Session) -> str:
+    """The name of the space the session reads, "" for All spaces or a private space (its name is not said; L-chat-868)."""
+    from tessellate.core.database import Space
+
+    space = session.info.get("workspace_id")
+    row = session.get(Space, space) if space and space != "all" else None
+    return "" if row is None or row.is_private else row.name
 
 
 def own_asks(session: Session) -> list[str]:

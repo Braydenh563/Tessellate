@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_items
+from tessellate.ai import activity, composer_items, composer_records, composer_show
 
 log = logging.getLogger(__name__)
 
@@ -123,12 +123,21 @@ def _panel(items: list[dict]) -> dict:
     return {"type": "panel", "panel": "open_items", "items": items}
 
 
+def _find_asked(text: str, inside: re.Match | None) -> re.Match | None:
+    """The find frame the text matches. "list my documents by number of words, highest to lowest" is a sort of the
+    kind, the records reader's, not a find (L-chat-1604)."""
+    asked = _FIND.match(text) or _bare(text) or _shown(text)
+    if asked and not inside and composer_records._SORT.search(text) and _kind_said(asked.group("rest")):
+        return None
+    return asked
+
+
 def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, str] | None:
     """(the kind named, the words to search) of a find question, or None when it is not one. `titled`: the
     question names a kind and a title ("find the document Test Document"), which the open act answers with its
     own "I found no document called" line (`api/chat_extra`, which reads it with `open_acts`)."""
     inside = _SEARCH_IN.match(text)
-    asked = _FIND.match(text) or _bare(text) or _shown(text)
+    asked = _find_asked(text, inside)
     if not (inside or asked) or len(text) > 160 or activity._window(text, today) or _HELD.search(text):
         return None
     if titled:
@@ -321,7 +330,7 @@ def _boards(session: Session, kind: str) -> list[dict]:
     from tessellate.core.database import Entry
 
     rows = session.scalars(select(Entry).where(Entry.is_board == True, Entry.is_deleted == False, Entry.is_private == False)).all()  # noqa: E712
-    return [{"id": e.id, "title": activity._title_of(e.content), "made": e.created_at} for e in rows if activity._entry_kind(e) == kind]
+    return [{"id": e.id, "title": activity._title_of(e.content), "made": e.created_at, "edited": e.updated_at} for e in rows if activity._entry_kind(e) == kind]
 
 
 def _documents(session: Session, kind: str) -> list[dict]:
@@ -455,6 +464,61 @@ def inventory(session: Session, typed: str, today: date) -> str | None:
     return _listing(session, kind, today, window, dated)
 
 
+#: "my top 3 most used documents", "the last board I edited": a kind ranked by when it was edited (L-chat-673, L-chat-674).
+_TOP = r"(?:(?:(?:top|first) )?(?P<n>\d+|one|two|three|four|five|ten) )?"
+_RANKED = (
+    re.compile(rf"^(?:(?:show|list|give|get) (?:me )?)?(?:my |the |all my )?{_TOP}(?:most (?:used|opened|edited|worked on)|(?:most )?(?:often|frequently) (?:used|opened|edited)) {_KIND_WORDS}$", re.I),
+    re.compile(rf"^(?:what (?:was|is) |which (?:was|is) |show me |give me )?(?:my |the )?(?P<last>last|most recent(?:ly edited)?|(?:latest|newest)(?=.* i (?:edited|opened|changed|worked on|updated|used)$)) {_KIND_WORDS}(?: (?:that )?i (?:edited|opened|changed|worked on|updated|used))?$", re.I),
+)
+_NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10}
+
+
+def ranked(session: Session, typed: str, today: date) -> str | None:
+    """"Top 3 most used documents": no usage record is kept, so the kind is ranked by when it was last edited, and the
+    answer says so. "The last board I edited" is the last whiteboard, a newer mind map named beside it."""
+    text = " ".join(str(typed or "").lower().replace("?", " ").replace(".", " ").split())
+    m = next((found for pattern in _RANKED if (found := pattern.match(text))), None)
+    kind = _kind_said(m.group("kind")) if m else None
+    if kind not in ("document", "board", "map", "diagram", "code"):
+        return None
+    #: "My newest board" is the board made last, with its items (the kinds' records, L-chat-636); only "the latest board I edited" is read here.
+    last = "last" in m.re.groupindex and m.group("last")
+    rows = sorted(rows_of(session, kind), key=lambda r: _edited_at(r) or _EPOCH, reverse=True)
+    word = _WORD[kind]
+    if not rows:
+        return f"You have no {word}s yet."
+    if last:
+        return _last_edited(session, kind, word, rows)
+    n = m.group("n")
+    count = int(n) if n and n.isdigit() else _NUMBER_WORDS.get(n or "", len(rows)) if n else len(rows)
+    shown = rows[:max(count, 1)]
+    names = "\n".join(f"- {_name(kind, r['id'], r['title'])}{_edited_on(r)}" for r in shown)
+    return (f"The app keeps no usage record for {word}s yet, so these are your {len(shown)} most recently edited, last edited first:\n\n{names}")
+
+
+_EPOCH = datetime.min.replace(tzinfo=timezone.utc)
+
+
+def _edited_at(row: dict) -> datetime | None:
+    return _aware(row.get("edited") or row["made"])
+
+
+def _edited_on(row: dict) -> str:
+    day = row.get("edited") or row["made"]
+    return f" ({day.day} {day:%B})" if day else ""
+
+
+def _last_edited(session: Session, kind: str, word: str, rows: list[dict]) -> str:
+    top = rows[0]
+    said = f"Your last {word} edited: {_name(kind, top['id'], top['title'])}{_edited_on(top)}."
+    if kind == "board":
+        newer = [r for r in rows_of(session, "map") if _edited_at(r) and _edited_at(r) > (_edited_at(top) or _EPOCH)]
+        if newer:
+            newest = max(newer, key=_edited_at)
+            said += f" You edited the mind map {_name('map', newest['id'], newest['title'])} after it."
+    return said
+
+
 def _listing(session: Session, kind: str, today: date, window: tuple | None = None, dated: bool = False, also_images: bool = True) -> str:
     """The things of `kind`, counted and named with links, in a window when one was asked."""
     rows = rows_of(session, kind)
@@ -560,6 +624,26 @@ def picked(session: Session, typed: str, now: datetime) -> str | None:
     return f"{lead}\n\n- {_name(kind, pick['id'], pick['title'])}"
 
 
+#: "surprise me": one thing from the notebook, not a question back (L-chat-708).
+_SURPRISE = re.compile(r"^(?:(?:please|pls|can you|could you)\s+)*(?:surprise me|show me something random|pick something (?:for me|at random)|(?:got |have you got |is there |show me |tell me |find me |give me )?(?:anything|something) (?:interesting|cool|fun|good|neat)(?: (?:for me|in there|in my notes))?)\W*$", re.I)
+
+
+def surprised(session: Session, typed: str, now: datetime) -> str | None:
+    """"Surprise me": one note or document, picked as /random picks a note (by the clock, so a pinned clock
+    pins the pick), never an answer from nothing: an empty notebook says so."""
+    from tessellate.core.database import Entry
+
+    if not _SURPRISE.match(" ".join(str(typed or "").split())):
+        return None
+    notes = session.scalars(select(Entry).where(Entry.is_board == False, Entry.is_deleted == False, Entry.is_private == False).order_by(Entry.id)).all()  # noqa: E712
+    pool = [("note", e.id, activity._title_of(e.content)) for e in notes] + [("document", r["id"], r["title"]) for r in sorted(_documents(session, "document"), key=lambda r: r["id"])]
+    if not pool:
+        return "You have no notes or documents yet, so there is nothing to pick. Make a note with “note:” and your words."
+    kind, ident, title = pool[int(now.timestamp() * 1000) % len(pool)]
+    return f"Here is one of your {len(pool)} notes and documents, picked at random:\n\n- {_name(kind, ident, title)}"
+
+
+
 def not_a_list(typed: str) -> bool:
     """"A random board" (one picked) or "notes with a table" (a content filter, `composer_holding`): never the
     records list of the kind named."""
@@ -646,7 +730,7 @@ def listed(session: Session, typed: str, now: datetime, titled: bool = False, *,
     if (holding := composer_holding.answer(session, typed)) is not None:
         return holding
     today = now.date()
-    for said in (inventory(session, typed, today), picked(session, typed, now), about(session, typed)):
+    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), surprised(session, typed, now), composer_show.show_something(session, typed, now), about(session, typed)):
         if said is not None:
             return [{"type": "answer", "delta": said}]
     return find(session, typed, today, titled) if finds else None

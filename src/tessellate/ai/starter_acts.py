@@ -363,7 +363,7 @@ def _referred_notes(session: Session, words: str, note_ids: list[int], history: 
         attached = commands._attached(session, note_ids)
         if attached:
             return attached
-        turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or []} for t in history[-reading.FOLLOW_TURNS:]]
+        turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or [], "done_act": t.get("done_act") or ""} for t in history[-reading.FOLLOW_TURNS:]]
         titles = reading._cited_titles(turns)
         entry = commands._resolve_one(session, titles[0], None, False)[0] if titles else None
         return [entry] if entry is not None else []

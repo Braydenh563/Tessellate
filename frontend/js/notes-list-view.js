@@ -142,15 +142,39 @@ onSurface("notes", () => {
 //: so once and points at the Capture section, whose box is in the page already.
 //: Fetched a few seconds after boot too, while the server answers: the service worker keeps only what
 //: the page has already asked for, so a card never opened before going offline would not be there.
-setTimeout(() => navigator.connection?.saveData || ensureModule("captureCard"), 4000);
+setTimeout(() => navigator.connection?.saveData || (ensureModule("captureCard"), lazyScript("/js/attach-accept.js")), 4000);
 //: **One bar, two places** (INBOX 1592): the Notes tab's bar is in index.html and is wired below; the
 //: dashboard's Quick capture card wires a copy of its row (made in the lazy dashboard.js, off the boot budget). Either way the bar opens the one
 //: composer (capture-card.js) and saves the one way. A card kept open by a redraw is handed to the new bar.
+//: **The bar's attach button opens the file picker on the click itself** (L-chat-727, the owner: it "doesnt
+//: work"). The card and its staging are lazy files, and once they had loaded the click's permission to open a
+//: file dialog was spent, so the browser dropped the dialog silently. The picker is this small input; the
+//: files it returns wait for the card (`addCaptureFiles`, capture-stage.js, takes only the kinds a note takes).
+function captureBarPick(bar) {
+  let input = bar.querySelector(".capture-bar-file");
+  if (!input) {
+    input = Object.assign(document.createElement("input"), { type: "file", multiple: true, hidden: true, tabIndex: -1, className: "capture-bar-file" });
+    input.setAttribute("aria-hidden", "true");
+    input.addEventListener("change", async () => {
+      const files = [...input.files];
+      input.value = "";
+      const ready = await Promise.all([ensureModule("captureCard"), lazyScript("/js/attach-accept.js"), lazyScript("/js/capture-stage.js")]);
+      if (!files.length || !ready.every(Boolean)) return;
+      openCaptureCard(bar.querySelector(".capture-bar-input"), "focusin");
+      mountCaptureStage();
+      addCaptureFiles(files);
+    });
+    bar.appendChild(input);
+  }
+  input.accept = window.ATTACH_ACCEPT || "";
+  input.click();
+}
 function captureBar(bar) {
   for (const type of ["focusin", "click", "input", "keydown"]) {
     bar.querySelector(".capture-bar-row").addEventListener(type, (event) => {
       //: Enter on the bar's field opens the card again after Close; no other key does.
       if (type === "keydown" && (event.key !== "Enter" || !event.target.classList.contains("capture-bar-input"))) return;
+      if (type === "click" && event.target.closest?.(".capture-bar-picture")) captureBarPick(bar);
       ensureModule("captureCard").then((loaded) => {
         if (loaded) openCaptureCard(event.target, event.type);
         else if (event.type !== "input") lazyLoadFailed("The capture bar");
@@ -502,19 +526,19 @@ const CATEGORY_PALETTE = {
   red: "#da5252", orange: "#ba6d36", amber: "#9e7c17", lime: "#6d8a14", green: "#15952b", teal: "#159172",
   cyan: "#178ca3", blue: "#387fe3", indigo: "#6a74ea", violet: "#9b63e9", magenta: "#d332e2", pink: "#ce5591",
 };
+//: The automatic colour is the category's place in the order made, not a hash (L-graph-133): the
+//: twelve swatches above, spread apart in hue, then they repeat; each is 3:1 on every ground
+//: (tests/test_category_colour.py). A name not in the list (a note type) hashes into the first ring.
 const CATEGORY_AUTO_COLOURS = [
-  "#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f",
-  "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#8cd17d",
+  "#387fe3", "#ba6d36", "#15952b", "#d332e2", "#178ca3", "#9e7c17",
+  "#9b63e9", "#da5252", "#159172", "#6d8a14", "#ce5591", "#6a74ea",
 ];
+const categoryAutoDot = (name) =>
+  CATEGORY_AUTO_COLOURS[(categoryMeta.get(name)?.rank ?? Array.from(`${name}`).reduce((h, c) => h * 31 + c.charCodeAt() >>> 0, 0)) % 12];
 function categoryColour(name, automatic = null) {
   const chosen = categoryMeta.get(name)?.colour;
   if (chosen) return Object.hasOwn(CATEGORY_PALETTE, chosen) ? CATEGORY_PALETTE[chosen] : chosen;
   return automatic;
-}
-function categoryAutoDot(name) {
-  let h = 0;
-  for (const ch of String(name || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  return CATEGORY_AUTO_COLOURS[h % CATEGORY_AUTO_COLOURS.length];
 }
 const categoryDotColour = (name) => categoryColour(name, categoryAutoDot(name));
 //: A dot that can be repainted: it remembers whose it is, so a colour chosen
@@ -540,6 +564,7 @@ async function loadCategories() {
   //: overwrite it, so the panel said "Work, 0 notes" and renamed the wrong
   //: one). The other is still there in its own space's view.
   categoryMeta = new Map();
+  rows.slice().sort((a, b) => a.id - b.id).forEach((r, i) => r.rank = i);
   for (const row of rows) if (!categoryMeta.has(row.name)) categoryMeta.set(row.name, row);
   renderSidebar();
   //: Only when a colour moved: this runs after every category change, and the
@@ -578,47 +603,6 @@ function renderSidebar() {
 
 function compareCategoryNames(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
-}
-
-//: **The rows are reachable by keyboard** (INBOX 432: a Tab walk reached
-//: only their ⋯ buttons). Each row is one tab stop that Enter or Space
-//: chooses, and the arrows walk the list, as a sidebar does in every
-//: notes app.
-function wireSidebarRowKeys(li) {
-  li.tabIndex = 0;
-  //: A row says what it is (L-ui-modernisation-327: a screen reader read "list item"). A tree item, not an
-  //: option, because a row can hold its own ⋯ menu button, which an option may not.
-  li.setAttribute("role", "treeitem");
-  li.addEventListener("keydown", (event) => {
-    if (event.target !== li) return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      li.click();
-      requestAnimationFrame(() => $("category-list").querySelector('li[aria-current="true"]')?.focus());
-    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const next = event.key === "ArrowDown" ? li.nextElementSibling : li.previousElementSibling;
-      next?.focus();
-    } else if (event.key === "Home" || event.key === "End") {
-      event.preventDefault();
-      const rows = li.parentElement.children;
-      rows[event.key === "Home" ? 0 : rows.length - 1]?.focus();
-    } else if (event.key === "ArrowRight") {
-      const menu = li.querySelector(".category-actions button");
-      if (menu) {
-        event.preventDefault();
-        menu.focus();
-      }
-    }
-  });
-  //: And back: Left or Escape on the row's ⋯ returns to its row.
-  li.addEventListener("keydown", (event) => {
-    if (event.target === li || !event.target.closest?.(".category-actions")) return;
-    if (event.key === "ArrowLeft" || (event.key === "Escape" && event.target.getAttribute("aria-expanded") !== "true")) {
-      event.preventDefault();
-      li.focus();
-    }
-  });
 }
 
 // --- Manage categories ----------------------------------------------------------

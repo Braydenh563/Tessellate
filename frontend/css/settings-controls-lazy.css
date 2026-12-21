@@ -207,6 +207,12 @@
    a 263.6px one at 390 and pushed the "?" onto its own line; it gives way
    to the "?" instead and its words wrap. As wide as its words, never the row,
    so the "?" sits right after them (DESIGN.md "A help '?'"). */
+/* A switch's head does not wrap: `.row` wraps, and a label as wide as the row
+   ("Re-rank search results with the helper model" at 390) left the "?" alone
+   on the next line. The words give way and wrap instead. */
+#settings-modal .row.help-head:has(> .check-row) {
+  flex-wrap: nowrap;
+}
 #settings-modal .help-head > .check-row {
   flex: 0 1 auto;
   min-width: 0;
@@ -817,33 +823,82 @@
    target stops below both (`scroll-margin-top`), not under them. The same
    opaque ground as the dock, for the same reason. */
 #settings-modal .settings-section > .pane-tabs {
+  /* One line that scrolls sideways: every group has a tab in its own words (L-general-569), up to 13. */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
   background: var(--modal-bg-opaque);
+}
+#settings-modal .settings-section > .pane-tabs > button {
+  flex: none;
 }
 /* On a phone a row of eight words wrapped to three lines (140px, a fifth of
    the 679px window, measured at 390 on Data) and it is sticky, so it shows the
    glyphs only: the word stays the button's text (read aloud, and its `title`,
    set by ensurePaneTabs) with the size taken from the text, not the glyph. */
 @media (max-width: 599.98px) {
-  /* Eight 44px targets in the 354px row: no gap, or the eighth wraps (380px). */
+  /* Every tab's word beside its glyph, in rows that wrap (L-ui-modernisation-602:
+     eight bare icons, no label and no tooltip on touch). Wrapped, not a sideways
+     scroll: nothing in Settings scrolls sideways (INBOX 622). */
   #settings-modal .settings-section > .pane-tabs {
-    gap: 0;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    /* Wrapped it is 3 to 8 rows (up to 380px of a 679px window at 390), so it scrolls away with the pane
+       instead of sticking over the controls under it; only the dock stays, and a jump stops below that. */
+    position: static;
+  }
+  #settings-modal .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
+    scroll-margin-top: calc(var(--pane-dock-h, 0px) + var(--space-2));
   }
   #settings-modal .settings-section > .pane-tabs > button {
-    font-size: 0;
+    flex: none;
     min-width: var(--target-min);
     padding-inline: var(--space-3);
+    white-space: nowrap;
   }
   #settings-modal .settings-section > .pane-tabs > button > .pop-tab-glyph {
-    font-size: var(--text-lg);
-    margin-inline: 0;
-  }
-  #settings-modal .settings-section > .pane-tabs > button > .pop-count {
-    font-size: var(--text-xs);
+    margin-inline-end: var(--space-1);
   }
 }
 #settings-modal .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
+}
+
+/* Packages has no dock: its one fold's title is the pane's head, at the same size (L-ui-modernisation-488: 14.72 against 16). */
+#settings-modal #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
+  font-size: var(--text-body);
+}
+
+/* The prose measure for the two Settings notes that are not `p.muted` (00-tokens-shell.css, L-ui-modernisation-606). */
+.log-dropped,
+.extras-caveat {
+  max-inline-size: 72ch;
+}
+
+/* The Settings heads' rhythm, moved here from 01-forms-settings.css for the boot budget: the pane draws after this sheet loads. */
+#settings-modal .settings-group > .help-head {
+  margin: var(--space-6) 0 var(--space-3);
+}
+#settings-modal .settings-group > .help-head:first-child {
+  margin-top: 0;
+}
+/* Same proximity rule the bare-heading case already has: the one short line
+   left under a heading belongs to it, so it sits tight underneath and the
+   next control keeps its distance. */
+#settings-modal .settings-group .help-head + p.muted:not(.empty-line) {
+  margin-top: calc(var(--space-2) * -1);
+  margin-bottom: var(--space-4);
+}
+
+#settings-modal details.settings-group[data-fold-key] > summary > h3,
+#settings-modal details.settings-group[data-fold-key] > summary > .help-head {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+#settings-modal details.settings-group[data-fold-key][open] {
+  padding-bottom: var(--space-6);
 }

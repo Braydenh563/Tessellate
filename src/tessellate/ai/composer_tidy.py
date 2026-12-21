@@ -216,6 +216,8 @@ def _formal_line(line: str) -> str:
     """Fillers and wordy phrases out of one line, its first letter raised."""
     said = " ".join(concise(_FILLERS.sub("", line)).split())
     said = re.sub(r" ([,.;:!?])", r"\1", said)
+    #: A filler that ended a clause leaves its comma before the full stop ("the 3rd year, you know." -> "year,."): the comma goes (L-chat-1103).
+    said = re.sub(r",+(?=[.;:!?]|$)", "", said)
     lead = re.match(r"\s*", line).group(0)
     marker = _BULLET.match(said)
     if marker:

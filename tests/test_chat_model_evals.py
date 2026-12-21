@@ -203,7 +203,7 @@ def test_a_real_models_tags_are_kept_only_when_the_note_has_their_words(notebook
     """L840: tests/test_tag_grounding.py fakes the model that answered 'study, university' to any note; here it is real."""
     import json
 
-    from tessellate.api import routes_entries
+    from tessellate.entry import tag_suggestions
     from tessellate.core import deps
     from tessellate.entry import manager
     from tests.test_tag_grounding import LECTURES, UNRELATED
@@ -217,7 +217,7 @@ def test_a_real_models_tags_are_kept_only_when_the_note_has_their_words(notebook
             entry = manager.create_entry(session, text, category_name="Misc")
             session.commit()
             started = time.monotonic()
-            routes_entries._keep_suggestions(session, entry, "llm")
+            tag_suggestions.keep_suggestions(session, entry, "llm")
             kept = json.loads(entry.suggested_tags or "[]")
             asked += 1
             kept_study += bool({"study", "university"} & set(kept))

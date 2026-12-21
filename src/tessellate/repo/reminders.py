@@ -13,7 +13,7 @@ from typing import Callable
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import recognise_reminders
+from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.core.database import Entry, Reminder, utcnow
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
@@ -176,6 +176,29 @@ def twin(session: Session, text: str, due_at: datetime) -> int | None:
     )
 
 
+def people_links(session: Session, names: list[str]) -> list[dict]:
+    """Each name with the entity page it names, or None: a case-folded match on an entity's name or alias,
+    followed through a merge. Nothing is created: the page exists because a note named the person. Read
+    now from the name, never stored beside it."""
+    if not names:
+        return []
+    from tessellate.ai.entities import _survivor
+    from tessellate.core.database import Entity
+
+    rows = list(session.scalars(select(Entity)))
+    by_name: dict[str, Entity] = {}
+    for row in rows:
+        by_name.setdefault((row.name or "").casefold(), row)
+    for row in rows:
+        for alias in row.aliases or []:
+            by_name.setdefault(str(alias).casefold(), row)
+    found = []
+    for name in names:
+        entity = _survivor(session, by_name.get(name.casefold()))
+        found.append({"name": name, "entity_id": entity.id if entity is not None else None})
+    return found
+
+
 def create(session: Session, **fields) -> Reminder:
     reminder = Reminder(**fields)
     session.add(reminder)
@@ -198,6 +221,13 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     reminder.recurring = event.recurring
     reminder.alert_minutes = event.alert_minutes
     reminder.done = event.done
+    #: Only what the file says; this app's own export writes the note's opening into DESCRIPTION, so an
+    #: update leaves the stored description alone (it would double on every round trip).
+    said = {"location": event.location, "people": event.people}
+    if verb == "added":
+        said["description"] = event.description
+    for column, value in reminder_detail.stored(said).items():
+        setattr(reminder, column, value)
     session.flush()
     return verb, reminder
 

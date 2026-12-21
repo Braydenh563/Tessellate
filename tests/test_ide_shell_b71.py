@@ -116,7 +116,8 @@ def test_the_console_answers_are_routed_by_their_eval_number() -> None:
 
 def test_the_javascript_page_evaluates_in_the_workers_global() -> None:
     assert 'if (d.type === "eval") { evalJs(d); return; }' in RUN_SANDBOX_HTML
-    assert "(0,eval)(String(m.source))" in RUN_SANDBOX_HTML
+    #: The line's own const/let become var first (L-documents-282), then the indirect eval runs it at the global.
+    assert "var q=String(m.source)" in RUN_SANDBOX_HTML and "r=(0,eval)(q)" in RUN_SANDBOX_HTML
     assert "t:'eval-done'" in RUN_SANDBOX_HTML
     #: A console line's own `console.log` has no document line.
     assert r"if(/\\beval at /.test(s[3]||''))return null;" in RUN_SANDBOX_HTML

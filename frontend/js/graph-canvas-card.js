@@ -221,10 +221,12 @@
     return card;
   }
 
-  //: How long the pointer must stay on one note before its card fills. Under a
-  //: deliberate hover (~300 ms) and over the 60 to 100 ms a note takes to
-  //: cross at sweep speed, so a sweep fills nothing and a stop fills at once.
-  const GC_CARD_REST_MS = 120;
+  //: How long the pointer must stay on one note before its card fills. The
+  //: owner, 2026-12-20: "the graph hover popup stops me from being able to
+  //: quickly hover over nodes behind where it appears. can it like appear
+  //: after a longer delay": a tooltip's half second, so skimming the dots
+  //: (each highlights at once) raises no card over the ones behind it.
+  const GC_CARD_REST_MS = 500;
 
   //: Whether the card for `id` may fill at time `now` (a parameter, so a test
   //: passes its own clock). The keyboard (`pointer` false) is never made to
@@ -324,8 +326,9 @@
       }
     }
     if (shown && (id !== shown._for || s.hoveredId != null || gcKeyboardId(s) != null)) shown._lingerAt = null;
-    //: A closed card stays closed while its note is still the one pointed at.
-    if (s._cardOff != null && s._cardOff !== id) s._cardOff = null;
+    //: A closed card stays closed until another note is pointed at: empty map between does not
+    //: bring it back (L-graph-132, owner 2026-12-20).
+    if (s._cardOff != null && id != null && s._cardOff !== id) s._cardOff = null;
     const node = id != null && s.byId ? s.byId.get(id) : null;
     const popup = document.getElementById("graph-popup");
     const show = node && !node.isGroup && !s.dragNode && !s.panning && !s.intro && (!popup || popup.classList.contains("hidden")) && gcHoverCardOn(s) && s._cardOff == null;
@@ -409,6 +412,8 @@
     //: Moved on its own layer (`will-change`, graph-lazy.css): a move is a
     //: composite, not a repaint of the card and its shadow every hover.
     card.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    //: It grows from its dot (graph-lazy.css, the hover card's motion).
+    card.style.transformOrigin = `${Math.round(sx - left)}px ${Math.round(sy - top)}px`;
   }
 
   function gcTooltip(node, s = gcTab) {
@@ -476,7 +481,7 @@
     if (event && event.shiftKey && !node.isGroup) {
       if (s.selected.has(node.id)) s.selected.delete(node.id);
       else s.selected.add(node.id);
-      gcSelectionChanged(s);
+      gcSelectionChanged(s, true);
       gcRequestDraw(s);
       return;
     }

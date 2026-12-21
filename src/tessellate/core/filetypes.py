@@ -96,6 +96,17 @@ FILE_TYPES: tuple[FileType, ...] = (
     FileType("java", "Java", line_comment="//", indent="    ", icon="coffee"),
     FileType("js", "JavaScript", line_comment="//", block_comment=("/* ", " */"), icon="file-js"),
     FileType("kt", "Kotlin", line_comment="//", indent="    "),
+    #: L-documents-290: source files that used to import as plain prose. No highlighter is bundled for these (plain monospace),
+    #: but each is a code file: its lines, its comment key and its indent are right.
+    FileType("lua", "Lua", line_comment="--", indent="  "),
+    FileType("makefile", "Makefile", line_comment="#", indent="\t", icon="package"),
+    FileType("pl", "Perl", line_comment="#", indent="    "),
+    FileType("ps1", "PowerShell", line_comment="#", indent="    ", icon="terminal-window"),
+    FileType("proto", "Protocol Buffers", line_comment="//", indent="  "),
+    FileType("scala", "Scala", line_comment="//", block_comment=("/* ", " */"), indent="  "),
+    FileType("graphql", "GraphQL", line_comment="#", indent="  "),
+    FileType("vue", "Vue", line_comment="", block_comment=("<!-- ", " -->"), indent="  ", icon="file-html"),
+    FileType("env", "Environment file", line_comment="#", indent=""),
     FileType("php", "PHP", line_comment="//", indent="    "),
     FileType("py", "Python", line_comment="#", indent="    ", icon="file-py"),
     FileType("r", "R", line_comment="#"),
@@ -142,6 +153,13 @@ ALIASES = {
     "less": "css",
     "stylus": "styl",
     "patch": "diff",
+    "mts": "ts",
+    "cts": "ts",
+    "ipynb": "json",
+    "gql": "graphql",
+    "mk": "makefile",
+    "psm1": "ps1",
+    "pm": "pl",
 }
 
 
@@ -189,6 +207,19 @@ def is_code(value: str | None) -> bool:
     rendered markdown and not a diagram (the one rule `docSizeText` draws)."""
     ft = get(value)
     return not ft.previewable and ft.ext != "mmd"
+
+
+#: **How long a document may be, by what it is** (L-documents-291). Prose is the one cap the app always had;
+#: a code file is its own, larger limit, because real source files pass 500,000 characters (a bundled script, a
+#: data module) and the editor holds them. The client mirrors both in `documents-file-kind.js`
+#: (`DOC_MAX_CHARS`); `tests/test_document_limits_291.py` keeps the two equal.
+MAX_PROSE_CHARS = 500_000
+MAX_CODE_CHARS = 2_000_000
+
+
+def max_chars(value: str | None) -> int:
+    """The most characters a document of this type may hold: the code limit for what `is_code` names."""
+    return MAX_CODE_CHARS if is_code(value) else MAX_PROSE_CHARS
 
 
 def code_lines(content: str | None) -> int:

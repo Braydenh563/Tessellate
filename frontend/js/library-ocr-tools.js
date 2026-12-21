@@ -140,6 +140,19 @@ function ocrSyncReadMenu(image = ocrWorkspaceCurrent) {
 function ocrStageRead(read) {
   stagePrimary("ocr-read-page", "ocr-to-note", read);
   document.querySelector("#ocr-read-menu-slot .split-button-caret")?.classList.toggle("ghost", read);
+  //: With nothing read the result actions have nothing to act on: drawn off, and a press says why (L-general-883).
+  for (const id of ["ocr-copy-all", "ocr-to-chat", "ocr-to-note"]) {
+    const button = $(id);
+    if (!button) continue;
+    if (!read) {
+      if (button.getAttribute("aria-disabled") !== "true") button.dataset.ocrTitle = button.title || "";
+      button.setAttribute("aria-disabled", "true");
+      button.title = "Read the page first.";
+    } else if (button.getAttribute("aria-disabled") === "true") {
+      button.removeAttribute("aria-disabled");
+      button.title = button.dataset.ocrTitle || "";
+    }
+  }
 }
 
 async function ocrAskRange() {

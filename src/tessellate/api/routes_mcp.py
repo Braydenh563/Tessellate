@@ -26,11 +26,15 @@ import json
 import logging
 import os
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
+from tessellate.api import routes_auth
+from tessellate.api.this_computer import this_computer_only
 from tessellate.core import deps, mcp_clients, netbind
+from tessellate.core.deps import get_session
 
 logger = logging.getLogger("tessellate.mcp")
 
@@ -159,6 +163,8 @@ class NewClient(BaseModel):
     writes: bool = False
     #: `{"categories": [...], "tags": [...]}`; empty is the whole notebook (core/mcp_scope.py).
     scope: dict = {}
+    #: Asked for when a password is set, like change-password (L-general-974).
+    current_password: str | None = Field(default=None, max_length=1024)
 
 
 @router.get("/mcp-clients")
@@ -168,11 +174,15 @@ def list_clients(response: Response, limit: int = Query(default=mcp_clients.MAX_
     return {"clients": rows[:limit]}
 
 
-@router.post("/mcp-clients")
-def make_client(body: NewClient) -> dict:
+@router.post("/mcp-clients", dependencies=[Depends(this_computer_only)])
+def make_client(body: NewClient, request: Request, session: Session = Depends(get_session)) -> dict:
     name = mcp_clients.clean_name(body.name)
     if not name:
         raise HTTPException(status_code=422, detail="Give the app a name.")
+    # A token outlives the session, so an unlocked screen is not enough: the
+    # password, throttled and counted like an unlock (L-general-974).
+    if routes_auth._get_user(session) is not None:
+        routes_auth._check_current_password(request, session, body.current_password or "")
     try:
         client, token = mcp_clients.create(name, writes=body.writes, scope=body.scope)
     except mcp_clients.TooMany:
@@ -187,7 +197,7 @@ def revoke_client(client_id: str) -> dict:
     return {"revoked": client_id}
 
 
-@router.post("/mcp-clients/{client_id}/restore")
+@router.post("/mcp-clients/{client_id}/restore", dependencies=[Depends(this_computer_only)])
 def restore_client(client_id: str) -> dict:
     """The Undo of Revoke (and the Redo of an undone Make a link), within the hour."""
     if not mcp_clients.restore(client_id):

@@ -124,7 +124,7 @@ ALLOWED: dict[str, list[tuple[str, str]]] = {
             "into their own note, made of these characters; no Phosphor glyph can stand in",
         ),
     ],
-    "frontend/js/avatars.js": [
+    "frontend/js/avatars-mood.js": [
         (
             "/u",
             "regexes that recognise emoji the person typed so the companion can react "

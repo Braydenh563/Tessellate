@@ -48,6 +48,7 @@ from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
 from tessellate.entry import manager
+from tessellate.entry import private_board
 
 #: How many rows a "top N" answer lists. Ten is a glance; fifty is a report
 #: nobody reads in a chat bubble, and the next question ("show me all of
@@ -100,6 +101,7 @@ def _plural(n: int, word: str) -> str:
 _TAG_WORDS = r"tags?"
 _CATEGORY_WORDS = r"categor(?:y|ies)|folders?|spaces?"
 _MOST = r"most|top|common|commonest|frequent|popular|biggest|largest|main"
+_LEAST = r"fewest|least|smallest|fewer|emptiest|lowest"
 _COUNT = r"how many|how much|number of|count (?:of|my|the)|total"
 
 
@@ -201,6 +203,9 @@ def _asks(text: str, *patterns: str) -> bool:
 def looks_like_a_question_about_the_notebook(message: str) -> bool:
     """Cheap pre-filter: is this worth running the matchers over at all?"""
     text = _despell((message or "").lower())
+    #: "how many words is test-checklist" measures that item, not the notebook (L-chat-744).
+    if _WORDS_OF_A_NAME.match(text):
+        return False
     return bool(
         re.search(_TAG_WORDS, text)
         or re.search(_CATEGORY_WORDS, text)
@@ -218,6 +223,7 @@ def looks_like_a_question_about_the_notebook(message: str) -> bool:
         or stats_is_subject(text)
         #: The ask the composer itself offers ("which was my busiest month") names no note (L-chat-337).
         or re.search(r"\b(?:busiest|most active)\s+(?:month|week|year)\b|\bwhich\s+(?:month|week|year)\b.*\b(?:most|busiest)\b", text)
+        or re.search(r"\b(?:how many|number of|count of|total) links\b", text)
         or re.search(r"\b(?:pinned|archived|checklists?|reminders?|unticked|unchecked|tasks?)\b", text)
     )
 
@@ -267,6 +273,9 @@ def answer(message: str, session: Session, now: datetime | None = None) -> StatA
         return _answer(message, session)
     finally:
         _NOW.reset(token)
+
+
+_WORDS_OF_A_NAME = re.compile(r"^(?:(?:please|can you|could you|hey|ok|so)[, ]+)*(?:how many words (?:is|are in|in|does)|what(?:'s| is) the word count of)\s+(?!(?:my|the|all|every|each|this|that|these|those|total|our)\b|notes?\b|documents?\b)\S")
 
 
 def _answer(message: str, session: Session) -> StatAnswer | None:
@@ -462,6 +471,33 @@ def _top_categories(session: Session) -> StatAnswer:
     )
 
 
+def _bottom_categories(session: Session) -> StatAnswer:
+    """The category (or the tied ones) holding the fewest notes: the other end of `_top_categories` (L-chat-744)."""
+    rows = session.execute(
+        _visible(select(Category.name, func.count(Entry.id)).join(Category, Category.id == Entry.category_id).group_by(Category.name))
+    ).all()
+    if not rows:
+        return StatAnswer("categories", "None of your notes are filed in a category yet.")
+    low = min(n for _, n in rows)
+    names = sorted(name for name, n in rows if n == low)
+    where = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+    return StatAnswer(
+        "categories",
+        f"The fewest notes, {low}, {'sits' if len(names) == 1 else 'sit'} in {where}.",
+        [{"label": name, "count": n} for name, n in sorted(rows, key=lambda r: (r[1], r[0]))[:TOP_N]],
+    )
+
+
+def _link_count(session: Session) -> StatAnswer:
+    """How many links join the counted notes (a link to a binned or private note is not counted)."""
+    near, far = aliased(Entry), aliased(Entry)
+    query = select(func.count(EntryLink.id)).join(near, near.id == EntryLink.source_entry_id).join(far, far.id == EntryLink.target_entry_id)
+    for end in (near, far):
+        query = query.where(end.deleted_at.is_(None), end.is_private.is_(False), end.is_board.is_(False))
+    total = session.scalar(query) or 0
+    return StatAnswer("link-count", f"You have {_plural(total, 'link')} between your notes.", [{"label": "links", "count": total}])
+
+
 def _untagged(session: Session) -> StatAnswer:
     rows = session.scalars(_visible(select(Entry.tags))).all()
     without = sum(1 for raw in rows if not _tags_of(raw))
@@ -634,7 +670,7 @@ def _board_count(session: Session, text: str) -> StatAnswer:
     whose settings say so)."""
     maps = bool(re.search(r"\bmaps?\b", text))
     rows = session.scalars(
-        select(Entry.board_settings).where(
+        select(private_board.SETTINGS_COLUMN).where(
             Entry.is_board.is_(True), Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.archived_at.is_(None)
         )
     ).all()
@@ -1434,6 +1470,8 @@ _FIRST_RULES = (
     (lambda t: _asks(t, r"\bhow many words\b", r"\b(?:longest|biggest|largest)\b", r"\bnotes?\b"), _longest_notes),
     (lambda t: _asks(t, r"\bhow many words\b", r"\b(?:shortest|smallest)\b", r"\bnotes?\b"), _shortest_notes),
     (lambda t: _asks(t, _TAG_WORDS, _MOST), _top_tags),
+    (lambda t: _asks(t, _COUNT, r"\blinks\b") and not _names_a_thing(t) and not re.search(r"\b(?:per|each|every|by|in|from|to|on|no|without|zero|orphan\w*)\b", t), _link_count),
+    (lambda t: _asks(t, _CATEGORY_WORDS, rf"\b(?:{_LEAST})\b") and not re.search(r"\b(?:most|biggest|largest)\b", t), _bottom_categories),
     (lambda t: _asks(t, _CATEGORY_WORDS, _MOST), _top_categories),
     (lambda t: _asks(t, r"untagged|no tags|without (?:a )?tags?|missing tags?"), _untagged),
     (lambda t: _asks(t, r"untitled|title-?less|(?:no|without|missing|lack\w*) (?:a )?titles?"), _untitled),

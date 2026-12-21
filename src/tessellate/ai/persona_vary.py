@@ -199,7 +199,13 @@ def for_voice(seed: str, voice) -> tuple[str, tuple[tuple[str, ...], tuple[str, 
     from tessellate.ai import persona_build
 
     names = tuple(voice.names)
-    return f"{seed}|{'+'.join(names)}|{voice.mark}", ((), ()) if names in ((), ("atlas",)) else persona_build.voice_parts(names)
+    key = f"{seed}|{'+'.join(names)}|{voice.mark}"
+    if names in ((), ("atlas",)):
+        return key, ((), ())
+    calls, addresses = persona_build.voice_parts(names)
+    #: One way to call the user for the whole chat (L-chat-771), chosen by the chat's key.
+    one = random.Random(f"{key}|address").choice(addresses) if addresses else None
+    return key, (calls, (one,) if one else ())
 
 
 def reword(text: str, *, key: str, turn: int = 0, recent: Iterable[str] = (), quotes: Iterable[str] = (),

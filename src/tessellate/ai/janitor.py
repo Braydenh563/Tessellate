@@ -27,17 +27,17 @@ import json
 import logging
 import threading
 import time
-import weakref
 from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import fence, filing_certainty, learning, lexical_filing, librarian
+from tessellate.ai import model_category, fence, filing_certainty, learning, lexical_filing, librarian
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.model_manager import ModelManager
+from tessellate.ai.filing_pace import _stall_set, _stalled, _took_set  # noqa: F401
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
 # **No `TYPE_CHECKING: import numpy as np` here.** CodeQL flagged it as
@@ -52,7 +52,7 @@ from tessellate.ai.ollama_client import OllamaClient, OllamaError
 # functions alone, because every other filing path here (the chat-model
 # attempt, "no AI available") never touches a vector and must not pay to load
 # one.
-from tessellate.core import deps
+from tessellate.core import deps, power
 from tessellate.core.database import Category, Entry
 from tessellate.core.logbuffer import safe_value
 from tessellate.entry.manager import AUTO_FILED, UNCATEGORISED, WORDS_FILED, record_filing
@@ -141,7 +141,7 @@ def _unless_held(content: str, found: tuple[str, int, str] | None) -> tuple[str,
     """A filer's answer, or None when it is held for the person: a sensitive
     note (decision 6) is suggested by the words path below, never filed, until
     Settings lets it (`lexical_filing.holds_sensitive`, INBOX 770); and, with
-    "ask when unsure" on, so is a pick under `lexical_filing.UNSURE_LINE`."""
+    "ask when unsure" on, so is a pick under `lexical_hold.UNSURE_LINE`."""
     if found is None:
         return None
     if lexical_filing.is_unsure(found[1]):
@@ -221,13 +221,15 @@ def categorise(
         session, content, model_manager, ollama, on_late=on_late_llm, deadline=model_deadline,
         exclude_entry_id=exclude_entry_id, release_session=release_session,
     )
+    by_meaning = True
     if method == "timeout":
         # The model is still answering and its answer will be applied when
         # it lands. A stand-in by meaning is only worth it while the
         # embedding model is loaded: a cold load is minutes, which would put
         # "Filing…" back on screen for exactly as long as the wait saved.
-        if not embeddings.is_ready():
-            return UNCATEGORISED, 0, "none"
+        # The notebook's words answer in milliseconds either way (L-general-602:
+        # the note sat in Uncategorised for the model's whole 20 s).
+        by_meaning = embeddings.is_ready()
         method = "none"
     if method != "none" and _unless_held(content, (category, confidence, method)) is None:
         category, confidence, method = UNCATEGORISED, 0, "none"
@@ -244,7 +246,7 @@ def categorise(
 
     semantic = _unless_held(content, _semantic_category(
         session, content, embeddings, exclude_entry_id=exclude_entry_id
-    ))
+    )) if by_meaning else None
     if semantic is not None:
         return semantic
 
@@ -325,6 +327,7 @@ def review_words_filed(
         if entry.id in _review_tried:
             continue
         result["looked"] += 1
+        model_category.take_model_proposal()  # a stale one
         try:
             category, confidence, method = categorise(
                 session,
@@ -338,6 +341,9 @@ def review_words_filed(
             logger.warning("janitor: second opinion failed for a words-filed note", exc_info=True)
             _review_tried.add(entry.id)
             continue
+        proposed = model_category.take_model_proposal()
+        if proposed:
+            model_category.remember_proposal(session, entry.id, proposed)
         if not is_ai_method(method):
             _review_tried.add(entry.id)
             continue
@@ -622,6 +628,12 @@ def _knn_vote(scored: list[tuple[float, str]]) -> NeighbourMatch | None:
     return NeighbourMatch(name=name, confidence=max(1, min(filing_certainty.CAP, confidence)))
 
 
+def _say_deferred(on_late) -> None:  # noqa: ANN001
+    """Tell a caller that can ask again (`filing_background._LateFiling`) the model was not asked."""
+    if on_late is not None and hasattr(on_late, "deferred"):
+        on_late.deferred()
+
+
 def _ask_llm(
     session: Session,
     content: str,
@@ -668,9 +680,9 @@ def _ask_llm(
         # Thinking models reason before answering; only the answer part
         # can contain the JSON we asked for.
         data = _extract_json(reply["content"])
-        category = str(data["category"]).strip()
-        if not category:
-            raise ValueError("empty category")
+        category = model_category.known_category_or_propose(data["category"], existing)
+        if category is None:
+            return UNCATEGORISED, 0, "none"
         raw = _confidence_of(data)
         confidence = filing_certainty.calibrated(
             session, content, category, raw, "llm", exclude_entry_id=exclude_entry_id
@@ -683,7 +695,9 @@ def _ask_llm(
         )
         return category, confidence, "llm"
     except ModelStalled:
-        #: Not asked at all: nothing is coming, so this is "no model" for it.
+        #: Not asked at all: nothing is coming, so this is "no model" for it, but
+        #: the caller is told so it can ask again when the model frees up (L-general-871).
+        _say_deferred(on_late)
         return UNCATEGORISED, 0, "none"
     except TimeoutError:
         # Logged where the deadline passed. "timeout" only when an answer is
@@ -833,7 +847,7 @@ def _late_answer(reply: dict, on_late) -> None:  # noqa: ANN001
         data = _extract_json(reply["content"])
         category = str(data["category"]).strip()
         if category:
-            on_late(category, _confidence_of(data))
+            on_late(category, _confidence_of(data))  # `arrived` resolves it against the notebook
     except Exception:  # noqa: BLE001 - a late answer is best effort
         logger.debug("janitor: the model's late filing answer was unusable", exc_info=True)
 
@@ -848,7 +862,7 @@ def warm_filing_model(model_manager: ModelManager, ollama: OllamaClient) -> None
     chose and nothing installed is never sent to the server. A fresh install
     first chooses from what is there, as the launch step does."""
     try:
-        if not ollama.is_running():
+        if not power.allowed("warmup") or not ollama.is_running():
             return
         from tessellate.ai import model_manager as mm
 
@@ -886,7 +900,6 @@ class ModelStalled(TimeoutError):
 #: early. Callers that chose to wait for the model (Tidy, the warm-up) are
 #: never skipped.
 FILING_STALL_COOLDOWN_SECONDS = 60.0
-_stalled_until: "weakref.WeakKeyDictionary[object, float]" = weakref.WeakKeyDictionary()
 
 
 #: How many notes may wait on the model at once when the caller holds a
@@ -897,25 +910,6 @@ _stalled_until: "weakref.WeakKeyDictionary[object, float]" = weakref.WeakKeyDict
 #: meaning at once; the page itself defers, so it never queues here.
 FILING_MODEL_CONCURRENCY = 4
 _model_slots = threading.BoundedSemaphore(FILING_MODEL_CONCURRENCY)
-
-
-def _stalled(ollama: object) -> bool:
-    try:
-        return _stalled_until.get(ollama, 0.0) > time.monotonic()
-    except TypeError:  # a client that cannot be weakly referenced is never skipped
-        return False
-
-
-def _stall_set(ollama: object, until: float | None) -> None:
-    #: Keyed by the client itself, so a test's or a switched provider's fresh
-    #: client starts with a clean slate and nothing leaks between them.
-    try:
-        if until is None:
-            _stalled_until.pop(ollama, None)
-        else:
-            _stalled_until[ollama] = until
-    except TypeError:  # a client that cannot be weakly referenced is never skipped
-        logger.debug("janitor: no stall memory for %r", type(ollama))
 
 
 def _take_model_slot(ollama: OllamaClient, waits_for_it: bool) -> bool:
@@ -984,6 +978,8 @@ def _chat_within_deadline(
         #: of their own on this thread.
         parent = jobruns.active()
 
+        started = time.monotonic()
+
         def run() -> None:
             try:
                 with jobruns.bound(parent):
@@ -1001,7 +997,9 @@ def _chat_within_deadline(
             except BaseException:
                 _uncount_late(outcome.get("late", 0), "The late answer stopped", "cancelled")
                 raise
-            if settle("reply", reply):
+            late = settle("reply", reply)
+            _took_set(ollama, time.monotonic() - started)
+            if late:
                 _stall_set(ollama, None)  # it answered after all: ask it again
                 _apply_late(reply, on_late, outcome.get("late", 0))
 
@@ -1016,6 +1014,7 @@ def _chat_within_deadline(
             if "reply" not in outcome and "error" not in outcome:
                 outcome["abandoned"] = True
                 outcome["late"] = _count_late(model, deadline)
+                _took_set(ollama, float("inf"))  # under the lock: the answer's own time lands after it
         if outcome.get("abandoned"):
             logger.info(
                 "janitor: the model took over %.0fs to file a note, filing by meaning for now",

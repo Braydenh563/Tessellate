@@ -47,7 +47,9 @@ def test_canvas_and_blocks_are_two_layouts_of_the_one_rendered_view():
 
 def test_the_dialog_seg_is_picture_list_source_too():
     # Intent moved (INBOX 1661 i): the labels say what the views are; the ids "canvas" and "blocks" are kept.
-    assert re.search(r'\[\["canvas", "Picture"\], \["blocks", "List"\], \["source", "Source"\]\]', EMBED)
+    # Each entry may carry its icon after the label (L-whiteboard-130 merge): the ids, labels and order are what is pinned.
+    icon = r'(?:, "[\w-]+")?'
+    assert re.search(rf'\[\["canvas", "Picture"{icon}\], \["blocks", "List"{icon}\], \["source", "Source"{icon}\]\]', EMBED)
 
 
 def test_done_from_the_door_inside_an_editor_makes_a_row_and_inserts_a_link():

@@ -26,6 +26,16 @@
      exactly the behaviour a journal wants: the day you are reading stays at
      the top until its last row has gone by, then the next day takes over. */
   min-width: 0;
+  /* The feed's gap sat outside the bucket, so a sticky head was pushed out a gap before the next bucket's
+     head reached the top (up to 24px with no head pinned, 19 of 196 offsets at 1024). The gap is the bucket's
+     own tail now: its ::after is inside the head's containing block and the negative margin cancels the
+     feed's gap, so the total height is unchanged (L-ui-modernisation-1365). */
+  margin-bottom: calc(var(--space-6) * -1);
+}
+.timeline-bucket::after {
+  content: "";
+  display: block;
+  height: var(--space-6);
 }
 /* The date, written the way a person says it. Scoped through `.timeline-feed`
    to out-specify `.card h3` (01-forms-settings.css), which is the app's
@@ -37,6 +47,8 @@
   color: var(--ink);
   text-transform: none;
   letter-spacing: normal;
+  /* Beats `.card h3`'s margins (0,1,1): none below, so a sticky head leaves the moment the next one arrives. */
+  margin: 0;
 }
 .timeline-bucket-head {
   position: sticky;
@@ -45,7 +57,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin: 0 0 var(--row-gap);
+  margin: 0;
   padding: var(--space-2) var(--space-3);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -57,6 +69,9 @@
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
+.timeline-feed .timeline-bucket-head + :is(.timeline-rows, .timeline-bucket-empty) {
+  margin-top: var(--row-gap);
+}
 /* Today's note button sits at the day head's end, like the other days' counts. */
 .timeline-bucket-head > .timeline-today-action {
   margin-inline-start: auto;
@@ -185,11 +200,33 @@
   border-color: var(--divider);
 }
 /* The same ring the Notes list's rows use for the same keyboard navigation. */
-.timeline-feed .timeline-row:focus-visible {
+.timeline-feed .timeline-row:has(> .timeline-row-main > .timeline-row-open:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.timeline-feed .timeline-row[aria-expanded="true"] {
+/* The row's Tab stop is its title, a button that reads as the title it was (L-ui-modernisation-498): the ring
+   above stays on the whole row. */
+.timeline-feed .timeline-row-open {
+  appearance: none;
+  display: block;
+  max-width: 100%;
+  min-height: 0;
+  /* The title line is 17px tall: the 24px floor (WCAG 2.5.8, tests/test_target_size_lint_c559.py) comes from
+     padding the button 4px above and below and pulling the margin back, so the row keeps its height. */
+  margin: -0.25rem 0;
+  padding: 0.25rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: inherit;
+}
+.timeline-feed .timeline-row-open:focus-visible {
+  outline: none;
+}
+.timeline-feed .timeline-row[data-open] {
   background: var(--surface-2);
   border-color: var(--divider);
 }
@@ -343,7 +380,7 @@
   }
   /* An opened row takes the full width, or the note reads in a half-width
      column while the other half sits empty. */
-  .timeline-feed[data-density="dense"] .timeline-feed .timeline-row[aria-expanded="true"] {
+  .timeline-feed[data-density="dense"] .timeline-feed .timeline-row[data-open] {
     grid-column: 1 / -1;
   }
 }
@@ -502,7 +539,8 @@
   width: 8rem;
 }
 .timeline-table th:nth-child(4) {
-  width: 5rem;
+  /* Kind: "Document" and "Reminder" in full (L-ui-modernisation-493: "Docum..." while Title had slack). */
+  width: 7rem;
 }
 .timeline-table th:nth-child(5) {
   width: 9rem;

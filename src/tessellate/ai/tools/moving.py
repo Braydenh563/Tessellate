@@ -97,6 +97,14 @@ def _describe(session: Session, name: str, description: str) -> None:
             session.commit()
 
 
+def _titled(previous: list[dict], entries: list) -> list[dict]:
+    """The undo's rows with each note's title, so the change shows which note went where (L-general-758)."""
+    from tessellate.ai.study import note_title  # the reader itself: composer_frame is the composer's door (boundary cap)
+
+    titles = {e.id: note_title(e.content, size=50) for e in entries}
+    return [{**row, "title": titles.get(row["id"], "")} for row in previous]
+
+
 def _move_notes(session: Session, args: dict) -> dict:
     """Move notes into a category (by name, made when new) or into a space."""
     restored = _put_back(session, args)
@@ -121,7 +129,7 @@ def _move_notes(session: Session, args: dict) -> dict:
             "category": category,
             "ids": [row["id"] for row in previous],
             "label": f"ph:folder Moved {_plural(len(previous))} to “{category}”",
-            "undo": {"tool": "move_notes", "arguments": {"ids": [row["id"] for row in previous], "restore_categories": previous}},
+            "undo": {"tool": "move_notes", "arguments": {"ids": [row["id"] for row in previous], "restore_categories": _titled(previous, entries)}},
         }
     target = _find_space(session, space)
     try:

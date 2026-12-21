@@ -95,12 +95,23 @@
     input.id = "first-steps-name";
     input.maxLength = 60;
     input.autocomplete = "given-name";
-    input.placeholder = "Your first name, then Enter";
+    //: Short enough to show whole after the tile's own "Your name": the field
+    //: has 49px in the three-column card, so "Your first name" clipped to
+    //: "Your firs".
+    input.placeholder = "Type it";
+    input.enterKeyHint = "done";
     input.setAttribute("aria-label", "Your name, for the greeting and Atlas");
     text.append(title, input);
     form.append(glyph, text);
+    //: Leaving the field with a name in it saves it too: Enter is not on show
+    //: anywhere, and a phone's keyboard may offer no key for it.
+    input.addEventListener("change", () => {
+      if (input.value.trim() && form.isConnected) form.requestSubmit();
+    });
+    let saving = false;
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (saving) return;
       const name = input.value.trim();
       //: Said, not silent, and focus kept on the step (audit 1030 Y9).
       if (!name) {
@@ -108,9 +119,11 @@
         input.focus();
         return;
       }
+      saving = true;
       try {
         prefsCache = await apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ display_name: name }) });
       } catch (err) {
+        saving = false;
         toast(`Your name could not be saved: ${err.message}`, true);
         return;
       }
@@ -195,6 +208,7 @@
     }
     items.push(
       { label: "ph:backpack Bring notes in", title: "Import from a file or another app", group: "notes", run: () => openSettingsModal("data") },
+      { label: "ph:plugs-connected Connect a model", title: "Pick or download a chat model", group: "help", run: () => openSettingsModal("models") },
       { label: "ph:compass Take the tour", title: "Two minutes through what is here", group: "help", run: () => openTour("basics") },
       { label: "ph:book-open-text Read the manual", title: "Every help topic on one page", group: "help", run: () => lazyScript("/js/manual.js").then((ok) => ok && openManual()) },
       { label: "ph:checks Mark all as done", title: "Tick every step and put this card away", group: "away", run: getStartedMarkDone },
@@ -262,7 +276,7 @@
         run: () => startNewNote(),
       }),
       firstStepButton({
-        number: 3, done: state.asked, icon: "ph:chat-circle", label: "Ask your notebook",
+        number: 3, done: state.asked, icon: "ph:chat-circle", label: "Ask your notes",
         note: "An answer from your notes, no AI model needed.", doneNote: "Done. Ask again from Notes, Ask.",
         run: () => openAskFromDashboard(),
       })
@@ -320,7 +334,7 @@
         run: () => startNewNote(),
       },
       {
-        done: state.asked, label: "Ask your notebook",
+        done: state.asked, label: "Ask your notes",
         note: "An answer from your notes, no AI model needed.", doneNote: "Done. Ask again from Notes, Ask.",
         run: () => openAskFromDashboard(),
       },

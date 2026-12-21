@@ -13,6 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Entry, EntryRevision
+from tessellate.entry import private_board
 
 
 def find(session: Session, entry_id: int) -> Entry | None:
@@ -42,7 +43,7 @@ def child_ids(session: Session, parent_id: int) -> list[int]:
 def board_count(session: Session) -> int:
     """Live entries that carry board settings (maps and boards)."""
     return (
-        session.scalar(select(func.count(Entry.id)).where(Entry.is_deleted == False, Entry.board_settings.is_not(None)))  # noqa: E712
+        session.scalar(select(func.count(Entry.id)).where(Entry.is_deleted == False, private_board.SETTINGS_COLUMN.is_not(None)))  # noqa: E712
         or 0
     )
 
@@ -99,6 +100,46 @@ def newest_boards(session: Session, limit: int) -> list[Entry]:
             select(Entry)
             .where(Entry.is_board.is_(True), Entry.is_deleted.is_(False), Entry.is_private.is_(False))
             .order_by(Entry.created_at.desc())
+            .limit(limit)
+        )
+    )
+
+
+def pinned_context(session: Session, limit: int) -> list[Entry]:
+    """The live, non-private notes pinned as AI context, oldest id first, `limit` at most."""
+    return list(
+        session.scalars(
+            select(Entry)
+            .where(Entry.pinned_context.is_(True), Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+            .order_by(Entry.id)
+            .limit(limit)
+        )
+    )
+
+
+def pinned_count(session: Session) -> int:
+    """Live notes pinned as AI context, private ones included."""
+    return len(session.scalars(select(Entry.id).where(Entry.pinned_context.is_(True), Entry.is_deleted.is_(False))).all())
+
+
+def any_live(session: Session) -> bool:
+    """Whether the notebook holds a live note at all."""
+    return session.scalar(select(Entry.id).where(Entry.is_deleted == False).limit(1)) is not None  # noqa: E712
+
+
+def with_task_boxes(session: Session, limit: int) -> list[Entry]:
+    """Live, non-private, non-board, unarchived notes with a `[ ]` box, newest edit first; `limit` at most."""
+    return list(
+        session.scalars(
+            select(Entry)
+            .where(
+                Entry.is_deleted == False,  # noqa: E712
+                Entry.is_private == False,  # noqa: E712
+                Entry.is_board == False,  # noqa: E712
+                Entry.archived_at.is_(None),
+                Entry.content.like("%[%]%"),
+            )
+            .order_by(Entry.updated_at.desc(), Entry.id.desc())
             .limit(limit)
         )
     )

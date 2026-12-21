@@ -89,7 +89,7 @@ def test_on_this_day_resurfaces_old_notes(client):
     assert [m["content"] for m in matches] == ["a year ago today"]
 
 
-def test_on_this_day_excludes_private_notes(client):
+def test_on_this_day_excludes_private_notes(client, unlocked_vault):
     """Every other view filters `is_private` before a note reaches the
     caller; this one didn't, and read `entry.content` straight off the
     column, ciphertext, for a private note, instead of through
@@ -121,10 +121,10 @@ def test_greeting_keeps_its_terminal_mark_separate(ai_client, fake_ollama):
     """The mark is returned apart from the phrase so a name can slot in
     before it: "How did you sleep, Sam?" rather than "How did you sleep?, Sam".
     An exclamation mark comes back as a full stop (the copy carries none)."""
+    #: A question is no longer kept (L-chat-955): the composed hello stands in.
     fake_ollama.librarian_reply = "How did you sleep?"
     body = ai_client.get("/insights/greeting?block=morning").json()
-    assert body["greeting"] == "How did you sleep"
-    assert body["punctuation"] == "?"
+    assert body["source"] == "composed" and body["punctuation"] == "."
     fake_ollama.librarian_reply = "Rise and shine!"
     body = ai_client.get("/insights/greeting?block=morning").json()
     assert body["greeting"] == "Rise and shine"
@@ -189,10 +189,10 @@ def test_greeting_sometimes_skips_the_name(ai_client, fake_ollama, monkeypatch):
     not bolt it on, or the variety is lost."""
     monkeypatch.setattr(routes_insights, "NAME_USE_CHANCE", 0.0)
     ai_client.put("/preferences", json={"display_name": "Brayden"})
-    fake_ollama.librarian_reply = "Late night?"
+    fake_ollama.librarian_reply = "Late night."
     body = ai_client.get("/insights/greeting?block=night").json()
     assert body["greeting"] == "Late night"
-    assert body["punctuation"] == "?"
+    assert body["punctuation"] == "."
     assert body["append_name"] is False
     assert "Brayden" not in fake_ollama.chat_calls[-1][0]["content"]
 
@@ -276,6 +276,7 @@ def test_greeting_strips_quotes_and_trailing_punctuation(ai_client, fake_ollama)
         "punctuation": ".",
         "append_name": False,
         "source": "ai",
+        "fact": None,
     }
 
 

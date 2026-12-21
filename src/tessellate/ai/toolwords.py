@@ -262,13 +262,15 @@ def looks_like_a_question_about(text: str) -> bool:
 #: search the web for ..." was answered from two unrelated notes (owner,
 #: 2026-10-12), because a note matched and the web was only the fallback.
 _ASKS_WEB = re.compile(
-    r"\b(?:search|look(?: it)? up|google|check)\b.{0,12}?\b(?:the )?(?:web|internet|online)\b|\bsearch up\b|\bweb search\b|\bon the (?:web|internet)\b",
+    r"\b(?:search|look(?: it)? up|google|check)\b.{0,12}?\b(?:the )?(?:web|internet|online)\b|\bsearch up\b|\bweb search\b|\bon the (?:web|internet)\b"
+    # "google" as a verb, never the company a note names: followed by "it" or a question word (L-chat-826).
+    r"|\bgoogle (?:it|that|this|for|who|what|when|where|why|how|which|whether|if)\b",
     re.I,
 )
 
 
 #: The rest of the browser tools earn their schema only when the turn is about a page.
-_BROWSING = re.compile(r"\b(?:browse|browser|web ?page|website|this page|the page|that page|follow (?:the|that|a) link|go back|find .{1,30} on (?:the|that|this) page)\b|https?://", re.I)
+_BROWSING = re.compile(r"\b(?:browse|browser|web ?page|website|this page|the page|that page|follow (?:the|that|a) [\w' -]{0,40}?link|open page|go back|find .{1,30} on (?:the|that|this) page)\b|https?://", re.I)
 
 
 def web_tools_for(question: str) -> list[str]:
@@ -279,6 +281,15 @@ def web_tools_for(question: str) -> list[str]:
 
 def asks_web(question: str) -> bool:
     return bool(_ASKS_WEB.search(question or ""))
+
+
+#: Plan mode's own sentence (`PLAN_PREFIX`, frontend/js/wiring.js): the request
+#: names the tool, so a small model must be handed it (owner, 2026-10-17).
+_PLAN_MODE_CUE = re.compile(r"\bcall make_plan\b", re.IGNORECASE)
+
+
+def asks_for_plan(question: str) -> bool:
+    return bool(_PLAN_MODE_CUE.search(question or ""))
 
 
 #: The words that name a doing ("made", "edited", "binned", "done") and an edit-history ask live here, in a leaf,
@@ -320,3 +331,27 @@ def asks(text: str) -> bool:
     """The words ask for an edit history ("how many times and when did I edit X", "... and what did I add"): one
     ask the history reader answers whole, never parts (`composer_long.asked_parts`)."""
     return len(text) <= 160 and bool(_ASKED.search(text)) and bool(_EDIT.search(text))
+
+
+#: A message that asks for something to be changed, in any mood: "archive my old notes", "can you rename it",
+#: "I want that moved". A question that only reads ("what are my plain notes about") has none of these, so a
+#: write card for it is the model's own idea and says so (L-chat-818).
+_CHANGE = re.compile(
+    r"\b(?:add|make|create|new|edit|chang\w*|updat\w*|renam\w*|mov\w*|delet\w*|remov\w*|archiv\w*|pin|unpin|tag|untag|"
+    r"fil(?:e|ed|ing)|merg\w*|tidy|sav\w*|writ\w*|set|remind\w*|schedul\w*|clean\w*|organi[sz]\w*|sort|fix|"
+    r"put|turn|link|split|join|trash|bin|restore|reword\w*|rewrit\w*|appen\w*|insert\w*|replac\w*|mark|cop(?:y|ied)|"
+    r"star|colou?r|do it|go ahead)\b",
+    re.I,
+)
+
+
+def asks_change(text: str) -> bool:
+    """Whether the person's own words ask for something to be changed."""
+    return bool(_CHANGE.search(text or ""))
+
+
+def attached_ask(question: str, notes: list[dict]) -> tuple[str, set[str]]:
+    """The note attached by hand is the one asked about: a 1.5B summarised the last 7 days, or restated the note whole (L-world-class-993)."""
+    if not (any(n.get("attached") for n in notes) and re.search(r"\b(?:this|these|that|the attached) notes?\b", question, re.I)):
+        return "", set()
+    return ("\n\n(Shorter than the note: two or three sentences.)" if re.search(r"\bsummar", question, re.I) else ""), {"summarize_notes"}

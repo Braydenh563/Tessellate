@@ -30,7 +30,12 @@ function clearSkeletons(container) {
   //: The caller draws its rows right after this in the same task; a timer past the next frame sees them and reads
   //: a clean page (K1; no observer or frame loop, test_frontend_wake_sources). The microtask this was read the
   //: rows' layout inside the press: 96ms style and 55 layout at 4x on opening Logs, 677 elements (INBOX 1111).
-  if (held.length && container.id) setTimeout(skeletonRemember, 80, container);
+  //: In an idle moment, not 80 ms on (L-general-652): with Settings opening, the timer's reads forced 227 ms of layout at 4x
+  //: on 239 notes; an idle callback waits until the page has been laid out by the frame that was already coming.
+  if (held.length && container.id) {
+    if (window.requestIdleCallback) requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 });
+    else setTimeout(skeletonRemember, 80, container);
+  }
   //: **What replaces them settles in** (the motion pass, 2026-10-05): the
   //: first rows fade up a step, staggered (`.ui-settle`, 07-whiteboard-misc.css),
   //: instead of popping in where the skeletons were. Only on this first
@@ -146,13 +151,26 @@ function scheduleEntriesProgress() {
   _entriesProgressTimer = setTimeout(paintEntriesProgress, gap, allEntries.length <= ENTRIES_PROGRESS_LIST_MAX ? true : "append");
 }
 
+//: **A big notebook lifts the opening curtain after its first page** (L-general-990, the owner's call on
+//: L-general-765): at 5,000 notes the splash used to wait for every page (five requests, about a second more);
+//: now it waits for the first and the dashboard is drawn again when the last lands. A notebook of up to
+//: 1,200 loads in two requests and keeps the one lift.
+const entriesEarly = { at: 1200, lifted: false, promise: Promise.resolve(), resolve() {} };
+//: What boot waits on: the whole load, or the first page of a big notebook, whichever settles first.
+function entriesFirstPage(whole) {
+  return Promise.race([whole, entriesEarly.promise]);
+}
+
 async function loadEntries() {
+  entriesEarly.resolve();
+  entriesEarly.promise = new Promise((resolve) => { entriesEarly.resolve = resolve; });
+  const mine = { promise: entriesEarly.promise, resolve: entriesEarly.resolve };
   //: Wrapped, because every path below this either paints the notebook or
   //: throws, and a throw used to leave the skeletons and then the empty state
   //: on screen: "Your notebook is empty" is a claim about the person's own
   //: notes that a failed GET is no basis for. See `surfaceFailed`.
   const held = heldNoteControl();
-  const result = await loadSurface(document.getElementById("empty-message"), "your notes", _loadEntries);
+  const result = await loadSurface(document.getElementById("empty-message"), "your notes", _loadEntries).finally(() => mine.resolve());
   restoreNoteControl(held);
   return result;
 }
@@ -212,6 +230,10 @@ async function _loadEntries() {
     cursor = response.headers.get("X-Next-Cursor") || "";
     const reported = Number(response.headers.get("X-Total-Count"));
     total = !cursor ? offset : Number.isFinite(reported) ? reported : allEntries.length;
+    if (first && total > entriesEarly.at) {
+      entriesEarly.lifted = true;
+      entriesEarly.resolve();
+    }
 
     ensureMapChipsFor(page, generation);
     //: **Twenty-one pages used to mean twenty-one full re-renders.**
@@ -244,6 +266,11 @@ async function _loadEntries() {
     if (page.length === 0) break; // safety: never loop forever on a stale total
   }
   if (generation === _entriesLoadGeneration) entriesComplete = true;
+  //: The page that lifted early filled in under the curtain's lift: the dashboard, drawn from the first page, is drawn again from the whole.
+  if (entriesEarly.lifted && generation === _entriesLoadGeneration) {
+    entriesEarly.lifted = false;
+    if (document.body.dataset.tab === "dashboard") renderDashboard();
+  }
   notesListIdle().then(() => warmNoteFilterIndex(allEntries));
   nudgeUntaggedNotes();
   nudgeReviewQueue();
@@ -389,7 +416,7 @@ function referenceCountChip(entry, options = {}) {
       entry.title || noteNamePlain(entry.content, 80)
     ));
   });
-  refChip.title = "Everything this note is joined to. Open Connections";
+  refChip.title = "Open Connections";
   return refChip;
 }
 
@@ -425,7 +452,7 @@ function reminderCountChip(entry, options = {}) {
     event.stopPropagation();
     toggleNoteReminders(entry);
   });
-  alarm.title = "What this note made you promise to do. Press to see them";
+  alarm.title = "What this note promised";
   return alarm;
 }
 
@@ -457,7 +484,8 @@ function noteTopicChip(entry) {
   //: Why it is there: the topic is the cluster of notes this one is linked into,
   //: named by the words most of them share (INBOX 1620).
   const why = (topic.terms || []).length ? ` Named from the words ${topic.terms.join(", ")}, shared by the notes linked to this one.` : "";
-  mark.title = `In the topic ${topic.name}, ${nounCount(topic.size, "note")}.${why} To rename it, use the graph. A topic follows note links: remove the links to take this note out`;
+  mark.title = `Topic ${topic.name}, ${nounCount(topic.size, "note")}`;
+  mark.setAttribute("aria-description", `${why.trim()} To rename it, use the graph. A topic follows note links: remove the links to take this note out.`.trim());
   return mark;
 }
 

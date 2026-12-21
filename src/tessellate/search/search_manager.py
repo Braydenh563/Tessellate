@@ -1358,7 +1358,8 @@ def _candidates(session: Session, subject: str, embeddings: EmbeddingService, sc
         session, subject, embeddings, limit=FUSION_DEPTH,
         min_similarity=_min_sim, relative_z_margin=_z_margin,
     )
-    keyword = keyword_search(session, subject, limit=FUSION_DEPTH, related=True)
+    #: A subject that is a category's whole name is that category: the thesaurus's loose senses of "courses" must not stand in for it.
+    keyword = keyword_search(session, subject, limit=FUSION_DEPTH, related=_category_named_whole(session, subject) is None)
     if scope is not None:
         also = memberships.also_ids(session, scope.id)
         if semantic is not None:

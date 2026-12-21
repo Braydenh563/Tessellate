@@ -19,6 +19,7 @@
   //: which has its own installer. Sentence case, under 90 characters.
   const EXTRA_NOTICE_WHAT = {
     pdfpages: "Opening scanned PDF pages needs the PDF pages package.",
+    browserreads: "Reading walled sites needs the Browser-like reads package.",
     voice: "Voice notes need the voice package.",
     vad: "Skipping silence in recordings needs the speech detection package.",
     "vad-model": "Skipping silence in recordings needs the speech detection model.",
@@ -47,7 +48,7 @@
     speakers: "Labelling who speaks needs the speaker packages.",
     speakermodels: "Telling voices apart needs the two speaker models.",
     ruff: "Checking Python files for mistakes needs Ruff.",
-    searxng: "Private web search needs SearXNG, which is not installed.",
+    searxng: "Private search needs SearXNG, which is missing. DuckDuckGo is used until then.",
   };
   let cache = { at: 0, rows: null };
   //: Packages this session pressed Install on: id -> "installing" | "installed".
@@ -181,10 +182,12 @@
     if (phase) {
       install.textContent = "Undo";
       install.dataset.extraUndo = phase;
-      install.title = phase === "installing" ? "Stops the download and removes what it fetched." : id === "searxng" ? "Stops SearXNG." : "Removes the package again.";
+      install.title = phase === "installing" ? "Stop and remove the download" : id === "searxng" ? "Stop SearXNG" : "Remove the package";
     } else {
       install.textContent = manual ? "Open packages" : "Install";
-      install.title = manual ? row.unavailable : `Installs it from Settings, Packages.${row ? ` ${row.enables}` : ""}`;
+      install.title = manual ? "Open Settings, Packages" : "Install from Settings, Packages";
+      const why = manual ? row.unavailable : row?.enables;
+      if (why) install.setAttribute("aria-description", why);
     }
     install.addEventListener("click", async () => {
       if (phase) {
@@ -224,8 +227,10 @@
     close.dataset.dismiss = "notice";
     setLabel(close, "ph:x");
     //: While it installs the x is the close and the minimise in one: the notice goes, the install stays, and Activity (status bar) shows its progress.
-    close.title = phase === "installing" ? "Hide this notice; the install carries on and Activity shows it" : "Hide this until the package is installed or removed";
+    close.title = "Hide this notice";
     close.setAttribute("aria-label", "Hide this notice until the package is installed or removed");
+    //: The title stays a short name (L-ui-modernisation-600); what closing does mid-install is said to a screen reader, since the notice goes but the install does not.
+    if (phase === "installing") close.setAttribute("aria-description", "Hiding it does not stop it: the install carries on and Activity shows it.");
     close.addEventListener("click", () => {
       //: Closing a finished install ends its Undo; it is not a "never ask".
       if (phase === "installed") pressed.delete(id);

@@ -554,9 +554,13 @@
   async function wbMapAddRootAt(x, y) {
     const created = await wbMapCreateNode({ parentId: null });
     if (!created) return null;
-    created.x = Math.round(x - (created.width || WB_MAP_NODE_W) / 2);
-    created.y = Math.round(y - (created.height || WB_MAP_NODE_H) / 2);
     created.data = { ...created.data, pinned: true };
+    //: Centred on the box the topic is drawn at, not the stored one: a topic's text owns its height, so the server's
+    //: default (120) put a 44px topic 38px above the press (mapdoors).
+    renderWhiteboardNow();
+    const drawn = wbInstances.query(`.wb-object[data-id="${created.id}"]`);
+    created.x = Math.round(x - (drawn?.offsetWidth || created.width || WB_MAP_NODE_W) / 2);
+    created.y = Math.round(y - (drawn?.offsetHeight || created.height || WB_MAP_NODE_H) / 2);
     await wbSaveObject(created);
     selectWbItem("object", created.id);
     renderWhiteboardNow();
@@ -926,8 +930,8 @@
   //: And a note (decision 18): a reset is about looks, never about words.
   //: And a boundary and a summary (decisions 19, 20): what the map says.
   const WB_MAP_CONTENT_KEYS = [
-    "image", "task", "note", "boundary", "boundary_label", "boundary_set", "summary", "summary_span",
-    "priority", "progress", "flag", "markers", "due", "due_time", "start", "recording", "branch_layout", "callout", "labels", "stamps", "stamped",
+    "image", "task", "note", "boundary", "boundary_label", "boundary_fill", "boundary_set", "summary", "summary_span",
+    "priority", "progress", "flag", "markers", "due", "due_time", "start", "recording", "branch_layout", "callout", "labels", "stamps", "stamped", "topic_sticky",
   ];
 
   //: Remove this topic and keep its branch: the children move up to its parent

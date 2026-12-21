@@ -157,7 +157,7 @@ def test_an_empty_board_is_said_as_empty_not_quoted(client, session, monkeypatch
 
 def test_a_cited_recording_is_never_read_as_the_note_of_its_number():
     """The closing line and the related row read cited notes by id: recording 1 is not note 1."""
-    from tessellate.api.chat_said import _cited_ids
+    from tessellate.api.chat_cited import _cited_ids
 
     rows = [{"note_id": 1, "kind": "recording", "kind_source": "recordings"}, {"note_id": 2, "kind": "note"}, {"note_id": 3, "kind": "document"}]
     assert _cited_ids({"grounding": rows}) == [("entry", 2), ("document", 3)]

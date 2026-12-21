@@ -139,7 +139,7 @@
       thumb.className = "nav-history-thumb";
       thumb.alt = "";
       thumb.loading = "lazy";
-      thumb.addEventListener("error", () => thumb.remove());
+      thumb.addEventListener("error", async () => (await keptAsLockedPicture(thumb)) || thumb.remove());
       thumb.src = mediaSrc(row.image.url);
       item.appendChild(thumb);
     }

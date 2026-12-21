@@ -186,7 +186,7 @@ def test_a_help_popover_is_never_laid_over_its_own_trigger():
     it in a 360px-high window."""
     menus = _read("menus-help.js")
     place = menus[menus.index("function placeHelpPopover") : menus.index("const openHelpPopovers")]
-    assert "menuSidePlan(box.height, anchor, 10, margin)" in place
+    assert "menuSidePlan(bh, anchor, 10, margin)" in place  # `bh` is box.height read once (L-ui-modernisation-1362 layout box)
     assert "innerHeight - margin - box.height" not in place.replace("window.", "")
     assert 'panel.style.maxHeight = ""' in menus
 

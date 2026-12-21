@@ -329,6 +329,12 @@ function docDebugRemoveButton(label, run) {
 
 //: Fill the Debug tab from the session: the stop on show, the watch list,
 //: the open document's breakpoints.
+//: What the open file reads its Input box with, or "" when it has no such call: Python's
+//: `input()`, and `prompt()` in a JavaScript or TypeScript run (L-documents-283).
+function docRunReads() {
+  return { py: "input()", js: "prompt()", ts: "prompt()" }[docFileType().ext] || "";
+}
+
 function docDebugRender() {
   const parts = docRun?.debugView?.mmParts;
   if (!parts) return;
@@ -418,7 +424,7 @@ const DOC_RUN_EMPTY = {
 //: three lines, the Guide's "Running code" topic at length.
 const DOC_RUN_HELP = [
   "Run sends this file to a sandbox with no network and none of your notes. What it prints and its errors come back in Output; Line N goes to the line.",
-  "JavaScript, TypeScript (types removed, not checked), SQL (a SQLite per run, with any CSV document the query names as a table; on a CSV, Query as SQL starts one) and Python (once installed; Input feeds input()) run. HTML, CSS, SVG and p5.js sketches show as a page, a CSV or TSV as a table; Live refreshes it as you type.",
+  "JavaScript, TypeScript (types removed, not checked), SQL (a SQLite per run, with any CSV document the query names as a table; on a CSV, Query as SQL starts one) and Python (once installed; Input feeds input(), and prompt() in JavaScript) run. HTML, CSS, SVG and p5.js sketches show as a page, a CSV or TSV as a table; Live refreshes it as you type.",
   "Problems lists every finding the checks underline. Tests lists each test with its time, a failure underlined on its line. Console evaluates a line in what the last run left: Python for a .py file, JavaScript for the rest, in its own worker apart from any page the file shows.",
   "Debug (F5, or the Debug tab's first button) runs JavaScript, TypeScript or Python to the first breakpoint (F9, or click beside a line number; right-click for a condition), then steps: F10 over, F11 in, Shift+F11 out, Shift+F5 stop. The tab shows variables, watches, the call stack and the breakpoints.",
   "The head's buttons are icons; point at one for its name. Ctrl+J shows or hides the panel, Ctrl+Shift+M opens Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug; drag the top edge for its height, kept for each tab. A run still going after two seconds is in Activity, where Stop ends it too.",
@@ -613,13 +619,13 @@ docRunPanel.parts = {
   stdinBox() {
     const stdinWrap = document.createElement("label");
     stdinWrap.className = "cm-run-stdin-wrap hidden";
-    const stdinButton = this.button("Input", "ph-keyboard", () => docRunShowStdin(stdinWrap.classList.contains("hidden")), "Show the lines input() reads");
+    const stdinButton = this.button("Input", "ph-keyboard", () => docRunShowStdin(stdinWrap.classList.contains("hidden")), `Show the lines ${docRunReads()} reads`);
     stdinButton.classList.add("cm-run-stdin-btn");
-    stdinButton.classList.toggle("hidden", docFileType().ext !== "py");
+    stdinButton.classList.toggle("hidden", !docRunReads());
     stdinButton.setAttribute("aria-expanded", "false");
     const stdinLabel = document.createElement("span");
     stdinLabel.className = "cm-run-stdin-label";
-    stdinLabel.textContent = "Input, one line for each input() call";
+    stdinLabel.textContent = `Input, one line for each ${docRunReads() || "input()"} call`;
     const stdin = document.createElement("textarea");
     stdin.className = "cm-run-stdin";
     stdin.rows = 2;

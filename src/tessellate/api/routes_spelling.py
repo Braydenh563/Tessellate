@@ -80,15 +80,17 @@ def post_languagetool(body: LanguageToolBody) -> dict:
     """LanguageTool's findings for a text, when the person installed it.
 
     `available` false means the extra is not installed (or has no Java, or
-    would not start): the page then asks nothing more this session. The text
+    would not start): the page then asks nothing more this session. `max_chars` is the
+    most one request may carry (a longer text is 422); the page sends longer text in
+    paragraph batches under it (L-general-669). The text
     goes to a program on this computer, over loopback; never anywhere else.
     A plain `def`, so it runs in a worker thread: the first call starts a
     Java program and waits for it.
     """
     if not languagetool.available():
-        return {"available": False, "matches": []}
+        return {"available": False, "matches": [], "max_chars": languagetool.MAX_CHARS}
     matches = languagetool.check(body.text, body.language)
-    return {"available": matches is not None, "matches": matches or []}
+    return {"available": matches is not None, "matches": matches or [], "max_chars": languagetool.MAX_CHARS}
 
 
 @router.get("/spellpacks")

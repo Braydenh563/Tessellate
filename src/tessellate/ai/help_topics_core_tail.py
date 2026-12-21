@@ -76,12 +76,12 @@ TAIL_TOPICS.extend(
                 "curved), I image, X delete. An arrow (A) or a line (L) that starts or ends on a shape, card or topic is a "
                 "connector bound to it and follows it when it moves. A drawn shape is selected and Select returns (not the pen). Shapes draw corner to corner (Shift: square, circle, 45 degree line, straight pen; Alt: centred). The Shapes flyout has more (star, cloud, cylinder and others). Moving around: the wheel "
                 "zooms about the pointer, two trackpad fingers pan, Shift+wheel pans sideways, a pinch "
-                "zooms too, a drag on empty canvas boxes (Shift adds), a right or middle drag or Space and drag pans (a plain right-click opens the menu), a drag to an edge pans, Ctrl+= and Ctrl+- zoom the board about the selection's centre (else the view's), "
-                "Ctrl+0 fits all (or Shift+1), Ctrl+1 is 100% (numbers and sliders type in), Shift+2 zooms to the selection, Shift+N shows the "
+                "zooms too, a drag on empty canvas boxes (Shift adds; touch: hold, drag), a right or middle drag or Space and drag pans (a plain right-click opens the menu), a drag to an edge pans, Ctrl+= and Ctrl+- zoom the board about the selection's centre (else the view's), "
+                "Ctrl+0 fits all (or Shift+1), Ctrl+1 is 100% Shift+2 zooms to the selection, Shift+N shows the "
                 "overview, / or Ctrl+F finds, Ctrl+H replaces, Tab walks the "
                 "items. Ctrl+K also finds select all shapes or connectors, select similar, turn 90 degrees, remove from "
                 "the group, copy, paste and swap the size, grow to fit the words, reverse a connector and clear its bends. "
-                "Groups nest (Ungroup takes off one level, a double-click goes in); a turn near upright snaps. "
+                "Groups nest (Ungroup takes off one level, a double-click goes in). "
                 "Selecting, menus, presenting: Whiteboard selection and menus."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -146,9 +146,9 @@ TAIL_TOPICS.extend(
                 "click a line to bend it, select a connector and press Label (or Enter) to"
                 " label it. A frame's title drags it and what is inside it, its top handle turns both; a click on a panel's body or a frame's edge selects it; its "
                 "menu exports it or fits it to its contents, and a double-click on a resize "
-                "handle fits that edge to what it holds; a note, text box or picture fits its content. Ctrl+Shift+L "
+                "handle fits that edge to what it holds. Ctrl+Shift+L "
                 "locks the selection. Right-click an item, Comment…, starts a thread. View, Present frames: one frame at a "
-                "time, the bar lists pages; ? shows every key; Ctrl+K finds a board action. Menus: Insert, Edit, "
+                "time from the selected one, the bar lists pages; ? shows every key; Ctrl+K finds a board action. Menus: Insert, Edit, "
                 "Arrange opens as submenus: Order, Align, Distribute, Tidy, Group, View (panels, background, grid, "
                 "snap, zoom) and Board (new, export). Rename a board: Board, Rename or Suggest a name."
             ),
@@ -668,7 +668,7 @@ TAIL_TOPICS.extend(
                 "Layout, Rack stacks the two or more selected things in one column, each in a slot of whole 24-unit steps "
                 "with a gap between, like a server rack; it needs no connectors, and one Undo takes it back. "
                 "Import reads GraphML (yEd too), Miro API items JSON and PlantUML (class, sequence, activity or named boxes) "
-                "into shapes and connectors; the Mermaid export has a PlantUML twin in the Diagram menu. An EMF cannot be drawn "
+                "into shapes and connectors; the Mermaid export has a PlantUML twin in the Diagram menu. A Mermaid mindmap comes in as a tree of boxes (a map imports it whole), and a frame's right-click, Copy as Mermaid, copies the connectors inside it. An EMF cannot be drawn "
                 "here, so it lands as a note with its size and a link to the original, kept as a note's file; open it in Inkscape or LibreOffice and save a PNG or SVG. "
                 "Files over the size cap or with XML entities are refused. Export board configuration saves the default styles, "
                 "grid, paper, palettes and which shape libraries are off as JSON, and Import board configuration applies one "
@@ -732,7 +732,7 @@ TAIL_TOPICS.extend(
                 "back), as on a mind map topic. Group by theme… sorts the selected stickies into named themes and shows "
                 "each sticky with the notes in your notebook that back it; tick the themes to keep, rename them if "
                 "you like, and each becomes a frame holding its stickies, in one Undo step. With no model running "
-                "the stickies are grouped by the words they share. Workshop timer… opens "
+                "the stickies are grouped by the words they share. With the chat drafts a question in the chat for you to send: Summarise this frame, Explain this link; Stickies to a mind map opens the themes as a new map. Workshop timer… opens "
                 "1, 3, 5, 10, 15 or 30 minutes: a clock under the board's top bar counts down and says "
                 "when time is up; its X stops it. The timer is for this window only and is not saved."
             ),
@@ -1024,7 +1024,7 @@ TAIL_TOPICS.extend(
                 "A topic's menu also has Put a picture from a link, Copy this topic's shape with Paste the copied shape here, "
                 "Add a template branch, Add a second central topic (joined by a link with words) and Save this branch as Markdown; "
                 "the palette starts a five minute brainstorm timer. Start from a "
-                "template, import an OPML, FreeMind, XMind, Markdown or text outline "
+                "template, import an OPML, FreeMind, XMind, Markdown, Mermaid or text outline "
                 "(it opens as a tree), paste an indented list onto a topic to add it as that topic's branch, use "
                 "Topics from a recording for one topic per transcript line, let the "
                 "local AI propose a map from notes you pick, or on a topic choose "
@@ -1034,7 +1034,7 @@ TAIL_TOPICS.extend(
                 "own headings and the notes it links to (no model needed); "
                 "the suggestions appear faded under the topic: Tab takes one, Enter adds "
                 "the taken ones, Escape drops them, and Ctrl+Z takes them back; export it as "
-                "OPML, FreeMind, XMind, Markdown or text as well as a picture, or write it as "
+                "OPML, FreeMind, XMind, Markdown, Mermaid or text as well as a picture, or write it as "
                 "a document (the board menu's Write as a document: branches become headings, deeper topics lists, notes paragraphs); a "
                 "document's menu, Map the headings, goes the other way. One "
                 "branch alone: a topic's Branch menu, Copy this branch as an "
@@ -1078,12 +1078,12 @@ TAIL_TOPICS.extend(
                 "Ctrl+; Ctrl+Shift+; Ctrl+' Alt+= and Ctrl+Shift+' open the emoji, "
                 "icon, symbol, equation and calculator, Tab and Shift+Tab "
                 "indent and outdent, Ctrl+/ comments the selection (Enter ends the remark), Alt+Up / "
-                "Alt+Down moves the block at the caret, and typing / opens "
+                "Alt+Down moves the block at the caret, Ctrl+Alt+E adds a footnote, and typing / opens "
                 "the blocks menu (Citation picks a note or an address). Ctrl+F finds and Ctrl+H (Mac: Cmd+Option+F) replaces (F3 next, "
                 "Shift+Enter previous), Ctrl+Alt+G goes to a line, and Ctrl+Shift+F finds in every "
                 "document. Views: Edit, where Live renders as you write, Source "
                 "is the markdown and Split puts a preview beside it, or Read. The "
-                "sidebar's Outline lists the headings, and they fold. Back to top shows after a screen. Focus mode (the corners button on "
+                "sidebar's Outline lists the headings, and they fold. Focus mode (the corners button on "
                 "the dock, the ⋯ menu on a phone, or F11) hides all but the page, with a "
                 "bar for the title, save state, a Sidebar button and Exit. The formatting toolbar hides: the Formatting "
                 "button in the document's bar, Ctrl+Shift+X or the bar's More "
@@ -1115,6 +1115,7 @@ TAIL_TOPICS.extend(
                 "List styles (Library, Documents). The arrow beside the List and Numbered "
                 "buttons picks the style: dots, circles, squares or dashes, and 1., 1), a. or i. "
                 "The marker is kept in the text, so every view and the export read it, and Enter at the end of an a., i. or dash item starts the next one. "
+                "Tab on a numbered item nests it (1., a., i.). "
                 "A bullet pasted from elsewhere becomes a list item. In a markdown "
                 "document, typing # and a letter offers the tags you have used, and "
                 "in Read a #tag is a chip: press it to find the documents that have it."
@@ -1129,7 +1130,7 @@ TAIL_TOPICS.extend(
                 "replace all documents",
                 "replace in all documents",
                 "find and replace everywhere",
-                "bulk replace",
+                "bulk replace", "go to heading",
             ),
             "body": (
                 "Replace in every document (the document's ⋯ menu or Ctrl+K). "
@@ -1138,8 +1139,8 @@ TAIL_TOPICS.extend(
                 "first press of Replace all asks and the second does it; the "
                 "toast's Undo takes every document back at once. A pattern that "
                 "does not read says so before anything runs. The find panel "
-                "(Ctrl+F) has All documents and Replace in all beside its match "
-                "count: they open these with what you typed, its replacement and its options."
+                "(Ctrl+F) floats at the editor's top right: the arrow opens Replace, and Aa, ab and .* set Match case, Whole word and Regular expression. "
+                "Its ... menu has Find in all documents and Replace in all documents: they open these with what you typed, its replacement and its options. Go to a heading (Ctrl+K) lists the headings: type a few letters, press Enter."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1331,8 +1332,8 @@ TAIL_TOPICS.extend(
                 "does; rejecting every change declines it and nothing is saved. Undo "
                 "puts the text back. Without a model, Chat edits a document too: say "
                 "\"add Check the tide tables to the Harbor report document\" or "
-                "\"replace 400 euros with 450 euros in the Harbor report document\" and a "
-                "card waits for Confirm."
+                "\"replace 400 euros with 450 euros in the Harbor report document\", or "
+                "\"rename the document Trip plan to Rome trip\" and a card waits for Confirm."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1370,7 +1371,7 @@ TAIL_TOPICS.extend(
                 "duplicates, numbers the headings (1, 1.1) or takes the numbers "
                 "off, inserts today's date or the time, and copies the page or the "
                 "selection as formatted text to paste into Word or email. "
-                "Text size (Ctrl+wheel too) and spacing: document menu. The document's menus hold History "
+                "Text size (Ctrl+wheel or +/-/0) and spacing: document menu; drag the page edge for width. The document's menus hold History "
                 "(every version, a way back, a summary), Connections, Extract "
                 "notes, AI edit, a word goal, typewriter scrolling, dim all but "
                 "this paragraph, serif for reading and full width. With no model "
@@ -1381,13 +1382,13 @@ TAIL_TOPICS.extend(
                 "the document is printed or saved as a PDF. Writing checks: spelling against your own dictionary, grammar checked on this "
                 "machine, an accessibility check (a skipped heading level, an "
                 'image with no description, link text like "click here"), Suggest '
-                "changes (tracked changes with who and when, accepted or rejected one at a time or "
+                "changes (tracked changes, accepted or rejected one at a time or "
                 "all at once), Read aloud (Esc stops), autocorrect, and word "
                 "suggestions (Tab accepts). Word: Download as .docx keeps headings, emphasis, "
                 "links, nested lists, tables, code (with its language), pictures, "
                 "task boxes, footnotes (as Word footnotes), formulas (as Word "
                 "equations), diagrams (as pictures), [TOC], callouts and columns (as Word's own) and suggested changes as "
-                "Word's tracked changes with author and date; a .docx added in the Library is read with its headings, lists, tables, code "
+                "Word's tracked changes; a .docx added in the Library is read with its headings, lists, tables, code "
                 "and pictures, its tracked changes as suggestions; other downloads "
                 "are .md, .html, a .zip with images, and print or save as PDF."
             ),
@@ -1473,10 +1474,10 @@ TAIL_TOPICS.extend(
                 "and the selection bar can Pin, Unpin, Tag, Link together, Link to one, Unlink (all undoable) or make"
                 " a Mind map of them, built from their links, "
                 "with Open on the notice that follows. Options (the gear) opens with View: Layout"
-                " (Force, Tree, Radial, Arc, Treemap or Tessellation, in Cells or Hexes), "
-                "Shape (Organic, Clusters or Galaxy; the Force layout's own, dimmed under the others), Colour, Size, Match "
+                " (Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway), "
+                "Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Colour, Size, Match "
                 "strength (with Similarity on: higher is closer), Trace (click a start, then an end; click "
-                "one again to unpick it), and Legend, which hides the key. Then Physics (Unpin all, "
+                "again to unpick it), and Legend, which hides the key. Then Physics (Unpin all, "
                 "Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls has the rest),"
                 " the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
                 "Unwritten links, Hide unlinked), Display (Labels, Label backgrounds, Curved links, "
@@ -1881,7 +1882,7 @@ TAIL_TOPICS.extend(
                 "to select it: the bar that appears has Select all, Open, Restore "
                 "(for binned items), More (tags, category or a property for the notes ticked), Delete and Done, and Documents and the gallery "
                 "have bars of their own, each with a More menu for tags, a category or a property on what is ticked (one Undo). New (a whiteboard or a mind map), Map from "
-                "notes and Import outline sit on Boards & maps; Images takes uploads of pictures and PDFs."
+                "notes and Import outline sit on Boards & maps; Images takes uploads of pictures and PDFs. Create's picker saves a note typed in its top field on Enter, and Undo takes it back."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1909,7 +1910,7 @@ TAIL_TOPICS.extend(
                 "press Alt and an arrow on it (Undo puts it back); the arrows walk the days, Page Up and "
                 "Page Down the months, T is today, Enter or Space opens the day (from a Day view, in the "
                 "feed); double-click a day or an hour, or press Add or N, to add a reminder or an event (a "
-                "meeting note) there. Below a tablet's width the calendar is the month's "
+                "reminder with an end) there. Below a tablet's width the calendar is the month's "
                 "rows as a list. Pick the time bucket (Auto, Day, Week, Month or Year; Auto takes the "
                 "finest one that keeps the headers few and filled: days for a few weeks of notes, weeks "
                 "for a year, months for several years), what rows are grouped by (Category, Tag, Thread, "
@@ -1947,21 +1948,21 @@ TAIL_TOPICS.extend(
                 'priority. Times like "tomorrow at 5pm", "next Friday", '
                 '"tonight", "in 20 minutes" or "every Tuesday" (saved as a weekly repeat) are read with no AI and shown as chips '
                 "under the box before Enter (press one to leave it as words); with no "
-                "day or time it asks for one rather than guessing, and the AI is asked only for a phrasing those rules miss. Or type the reminder, pick a priority (normal, low or "
+                "day or time it asks for one rather than guessing. Or type the reminder, pick a priority (normal, low or "
                 "high) and a repeat (once, daily, weekly or monthly), and use Quick "
                 "set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow 9am, "
                 "tomorrow 2pm, this weekend or next week. A due reminder can be "
-                "snoozed one hour or to tomorrow 9am (ten minutes is on its menu; Undo in the toast puts the time back), "
+                "snoozed one hour or to tomorrow 9am (ten minutes is on its menu), "
                 "edited in place (its early alert too), or ticked "
                 "done (one linked to a note asks for a one-line outcome to add to it); Triage, on Overdue, sorts the late ones: Still matters, Drop or Reschedule; the Overdue heading's menu also moves them all to tomorrow or next Monday, marks them done or deletes them. Completed ones page at the foot. One that names a person or topic shows its last notes when it fires. Add to calendar (.ics), on "
                 "a reminder's menu, saves it as a calendar file, and Add all to "
                 "calendar (.ics) in the More menu saves every upcoming one (each event "
                 "carries an alert at its due time, or its early alert); Add to Google "
                 "Calendar and Add to Outlook, beside it, open that service's add-event "
-                "page filled in, only when you press them, and never with a private note's words; Import a "
+                "page with the title and time, only when you press them; Import a "
                 "calendar (.ics) there reads a calendar file as reminders and names "
                 "any event it skipped. Calendar beside List opens the Timeline's "
-                "calendar with only reminders, where one drags to another day. Press t then r to jump here from anywhere."
+                "calendar with only reminders, where one drags to another day. Make it an event (More options) adds an end, a place and people, and may be past; the chat adds one too. Press t then r to jump here from anywhere."
             ),
             "badge": {"label": "Reminders", "tab": "reminders"},
         },

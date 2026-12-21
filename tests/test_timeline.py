@@ -513,4 +513,4 @@ def test_the_timeline_names_maps_with_boards():
     """OPEN row 850: a map's row sits under the board kind; the kind says so."""
 
     timeline = frontend_text("timeline.js")
-    assert '{ key: "board", label: "Boards and maps"' in timeline
+    assert '{ key: "board", label: "Boards & maps"' in timeline

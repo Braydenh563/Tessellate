@@ -87,8 +87,9 @@ def test_a_sheet_or_the_palette_takes_focus_after_the_first_paint():
     """The focus settled the page the press had just changed, and its focus events read more
     (Guide 203ms, the agent palette 348 to 560ms at 4x)."""
     sheet = _body(frontend_text("phone-shell.js"), "function openSheet(")
-    assert sheet.index("afterFrames(() => setTimeout(() => {") < sheet.index("target.focus?.()")
-    assert "card.contains(document.activeElement)) return" in sheet
+    assert sheet.index("afterFrames(() => setTimeout(() => {") < sheet.index("target?.focus?.()")
+    # Focus already inside the card is left alone (the guard wraps the focus loop now, so the re-measure below still runs).
+    assert "if (!card.contains(document.activeElement)) {" in sheet
     palette = _body(frontend_text("palette.js"), "function toggleAgentPalette(")
     assert "afterFrames(() => setTimeout(() => cmdPaletteOverlay.classList.contains(\"hidden\") || cmdPaletteInput.focus()), 1)" in palette
 

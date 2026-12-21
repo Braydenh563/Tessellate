@@ -302,6 +302,17 @@ def _life(said: str, pick: Callable[..., str]) -> tuple[str, str] | None:
     return None
 
 
+#: "that's a map tho" after an answer: a remark on what was just shown, taken up against it (L-chat-762).
+_ABOUT_LAST = lazy_compile(r"^(?:that|it|this|thats|its)(?:'s| is| was)? (?P<what>(?:a|an|the|just a|just an) [a-z][a-z ]{1,20}?) (?:tho|though|lol|haha)$")
+
+
+def _about_last(said: str, history: list[dict] | None) -> str:
+    about = _ABOUT_LAST.match(said)
+    if not about or not any(str(t.get("answer") or "").strip() for t in history or []):
+        return ""
+    return f"Fair, that came out as {about.group('what').removeprefix('just ')}. Tell me what you wanted instead and I will try again."
+
+
 def reply(question: str, history: list[dict] | None = None, seed: str = "", voice: str = "natural") -> tuple[str, str] | None:
     """`(the reply, a word a note may bear on it with)` for a remark, else None.
     The word is "" when no note could clearly bear on the turn ("what a day")."""
@@ -311,6 +322,8 @@ def reply(question: str, history: list[dict] | None = None, seed: str = "", voic
     #: A remark is a few words; a long message never reaches the patterns below.
     if not said or len(said.split()) > 10:
         return None
+    if retry := _about_last(said, history):
+        return retry, ""
     if (liked := _LIKE.match(said)) and not re.search(r"\b(?:note|notes|app|me|my)\b", said):
         return _pick(_LIKE_LINES, said, recent, seed).format(what=liked.group("what")), ""
     if _WHATSUP.match(said):

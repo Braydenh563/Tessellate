@@ -156,7 +156,8 @@ def test_the_popup_check_waits_until_it_is_down() -> None:
 def test_the_landing_is_worked_out_after_the_first_frame_or_before_it_when_the_flight_is_one_frame() -> None:
     # The owner, 2026-10-27: "when it calculates the landing, it pauses for a split sec then goes".
     throw = _fn(THROW, "nameMarkBuddyThrow")
-    assert "let landing = null;" in throw and "const spotNow = () => (landing ||= plan.land());" in throw
+    # L-general-1005: the landing's boxes are read at the same time and held, so the landing itself reads nothing.
+    assert "let landing = null;" in throw and "const spotNow = () => (landing ||= (() => {\n    const s = plan.land();\n    nmb.place.read(s, true);" in throw
     tail = throw[throw.index("nmb.flight = flight;") :]
     assert tail.index("if (end.t <= 200) spotNow();") < tail.index("next();") < tail.index("requestIdleCallback(spotNow")
     assert "ThrowSpot" not in _fn(THROW, "companionThrowPlan").split("land:")[0]

@@ -57,7 +57,7 @@ def test_a_hidden_comment_says_what_exports_do_and_word_footnotes_it():
     editor = _js("editor.js")
     row = next(line for line in editor.splitlines() if 'id: "comment"' in line)
     assert "never shown" not in row and "a footnote in exports" in row
-    export = _js("documents-word.js").split("async function docWordExport()")[1].split("\n  }\n")[0]
+    export = _js("documents-word.js").split("async function docWordExport(setup = null)")[1].split("\n  }\n")[0]
     assert "docCommentFootnotes(" in export
 
 
@@ -204,8 +204,8 @@ def test_a_contraction_finding_offers_its_change_and_vim_keys_leave_a_touch_scre
 def test_replace_all_says_how_many_and_the_count_follows_any_input():
     """L-documents-201: after Replace all the count read "No matches" with no number of what changed, and a
     pasted or dropped search (no key event) left the count on the old words."""
-    count = _js("documents-cm-load.js").split("function docCmSearchCount(CM) {")[1].split("\n  }\n")[0]
+    count = _js("documents-cm-load.js").split("function docFindPanel(")[1].split("\n  }\n")[0]
     assert 'tr.isUserEvent("input.replace.all")' in count
     assert "`Replaced ${n} match${n === 1 ? \"\" : \"es\"}`" in count
-    # CodeMirror's panel commits its query on change and keyup only.
-    assert 'panel.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && event.target.dispatchEvent(new Event("change")));' in count
+    # The panel commits its query on input and change, so a paste or a drop (no key event) is read too.
+    assert 'dom.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && commit());' in count

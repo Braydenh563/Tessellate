@@ -102,52 +102,54 @@ if getattr(sys, "frozen", False):
 
 HOST = "127.0.0.1"  # local only: this is a private app
 
-
 #: Left in the webview profile once the desktop window has been through
 #: `origin-bridge.html` (the carry-over from 127.0.0.1 to localhost).
 _ORIGIN_MOVED = "origin-moved"
 
-
 #: Per-port verdict of `_localhost_works`, so one launch probes once and logs once.
-_LOCALHOST_VERDICT: dict[int, bool] = {}
+_LOCALHOST_VERDICT: dict[object, bool] = {}
 
 
-def _localhost_works(port: int) -> bool:
-    """True when `localhost` is loopback only and this server answers there. Some machines map it
-    elsewhere (a hosts file, a VPN, a proxy); the window then uses 127.0.0.1 for that launch. Logs why."""
-    if port in _LOCALHOST_VERDICT:
-        return _LOCALHOST_VERDICT[port]
-    import http.client
+def _loopback_dial(name: str, port: int) -> tuple[str, str]:
+    """(the IPv4 loopback address `name` resolves to, "") or ("", why not)."""
     import ipaddress
     import socket
 
-    ok, why, dial = True, "", ""
     try:
-        addrs = {info[4][0] for info in socket.getaddrinfo("localhost", port, proto=socket.IPPROTO_TCP)}
-        if not addrs or not all(ipaddress.ip_address(a.split("%")[0]).is_loopback for a in addrs):
-            ok, why = False, f"localhost resolves to {sorted(addrs)}, not loopback"
-        # The server binds IPv4 only; Windows tries ::1 first and a refused connect takes 2 s (owner log, v0.8.0).
-        dial = next((a for a in sorted(addrs) if ":" not in a), "")  # the browser's fallback, Host: localhost
-        if ok and not dial:
-            ok, why = False, f"localhost resolves to {sorted(addrs)}, no IPv4 loopback"
+        addrs = {info[4][0] for info in socket.getaddrinfo(name, port, proto=socket.IPPROTO_TCP)}
     except (OSError, ValueError) as error:
-        ok, why = False, f"localhost does not resolve ({error})"
-    if ok:
-        try:
-            conn = http.client.HTTPConnection(dial, port, timeout=2)
-            try:
-                conn.request("GET", "/health", headers={"Host": f"localhost:{port}"})
-                status = conn.getresponse().status
-            finally:
-                conn.close()
-            if status != 200:
-                ok, why = False, f"localhost /health answered {status}"
-        except (OSError, ValueError, http.client.HTTPException) as error:
-            ok, why = False, f"localhost /health failed ({error})"
-    if not ok:
-        logger.warning("Opening %s instead of localhost: %s", HOST, why)
-    _LOCALHOST_VERDICT[port] = ok
-    return ok
+        return "", f"{name} does not resolve ({error})"
+    # IPv4 only: the server binds it, and Windows tries ::1 first, where a refused connect takes 2 s (owner log, v0.8.0).
+    dial = next((a for a in sorted(addrs) if ":" not in a), "")
+    if not addrs or not all(ipaddress.ip_address(a.split("%")[0]).is_loopback for a in addrs):
+        return "", f"{name} resolves to {sorted(addrs)}, not loopback"
+    return dial, "" if dial else f"{name} resolves to {sorted(addrs)}, no IPv4 loopback"
+
+
+def _health_failure(dial: str, name: str, port: int) -> str:
+    import http.client
+    from contextlib import closing
+
+    try:
+        with closing(http.client.HTTPConnection(dial, port, timeout=2)) as conn:
+            conn.request("GET", "/health", headers={"Host": f"{name}:{port}"})
+            status = conn.getresponse().status
+        return "" if status == 200 else f"{name} /health answered {status}"
+    except (OSError, ValueError, http.client.HTTPException) as error:
+        return f"{name} /health failed ({error})"
+
+
+def _localhost_works(port: int, name: str = "localhost") -> bool:
+    """True when `name` (`localhost`, or the default `tessellate.localhost`) is loopback only and this
+    server answers there; some machines map it elsewhere or cannot resolve it. Logs why not."""
+    key = port if name == "localhost" else (name, port)
+    if key not in _LOCALHOST_VERDICT:
+        dial, why = _loopback_dial(name, port)
+        why = why or _health_failure(dial, name, port)
+        if why:
+            logger.warning("Not opening %s: %s", name, why)
+        _LOCALHOST_VERDICT[key] = not why
+    return _LOCALHOST_VERDICT[key]
 
 
 def window_host(port: int | None = None) -> str:
@@ -155,19 +157,18 @@ def window_host(port: int | None = None) -> str:
     capture hotkey, tray, printed addresses): `localhost`, not the bind address.
     Windows Hello (WebAuthn) refuses an IP address as an RP id (owner decision,
     HANDOVER "Hello origin", 2026-11-10); the server still binds `HOST` only.
-    `TESSELLATE_LOCAL_NAME` wins. With a `port`, `localhost` is checked once
-    (`_localhost_works`) and `HOST` is used for that launch when it fails;
+    A chosen name (`TESSELLATE_LOCAL_NAME`, Settings) wins; else `tessellate.localhost` (L-general-996),
+    checked once with a `port` (`_localhost_works`), then `localhost`, then `HOST` for that launch:
     127.0.0.1 is only ever this automatic fallback, never a setting."""
     from tessellate.core import netbind
     from tessellate.core.config import resolved_data_dir
 
     netbind.load_address_prefs_file(resolved_data_dir())  # the name Settings saved
-    name = netbind.local_name()
-    if name:
+    chosen = netbind.configured_local_name()
+    name = chosen or netbind.local_name()
+    if chosen or port is None or _localhost_works(port, name):
         return name
-    if port is not None and not _localhost_works(port):
-        return HOST
-    return "localhost"
+    return "localhost" if _localhost_works(port) else HOST
 
 
 def _window_url(port: int) -> str:
@@ -1698,10 +1699,10 @@ def _start_tray(
         "Tessellate",
         pystray.Menu(*menu_items),
     )
-    from tessellate.core import desk_companion, jobs
+    from tessellate.core import desk_companion, hotkey, jobs
 
     desk_companion.set_tray_refresh(desk_companion.tray_marshal(icon))
-    jobs.thread("tray-icon", lambda: _run_tray_loop(icon))
+    jobs.thread("tray-icon", lambda: (hotkey.start(lambda: _tray_new_note(window)), _run_tray_loop(icon)))
     return icon
 
 

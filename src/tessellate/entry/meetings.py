@@ -77,15 +77,19 @@ _SECTION_ALIASES = {
 _HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$")
 #: A markdown task: `- [ ]`, `* [x]`, `1. [ ]`, the shape the editor writes
 #: and the Dashboard's Outstanding widget reads (`dashboard.js`).
-_TASK = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\][ \t]*(.*)$")
-_BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(.*)$")
+#: The words start at a non-space (`\S.*|`), so a run of tabs has one way
+#: to match and a long one stays linear (CodeQL polynomial regex).
+_TASK = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\][ \t]*(\S.*|)$")
+_BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(\S.*|)$")
 #: The owner: the first `@Name` in the line. A word, as a mention is
 #: everywhere else in the app; "Sam Lee" is written `@Sam`.
 _OWNER = re.compile(r"(?<![\w@])@([A-Za-z][\w.'-]{0,39})")
 #: The citation the Summarise pass writes after a line it filled in:
 #: `, from “the words it came from”`. Read off before the line's due is
 #: parsed, so a quoted "by Friday" never sets a reminder's day.
-CITE = re.compile(r",?[ \t]*from[ \t]+“[^”]*”[ \t]*$")
+#: Read by hand, not one regex: a `[^”]*` tried from every "from “" in a
+#: long line is quadratic (CodeQL polynomial regex).
+_CITE_OPEN = re.compile(r"from[ \t]+“")
 
 #: How long a typed title or attendee name may be: a line of a list, not a
 #: paragraph.
@@ -170,7 +174,17 @@ def _sections(content: str) -> dict[str, tuple[int, int]]:
 
 
 def strip_cite(text: str) -> str:
-    return CITE.sub("", text or "").strip()
+    """The line without its `, from “...”` tail: the first "from “" after the
+    line's second-last closing quote, with the comma and spaces before it."""
+    text = text or ""
+    said = text.removesuffix("\n").rstrip(" \t")
+    if not said.endswith("”"):
+        return text.strip()
+    found = _CITE_OPEN.search(said, said.rfind("”", 0, len(said) - 1) + 1)
+    if not found:
+        return text.strip()
+    head = said[: found.start()].rstrip(" \t")
+    return head.removesuffix(",").strip()
 
 
 def action_items(content: str) -> list[dict]:
@@ -328,7 +342,6 @@ def reminder_text(item: dict) -> str:
 # when there is one, rewrites the same list in its own words
 # (`routes_meetings.summarise_meeting`).
 
-_SENTENCE = re.compile(r"(?<=[.!?])[ \t]+(?=[\"“A-Z@])|\n+")
 _ACTION_MARK = re.compile(
     r"^(?:action(?:[ \t]+item)?|todo|to[ -]do|next[ \t]+step|follow[ -]up)[ \t]*[:\-][ \t]*", re.I
 )
@@ -364,9 +377,36 @@ _FILLER = frozenset(
 MAX_FOUND = 30
 
 
+def _split_sentences(text: str) -> list[str]:
+    """Pieces between sentence breaks: spaces after `.`, `!` or `?` before a
+    capital, a quote or `@`, and any run of newlines. A loop, not a regex,
+    so a long run of tabs is read once (CodeQL polynomial regex)."""
+    out, start, i, n = [], 0, 0, len(text)
+    while i < n:
+        if text[i] == "\n":
+            j = i
+            while j < n and text[j] == "\n":
+                j += 1
+            out.append(text[start:i])
+            start = i = j
+            continue
+        if text[i] in ".!?" and i + 1 < n and text[i + 1] in " \t":
+            j = i + 1
+            while j < n and text[j] in " \t":
+                j += 1
+            if j < n and (text[j] in '"“@' or "A" <= text[j] <= "Z"):
+                out.append(text[start : i + 1])
+                start = j
+            i = j
+            continue
+        i += 1
+    out.append(text[start:])
+    return out
+
+
 def _sentences(source: str) -> list[str]:
     out = []
-    for raw in _SENTENCE.split(str(source or "")):
+    for raw in _split_sentences(str(source or "")):
         #: A checkbox is an action item already, wherever it was written
         #: (`action_items`); offered again it would be a second checkbox.
         if _TASK.match(raw):
@@ -472,3 +512,24 @@ def already_written(content: str, section: str, text: str) -> bool:
         if len(words & have) >= 0.75 * len(words):
             return True
     return False
+
+
+#: The line that sets a recording's words apart from the bullets typed while it ran.
+TRANSCRIPT_LABEL = "**Transcript**"
+
+
+def merge_transcript(content: str, lines: list[str]) -> list[str]:
+    """The lines to add under Notes for a recording's transcript (L-general-710).
+
+    Bullets typed during the recording stay where they are, first. The transcript follows under a
+    label, and a transcript sentence a typed bullet already says (`already_written`: three in four
+    of its words) is left out of it, so the same point is not in the note twice. The recording keeps
+    its whole transcript. With no typed bullets the lines come back as they were."""
+    if not section_items(content, NOTES):
+        return list(lines)
+    kept: list[str] = []
+    for line in lines:
+        said = [s for s in _sentences(line) if not already_written(content, NOTES, s)]
+        if said:
+            kept.append(" ".join(said))
+    return [TRANSCRIPT_LABEL, *kept] if kept else []

@@ -62,6 +62,8 @@ class Ask:
     number: bool = False
     columns: list[str] = field(default_factory=list)
     order: tuple | None = None
+    #: Notes that mention what was asked with a figure no row holds: the total is "at least" (L-chat-937).
+    unplaced: list = field(default_factory=list)
 
 
 def _stem(word: str) -> str:
@@ -133,7 +135,8 @@ def _lines_only(rows: list, named: list[str], first: date | None, last: date | N
     if not (named or first):
         return False
     kept = [r for r in rows if (not named or r.category in named) and (not first or first.replace(day=1) <= r.month <= last)]
-    return bool(kept) and all(r.line or r.kind in ("rate", "change") for r in kept)
+    #: One line among them is enough: the older reader would total the sentences and leave it out (L-chat-937).
+    return bool(kept) and (any(r.line for r in kept) or all(r.kind in ("rate", "change") for r in kept))
 
 
 def _claimed(text: str, op: str, order: tuple | None, rows: list, named: list, window: tuple) -> bool:
@@ -246,16 +249,38 @@ def _extreme(ask: Ask, rows: list, sign: str, today: date) -> str:
     return f"Your {word} expense{when} was {pick.category}, {_money(pick.amount, sign)} ({_link(pick)})."
 
 
+#: A total shows the rows it added, this many at most.
+_ROWS_SHOWN = 20
+
+
+def _summed(rows: list, sign: str, today: date, months: bool) -> list[str]:
+    """The rows a total added, each with its note."""
+    shown = [f"- {_money(r.amount, sign)}{' in ' + _month(r.month, today) if months else ''} ({_link(r)})" for r in rows[:_ROWS_SHOWN]]
+    more = len(rows) - _ROWS_SHOWN
+    return shown + ([f"- and {more} more"] if more > 0 else [])
+
+
+def _unplaced(ask: Ask) -> list[str]:
+    if not ask.unplaced:
+        return []
+    links = realise.join_items([f"[**{title}**](#/notes/{note_id})" for note_id, title in ask.unplaced[:5]])
+    one = len(ask.unplaced) == 1
+    return ["", f"{'One more note mentions' if one else 'More notes mention'} {_what(ask, [])} with a figure I could not place: {links}."]
+
+
 def _sum(ask: Ask, rows: list, sign: str, today: date) -> str:
     total = sum(r.amount for r in rows)
     if ask.number:
         return _money(total, sign)
     what = _what(ask, rows)
     grid = _by_month(rows)
+    least = "at least " if ask.unplaced else ""
     if len(grid) < 2:
-        return f"{what[:1].upper()}{what[1:]} in {_month(next(iter(grid)), today)} comes to {_money(total, sign)}."
-    parts = realise.join_items([f"{_money(sum(grid[m].values()), sign)} in {_month(m, today)}" for m in sorted(grid)])
-    return f"{what[:1].upper()}{what[1:]} comes to {_money(total, sign)} in total: {parts}."
+        lead = f"{what[:1].upper()}{what[1:]} in {_month(next(iter(grid)), today)} comes to {least}{_money(total, sign)}:"
+    else:
+        parts = realise.join_items([f"{_money(sum(grid[m].values()), sign)} in {_month(m, today)}" for m in sorted(grid)])
+        lead = f"{what[:1].upper()}{what[1:]} comes to {least}{_money(total, sign)} in total, {parts}:"
+    return "\n".join([lead, "", *_summed(rows, sign, today, len(grid) > 1), *_unplaced(ask)])
 
 
 def _average(ask: Ask, rows: list, sign: str, today: date) -> str:
@@ -303,11 +328,28 @@ def say(ask: Ask, rows: list, today: date) -> str:
     if not kept:
         what = realise.join_items(ask.cats) if ask.cats else "money"
         when = f" in {_month(ask.first, today)}" if ask.first else ""
+        if ask.cats and rows:
+            return f"Your notes hold amounts, but I could not tell which were {what}{when}."
         return f"I found no amounts for {what}{when}."
     sign = next((r.currency for r in kept if r.currency), "")
     if ask.table and ask.op in ("list", "total") or ask.by_month and ask.op == "list":
         return _listed(ask, kept, sign, today)
     return _SAY[ask.op](ask, kept, sign, today)
+
+
+def _not_placed(ask: Ask, notes: list[dict], kept: list) -> list[tuple]:
+    """(id, title) of each note in the months asked that names a category asked beside a figure, with no row of it read."""
+    placed = {r.note_id for r in kept}
+    out = []
+    for note in notes:
+        month = money_records._written(note).replace(day=1)  # noqa: SLF001
+        if note.get("id") in placed or (ask.first and not ask.first.replace(day=1) <= month <= ask.last):
+            continue
+        for sentence in money_records._SPLIT.split(str(note.get("content") or "")):  # noqa: SLF001
+            if _named(sentence, ask.cats) and re.search(r"\d", recognise.without_windows(sentence)):
+                out.append((note.get("id"), money_records.title_of(note)))
+                break
+    return out
 
 
 def answer(question: str, notes: list[dict], now: datetime, *, number: bool = False) -> str | None:
@@ -316,4 +358,6 @@ def answer(question: str, notes: list[dict], now: datetime, *, number: bool = Fa
     ask = read(question, rows, now)
     if ask and number:
         ask.number = True
+    if ask and ask.op == "total" and ask.cats:
+        ask.unplaced = _not_placed(ask, notes, _rows(rows, ask))
     return say(ask, rows, now.date()) if ask else None

@@ -15,7 +15,7 @@ def test_warm_chain_uses_the_return_value():
     lib = frontend_text("library.js")
     assert "docWarmed" not in lib
     #: One idle slot per step now (L-documents-239); the warm's return value still gates the rest.
-    assert "if (!(await idle(() => window.warmDocumentEngine()))) return;" in lib
+    assert "if (!(await idle(() => window.warmDocumentEngine()))) return done();" in lib
     js = (JS / "documents-cm-load.js").read_text(encoding="utf-8")
     body = js[js.index("function warmDocumentEngine("):]
     body = body[:body.index("\n  }\n")]

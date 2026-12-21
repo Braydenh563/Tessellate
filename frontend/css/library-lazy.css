@@ -56,7 +56,12 @@
   margin-bottom: var(--space-5);
 }
 
+#library-empty-text {
+  max-inline-size: 72ch;
+}
+
 .library-overview-note {
+  max-inline-size: 72ch; /* the prose measure (L-ui-modernisation-606) */
   flex-basis: 100%;
   margin: 0;
   font-size: var(--text-sm);
@@ -603,6 +608,11 @@
   font-size: var(--text-sm);
 }
 
+/* The note typed in the picker (L-general-713): the search field's well, a step under the sentence. */
+.library-create-quick {
+  margin: var(--space-4) 0 var(--space-2);
+}
+
 /* A choice is read in full: at 390 five of the seven descriptions ended in
    an ellipsis (dog3-1026 row 22), so here they wrap to a second line. */
 .library-create-list .rich-picker-about {
@@ -1103,6 +1113,12 @@ body.scroll-top-visible #library-view-skills {
   font-size: var(--text-sm);
 }
 
+/* With nothing saved the empty state says what a bookmark is, so the line
+   above it said it twice (L-general-1302). */
+#library-view-links > .card:has(> #bookmark-empty:not(.hidden)) > .library-lede {
+  display: none;
+}
+
 /* 16. The Files and Images dock at a phone's width (finding 14): three rows,
        166px, where every other Library dock is two. It has an overflow menu
        now, for `foldDockArrange` to move sort and view into, and that menu
@@ -1151,15 +1167,6 @@ body.scroll-top-visible #library-view-skills {
 }
 
 @media (max-width: 1099.98px) {
-#tab-library .library-controls {
-    padding-inline: 0;
-    padding-top: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
 #tab-library .library-overview {
     display: none;
   }
@@ -3830,7 +3837,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 
 @media (min-width: 600px) and (pointer: fine) {
-.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:where(:not(.card > .row.space-between.dialog-head > .row, .command-palette-card.panel-movable-on[style*="height"] > :is(.command-palette-results, .command-palette-intro):not(.hidden))) {
+.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:where(:not(.card > .row.space-between.dialog-head > .row, .command-palette-card.panel-movable-on.panel-sized-h > :is(.command-palette-results, .command-palette-intro):not(.hidden))) {
   flex: none;
 }
 }
@@ -4372,9 +4379,14 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 .doc-item:focus-within .doc-item-menu {
   opacity: 1;
 }
+}
+
+/* The status line was inside the hover:none block above, so on a mouse it kept
+   the UA paragraph margin (13.6px a side) and, empty, still took two flex gaps:
+   the editor ended 49.6px above the status bar (L-documents-259). Empty, it
+   leaves the flow but stays a live region. */
 .doc-status {
   margin: 0;
-}
 }
 
 @media (hover: hover) {
@@ -4438,6 +4450,27 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 #whiteboard-container #wb-html-layer > .wb-thin-grips .wb-resize-handle:where([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
   display: none;
 }
+/* **The selected item's grips on their own top layer** (L-whiteboard-121,
+   `wbSyncHandleFrame`): a box that mirrors the item and sits last in the layer,
+   so no later item covers a grip. The box lets the pointer through; the grips
+   take it, in the Select tool only, as the reveal below does for an item. */
+.wb-handle-frame {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  /* The stack rank of the items runs past any named layer; the script sets the real one. */
+  z-index: var(--layer-raised);
+}
+
+#whiteboard-container .wb-handle-frame.wb-tiny .wb-resize-handle,
+#whiteboard-container .wb-handle-frame.wb-cropping .wb-resize-handle {
+  display: none;
+}
+
+#whiteboard-container .wb-handle-frame.wb-thin-grips .wb-resize-handle[data-handle]:is([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
+  display: none;
+}
+
 /* Interactive (and visible) only in the Select tool, `:hover` alone fires
    for *any* tool the instant the cursor crosses the card, so without this
    gate a link/pan drag started near a corner still lost to the handle
@@ -4455,7 +4488,8 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
 #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
 #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
-#whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle {
+#whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
+#whiteboard-container[data-current-tool="select"] .wb-handle-frame:not(.wb-in-group, .wb-tiny, .wb-cropping) :is(.wb-resize-handle, .wb-rotate-handle) {
   display: block;
   opacity: 1;
   pointer-events: auto;
@@ -5765,29 +5799,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   color: inherit;
 }
 
-/* The autocorrect underline (autocorrect.js, Brief 94): a button over the
-   corrected word for five seconds, a click puts the word back. It sits in the
-   window's coordinates, a layer above its box set in script. */
-.autocorrect-mark {
-  position: fixed;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding-right: 0;
-  padding-left: 0;
-  border: 0;
-  border-bottom: 2px solid var(--accent);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.autocorrect-mark:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
 /* The word, and why it is flagged. Both, because "recieve" with no reason is a
    scold and a reason with no word makes you go and look. The two are drawn by
    `docFindingLine`, the same function the panel row uses, so this rule only has
@@ -6011,6 +6022,18 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 
 .wb-present-pick-title:where(:not(.action-menu)) {
   overflow: hidden;
+}
+/* The words keep the widest page's caption as a hidden sizer, so the centred bar and its
+   arrows do not move between pages (L-whiteboard-141, `wbPresentSteady`). */
+.wb-present-pick-title {
+  text-align: center;
+}
+.wb-present-pick-title::after {
+  content: attr(data-widest);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 .action-menu .menu-item.wb-present-pick-row:where(:not(.action-menu .menu-item[aria-current="true"], .action-menu .menu-item[aria-pressed="true"], .doc-dock-menu-list .doc-dock-menu-item[aria-pressed="true"])) {
@@ -6879,6 +6902,28 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 
 .wb-card-more {
   align-self: flex-start;
+}
+
+/* **The note's own mark on a card** (L-whiteboard-127): a link-looking icon
+   at the top right that opens the note. Shown for a hovered, focused or
+   selected card, and always on touch where there is no hover. */
+.wb-card-open {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  color: var(--accent-text);
+  opacity: 0;
+}
+
+.node-card:is(:hover, :focus-within, .wb-selected) > .wb-card-open,
+.wb-card-open:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .wb-card-open {
+    opacity: 1;
+  }
 }
 
 /* from 07-whiteboard-misc.css */
@@ -8214,8 +8259,12 @@ textarea.has-gutter {
      by a few pixels twice a minute while someone types. Left-aligned and
      sitting directly against the stats: right-aligning it inside its own
      reserved box is what produced the empty channel that got reported. */
-  min-width: 4rem;
+  min-width: 6.5rem;
   text-align: left;
+}
+/* L-documents-241, 247: the time of the last save, after the word. */
+.doc-saved[data-at]::after {
+  content: " " attr(data-at);
 }
 .doc-title-input {
   flex: 1 1 12rem;
@@ -8963,10 +9012,6 @@ input.doc-title-input::placeholder {
 
 .doc-prose-row[aria-current] .doc-finding-words {
   font-weight: 600;
-}
-
-.autocorrect-mark:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 /* A candidate in a row of candidates is the width of its word, not the width of
@@ -10215,6 +10260,28 @@ body.printing-doc #doc-preview p,
   stroke-width: 1.5;
 }
 
+/* L-mindmap-46: a named fill (the frame palette) tints the boundary at 0.18; its label sits on a chip; a topic's sticky is paper. */
+.wb-map-boundary[data-fill] {
+  fill-opacity: 0.18;
+}
+
+.wb-map-boundary-chip {
+  fill: var(--card);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.wb-map-sticky {
+  fill: var(--wb-sticky-paper);
+  stroke: color-mix(in srgb, var(--wb-sticky-paper) 70%, black);
+  stroke-width: 1;
+}
+
+.wb-map-sticky-text {
+  font-family: var(--wb-map-font);
+  font-size: var(--text-xs);
+}
+
 .wb-map-summary-brace {
   fill: none;
   stroke: var(--wb-boundary);
@@ -11057,6 +11124,13 @@ body.printing-doc #doc-preview p,
 
   .library-list .library-board-card .library-card-menu {
     order: 2;
+  }
+
+  /* No picture in a phone's row (L-general-1301): the 72px picture and the
+     44px tick came before the title and left it 69px of a 307px row at 360
+     ("Untitle..."). The icon already says board or map; cards keep theirs. */
+  .library-list .library-board-card > .board-minimap {
+    display: none;
   }
 }
 
@@ -12135,19 +12209,6 @@ body.printing-doc #doc-preview p,
     transform: scale(calc(20 / 44 * var(--wb-inv-zoom)));
   }
 }
-/* **The controls follow the zoom, within bounds** (INBOX 1450, the owner:
-   "buttons get oversized at zoom, they should adjust in size but only so
-   much"). On screen the fold chevron and the topic's buttons are 28px at
-   100%, grow with the board to 35px (125%) and shrink with it to a 24px
-   floor, the smallest target WCAG 2.5.8 allows; under touch 44 down to 24.
-   Below half zoom a 24px chevron is wider than the topic it sits on (30%:
-   a topic 17px tall carried one on every branch), so it waits for the zoom
-   or for the topic to be selected. */
-#whiteboard-container[data-wb-zoom-far] .wb-map-node:not(.wb-selected) .wb-map-collapse,
-.wb-embed[data-wb-zoom-far] .wb-map-node:not(.wb-selected) .wb-map-collapse {
-  display: none;
-}
-
 /* `:not(#wb-map-actions-row)` lifts these over the ghost icon button's own
    `:is(.icon-only):not(.active):not([aria-pressed])...` rule, which paints the
    button transparent (the `:not(#glide)` lift's precedent). */
@@ -12171,6 +12232,89 @@ body.printing-doc #doc-preview p,
 
 .wb-map-actions > button > i {
   font-size: var(--text-body);
+}
+/* **A finger's reach, whatever the zoom** (L-whiteboard-138). The owner's
+   sizes above stand (INBOX 1450: 44 down to 24 with the board), so under a
+   finger the *target* is what keeps the floor: an `::after` that reaches past
+   the drawn button by what the zoom took from 44 screen pixels (measured at
+   390x844, 65%: 34px drawn, size138.js). The reach is that shortfall in
+   the button's own units, written out in each rule (the token budget): 44 * inv / the scale it is drawn at, less its 44.
+   The reach grows away from the topic, and the two stacked buttons grow away
+   from each other, so no area lies over the topic's text or the other button.
+   Below half zoom the one `+` is drawn at 20px beside a parent 19px away (L360):
+   it reaches along the gap only, never across it. */
+@media (pointer: coarse) {
+  .wb-map-actions > button:not(#wb-map-actions-row) {
+    position: relative;
+  }
+  .wb-map-actions > button:not(#wb-map-actions-row)::after,
+  .wb-map-collapse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .wb-map-actions > button:not(#wb-map-actions-row)::after {
+    left: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+  }
+  .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
+    top: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+    bottom: 0;
+  }
+  .wb-map-actions > button:not(#wb-map-actions-row).wb-map-ref::after {
+    top: 0;
+    bottom: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+  }
+  /* Under the topic of a downward tree the pair hangs in a column: sideways for both, down for the lower one. */
+  #whiteboard-container .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after,
+  .wb-embed .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after {
+    left: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) / -2);
+    right: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) / -2);
+  }
+  #whiteboard-container .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
+  .wb-embed .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
+    top: 0;
+  }
+  /* The far-zoom `+` is drawn at 20 / 44, so 44 on screen is 96.8 of its units, 52.8 more than its own 44. */
+  #whiteboard-container[data-wb-zoom-far] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
+  .wb-embed[data-wb-zoom-far] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
+    left: 0;
+    right: 0;
+    top: calc(var(--target-min) * -0.6);
+    bottom: calc(var(--target-min) * -0.6);
+  }
+  #whiteboard-container[data-wb-zoom-far] .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
+  .wb-embed[data-wb-zoom-far] .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
+    top: 0;
+    bottom: 0;
+    left: calc(var(--target-min) * -0.6);
+    right: calc(var(--target-min) * -0.6);
+  }
+  /* The chevron reaches out past the topic's far edge, and up and down no further than a Compact map's pitch (60 board
+     pixels, a 44px topic and its 16px gap: 39px on screen at 65%), so two folded neighbours' areas meet between the
+     rows and never overlap. A length, not the spacing token: the pitch does not move with density. */
+  .wb-map-collapse::after {
+    right: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+    top: calc(min(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)), max(0px, 60px / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min))) / -2);
+    bottom: calc(min(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)), max(0px, 60px / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min))) / -2);
+  }
+  .wb-map-down .wb-map-collapse::after {
+    top: 0;
+    bottom: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+    left: calc(min(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)), max(0px, 60px / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min))) / -2);
+    right: calc(min(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)), max(0px, 60px / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min))) / -2);
+  }
+}
+/* **The controls follow the zoom, within bounds** (INBOX 1450, the owner:
+   "buttons get oversized at zoom, they should adjust in size but only so
+   much"). On screen the fold chevron and the topic's buttons are 28px at
+   100%, grow with the board to 35px (125%) and shrink with it to a 24px
+   floor, the smallest target WCAG 2.5.8 allows; under touch 44 down to 24.
+   Below half zoom a 24px chevron is wider than the topic it sits on (30%:
+   a topic 17px tall carried one on every branch), so it waits for the zoom
+   or for the topic to be selected. */
+#whiteboard-container[data-wb-zoom-far] .wb-map-node:not(.wb-selected) .wb-map-collapse,
+.wb-embed[data-wb-zoom-far] .wb-map-node:not(.wb-selected) .wb-map-collapse {
+  display: none;
 }
 
 /* **A line you can actually point at.** The drawn edge is 2px wide, which is
@@ -13102,8 +13246,14 @@ body.printing-doc #doc-preview p,
   line-height: 1;
 }
 
-.wb-object.wb-sticker:not(:hover, .wb-selected) .wb-object-grip {
-  opacity: 0;
+/* A drag grip shows for a hovered, focused or selected item, and always where there is no hover (touch): L-whiteboard-125. */
+@media (hover: hover) and (pointer: fine) {
+  .wb-object:not(:hover, :focus-within, .wb-selected) > .wb-object-grip {
+    opacity: 0;
+  }
+  .wb-object > .wb-object-grip {
+    transition: opacity var(--motion-fast) var(--ease-out);
+  }
 }
 
 /* --- drag to delete (INBOX 660) -------------------------------------------
@@ -13507,9 +13657,14 @@ button.ghost.doc-template-choice.wb-template-choice {
   color: var(--accent-text);
 }
 
+.ocr-dock .ocr-regions-toggle[aria-disabled="true"],
+#ocr-read-page[aria-disabled="true"],
+:is(#ocr-copy-all, #ocr-to-chat, #ocr-to-note)[aria-disabled="true"] {
+  opacity: 0.6;
+}
+
 .ocr-dock .ocr-regions-toggle[aria-disabled="true"] {
   color: var(--muted);
-  opacity: 0.6;
 }
 
 /* **Zoom, one strip** (the graph zoom's recipe: a button-cornered strip
@@ -14069,6 +14224,31 @@ button.ghost.doc-template-choice.wb-template-choice {
   font-weight: 600;
 }
 
+/* The library's note card in the board's Notes list (L-whiteboard-126): a name, one quiet gist line, then kind and
+   date; a picture sits as a small square to the left. */
+.wb-library-item-meta {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wb-library-item.has-thumb {
+  display: grid;
+  grid-template-columns: var(--control-h-touch) minmax(0, 1fr);
+  column-gap: var(--space-2);
+}
+.wb-library-item-thumb {
+  grid-row: 1 / span 3;
+  width: var(--control-h-touch);
+  height: var(--control-h-touch);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+.wb-library-item.has-thumb > :not(.wb-library-item-thumb) {
+  grid-column: 2;
+}
+
 .wb-library-item-preview {
   color: var(--muted);
   font-size: var(--text-sm);
@@ -14361,6 +14541,16 @@ button.ghost.doc-template-choice.wb-template-choice {
   }
 }
 
+@media (max-width: 599.98px) {
+  /* L-documents-287: a code document's dock reads Back, title, then the rest
+     (it read the sidebar toggle, more, Run, then Back and a 95px title); the
+     title takes the width the fixed controls leave. */
+  #tab-documents.doc-is-code .doc-dock > .doc-dock-identity {
+    flex: 1 1 0;
+    order: -1;
+  }
+}
+
 /* The breakpoint lane under a finger (Brief 70): the touch floor wide, so a tap
    beside a line number lands on it rather than on the fold arrow or the text.
    The editor theme sets the lane's 0.875rem at three classes, so this names
@@ -14373,19 +14563,9 @@ button.ghost.doc-template-choice.wb-template-choice {
   }
 }
 
-/* On a phone the lane is 44px of a 334px editor (L-documents-167): it shows
-   only once a breakpoint is set (the first cell is the width spacer) or the run panel is open, and a debug session
-   (its bar is in the panel) keeps it. Desktop keeps it always. */
-@media (pointer: coarse) and (max-width: 599.98px) {
-  .cm-editor:not(:has(.cm-debug-gutter .cm-gutterElement ~ .cm-gutterElement .cm-debug-bp, .cm-run-panel)) .cm-gutters .cm-debug-gutter {
-    /* Collapsed, not display: none: the editor's own base rule sets the
-       gutter's display with !important. */
-    flex: 0 0 0;
-    width: 0;
-    min-width: 0;
-    overflow: hidden;
-  }
-}
+/* On a phone the lane keeps its 44px from the first paint (L-documents-286):
+   it used to collapse until a breakpoint or the run panel appeared, so the
+   first Run moved the code from x=85 to x=129 and cut its width by 44px. */
 
 /* A row's "Line N" link at the target floor, as every other control. */
 .cm-run-line {
@@ -14672,6 +14852,15 @@ sheet-host.doc-history-dialog {
 #tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code,
 #tab-documents.doc-is-diagram .doc-hint-diagram {
   display: block;
+}
+/* The key hints stay hidden on a touch screen: the line above out-ranks the
+   touch rule in the sidebars sheet, so the code and diagram lines say it again
+   (L-documents-289). */
+@media (hover: none) and (pointer: coarse), (min-width: 600px) and (max-height: 720px) {
+  #tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code,
+  #tab-documents.doc-is-diagram .doc-hint-diagram {
+    display: none;
+  }
 }
 /* The head is a strip inside the panel, under the panel's own top edge: its
    own box (an edge all round and a radius) drew a second rule 7px below the
@@ -15397,11 +15586,11 @@ sheet-host.doc-history-dialog {
     order: -1;
     width: auto;
   }
-  /* The typeable page number is a target a thumb reaches: 28 px tall beside 44 px buttons (measured at 390, 1694 b3); the touch height token. */
+  /* The typeable page number is a target a thumb reaches: 28 px tall beside 44 px buttons (measured at 390, 1694 b3); the 44px target floor (40 before, L-whiteboard-138). */
   .wb-present-bar .wb-present-page .value-field .value-field-input {
     box-sizing: border-box;
-    min-height: var(--control-h-touch);
-    min-width: var(--control-h-touch);
+    min-height: var(--target-min);
+    min-width: var(--target-min);
     text-align: center;
   }
 }
@@ -15448,6 +15637,18 @@ sheet-host.doc-history-dialog {
   flex-direction: column;
   padding: var(--space-2) var(--space-3);
   border-left: 1px solid var(--divider);
+}
+
+/* The grip is a flex item before the panel (as .doc-prose-resize is) and goes with it. */
+.doc-code-side-resize.sidebar-resize {
+  position: relative;
+  flex: 0 0 var(--space-3);
+  height: auto;
+  align-self: stretch;
+}
+.doc-code-side-resize:has(+ .doc-code-side.hidden),
+.doc-source-wrap:not(.has-code-side) > .doc-code-side-resize {
+  display: none;
 }
 
 .doc-code-side.hidden,
@@ -16813,9 +17014,8 @@ input[type="color"].wb-mixed {
    under 820), the name asks for 8rem and may narrow to 5rem, and Snippets (or
    Sections) is its icon; a code file's Format and Assistant are theirs too
    (Run, the bar's one filled action, keeps its word), and the Python line is
-   cut with an ellipsis (its title says it whole). Prose keeps Formatting and
-   AI edit: 655px of actions beside a 120px name is 781, under 820. Under 820
-   the Python line leaves the row: the card's install notice says the same. */
+   gone from the row (the card's install notice says it). Prose keeps Formatting and
+   AI edit: 655px of actions beside a 120px name is 781, under 820. */
 @container docdock (max-width: 1099.98px) {
   .doc-back-label,
   #doc-code-snippets-open > .doc-ai-label,
@@ -16849,43 +17049,7 @@ input[type="color"].wb-mixed {
   #tab-documents.doc-is-code .doc-view-cluster .seg > button {
     padding-inline: var(--space-2);
   }
-  #doc-code-run-why {
-    display: inline-block;
-    max-width: 7.5rem;
-    line-height: var(--control-h);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }
-/* **While the Python line is in the row, at any width, the lesser buttons are
-   their icons.** With their words the actions are 1068px (958 with the line
-   cut to 9rem), which leaves the name under its 5rem below 1165 of dock, a
-   band the 1100 above cannot reach. Their icons make the actions 840: the
-   name keeps 253px at 1100, and the line is whole there. */
-#tab-documents.doc-is-code .doc-dock.doc-run-why > .doc-dock-identity {
-  flex-basis: 8rem;
-  min-width: 0;
-}
-#tab-documents.doc-is-code .doc-dock.doc-run-why :is(.doc-ai-label, #doc-code-format > .toolbar-word) {
-  display: none;
-}
-#tab-documents.doc-is-code .doc-dock.doc-run-why #doc-code-snippets-open,
-#tab-documents.doc-is-code .doc-dock.doc-run-why #doc-code-assist-open,
-#tab-documents.doc-is-code .doc-dock.doc-run-why #doc-code-format {
-  flex: 0 0 max(var(--control-h), var(--target-min));
-  justify-content: center;
-  padding-inline: 0;
-}
-#tab-documents.doc-is-code .doc-dock.doc-run-why :is(#doc-code-snippets-open, #doc-code-assist-open, #doc-code-format) > .ph-lead {
-  margin: 0;
-}
-@container docdock (max-width: 819.98px) {
-  #doc-code-run-why {
-    display: none;
-  }
-}
-
 /* **Read, full screen: a wider page.** Reported: "comfortable width too narrow
    in full screen". The Read view's 72ch cap was measured at 736px inside a
    1250px pane. With everything else gone the page can carry more; the
@@ -17624,11 +17788,10 @@ input[type="color"].wb-mixed {
   background: color-mix(in srgb, var(--accent) 22%, var(--modal-bg-opaque));
 }
 
-/* Find and replace, restyled onto the app's own field recipe rather than
-   left with the library's defaults (DOCUMENTS_PLAN Phase 2 decision 7; lazy since audit 1028, fields on the md radius like every other input). The
-   panel is CodeMirror's own DOM, so this is layout and chrome only: the input
-   and button *shapes* come from the app's existing rules by reusing their
-   selectors here rather than by re-describing them. */
+/* Find and replace: one compact panel floating at the editor's top right (owner, 2026-12-20: three rows and 270 px at 1500 wide).
+   The panel is built by docFindPanel (documents-cm-load.js) on the library's own search state, so this is layout and chrome only.
+   It overlays the page instead of pushing it down, and the library measures its bottom edge as the scroll margin, so the current
+   match is never hidden under it. An opaque card: no blur to put on the glass-off list. */
 :is(.doc-editor, .note-surface) .cm-panels {
   background: var(--card);
   border-color: var(--border);
@@ -17636,19 +17799,54 @@ input[type="color"].wb-mixed {
 }
 
 :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
-  border-bottom: 1px solid var(--border);
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-6);
+  inline-size: min(640px, calc(100% - var(--space-9)));
+  z-index: var(--layer-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
 }
 
 :is(.doc-editor, .note-surface) .cm-panels.cm-panels-bottom {
   border-top: 1px solid var(--border);
 }
 
+/* Two rows on one grid so the Replace field is the Find field's width: chevron, field, the tools; the second row sits under the
+   field and the tools. A hidden Replace row leaves one row of about 40 px. */
 :is(.doc-editor, .note-surface) .cm-search {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: var(--target-min) minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2);
+}
+
+:is(.doc-editor, .note-surface) .cm-search [hidden] {
+  display: none;
+}
+
+:is(.doc-editor, .note-surface) .cm-search input[name="replace"] {
+  grid-column: 2;
+}
+
+:is(.doc-editor, .note-surface) .cm-search .cm-search-acts {
+  grid-column: 3;
+  display: flex;
+  gap: var(--space-1);
+}
+
+:is(.doc-editor, .note-surface) .cm-search .cm-search-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+:is(.doc-editor, .note-surface) .cm-search .cm-search-count {
+  min-inline-size: 7ch;
+  text-align: end;
+  white-space: nowrap;
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-textfield {
@@ -17656,9 +17854,10 @@ input[type="color"].wb-mixed {
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: var(--space-1) var(--space-3);
+  padding: 0 var(--space-3);
   font: inherit;
-  min-width: 12ch;
+  box-sizing: border-box;
+  min-inline-size: 0;
   /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
   min-block-size: var(--target-min);
 }
@@ -17668,6 +17867,10 @@ input[type="color"].wb-mixed {
   outline-offset: 1px;
 }
 
+:is(.doc-editor, .note-surface) .cm-search .cm-textfield[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
 :is(.doc-editor, .note-surface) .cm-search .cm-button {
   background: var(--ghost-btn-bg);
   color: var(--text);
@@ -17675,7 +17878,9 @@ input[type="color"].wb-mixed {
   border-radius: var(--radius-md);
   padding: var(--space-1) var(--space-3);
   font: inherit;
+  font-size: var(--text-xs);
   cursor: pointer;
+  white-space: nowrap;
   /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
   min-block-size: var(--target-min);
   min-inline-size: var(--target-min);
@@ -17686,36 +17891,39 @@ input[type="color"].wb-mixed {
   background: var(--ghost-btn-bg-hover);
 }
 
-:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search label {
+/* The chevron, the steps and the option toggles are quiet glyph buttons; a toggle that is on is filled with the accent. */
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle) {
+  padding: 0;
+  border-color: transparent;
+  background: none;
   color: var(--muted);
-  /* CodeMirror's own 80% put these at 11.776px, off the type scale (audit
-     1028 U44). */
+}
+
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover,
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg-hover);
+  color: var(--text);
+}
+
+:is(.doc-editor, .note-surface) .cm-search .cm-search-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+:is(.doc-editor, .note-surface) .cm-search .cm-search-glyph {
+  font-family: var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
   font-size: var(--text-xs);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+  line-height: 1;
 }
 
-/* The panel's options button is for a phone only: there the panel folds to one row
-   (search, Next, Previous, Options, Close) and the rest opens from Options
-   (L-documents-235: 348 of the editor's 443 px at 390). */
-:is(.doc-editor, .note-surface) .cm-search .cm-search-more {
-  display: none;
+:is(.doc-editor, .note-surface) .cm-search .cm-search-glyph-word {
+  border-bottom: 2px solid currentcolor;
 }
 
-@media (max-width: 599.98px) {
-  :is(.doc-editor, .note-surface) .cm-search .cm-search-more {
-    display: inline-block;
-  }
-
-  :is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search.cm-search-folded > :not(input[name="search"], button[name="next"], button[name="prev"], .cm-search-more, button[name="close"]) {
-    display: none;
-  }
-
-  :is(.doc-editor, .note-surface) .cm-search.cm-search-folded input[name="search"] {
-    flex: 1 1 var(--space-6);
-    min-inline-size: 0;
-  }
+:is(.doc-editor, .note-surface) .cm-search .cm-search-tools .kebab-opener {
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
 }
 
 :is(.doc-editor, .note-surface) .cm-search button[name="close"] {
@@ -17727,6 +17935,48 @@ input[type="color"].wb-mixed {
   /* The target token: 28 here, 44 on a phone (10-responsive.css); it was 24x24 at 1440 (L-documents-140). */
   min-width: var(--target-min);
   min-block-size: var(--target-min);
+}
+
+/* The library pins this button to the panel's corner (absolute, a higher specificity than the rule above); here it is the last of the row's tools. */
+:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search button[name="close"] {
+  position: static;
+}
+
+/* A phone's panel is the width of the editor, and its 44px targets do not fit one line: the tools wrap under the field as a unit. */
+@media (max-width: 599.98px) {
+  :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
+    inset-inline: var(--space-2);
+    inline-size: auto;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search {
+    grid-template-columns: var(--target-min) minmax(0, 1fr);
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-acts {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+/* The text starts below the floating panel (its height, set by docFindPanel), so the first lines scroll clear of it. */
+:is(.doc-editor, .note-surface) .cm-editor {
+  --doc-find-clear: var(--space-4);
+}
+
+:is(.doc-editor, .note-surface) .cm-editor:has(.cm-search) .cm-content {
+  padding-block-start: var(--doc-find-clear);
+}
+
+/* One fill per match: the selection-match highlighter drew a second box over every other match while the panel is open. */
+:is(.doc-editor, .note-surface) .cm-editor:has(.cm-search) .cm-selectionMatch {
+  background: transparent;
 }
 
 /* Find and replace, restyled onto the app's own field recipe rather than
@@ -19320,6 +19570,17 @@ input[type="color"].wb-mixed {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.doc-prose-short {
+  display: none;
+}
+@media (max-width: 599.98px) {
+  .doc-prose-long {
+    display: none;
+  }
+  .doc-prose-short {
+    display: inline;
+  }
+}
 
 /* Rows are 36px with their own inset, so the 4px between them was 40px a row:
    eleven rows came to 452px, two over the 450px ceiling. */
@@ -19784,6 +20045,24 @@ input[type="color"].wb-mixed {
   transform: translateX(-50%);
   max-width: calc(100% - 2 * var(--space-4));
 }
+/* **The history and present bars are pills, like the tool row and zoom**
+   (L-whiteboard-203, owner 2026-12-20). Doubled class to beat `.card`'s radius
+   and padding without enrolling the bar in a card family; the buttons take the
+   in-pill radius so a hover fill is not a rounded square in a capsule. A narrow
+   window wraps the row, and a wrapped pill reads as a mistake, so it falls
+   back to the card radius there (under 600px). */
+.whiteboard-floating-panel.whiteboard-floating-panel.wb-present-bar {
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-2);
+}
+.whiteboard-floating-panel.wb-present-bar > button {
+  border-radius: var(--radius-in-pill);
+}
+@media (max-width: 599.98px) {
+  .whiteboard-floating-panel.whiteboard-floating-panel.wb-present-bar {
+    border-radius: var(--radius);
+  }
+}
 .wb-present-count {
   /* Fixed, so the arrows beside it never move between pages (INBOX K32). */
   flex: none;
@@ -19906,13 +20185,9 @@ input[type="color"].wb-mixed {
    measured. `--selectbar-top` less the ring room is the inset the selection bars already use here (00-tokens-shell.css:
    the section's scroll-padding comes off a sticky inset). Same window as Notes: not on a phone, not on a short
    window. A selection bar is sticky in the same band a layer higher in the markup order (it follows the dock), so it
-   takes the band over the dock and carries Select all and Done itself. The All view's controls card holds only the
-   dock and its filters, the list is its sibling, so there the card stops drawing a box of its own (`display: contents`,
-   the same bare look it already has under 1100px) and the dock is a child of the scroller. */
+   takes the band over the dock and carries Select all and Done itself. The All view's card holds its items as well
+   as its dock (L-ui-modernisation-543), so its dock sticks inside its card like the other seven. */
 @media (min-width: 600px) and (min-height: 480px) {
-  #library-view-documents > .library-controls {
-    display: contents;
-  }
   .library-view-section .dock[data-dock-name^="library"] {
     position: sticky;
     top: calc(var(--selectbar-top) - var(--ring-room));
@@ -19952,4 +20227,152 @@ input[type="color"].wb-mixed {
       radial-gradient(circle at 0 0, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) right top / var(--radius-lg) var(--radius-lg) no-repeat,
       linear-gradient(to bottom, var(--modal-bg-opaque), transparent) left bottom / 100% calc(100% - var(--radius-lg)) no-repeat;
   }
+}
+
+/* L-documents-245: the page's left and right edges drag its width (documents-focus.js). */
+#tab-documents.doc-measure-edge .doc-editor .cm-editor,
+#tab-documents.doc-measure-edge #doc-preview {
+  cursor: col-resize;
+}
+
+/* L-documents-246: the print dialog's live preview sheet (size, orientation, margin, head and foot, style). */
+.doc-print-page {
+  align-self: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-xs);
+  line-height: 1;
+  color: var(--muted);
+}
+
+.doc-print-page-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow: hidden;
+}
+
+.doc-print-page-text > * {
+  display: block;
+  padding-block: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--border);
+}
+
+.doc-print-page-text > b {
+  width: 55%;
+  padding-block: var(--space-1);
+  background: var(--muted);
+}
+
+.doc-print-page[data-style="report"] .doc-print-page-text > b {
+  border-bottom: 1px solid var(--text);
+}
+
+.doc-print-page[data-style="academic"] .doc-print-page-text > i {
+  padding-block: var(--space-1);
+}
+
+.doc-print-page-head,
+.doc-print-page-foot {
+  padding-block: var(--space-1);
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* L-documents-240: the formatting bar is sticky at `--layer-stuck + 1`, and the dock's own
+   menus sat in a lower layer, so every open dock menu (the ... menu, the view menu) was
+   drawn under the bar. The dock stands above the bar for as long as one of its menus is open. */
+.doc-dock:has(.doc-dock-menu[open]) {
+  position: relative;
+  z-index: calc(var(--layer-stuck) + 2);
+}
+
+/* L-documents-251: page one's foot sits on the outer side when the pages are mirrored. */
+.doc-print-page[data-mirror="true"] .doc-print-page-foot {
+  text-align: end;
+}
+
+/* L-documents-254: the columns property's select wears the property field's own look. */
+.doc-props select.doc-prop-select {
+  font: inherit;
+  font-size: var(--text-md);
+  color: var(--text);
+  background: var(--field-inset);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+/* Whole-document columns (`columns: 2` or 3): Read view and print only, Live editing stays one column.
+   A heading never splits from its first lines across a column, and what is wide (a table, a code block, a
+   columns block, the title and the properties) takes the full width as a child of the body. */
+#doc-preview.doc-body-cols-2 { column-count: 2; column-gap: var(--space-8); }
+#doc-preview.doc-body-cols-3 { column-count: 3; column-gap: var(--space-8); }
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) {
+  break-inside: avoid;
+  break-after: avoid;
+}
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .md-page-break) {
+  column-span: all;
+}
+
+/* The page break in Live: a labelled dashed rule where `\newpage` is, while the caret is elsewhere. */
+.cm-page-break-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.cm-page-break-rule::before,
+.cm-page-break-rule::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--border);
+}
+
+/* A file a job is reading or captioning (MediaBusy, lightbox.js): on a tile the
+   host floats over the picture's corner, and the chip outranks the tile's
+   grey, wrapping chip rule by name. An empty host has no box to show. */
+.library-image-tile .media-busy-host > .chip.chip-busy.media-busy-chip {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+.media-busy-host:empty {
+  display: none;
+}
+.library-image-frame > .media-busy-host {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 2;
+  background: var(--modal-bg-opaque);
+  border-radius: var(--radius-sm);
+}
+
+/* L-documents-315: Page view. The column is the print dialog's paper less its margins (`--doc-measure`, set by doc-view.js,
+   which also writes the page-end lines as a gradient sheet). */
+#tab-documents.doc-page-view .doc-editor .cm-editor:not(.doc-content-code),
+#tab-documents.doc-page-view #doc-preview:not(.doc-split-pane) {
+  max-width: calc(var(--doc-measure) + 2 * var(--doc-gutter));
+}
+
+/* The Documents tab laid out while it is hidden (library-contents-more.js `libraryWarmDocEngine`, L-documents-302): out of flow, never painted. */
+#tab-documents.doc-layout-warm {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
 }

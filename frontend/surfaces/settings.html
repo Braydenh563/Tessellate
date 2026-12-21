@@ -5,20 +5,15 @@
           <template data-surface="settings-models">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="models-tabs" aria-label="Models sections">
-              <button type="button" data-target='[data-fold-key="models-model-backend"]'><i class="ph ph-plug pop-tab-glyph ph-lead" aria-hidden="true"></i>Backend</button>
+              <button type="button" data-target='[data-fold-key="models-model-backend"]'><i class="ph ph-plug pop-tab-glyph ph-lead" aria-hidden="true"></i>Model backend</button>
               <button type="button" data-target='[data-fold-key="models-chat-model"]'><i class="ph ph-chat-circle-text pop-tab-glyph ph-lead" aria-hidden="true"></i>Chat model</button>
-              <button type="button" data-target='[data-fold-key="models-model-per-feature"]'><i class="ph ph-list-bullets pop-tab-glyph ph-lead" aria-hidden="true"></i>Per feature</button>
-              <button type="button" data-target='[data-fold-key="models-advanced-response-settings"]'><i class="ph ph-sliders pop-tab-glyph ph-lead" aria-hidden="true"></i>Advanced</button>
-              <button type="button" data-target='[data-fold-key="models-installed-models"]'><i class="ph ph-hard-drives pop-tab-glyph ph-lead" aria-hidden="true"></i>Installed</button>
-              <button type="button" data-target='[data-fold-key="models-test-my-models"]'><i class="ph ph-flask pop-tab-glyph ph-lead" aria-hidden="true"></i>Test</button>
-              <button type="button" data-target='[data-fold-key="models-suggested-downloads"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Suggested</button>
+              <button type="button" data-target='[data-fold-key="models-model-per-feature"]'><i class="ph ph-list-bullets pop-tab-glyph ph-lead" aria-hidden="true"></i>Model per feature</button>
+              <button type="button" data-target='[data-fold-key="models-advanced-response-settings"]'><i class="ph ph-sliders pop-tab-glyph ph-lead" aria-hidden="true"></i>Advanced response settings</button>
+              <button type="button" data-target='[data-fold-key="models-installed-models"]'><i class="ph ph-hard-drives pop-tab-glyph ph-lead" aria-hidden="true"></i>Installed models</button>
+              <button type="button" data-target='[data-fold-key="models-test-my-models"]'><i class="ph ph-flask pop-tab-glyph ph-lead" aria-hidden="true"></i>Test my models</button>
+              <button type="button" data-target='[data-fold-key="models-suggested-downloads"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Suggested downloads</button>
             </nav>
             <p id="ollama-status" class="status is-checking">Checking the models…</p>
-            <!-- The shape of what is coming while the first status is on its
-                 way (`renderSettings`: showSkeletons / clearSkeletons). -->
-            <div id="xn-needle"></div>
-            <div id="xn-localllm"></div>
-            <div id="models-skeleton" class="models-skeleton"></div>
             <!-- One line, and the rest of what used to be here is in the
                  Model backend "?" below. Asked for directly: "areas with
                  excessive paragraph text… replace them with the circle
@@ -27,11 +22,19 @@
                  it is visible at all: the backend is not up, here is the fix. -->
             <!-- The status line above already says it is not running (INBOX
                  464: the pane said "Ollama isn't running" twice, one line
-                 apart), so this line is only the fix. -->
+                 apart), so this line is only the fix. It names Ollama, because the
+                 status line now gives an address and no name, and it sits
+                 right under that line: two package notices used to come
+                 between, leaving "Get it" with nothing to refer to. -->
             <p id="ollama-help" class="muted hidden">
-              <a href="https://ollama.com" target="_blank" rel="noopener">Get it from ollama.com</a>,
+              <a href="https://ollama.com" target="_blank" rel="noopener">Get Ollama from ollama.com</a>,
               then start it.
             </p>
+            <!-- The shape of what is coming while the first status is on its
+                 way (`renderSettings`: showSkeletons / clearSkeletons). -->
+            <div id="xn-needle"></div>
+            <div id="xn-localllm"></div>
+            <div id="models-skeleton" class="models-skeleton"></div>
 
             <!-- Which backend serves the model. Deliberately OUTSIDE
                  #models-config, for the same reason the search-engine box is:
@@ -525,6 +528,14 @@
                 </div>
                 <p id="custom-model-note" class="status" role="status" aria-live="polite"></p>
                 <div id="custom-model-cards" class="model-grid"></div>
+                <div class="row hf-token-row">
+                  <input id="hf-token-models" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
+                    autocapitalize="off" aria-label="Hugging Face token" aria-describedby="hf-token-note-models"
+                    placeholder="hf_... (optional)">
+                  <button id="hf-token-save-models" class="ghost small" type="button">Save token</button>
+                  <button id="hf-token-clear-models" class="ghost small hidden" type="button">Remove</button>
+                </div>
+                <p id="hf-token-note-models" class="muted small hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</p>
               </div>
             </details>
             </div>
@@ -540,10 +551,10 @@
           <template data-surface="settings-searchindex">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="searchindex-tabs" aria-label="Search index sections">
-              <button type="button" data-target='[data-fold-key="searchindex-search-engine"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Engine</button>
-              <button type="button" data-target='[data-fold-key="searchindex-search-index"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>Index</button>
-              <button type="button" data-target='[data-fold-key="searchindex-search-relevance"]'><i class="ph ph-target pop-tab-glyph ph-lead" aria-hidden="true"></i>Relevance</button>
-              <button type="button" data-target='[data-fold-key="searchindex-currency-rates"]'><i class="ph ph-currency-circle-dollar pop-tab-glyph ph-lead" aria-hidden="true"></i>Currency</button>
+              <button type="button" data-target='[data-fold-key="searchindex-search-engine"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Search engine</button>
+              <button type="button" data-target='[data-fold-key="searchindex-search-index"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>Search index</button>
+              <button type="button" data-target='[data-fold-key="searchindex-search-relevance"]'><i class="ph ph-target pop-tab-glyph ph-lead" aria-hidden="true"></i>Search relevance</button>
+              <button type="button" data-target='[data-fold-key="searchindex-currency-rates"]'><i class="ph ph-currency-circle-dollar pop-tab-glyph ph-lead" aria-hidden="true"></i>Currency rates</button>
             </nav>
             <p id="search-engine-health" class="status"></p>
             <!-- WORLD_CLASS_PLAN section 21 rows 1 and 2: DESIGN.md's notice
@@ -674,6 +685,27 @@
                   pick an Ollama embedding model below instead.
                 </p>
               </div>
+              <!-- L-chat-824: the helper model orders the top 20 hits; off by default. -->
+              <div class="row help-head">
+                <label class="check-row">
+                  <input type="checkbox" id="pref-search-rerank">
+                  <span>Re-rank search results with the helper model</span>
+                </label>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="search-rerank-help" aria-controls="search-rerank-help" aria-expanded="false"
+                  title="About re-ranking search results" aria-label="About re-ranking search results">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="help-body hidden" id="search-rerank-help" role="dialog" aria-label="About re-ranking search results">
+                <p>
+                  After a search, the helper model reads the top 20 titles and lines once
+                  and suggests an order. Its order is blended with the usual one, so a
+                  wrong guess moves a result a few places and never hides it. It adds one
+                  short model call to each search, so it is off by default; with no model
+                  running, search is unchanged. Re-ranked results say so in their reason.
+                </p>
+              </div>
               <label class="check-row">
                 <input type="radio" name="emb-backend" value="ollama">
                 <span>Ollama embedding model</span>
@@ -722,6 +754,14 @@
                 <button id="embed-pull-go" type="button" class="small ghost">Pull</button>
               </div>
               <p id="embed-pull-status" class="muted small" role="status"></p>
+                <div class="row hf-token-row">
+                  <input id="hf-token-search" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
+                    autocapitalize="off" aria-label="Hugging Face token" aria-describedby="hf-token-note-search"
+                    placeholder="hf_... (optional)">
+                  <button id="hf-token-save-search" class="ghost small" type="button">Save token</button>
+                  <button id="hf-token-clear-search" class="ghost small hidden" type="button">Remove</button>
+                </div>
+                <p id="hf-token-note-search" class="muted small hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</p>
             </details>
             </div>
             <!-- Not `hidden` any more: this used to appear only *while* a
@@ -867,9 +907,9 @@
               </div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="personas-tabs" aria-label="Personas sections">
-              <button type="button" data-target='[data-fold-key="personas-answer-style"]'><i class="ph ph-pen-nib pop-tab-glyph ph-lead" aria-hidden="true"></i>Style</button>
-              <button type="button" data-target='[data-fold-key="personas-dashboard-greeting"]'><i class="ph ph-hand-waving pop-tab-glyph ph-lead" aria-hidden="true"></i>Greeting</button>
-              <button type="button" data-target='[data-fold-key="personas-add-your-own"]'><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add</button>
+              <button type="button" data-target='[data-fold-key="personas-answer-style"]'><i class="ph ph-pen-nib pop-tab-glyph ph-lead" aria-hidden="true"></i>Answer style</button>
+              <button type="button" data-target='[data-fold-key="personas-dashboard-greeting"]'><i class="ph ph-hand-waving pop-tab-glyph ph-lead" aria-hidden="true"></i>Dashboard greeting</button>
+              <button type="button" data-target='[data-fold-key="personas-add-your-own"]'><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add your own</button>
               <button type="button" data-target='[data-fold-key="personas-share"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
             </nav>
             <p class="muted">A persona is Atlas's voice; pick the active one in the Chat tab.</p>
@@ -900,7 +940,7 @@
               </div>
               <div class="row">
                 <label for="pref-answer-length" class="muted">How long answers are</label>
-                <select id="pref-answer-length" title="Short is one or two sentences, Normal a short paragraph or two, Detailed adds a supporting sentence for each source">
+                <select id="pref-answer-length" title="Length of answers" aria-description="Short is one or two sentences, Normal a short paragraph or two, Detailed adds a supporting sentence for each source">
                   <option value="quick">Short</option>
                   <option value="normal">Normal (default)</option>
                   <option value="detailed">Detailed</option>
@@ -965,7 +1005,7 @@
               </div>
               <div class="row">
                 <label for="pref-voice" class="muted">How Atlas sounds with no model</label>
-                <select id="pref-voice" title="The voice Atlas answers from your notes in when no model is running">
+                <select id="pref-voice" title="Voice with no model running" aria-description="The voice Atlas answers from your notes in when no model is running">
                   <option value="natural">Warm and concise (default)</option>
                   <option value="professional">Neutral</option>
                   <option value="playful">Playful</option>
@@ -992,7 +1032,7 @@
               </div>
               <div class="row">
                 <label for="pref-insight" class="muted">What Atlas adds of its own</label>
-                <select id="pref-insight" title="Whether an answer ends with a pattern Atlas found in your notes">
+                <select id="pref-insight" title="Add a pattern to answers" aria-description="Whether an answer ends with a pattern Atlas found in your notes">
                   <option value="off">Nothing</option>
                   <option value="one">One line (default)</option>
                   <option value="all">Everything it finds</option>
@@ -1082,8 +1122,8 @@
                  goes to it (`ensurePaneTabs`, settings-controls.js). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="skills-tabs" aria-label="Skills sections">
               <button type="button" data-target='[data-fold-key="skills-list"]'><i class="ph ph-lightning pop-tab-glyph ph-lead" aria-hidden="true"></i>Your skills<span class="pop-count" id="skills-count">0</span></button>
-              <button type="button" data-target="#skill-add-fold" data-focus="skill-name"><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add</button>
-              <button type="button" data-target="#skill-share"><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
+              <button type="button" data-target='[data-fold-key="skills-add"]' data-focus="skill-name"><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add your own</button>
+              <button type="button" data-target='[data-fold-key="skills-share"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
             </nav>
             <div class="help-body hidden" id="settings-skills-help" role="dialog" aria-label="About skills">
               <p>
@@ -1385,9 +1425,9 @@
               </div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="learned-tabs" aria-label="Learned sections">
-              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>May run</button>
-              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>Worked out</button>
-              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>All at once</button>
+              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>What may run</button>
+              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>What it worked out</button>
+              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>All of it at once</button>
             </nav>
             <p class="muted">Everything Atlas worked out on its own, yours to correct, delete or switch off.</p>
             <label class="check-row" title="Each night, after Atlas has read your notes, it re-reads what it learned against them. Off: only the button runs it.">
@@ -1508,11 +1548,11 @@
                  one off is said where the switches are. -->
             <p class="muted">What Atlas may do in <strong>Agent mode</strong>; risky changes ask you first.</p>
             <nav class="tabs-line popup-kinds pane-tabs edge-fade" id="tools-tabs" aria-label="Tools sections">
-              <button type="button" data-target="#tools-offered-group"><i class="ph ph-funnel pop-tab-glyph ph-lead" aria-hidden="true"></i>Offered</button>
-              <button type="button" data-target='[data-pane-key="tools-small"]'><i class="ph ph-gauge pop-tab-glyph ph-lead" aria-hidden="true"></i>Small model</button>
-              <button type="button" data-target="#tools-budget-group"><i class="ph ph-gauge pop-tab-glyph ph-lead" aria-hidden="true"></i>Budget</button>
-              <button type="button" data-target="#tools-allowed-group"><i class="ph ph-list-checks pop-tab-glyph ph-lead" aria-hidden="true"></i>Allowed</button>
-              <button type="button" data-target="#mcp-config-group"><i class="ph ph-plugs-connected pop-tab-glyph ph-lead" aria-hidden="true"></i>Other apps</button>
+              <button type="button" data-target='[data-fold-key="tools-how-many-are-offered-at-once"]'><i class="ph ph-funnel pop-tab-glyph ph-lead" aria-hidden="true"></i>How many are offered at once</button>
+              <button type="button" data-target='[data-fold-key="tools-small-model-mode"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Small model mode</button>
+              <button type="button" data-target='[data-fold-key="tools-run-budget"]'><i class="ph ph-gauge pop-tab-glyph ph-lead" aria-hidden="true"></i>Run budget</button>
+              <button type="button" data-target='[data-fold-key="tools-which-ones-it-may-use"]'><i class="ph ph-list-checks pop-tab-glyph ph-lead" aria-hidden="true"></i>Which ones it may use</button>
+              <button type="button" data-target='[data-fold-key="tools-use-these-tools-from-another-app"]'><i class="ph ph-plugs-connected pop-tab-glyph ph-lead" aria-hidden="true"></i>Use these tools from another app</button>
             </nav>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
@@ -1706,7 +1746,8 @@
                 <p>
                   Make a link gives one app an address and its own token, for
                   a client that connects over HTTP. The link works only on this
-                  computer unless LAN mode is on, reads only unless you ticked
+                  computer unless LAN mode is on, asks for your password when you set
+                  one, reads only unless you ticked
                   the box, and stops at once when you press Revoke. Each row
                   says when that app last used it.
                 </p>
@@ -1753,6 +1794,10 @@
                 <input id="mcp-client-name" type="text" maxlength="60" placeholder="Claude Desktop">
                 <button type="button" id="mcp-client-create" class="ghost small"><i class="ph ph-link ph-lead" aria-hidden="true"></i> Make a link</button>
               </div>
+              <div class="row field-row">
+                <label for="mcp-client-password" class="muted">Your password</label>
+                <input id="mcp-client-password" type="password" autocomplete="current-password" maxlength="1024" placeholder="If you set one">
+              </div>
               <!-- L-world-class-560: a link reaches only these notes (core/mcp_scope.py). -->
               <p class="muted">Only these notes, or leave both empty for the whole notebook.</p>
               <div class="row field-row">
@@ -1790,11 +1835,11 @@
             <!-- Section buttons, as Skills has (L771): a press opens the fold and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs edge-fade" id="appearance-tabs" aria-label="Appearance sections">
               <button type="button" data-target='[data-fold-key="appearance-themes"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Themes</button>
-              <button type="button" data-target='[data-fold-key="appearance-colour"]'><i class="ph ph-drop pop-tab-glyph ph-lead" aria-hidden="true"></i>Colour</button>
-              <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Type</button>
-              <button type="button" data-target='[data-fold-key="appearance-effects"]'><i class="ph ph-sparkle pop-tab-glyph ph-lead" aria-hidden="true"></i>Effects</button>
-              <button type="button" data-target='[data-fold-key="appearance-faces"]'><i class="ph ph-smiley pop-tab-glyph ph-lead" aria-hidden="true"></i>Faces</button>
-              <button type="button" data-target='[data-fold-key="appearance-background"]'><i class="ph ph-image pop-tab-glyph ph-lead" aria-hidden="true"></i>Background</button>
+              <button type="button" data-target='[data-fold-key="appearance-colour"]'><i class="ph ph-drop pop-tab-glyph ph-lead" aria-hidden="true"></i>Theme &amp; colour</button>
+              <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Typography &amp; layout</button>
+              <button type="button" data-target='[data-fold-key="appearance-effects"]'><i class="ph ph-sparkle pop-tab-glyph ph-lead" aria-hidden="true"></i>Effects &amp; accessibility</button>
+              <button type="button" data-target='[data-fold-key="appearance-faces"]'><i class="ph ph-smiley pop-tab-glyph ph-lead" aria-hidden="true"></i>Atlas and faces</button>
+              <button type="button" data-target='[data-fold-key="appearance-background"]'><i class="ph ph-image pop-tab-glyph ph-lead" aria-hidden="true"></i>Animated background</button>
               <button type="button" data-target='[data-fold-key="appearance-statusbar"]'><i class="ph ph-rows pop-tab-glyph ph-lead" aria-hidden="true"></i>Status bar</button>
               <button type="button" data-target='[data-fold-key="appearance-advanced"]'><i class="ph ph-gear-six pop-tab-glyph ph-lead" aria-hidden="true"></i>Advanced</button>
             </nav>
@@ -1828,7 +1873,7 @@
               <div id="theme-presets" class="theme-presets"></div>
               <div class="row theme-surprise-row">
                 <button id="theme-surprise" class="ghost small"
-                  title="Try a theme you are not using, picked at random">
+                  title="Try a theme at random" aria-description="Try a theme you are not using, picked at random">
                   Random theme</button>
               </div>
               <p class="muted" id="theme-override-note"></p>
@@ -1872,17 +1917,17 @@
                     <button id="look-export" class="ghost small"
                       title="Download this look as a JSON file">Export look</button>
                     <button id="look-import" class="ghost small"
-                      title="Apply a look from a JSON file; Undo puts yours back">Import look</button>
+                      title="Apply a look from a JSON file" aria-description="Apply a look from a JSON file; Undo puts yours back">Import look</button>
                     <input id="look-import-file" aria-label="Import a look from a JSON file" title="Import a look from a JSON file" type="file" accept=".json" class="hidden">
                   </div>
                 </div>
               </div>
               <div class="row theme-reset-row">
                 <button id="theme-reset" class="ghost small"
-                  title="Go back to the app's default look, keeping your own changes">
+                  title="Back to the default look" aria-description="Go back to the app's default look, keeping your own changes">
                   Reset theme to default</button>
                 <button id="theme-clear-overrides" class="ghost small"
-                  title="Drop your manual changes and show the theme on its own">
+                  title="Drop your manual changes" aria-description="Drop your manual changes and show the theme on its own">
                   Clear my changes, keep the theme</button>
               </div>
             </details>
@@ -1905,7 +1950,7 @@
                 aria-label="Curated palettes"></div>
               <div class="row theme-surprise-row">
                 <button id="look-surprise" class="ghost small"
-                  title="Pick a palette, accent and density at random; Undo puts yours back">
+                  title="Random palette, accent, density" aria-description="Pick a palette, accent and density at random; Undo puts yours back">
                   Mix palette, accent and density</button>
               </div>
 
@@ -1949,6 +1994,14 @@
                     <button id="accent-offer-use" class="ghost small" type="button"><span class="accent-offer-dot" id="accent-offer-dot"></span><span id="accent-offer-label">Use it</span></button>
                   </div>
                 </div>
+              </div>
+
+              <div class="setting-row setting-row-stack">
+                <div class="setting-label">
+                  <span>Accent per tab</span>
+                  <small class="muted">Give a tab its own colour; the others keep yours.</small>
+                </div>
+                <div id="accent-tabs"></div>
               </div>
 
               <div class="setting-row">
@@ -2023,6 +2076,33 @@
                        there offline; drawn for low vision, each letter told
                        apart from its neighbours (l, I and 1; O and 0). -->
                   <option value="readable" data-menu-class="select-face-readable" title="Atkinson Hyperlegible: each letter told apart from the ones it is mistaken for">Readable</option>
+                </select>
+              </div>
+
+              <!-- L-ui-modernisation-507: a face per surface. Only faces that
+                   are there offline: the note's list ends at the vendored
+                   Readable, the code list at Courier New. -->
+              <div class="setting-row" id="note-font-row">
+                <div class="setting-label">
+                  <span>Note text</span>
+                  <small class="muted">The face a note is written and read in.</small>
+                </div>
+                <select id="note-font" class="small-select setting-control" aria-label="Note text">
+                  <option value="app">Same as the app</option>
+                  <option value="serif" data-menu-class="select-face-serif">Serif</option>
+                  <option value="readable" data-menu-class="select-face-readable">Readable</option>
+                  <option value="mono" data-menu-class="select-face-mono">Mono</option>
+                </select>
+              </div>
+
+              <div class="setting-row" id="code-font-row">
+                <div class="setting-label">
+                  <span>Code</span>
+                  <small class="muted">The face of code files, code blocks and the code editor.</small>
+                </div>
+                <select id="code-font" class="small-select setting-control" aria-label="Code font">
+                  <option value="mono" data-menu-class="select-face-mono">Monospace</option>
+                  <option value="courier" data-menu-class="select-face-courier">Courier New</option>
                 </select>
               </div>
 
@@ -2643,7 +2723,7 @@
                 <input type="checkbox" id="bg-art-toggle">
                 <span>
                   Show a generative-art background
-                  <small class="muted">Appears behind every tab and sets the dashboard's constellation moving. Purely decorative and 100% offline.</small>
+                  <small class="muted">Appears behind every tab and sets the dashboard's constellation moving. Purely decorative and 100% offline. Set on this device only: another device keeps its own choice.</small>
                 </span>
               </label>
 
@@ -2741,6 +2821,10 @@
                 <label class="checkbox-label status-bar-item">
                   <input type="checkbox" id="status-bar-clock-toggle">
                   <span>Clock <small class="muted">, the current time, bottom right</small></span>
+                </label>
+                <label class="checkbox-label status-bar-item">
+                  <input type="checkbox" id="status-autohide-toggle">
+                  <span>Hide until needed <small class="muted">, show when the pointer meets the bottom edge; always on under 650 px tall</small></span>
                 </label>
               </div>
             </details>
@@ -2929,10 +3013,10 @@
           <template data-surface="settings-shortcuts">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="shortcuts-tabs" aria-label="Shortcuts sections">
-              <button type="button" data-target='[data-fold-key="shortcuts-yours"]'><i class="ph ph-keyboard pop-tab-glyph ph-lead" aria-hidden="true"></i>Yours</button>
-              <button type="button" data-target='[data-fold-key="shortcuts-always"]'><i class="ph ph-push-pin pop-tab-glyph ph-lead" aria-hidden="true"></i>Always</button>
-              <button type="button" data-target='[data-fold-key="shortcuts-jump"]'><i class="ph ph-arrow-bend-down-right pop-tab-glyph ph-lead" aria-hidden="true"></i>Jump</button>
-              <button type="button" data-target='[data-fold-key="shortcuts-capture-from-anywhere"]'><i class="ph ph-lightning pop-tab-glyph ph-lead" aria-hidden="true"></i>Capture</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-yours"]'><i class="ph ph-keyboard pop-tab-glyph ph-lead" aria-hidden="true"></i>Your shortcuts</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-always"]'><i class="ph ph-push-pin pop-tab-glyph ph-lead" aria-hidden="true"></i>Always available</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-jump"]'><i class="ph ph-arrow-bend-down-right pop-tab-glyph ph-lead" aria-hidden="true"></i>Jump to a tab</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-capture-from-anywhere"]'><i class="ph ph-lightning pop-tab-glyph ph-lead" aria-hidden="true"></i>Capture from anywhere</button>
             </nav>
             <details class="settings-group settings-fold" data-fold-key="shortcuts-yours" open>
               <summary><h3 class="inline-h3">Your shortcuts</h3></summary>
@@ -3024,7 +3108,7 @@
                 <h3 class="inline-h3">Capture from anywhere</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Give this command a key in your system's keyboard settings to capture a note over any app.</p>
+              <p class="muted">Give this command a key in your system's keyboard settings to write a note over any app.</p>
               <div class="help-body hidden" id="capture-anywhere-help" role="dialog" aria-label="About capturing from anywhere">
                 <p>
                   Windows: a desktop shortcut with this command as its target,
@@ -3034,8 +3118,19 @@
                   shortcut. The key opens a one-line box on the Tessellate that is
                   already running; Enter saves the note and the box closes. On a
                   phone, Share to Tessellate does the same.
+                  In the Windows app, and on Linux under X11, the Capture hotkey
+                  (Ctrl+Alt+N) does this without a shortcut: it raises the window on a new note.
+                  Wayland and macOS have none yet, so the line under the row says
+                  so; use the system shortcut above there. If
+                  another program holds the keys, the line under it says so;
+                  type another combination, such as Ctrl+Alt+J.
                 </p>
               </div>
+              <div class="row gap" id="capture-hotkey-row">
+                <label class="check"><input type="checkbox" id="pref-capture-hotkey-on"> Capture hotkey</label>
+                <input type="text" id="pref-capture-hotkey" class="small" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Capture hotkey" aria-describedby="capture-hotkey-status">
+              </div>
+              <p class="muted small" id="capture-hotkey-status" role="status"></p>
               <div class="row gap">
                 <code id="capture-command" class="capture-command">tessellate --capture</code>
                 <button id="capture-command-copy" class="ghost small" type="button"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
@@ -3050,9 +3145,9 @@
           <template data-surface="settings-preferences">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="preferences-tabs" aria-label="Preferences sections">
-              <button type="button" data-target='[data-fold-key="preferences-your-look"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Look</button>
-              <button type="button" data-target='[data-fold-key="preferences-your-name"]'><i class="ph ph-user pop-tab-glyph ph-lead" aria-hidden="true"></i>Name</button>
-              <button type="button" data-target='[data-fold-key="preferences-your-profile-data"]'><i class="ph ph-identification-card pop-tab-glyph ph-lead" aria-hidden="true"></i>Profile data</button>
+              <button type="button" data-target='[data-fold-key="preferences-your-look"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Your look</button>
+              <button type="button" data-target='[data-fold-key="preferences-your-name"]'><i class="ph ph-user pop-tab-glyph ph-lead" aria-hidden="true"></i>Your name</button>
+              <button type="button" data-target='[data-fold-key="preferences-your-profile-data"]'><i class="ph ph-identification-card pop-tab-glyph ph-lead" aria-hidden="true"></i>Your profile data</button>
             </nav>
             <!-- The profile's head: the person's mark (`nameMark` seeded by
                  `userMarkSeed`, the same mark the chat's own bubbles wear),
@@ -3147,13 +3242,13 @@
           <template data-surface="settings-general">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="general-tabs" aria-label="General sections">
-              <button type="button" data-target='[data-fold-key="general-bin"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Bin and dates</button>
+              <button type="button" data-target='[data-fold-key="general-bin"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Bin, dates and chat history</button>
               <button type="button" data-target='[data-fold-key="general-notifications"]'><i class="ph ph-bell pop-tab-glyph ph-lead" aria-hidden="true"></i>Notifications</button>
               <button type="button" data-target='[data-fold-key="general-search"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Search</button>
               <button type="button" data-target='[data-fold-key="general-microphone"]'><i class="ph ph-microphone pop-tab-glyph ph-lead" aria-hidden="true"></i>Microphone</button>
               <button type="button" data-target='[data-fold-key="general-read-aloud"]'><i class="ph ph-speaker-high pop-tab-glyph ph-lead" aria-hidden="true"></i>Read aloud</button>
               <button type="button" data-target='[data-fold-key="general-simple-mode"]'><i class="ph ph-toggle-right pop-tab-glyph ph-lead" aria-hidden="true"></i>Simple mode</button>
-              <button type="button" data-target='[data-fold-key="general-what-you-use"]'><i class="ph ph-chart-bar pop-tab-glyph ph-lead" aria-hidden="true"></i>Usage</button>
+              <button type="button" data-target='[data-fold-key="general-what-you-use"]'><i class="ph ph-chart-bar pop-tab-glyph ph-lead" aria-hidden="true"></i>What you use</button>
             </nav>
             <details class="settings-group settings-fold" data-fold-key="general-bin" open>
               <summary><h3 class="inline-h3">Bin, dates and chat history</h3></summary>
@@ -3175,7 +3270,7 @@
               </div>
               <div class="row">
                 <label for="pref-date-order" class="muted">Dates like 3/4 mean</label>
-                <select id="pref-date-order" title="How a date written with slashes is read in searches and questions, and which way round answers say a day">
+                <select id="pref-date-order" title="How slashed dates are read" aria-description="How a date written with slashes is read in searches and questions, and which way round answers say a day">
                   <option value="auto">From my language and region (default)</option>
                   <option value="day">Day first (3 April)</option>
                   <option value="month">Month first (4 March)</option>
@@ -3183,7 +3278,7 @@
               </div>
               <div class="row">
                 <label for="pref-time-format" class="muted">Clock</label>
-                <select id="pref-time-format" title="Whether times show as 3:05 PM or 15:05, everywhere in the app">
+                <select id="pref-time-format" title="12 or 24 hour times" aria-description="Whether times show as 3:05 PM or 15:05, everywhere in the app">
                   <option value="auto">From my language and region (default)</option>
                   <option value="12">12 hour (3:05 PM)</option>
                   <option value="24">24 hour (15:05)</option>
@@ -3191,11 +3286,11 @@
               </div>
               <div class="row">
                 <label for="pref-birthday" class="muted">My birthday</label>
-                <input id="pref-birthday" type="date" title="So a reminder on my birthday knows the day">
+                <input id="pref-birthday" type="date" title="For birthday reminders" aria-description="So a reminder on my birthday knows the day">
               </div>
               <div class="row">
                 <label for="pref-season-hemisphere" class="muted">Seasons</label>
-                <select id="pref-season-hemisphere" title="Which half of the year summer and winter mean">
+                <select id="pref-season-hemisphere" title="What summer and winter mean" aria-description="Which half of the year summer and winter mean">
                   <option value="auto">From my language and region (default)</option>
                   <option value="north">Northern hemisphere</option>
                   <option value="south">Southern hemisphere</option>
@@ -3204,7 +3299,7 @@
               <!-- L-timeline-20: shown once the locale's country has states in the holidays library (settings-prefs.js). -->
               <div class="row align-center hidden" id="pref-holiday-region-row">
                 <label for="pref-holiday-region" class="muted">State or region</label>
-                <select id="pref-holiday-region" title="Whose public holidays the calendar and dates use">
+                <select id="pref-holiday-region" title="Whose public holidays are used" aria-description="Whose public holidays the calendar and dates use">
                   <option value="">Most states (default)</option>
                 </select>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -3238,6 +3333,33 @@
                    was the one unit too long for the row, and it wrapped onto a
                    line of its own under the input. -->
               <p class="muted text-sm">0 keeps every chat. Pinned chats are never deleted, however old they are.</p>
+              <h3>Briefing</h3>
+              <div class="row align-center" id="briefing-row">
+                <label for="pref-briefing-frequency" class="muted">Write a briefing</label>
+                <select id="pref-briefing-frequency" title="How often a briefing is written">
+                  <option value="off">Never (default)</option>
+                  <option value="daily">Every day</option>
+                  <option value="weekdays">On weekdays</option>
+                  <option value="weekly">Every Monday</option>
+                </select>
+                <label for="pref-briefing-time" class="muted">at</label>
+                <input id="pref-briefing-time" type="time" aria-label="Briefing time">
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="briefing-help" aria-controls="briefing-help" aria-expanded="false"
+                  title="About the briefing" aria-label="About the briefing">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="help-body hidden" id="briefing-help" role="dialog" aria-label="About the briefing">
+                <p>
+                  A briefing is a chat titled with the day: what is due today, what is
+                  overdue and which notes changed since the last one. It is written once
+                  when its time comes while Tessellate is open. If the app was closed
+                  at that time, one briefing is written when it next opens, not one per
+                  missed day. Switching it on never writes a briefing for a time that
+                  has already passed today.
+                </p>
+              </div>
             </details>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
@@ -3278,7 +3400,7 @@
               <h3>Writing</h3>
               <div class="row">
                 <label for="pref-writing-style" class="muted">New starts with</label>
-                <select id="pref-writing-style" title="Which surface New opens, and the page style a document starts in">
+                <select id="pref-writing-style" title="Starting surface and page style" aria-description="Which surface New opens, and the page style a document starts in">
                   <option value="notes">Short notes (default)</option>
                   <option value="documents">Long documents</option>
                 </select>
@@ -3474,9 +3596,9 @@
                 </button></div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="websearch-tabs" aria-label="Web search sections">
-              <button type="button" data-target='[data-fold-key="websearch-let-atlas-search-the-web"]'><i class="ph ph-globe pop-tab-glyph ph-lead" aria-hidden="true"></i>Web search</button>
-              <button type="button" data-target='[data-fold-key="websearch-which-engine-answers"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Engine</button>
-              <button type="button" data-target='[data-fold-key="websearch-your-searxng-instance"]'><i class="ph ph-hard-drive pop-tab-glyph ph-lead" aria-hidden="true"></i>SearXNG</button>
+              <button type="button" data-target='[data-fold-key="websearch-let-atlas-search-the-web"]'><i class="ph ph-globe pop-tab-glyph ph-lead" aria-hidden="true"></i>Let Atlas search the web</button>
+              <button type="button" data-target='[data-fold-key="websearch-which-engine-answers"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Which engine answers</button>
+              <button type="button" data-target='[data-fold-key="websearch-your-searxng-instance"]'><i class="ph ph-hard-drive pop-tab-glyph ph-lead" aria-hidden="true"></i>Your SearXNG instance</button>
             </nav>
             <p class="muted">The one part of Tessellate that goes online, and it is off by default.</p>
             <div class="help-body hidden" id="websearch-help" role="dialog" aria-label="About web search">
@@ -3512,6 +3634,16 @@
             </label>
             <p class="muted">Kept on this computer only, never sent anywhere.
               <button type="button" class="ghost small" id="web-store-clear">Clear kept pages</button></p>
+            <label class="check-row">
+              <input type="checkbox" id="pref-web-browser-reads">
+              <span>Read walled sites like a browser (needs the Browser-like reads package)</span>
+            </label>
+            <p class="muted">Off by default. Only when a site refuses the plain reader, the page is asked for again with a browser's own handshake. Install it in Settings, Packages.</p>
+            <label class="check-row">
+              <input type="checkbox" id="pref-web-expand">
+              <span>Also search a shorter wording of my question</span>
+            </label>
+            <p class="muted small">Off, each search sends your words once. On, up to two rewrites (the filler words cut, or a close word swapped in) go to the engine too, and the answers are merged by page. More requests, so a rate-limited engine blocks sooner.</p>
             </details>
 
             <details class="settings-group settings-fold" data-fold-key="websearch-which-engine-answers">
@@ -3649,11 +3781,12 @@
           <section class="settings-section hidden" id="settings-tasks">
           <template data-surface="settings-tasks">
             <nav class="tabs-line popup-kinds pane-tabs" id="tasks-tabs" aria-label="Tasks sections">
-              <button type="button" data-target="#tasks-live-group"><i class="ph ph-activity pop-tab-glyph ph-lead" aria-hidden="true"></i>Running<span class="pop-count" id="tasks-count">0</span></button>
-              <button type="button" data-target="#job-runs-group"><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Last runs</button>
-              <button type="button" data-target="#tasks-ai-group"><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Background AI</button>
-              <button type="button" data-target='[data-fold-key="tasks-battery-efficient-mode"]'><i class="ph ph-battery-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Battery</button>
-              <button type="button" data-target='[data-fold-key="tasks-quit-tessellate"]'><i class="ph ph-power pop-tab-glyph ph-lead" aria-hidden="true"></i>Quit</button>
+              <button type="button" data-target='[data-fold-key="tasks-running-now"]'><i class="ph ph-activity pop-tab-glyph ph-lead" aria-hidden="true"></i>Running now<span class="pop-count" id="tasks-count">0</span></button>
+              <button type="button" data-target='[data-fold-key="tasks-background-jobs"]'><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Background jobs</button>
+              <button type="button" data-target='[data-fold-key="tasks-autonomous-background-ai"]'><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Autonomous background AI</button>
+              <button type="button" data-target='[data-fold-key="tasks-battery-efficient-mode"]'><i class="ph ph-battery-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Battery-efficient mode</button>
+              <button type="button" data-target='[data-fold-key="tasks-low-power"]'><i class="ph ph-plug-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Low power</button>
+              <button type="button" data-target='[data-fold-key="tasks-quit-tessellate"]'><i class="ph ph-power pop-tab-glyph ph-lead" aria-hidden="true"></i>Quit Tessellate</button>
             </nav>
             <!-- Boxed like the settings-groups below it (§ reported: a live
                  task card visually blended into "Autonomous Background AI"
@@ -3853,7 +3986,7 @@
               <label for="pref-filing-wait" class="form-label form-label-spaced">Wait for Atlas to file a note (seconds, 5 to 60)</label>
               <div class="row">
                 <input type="number" id="pref-filing-wait" min="5" max="60" placeholder="15"
-                  title="Past this, the note is filed by meaning at once, and Atlas's answer replaces that when it arrives. Raise it on a slower computer.">
+                  title="Wait before filing by meaning" aria-description="Past this, the note is filed by meaning at once, and Atlas's answer replaces that when it arrives. Raise it on a slower computer.">
                 <button id="pref-filing-wait-reset" class="ghost small" type="button">Reset to default</button>
               </div>
               <label class="check-row">
@@ -3967,6 +4100,71 @@
 
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="low-power-help" aria-controls="low-power-help" aria-expanded="false"
+                  title="About low power" aria-label="About low power">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" data-fold-key="tasks-low-power">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Low power</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted">Choose what may run on battery and what may run when plugged in.</p>
+              <div class="help-body hidden" id="low-power-help" role="dialog" aria-label="About low power">
+                <p>
+                  A ticked item is allowed to run on that power source; an
+                  unticked one rests until the power changes. Animations
+                  are the companion and Atlas loops, the moving art is the
+                  animated background, background jobs are the tidying
+                  passes, and model warm-up loads the search and filing
+                  models early. The companion and its rings and orbits rest
+                  two seconds after your last touch on any power, unless
+                  you chose otherwise under Appearance, Motion at rest;
+                  unticking Animations makes them rest whatever you chose
+                  there. Your browser reports whether the
+                  computer is on battery; a computer that cannot say counts
+                  as plugged in.
+                </p>
+              </div>
+              <p class="muted"><strong>On battery</strong></p>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-animations-battery">
+                  <span>Animations</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-art-battery">
+                  <span>Moving background art</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-jobs-battery">
+                  <span>Background jobs</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-warmup-battery">
+                  <span>Model warm-up</span>
+                </label>
+              <p class="muted"><strong>Plugged in</strong></p>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-animations-mains">
+                  <span>Animations</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-art-mains">
+                  <span>Moving background art</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-jobs-mains">
+                  <span>Background jobs</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-warmup-mains">
+                  <span>Model warm-up</span>
+                </label>
+            </details>
+            </div>
+
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="quit-help" aria-controls="quit-help" aria-expanded="false"
                   title="About quitting" aria-label="About quitting">
                   <i class="ph ph-question" aria-hidden="true"></i>
@@ -3995,14 +4193,20 @@
           <template data-surface="settings-data">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="data-tabs" aria-label="Data sections">
-              <button type="button" data-target='[data-fold-key="data-export-your-data"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Export</button>
-              <button type="button" data-target='[data-fold-key="data-your-settings"]'><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Settings</button>
-              <button type="button" data-target='[data-fold-key="data-sync-between-computers"]'><i class="ph ph-arrows-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Sync</button>
-              <button type="button" data-target='[data-fold-key="data-restore-a-full-backup"]'><i class="ph ph-arrow-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Restore</button>
-              <button type="button" data-target='[data-fold-key="import-markdown"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Import</button>
+              <button type="button" data-target='[data-fold-key="data-export-your-data"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Export your data</button>
+              <button type="button" data-target='[data-fold-key="data-your-settings"]'><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Your settings</button>
+              <button type="button" data-target='[data-fold-key="data-sync-between-computers"]'><i class="ph ph-arrows-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Sync between computers</button>
+              <button type="button" data-target='[data-fold-key="data-tidy-up-duplicates"]'><i class="ph ph-copy pop-tab-glyph ph-lead" aria-hidden="true"></i>Tidy up duplicates</button>
+              <button type="button" data-target='[data-fold-key="data-restore-a-full-backup"]'><i class="ph ph-arrow-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Restore a full backup</button>
+              <button type="button" data-target='[data-fold-key="import-markdown"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Import markdown</button>
+              <button type="button" data-target='[data-fold-key="import-document"]'><i class="ph ph-file-arrow-up pop-tab-glyph ph-lead" aria-hidden="true"></i>Import a document</button>
+              <button type="button" data-target='[data-fold-key="import-app"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Import from another app</button>
+              <button type="button" data-target='[data-fold-key="import-web-clip"]'><i class="ph ph-scissors pop-tab-glyph ph-lead" aria-hidden="true"></i>Web clipper</button>
               <button type="button" data-target='[data-fold-key="data-backups"]'><i class="ph ph-archive pop-tab-glyph ph-lead" aria-hidden="true"></i>Backups</button>
-              <button type="button" data-target='[data-fold-key="data-clear-and-forget"]'><i class="ph ph-eraser pop-tab-glyph ph-lead" aria-hidden="true"></i>Clear</button>
-              <button type="button" data-target='[data-fold-key="data-recent-changes"]'><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Recent</button>
+              <button type="button" data-target='[data-fold-key="data-erase-everything"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Delete everything</button>
+              <button type="button" data-target='[data-fold-key="data-app-cache"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>App cache</button>
+              <button type="button" data-target='[data-fold-key="data-clear-and-forget"]'><i class="ph ph-eraser pop-tab-glyph ph-lead" aria-hidden="true"></i>Clear and forget</button>
+              <button type="button" data-target='[data-fold-key="data-recent-changes"]'><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Recent changes</button>
             </nav>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
@@ -4041,11 +4245,11 @@
                 </p>
               </div>
               <div class="row">
-                <button id="export-json" class="ghost small" title="Notes only: documents, boards, reminders, bookmarks and chats are not in it">Export JSON</button>
-                <button id="export-csv" class="ghost small" title="Notes only: documents, boards, reminders, bookmarks and chats are not in it">Export CSV</button>
-                <button id="export-md" class="ghost small" title="Notes only, as a zip of .md files you can drop into Obsidian">Export Markdown</button>
-                <button id="export-folder" class="ghost small" title="Every note as markdown with its attachments, plus documents and boards, which Import reads back whole">Export notebook folder</button>
-                <button id="export-backup-zip" class="small" title="A portable zip of your database, media and attached files">Export full backup</button>
+                <button id="export-json" class="ghost small" title="Notes only" aria-description="Notes only: documents, boards, reminders, goals, lists, bookmarks and chats are not in it">Export JSON</button>
+                <button id="export-csv" class="ghost small" title="Notes only" aria-description="Notes only: documents, boards, reminders, goals, lists, bookmarks and chats are not in it">Export CSV</button>
+                <button id="export-md" class="ghost small" title="Notes only, as .md files" aria-description="Notes only, as a zip of .md files you can drop into Obsidian">Export Markdown</button>
+                <button id="export-folder" class="ghost small" title="Notes, files, documents, boards" aria-description="Every note as markdown with its attachments, plus documents and boards, which Import reads back whole">Export notebook folder</button>
+                <button id="export-backup-zip" class="small" title="Database, media and files as a zip" aria-description="A portable zip of your database, media and attached files">Export full backup</button>
               </div>
               <div class="row settings-row-spaced">
                 <label for="export-backup-password" class="muted">Seal the full backup with a password</label>
@@ -4368,19 +4572,24 @@
                 <h3 class="inline-h3">Import from another app</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Bring in your notes from Notion, Obsidian, Evernote or Apple Notes.</p>
+              <p class="muted">Bring in your notes from Notion, Obsidian, Evernote or Apple Notes, or your highlights from Readwise or Kindle.</p>
               <div class="help-body hidden" id="import-app-help" role="dialog" aria-label="About importing from another app">
                 <p>
                   Notion: Export, Markdown &amp; CSV, then choose the zip. Obsidian:
                   choose the vault folder. Evernote: export a
                   notebook as .enex and choose it. Apple Notes has no export of
                   its own: choose the folder or zip an exporter app wrote, one
-                  HTML, Markdown or text file per note.
+                  HTML, Markdown or text file per note. Readwise: choose the CSV
+                  from its export. Kindle: choose My Clippings.txt. Each
+                  highlight becomes a note, and a second import adds only the
+                  new ones and leaves any you edited.
                 </p>
                 <p>
                   Folders and notebooks become categories, tags and dates come
                   along where the app wrote them, and links between Notion pages
-                  become wiki links. Each note remembers where it came from, so a
+                  become wiki links. Files a note carries (an Evernote attachment,
+                  an image a Notion or Obsidian note shows) come along as its
+                  attachments. Each note remembers where it came from, so a
                   second import of the same export only adds what is new, and
                   Atlas treats imported text as someone else's words.
                 </p>
@@ -4404,6 +4613,12 @@
                 <input id="import-apple-file" type="file" webkitdirectory directory multiple class="hidden"
                   aria-label="Choose an Apple Notes export folder" title="Choose an Apple Notes export folder">
                 <button id="import-apple" class="ghost small" type="button"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> From Apple Notes</button>
+                <input id="import-readwise-file" type="file" accept=".csv" class="hidden"
+                  aria-label="Choose a Readwise CSV export" title="Choose a Readwise CSV export">
+                <button id="import-readwise" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Readwise</button>
+                <input id="import-kindle-file" type="file" accept=".txt" class="hidden"
+                  aria-label="Choose Kindle My Clippings.txt" title="Choose Kindle My Clippings.txt">
+                <button id="import-kindle" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Kindle</button>
                 <input id="import-memorymap-file" type="file" accept=".zip" class="hidden"
                   aria-label="Choose a notebook folder export" title="Choose a notebook folder export">
                 <button id="import-memorymap" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From a Tessellate folder</button>
@@ -4530,7 +4745,8 @@
                 <p>
                   Each row says when it was taken, marks the newest Latest,
                   and says what made it (the daily backup, Back up now, or a
-                  safety copy before an update or a restore), its size, and
+                  safety copy before an update, a restore or a skill that can write,
+                  kept a day), its size, and
                   whether it was checked: opened and read back after the copy.
                   Backups from before this say only their size.
                 </p>
@@ -4540,6 +4756,53 @@
                   says so when the app opens and here: restore the newest
                   backup below.
                 </p>
+              </div>
+            </details>
+            </div>
+
+            <!-- L-general-991 (the owner, 2026-12-20): delete everything, behind the password and a typed word.
+                 The server takes a copy first whatever this screen did (`POST /notebook/erase`). -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="erase-help" aria-controls="erase-help" aria-expanded="false"
+                  title="About deleting everything" aria-label="About deleting everything">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" id="erase-box" data-fold-key="data-erase-everything" data-this-computer>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Delete everything</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted">Empties the notebook: every note, document, board, reminder, file and chat, in every space.</p>
+              <div class="help-body hidden" id="erase-help" role="dialog" aria-label="About deleting everything">
+                <p>
+                  This removes everything you wrote or saved, the bin included,
+                  and the spaces you made. It keeps your password, your
+                  settings and your backups. A copy of the notebook is saved
+                  first and named when it is done; it is in the backups list
+                  as "Before deleting everything", and restoring it brings
+                  your notes back but not attached files, recordings or
+                  images; use Export for a copy with those. The toast after
+                  it has an Undo that does the same restore. A later daily backup of the empty notebook
+                  can push old copies out of the list, so take a full backup
+                  from Export if you want one that stays.
+                </p>
+              </div>
+              <div class="row">
+                <button id="erase-backup" class="ghost small" type="button">Back up now</button>
+                <span id="erase-backup-status" class="status" role="status"></span>
+              </div>
+              <div class="row">
+                <label for="erase-word" class="muted">Type DELETE</label>
+                <input id="erase-word" type="text" class="small-select" autocomplete="off" spellcheck="false" maxlength="40">
+              </div>
+              <div class="row">
+                <label for="erase-password" class="muted">Your password</label>
+                <input id="erase-password" type="password" autocomplete="current-password" maxlength="1024">
+              </div>
+              <div class="row">
+                <button id="erase-submit" class="ghost small danger" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete everything</button>
+                <span id="erase-status" class="status" role="alert"></span>
               </div>
             </details>
             </div>
@@ -4682,14 +4945,16 @@
                 </button></div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="account-tabs" aria-label="Account sections">
-              <button type="button" data-target='[data-fold-key="account-this-notebook"]'><i class="ph ph-notebook pop-tab-glyph ph-lead" aria-hidden="true"></i>Notebook</button>
+              <button type="button" data-target='[data-fold-key="account-this-notebook"]'><i class="ph ph-notebook pop-tab-glyph ph-lead" aria-hidden="true"></i>This notebook</button>
               <button type="button" data-target='[data-fold-key="account-signing-in"]'><i class="ph ph-sign-in pop-tab-glyph ph-lead" aria-hidden="true"></i>Signing in</button>
-              <button type="button" data-target='[data-fold-key="account-other-devices"]'><i class="ph ph-devices pop-tab-glyph ph-lead" aria-hidden="true"></i>Devices</button>
-              <button type="button" data-target='[data-fold-key="account-change-your-password"]'><i class="ph ph-password pop-tab-glyph ph-lead" aria-hidden="true"></i>Password</button>
-              <button type="button" data-target='[data-fold-key="account-pin-for-this-computer"]'><i class="ph ph-numpad pop-tab-glyph ph-lead" aria-hidden="true"></i>PIN</button>
-              <button type="button" data-target='[data-fold-key="account-re-encrypt-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Encryption</button>
+              <button type="button" data-target='[data-fold-key="account-other-devices"]'><i class="ph ph-devices pop-tab-glyph ph-lead" aria-hidden="true"></i>Other devices</button>
+              <button type="button" data-target='[data-fold-key="account-address-names"]'><i class="ph ph-identification-card pop-tab-glyph ph-lead" aria-hidden="true"></i>Address names</button>
+              <button type="button" data-target='[data-fold-key="account-change-your-password"]'><i class="ph ph-password pop-tab-glyph ph-lead" aria-hidden="true"></i>Change your password</button>
+              <button type="button" data-target='[data-fold-key="account-pin-for-this-computer"]'><i class="ph ph-numpad pop-tab-glyph ph-lead" aria-hidden="true"></i>PIN for this computer</button>
+              <button type="button" data-target='[data-fold-key="account-re-encrypt-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Re-encrypt private notes</button>
               <button type="button" data-target='[data-fold-key="account-sessions"]'><i class="ph ph-clock pop-tab-glyph ph-lead" aria-hidden="true"></i>Sessions</button>
-              <button type="button" data-target='[data-fold-key="account-recovery-key"]'><i class="ph ph-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Recovery</button>
+              <button type="button" data-target='[data-fold-key="account-recovery-key"]'><i class="ph ph-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Recovery key</button>
+              <button type="button" data-target='[data-fold-key="account-if-you-forget-your-password"]'><i class="ph ph-lifebuoy pop-tab-glyph ph-lead" aria-hidden="true"></i>If you forget your password</button>
             </nav>
             <p class="muted">Tessellate is a single-user app: one notebook, one password.</p>
             <div class="help-body hidden" id="account-help" role="dialog" aria-label="About accounts">
@@ -4979,9 +5244,11 @@
                   on this computer, with no DNS or hosts file. Browsers
                   answer every <code>.localhost</code> name themselves, and
                   the app accepts only the one you set, and only from this
-                  computer. It is a new address, so you sign in once and
-                  per-browser settings start fresh. The window and tray use
-                  it from the next launch.
+                  computer. With none set it opens at
+                  <code>tessellate.localhost</code>, or at 127.0.0.1 where
+                  that name does not work. A new name is a new address, so
+                  you sign in once and per-browser settings start fresh. The
+                  window and tray use it from the next launch.
                 </p>
                 <p>
                   A domain is for a reverse proxy (Caddy, nginx, Traefik)
@@ -5172,6 +5439,14 @@
                 </span>
               </label>
 
+              <!-- L-documents-264, 265: kept on this device (`screensaver`), wired in settings-rows.js; screensaver.js. -->
+              <label class="stacked-label" for="screensaver-kind">Screensaver after the lock screen</label>
+              <select id="screensaver-kind" class="account-idle-ttl-select">
+                <option value="home">Companion home</option>
+                <option value="still">Companion at rest</option>
+                <option value="off">Off</option>
+              </select>
+
               <!-- INBOX 1695 (Q30): off by default; sealed before the first save. -->
               <label class="setting-check" id="new-notes-private-row" data-synonyms="private notes start locked seal encrypt default new">
                 <input type="checkbox" id="pref-new-notes-private">
@@ -5284,11 +5559,12 @@
                 </button></div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="privacy-tabs" aria-label="Privacy sections">
-              <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Model</button>
-              <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Access</button>
-              <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>Reach out</button>
+              <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Your model</button>
+              <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Who can open this app</button>
+              <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>What can reach out</button>
             </nav>
             <p class="muted">Every connection this app made, recorded as it happened.</p>
+            <p class="muted" id="privacy-your-data">Notes stay on this computer. Copy them with <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button>, or remove them in <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button>.</p>
             <div class="help-body hidden" id="privacy-help" role="dialog" aria-label="How this is recorded">
               <p id="privacy-covers">
                 The interpreter itself reports every connection and every name
@@ -5403,7 +5679,7 @@
               </div>
               <div class="dock-actions">
                 <button type="button" id="logs-refresh" class="icon-only ghost small"
-                  title="Read the log again now, for when Follow is off" aria-label="Refresh the log"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
+                  title="Read the log again now" aria-description="Read the log again now, for when Follow is off" aria-label="Refresh the log"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
                 <div class="help-body hidden" id="logs-help" role="dialog" aria-label="About the log">
                   <p>The app's own log, updating live. Filter the records by text, switch between a list and a terminal view, and use the three dots to narrow by which log and how serious. Records a filter hides are not deleted: Show them clears the filters, and scrolling up draws older ones. The circular arrow reads the log again now. Support bundle saves a zip of the log, your settings and the app's status, for a bug report. To send us what is slow or broken, open the three dots and press Copy diagnostics: one plain-text report (lag, errors, slow routes, how big your notebook is, no note text) to paste into a message, or Save diagnostics as file.</p>
                 </div>
@@ -5459,9 +5735,9 @@
                          screenshot). The bundle button is the primary; the mail
                          door is one row below it here. -->
                     <button id="logs-email-bundle" class="doc-dock-menu-item" type="button"
-                      title="Save the bundle, then open your mail app with the report addressed to the developer"><i class="ph ph-envelope-simple ph-lead" aria-hidden="true"></i> Email the support bundle</button>
+                      title="Save the bundle, then email it" aria-description="Save the bundle, then open your mail app with the report addressed to the developer"><i class="ph ph-envelope-simple ph-lead" aria-hidden="true"></i> Email the support bundle</button>
                     <button id="logs-diag-copy" class="doc-dock-menu-item" type="button"
-                      title="One plain-text report of lag, errors and slow routes, with no note text, to paste into a message"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i> Copy diagnostics</button>
+                      title="Copy a plain-text report" aria-description="One plain-text report of lag, errors and slow routes, with no note text, to paste into a message"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i> Copy diagnostics</button>
                     <button id="logs-diag-save" class="doc-dock-menu-item" type="button"
                       title="The same report as a text file"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i> Save diagnostics as file</button>
                     <label class="dock-menu-check checkbox-label"
@@ -5473,7 +5749,7 @@
                   </div>
                 </details>
                 <button id="logs-bundle" class="small" type="button"
-                  title="Save a zip with the log, your settings and app status, for a bug report"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Support bundle</button>
+                  title="Save a zip for a bug report" aria-description="Save a zip with the log, your settings and app status, for a bug report"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Support bundle</button>
               </div>
             </div>
             <!-- Terminal view: the same records the List view shows, formatted
@@ -5509,7 +5785,7 @@
           <template data-surface="settings-help">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="help-tabs" aria-label="Help sections">
-              <button type="button" data-target='[data-fold-key="help-welcome-and-tours"]'><i class="ph ph-path pop-tab-glyph ph-lead" aria-hidden="true"></i>Tours</button>
+              <button type="button" data-target='[data-fold-key="help-welcome-and-tours"]'><i class="ph ph-path pop-tab-glyph ph-lead" aria-hidden="true"></i>Welcome and tours</button>
               <button type="button" data-target='[data-fold-key="help-credits"]'><i class="ph ph-heart pop-tab-glyph ph-lead" aria-hidden="true"></i>Credits</button>
             </nav>
             <!-- Redesigned (the owner, with a screenshot of this head: "areas
@@ -5615,12 +5891,12 @@
           <template data-surface="settings-about">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="about-tabs" aria-label="About sections">
-              <button type="button" data-target='[data-fold-key="about-running-copies"]'><i class="ph ph-copy pop-tab-glyph ph-lead" aria-hidden="true"></i>Copies</button>
+              <button type="button" data-target='[data-fold-key="about-running-copies"]'><i class="ph ph-copy pop-tab-glyph ph-lead" aria-hidden="true"></i>Running copies</button>
               <button type="button" data-target='[data-fold-key="about-health"]'><i class="ph ph-heartbeat pop-tab-glyph ph-lead" aria-hidden="true"></i>Health</button>
               <button type="button" data-target='[data-fold-key="about-maintenance"]'><i class="ph ph-wrench pop-tab-glyph ph-lead" aria-hidden="true"></i>Maintenance</button>
               <button type="button" data-target='[data-fold-key="about-updates"]'><i class="ph ph-arrow-circle-up pop-tab-glyph ph-lead" aria-hidden="true"></i>Updates</button>
-              <button type="button" data-target='[data-fold-key="about-get-oriented"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Orient</button>
-              <button type="button" data-target='[data-fold-key="about-keyboard-shortcuts"]'><i class="ph ph-keyboard pop-tab-glyph ph-lead" aria-hidden="true"></i>Keys</button>
+              <button type="button" data-target='[data-fold-key="about-get-oriented"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Get oriented</button>
+              <button type="button" data-target='[data-fold-key="about-keyboard-shortcuts"]'><i class="ph ph-keyboard pop-tab-glyph ph-lead" aria-hidden="true"></i>Keyboard shortcuts</button>
             </nav>
             <!-- Redesigned into the same boxed `.settings-group` shape every
                  other section here uses (Preferences, Appearance, Data): 

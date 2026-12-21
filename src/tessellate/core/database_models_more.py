@@ -131,6 +131,25 @@ class DocumentAiEdit(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
+class DocumentAskTurn(Base):
+    """One question put to the AI panel's Ask mode, with its answer (L-documents-300).
+
+    A thread per document, kept so the panel reopens on what was said. Not a
+    `DocumentAiEdit`: an answer changes nothing in the text, so there is no
+    before and after to revert, only the exchange. Not an `AskTurn` either:
+    that box answers from the whole notebook, this one from one document.
+    Bounded per document by the repository, as the edit log is.
+    """
+
+    __tablename__ = "document_ask_turns"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id"), index=True)
+    question: Mapped[str] = mapped_column(SealedText(), default="")
+    answer: Mapped[str] = mapped_column(SealedText(), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
+
+
 class PageRead(Base):
     """One page of one document, as read by one of the OCR workspace's readers.
 
@@ -558,11 +577,12 @@ class MediaUpload(Base, WorkspaceMixin, PermanentIds):
     #: `list_media` backfills any NULL it finds once, from a real `stat()`,
     #: and never stats again after that.
     size_bytes: Mapped[int | None] = mapped_column(Integer, default=None)
-    #: True once a private note has embedded this file (SEC-A2). A locked
-    #: note's text is ciphertext, so nothing else says which files are its
-    #: pictures; the flag is what lets a locked session refuse the file and
-    #: its readings. Only ever set, never cleared: a stale True costs a
-    #: readable-note-less file staying sealed until unlock, never a leak.
+    #: True while a private note embeds this file (SEC-A2). A locked note's
+    #: text is ciphertext, so nothing else says which files are its pictures;
+    #: the flag lets a locked session refuse the file and its readings, and
+    #: seals its bytes and text (L-general-784, `entry/private_files.py`).
+    #: Cleared only with the key, once no private note embeds it: a stale
+    #: True costs a picture staying sealed, never a leak.
     in_private_note: Mapped[bool] = mapped_column(Boolean, default=False)
     #: A picture placed on a board or map stays there (owner-1026b K18): no
     #: Library row, no search hit, no caption or reading job, until the person
@@ -618,8 +638,9 @@ class JobRunLog(Base):
 
     run_id: Mapped[str] = mapped_column(String(40), primary_key=True)
     kind: Mapped[str] = mapped_column(String(40), default="")
-    title: Mapped[str] = mapped_column(String(400), default="")
-    label: Mapped[str] = mapped_column(String(400), default="")
+    #: A chat run's quote the question: sealed with a vault (L-general-960, `jobrun_log.persist`).
+    title: Mapped[str] = mapped_column(SealedTitle(400, locked="A private question"), default="")
+    label: Mapped[str] = mapped_column(SealedTitle(400, locked="A private question"), default="")
     origin: Mapped[str] = mapped_column(String(20), default="")
     why: Mapped[str] = mapped_column(String(400), default="")
     outcome: Mapped[str] = mapped_column(String(12), default="completed")
@@ -705,6 +726,9 @@ class UserPreference(Base):
     #: Who proposed it (L-chat-355): "" for Atlas in a chat, "mcp:<client>" for an outside program,
     #: "outside" for a turn that had read outside text. Settings, Memory names it beside the question.
     source: Mapped[str] = mapped_column(String(60), default="")
+    #: Which tier it sits in (L-chat-845): "core" rides every turn's persona (budgeted), "recall" is searched per turn
+    #: and rides only when it bears on the question, "archive" is kept and never sent. Existing rows are core.
+    tier: Mapped[str] = mapped_column(String(8), nullable=False, default="core", server_default="core")
 
 
 class AuditLog(Base):
@@ -726,7 +750,8 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(50))  # created/edited/deleted/...
     entity_type: Mapped[str] = mapped_column(String(50))  # entry/category/...
     entity_id: Mapped[int | None] = mapped_column(Integer, default=None)
-    detail: Mapped[str | None] = mapped_column(Text, default=None)
+    #: Sealed only when `events.record` marks it (a typed question, L-general-637); locked reads as the placeholder.
+    detail: Mapped[str | None] = mapped_column(SealedText(locked="question hidden"), default=None)
     #: Who did it: `user`, `ai:<tool or skill>`, or `system:<job>`. Free text
     #: rather than an enum because the tail of it (which tool, which job) is
     #: the half a reader actually wants, and an enum would have to be widened

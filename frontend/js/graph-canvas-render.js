@@ -173,6 +173,11 @@ function gcKeepStraight(s, nodes) {
   s.straightAll = nodes.some((node) => node._straight);
 }
 
+  //: The width the cells are laid out in: Tessellation and Treemap leave the minimap's corner free (L-graph-1501).
+  function gcCellsWidth(s, width, height) {
+    return s.layoutKind === "treemap" || s.layoutKind === "tessellation" ? GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)) : width;
+  }
+
   async function renderGraphCanvas(s = gcTab) {
     const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render
     renderGraphCanvas.visit = false;
@@ -254,7 +259,7 @@ function gcKeepStraight(s, nodes) {
     //: rectangle in a corner.
     graphMinimapShown(data.nodes.length > 0);
 
-    const colour = graphCategoryScale(data.categories);
+    const colour = categoryDotColour;
     const clusterColour = d3.scaleOrdinal(graphCalmScheme());
     const colourMode = graphColourMode();
     graphStructure = colourMode === "cluster" || colourMode === "topic"
@@ -328,15 +333,15 @@ function gcKeepStraight(s, nodes) {
       return;
     }
 
-    const width = s.dims.w;
-    const height = s.dims.h;
+    const [width, height] = [s.dims.w, s.dims.h];
     s.layoutKind = graphLayout();
+    const cells = gcCellsWidth(s, width, height);
     s.tree =
       s.layoutKind === "force"
         ? null
-        : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, width, height, gcTess.info(visibleEdges), gcWorkerParams(s));
-    //: The Map of meaning draws its links faintly, with each note's nearest by meaning under them.
-    if (s.tree?.map) s.tree.links = graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
+        : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, cells, height, gcTess.info(visibleEdges), gcWorkerParams(s));
+    //: The Map of meaning draws its links faintly, nearest by meaning under them; Matrix, Timeline and Subway (`useLinks`) the notebook's own, in their own shape.
+    if (s.tree?.map || s.tree?.useLinks) s.tree.links = s.tree.useLinks ? visibleEdges.map((e) => ({ ...e })) : graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
 
     // A note already on screen keeps the spot it had settled into, so a legend
     // toggle or a slider change does not replay the whole "explode outward"
@@ -402,7 +407,7 @@ function gcKeepStraight(s, nodes) {
     await gcYield();
     if (sequence !== s.renderSeq) return;
     //: Built aside and handed to `s` with the nodes below, so a hover between the tasks reads one map.
-    const { byId, adj } = gcIndex(nodes, edges);
+    const { byId, adj } = gcIndex(nodes, edges, s.tree?.tess?.near);
     //: **A dot's size counts the notebook's links, not the lines drawn**
     //: (INBOX 1300 C37, the owner on the treemap: "the nodes are all the same
     //: size, should they be different??"). A treemap draws no lines, so every
@@ -528,7 +533,9 @@ function gcKeepStraight(s, nodes) {
   }
 
   //: Which note is linked to which, and the lines' ends resolved to the node objects once, here, rather than on every frame.
-  function gcIndex(nodes, edges) {
+  //: `near`: the Tessellation view draws no lines, so its neighbours are the notebook's links (`gcTess.info`):
+  //: a hovered cell lights the cells it links to, and the arrow keys walk them (L-graph-131).
+  function gcIndex(nodes, edges, near = null) {
     const byId = new Map(nodes.map((n) => [n.id, n]));
     const adj = new Map(nodes.map((n) => [n.id, new Set()]));
     for (const edge of edges) {
@@ -540,6 +547,7 @@ function gcKeepStraight(s, nodes) {
       edge.target = byId.get(to) || edge.target;
       edge._path2d = null;
     }
+    for (const [id, set] of near || []) if (adj.has(id)) for (const other of set) if (adj.has(other)) adj.get(id).add(other);
     return { byId, adj };
   }
 

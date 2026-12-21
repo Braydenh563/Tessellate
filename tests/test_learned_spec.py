@@ -243,7 +243,7 @@ def test_forget_everything_leaves_notes_and_revisions_byte_identical(ai_client, 
     assert (_table_hash(session, "entries"), _table_hash(session, "entry_revisions")) == before
 
 
-def test_a_private_notes_facts_are_never_listed(ai_client, fake_ollama, session, monkeypatch):
+def test_a_private_notes_facts_are_never_listed(ai_client, fake_ollama, session, monkeypatch, unlocked_vault):
     from tessellate.core.database import Entry
     from tessellate.entry import manager_private
 

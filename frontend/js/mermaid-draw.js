@@ -544,7 +544,7 @@
     figure.mermaidUrl = url;
     figure.mermaidKey = result.key;
     //: The builder's overlay (diagram-overlay.js) lives in the figure and outlasts a new picture.
-    figure.replaceChildren(img, ...figure.querySelectorAll(":scope > .dgm-overlay"));
+    figure.replaceChildren(img, ...[window.mermaidSaid(img, svg)].filter(Boolean), ...figure.querySelectorAll(":scope > .dgm-overlay"));
     figure.classList.remove("md-mermaid-pending");
     figure.removeAttribute("aria-busy");
     //: The builder's own picture selects blocks; only a document's picture follows a block's link.
@@ -655,14 +655,14 @@
   //: A rendered fence (`.code-block` with `code[data-lang="mermaid"]`) becomes
   //: its figure; one the parser refuses stays the code block with the reason
   //: under it.
-  function mermaidDrawBlock(block) {
-    if (!block || block.dataset.mermaidState) return null;
+  function mermaidDrawBlock(block, held = null) {
+    //: `held` is the placeholder figure of a block `mermaid-lazy-draw.js` kept back (state "held"); only it passes one.
+    if (!block || (block.dataset.mermaidState && !held)) return null;
     const code = block.querySelector('code[data-lang="mermaid"]');
     if (!code) return null;
     block.dataset.mermaidState = "pending";
-    const figure = document.createElement("figure");
-    if (block.dataset.srcLine) figure.dataset.srcLine = block.dataset.srcLine;
-    block.before(figure);
+    const figure = held || document.createElement("figure");
+    if (!held) { if (block.dataset.srcLine) figure.dataset.srcLine = block.dataset.srcLine; block.before(figure); }
     return mermaidFill(figure, code.textContent, (result) => {
       if (result.svg) {
         block.remove();

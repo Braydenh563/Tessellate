@@ -214,6 +214,11 @@
   box-shadow: var(--shadow-md);
 }
 
+/* Where the bubble goes when above the face would cover text (nameMarkSayPlace): below, or left or right of it. */
+.nm-say[data-side="below"] { bottom: auto; top: 100%; translate: -50% var(--space-2); }
+.nm-say[data-side="left"] { bottom: auto; top: 50%; left: auto; right: 100%; translate: calc(-1 * var(--space-2)) -50%; }
+.nm-say[data-side="right"] { bottom: auto; top: 50%; left: 100%; translate: var(--space-2) -50%; }
+
 /* The acts a remark offers (companion-remark.js): their own row under the text, a token gap above, so the
    text lines keep one height and the button never runs on from the full stop. The bubble ignores the
    pointer; its acts do not. */
@@ -718,7 +723,35 @@
     &.nmb-act-bell .nmp-bell { animation: nmb-ring 0.18s ease-in-out 12 alternate; }
 
     &.nmb-act-lantern .nmp-lantern-glow { animation: nmb-glow 1.2s ease-in-out infinite alternate; }
+
+    &.nmb-act-tea .nmb-arm-r { animation: nmb-sip 7s ease-in-out infinite; }
+
+    &.nmb-act-knit .nmb-arm-r { animation: nmb-purl-r 1.2s ease-in-out infinite alternate; }
+
+    &.nmb-act-knit .nmb-arm-l { animation: nmb-purl-l 1.2s ease-in-out -0.6s infinite alternate; }
+
+    &.nmb-act-stars .nmp-skyline { animation: nmb-twinkle 3.2s ease-in-out infinite; }
   }
+}
+
+@keyframes nmb-sip {
+  0%, 55%, 100% { transform: rotate(-112deg); }
+  70%, 85% { transform: rotate(-124deg); }
+}
+
+@keyframes nmb-purl-r {
+  from { transform: rotate(60deg); }
+  to { transform: rotate(54deg); }
+}
+
+@keyframes nmb-purl-l {
+  from { transform: rotate(-60deg); }
+  to { transform: rotate(-54deg); }
+}
+
+@keyframes nmb-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 @keyframes nmb-stir {
@@ -1018,6 +1051,8 @@
 
 /* The Zs and the hearts rise on their own two roots, about where they sit. */
 .nm-atlas.atl-layer-fx-1 { transform-origin: 51px 20px; will-change: transform; }
+/* The confused mark sits at the head's upper left; its root wobbles about it. */
+.nm-atlas.atl-layer-fx-1[data-atlas-mood="confused"] { transform-origin: 10px 10px; }
 
 .nm-atlas.atl-layer-fx-2 { transform-origin: 40px 14px; will-change: transform; }
 
@@ -1025,7 +1060,7 @@
 
 .nm-atlas.atl-layer-tail { transform-origin: 34px 60px; will-change: transform; }
 
-.nm-atlas.atl-layer-lids { transform-origin: 31px 37px; opacity: 0; will-change: opacity; transform: translate(calc(var(--atl-lean-dir) * 0.9px), var(--atl-head-y)) rotate(calc(var(--atl-tilt) + var(--atl-lean-dir) * 4deg)) scale(calc(var(--atl-tune-head) * var(--atl-head-k))); scale: var(--atl-open); transition: rotate var(--motion-slow) var(--ease-out); }
+.nm-atlas.atl-layer-lids { transform-origin: 31px 37px; opacity: 0; will-change: opacity; scale: var(--atl-open); }
 
 /* A blink (atlas.js, `atlasBlink`): each frame of the lid shown from when
    the lid reaches it on the way down until it passes it on the way up,
@@ -1043,7 +1078,7 @@
    boxes at the figure's top left, so its turn is the compositor's. The
    frame's transform (the ring's centre, tilt and flattening) is set
    inline; each ring has its own slow period, the outer ones slower. */
-.atl-orbits, .atl-orbit, .atl-orbit-arm { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.atl-orbits, .atl-orbit, .atl-orbit-arm, .atl-orbit-slot { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 
 /* A calm-down mood dims the rings (`--atl-halo-o`); the planets with them. */
 .atl-figure-box:is([data-atlas-mood="sleepy"], [data-atlas-mood="sad"]) > .atl-orbits { opacity: 0.6; }
@@ -1472,6 +1507,12 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     translate: calc(var(--nm-lx) * 2.1px) calc(var(--nm-ly) * 1.6px);
     transition: translate var(--motion-fast) var(--ease-out);
   }
+  /* L-general-731: an Atlas head outside the companion (chat, pickers, profile) tilts toward the pointer too; its parts have no
+     `.nm-body`, so the whole mark turns. The companion keeps its own attention (`--nm-lx` is never set there). */
+  :root[data-avatar-follow="on"]:not([data-motion="reduced"]) .name-mark.nm-atlas:not(#nm-buddy .name-mark) {
+    rotate: calc(var(--nm-lx) * 6deg);
+    transition: rotate var(--motion-base) var(--ease-out);
+  }
   :root[data-avatar-follow="on"]:not([data-motion="reduced"]) .name-mark .nm-body {
     rotate: calc(var(--nm-lx) * 10deg);
   translate: calc(var(--nm-lx) * 0.8px) calc(var(--nm-ly) * 0.5px);
@@ -1705,7 +1746,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy#nm-buddy[data-nmb-hush] :is(.nm-buddy-face, .nmb-size-grip, .nm-say),
 #nm-buddy#nm-buddy[data-nmb-hush] .nm-buddy-face::after { pointer-events: none; }
 
-#nm-buddy .nm-buddy-face:active { cursor: grabbing; }
+/* The grabbing cursor while pressed is set from script (`avatars-build.js`, the face's pointerdown), not by `:active`: the face is
+   a button over the whole rig and `cursor` is inherited, so the `:active` flip at the start of a pointerup left a restyle of
+   708 elements (56 to 91 ms at 4x) for the release's first read to pay (L-chat-992). */
 
 /* **Its focus is a glow and a ring round the figure, not a box** (the owner, 2026-10-11: a blue
    rounded rectangle round the sleeping companion). None from a click; from the keyboard an accent
@@ -2340,9 +2383,30 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-act-carry .nmp-note,
 #nm-buddy.nmb-act-bell .nmp-bell,
 #nm-buddy.nmb-act-lantern .nmp-lantern,
-#nm-buddy.nmb-offline .nmp-cable {
+#nm-buddy.nmb-offline .nmp-cable,
+#nm-buddy.nmb-act-tea .nmp-mug,
+#nm-buddy.nmb-act-knit .nmp-knitting,
+#nm-buddy.nmb-act-stars .nmp-skyline {
   opacity: 1;
 }
+
+/* The presence spells on the plain figures (L-chat-915): the mug is sipped from, the hands meet over the needles, an arm
+   goes up to the sky and the head tilts back. Atlas keeps its own (`.atl-figure` rules out-rank these). */
+#nm-buddy.nmb-act-tea .nmb-arm-r { transform: rotate(-112deg); }
+
+#nm-buddy.nmb-act-tea .nmb-arm-l { transform: rotate(10deg); }
+
+#nm-buddy.nmb-act-knit .nmb-arm-r { transform: rotate(60deg); }
+
+#nm-buddy.nmb-act-knit .nmb-arm-l { transform: rotate(-60deg); }
+
+#nm-buddy.nmb-act-stars .nmb-arm-r { transform: rotate(-140deg); }
+
+#nm-buddy.nmb-act-stars .nmb-arm-l { transform: rotate(8deg); }
+
+#nm-buddy.nmb-act-stars .nm-buddy-head { transform-origin: 50% 100%; rotate: -5deg; }
+
+#nm-buddy.nmb-act-knit .nm-buddy-head { transform-origin: 50% 100%; rotate: 4deg; translate: 0 1px; }
 
 /* Holding up a bell or a lantern: the right arm raised. */
 #nm-buddy:is(.nmb-act-bell, .nmb-act-lantern) .nmb-arm-r { transform: rotate(-125deg); }
@@ -2355,6 +2419,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-reading .name-mark .nm-eyes { translate: 0 1.4px; }
 
 #nm-buddy .nmp-bell { transform-box: fill-box; transform-origin: 50% 0; }
+
 
 #nm-buddy.nmb-music .nm-buddy-head { transform-origin: 50% 100%; }
 
@@ -2511,6 +2576,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 }
 
 /* A prop's own motion holds still (INBOX 623): the bell's ring too. */
+/* The sky of the stars and the arms of tea and knitting hold their pose too, not a slowed loop. */
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy .nmp-skyline,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy:is(.nmb-act-tea, .nmb-act-knit) :is(.nmb-arm-l, .nmb-arm-r),
 :where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy .nmp-bell { animation: none !important; }
 
 /* Its hands over its face, so drawn over its head (the figure keeps its
@@ -2672,7 +2740,6 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .atl-lw-wisps { transform-origin: 31px 60px; will-change: rotate; }
 
-.nm-atlas.atl-layer-lids .atl-head { transform: none; }
 
 /* The blink's lids (atlas.js, `atlasLids`, INBOX 540): skin swept down
    over each eye, its lower edge the eye's own lower curve with a fine lash
@@ -2686,12 +2753,14 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow),
 #nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow) * { transition: none; }
 
-/* **The lids glide with the head** (owner 2026-12-07, "some blinks look off centred to the right"): the head's
-   `transform` eases over three slow steps in the companion (the rule at `.atl-head` below), the lids' root
-   snapped to each new lean, so a lean that changed during a blink left the lids 3px (40% of an eye) off
-   the eyes until the head caught up. The root eases its `transform` with the head's own timing; the
-   `rotate` ease stays. tests/test_atlas_lids_follow.py. */
-#nm-buddy .nm-atlas.atl-layer-lids { transition: rotate var(--motion-slow) var(--ease-out), transform calc(var(--motion-slow) * 3) var(--ease-in-out); }
+/* **The lids wear the head's transform inside the body's pose, as the head does** (owner 2026-12-07 and again 2026-12-21,
+   "some of the blinks are still off and to the right"): the head layer is pose, then `.atl-head`; the lids' layer had the
+   head's transform on its root, outside the pose, so a pose that turns or leans the body (every act that is not a stand:
+   the matrices do not commute) left the blink's lids 2 to 6 px off the eyes (an eye is 7 px wide), while at rest, the
+   only place the first fix measured, the pose is the identity and the two agree. The transform is now on the lids' own
+   `.atl-head`, in the same place in the chain, and eases on the head's own timing (`rotate` as the root's did). A lean
+   that changes during a blink still carries the lids with the head. tests/test_atlas_lids_follow.py. */
+#nm-buddy .nm-atlas.atl-layer-lids .atl-head { transition: rotate var(--motion-slow) var(--ease-out), transform calc(var(--motion-slow) * 3) var(--ease-in-out); }
 
 .nm-atlas.atl-layer-lids:not(.atl-layer-lidf).atl-blinking { animation: atl-blink-f3 320ms linear; }
 
@@ -2709,7 +2778,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 @keyframes atl-blink-slow-f3 { 0%, 20.56%, 69.72%, 100% { opacity: 0; } 21.41%, 68.87% { opacity: 1; } }
 
-#nm-buddy.nmb-think .atl-layer-lids { rotate: 8deg; }
+#nm-buddy.nmb-think .atl-layer-lids .atl-head { rotate: 8deg; }
 
 /* An act that moves the head (a look, a yawn, the music bob) would leave
    a blink a few px off it; the lids sit the act out. */
@@ -2781,11 +2850,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    it. */
 #nm-buddy .nm-atlas .nm-eyes { translate: none !important; }
 
-#nm-buddy:is(.nmb-attend, .nmb-watch) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }
+#nm-buddy:is(.nmb-attend, .nmb-watch, .nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }
 
 #nm-buddy.nmb-act-look .nm-atlas .atl-iris { translate: none; }
 
-.atl-orbit, .atl-orbit-arm { transform-origin: 0 0; }
+.atl-orbit, .atl-orbit-arm, .atl-orbit-slot { transform-origin: 0 0; }
 
 .atl-orbit {
   --atl-orbit-t: 38s;
@@ -2857,6 +2926,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   transform-box: fill-box;
   transform-origin: center;
 }
+/* L-world-class-1039: asleep the figure droops (atl-doze), so its drawn middle sits about 5 units under the aura's (4.4 to 5.5% of its
+   height in the large view, masculine, atlasaura.js limit 4%): the glow follows it down. */
+[data-atlas-mood="sleepy"] .nm-atlas .atl-aura { translate: 0 4px; }
 
 .nm-atlas .nmb-arm-l { transform-box: view-box; transform-origin: 25.6px 41px; }
 
@@ -4005,7 +4077,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy:is(.nmb-act-lie, :is([data-pose="sit"], [data-pose^="curl"]):is(.nmb-sleep, .nmb-act-nap)):not(.nmb-cap-off) .nm-atlas,
 #nm-buddy[data-pose="sit"]:not(.nmb-cap-off) .nm-atlas[data-atlas-mood="sleepy"] { --atl-nightcap: 1; }
 
-#nm-buddy:is(.nmb-sleep, .nmb-act-lie) .nm-atlas {
+/* L-general-593: the nap and the lying pose shut the eyes as sleep does (the nap fell outside this rule, so Atlas
+   slept with its eyes open), and the gaze is zero. The open eye is hidden, not lidded: a lid value here rests the
+   upper lid half down when it wakes (test_atlas_lids_1301), as the yawn's rule avoids. */
+#nm-buddy:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-atlas {
+  --atl-px: 0px; --atl-py: 0px;
   --atl-open: 0; --atl-happy: 0; --atl-squeeze: 0; --atl-shut: 0; --atl-doze: 1; --atl-cheek: 0.14;
   --atl-m-smile: 0; --atl-m-grin: 0; --atl-m-big: 0; --atl-m-laugh: 0; --atl-m-o: 0; --atl-m-hmm: 0;
   --atl-m-wavy: 0; --atl-m-frown: 0; --atl-m-smug: 0; --atl-m-cat: 0; --atl-m-set: 0; --atl-m-tinyo: 0; --atl-m-rest: 1;
@@ -4021,13 +4097,19 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy.nmb-act-yawn .nm-atlas { --atl-open: 0; --atl-happy: 0; --atl-squeeze: 0; --atl-shut: 0; --atl-doze: 1; --atl-brow-y: 0px; }
 
+/* L-general-806: a sleepy mood on a figure that is up (a nap or a lie just ended, the mood stays sleepy until the
+   minute's tick) keeps its open eye, with the drowsy lids; the shut eye is for the sleeping and the acts that shut it. */
+#nm-buddy:not(:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie, .nmb-act-blanket, .nmb-act-cardnap, .nmb-act-yawn)) .nm-atlas[data-atlas-mood="sleepy"] {
+  --atl-open: 1; --atl-doze: 0; --atl-lid: 0; --atl-low: 0.06;
+}
+
 /* Just woken (avatars.js, `nmb-groggy`, 5s): eyes open with a soft
    squint from below and slow blinks as it comes round, never a half-shut
    stare (INBOX 1301 D4; `tests/test_atlas_lids_1301.py` holds every lid
    under 30% closed). Poked again while waking (`nmb-pout`): sleepy-annoyed,
    a squint, brows knit, a small pout. Poked a third time (`nmb-grumpy`,
    30s, then a pout on the way back): unimpressed, a set mouth. */
-#nm-buddy.nmb-groggy .nm-atlas { --atl-lid: 0.08; --atl-low: 0.1; --atl-ps: 0.86; --atl-py: 1px; --atl-brow-y: 0px; }
+#nm-buddy.nmb-groggy .nm-atlas { --atl-lid: 0; --atl-low: 0.06; --atl-ps: 0.86; --atl-py: 1px; --atl-brow-y: 0px; }
 
 #nm-buddy:is(.nmb-pout, .nmb-grumpy) .nm-atlas {
   --atl-open: 1; --atl-happy: 0; --atl-squeeze: 0; --atl-shut: 0; --atl-doze: 0; --atl-hearteye: 0;
@@ -4036,7 +4118,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   --atl-cheek: 0.35;
 }
 
-#nm-buddy.nmb-pout .nm-atlas { --atl-lid: 0.08; --atl-low: 0.14; --atl-knit: 9deg; --atl-brow-y: 0.6px; --atl-m-frown: 1; --atl-tilt: 5deg; }
+#nm-buddy.nmb-pout .nm-atlas { --atl-lid: 0; --atl-low: 0.06; --atl-knit: 9deg; --atl-brow-y: 0.6px; --atl-m-frown: 1; --atl-tilt: 5deg; }
 
 #nm-buddy.nmb-grumpy .nm-atlas { --atl-lid: 0.02; --atl-lid-r: 10deg; --atl-low: 0.12; --atl-knit: 14deg; --atl-brow-y: 0.9px; --atl-m-set: 1; --atl-cheek: 0.1; }
 
@@ -4131,7 +4213,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-drowsy .nm-atlas {
   --atl-halo-o: 0.75; --atl-glow: 0.85; --atl-crest: 5deg;
   --atl-open: 1; --atl-happy: 0; --atl-squeeze: 0; --atl-hearteye: 0;
-  --atl-lid: 0.08; --atl-lid-r: 0deg; --atl-low: 0.14;
+  --atl-lid: 0; --atl-lid-r: 0deg; --atl-low: 0.06;
   --atl-px: -0.6px; --atl-py: 1.6px; --atl-ps: 0.8;
   --atl-brow-y: -0.3px; --atl-knit: -7deg; --atl-bl-y: 0px; --atl-br-y: 0px; --atl-bl-r: 0deg; --atl-br-r: 0deg;
   --atl-m-smile: 0; --atl-m-grin: 0; --atl-m-big: 0; --atl-m-laugh: 0; --atl-m-o: 0; --atl-m-hmm: 0;
@@ -4212,9 +4294,10 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     /* The front's shimmer, the skirt's drift and the nebula's run on the
        roots' boxes (`.atl-lw-root`, below with the second idle loops). */
     &[data-atlas-mood="happy"].atl-layer-tail, &[data-atlas-mood="delighted"].atl-layer-tail, &[data-atlas-mood="love"].atl-layer-tail, &[data-atlas-mood="laughing"].atl-layer-tail { animation: atl-wag 0.8s ease-in-out infinite alternate; }
-    &.atl-layer :is(.atl-rig, .atl-blink.nm-blinks, .atl-blink.nm-blinks .atl-lid, .atl-blink.nm-blinks > :is(.atl-lashes,.atl-liner:not(.atl-liner-low)), .atl-sway, .atl-mane, .atl-tail-swish, .atl-ring-drift, .atl-ring-glint, .atl-aura, .atl-core-glow, .atl-mood, .atl-float) { animation: none; }
+    &.atl-layer :is(.atl-rig, .atl-blink.nm-blinks, .atl-blink.nm-blinks .atl-lid, .atl-blink.nm-blinks > :is(.atl-lashes,.atl-liner:not(.atl-liner-low)), .atl-sway, .atl-mane, .atl-tail-swish, .atl-ring-drift, .atl-ring-glint, .atl-aura, .atl-core-glow, .atl-mood, .atl-float, .atl-fx-q) { animation: none; }
     &[data-atlas-mood="love"].atl-layer-fx-1 { animation: atl-rise 2.6s ease-out infinite; }
     &[data-atlas-mood="love"].atl-layer-fx-2 { animation: atl-rise 2.6s ease-out -1.3s infinite; }
+    &[data-atlas-mood="confused"].atl-layer-fx-1 { animation: atl-wobble 1.6s ease-in-out infinite; }
     &[data-atlas-mood="sleepy"].atl-layer-fx-1 { animation: atl-z-drift 4.2s ease-in-out infinite; }
     &[data-atlas-mood="sleepy"].atl-layer-fx-2 { animation: atl-z-drift 4.2s ease-in-out -2.1s infinite; }
     &.atl-layer :is(.atl-juggle-0, .atl-juggle-1, .atl-juggle-2) { animation: none; }
@@ -4409,7 +4492,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 :where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-atlas {
   &.atl-layer-tail, &.atl-layer-lids, &[data-atlas-mood="laughing"].atl-layer-tail { animation: none !important; }
   & .atl-mane, & .atl-zf, &[data-atlas-mood="sleepy"].atl-layer-fx-1, &[data-atlas-mood="sleepy"].atl-layer-fx-2 { animation: none !important; }
-  &[data-atlas-mood="love"].atl-layer-fx-1, &[data-atlas-mood="love"].atl-layer-fx-2 { animation: none !important; }
+  &[data-atlas-mood="love"].atl-layer-fx-1, &[data-atlas-mood="love"].atl-layer-fx-2, &[data-atlas-mood="confused"].atl-layer-fx-1 { animation: none !important; }
 }
 
 @keyframes atl-breathe { 50% { transform: scale(0.99, 1.018); } }
@@ -4579,7 +4662,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* No companion while the app is locked (the owner: "the avatar shows even
    when the app is on the lock screen. it should only show when the app is
-   unlocked"). */
+   unlocked"). Except in the screensaver's home (screensaver.js), which the owner asked for: the lock card is not
+   up under it, and any input takes it back out. A flag the script sets: while the companion visits the home it
+   does not set "lock" (avatars-place.js `nameMarkBuddyCoverCheck`), so no `:not()` is matched on every restyle. */
 #nm-buddy[data-cover="lock"] {
   display: none;
 }

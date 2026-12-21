@@ -144,7 +144,7 @@ def main() -> None:
     os.environ["TESSELLATE_DATA_DIR"] = data_dir
     sys.path.insert(0, "src")
     from tessellate.ai import lexical_filing
-    from tessellate.core.database import DatabaseManager as Database
+    from tessellate.core.database_manager import DatabaseManager as Database
     from tessellate.entry import manager
 
     from pathlib import Path

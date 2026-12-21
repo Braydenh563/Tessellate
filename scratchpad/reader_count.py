@@ -77,6 +77,9 @@ VERDICT = {
     "src/tessellate/ai/study.py": "not a reader: `_WHEN` is a mask-like cue that ranks a sentence with a day, month or clock time above a bare number; it turns no word into a value, recognise reads the window",
     "frontend/js/onboarding.js": "not a reader: the week_start options (monday, saturday, sunday) of a setting, as in routes_settings",
     # 2026-11-14 (verify-d): tables the ratchet found, judged.
+    # 2026-12-20 (L-chat-936): the yes/no and slot answerers' "another reader's question" cue lists.
+    "src/tessellate/ai/ask_claim.py": "not a reader: `_OTHERS` is a mask that hands a comparison, a diary or a pronoun question to another reader; it turns no word into a date, window or quantity, recognise reads the window",
+    "src/tessellate/ai/ask_slot.py": "not a reader: `_OTHERS` is a mask that hands a sum, a rate, a diary or a pronoun question to another reader; it turns no word into a date, window or quantity, recognise reads the window",
     "src/tessellate/ai/composer_edit.py": "not a reader: day and month names to write a heading back in the person's own order; no word becomes a value",
     "src/tessellate/ai/composer_entity.py": "not a reader: day and month names kept out of a who answer's names (a stop list)",
     # 2026-12-12 (PR 222 lanes merged): cues judged by hand, none turns a word into a value.
@@ -84,6 +87,10 @@ VERDICT = {
     "src/tessellate/ai/composer_advice.py": "not a reader: `_STUDY` is a mask that tells 'what should I study before the exam' from a lookup; no word becomes a date, window or quantity, recognise reads any window",
     "src/tessellate/ai/composer_long.py": "not a reader: `_NARRATIVE` is a mask that tells a first-person day entry from a list (today and yesterday are two of its cue words); no word becomes a date or window",
     "src/tessellate/ai/persona_vary.py": "not a reader: `_SPAN` is a mask that keeps the answer's own span ('from 17 July to 4 August') whole when a lead-in is added; the span is copied, never turned into a value",
+    # 2026-12-20 (L-general-1764): three files merged since the last judgement, judged by hand.
+    "src/tessellate/ai/composer_note_time.py": "not a reader: `_RELATIVE_TIME` is a mask that spots a quoted note name saying today or tomorrow so a later answer does not repeat it as current; no word becomes a date, window or quantity, recognise reads the window",
+    "src/tessellate/ai/persona_clock.py": "not a reader: `NIGHT`, `MORNING` and `EVENING` are masks that tell which persona lines claim a part of the day, to keep them to the hours they are true in; the hour is the person's own clock, no word becomes a date, window or quantity",
+    "src/tessellate/ai/slash_extra.py": "not a reader: `INFERRED` is a mask that sends 'what happened on this day' to the existing onthisday command; the command's window is read by the command and recognise, no word becomes a value here",
     "src/tessellate/ai/composer_graph.py": "not a reader: the spelling a quoted figure's unit is labelled with on a chart axis; no value is converted, the figure is the note's own",
 }
 

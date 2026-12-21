@@ -25,6 +25,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.api.schemas import EntryOut
+from tessellate.core import docmeta
 from tessellate.core.database_base import utcnow
 from tessellate.search import engine
 from tessellate.search.index_read import indexed, newest
@@ -59,8 +60,9 @@ OUTSIDE_KINDS = ("file", "image", "recording", "bookmark")
 
 
 def holds_every(text: str, terms: list[str]) -> bool:
-    """Every term is a word (or the start of one) in `text`."""
-    words = re.findall(r"[a-z0-9]+", (text or "").lower())
+    """Every term is a word (or the start of one) in `text`'s prose: a word in a path or an identifier is not
+    one the person wrote, so a document is not matched by it (L-chat-718)."""
+    words = re.findall(r"[a-z0-9]+", docmeta.prose(text or "").lower())
     return all(any(w.startswith(t.lower()) for w in words) for t in terms)
 
 

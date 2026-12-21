@@ -44,7 +44,11 @@ ALLOWED = {
     "connections.js:linkNoteMention": "reads the source whole by GET sourcePath before and after the link",
     "selection.js:appendSelectionToNote": "pickEntryDialog resolves the chosen note through fullEntry",
     "graph-popup-more.js:saveGraphPopup": "the popup text is loaded by GET /entries/{id}?open=1 in openGraphPopup",
+    #: The Tasks list: the server changes one line of the note it reads whole under the save lock (`_rewrite`,
+    #: routes_note_tasks.py) and answers both whole texts, which are the Undo's two bodies.
+    "tasks-view.js:send": "the undo bodies are the whole before and after texts POST /note-tasks answered, read under the save lock",
     #: New notes: the text is the person's, not a clipped row's.
+    "tasks-view.js:newProject": _NEW,
     "ask-compose.js:digestOffer": _NEW,
     "capture-save.js:saveEntry": _NEW,
     "capture-save.js:saveEntryAsDraft": _NEW,

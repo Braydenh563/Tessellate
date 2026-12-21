@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
+  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
 
   //: The notes best-connected first, kept until the notes or the links are replaced.
   function gcDegreeOrder(s, degree) {
@@ -153,7 +153,7 @@
     }
     for (const batch of lodPaths.values()) {
       ctx.globalAlpha = batch.alpha;
-      ctx.fillStyle = batch.colour;
+      ctx.fillStyle = GC.gcLodInk(s, batch.colour);
       ctx.fill(batch.path);
     }
     if (!over) s.lodNodes = lodNodes;
@@ -172,11 +172,11 @@
     const { s, ctx, k, over, litAlpha } = f;
     // The ordinary ring (`.graph-core { stroke: var(--card) }`) in one pass.
     ctx.globalAlpha = 1;
-
     if (!over) { GC.gcDrawSelection(ctx, k, s); GC.gcDrawTraceEnds(ctx, k, s); }
     for (const item of ringed) {
       const node = item.node;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
+      const tile = gcTess.outline(s, node); //: A Tessellation note's ring is its tile's edge (L-graph-131): no dot to ring.
       ctx.beginPath();
       ctx.arc(node.x, node.y, gcDotR(node, s), 0, Math.PI * 2);
       if (node === s.dropTarget) {
@@ -223,7 +223,7 @@
         ctx.strokeStyle = GC.s.gcTokens.accent;
         ctx.lineWidth = 2.5 / k;
       }
-      ctx.stroke();
+      ctx.stroke(...(tile ? [tile] : []));
       ctx.setLineDash([]);
     }
     ctx.globalAlpha = 1;
@@ -367,10 +367,10 @@
     //: **A phone's overview names its landmarks on plates** (L-graph-68, the owner's call): at the phone fit no place is
     //: free of a dot, so these may sit over dots, on their plate; every other name keeps "never over dots".
     const plate = !beside && k <= f.labelZoom && s.dims.w < 600 && (s.coarse ??= matchMedia("(pointer: coarse)").matches);
-    const items = [];
-    const rooms = beside ? null : gcLabelRooms(f, labelled, drawn);
-    for (const node of labelled) {
-      const text = GC.gcLabelText(node, s, rooms && rooms.get(node));
+    const items = [], seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX); // only the ranked head becomes items (L-graph-97)
+    const rooms = beside ? null : gcLabelRooms(f, seatable, drawn);
+    for (const node of seatable) {
+      let text = GC.gcLabelText(node, s, rooms && rooms.get(node));
       // `measureText` is cheap but not free at a few hundred labels a frame,
       // and the answer only changes when the text or the zoom does. The zoom
       // is only a scale: see `gcLabelWidth` for why that is not a re-measure.
@@ -379,10 +379,13 @@
         node._labelSize = size;
         node._labelWidth = GC.gcLabelWidth(text, size);
       }
+      const seat = beside && s.tree.treemap?.length ? GC.gcTreemapSeat(s, node, size, padX) : null;
+      if (seat === false) continue;
+      if (seat) text = node._labelText;
       const width = node._labelWidth;
-      const x = beside ? node.x + gcDotR(node, s) + 7 : node.x;
+      const x = seat ? seat.x : beside ? node.x + gcDotR(node, s) + 7 : node.x;
       const y = beside ? node.y : node.y + gcDotR(node, s) + 13;
-      const left = (beside ? x : x - width / 2) - padX;
+      const left = seat ? seat.left : (beside ? x : x - width / 2) - padX;
       const rank = labelRank(node);
       if (rank < 2) book.labelsPriority += 1;
       //: **Where else the name may go** when its own place is taken. Under the
@@ -410,7 +413,7 @@
         text,
         x,
         y,
-        align: beside ? "left" : "center",
+        align: seat ? seat.align : beside ? "left" : "center",
         alts,
         landmark: landmarkIds.has(node.id),
         plated: plate && landmarkIds.has(node.id),
@@ -446,12 +449,9 @@
       // context is scaled by k, and a fixed font size would make labels grow
       // with the map until three of them filled the card.
       ctx.font = `500 ${size}px ${GC.s.gcTokens.font}`;
-      // A tree's rows are 34px apart, so a label under the node lands on the
-      // next row's; beside it is the only place it fits. The web spreads in two
-      // dimensions and reads better with the label under the dot. (Radial and
-      // arc labels are centred under the node here rather than rotated onto the
-      // spoke, which is the one place this renderer is visibly plainer than the
-      // SVG one: recorded in GRAPH_PLAN.md's "Built" section.)
+      // A tree's rows are 34px apart, so a label under the node lands on the next row's; beside it is the only
+      // place it fits. The web reads better with the label under the dot. (Radial and arc labels are centred
+      // under the node rather than rotated onto the spoke: GRAPH_PLAN.md's "Built" section.)
       //: **The Map of meaning is a web, not rows** (L-graph-86, the owner: the map "is hard to read"):
       //: beside its dot, a name had that one place, and 5 of 15 on 41 notes found it taken.
       const beside = Boolean(s.tree) && !s.tree.map && !s.tree.radial && (!s.tree.arc || s.tree.vertical);

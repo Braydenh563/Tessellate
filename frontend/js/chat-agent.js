@@ -23,9 +23,9 @@ const SCROLL_STICK_SLACK = 40; // px: a scrollbar rarely lands exactly at 0
 //: A wheel up, drag down or up key lets go at once, and that gesture's own
 //: scroll events cannot re-stick it (INBOX 458: a notch moved less than the
 //: slack, so the next token dragged the reader back).
-const SCROLL_RELEASE_MS = 300;
 
 function followReleased(element) {
+  const SCROLL_RELEASE_MS = 300;
   return performance.now() - Number(element.dataset.releasedAt || 0) < SCROLL_RELEASE_MS;
 }
 
@@ -123,7 +123,9 @@ function noteChatPosition(element, atEnd) {
 function keepAtBottom(element) {
   if (!element) return;
   followBottom(element);
-  if (element.dataset.stuck !== "0") element.scrollTop = element.scrollHeight;
+  if (element.dataset.stuck === "0") return;
+  element.dataset.appScrollAt = String(performance.now()); // stamps the pin: onScrollEdge (shell-reminders.js) skips a scroll the app just made on a region seen scrolled (L-general-670)
+  element.scrollTop = element.scrollHeight;
 }
 
 //: **The "still writing" pill, for when the writing is off-screen.**
@@ -405,23 +407,6 @@ function paintAssistantHeads(root = document) {
   for (const holder of root.querySelectorAll("[data-assistant-head]")) {
     if (!holder.firstChild) paintAssistantAvatar(holder, 20);
   }
-}
-
-//: An edit's lines out and in (`agent._change_diff`), on the diff recipe
-//: the confirm card already draws (`.diff-viewer`).
-function changeDiff(diff) {
-  const viewer = document.createElement("div");
-  viewer.className = "diff-viewer";
-  for (const [kind, sign] of [["removed", "-"], ["added", "+"]]) {
-    for (const line of diff[kind] || []) {
-      const el = document.createElement("div");
-      el.className = `diff-${kind}`;
-      el.textContent = `${sign} ${line}`;
-      viewer.appendChild(el);
-    }
-  }
-  if (diff.more) viewer.append(`${nounCount(diff.more, "more line", "more lines")} changed`);
-  return viewer;
 }
 
 //: **A run's write goes on the app-wide undo stack** (row 4, WORLD_CLASS
@@ -719,7 +704,6 @@ const MAX_DRAFT_VERSIONS = 12;
 //: actually binds: this only stops the picker offering a seventh.
 const DRAFT_MAX_SOURCES = 6;
 
-
 function saveDraftLocally() {
   try {
     prefs.set(
@@ -887,7 +871,6 @@ function updateDraftCount() {
 // previous wording and the notes you wrote it from, with nothing to go back
 // to. Handing your writing to the AI should never be a one-way door.
 const draftUndoStack = [];
-const MAX_DRAFT_UNDO = 20;
 
 //: Rule 1.8: each point is also one entry on the app's undo stack, so the
 //: pane's Undo, the status bar's, Ctrl+Z outside a field and the history menu
@@ -895,6 +878,7 @@ const MAX_DRAFT_UNDO = 20;
 //: read when the undo runs, because the pass is still arriving when the
 //: point is taken.
 function pushDraftUndo() {
+  const MAX_DRAFT_UNDO = 20;
   const point = {
     thoughts: $("draft-thoughts").value,
     draft: $("draft-text").value,

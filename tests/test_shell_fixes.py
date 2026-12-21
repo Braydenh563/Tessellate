@@ -31,7 +31,7 @@ def test_lock_screen_is_a_dialog_that_takes_focus():
     assert 'aria-labelledby="lock-title"' in card
     js = app_js_text()
     assert "lockReturn ||= document.activeElement;" in js
-    assert "lockReturn = lockReturn?.focus()" in js
+    assert "lockReturn = (lockReturn === document.body ?" in js and ")?.focus(); // a fresh load" in js
 
 
 def test_ask_controls_wrap_on_a_phone():
@@ -145,3 +145,38 @@ def test_onboarding_dialog_is_named_by_its_slide_heading():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     tag = html[html.index('id="onboarding-overlay"') :].split(">", 1)[0]
     assert 'aria-labelledby="onboarding-title"' in tag and "aria-label=" not in tag
+
+
+def test_unlock_focuses_the_open_tab_and_the_more_button_names_its_sheet():
+    """L-general-655: focus is not BODY after unlock; #phone-more-btn has aria-controls."""
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert 'id="phone-more-btn" class="phone-tab-more"\n      aria-haspopup="dialog" aria-controls="sheet-more"' in html
+    wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    assert '[role="tab"][aria-selected="true"]' in wiring and "L-general-655" in wiring
+    assert "overlay.id = `sheet-${name}`" in (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+
+
+def test_completing_a_reminder_gives_an_undo_toast():
+    """L-general-659: the checkbox's complete says so with Undo, like snooze and delete."""
+    js = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
+    assert "L-general-659" in js and 'voiceLine("done", "Reminder done")' in js
+
+
+def test_the_calendar_add_sheet_returns_focus_to_its_day_cell():
+    """L-general-658: Esc after `n` lands on the day cell, not BODY."""
+    js = (ROOT / "frontend" / "js" / "timeline-cal-add.js").read_text(encoding="utf-8")
+    assert "L-general-658" in js and ".timeline-cal-stop[data-cal-day=" in js
+
+
+def test_the_notes_only_export_caveat_names_goals_and_lists():
+    """L-general-661: Export JSON and CSV say goals and lists are not in them."""
+    html = (ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    for button in ("export-json", "export-csv"):
+        tag = html[html.index(f'id="{button}"') : html.index(f'id="{button}"') + 260]
+        assert "goals, lists" in tag
+
+
+def test_a_reload_does_not_reopen_settings():
+    """L-general-663: a reload starts the view over; a pasted #/settings still opens."""
+    js = (ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8")
+    assert 'entry.tab === "settings" && performance.getEntriesByType?.("navigation")?.[0]?.type === "reload"' in js

@@ -17,7 +17,7 @@ import time
 from typing import Callable, NamedTuple
 
 import requests
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from tessellate.core import clock
@@ -69,16 +69,21 @@ BUDGETS: tuple[Budget, ...] = (
 SHARE_RUNS = 5
 
 
-def time_share(get: Callable[[str], object], path: str, runs: int = SHARE_RUNS) -> float:
+def time_share(
+    get: Callable[[str], object], path: str, runs: int = SHARE_RUNS, timer: Callable[[], float] = time.perf_counter
+) -> float:
     """p50 in milliseconds of `get(path)` after one warm call. `get` is a
     TestClient method in the test and a loopback request in the route, so the
-    CI pin and the live reading time the same thing the same way."""
+    CI pin and the live reading time the same thing the same way. The live
+    reading uses the wall clock (what a person waits); the CI pin passes
+    `time.process_time`, the work this process did, because its cores are
+    shared with other test workers (LEDGER L-general-571)."""
     get(path)  # the first call builds caches a person pays once, in the background
     times = []
     for _ in range(runs):
-        began = time.perf_counter()
+        began = timer()
         answer = get(path)
-        times.append((time.perf_counter() - began) * 1000)
+        times.append((timer() - began) * 1000)
         status = getattr(answer, "status_code", 200)
         if status != 200:
             raise RuntimeError(f"{path} answered {status}")
@@ -206,7 +211,7 @@ def _run(models: list[str], size: int, budget_seconds: float) -> None:
             _state.update(running=False, progress=None)
 
 
-@router.post("")
+@router.post("", dependencies=[Depends(this_computer_only)])
 def start(body: BenchBody) -> dict:
     config = deps.get_config()
     if not facts.enabled(config, "model_bench"):
@@ -223,6 +228,9 @@ def start(body: BenchBody) -> dict:
     session = deps.get_db().session()
     try:
         short = bench.too_few(session)
+        #: Enough notes is not enough words: a notebook of near-identical notes builds no test (L-chat-815).
+        if not short and not bench.build_set(session, body.size):
+            short = bench.NO_ITEMS
     finally:
         session.close()
     if short:
@@ -249,10 +257,29 @@ def state() -> dict:
         snapshot = dict(_state)
     snapshot["report"] = _last_report()
     snapshot["enabled"] = facts.enabled(deps.get_config(), "model_bench")
+    #: Why a test cannot start yet, so a box with no report can say the next step (L-chat-1466).
+    session = deps.get_db().session()
+    try:
+        snapshot["short"] = bench.too_few(session)
+    finally:
+        session.close()
     return snapshot
 
 
-@router.post("/stop")
+@router.get("/suggestion")
+def suggestion() -> dict:
+    """The welcome's model step (L-chat-834): one installed model the last finished bench
+    recommends over the chat model in use, with a one-line reason, or null. Read only."""
+    from tessellate.api.routes_models import _installed_models
+
+    provider = deps.get_ollama()
+    if not facts.enabled(deps.get_config(), "model_bench") or not provider.is_running():
+        return {"suggestion": None}
+    names = [m["name"] for m in _installed_models(True)]
+    return {"suggestion": bench.suggestion(_last_report(), names, deps.get_model_manager().chat_model())}
+
+
+@router.post("/stop", dependencies=[Depends(this_computer_only)])
 def stop() -> dict:
     _stop.set()
     return {"stopping": bool(_state["running"])}

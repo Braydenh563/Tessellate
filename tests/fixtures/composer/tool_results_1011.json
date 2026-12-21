@@ -2703,6 +2703,48 @@
     }
    }
   ],
+  "edit_tasks": [
+   {
+    "args": {
+     "action": "tick",
+     "note_id": 4,
+     "task": "book flights"
+    },
+    "result": {
+     "id": 4,
+     "action": "tick",
+     "task": "book flights",
+     "label": "ph:check-square Ticked “book flights” in note #4"
+    }
+   }
+  ],
+  "list_tasks": [
+   {
+    "args": {},
+    "result": {
+     "tasks": [
+      {
+       "note_id": 4,
+       "title": "Trip",
+       "tasks": [
+        {
+         "text": "book flights",
+         "status": "open"
+        },
+        {
+         "text": "pack",
+         "status": "open"
+        }
+       ],
+       "more": 0
+      }
+     ],
+     "count": 2,
+     "status": "open",
+     "note": ""
+    }
+   }
+  ],
   "edit_goals": [
    {
     "args": {
@@ -2818,6 +2860,29 @@
      "value": true,
      "was": false,
      "label": "ph:gear The night run is on"
+    }
+   }
+  ],
+  "find_on_screen": [
+   {
+    "args": {
+     "places": [
+      "Graph view"
+     ]
+    },
+    "result": {
+     "shown": [
+      "Graph view"
+     ],
+     "client": {
+      "screen": [
+       {
+        "name": "Graph view",
+        "tab": "graph"
+       }
+      ]
+     },
+     "label": "ph:compass Showing Graph view"
     }
    }
   ],
@@ -3137,6 +3202,131 @@
      "has_more": false,
      "note_to_model": "These figures are the app's: keep them as they are. The page draws the rows under your answer.",
      "label": "ph:table Read your records: Notes by category:"
+    }
+   }
+  ],
+  "delete_reminder": [
+   {
+    "args": {
+     "reminder_id": 1
+    },
+    "result": {
+     "binned": 1,
+     "label": "Cancelled reminder “Call mum”",
+     "undo": {
+      "tool": "restore_reminder",
+      "arguments": {
+       "reminder_id": 1
+      }
+     }
+    }
+   }
+  ],
+  "export_notes": [
+   {
+    "args": {
+     "tag": "home"
+    },
+    "result": {
+     "count": 2,
+     "format": "markdown zip",
+     "filename": "notes-the-tag-home.zip",
+     "path": "/data/exports/notes-the-tag-home.zip",
+     "bytes": 1840,
+     "note_ids": [
+      1,
+      2
+     ],
+     "label": "ph:export Exported 2 notes (the tag home) as a markdown zip"
+    }
+   }
+  ],
+  "render_mermaid": [
+   {
+    "args": {
+     "source": "flowchart TD\n  A --> B"
+    },
+    "result": {
+     "valid": true,
+     "kind": "flowchart",
+     "label": "ph:tree-structure The flowchart diagram parses"
+    }
+   },
+   {
+    "args": {
+     "source": "flowchart TD\n  A -->"
+    },
+    "result": {
+     "valid": false,
+     "problem": "an arrow has nothing after it",
+     "line": 2,
+     "label": "ph:warning The diagram would not draw: an arrow has nothing after it"
+    }
+   }
+  ],
+  "add_event": [
+   {
+    "args": {
+     "text": "Dinner with Sam",
+     "when": "tomorrow 19:00"
+    },
+    "result": {
+     "id": 2,
+     "text": "Dinner with Sam",
+     "start": "2026-10-12T19:00:00+00:00",
+     "end": null,
+     "location": null,
+     "people": [
+      "Sam"
+     ],
+     "label": "📅 Added an event for Mon 12 Oct 2026 19:00"
+    }
+   }
+  ],
+  "list_entities": [
+   {
+    "args": {
+     "kind": "person"
+    },
+    "result": {
+     "entities": [
+      {
+       "entity_id": 1,
+       "name": "Sam Lee",
+       "kind": "person",
+       "notes": 2
+      },
+      {
+       "entity_id": 2,
+       "name": "Mara",
+       "kind": "person",
+       "notes": 1
+      }
+     ],
+     "kind": "person",
+     "label": "Listed 2 persons the notebook knows"
+    }
+   }
+  ],
+  "list_events": [
+   {
+    "args": {},
+    "result": {
+     "events": [
+      {
+       "id": 2,
+       "text": "Dinner with Sam",
+       "start": "2026-10-12T19:00:00+00:00",
+       "end": null,
+       "location": null,
+       "people": [
+        "Sam"
+       ]
+      }
+     ],
+     "total": 1,
+     "offset": 0,
+     "label": "📅 Listed 1 of 1 events"
     }
    }
   ]

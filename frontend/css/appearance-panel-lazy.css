@@ -134,24 +134,6 @@
 #appearance-panel .settings-group .help-head > h4 {
   margin: 0;
 }
-#appearance-panel .settings-group > .help-head {
-  margin: var(--space-6) 0 var(--space-3);
-}
-#appearance-panel .settings-group > .help-head:first-child {
-  margin-top: 0;
-}
-#appearance-panel .settings-group .help-head + p.muted:not(.empty-line) {
-  margin-top: calc(var(--space-2) * -1);
-  margin-bottom: var(--space-4);
-}
-#appearance-panel details.settings-group[data-fold-key] > summary > h3,
-#appearance-panel details.settings-group[data-fold-key] > summary > .help-head {
-  flex: 1 1 auto;
-  margin: 0;
-}
-#appearance-panel details.settings-group[data-fold-key][open] {
-  padding-bottom: var(--space-6);
-}
 #appearance-panel :is(.sampling-controls, .setting-control, #backup-list .entry-actions) > button:is(.icon-only, .icon-button) {
   width: var(--settings-control-h);
   height: var(--settings-control-h);
@@ -315,6 +297,9 @@
     flex-basis: calc(16rem - var(--control-h-dense) - var(--space-2));
   }
 }
+#appearance-panel .row.help-head:has(> .check-row) {
+  flex-wrap: nowrap;
+}
 #appearance-panel .help-head > .check-row {
   flex: 0 1 auto;
   min-width: 0;
@@ -380,21 +365,46 @@
 }
 @media (max-width: 599.98px) {
   #appearance-panel .settings-section > .pane-tabs {
-    gap: 0;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    /* Wrapped it is 3 to 8 rows (up to 380px of a 679px window at 390), so it scrolls away with the pane
+       instead of sticking over the controls under it; only the dock stays, and a jump stops below that. */
+    position: static;
+  }
+  #appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
+    scroll-margin-top: calc(var(--pane-dock-h, 0px) + var(--space-2));
   }
   #appearance-panel .settings-section > .pane-tabs > button {
-    font-size: 0;
+    flex: none;
     min-width: var(--target-min);
     padding-inline: var(--space-3);
+    white-space: nowrap;
   }
   #appearance-panel .settings-section > .pane-tabs > button > .pop-tab-glyph {
-    font-size: var(--text-lg);
-    margin-inline: 0;
-  }
-  #appearance-panel .settings-section > .pane-tabs > button > .pop-count {
-    font-size: var(--text-xs);
+    margin-inline-end: var(--space-1);
   }
 }
 #appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
+}
+#appearance-panel #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
+  font-size: var(--text-body);
+}
+#appearance-panel .settings-group > .help-head {
+  margin: var(--space-6) 0 var(--space-3);
+}
+#appearance-panel .settings-group > .help-head:first-child {
+  margin-top: 0;
+}
+#appearance-panel .settings-group .help-head + p.muted:not(.empty-line) {
+  margin-top: calc(var(--space-2) * -1);
+  margin-bottom: var(--space-4);
+}
+#appearance-panel details.settings-group[data-fold-key] > summary > h3,
+#appearance-panel details.settings-group[data-fold-key] > summary > .help-head {
+  flex: 1 1 auto;
+  margin: 0;
+}
+#appearance-panel details.settings-group[data-fold-key][open] {
+  padding-bottom: var(--space-6);
 }

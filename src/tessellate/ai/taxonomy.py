@@ -525,6 +525,23 @@ def _context_index() -> tuple[tuple[str, re.Pattern, str, tuple[re.Pattern, ...]
     )
 
 
+#: "250 a night", "180 dollars per night": the price of a stay (L-general-870).
+_A_NIGHT = re.compile(r"\b\d+(?:\.\d{2})?\s?(?:dollars\s)?(?:a|per)\snight\b")
+
+
+def _priced_stay(sentence: str, out: dict[str, list[str]]) -> None:
+    """A price a night is a stay: Travel gains it, and the "budget" beside it is that price, not Finance."""
+    if not _A_NIGHT.search(sentence):
+        return
+    if "a night" not in out.get("Travel", ()):
+        out.setdefault("Travel", []).append("a night")
+    if re.search(r"\bbudget\b", sentence):
+        for topic in [t for t, phrases in out.items() if "budget" in phrases]:
+            out[topic] = [p for p in out[topic] if p != "budget"]
+            if not out[topic]:
+                del out[topic]
+
+
 def in_context(text: str, hits: dict[str, list[str]]) -> dict[str, list[str]]:
     """`hits` with the pack's word-sense rules applied, one sentence at a time (L663): a sense
     the sentence's words argue against ("bank" beside "river") loses the phrase, a sense they
@@ -532,6 +549,7 @@ def in_context(text: str, hits: dict[str, list[str]]) -> dict[str, list[str]]:
     speak, both senses stay (the rule's `abstain_or_retain_alternatives`)."""
     out = {topic: list(phrases) for topic, phrases in hits.items()}
     for sentence in re.split(r"[.!?\n]+", normalize_text(text or "").casefold()):
+        _priced_stay(sentence, out)
         for said, pattern, topic, pro, con in _context_index():
             if not pattern.search(sentence):
                 continue
@@ -695,7 +713,8 @@ def _pack_weights(text: str, hits: dict[str, list[str]] | None = None) -> dict[s
     weights: dict[str, float] = {}
     for topic, phrases in (topic_hits(text) if hits is None else hits).items():
         for phrase in phrases:
-            owners = [t for t in index[phrase] if t not in purposes] or [topic]
+            # A sense a word-sense rule added (`in_context`) is not in the pack's index: its owner is the rule's topic.
+            owners = [t for t in index.get(phrase, ()) if t not in purposes] or [topic]
             weights[topic] = weights.get(topic, 0.0) + (0.5 if phrase in weak else 2.0) / len(owners)
     return weights
 

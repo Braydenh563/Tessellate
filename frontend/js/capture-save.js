@@ -20,7 +20,7 @@ function offerJumpToNewNote(saved, status) {
   //: (blind test 2026-10-31, item 9). The same small button as "Go to it".
   status.append(" ", smallButton("ph:pencil-simple Write another", "Back to the box for the next note", focusCaptureBox));
   //: A notebook's first note: the first steps' third, asking, offered here (25c).
-  if (allEntries.length === 1) status.append(" ", smallButton("ph:chat-circle Ask about it", "Ask your notebook; the answer comes from your notes", openAskFromDashboard));
+  if (allEntries.length === 1) status.append(" ", smallButton("ph:chat-circle Ask about it", "Ask your notes; the answer comes from your notes", openAskFromDashboard));
 }
 
 // A note's put-off filing runs after its POST returns, so the composer has
@@ -98,7 +98,8 @@ async function watchFiling(entry, { quiet = false } = {}) {
       if (quiet) return;
       const text = filingOutcomeText(status);
       if (status.filed_by === "none" || status.filing_state === "failed") {
-        if (!shown) toastAction(text, "Choose category", () => chooseNoteCategory([entry.id], status.category));
+        //: The toast offers the same one-tap choices as the saved line, three at most (L-general-614).
+        if (!shown) toastAction(text, "Choose category", () => chooseNoteCategory([entry.id], status.category), { also: filingChoices(status).slice(0, 3) });
       } else if (!shown) {
         toastAction(text, "Go to it", () => flashEntry(entry.id), { go: { open: "entry", id: entry.id } });
       }
@@ -116,6 +117,40 @@ async function watchFiling(entry, { quiet = false } = {}) {
     // category until something re-reads it.
     await refreshEntries([entry.id]);
   }
+}
+
+//: **The one-tap choices for a note that waits or was filed unsurely**, one list for the saved
+//: line and the toast (L-general-614: the toast, the quick-capture card's only word, offered
+//: just "Choose category" where the Capture tab offered the categories themselves). The
+//: categories its words lean to, then the ones used last (INBOX 434); each carries its why
+//: (WORLD_CLASS 23, decision 3). A guess shown as a choice costs a glance; a guess filed is a
+//: note lost. Then the standing rule out of the sensitive hold (L-general-599), and last a new
+//: category the topic list proposes, made only when pressed (decision 2).
+function filingChoices(status) {
+  const move = (name) => moveNotesToCategory([status.id], name);
+  const choices = (status.suggestions || []).slice(0, 3).map((name) => {
+    const why = status.suggestion_reasons?.[name];
+    return { icon: "ph:folder", label: name, title: why ? `File it under ${name}. ${why}` : `File it under ${name}`, done: `Filed by you under “${name}”.`, run: () => move(name) };
+  });
+  const rule = status.held_sensitive?.offer;
+  if (rule) {
+    const topic = status.held_sensitive.topic;
+    choices.push({
+      icon: "ph:folders",
+      label: `File ${topic} notes into ${rule} from now on`,
+      title: `Notes that read as ${topic} file themselves into ${rule}. Settings, Background tasks lists this rule and can stop it.`,
+      done: `Filed under “${rule}”. ${topic} notes go there from now on.`,
+      run: async () => {
+        await setPreference("sensitive_filing", { ...(prefsCache.sensitive_filing || {}), [topic]: rule });
+        return move(rule);
+      },
+    });
+  }
+  const made = status.proposal?.name;
+  if (made) {
+    choices.push({ icon: "ph:folder-plus", label: `New: ${made}`, title: `Make the category ${made} and file it there. ${status.proposal.why}`, done: `Filed by you under “${made}”.`, run: () => move(made) });
+  }
+  return choices;
 }
 
 //: The composer's line said "Filing it in the background" until the next
@@ -149,29 +184,16 @@ function settleCaptureStatus(status, from = filedByText({ filing_state: "pending
       choose.addEventListener("click", () => chooseNoteCategory([status.id], status.category));
       jump.replaceWith(choose);
     }
-    //: **One tap to file it** (INBOX 434): the categories its words lean
-    //: to, then the ones used last, beside Choose category. A guess shown
-    //: as a choice costs a glance; a guess filed is a note lost.
-    //: Each choice carries its why in its tooltip (WORLD_CLASS 23,
-    //: decision 3), and a new category the topic list proposes comes last,
-    //: made only when pressed (decision 2).
-    const offer = (label, name, title) => {
-      const pick = smallButton(label, title, async () => {
-        const moved = await moveNotesToCategory([status.id], name);
-        if (!moved) return;
+    //: **One tap to file it** (INBOX 434): the same choices the toast offers (`filingChoices`).
+    for (const choice of filingChoices(status)) {
+      const pick = smallButton(`${choice.icon} ${choice.label}`, choice.title, async () => {
+        if (!(await choice.run())) return;
         for (const other of line.querySelectorAll(".capture-suggest")) other.remove();
         line.querySelector(".jump-to-note")?.remove();
-        text.nodeValue = `Filed by you under “${name}”.`;
+        text.nodeValue = choice.done;
       });
       pick.classList.add("capture-suggest");
       line.appendChild(pick);
-    };
-    for (const name of (status.suggestions || []).slice(0, 3)) {
-      const why = status.suggestion_reasons?.[name];
-      offer(`ph:folder ${name}`, name, why ? `File it under ${name}. ${why}` : `File it under ${name}`);
-    }
-    if (status.proposal?.name) {
-      offer(`ph:folder-plus New: ${status.proposal.name}`, status.proposal.name, `Make the category ${status.proposal.name} and file it there. ${status.proposal.why}`);
     }
   }
   return line.offsetParent !== null;
@@ -190,7 +212,7 @@ function filingOutcomeText(status) {
   }
   //: Health, money, family, the law and identity wait for the person
   //: (WORLD_CLASS 23, decision 6; Settings can let them file).
-  if (status.filed_by === "none" && status.held_sensitive?.category) {
+  if (status.filed_by === "none" && status.held_sensitive?.topic && !status.waits_why) {
     return `Saved in “${status.category}”: it reads as ${status.held_sensitive.topic}, so it waits for you to choose.`;
   }
   //: The words' own reason for waiting, the same line the hint said
@@ -219,9 +241,11 @@ function filingOutcomeText(status) {
   if (status.ai_confidence > 0 && status.ai_confidence < REVIEW_THRESHOLD) {
     return `Filed under “${status.category}”, but only ${status.ai_confidence}% sure. Pick another if it is wrong.`;
   }
+  //: A model's filing says why too (L-general-603): the notebook's own evidence for the same category.
+  const why = status.filed_by === "ai" && status.why ? ` ${status.why}` : "";
   return status.ai_confidence
-    ? `Filed under “${status.category}” (${status.ai_confidence}% sure).`
-    : `Filed under “${status.category}”.`;
+    ? `Filed under “${status.category}” (${status.ai_confidence}% sure).${why}`
+    : `Filed under “${status.category}”.${why}`;
 }
 
 function filedByText(saved) {

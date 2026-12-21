@@ -487,7 +487,14 @@
       ],
       "competing_cues_any": [
         "book appointment",
-        "reserve"
+        "reserve",
+        "book the",
+        "book a",
+        "book your",
+        "book my",
+        "book tickets",
+        "book before",
+        "to book"
       ],
       "on_conflict": "abstain_or_retain_alternatives",
       "status": "declarative_only_not_executed"
@@ -539,6 +546,81 @@
       ],
       "competing_cues_any": [
         "night shift"
+      ],
+      "on_conflict": "abstain_or_retain_alternatives",
+      "status": "declarative_only_not_executed"
+    },
+    {
+      "rule_id": "sense_seed_031",
+      "language": "en",
+      "term": "running",
+      "candidate_topic": "Fitness",
+      "scope": "same_sentence_or_clause",
+      "positive_cues_any": [
+        "miles",
+        "training",
+        "marathon",
+        "parkrun",
+        "5k",
+        "10k"
+      ],
+      "competing_cues_any": [
+        "running shoes",
+        "running trainers",
+        "running sneakers",
+        "running socks",
+        "running kit"
+      ],
+      "on_conflict": "abstain_or_retain_alternatives",
+      "status": "declarative_only_not_executed"
+    },
+    {
+      "rule_id": "sense_seed_032",
+      "language": "en",
+      "term": "trainer",
+      "candidate_topic": "Fitness",
+      "scope": "same_sentence_or_clause",
+      "positive_cues_any": [
+        "personal",
+        "gym",
+        "coach",
+        "session"
+      ],
+      "competing_cues_any": [
+        "trainers size",
+        "size",
+        "shoes",
+        "sneakers",
+        "sale"
+      ],
+      "on_conflict": "abstain_or_retain_alternatives",
+      "status": "declarative_only_not_executed"
+    },
+    {
+      "rule_id": "sense_seed_033",
+      "language": "en",
+      "term": "birthday",
+      "candidate_topic": "Relationships",
+      "scope": "same_sentence_or_clause",
+      "positive_cues_any": [
+        "mum",
+        "dad",
+        "party",
+        "friend",
+        "sister",
+        "brother",
+        "nephew",
+        "niece",
+        "grandma",
+        "grandad",
+        "family"
+      ],
+      "competing_cues_any": [
+        "birthday card",
+        "birthday cards",
+        "wrapping paper",
+        "gift wrap",
+        "birthday balloons"
       ],
       "on_conflict": "abstain_or_retain_alternatives",
       "status": "declarative_only_not_executed"

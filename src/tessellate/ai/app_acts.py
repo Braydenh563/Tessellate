@@ -12,17 +12,18 @@ acknowledges them: the page applies the value and patches the Undo with the one 
 from __future__ import annotations
 
 import difflib
+import functools
 import json
 import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry
+from tessellate.ai import act_registry, setting_asks
 from tessellate.core.lazyre import lazy_compile
 
-INTENTS = frozenset({"board_rename", "board_copy", "note_export", "set_setting", "study_open"})
-OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "set_setting", "open_study"})
+INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open"})
+OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study"})
 
 _LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _BOARD_WORD = r"(?:board|mind ?map|map)"
@@ -37,6 +38,9 @@ _COPY = (
 )
 _EXPORT = lazy_compile(
     rf"{_LEAD}(?:export|download)\s+(?:the |my )?(?P<n>.+?)(?:\s+(?:note|document|doc))?(?:\s+(?:as|to|in)\s+(?:a\s+)?(?P<f>markdown|md|text|txt|pdf|html|word|docx))?$", re.I)
+#: Several notes as one zip (L-chat-1647): by tag, category or topic.
+_EXPORT_MANY = lazy_compile(
+    rf"{_LEAD}(?:(?:export|download|zip up|zip|bundle(?: up)?)\s+(?:all\s+)?(?:of\s+)?(?:the |my )?notes?)\s+(?P<by>tagg?ed|with the tag|in the|in|about|on)\s+(?:the\s+)?[\"“']?(?P<v>.+?)[\"”']?(?:\s+(?:category|tag|topic|folder))?(?:\s+(?:as|to|in|into)\s+(?:a\s+)?(?:zip|zip file|archive|markdown zip))?$", re.I)
 _MARKDOWN = frozenset({"", "markdown", "md", "text", "txt"})
 _STUDY_OPEN = lazy_compile(
     rf"{_LEAD}(?:review|resume|continue|reopen|go back to|pick up)\s+(?:my |the |our |that |last )?(?P<what>[\w' -]{{0,60}}?)\s*(?P<kind>flash\s?-?cards?|decks?|quiz(?:zes)?)(?:\s+again)?$", re.I)
@@ -73,6 +77,8 @@ SETTINGS: dict[str, dict] = {
     "desktop_companion": {"store": "server", "key": "desktop_companion", "on": True, "off": False, "noun": "the desktop companion", "default": False},
     "spelling": {"store": "server", "key": "spelling_variant", "on": "auto", "off": "off", "noun": "spell check", "default": "auto"},
     "grammar": {"store": "server", "key": "grammar_check", "on": True, "off": False, "noun": "grammar check", "default": True},
+    #: Inverted on purpose: the stored key is `personas_off`, so "on" (personas shown) stores False and "off" stores True.
+    "personas": {"store": "server", "key": "personas_off", "on": False, "off": True, "noun": "personas", "default": False},
     "night": {"store": "server", "key": "autonomous_tasks_enabled", "on": True, "off": False, "noun": "the night run (autonomous optimisation)", "default": False},
 }
 _OFF_WORDS = frozenset({"off", "of", "disable", "stop", "hide"})
@@ -122,6 +128,46 @@ def _read_persona(text: str) -> dict | None:
     return None
 
 
+#: Every plain way of changing the voice, built over the persona names the person has, a closed set: a verb
+#: and a real name is the persona act before any note search reads the words (L-chat-796). A bare name
+#: ("coach") or "use coach" with nothing after it stays a notes search: a note may be titled so.
+_SWITCH_TO = r"(?:(?:switch|change|swap|flip)\s+(?:back\s+)?|(?:go|come|get)\s+back\s+)(?:over\s+)?to\s+(?:the |my )?{n}(?:\s+(?:persona|mode|voice))?(?:\s+again)?"
+_USE_AGAIN = r"(?:use|activate|go with|try|put on|wear|be)\s+(?:the |my |a )?{n}\s+(?:again|persona|mode|voice)"
+_BE_THE = r"be\s+(?:the |a |my )?{n}"
+_MAKE_ACTIVE = r"(?:make|set)\s+(?:the |my )?{n}\s+(?:persona\s+)?(?:the\s+)?(?:active|current|main)(?:\s+persona)?"
+_ANSWER_AS = r"(?:answer|speak|respond|reply|talk|write)(?:ing)?\s+(?:to me\s+)?as\s+(?:the |a |my )?{n}"
+_CHANGE_WHO = r"(?:change|switch|set)\s+(?:who|which persona|the voice that)\s+answers?\s+(?:to|with)\s+(?:the )?{n}"
+_YOUR_PERSONA = r"(?:change|switch|set|swap)\s+(?:your|the|my) persona\s+to\s+(?:the )?{n}"
+_I_WANT = r"(?:i want|i['’]d like|i would like)\s+(?:the |my )?{n}(?:\s+persona)?"
+_PERSONA_N = r"persona\s*[:=]?\s+(?:the )?{n}"
+_N_MODE = r"{n}\s+(?:mode|persona|voice)"
+_PERSONA_FORMS = (_SWITCH_TO, _USE_AGAIN, _BE_THE, _MAKE_ACTIVE, _ANSWER_AS, _CHANGE_WHO, _YOUR_PERSONA, _I_WANT, _PERSONA_N, _N_MODE)
+
+
+def _read_persona_switch(text: str) -> dict | None:
+    """"Switch to coach", "use atlas again", "go back to atlas", "be the analyst", "make coach the active persona"."""
+    try:
+        names = tuple(_persona_names())
+    except Exception:  # noqa: BLE001  (no config yet: the built-in personas are still real names)
+        from tessellate.ai import librarian
+
+        names = tuple(str(p["name"]) for p in librarian.BUILTIN_PERSONAS)
+    if not names:
+        return None
+    for form in _PERSONA_FORMS:
+        found = _form(form, names).match(" ".join(text.split()).rstrip(" .!"))
+        if found:
+            said = found.group("n").casefold()
+            return {"intent": "set_setting", "setting": "persona", "name": next(n for n in names if n.casefold() == said)}
+    return None
+
+
+@functools.lru_cache(maxsize=64)
+def _form(form: str, names: tuple[str, ...]) -> re.Pattern:
+    named = "(?P<n>" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + ")"
+    return re.compile(rf"{_LEAD}{form.format(n=named)}{_PERSONA_TAIL}", re.I)
+
+
 def _read_board(text: str) -> dict | None:
     for pattern in (_RENAME, _RENAME_NAMED):
         if (found := pattern.match(text)) and (old := _named(found.group("old"))) and (new := _text(found.group("new"))):
@@ -132,10 +178,26 @@ def _read_board(text: str) -> dict | None:
     return None
 
 
+#: "notes tagged home", slips included: a selection said badly, never a note's title (L-chat-1647).
+_SELECTION = lazy_compile(r"^(?:all\s+)?(?:(?:my|the)\s+)?n\w{2,5}\s+(?:tag\w*|categor\w*|about|with)\b", re.I)
+
+
 def _read_export(text: str) -> dict | None:
     found = _EXPORT.match(text)
     name = _named(found.group("n")) if found else ""
+    if _SELECTION.match(name):
+        return None
     return {"intent": "note_export", "name": name, "format": (found.group("f") or "markdown").lower()} if name else None
+
+
+def _read_export_many(text: str) -> dict | None:
+    found = _EXPORT_MANY.match(text)
+    value = _named(found.group("v")) if found else ""
+    if not value:
+        return None
+    by = found.group("by").lower()
+    key = "tag" if by in ("tagged", "taged", "with the tag") else "category" if by in ("in the", "in") else "topic"
+    return {"intent": "notes_export", key: value}
 
 
 def _read_study(text: str) -> dict | None:
@@ -156,7 +218,7 @@ def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
 
 def read(text: str, reminder) -> dict | None:  # noqa: ANN001
     """The act `text` is, or None. `reminder` reads "remind me to ..." from a sentence."""
-    for reader in (_read_board, _read_export, _read_study, _toggle, _read_text_size, _read_persona):
+    for reader in (_read_board, _read_export_many, _read_export, _read_study, setting_asks.read_act, _toggle, _read_text_size, _read_persona, _read_persona_switch):
         if found := reader(text):
             return found
     return _read_session(text, reminder)
@@ -206,11 +268,21 @@ def _plan_export(session: Session, parsed: dict, c: dict) -> dict:
     return _say(c, f"Export “{name}” as markdown and download it", [{"name": "export_note", "arguments": {"kind": kind, "id": found}}])
 
 
+def _plan_export_many(parsed: dict, c: dict) -> dict:
+    by = next(k for k in ("tag", "category", "topic") if parsed.get(k))
+    value = parsed[by]
+    phrase = {"tag": f"tagged “{value}”", "category": f"in “{value}”", "topic": f"about “{value}”"}[by]
+    return _say(c, f"Export the notes {phrase} as a markdown zip", [{"name": "export_notes", "arguments": {by: value}}])
+
+
 def _persona_names() -> list[str]:
     from tessellate.ai import librarian
     from tessellate.core import deps
 
-    stored = [str(p.get("name") or "") for p in deps.get_config().get_preference("personas", []) or [] if isinstance(p, dict)]
+    #: peek, not get: reading a message must not start the app (test_connected_results).
+    config = deps.peek_config()
+    saved = config.get_preference("personas", []) if config is not None else []
+    stored = [str(p.get("name") or "") for p in saved or [] if isinstance(p, dict)]
     return list(dict.fromkeys([n for n in (*(str(p["name"]) for p in librarian.BUILTIN_PERSONAS), *stored) if n]))
 
 
@@ -244,6 +316,8 @@ def _persona(parsed: dict, c: dict) -> dict:
 
 def _plan_setting(parsed: dict, c: dict) -> dict:
     setting = parsed["setting"]
+    if setting in setting_asks.CHOICES:
+        return setting_asks.plan(parsed, c, _say)
     if setting == "persona":
         return _persona(parsed, c)
     if setting == "text":
@@ -299,6 +373,8 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
         return _plan_board(session, parsed, c)
     if intent == "note_export":
         return _plan_export(session, parsed, c)
+    if intent == "notes_export":
+        return _plan_export_many(parsed, c)
     if intent == "study_open":
         return _plan_study(session, parsed, c)
     return _plan_setting(parsed, c)
@@ -344,6 +420,18 @@ def _export_note(session: Session, args: dict) -> dict:
     return {"label": "Started the markdown download", "open": {"kind": "export", "id": found, "path": path}}
 
 
+def _export_notes(session: Session, args: dict) -> dict:
+    """The agent's own zip step, so a typed sentence and the model write the same file (L-chat-1647)."""
+    from tessellate.ai.tools.notebook_actions import _export_notes as zip_notes
+    from tessellate.ai.tools._common import ToolError
+
+    try:
+        done = zip_notes(session, {k: args[k] for k in ("tag", "category", "topic") if args.get(k)})
+    except ToolError as err:
+        return {"error": str(err)}
+    return {"label": f"Saved {done['count']} notes as {done['filename']} in the exports folder"}
+
+
 def _set_server(session: Session, key: str, value) -> dict:  # noqa: ANN001
     from tessellate.api import settings_apply
     from tessellate.core import deps
@@ -370,7 +458,7 @@ def _make_persona(session: Session, persona: dict) -> str:
 
 def _set_setting(session: Session, args: dict) -> dict:
     store, key, value, previous = str(args.get("store") or ""), str(args.get("key") or ""), args.get("value"), args.get("previous")
-    known = {(m["store"], m["key"]) for m in SETTINGS.values()} | {("server", "active_persona"), ("page", "fontsize")}
+    known = {(m["store"], m["key"]) for m in SETTINGS.values()} | {("server", "active_persona"), ("page", "fontsize")} | setting_asks.known()
     if (store, key) not in known:
         return {"error": "That is not a setting I change."}
     if store == "server":
@@ -392,7 +480,7 @@ def _open_study(session: Session, args: dict) -> dict:
 
 def run_step(session: Session, name: str, args: dict) -> dict:
     """Run one of `OWN_STEPS`; a refusal is `{"error"}`, as every step's."""
-    return {"rename_board": _rename_board, "copy_board": _copy_board, "export_note": _export_note, "set_setting": _set_setting, "open_study": _open_study}[name](session, args)
+    return {"rename_board": _rename_board, "copy_board": _copy_board, "export_note": _export_note, "export_notes": _export_notes, "set_setting": _set_setting, "open_study": _open_study}[name](session, args)
 
 
 __all__ = ["INTENTS", "OWN_STEPS", "SETTINGS", "plan", "read", "run_step", "json"]

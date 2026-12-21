@@ -49,10 +49,12 @@ MANUAL = {
     "check_learned": ("settings-controls.js", 'apiJson("/learned/audit/run"', "Settings, What it learned, Check what it learned"),
     "delete_note": ("note-cards.js", "async function binNoteWithUndo(entry)", "a note's menu, Move to bin"),
     "restore_note": ("note-cards.js", '/restore`, { method: "POST"', "the recycle bin, Restore"),
-    "set_reminder": ("shell-reminders.js", 'async function addReminder(text, dueValue', "Reminders, New reminder"),
-    "complete_reminder": ("shell-reminders.js", "before, { done: checkbox.checked });", "Reminders, the tick box"),
+    "set_reminder": ("shell-reminders-late.js", 'async function addReminder(text, dueValue', "Reminders, New reminder"),
+    "add_event": ("reminder-edit.js", "fields(startValue) {", "Reminders, More options, Make it an event"),
+    "complete_reminder": ("shell-reminders.js", "before, { done: checkbox.checked }, ", "Reminders, the tick box"),
     "rename_tag": ("tag-manager.js", '"/tags/rename",', "Manage tags, Rename"),
     "delete_tag": ("tag-manager.js", '"/tags/delete", { names }', "Manage tags, Remove from all notes"),
+    "edit_tasks": ("tasks-view.js", 'apiJson(`/note-tasks/${project.entry_id}${path}`, { method: "POST"', "Notes, Tasks, the tick box, Someday and the add line"),
     "edit_goals": ("goals-view.js", 'send(`/${goal.id}/items`, "POST", { text })', "Notes, Goals, the add line on a card"),
     "edit_chats": ("chat-order.js", "async function chatViewChange(change) {", "Chats list, the sort and group button"),
     "save_skill": ("skills.js", "async function saveSkillList(skills) {", "Settings, Skills, Save"),
@@ -74,6 +76,8 @@ MANUAL = {
     "rename_board": ("whiteboard-boards.js", 'apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });', "a board's name, click and type"),
     "duplicate_board": ("boards-gallery.js", "apiJson(`/whiteboard/boards/${board.id}/duplicate`, {", "Library, Boards & maps, a board's menu, Duplicate"),
     "export_note": ("entry-menu.js", "downloadFromApi(`/entries/${entry.id}/export.md`", "a note's ⋮ menu, Download as markdown"),
+    "export_notes": ("batch-more.js", "downloadFromApi(`/export/markdown?ids=${ids.join(\",\")}`", "Notes, select several, Export"),
+    "delete_reminder": ("reminder-edit.js", "loadReminders.binOne = async function (reminder)", "Reminders, a reminder's delete"),
     "set_setting": ("companion-menu.js", 'await setPreference("desktop_companion", !onDesktop);', "Settings, and the companion's menu"),
     "add_board_shape": ("whiteboard-library.js", "async function wbLibPlace(entry, at = null", "a board, the Library's shapes and frames"),
     "place_library_item": ("whiteboard-library.js", "async function wbLibPlace(entry, at = null", "a board, the Library, click or drag a tile"),
@@ -128,7 +132,8 @@ def test_the_categories_panel_is_a_managed_list_with_the_reference_head():
     assert 'head.classList.add("dialog-head");' in notes
     # A grid since INBOX 433 (an option may not hold its ⋯; a grid cell may).
     assert 'list.setAttribute("role", "grid");' in notes and 'list.setAttribute("aria-multiselectable", "true");' in notes
-    assert "function wireManageCategoryKeys(list, state, redraw)" in notes
+    # L-general-1768: a selection change repaints in place, so the keys no longer take `redraw`
+    assert "function wireManageCategoryKeys(list, state)" in notes
     assert "function drawManageCategoryFooter(footer, state, redraw)" in notes
     assert 'filter.placeholder = "Filter categories";' in notes
 
@@ -1040,3 +1045,53 @@ def test_the_guide_says_matching_records_lists_every_kind() -> None:
     assert "The answer reads them too, with a model or without" in text
     for label in chat_items.LABELS.values():
         assert label.lower() in text.lower(), label
+
+
+def test_the_ai_panels_ask_mode_is_in_the_guide_in_the_controls_words() -> None:
+    """L-documents-300: Edit and Ask, the thread, Clear and the no-edit promise are named in the Guide as the panel says them."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "document-ai-ask"))
+    html = index_html_text()
+    js = (FRONTEND / "js" / "documents-ai.js").read_text(encoding="utf-8")
+    for word in ("Edit", "Ask", "Clear", "thread", "never proposes a change"):
+        assert word in body, word
+    assert 'value="ask"' in html and "Clear" in js and "/ai-ask" in js
+def test_notes_commands_and_print_controls_are_in_the_guide_and_the_app() -> None:
+    """L-documents-251: footnote renumbering, citations by key, References, the signature block and the print
+    dialog's first page, mirror and number format are reachable by hand and named in the Guide."""
+    text = (FRONTEND.parent / "src" / "tessellate" / "ai" / "help_topics_more_gaps.py").read_text(encoding="utf-8")
+    for words in ("Renumber footnotes", "Citation by key", "Signature block", "Ctrl+Alt+E", "Mirror odd and even pages", "Different first page"):
+        assert words in text, words
+    assert 'id: "insert-footnote"' in with_pieces("documents-commands.js")
+    assert "Different first page" in frontend_text("documents-print.js")
+    assert 'key: "Mod-Alt-e"' in frontend_text("documents-view.js")
+def test_columns_and_page_break_are_in_the_guide_and_the_app() -> None:
+    """L-documents-254: the Columns and Page break commands, the columns property and the no-key note are in the Guide."""
+    text = (FRONTEND.parent / "src" / "tessellate" / "ai" / "help_topics_more_gaps.py").read_text(encoding="utf-8")
+    for words in ("Two columns", "Remove columns", "columns: 2", "Editing stays one column", "Page break has no key"):
+        assert words in text, words
+    commands = with_pieces("documents-commands.js")
+    assert 'id: "columns"' in commands and 'id: "page-break"' in commands
+    assert "Columns for the whole document" in frontend_text("documents-columns.js")
+def test_alignment_and_video_are_in_the_guide_in_the_controls_words() -> None:
+    """L-documents-260: the bar's Align menu, the four palette commands and Insert, Video are named in the Guide as they are labelled."""
+    from tessellate.ai.help_topics_more import HELP_GROUPS, TOPIC_META
+
+    assert "documents-align" in TOPIC_META and "documents-align" in dict(HELP_GROUPS)["Documents and code"]
+    commands = (FRONTEND / "js" / "documents-commands.js").read_text(encoding="utf-8")
+    editor = (FRONTEND / "js" / "editor.js").read_text(encoding="utf-8")
+    from tessellate.ai.help_topics_core import HELP_TOPICS
+
+    guide = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "documents-align"))
+    for label in ("Align left", "Align centre", "Align right", "Justify"):
+        assert f'label: "{label}"' in commands and label in guide
+    assert 'id: "video", group: "Media", icon: "ph:video-camera", label: "Video"' in editor and "Insert, Video picks an mp4 or webm" in guide
+
+
+def test_go_to_a_heading_is_in_the_guide_in_the_palette_words() -> None:
+    """L-documents-317: the palette command and the Guide's `documents-replace` topic say the same words."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "documents-replace"))
+    assert "Go to a heading" in body and 'label: "Go to a heading"' in documents_text()

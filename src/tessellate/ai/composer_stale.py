@@ -75,7 +75,7 @@ def stale(body: str, written: date | None, today: date | None) -> bool:
     return bool(gap >= 1 and _STALE.search(body) or gap > FEW_DAYS and _OF_THE_MOMENT.search(body))
 
 
-def _mend_how(body: str) -> str:
+def mend_how(body: str) -> str:
     def said(m: re.Match) -> str:
         echo = m.group(4)
         tail = "" if not echo or re.search(rf"\b{re.escape(echo)}\b", body[:m.start()], re.I) else f", {echo}"
@@ -87,7 +87,7 @@ def _mend_how(body: str) -> str:
 def as_then(body: str, written: date | None, today: date | None, shift) -> str:  # noqa: ANN001
     """`body` as of the day it was written when it says that day's moment (`stale`): its time words go or
     become "that weekend", its tense goes one back (`shift`), and its clauses stay whole; else unchanged."""
-    return _mend_how(shift(_unstale(body))) if stale(body, written, today) else body
+    return mend_how(shift(_unstale(body))) if stale(body, written, today) else body
 
 
 def dated(lead: str, body: str, written: date | None, today: date | None, say, shift) -> tuple[str, str]:  # noqa: ANN001

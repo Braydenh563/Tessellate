@@ -35,8 +35,9 @@ def test_sketch_rotate_turns_its_selection_box_live():
     # The handle group turns about the shape's centre on every frame (the box
     # stayed upright round a shape swinging out of it), and Escape undoes it.
     handles = _function(WB, "wbDrawSketchHandles")
-    assert "group.attr(\"transform\", `rotate(${currentAngle} ${centerX} ${centerY})`)" in handles
-    assert 'rotateLiveD = null;\n            group.attr("transform", null);' in handles
+    #: Intent unchanged; the turn is now about the frame's centre, on top of the frame's own upright turn (L-whiteboard-1575).
+    assert "group.attr(\"transform\", `rotate(${currentAngle} ${turnAt.x} ${turnAt.y})" in handles
+    assert 'rotateLiveD = null;\n            group.attr("transform", frame?.transform ?? null);' in handles
 
 
 def test_group_resize_carries_member_outlines_links_and_readout():

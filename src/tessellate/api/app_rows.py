@@ -59,7 +59,8 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_chat_meta", "router", LOCKED, "/chat"),  # its side routes (L624)
     Row("routes_ask_history", "router", LOCKED, "/ask-history"),
     Row("routes_models", "router", LOCKED, "/models"),
-    Row("routes_settings", "router", LOCKED, "/personas /preferences /skills /system /templates"),
+    Row("routes_hf_token", "router", LOCKED, "/models"),
+    Row("routes_settings", "router", LOCKED, "/hotkey /personas /power /preferences /skills /system /templates"),
     Row("routes_settings_memory", "router", LOCKED, "/memory"),  # the memory stream (L-world-class-914)
     Row("routes_settings_audit", "router", LOCKED, "/audit /events /recycle-bin /support-bundle"),  # audit, activity feed, recycle bin, support bundle (L-world-class-914)
     Row("routes_settings_transfer", "router", LOCKED, "/export /import"),  # export and import routes (K24)
@@ -89,6 +90,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_websearch", "router", LOCKED, "/websearch"),
     Row("routes_webclip", "router", LOCKED, "/links"),
     Row("routes_backups", "router", LOCKED, "/backups /storage"),
+    Row("routes_erase", "router", LOCKED, "/notebook"),
     Row("routes_spaces", "router", LOCKED, "/spaces"),
     Row("routes_private_spaces", "router", LOCKED, "/private-spaces /spaces"),
     Row("routes_files", "router", LOCKED, "/entries /files /media"),
@@ -107,6 +109,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_groups", "router", LOCKED, "/entries /groups"),
     Row("routes_conversations", "router", LOCKED, "/conversations"),
     Row("routes_chat_folders", "router", LOCKED, "/chat-folders"),  # the chat sidebar's folders (L-chat-300)
+    Row("routes_conversation_forks", "router", LOCKED, "/conversations"),  # a fork and the tree of forks (L-chat-1654)
     Row("routes_documents", "router", LOCKED, "/documents"),
     Row("routes_duplicates", "router", LOCKED, "/duplicates"),
     Row("routes_tidy", "router", LOCKED, "/tidy"),
@@ -120,6 +123,8 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_usage", "router", LOCKED, "/usage"),
     Row("routes_usage", "capture_router", LOCKED, "/capture"),
     Row("routes_questions", "router", LOCKED, "/questions"),
+    Row("routes_note_tasks", "router", LOCKED, "/note-tasks"),
+    Row("routes_screen_acts", "router", LOCKED, "/screen-acts"),
     Row("routes_resurface", "router", LOCKED, "/resurface"),
     Row("routes_insights", "router", LOCKED, "/insights"),
     Row("routes_insights_merge", "router", LOCKED, "/insights"),
@@ -152,6 +157,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_board_convert", "router", LOCKED, "/whiteboard"),
     Row("routes_code_snippets", "router", LOCKED, "/code-snippets"),
     Row("routes_code_assist", "router", LOCKED, "/documents"),
+    Row("routes_document_ask", "router", LOCKED, "/documents"),
     Row("routes_board_history", "router", LOCKED, "/whiteboard"),
     Row("routes_map_suggest", "router", LOCKED, "/whiteboard"),
     Row("routes_board_affinity", "router", LOCKED, "/whiteboard"),

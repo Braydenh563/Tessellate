@@ -305,6 +305,29 @@
       }
     },
 
+    //: One click from a file to a document: the text is read in (`POST /documents/import`) and, in the
+    //: note being edited, a `[[wiki link]]` to it is added to the text, so the note points at it.
+    "to-document": async (spec) => {
+      try {
+        const form = new FormData();
+        form.append("file", await attachmentBlob(spec), attachmentLabel(spec));
+        const made = await apiJson("/documents/import", { method: "POST", headers: authHeaders(), body: form });
+        const box = spec.textarea;
+        pushUndo(
+          `Saved “${made.title}” as a document`,
+          () => apiJson(`/documents/${made.id}`, { method: "DELETE" }),
+          () => apiJson(`/documents/${made.id}/restore`, { method: "POST" })
+        );
+        if (box) {
+          box.value = `${box.value.replace(/\s*$/, "")}\n\n[[${made.title}]]\n`;
+          box.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        toast(`Added “${made.title}” to your documents${box ? " and linked it here" : ""}.`);
+      } catch (error) {
+        toast(error.message || voiceLine("failed", `read “${attachmentLabel(spec)}” into a document`), true);
+      }
+    },
+
     "copy-image": (spec) => copyImage(imageSource(spec)),
 
     copy: async (spec) => {

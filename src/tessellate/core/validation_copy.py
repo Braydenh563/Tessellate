@@ -28,9 +28,13 @@ class Said(ValueError):
 #: Field name (the last part of the location) to the words the screen uses.
 #: Only names that differ from the code's own spelling go here.
 LABELS: dict[str, str] = {
+    "start_ms": "start time",
+    "end_ms": "end time",
     "new": "new tag name",
     "old": "tag name",
     "into": "tag name to merge into",
+    #: `into` on a category merge is a category id, not a tag name (L-general-1121).
+    "category_into": "category to merge into",
     "due_at": "due time",
     "remind_at": "reminder time",
     "starts_at": "start time",
@@ -51,6 +55,18 @@ LABELS: dict[str, str] = {
 PREFERENCE_LABELS: dict[str, str] = {
     "web_search_enabled": "Web search",
     "web_store_enabled": "Keeping web pages",
+    "web_browser_reads": "Browser-like web reads",
+    "power_animations_battery": "Low power switches",
+    "quick_capture_hotkey": "Capture hotkey",
+    "quick_capture_hotkey_on": "Capture hotkey on or off",
+    "power_animations_mains": "Low power switches",
+    "power_art_battery": "Low power switches",
+    "power_art_mains": "Low power switches",
+    "power_jobs_battery": "Low power switches",
+    "power_jobs_mains": "Low power switches",
+    "power_warmup_battery": "Low power switches",
+    "power_warmup_mains": "Low power switches",
+    "web_search_expand": "Wider web searches",
     "mcp_writes_enabled": "Writes from other apps",
     "update_check_enabled": "Update checks",
     "auto_update_enabled": "Automatic updates",
@@ -65,6 +81,7 @@ PREFERENCE_LABELS: dict[str, str] = {
     "learned_audit_enabled": "Learned facts review",
     "auto_capture_enabled": "Automatic capture",
     "smart_model_routing_enabled": "Smart model choice",
+    "search_rerank_enabled": "Re-rank search results",
 }
 
 
@@ -151,16 +168,23 @@ def sentence(kind: str, field: str, ctx: dict | None = None) -> str:
     return f"Check the {name} and try again."
 
 
-def describe(errors: list[dict]) -> tuple[str, list[dict]]:
+def describe(errors: list[dict], path: str = "") -> tuple[str, list[dict]]:
     """The one `detail` sentence and the `fields` list for a list of pydantic
     errors. The input a caller sent is never read, so it is never echoed."""
     fields = []
     for error in errors:
         loc = [str(part) for part in error.get("loc", ()) if part not in ("body", "query", "path")]
         field = ".".join(loc)
-        text = sentence(str(error.get("type", "")), field, error.get("ctx") or {}) if field else (
-            "That was not accepted. Check what you entered and try again."
-        )
+        ctx = error.get("ctx") or {}
+        if field or (error.get("type") == "value_error" and isinstance(ctx.get("error"), Said)):
+            said = "category_into" if field == "into" and "/categories/" in path else field
+            text = sentence(str(error.get("type", "")), said, ctx)
+        else:
+            text = "That was not accepted. Check what you entered and try again."
+        #: A fault inside a list item names the list and the item (L-chat-786: "The question is missing."
+        #: for `history[0]` read as though the top-level question were gone).
+        if len(loc) >= 3 and loc[-2].isdigit():
+            text = f"In {label('.'.join(loc[:-2]))}, item {int(loc[-2]) + 1}: {text[:1].lower() + text[1:]}"
         fields.append({"field": field, "message": text})
     if not fields:
         return "That was not accepted. Check what you entered and try again.", fields

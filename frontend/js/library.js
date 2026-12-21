@@ -1402,7 +1402,7 @@ filterLibraryImagesGallery.steps = {
     const { image, images, grid, fig, img, cap, revealReading, actions, fields, links, usageFact } = t;
     const frame = document.createElement("div");
     frame.className = "library-image-frame";
-    frame.append(img, cap);
+    frame.append(img, cap, MediaBusy.host(MediaBusy.keyOf(image)));
 
     //: **The bottom of an image card is a caption, not a form** (INBOX 115:
     //: "the bottom of the image cards in the library images subsaection needs

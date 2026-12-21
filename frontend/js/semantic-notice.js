@@ -106,34 +106,6 @@
     SEMANTIC_NOTICE.note = note;
   }
 
-  //: The same question on the welcome card (onboarding.js), where the first
-  //: diagnostics are read: the package is missing, so say what happens and let
-  //: the person decide before anything is downloaded. Only while the question
-  //: is open; an answered one is Settings' to change.
-  async function semanticOnboardingOffer(box) {
-    const prefs = await apiJson("/preferences", { silent: true }).catch(() => null);
-    if (!prefs || !box.isConnected || $("onboarding-overlay").classList.contains("hidden")) return;
-    if (prefs.semantic_choice_made || prefs.semantic_auto_install) return;
-    const button = smallButton(
-      "Download search by meaning",
-      prefs.semantic_engine_moved
-        ? semanticQuestionText(prefs.semantic_engine_moved)
-        : "A one-time download of about 130 MB from huggingface.co and pypi.org. Until then search uses keywords.",
-      async () => {
-        button.disabled = true;
-        try {
-          await semanticSetAutoInstall(true);
-          button.textContent = "Downloading in the background";
-        } catch (error) {
-          button.disabled = false;
-          toast(error.message, true);
-        }
-      }
-    );
-    box.classList.remove("hidden");
-    box.appendChild(button);
-  }
-
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { semanticOffer, semanticOnboardingOffer });
+  Object.assign(window, { semanticOffer });
 })();

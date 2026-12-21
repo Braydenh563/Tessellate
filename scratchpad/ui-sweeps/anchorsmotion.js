@@ -158,7 +158,7 @@ const OPEN = {
       const t = s?.transform;
       const at = (n) => [c.left + n.x * t.k + t.x, c.top + n.y * t.k + t.y];
       const inside = ([x, y]) => x > box.left + box.width * 0.2 && x < box.left + box.width * 0.7 && y > box.top + box.height * 0.2 && y < box.bottom - box.height * 0.2;
-      const node = c && t ? [...(s.byId?.values() || [])].find((n) => Number.isFinite(n.x) && inside(at(n))) : null;
+      const node = c && t ? [...(s.byId?.values() || [])].sort((a, b) => String(a.id).localeCompare(String(b.id))).find((n) => Number.isFinite(n.x) && inside(at(n))) : null;
       if (!node) return null;
       const [x, y] = at(node).map(Math.round);
       await openGraphPopup({ clientX: x, clientY: y, stopPropagation() {}, preventDefault() {} }, node);
@@ -266,6 +266,9 @@ const OPEN = {
     });
     if (!at) return null;
     await until(page, () => !(nmb.anim && nmb.anim.playState === 'running'), null, 8000);
+    //: Drawn and takes the pointer: a right-click on a figure still coming in landed on the dashboard card
+    //: under it (elementFromPoint gave a card's div) and opened nothing, in either setting.
+    await until(page, () => { const f = document.querySelector('#nm-buddy .nm-buddy-face'); const r = f.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.45); return !!e && f.contains(e); }, null, 8000);
     await page.waitForTimeout(100);
     const face = await page.evaluate(() => { const r = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.45]; });
     await page.mouse.click(face[0], face[1], { button: 'right' });
@@ -423,9 +426,10 @@ async function openPeek(page) {
               if (!el) return false;
               const r = el.getBoundingClientRect();
               const key = [r.left, r.top, r.width, r.height].map((v) => v.toFixed(1)).join();
-              const same = window.__sweepKey === key && el.getAnimations().length === 0;
-              window.__sweepKey = key;
-              return same;
+              //: Still for 400 ms, not two frames: the graph panel's height changes once its content is in
+              //: (409 then 429 px), and it stands from the bottom edge, so its top moved with it.
+              if (window.__sweepKey !== key || el.getAnimations().length) { window.__sweepKey = key; window.__sweepSince = performance.now(); return false; }
+              return performance.now() - window.__sweepSince >= 400;
             }, how.surfaceSel, { timeout: 4000, polling: 50 }).catch(() => null);
             const surface = await box(page, how.surfaceSel);
             const anchor = how.point ? [how.point[0], how.point[1], how.point[0], how.point[1]] : how.anchor || (how.anchorFn ? await page.evaluate(how.anchorFn) : how.anchorSel ? await box(page, how.anchorSel) : null);
@@ -463,11 +467,17 @@ async function openPeek(page) {
       }
     }
     if (on.surface && off.surface) {
-      const moved = Math.max(Math.abs(on.surface[0] - off.surface[0]), Math.abs(on.surface[1] - off.surface[1]));
+      //: Only where the two runs have the same anchor: a row menu is where the card was pressed and a graph
+      //: panel is beside its node, and the card (library layout settling) and the node (the force layout is
+      //: not the same twice, 17px) are not always where they were in the other run, so the surfaces differ
+      //: by the anchors' difference, or are held by the window's edge. The gap limit above is what says the
+      //: surface follows its anchor in each setting; the two settings are compared where the anchor agrees.
+      const same = !on.anchor || !off.anchor || on.anchor.every((v, i) => Math.abs(v - off.anchor[i]) <= 2);
+      const moved = same ? Math.max(Math.abs(on.surface[0] - off.surface[0]), Math.abs(on.surface[1] - off.surface[1])) : 0;
       if (moved > 2) problems.push(`the two settings put it ${moved}px apart`);
     }
     if (problems.length) failed += 1;
-    console.log(`${problems.length ? 'FAIL' : 'ok  '} ${key}: gap ${on.gap ?? '-'} / ${off.gap ?? '-'} (reduced / full), surface ${JSON.stringify(on.surface)} / ${JSON.stringify(off.surface)}${problems.length ? `: ${problems.join('; ')}` : ''}`);
+    console.log(`${problems.length ? 'FAIL' : 'ok  '} ${key}: gap ${on.gap ?? '-'} / ${off.gap ?? '-'} (reduced / full), surface ${JSON.stringify(on.surface)} / ${JSON.stringify(off.surface)} anchor ${JSON.stringify(on.anchor)} / ${JSON.stringify(off.anchor)}${problems.length ? `: ${problems.join('; ')}` : ''}`);
   }
   console.log(`${Math.round((Date.now() - T0) / 1000)} s`);
   console.log(failed ? `FAIL ${failed}` : 'PASS');

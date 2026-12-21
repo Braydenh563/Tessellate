@@ -245,7 +245,7 @@ new MutationObserver(() => {
   if (lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
   lockSeen.shown = !lockSeen.shown;
   if (!lockSeen.shown) {
-    lockReturn = lockReturn?.focus(); // focus() returns undefined: forgets it too
+    lockReturn = (lockReturn === document.body ? document.querySelector('[role="tab"][aria-selected="true"]') : lockReturn)?.focus(); // a fresh load has nothing to return to but BODY (L-general-655); focus() returns undefined: forgets it too
     for (const el of lockStash) {
       try { if (el.isConnected) el.popover ? el.showPopover() : el.showModal ? el.showModal() : el.classList.remove("hidden"); } catch { /* reopened meanwhile */ }
     }
@@ -323,59 +323,53 @@ function lockFailed(error) {
   };
   tick();
 }
+//: One request at a time (L-general-656: Click, Enter, click sent three /auth/unlock); a press while one is out is dropped.
 async function submitLockForm() {
-  const held = $("lock-submit");
-  if (held.disabled && held._waitTimer) return void ((held._queued = true), ($("lock-error").textContent = "Got it. Unlocking as soon as the wait ends."));
-  const password = $("lock-password").value;
-  const errorLine = $("lock-error");
-  errorLine.textContent = "";
-  const mode = $("lock-overlay").dataset.mode;
-  //: A new password needs 8 (SEC-17); one set before that still unlocks, so
-  //: a shorter one cannot be right. The length rule is setup's words only: an
-  //: unlock with nothing typed asks for the password (L529).
-  if (mode === "setup" && password.length < 8) {
-    lockFail("Use at least 8 characters.");
-    return;
-  }
-  if (mode === "setup" && $("lock-password-confirm").value !== password) {
-    lockFail("The two passwords don't match.", $("lock-password-confirm"));
-    return;
-  }
-  if (mode !== "setup" && !password) {
-    lockFail("Type your password.");
-    return;
-  }
-  if (mode !== "setup" && password.length < 4) {
-    lockFail("That password is wrong.");
-    return;
-  }
-  if (mode === "prompt") {
-    const prompt = lockPrompt;
-    if (!prompt) return;
+  if (submitLockForm.busy) return;
+  submitLockForm.busy = true;
+  await attempt().finally(() => (submitLockForm.busy = false));
+  async function attempt() {
+    const held = $("lock-submit");
+    if (held.disabled && held._waitTimer) return void ((held._queued = true), ($("lock-error").textContent = "Got it. Unlocking as soon as the wait ends."));
+    const password = $("lock-password").value;
+    const errorLine = $("lock-error");
+    errorLine.textContent = "";
+    const mode = $("lock-overlay").dataset.mode;
+    //: A new password needs 8 (SEC-17); one set before that still unlocks, so
+    //: a shorter one cannot be right. The length rule is setup's words only: an
+    //: unlock with nothing typed asks for the password (L529).
+    if (mode === "setup" && password.length < 8) return void lockFail("Use at least 8 characters.");
+    if (mode === "setup" && $("lock-password-confirm").value !== password) return void lockFail("The two passwords don't match.", $("lock-password-confirm"));
+    if (mode !== "setup" && !password) return void lockFail("Type your password.");
+    if (mode !== "setup" && password.length < 4) return void lockFail("That password is wrong.");
+    if (mode === "prompt") {
+      const prompt = lockPrompt;
+      if (!prompt) return;
+      try {
+        await prompt.submit(password);
+      } catch (error) {
+        lockFailed(error);
+        return;
+      }
+      settleLockPrompt(true);
+      return;
+    }
+    //: A weak password is said before it is chosen, once; sending it again takes it (L-ui-modernisation-417).
+    if (mode === "setup" && submitLockForm.weakSeen !== password) {
+      submitLockForm.weakSeen = password;
+      const warning = await lockRequest("check", password, $("lock-error")).then((c) => c.warning, () => "");
+      if (warning) {
+        $("lock-weak").textContent = warning;
+        $("lock-weak").classList.remove("hidden");
+        $("lock-submit").textContent = "Use it anyway";
+        return;
+      }
+    }
     try {
-      await prompt.submit(password);
+      lockOpened(await lockRequest(mode, password, errorLine), mode, password);
     } catch (error) {
       lockFailed(error);
-      return;
     }
-    settleLockPrompt(true);
-    return;
-  }
-  //: A weak password is said before it is chosen, once; sending it again takes it (L-ui-modernisation-417).
-  if (mode === "setup" && submitLockForm.weakSeen !== password) {
-    submitLockForm.weakSeen = password;
-    const warning = await lockRequest("check", password, $("lock-error")).then((c) => c.warning, () => "");
-    if (warning) {
-      $("lock-weak").textContent = warning;
-      $("lock-weak").classList.remove("hidden");
-      $("lock-submit").textContent = "Use it anyway";
-      return;
-    }
-  }
-  try {
-    lockOpened(await lockRequest(mode, password, errorLine), mode, password);
-  } catch (error) {
-    lockFailed(error);
   }
 }
 
@@ -551,62 +545,6 @@ function notebookLocked() {
   return Boolean(overlay) && !overlay.classList.contains("hidden");
 }
 
-//: `flashSaved` and `saveWhatIsInFront` live here, at module scope, rather
-//: than inside the keydown listener below where they were written.
-//: `runShortcut` is the only caller of the second one now and is a top-level
-//: function, so a declaration nested in that listener's callback would not be
-//: in its scope at all.
-  //: A short, non-blocking mark on the control a shortcut just pressed, so a
-//: keyboard save is visibly a save rather than a key that did nothing. The
-//: class is removed on the animation's own end rather than on a timer, so
-//: two presses in a row both show, and at once under
-//: reduced motion (the rule carries no animation there).
-function flashSaved(el) {
-  if (!el) return;
-  el.classList.remove("just-saved");
-  //: **The ring is added to the control's shadow, not swapped for it.**
-  //: `box-shadow` is one property holding a list, so an animation on it
-  //: replaces whatever the control already had. Measured on `#prefs-save`,
-  //: whose resting shadow is `rgba(70,100,240,0.25) 0 2px 10px`: the ring
-  //: dropped that glow for its whole duration and snapped it back at the end,
-  //: which reads as the button flickering rather than acknowledging. The
-  //: resting value is handed to the keyframes as a custom property and they
-  //: draw it underneath the ring (07-whiteboard-misc.css). Read before the class
-  //: goes on, or it is the animation's own first frame that comes back.
-  const resting = getComputedStyle(el).boxShadow;
-  el.style.setProperty("--just-saved-rest", resting && resting !== "none" ? resting : "0 0 #0000");
-  // Reading a layout property between the remove and the add is what restarts
-  // a CSS animation on an element that already has the class; without it a
-  // second press inside the animation's own duration shows nothing.
-  void el.offsetWidth;
-  el.classList.add("just-saved");
-  //: **Finished whether or not the ring ran.** Under the system's reduced
-  //: motion `.just-saved` is `animation: none`, and an animation that never
-  //: starts never ends: the class and the shadow stayed on the button, and
-  //: every Ctrl+S left one more `animationend` listener that would never run
-  //: (the review, 2026-09-27; `tests/test_motion_endings.py`). So it is
-  //: finished at once when no ring is running, and otherwise when this
-  //: ring's own `finished` settles, which a cancel (the control hidden
-  //: mid-ring) settles too. The ring's promise rather than the element's
-  //: events: a second press cancels the first ring, and that ring's cancel
-  //: event, dispatched a frame later, would reach the second ring's
-  //: listener. The token keeps a late first ring off the second one.
-  const token = {};
-  el._justSaved = token;
-  const finish = () => {
-    if (el._justSaved !== token) return;
-    el._justSaved = null;
-    el.classList.remove("just-saved");
-    el.style.removeProperty("--just-saved-rest");
-  };
-  const ring = el.getAnimations().find((a) => a.animationName === "just-saved-ring");
-  if (!ring) {
-    finish();
-    return;
-  }
-  ring.finished.then(finish, finish);
-}
-
 //: Item 9: a key within 1.5 s of typing in an editor is not a command. The
 //: document editor stops its letters at its host and sets this itself.
 const typingBurst = { at: 0, closedAt: 0 };
@@ -624,6 +562,8 @@ typingBurst.skips = (id, e) => {
   if ((id === "editorMenu" || id === "palette") && e.defaultPrevented) return true;
   //: Ctrl+F likewise: a note's edit box opens its own find (L-world-class-127).
   if (id === "find" && e.defaultPrevented) return true;
+  //: Ctrl+Shift+O inside a code editor is VS Code's go to symbol, answered at the target (L-documents-299).
+  if (id === "newChat" && e.defaultPrevented) return true;
   return false;
 };
 

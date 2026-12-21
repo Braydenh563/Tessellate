@@ -201,6 +201,7 @@
     //: UX-08: the bin is the Library with its own "Include the bin" ticked.
     "notes-questions": { tab: "notes", open: () => showNotesSection("questions"), el: "questions", flash: false },
     "notes-goals": { tab: "notes", open: () => showNotesSection("goals"), el: "goals", flash: false },
+    "notes-tasks": { tab: "notes", open: () => showNotesSection("tasks"), el: "tasks", flash: false },
     "library-bin": {
       tab: "library",
       //: The bin itself, not the Library home with a box ticked (audit 1031
@@ -520,6 +521,8 @@
       },
       el: "dash-edit",
     },
+    //: The Quick access tiles' own editor, opened from the Customise menu (`dashCustomiseItems`); the ring is on the menu's button.
+    "dash-customise": { tab: "dashboard", open: () => dashCustomiseItems().find((i) => i.group === "quick")?.run(), el: "dash-customise" },
     //: Below 1100 the form is a sheet opened by New reminder
     //: (`openReminderCompose`); above, it is on the page.
     "reminder-magic": { tab: "reminders", open: () => openReminderCompose(), el: "reminder-magic", focus: true },
@@ -587,7 +590,7 @@
   }
 
   async function revealFeature(key, arg = "") {
-    let target = REVEAL_TARGETS[key];
+    let target = Object.hasOwn(REVEAL_TARGETS, key) ? REVEAL_TARGETS[key] : undefined;
     //: `settings:<section>` is a row that names a whole pane ("Settings →
     //: Models"): the pane is the feature, so it is shown and not ringed.
     if (!target && key.startsWith("settings:")) {
@@ -709,7 +712,7 @@
     const body = await revealWait(() => noteRowFor(id)?.querySelector(".entry-content"), 2000);
     let range = body && passageRange(body, passage);
     //: A passage past a clipped card's first lines: open the card, which fills in the whole note, and look again.
-    const more = !range && !expandedNotes.has(id) && body?.parentNode.querySelector(":scope > .entry-more");
+    const more = !range && !expandedNotes.has(id) && body?.parentNode.querySelector(":scope > .entry-more:not([hidden])");
     if (more) {
       more.click();
       await body.fillWhole?.();

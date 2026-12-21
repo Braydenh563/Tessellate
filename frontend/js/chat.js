@@ -216,6 +216,12 @@ function chatOpenActTarget(target) {
 //: card and the agent's `set_setting` (L-chat-403) all land here, so each reads the same way. Kept on
 //: `chatOpenActTarget`, as the act's other page-side halves, so the shared scope does not grow (ranked row 37a).
 chatOpenActTarget.setting = function applyPageSetting(key, value) {
+  if (key === "avatar-buddy-size") {
+    //: The companion's size is a scale the companion applies itself (`nameMarkBuddySetSize`), kept as the Settings select keeps it.
+    const before = String(prefs.get("avatar-buddy-size") || "1");
+    nameMarkBuddySetSize(Number(value));
+    return [before, String(value)];
+  }
   const was = appearancePref(key, key === "fontsize" ? "normal" : "off");
   if (key === "theme") {
     applyThemeChoice(value, true);
@@ -232,6 +238,7 @@ chatOpenActTarget.client = function applyToolClient(client) {
   if (!client) return;
   if (client.setting) chatOpenActTarget.setting(client.setting.key, client.setting.value);
   if (client.download) chatOpenActTarget({ kind: "export", id: 1, path: client.download });
+  if (client.screen) lazyScript("/js/screen-driver.js").then(() => chatOpenActTarget.screen(client.screen, client.walk));
 };
 
 const regenerateFromBubble = (bubble, opts) => lazyScript("/js/chat-edit.js").then(() => regenerateFrom(bubble, opts));
@@ -260,7 +267,6 @@ function atlasSuggestion(question, label = `Ask Atlas: ${question}`) {
   ask.className = "atlas-suggest";
   setLabel(ask, `ph:compass ${label}`);
   ask.title = "Ask Atlas: opens Chat with this question";
-  ask.title = "Opens Atlas with this question";
   ask.addEventListener("click", () => askAtlasAbout(question));
   line.appendChild(ask);
   return line;
@@ -349,7 +355,7 @@ function renderChatEmptyState() {
     helpText.textContent =
       `${aiName} answers from your saved notes and shows the notes behind each ` +
       "answer. In Agent mode it can also create, tag, link and organise notes " +
-      "for you, and asks before changing a note.";
+      "for you, and asks before changing a note. The Librarian mode only reads and answers; Agent mode with no model uses the app's own tools (the time, sums, counts, notes on a topic), and the Needle extra picks a tool for the rest. Attach adds a note, a document, a file or an image. Chat options holds private chat, the persona's instructions and search sensitivity.";
   }
   empty.append(emblem, title, blurb);
   //: One line about the other assistant (INBOX 224). The empty chat is where
@@ -357,7 +363,7 @@ function renderChatEmptyState() {
   //: turn this off", and Atlas is the one that can.
   //: Said shorter (INBOX 464 (16)): the default label named Atlas twice in
   //: one line and took two lines at 390.
-  empty.appendChild(atlasSuggestion("What can Atlas change in my notebook?", "Ask Atlas what it can change"));
+  empty.appendChild(atlasSuggestion("What can Atlas change in my notebook?", "What can you change?"));
   //: **The starters belong in the empty state, not in a strip above the
   //: composer.** Measured at 1440px: the welcome was a 326px column of centred
   //: text in a 1062px pane with four suggestion chips jammed against the
@@ -462,6 +468,7 @@ function mountChatActionsMenu() {
         { label: "ph:pencil-simple Rename this chat", group: "chat", run: () => renameCurrentConversation() },
         { label: "ph:ghost Private chat", group: "chat", run: () => chatPrivateToggle() },
         { label: "ph:git-branch Fork this chat", group: "chat", title: $("chat-fork")?.title, run: click("chat-fork") },
+        { label: "ph:tree-view Forks of this chat", group: "chat", run: () => chatForks("tree", chatConv?.id) },
         {
           label: "ph:arrows-in Compress the earlier messages",
           group: "chat",
@@ -537,7 +544,8 @@ const KEEP_RECENT_TURNS = 2;
 async function compressChatContext() {
   const covered = chatConv.turns.length - KEEP_RECENT_TURNS;
   if (covered < 2) {
-    toast("There isn't enough conversation to compress yet.");
+    // A reply to the person's own click, so muted notifications do not hide it (L-chat-706).
+    toast(`Compress needs ${KEEP_RECENT_TURNS + 2} exchanges or more. This chat has ${chatConv.turns.length}.`, false, { exempt: true });
     return;
   }
   const button = $("chat-compress");
@@ -549,7 +557,10 @@ async function compressChatContext() {
     });
     showCompressReview(result, covered);
   } catch (error) {
-    toast(error?.message || voiceLine("failed", "summarise this conversation"));
+    const said = error?.message || voiceLine("failed", "summarise this conversation");
+    // The model being off is not a fault to report: say so and lead to the model picker.
+    if (error?.status === 503) toastAction(said, "Open Settings, Models", () => openSettingsModal("models"));
+    else toast(said);
   } finally {
     setBusy(button, false);
   }

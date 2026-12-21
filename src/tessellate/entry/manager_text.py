@@ -6,9 +6,7 @@ Moved whole out of `entry/manager.py` (audit K24, BK11), unchanged. A layer belo
 from __future__ import annotations
 
 import re
-from sqlalchemy import update
-from sqlalchemy.orm import Session
-from tessellate.core.database import Entry, MediaUpload
+from tessellate.core.database import Entry
 from tessellate.core.lookahead import Ahead
 
 #: A `/media/<filename>` in text. Here, not in `core/media_gc.py` (which
@@ -99,6 +97,27 @@ def _md_links(text: str, image: bool) -> str:
         scan = start + 1
     out.append(text[done:])
     return "".join(out)
+
+
+UNTITLED = "Untitled note"
+#: A callout's own opening line, `> [!tip] Remember`: the tag is scaffolding, the words after it are the note's.
+_CALLOUT = re.compile(r"^\s{0,3}>\s*\[!\w+\]\s*")
+
+
+def display_title(content: str, limit: int = 60) -> str:
+    """What a note is called wherever it is listed, exported or drawn (L-general-1020): its own `# Heading`,
+    else its first line with words in it, as plain words, cut at `limit` with an ellipsis; "Untitled note"
+    when it has none. One rule, so a note with no heading reads the same in the list, the graph, a table
+    and the file an export names."""
+    from tessellate.entry.properties import strip as strip_properties
+
+    own = extract_title(content)
+    text = (own and plain_label(own, 10_000)) or next(
+        (words for line in strip_bidi(strip_properties(content or "")).splitlines() if (words := plain_label(_CALLOUT.sub("", line), 10_000))), ""
+    )
+    if not text:
+        return UNTITLED
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
 def plain_label(content: str, limit: int = 80) -> str:
@@ -347,16 +366,6 @@ def content_for_entry(entry: Entry, text: str) -> str | None:
     if key is None:
         return None
     return crypto.encrypt(key, text) if entry.is_private else crypto.decrypt(key, text)
-
-
-def flag_private_media(session: Session, text: str) -> None:
-    """Mark the uploads a private note's readable text embeds (SEC-A2), so a
-    locked session can tell them from plain orphans (`MediaUpload.in_private_note`)."""
-    names = set(MEDIA_NAME_RE.findall(text or ""))
-    if names:
-        session.execute(
-            update(MediaUpload).where(MediaUpload.filename.in_(names)).values(in_private_note=True)
-        )
 
 
 WIKI_LINK = re.compile(r"\[\[([^\[\]]{1,120})\]\]")

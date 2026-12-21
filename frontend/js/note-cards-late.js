@@ -51,12 +51,6 @@ async function binNoteWithUndo(entry) {
   }, { also: GO_TO_BIN });
 }
 
-function entryListFocusStop(event) {
-  const li = event.target.closest("li");
-  const items = entryListItems(event.currentTarget);
-  if (li && li.tabIndex !== 0 && items.includes(li)) entryListSetStop(items, li);
-}
-
 //: **The star that says a note is a favourite, in both states.**
 //:
 //: Reported with a screenshot: the active one rendered as an **empty circle**
@@ -93,4 +87,14 @@ function deducedStrength(confidence) {
 //: `answerSuggestedTags` (lazy: the boot gzip ratchet), fetched on the press.
 function answerTags(entry, body) {
   ensureModule("tagSuggest").then(() => answerSuggestedTags(entry, body));
+}
+
+//: True when a card's gist is just the note's own opening (compared as plain words), so it is drawn once (L-ui-modernisation-495).
+function gistRepeatsOpening(gist, content) {
+  const plain = (t) => stripMarkdownPreview(String(t || "")).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const g = plain(gist);
+  const opens = (text) => plain(text.slice(0, g.length * 3 + 40)).startsWith(g);
+  //: The card draws a titled note's body without its title line, so the text under that line is an opening too (L-chat-711).
+  const whole = stripFrontmatter(String(content || "")).trimStart();
+  return g.length > 0 && (opens(whole) || opens(whole.replace(/^[^\n]*\n+/, "")));
 }

@@ -85,8 +85,9 @@ OUTPUT_RESERVE_SHARE = 0.15
 # its own output has to stop early and say so. Notes and history are the parts
 # a model can recover by *asking*, `get_note` reads a note in full, and the
 # conversation is still on screen, so they yield first when space is short.
-TOOL_SCHEMA_SHARE = 0.30
-TOOL_RESULT_SHARE = 0.30
+#: 0.32, was 0.30 (results 0.28, was 0.30): the toolbox is 33,123 chars and a 32k model must get all of it (tests/test_prompt_budget.py).
+TOOL_SCHEMA_SHARE = 0.32
+TOOL_RESULT_SHARE = 0.28
 NOTES_SHARE = 0.25
 HISTORY_SHARE = 0.15
 

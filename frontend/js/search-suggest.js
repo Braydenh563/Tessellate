@@ -173,7 +173,16 @@
   }
 
   //: The suggestions for what is in the box now: [{kind, label, value, about}].
+  //: **A box with its own results drawn below it** (`data-suggest-pane`, Find anything: L-chat-958) offers no list
+  //: once a row is there: the list covered the kind tabs and the first results and repeated them. It still offers
+  //: recent searches while the pane is empty.
+  function searchSuggestCovers(input) {
+    const pane = input?.dataset?.suggestPane;
+    return Boolean(pane && document.getElementById(pane)?.querySelector(".finder-row"));
+  }
+
   function searchSuggestItems(input) {
+    if (searchSuggestCovers(input)) return [];
     const scope = searchSuggestScopeOf(input);
     const value = input.value;
     const query = value.trim().toLowerCase();
@@ -316,8 +325,11 @@
 
   function fillSearchSuggest() {
     const state = searchSuggest;
+    if (!state) return; // Find anything asks again when its rows are drawn, open or not
     const { input, list, foot } = state;
-    const items = state.quiet ? [] : searchSuggestItems(input);
+    //: Find anything draws its own results under the box: a list over them repeated its first rows and took an Escape of its own (L-chat-958).
+    const underResults = input.id === "finder-input" && Boolean($("finder-results")?.querySelector(".finder-row"));
+    const items = state.quiet || underResults ? [] : searchSuggestItems(input);
     const rows = [];
     const nodes = [];
     let group = "";
@@ -589,6 +601,8 @@
   //: closes on a captured Escape of its own): this runs first, on the window.
   window.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !searchSuggest || searchSuggest.box.classList.contains("hidden")) return;
+    //: Find anything's own Escape closes the panel, list and all, in one press (L-chat-958).
+    if (searchSuggest.input.dataset.suggestPane) return;
     event.stopPropagation();
     event.preventDefault();
     searchSuggest.quiet = true;

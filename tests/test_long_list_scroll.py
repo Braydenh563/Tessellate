@@ -78,7 +78,9 @@ def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():
     source = frontend_text("timeline.js")
     assert "fill(row)" in function_body(source, "timelineRowByKey")
     assert "timelineRowByKey(key)" in function_body(source, "focusTimelineRow")
-    assert "timelineRowEls()" in source[source.index('$("timeline-scroll").addEventListener("keydown"') :][:400]
+    # The keydown handler is the named timelineRowKeys (timeline-scrubber.js, 346603aa).
+    assert '$("timeline-scroll").addEventListener("keydown", timelineRowKeys)' in source
+    assert "timelineRowEls()" in function_body(source, "timelineRowKeys")
     # Leaving the feed (table, calendar) stops the window's observer.
     assert "timelineWindow.win?.stop()" in function_body(source, "paintTimeline")
 
@@ -134,9 +136,11 @@ def test_a_library_cards_menu_rows_are_built_on_its_first_open():
     selects = read("sheets-selects.js")
     assert "kebabMenu.rows(menu, items);" in function_body(selects, "kebabMenu")
     assert "kebabMenu.rows = (menu, items) => {" in selects
+    # L-general-673: the card holds the stub opener (`kebabMenu(null)`) and `rowMenu`; the grid's one click listener
+    # swaps in the real menu, rows and all, on the first press (still before anything counts the rows).
     library = frontend_text("library.js")
-    card = library[library.index("const menu = kebabMenu([], label);") :][:700]
-    assert "menu.rowMenu = { items: actions, ariaLabel: label };" in card
-    # Capture phase, once: it runs before the opener's own handler, and so
-    # before `objKebabRows` counts the rows that are there.
-    assert "kebabMenu.rows(menu.lastChild, actions), { capture: true, once: true }" in card
+    assert "const stub = kebabMenu(null, label);" in library
+    assert "stub.rowMenu = { items: actions, ariaLabel: label };" in library
+    wire = library[library.index("libraryCard.records = new WeakMap();") :][:1200]
+    assert "kebabMenu(rec.actions, rec.label)" in wire
+    assert "menu.replaceWith(real);" in wire

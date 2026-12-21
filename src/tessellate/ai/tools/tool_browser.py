@@ -13,7 +13,7 @@ tool, by its number or its words, so the model cannot make up an address
 through `browser_follow`; `browser_open` takes any address, like `read_url`.
 
 The held pages are in memory, one short history for the whole app (the panel
-shows the same one page), and gone at restart. Page text is untrusted: it
+shows the same one page: a page the person opens there is held too, `hold`), and gone at restart. Page text is untrusted: it
 leaves in `text` fields, which `fence.fence_result` quotes as data, and each
 result carries the same `content_is_data` words `read_url` does.
 """
@@ -74,6 +74,23 @@ def _push(page: dict) -> None:
         _history.append(page)
         del _history[:-HISTORY_MAX]
         _at = len(_history) - 1
+
+
+def hold(page: dict) -> None:
+    """A page the person opened in the panel becomes the page in front of the tools, so the model reads what they
+    are looking at. The same address again (a reload, or the panel following a tool's own open) adds no step."""
+    with _lock:
+        if 0 <= _at < len(_history) and _history[_at]["url"] == page.get("url"):
+            return
+    _push(
+        {
+            "url": page.get("url", ""),
+            "title": page.get("title", ""),
+            "domain": page.get("domain", ""),
+            "text": page.get("text") or "",
+            "links": [lk for lk in page.get("links", []) if isinstance(lk, dict) and str(lk.get("url") or "").startswith("http")],
+        }
+    )
 
 
 def _view(page: dict, start: int = 0, verb: str = "Opened") -> dict:

@@ -76,6 +76,13 @@ function settingsScroller(name) {
     if (overflow === "auto" || overflow === "scroll") {
       host._scroller = el;
       host._scrollerAt = innerWidth;
+      //: Where it sits, read in its own scroll event (layout is clean there), so a pane switch
+      //: resets it only when it has moved: writing `scrollTop` on every open laid out the
+      //: just-shown window inside the press (79 ms style and 17 layout at 4x, L-general-1108).
+      if (!el._topWatched) {
+        el._topWatched = true;
+        el.addEventListener("scroll", () => { el._top = el.scrollTop; }, { passive: true });
+      }
       return el;
     }
   }
@@ -132,7 +139,10 @@ function showSettingsSection(name, settle = false) {
   //: reset", so the first section opened halfway down. The section's own
   //: scrolling ancestor goes back to the top whenever the section changes.
   const scroller = settingsScroller(name);
-  if (scroller) scroller.scrollTop = 0;
+  if (scroller?._top) {
+    scroller.scrollTop = 0;
+    scroller._top = 0;
+  }
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
   //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
@@ -210,7 +220,7 @@ function updatePeekAvailability(section) {
 // sub-tab, or Chat) needs to land on that control, not just the top of
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
-async function openSettingsModal(section = "models", scrollToId = null) {
+async function openSettingsModal(section = "general", scrollToId = null) {
   //: The body is fetched on the first open (L-world-class-760), begun at the gear; an open that comes first (palette,
   //: link, key) waits here, before the build would read it with a blocking request (L-general-161).
   if (SURFACES.pending("settings")) await SURFACES.load("settings");
@@ -359,6 +369,9 @@ function closeSettingsModal() {
   //: Focus first, then hide (INBOX 1726: 123ms, 105 forced layout at 4x): the reads find a clean page.
   focusBackTo(overlayReturnFocus, "#settings-btn");
   overlayReturnFocus = null;
+  //: The page is arriving as it is when Settings opens (L-general-1106): the companion's timers read after this hide
+  //: (`getAnimations` flushes all style), and held 105ms of it at 4x on the Dashboard; they wait out the window.
+  window.uiSettlingUntil = performance.now() + 400;
   $("settings-modal").classList.add("hidden");
   document.body.classList.remove("settings-open");
 }
@@ -636,7 +649,11 @@ function currentAccentHex() {
 // visible after "clear my changes".
 function applyEffectiveAccent() {
   const root = document.documentElement;
-  const custom = prefs.get("accent-custom", null);
+  //: **A tab's own accent** (L-ui-modernisation-508): `accent-tabs` is `{tab: "#rrggbb"}`; the open tab's colour wins over the
+  //: notebook's accent and goes through the same contrast-safe `accentTone` as a custom one.
+  const tab = prefs.get("activeTab", null);
+  const own = prefs.json("accent-tabs", {})[tab === "documents" ? "library" : tab];
+  const custom = (typeof own === "string" && hexToRgbParts(own) ? own : null) || prefs.get("accent-custom", null);
   // Only a *stored* accent is a deliberate choice; a theme never sets one.
   const chosen = prefs.get("accent", null);
   //: "indigo" is the stored name of Default, which is no accent: the palette's
@@ -656,6 +673,8 @@ const APPEARANCE_DEFAULTS = {
   fontsize: "normal",
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
+  "note-font": "app", // app | serif | readable | mono: a note's own face (L-ui-modernisation-507)
+  "code-font": "mono", // mono | courier: code's face, through `--mono`
   "read-leading": "normal", // tight | normal | roomy: a note's and a document's line height
   "read-measure": "standard", // narrow | standard | wide: how long a line of reading text runs
   glass: "on",
@@ -1253,9 +1272,13 @@ function applyAppearance() {
   measureLabelOptics();
   root.dataset.density = effectiveDensity();
   //: A stored value the lists do not offer reads as the middle one, never as an invalid token.
-  for (const [key, field, list] of [["read-leading", "readLeading", ["tight", "normal", "roomy"]], ["read-measure", "readMeasure", ["narrow", "standard", "wide"]]]) {
-    root.dataset[field] = list.includes(appearancePref(key)) ? appearancePref(key) : list[1];
+  for (const [key, field, list, at = 1] of [["read-leading", "readLeading", ["tight", "normal", "roomy"]], ["read-measure", "readMeasure", ["narrow", "standard", "wide"]],
+    ["note-font", "noteFont", ["app", "serif", "readable", "mono"], 0], ["code-font", "codeFont", ["mono", "courier"], 0]]) {
+    root.dataset[field] = list.includes(appearancePref(key)) ? appearancePref(key) : list[at];
   }
+  //: Every code rule reads `var(--mono, <its stack>)`: Courier New is that one value, unset for the default.
+  if (root.dataset.codeFont === "courier") root.style.setProperty("--mono", '"Courier New", Courier, "Liberation Mono", monospace');
+  else root.style.removeProperty("--mono");
   //: The dashboard's own level follows the app's Compact (dashboard.js).
   applyDashDensity(dashDensity(), { persist: false });
   const perf = perfModeOn();
@@ -1586,6 +1609,7 @@ function startBgArt() {
     bgMotion === "still" ||
     perfModeOn() ||
     batteryModeOn() ||
+    !Power.allows("art") ||
     (bgMotion !== "moving" && reducedMotionWanted());
   if (typeof bgArtRun !== "function") {
     ensureModule("bgArt").then((ok) => ok && startBgArt());
@@ -1895,11 +1919,11 @@ async function refreshJobRuns() {
     jobRunsInFlight = false;
   }
   window.renderJobOverview?.(); // settings-sections.js, with the Settings bundle; the list is only in the page once Settings is open
-  const lines = [...document.querySelectorAll("[data-job-line]")];
+  //: A live class list, not a document walk (13ms of a 4x switch); no layout read (L-ui-modernisation-505).
+  const lines = [...document.getElementsByClassName("job-line")];
   for (const el of lines) paintJobLine(el);
   clearTimeout(jobRunsTimer);
-  //: Layout is read only for a running line: after the paint above, the first `offsetParent` laid out the page (INBOX 1696 f).
-  const running = lines.some((el) => el.dataset.jobRunning === "1" && el.offsetParent);
+  const running = lines.some((el) => el.dataset.jobRunning === "1" && el.checkVisibility());
   if (running && authToken()) jobRunsTimer = setTimeout(refreshJobRuns, 2000);
 }
 

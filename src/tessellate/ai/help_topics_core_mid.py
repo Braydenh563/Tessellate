@@ -380,8 +380,8 @@ MID_TOPICS: list[dict] = [
             "starter",
         ),
         "body": (
-            "Capture has templates: pick one from No template above the box and "
-            "the note starts with its outline. Save your own from Settings, "
+            "Capture has templates: Template above the box lists them with a preview of the note as it will read; "
+            "Use this template starts the note with its outline. Save your own from Settings, "
             "Templates (New template in the pane's bar), where Draft with Atlas writes a template from its name "
             "and one line (press it again for another version; nothing is saved "
             "until you add it). The picker's Manage templates opens that page. Chat "
@@ -434,7 +434,13 @@ MID_TOPICS: list[dict] = [
             "groups under its title: the arrow beside Categories, Most used "
             "or Saved searches folds that section (it stays folded), and "
             "Show empty reveals categories with no notes. Settings, Skills has Reorganise my "
-            "categories and Clean up my tags for a bigger tidy."
+            "categories and Clean up my tags for a bigger tidy. On a card, "
+            "press a category chip for its options (its first row says why the note is there and offers to move it), or drag it onto a category "
+            "in the sidebar; press a tag chip to show the notes with that tag, "
+            "and right-click it (or press the menu key) to rename or remove it. "
+            "The calendar chip lists the dates a note mentions, which is not a "
+            "reminder. Tidy, in the Notes bar, reviews weak links, stray tags, "
+            "uncategorised and duplicate notes and old reminders."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -548,7 +554,7 @@ MID_TOPICS: list[dict] = [
             "wraps long lines, Ctrl+G goes to a line, "
             "F8 and Shift+F8 step through problems, "
             "Alt+Enter offers quick fixes, F12 goes to a definition, Shift+F12 "
-            "lists every use, F2 renames a name, Ctrl+Shift+F finds in every document, Ctrl+Alt+O goes "
+            "lists every use, F2 renames a name, Ctrl+Shift+F finds in every document, Ctrl+Alt+O or Ctrl+Shift+O goes "
             "to a symbol. Alt+Up and Alt+Down move a line, Shift+Alt+Up and Shift+Alt+Down copy it, "
             "Ctrl+Shift+K deletes it, Ctrl+D picks the next match, Alt+click adds a cursor, Ctrl+Space completes. Ctrl+Shift+Enter runs the file in a sandbox, its "
             "output in a panel under the editor; F5 debugs it (the Debugging "

@@ -103,7 +103,8 @@
       //: click, and it deselected the shape: the grips vanished under the
       //: pointer, and the second half of a double-click on the rotate grip
       //: landed on bare canvas (measured: the reset never ran).
-      if (e.target.closest?.(".wb-sketch-handle-group")) return;
+      //: The same for a lone card's or text box's grips in `.wb-handle-frame` (L-whiteboard-121).
+      if (e.target.closest?.(".wb-sketch-handle-group, .wb-handle-frame")) return;
       if (window.currentTool === "select" || window.currentTool === "lasso") {
         if (wbInitPointerState.wbMarqueeJustSelected) {
           wbInitPointerState.wbMarqueeJustSelected = false;
@@ -210,6 +211,7 @@
       wbInitPointerState.wbMarqueeFrame = 0;
       wbInitPointerState.wbMarqueeAt = null;
     }
+    const wbArmLongPress = wbInitPointerPart2.longPress({ getLogicalMouse, wbInitPointerState });
     wbInstances.on("pointerdown", (e) => {
       //: A new press is a new gesture: a one-shot left by a drag released off
       //: the board (no click ever reached the canvas to spend it) must not
@@ -229,7 +231,14 @@
       if ((window.currentTool !== "select" && !place) || !wbIsEmptyCanvasTarget(e.target)) return;
       //: A finger on bare canvas with Select pans (`wbZoomFilter`), so it is
       //: not also the start of an area select.
-      if (!place && e.pointerType === "touch") return;
+      if (!place && e.pointerType === "touch") {
+        //: **Long-press, then drag, draws the marquee on touch** (the owner's
+        //: call on LEDGER 134: one finger pans, a held finger selects). The
+        //: press waits 450ms without travelling 8px; then the zoom's own
+        //: touchmove is swallowed so the same finger draws instead of panning.
+        wbArmLongPress(e);
+        return;
+      }
       // Primary button only. A right-click opens the context menu and a middle
       // click pans; neither ends with the pointerup this drag is waiting for,
       // so both used to start a rectangle that nothing would ever remove.
@@ -285,6 +294,37 @@
     }
     return { rectsIntersect, wbBeginMarqueeRect, wbEndMarqueeDrag, wbIsEmptyCanvasTarget };
   }
+  //: The long-press timer lives on `wbInitPointerState` (no new globals); out of
+  //: `wbInitPointerPart2` for the function-size cap.
+  wbInitPointerPart2.longPress = function longPress({ getLogicalMouse, wbInitPointerState }) {
+    function wbDisarmLongPress() {
+      const lp = wbInitPointerState.wbLongPress;
+      if (!lp) return;
+      clearTimeout(lp.timer);
+      if (lp.block) window.removeEventListener("touchmove", lp.block, true);
+      wbInitPointerState.wbLongPress = null;
+    }
+    function wbArmLongPress(e) {
+      wbDisarmLongPress();
+      const lp = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: 0, block: null };
+      lp.timer = setTimeout(() => {
+        if (wbInitPointerState.wbLongPress !== lp || wbInitPointerState.wbMarqueeStart) return;
+        const [x, y] = getLogicalMouse({ clientX: lp.x, clientY: lp.y });
+        wbInitPointerState.wbMarqueeStart = { x, y, shiftKey: false, pointerId: lp.id, pending: true, place: null, move: false, touch: true };
+        //: Passive: the board is `touch-action: none`, so the page never scrolls; stopping d3-zoom's own handlers is enough.
+        lp.block = (ev) => ev.stopImmediatePropagation();
+        window.addEventListener("touchmove", lp.block, { capture: true, passive: true });
+        navigator.vibrate?.(8);
+      }, 450);
+      wbInitPointerState.wbLongPress = lp;
+    }
+    window.addEventListener("pointermove", (ev) => {
+      const lp = wbInitPointerState.wbLongPress;
+      if (lp && !lp.block && ev.pointerId === lp.id && Math.hypot(ev.clientX - lp.x, ev.clientY - lp.y) > 8) wbDisarmLongPress();
+    }, true);
+    for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, () => wbDisarmLongPress(), true);
+    return wbArmLongPress;
+  };
 
   function wbInitPointerPart3({ boardEl, getLogicalMouse, wbBeginMarqueeRect, wbEndMarqueeDrag, wbInitPointerState }) {
     //: The rectangle itself, made on the first movement past the threshold the
@@ -544,12 +584,13 @@
       e.stopPropagation();
       //: A frame fits what it holds, not its own text: the edge named by the
       //: handle, or the two of a corner (INBOX 821).
-      const frameEl = handle.closest(".wb-object-frame");
+      //: A lone item's grips live in its handle frame (L-whiteboard-121): the item is its owner.
+      const owner = wbArmHandles.owner(handle, ".wb-object, .node-card");
+      const frameEl = owner?.classList.contains("wb-object-frame") ? owner : null;
       if (frameEl && handle.dataset.handle) {
         wbFrameFit((wbState.objects || []).find((o) => o.id === Number(frameEl.dataset.id)), handle.dataset.handle);
         return;
       }
-      const owner = handle.closest(".wb-object, .node-card");
       if (owner?.classList.contains("wb-object-image")) wbFitImage(owner);
       else wbFitToText(owner);
     });

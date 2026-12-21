@@ -27,7 +27,9 @@ from tessellate.ai.composer_decks import (
     _flashcards,
     _last_header,
     _retry_quiz,
+    _save_quiz,
     _start_quiz,
+    saving,
     deck_text_titled as deck_text_titled,
 )
 from tessellate.ai.composer_study_base import (
@@ -57,7 +59,7 @@ def owns(question: str, history: list[dict]) -> bool:
         return True
     last = str((history or [{}])[-1].get("answer") or "") if history else ""
     if "Quiz finished" in last:
-        return bool(_RETRY.match(question.strip()))
+        return bool(_RETRY.match(question.strip())) or saving(question, last)
     return _last_header(last) is not None
 
 
@@ -71,6 +73,8 @@ def answer(ctx: Ctx) -> Reply | None:
 
 def _answer(ctx: Ctx) -> Reply | None:
     question, brief, detail = _length_ask(ctx)
+    if saving(question, ctx.last_answer):
+        return _save_quiz(ctx)
     found = None if _retrying(ctx, question) else match(question)
     if found:
         kind, topic, count = found
@@ -249,6 +253,36 @@ def _items_line(content: str) -> str:
     return f"{realise.count_word(len(names)).capitalize()} items{tail}: {shown}."
 
 
+_BULLETS = lazy_compile(r"\b(?:in|as|with|into)\s+(?:just\s+|only\s+)?(?P<n>\d{1,2}|one|two|three|four|five|six|seven|eight)\s+(?:short\s+)?(?:bullet(?:ed)?\s*(?:points?|items?|lines?)?|bullets?|points?)\b", re.I)
+_COUNT_WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight".split())}
+
+
+def _bullets_asked(question: str) -> int:
+    """"in 3 bullet points" is a parameter of the summary: how many bullets, 0 when none was asked."""
+    m = _BULLETS.search(question or "")
+    if not m:
+        return 0
+    n = m.group("n").lower()
+    return int(n) if n.isdigit() else _COUNT_WORDS[n]
+
+
+def _bulleted(notes: list[dict], n: int, subject: str) -> Reply:
+    """Exactly `n` bullets over `notes`: each note's first sentence, then its next, round and round, so one note
+    never fills the list while another is left out."""
+    pools = []
+    for note in notes:
+        parts = study.summary(str(note.get("content") or ""), 1)
+        sents = [x for _t, group in parts for x in group] or []
+        if sents:
+            pools.append((note, [_stopped([x]) for x in sents]))
+    lines = []
+    for depth in range(max((len(p[1]) for p in pools), default=0)):
+        lines += [f"- {_link(note)}: {texts[depth]}" for note, texts in pools if depth < len(texts)]
+    lines = lines[:n]
+    about = f" of your {subject} notes" if subject else ""
+    return Reply(f"The short version{about}, in {realise.count_word(len(lines))} points:\n\n" + "\n".join(lines))
+
+
 def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
     """Several notes asked for together ("summarise my COMP2001 notes"): each
     in a line or two, newest first, never the first one alone."""
@@ -256,6 +290,8 @@ def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
     #: the cap cuts the tail of that order, never the oldest, defining note.
     if subject:
         notes = composer_rank.ranked(notes, subject)
+    if (n := _bullets_asked(ctx.question)) and notes:
+        return _bulleted(notes, n, subject)
     shown = notes[:_SUMMARY_CAP]
     #: The head counts the list below it (L-chat-334): "7 notes match" over six paragraphs disagreed.
     if len(notes) > len(shown):

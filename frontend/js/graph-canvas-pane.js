@@ -183,7 +183,7 @@
   //: and the cluster structure the reader chose.
   function graphPaneColour(data) {
     if (gcTab.nodes.length) return gcTab.colourOf;
-    const scale = graphCategoryScale(data.categories);
+    const scale = categoryDotColour;
     return (node) => scale(node.category);
   }
 
@@ -460,6 +460,144 @@
     },
   };
 
-  Object.assign(GC, { gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
+  //: **An arc is balanced by moving, not zooming** (L-graph-91): its scale is solved with the height its
+  //: arcs leave (`arcFrame`), so the dots, the names AND the tallest arc's apex are centred in the free
+  //: part of the map at that zoom.
+  function gcBalanceArc(s, placed, W, H, t) {
+    let cMinX, cMinY, cMaxX, cMaxY;
+    //: The dots' own places are where they are going (`_toX`), as `gcTreeFrameNodes` frames them.
+    cMinX = cMinY = Infinity;
+    cMaxX = cMaxY = -Infinity;
+    for (const b of [...(placed || []), ...(s.topicPlates || [])]) {
+      cMinX = Math.min(cMinX, b.left); cMaxX = Math.max(cMaxX, b.right);
+      cMinY = Math.min(cMinY, b.top); cMaxY = Math.max(cMaxY, b.bottom);
+    }
+    for (const n of s.nodes) {
+      if (!GC.gcVisibleAtTime(n, s)) continue;
+      const nx = n._toX ?? n.x, ny = n._toY ?? n.y;
+      if (!Number.isFinite(nx)) continue;
+      const r = n.r || 6;
+      cMinX = Math.min(cMinX, nx - r); cMaxX = Math.max(cMaxX, nx + r);
+      cMinY = Math.min(cMinY, ny - r); cMaxY = Math.max(cMaxY, ny + r);
+    }
+    const down = Boolean(s.tree.vertical);
+    const apex = (l) => Math.max(down ? Math.abs(l.target.y - l.source.y) / 2 : (l.target.x - l.source.x) / 2, 1) * ARC_FIT.rise;
+    for (const l of s.tree.links || []) {
+      const rise = apex(l) * (l.riseBy ?? 1);
+      if (down) cMinX = Math.min(cMinX, l.source.x - rise);
+      else cMinY = Math.min(cMinY, l.source.y - rise);
+    }
+    const free = gcFitInsets(s, Boolean(s.arcBand));
+    //: A cleared arc (`gcFrameArc`) is centred in what the corner's room leaves, not in the whole free map.
+    for (const k of Object.keys(s.arcClear || {})) free[k] = Math.max(free[k] || 0, s.arcClear[k]);
+    const left = free.left || 0, top = free.top || 0;
+    const fw = W - left - (free.right || 0), fh = H - top - (free.bottom || 0);
+    //: The names hang deeper than the frame's allowance, so the cleared row is squashed again once they are
+    //: seated: the tallest arc gives up what the names and arcs overshoot the room by, to `ARC_CLEAR_RISE`.
+    const over = s.arcClear && !down ? ((cMaxY - cMinY) * t.k - fh) / t.k : 0;
+    const tall = Math.max(0, ...(s.tree.links || []).map((l) => apex(l) * (l.riseBy ?? 1)));
+    if (over > 0.5 && tall > over) {
+      const cut = (tall - over) / tall;
+      if (Math.min(...s.tree.links.map((l) => (l.riseBy ?? 1) * cut)) >= ARC_CLEAR_RISE) {
+        for (const l of s.tree.links) l.riseBy = (l.riseBy ?? 1) * cut;
+        cMinY += over;
+        gcRequestDraw(s);
+      }
+    }
+    const sx = left + (fw - (cMaxX - cMinX) * t.k) / 2 - cMinX * t.k;
+    const sy = top + (fh - (cMaxY - cMinY) * t.k) / 2 - cMinY * t.k;
+    const dx = Math.abs(t.x - sx) < 1.5 ? 0 : sx - t.x;
+    const dy = Math.abs(t.y - sy) < 1.5 ? 0 : sy - t.y;
+    if (!dx && !dy) return;
+    //: Only an axis the names or arcs pushed off centre moves, by at most the free room on it.
+    const moved = d3.zoomIdentity.translate(t.x + dx, t.y + dy).scale(t.k);
+    if (!graphMinimapFinite(moved.x, moved.y, moved.k)) return;
+    s.svg.interrupt().call(s.zoom.transform, moved);
+    return;
+  }
+
+  //: **The room an arc gives a corner overlay on its cross axis** (L-graph-1500): the corner's depth past the
+  //: nearer side's inset, added to both sides so the drawing stays centred on the free canvas. A band side
+  //: (`gcFitInsets(s, true)`) took the whole length of the row for it: k 0.252, centre 7.5% right at 1280x800.
+  //: The least share of its rise an arc may keep to clear the corner this way; below it the band is used.
+  const ARC_CLEAR_RISE = 0.4;
+
+  function gcArcClear(corner, W, H, vertical, ins) {
+    const [lo, hi, size, a, z] = vertical ? [corner.left, corner.right, W, "left", "right"] : [corner.top, corner.bottom, H, "top", "bottom"];
+    const near = lo < size - hi;
+    const extra = Math.max(0, near ? hi - ins[a] : size - lo - ins[z]);
+    const out = { top: ins.top, bottom: ins.bottom, left: ins.left, right: ins.right };
+    out[a] += extra;
+    out[z] += extra;
+    return out;
+  }
+
+  //: **An arc is framed as if the minimap were not there, until the drawing would meet it** (L-graph-92:
+  //: with the minimap open the row shifted 235 px right, 450 against 215). A side inset only when the
+  //: unshifted drawing's box overlaps the minimap's corner. Moved here from `frameTree` for file size.
+  //: The widest name a tree draws, in screen px: its dot's gap plus the cut name at the label size (L-graph-1800).
+  function gcTreeNameWidth(s) {
+    if (!s.tree || s.tree.map || s.tree.radial || s.tree.arc) return 0;
+    let widest = 0;
+    for (const n of s.nodes) widest = Math.max(widest, GC.gcLabelWidth(GC.gcLabelText(n, s) || "", 12));
+    return widest ? widest + 14 : 0;
+  }
+
+  function gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own) {
+    const inside = (w, h, ins) => ({ w: Math.max(1, w - ins.left - ins.right), h: Math.max(1, h - ins.top - ins.bottom) });
+    let ins = own ? gcFitInsets(gcTab, false) : null;
+    const corner = ins && ins.corner;
+    const fullSize = { width, height };
+    if (ins) {
+      const f = inside(width, height, ins);
+      width = f.w;
+      height = f.h;
+    }
+    let offX = ins ? ins.left : 0;
+    let offY = ins ? ins.top : 0;
+    const tree = typeof gcTab !== "undefined" ? gcTab.tree : null;
+    const xs0 = nodes.map((n) => n.x);
+    const vertical = tree?.arc ? Boolean(tree.vertical) : Math.max(...xs0) - Math.min(...xs0) < 0.5 && nodes.length > 1;
+    let a = arcFrame(nodes, tree?.links, width, height, vertical);
+    const at = (box) => ({ left: box.left + offX, right: box.right + offX, top: box.top + offY, bottom: box.bottom + offY });
+    const meets = (box) => corner && at(box).right > corner.left && at(box).left < corner.right && at(box).bottom > corner.top && at(box).top < corner.bottom;
+    if (own) [gcTab.arcBand, gcTab.arcClear] = [false, null];
+    let cleared = false;
+    if (meets(a.box)) {
+      const room = gcArcClear(corner, fullSize.width, fullSize.height, vertical, ins);
+      const side = (k) => room[k];
+      const f = inside(fullSize.width, fullSize.height, room);
+      const b = arcFrame(nodes, tree?.links, f.w, f.h, vertical);
+      const [bx, by] = [side("left"), side("top")];
+      const hit = b.box.right + bx > corner.left && b.box.left + bx < corner.right && b.box.bottom + by > corner.top && b.box.top + by < corner.bottom;
+      cleared = !hit && b.riseBy >= ARC_CLEAR_RISE && b.scale >= a.scale * 0.98;
+      if (cleared) [a, offX, offY] = [b, bx, by];
+      if (cleared && own) gcTab.arcClear = room;
+    }
+    if (!cleared && meets(a.box)) {
+      if (own) gcTab.arcBand = true;
+      ins = gcFitInsets(gcTab, true);
+      const f = inside(fullSize.width, fullSize.height, ins);
+      offX = ins.left;
+      offY = ins.top;
+      a = arcFrame(nodes, tree?.links, f.w, f.h, vertical);
+    }
+    for (const l of tree?.links || []) l.riseBy = a.riseBy;
+    if (!graphMinimapFinite(a.tx, a.ty, a.scale)) return;
+    const framed = d3.zoomIdentity.translate(a.tx + offX, a.ty + offY).scale(a.scale);
+    //: The names are seated after this frame: centre the drawing on them too (`gcBalanceFit`, L-graph-91),
+    //: once the camera has arrived.
+    const balance = () => {
+      if (!own) return;
+      gcTab.fitCheck = 2;
+      gcRequestDraw(gcTab);
+    };
+    if (instant) {
+      svg.interrupt().call(zoomBehavior.transform, framed);
+      balance();
+    } else graphGlide(svg, zoomBehavior, "transform", [framed], 700).on("end", balance);
+  }
+
+  Object.assign(GC, { gcBalanceArc, gcFrameArc, gcTreeNameWidth, gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
   Object.assign(window, { graphPaneRerender });
 })();

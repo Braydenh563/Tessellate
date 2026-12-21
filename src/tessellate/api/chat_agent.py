@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from collections.abc import Iterator
 from fastapi import HTTPException
 from starlette.concurrency import run_in_threadpool
@@ -19,7 +20,7 @@ from starlette.concurrency import run_in_threadpool
 from tessellate.ai import acts, budget as run_budget, commands, composer_compose, consent_store, skill_runner, starter_acts, tools
 from tessellate.ai.lazy import LazyModule
 from tessellate.ai.tools import tool_off
-from tessellate.api.chat_request import _StreamRequest, _in_full, _small_model_mode
+from tessellate.api.chat_request import ChatRequest, _StreamRequest, _in_full, _small_model_mode
 from tessellate.core import deps, stream_steps
 from tessellate.entry import manager
 from tessellate.core.logbuffer import safe_value
@@ -34,6 +35,17 @@ def _starter_read(req: _StreamRequest, model_ready: bool) -> tuple[str, dict] | 
     if model_ready or req.skill or req.body.notes_only:
         return None
     return starter_acts.read(req.question)
+
+
+_DRY_RUN_LEAD = re.compile(r"dry[ -]?run[ \t]*:[ \t]*", re.I)
+
+
+def with_dry_run(body: ChatRequest) -> ChatRequest:
+    """L-chat-841: "dry run: <ask>" is the agent describing what it would change, changing nothing."""
+    q = body.question.lstrip()
+    if (lead := _DRY_RUN_LEAD.match(q)) and (rest := q[lead.end() :].lstrip()):
+        body.dry_run, body.question = True, rest
+    return body
 
 
 def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterator[dict]:  # noqa: ANN001
@@ -92,6 +104,7 @@ def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterat
             images=req.images,
             image_context=req.image_context,
             why=_in_full(req),
+            dry_run=req.body.dry_run,
             **shared,
         )
     return agent_events
@@ -249,7 +262,16 @@ def run_card_events(session, label: str, steps: list[dict], skipped: list[dict],
         {"type": "answer", "delta": done["summary"]},
         {"type": "act", "label": label, "steps": steps, "skipped": skipped, "notice": "", "done": True, "settle": bool(consent_id), "consent_id": consent_id,
          "summary": done["summary"], "undo": done["undo"], "open": done.get("open")},
+        *_made_frame(steps if done["ok"] else [], done["undo"]),
     ]
+
+
+def _made_frame(steps: list[dict], undo: list[dict] | None) -> list[dict]:
+    """The turn's frame after a done act: what it made or changed, so "it" next turn is that thing (L-chat-944)."""
+    from tessellate.ai import frame_refs
+
+    made = frame_refs.made(steps, undo)
+    return [{"type": "frame", "frame": made}] if made else []
 
 
 def _typed_tool_events(session, tool: dict | None, consent_id: str, label: str) -> list[dict] | None:  # noqa: ANN001
@@ -266,6 +288,7 @@ def _typed_tool_events(session, tool: dict | None, consent_id: str, label: str) 
         {"type": "answer", "delta": summary},
         {"type": "act", "label": label, "steps": steps, "skipped": [], "notice": "", "done": True, "settle": True, "consent_id": consent_id,
          "summary": summary, "undo": _undo_steps(result.get("undo"))},
+        *_made_frame(steps, _undo_steps(result.get("undo"))),
     ]
 
 

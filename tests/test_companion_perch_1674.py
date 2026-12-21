@@ -216,6 +216,15 @@ def test_a_resting_choice_never_settles_on_a_tab_own_perch() -> None:
     assert 'perch.kind !== "hang" && perch.kind !== "bar"' in fit and "nmb.fitting = false" in fit and "nmb.scale = saved" in fit
 
 
+def test_the_fitted_window_search_counts_its_tries_per_edge() -> None:
+    # A temper that puts the bar first spent all sixty tries on the crowded bottom bar, never reached the hang and
+    # settled on the Chat dock (perchall, CI shard 2): the limit is per kind, so the hang is always looked at.
+    fit = AV[AV.index("windowFit: (tab, obstacles) =>") :]
+    fit = fit[: fit.index("\n  },\n")]
+    assert "const tried = { hang: 0, bar: 0 };" in fit and "if (++tried[perch.kind] > 60) continue;" in fit
+    assert "if (tried > 60) break;" not in fit
+
+
 def test_every_place_that_marks_it_absent_stamps_when() -> None:
     for text, name in ((AV, "avatars.js"), (MENU, "companion-menu.js")):
         for hit in re.finditer(r"nmb\.absent = true;", text):

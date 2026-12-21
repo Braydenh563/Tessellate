@@ -402,7 +402,7 @@
   const plural = (n, one) => `${n} ${one}${n === 1 ? "" : /[sx]$/.test(one) ? "es" : "s"}`;
   const OBJECT_NOUNS = { text: "text box", image: "picture", frame: "frame", table: "table", diagram: "diagram" };
   //: A held change that names a picture still on this tab is a "picture change"; a card made with its note a "new note card".
-  const noun = ({ create, kind, item }) => (!create ? (holds(item) ? "picture change" : "move") : kind === "sketch" ? (/"type":"link-/.test(item.data) ? "link" : "drawing")
+  const noun = ({ create, kind, item }) => (!create ? (holds(item) ? "picture change" : "move") : kind === "sketch" ? (wbIsLinkSketch(item) ? "link" : "drawing")
     : kind === "node" ? (item.note ? "new note card" : "card") : OBJECT_NOUNS[item.kind] || "board item");
   //: True when what is about to be sent names a picture whose bytes are still only on this tab.
   const holds = (body) => files.size > 0 && [...files.keys()].some((url) => JSON.stringify(body ?? null).includes(url));

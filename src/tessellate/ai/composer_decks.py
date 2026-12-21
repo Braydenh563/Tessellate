@@ -87,10 +87,28 @@ def _category_flashcards(ctx: Ctx, topic: str, group: list[dict]) -> Reply | Non
     lines += [f"From: {sources}.", "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text_titled(name, deck), "items": []},
                  asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(group[0])}"],
-                 study=_kept("deck", f"{name} notes", f"Study flashcards from {topic}", deck))
+                 study=_kept("deck", f"{name} notes", f"Study flashcards from {topic}", deck), cites=_sources(group))
+
+
+_SUBJECT_WORDS = re.compile(r"^(?:my|the|all)\s+|\s+notes?$")
+
+
+def _mixed_flashcards(ctx: Ctx) -> Reply | str:
+    """"make flashcards from your notes": a pooled deck, or the one askable note's title to carry on with (L-chat-686)."""
+    mixed = askable(ctx)
+    if not mixed:
+        return _nothing_askable(ctx, "make flashcards from")
+    if len(mixed) >= 2 and (pooled := _category_flashcards(ctx, "your notes", mixed)):
+        return pooled
+    return composer_frame.note_title(mixed[0])
 
 
 def _flashcards(ctx: Ctx, topic: str) -> Reply:
+    if MIX.match(_FILLER.sub(" ", topic or "").strip(" ,")):
+        got = _mixed_flashcards(ctx)
+        if isinstance(got, Reply):
+            return got
+        topic = got
     if _bare(ctx, topic):
         return _which_source(ctx, "make flashcards from", "Make flashcards from")
     group = category_notes(topic, ctx)
@@ -101,7 +119,10 @@ def _flashcards(ctx: Ctx, topic: str) -> Reply:
     notes, reply = _target(ctx, topic, "Make flashcards from", "make flashcards from", strict=False)
     if not notes:
         return reply or _which_note(ctx, "make flashcards from", "Make flashcards from")
-    note = notes[0]
+    return _note_flashcards(ctx, topic, notes[0])
+
+
+def _note_flashcards(ctx: Ctx, topic: str, note: dict) -> Reply:
     deck = [c for c in study.cards(str(note.get("content") or ""), facts=True) if c.kind != "pair"] or study.cards(str(note.get("content") or ""), facts=True)
     if not deck:
         return too_thin(ctx, _link(note), [note], "make flashcards from", "Make flashcards from")
@@ -118,20 +139,30 @@ def _flashcards(ctx: Ctx, topic: str) -> Reply:
     lines += ["Save them as a note and I can quiz you from them any time.", "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text(note, deck), "items": []},
                  asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(note)}"],
-                 study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck))
+                 study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck), cites=_sources([note]))
 
 
 
 # --- the quiz ----------------------------------------------------------------------
 
-_HEADER = lazy_compile(r"\*\*Quiz on (?P<topic>.+?)\*\* · question (?P<n>\d+) of (?P<total>\d+)(?: · score (?P<score>\d+) of (?P<done>\d+))?(?: · missed questions? (?P<missed>\d+(?:, \d+)*))?(?: · retry (?P<retry>\d+(?:, \d+)*))?(?: · round (?P<round>\d+))?")
+_HEADER = lazy_compile(r"\*\*Quiz on (?P<topic>.+?)\*\* · question (?P<n>\d+) of (?P<total>\d+)(?: · score (?P<score>\d+(?:\.5)?) of (?P<done>\d+))?(?: · missed questions? (?P<missed>\d+(?:, \d+)*))?(?: · retry (?P<retry>\d+(?:, \d+)*))?(?: · round (?P<round>\d+))?")
 
 
-def _header(topic: str, n: int, total: int, score: int, done: int, rounds: int, retry: list[int] | None = None, missed: list[int] | None = None) -> str:
+def _points(score: float) -> str:
+    """A score in whole and half points: "2", "2.5" (a near miss is half a point, L-chat-1101)."""
+    return f"{score:g}"
+
+
+def _kept_score(score: float) -> float:
+    """A whole score kept as an integer, so the Library says "1 of 3", not "1.0 of 3"."""
+    return int(score) if float(score).is_integer() else score
+
+
+def _header(topic: str, n: int, total: int, score: float, done: int, rounds: int, retry: list[int] | None = None, missed: list[int] | None = None) -> str:
     """The quiz's state line; `retry` names the missed questions a retry asks, by their place in the round's deck;
     `missed` the questions this run got wrong so far, by number (L-chat-301: the page sends only the last few
     turns, so a finish cannot replay the run from its start)."""
-    return (f"**Quiz on {topic}** · question {n} of {total}" + (f" · score {score} of {done}" if done else "")
+    return (f"**Quiz on {topic}** · question {n} of {total}" + (f" · score {_points(score)} of {done}" if done else "")
             + (f" · missed question{'s' if len(missed) > 1 else ''} {', '.join(map(str, missed))}" if missed else "")
             + (f" · retry {', '.join(map(str, retry))}" if retry else "") + (f" · round {rounds}" if rounds > 1 else ""))
 
@@ -173,6 +204,9 @@ def _quiz_set(ctx: Ctx, topic: str) -> tuple[str, list[dict]] | None:
         return ("your notes", mixed) if mixed else None
     if group := _group_source(topic, ctx):
         return group
+    #: "my golf notes" is every note about golf, pooled, one fact each, never a quiz over the first one alone (L-chat-696).
+    if len(about := topic_notes(topic, ctx, limit=6)) >= 2 and not _titled_as(_FILLER.sub(" ", topic or "").strip(" ,"), ctx, False):
+        return f"{_SUBJECT_WORDS.sub('', topic.strip().lower())} notes", about
     group = [] if topic_notes(topic, ctx, limit=1) else category_notes(topic.lstrip("#"), ctx)
     notes = [max(group, key=lambda n: len(study.cards(str(n.get("content") or ""), facts=True)))] if group else topic_notes(topic, ctx, limit=1)
     return (composer_frame.note_title(notes[0]), notes) if notes else None
@@ -244,8 +278,18 @@ def _start_quiz(ctx: Ctx, topic: str, count: int | None) -> Reply:
         f"Round {rounds} on {where}: {len(deck)} questions." if rounds > 1 else f"First round on {where}: {len(deck)} questions.",
     ))
     tip = "_Answer in your own words. Say “hint”, “skip” or “stop” at any time._"
-    return Reply(f"{opener}\n\n{_header(name, 1, len(deck), 0, 0, rounds)}\n\n{deck[0].q}\n\n{tip}", asks=QUIZ_CHIPS,
-                 study=_kept("quiz", name, f"Quiz me on {topic}", deck))
+    #: Fewer well-formed questions than asked for is said first, never padded from another note (L-chat-696, 697).
+    if count and len(deck) < total:
+        own = name if name.startswith("your ") else f"your {name}"
+        opener = f"{own[0].upper()}{own[1:]} hold {len(deck)} good questions, not {total}; here they are.\n\n{opener}"
+    #: Nothing is written at the start: the finish offers "Save this quiz" (L-chat-691).
+    return Reply(f"{opener}\n\n{_header(name, 1, len(deck), 0, 0, rounds)}\n\n{deck[0].q}\n\n{tip}", asks=QUIZ_CHIPS, cites=_sources(notes))
+
+
+def _sources(notes: list[dict]) -> list[dict]:
+    """The notes a quiz or deck is built from, as its grounding, so Matching records lists them (L-chat-690)."""
+    return [{"note_id": n["id"], "sentence": (label := composer_frame.link_text(n).replace("**", "").strip("“”")), "label": label}
+            for n in notes[:MAX_SOURCES] if n.get("id") is not None]
 
 
 _STOP = lazy_compile(r"^(?:stop|quit|end|exit|finish|enough|done|cancel|that'?s enough|i'?m done|no more|stop the quiz|end quiz|end the quiz|that will do)\W*$", re.I)
@@ -269,7 +313,7 @@ def _asked_question(answer: str, header: re.Match) -> str:
 def _quiz_place(ctx: Ctx, header: re.Match) -> tuple | None:
     """(topic, n, total, score, done, rounds, note, deck, card) for the question the last answer asked, or None when the notes changed."""
     topic, n, total = header.group("topic"), int(header.group("n")), int(header.group("total"))
-    score, done, rounds = int(header.group("score") or 0), int(header.group("done") or 0), int(header.group("round") or 1)
+    score, done, rounds = float(header.group("score") or 0), int(header.group("done") or 0), int(header.group("round") or 1)
     retry = _retry_of(header)
     note, deck = _deck(topic, ctx, total, rounds, retry)
     asked = _asked_question(ctx.last_answer, header)
@@ -314,13 +358,18 @@ def _off_topic(reply: str, card: study.Card) -> bool:
     return not set(study.content_stems(said)) & set(study.content_stems(f"{card.q} {card.a}"))
 
 
+MAX_SOURCES = 8
 QUIZ_CHIPS = ["Hint", "Skip", "Stop the quiz"]
 
 
 def _grade(ctx: Ctx, reply: str, card: study.Card) -> tuple[str, str]:
     """The verdict on an answer (or a skip) and the composed line saying it."""
     verdict = "skip" if _SKIP.match(reply) else study.grade(reply, card)
-    return verdict, compose.frame(f"quiz_{verdict}", ctx.mood, **({"a": card.a} if verdict != "right" else {}))
+    said = compose.frame(f"quiz_{verdict}", ctx.mood, **({"a": card.a} if verdict != "right" else {}))
+    #: A gap answer is shown in its sentence, whole (L-chat-689).
+    sentence = study.whole(card) if verdict in ("close", "wrong", "skip") else ""
+    said = f"{said} Half a point." if verdict == "close" else said
+    return verdict, f"{said} In full: {sentence}" if sentence else said
 
 
 def _continue_quiz(ctx: Ctx) -> Reply | None:
@@ -343,7 +392,7 @@ def _continue_quiz(ctx: Ctx) -> Reply | None:
         return command
     topic, n, total, score, done, (rounds, retry, missed), note, deck, card = place
     verdict, feedback = _grade(ctx, reply, card)
-    score += 1 if verdict in ("right", "close") else 0
+    score += {"right": 1, "close": 0.5}.get(verdict, 0)
     missed = missed + ([] if verdict in ("right", "close") else [n])
     done += 1
     if n >= len(deck):
@@ -351,28 +400,29 @@ def _continue_quiz(ctx: Ctx) -> Reply | None:
     return Reply(f"{feedback}\n\n{_header(topic, n + 1, total, score, done, rounds, retry, missed)}\n\n{deck[n].q}", asks=QUIZ_CHIPS)
 
 
-def _finish(ctx: Ctx, topic: str, run: tuple, score: int, answered: int, *, lead: str = "") -> Reply:
+def _finish(ctx: Ctx, topic: str, run: tuple, score: float, answered: int, *, lead: str = "") -> Reply:
     """The score line; a quiz with misses offers to retry them (L-chat-286).
     `run` is (round, retry places); a retry's score is not the quiz's, so the
     Library keeps the first run's."""
     missed = _missed(ctx, topic, run[0], [*ctx.history, {"question": ctx.asked or ctx.question, "answer": ""}])
     lines = [*([lead, ""] if lead else []), _score_line(ctx, topic, score, answered)]
     again = [f"Retry the {len(missed)} I missed"] if missed else []
+    keep = [SAVE_CHIP] if answered and not run[1] else []
     if answered:
         #: What a yes does next, said where the score is (L-chat-301).
         lines += ["", f"Say yes to retry the {len(missed)} you missed." if missed else f"Say yes for another round on “{topic}”."]
-    return Reply("\n".join(lines), asks=[*again, f"Quiz me on {topic}", f"Make flashcards from {topic}"],
-                 study={"kind": "quiz", "name": topic, "score": score, "answered": answered} if answered and not run[1] else None)
+    return Reply("\n".join(lines), asks=[*again, *keep, f"Quiz me on {topic}", f"Make flashcards from {topic}"],
+                 study={"kind": "quiz", "name": topic, "score": _kept_score(score), "answered": answered} if answered and not run[1] else None)
 
 
-def _score_line(ctx: Ctx, topic: str, score: int, answered: int) -> str:
+def _score_line(ctx: Ctx, topic: str, score: float, answered: int) -> str:
     if not answered:
         return "Stopped before any answer, so no score."
     note = (_quiz_set(ctx, topic) or ("", [{}]))[1][0]
     pct = round(100 * score / answered)
     verdict = "Strong." if pct >= 85 else "Solid." if pct >= 60 else "Worth another go."
     named = _link(note) if composer_frame.note_title(note) == topic else f"**{topic}**"
-    return f"Quiz finished on {named}: you got {score} of {answered} ({pct} percent). {verdict}"
+    return f"Quiz finished on {named}: you got {_points(score)} of {answered} ({pct} percent). {verdict}"
 
 
 def _missed(ctx: Ctx, topic: str, rounds: int, history: list[dict]) -> list[int]:
@@ -430,3 +480,26 @@ def _retry_quiz(ctx: Ctx) -> Reply:
     ))
     return Reply(f"{opener}\n\n{_header(topic, 1, len(deck), 0, 0, rounds, missed)}\n\n{deck[0].q}", asks=QUIZ_CHIPS)
 
+
+SAVE_CHIP = "Save this quiz"
+_SAVE = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+|yes[, ]+)*(?:save|keep|store)\s+(?:this|the|that|my)\s+quiz\W*$", re.I)
+_SCORED = lazy_compile(r"you got (\d+(?:\.5)?) of (\d+)")
+
+
+def saving(question: str, last_answer: str) -> bool:
+    """"Save this quiz", said after a quiz's finish (L-chat-691)."""
+    return "Quiz finished" in last_answer and bool(_SAVE.match(question.strip()))
+
+
+def _save_quiz(ctx: Ctx) -> Reply:
+    """The quiz just finished, kept in the Library as the person asked: its questions to retake and its score."""
+    head = next((h for t in reversed(ctx.history) if (h := _last_header(str(t.get("answer") or ""))) is not None), None)
+    if head is None:
+        return Reply("There is no quiz in this chat to save. Say “quiz me on” a topic to start one.")
+    topic, rounds = head.group("topic"), int(head.group("round") or 1)
+    deck = _deck(topic, ctx, int(head.group("total")), rounds, _retry_of(head))[1]
+    if not deck:
+        return Reply(f"Your notes changed since that quiz on **{topic}**, so there is nothing left to save.", asks=[f"Quiz me on {topic}"])
+    scored = _SCORED.search(ctx.last_answer)
+    record = {**_kept("quiz", topic, f"Quiz me on {topic}", deck), **({"score": _kept_score(float(scored.group(1))), "answered": int(scored.group(2))} if scored else {})}
+    return Reply(f"Keeping the quiz on **{topic}**, {len(deck)} questions, to retake from the Library.", study=record)

@@ -26,7 +26,10 @@ def _function(source: str, head: str) -> str:
 
 def test_dictation_without_the_add_on_says_where_to_get_it_not_report_this():
     # The hint is the server's (ai/voice.py): it names Settings, Packages.
-    body = _function((JS / "gesture-kit.js").read_text(encoding="utf-8"), "async function toggleDictation(")
+    #: gesture-kit.js wraps its functions in one closure now, so the function ends at an indented brace.
+    source = (JS / "gesture-kit.js").read_text(encoding="utf-8")
+    start = source.index("async function toggleDictation(")
+    body = source[start : source.index("\n  }\n", start)]
     branch = body[body.index("if (!voiceStatus.available) {") :]
     branch = branch[: branch.index("return;")]
     assert "toast(voiceStatus.hint || \"Voice capture isn't available.\");" in branch
@@ -34,12 +37,14 @@ def test_dictation_without_the_add_on_says_where_to_get_it_not_report_this():
 
 def test_nothing_to_compress_is_not_an_error():
     body = _function(with_pieces("chat.js"), "async function compressChatContext(")
-    assert 'toast("There isn\'t enough conversation to compress yet.")' in body
+    # The copy now counts the exchanges and shows while muted (L-chat-706); still not an error.
+    line = next(ln for ln in body.splitlines() if "Compress needs" in ln)
+    assert line.strip().startswith("toast(`") and ", false, { exempt: true }" in line
 
 
 def test_a_reminder_with_a_field_left_empty_is_not_an_error():
     # Found by the same crawl: Add on the empty Reminders form.
-    body = _function((JS / "shell-reminders.js").read_text(encoding="utf-8"), "async function addReminder(")
+    body = _function((JS / "shell-reminders-late.js").read_text(encoding="utf-8"), "async function addReminder(")
     assert '"A reminder needs text and a due time."' in body
     assert '"Write what to be reminded of."' in body and '"Pick a due time for this reminder."' in body
     assert "toast(!text && !dueValue" in body and ", true)" not in body.split("toast(!text")[1].split("\n")[0]

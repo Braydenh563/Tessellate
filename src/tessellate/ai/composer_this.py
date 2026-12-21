@@ -25,7 +25,7 @@ _KINDS: tuple[tuple[str, re.Pattern], ...] = (
         rf"^when (?:did i|was|have i|has) (?:last )?(?:{_THIS} )?(?:last )?(?:edit|edited|change|changed|update|updated|modified|modify)\b"
         rf"(?: {_THIS})?(?: last)?$", re.I)),
     ("made", re.compile(
-        rf"^when (?:did i|was|have i) (?:{_THIS} )?(?:make|made|write|written|wrote|create|created|start|started|save|saved|add|added)\b"
+        rf"^when(?:'s| is) {_THIS}$|^when (?:did i|was|have i) (?:{_THIS} )?(?:make|made|write|written|wrote|create|created|start|started|save|saved|add|added)\b"
         rf"(?: {_THIS})?$|^what (?:day|date) (?:did i|was) (?:{_THIS} )?(?:write|written|make|made)(?: {_THIS})?$|^how old is {_THIS}$", re.I)),
     ("length", re.compile(
         rf"^how (?:long|big) is {_THIS}$|^how many words (?:is|are in|does) {_THIS}(?: have)?$|^what(?:'s| is) the word count(?: of {_THIS})?$", re.I)),
@@ -33,6 +33,15 @@ _KINDS: tuple[tuple[str, re.Pattern], ...] = (
 
 
 NOTHING_ATTACHED = "Which note do you mean? Open it, or attach it to your message, and ask again."
+WHICH_ONE = "Which one do you mean? There is nothing earlier here for \"the other one\" to follow. Name the note, or open it, and ask again."
+
+#: "The other one" said cold: no answer before it, no note open or attached (L-chat-1103).
+_COLD_OTHER = re.compile(r"^(?:and |what about |how about |so )?the other(?: one| note| thing)?(?: then| please)?\W*$", re.I)
+
+
+def asks_the_other(question: str) -> bool:
+    """Whether the whole question is "the other one" and nothing else."""
+    return bool(_COLD_OTHER.match((question or "").strip()))
 
 
 def kind(question: str) -> str:

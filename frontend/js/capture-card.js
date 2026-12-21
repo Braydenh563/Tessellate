@@ -373,7 +373,7 @@
   //: the picker too, even when the press's focus has already opened the card.
   //: One card, two bars (the Notes tab's and the dashboard's Quick capture): the
   //: card moves into the bar that was used, and the draft is the one draft.
-  function openCaptureCard(from, type) {
+  function openCaptureCard(from) {
     //: Closing hands the focus back to the bar, whose focusin would reopen the card.
     if (captureCard.returning) return;
     const host = from?.closest?.(".capture-bar");
@@ -381,11 +381,10 @@
     if (!captureCard.root) buildCaptureCard();
     captureCard.place(host);
     if (captureCard.root.hidden) showCaptureCard(from);
-    const pick = type === "click" && Boolean(from?.closest?.(".capture-bar-picture"));
     //: Pictures and files waiting for Save are the first lazy file (the desk's window has it too);
     //: the colour dots, the bell, Draw and the tag suggestions are the second (the app's alone).
-    Promise.all([lazyScript("/js/attach-accept.js"), lazyScript("/js/capture-stage.js")]).then((ok) => ok.every(Boolean) && mountCaptureStage(pick));
-    lazyScript("/js/capture-card-more.js").then((ok) => ok && mountCaptureExtras());
+    Promise.all([lazyScript("/js/attach-accept.js"), lazyScript("/js/capture-stage.js")]).then((ok) => ok.every(Boolean) && mountCaptureStage());
+    Promise.all([lazyScript("/js/sheets-selects-late.js"), lazyScript("/js/capture-card-more.js")]).then((ok) => ok.every(Boolean) && mountCaptureExtras());
   }
 
   function showCaptureCard(from) {

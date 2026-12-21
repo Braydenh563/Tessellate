@@ -60,7 +60,9 @@ def test_every_resize_grip_states_its_value():
     assert "ResizeObserver" in track
     assert "trackSeparatorValue(handle, aside, SIDEBAR_MIN, SIDEBAR_MAX)" in sheets
     assert "trackSeparatorValue(handle, panel, WEB_PANEL_MIN, WEB_PANEL_MAX)" in sheets
-    assert "trackSeparatorValue(handle, $(\"doc-prose-panel\")" in _read("documents.js")
+    # the prose panel's grip is built by the shared `docSideGrip` in documents-findings.js (merge 187c1545)
+    assert "trackSeparatorValue(handle, panel()" in _read("documents-findings.js")
+    assert 'panel: () => $("doc-prose-panel")' in _read("documents-findings.js")
     # Every separator built anywhere goes through it. `js/`, not the root:
     # the root holds only the service worker, so this loop checked nothing
     # (found 2026-10-04).
@@ -92,7 +94,8 @@ def test_a_list_of_button_rows_is_a_group():
 
 def test_the_editors_have_names():
     docs = _read("documents.js")
-    assert '"aria-label": "Document text"' in docs
+    assert '"aria-label": docCmEditorName()' in docs
+    assert '`Code editor, ${type.label}`' in docs
     assert '"aria-label": noteSurfaceName(host)' in _function(docs, "noteSurfaceExtensions")
     name = _function(docs, "noteSurfaceName")
     assert 'split("\\n")[0]' in name

@@ -79,7 +79,7 @@ def test_the_capability_rundown_is_composed_and_sized_to_the_request():
     (connect a model), varies, and is shorter or longer as asked."""
     from tessellate.ai import capability
 
-    medium = {capability.overview("what can you do", seed=str(i)) for i in range(12)}
+    medium = {capability.overview("what can you do", seed=str(i), speaker="Atlas") for i in range(12)}
     assert len(medium) > 4, "the same words every time"
     for text in medium:
         #: INBOX 1705: the rundown speaks as Atlas, not as Atlas's assistant.

@@ -18,6 +18,7 @@ from sqlalchemy import event
 
 from tessellate.api import routes_import
 from tessellate.core import deps
+from tessellate.entry import filing_background
 
 
 class _FakeEmbeddings:
@@ -55,6 +56,8 @@ def _files(count: int) -> list[tuple[str, tuple[str, bytes, str]]]:
 def fake(monkeypatch):
     service = _FakeEmbeddings()
     monkeypatch.setattr(deps, "get_embeddings", lambda: service)
+    #: These count the import's own commits and embeds; the background filing (L-general-612) is held.
+    monkeypatch.setattr(filing_background, "_queue_filing", lambda entry: None)
     return service
 
 

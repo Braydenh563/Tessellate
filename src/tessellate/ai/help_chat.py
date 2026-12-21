@@ -345,7 +345,7 @@ _WORD_BAND = help_words.WordBand(HELP_TOPICS, _WORD, _STOP, _keyword_in)
 
 #: The asking frame of a how-to, taken off before the rest is read as a
 #: sentence ("how do I pin a note" reads "pin a note").
-_HOW_FRAME = lazy_compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to)\s+", re.I)
+_HOW_FRAME = lazy_compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to|do i need (?:a |an |the )?|what(?:.s| is) the difference between)\s+", re.I)
 
 
 #: Words naming a surface other than a note ("download a model" is the Models pane's, not Export): "rename a category" or "add a
@@ -561,7 +561,7 @@ def topic_title(topic: dict) -> str:
 #: link inside the Markdown could only be a URL, and a URL cannot open a
 #: settings row. The same text is the offline answer, so the Guide with no
 #: model answers exactly as the toggle's other side does.
-def system_answer(topics: list[dict], said: str = "") -> dict:
+def system_answer(topics: list[dict], said: str = "", question: str = "") -> dict:
     """The topic as written; `said` is the line that says how a misspelt question was read ("I took that to mean ...", L53)."""
     if not topics:
         return {"content": "", "open": None}
@@ -574,14 +574,15 @@ def system_answer(topics: list[dict], said: str = "") -> dict:
     steps = meta.get("steps") or ()
     if steps:
         lines.append("\n".join(f"{n}. {step}" for n, step in enumerate(steps, 1)))
-    related = [topic_title(topic) for topic in topics[1:]]
+    related = guide_lead.related_titles(topics, "", topic_title, question) if question else [topic_title(topic) for topic in topics[1:]]
     if related:
         lines.append("**Related:** " + ", ".join(related))
     return {"content": "\n\n".join(lines), "open": first.get("badge")}
 
 
 def source_names(topics: list[dict]) -> list[str]:
-    return [topic["id"].replace("-", " ").capitalize() for topic in topics]
+    #: An act's topic is named by its title ("Change a template"), not its id ("Act template_section", L-chat-806).
+    return [topic_title(t) if t["id"].startswith("act-") else t["id"].replace("-", " ").replace("_", " ").capitalize() for t in topics]
 
 
 def help_listing() -> dict:
@@ -1051,7 +1052,7 @@ def composed_answer(question: str, topics: list[dict], led: guide_lead.Led | Non
     #: L725): a question naming an act is still led by the sentence naming it.
     if path and not where and not walk:
         lines.insert(min(1, len(lines)), f"**Where:** {path}")
-    related = guide_lead.related_titles(topics, " ".join(lines), topic_title)
+    related = guide_lead.related_titles(topics, " ".join(lines), topic_title, question)
     return "\n\n".join(lines + (["**Related:** " + ", ".join(related)] if related else []))
 
 
@@ -1162,7 +1163,7 @@ def offline_answer(
         "content": f"{said}{guide_ways.answer(question, topics, tab, lambda: composed_answer(question, topics, led))}",
         "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
-        "system": system_answer(topics, said),
+        "system": system_answer(topics, said, question),
     })
 
 
@@ -1255,7 +1256,7 @@ def answer_stream(
         **with_asks({"content": content}),
         "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
-        "system": system_answer(topics),
+        "system": system_answer(topics, "", question),
     }
 
 
@@ -1298,7 +1299,7 @@ def answer(
         **with_asks({"content": content}),
         "badges": badges_for(topics, tab, question),
         "sources": source_names(topics),
-        "system": system_answer(topics),
+        "system": system_answer(topics, "", question),
     }
 
 

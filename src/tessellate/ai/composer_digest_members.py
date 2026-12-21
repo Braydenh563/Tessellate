@@ -7,6 +7,7 @@ import re
 from collections import Counter
 from datetime import date
 from tessellate.core.lazyre import lazy_compile
+from tessellate.ai.composer_chips import is_routine
 from tessellate.ai import (
     composer,
     composer_ask, composer_chip_subject, composer_frame,
@@ -158,9 +159,15 @@ def _spelled(named: list[str], views: list[composer.NoteView]) -> list[composer.
     return [v for v in views if any(st in _pool(v) for st in named)] if any(st in _NEIGHBOURS() for st in named) else []
 
 
+#: What a question asks of its subject, not a subject itself.
+_ASKED_PROPERTY = frozenset(composer._stem(w) for w in ("name", "number", "address", "phone", "email", "password"))  # noqa: SLF001
+
+
 def _scored_members(stems: list[str], views: list[composer.NoteView]) -> list[tuple[int, composer.NoteView]]:
     """Each note holding a naming word of the question, with how many of its words it holds."""
     named = [st for st in stems if st not in _VERBS()] or stems
+    #: "the vet's name" asks for the vet's note: a note holding only "name" is no note about the vet (L-chat-1575).
+    named = [st for st in named if st not in _ASKED_PROPERTY] or named
     #: A synonym is a neighbour, not the thing: with notes that write the word itself, a note that only
     #: shares a synonym group with it ("cat" and "fish", "boiler" and "radiator") is not about it (W7 B6).
     spelled = _spelled(named, views)
@@ -624,3 +631,23 @@ def only_one_line(question: str) -> str:
     if not asks_for_a_topic(question) or len(_scored_members(_subject(question), views)) > 1:
         return ""
     return PHRASES["only_note"] if len(views) <= 1 else "Of the notes I read, just the one note mentions that."
+
+
+_DECISION_ASK = lazy_compile(r"\b(?:decid\w*|chose|choose|choice|pick\w*|settle\w*|going with|landed|plans?|plan(?:ned|ning)|conclu\w+|verdict|outcome|result|agree\w*)\b", re.I)
+
+
+def say_routine(out, lead, today, second_person, from_source, row) -> bool:  # noqa: ANN001
+    """"I play golf Saturday at 9am" is a routine: said as written, never
+    resolved to a day gone or a day ahead (L-chat-752)."""
+    if not is_routine(lead.body):
+        return False
+    said = second_person(lead.body.strip().rstrip("."))
+    out.lines.append(from_source(lead.view, said[:1].upper() + said[1:], today))
+    out.rows.append(row(said, lead))
+    return True
+
+
+def unasked_decision(rest: list, question: str) -> list:
+    """A decision line under an answer that was not about a decision ("what do
+    I owe Tom") is another question's answer (L-chat-753)."""
+    return [f for f in rest if f.label != "Where you landed" or _DECISION_ASK.search(question)]

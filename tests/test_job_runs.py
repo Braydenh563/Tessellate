@@ -659,3 +659,16 @@ def test_the_overview_reads_the_runs_in_flight_once_not_a_snapshot_per_kind(clie
         assert out["maintenance"]["running"] is False
     assert snapshots == []
     assert _runs(client)["backup"]["ran"] is True
+
+
+def test_a_call_from_the_dashboard_on_open_is_started_by_the_app():
+    from tessellate.core import jobruns_calls
+
+    token = jobruns_calls._request_scope.set({"path": "/insights/greeting"})
+    try:
+        assert jobruns_calls._origin_of(jobruns_calls._request_scope.get()) == "app"
+        assert jobruns_calls._why_of(jobruns_calls._request_scope.get()) == ""
+        jobruns_calls._request_scope.set({"path": "/improve"})
+        assert jobruns_calls._origin_of(jobruns_calls._request_scope.get()) == "you"
+    finally:
+        jobruns_calls._request_scope.reset(token)

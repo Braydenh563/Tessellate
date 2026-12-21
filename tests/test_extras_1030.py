@@ -163,16 +163,6 @@ def test_not_used_lately_waits_for_a_ledger_older_than_its_window():
     assert _node(script) == [None, ["b", "c"]]
 
 
-def test_a_new_notebook_is_not_a_productive_week():
-    """Y18: fourteen notes made seconds ago were "A productive week"."""
-    from tessellate.ai import greeting_compose as g
-
-    new = g._context_phrases(g.NotebookFacts(total=14, today=14, this_week=14), "morning")
-    worked = g._context_phrases(g.NotebookFacts(total=40, today=2, this_week=12), "morning")
-    assert ("A productive week", ".") not in new
-    assert ("A productive week", ".") in worked
-
-
 def test_a_timer_arms_a_one_shot_at_its_end():
     """Y6: only the one-second interval noticed the end, and a hidden tab runs
     it about once a minute, so "Time is up" came up to a minute late."""

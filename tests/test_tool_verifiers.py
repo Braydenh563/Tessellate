@@ -11,9 +11,16 @@ from __future__ import annotations
 
 import pytest
 
+from tests._clock import SUITE_NOW, pin_clock
+
 from tessellate.ai import tools
 from tessellate.ai.tools import contracts, verify
 
+
+
+@pytest.fixture(autouse=True)
+def _fixed_clock(monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
 
 def test_every_write_tool_has_a_verifier():
     unchecked = sorted(name for name in tools.WRITE_TOOLS if not verify.has_verifier(name))
@@ -32,6 +39,7 @@ def test_the_two_tables_name_real_tools_and_do_not_overlap():
 
 #: A claim no empty notebook can hold, per verifier: each must refuse it.
 FALSE_CLAIMS = {
+    "edit_tasks": ({"note_id": 999_999}, {"task": "x", "action": "tick"}),
     "create_document": ({"title": "Plan"}, {"id": 999_999}),
     "edit_document": ({"document_id": 999_999, "content": "x"}, {"id": 999_999, "changed": True}),
     "delete_document": ({"document_id": 0}, {}),
@@ -57,6 +65,8 @@ FALSE_CLAIMS = {
     "rename_board": ({}, {"board_id": 999_999, "title": "Kitchen renovation"}),
     "duplicate_board": ({}, {"board_id": 999_999, "title": "Kitchen (copy)", "copied_from": 1}),
     "export_note": ({}, {"path": "/nonexistent/exports/boiler.md", "bytes": 12}),
+    "export_notes": ({}, {"path": "/nonexistent/exports/notes.zip", "bytes": 12}),
+    "delete_reminder": ({"reminder_id": 1}, {"binned": 1}),
     "set_setting": ({}, {"setting": "spell check", "preference": "spelling_variant", "value": "british"}),
 }
 
@@ -80,6 +90,14 @@ def test_a_verifier_refuses_what_the_notebook_does_not_show(app_state, name):
             session.add(document)
             session.commit()
             args["document_id"] = document.id
+    if name == "delete_reminder":
+        from tessellate.core.database import Reminder, utcnow
+
+        with deps.get_db().session() as session:
+            reminder = Reminder(text="Kept", due_at=utcnow())
+            session.add(reminder)
+            session.commit()
+            args["reminder_id"] = reminder.id
     with deps.get_db().session() as session:
         problem = verify.check(session, name, args, result)
     assert problem and problem.startswith(f"{name} did not take effect")

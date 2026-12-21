@@ -58,7 +58,7 @@ def _save_user_preference(session: Session, args: dict) -> dict:
             "message": f"That preference was already saved: {pref}",
         }
     active = [row for row in existing if row.active]
-    if len(active) >= MAX_ACTIVE_PREFERENCES:
+    if sum(1 for row in active if row.tier != "archive") >= MAX_ACTIVE_PREFERENCES:  # an archived fact is kept, not carried (L-chat-845)
         raise _common.ToolError(
             f"There are already {len(active)} saved preferences, which is the "
             "limit. Ask the user which one to drop before saving another."
@@ -77,7 +77,8 @@ def _save_user_preference(session: Session, args: dict) -> dict:
     # the prompt, and the chat and Settings both show it as waiting for an
     # answer. The model is told plainly that it is not in force yet, so it does
     # not go on to behave as though it were.
-    row = UserPreference(content=pref, active=False, proposed=True, source=_common.proposer())
+    tier = str(args.get("tier") or "core")
+    row = UserPreference(content=pref, active=False, proposed=True, source=_common.proposer(), tier=tier if tier in memory.TIERS else "core")
     session.add(row)
     session.commit()
     session.refresh(row)

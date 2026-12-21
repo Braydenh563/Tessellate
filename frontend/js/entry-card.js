@@ -292,8 +292,20 @@
     const shown = mentioned.slice(0, 3).map((m) => m.label).join(", ");
     const more = mentioned.length > 3 ? ` +${mentioned.length - 3}` : "";
     const mark = chip(`ph:calendar-blank Mentions ${shown}${more}`, "when");
-    mark.title = `Dates this note mentions, not a reminder. ${mentioned.map((m) => m.title).join("; ")}. Worked out from the day this note was written.`;
+    mark.title = "Dates this note mentions";
+    mark.setAttribute("aria-description", `${mentioned.map((m) => m.title).join("; ")}. Worked out from the day this note was written.`);
     return mark;
+  }
+
+  //: Where the note came from, one chip before `before` (L-general-13): a clipped page, imported file, document section or recording; a clipped page's chip opens the page (BACKLOG §65).
+  function sourceProvenanceChip(entry, meta, before) {
+    if (!entry.source_kind || !entry.source_label) return;
+    const icon = { url: "globe", document: "file-text", file: "file-arrow-down", audio: "waveform" }[entry.source_kind] || "file";
+    const open = entry.source_kind === "url" && entry.source_url ? () => window.open(safeHref(entry.source_url), "_blank", "noopener,noreferrer") : null;
+    const provenance = chip(`ph:${icon} ${entry.source_label}`, "source-path", open);
+    provenance.dataset.sourceKind = entry.source_kind;
+    provenance.title = open ? `Open the source: ${entry.source_url}` : entry.source_path || entry.source_label;
+    meta.insertBefore(provenance, before);
   }
 
   function entryItem(entry, options = {}) {
@@ -496,10 +508,10 @@
     //: folded, the paragraphs run on one line each; opened, the note as written.
     //: `body` is set again when a clipped row's card is filled with the whole note (INBOX 1525).
     const bodyOf = (note) => (note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
-    let body = bodyOf(entry);
+    let body = bodyOf(entry); const foldBlankLines = (text) => text.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n");
     const fillContent = () => { renderNoteText(
       content,
-      content.classList.contains("entry-clamped") ? body.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n") : body,
+      content.classList.contains("entry-clamped") ? foldBlankLines(body) : body,
       searchHighlightTerms(entry.id),
       //: Heading hashes are source, not words (dogfood item 18). Run on the
       //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
@@ -513,11 +525,11 @@
     //: `clipped` is how the card was drawn: another reader's `fullEntry` fills the shared row, not this card's text.
     let clipped = entry.content_truncated;
     content.fillWhole = () => clipped && (content.whole ||= fullEntry(entry.id).then((whole) => {
-      clipped = false;
+      clipped = false; content.wholeWords = 0;
       entry = whole;
       body = bodyOf(whole);
       fillContent();
-      if (content.unclip) noteClampFit.observe(content);
+      if (content.unclip) noteClampRefit(content);
       content.dispatchEvent(new Event("note-whole"));
     }, () => void (content.whole = null)));
     if (expandedNotes.has(entry.id) || expandedRows.has(entry.id)) content.fillWhole();
@@ -583,7 +595,7 @@
     } else {
       //: A long note says what it is about before its clamped lines (CHAT_PLAN B22):
       //: the gist is the server's (`composer_gist`), under 90 characters.
-      if (entry.gist && isLong) {
+      if (entry.gist && isLong && !gistRepeatsOpening(entry.gist, entry.content)) {
         const gist = document.createElement("p");
         gist.className = "entry-gist muted text-sm";
         gist.textContent = stripMarkdownPreview(entry.gist);
@@ -602,7 +614,7 @@
         else expandedNotes.add(entry.id);
         content.tabIndex = content.classList.toggle("entry-clamped", !expandedNotes.has(entry.id)) ? -1 : 0;
         fillContent();
-        toggle.textContent = label();
+        toggle.textContent = label(); noteClampRefit(content);
         if (expandedNotes.has(entry.id)) content.fillWhole();
         //: Rows view: the closed row holds the one-line clamp, so this press is the chevron's (owner bug, lane sm); Show less closes it.
         if (li.closest("#entry-list.is-rows") && expandedRows.has(entry.id) !== expandedNotes.has(entry.id)) toggleRowExpanded(entry.id);
@@ -629,10 +641,10 @@
       content.unclip = () => {
         noteClampFit.unobserve(content);
         content.classList.remove("entry-clamped", "entry-long");
-        fillContent();
-        toggle.remove();
+        //: Hidden, not removed: a removal restyled later siblings (L-general-1114).
+        if (foldBlankLines(body) !== body) fillContent(); toggle.hidden = true;
       };
-      if (!entry.content_truncated) noteClampFit.observe(content);
+      content.wholeWords = entry.content_truncated ? entry.word_count : 0; noteClampFit.observe(content);
     }
 
     const meta = document.createElement("div");
@@ -719,7 +731,7 @@
       //: (e), `wireCategoryDropTarget`): only in a list with actions.
       if (options.actions && !entry.is_board) {
         categoryEl.draggable = true;
-        categoryEl.title = `${entry.category}: click for options, or drag it onto a category in the sidebar`;
+        categoryEl.title = `Category: ${entry.category}`;
         rowOn(categoryEl, "dragstart", (event) => {
           event.dataTransfer.setData("text/x-memorymap-note", String(entry.id));
           event.dataTransfer.effectAllowed = "move";
@@ -772,7 +784,7 @@
         : chip(tag, "tag hashtag");
       if (options.actions) {
         const carrying = tagAddChipKind.carrying(tag);
-        tagChip.title = `Show every note tagged #${tag}${carrying ? ` (${carrying === 1 ? "1 note carries" : `${carrying} notes carry`} it)` : ""}. Right-click for more.`;
+        tagChip.title = `Notes tagged #${tag}${carrying ? ` (${carrying})` : ""}`;
         tagChip.setAttribute("aria-haspopup", "menu");
         //: The chip's own menu (INBOX 447 (4)): Show notes, Rename, Remove from
         //: this note. Right-click and the menu keys; a plain click still filters.
@@ -830,7 +842,7 @@
       //: (INBOX 1583: "those x button on the suggested tags are badly designed").
       discard.className = "suggested-tag-dismiss";
       setLabel(discard, "ph:x");
-      discard.title = `Dismiss: stop suggesting #${tag} for this note`;
+      discard.title = `Stop suggesting #${tag}`;
       rowOn(discard, "click", (event) => {
         event.stopPropagation();
         answerTags(entry, { discard: [tag] });
@@ -850,7 +862,7 @@
         event.stopPropagation();
         ensureModule("tagSuggest").then(() => openNoteTagPopover(entry, more));
       });
-      more.title = "Add a tag to this note, or pick a suggested one";
+      more.title = "Add or pick a tag";
       more.setAttribute("aria-haspopup", "dialog");
       more.setAttribute("aria-expanded", "false");
       meta.appendChild(more);
@@ -878,7 +890,7 @@
           event.stopPropagation();
           reevaluateEntry(entry);
         });
-        askAtlas.title = "Atlas reads the note and suggests tags for you to approve";
+        askAtlas.title = "Atlas suggests tags to approve";
         meta.appendChild(askAtlas);
       }
     }
@@ -910,17 +922,18 @@
       categoryChip.title = `Filed by Atlas, ${entry.ai_confidence}% sure`;
       const byWords = entry.filing_state === "words";
       const who = byWords ? "your notebook's words" : "Atlas";
-      if (byWords) categoryChip.title = `Filed from your notebook's words, ${entry.ai_confidence}% sure`;
+      if (byWords) categoryChip.title = `Filed from your words, ${entry.ai_confidence}% sure`;
       const sure = chip(`${byWords ? "ph:text-aa" : "ph:sparkle"} ${entry.ai_confidence}%`, "item-fact filing-sure");
-      sure.title = `How sure ${who} ${byWords ? "were" : "was"} when filing this in “${entry.category}”`;
+      sure.title = "How sure the filing was";
       sure.setAttribute("aria-label", `Filed by ${who}, ${entry.ai_confidence}% sure`);
       categoryChip.after(sure);
     }
     const confidenceChip = aiDidFile && entry.ai_confidence < REVIEW_THRESHOLD
       ? // Low confidence from a real attempt, worth a human look (Phase 3).
-        chip(`ph:warning AI ${entry.ai_confidence}%: check this`, "review")
+        //: A words filing is only this low once an edit took its words away (L-general-616).
+        chip(`ph:warning ${entry.filing_state === "words" ? "Words" : "AI"} ${entry.ai_confidence}%: check this`, "review")
       : null;
-    if (confidenceChip) confidenceChip.title = confidenceHint;
+    if (confidenceChip) confidenceChip.title = entry.filing_state === "words" ? "The words this note was filed on have changed, so the category is worth a look." : confidenceHint;
     // Flash the badge once when this note's confidence just changed, so the
     // update after a re-evaluation is actually noticeable (user request).
     //: The category flashes when the score went to its tooltip, since the
@@ -946,7 +959,7 @@
         const unlink = document.createElement("span");
         unlink.className = "unlink";
         setLabel(unlink, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
-        unlink.title = `Detach from “${doc.title}”: the note stays`;
+        unlink.title = `Detach from “${doc.title}”`;
         rowOn(unlink, "click", async (event) => {
           event.stopPropagation(); // the chip itself opens the document
           await api(`/documents/${doc.id}/notes/${entry.id}`, { method: "DELETE" });
@@ -984,7 +997,7 @@
         const spaceChip = chip(`ph:${iconName} ${spaceName}`, "tag", () =>
           setActiveSpace(entry.workspace_id)
         );
-        spaceChip.title = `Filed in ${spaceName}. Click to switch there.`;
+        spaceChip.title = `Filed in ${spaceName}`;
         meta.appendChild(spaceChip);
       }
     }
@@ -1098,18 +1111,7 @@
         "This is a draft, click to publish it as a proper note. It stays where it is either way; only the Drafts filter changes.";
       meta.insertBefore(draftChip, meta.firstChild);
     }
-    //: **Where the note came from, one chip, built here** (L-general-13): the server's
-    //: `source_kind` (a clipped page, an imported file, a section of a document,
-    //: a transcribed recording) and its words; a note typed by hand has none.
-    //: A clipped page's chip still opens the page (BACKLOG §65).
-    if (entry.source_kind && entry.source_label) {
-      const icon = { url: "globe", document: "file-text", file: "file-arrow-down", audio: "waveform" }[entry.source_kind] || "file";
-      const open = entry.source_kind === "url" && entry.source_url ? () => window.open(safeHref(entry.source_url), "_blank", "noopener,noreferrer") : null;
-      const provenance = chip(`ph:${icon} ${entry.source_label}`, "source-path", open);
-      provenance.dataset.sourceKind = entry.source_kind;
-      provenance.title = open ? `Open the source: ${entry.source_url}` : entry.source_path || entry.source_label;
-      meta.insertBefore(provenance, date);
-    }
+    sourceProvenanceChip(entry, meta, date);
     li.appendChild(meta);
     noteMetaFit.observe(meta);
 
@@ -1197,7 +1199,6 @@
             ? `${link.reason} (deduced, ${deducedStrength(link.reason_confidence)})`
             : link.reason
           : null;
-        const wayRound = outgoing ? "This note links to" : "Links to this note";
         //: KG3: a kind of link is named on the chip from this end ("Has part"
         //: on the whole, "Part of" on the piece); "Related" says nothing.
         const kindName = link.link_label && link.link_type !== "related" ? link.link_label : "";
@@ -1214,9 +1215,9 @@
           kind.textContent = kindName;
           linkChip.insertBefore(kind, linkPreview);
         }
-        linkChip.title = (reasonNote
-          ? `${wayRound}: ${label}\nReason: ${reasonNote}`
-          : `${wayRound}: ${label}`) + (kindName ? `\nKind: ${kindName}` : "") + (link.space_name ? `\nIn the space ${link.space_name}` : "");
+        //: A title is a short name; the reason, kind and space are the description, and the Connections column shows the reason to a touch (L-ui-modernisation-600).
+        linkChip.title = `${outgoing ? "Links to" : "Linked from"} ${label.length > 26 ? `${label.slice(0, 25).trimEnd()}…` : label}`;
+        linkChip.setAttribute("aria-description", [reasonNote && `Reason: ${reasonNote}`, kindName && `Kind: ${kindName}`, link.space_name && `In the space ${link.space_name}`].filter(Boolean).join(". "));
         //: **One chip and one menu per connection** (INBOX 319, the owner: "the
         //: buttons in these connections in notes need a redesign and look").
         //: Edit reason, clear reason and unlink were three round buttons of one

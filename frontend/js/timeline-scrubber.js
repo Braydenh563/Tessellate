@@ -325,14 +325,7 @@ function timelineTableRow(row) {
   time.dateTime = row.whenIso;
   //: The year only when it is not this one; the hover below keeps the whole date either way.
   time.textContent = row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : (row.when.getFullYear() === new Date().getFullYear() ? TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE).format(row.when);
-  time.title =
-    row.until
-      ? `“${row.phrase}” in this note meant ${TIMELINE_ROW_FULL_DATE.span(row.when, row.until)}. Written ${shortDate(row.writtenAt)}.`
-      : row.placedBy === "mentioned"
-      ? `“${row.phrase}” in this note meant ${TIMELINE_ROW_FULL_DATE.format(row.when)}. Written ${shortDate(row.writtenAt)}.`
-      : row.placedBy === "meeting"
-        ? `A meeting on ${TIMELINE_ROW_FULL_DATE.format(row.when)}. Written ${shortDate(row.writtenAt)}.`
-        : `Written ${TIMELINE_ROW_WRITTEN.format(new Date(row.writtenAt))}`;
+  time.title = TIMELINE_ROW_FULL_DATE.hover(row);
   when.appendChild(time);
   tr.appendChild(when);
 
@@ -528,6 +521,51 @@ function timelineHoldWhileScrolling() {
   }, { passive: true });
 }
 
+//: The feed and table rows' keys: arrows move between rows, Enter and Space open one, Escape closes it.
+function timelineRowKeys(event) {
+  const row = event.target.closest?.(".timeline-row");
+  if (!row || event.target !== timelineRowStop(row)) return;
+  const rows = timelineRowEls();
+  const at = rows.indexOf(row);
+  const go = (index) => {
+    const next = rows[Math.max(0, Math.min(rows.length - 1, index))];
+    if (next) {
+      event.preventDefault();
+      focusTimelineRow(next.dataset.key);
+    }
+  };
+  if (event.key === "ArrowDown") return go(at + 1);
+  if (event.key === "ArrowUp") return go(at - 1);
+  if (event.key === "Home") return go(0);
+  if (event.key === "End") return go(rows.length - 1);
+  if (event.key === " " && selectMode && row.tagName === "TR") {
+    event.preventDefault();
+    const model = timelineById.get(row.dataset.key);
+    //: Space selects, and only where a tick box exists: see `timelineTableRow`.
+    if (model && (model.kind === "note" || model.kind === "board")) {
+      setTimelineRowSelected(row, model, !selectedIds.has(model.id));
+    }
+    return;
+  }
+  //: A feed row's stop is a real button: Enter and Space reach it as its own click.
+  if ((event.key === "Enter" || event.key === " ") && row.tagName === "TR") {
+    event.preventDefault();
+    const model = timelineById.get(row.dataset.key);
+    if (model) toggleTimelineRow(row, model);
+    return;
+  }
+  if (event.key === "Escape" && timelineRowIsOpen(row)) {
+    event.preventDefault();
+    closeTimelineRow(row);
+    return;
+  }
+  //: + and - are the keyboard's way to the same steps as Ctrl and the wheel.
+  if ((event.key === "+" || event.key === "=" || event.key === "-") && timelineViewMode() === "feed") {
+    event.preventDefault();
+    timelineStepScale(event.key === "-" ? 1 : -1);
+  }
+}
+
 onSurface("timeline", () => {
   //: **The next page is asked for by a sentinel, not by a scroll read** (L-general-160): the
   //: callback that read three scroll metrics on every scroll frame paid
@@ -565,48 +603,7 @@ onSurface("timeline", () => {
     $("timeline-days-earlier").addEventListener("click", () => walk(-1));
     $("timeline-days-later").addEventListener("click", () => walk(1));
   })();
-  $("timeline-scroll").addEventListener("keydown", (event) => {
-    const row = event.target.closest?.(".timeline-row");
-    if (!row || event.target !== row) return;
-    const rows = timelineRowEls();
-    const at = rows.indexOf(row);
-    const go = (index) => {
-      const next = rows[Math.max(0, Math.min(rows.length - 1, index))];
-      if (next) {
-        event.preventDefault();
-        focusTimelineRow(next.dataset.key);
-      }
-    };
-    if (event.key === "ArrowDown") return go(at + 1);
-    if (event.key === "ArrowUp") return go(at - 1);
-    if (event.key === "Home") return go(0);
-    if (event.key === "End") return go(rows.length - 1);
-    if (event.key === " " && selectMode && row.tagName === "TR") {
-      event.preventDefault();
-      const model = timelineById.get(row.dataset.key);
-      //: Space selects, and only where a tick box exists: see `timelineTableRow`.
-      if (model && (model.kind === "note" || model.kind === "board")) {
-        setTimelineRowSelected(row, model, !selectedIds.has(model.id));
-      }
-      return;
-    }
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      const model = timelineById.get(row.dataset.key);
-      if (model) toggleTimelineRow(row, model);
-      return;
-    }
-    if (event.key === "Escape" && row.getAttribute("aria-expanded") === "true") {
-      event.preventDefault();
-      closeTimelineRow(row);
-      return;
-    }
-    //: + and - are the keyboard's way to the same steps as Ctrl and the wheel.
-    if ((event.key === "+" || event.key === "=" || event.key === "-") && timelineViewMode() === "feed") {
-      event.preventDefault();
-      timelineStepScale(event.key === "-" ? 1 : -1);
-    }
-  });
+  $("timeline-scroll").addEventListener("keydown", timelineRowKeys);
   $("timeline-scroll").addEventListener(
     "wheel",
     (event) => {
