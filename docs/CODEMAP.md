@@ -331,7 +331,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wikiForms` | frontend/js/notes-list.js:1284 |
 | `wikiStem` | frontend/js/notes-list.js:1302 |
 
-### frontend/js/notes-list-view.js (31)
+### frontend/js/notes-list-view.js (30)
 
 | Name | File:line |
 |---|---|
@@ -361,11 +361,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `resetNoteList` | frontend/js/notes-list-view.js:270 |
 | `resolveNotePage` | frontend/js/notes-list-view.js:10 |
 | `setNotesViewMode` | frontend/js/notes-list-view.js:99 |
-| `showEntrySkeletons` | frontend/js/notes-list-view.js:669 |
-| `showSkeletons` | frontend/js/notes-list-view.js:691 |
+| `showEntrySkeletons` | frontend/js/notes-list-view.js:628 |
+| `showSkeletons` | frontend/js/notes-list-view.js:650 |
 | `toggleExpandAllRows` | frontend/js/notes-list-view.js:88 |
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:68 |
-| `wireSidebarRowKeys` | frontend/js/notes-list-view.js:611 |
 
 ### frontend/js/notes-list-load.js (30)
 
@@ -8249,13 +8248,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `focusNoteRow` | frontend/js/notes-list-late.js:24 |
 | `whyThisResultChip` | frontend/js/notes-list-late.js:10 |
 
-### frontend/js/notes-list-view-late.js (3)
+### frontend/js/notes-list-view-late.js (4)
 
 | Name | File:line |
 |---|---|
 | `categoryMenuItems` | frontend/js/notes-list-view-late.js:4 |
 | `propQuery` | frontend/js/notes-list-view-late.js:42 |
 | `wireCategoryDropTarget` | frontend/js/notes-list-view-late.js:23 |
+| `wireSidebarRowKeys` | frontend/js/notes-list-view-late.js:248 |
 
 ### frontend/js/notes-rail-spy.js (6)
 
