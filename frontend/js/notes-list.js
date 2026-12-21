@@ -941,7 +941,8 @@ function isRemoteImage(url) {
 function remoteImageNote(url) {
   const note = document.createElement("span");
   note.className = "entry-image-note";
-  note.title = "This notebook works offline, so pictures from the web are not loaded.";
+  note.title = "Web pictures are not loaded offline";
+  note.setAttribute("aria-description", "This notebook works offline, so pictures from the web are not loaded.");
   const open = document.createElement("a");
   open.href = safeHref(url);
   open.target = "_blank";

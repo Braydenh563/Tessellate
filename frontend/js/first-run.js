@@ -204,7 +204,7 @@
     if (state.samples) {
       items.push({ label: "ph:trash Remove the sample notes", title: "Move the sample notes to the bin", group: "notes", run: () => firstStepsSample(host, false) });
     } else if (!state.noted && !state.offered) {
-      items.push({ label: "ph:books Try a sample notebook", title: "Add eight example notes to explore; remove them in one press", group: "notes", run: () => firstStepsSample(host, true) });
+      items.push({ label: "ph:books Try a sample notebook", title: "Add eight example notes", description: "Add eight example notes to explore; remove them in one press", group: "notes", run: () => firstStepsSample(host, true) });
     }
     items.push(
       { label: "ph:backpack Bring notes in", title: "Import from a file or another app", group: "notes", run: () => openSettingsModal("data") },
@@ -212,7 +212,7 @@
       { label: "ph:compass Take the tour", title: "Two minutes through what is here", group: "help", run: () => openTour("basics") },
       { label: "ph:book-open-text Read the manual", title: "Every help topic on one page", group: "help", run: () => lazyScript("/js/manual.js").then((ok) => ok && openManual()) },
       { label: "ph:checks Mark all as done", title: "Tick every step and put this card away", group: "away", run: getStartedMarkDone },
-      { label: "ph:eye-slash Hide first steps", title: "Hide this card and the First steps button; Settings, Help or Customise shows them again", group: "away", run: getStartedHide }
+      { label: "ph:eye-slash Hide first steps", title: "Hide the card and First steps button", description: "Hide this card and the First steps button; Settings, Help or Customise shows them again", group: "away", run: getStartedHide }
     );
     return items;
   }
@@ -354,7 +354,7 @@
     if (!(state.named && state.noted && state.asked)) {
       items.push({ label: "ph:checks Mark all as done", title: "Tick every step and put the card away", group: "away", run: getStartedMarkDone });
     }
-    items.push({ label: "ph:eye-slash Hide first steps", title: "Hide this button and the card; Customise shows them again", group: "away", run: getStartedHide });
+    items.push({ label: "ph:eye-slash Hide first steps", title: "Hide the button and the card", description: "Hide this button and the card; Customise shows them again", group: "away", run: getStartedHide });
     return items;
   }
 

@@ -208,7 +208,7 @@
               await switchTab("notes");
               flashEntry(made.id);
             } },
-            { label: "ph:list-plus Fields", title: "Its fields, as name: kind, separated by commas", run: async () => {
+            { label: "ph:list-plus Fields", title: "Fields, as name: kind", description: "Its fields, as name: kind, separated by commas", run: async () => {
               const text = await promptDialog(`Fields, as name: kind, separated by commas. Kinds: ${NOTE_FIELD_KINDS.join(", ")}`, t.fields.map((f) => `${f.name}: ${f.kind}`).join(", "));
               if (text === null || text === undefined) return;
               const ok = await apiJson(`/note-types/${t.id}`, { method: "PATCH", body: JSON.stringify({ fields: noteTypeFieldsParse(text) }) }).catch((e) => {
@@ -224,7 +224,7 @@
               close();
               noteTypePickColour(t);
             } },
-            { label: "ph:trash Delete", title: "Delete this type; its notes keep their properties", group: "delete", run: async () => {
+            { label: "ph:trash Delete", title: "Delete this type, keep the notes", description: "Delete this type; its notes keep their properties", group: "delete", run: async () => {
               if (!(await confirmDialog(`Delete the note type “${t.name}”?\n\nIts notes keep every property, type included.`))) return;
               const gone = await apiJson(`/note-types/${t.id}`, { method: "DELETE" }).catch((e) => {
                 toast(e.message, true);
