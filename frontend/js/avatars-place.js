@@ -436,7 +436,8 @@
     //: of the area it rides (under the top bar and the bars that stick in it, `nameMarkBuddyRideBox`), are not
     //: covered by what is drawn.
     const ride = nmb.ride;
-    const cut = ride && Number.isFinite(ride.lo) ? ride.lo : -Infinity;
+    const clipOf = (r) => (r && Number.isFinite(r.lo) ? r.lo : -Infinity);
+    const cut = clipOf(ride);
     const seen = (boxes) => (cut > -Infinity ? boxes.filter((box) => box.bottom + 4 > cut) : boxes);
     const yours = (boxes) => seen(nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(boxes, nmb.spot) : boxes);
     //: **Clear a moment ago, and nothing has been written since** (the lag log: this look ran twice a

@@ -605,6 +605,28 @@
     renderDocOutline.waits = 0;
     return false;
   }
+  //: The heading count and the filter box, which follow the headings and the filter text.
+  renderDocOutline.chrome = function (headings, needle, shownCount) {
+    const count = $("doc-outline-count");
+    //: "3 of 18" while filtering, because a bare "3" over a list somebody has
+    //: just narrowed reads as a document with three headings in it.
+    if (count) {
+      count.textContent = !headings.length
+        ? ""
+        : needle
+          ? `${shownCount} of ${headings.length}`
+          : String(headings.length);
+    }
+    //: The box appears with the headings that make it worth having, and takes
+    //: its own text with it when it goes: a filter left set on a control nobody
+    //: can see is an outline that is mysteriously short.
+    const filterBox = $("doc-outline-filter");
+    if (filterBox) {
+      const wanted = headings.length >= DOC_OUTLINE_FILTER_FROM;
+      if (!wanted && filterBox.value) filterBox.value = "";
+      (filterBox.closest(".search-field") || filterBox).classList.toggle("hidden", !wanted);
+    }
+  };
   function renderDocOutline() {
     const list = $("doc-outline");
     const wrap = $("doc-outline-wrap");
@@ -678,25 +700,7 @@
     const needle = docOutlineFilterText();
     const visible = docOutlineVisibility(headings, needle, folds);
     const shownCount = visible.filter((row) => row.shown).length;
-    const count = $("doc-outline-count");
-    //: "3 of 18" while filtering, because a bare "3" over a list somebody has
-    //: just narrowed reads as a document with three headings in it.
-    if (count) {
-      count.textContent = !headings.length
-        ? ""
-        : needle
-          ? `${shownCount} of ${headings.length}`
-          : String(headings.length);
-    }
-    //: The box appears with the headings that make it worth having, and takes
-    //: its own text with it when it goes: a filter left set on a control nobody
-    //: can see is an outline that is mysteriously short.
-    const filterBox = $("doc-outline-filter");
-    if (filterBox) {
-      const wanted = headings.length >= DOC_OUTLINE_FILTER_FROM;
-      if (!wanted && filterBox.value) filterBox.value = "";
-      (filterBox.closest(".search-field") || filterBox).classList.toggle("hidden", !wanted);
-    }
+    renderDocOutline.chrome(headings, needle, shownCount);
     //: **Nothing the rows show has changed, so the rows stay.** This runs on
     //: every pause in the typing, and typing inside a paragraph changes no
     //: heading: rebuilding every row and then re-marking and re-scrolling the

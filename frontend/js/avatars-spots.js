@@ -93,26 +93,27 @@
     //: search at `NMB_FIT_SCALE`, and a clean edge found so is taken with
     //: that size (`spot.fit`, applied by `nameMarkBuddyMoveTo`, eased).
     if (!settling && !nmb.fitting && (nmb.scale || 1) > NMB_FIT_SCALE + 0.05) {
-      const saved = nmb.scale || 1;
-      nmb.fitting = true;
-      nmb.scale = NMB_FIT_SCALE;
-      let small = null;
-      //: Each size's walk is kept and put back (B57: a throw's landing walked 600 elements three times in flight).
-      const full = { index: kst.nameMarkBuddyIndex, covers: nmb.covers };
-      const fit = nmb.fitIndex?.tab === tab ? nmb.fitIndex : null;
-      try {
-        kst.nameMarkBuddyIndex = fit ? fit.index : null;
-        nmb.covers = fit ? fit.covers : null;
-        nmb.budget.until = performance.now() + nmb.budget.fitMs;
-        nmb.budget.left = nmb.budget.fitHits;
-        small = nameMarkBuddyChoose(tab, obstacles, near, per, visit);
-      } finally {
-        nmb.scale = saved;
-        nmb.fitting = false;
-        nmb.fitIndex = kst.nameMarkBuddyIndex ? { tab, index: kst.nameMarkBuddyIndex, covers: nmb.covers } : null;
-        kst.nameMarkBuddyIndex = full.index;
-        nmb.covers = full.covers;
-      }
+      //: Each size's walk is kept and put back (B57: a throw's landing walked 600 elements three times in flight); its own function so this one stays small.
+      const small = (() => {
+        const saved = nmb.scale || 1;
+        nmb.fitting = true;
+        nmb.scale = NMB_FIT_SCALE;
+        const full = { index: kst.nameMarkBuddyIndex, covers: nmb.covers };
+        const fit = nmb.fitIndex?.tab === tab ? nmb.fitIndex : null;
+        try {
+          kst.nameMarkBuddyIndex = fit ? fit.index : null;
+          nmb.covers = fit ? fit.covers : null;
+          nmb.budget.until = performance.now() + nmb.budget.fitMs;
+          nmb.budget.left = nmb.budget.fitHits;
+          return nameMarkBuddyChoose(tab, obstacles, near, per, visit);
+        } finally {
+          nmb.scale = saved;
+          nmb.fitting = false;
+          nmb.fitIndex = kst.nameMarkBuddyIndex ? { tab, index: kst.nameMarkBuddyIndex, covers: nmb.covers } : null;
+          kst.nameMarkBuddyIndex = full.index;
+          nmb.covers = full.covers;
+        }
+      })();
       //: The small size's own last resort competes below, measured at that size.
       if (small && !small.words && !["corner"].includes(small.kind) && small.legs !== "peek") return { ...small, fit: NMB_FIT_SCALE };
       //: Anything else it found is a last resort at that size, and competes below on its words.

@@ -57,7 +57,7 @@ def test_the_search_has_a_budget_the_same_on_every_machine() -> None:
     assert "if (!nmb.fitting) {" in choose and "nmb.budget.left = nmb.budget.hits;" in choose
     assert "if (scored > 0 && (nmb.budget.left <= 0 || performance.now() > nmb.budget.until)) break;" in choose
     # The retry at the smaller size has its own, smaller, budget; it is set before the recursion.
-    assert choose.index("nmb.budget.left = nmb.budget.fitHits;") < choose.index("small = nameMarkBuddyChoose(")
+    assert choose.index("nmb.budget.left = nmb.budget.fitHits;") < choose.index("return nameMarkBuddyChoose(tab, obstacles, near, per, visit);")
     # The budget is spent by hit tests and by a measured block (twenty of them).
     assert "nmb.budget.left -= 1;" in _fn("nameMarkBuddyCoverPoint")
     assert "nmb.budget.left -= 20;" in _fn("nameMarkBuddyWordsUnder")
