@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings: the tab and nav glide strips start their pseudo-element motion where they measure, in the size observer's read phase, so a nav press no longer forces a style flush in the write phase: at 2,000 notes, 4x CPU, the Appearance nav's forced layout went from 70 to 137 ms to 17 to 32 ms (3 runs) (L-general-568).
 - Notes: a card that fits its clamp hides its Show more instead of removing it, so the settle no longer restyles every later sibling of each card in the frame the list was built: at 2,000 notes, 4x CPU, a switch to cards went from 488 to 372 ms (median of 5), 4,724 to 3,017 elements restyled; the second style pass of 1,721 elements is gone (L-general-1114, partly).
 - Reminders: the "Notifications are blocked" line has a close x (the closable notice recipe) that hides it on this device; Settings, Notifications keeps its line, and the help says a site cannot get past a browser or system block.
 - Graph: a note's hover card fades and grows from its dot (the menus' way in, `--ui-base` and `--ui-slow`, eased out) and fades out over `--ui-exit`, where it faded in alone over 120 ms and vanished at once; opacity and scale only, composited.

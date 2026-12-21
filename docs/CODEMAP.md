@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10110, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15356, test files 4664, tests 31408, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10110, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15356, test files 4665, tests 31410, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
 ## Frontend functions (10110)
 
@@ -652,47 +652,47 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addReminder` | frontend/js/shell-reminders.js:1573 |
+| `addReminder` | frontend/js/shell-reminders.js:1570 |
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:873 |
-| `curtainShell` | frontend/js/shell-reminders.js:1715 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1624 |
-| `edgeFadeRead` | frontend/js/shell-reminders.js:449 |
-| `edgeFadeWire` | frontend/js/shell-reminders.js:486 |
+| `clipText` | frontend/js/shell-reminders.js:870 |
+| `curtainShell` | frontend/js/shell-reminders.js:1712 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1621 |
+| `edgeFadeRead` | frontend/js/shell-reminders.js:446 |
+| `edgeFadeWire` | frontend/js/shell-reminders.js:483 |
 | `glideStrip` | frontend/js/shell-reminders.js:340 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1739 |
-| `loadReminders` | frontend/js/shell-reminders.js:968 |
-| `markScrollEdge` | frontend/js/shell-reminders.js:558 |
-| `markTabBarRecede` | frontend/js/shell-reminders.js:638 |
-| `notePreviewText` | frontend/js/shell-reminders.js:908 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1516 |
-| `onScrollEdge` | frontend/js/shell-reminders.js:670 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1342 |
-| `presetDate` | frontend/js/shell-reminders.js:1404 |
-| `previewBlocks` | frontend/js/shell-reminders.js:900 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1679 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1537 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1384 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1525 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1379 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1073 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1065 |
-| `reminderItem` | frontend/js/shell-reminders.js:1155 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1562 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1549 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1359 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1736 |
+| `loadReminders` | frontend/js/shell-reminders.js:965 |
+| `markScrollEdge` | frontend/js/shell-reminders.js:555 |
+| `markTabBarRecede` | frontend/js/shell-reminders.js:635 |
+| `notePreviewText` | frontend/js/shell-reminders.js:905 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1513 |
+| `onScrollEdge` | frontend/js/shell-reminders.js:667 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1339 |
+| `presetDate` | frontend/js/shell-reminders.js:1401 |
+| `previewBlocks` | frontend/js/shell-reminders.js:897 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1676 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1534 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1381 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1522 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1376 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1070 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1062 |
+| `reminderItem` | frontend/js/shell-reminders.js:1152 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1559 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1546 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1356 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
-| `revealReminderMore` | frontend/js/shell-reminders.js:1571 |
-| `safeMdSlice` | frontend/js/shell-reminders.js:787 |
-| `setDue` | frontend/js/shell-reminders.js:1453 |
+| `revealReminderMore` | frontend/js/shell-reminders.js:1568 |
+| `safeMdSlice` | frontend/js/shell-reminders.js:784 |
+| `setDue` | frontend/js/shell-reminders.js:1450 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:883 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1467 |
-| `syncEdgeFade` | frontend/js/shell-reminders.js:458 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1459 |
-| `syncScrollEdges` | frontend/js/shell-reminders.js:727 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:880 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1464 |
+| `syncEdgeFade` | frontend/js/shell-reminders.js:455 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1456 |
+| `syncScrollEdges` | frontend/js/shell-reminders.js:724 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
 | `tabBarRead` | frontend/js/shell-reminders.js:252 |
@@ -700,12 +700,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1397 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1479 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1120 |
-| `wikiLinkLabel` | frontend/js/shell-reminders.js:834 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:860 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:851 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1394 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1476 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1117 |
+| `wikiLinkLabel` | frontend/js/shell-reminders.js:831 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:857 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:848 |
 
 ### frontend/js/markdown.js (34)
 
@@ -6115,21 +6115,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/entry-card.js:30 |
 | `entryItem` | frontend/js/entry-card.js:311 |
 | `entryMentionedDatesChip` | frontend/js/entry-card.js:260 |
-| `entryOverflowMenu` | frontend/js/entry-card.js:1505 |
-| `favouriteButton` | frontend/js/entry-card.js:1385 |
-| `linkKebab` | frontend/js/entry-card.js:1338 |
+| `entryOverflowMenu` | frontend/js/entry-card.js:1501 |
+| `favouriteButton` | frontend/js/entry-card.js:1381 |
+| `linkKebab` | frontend/js/entry-card.js:1334 |
 | `meetingGlance` | frontend/js/entry-card.js:74 |
-| `noteMetaMore` | frontend/js/entry-card.js:1460 |
-| `noteReviewActions` | frontend/js/entry-card.js:1351 |
-| `notesSpanSpaces` | frontend/js/entry-card.js:1478 |
-| `publishDraft` | frontend/js/entry-card.js:1546 |
-| `renderAttachmentCards` | frontend/js/entry-card.js:1434 |
+| `noteMetaMore` | frontend/js/entry-card.js:1456 |
+| `noteReviewActions` | frontend/js/entry-card.js:1347 |
+| `notesSpanSpaces` | frontend/js/entry-card.js:1474 |
+| `publishDraft` | frontend/js/entry-card.js:1542 |
+| `renderAttachmentCards` | frontend/js/entry-card.js:1430 |
 | `renderInlineAction` | frontend/js/entry-card.js:139 |
 | `rowHost` | frontend/js/entry-card.js:23 |
 | `rowOn` | frontend/js/entry-card.js:16 |
 | `rowRun` | frontend/js/entry-card.js:17 |
-| `searchHighlightTerms` | frontend/js/entry-card.js:1498 |
-| `searchLines` | frontend/js/entry-card.js:1489 |
+| `searchHighlightTerms` | frontend/js/entry-card.js:1494 |
+| `searchLines` | frontend/js/entry-card.js:1485 |
 | `smallButton` | frontend/js/entry-card.js:32 |
 | `sourceProvenanceChip` | frontend/js/entry-card.js:301 |
 | `tagAddChipKind` | frontend/js/entry-card.js:40 |
@@ -38432,7 +38432,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31408)
+## Tests (31410)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40443,6 +40443,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_gist_repeats_body_711.py | 2 |
 | tests/test_glass_controls_1027.py | 5 |
 | tests/test_glass_opacity_solid_palettes.py | 1 |
+| tests/test_glide_lift_in_read_568.py | 2 |
 | tests/test_global_scope_ratchet.py | 6 |
 | tests/test_glossary_b7.py | 7 |
 | tests/test_goal_agenda_l281.py | 4 |

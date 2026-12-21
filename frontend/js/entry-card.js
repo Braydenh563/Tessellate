@@ -508,8 +508,7 @@
     //: folded, the paragraphs run on one line each; opened, the note as written.
     //: `body` is set again when a clipped row's card is filled with the whole note (INBOX 1525).
     const bodyOf = (note) => (note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
-    let body = bodyOf(entry);
-    const foldBlankLines = (text) => text.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n");
+    let body = bodyOf(entry); const foldBlankLines = (text) => text.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n");
     const fillContent = () => { renderNoteText(
       content,
       content.classList.contains("entry-clamped") ? foldBlankLines(body) : body,
@@ -642,11 +641,8 @@
       content.unclip = () => {
         noteClampFit.unobserve(content);
         content.classList.remove("entry-clamped", "entry-long");
-        //: Hidden, not removed, and the text drawn again only when it differs (L-general-1114): the settle unclips
-        //: every fitting card in the frame the list was built, and removing a card's child restyled every later
-        //: sibling's subtree, a second style pass of 1,721 elements (48 to 94 ms at 4x CPU) on a view switch.
-        if (foldBlankLines(body) !== body) fillContent();
-        toggle.hidden = true;
+        //: Hidden, not removed: a removal restyled later siblings (L-general-1114).
+        if (foldBlankLines(body) !== body) fillContent(); toggle.hidden = true;
       };
       content.wholeWords = entry.content_truncated ? entry.word_count : 0; noteClampFit.observe(content);
     }
