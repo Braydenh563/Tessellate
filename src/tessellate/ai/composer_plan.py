@@ -19,7 +19,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
 from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
-from tessellate.ai import recognise_questions, recognise_windows
+from tessellate.ai import open_work, recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_due_lines as due_lines
@@ -891,10 +891,10 @@ def _reminder_line(r: dict, today: date) -> str:
     return f"- {str(r.get('text') or '').strip()} ({_short(due.date())}, {clock_words.clock_time(due)}{late})"
 
 
-def _not_reminded(reminders: list[dict], tasks: list[tuple[str, dict]]) -> list[tuple[str, dict]]:
+def _not_reminded(reminders: list[dict], tasks: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """A reminder and a checklist line with the same words are one thing to do (G14 b)."""
     said = {study.clean(str(r.get("text") or "")).lower() for r in reminders}
-    return [(task, note) for task, note in tasks if study.clean(task).lower() not in said]
+    return [(task, where) for task, where in tasks if study.clean(task).lower() not in said]
 
 
 #: "my to-do list" names the to-do note when there is one (its own items, L103); else every open item.
@@ -913,7 +913,7 @@ def _left(ctx: Ctx) -> Reply | None:
     reminders = _open_reminders(ctx)
     if callable(ctx.older_open) and (older := ctx.older_open()):
         ctx = replace(ctx, notes=[*ctx.notes, *older])  # every open item is counted, not only the pool's
-    tasks = _not_reminded(reminders, _open_tasks(ctx, limit=len(ctx.notes) * 1000))  # every open item is counted; OPEN_LIMIT are listed
+    tasks = _not_reminded(reminders, open_work.linked(_open_tasks(ctx, limit=len(ctx.notes) * 1000), ctx.open_more, composer_frame.name_of))  # every open item is counted; OPEN_LIMIT are listed
     if not reminders and not tasks:
         return Reply(compose.say("left_none", ctx.mood))
     r = realise.counted(len(reminders), "reminder")
@@ -923,12 +923,12 @@ def _left(ctx: Ctx) -> Reply | None:
         only, n = (t, len(tasks)) if not reminders else (r, len(reminders))
         lines = [compose.sentence_case(f"{only} {'is' if n == 1 else 'are'} still open.")]
     else:
-        lines = [compose.frame("left", ctx.mood, r=r, t=t)]
+        lines = [compose.sentence_case(compose.frame("left", ctx.mood, r=r, t=t))]
     if reminders:
         lines += ["", "**Reminders**"] + realise.capped([_reminder_line(x, today) for x in reminders], MAX_ITEMS)
     if tasks:
         lines += ["", "**Open checklist items**"]
-        lines += [f"- {task} ([{composer_frame.name_of(note)}](#/notes/{note['id']}))" for task, note in tasks[:OPEN_LIMIT]]
+        lines += [f"- {task} ({where})" for task, where in tasks[:OPEN_LIMIT]]
         lines += ["", f"{OPEN_LIMIT} of {len(tasks)} shown."] if len(tasks) > OPEN_LIMIT else []
     return Reply("\n".join(lines))
 

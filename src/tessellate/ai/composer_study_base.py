@@ -88,6 +88,8 @@ class Ctx:
     documents_of: object = None
     #: `() -> notes` holding an unticked box past the cut pool, read only by "what is left" (L-general-526).
     older_open: object = None
+    #: `() -> [OpenItem]`: unticked document lines and goal steps, listed beside the notes' (`open_work`, L-chat-745).
+    open_more: object = None
 
     @property
     def mood(self) -> compose.Mood:

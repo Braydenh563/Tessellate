@@ -48,6 +48,12 @@ def _older_open(session: Session, pool: list[dict]):  # noqa: ANN202
     return older
 
 
+def _open_more(session: Session):  # noqa: ANN202
+    from tessellate.ai import open_work  # noqa: PLC0415
+
+    return lambda: open_work.beyond_notes(session, _goals(session))
+
+
 def _documents_made(session: Session):  # noqa: ANN202
     """The documents made on some days, as note-shaped rows: a list by date names them beside the notes (L-chat-315)."""
     from tessellate.repo import documents as documents_repo
@@ -235,7 +241,7 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
     try:
         if _FORGETTING.search(text):
             pool = _notes(session)
-            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool))
+            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool), open_more=_open_more(session))
             reply = composer_plan._left(ctx)  # noqa: SLF001
             said = reply.text if reply else ""
         elif _CONTRADICTIONS.search(text):
@@ -335,7 +341,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
         return read
     pool = _notes(session)
-    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool),
+    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool), open_more=_open_more(session),
               follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
               documents_made=_documents_made(session), documents_of=_documents_of(session))
     said = _extra_events(ctx)

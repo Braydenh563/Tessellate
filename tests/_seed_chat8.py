@@ -24,3 +24,13 @@ def seed(session) -> None:
         entry = manager.create_entry(session, content, category_name=category, tags=tags)
         entry.created_at = entry.updated_at = datetime.fromisoformat(made)
     session.commit()
+
+
+def seed_open_work(session) -> None:
+    """A checklist document and a goal with steps, beside the notes (L-chat-745)."""
+    from tessellate.repo import documents as documents_repo
+    from tessellate.repo import goals as goals_repo
+
+    documents_repo.create(session, title="Test checklist", content="# Test checklist\n\n- [ ] Check login\n- [ ] Check export\n- [x] Check search\n", file_type="md")
+    goals_repo.create(session, "Run a half marathon", target_date="2027-04-18", items=[{"text": "Run 10 km"}, {"text": "Buy shoes"}])
+    session.commit()
