@@ -84,7 +84,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, typo_context, utilities
+from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_topic_switch, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, typo_context, utilities
 from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _newest_answers, _still_recent, _words, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
@@ -214,7 +214,7 @@ def compose(
     reading = composer_long.read(question)
     if reading.statement:
         return _statement(question, voice=voice, seed=f"{salt}:{turn}", dialogue=dialogue)
-    question = reading.question
+    question = composer_topic_switch.strip(reading.question)
     #: In a conversation (decisions 34, 35): turn and salt choose the wording; a terse turn is read against the ones before.
     names = composer_names.names_of(notes)
     asked, question = question, composer_small.only_list_question(composer_names.respell(composer_numbers.normalise(question), names), notes)
