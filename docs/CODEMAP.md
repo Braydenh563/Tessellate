@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10128, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15443, test files 4740, tests 31640, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10129, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15443, test files 4740, tests 31641, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
-## Frontend functions (10128)
+## Frontend functions (10129)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6373,21 +6373,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `gcFilterChip` | frontend/js/graph-canvas-legend.js:32 |
-| `gcLegendEdgeKey` | frontend/js/graph-canvas-legend.js:359 |
-| `gcLegendSizeKey` | frontend/js/graph-canvas-legend.js:406 |
+| `gcLegendEdgeKey` | frontend/js/graph-canvas-legend.js:360 |
+| `gcLegendSizeKey` | frontend/js/graph-canvas-legend.js:407 |
 | `gcLinkKindHidden` | frontend/js/graph-canvas-legend.js:23 |
 | `gcLinkKindRows` | frontend/js/graph-canvas-legend.js:48 |
 | `gcRenderFilterChips` | frontend/js/graph-canvas-legend.js:61 |
 | `gcRuleDomain` | frontend/js/graph-canvas-legend.js:139 |
 | `gcRuleKey` | frontend/js/graph-canvas-legend.js:120 |
 | `gcRuleScale` | frontend/js/graph-canvas-legend.js:146 |
-| `graphLegendRove` | frontend/js/graph-canvas-legend.js:165 |
-| `graphRenderLegend` | frontend/js/graph-canvas-legend.js:182 |
-| `graphRenderStats` | frontend/js/graph-canvas-legend.js:434 |
-| `graphRestat` | frontend/js/graph-canvas-legend.js:493 |
-| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:585 |
-| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:501 |
-| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:528 |
+| `graphLegendRove` | frontend/js/graph-canvas-legend.js:166 |
+| `graphRenderLegend` | frontend/js/graph-canvas-legend.js:183 |
+| `graphRenderStats` | frontend/js/graph-canvas-legend.js:435 |
+| `graphRestat` | frontend/js/graph-canvas-legend.js:494 |
+| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:586 |
+| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:502 |
+| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:529 |
 
 ### frontend/js/graph-canvas-motion.js (40)
 
@@ -6867,27 +6867,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:618 |
-| `focusGraphNode` | frontend/js/graph-render.js:280 |
-| `graphCalmScheme` | frontend/js/graph-render.js:149 |
-| `graphDensestBox` | frontend/js/graph-render.js:603 |
-| `graphEndpoint` | frontend/js/graph-render.js:198 |
+| `fitGraphToView` | frontend/js/graph-render.js:614 |
+| `focusGraphNode` | frontend/js/graph-render.js:276 |
+| `graphCalmScheme` | frontend/js/graph-render.js:152 |
+| `graphDensestBox` | frontend/js/graph-render.js:599 |
+| `graphEndpoint` | frontend/js/graph-render.js:194 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
-| `graphFill` | frontend/js/graph-render.js:224 |
-| `graphFitClear` | frontend/js/graph-render.js:576 |
-| `graphFitFrame` | frontend/js/graph-render.js:550 |
+| `graphFill` | frontend/js/graph-render.js:220 |
+| `graphFitClear` | frontend/js/graph-render.js:572 |
+| `graphFitFrame` | frontend/js/graph-render.js:546 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
-| `graphKeyboardZoomPan` | frontend/js/graph-render.js:331 |
-| `graphLocalQuery` | frontend/js/graph-render.js:189 |
-| `graphNeighbourInDirection` | frontend/js/graph-render.js:259 |
-| `graphNodeById` | frontend/js/graph-render.js:252 |
-| `graphNodeScreenPoint` | frontend/js/graph-render.js:312 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:327 |
+| `graphLocalQuery` | frontend/js/graph-render.js:185 |
+| `graphNeighbourInDirection` | frontend/js/graph-render.js:255 |
+| `graphNodeById` | frontend/js/graph-render.js:248 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:308 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:366 |
-| `renderGraph` | frontend/js/graph-render.js:160 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:362 |
+| `renderGraph` | frontend/js/graph-render.js:156 |
 
 ### frontend/js/graph-search.js (9)
 
@@ -7106,28 +7106,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `graphApplySettings` | frontend/js/graph.js:1162 |
-| `graphApplyView` | frontend/js/graph.js:640 |
-| `graphAutoFitOn` | frontend/js/graph.js:783 |
-| `graphCaptureSettings` | frontend/js/graph.js:1128 |
-| `graphCaptureView` | frontend/js/graph.js:611 |
-| `graphCloseOtherMenus` | frontend/js/graph.js:844 |
-| `graphControlsSheetParts` | frontend/js/graph.js:1292 |
-| `graphResetToDefaults` | frontend/js/graph.js:1208 |
-| `graphRestoreSwitches` | frontend/js/graph.js:767 |
-| `graphSaveCurrentView` | frontend/js/graph.js:630 |
-| `graphSavedViews` | frontend/js/graph.js:595 |
-| `graphSettingsEqual` | frontend/js/graph.js:1150 |
-| `graphSyncSimilarityRow` | frontend/js/graph.js:1025 |
-| `graphZoomBy` | frontend/js/graph.js:858 |
-| `graphZoomRoving` | frontend/js/graph.js:870 |
-| `initGraphMinimap` | frontend/js/graph.js:397 |
-| `initGraphViews` | frontend/js/graph.js:714 |
-| `openGraphControlsSheet` | frontend/js/graph.js:1308 |
-| `placeGraphFoldHelp` | frontend/js/graph.js:1354 |
-| `renderGraphViews` | frontend/js/graph.js:684 |
-| `toggleGraphFullscreen` | frontend/js/graph.js:909 |
-| `wireMinimapFold` | frontend/js/graph.js:564 |
+| `graphApplySettings` | frontend/js/graph.js:1161 |
+| `graphApplyView` | frontend/js/graph.js:639 |
+| `graphAutoFitOn` | frontend/js/graph.js:782 |
+| `graphCaptureSettings` | frontend/js/graph.js:1127 |
+| `graphCaptureView` | frontend/js/graph.js:610 |
+| `graphCloseOtherMenus` | frontend/js/graph.js:843 |
+| `graphControlsSheetParts` | frontend/js/graph.js:1291 |
+| `graphResetToDefaults` | frontend/js/graph.js:1207 |
+| `graphRestoreSwitches` | frontend/js/graph.js:766 |
+| `graphSaveCurrentView` | frontend/js/graph.js:629 |
+| `graphSavedViews` | frontend/js/graph.js:594 |
+| `graphSettingsEqual` | frontend/js/graph.js:1149 |
+| `graphSyncSimilarityRow` | frontend/js/graph.js:1024 |
+| `graphZoomBy` | frontend/js/graph.js:857 |
+| `graphZoomRoving` | frontend/js/graph.js:869 |
+| `initGraphMinimap` | frontend/js/graph.js:396 |
+| `initGraphViews` | frontend/js/graph.js:713 |
+| `openGraphControlsSheet` | frontend/js/graph.js:1307 |
+| `placeGraphFoldHelp` | frontend/js/graph.js:1353 |
+| `renderGraphViews` | frontend/js/graph.js:683 |
+| `toggleGraphFullscreen` | frontend/js/graph.js:908 |
+| `wireMinimapFold` | frontend/js/graph.js:563 |
 
 ### frontend/js/harper-worker.js (5)
 
@@ -12232,24 +12232,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSelectedMapNode` | frontend/js/whiteboard-map-link.js:694 |
 | `wbWireEdgeLabelDrag` | frontend/js/whiteboard-map-link.js:445 |
 
-### frontend/js/whiteboard-map-look.js (14)
+### frontend/js/whiteboard-map-look.js (15)
 
 | Name | File:line |
 |---|---|
 | `wbApplyMapFont` | frontend/js/whiteboard-map-look.js:56 |
 | `wbMapAgeBucket` | frontend/js/whiteboard-map-look.js:222 |
+| `wbMapCategoryColour` | frontend/js/whiteboard-map-look.js:245 |
 | `wbMapDrawn` | frontend/js/whiteboard-map-look.js:34 |
 | `wbMapFacets` | frontend/js/whiteboard-map-look.js:207 |
 | `wbMapFillOf` | frontend/js/whiteboard-map-look.js:6 |
 | `wbMapFontStack` | frontend/js/whiteboard-map-look.js:52 |
-| `wbMapNodeColors` | frontend/js/whiteboard-map-look.js:255 |
+| `wbMapNodeColors` | frontend/js/whiteboard-map-look.js:262 |
 | `wbMapPalette` | frontend/js/whiteboard-map-look.js:233 |
 | `wbMapPerspective` | frontend/js/whiteboard-map-look.js:184 |
-| `wbMapQuietColour` | frontend/js/whiteboard-map-look.js:247 |
+| `wbMapQuietColour` | frontend/js/whiteboard-map-look.js:254 |
 | `wbMapSetPerspective` | frontend/js/whiteboard-map-look.js:193 |
 | `wbMapToggleValue` | frontend/js/whiteboard-map-look.js:72 |
 | `wbRefreshMapState` | frontend/js/whiteboard-map-look.js:95 |
-| `wbRenderMapLegend` | frontend/js/whiteboard-map-look.js:300 |
+| `wbRenderMapLegend` | frontend/js/whiteboard-map-look.js:307 |
 
 ### frontend/js/whiteboard-map-marks.js (19)
 
@@ -38605,7 +38606,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31640)
+## Tests (31641)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40711,7 +40712,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_frame_budget_l37.py | 11 |
 | tests/test_graph_frame_cost_l81.py | 1 |
 | tests/test_graph_furniture_1029b.py | 5 |
-| tests/test_graph_furniture_1369.py | 5 |
+| tests/test_graph_furniture_1369.py | 6 |
 | tests/test_graph_gfix_1212.py | 10 |
 | tests/test_graph_glide.py | 2 |
 | tests/test_graph_glide_spring_l10.py | 2 |

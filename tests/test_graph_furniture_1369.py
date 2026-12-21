@@ -43,3 +43,13 @@ def test_two_placed_names_keep_a_gap() -> None:
 
 def test_a_redundant_minimap_is_gone_until_hovered() -> None:
     assert "opacity: 0;" in _rule(CSS, ".graph-minimap-redundant:not(:hover):not(:focus-within)")
+
+
+def test_every_automatic_colour_on_the_map_and_a_board_map_is_the_category_ring() -> None:
+    """Topic colours were Tableau ten then Set3 at 78%: 1.06:1 at worst on the light ground, 3.71 on the ring (gclus.js, 500 notes)."""
+    render = (JS / "graph-render.js").read_text(encoding="utf-8")
+    assert "return categoryRing(Math.min(Math.max(n, 6), 24));" in render
+    legend = (JS / "graph-canvas-legend.js").read_text(encoding="utf-8")
+    assert "graphCalmScheme(domain.length)" in legend
+    look = (JS / "whiteboard-map-look.js").read_text(encoding="utf-8")
+    assert look.count("wbMapCategoryColour(name) || quiet") == 2 and "return categoryDotColour(name);" in look

@@ -146,15 +146,11 @@ function graphSyncFocusChip() {
   name.title = title ? `${title}. Centre the map on this note.` : "Centre the map on this note.";
 }
 
-function graphCalmScheme() {
-  if (!graphCalmSchemeCache) {
-    graphCalmSchemeCache = d3.schemeTableau10.concat(d3.schemeSet3).map((hex) => {
-      const c = d3.hsl(hex);
-      c.s *= 0.78;
-      return c.formatHex();
-    });
-  }
-  return graphCalmSchemeCache;
+//: The categories' ring (`categoryRing`, notes-list-view.js) made for `n` groups, so a cluster, a topic or a
+//: rule's value is coloured like a category: one lightness, no pastel or olive. Tableau ten and Set3 at 78% put
+//: Set3's pale yellows and greys on the map, under 2:1 on the light ground (L-ui-modernisation-1369).
+function graphCalmScheme(n = 12) {
+  return categoryRing(Math.min(Math.max(n, 6), 24));
 }
 
 async function renderGraph() {

@@ -211,9 +211,8 @@ let graphFocusNamed = null;
 
 //: **The map's category colours:** `categoryColour` (notes-list-view.js) puts the person's choice
 //: over the automatic one, so the legend, nodes, minimap and local map agree with the dots in
-//: Notes; a colour chosen while the map shows redraws it. `graphCalmScheme` (Tableau ten then
-//: Set3 at 78% saturation, INBOX 493) colours the other rules; a chosen colour is drawn as chosen.
-let graphCalmSchemeCache = null;
+//: Notes; a colour chosen while the map shows redraws it. `graphCalmScheme` (the same ring, sized
+//: to the groups) colours the other rules; a chosen colour is drawn as chosen.
 document.addEventListener("categorycolours", () => {
   if (!document.getElementById("tab-graph")?.classList.contains("hidden")) afterFrames(renderGraph);
 });
