@@ -1019,6 +1019,18 @@
         open: () => opener.open(item.id),
       });
     }
+    chatToolSources(toolEvents, add, preview, sources);
+    //: Web pages first (the owner, 2026-10-10): a page the turn went out to
+    //: read is the newest thing in it. One order, so the numbers in the answer
+    //: and on the cards stay the same.
+    return sourcesByFirstMention(
+      [...sources.filter((s) => s.kind === "web"), ...sources.filter((s) => s.kind !== "web")],
+      sentences
+    );
+  }
+
+  //: A read tool's sources (web pages, files), split out of `chatSourcesFrom` by job.
+  function chatToolSources(toolEvents, add, preview, sources) {
     for (const event of toolEvents || []) {
       const kind = SOURCE_TOOLS[event?.tool || event?.name];
       if (!kind || event.ok === false) continue;
@@ -1046,13 +1058,6 @@
       const label = String(event.label || "").replace(/^ph:[\w-]+\s*/, "");
       add({ kind, id: `${event.tool || event.name}-${sources.length}`, label, snippet: "" });
     }
-    //: Web pages first (the owner, 2026-10-10): a page the turn went out to
-    //: read is the newest thing in it. One order, so the numbers in the answer
-    //: and on the cards stay the same.
-    return sourcesByFirstMention(
-      [...sources.filter((s) => s.kind === "web"), ...sources.filter((s) => s.kind !== "web")],
-      sentences
-    );
   }
 
   //: Numbered by first mention (audit 1029 rank 49): the cited notes take the

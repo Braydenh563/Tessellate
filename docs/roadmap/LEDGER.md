@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 13 | 1 | 2 | 25 | 14 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
-| general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 195 | 5 | 11 | 229 | 200 |
+| general | 0 | 62 | 4 | 6 | 52 | 66 |
+| all | 0 | 194 | 5 | 11 | 229 | 199 |
 
 ## Dispatch
 
@@ -507,7 +507,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-1564** `general` open, M: The search index stores note text a second time. From worker filing 2026-12-20, measured for L-general-763. Evidence: search_index_content is 16.4% of a 4000-note DB
 - [ ] **L-general-1565** `general` open, M: Reminder form fields and help for description, place, people and importance. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: 79be00e6 built the model, API, set_reminder tool, chat sentences and ICS export only; no form field, Settings or Help entry; help_topics_core.py is at its caps
 - [ ] **L-general-1568** `general` open, M: Move the suite to httpx2 and fastembed 0.10 in its own PR. From L-chat-709, worker chatB2 2026-12-20. Evidence: fastapi/testclient.py:1 StarletteDeprecationWarning: httpx with starlette.testclient is deprecated
-- [ ] **L-general-1570** `general` open, L: Leg 2 CI failures left after the tests worker: each test against its source change. From CI Tests 3.11 leg 2 on 579646a3, worker tests 2026-12-20. Evidence: serial run: 31 source-text failures left (composer ask_threads/l219/howto delete/z34/g7 greeting; companion atlas idle/shape lids/tickle boop/branch count nameMarkBuddyAct 102>100; doc_conflict_banner x4; settings b57; undo_store docWatchLock; wb touch marquee/tiny grips/width sweep/boundary_set/left drag; kebab sheet x2; nested_interactive 55>53; code_editing indentUnit; diagram foot; graph label room; no_report dictation; static_warm boards pack 189>186)
 - [ ] **L-general-1890** `general` open, S: Clock widget: the timer's length box border is cut off on the left. From owner 2026-12-21. Evidence: owner screenshot: the Clock widget's Timer length input, its left border and focus ring cut off at the pane edge (frontend/js/utility-tools.js clockTimerPane, .clock-length)
 - [ ] **L-general-1626** `general` open, M: Logs: append a new record without rebuilding the list (renderLogList replaceChildren relayouts every row). From L-general-651 follow-up. Evidence: settings-log.js renderLogList: renderActiveLogView.soon (settings-controls-appearance.js:427) rebuilds the whole list per new record; 4x, 200 rows: 100 to 150 ms setTimeout, 70 to 190 ms forced
 - [ ] **L-general-1627** `general` open, M: After unlock, 4x: remaining long tasks over 50 ms after the persona pill fix (warm build hooks, phone-shell timer, shell-reminders module wave, notes-list-load). From setperf L-general-653 remainder. Evidence: bootlongtasks 4x, 46 notes, after 653 fix (sp/boot3): longest long task per boot 259, 127, 108 ms; remaining over the 50 ms bar: app.js Window.fetch.then 121 to 159 ms (forced 46), phone-shell.js setTimeout 165 ms (forced 46), settings-body.js go 55 to 66 ms (editorHintAllPlaceholders fits 15 to 21 ms forced, syncModelGatedControls 16 to 24, sidebar-resize 16, syncDraftGate 10 to 16), notes-list-load Response.json.then 61 ms, prefs.js rAF 74 ms. Fix (the class): slice the warm build further (one hook per idle slot) and make fits read-batched.

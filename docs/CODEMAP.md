@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10124, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15420, test files 4728, tests 31600, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10125, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15420, test files 4728, tests 31600, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
-## Frontend functions (10124)
+## Frontend functions (10125)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1675,55 +1675,56 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderEvidenceView` | frontend/js/answer-ground.js:182 |
 | `setAnsweredBy` | frontend/js/answer-ground.js:470 |
 
-### frontend/js/answer-kit.js (46)
+### frontend/js/answer-kit.js (47)
 
 | Name | File:line |
 |---|---|
 | `addAssistantBubble` | frontend/js/answer-kit.js:861 |
-| `agentRunStep` | frontend/js/answer-kit.js:1561 |
-| `agentRunTitle` | frontend/js/answer-kit.js:1539 |
-| `agentRunTool` | frontend/js/answer-kit.js:1593 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:1513 |
-| `applyPlanMode` | frontend/js/answer-kit.js:1531 |
-| `askKey` | frontend/js/answer-kit.js:1415 |
-| `askableQuotes` | frontend/js/answer-kit.js:1416 |
+| `agentRunStep` | frontend/js/answer-kit.js:1566 |
+| `agentRunTitle` | frontend/js/answer-kit.js:1544 |
+| `agentRunTool` | frontend/js/answer-kit.js:1598 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:1518 |
+| `applyPlanMode` | frontend/js/answer-kit.js:1536 |
+| `askKey` | frontend/js/answer-kit.js:1420 |
+| `askableQuotes` | frontend/js/answer-kit.js:1421 |
 | `assistantLabel` | frontend/js/answer-kit.js:390 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:1403 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:1408 |
 | `chatHistoryToSend` | frontend/js/answer-kit.js:344 |
-| `chatKeptPagesRow` | frontend/js/answer-kit.js:1088 |
+| `chatKeptPagesRow` | frontend/js/answer-kit.js:1093 |
 | `chatMessageActions` | frontend/js/answer-kit.js:395 |
 | `chatScrollToEnd` | frontend/js/answer-kit.js:800 |
-| `chatSourceMeta` | frontend/js/answer-kit.js:1144 |
+| `chatSourceMeta` | frontend/js/answer-kit.js:1149 |
 | `chatSourcesFrom` | frontend/js/answer-kit.js:922 |
-| `chatSourcesPanel` | frontend/js/answer-kit.js:1149 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:1345 |
-| `followupChain` | frontend/js/answer-kit.js:1448 |
-| `followupParent` | frontend/js/answer-kit.js:1442 |
-| `followupStrip` | frontend/js/answer-kit.js:1391 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:1465 |
+| `chatSourcesPanel` | frontend/js/answer-kit.js:1154 |
+| `chatToolSources` | frontend/js/answer-kit.js:1033 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:1350 |
+| `followupChain` | frontend/js/answer-kit.js:1453 |
+| `followupParent` | frontend/js/answer-kit.js:1447 |
+| `followupStrip` | frontend/js/answer-kit.js:1396 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:1470 |
 | `livingInterval` | frontend/js/answer-kit.js:666 |
 | `messageMetaLine` | frontend/js/answer-kit.js:489 |
 | `metaItem` | frontend/js/answer-kit.js:455 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1495 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1500 |
 | `paintNamedHead` | frontend/js/answer-kit.js:841 |
 | `paintPersonaAvatar` | frontend/js/answer-kit.js:829 |
 | `progressFadeIn` | frontend/js/answer-kit.js:690 |
 | `progressLine` | frontend/js/answer-kit.js:698 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:1476 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1369 |
-| `renderFollowups` | frontend/js/answer-kit.js:1354 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:1481 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1374 |
+| `renderFollowups` | frontend/js/answer-kit.js:1359 |
 | `restoreChatPosition` | frontend/js/answer-kit.js:785 |
 | `rewriteAnswerWith` | frontend/js/answer-kit.js:647 |
 | `savedPersona` | frontend/js/answer-kit.js:825 |
 | `sourceLines` | frontend/js/answer-kit.js:909 |
-| `sourcesByFirstMention` | frontend/js/answer-kit.js:1061 |
-| `sourcesFoundBy` | frontend/js/answer-kit.js:1136 |
-| `startPlannedRun` | frontend/js/answer-kit.js:1490 |
+| `sourcesByFirstMention` | frontend/js/answer-kit.js:1066 |
+| `sourcesFoundBy` | frontend/js/answer-kit.js:1141 |
+| `startPlannedRun` | frontend/js/answer-kit.js:1495 |
 | `streamChat` | frontend/js/answer-kit.js:36 |
 | `streamChatEvents` | frontend/js/answer-kit.js:80 |
 | `toolPhaseVerb` | frontend/js/answer-kit.js:680 |
 | `userMarkEl` | frontend/js/answer-kit.js:812 |
-| `verificationRow` | frontend/js/answer-kit.js:1551 |
+| `verificationRow` | frontend/js/answer-kit.js:1556 |
 | `webPageContextBlock` | frontend/js/answer-kit.js:655 |
 
 ### frontend/js/answer-tools.js (14)
@@ -43893,7 +43894,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:520 |
+| Plan session briefs | docs/roadmap/LEDGER.md:519 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43951,25 +43952,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:63 |
-| chat | docs/roadmap/LEDGER.md:536 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:620 |
+| chat | docs/roadmap/LEDGER.md:535 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:619 |
 | documents | docs/roadmap/LEDGER.md:153 |
-| documents | docs/roadmap/LEDGER.md:560 |
+| documents | docs/roadmap/LEDGER.md:559 |
 | general | docs/roadmap/LEDGER.md:206 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:524 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:632 |
+| graph | docs/roadmap/LEDGER.md:523 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:631 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:174 |
-| mindmap | docs/roadmap/LEDGER.md:572 |
+| mindmap | docs/roadmap/LEDGER.md:571 |
 | timeline | docs/roadmap/LEDGER.md:196 |
-| timeline | docs/roadmap/LEDGER.md:596 |
+| timeline | docs/roadmap/LEDGER.md:595 |
 | ui-modernisation | docs/roadmap/LEDGER.md:178 |
-| ui-modernisation | docs/roadmap/LEDGER.md:584 |
+| ui-modernisation | docs/roadmap/LEDGER.md:583 |
 | whiteboard | docs/roadmap/LEDGER.md:146 |
-| whiteboard | docs/roadmap/LEDGER.md:548 |
+| whiteboard | docs/roadmap/LEDGER.md:547 |
 | world-class | docs/roadmap/LEDGER.md:200 |
-| world-class | docs/roadmap/LEDGER.md:608 |
+| world-class | docs/roadmap/LEDGER.md:607 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
