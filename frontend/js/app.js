@@ -811,10 +811,7 @@ async function initAuth() {
 function startApp() {
   //: Put the draft back from memory after an unlock (L-general-1119); `input` re-saves it.
   const draftBox = $("entry-content");
-  if (lockedDraft && draftBox && !draftBox.value) {
-    draftBox.value = lockedDraft;
-    draftBox.dispatchEvent(new Event("input"));
-  }
+  if (lockedDraft && draftBox && !draftBox.value) { draftBox.value = lockedDraft; draftBox.dispatchEvent(new Event("input")); }
   lockedDraft = null;
   // Whatever the shell was last saying about being unable to reach the server
   // is now provably false, we are about to talk to it. Left uncleared, the

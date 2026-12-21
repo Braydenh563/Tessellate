@@ -1,4 +1,6 @@
-"""L-general-1119: an unsaved capture draft is not left in localStorage while locked."""
+"""Source text: the lock screen and the unlock restore are browser-only, so the purge and the restore are read from app.js.
+
+L-general-1119: an unsaved capture draft is not left in localStorage while locked."""
 
 from tests._app_js import app_js_text
 
