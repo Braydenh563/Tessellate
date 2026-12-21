@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 13 | 0 | 0 | 7 | 13 |
-| chat | 0 | 121 | 0 | 2 | 57 | 121 |
+| chat | 0 | 120 | 0 | 2 | 57 | 120 |
 | whiteboard | 0 | 8 | 0 | 0 | 6 | 8 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 85 | 4 | 6 | 52 | 89 |
-| all | 0 | 282 | 5 | 11 | 236 | 287 |
+| general | 0 | 87 | 4 | 6 | 52 | 91 |
+| all | 0 | 283 | 5 | 11 | 236 | 288 |
 
 ## Dispatch
 
@@ -334,6 +334,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1775** `general` open, M: Notes formatting: capture and edit bars lack what notes can render (headings, numbered list, quote, equation, symbol); one shared bar component, the note bars showing the markdown subset with the rest under More, document-only tools (align, annotate, underline) left to Documents. From owner 2026-12-20. Evidence: index.html data-md: capture and edit bars have bold, italic, link, list, task (strike, highlight, emoji, code, clear on one); only Documents has headings, numbered list, underline, align, sub/sup, equation, symbol, annotate
 - [ ] **L-general-1776** `general` open, S: Phone dock-fab (z 44) over open-menu cards, and the back-to-top button at 390 in the document editor was not reproduced (button never offered in the sweep). From totop agent 2026-12-20. Evidence: tests/test_global_scope_ratchet.py: 5837 names vs cap 5834 at the hub head without this commit; frontend/js/dock-fab z 44 sits over cards at dock-1 on phone
 - [ ] **L-general-1778** `general` open, L: Lag: a tab switch forces layout in a ResizeObserver callback and the tab onclick, and long style/layout frames with no script, on a real desktop (2560x1504 at dpi 192). From owner 2026-12-21 desktop log 00:35-00:57Z. Evidence: bundle.js ResizeObserverCallback 88-117ms (forced layout 68-103ms) on every tab switch; phone-shell.js tab onclick 75-116ms (forced layout 36-98ms); frames of 600-1224ms with no script over 5ms (style/layout); input 440-1056ms waiting on style; atlasTailFrame 2.3-3.4ms at 43-61/s
+- [ ] **L-general-1779** `general` open, M: Blink lids still offset 2 to 9px mid-act in pushups, dance, sneeze, skyfloat (pose easing). From atlas lid fix 2026-12-21. Evidence: scratchpad probe18: skyfloat 2.19, pushups -4.64/4.24, dance 5.46, sneeze 8.79/4.24 px; the head's .atl-pose eases a transform the hidden lids' pose takes at once
+- [ ] **L-general-1780** `general` open, M: Rest hold keeps CSS transitions paused after board-moving ends, can freeze a mid-crossfade eye. From atlas lid fix 2026-12-21. Evidence: atlas-life.js rest.sync: 8 transitions stay paused after data-board-moving clears until stir()
 
 ## Owner calls
 
@@ -608,7 +610,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-chat-1382** `chat` blocked-hardware, M: Desktop companion remark bubble. From comp worker L-chat-804 2020-12-20. Evidence: Left from L-chat-804: the desk figure's one-a-day remark bubble. The window must grow to hold a bubble and its place and size are only seen on a Windows desktop; the search rows were fixed (notes before chats, repeat chats folded, emphasis stripped, kind apart from text).
 - [ ] **L-chat-1653** `chat` open, M: Chart answer: 'The numbers' dropdown improved and refined (summary styling, readable dates, a capped scroll, totals). From owner 2026-12-21. Evidence: owner screenshot: a chart answer's 'The numbers' details (frontend/js/ask-chart.js:274) is a flat grey bar opening a bare When/Notes table of ISO dates, long and unscrolled
 - [ ] **L-chat-1654** `chat` open, M: Forked chats: a fork icon in the chats list instead of the '(fork)' suffix, and on hover or focus a small fork tree (parent, the turn it split at, sibling forks); needs a parent_id and fork_turn column (migration). From owner 2026-12-21. Evidence: owner screenshot: a fork shows only a '(fork)' title suffix in the chats list; routes_conversations.py fork (~line 1056) stores no parent link, so no tree can be drawn
-- [ ] **L-chat-1655** `chat` open, S: Companion panel: speech bubbles are clipped at the enlarged panel's edge; keep them inside it (clamp, or wrap to the panel width). From owner 2026-12-21. Evidence: owner screenshot: in the enlarged companion panel (Atlas window), a speech bubble ('Your note Current Commitments says ... Set a reminder') runs past the panel's right edge and is clipped
 - [ ] **L-chat-1656** `chat` open, M: Answer 'Elsewhere in your notebook' list: one shared, better-structured component (title, one-line reason, grouped repeats) used the same in Ask, chat, the popup agent, the Guide and every chat surface. From owner 2026-12-21. Evidence: owner screenshot: the 'Elsewhere in your notebook' list under Evidence is flat grey chips with a loose grey reason beside each, repeated 'Linked to "What my notes currently leave out..."' lines, ragged wrap; built in answer-foot.js, capture-ask-more.js and reply-kit.js (three copies)
 
 ## Plan session briefs
