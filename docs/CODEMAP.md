@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4849, tests 32173, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15813, test files 4849, tests 32175, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
 ## Frontend functions (10238)
 
@@ -17902,18 +17902,18 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/vision-model` | POST | `set_vision_model` | src/tessellate/api/routes_models.py:1156 |
 | `/warm` | POST | `warm` | src/tessellate/api/routes_search.py:40 |
 | `/warm-filing` | POST | `warm_filing` | src/tessellate/api/routes_models.py:437 |
-| `/websearch` | GET | `web_search` | src/tessellate/api/routes_websearch.py:65 |
-| `/websearch/analyse` | POST | `web_analyse` | src/tessellate/api/routes_websearch.py:281 |
-| `/websearch/detect-searxng` | POST | `detect_searxng` | src/tessellate/api/routes_websearch.py:114 |
-| `/websearch/providers` | GET | `web_search_providers` | src/tessellate/api/routes_websearch.py:48 |
-| `/websearch/read` | GET | `web_read` | src/tessellate/api/routes_websearch.py:336 |
-| `/websearch/searxng/reinstall` | POST | `searxng_reinstall` | src/tessellate/api/routes_websearch.py:221 |
-| `/websearch/searxng/start` | POST | `searxng_start` | src/tessellate/api/routes_websearch.py:188 |
-| `/websearch/searxng/status` | GET | `searxng_status` | src/tessellate/api/routes_websearch.py:174 |
-| `/websearch/searxng/stop` | POST | `searxng_stop` | src/tessellate/api/routes_websearch.py:252 |
-| `/websearch/stored` | DELETE | `web_stored_clear` | src/tessellate/api/routes_websearch.py:328 |
-| `/websearch/stored/ages` | POST | `web_stored_ages` | src/tessellate/api/routes_websearch.py:303 |
-| `/websearch/stored/refetch` | POST | `web_stored_refetch` | src/tessellate/api/routes_websearch.py:311 |
+| `/websearch` | GET | `web_search` | src/tessellate/api/routes_websearch.py:70 |
+| `/websearch/analyse` | POST | `web_analyse` | src/tessellate/api/routes_websearch.py:286 |
+| `/websearch/detect-searxng` | POST | `detect_searxng` | src/tessellate/api/routes_websearch.py:119 |
+| `/websearch/providers` | GET | `web_search_providers` | src/tessellate/api/routes_websearch.py:53 |
+| `/websearch/read` | GET | `web_read` | src/tessellate/api/routes_websearch.py:341 |
+| `/websearch/searxng/reinstall` | POST | `searxng_reinstall` | src/tessellate/api/routes_websearch.py:226 |
+| `/websearch/searxng/start` | POST | `searxng_start` | src/tessellate/api/routes_websearch.py:193 |
+| `/websearch/searxng/status` | GET | `searxng_status` | src/tessellate/api/routes_websearch.py:179 |
+| `/websearch/searxng/stop` | POST | `searxng_stop` | src/tessellate/api/routes_websearch.py:257 |
+| `/websearch/stored` | DELETE | `web_stored_clear` | src/tessellate/api/routes_websearch.py:333 |
+| `/websearch/stored/ages` | POST | `web_stored_ages` | src/tessellate/api/routes_websearch.py:308 |
+| `/websearch/stored/refetch` | POST | `web_stored_refetch` | src/tessellate/api/routes_websearch.py:316 |
 | `/welcome` | GET | `chat_welcome` | src/tessellate/api/routes_chat_meta.py:111 |
 | `/when` | POST | `read_when` | src/tessellate/api/routes_reminders.py:602 |
 | `/whiteboard/boards/{board_id}/paste` | POST | `paste_board_items` | src/tessellate/api/routes_board_library.py:1291 |
@@ -18077,7 +18077,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15812)
+## Backend modules (15813)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -32691,26 +32691,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `AnalyseBody` | src/tessellate/api/routes_websearch.py:277 |
-| `_Block` | src/tessellate/api/routes_websearch.py:271 |
-| `_StoredAges` | src/tessellate/api/routes_websearch.py:295 |
-| `_StoredRefetch` | src/tessellate/api/routes_websearch.py:299 |
+| `AnalyseBody` | src/tessellate/api/routes_websearch.py:282 |
+| `_Block` | src/tessellate/api/routes_websearch.py:276 |
+| `_StoredAges` | src/tessellate/api/routes_websearch.py:300 |
+| `_StoredRefetch` | src/tessellate/api/routes_websearch.py:304 |
 | `_fetch_failed` | src/tessellate/api/routes_websearch.py:27 |
 | `_require_web_search` | src/tessellate/api/routes_websearch.py:35 |
-| `_status_probe_for` | src/tessellate/api/routes_websearch.py:147 |
-| `detect_searxng` | src/tessellate/api/routes_websearch.py:115 |
-| `prewarm_status` | src/tessellate/api/routes_websearch.py:164 |
-| `searxng_reinstall` | src/tessellate/api/routes_websearch.py:222 |
-| `searxng_start` | src/tessellate/api/routes_websearch.py:189 |
-| `searxng_status` | src/tessellate/api/routes_websearch.py:175 |
-| `searxng_stop` | src/tessellate/api/routes_websearch.py:253 |
-| `web_analyse` | src/tessellate/api/routes_websearch.py:282 |
-| `web_read` | src/tessellate/api/routes_websearch.py:337 |
-| `web_search` | src/tessellate/api/routes_websearch.py:66 |
-| `web_search_providers` | src/tessellate/api/routes_websearch.py:49 |
-| `web_stored_ages` | src/tessellate/api/routes_websearch.py:304 |
-| `web_stored_clear` | src/tessellate/api/routes_websearch.py:329 |
-| `web_stored_refetch` | src/tessellate/api/routes_websearch.py:312 |
+| `_status_probe_for` | src/tessellate/api/routes_websearch.py:152 |
+| `detect_searxng` | src/tessellate/api/routes_websearch.py:120 |
+| `prewarm_status` | src/tessellate/api/routes_websearch.py:169 |
+| `searxng_reinstall` | src/tessellate/api/routes_websearch.py:227 |
+| `searxng_start` | src/tessellate/api/routes_websearch.py:194 |
+| `searxng_status` | src/tessellate/api/routes_websearch.py:180 |
+| `searxng_stop` | src/tessellate/api/routes_websearch.py:258 |
+| `web_analyse` | src/tessellate/api/routes_websearch.py:287 |
+| `web_read` | src/tessellate/api/routes_websearch.py:342 |
+| `web_search` | src/tessellate/api/routes_websearch.py:71 |
+| `web_search_providers` | src/tessellate/api/routes_websearch.py:54 |
+| `web_stored_ages` | src/tessellate/api/routes_websearch.py:309 |
+| `web_stored_clear` | src/tessellate/api/routes_websearch.py:334 |
+| `web_stored_refetch` | src/tessellate/api/routes_websearch.py:317 |
 
 ### src/tessellate/api/run_sandbox.py (13)
 
@@ -33866,47 +33866,48 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `view_limit` | src/tessellate/core/docview.py:709 |
 | `write_text_file` | src/tessellate/core/docview.py:780 |
 
-### src/tessellate/core/egress.py (37)
+### src/tessellate/core/egress.py (38)
 
 | Name | File:line |
 |---|---|
-| `OfflineLockError` | src/tessellate/core/egress.py:364 |
-| `_add_purpose` | src/tessellate/core/egress.py:187 |
-| `_caller` | src/tessellate/core/egress.py:248 |
-| `_current_purpose` | src/tessellate/core/egress.py:179 |
-| `_flush_job` | src/tessellate/core/egress.py:543 |
-| `_flush_locked` | src/tessellate/core/egress.py:608 |
-| `_hook` | src/tessellate/core/egress.py:393 |
-| `_is_address` | src/tessellate/core/egress.py:240 |
-| `_now_iso` | src/tessellate/core/egress.py:194 |
-| `_numeric_host` | src/tessellate/core/egress.py:198 |
-| `_on_connect` | src/tessellate/core/egress.py:331 |
-| `_on_lookup` | src/tessellate/core/egress.py:345 |
-| `_read_ledger` | src/tessellate/core/egress.py:498 |
-| `_record` | src/tessellate/core/egress.py:290 |
-| `_refuse_if_locked` | src/tessellate/core/egress.py:380 |
-| `_row_out` | src/tessellate/core/egress.py:455 |
-| `_row_with_history` | src/tessellate/core/egress.py:592 |
-| `_schedule_flush` | src/tessellate/core/egress.py:522 |
-| `_stored_rows` | src/tessellate/core/egress.py:584 |
-| `_take_unflushed` | src/tessellate/core/egress.py:563 |
-| `configure` | src/tessellate/core/egress.py:509 |
-| `destinations` | src/tessellate/core/egress.py:473 |
-| `flush` | src/tessellate/core/egress.py:551 |
-| `install` | src/tessellate/core/egress.py:410 |
-| `installed` | src/tessellate/core/egress.py:429 |
-| `labelled` | src/tessellate/core/egress.py:154 |
-| `offline_lock` | src/tessellate/core/egress.py:376 |
-| `purpose` | src/tessellate/core/egress.py:138 |
-| `recent` | src/tessellate/core/egress.py:480 |
-| `record_incoming` | src/tessellate/core/egress.py:267 |
-| `reset` | src/tessellate/core/egress.py:433 |
-| `scope_of` | src/tessellate/core/egress.py:209 |
-| `set_offline_lock` | src/tessellate/core/egress.py:368 |
-| `short` | src/tessellate/core/egress.py:173 |
-| `since` | src/tessellate/core/egress.py:446 |
-| `totals` | src/tessellate/core/egress.py:450 |
-| `verdict` | src/tessellate/core/egress.py:489 |
+| `OfflineLockError` | src/tessellate/core/egress.py:365 |
+| `_add_purpose` | src/tessellate/core/egress.py:188 |
+| `_bypass_proxies` | src/tessellate/core/egress.py:382 |
+| `_caller` | src/tessellate/core/egress.py:249 |
+| `_current_purpose` | src/tessellate/core/egress.py:180 |
+| `_flush_job` | src/tessellate/core/egress.py:568 |
+| `_flush_locked` | src/tessellate/core/egress.py:633 |
+| `_hook` | src/tessellate/core/egress.py:418 |
+| `_is_address` | src/tessellate/core/egress.py:241 |
+| `_now_iso` | src/tessellate/core/egress.py:195 |
+| `_numeric_host` | src/tessellate/core/egress.py:199 |
+| `_on_connect` | src/tessellate/core/egress.py:332 |
+| `_on_lookup` | src/tessellate/core/egress.py:346 |
+| `_read_ledger` | src/tessellate/core/egress.py:523 |
+| `_record` | src/tessellate/core/egress.py:291 |
+| `_refuse_if_locked` | src/tessellate/core/egress.py:405 |
+| `_row_out` | src/tessellate/core/egress.py:480 |
+| `_row_with_history` | src/tessellate/core/egress.py:617 |
+| `_schedule_flush` | src/tessellate/core/egress.py:547 |
+| `_stored_rows` | src/tessellate/core/egress.py:609 |
+| `_take_unflushed` | src/tessellate/core/egress.py:588 |
+| `configure` | src/tessellate/core/egress.py:534 |
+| `destinations` | src/tessellate/core/egress.py:498 |
+| `flush` | src/tessellate/core/egress.py:576 |
+| `install` | src/tessellate/core/egress.py:435 |
+| `installed` | src/tessellate/core/egress.py:454 |
+| `labelled` | src/tessellate/core/egress.py:155 |
+| `offline_lock` | src/tessellate/core/egress.py:401 |
+| `purpose` | src/tessellate/core/egress.py:139 |
+| `recent` | src/tessellate/core/egress.py:505 |
+| `record_incoming` | src/tessellate/core/egress.py:268 |
+| `reset` | src/tessellate/core/egress.py:458 |
+| `scope_of` | src/tessellate/core/egress.py:210 |
+| `set_offline_lock` | src/tessellate/core/egress.py:369 |
+| `short` | src/tessellate/core/egress.py:174 |
+| `since` | src/tessellate/core/egress.py:471 |
+| `totals` | src/tessellate/core/egress.py:475 |
+| `verdict` | src/tessellate/core/egress.py:514 |
 
 ### src/tessellate/core/embedfind.py (17)
 
@@ -39338,7 +39339,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32173)
+## Tests (32175)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42518,7 +42519,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ocr_workspace_717.py | 21 |
 | tests/test_offline_banner_776.py | 2 |
 | tests/test_offline_hint.py | 7 |
-| tests/test_offline_lock.py | 6 |
+| tests/test_offline_lock.py | 8 |
 | tests/test_offline_one_notice_344.py | 1 |
 | tests/test_offline_promise.py | 6 |
 | tests/test_oldest_note_about_lchat1574.py | 3 |
@@ -44598,12 +44599,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:185 |
+| Needs hardware | docs/roadmap/LEDGER.md:184 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:176 |
+| Owner calls | docs/roadmap/LEDGER.md:175 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
