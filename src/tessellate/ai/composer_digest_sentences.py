@@ -163,8 +163,7 @@ VOICES: dict[str, dict[str, str | tuple[str, ...]]] = {
         #: same", the owner, 2026-10-25).
         "only_note": ("It's your only note on that so far.",
                       "That is the only note you have on it so far.",
-                      "So far this is your only note on it.",
-                      "You have just the one note on that so far."),
+                      "So far this is your only note on it."),
         "only_one": ("It's your only note on {topic} so far.",
                      "That is the only note you have on {topic} so far.",
                      "So far this is your only note on {topic}.",
