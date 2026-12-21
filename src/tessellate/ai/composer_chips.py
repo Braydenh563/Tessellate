@@ -122,8 +122,9 @@ def _rows_chips(shown: list[dict], text: str) -> list[str]:
     """What a pair of budgets raises, and the other rows of a list (an Open for each, not the first only).
     "Which is higher?" only when two budgets list their lines or the answer holds two figures (L-chat-320)."""
     titles = [composer_frame.note_title(n) for n in shown]
+    #: Pressed, it weighs the figures of the answer above; none there and it says it sees no two numbers (L-chat-756).
     budgets = len(shown) >= 2 and all(composer_figures.budget_lines(str(n.get("content") or "")) for n in shown[:2])
-    out = ["Which is higher?"] if budgets or composer_chat.comparable(text) else []
+    out = ["Which is higher?"] if composer_chat.pressable(text) and (budgets or composer_chat.comparable(text)) else []
     named = composer_frame.title_line(shown[1].get("content") or "") if len(shown) >= 2 else ""
     return out + ([f"What does {realise.in_quotes(titles[1])} say?"] if named and titles[1] else [])
 
@@ -139,6 +140,8 @@ _SUMMARY_ASK = re.compile(
 
 
 _CLAUSE = re.compile(r"\b(?:is|was|are|were|woke|skipped)\b|\d", re.I)
+#: A past-tense or mood opening ("Felt good today", "Went for a run") is a diary line, no thing to be reminded of (L-chat-756).
+_DIARY = re.compile(r"^(?:felt|feel|feeling|went|had|got|did|saw|spent|bought|made|took|was|woke|slept|skipped|today|yesterday|i)\b|\b(?:today|yesterday)$|^\w+ed\b", re.I)
 
 
 def _day_chips(frame: dict, title: str, today: str) -> list[str]:
@@ -151,7 +154,7 @@ def _day_chips(frame: dict, title: str, today: str) -> list[str]:
     dates = {d for d in frame.get("dates") or [] if d != today}
     coming = len(dates) == 1 and next(iter(dates)) > today
     #: A title that is a clause ("Maya's birthday is 9 March") or ends clipped is no name to remind about.
-    if title and (_CLAUSE.search(title) or title.endswith(("…", "..."))):
+    if title and (_CLAUSE.search(title) or _DIARY.search(title) or title.endswith(("…", "..."))):
         return []
     return [f"Remind me about {title} the day before" if title else "Remind me the day before"] if coming else []
 
