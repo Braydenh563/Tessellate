@@ -94,3 +94,21 @@ def test_an_old_notebook_upgrades_every_memory_to_core(tmp_path) -> None:
     command.upgrade(_config(db), "head")
     with sqlite3.connect(db) as con:
         assert con.execute("SELECT tier FROM user_preferences").fetchall() == [("core",)]
+
+
+def test_the_archive_is_read_only_when_the_person_asks_for_it(session):
+    """L-chat-1463: an archived fact stays out of an ordinary turn and rides one that asks for the archive."""
+    _fact(session, "I used to live in Leeds.", tier="archive")
+    assert memory.recalled_for(session, "where did I live before Leeds") == ""
+    assert "Leeds" in memory.recalled_for(session, "what do my archived memories say about where I lived, Leeds")
+    assert memory.recalled_for(session, "archived memories about the weather") == ""
+
+
+def test_the_preference_tool_takes_a_tier(session):
+    from tessellate.ai.tools import tool_learn
+
+    out = tool_learn._save_user_preference(session, {"preference": "I used to live in Leeds.", "tier": "archive"})
+    row = session.get(UserPreference, out["proposal"]["id"])
+    assert row.tier == "archive"
+    bad = tool_learn._save_user_preference(session, {"preference": "Another fact", "tier": "nonsense"})
+    assert session.get(UserPreference, bad["proposal"]["id"]).tier == "core"

@@ -33,7 +33,7 @@
     if (docFileType().previewable) tab = "snippets";
     //: Before the panel shows, so the Assistant tab is never seen for a frame in prose.
     docKitSyncLabels();
-    const side = $("doc-code-side");
+    const side = trackSeparatorValue.codeSide();
     const phone = window.matchMedia(PHONE_TABS).matches;
     if (phone && auto) return;
     for (const button of document.querySelectorAll("#doc-code-side-tabs [data-side]")) {

@@ -183,7 +183,7 @@
   //: and the cluster structure the reader chose.
   function graphPaneColour(data) {
     if (gcTab.nodes.length) return gcTab.colourOf;
-    const scale = graphCategoryScale(data.categories);
+    const scale = categoryDotColour;
     return (node) => scale(node.category);
   }
 

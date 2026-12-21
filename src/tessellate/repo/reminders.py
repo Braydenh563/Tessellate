@@ -13,7 +13,7 @@ from typing import Callable
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import recognise_reminders
+from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.core.database import Entry, Reminder, utcnow
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
@@ -221,6 +221,13 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     reminder.recurring = event.recurring
     reminder.alert_minutes = event.alert_minutes
     reminder.done = event.done
+    #: Only what the file says; this app's own export writes the note's opening into DESCRIPTION, so an
+    #: update leaves the stored description alone (it would double on every round trip).
+    said = {"location": event.location, "people": event.people}
+    if verb == "added":
+        said["description"] = event.description
+    for column, value in reminder_detail.stored(said).items():
+        setattr(reminder, column, value)
     session.flush()
     return verb, reminder
 

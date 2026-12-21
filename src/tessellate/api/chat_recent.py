@@ -197,6 +197,15 @@ def own_subjects(session: Session, limit: int = OWN_SHOWN) -> list[str]:
     return subjects[:limit]
 
 
+def space_name(session: Session) -> str:
+    """The name of the space the session reads, "" for All spaces or a private space (its name is not said; L-chat-868)."""
+    from tessellate.core.database import Space
+
+    space = session.info.get("workspace_id")
+    row = session.get(Space, space) if space and space != "all" else None
+    return "" if row is None or row.is_private else row.name
+
+
 def own_asks(session: Session) -> list[str]:
     """Next questions about the person's own notes, for a turn with no subject
     of its own (a hello, "what can you do?"): never the generic trio (the

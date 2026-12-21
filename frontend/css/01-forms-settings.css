@@ -3061,6 +3061,10 @@ body.notebook-locked #toast-box {
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
+/* Hover or Alt reads it again (L-general-1767); clicks still pass through. */
+#toast-box.is-yielding.is-peek > .toast.toast {
+  opacity: 1;
+}
 .toast {
   /* Opaque, never the glass card (INBOX 1306): the map read through it. */
   background: var(--modal-bg-opaque);
@@ -3412,6 +3416,9 @@ mark.global-find-hit.global-find-current {
     max-height: none;
     border-radius: 0;
     border-width: 0;
+    /* The head's Guide and close buttons sat in the notch (y 13 to 57 under an inset of 47 or 59,
+       iphone1011.js sheets settings; L-ui-modernisation-1361). */
+    padding-top: calc(var(--card-pad-y) + env(safe-area-inset-top, 0px));
   }
 }
 .modal-body {
@@ -6286,6 +6293,18 @@ select {
 }
 .bench-row-actions {
   align-self: center;
+}
+/* The one suggested model above the rows (L-chat-1650): the line, then its two buttons, wrapping on a phone. */
+.bench-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.bench-suggestion > p {
+  flex: 1 1 100%;
+  margin: 0;
 }
 @media (max-width: 599.98px) {
   .bench-row {

@@ -827,7 +827,7 @@ def _chat_topic(history: list[dict]) -> str:
 def _awareness(req: _StreamRequest) -> composer_aware.Awareness:
     screen = req.body.screen
     return composer_aware.build(
-        tab=screen.tab if screen else None,
+        tab=screen.tab if screen else None, space=chat_recent.space_name(req.session),
         open_title=_open_title(req.session, req.body) if (screen or req.body.open_note_id) else "",
         actions=screen.actions if screen else None,
         topic=_chat_topic(req.history),

@@ -33,6 +33,7 @@ from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.categories import _create_category, _merge_categories
 from tessellate.core import deps
 from tessellate.core.deps import get_session
+from tessellate.core.validation_copy import Said
 from tessellate.entry import manager, moving
 from tessellate.entry import manager_categories
 from tessellate.entry import manager_text
@@ -42,8 +43,16 @@ from tessellate.repo import categories as categories_repo
 router = APIRouter(prefix="/categories", tags=["categories"])
 
 
+def _no_nul(value: str) -> str:
+    """A category name with a NUL can not be stored cleanly (L-general-1120)."""
+    if "\x00" in value:
+        raise Said("That name has a null character in it, which can not be stored. Take it out and try again.")
+    return value
+
+
 class RenameBody(BaseModel):
     name: str = Field(min_length=1, max_length=100)
+    _clean = field_validator("name")(_no_nul)
 
 
 #: The swatches the Manage categories panel offers, in the order it draws them
@@ -84,6 +93,7 @@ class ColourBody(BaseModel):
 class CreateBody(BaseModel):
     name: str = Field(min_length=1, max_length=100, pattern=r"\S")
     description: str = Field(default="", max_length=500)
+    _clean = field_validator("name")(_no_nul)
 
 
 class MergeBody(BaseModel):

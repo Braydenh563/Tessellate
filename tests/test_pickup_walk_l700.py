@@ -165,3 +165,19 @@ def test_a_frame_that_is_not_ours_is_dropped_at_the_door():
 
     frame = TurnFrame(pickup={"note_id": "7", "x": 1}, walk={"note_id": 3, "skip": -1, "editing": "yes"})
     assert frame.pickup == {} and frame.walk == {"note_id": 3}
+
+
+PLAIN = "# Errands\n\nThings for the weekend.\n\n- Post the parcel\n- Buy stamps\n- Call Sam"
+
+
+def test_a_plain_bullet_list_is_walked_item_by_item(client, session, monkeypatch):
+    """L-chat-1603: a note with bullets and no checkboxes has items to go through, and Done ticks the line."""
+    pin_clock(monkeypatch, SUITE_NOW)
+    note = manager.create_entry(session, PLAIN)
+    session.commit()
+    first = _stream(client, "go through it", history=[{"question": "hi", "answer": "hello", "frame": {"pickup": {"note_id": note.id}}}], open_note_id=note.id, screen=SCREEN)
+    assert "Open item 1 of 3" in _said(first) and "Post the parcel" in _said(first), _said(first)
+    done = _stream(client, "done", history=[{"question": "go through it", "answer": _said(first), "frame": _frame(first)}], open_note_id=note.id, screen=SCREEN)
+    session.expire_all()
+    assert "- [x] Post the parcel" in session.get(type(note), note.id).content
+    assert "Buy stamps" in _said(done)

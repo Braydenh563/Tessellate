@@ -4656,8 +4656,13 @@ details[open] > :is(.fold-summary, .agent-step-group-summary)::after {
   min-width: 0;
   font-weight: 600;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.chat-source-meta {
+  font-size: var(--text-xs);
 }
 /* The preview. Two lines, clamped: enough to tell whether this is the source
    you meant, and never enough to become a second answer under the answer. */

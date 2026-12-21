@@ -37,3 +37,8 @@ def lead(session: Session, found, attached: list, as_of) -> set:  # noqa: ANN001
     held = entries(session, {e.id for e in found.entries}) if as_of is None else []
     found.entries = attached + held + found.entries[len(attached):]
     return {e.id for e in held}
+
+
+def notes_for_prompt(session: Session) -> list[dict]:
+    """The pinned notes as prompt notes, for a turn that is not about the notebook (L-chat-1462)."""
+    return [{"id": e.id, "content": e.content or "", "pinned": True} for e in entries(session, set())]

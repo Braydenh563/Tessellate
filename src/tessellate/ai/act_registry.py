@@ -89,7 +89,7 @@ CONFIRM_INTENTS = frozenset({
     "delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "counter",
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned",
     "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder",
-    "board_rename", "board_copy", "note_export", "set_setting", "study_open", "topic_rename", "topic_merge",
+    "board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "topic_rename", "topic_merge",
     "make_template", "template_section", "delete_template",
     "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "reminder_rename", "goal_rename", "doc_rename",
 })
@@ -285,6 +285,8 @@ _ACTS = (
         "duplicate the Kitchen board", ("name",), "delete_note"),
     Act("note_export", "open", "export a note", "Names a note or document; after you confirm it downloads as a markdown file. Nothing in the notebook changes.",
         "export the boiler note as markdown", ("name",), writes=False),
+    Act("notes_export", "open", "export several notes as a zip", "Names a tag, category or topic; after you confirm the notes in it download as one markdown zip. Private and binned notes stay out, and nothing changes.",
+        "export my notes tagged home as a zip", ("tag",), writes=False),
     Act("set_setting", "change", "change a setting", "Turn spell check, grammar check, the night run, the desktop or corner companion on or off, make the text bigger, or change your persona; the card names the setting, and Undo puts it back.",
         "turn off spell check", ("setting",), "set_setting"),
     Act("topic_rename", "rename", "rename a graph topic", "Names a topic and its new name; it is renamed after you confirm, the graph's legend and the note cards show it, and Undo puts the old name back.",
@@ -308,7 +310,7 @@ ACTS: dict[str, Act] = {a.intent: a for a in _ACTS}
 TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "add_board_shape": ("board_shape",), "add_map_node": ("map_node",), "add_whiteboard_card": ("board_card",),
     "add_whiteboard_link": ("board_link",), "archive_note": ("archive", "unarchive"), "audit_link_reasons": "agent",
-    "add_event": "L-chat-1467", "check_learned": ("check_learned",), "complete_reminder": ("complete", "uncomplete"), "delete_reminder": ("cancel",), "export_notes": "L-chat-1647",
+    "add_event": "L-chat-1670", "check_learned": ("check_learned",), "complete_reminder": ("complete", "uncomplete"), "delete_reminder": ("cancel",), "export_notes": ("notes_export",),
     "create_category": ("create_category",), "create_document": ("make_document",), "create_mindmap": ("make_map",),
     "create_note": ("new_note", "meeting"), "delete_board_item": ("board_remove",), "delete_category": ("delete_category",),
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
@@ -411,8 +413,8 @@ _BOARD_INTENTS = frozenset({
 
 
 #: The app acts (L-chat-389 to 391): their sentences ride the boards topic, and the settings one is named in Settings help too.
-_APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "set_setting", "study_open"})
-_OWN_TOPIC_INTENTS = frozenset({"doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "board_rename", "board_copy", "note_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
+_APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open"})
+_OWN_TOPIC_INTENTS = frozenset({"doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "board_rename", "board_copy", "note_export", "notes_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
 
 
 def guide_topic() -> dict:
@@ -450,7 +452,7 @@ def guide_topic_boards() -> dict:
 #: its tool as well as its intent. "navigate" opens a part of the app and
 #: runs no tool.
 ACT_TOOLS: dict[str, str] = {
-    "topic_rename": "rename_topic", "topic_merge": "set_topic_edits", "board_rename": "rename_board", "board_copy": "copy_board", "note_export": "export_note", "set_setting": "set_setting", "study_open": "open_study",
+    "topic_rename": "rename_topic", "topic_merge": "set_topic_edits", "board_rename": "rename_board", "board_copy": "copy_board", "note_export": "export_note", "notes_export": "export_notes", "set_setting": "set_setting", "study_open": "open_study",
     "reminder": "set_reminder", "complete": "complete_reminder", "uncomplete": "complete_reminder", "cancel": "delete_reminder", "snooze": "snooze_reminder", "reschedule": "snooze_reminder", "archive": "archive_note", "unarchive": "archive_note", "tag_many": "tag_note", "make_board": "create_mindmap", "tag": "tag_note", "untag": "tag_note", "move": "edit_note",
     "new_note": "create_note", "meeting": "create_note", "pin": "pin_note", "unpin": "pin_note",
     "link": "link_notes", "unlink": "unlink_notes", "rename": "edit_note", "rename_tag": "rename_tag", "rename_category": "rename_category", "create_category": "create_category", "delete_category": "delete_category", "merge_categories": "merge_categories", "delete_tag": "delete_tag", "edit_text": "edit_note", "to_reminders": "set_reminder", "run_skill": "run_skill", "restore": "restore_note", "append": "edit_note",
@@ -536,6 +538,8 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     ("add_event", r"^(?:add|log|record) (?:an? )?(?:calendar )?(?:event|meeting)\b"),
     ("list_events", r"^(?:what|which|list|show)\b.*\b(?:calendar )?events\b"),
     ("list_reminders", r"(?!.*\breminders? (?:tab|page|screen|section|feature)\b)\b(?:what|which|list|show)\b.*\b(?:reminders|alarms)\b|^any reminders\b"
+     #: "update on my reminders" asks where they stand, not for notes about the word (L-chat-1576).
+     r"|^(?:any |an? )?(?:updates?|news|status|rundown|roundup)(?: on| about| with| for| of)? (?:my |the |all my )?(?:reminders|alarms)\b"
      #: "what's my next reminder" reads the reminders, not notes that say "reminder" (L-chat-480).
      r"|^(?:what|when|which)(?:'s|s| is)? (?:my |the )?(?:next|upcoming|first|soonest|latest|last) (?:reminder|alarm)\b"
      r"|^(?:what|which|list|show)(?: me)?(?: are)?(?: all)? (?:my |the )?(?:open |outstanding )?(?:tasks|to-?dos)\b(?! (?:on|for|in|from|about) )"
@@ -616,7 +620,7 @@ NO_MODEL_READS = frozenset({
 #: how-to that reads as one of these acts keeps its topic first, the act's
 #: own line next; one whose words reached another topic gets the act first.
 ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
-    "topic_rename": ("graph-display",), "topic_merge": ("graph-display",), "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",),
+    "topic_rename": ("graph-display",), "topic_merge": ("graph-display",), "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "notes_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",),
     "chat_sort": ("chat-list",), "chat_group": ("chat-list",), "chat_rename": ("chat-list",), "chat_pin": ("chat-list",), "chat_folder": ("chat-list",),
     "reminder": ("reminders", "reminders-controls"), "complete": ("tasks",), "uncomplete": ("tasks",), "cancel": ("tasks",), "snooze": ("tasks",), "reschedule": ("reminders", "tasks"), "archive": ("archive",), "unarchive": ("archive",), "tag_many": ("tags-categories",), "make_board": ("whiteboard",), "meeting": ("meetings", "voice"), "link": ("links",),
     "unlink": ("links",), "tag": ("tags-categories", "tag-manager", "suggested-tags"),

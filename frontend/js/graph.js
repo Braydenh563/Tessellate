@@ -209,20 +209,10 @@ let graphFocusModeId = null;
 let graphFocusNamed = null;
 
 
-//: **The map's category colours.** Its own ordinal scale supplies the
-//: automatic colour (a category's place in the sorted list, so the same
-//: notebook always draws the same), and `categoryColour` (notes-list.js) puts the one
-//: the person chose over it, so the legend, the nodes, the minimap and the
-//: local map all agree with the dots in Notes. A colour chosen while the map
-//: is on screen redraws it.
-//:
-//: **A calmer palette** (INBOX 493, the owner: "is there a way to make my
-//: graphed notes look nicer??"). The automatic colours are Tableau's ten then
-//: Set3, each taken to 78% of its saturation at the same hue and lightness,
-//: so five clusters read as five families rather than five signals while
-//: every dot keeps its contrast with the ground (lightness is untouched). A
-//: colour the person chose is drawn as chosen, which is what keeps it the
-//: same as its dot in Notes.
+//: **The map's category colours:** `categoryColour` (notes-list-view.js) puts the person's choice
+//: over the automatic one, so the legend, nodes, minimap and local map agree with the dots in
+//: Notes; a colour chosen while the map shows redraws it. `graphCalmScheme` (Tableau ten then
+//: Set3 at 78% saturation, INBOX 493) colours the other rules; a chosen colour is drawn as chosen.
 let graphCalmSchemeCache = null;
 document.addEventListener("categorycolours", () => {
   if (!document.getElementById("tab-graph")?.classList.contains("hidden")) afterFrames(renderGraph);

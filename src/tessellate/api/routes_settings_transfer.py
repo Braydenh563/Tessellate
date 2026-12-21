@@ -689,7 +689,7 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
             skipped.append(f"{name}: larger than 1 MB")
             continue
         try:
-            text = raw.decode("utf-8")
+            text = raw.replace(b"\x00", b"\xff").decode("utf-8")  # a NUL is binary, and a note refuses it (L-general-1120): 0xff never decodes
         except UnicodeDecodeError:
             skipped.append(f"{name}: not a text file")
             continue

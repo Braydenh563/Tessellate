@@ -253,8 +253,9 @@ async function finderSearch(append = false) {
   //: is on, so the other chips still say how many of theirs the query
   //: found. A kind the index holds none of stays a zero either way.
   if (!finderKind) {
-    const found = hits.length ? {} : { ...(body.found || {}) };
-    for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
+    //: Past the first page the route counts every kind the search reaches (`found`), so a kind's chip is not capped at one page (L-chat-1605).
+    const found = hits.length && !finderState.more ? {} : { ...(body.found || {}) };
+    if (!finderState.more) for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
     //: Actions are matched here, so their count is exact: the row ranks and shows it like any other kind's.
     found.action = actions.length;
     for (const [kind, total] of Object.entries(body.counts || {})) {

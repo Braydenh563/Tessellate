@@ -445,9 +445,9 @@ def _named_act(question: str) -> bool:
 
 def _title_lead(question: str, topic: dict) -> str:
     """A topic's own title asked as the question is answered by what the topic opens on (L195): it opens on its point, and the best-overlap pick landed mid-topic ("They lock again after...", "To change it, open...")."""
-    from tessellate.ai import guide_titles, help_chat
+    from tessellate.ai import help_chat
 
-    if [t["id"] for t in guide_titles.topic(question, [topic])] != [topic.get("id")]:
+    if [t["id"] for t in help_chat.guide_titles.topic(question, [topic])] != [topic.get("id")]:
         return ""
     sentences = help_chat.help_sentences(str(topic.get("body") or ""))
     return _headline(sentences[0]) if sentences else ""

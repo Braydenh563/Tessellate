@@ -640,5 +640,6 @@
     });
     handle.addEventListener("dblclick", () => resetWebPanelWidth(panel));
   }
+
   Object.assign(window, { initResizableSidebars, setSidebarSheet, trackSeparatorValue, webPanelIsNarrow });
 })();
