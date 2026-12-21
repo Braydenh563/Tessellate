@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boot JS: the fold count noun uses the default plural, the chat welcome fact reads `said?.` once, and the note meta fit measures the edited width with `?? 0` (app scripts 250,469 to under the 250,450 gzipped cap, cap unchanged).
 - Desk companion: the tray menu redraw marshalling moved from `desk_companion.py` (1988 lines) to `desk_companion_tray.py`; the line cap holds again.
 - Chat: the persona small talk and tapped-hello lines moved from `chat_extra.py` (813 lines) to `chat_greeting.py`; the 800-line bar holds again.
 - Library: the OCR reader's live-text and region-list helpers moved from `library-ocr-reads.js` (909 lines) to `library-ocr-live.js` (295), in the same lazy lists; the 800-line bar holds again.
