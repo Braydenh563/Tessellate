@@ -152,7 +152,7 @@
       title: `Write =${fn}(column) in this cell: it shows the ${word.toLowerCase()} of the numbers in the column`,
       enabled: (context) => context.cell.row > context.table.delim,
       run: (context) =>
-        docTableGo(context, docTableSetCellEdits(context.table, [{ row: context.cell.row, col: context.cell.col,
+        docTableGo(context, docTableApplyEdits.setCellEdits(context.table, [{ row: context.cell.row, col: context.cell.col,
           text: `=${fn}(${docViewState.tableFilter.letters(context.cell.col)})` }]), context.cell.row, context.cell.col),
     })),
     { id: "chart", group: "formula", label: "Chart this table", title: "Chart this table's numbers below it",

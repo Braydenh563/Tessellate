@@ -81,7 +81,7 @@ MAX_AI_EDIT_LOG_PER_DOCUMENT = 20
 SELECTION_EXCERPT_CHARS = 160
 
 
-class DocumentBody(BaseModel):
+class DocumentBody(bounds.NulFree):
     title: str = Field(default="Untitled", min_length=1, max_length=200)
     content: str = Field(default="", max_length=MAX_CODE_CONTENT)
     #: A bare extension ("md", "py"), a dotted one or a filename. An unknown
@@ -97,7 +97,7 @@ class DocumentBody(BaseModel):
         return filetypes.require(value)
 
 
-class DocumentPatch(BaseModel):
+class DocumentPatch(bounds.NulFree):
     title: bounds.name_of(200) | None = None
     content: str | None = Field(default=None, max_length=MAX_CODE_CONTENT)
     #: None means "leave it alone", the same convention as the two fields

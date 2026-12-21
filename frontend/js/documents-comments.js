@@ -773,6 +773,7 @@
   //: The markdown an attached thing is written as, shared with the board's comments (whiteboard-comments.js).
   renderDocComments.attachMarkdown = docReplyAttachMarkdown;
   Object.assign(window, { docCommentStrip, docCommentFootnotes, renderDocComments, docShowComment, docAnnotateSelection });
+  docCommentStrip.skipMask = docCommentSkipMask; //: documents-threads.js reopens a resolved remark with it
   //: What a save sends beside the text; a property of the panel's own entry point so it takes no name in the shared scope (tests/test_global_scope_ratchet.py).
   renderDocComments.threads = docThreadsForSave;
   renderDocComments.edit = docCommentResolveEdit;

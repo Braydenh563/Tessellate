@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10249, frontend ids 3073, CSS sections 559, backend routes 842, backend modules 15829, test files 4891, tests 32263, plan headings 682, app scripts 44, boot scripts 59, script files 663.
+Counts: frontend functions 10249, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15830, test files 4892, tests 32266, plan headings 682, app scripts 44, boot scripts 59, script files 663.
 
 ## Frontend functions (10249)
 
@@ -13492,7 +13492,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3073)
+## Frontend ids (3074)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -14262,6 +14262,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `doc-template-dialog` | frontend/index.html:1031 |
 | `doc-template-list` | frontend/index.html:1048 |
 | `doc-template-preview` | frontend/index.html:1049 |
+| `doc-template-title` | frontend/index.html:1033 |
 | `doc-template-use` | frontend/index.html:1053 |
 | `doc-text-size` | frontend/index.html:5376 |
 | `doc-text-size-label` | frontend/index.html:5377 |
@@ -18087,7 +18088,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15829)
+## Backend modules (15830)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29104,15 +29105,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `strip_js` | src/tessellate/api/asset_strip.py:386 |
 | `strip_js_comments` | src/tessellate/api/asset_strip.py:380 |
 
-### src/tessellate/api/bounds.py (5)
+### src/tessellate/api/bounds.py (6)
 
 | Name | File:line |
 |---|---|
-| `_is_its_type` | src/tessellate/api/bounds.py:90 |
-| `check_image_upload` | src/tessellate/api/bounds.py:105 |
-| `display_name` | src/tessellate/api/bounds.py:62 |
-| `name_of` | src/tessellate/api/bounds.py:20 |
-| `squeeze_blanks` | src/tessellate/api/bounds.py:57 |
+| `NulFree` | src/tessellate/api/bounds.py:15 |
+| `_is_its_type` | src/tessellate/api/bounds.py:102 |
+| `check_image_upload` | src/tessellate/api/bounds.py:117 |
+| `display_name` | src/tessellate/api/bounds.py:74 |
+| `name_of` | src/tessellate/api/bounds.py:32 |
+| `squeeze_blanks` | src/tessellate/api/bounds.py:69 |
 
 ### src/tessellate/api/chat_agent.py (14)
 
@@ -39375,7 +39377,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32263)
+## Tests (32266)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41116,6 +41118,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_docs_1102_dx22.py | 2 |
 | tests/test_docs_1102_dx9.py | 6 |
 | tests/test_docs_audit_1206.py | 9 |
+| tests/test_docs_cross_file_calls.py | 3 |
 | tests/test_docs_deep_audit_1212.py | 17 |
 | tests/test_docs_drag_handle_dx29.py | 7 |
 | tests/test_docs_editor_1025.py | 9 |

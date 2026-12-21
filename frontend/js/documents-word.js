@@ -254,7 +254,7 @@
       numbering: { config: [{ reference: "mm-numbered", levels }] },
       footnotes: ctx.footnotes,
       features: { updateFields: Boolean(ctx.toc) },
-      sections: docWordSections(D, children, docColumnsApply.ofText(text)).map((section) => ({ ...section, properties: { ...section.properties, ...docWordPage(D, setup) } })),
+      sections: docWordSections(D, children, docColumnsField.apply.ofText(text)).map((section) => ({ ...section, properties: { ...section.properties, ...docWordPage(D, setup) } })),
     });
     return D.Packer.toBlob(doc);
   }

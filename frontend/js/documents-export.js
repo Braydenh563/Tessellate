@@ -383,7 +383,7 @@ main { max-width: none; margin: 0; }
   //: `columns: 2` or 3 in the properties (L-documents-1104): the saved page sets the body in that many columns, the same rules
   //: as Read (headings stay with their lines, the wide blocks take the full width). One column, or none, adds nothing.
   function docExportColumnsCss(text) {
-    const count = docColumnsApply.ofText(text);
+    const count = docColumnsField.apply.ofText(text);
     if (count < 2) return "";
     return "main { column-count: " + count + "; column-gap: 2em; }\n" +
       "main :is(h1, h2, h3, h4, h5, h6) { break-inside: avoid; break-after: avoid; }\n" +
