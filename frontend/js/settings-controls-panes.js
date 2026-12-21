@@ -109,29 +109,66 @@
     if (!nav || nav.dataset.wired) return;
     nav.dataset.wired = "1";
     ensureModule("popupAnatomy");
-    const tabs = [...nav.querySelectorAll("button[data-target]")];
+    //: **The row is built from the folds on the page** (L-general-569, the owner 2026-12-16: "the settings quick nav bars dont
+    //: always match or cover all the titles of sections"): one tab per top-level fold, in page order, worded as its
+    //: summary. The markup writes the row too (`test_every_folding_settings_pane_has_a_jump_row` keeps the two equal), so
+    //: this only adds a tab for a fold a script drew after the row was written and fixes a label that drifted.
+    //: Reads text only: no layout is asked for.
+    function syncPaneTabs() {
+      const folds = [...box.querySelectorAll("details.settings-group.settings-fold:not([data-fold-exempt])")].filter(
+        (fold) => !fold.parentElement.closest("details") && !fold.classList.contains("help-group-fold"),
+      );
+      const tabs = [...nav.querySelectorAll("button[data-target]")];
+      folds.forEach((fold, i) => {
+        const head = fold.querySelector(":scope > summary")?.cloneNode(true);
+        if (!head) return;
+        head.querySelectorAll(".pop-count, button").forEach((x) => x.remove());
+        const title = head.textContent.replace(/\s+/g, " ").trim();
+        let tab = tabs.find((t) => box.querySelector(t.dataset.target) === fold);
+        if (!tab && (fold.dataset.foldKey || fold.id)) {
+          tab = document.createElement("button");
+          tab.type = "button";
+          tab.dataset.target = fold.dataset.foldKey ? `[data-fold-key="${fold.dataset.foldKey}"]` : `#${fold.id}`;
+          const glyph = document.createElement("i");
+          glyph.className = "ph ph-caret-circle-right pop-tab-glyph ph-lead";
+          glyph.setAttribute("aria-hidden", "true");
+          tab.append(glyph, title);
+          tab.title = title;
+          tabs.push(tab);
+        }
+        if (!tab) return;
+        const word = [...tab.childNodes].find((n) => n.nodeType === Node.TEXT_NODE);
+        if (word && word.nodeValue !== title) word.nodeValue = title;
+        if (nav.children[i] !== tab) nav.insertBefore(tab, nav.children[i] || null);
+      });
+    }
+    syncPaneTabs();
+    //: A fold drawn later (hello-unlock.js, Account) asks for the same pass.
+    nav.addEventListener("pane-tabs-sync", syncPaneTabs);
+    //: Live, not a snapshot: a fold drawn later (`syncPaneTabs`) brings its tab after this runs.
+    const tabs = () => [...nav.querySelectorAll("button[data-target]")];
     const aim = (tab) => box.querySelector(tab.dataset.target);
-    const mark = (on) => tabs.forEach((tab) => {
+    const mark = (on) => tabs().forEach((tab) => {
       tab.classList.toggle("active", tab === on);
       tab.setAttribute("aria-current", String(tab === on));
     });
-    for (const tab of tabs) {
-      //: A phone shows the glyph alone (01-forms-settings.css), so the word is the hover and long-press name too.
-      tab.title ||= tab.textContent.trim();
-      tab.addEventListener("click", () => {
-        const el = aim(tab);
-        if (!el) return;
-        if (el.matches("details")) el.open = true;
-        mark(tab);
-        el.scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
-        if (tab.dataset.focus) $(tab.dataset.focus)?.focus({ preventScroll: true });
-      });
-    }
+    //: A phone shows the glyph alone (01-forms-settings.css), so the word is the hover and long-press name too.
+    for (const tab of tabs()) tab.title ||= tab.textContent.trim();
+    nav.addEventListener("click", (event) => {
+      const tab = event.target.closest("button[data-target]");
+      if (!tab || !nav.contains(tab)) return;
+      const el = aim(tab);
+      if (!el) return;
+      if (el.matches("details")) el.open = true;
+      mark(tab);
+      el.scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
+      if (tab.dataset.focus) $(tab.dataset.focus)?.focus({ preventScroll: true });
+    });
     box.addEventListener("toggle", (event) => {
-      const hit = tabs.find((tab) => aim(tab) === event.target);
+      const hit = tabs().find((tab) => aim(tab) === event.target);
       if (hit && event.target.open) mark(hit);
     }, true);
-    mark(tabs[0]);
+    mark(tabs()[0]);
     //: Dock and row are both sticky (01-forms-settings.css): their heights are the offsets the row sticks at and a jump target stops below.
     //: The dock may be written after this runs (`ensureSettingsPaneTitle`), so it is looked up on each measure.
     //: On the shared observer (`observeSize`, prefs.js), whose jobs are `{read, write}` pairs: reads
@@ -146,17 +183,17 @@
         }
         const dockH = dock ? dock.offsetHeight : 0;
         //: A target with no box (its group is not drawn, e.g. Models with no backend) cannot be scrolled to, so its tab hides.
-        return [dockH, dockH + nav.offsetHeight, tabs.map((tab) => !!aim(tab)?.getClientRects().length)];
+        return [dockH, dockH + nav.offsetHeight, tabs().map((tab) => !!aim(tab)?.getClientRects().length)];
       },
       write: ([dockH, stickH, shown]) => {
-        tabs.forEach((tab, i) => { tab.hidden = !shown[i]; });
+        tabs().forEach((tab, i) => { tab.hidden = !shown[i]; });
         box.style.setProperty("--pane-dock-h", `${dockH}px`);
         box.style.setProperty("--pane-stick-h", `${stickH}px`);
       },
     };
     observeSize(nav, stick);
     //: A target shown or hidden changes its size from or to nothing, which re-runs the job and brings its tab back.
-    for (const tab of tabs) observeSize(aim(tab), stick);
+    for (const tab of tabs()) observeSize(aim(tab), stick);
     //: **No read here** (L-general-1108: the first measure and write in the Settings press laid the opening pane out, 71ms of
     //: forced style at 4x): `observeSize` reports a box it is newly given on the next frame's resize phase, before paint.
   }

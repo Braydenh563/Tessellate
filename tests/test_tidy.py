@@ -486,3 +486,20 @@ def test_a_sensitive_note_is_listed_unticked_and_never_moved_by_itself(session, 
     tidy.run_automatic(session, force=True)
     session.refresh(held)
     assert manager.category_name_for(session, held) == manager.UNCATEGORISED
+
+
+def test_the_after_unlock_warm_builds_the_badge_so_the_first_request_does_not(client, monkeypatch):
+    """L-general-1112: the first `GET /tidy` at 2,000 notes spent 2.25 s cold
+    on the request; the warm after the unlock builds it, and the badge reads
+    the memo without building again."""
+    from tessellate.api import routes_tidy
+    from tessellate.entry import tidy as tidy_rules
+
+    routes_tidy._SUMMARY_MEMO.clear()
+    built = []
+    real = tidy_rules.summary
+    monkeypatch.setattr(tidy_rules, "summary", lambda *a: built.append(1) or real(*a))
+    routes_tidy.warm_summary()
+    assert built == [1]
+    assert client.get("/tidy").json()["reviews"]
+    assert built == [1]

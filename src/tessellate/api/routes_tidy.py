@@ -12,6 +12,7 @@ whole-notebook reason pass as a durable job, and `.../stop` asks it to stop.
 from __future__ import annotations
 
 import copy
+import threading
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -25,6 +26,9 @@ from tessellate.entry import tidy
 
 router = APIRouter(prefix="/tidy", tags=["tidy"])
 _SUMMARY_MEMO: dict = {}
+#: Held while a summary is built, so a badge request that lands during the
+#: after-unlock warm waits for it instead of building a second one beside it.
+_SUMMARY_LOCK = threading.Lock()
 
 
 def _review(key: str) -> tidy.Review:
@@ -56,11 +60,25 @@ class AutoBody(BaseModel):
 def tidy_summary(session: Session = Depends(get_session)) -> dict:
     # The Notes list asks on every draw for its badge (L-general-158: 0.18 s at 2,000 notes
     # warm): kept until a write lands or the day changes.
+    return copy.deepcopy(_summary(session))
+
+
+def _summary(session: Session) -> dict:
     config = deps.get_config()
     key = (str(session.get_bind().url), writes_total(), user_now(config).date(), id(config))
-    if _SUMMARY_MEMO.get("key") != key:
-        _SUMMARY_MEMO.update(key=key, found=tidy.summary(session, config))
-    return copy.deepcopy(_SUMMARY_MEMO["found"])
+    with _SUMMARY_LOCK:
+        if _SUMMARY_MEMO.get("key") != key:
+            _SUMMARY_MEMO.update(key=key, found=tidy.summary(session, config))
+        return _SUMMARY_MEMO["found"]
+
+
+def warm_summary() -> None:
+    """Build the badge's summary once after the unlock, off the request
+    (L-general-1112): the first `GET /tidy` at 2,000 notes spent 2.25 s cold,
+    0.73 s of it the filing corpus and 0.63 s the duplicates scan, both cached
+    after; the badge then reads the memo."""
+    with deps.get_db().session() as session:
+        _summary(session)
 
 
 @router.get("/history")
