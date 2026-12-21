@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 0 | 0 | 9 | 5 |
 | chat | 0 | 14 | 0 | 0 | 51 | 14 |
 | whiteboard | 0 | 3 | 0 | 1 | 6 | 3 |
-| documents | 0 | 10 | 0 | 1 | 2 | 10 |
+| documents | 0 | 9 | 0 | 1 | 2 | 9 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
 | ui-modernisation | 0 | 2 | 1 | 0 | 26 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 6 | 2 | 5 | 56 | 8 |
-| all | 0 | 42 | 3 | 7 | 228 | 45 |
+| all | 0 | 41 | 3 | 7 | 228 | 44 |
 
 ## Dispatch
 
@@ -89,7 +89,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-2132** `whiteboard` open, M: Board sweeps stale on this head: wbpresent 9 fails, wbframes 1, wbink3 crashes (wbCommandNeeds private), mapstrip 3, wbhistory, wbpdf; Present live region #wb-present-count also holds the picker list; phone new board autofocuses the title; pen-hint toast over Export dialog. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-board B5, B7, B8, index.html:7596
 
 ## documents
-- [ ] **L-documents-2121** `documents` open, M: Reopening a document while its first autosave is in flight shows stale text then a false 409 (double open of one id). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F5, repro t6.js; unverified on a natural path
 - [ ] **L-documents-2122** `documents` open, M: 230,000-char document at 4x CPU: keystroke median 90 ms max 173 ms, 8 long tasks 52-102 ms, Ctrl+F 1,000+ matches 880 ms; make findings repaint and match highlight incremental. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F6, t15.js
 - [ ] **L-documents-2123** `documents` open, S: Mermaid label with <img onerror> reaches the SVG intact; only the CSP stops it. Strip tags with the Markdown sanitizer before the SVG and mermaidInlineForExport. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F7
 - [ ] **L-documents-2124** `documents` open, S: Docs polish: phone dock chip #doc-prose 40x44 and unlabelled Edit/Read buttons; slash menu repeated names (Quote x2, Columns, /calc hint) and no recent group; grammar findings explain only by native title (no keyboard route). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F8, F9, F12

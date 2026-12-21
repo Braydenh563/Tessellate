@@ -843,7 +843,9 @@
     const seq = ++docOpenSeq;
     //: Asked for now, not after the editor loads; after a pending save (L-world-class-40).
     const get = () => apiJson(`/documents/${id}`).catch(() => null);
-    const early = docDirty ? null : get();
+    //: Not while a save is in flight: the read would land before the write and show the old text, and the next save
+    //: would carry a hash the server has moved past (a false 409; L-documents-2121).
+    const early = docDirty || docSaveQueue.inFlight ? null : get();
     //: The block bar belongs to the page being left: opened from a link under the pointer, nothing fires mouseleave, and it hung over the new page.
     docBlockBarClose();
     //: The place being left is written down first, while the surface still
@@ -853,6 +855,7 @@
     //: A document waiting on its conflict asks now (not silently): leaving is
     //: the moment the answer is owed, and the banner is about to go.
     if (docDirty) await saveDocument({ silent: !docConflictPending });
+    if (docSaveQueue.inFlight) await docSaveQueue.inFlight; //: a save that began without a dirty flag still lands first
     //: A document restored with the page can get here while the Library bundle is still loading; the files later in it (documents-tabs.js, margin-reader.js)
     //: are reached by the steps below (INBOX 1530 f). The board code is not in this bundle (`boards`).
     await ensureModule("library");

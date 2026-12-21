@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: opening a document waits for a save of it that is under way, so the old text no longer shows and the next save no longer meets a false conflict (L-documents-2121).
 - Frontend: a pytest gate (acorn in node, no npm package) fails on a call to a function the calling script cannot see; the entry-edit selection now names its note, as its guard on the removed `editingId` global was always false (L-documents-2120).
 - Documents: on a phone (a dock under 600px) Back and the full title are row 1 and the actions row 2; the title is 296px wide at 390 (was 92.8px beside the actions), 226px at 320 (L-documents-1557).
 - Password reset: with no terminal the code is saved to its own owner-only file `reset-code.txt` in the data folder (0600), deleted once used, expired or dead, and never written to server.log; the lock card names the file and opens the data folder (L-general-2215).
