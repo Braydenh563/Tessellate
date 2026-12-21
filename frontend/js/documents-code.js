@@ -326,7 +326,7 @@ async function docRunCode(options = {}) {
   }
   docRun.options = { mode: options.mode, range: options.range };
   docRun.live.classList.toggle("hidden", !prepared.preview);
-  const note = docRunNotice(prepared, type); if (note) docRunRow("info", note, null);
+  const note = docDebugBreaks.notice(prepared, type); if (note) docRunRow("info", note, null);
   if (prepared.page === "python") {
     docRunSetStatus("Checking for Python", true);
     const ready = await docRunPythonReady();
