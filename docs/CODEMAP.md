@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10267, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15977, test files 4911, tests 32366, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10267, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15977, test files 4911, tests 32367, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10267)
 
@@ -5933,14 +5933,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docTabsClose` | frontend/js/documents-tabs.js:106 |
+| `docTabsClose` | frontend/js/documents-tabs.js:116 |
 | `docTabsNote` | frontend/js/documents-tabs.js:35 |
 | `docTabsRender` | frontend/js/documents-tabs.js:52 |
 | `labelOf` | frontend/js/documents-tabs.js:27 |
-| `nameTab` | frontend/js/documents-tabs.js:94 |
-| `onStripAux` | frontend/js/documents-tabs.js:149 |
-| `onStripClick` | frontend/js/documents-tabs.js:120 |
-| `onStripKey` | frontend/js/documents-tabs.js:131 |
+| `nameTab` | frontend/js/documents-tabs.js:103 |
+| `onStripAux` | frontend/js/documents-tabs.js:159 |
+| `onStripClick` | frontend/js/documents-tabs.js:130 |
+| `onStripKey` | frontend/js/documents-tabs.js:141 |
 | `read` | frontend/js/documents-tabs.js:18 |
 | `write` | frontend/js/documents-tabs.js:19 |
 
@@ -39711,7 +39711,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32366)
+## Tests (32367)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41420,7 +41420,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_table_chart.py | 4 |
 | tests/test_doc_table_manage.py | 4 |
 | tests/test_doc_tables.py | 5 |
-| tests/test_doc_tabs_d52.py | 11 |
+| tests/test_doc_tabs_d52.py | 12 |
 | tests/test_doc_text_tools.py | 13 |
 | tests/test_doc_text_zoom_1111.py | 4 |
 | tests/test_doc_through_67.py | 2 |

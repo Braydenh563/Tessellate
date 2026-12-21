@@ -63,7 +63,10 @@
     row.classList.toggle("hidden", !show);
     strip.replaceChildren();
     if (!show) return;
-    for (const id of blank ? [...ids, 0] : ids) {
+    const shown = blank ? [...ids, 0] : ids;
+    //: Two documents named alike (two t.js) read the same on a tab, to the eye and to a reader: the repeats are numbered.
+    const labels = shown.map(labelOf);
+    for (const id of shown) {
       const tab = document.createElement("button");
       const active = blank ? id === 0 : currentDoc.id === id;
       tab.type = "button";
@@ -87,6 +90,12 @@
       x.appendChild(glyph);
       tab.append(name, x);
       nameTab(tab, labelOf(id));
+      const same = labels.filter((l) => l === labelOf(id));
+      if (same.length > 1) {
+        const numbered = `${labelOf(id)} (${labels.slice(0, shown.indexOf(id) + 1).filter((l) => l === labelOf(id)).length} of ${same.length})`;
+        tab.title = numbered;
+        tab.setAttribute("aria-label", numbered);
+      }
       strip.appendChild(tab);
     }
   }
@@ -94,6 +103,7 @@
   function nameTab(tab, label) {
     tab.querySelector(".doc-tab-name").textContent = label;
     tab.title = label;
+    tab.removeAttribute("aria-label");
     tab.querySelector(".doc-tab-x").title = `Close ${label}`;
   }
 
