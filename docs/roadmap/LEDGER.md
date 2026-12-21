@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 167 | 0 | 0 | 51 | 167 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 43 | 0 | 1 | 2 | 43 |
-| mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
+| mindmap | 0 | 3 | 0 | 0 | 6 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 72 | 5 |
 | general | 0 | 84 | 2 | 4 | 51 | 86 |
-| all | 0 | 362 | 2 | 8 | 227 | 364 |
+| all | 0 | 362 | 2 | 8 | 226 | 364 |
 
 ## Dispatch
 
@@ -575,7 +575,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-512** `ui-modernisation` blocked-hardware, M: Re-measure the owner's Windows lag lines (desk overlay flips, 1295 ms timer, 285 ms keydown). From BACKLOG audit 2026-12-19, BL-device-and-model-5, area performance, impact 2. Evidence: Not reproduced on Linux at 4x; needs the owner's Windows lag log; L983, INBOX 1716
 - [ ] **L-mindmap-38** `mindmap` blocked-hardware, S: Check middle-button pan on the owner's mouse to every screen edge and note the cursor. From BACKLOG audit 2026-12-19, BL-device-and-owner-1, area mindmap, impact 2. Evidence: Headless and Xvfb runs already pass (mapmidpan.js, mapmidedge.js); needs the owner's mouse; L759 13g
 - [ ] **L-mindmap-39** `mindmap` blocked-hardware, S: Check double-tap on a map topic and on empty canvas on a real phone or tablet. From BACKLOG audit 2026-12-19, BL-device-and-owner-2, area mindmap, impact 2. Evidence: Needs touch hardware; the rest of L377 was driven in Playwright
-- [ ] **L-mindmap-40** `mindmap` blocked-hardware, M: Run the map's AI actions with a real model and note which answers fall back to the words rule. From BACKLOG audit 2026-12-19, BL-device-and-owner-3, area mindmap, impact 3. Evidence: Needs llama-dev.sh serve; fake transport only so far; L895
 - [ ] **L-mindmap-41** `mindmap` blocked-hardware, S: Check that a real 4B model answers a question about an open map from read_mindmap output. From BACKLOG audit 2026-12-19, BL-device-and-owner-4, area mindmap, impact 2. Evidence: Needs a real 4B model (pytest -m evals); L-mindmap-3
 - [ ] **L-mindmap-42** `mindmap` blocked-hardware, S: Time map Tab-to-caret on the owner's idle desktop against the 100 ms gate. From BACKLOG audit 2026-12-19, BL-device-and-owner-5, area mindmap, impact 2. Evidence: Needs the owner's idle machine and DevTools; L-mindmap-4
 - [ ] **L-mindmap-43** `mindmap` blocked-hardware, S: Check companion perches on a phone map and a document diagram block. From BACKLOG audit 2026-12-19, BL-device-and-owner-6, area mindmap, impact 1. Evidence: Needs a real phone; L-mindmap-10
