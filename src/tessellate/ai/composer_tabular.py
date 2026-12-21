@@ -35,7 +35,7 @@ def _number(cell: str) -> float | None:
 
 def _body(table: dict) -> list:
     """The rows that are things: a Total or Sum row sums the others and is never the cheapest or the highest (L-chat-1109)."""
-    return [r for r in table["rows"] if not (r and re.match(r"^(?:grand )?(?:total|sum|subtotal|average|mean)s?$", r[0].strip().strip("*"), re.I))]
+    return [r for r in table["rows"] if not (r and re.match(r"^(?:(?:grand |sub)?(?:total|sum)s?\b|(?:average|mean)s?$)", r[0].strip().strip("*"), re.I))]
 
 
 def _column(table: dict, hint: str, word: str) -> int | None:
@@ -73,7 +73,10 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001, 
         col = _column(table, hint, word)
         if col is None:
             continue
-        ranked = sorted(_body(table), key=lambda r: _number(r[col]) or 0.0, reverse=direction == "high")
+        rows = _body(table)
+        if len(rows) < 2:
+            continue
+        ranked = sorted(rows, key=lambda r: _number(r[col]) or 0.0, reverse=direction == "high")
         if len(ranked) > 1 and _number(ranked[0][col]) == _number(ranked[1][col]):
             continue
         row = ranked[0]

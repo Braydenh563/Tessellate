@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
 from tessellate.ai import composer_ages, composer_answer, composer_firstline, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
-from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, factgraph
+from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, composer_when_lead, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_tabular, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
 from tessellate.ai import composer_digest_chips, composer_digest_cues, recognise as recogniser, recognise_questions
@@ -378,8 +378,8 @@ def _say_fact_ahead(out: _Out, lead: Fact, today: date, question: str) -> None:
 
 
 def _single_when(out: _Out, lead: Fact, rest: list[Fact], question: str, today: date) -> list[Fact]:
-    """A "when" ask: the day of one thing that happened, or a habit said as
-    its days. Returns the facts still to say."""
+    """A "when" ask: the day of one thing that happened, or a habit's days; the facts still to say."""
+    lead = composer_when_lead.better(lead, rest, question)
     started = _streak_start(out, lead, rest, question, today)
     if started is not None or composer_digest_members.say_routine(out, lead, today, _second_person, _from_source, _row):
         return [] if started is None else started
@@ -648,7 +648,7 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
     elif kind == "opinion":
         rest = _single_opinion(out, lead, facts, rest, question, today)
     elif kind == "count":
-        rest = _single_count(out, lead, facts, members, question, today)
+        rest = _single_count(out, composer_when_lead.better(lead, facts, question), facts, members, question, today)
     elif _heard_heading(lead):
         rest = _single_heading(out, lead, rest, today)
     elif composer_digest_members.said_whole(out, lead, rest, _your_note, _row):

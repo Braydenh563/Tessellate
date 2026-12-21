@@ -247,7 +247,7 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
             pool = _notes(session)
             ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool), open_more=_open_more(session))
             reply = composer_plan._left(ctx)  # noqa: SLF001
-            said = reply.text if reply else ""
+            said = "" if reply and reply.empty and re.search(r"\bfollow(?:ing)? up\b", text, re.I) else reply.text if reply else ""  # nothing open on a follow up searches the notes (L-chat-1894)
         elif _CONTRADICTIONS.search(text):
             said = _changes_of_mind(session, now, text)
         elif (asked := insight_asks.answer(text, _notes(session), now.date())) is not None:
