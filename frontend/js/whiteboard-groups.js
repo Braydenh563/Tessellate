@@ -151,6 +151,31 @@
     return el;
   }
 
+  //: **A turned shape's own frame.** Its turn is baked into the path (`turned` keeps the angle), so the path's axis-aligned box
+  //: is a superset: grips and ports on it float off the shape (L-whiteboard-1575). The frame is the path turned back upright
+  //: (`d0`, in its own coordinates, `local` its box) and the box that frame occupies on the board (`box`, centred on `centre`),
+  //: which `turned` degrees about `centre` is the shape. Null for an upright or link shape.
+  const wbFrameCache = new Map();
+  function wbSketchFrame(item) {
+    const parsed = wbSketchParsedData(item);
+    const turned = Number(parsed?.turned) || 0;
+    if (!turned) return null;
+    const d = typeof item._dragLiveD === "string" ? item._dragLiveD : typeof item._liveD === "string" ? item._liveD : parsed.d;
+    const held = wbFrameCache.get(item.id);
+    if (held && held.d === d && held.turned === turned) return held.frame;
+    const bb = wbPathBBox(d);
+    if (!bb) return null;
+    const pivot = wbBoxCenter(bb);
+    const d0 = wbTransformPathD(d, { rotate: -turned, anchorX: pivot.x, anchorY: pivot.y });
+    const local = wbPathBBox(d0);
+    if (!local) return null;
+    const centre = wbRotatePoint(wbBoxCenter(local), pivot, turned);
+    const hw = (local.maxX - local.minX) / 2, hh = (local.maxY - local.minY) / 2;
+    const frame = { d0, local, pivot, turned, centre, transform: `rotate(${turned} ${pivot.x} ${pivot.y})`, box: { minX: centre.x - hw, minY: centre.y - hh, maxX: centre.x + hw, maxY: centre.y + hh } };
+    wbFrameCache.set(item.id, { d, turned, frame });
+    return frame;
+  }
+
   //: A kind-agnostic bounding box (board coordinates, top-left/bottom-right)
   //: for alignment/distribute/nudge math, which all need to compare items of
   //: different kinds against each other. A sketch has no width/height of its
@@ -697,5 +722,11 @@
   }
 
   //: The file's surface: what other files call (L634).
+  wbItemBBox.frame = wbSketchFrame;
+  //: The box and turn an item's ports and hit test use: a turned shape's frame, else its box and `wbItemRotation`.
+  wbItemBBox.turned = (kind, item) => {
+    const f = kind === "sketch" ? wbSketchFrame(item) : null;
+    return f ? { box: f.box, rot: f.turned } : { box: wbItemBBox(kind, item), rot: wbItemRotation(kind, item) };
+  };
   Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbMapFrameScales, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
 })();

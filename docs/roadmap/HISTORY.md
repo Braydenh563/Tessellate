@@ -58,6 +58,10 @@ that answers "has this been done?" before anyone starts.
 
 - **Built:** the host thread given up on after the 10 s wait closes its window without firing ready (Windows and X11), `_on_event_inner` drops events once stopped, `_apply` returns on a torn-down runner; a no answer from the app window returns the saved look even after an Atlas fallback start. Tests: `test_overlay_late_start_114.py`, `test_desk_look_fallback_114.py`, `test_overlay_x11.py`. Not verified on Windows (blocked-hardware row).
 
+## Moved from the plans, 2026-12-21 (LEDGER L-whiteboard-1575)
+
+- Done (branch claude/w-boards2-1221): a turned shape's frame, grips, rotate stem and ports ride its turn (`wbSketchFrame` in `whiteboard-groups.js`, read as `wbItemBBox.frame`/`.turned`); resize runs along the frame's axes and keeps `turned`; turn, flip and group turn keep `turned` current (`wbSketchSetD`'s third argument). Test `tests/test_wb_rotated_frame_1575.py`. Anchors stored on a shape turned before this change were fractions of its axis-aligned box and now resolve in the frame, so a link end on such a shape can move; not verified on a real board with old links. The row was not in this checkout's LEDGER, so there was nothing to close.
+
 ## Moved from the plans, 2026-12-20 (LEDGER L-general-1763)
 
 ### Source-pin tests re-pointed (L-general-1763, built)

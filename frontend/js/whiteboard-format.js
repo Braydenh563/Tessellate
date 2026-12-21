@@ -454,7 +454,7 @@
           sy: axis === "v" ? -1 : 1,
           anchorX: (e.bbox.minX + e.bbox.maxX) / 2,
           anchorY: (e.bbox.minY + e.bbox.maxY) / 2,
-        }));
+        }), parsed.turned ? (t) => -t : null);
         rows.push({ kind: "sketch", item: e.item });
       }
       rows.push(...(wbFmtState.effects?.flipObjects(axis, objects) ?? []));
@@ -1530,7 +1530,7 @@
           if (typeof parsed?.d !== "string") continue;
           wbSketchSetD(e.item, wbTransformPathD(parsed.d, {
             rotate: degrees, anchorX: (e.bbox.minX + e.bbox.maxX) / 2, anchorY: (e.bbox.minY + e.bbox.maxY) / 2,
-          }));
+          }), (t) => t + degrees);
           saves.push({ kind: "sketch", item: e.item });
         } else {
           if (wbFmtKind(e) === "topic") continue;
