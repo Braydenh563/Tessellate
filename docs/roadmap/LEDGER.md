@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 165 | 0 | 0 | 53 | 165 |
+| chat | 0 | 166 | 0 | 0 | 52 | 166 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 43 | 0 | 1 | 2 | 43 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 72 | 5 |
 | general | 0 | 84 | 2 | 4 | 51 | 86 |
-| all | 0 | 360 | 2 | 8 | 229 | 362 |
+| all | 0 | 361 | 2 | 8 | 228 | 363 |
 
 ## Dispatch
 
@@ -248,6 +248,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
 - [ ] **L-chat-1540** `chat` open, M: A question that names a note and asks two prices ('From my shop prices note, what do the bicycle and the helmet cost?') is taken by the records reader and lists every money note instead of searching for the named one; tests/test_item_cards_evals.py fails with 0 cited notes. From w-model 2026-12-20, L-chat-656 eval. Evidence: Reproduced without a model: composer_records.parse gives table notes, join money, subject empty; the answer is 'Two notes, newest first:' listing the dentist note too, search mode none. Without the 'From my X note,' prefix, or with one item, keyword search finds the note
+- [ ] **L-chat-1543** `chat` open, S: Grounding guard keeps a reply that restates only the question's own facts, such as a time. From L-general-720 held directive eval 2026-12-21. Evidence: Qwen2.5-1.5B: a reply giving only the asked time in 24-hour form (15:30) is swapped by the grounding guard for the app's Today you wrote answer, which has no time; eval 1 of 3, probes 2 of 4
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
@@ -468,7 +469,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-graph-124** `graph` blocked-hardware, S: Check a model polish for Compose into a draft cites every source note. From BACKLOG audit 2026-12-19, BL-9-19, area documents, impact 2. Evidence: Needs a real model
 - [ ] **L-documents-307** `documents` blocked-hardware, S: Judge the writing desk drafts of the five kinds with a real model. From BACKLOG audit 2026-12-19, BL-9-20, area documents, impact 2. Evidence: Needs scratchpad/llama-dev.sh serve and reading drafts 2026-12-21 worker w-model, Qwen2.5-1.5B on llama-server (CPU, not the owner's machine): five kinds read. Draft: one bullet restating the thoughts (3 s). Continue: copied the prompt's CURRENT DRAFT and empty NEW THOUGHTS headings (fixed, 0 of 3 after) and invented a greenhouse; reworded the draft 2 of 3 (L-documents-1542). Rewrite kept every fact (6 s). Expand padded with adjectives, no new facts (10 s). Bullets: two correct bullets (2 s). Left: the same read on a 3B or larger.
 - [ ] **L-graph-125** `graph` blocked-hardware, S: Check map of meaning clusters on real embeddings. From BACKLOG audit 2026-12-19, BL-9-21, area graph, impact 2. Evidence: Needs a notebook embedded by the real model
-- [ ] **L-chat-823** `chat` blocked-hardware, S: Verify prompt prefix reuse: compare prompt_eval_count round 2 against round 1 on a real model. From BACKLOG audit 2026-12-19, BL-11-18, area chat-ai, impact 2. Evidence: Needs a real model; keep_alive 30m set (ollama_client.py:307)
 - [ ] **L-general-690** `general` blocked-hardware, S: Check that an interrupted Ollama model pull resumes on the next pull. From BACKLOG audit 2026-12-19, BL-20-10, area harness, impact 2. Evidence: Needs a real Ollama; re-index half safe by design per entry 2026-12-21 worker w-model: not run; an Ollama pull resume needs Ollama, not present here. Left: the interrupted pull on a real Ollama.
 - [ ] **L-chat-833** `chat` blocked-hardware, S: Read prompt composition logs from a real three-turn agent chat before trimming. From BACKLOG audit 2026-12-19, BL-22-4, area chat-ai, impact 2. Evidence: Needs a real model (scratchpad/llama-dev.sh serve)
 - [ ] **L-general-693** `general` blocked-hardware, M: Device or real model checks list of 12 items. From BACKLOG audit 2026-12-19, BL-22-15, area tests-ci, impact 2. Evidence: Every item names a real model, Windows or touch device
@@ -484,7 +484,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-715** `general` blocked-hardware, S: Reproduce and fix the second reported layout fault. From BACKLOG audit 2026-12-19, BL-107-11, area shell-settings, impact 2. Evidence: needs repro and screenshot
 - [ ] **L-general-718** `general` blocked-hardware, S: Settle the open owner decision on this item. From BACKLOG audit 2026-12-19, BL-111-15, area shell-settings, impact 2. Evidence: owner decision
 - [ ] **L-general-719** `general` blocked-hardware, S: Settle the second open owner decision on this item. From BACKLOG audit 2026-12-19, BL-111-17, area shell-settings, impact 2. Evidence: owner decision
-- [ ] **L-general-720** `general` blocked-hardware, M: Run the real-model evals and record the results. From BACKLOG audit 2026-12-19, BL-116-1, area tests-ci, impact 3. Evidence: needs a machine with a model: pytest -m evals
+- [ ] **L-general-720** `general` blocked-hardware, M: Run the real-model evals and record the results. From BACKLOG audit 2026-12-19, BL-116-1, area tests-ci, impact 3. Evidence: needs a machine with a model: pytest -m evals 2026-12-21 worker w-model, Qwen2.5-1.5B: cite marks fixed (d174975e5); records order fixed, most recent read as a measure (8a5d5659b), but the model called read_records in 0 of 4 turns; browser follow cue fixed (4af7666d2), browser tools still 0 of 5 in the eval (direct probe 3 of 3 browser_open); held directive clock24 1 of 3 in the eval, 2 of 4 in probes (the grounding guard swaps a reply that only echoes the time for the app's own answer). Left: the evals on a 3B or larger.
 - [ ] **L-general-723** `general` blocked-hardware, M: Music player: streaming half needs the owner to choose a service. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-1, area chat-ai, impact 2. Evidence: owner decision on streaming
 - [ ] **L-general-725** `general` blocked-hardware, S: Tour bug: guarded, confirm on the owner next run. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-4, area shell-settings, impact 2. Evidence: guarded; waits for owner run
 - [ ] **L-general-726** `general` blocked-hardware, S: Separately licensed library idea, not scheduled. From BACKLOG audit 2026-12-19, BL-placed-from-the--3, area docs-process, impact 1. Evidence: owner decision, unscheduled
