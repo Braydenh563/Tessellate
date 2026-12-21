@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10122, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15412, test files 4722, tests 31574, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10122, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15417, test files 4723, tests 31583, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10122)
 
@@ -17887,7 +17887,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15412)
+## Backend modules (15417)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -32660,46 +32660,51 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stop_all` | src/tessellate/core/background.py:89 |
 | `unregister` | src/tessellate/core/background.py:58 |
 
-### src/tessellate/core/backup.py (36)
+### src/tessellate/core/backup.py (41)
 
 | Name | File:line |
 |---|---|
-| `BackupStopped` | src/tessellate/core/backup.py:258 |
-| `DamagedNotebookError` | src/tessellate/core/backup.py:483 |
-| `_NoRun` | src/tessellate/core/backup.py:337 |
-| `_age_hours` | src/tessellate/core/backup.py:528 |
-| `_copy_aside` | src/tessellate/core/backup.py:230 |
-| `_discard_partial` | src/tessellate/core/backup.py:387 |
-| `_expire_skill_snapshots` | src/tessellate/core/backup.py:532 |
-| `_free_destination` | src/tessellate/core/backup.py:355 |
-| `_newest_key` | src/tessellate/core/backup.py:122 |
-| `_read_record` | src/tessellate/core/backup.py:65 |
-| `_record_path` | src/tessellate/core/backup.py:52 |
-| `_second_copy` | src/tessellate/core/backup.py:367 |
-| `_snapshots` | src/tessellate/core/backup.py:350 |
-| `_sweep_partials` | src/tessellate/core/backup.py:565 |
-| `_write_record` | src/tessellate/core/backup.py:56 |
-| `backup_files` | src/tessellate/core/backup.py:94 |
-| `backup_if_due` | src/tessellate/core/backup.py:594 |
-| `backup_is_due` | src/tessellate/core/backup.py:576 |
-| `backup_now` | src/tessellate/core/backup.py:264 |
-| `backup_path` | src/tessellate/core/backup.py:84 |
-| `backups_dir` | src/tessellate/core/backup.py:78 |
-| `check_at_boot` | src/tessellate/core/backup.py:448 |
-| `copy_dir` | src/tessellate/core/backup.py:218 |
-| `damaged_notebook_words` | src/tessellate/core/backup.py:487 |
-| `forget_boot_check` | src/tessellate/core/backup.py:509 |
-| `forget_record` | src/tessellate/core/backup.py:73 |
-| `list_backups` | src/tessellate/core/backup.py:134 |
-| `notebook_counts` | src/tessellate/core/backup.py:412 |
-| `optimize_fts` | src/tessellate/core/backup.py:172 |
-| `prune` | src/tessellate/core/backup.py:515 |
-| `restore_backup` | src/tessellate/core/backup.py:612 |
-| `restore_file` | src/tessellate/core/backup.py:624 |
-| `skill_snapshot` | src/tessellate/core/backup.py:541 |
-| `snapshot` | src/tessellate/core/backup.py:197 |
-| `strip_leftovers` | src/tessellate/core/backup.py:186 |
-| `verify_copy` | src/tessellate/core/backup.py:397 |
+| `BackupStopped` | src/tessellate/core/backup.py:305 |
+| `DamagedNotebookError` | src/tessellate/core/backup.py:548 |
+| `_NoRun` | src/tessellate/core/backup.py:390 |
+| `_age_hours` | src/tessellate/core/backup.py:594 |
+| `_copy_aside` | src/tessellate/core/backup.py:277 |
+| `_copy_source` | src/tessellate/core/backup.py:690 |
+| `_counts` | src/tessellate/core/backup.py:481 |
+| `_discard_partial` | src/tessellate/core/backup.py:443 |
+| `_expire_skill_snapshots` | src/tessellate/core/backup.py:598 |
+| `_free_destination` | src/tessellate/core/backup.py:411 |
+| `_newest_key` | src/tessellate/core/backup.py:169 |
+| `_read_record` | src/tessellate/core/backup.py:69 |
+| `_record_path` | src/tessellate/core/backup.py:56 |
+| `_second_copy` | src/tessellate/core/backup.py:423 |
+| `_snapshots` | src/tessellate/core/backup.py:403 |
+| `_sweep_partials` | src/tessellate/core/backup.py:631 |
+| `_write_record` | src/tessellate/core/backup.py:60 |
+| `backup_files` | src/tessellate/core/backup.py:141 |
+| `backup_if_due` | src/tessellate/core/backup.py:660 |
+| `backup_is_due` | src/tessellate/core/backup.py:642 |
+| `backup_now` | src/tessellate/core/backup.py:311 |
+| `backup_path` | src/tessellate/core/backup.py:131 |
+| `backups_dir` | src/tessellate/core/backup.py:82 |
+| `check_at_boot` | src/tessellate/core/backup.py:513 |
+| `compress_file` | src/tessellate/core/backup.py:125 |
+| `copy_dir` | src/tessellate/core/backup.py:265 |
+| `damaged_notebook_words` | src/tessellate/core/backup.py:552 |
+| `forget_boot_check` | src/tessellate/core/backup.py:575 |
+| `forget_record` | src/tessellate/core/backup.py:77 |
+| `is_compressed` | src/tessellate/core/backup.py:96 |
+| `list_backups` | src/tessellate/core/backup.py:181 |
+| `notebook_counts` | src/tessellate/core/backup.py:469 |
+| `optimize_fts` | src/tessellate/core/backup.py:219 |
+| `prune` | src/tessellate/core/backup.py:581 |
+| `readable` | src/tessellate/core/backup.py:105 |
+| `restore_backup` | src/tessellate/core/backup.py:678 |
+| `restore_file` | src/tessellate/core/backup.py:721 |
+| `skill_snapshot` | src/tessellate/core/backup.py:607 |
+| `snapshot` | src/tessellate/core/backup.py:244 |
+| `strip_leftovers` | src/tessellate/core/backup.py:233 |
+| `verify_copy` | src/tessellate/core/backup.py:453 |
 
 ### src/tessellate/core/backup_bundle.py (14)
 
@@ -38558,7 +38563,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31574)
+## Tests (31583)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38855,6 +38860,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_backup_copy.py | 8 |
 | tests/test_backup_details.py | 7 |
 | tests/test_backup_folder_intro.py | 5 |
+| tests/test_backup_gzip.py | 9 |
 | tests/test_backup_password_placeholder_fits.py | 1 |
 | tests/test_backup_restore_oldest.py | 4 |
 | tests/test_backup_retention_confirm_l644.py | 1 |
@@ -43689,12 +43695,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:278 |
+| Needs hardware | docs/roadmap/LEDGER.md:279 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:269 |
+| Owner calls | docs/roadmap/LEDGER.md:270 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43877,7 +43883,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:523 |
+| Plan session briefs | docs/roadmap/LEDGER.md:524 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43935,25 +43941,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:65 |
-| chat | docs/roadmap/LEDGER.md:539 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:623 |
+| chat | docs/roadmap/LEDGER.md:540 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:624 |
 | documents | docs/roadmap/LEDGER.md:155 |
-| documents | docs/roadmap/LEDGER.md:563 |
+| documents | docs/roadmap/LEDGER.md:564 |
 | general | docs/roadmap/LEDGER.md:208 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:527 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:635 |
+| graph | docs/roadmap/LEDGER.md:528 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:636 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:176 |
-| mindmap | docs/roadmap/LEDGER.md:575 |
+| mindmap | docs/roadmap/LEDGER.md:576 |
 | timeline | docs/roadmap/LEDGER.md:198 |
-| timeline | docs/roadmap/LEDGER.md:599 |
+| timeline | docs/roadmap/LEDGER.md:600 |
 | ui-modernisation | docs/roadmap/LEDGER.md:180 |
-| ui-modernisation | docs/roadmap/LEDGER.md:587 |
+| ui-modernisation | docs/roadmap/LEDGER.md:588 |
 | whiteboard | docs/roadmap/LEDGER.md:148 |
-| whiteboard | docs/roadmap/LEDGER.md:551 |
+| whiteboard | docs/roadmap/LEDGER.md:552 |
 | world-class | docs/roadmap/LEDGER.md:202 |
-| world-class | docs/roadmap/LEDGER.md:611 |
+| world-class | docs/roadmap/LEDGER.md:612 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

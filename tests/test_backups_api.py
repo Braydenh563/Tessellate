@@ -194,7 +194,13 @@ def test_restore_rejects_a_backup_that_fails_integrity_check(app_state):
     config = deps.get_config()
     before = config.db_path.read_bytes()
 
-    good = backup.backup_now(config.db_path, config.data_dir)
+    #: Corrupt the pages of a plain-format backup (the older `.db` files are
+    #: still restorable); a corrupt compressed one is in test_backup_gzip.py.
+    made = backup.backup_now(config.db_path, config.data_dir)
+    good = made.with_name(made.name.removesuffix(".gz"))
+    with backup.readable(made) as plain:
+        good.write_bytes(plain.read_bytes())
+    made.unlink()
     data = bytearray(good.read_bytes())
     assert len(data) > 8192, "fixture db too small to corrupt past the header"
     for i in range(4096, 8192):

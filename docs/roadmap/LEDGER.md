@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 13 | 1 | 2 | 25 | 14 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
-| general | 0 | 64 | 4 | 6 | 52 | 68 |
-| all | 0 | 198 | 5 | 11 | 229 | 203 |
+| general | 0 | 65 | 4 | 6 | 52 | 69 |
+| all | 0 | 199 | 5 | 11 | 229 | 204 |
 
 ## Dispatch
 
@@ -265,6 +265,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1778** `general` open, L: Lag: a tab switch forces layout in a ResizeObserver callback and the tab onclick, and long style/layout frames with no script, on a real desktop (2560x1504 at dpi 192). From owner 2026-12-21 desktop log 00:35-00:57Z. Evidence: bundle.js ResizeObserverCallback 88-117ms (forced layout 68-103ms) on every tab switch; phone-shell.js tab onclick 75-116ms (forced layout 36-98ms); frames of 600-1224ms with no script over 5ms (style/layout); input 440-1056ms waiting on style; atlasTailFrame 2.3-3.4ms at 43-61/s
 - [ ] **L-general-1779** `general` open, M: Blink lids still offset 2 to 9px mid-act in pushups, dance, sneeze, skyfloat (pose easing). From atlas lid fix 2026-12-21. Evidence: scratchpad probe18: skyfloat 2.19, pushups -4.64/4.24, dance 5.46, sneeze 8.79/4.24 px; the head's .atl-pose eases a transform the hidden lids' pose takes at once
 - [ ] **L-general-1780** `general` open, M: Rest hold keeps CSS transitions paused after board-moving ends, can freeze a mid-crossfade eye. From atlas lid fix 2026-12-21. Evidence: atlas-life.js rest.sync: 8 transitions stay paused after data-board-moving clears until stir()
+- [ ] **L-general-1891** `general` open, S: Backup restore: a non-database file gives a raw 500; say what was wrong. From w-general8 27d0bcf5. Evidence: Restoring a file that is not a database (plain or gzip) returns a raw 500, not a sentence.
 
 ## Owner calls
 

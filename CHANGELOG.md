@@ -769,6 +769,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: restoring a selection's tags with an item that has no id, or a non-numeric one, answers 422 instead of a server error; Undo of a bulk edit is unchanged
 - Insights: confirming a pattern whose notes are gone now answers 422 in plain words, instead of a server error and a half-written fact
 - Security: a secret, tool tag or OAuth client id made of non-ASCII text is now refused like any wrong one instead of failing with a server error on the origin hand-off, the chat tool run and the MCP sign-in; the comparisons are on bytes
+- Backups: new backups are gzip-compressed (`tessellate-<stamp>.db.gz`); restore, check, counts, the boot offer and pruning still take the older plain `.db` files, and a damaged gzip is refused with the usual "damaged" sentence (L-general-1562)
 - Dashboard: resizing the window re-places the widgets for the new column count, so shrinking to a phone width no longer leaves 28px widgets and 1440 to 1024 no longer pushes one off the edge; the saved layout is untouched (L-ui-modernisation-477)
 - Graph: the Radial layout is balanced on the names it drew once the camera arrives, so the disc fills the height the overlays leave (82% to 96% of the free height at 1440x900, zoom past 1:1 at 2000x1100) (L-graph-93)
 - Graph: the Arc layout is centred on both axes by its dots, names and tallest arc, is no longer pushed aside by the open minimap, and the minimap draws the arcs; measured 40 notes at 1440x900: centre 786/485 to 720/453 (L-graph-91, 92)
