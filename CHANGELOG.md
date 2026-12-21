@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a question after a first-person lead-in ("i need to plan this week, what exams are coming up?") is answered from its last clause instead of offered as a journal entry; "actually never mind", "forget it", "scrap that" and "ty" are closers (L-chat-949).
+- Chat: "tell me more" and "go on" no longer name a subject for the next step ("more details on “more”", L-chat-739); "acounting" is read as the notebook's own word before an article split ("a counting", L-chat-747).
+- Chat: "add a task: buy golf tees" with no time is a line on the to-do note, offered when there is none, never "what time" (L-chat-763); a day a note names ("Christmas Day off") is a topic, not an empty window (L-chat-746); "Accrued expenses are liabilities" is no diary line (L-chat-939); a past distance says "41 days ago", no minus sign (L-chat-941).
 - Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).
 - No model: Ask's hover names an unanswering server in Settings, Models' own words ("Nothing answered at <url>."); every no-model banner already comes from one builder in one shape, measured at 1440: the Chat line and its Connect button end at x 1321 of 1440 (L-ui-modernisation-492).
 - Appearance: Note text and Code pick a note's face (Same as the app, Serif, Readable, Mono) and the code face (Monospace, Courier New) apart from the app's Font; measured at 1440: the note box reads Georgia with Serif, code reads Courier New, both kept over a reload (L-ui-modernisation-507).
