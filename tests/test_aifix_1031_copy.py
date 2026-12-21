@@ -104,8 +104,9 @@ def test_hr17_a_list_setting_names_the_act_not_the_count(tmp_path):
 
 
 def test_ai3_a_faded_companion_is_not_a_tab_stop():
-    dodge = _text("avatars.js")
-    assert 'buddy.toggleAttribute("inert", over);' in dodge
+    # Not `inert` (L-general-1786): its controls leave the tab order and the tree (`nameMarkBuddyDodge.ghost`).
+    dodge = _text("avatars-world.js")
+    assert 'el.tabIndex = -1;' in dodge and 'el.setAttribute("aria-hidden", "true");' in dodge
     # A visit (the enlarged preview) takes the dodge off, so it takes the inert off too.
     assert 'buddy.removeAttribute("inert");' in _text("companion-menu.js")
     # The tab-away state hides it outright, which also leaves the tab order.

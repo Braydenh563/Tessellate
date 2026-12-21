@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
-| general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 84 | 3 | 8 | 235 | 87 |
+| general | 0 | 13 | 2 | 4 | 54 | 15 |
+| all | 0 | 83 | 3 | 8 | 235 | 86 |
 
 ## Dispatch
 
@@ -171,7 +171,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1895** `general` open, S: Run compose on a machine with a daemon and click the Offline lock end to end; trim fact_check.py to its cap. From L-general-1892 follow-up. Evidence: Audit 2026-12-21: 20 modules reach the network (tests/test_outbound_inventory.py INVENTORY, REACHES_THE_NETWORK); off by default with a switch: websearch, webclip, browser reads, update check, auto update, SearXNG autostart; on a button press only: embedmodels, extra_downloads, searxng_install, sync_link, ollama_pull; loopback only: captions, languagetool, doctor, bench, __main__; none fixed except adding the master Offline lock (egress._hook, 27b84558). Not run: docker compose up (no daemon), real-browser toggle click and a locked web search; src/tessellate/ai/fact_check.py is 802 lines over its 800 cap (test_file_size_ratchet_l624) and the help 'shortcuts' topic is 2022 over a 1920 budget, both before this change
 - [ ] **L-general-1894** `general` open, M: The idle warm-up's tab page insert is one 70 to 100 ms task at 4x after unlock. From w-general15 L-general-1627 remainder. Evidence: bootlongtasks 4x, 46 notes, after 1627: settings-body.js go median 76 ms (76, 76, 69, 102, 84); profile: surfaceBuild's insert (appendChild of the Notes or Chat fragment) 91 ms of the warm slot; other hooks under 7 ms each. Fix (the class): insert a tab page in pieces across idle slots, or keep it parsed and insert on intent
 - [ ] **L-general-1898** `general` open, S: Settings open/close: panel-movable IntersectionObserver callback is the first reader of the restyle (92-101ms forced). From w-general16-1221, row 557 re-measure (was L-general-1892, renumbered: id taken). Evidence: 4x CPU, 1280x752: panel-movable.js IntersectionObserver callback (panelPushSync/panelModalSync) forced style 101ms on Settings open and 92ms on Escape (sweep scratchpad w/p557.js)
-- [ ] **L-general-1899** `general` open, M: Ten tests failed on the w-uimod6 base: fix each at its cause. From w-uimod6-1221 inherited failures (was L-general-1892, renumbered: id taken); recheck on the hub head, several may be fixed. Evidence: test_help_controls (3: guide reply budget), test_complexity lazy import cycle, test_aifix_1031_copy faded companion tab stop, test_entry_writers_whole_1525, test_library_pass2 kebab items, test_shell_audit_1206 second click, test_ux_1031b_writing_ask hit area
 
 ## Owner calls
 

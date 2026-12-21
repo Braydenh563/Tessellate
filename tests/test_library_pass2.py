@@ -103,8 +103,8 @@ def test_the_card_grid_measures_before_it_empties():
 
 
 def test_every_kebab_carries_its_items_for_the_right_click():
-    body = _function_source(app_js_text(), "kebabMenu")
-    assert "wrap.rowMenu = { items, ariaLabel }" in body
+    # The stub opener (`kebabMenu(null)`) sets its own `rowMenu`; the filled one is set in `kebabMenu.fill`.
+    assert "wrap.rowMenu = { items, ariaLabel }" in app_js_text()
 
 
 def test_the_row_menu_has_a_long_press_twin():
