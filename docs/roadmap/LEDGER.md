@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 108 | 0 | 2 | 57 | 108 |
+| chat | 0 | 107 | 0 | 2 | 57 | 107 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 281 | 5 | 10 | 236 | 286 |
+| all | 0 | 280 | 5 | 10 | 236 | 285 |
 
 ## Dispatch
 
@@ -181,7 +181,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1649** `chat` open, M: Chat: 'show me smth cool' answers 'Can you say a little more?' with a list that says nothing; add a show-me-something act (an unexpected link, a forgotten note, on this day), and the chip 'Open the note about Test table note' doubles 'note'. From owner 2026-12-20. Evidence: composer_suggest.py:333, 344, 366
 - [ ] **L-chat-1650** `chat` open, S: The bench suggestion (L-chat-834) lost its only surface with the welcome's model step: show it in Settings' model section, switch only on a click. From 55c69ca1 one-card welcome. Evidence: tests/test_bench_suggestion_lchat834.py (strict xfail); /models/bench/suggestion has no caller
 - [ ] **L-chat-1651** `chat` open, M: Cited notes list: each card is one truncated line; give it the note's title or first line on two lines, category and date meta, and the cited sentence, like the Matching records card (owner: can the cards be structured better). From owner 2026-12-21 screenshot.
-- [ ] **L-chat-1670** `chat` open, S: Act for add_event in words with no model: 'add an event dentist Friday 3pm' sets a Reminder of kind event, after Confirm, Undo bins it. From w-chat6, L-chat-1467 close. Evidence: src/tessellate/ai/act_registry.py:311 TOOL_ACTS add_event has no act; the tools exist (tools/tool_events.py, tests/test_event_tools.py)
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.

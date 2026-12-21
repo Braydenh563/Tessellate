@@ -1,6 +1,6 @@
 """A 'good morning' under Atlas is answered in kind but true at the hour (L-chat-1384)."""
 
-from tessellate.ai import composer_smalltalk, persona_clock
+from tessellate.ai import composer_smalltalk, phrasing
 
 
 def _said(hour, seeds=60):
@@ -9,7 +9,7 @@ def _said(hour, seeds=60):
 
 def test_late_hour_never_claims_the_morning():
     for line in _said(22):
-        assert persona_clock.fits(line, 22), line
+        assert phrasing.fits(line, 22), line
 
 
 def test_morning_hour_keeps_morning_lines():
