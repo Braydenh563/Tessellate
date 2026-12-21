@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 9 | 0 | 0 | 7 | 9 |
-| chat | 0 | 70 | 0 | 2 | 54 | 70 |
+| chat | 0 | 69 | 0 | 2 | 54 | 69 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 182 | 5 | 11 | 230 | 187 |
+| all | 0 | 181 | 5 | 11 | 230 | 186 |
 
 ## Dispatch
 
@@ -119,7 +119,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
 - [ ] **L-chat-1540** `chat` open, M: A question that names a note and asks two prices ('From my shop prices note, what do the bicycle and the helmet cost?') is taken by the records reader and lists every money note instead of searching for the named one; tests/test_item_cards_evals.py fails with 0 cited notes. From w-model 2026-12-20, L-chat-656 eval. Evidence: Reproduced without a model: composer_records.parse gives table notes, join money, subject empty; the answer is 'Two notes, newest first:' listing the dentist note too, search mode none. Without the 'From my X note,' prefix, or with one item, keyword search finds the note
-- [ ] **L-chat-1464** `chat` open, S: Real-model check that pinned notes and recalled memories change an answer (scratchpad/llama-dev.sh, pytest -m evals). From L-chat-845/846 build. Evidence: every provider test runs a fake transport
 - [ ] **L-chat-1643** `chat` open, M: Companion's shared size observer runs about 40 callbacks a tab switch while an act runs. From L-chat-992 (c), viewer builder 2026-12-20. Evidence: avatars-travel.js:12 nameMarkBuddyObserver: 1705 callbacks in 42 tab switches (about 40 a switch) with a poof run each switch, max 300 to 350 ms, 2755 to 3043 ms total at 4x; 56 to 62 forced layouts of 359 to 417 ms, all in nameMarkBuddyBlend and nameMarkBuddyWordsUnder rootWords acceptNode checkVisibility (avatars-state.js:92)
 - [ ] **L-chat-1110** `chat` open, M: Bare-command guides as a stepped panel that fills the command line. From L-chat-857 remainder, w-composer3 2026-12-20. Evidence: L-chat-857 built the guide sentence and example chips; the owner's 2026-10-12 words also ask for a stepped panel (which type, which period, which word) that fills the command line as it goes, with back and cancel, and a type picker of checkboxes for /list (with L-chat-1109)
 - [ ] **L-chat-1111** `chat` open, M: Inferred commands: say which was picked, offer the others, and chain several tools in one answer. From L-chat-855 remainder, w-composer3 2026-12-20. Evidence: L-chat-855 gave every command a sentence (tests/test_slash_parity_855.py); the owner's 2026-10-12 words also ask that a phrase that could mean several commands offers them as chips and says which it picked, and that a question needing several tools runs them in order, each result in its own panel, tied together in the prose
