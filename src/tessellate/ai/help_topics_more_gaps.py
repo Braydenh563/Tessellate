@@ -348,3 +348,21 @@ GAPS_TOPICS.append({
     "badge": {"label": "Documents", "tab": "documents"},
 })
 GAPS_META["document-columns"] = {"title": "Columns and page breaks", "path": "A document, Insert, Columns and Page break; Properties, columns"}
+#: L-chat-842: writing guides, the instructions the AI writes to (named so they are
+#: not confused with the Guide, this help chat).
+GAPS_TOPICS.append({
+    "id": "writing-guides",
+    "keywords": ("writing guide", "writing guides", "guide for writing", "assignment guide", "latex guide", "diagram guide",
+                 "meeting notes guide", "house style", "style guide", "few-shot examples", "examples for the ai"),
+    "body": (
+        "Writing guides are instructions the AI follows while it writes: four come with the app (Assignment, LaTeX, "
+        "Diagram and Meeting notes). Settings, Skills, Writing guides lists them; add your own with a name, when it "
+        "applies (a few words, comma separated) and what it asks for. A guide can carry examples, sent only when "
+        "Send the examples too is ticked, since they take room from your notes. Saving a guide with a built-in's name "
+        "replaces it, and Reset brings the built-in back. In Chat, writing a request a guide fits offers Use the "
+        "guide under the box; up to three stay on as chips until you remove them. In a document, the AI panel's "
+        "Writing guide picker applies one to an edit."
+    ),
+    "badge": {"label": "Skills", "section": "skills"},
+})
+GAPS_META["writing-guides"] = {"title": "Writing guides", "path": "Settings, Skills, Writing guides; Chat, Use the guide; a document, AI panel"}

@@ -197,6 +197,7 @@
     renderSkillFolderLine();
     if (!$("skill-tool-list").children.length) skillEditor("tools", []);
     if (!$("skill-verify-tool").children.length) skillEditor("verify", null);
+    renderGuideSettings();
   }
 
   //: Where the skills folder is and which of its files did not load (B8): a file
@@ -362,6 +363,86 @@
     const holder = document.getElementById("about-emblem");
     if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 96, true);
   }
+
+  // ---- writing guides (L-chat-842) ----
+  //
+  // The person's own guides are the `writing_guides` preference, so a save or a delete goes through
+  // PUT /preferences and Settings' history undoes it. A built-in is edited by saving one of its name,
+  // which replaces it; Reset deletes that copy and the built-in is back.
+  async function saveGuides(list, said) {
+    const status = $("guide-status");
+    try {
+      prefsCache = await apiJson("/preferences", { method: "PUT", body: JSON.stringify({ writing_guides: list }) });
+      if (status) status.textContent = said;
+      renderGuideSettings();
+    } catch (error) {
+      if (status) status.textContent = error.message;
+    }
+  }
+
+  //: Read from GET /guides at each draw, not from `prefsCache`, so a save never writes back a stale list.
+  let guidesNow = { guides: [], shipped: new Set() };
+
+  function ownGuides() {
+    return guidesNow.guides.filter((g) => !g.builtin).map(({ builtin, ...g }) => g);
+  }
+
+  function editGuide(guide) {
+    $("guide-name").value = guide.name;
+    $("guide-when").value = guide.when || "";
+    $("guide-body").value = guide.body || "";
+    $("guide-examples").value = guide.examples || "";
+    $("guide-use-examples").checked = Boolean(guide.use_examples);
+    $("guide-name").focus();
+  }
+
+  function guideRow(guide) {
+    const li = document.createElement("li");
+    const row = document.createElement("span");
+    row.className = "item-label-row";
+    const name = document.createElement("strong");
+    name.textContent = guide.name;
+    row.appendChild(name);
+    if (guide.use_examples && guide.examples) row.appendChild(chip("With examples", "item-fact"));
+    const when = document.createElement("span");
+    when.className = "muted skill-blurb";
+    when.textContent = guide.when ? `Offered for: ${guide.when}` : "Attached by hand only";
+    row.appendChild(when);
+    const actions = document.createElement("span");
+    actions.className = "entry-actions";
+    actions.appendChild(smallButton("Edit", `Edit the ${guide.name} guide`, () => editGuide(guide)));
+    if (!guide.builtin) {
+      const word = guidesNow.shipped.has(guide.name.toLowerCase()) ? "Reset" : "Delete";
+      actions.appendChild(smallButton(word, `${word} the ${guide.name} guide`, () =>
+        saveGuides(ownGuides().filter((g) => g.name.toLowerCase() !== guide.name.toLowerCase()), `${guide.name}: ${word === "Reset" ? "back to the built-in" : "deleted"}.`)));
+    }
+    li.append(row, actions);
+    return li;
+  }
+
+  async function renderGuideSettings() {
+    const list = $("guide-list");
+    if (!list) return;
+    const { guides = [], builtin_names: shipped = [] } = await apiJson("/guides").catch(() => ({}));
+    guidesNow = { guides, shipped: new Set(shipped.map((n) => n.toLowerCase())) };
+    list.replaceChildren(...guides.map(guideRow));
+  }
+
+  wire("guide-save").addEventListener("click", () => {
+    const guide = {
+      name: $("guide-name").value.trim(),
+      when: $("guide-when").value.trim(),
+      body: $("guide-body").value.trim(),
+      examples: $("guide-examples").value.trim(),
+      use_examples: $("guide-use-examples").checked,
+    };
+    if (!guide.name || !guide.body) {
+      $("guide-status").textContent = "A guide needs a name and what it asks for.";
+      return;
+    }
+    const rest = ownGuides().filter((g) => g.name.toLowerCase() !== guide.name.toLowerCase());
+    saveGuides([...rest, guide], `${guide.name}: saved.`);
+  });
 
   Object.assign(window, { renderSkillSettings });
 })();

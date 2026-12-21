@@ -19,7 +19,8 @@ from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.ai import budget as run_budget
-from tessellate.ai import librarian, presets, skill_composer, skills
+from tessellate.ai import librarian, presets, skill_composer, skills, writing_guides
+from tessellate.ai.writing_guides import MAX_GUIDES, GuideItem
 from tessellate.api.settings_apply import (  # the write path lives there
     _apply_preference,
     _validated_preference,
@@ -412,6 +413,8 @@ class PreferencesBody(BaseModel):
     custom_templates: list[TemplateItem] | None = Field(default=None, max_length=20)
     # Personas: custom system prompts + which one is active.
     personas: list[PersonaItem] | None = Field(default=None, max_length=20)
+    #: Writing guides, the person's own and edited built-ins (L-chat-842, `ai/writing_guides.py`).
+    writing_guides: list[GuideItem] | None = Field(default=None, max_length=MAX_GUIDES)
     active_persona: str | None = Field(default=None, max_length=40)
     # Independent override for just the dashboard greeting, empty clears it
     # back to "same as active_persona", the same clear-with-empty-string
@@ -876,6 +879,7 @@ def _prefs_profile_and_ai(config) -> dict:
         "profile_enabled": config.get_preference("profile_enabled", False),
         "custom_templates": config.get_preference("custom_templates", []),
         "personas": config.get_preference("personas", []),
+        "writing_guides": config.get_preference("writing_guides", []),
         "custom_themes": config.get_preference("custom_themes", []),
         "active_persona": config.get_preference("active_persona", "Atlas"),
         "dashboard_persona": config.get_preference("dashboard_persona", ""),
@@ -1187,7 +1191,7 @@ _NOT_EXPORTED = frozenset(
 #: Lists a settings file adds to rather than replaces (OPEN row 558): an
 #: item with the same name is the file's, every other one stays. Undo sends
 #: `replace_lists` so the list it puts back is the one that was there.
-_MERGED_LISTS = {"skills": 30, "personas": 20, "custom_templates": 20}
+_MERGED_LISTS = {"skills": 30, "personas": 20, "custom_templates": 20, "writing_guides": writing_guides.MAX_GUIDES}
 
 
 def _merged_list(current: object, incoming: list, cap: int) -> list:
@@ -1390,6 +1394,7 @@ def _validated_skills(raw: list[dict]) -> list[dict]:
 
 
 register_validator("skills", _validated_skills)
+register_validator("writing_guides", writing_guides.validated)
 
 
 def _small_class(config) -> bool:

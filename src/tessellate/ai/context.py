@@ -182,6 +182,19 @@ def plan(window_tokens: int, system_chars: int) -> ContextBudget:
     )
 
 
+#: A writing guide's share (L-chat-842): guides ride in the system prompt, which `plan`
+#: measures, so a long one leaves less room for notes in plain sight; this caps it.
+GUIDE_SHARE = 0.10
+MIN_GUIDE_CHARS = 600
+
+
+def guide_chars(window_tokens: int | None = None) -> int:
+    """The most characters the attached writing guides may spend, for this window."""
+    window = window_tokens or 4096
+    usable = window * CHARS_PER_TOKEN * (1 - OUTPUT_RESERVE_SHARE)
+    return max(MIN_GUIDE_CHARS, int(usable * GUIDE_SHARE))
+
+
 def fit_notes(notes: list[dict], budget_chars: int, render) -> tuple[list[dict], int]:
     """(the notes that fit, how many were left out).
 

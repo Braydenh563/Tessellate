@@ -693,6 +693,17 @@ const DRAFT_STORE = "writingRoomDraft";
 //: client saying what a note contains would be one more copy of the truth.
 let draftSources = [];
 
+//: Fill a writing guide picker (L-chat-842) from GET /guides, keeping the
+//: current choice when that guide still exists. The doc AI panel and the
+//: writing room share it.
+async function fillGuideSelect(select) {
+  if (!select) return;
+  const kept = select.value;
+  const { guides = [] } = await apiJson("/guides", { silent: true }).catch(() => ({}));
+  select.replaceChildren(new Option("No writing guide", ""), ...guides.map((g) => new Option(g.name, g.name)));
+  select.value = guides.some((g) => g.name === kept) ? kept : "";
+}
+
 //: Every draft this session produced, oldest first, so any of them can be
 //: come back to. Undo steps back one pass; this is the desk full of earlier
 //: pages beside it, and it is the half a single undo cannot give you (a pass

@@ -167,8 +167,8 @@ class ChatRequest(BaseModel):
     model: str | None = Field(default=None, max_length=bounds.LABEL_MAX)
     #: Answer this one turn from the notebook alone, as if no model ran (L165).
     composer_only: bool = False
-    # Persona name; None → the active persona preference.
-    persona: str | None = Field(default=None, max_length=bounds.LABEL_MAX)
+    persona: str | None = Field(default=None, max_length=bounds.LABEL_MAX)  # None: the active persona preference
+    guides: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=3)  # writing guides by name (L-chat-842)
     #: Regenerate as <persona>: the person asked for it, so an edit ask is written in it too (`persona_scope`).
     persona_asked: bool = False
     use_tools: bool | None = None  # Agent mode; None is the saved "tools_enabled" preference (default on)

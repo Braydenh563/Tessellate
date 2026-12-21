@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Writing guides: Assignment, LaTeX, Diagram and Meeting notes come built in, your own in Settings, Skills; Chat offers one when a request fits, and the doc AI panel and the writing room pick one (L-chat-842).
+
 - Settings, Models: Built-in, a chat model the app runs itself. The Built-in model bundle in Settings, Packages installs the runner (llama-cpp-python) and a pinned Qwen2.5 0.5B Instruct file; the app starts it on the first question, lifts its text tool calls into real ones, and stops it after 15 idle minutes (L-chat-873).
 
 - Settings, Models, Test my models: Compare two, blind. Two models answer one prompt as A and B in a random order, each column with its own answer length and instruction, with grouped sample prompts; a vote reveals which was which and adds to a kept tally (L-chat-822).

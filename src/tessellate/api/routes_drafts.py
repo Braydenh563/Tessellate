@@ -11,14 +11,14 @@ would be worse than losing one.
 from __future__ import annotations
 
 import json
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_mermaid, diagram_ask, drafter, no_model_text
+from tessellate.ai import composer_mermaid, diagram_ask, drafter, no_model_text, writing_guides
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.core import activity, deps
 from tessellate.repo import notes as notes_repo
@@ -49,6 +49,8 @@ class ComposeBody(BaseModel):
     # Notes from the notebook to write *from*. Ids, not text: the client
     # should not be the one deciding what a note says.
     source_ids: list[int] = Field(default_factory=list, max_length=MAX_SOURCES)
+    #: Writing guides by name (L-chat-842); the server reads their text.
+    guides: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=3)
 
 
 def _sources(session: Session, note_ids: list[int]) -> list[dict]:
@@ -75,6 +77,11 @@ def _sources(session: Session, note_ids: list[int]) -> list[dict]:
 
 class TitleBody(BaseModel):
     draft: str = Field(min_length=1, max_length=20000)
+
+
+def _guide_text(body: ComposeBody) -> str:
+    """The picked writing guides' text for the model's system prompt (L-chat-842)."""
+    return writing_guides.with_guides("", body.guides, deps.get_config()) or ""
 
 
 def _with_diagram(body: ComposeBody, result: dict) -> dict:
@@ -121,6 +128,7 @@ def compose_draft(
         tone=body.tone,
         length=body.length,
         sources=_sources(session, body.source_ids),
+        guide_text=_guide_text(body),
     )
     #: Asked, not inferred from a string: see `drafter.was_offline`.
     offline = drafter.was_offline(note)
@@ -160,6 +168,7 @@ def compose_draft_stream(
             tone=body.tone,
             length=body.length,
             sources=sources,
+            guide_text=_guide_text(body),
         ):
             yield json.dumps(event) + "\n"
 
