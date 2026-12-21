@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 1 | 0 | 25 | 22 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
-| general | 0 | 48 | 4 | 3 | 52 | 52 |
-| all | 0 | 151 | 6 | 5 | 229 | 157 |
+| general | 0 | 47 | 4 | 3 | 52 | 51 |
+| all | 0 | 150 | 6 | 5 | 229 | 156 |
 
 ## Dispatch
 
@@ -220,7 +220,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1786** `general` open, L: Companion: tab switches cost three times the style and script with it on; find which of its animations restyle during a switch. From L-general-1778 (owner desktop log 2026-12-21). Evidence: 14 switches at 4x: style 9913 vs 2718ms, script 6045 vs 2108ms, longest frame 454 vs 241ms, companion on vs off; recalc runs of 15-50ms over about 150 companion elements w-perf10 2026-12-21: not the animations (paused: style 9285ms, no change); with the looks stubbed (afterClean/afterCalm) style 4196 script 5906 tasks 24.0s vs 34-37s, so the looks' moves and reads are the cost; one whole-figure restyle is 10-77ms at 4x (data-pose about 55, data-atlas-variant 16, nmb-walking 10); run-to-run noise is 6.1-10.9s style, so measure with 3 A/B rounds.
 - [ ] **L-general-1788** `general` open, S: Reproduce the dashboard's 600-1224ms style and layout frames at the owner's 2560x1504 dpi 192. From L-general-1778 (owner desktop log 2026-12-21). Evidence: input 1056ms pointerdown on span.ph-text in #dash-grid, frames 600-1224ms waiting on style and layout; not reproduced at 1280x752 with 46 notes w-perf10 2026-12-21 at 2560x1504 dpr 2, 4x, 2,000 notes: dashboard presses 49-125ms; the long frames are atlas-motion.js:450 rig.onRecords inside a frame, 120-222ms of forced style (S60-106) over 34-180 elements: the companion's observer reads style from its records.
 - [ ] **L-general-1789** `general` open, S: Settings: the Custom CSS fold's '?' is never placed over its slot (7.4 px off). From w-perf12 sweep 2026-12-21. Evidence: Measured at 1440x900, Appearance pane: the three keyed folds' '?' sit 0 px from their slots; the nested Custom CSS fold (settings.html:2758, details.advanced-css, no data-fold-key) has no inline style, its '?' 7.4 px left of the slot.
-- [ ] **L-general-1892** `general` open, S: Library: a note's menu lacks the Duplicate its Notes menu has. From owner 2026-12-21 missing. Evidence: Drove Library > All on :8781: a note's Actions menu is Open in Notes, Show in graph, Ask Atlas, Remind me, Link to, Download .md, Copy, Archive, Move to bin, Copy and arrange; no Duplicate, which the same note's Notes kebab has under Manage (entry-menu.js:53)
 
 ## Owner calls
 

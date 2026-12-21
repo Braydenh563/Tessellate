@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4790, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4791, tests 31849, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
 ## Frontend functions (10151)
 
@@ -6160,16 +6160,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlasAboutNote` | frontend/js/entry-menu.js:513 |
+| `askAtlasAboutNote` | frontend/js/entry-menu.js:523 |
 | `cardlessEdit` | frontend/js/entry-menu.js:27 |
 | `entryDownloads` | frontend/js/entry-menu.js:12 |
 | `fillEntryMenu` | frontend/js/entry-menu.js:32 |
-| `generateEntryTitle` | frontend/js/entry-menu.js:561 |
-| `inlineActionIs` | frontend/js/entry-menu.js:601 |
-| `removeEntryTitle` | frontend/js/entry-menu.js:586 |
-| `toggleEntryPrivacy` | frontend/js/entry-menu.js:518 |
-| `toggleKeptInChat` | frontend/js/entry-menu.js:436 |
-| `translateNoteInDesk` | frontend/js/entry-menu.js:611 |
+| `generateEntryTitle` | frontend/js/entry-menu.js:571 |
+| `inlineActionIs` | frontend/js/entry-menu.js:611 |
+| `removeEntryTitle` | frontend/js/entry-menu.js:596 |
+| `toggleEntryPrivacy` | frontend/js/entry-menu.js:528 |
+| `toggleKeptInChat` | frontend/js/entry-menu.js:410 |
+| `translateNoteInDesk` | frontend/js/entry-menu.js:621 |
 
 ### frontend/js/extra-notice.js (14)
 
@@ -7695,14 +7695,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `binRoutes` | frontend/js/library-render.js:587 |
-| `keepLibraryScroll` | frontend/js/library-render.js:717 |
+| `binRoutes` | frontend/js/library-render.js:591 |
+| `keepLibraryScroll` | frontend/js/library-render.js:721 |
 | `libraryActions` | frontend/js/library-render.js:292 |
-| `librarySelectedItems` | frontend/js/library-render.js:675 |
-| `linkNoteFromLibrary` | frontend/js/library-render.js:605 |
+| `librarySelectedItems` | frontend/js/library-render.js:679 |
+| `linkNoteFromLibrary` | frontend/js/library-render.js:609 |
 | `renderLibrary` | frontend/js/library-render.js:4 |
-| `renderLibraryContextBars` | frontend/js/library-render.js:624 |
-| `toggleLibrarySelection` | frontend/js/library-render.js:679 |
+| `renderLibraryContextBars` | frontend/js/library-render.js:628 |
+| `toggleLibrarySelection` | frontend/js/library-render.js:683 |
 | `withLibraryCopyActions` | frontend/js/library-render.js:270 |
 
 ### frontend/js/library-selectbars.js (13)
@@ -38783,7 +38783,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31846)
+## Tests (31849)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41403,6 +41403,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_meta_l392_l393.py | 5 |
 | tests/test_library_meta_restore_validation.py | 2 |
 | tests/test_library_new_document_caret.py | 4 |
+| tests/test_library_note_duplicate_l1892.py | 3 |
 | tests/test_library_pages_445.py | 7 |
 | tests/test_library_pass2.py | 12 |
 | tests/test_library_preview_plain.py | 8 |
@@ -43982,12 +43983,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:235 |
+| Needs hardware | docs/roadmap/LEDGER.md:234 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:225 |
+| Owner calls | docs/roadmap/LEDGER.md:224 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44170,7 +44171,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:471 |
+| Plan session briefs | docs/roadmap/LEDGER.md:470 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44228,25 +44229,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:62 |
-| chat | docs/roadmap/LEDGER.md:487 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:571 |
+| chat | docs/roadmap/LEDGER.md:486 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:570 |
 | documents | docs/roadmap/LEDGER.md:124 |
-| documents | docs/roadmap/LEDGER.md:511 |
+| documents | docs/roadmap/LEDGER.md:510 |
 | general | docs/roadmap/LEDGER.md:178 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:475 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:583 |
+| graph | docs/roadmap/LEDGER.md:474 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:582 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:140 |
-| mindmap | docs/roadmap/LEDGER.md:523 |
+| mindmap | docs/roadmap/LEDGER.md:522 |
 | timeline | docs/roadmap/LEDGER.md:168 |
-| timeline | docs/roadmap/LEDGER.md:547 |
+| timeline | docs/roadmap/LEDGER.md:546 |
 | ui-modernisation | docs/roadmap/LEDGER.md:144 |
-| ui-modernisation | docs/roadmap/LEDGER.md:535 |
+| ui-modernisation | docs/roadmap/LEDGER.md:534 |
 | whiteboard | docs/roadmap/LEDGER.md:118 |
-| whiteboard | docs/roadmap/LEDGER.md:499 |
+| whiteboard | docs/roadmap/LEDGER.md:498 |
 | world-class | docs/roadmap/LEDGER.md:172 |
-| world-class | docs/roadmap/LEDGER.md:559 |
+| world-class | docs/roadmap/LEDGER.md:558 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

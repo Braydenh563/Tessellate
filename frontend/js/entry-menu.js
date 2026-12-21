@@ -51,35 +51,9 @@
       {
         label: "ph:copy Duplicate",
         title: "Copy this note and edit the copy", description: "Make a copy of this note, opens ready to edit",
-        run: async () => {
+        run: () => {
           closeActionMenus();
-          try {
-            //: The whole note: a list row holds its first 300 characters (`fullEntry`, INBOX 1525).
-            const { content } = await fullEntry(entry.id);
-            const copy = await apiJson("/entries", {
-              method: "POST",
-              body: JSON.stringify({
-                //: The copy's title is its first "# " line: the API takes no
-                //: `title`, so the "(Copy)" this sent was dropped and the two
-                //: notes were indistinguishable (INBOX 432).
-                content: /^#\s+\S/.test(content || "")
-                  ? content.replace(/^#\s+[^\n]*/, (line) => `${line.trimEnd()} (copy)`)
-                  : content,
-                category: entry.category,
-                tags: entry.tags || [],
-              }),
-            });
-            await loadEntries();
-            pushEntryCreateUndo(copy, "Duplicated a note");
-            // Open the new note in edit mode straight away.
-            if (copy && copy.id) {
-              flashEntry(copy.id);
-              await openNoteEditor(copy.id);
-            }
-            toast(`Duplicated “${noteNamePlain(content, 40) || "a note"}”.`);
-          } catch (err) {
-            toast(err.message || voiceLine("failed", "duplicate note"), true);
-          }
+          return fillEntryMenu.duplicate(entry);
         },
       },
       //: The one correction a notebook that files for you is asked for most
@@ -446,6 +420,42 @@
     await refreshEntries([entry.id]);
     toast(was ? "Chat no longer carries this note." : "Every chat will carry the start of this note.");
   }
+
+  //: **Duplicate**, one path for every menu that offers it (the Notes card's and the
+  //: Library row's, L-general-1892): the whole note copied, " (copy)" on its "# "
+  //: title, its category and tags kept, then opened ready to edit; Undo bins the copy.
+  fillEntryMenu.duplicate = async function (entry) {
+    try {
+      //: The whole note: a list row holds its first 300 characters (`fullEntry`, INBOX 1525).
+      const full = await fullEntry(entry.id);
+      const content = full.content;
+      const copy = await apiJson("/entries", {
+        method: "POST",
+        body: JSON.stringify({
+          //: The copy's title is its first "# " line: the API takes no
+          //: `title`, so the "(Copy)" this sent was dropped and the two
+          //: notes were indistinguishable (INBOX 432).
+          content: /^#\s+\S/.test(content || "")
+            ? content.replace(/^#\s+[^\n]*/, (line) => `${line.trimEnd()} (copy)`)
+            : content,
+          category: entry.category ?? full.category,
+          tags: entry.tags || full.tags || [],
+        }),
+      });
+      await loadEntries();
+      pushEntryCreateUndo(copy, "Duplicated a note");
+      // Open the new note in edit mode straight away.
+      if (copy && copy.id) {
+        flashEntry(copy.id);
+        await openNoteEditor(copy.id);
+      }
+      toast(`Duplicated “${noteNamePlain(content, 40) || "a note"}”.`);
+      return copy;
+    } catch (err) {
+      toast(err.message || voiceLine("failed", "duplicate note"), true);
+      return null;
+    }
+  };
 
   fillEntryMenu.headingCount = function (entry) {
     const titled = entry.title ? 1 : 0;
