@@ -111,21 +111,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:402 |
-| `charactersLost` | frontend/js/lazy-entries.js:411 |
-| `emblemHead` | frontend/js/lazy-entries.js:419 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:448 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:598 |
-| `lazyFiles` | frontend/js/lazy-entries.js:614 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:481 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:442 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:469 |
-| `onDomReady` | frontend/js/lazy-entries.js:493 |
-| `plainHead` | frontend/js/lazy-entries.js:425 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:433 |
-| `screensaverArm` | frontend/js/lazy-entries.js:581 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:508 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:535 |
+| `afterCharacters` | frontend/js/lazy-entries.js:406 |
+| `charactersLost` | frontend/js/lazy-entries.js:415 |
+| `emblemHead` | frontend/js/lazy-entries.js:423 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:452 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:602 |
+| `lazyFiles` | frontend/js/lazy-entries.js:618 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:485 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:446 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:473 |
+| `onDomReady` | frontend/js/lazy-entries.js:497 |
+| `plainHead` | frontend/js/lazy-entries.js:429 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:437 |
+| `screensaverArm` | frontend/js/lazy-entries.js:585 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:512 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:539 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -221,34 +221,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachmentObjectUrl` | frontend/js/lightbox.js:14 |
 | `captionCredit` | frontend/js/lightbox.js:33 |
 
-### frontend/js/selection.js (24)
+### frontend/js/selection.js (18)
 
 | Name | File:line |
 |---|---|
-| `appendSelectionToNote` | frontend/js/selection.js:80 |
-| `bookmarkKind` | frontend/js/selection.js:418 |
-| `clampSelectionMenu` | frontend/js/selection.js:510 |
-| `clippingMarkdown` | frontend/js/selection.js:20 |
-| `dialogHead` | frontend/js/selection.js:105 |
-| `fieldSelection` | frontend/js/selection.js:458 |
-| `hideSelectionPopup` | frontend/js/selection.js:501 |
-| `initSelectionPopup` | frontend/js/selection.js:612 |
-| `noteFieldPickButton` | frontend/js/selection.js:331 |
-| `pickEntryDialog` | frontend/js/selection.js:297 |
-| `pickerDialog` | frontend/js/selection.js:131 |
-| `pickerEmpty` | frontend/js/selection.js:215 |
-| `pickerListState` | frontend/js/selection.js:195 |
-| `pickerListbox` | frontend/js/selection.js:226 |
-| `pickerNoteAbout` | frontend/js/selection.js:290 |
-| `remindFromSelection` | frontend/js/selection.js:431 |
-| `saveSelectionAsNote` | frontend/js/selection.js:30 |
-| `selectionIsActionable` | frontend/js/selection.js:548 |
-| `selectionPointInRange` | frontend/js/selection.js:677 |
-| `selectionPopup` | frontend/js/selection.js:492 |
-| `selectionRestoreOnContextMenu` | frontend/js/selection.js:686 |
+| `bookmarkKind` | frontend/js/selection.js:332 |
+| `dialogHead` | frontend/js/selection.js:19 |
+| `fieldSelection` | frontend/js/selection.js:351 |
+| `hideSelectionPopup` | frontend/js/selection.js:385 |
+| `initSelectionPopup` | frontend/js/selection.js:458 |
+| `noteFieldPickButton` | frontend/js/selection.js:245 |
+| `pickEntryDialog` | frontend/js/selection.js:211 |
+| `pickerDialog` | frontend/js/selection.js:45 |
+| `pickerEmpty` | frontend/js/selection.js:129 |
+| `pickerListState` | frontend/js/selection.js:109 |
+| `pickerListbox` | frontend/js/selection.js:140 |
+| `pickerNoteAbout` | frontend/js/selection.js:204 |
+| `selectionIsActionable` | frontend/js/selection.js:394 |
+| `selectionPointInRange` | frontend/js/selection.js:523 |
+| `selectionPopup` | frontend/js/selection.js:376 |
+| `selectionRestoreOnContextMenu` | frontend/js/selection.js:532 |
 | `selectionSource` | frontend/js/selection.js:10 |
-| `syncSelectionPopup` | frontend/js/selection.js:562 |
-| `wrapFieldSelection` | frontend/js/selection.js:484 |
+| `syncSelectionPopup` | frontend/js/selection.js:408 |
 
 ### frontend/js/row-window.js (15)
 
@@ -9402,13 +9396,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncFinderStar` | frontend/js/search.js:664 |
 | `wireFinder` | frontend/js/search.js:674 |
 
-### frontend/js/selection-popup.js (3)
+### frontend/js/selection-popup.js (9)
 
 | Name | File:line |
 |---|---|
+| `appendSelectionToNote` | frontend/js/selection-popup.js:325 |
+| `clampSelectionMenu` | frontend/js/selection-popup.js:226 |
+| `clippingMarkdown` | frontend/js/selection-popup.js:265 |
+| `remindFromSelection` | frontend/js/selection-popup.js:193 |
+| `saveSelectionAsNote` | frontend/js/selection-popup.js:275 |
 | `selectionMenuItems` | frontend/js/selection-popup.js:14 |
 | `selectionNoteId` | frontend/js/selection-popup.js:7 |
 | `showSelectionPopupAt` | frontend/js/selection-popup.js:116 |
+| `wrapFieldSelection` | frontend/js/selection-popup.js:215 |
 
 ### frontend/js/semantic-notice.js (4)
 

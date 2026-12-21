@@ -51,7 +51,7 @@ def test_the_named_paths_patch_rather_than_re_read():
         ("note-cards.js", "binNoteWithUndo"),
         ("entry-card.js", "publishDraft"),  # moved with its only callers (boot gzip budget)
         ("status.js", "pushEntryPutUndo"),
-        ("selection.js", "appendSelectionToNote"),
+        ("selection-popup.js", "appendSelectionToNote"),
     ):
         body = _code(_function(file, name))
         assert "refreshEntries([" in body, f"{file} {name} does not patch"

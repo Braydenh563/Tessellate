@@ -42,7 +42,7 @@ ALLOWED = {
     "graph-canvas-select.js:gcWireSelectionDock": "the undo list holds tag bodies only, built just above it",
     #: Edits of text read whole somewhere this lint cannot follow.
     "connections.js:linkNoteMention": "reads the source whole by GET sourcePath before and after the link",
-    "selection.js:appendSelectionToNote": "pickEntryDialog resolves the chosen note through fullEntry",
+    "selection-popup.js:appendSelectionToNote": "pickEntryDialog resolves the chosen note through fullEntry",
     "graph-popup-more.js:saveGraphPopup": "the popup text is loaded by GET /entries/{id}?open=1 in openGraphPopup",
     #: The Tasks list: the server changes one line of the note it reads whole under the save lock (`_rewrite`,
     #: routes_note_tasks.py) and answers both whole texts, which are the Undo's two bodies.
@@ -68,7 +68,7 @@ ALLOWED = {
     "meetings-recordings-more.js:transcribeRecording": _NEW,
     "note-properties.js:openNoteTypesSheet": _NEW,
     "quick-note.js:saveChatAnswerAsNote": _NEW,
-    "selection.js:saveSelectionAsNote": _NEW,
+    "selection-popup.js:saveSelectionAsNote": _NEW,
     "web-clip.js:saveWebPageAsNote": _NEW,
 }
 
