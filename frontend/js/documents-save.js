@@ -85,6 +85,10 @@
     return true;
   }
   let docSaveFailedSaid = false;
+  //: A refusal (4xx, the over-limit 422 among them) would be refused again, so the toast offers no retry (L-documents-2129).
+  function docSaveRetryOption(error) {
+    return error.status >= 400 && error.status < 500 ? undefined : { action: ["Try again", () => saveDocument({ silent: false })] };
+  }
   async function docSaveOnce(silent) {
     clearTimeout(docSaveTimer);
     const savingId = currentDoc.id;
@@ -93,7 +97,7 @@
     //: stored one, and leaving the field (or saving by hand) names it (D17).
     if (!silent) docFillBlankTitle();
     const title = $("doc-title").value.trim() || currentDoc.title || docNextName();
-    const content = docText();
+    const content = docEolApply(docText());
     try {
       //: Over the type's own limit (docMaxChars) is said here, with the same sentence the server gives, rather than sent (L-documents-291).
       if (content.length > docMaxChars()) throw Object.assign(new Error(`The text can be at most ${docMaxChars().toLocaleString("en-US")} characters.`), { status: 422 });
@@ -167,9 +171,8 @@
       //: retrying every pause must not stack a toast each time.
       if (!docSaveFailedSaid) {
         docSaveFailedSaid = true;
-        toast(voiceLine("failed", "save the document", `${String(error.message || "no answer").replace(/[.…]+$/, "")}. The text is kept on this device.`), true, {
-          action: ["Try again", () => saveDocument({ silent: false })],
-        });
+        toast(voiceLine("failed", "save the document", `${String(error.message || "no answer").replace(/[.…]+$/, "")}. The text is kept on this device.`), true,
+          docSaveRetryOption(error));
       }
     }
   }

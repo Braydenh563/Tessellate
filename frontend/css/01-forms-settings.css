@@ -912,7 +912,8 @@ input[type="range"] {
       failure above, and it is cheaper to exclude radios here than to
       re-diagnose it. */
 .switch input[type="checkbox"],
-.checkbox-label input[type="checkbox"].sr-only {
+.checkbox-label input[type="checkbox"].sr-only,
+.task-check input[type="checkbox"] {
   min-width: 0;
   min-height: 0;
 }
@@ -4223,7 +4224,10 @@ html.modal-open body {
 /* The pattern's words are a link inside a sentence (dash-day.js), 16px tall.
    Padding is the hit area and the equal negative margin takes it back, so
    the line keeps its height (L-general-632). */
-.dash-pattern-open {
+/* The digest's own lines (dash-day.js, a `span[role="link"]` inside the row) take the same recipe:
+   the row was already one 44px target, the link inside it measured 15px (L-ui-modernisation-2133). */
+.dash-pattern-open,
+.digest-day-line > [role="link"] {
   display: inline-block;
   padding-block: max(0px, calc((var(--target-min) - 1lh) / 2));
   margin-block: min(0px, calc((1lh - var(--target-min)) / 2));

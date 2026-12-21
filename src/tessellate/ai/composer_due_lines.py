@@ -113,3 +113,8 @@ def chip_title(title: str) -> str:
     mark the ask would trip on."""
     title = " ".join((title or "").split())
     return "" if not title or title.endswith("…") or len(title) > 40 or re.search(r"[\"“”‘’\[\]#]", title) else title
+
+
+def cites(found: list) -> list[dict]:
+    """The notes a due answer's items come from, as the turn's citations (notes and reminders made from one)."""
+    return [{"note_id": e.note_id, "sentence": e.text} for e in found if e.note_id is not None and e.kind in ("note", "reminder")]

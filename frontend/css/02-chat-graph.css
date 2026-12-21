@@ -2253,6 +2253,10 @@ kbd {
 .empty-state.hidden {
   display: none;
 }
+/* The action under an empty state's words is centred with them (owner 2026-12-21: Contacts' New contact sat at the left). */
+.empty-state > .empty-actions {
+  justify-content: center;
+}
 /* The same empty state, saying the data did not arrive rather than that there
    is none of it (app.js, `surfaceFailed`). One token's difference, because it
    is the same component in a different mood, not a second component: the warn

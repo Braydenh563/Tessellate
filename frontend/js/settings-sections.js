@@ -38,7 +38,12 @@
 
   //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
   //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
+  //: Adapt to me (L-world-class-2074) draws from the lazy bundle; a function of its own keeps fillSettingsSection's branch count.
+  function fillAdaptPane(name) {
+    if (name === "adapt") ensureModule("settingsControls").then(() => renderAdapt()).catch(() => {});
+  }
   function fillSettingsSection(name) {
+    fillAdaptPane(name);
     // The log stream is the only section that holds a connection open, so it is
     // the only one that has to be told it is no longer being looked at.
     if (name !== "logs") closeLogs();

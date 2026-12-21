@@ -4552,7 +4552,9 @@ def test_presenting_is_one_mode_with_one_bar() -> None:
     assert 'id="wb-study-show"' in index and "wbMapEndStudy();" in wb
     assert 'if (item.dataset.wbFn === "present") { wbStartPresenting(); return; }' in wb
     #: INBOX 1425: the caption cell holds the page picker (a kebabMenu), no longer bare text.
-    assert 'id="wb-present-count" class="wb-present-count wb-present-pick-slot" aria-live="polite"' in index
+    #: L-whiteboard-2132: the slot is not a live region (it also holds the page list); the page is said through `wbAnnounce`.
+    assert 'id="wb-present-count" class="wb-present-count wb-present-pick-slot"></span>' in index
+    assert "wbAnnounce(`Page ${at + 1} of ${steps.length}" in wb
     assert "#library-view-whiteboard.wb-presenting .wb-topbar," in css
     assert "#library-view-whiteboard.wb-presenting #wb-html-layer," in css
     keys = wb[wb.index("let wbPresent = null;") :]
@@ -9794,3 +9796,26 @@ def test_a_contact_is_the_entity_pages_sheet_from_the_recipes_l747():
     css = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")
     block = css[css.index(".contacts-list {") :]
     assert "backdrop-filter" not in block and not re.search(r"\d+px", block.replace("1px solid", ""))
+
+
+def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
+    """L-general-2782: a Goals step and a task are one row (`list-kit.js`'s drawn check, `.task-row`, the thin
+    `.task-bar`, `listEmpty`) and one add line (`listAddLine`: a quiet button that opens the field in place; Escape
+    or leaving it empty collapses it). Neither view builds its own."""
+    kit = frontend_text("list-kit.js")
+    for needed in ("function listCheck(", "function listBar(", "function listEmpty(", "function listAddLine(",
+                   'event.key !== "Escape"', 'addEventListener("focusout"', "list-add-open"):
+        assert needed in kit, needed
+    app = app_js_text()
+    for lazy, file in (("goalsView", "goals-view"), ("tasksView", "tasks-view")):
+        assert re.search(rf'{lazy}: \[[^\]]*"/js/list-kit\.js", "/js/{file}\.js"', app), lazy
+    for name in ("goals-view.js", "tasks-view.js"):
+        view = frontend_text(name)
+        for used in ("listCheck(", "listAddLine(", "listEmpty(", "listBar(", "listAddOpen("):
+            assert used in view, (name, used)
+        assert 'type = "checkbox"' not in view and 'createElement("progress")' not in view
+        assert 'createElement("form")' not in view and "goal-add" not in view and "task-add" not in view
+    css = (ROOT / "frontend" / "css" / "goals-lazy.css").read_text(encoding="utf-8")
+    assert ".list-add-open {" in css and ".list-add-form input:focus {" in css
+    assert ".goal-add" not in css and ".task-add" not in css
+    assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")

@@ -227,16 +227,19 @@ function editorHintPlaceholder(box) {
     box.setAttribute("placeholder", joined);
     return;
   }
-  const fits = () => {
+  const fits = (text) => {
     const cs = getComputedStyle(box);
     const ctx = (editorHintPlaceholder.ctx ||= document.createElement("canvas").getContext("2d"));
     ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     //: A hidden box (Chat or Documents while another tab is up) has no width to judge: it keeps the
     //: whole hint, and the size job above re-decides the moment it is shown (slashicons sweep).
-    return room <= 0 || ctx.measureText(joined).width <= room;
+    return room <= 0 || ctx.measureText(text).width <= room;
   };
-  box.setAttribute("placeholder", tall || fits() ? joined : current);
+  //: A box that names a shorter prompt (`data-placeholder-short`, the popup agent: 231px of words in a 203px field at 360, the
+  //: owner 2026-12-21 "the ghost text gets cut off") falls back to it when even the plain prompt does not fit.
+  const plain = box.dataset.placeholderShort && !fits(current) ? box.dataset.placeholderShort : current;
+  box.setAttribute("placeholder", tall || fits(joined) ? joined : plain);
 }
 
 function editorHintAllPlaceholders() {

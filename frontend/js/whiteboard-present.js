@@ -235,9 +235,9 @@
     }
     const opener = wrap.querySelector(":scope > button");
     const words = opener.querySelector(".wb-present-pick-title");
-    words.textContent = caption;
-    opener.title = caption;
+    opener.title = words.textContent = caption;
     opener.setAttribute("aria-label", `Page ${at + 1} of ${steps.length}, ${steps[at].title()}. Go to a page`);
+    wbAnnounce(`Page ${at + 1} of ${steps.length}, ${steps[at].title()}`); //: said once; the slot also holds the page list, which a live region read out whole (L-whiteboard-2132)
     const rows = [...wrap.pickMenu.querySelectorAll(".menu-item")];
     if (rows[at]) {
       rows[at].setAttribute("aria-current", "step");

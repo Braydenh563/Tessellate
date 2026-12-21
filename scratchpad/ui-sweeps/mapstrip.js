@@ -148,6 +148,9 @@ async function newBoard(page, name, type) {
   // that never arrives, which is how this sweep reports the regrouping.
   await page.click('#wb-map-strip [aria-controls="wb-map-text-menu"]');
   await page.waitForTimeout(400);
+  //: The map's own theme draws a first-level topic bold (MINDMAP_PLAN 13e), so the first press stores an explicit `false` (three-state), never `true`: the sweep expects the opposite of what was drawn.
+  const boldWas = await page.evaluate((id) => Number(getComputedStyle(document.querySelector(`.wb-object[data-id="${id}"] .wb-map-text`)).fontWeight) >= 600, kidId);
+  const boldNow = !boldWas;
   await page.click("#wb-map-bold");
   await page.waitForTimeout(700);
   await page.click("#wb-map-italic");
@@ -169,9 +172,9 @@ async function newBoard(page, name, type) {
     };
   }, kidId);
   check("bold and italic are stored and drawn",
-    marks.bold === true && marks.italic === true
-      && Number(marks.weight) >= 600 && marks.style === "italic"
-      && marks.pressed === "true",
+    marks.bold === boldNow && marks.italic === true
+      && (Number(marks.weight) >= 600) === boldNow && marks.style === "italic"
+      && marks.pressed === String(boldNow),
     JSON.stringify(marks));
 
   const sized = await page.evaluate(async (id) => {
@@ -282,7 +285,7 @@ async function newBoard(page, name, type) {
       size: obj.data?.font_size, align: obj.data?.align, icon: obj.data?.icon } : null;
   }, kidId);
   check("and every one of them comes back from the server",
-    persisted && persisted.bold === true && persisted.italic === true
+    persisted && persisted.bold === boldNow && persisted.italic === true
       && persisted.size === 25 && persisted.align === "center" && persisted.icon === "star",
     JSON.stringify(persisted));
 
@@ -437,7 +440,7 @@ async function newBoard(page, name, type) {
   }, kidId);
   check("copy branch duplicates the whole branch beside it, styling and all",
     copied.n === before + 2 && copied.twin && copied.twinKids === 1
-      && copied.style.bold === true && copied.style.size === 25,
+      && copied.style.bold === boldNow && copied.style.size === 25,
     JSON.stringify(copied));
 
   // Label the line into a topic, and see it drawn.

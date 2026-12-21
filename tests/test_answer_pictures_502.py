@@ -185,7 +185,7 @@ def test_the_client_places_figures_from_tokens():
     # A half-written token never reaches the page while the answer streams.
     assert "holdPictureTokens(latest)" in ask
     # Every surface that shows an answer places them: live Ask, live Chat, a reopened chat, a reopened Ask.
-    assert "placeAnswerFigures(answerBox, answerMeta, question)" in ask
+    assert "placeAnswerFigures(answerBox, answerMeta, question" in ask
     assert "placeAnswerFigures(" in with_pieces("chat-attach.js")
     assert "placeAnswerFigures(" in (JS / "chat-list.js").read_text(encoding="utf-8")
     assert "placeAnswerFigures(" in unwrapped((JS / "ask-history.js").read_text(encoding="utf-8"))

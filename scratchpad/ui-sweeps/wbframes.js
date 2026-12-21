@@ -110,8 +110,9 @@ const VH = Number(process.env.VH || 900);
   ok("a drag draws a frame of that size, titled Frame 1, back on Select", frame && Math.abs(frame.w - fw) <= 2 && Math.abs(frame.h - fh) <= 2 && frame.title === "Frame 1" && frame.tool === "select",
     JSON.stringify(frame));
   const handles = await page.evaluate((id) => {
-    const el = document.querySelector(`.wb-object[data-id="${id}"]`);
-    return { resize: el.querySelectorAll(".wb-resize-handle").length, rotate: el.querySelectorAll(".wb-rotate-handle").length };
+    //: The grips are one overlay group (`.wb-handle-frame`, whiteboard-handles.js) for the selected item, not children of the object.
+    const g = document.querySelector(".wb-handle-frame")?.parentElement || document;
+    return { resize: g.querySelectorAll(".wb-resize-handle").length, rotate: g.querySelectorAll(".wb-rotate-handle").length };
   }, frame.id);
   // A frame turns, and turns what lies inside it (WHITEBOARD_PLAN decision 42).
   ok("a frame has its eight resize handles and one rotate grip", handles.resize === 8 && handles.rotate === 1, JSON.stringify(handles));

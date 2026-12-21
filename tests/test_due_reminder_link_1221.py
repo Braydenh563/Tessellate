@@ -23,3 +23,4 @@ def test_the_reminder_links_cites_and_offers_to_open_its_note():
     assert [c["note_id"] for c in reply.cites] == [5], reply.cites
     assert "Open the Golf note" in reply.asks, reply.asks
     assert "at at" not in reply.text
+

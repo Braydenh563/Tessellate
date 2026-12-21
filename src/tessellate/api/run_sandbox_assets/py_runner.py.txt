@@ -89,6 +89,7 @@ def _mm_run(code, emit, offset=0, stdin="", ask=None):
             if frame.filename == "<document>":
                 line = frame.lineno
         text = traceback.format_exception_only(type(exc), exc)[-1].strip()
+        _mm_trail(exc, emit)
         emit("error", text, line, True)
     finally:
         out.flush(); err.flush()
@@ -121,6 +122,16 @@ def _mm_eval(code, emit):
     finally:
         out.flush(); err.flush()
         sys.stdout, sys.stderr, sys.stdin = saved
+
+
+def _mm_trail(exc, emit):
+    """The calls leading to an error, outermost first, one info row per
+    `<document>` frame above the one that raised (L-documents-2129): the
+    error row alone named only the innermost line. Each row links its line."""
+    frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == "<document>"]
+    for frame in frames[:-1][-8:]:
+        where = "" if frame.name == "<module>" else f" in {frame.name}"
+        emit("info", f"Called from line {frame.lineno}{where}", frame.lineno, False)
 
 
 def _mm_line(exc):

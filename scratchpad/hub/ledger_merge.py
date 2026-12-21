@@ -49,5 +49,6 @@ for ln in theirs:
             out.insert(idx + 1, ln)
         present.add(rid)
     prev = rid
-open(PATH, "w", encoding="utf-8").writelines(out)
+with open(PATH, "w", encoding="utf-8") as fh:
+    fh.writelines(out)
 print("rows:", len(present))

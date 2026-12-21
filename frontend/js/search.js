@@ -100,7 +100,8 @@ const FINDER_OPEN = {
   map: (hit) => ensureModule("boards").then(() => openLibraryItem({ kind: "map", id: hit.id })),
   //: A diagram and a code file are documents of a type; a picture opens on its note, or in the Library when it is an upload.
   diagram: (hit) => { switchTab("documents"); openDocument(hit.id); },
-  code: (hit) => (hit.source === "snippets" ? finderState.kinds.openSnippet(hit) : (switchTab("documents"), openDocument(hit.id))),
+  //: A code file opens on the line that matched (`hit.line`, from 1; L-documents-2126), as the Go to line control would.
+  code: (hit) => (hit.source === "snippets" ? finderState.kinds.openSnippet(hit) : (switchTab("documents"), Promise.resolve(openDocument(hit.id)).then(() => hit.line && jumpToDocLine(hit.line - 1)))),
   image: (hit) => finderState.kinds.openUpload(hit),
   //: Kinds the index does not hold (`search/extras.py`, L-general-183): a space, a saved search or filter, a template, a
   //: flashcard or quiz set (a document) and a meeting (a note).

@@ -418,7 +418,8 @@
     const boardId = window.currentBoardId;
     if (!boardId) return;
     if (kind !== "map") {
-      renameCurrentBoard();
+      //: Not on a phone: focusing the name field there raises the keyboard over an empty canvas (L-whiteboard-2132); Rename is in the board menu.
+      if (window.innerWidth > WB_MAP_PHONE_MAX_WIDTH) renameCurrentBoard();
       return;
     }
     const root = wbMapIndex().roots[0];

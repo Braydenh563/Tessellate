@@ -6,6 +6,7 @@ The code editor audit of 2026-12-06 (L-documents-147 to 169), one test per row.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -106,9 +107,10 @@ def test_the_minimap_bundle_hides_its_measuring_line_through_the_cssom():
         encoding="utf-8"
     )
     assert 'class:"cm-line",style:"display: none"' not in bundle
-    assert 'r.style.display="none"' in bundle
+    #: The minifier's one-letter names move with the bundle's contents, so the CSSOM hiding is matched whatever the variable is called.
+    assert re.search(r'\w+\.style\.display="none"', bundle)
     build = (ROOT / "frontend" / "vendor" / "codemirror" / "build.sh").read_text(encoding="utf-8")
-    assert 'r.style.display="none"' in build
+    assert '.style.display="none"' in build
 
 
 _CONSOLE_DRIVER = """

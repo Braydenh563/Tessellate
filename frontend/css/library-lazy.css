@@ -5782,6 +5782,16 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   min-width: 0;
 }
 
+/* The reason was cut to an ellipsis with its whole text only in a native title, which a keyboard
+   never shows; the row under focus says it in full (L-documents-2124). */
+.doc-prose-jump:focus-visible .doc-finding-why {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
 .doc-finding-why:where(:not(:is(.doc-list-title, .bookmark-title))) {
   font-size: var(--text-xs);
 }
@@ -19682,6 +19692,12 @@ input[type="color"].wb-mixed {
 #doc-prose {
   flex: 0 1 auto;
   min-width: 0;
+}
+/* The findings chip keeps a full 44px touch width at 390 (it shrank to 37.5; L-documents-2124). */
+@media (pointer: coarse) {
+  #doc-prose {
+    min-width: 44px;
+  }
 }
 #doc-goal-label,
 #doc-prose-count {

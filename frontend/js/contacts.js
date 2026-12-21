@@ -480,6 +480,12 @@
     return { list, add, read: () => rows.map((r) => r.read()) };
   }
 
+  /** A row just added is focused and kept a row of room inside its scroller (nearestScrollParent.reveal, the row-room recipe). */
+  function focusAddedRow(input) {
+    input.focus();
+    nearestScrollParent.reveal(input.closest(".prop-row"));
+  }
+
   /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`). */
   function openContactEditor(page = null) {
     const editing = Boolean(page && page.id);
@@ -519,12 +525,14 @@
 
         const details = contactDetailList(seed.details);
         const fields = contactFieldList(seed.fields);
-        const addRow = document.createElement("div");
-        addRow.className = "row";
-        addRow.append(
-          smallButton("ph:plus Add a detail", "A phone, an email, an address or a link", () => details.add().focus()),
-          smallButton("ph:plus Add a field", "A name and value of your own", () => fields.add().focus()),
-        );
+        const addButton = (label, title, list) => {
+          const row = document.createElement("div");
+          row.className = "row contact-form-add";
+          row.appendChild(smallButton(label, title, () => focusAddedRow(list.add())));
+          return row;
+        };
+        const addDetail = addButton("ph:plus Add a detail", "A phone, an email, an address or a link", details);
+        const addField = addButton("ph:plus Add a field", "A name and value of your own", fields);
         let privateBox = null;
         const extra = [];
         if (!editing) {
@@ -562,9 +570,8 @@
         body.append(
           nameRow,
           descRow,
-          contactSection("Contact details", [details.list], ""),
-          contactSection("Fields", [fields.list], ""),
-          addRow,
+          contactSection("Contact details", [details.list, addDetail], ""),
+          contactSection("Fields", [fields.list, addField], ""),
           ...extra,
           contactFormActions(close, save, editing ? "Save" : "Keep contact"),
         );

@@ -27,3 +27,14 @@ def test_a_peek_tuck_is_not_clamped_to_the_window_box():
     place = (ROOT / "frontend/js/avatars-place.js").read_text()
     assert 'nmb.y > innerHeight - NMB_H * Number(nmb.legs !== "peek")' in place, "still-good accepts a tuck below the box"
     assert JS
+
+
+def test_a_resting_choice_is_measured_by_every_line_not_samples():
+    """Dashboard 0 (24 px), Library 68 (303 px) and 101 (42 px) were chosen by the chooser itself as clean: the five-point count read the block under a point and missed the words; the dense count reads every line. perchwords 1093x614, 52 notes: 6 bad of 38 before, 0 after."""
+    shape = (ROOT / "frontend/js/avatars-shape.js").read_text()
+    assert "function nameMarkBuddyDenseWords(tab, x, y, pose, legs" in shape
+    spots = (ROOT / "frontend/js/avatars-spots.js").read_text()
+    assert "nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs)" in spots
+    assert "nameMarkBuddyCleanAnywhere(tab, obstacles) || fewest" in spots, "over words it reads on for a clean place"
+    state = (ROOT / "frontend/js/avatars-state.js").read_text()
+    assert "K.nameMarkBuddyDenseWords(tab, perch.x" in state, "the window's small perch is dense-checked too"

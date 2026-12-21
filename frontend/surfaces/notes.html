@@ -1011,8 +1011,9 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="help-body hidden" id="goals-help-body" role="dialog" aria-label="What is this?">
             <p>A goal has steps you tick off, a progress bar and an optional
               target day; a list is for shopping, packing or anything you
-              cross off. Add a line at the foot of a card, tick it, or remove
-              it with the cross. The menu renames, sets the target day or
+              cross off. Press + Add a step (or Add a line) at the foot of a card
+              to type one; Escape closes it. Tick a step, or remove it with
+              the cross. The menu renames, sets the target day or
               term (a short list, the current one ticked: short, medium,
               long or someday), finishes, copies with Use again or deletes,
               and finishing and deleting offer Undo. A list can repeat every day, week or
@@ -1049,6 +1050,8 @@ Link to another note with [[its first few words]]."></textarea>
             <div class="dock-actions">
               <button id="tasks-new-project" class="ghost small" type="button"
                 title="A new note with its first task"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> New project</button>
+              <button id="tasks-new-task" class="accent small" type="button"
+                title="Write a task in your Inbox (n)"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New task</button>
             </div>
           </div>
           <div class="help-body hidden" id="tasks-help-body" role="dialog" aria-label="What is this?">
@@ -1057,6 +1060,12 @@ Link to another note with [[its first few words]]."></textarea>
               its sub-task; the note that holds them is the project, named by
               its first line. Tick a box here and the note is edited, with
               the change in its History.</p>
+            <p>New task writes to your Inbox, a note headed Inbox. Press + Add a
+              task at the foot of a project to type one there. Type a
+              date or time ("fri 3pm") and it becomes the due time, shown as a
+              chip before you press Enter; "!high" or "!low" sets the priority.
+              Click a task for its details. Keys: n new task, x tick, arrows
+              move, Delete removes (the toast has Undo).</p>
             <p>A task's menu adds a sub-task, sets a reminder (its time shows
               as the task's due time, and ticking either ticks the other) or
               parks it for Someday, which writes #someday on the line. A note

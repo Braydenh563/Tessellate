@@ -163,39 +163,38 @@
     await loadGoals();
   }
 
+  //: A step is the Tasks row (list-kit.js's drawn check, `.task-row`), its words a label for the box, its remove in the row's hover actions.
   function itemRow(goal, item) {
     const li = document.createElement("li");
-    li.className = "goal-item";
+    li.className = `task-row${item.done ? " is-done" : ""}`;
     li.dataset.item = item.id;
-    const label = document.createElement("label");
-    const box = document.createElement("input");
-    box.type = "checkbox";
-    box.checked = item.done;
-    box.addEventListener("change", () => change(() => send(`/${goal.id}/items/${item.id}`, "PATCH", { done: box.checked }), "tick that"));
-    label.append(box, evidenceSpan("goal-item-text", item.text));
+    const line = evidenceSpan("task-line", "", "div");
+    const id = `goal-step-${goal.id}-${item.id}`;
+    const check = listCheck(item.done, `Done: ${item.text}`, (box) => change(() => send(`/${goal.id}/items/${item.id}`, "PATCH", { done: box.checked }), "tick that"), id);
+    const text = evidenceSpan("task-title", item.text, "label");
+    text.htmlFor = id;
     const drop = smallButton("ph:x", `Remove “${item.text}”`, () => change(() => send(`/${goal.id}/items/${item.id}`, "DELETE"), "remove that"));
     drop.classList.add("quiet");
-    li.append(label, drop);
+    const actions = evidenceSpan("task-actions");
+    actions.append(drop);
+    line.append(check, text, actions);
+    li.append(line);
     return li;
   }
 
   function addLine(goal) {
-    const form = document.createElement("form");
-    form.className = "goal-add";
-    const field = document.createElement("input");
-    field.type = "text";
-    field.maxLength = 300;
-    field.placeholder = goal.kind === "goal" ? "Add a step" : "Add a line";
-    field.setAttribute("aria-label", `Add to ${goal.title}`);
-    form.append(field);
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const text = field.value.trim();
-      if (!text) return;
-      field.value = "";
-      change(() => send(`/${goal.id}/items`, "POST", { text }), "add that");
+    const label = goal.kind === "goal" ? "Add a step" : "Add a line";
+    return listAddLine({
+      label,
+      ariaLabel: `Add to ${goal.title}`,
+      key: String(goal.id),
+      onSubmit: (field) => {
+        const text = field.value.trim();
+        if (!text) return;
+        field.value = "";
+        change(() => send(`/${goal.id}/items`, "POST", { text }), "add that");
+      },
     });
-    return form;
   }
 
   function goalCard(goal) {
@@ -209,14 +208,10 @@
     const title = evidenceSpan("goal-title", goal.title, "h3");
     const { total, done, percent } = goal.progress;
     const facts = [total ? `${done} of ${total} done` : "No items yet", goal.target_date && `by ${targetWords(goal.target_date)}`, goal.term && `${goal.term === "someday" ? "someday" : `${goal.term} term`}`, goal.repeat && `repeats ${goal.repeat}`, goal.done_at && "finished"].filter(Boolean).join(", ");
-    head.append(icon, title, goalMenu(goal));
-    const bar = document.createElement("progress");
-    bar.className = "goal-bar";
-    bar.max = 100;
-    bar.value = percent;
-    bar.setAttribute("aria-label", `${goal.title}: ${facts}`);
+    head.classList.add("task-project-head");
+    head.append(icon, title, evidenceSpan("goal-facts muted", facts), listBar(100, percent, `${goal.title}: ${facts}`), goalMenu(goal));
     const list = document.createElement("ul");
-    list.className = "goal-items";
+    list.className = "goal-items task-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
     //: The notes this goal or a step points to (L-chat-279): each a link, never a private one (the server leaves those out).
     const notes = evidenceSpan("goal-notes muted", goal.notes?.length ? "Notes: " : "", "p");
@@ -226,20 +221,13 @@
       link.textContent = note.title || "Untitled";
       notes.append(...(at ? [", "] : []), link);
     });
-    li.append(head, evidenceSpan("goal-facts muted", facts), bar, ...(goal.notes?.length ? [notes] : []), list, addLine(goal), ...(goalsView.history.has(goal.id) ? [historyBlock(goalsView.history.get(goal.id))] : []));
+    li.append(head, ...(goal.notes?.length ? [notes] : []), list, addLine(goal), ...(goalsView.history.has(goal.id) ? [historyBlock(goalsView.history.get(goal.id))] : []));
     return li;
   }
 
   function emptyState(key) {
     const [glyph, heading, sentence] = EMPTY[key] || EMPTY[""];
-    const li = document.createElement("li");
-    li.className = "empty-state goals-empty";
-    const icon = evidenceSpan("empty-icon");
-    icon.setAttribute("aria-hidden", "true");
-    const mark = document.createElement("i");
-    mark.className = `ph ${glyph} ph-lead`;
-    icon.appendChild(mark);
-    li.append(icon, evidenceSpan("empty-title", heading, "p"), evidenceSpan("", sentence, "p"));
+    const li = listEmpty(glyph, heading, sentence);
     //: The action sits in the empty state itself (L-ui-modernisation-475), the `.empty-state` recipe's one action:
     //: the same two creators as the dock, so a first goal is one press from the blank page.
     const actions = [];
@@ -272,11 +260,12 @@
     if (seq !== goalsView.seq) return;
     //: The list is rebuilt, so the control the person was on (a tick box, an add line) is found again by its goal and item and refocused.
     const held = document.activeElement;
-    const spot = held && list.contains(held) ? { goal: held.closest("[data-goal]")?.dataset.goal, item: held.closest("[data-item]")?.dataset.item, add: !!held.closest(".goal-add") } : null;
+    const spot = held && list.contains(held) ? { goal: held.closest("[data-goal]")?.dataset.goal, item: held.closest("[data-item]")?.dataset.item, add: !!held.closest(".list-add-form") } : null;
     list.replaceChildren(...reply.goals.map(goalCard));
     if (spot) {
       const card = list.querySelector(`[data-goal="${spot.goal}"]`);
-      (spot.add ? card?.querySelector(".goal-add input") : card?.querySelector(`[data-item="${spot.item}"] input`))?.focus();
+      if (spot.add) listAddOpen(card?.querySelector(".list-add"));
+      else card?.querySelector(`[data-item="${spot.item}"] input`)?.focus();
     }
     if (!reply.goals.length) list.appendChild(emptyState(finished ? "done" : goalsView.kind));
     const counts = reply.counts || {};
@@ -292,7 +281,7 @@
     const title = await promptDialog("Name the list", "", { confirmLabel: "Add" });
     if (!title || !title.trim()) return;
     await change(() => send("", "POST", { title: title.trim(), kind }), `add that ${kind}`);
-    $("goals-list").querySelector(".goal-card .goal-add input")?.focus();
+    listAddOpen($("goals-list").querySelector(".goal-card .list-add"));
   }
 
   //: A goal's first steps are rows of one text field and a remove button; Enter on a filled step adds the next row, on an empty one it creates the goal.
@@ -345,7 +334,7 @@
         const items = [...$("goal-new-steps").querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean).map((text) => ({ text }));
         dialog.close();
         await change(() => send("", "POST", { title, kind: "goal", term: $("goal-new-term").value, target_date: $("goal-new-date").value, items }), "add that goal");
-        $("goals-list").querySelector(".goal-card .goal-add input")?.focus();
+        listAddOpen($("goals-list").querySelector(".goal-card .list-add"));
       });
     }
     form.reset();

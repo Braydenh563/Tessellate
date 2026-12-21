@@ -96,8 +96,8 @@ FILE_TYPES: tuple[FileType, ...] = (
     FileType("java", "Java", line_comment="//", indent="    ", icon="coffee"),
     FileType("js", "JavaScript", line_comment="//", block_comment=("/* ", " */"), icon="file-js"),
     FileType("kt", "Kotlin", line_comment="//", indent="    "),
-    #: L-documents-290: source files that used to import as plain prose. No highlighter is bundled for these (plain monospace),
-    #: but each is a code file: its lines, its comment key and its indent are right.
+    #: L-documents-290: source files that used to import as plain prose. Coloured since L-documents-2127 (Makefile, Environment file and Vue borrow a neighbour's mode), GraphQL alone is plain monospace;
+    #: each is a code file: its lines, its comment key and its indent are right.
     FileType("lua", "Lua", line_comment="--", indent="  "),
     FileType("makefile", "Makefile", line_comment="#", indent="\t", icon="package"),
     FileType("pl", "Perl", line_comment="#", indent="    "),
@@ -115,7 +115,7 @@ FILE_TYPES: tuple[FileType, ...] = (
     FileType("sql", "SQL", line_comment="--", block_comment=("/* ", " */"), indent="    ", icon="file-sql"),
     #: Brief 69 (D6): an SVG previews in the run panel; it edits as XML.
     FileType("svg", "SVG", line_comment="", block_comment=("<!-- ", " -->"), icon="file-svg"),
-    #: Indented Sass and Stylus: no braces, so Emmet's `sass` and `stylus` forms (no highlighter is bundled, so plain text).
+    #: Indented Sass and Stylus: no braces, so Emmet's `sass` and `stylus` forms (coloured by CodeMirror's sass and stylus modes since L-documents-2127).
     FileType("sass", "Sass", line_comment="//", indent="  "),
     FileType("styl", "Stylus", line_comment="//", indent="  "),
     FileType("swift", "Swift", line_comment="//", indent="    "),

@@ -62,6 +62,16 @@ def _plain(text: str) -> str:
     return " ".join(re.sub(r"[*_`]+", "", text).split()).rstrip(":").strip()
 
 
+#: A width, `300x200` or an alignment riding in the alt (`Gary|360|left`, image-layout.js): not part of its words.
+_ALT_OPTION = re.compile(r"\d{1,4}(?:x\d{1,4})?|left|centre|center|right", re.I)
+
+
+def _alt_name(alt: str) -> str:
+    """The alt as a caption: its name, then any caption words that follow the layout options."""
+    first, *rest = (part.strip() for part in alt.split("|"))
+    return " ".join([first, *(p for p in rest if p and not _ALT_OPTION.fullmatch(p))])
+
+
 def _caption(lines: list[str], at: int) -> str:
     """The words that name a block: the heading over it, or a line ending in a colon just above it."""
     for back in range(at - 1, max(-1, at - 4), -1):
@@ -108,7 +118,7 @@ def _checklist(lines: list[str], at: int) -> tuple[dict, int]:
 
 
 def _links(line: str) -> list[dict]:
-    out = [{"kind": "image", "title": _plain(alt)[:80], "src": src, "passage": ""} for alt, src in _IMAGE.findall(line)]
+    out = [{"kind": "image", "title": _plain(_alt_name(alt))[:80], "src": src, "passage": ""} for alt, src in _IMAGE.findall(line)]
     out += [{"kind": "file", "title": _plain(name)[:80], "src": src, "passage": _plain(name)[:80]} for name, src in _FILE.findall(line)]
     return out
 

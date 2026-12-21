@@ -345,6 +345,7 @@ class X11Host:
         self._size = (0, 0)
         self.visible = False
         self._drawn = False
+        self._late = False
         self._logged_ok = False
 
     # --- life ------------------------------------------------------------------------------
@@ -354,12 +355,17 @@ class X11Host:
             return self.alive
         self._thread = jobs.thread("tessellate-overlay-x11", self._run)
         if not self._ready.wait(timeout):
-            logger.warning("overlay: the window thread did not start within %.1f s", timeout)
+            self._late = True  # see host.py: not a failure, the owner adopts the window when it comes
+            logger.warning("overlay: the window thread did not start within %.1f s, still waiting for it", timeout)
             return False
         if self._error:
             logger.warning("overlay: the window could not be made (%s)", self._error)
             return False
         return True
+
+    @property
+    def starting(self) -> bool:
+        return bool(self._thread and self._thread.is_alive() and not self._ready.is_set() and not self._error and not self._stopping)
 
     @property
     def alive(self) -> bool:
@@ -431,6 +437,11 @@ class X11Host:
             self._error = f"{type(exc).__name__}: {exc}"
             self._ready.set()
             self._teardown()
+            if self._late and self.on_exit is not None and not self._stopping:
+                try:
+                    self.on_exit()
+                except Exception:  # noqa: BLE001
+                    logger.warning("overlay: the exit callback failed", exc_info=True)
             return
         self._ready.set()
         try:

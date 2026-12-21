@@ -145,6 +145,7 @@ class OverlayHost:
         self._cursor = 0  # the system cursor over the window while the pointer is on the size handle; 0: the arrow
         self._handlers = self._build_handlers()
         self._drawn = False
+        self._late = False  # `start` waited out its time while the thread was still setting up
         self._logged_ok = False
         self.pacer = pacing.Pacer()
         self._pace: PaceTimer | None = None
@@ -161,7 +162,11 @@ class OverlayHost:
             return self.alive
         self._thread = jobs.thread("tessellate-overlay", self._run)
         if not self._ready.wait(timeout):
-            logger.warning("overlay: the window thread did not start within %.1f s", timeout)
+            #: Not a failure: a cold start loads the frames for longer than the wait (owner report 2026-12-21: ready at
+            #: 10.7 s against a 10 s wait, so the window was closed and the card showed on the first minimise). The owner
+            #: asks `starting` and adopts the window when it comes; a real setup error later reaches `on_exit`.
+            self._late = True
+            logger.warning("overlay: the window thread did not start within %.1f s, still waiting for it", timeout)
             return False
         if self._error:
             logger.warning("overlay: the window could not be made (%s)", self._error)
@@ -171,6 +176,11 @@ class OverlayHost:
     @property
     def alive(self) -> bool:
         return bool(self._thread and self._thread.is_alive() and self.hwnd)
+
+    @property
+    def starting(self) -> bool:
+        """The window thread is still setting up, with no error and nobody having stopped it: it may yet come."""
+        return bool(self._thread and self._thread.is_alive() and not self._ready.is_set() and not self._error and not self._stopping)
 
     def stop(self, timeout: float = 1.0) -> bool:
         """WM_CLOSE to the window, then wait for its thread. True when it ended in time."""
@@ -239,8 +249,16 @@ class OverlayHost:
             self._error = f"{type(exc).__name__}: {exc}"
             self._ready.set()
             self._teardown()
+            if self._late and self.on_exit is not None and not self._stopping:
+                try:
+                    self.on_exit()  # `start` gave up waiting and the owner adopted the window: it learns it is not coming
+                except Exception:  # noqa: BLE001
+                    logger.warning("overlay: the exit callback failed", exc_info=True)
             return
         self._ready.set()
+        if not self._queue.empty():
+            #: Commands made while the window was still being set up (a show) were never announced: no window to post to.
+            self.w.user32.PostMessageW(self.hwnd, WM_QUEUE, 0, 0)
         if self._stopping:
             #: The owner gave up waiting (`start` timed out and `stop` ran) while this thread was still making
             #: the window and loading the frames, which a busy machine does slowly (INBOX 1692 k: ready one

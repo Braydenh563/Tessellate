@@ -291,6 +291,27 @@ def two(question: str, sides: list[list], today: date) -> Versus | None:
     return _versus(key, rows)
 
 
+#: A compare of prices: the notes speak of what a thing costs, per period or in all.
+_PRICED = lazy_compile(r"\b(?:costs?|price[sd]?|subscriptions?|fees?|a (?:month|year|week)|per (?:month|year|week)|monthly|yearly)\b", re.I)
+_COMPARE_ASK = lazy_compile(r"^\s*(?:compare|contrast)\b|\bvs\.?\s|\bversus\b|\bdifference between\b", re.I)
+
+
+def priced_compare(out, question: str, own: list[list], names: tuple[str, ...], views: list) -> bool:  # noqa: ANN001
+    """"Compare Netflix and Spotify" over two prices says which is cheaper (audit 1221 C-08): the compare
+    is asked with no comparative, so the cheaper one is read as the one asked for. False unless the
+    question is a plain compare, the notes speak of cost, and both sides hold a figure in one money."""
+    if _asked_word(question) or not _COMPARE_ASK.search(question or "") or len(names) != 2:
+        return False
+    if not any(_PRICED.search(str(v.note.get("content") or "")) for v in views):
+        return False
+    asked = f"{question} cheaper"
+    versus = two(asked, own, out.today)
+    if versus:
+        write(out, versus)
+        return True
+    return named_two(out, asked, names, list(out.views.values()))
+
+
 def named_two(out, question: str, names: tuple[str, ...], views: list) -> bool:  # noqa: ANN001
     """"Which is cheaper, Japan or Portugal" when one note holds a line for each ("Japan: £2,400 ...
     Portugal: £1,100 ..."): the figure in the line that names the side, said under the side's own

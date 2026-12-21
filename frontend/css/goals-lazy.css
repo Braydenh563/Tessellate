@@ -48,34 +48,6 @@
   list-style: none;
 }
 
-.goal-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.goal-item label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.goal-item input:checked + .goal-item-text {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
-.goal-item-text {
-  overflow-wrap: anywhere;
-}
-
-.goal-add input {
-  width: 100%;
-}
-
 .goal-history {
   display: grid;
   gap: var(--space-1);
@@ -116,23 +88,280 @@
 
 /* The Tasks view (L-general-992, tasks-view.js) is the same card, bar, item
    and add line; these four rules are what a tree of tasks adds. */
-.task-row {
-  display: grid;
-  gap: var(--space-1);
+.task-project-head {
+  gap: var(--space-2);
+}
+
+.task-project-head .goal-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.task-project-head .task-fold {
+  flex: none;
+  width: var(--target-min);
+  min-width: 0;
+  height: var(--target-min);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.task-project-head .goal-facts {
+  flex: 0 0 auto;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* The bar is sized to the line it sits in, not the card: a thin rule beside the count. */
+.task-bar {
+  flex: 0 0 auto;
+  width: 6rem;
+  max-width: 30%;
+}
+
+.task-project.is-folded .task-project-head {
+  opacity: 0.8;
+}
+
+.task-items,
+.task-children {
+  gap: 0;
 }
 
 .task-children {
   padding-left: var(--space-5);
 }
 
-.task-due {
+.task-row {
+  display: grid;
+}
+
+.task-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-touch);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--ui-fast) var(--ease-out);
+}
+
+.task-line:hover,
+.task-line:focus-within {
+  background: var(--accent-soft);
+}
+
+/* The check is drawn (the picker's recipe, `.note-picker-check`): the real box stays, visually hidden, so Space ticks it. */
+.task-check {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  cursor: pointer;
+}
+
+.task-check {
+  position: relative;
+}
+
+.task-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.task-check-box {
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  border: 1.5px solid var(--control-edge);
+  border-radius: var(--radius-sm);
+  color: transparent;
+  font-size: var(--text-xs);
+  transition:
+    background var(--ui-fast) var(--ease-out),
+    border-color var(--ui-fast) var(--ease-out);
+}
+
+.task-check input:checked + .task-check-box {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.task-check input:focus-visible + .task-check-box {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.task-line .task-title {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.task-line .task-title:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.task-row.is-done > .task-line .task-title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.task-meta {
   flex: 0 0 auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.task-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
   font-size: var(--text-sm);
   white-space: nowrap;
 }
 
-.task-project-open {
-  font: inherit;
-  text-align: left;
-  overflow-wrap: anywhere;
+.task-chip.is-late,
+.task-priority.is-high {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+/* The kebab shows under the pointer or the keyboard; on a touch screen, which has neither, it stays. */
+.task-actions {
+  flex: none;
+  opacity: 0;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+
+.task-line:hover .task-actions,
+.task-line:focus-within .task-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .task-actions {
+    opacity: 1;
+  }
+}
+
+/* The add line rests as one quiet button; it opens into a plus and a bare field, a hairline under it only while it has the focus. */
+.list-add-open {
+  justify-content: flex-start;
+  min-height: var(--control-h-touch);
+  margin: 0 var(--space-2);
+  padding: 0 var(--space-2);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+.list-add-open:hover,
+.list-add-open:focus-visible {
+  color: var(--accent);
+}
+
+.list-add-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  color: var(--muted);
+}
+
+.list-add-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--control-h-touch);
+  padding-block: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.list-add-form input:focus {
+  border-bottom-color: var(--accent);
+  outline: none;
+}
+
+.list-add-form:focus-within {
+  color: var(--accent);
+}
+
+.task-details {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.task-field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.task-details-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.task-sub-list {
+  padding-left: var(--space-3);
+}
+
+.goals-empty .accent {
+  margin-top: var(--space-3);
+}
+
+/* Narrow: the chips drop under the title, indented past the check, so the words keep the line. */
+@media (max-width: 599.98px) {
+  .task-line {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: var(--space-1);
+  }
+
+  .task-actions {
+    order: 2;
+  }
+
+  .task-meta {
+    order: 3;
+    flex-basis: 100%;
+    padding: 0 0 var(--space-1) calc(var(--target-min) + var(--space-3));
+  }
+
+  .task-bar {
+    display: none;
+  }
 }
