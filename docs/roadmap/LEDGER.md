@@ -8,16 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 8 | 0 | 0 | 7 | 8 |
+| graph | 0 | 9 | 0 | 0 | 7 | 9 |
 | chat | 0 | 72 | 0 | 2 | 53 | 72 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
-| ui-modernisation | 0 | 13 | 1 | 2 | 25 | 14 |
+| ui-modernisation | 0 | 14 | 1 | 2 | 25 | 15 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 182 | 5 | 11 | 229 | 187 |
+| all | 0 | 184 | 5 | 11 | 229 | 189 |
 
 ## Dispatch
 
@@ -59,6 +59,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-1505** `graph` open, M: L-graph-110 follow-up: first visit at 2,000 notes is dominated by single frames, not the settle (cap on settle draws did not help). From perf worker 2026-12-20. Evidence: A/B 1x first visit, 4 alternating runs each on a loaded 4-core box: baseline sums 377/554/495/264 ms max 92-143; with draws capped at 4 a second and no seating above alpha 0.3 sums 741/529/437/499 max 160-246 (worse, reverted). Tasks seen by profile: first gcDraw 281 ms, minimap init 221 ms (applyMinimapPosition), atomic gcLabelItems slice 159 ms (not sliceable, 16 ms budget ignored), gcDrawLight 50 to 115 ms each. Next: slice gcLabelItems, defer minimap init.
 - [ ] **L-graph-1506** `graph` open, M: L-graph-129 follow-up: search frame still 60 to 150 ms at 1x after the kept names. From perf worker 2026-12-20. Evidence: CDP profile of typing 'note 1' at 2,000 notes: gcSeatLabels inclusive 880 of 1084 ms (gcLabelItems 698, gcLabelText 367 self) before; 658 total after the kept names. Remaining: gcLabelItems 83, gcLabelRooms 40, scan 51, clashes 28 self. Wall-clock long tasks stayed 6 to 9 over 50 ms (max 130 to 210, noisy: load 4). Next: skip seating for a highlight-only change (names unchanged) and reuse the kept seating.
 - [ ] **L-graph-134** `graph` open, S: Automatic category colours repeat after 12 categories: win about 40 gzip bytes elsewhere, then add the second ring. From L-graph-133 follow-up. Evidence: frontend/js/notes-list-view.js CATEGORY_AUTO_COLOURS: a second ring of 6 shifted hexes (#5a71e8 #a88031 #15954b #e232c5 #1c80c7 #8a8a14, each over 3:1) costs 39 gz bytes; total cap 250450 has 5 spare
+- [ ] **L-graph-1806** `graph` open, M: Graph and category palette: distinct, pleasing hues in both themes. From owner 2026-12-21 screenshot. Evidence: graph at 41 notes: category colours still read as off (olive Hobbies, muddy Academics gold, three near-identical blues: Core concepts, Fitness, Social connections)
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned. Measured 2026-12-20 (Qwen2.5-1.5B Q4_K_M, CPU; tests/test_item_cards_evals.py, 8a4e10e): 0 cited notes, and not the model's fault: the question is misrouted to the records reader before any model runs (L-chat-1540). Left: rerun once L-chat-1540 is fixed.
@@ -184,6 +185,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1360** `ui-modernisation` open, M: The companion stays on a window-bar perch that a scroll has put over words. From L-ui-modernisation-645 sweep triage, worker w-ui642 2026-12-20. Evidence: scratchpad/ui-sweeps/perchwords.js: 1 bad of 8 on fresh data, 3 of 24 with 52 notes; dashboard, perch kind bar on footer#status-bar, 126 to 4,240 px over words; avatars-place.js nameMarkBuddyStillGood (about line 289) checks controls but never re-measures words after a scroll; a beat-only words check had no effect, the chooser has to re-run; worker w-uimod-1221 2026-12-21: a words check in nameMarkBuddyStillGood and a look-through of #status-bar in nameMarkBuddyWordsUnder (avatars-shape.js:484) each left perchwords at 9 bad of 38 settled, identical to base: the stand perch at 153,519 is bad at scroll 0 too (637 px over notes text), so wordsUnder and the sweep disagree about which words count
 - [ ] **L-ui-modernisation-1366** `ui-modernisation` open, M: A Settings pane switch is 118 to 143 ms median at 4x CPU: native restyle of the shown pane and pushState. From L-ui-modernisation-505, w-uimod4 2026-12-21. Evidence: setswitch sweep at 4x CPU, 21 panes: median 118 to 143 ms, style 1.6 to 2.0 s over 21 switches (native restyle of the shown pane), history.pushState 15 ms each (router.js routerOnVisit); 1x median 28 ms
 - [ ] **L-ui-modernisation-1367** `ui-modernisation` open, S: Library card redraws on menu close; notekeys chip steps stale. From L-ui-modernisation-513 sweep, worker w-uimod4-1221 2026-12-21. Evidence: surfaceconventions.js at 1440: the Library card's kebab opener is a new element after Escape closes its menu (redrawn true; Notes, Documents and Chat keep theirs); the focus lands on the redrawn card's opener with the same label, so the user sees no loss, but a screen reader re-announces and any state on the old node is dropped. Also notekeys.js step 'Tab to category chip' matches the old label ': change'; the chip now reads 'Category X: show notes, move or manage' and opens a menu, not the chooser sheet: the sweep needs its two steps rewritten
+- [ ] **L-ui-modernisation-1368** `ui-modernisation` open, S: Library loading indicator placement on All, Documents and other library pages. From owner 2026-12-21. Evidence: Library All page: loading bar with spinner sits near the top bar, not where the list renders
 
 ## timeline
 - [ ] **L-timeline-1720** `timeline` open, S: ICS import reads DTEND and LOCATION back (end_at makes an event, location), telling a real end from the 15 minute stand-in. From L-timeline-1526 import half. Evidence: src/tessellate/core/ics_import.py:159 _apply reads no DTEND or LOCATION; own exports write a 15 minute stand-in DTEND, so reading DTEND naively would turn every reminder into an event
