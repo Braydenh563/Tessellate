@@ -21,8 +21,9 @@ function runShortcut(id) {
     //: Handed to editor.js, which owns the menu and knows which surfaces have
     //: one. It answers false when nothing editable has focus, and then this
     //: does nothing rather than inserting a slash into whatever is there.
+    //: With nothing being written the same chord is the command bar (`openCommandBar`, palette.js).
     editorMenu: () => {
-      editorOpenMenuByShortcut();
+      if (!editorOpenMenuByShortcut()) openCommandBar();
     },
     palette: () => openPalette({ toggle: true }),
     findAnything: () => {

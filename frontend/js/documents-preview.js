@@ -221,7 +221,7 @@
     }, 120);
   }
   function renderDocPreview() {
-    const preview = $("doc-preview");
+    const preview = $("doc-preview"); preview.classList.remove("doc-body-cols-2", "doc-body-cols-3"); // L-documents-1104: a diagram keeps no old columns
     if (preview.classList.contains("hidden")) return;
     //: 1546 D5: a diagram's preview is the block pane with its picture beside the blocks (diagram-
     //: builder.js); it keeps its own DOM between changes, so the preview is not emptied first.

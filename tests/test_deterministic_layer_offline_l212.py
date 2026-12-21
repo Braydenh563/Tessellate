@@ -12,7 +12,7 @@ import ast
 from pathlib import Path
 
 AI = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai"
-NETWORK = {"httpx", "requests", "urllib3", "aiohttp", "socket", "http", "websockets", "websocket", "ftplib", "smtplib", "urllib.request"}
+NETWORK = {"httpx", "httpx2", "requests", "urllib3", "aiohttp", "socket", "http", "websockets", "websocket", "ftplib", "smtplib", "urllib.request"}
 PREFIXES = (
     "composer", "recognise", "reading", "acts", "act_registry", "realise", "validate", "utilities", "filters", "find_it",
     "source_check", "when", "commands", "quantity", "guide_", "help_chat", "insights", "factgraph",

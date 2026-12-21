@@ -60,7 +60,8 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     WorkspaceMixin,
     _SEALED_COLUMNS,
     _SPACE_SEALED,
-    note_private,
+    logged_thread, note_private,
+    seal_mark,
     plain_reason,
     stamp,
     utcnow,
@@ -338,14 +339,8 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
     if isinstance(obj, (DocumentRevision, DocumentAiEdit, DocumentAskTurn)):
         owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
         return bool(owner is not None and owner.is_private)
-    return note_private(session, getattr(obj, "board_id", None) or getattr(obj, "entry_id", None), boards)  # a board item, or a note's revision (L-general-779)
-
-
-def _already_sealed(value: str) -> bool:
-    """A value written back already sealed (a replay of a logged state)."""
-    from tessellate.core import crypto
-
-    return crypto.is_encrypted(value)
+    owners = {getattr(obj, "board_id", None), getattr(obj, "entry_id", None)} - {None}  # a board item, a note's revision (L-general-779), a card's thread (L-whiteboard-204)
+    return any(note_private(session, owner, boards) for owner in owners)
 
 
 def seal_row(obj: object, *, every_column: bool = False) -> None:
@@ -355,11 +350,12 @@ def seal_row(obj: object, *, every_column: bool = False) -> None:
     state = sa_inspect(obj)
     for name in _SEALED_COLUMNS.get(type(obj), ()):
         value = state.dict.get(name) if not every_column else getattr(obj, name)
-        if not isinstance(value, str) or isinstance(value, SealMe) or _already_sealed(value):
+        marked = seal_mark(value)
+        if marked is None:
             continue
         if not every_column and not state.attrs[name].history.has_changes() and state.has_identity:
             continue
-        setattr(obj, name, SealMe(value))
+        setattr(obj, name, marked)
         if every_column:
             flag_modified(obj, name)
 
@@ -369,8 +365,8 @@ def unseal_row(obj: object) -> None:
     ordinary): what is loaded is the plain text, so rewrite it as it is."""
     for name in _SEALED_COLUMNS.get(type(obj), ()):
         value = getattr(obj, name)
-        if isinstance(value, str):
-            setattr(obj, name, str(value))
+        if isinstance(value, (str, list)):
+            setattr(obj, name, list(value) if isinstance(value, list) else str(value))
             flag_modified(obj, name)
 
 
@@ -1822,7 +1818,7 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     DocumentLink,
     DocumentRevision,
     DurableJob,
-    JobRun,
+    ActivityRun, JobRun,
     JobRunLog,
     MediaUpload,
     PageRead,
@@ -1834,7 +1830,7 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
 )
 
 # The model names the rest of the code imports from here (the models facade); plain_reason comes from database_base.
-__all__ = ["AuditLog", "BinnedReading", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
+__all__ = ["ActivityRun", "AuditLog", "BinnedReading", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
            "PageRead", "UserPreference", "WhiteboardNode", "plain_reason",
            # Imported by other modules (some inside functions), so listed here as exports.
            "ENTITY_KINDS", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS"]  # fmt: skip
@@ -1846,6 +1842,7 @@ _SEALED_COLUMNS.update(
         DocumentRevision: ("title", "content"),
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
         Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
+        WhiteboardNode: ("comments",),  # L-whiteboard-204
         Conversation: ("title", "messages"),
         AskTurn: ("question", "answer"),
         Reminder: ("text", "description", "location", "people"),

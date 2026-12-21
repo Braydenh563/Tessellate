@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import zlib
 from datetime import datetime, timezone
@@ -174,6 +175,24 @@ class SealOrHide(SealMe):
     placeholder, not a failed turn."""
 
 
+class SealedList(list):
+    """A list `SealedJSON` encrypts on the way in: `SealMe` for a card's
+    comment thread, which is a list, not text (L-whiteboard-204)."""
+
+
+def seal_mark(value: object) -> SealMe | SealedList | None:
+    """`value` marked for its sealed column to encrypt at the flush, or None when
+    there is nothing to seal: not text or a list, already marked, or already
+    sealed (a replay of a logged state). A list is a card's thread (L-whiteboard-204)."""
+    from tessellate.core import crypto
+
+    if isinstance(value, list):
+        return None if isinstance(value, SealedList) else SealedList(value)
+    if not isinstance(value, str) or isinstance(value, SealMe) or crypto.is_encrypted(value):
+        return None
+    return SealMe(value)
+
+
 class SealedWriteRefused(RuntimeError):
     """A sealed row was written while no key is loaded: refused rather than
     stored in the clear."""
@@ -220,6 +239,29 @@ class SealedText(TypeDecorator):
             return crypto.decrypt(key, value)
         except crypto.DecryptionError:
             return self.locked
+
+
+class SealedJSON(SealedText):
+    """A card's comment thread (L-whiteboard-204, L-general-1105: sealed in
+    place, never blanked): a JSON list as text, sealed as `SealedText` seals
+    text, so the key rotation re-keys it with the rest. A sealed string written
+    back as it lies (a replayed log state) is stored as it is. While the vault
+    is locked a sealed thread reads as none."""
+
+    def process_bind_param(self, value, dialect):
+        if value is None or isinstance(value, str):
+            return super().process_bind_param(value, dialect) if value is not None else None
+        text_value = json.dumps(list(value))
+        return super().process_bind_param(SealMe(text_value) if isinstance(value, SealedList) else text_value, dialect)
+
+    def process_result_value(self, value, dialect):
+        opened = super().process_result_value(value, dialect)
+        if not opened:
+            return None
+        try:
+            return json.loads(opened)
+        except ValueError:
+            return None
 
 
 class SealedTitle(SealedText):
@@ -286,3 +328,21 @@ def note_private(session, entry_id: int | None, seen: dict | None = None) -> boo
     if seen is not None:
         seen[entry_id] = private
     return private
+
+
+def logged_thread(node) -> list | str | None:  # noqa: ANN001  (a WhiteboardNode)
+    """A card's thread for the board's log (`events.node_state`): one sealed
+    string while its note or its board is private (L-whiteboard-204), as
+    `events._item_data` seals a board item's data; a replay writes it back as
+    it lies, which `SealedJSON` reads."""
+    from sqlalchemy.orm import object_session
+
+    from tessellate.core import crypto, vault
+
+    thread, session = node.comments, object_session(node)
+    if not isinstance(thread, list) or not thread or session is None:
+        return thread
+    if not any(note_private(session, owner) for owner in (node.board_id, node.entry_id) if owner is not None):
+        return thread
+    key = vault.key()
+    return crypto.encrypt(key, json.dumps(thread)) if key is not None else None

@@ -75,8 +75,8 @@ def test_the_align_menu_offers_what_the_document_editor_offered():
 
 
 def test_the_live_editor_hands_the_shared_control_its_own_write():
-    live = DOCUMENTS[DOCUMENTS.index("function docImageLive(") :][:1800]  # indented two spaces in the closure (doc23-1102)
-    assert "imageWireEdit(frame, options, { write, widest })" in live
+    live = DOCUMENTS[DOCUMENTS.index("function docImageLive(") :][:2600]  # indented two spaces in the closure (doc23-1102); remove added by L-documents-253
+    assert "imageWireEdit(frame, options, { write, widest, remove })" in live
     # the grip or the align button that had the keys keeps them (WCAG 2.4.3)
     assert "held.kind" in live and "controls.align" in live
     assert "imageAltWith(" in live

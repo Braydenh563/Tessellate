@@ -302,22 +302,20 @@ function tabPlaceholder(page, on) {
       Object.assign(ph.style, { display: "grid", gridTemplateRows: spec.rows, gap: "var(--space-4)" });
       ph.appendChild(tabSkeletonDock());
       spec.build((style, bars) => ph.appendChild(tabSkeletonPiece(style, bars)));
-      const status = document.createElement("p");
-      status.className = "muted tab-ph-status";
-      status.setAttribute("role", "status");
-      //: In the middle of the dock, the one place on every surface the outline
-      //: leaves empty, so it never sits over a tile or the canvas.
-      Object.assign(status.style, { position: "absolute", insetInline: "0", top: "0", height: "calc(var(--target-min) + var(--space-4))", margin: "0", pointerEvents: "none", display: "flex", justifyContent: "center", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--text-sm)", opacity: "0", transition: "opacity var(--motion-base) var(--ease-out)" });
-      setLabel(status, `ph:spin Opening ${spec.name}…`);
+      //: The loading family's line (`loadingLine`, DESIGN.md "Loading, one family"), on a pill so the words
+      //: read over the outline, and its fade held to TAB_SKELETON_NAME_MS: the outline first, then the name.
+      const status = loadingLine(`Opening ${spec.name}…`);
+      status.classList.add("tab-ph-status");
+      //: Centred in the last row, the list's own area (L-ui-modernisation-1368): it sat in the dock row, a
+      //: bar under the top bar (`inset-inline` on a grid child shrank it to 545px at the left, 1440).
+      Object.assign(status.style, { position: "absolute", inset: "0", gridColumn: "1 / -1", gridRow: "-2 / -1", justifySelf: "center", alignSelf: "center", minBlockSize: "0", padding: "var(--space-3) var(--space-5)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-pill)", pointerEvents: "none", animationDelay: `${TAB_SKELETON_NAME_MS}ms` });
       ph.appendChild(status);
-      ph.dataset.late = String(setTimeout(() => (status.style.opacity = "1"), TAB_SKELETON_NAME_MS));
     }
     page.prepend(ph);
     page.classList.add("tab-loading");
     return;
   }
   if (!ph) return;
-  clearTimeout(Number(ph.dataset.late));
   page.classList.replace("tab-loading", "tab-revealing");
   ph.classList.add("tab-placeholder-leaving");
   setTimeout(() => {
@@ -570,32 +568,31 @@ function showNotesSection(name, { focus = false } = {}) {
 //: additions (L-documents-260): `<p align="center">text</p>` is drawn as a paragraph with that `align` (only the four values, the
 //: attribute is never copied from the text), and a link on its own line to an uploaded mp4 or webm is a `<video controls>` player.
 //: On the function, not in the shared scope (its name count is capped).
-renderMarkdown.paragraph = function (container, para) {
-  //: A link on a line of its own is a card (CHAT_PLAN.md decision 12): a thing being handed to you deserves a title, its host and a
-  //: hit area; a link inside a sentence stays inline, because a card in the middle of one breaks it.
-  const lone = para.length === 1 ? LONE_LINK.exec(para[0]) : null;
-  if (lone) {
-    const url = lone[2] || lone[3];
-    if (isRenderableUrl(url)) {
-      container.appendChild(linkCard(url, lone[1] || ""));
+renderMarkdown.paragraph = function (box, para) {
+  //: A link on a line of its own is a card (CHAT_PLAN.md decision 12); inside a sentence it stays inline.
+  const ln = para.length === 1 ? LONE_LINK.exec(para[0]) : null;
+  if (ln) {
+    const u = ln[2] || ln[3];
+    if (isRenderableUrl(u)) {
+      box.appendChild(linkCard(u, ln[1] || ""));
       return;
     }
   }
-  const clip = para.length === 1 ? /^\s*\[([^\]]{0,300})\]\((\/media\/[^\s)]{1,300})\)\s*$/.exec(para[0]) : null;
-  if (clip && window.imageLayout?.isVideo(clip[2])) {
-    container.appendChild(imageLayout.video(clip[2], clip[1]));
+  const vid = para.length === 1 ? /^\s*\[([^\]]{0,300})\]\((\/media\/[^\s)]{1,300})\)\s*$/.exec(para[0]) : null;
+  if (vid && window.imageLayout?.isVideo(vid[2])) {
+    box.appendChild(imageLayout.video(vid[2], vid[1]));
     return;
   }
-  const wrapped = /^\s*<p align="(left|center|right|justify)">([\s\S]*)<\/p>\s*$/.exec(para.join("\n"));
+  const al = /^\s*<p align="(left|center|right|justify)">([\s\S]*)<\/p>\s*$/.exec(para.join("\n"));
   const p = document.createElement("p");
-  if (wrapped) {
-    p.setAttribute("align", wrapped[1]);
-    para = wrapped[2].trim().split("\n");
+  if (al) {
+    p.setAttribute("align", al[1]);
+    para = al[2].trim().split("\n");
   }
-  //: `<br>` is the one tag models write inside prose that means something (INBOX 172): a line break within the paragraph.
-  para.join(" ").split(/<br\s*\/?>/i).forEach((piece, index) => {
-    if (index) p.appendChild(document.createElement("br"));
-    appendInline(p, piece);
+  //: `<br>` (INBOX 172) and two spaces at a line's end (the signature block) break a line inside the paragraph.
+  para.join(" ").replace(/ {2} /g, "<br>").split(/<br\s*\/?>/i).forEach((t, n) => {
+    if (n) p.appendChild(document.createElement("br"));
+    appendInline(p, t);
   });
-  container.appendChild(p);
+  box.appendChild(p);
 };

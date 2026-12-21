@@ -185,7 +185,7 @@ MODEL_UNBACKED_NOTE = "The model's answer said things your notes do not, so this
 #: "why is the chat so slow" is a how-to too: the Guide answers it (Performance mode).
 #: "Can I use ChatGPT with this" is a how-to as much as "how do I" (audit
 #: 1028 E32): the Models help answers it, not the "what I do" line.
-_HOW_TO = re.compile(r"^\s*(?:how (?:do|can|would|should) i|how to|where (?:is|are|do i find|can i find)|why (?:is|does)|(?:can|could|does|will) (?:i|it|this|you) (?:use|connect|work with|run|support))\b", re.I)
+_HOW_TO = re.compile(r"^\s*(?:how (?:do|can|would|should) i|how to|do i (?:need|have to (?:have|use|install)) (?:a |an |the )?(?:model|ai|llm)|where (?:is|are|do i find|can i find)|why (?:is|does)|(?:can|could|does|will) (?:i|it|this|you) (?:use|connect|work with|run|support))\b", re.I)
 
 
 #: A counted answer's facts drawn as a bar of counts (decision 59, step 2):

@@ -256,6 +256,8 @@ window.addEventListener(
 
 function wbEndPanShield() {
   wbInstances.container()?.classList.remove("wb-hand-pan");
+  //: The companion's board mark ends with the gesture, not a timer from its last frame (avatars-travel.js, L-mindmap-35).
+  if (charactersLoaded) window.nameMarkBuddyBoardMoves?.(true);
   //: The bar was placed from held measurements all through the pan; place it
   //: once with real ones when the pan has been idle, so its clearance from the
   //: handle is exact again. **Not at every gesture end:** a wheel gesture ends

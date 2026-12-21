@@ -42,8 +42,19 @@ def test_a_slow_surface_names_itself_with_the_ring_by_400ms():
     late = int(re.search(r"const TAB_SKELETON_NAME_MS = (\d+);", nav).group(1))
     assert late <= 400
     body = _block(nav, "function tabPlaceholder(page, on) {")
-    assert 'setLabel(status, `ph:spin Opening ${spec.name}…`)' in body
-    assert 'setAttribute("role", "status")' in body
+    # The ring, the words and role=status come from the loading family's `loadingLine` (2026-12-21); its fade
+    # is held to TAB_SKELETON_NAME_MS so the outline shows first.
+    assert "loadingLine(`Opening ${spec.name}…`)" in body
+    assert "animationDelay: `${TAB_SKELETON_NAME_MS}ms`" in body
+
+
+def test_the_opening_status_is_centred_in_the_lists_area_not_the_dock_row():
+    # L-ui-modernisation-1368: "Opening the library..." sat in the dock row under the top bar
+    # (top 52, left 8, 545px wide at 1440). It is the last grid row, centred both ways.
+    body = _block(frontend_text("navigation.js"), "function tabPlaceholder(page, on) {")
+    assert 'gridRow: "-2 / -1"' in body and 'gridColumn: "1 / -1"' in body
+    assert 'justifySelf: "center"' in body and 'alignSelf: "center"' in body
+    assert 'top: "0"' not in body and "insetInline" not in body
 
 
 def test_the_placeholder_is_stretched_over_the_page_not_centred():

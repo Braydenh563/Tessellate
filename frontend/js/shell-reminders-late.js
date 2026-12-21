@@ -24,7 +24,7 @@ async function addReminder(text, dueValue, entryId = null, opts = {}) {
       entry_id: entryId,
       document_id: opts.documentId ?? null,
       priority: opts.priority || "normal",
-      recurring: opts.recurring || "none", ...opts.event,
+      recurring: opts.recurring || "none", ...opts.detail, ...opts.event,
     }),
   });
   // Asked here, when a reminder actually lands, and not on first load, a

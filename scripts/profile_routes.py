@@ -49,7 +49,7 @@ async def _starlette_inline(func, *args, **kwargs):  # noqa: ANN001, ANN202
 async def main(data_dir: str, runs: int) -> None:
     os.environ["TESSELLATE_DATA_DIR"] = data_dir
     import anyio.to_thread
-    import httpx
+    import httpx2 as httpx
     import starlette.concurrency
 
     anyio.to_thread.run_sync = _anyio_inline

@@ -305,14 +305,6 @@ function syncChatModeLine() {
   line.textContent = chatModeLine(own);
 }
 
-async function fillChatWelcome(line) {
-  const said = await apiJson("/chat/welcome").catch(() => null);
-  const text = said ? [said.line, said.fact].filter(Boolean).join(" ") : "";
-  if (!line.isConnected) return;
-  if (text) line.textContent = text;
-  else line.remove();
-}
-
 // The welcome shown in an empty chat so the page isn't a blank box.
 function renderChatEmptyState() {
   const box = $("chat-messages");
@@ -372,7 +364,11 @@ function renderChatEmptyState() {
   fact.dataset.welcomeFact = "";
   fact.textContent = "\u00a0";
   empty.append(emblem, title, blurb, fact);
-  fillChatWelcome(fact);
+  apiJson("/chat/welcome").catch(() => null).then((said) => {
+    const text = said ? [said.line, said.fact].filter(Boolean).join(" ") : "";
+    if (text) fact.textContent = text;
+    else fact.remove();
+  });
   //: One line about the other assistant (INBOX 224). The empty chat is where
   //: somebody asks the app a question it cannot answer from notes, "how do I
   //: turn this off", and Atlas is the one that can.

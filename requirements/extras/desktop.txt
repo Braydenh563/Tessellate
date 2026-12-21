@@ -197,8 +197,8 @@ pillow==13.0.0 \
     --hash=sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b \
     --hash=sha256:ffea6b2986a797c84b6d1d27d4f43e0b83c73fc16281a930891cd237cf0d08fe
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
-    #   -r /tmp/tmpm7pnigfx/desktop.in
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -r /tmp/tmprsv_t1no/desktop.in
     #   pystray
 proxy-tools==0.1.0 \
     --hash=sha256:ccb3751f529c047e2d8a58440d86b205303cf0fe8146f784d1cbcd94f0a28010
@@ -282,8 +282,8 @@ pyobjc-framework-webkit==13.1 ; sys_platform == 'darwin' \
 pystray==0.19.5 \
     --hash=sha256:a0c2229d02cf87207297c22d86ffc57c86c227517b038c0d3c59df79295ac617
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
-    #   -r /tmp/tmpm7pnigfx/desktop.in
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -r /tmp/tmprsv_t1no/desktop.in
 python-xlib==0.33 ; sys_platform == 'linux' \
     --hash=sha256:55af7906a2c75ce6cb280a584776080602444f75815a7aff4d287bb2d7018b32 \
     --hash=sha256:c3534038d42e0df2f1392a1b30a15a4ff5fdc2b86cfa94f072bf11b10a164398
@@ -296,8 +296,8 @@ pywebview==6.2.1 \
     --hash=sha256:71b7136752e40824655304d938efb62014218d1a90bd8e87e1cbdb1ce9c466af \
     --hash=sha256:9d07275f53894ab4d5e2e0e996227193e7187dec276d9b624dccbce029216b46
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
-    #   -r /tmp/tmpm7pnigfx/desktop.in
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -r /tmp/tmprsv_t1no/desktop.in
 qtpy==2.4.3 ; sys_platform == 'openbsd6' \
     --hash=sha256:72095afe13673e017946cc258b8d5da43314197b741ed2890e563cf384b51aa1 \
     --hash=sha256:db744f7832e6d3da90568ba6ccbca3ee2b3b4a890c3d6fbbc63142f6e4cdf5bb

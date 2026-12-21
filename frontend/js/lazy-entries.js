@@ -178,7 +178,7 @@ Object.assign(LAZY_MODULES, {
   //: The dashboard's Loose ends, While you were away and day digest widgets.
   dashLazy: ["/css/dash-orphans-lazy.css", "/css/dash-night-lazy.css", "/js/navigation-late.js", "/js/dash-orphans.js", "/js/dash-night.js", "/js/dash-day.js"],
   //: What the app draws into a reply beside its words (reply-kit.js's header).
-  replyKit: ["/css/key-grid-lazy.css", "/css/reply-kit-lazy.css", "/js/status-bar-late.js", "/js/capture-ask-late.js", "/js/chat-attach-late.js", "/js/citation-peek.js", "/js/documents-math.js", "/js/reply-kit.js", "/css/reply-items-lazy.css", "/js/reply-items.js", "/js/reply-calc-tex.js", "/js/reply-calc-panes.js", "/js/reply-layout.js"],
+  replyKit: ["/css/key-grid-lazy.css", "/css/reply-kit-lazy.css", "/js/status-bar-late.js", "/js/capture-ask-late.js", "/js/chat-attach-late.js", "/js/citation-peek.js", "/js/documents-math.js", "/js/reply-kit.js", "/css/reply-items-lazy.css", "/js/reply-items.js", "/js/reply-ranking.js", "/js/reply-calc-tex.js", "/js/reply-calc-panes.js", "/js/reply-layout.js"],
   //: The Settings section jump list, shown below 820 px only (phone-settings-jump.js; L-general-516: loaded at every boot before).
   phoneSettingsJump: ["/js/phone-settings-jump.js"],
   //: The phone bar's More sheet (phone-more.js's header; INBOX 1314).
@@ -230,7 +230,7 @@ Object.assign(LAZY_MODULES, {
   appReset: ["/js/app-reset.js"],
   //: Every ```mermaid fence, in documents, chat and Ask (mermaid-draw.js). The 5 MB
   //: library is not here: it loads inside the hidden frame mermaid-draw.js creates.
-  mermaid: ["/css/mermaid-lazy.css", "/js/mermaid-said.js", "/js/mermaid-draw.js", "/js/mermaid-lazy-draw.js"],
+  mermaid: ["/css/mermaid-lazy.css", "/js/mermaid-said.js", "/js/mermaid-draw.js", "/js/mermaid-lazy-draw.js", "/js/mermaid-figure-menu.js"],
   //: Colour for a fenced code block that names a language (code-colour.js; the vendored CodeMirror parsers).
   codeColour: ["/css/code-colour-lazy.css", "/js/code-colour.js"],
   //: Settings, Packages, with the package steps it shares with Settings, Tasks
@@ -295,7 +295,7 @@ installStandIns({
   captureSave: ["saveEntry", "saveEntryAsDraft", "watchFiling"],
   //: Callers ignore the value or await it; the ones read at once (`withTitle`, `announce`, `liveMarkdownRenderer`) stay in capture-ask.js.
   captureAskMore: ["loadCaptureDocuments", "createDocumentNamed", "renderCaptureDocuments", "renderCaptureDocumentAdder", "noteTemplateForUse", "openDocumentFromNote", "focusCaptureBox", "resetCaptureForm", "clearCaptureTagSuggestions", "renderCaptureTagSuggestions", "scheduleCaptureTagSuggestions", "scrollEditingEntryIntoView", "flashEntry", "openNoteAtPassage", "flashReminder", "flashCategory", "evidenceSwitchReset", "clearAskAnswerFoot", "stopAnswer", "newChat", "retryAnswer", "copyAnswer", "loadSuggestions", "loadAskHistoryBadge"],
-  palette: ["toggleAgentPalette", "agentStageFiles", "cmdPaletteAsk"],
+  palette: ["toggleAgentPalette", "openCommandBar", "agentStageFiles", "cmdPaletteAsk"],
   timeline: ["openTimelineTab", "renderTimeline", "paintTimeline", "syncTimelineViewSeg", "syncTimelineSelectUi", "timelineCalendarCall", "timelineJumpToDay", "openDayPage", "startTodaysNote", "startDayNote"],
   //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
   skills: ["loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],
@@ -337,7 +337,7 @@ installStandIns({
   screenContext: ["screenContext"],
   mathEditor: ["openMathEditor"],
   mathField: ["openMathInPlace"],
-  gestureKit: ["openChatModelPanel", "editChatAnswer", "explainNote", "commitExtractPreview", "toggleDictation", "showAskAsOf", "openKebabSheet", "clearNotifications"],
+  gestureKit: ["openChatModelPanel", "editChatAnswer", "explainNote", "commitExtractPreview", "toggleDictation", "recordThought", "pasteHighlight", "showAskAsOf", "openKebabSheet", "clearNotifications"],
   notesLazy: ["toggleRowExpanded", "fullEntry", "nudgeUntaggedNotes", "nudgeReviewQueue", "refreshNoteSearchWhy", "loadSemanticEntries", "noMatchHint", "liveQueryBar"],
   quickAdd: ["reminderComposeAdd"],
   featureRows: ["renderQuickLinks"],

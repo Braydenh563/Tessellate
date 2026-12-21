@@ -176,5 +176,5 @@ def test_the_vendored_module_can_not_reach_the_network() -> None:
     tree = ast.parse((ROOT / "src" / "tessellate" / "vendor" / "vaderSentiment.py").read_text(encoding="utf-8"))
     modules = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     modules |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
-    assert not modules & {"requests", "urllib", "http", "socket", "httpx", "aiohttp", "ftplib", "smtplib"}
+    assert not modules & {"requests", "urllib", "http", "socket", "httpx", "httpx2", "aiohttp", "ftplib", "smtplib"}
     assert (ROOT / "src" / "tessellate" / "vendor" / "vaderSentiment.LICENSE.txt").read_text(encoding="utf-8").startswith("The MIT License")

@@ -195,7 +195,6 @@
 
 .agent-run-row .task-progress {
   flex: 1 1 auto;
-  height: var(--space-1);
   margin: 0;
 }
 

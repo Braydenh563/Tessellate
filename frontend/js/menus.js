@@ -229,9 +229,17 @@
 
   //: The window's usable foot for a menu: the status bar's top when it is on screen, else the window's edge (the
   //: owner, 2026-10-06; a blind tester, 2026-12-13: the Documents new-type menu ran 29px under the bar at 900 high).
+  //: And on a phone, the top of whichever bottom bar is drawn: the tab dock, the documents thumb bar, or the
+  //: keyboard (L-documents-1349: the document ⋯ list ran to y 836 under the tab dock at 786, 390x844).
   function menuFoot() {
-    const bar = document.getElementById("status-bar")?.getBoundingClientRect();
-    return bar && bar.height && bar.top < window.innerHeight ? bar.top : window.innerHeight;
+    //: The keyboard as `initKeyboardInset` wrote it (its one reader of the visual viewport, DESIGN.md thumb bar).
+    const keys = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--keyboard-inset")) || 0;
+    let foot = window.innerHeight - Math.max(0, keys);
+    for (const el of document.querySelectorAll("#status-bar, #phone-tab-dock, .thumb-bar")) {
+      const bar = el.getBoundingClientRect();
+      if (bar.height && bar.top > 0 && bar.top < foot && el.checkVisibility()) foot = bar.top;
+    }
+    return foot;
   }
 
   //: **One vertical rule for every menu that hangs from its opener** (INBOX 712:

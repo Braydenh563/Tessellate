@@ -32,7 +32,7 @@ SRC = ROOT / "src" / "tessellate"
 #: The libraries that open connections. `socket.create_connection` is listed
 #: as the call, since `socket` itself is everywhere.
 NETWORK_MODULES = frozenset({
-    "requests", "httpx", "urllib.request", "http.client", "aiohttp",
+    "requests", "httpx", "httpx2", "urllib.request", "http.client", "aiohttp",
     "huggingface_hub", "ftplib", "smtplib", "fsspec", "urllib3", "websockets",
 })
 

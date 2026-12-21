@@ -551,6 +551,13 @@
     };
     return kebabMenu(MEMORY_TIERS.map(([tier, label, title]) => ({ label, title, current: pref.tier === tier, run: move(tier, label.replace(/^ph:\S+ /, "")) })), "Where this memory is kept");
   }
+  //: Where a line came from, on every row (L-chat-847): the date stays in the tooltip.
+  function memoryOrigin(pref) {
+    const origin = document.createElement("span");
+    origin.className = "memory-proposed-tag";
+    origin.textContent = pref.provenance || "";
+    return origin;
+  }
   function memoryBudgetLine(data) {
     const live = data.preferences.filter((p) => p.active && !p.proposed);
     const count = (tier) => live.filter((p) => p.tier === tier).length;
@@ -687,7 +694,7 @@
           renderMemorySettings();
         });
 
-        row.append(text, memoryTierMenu(pref, renderMemorySettings), toggle, remove);
+        row.append(text, memoryOrigin(pref), memoryTierMenu(pref, renderMemorySettings), toggle, remove);
         return row;
       })
     );

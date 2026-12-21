@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_vary, realise
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise
 from tessellate.ai import (
     validate,
 )
@@ -414,7 +414,15 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
     chat = str((history[0].get("question") if history else None) or req.question)
     recent, _seed = _reply_seed(req)
     turn = len(history) + int(req.body.attempt or 0)
-    return persona_answer.dressed(text, voice, chat, lead=lead, turn=turn, said=recent, hour=user_now(deps.get_config()).hour)
+    now = user_now(deps.get_config())
+    out = persona_answer.dressed(text, voice, chat, lead=lead, turn=turn, said=recent, hour=now.hour)
+    #: Coach's one next step and Analyst's list of figures (L-chat-952), under the notes' own answer.
+    extra = None
+    if "coach" in voice.names:
+        extra = persona_jobs.next_step(req.session, text, _cited_titles(req.session, result), now)
+    elif "analyst" in voice.names and not persona_answer.is_structured(text):
+        extra = persona_jobs.figures(text)
+    return f"{out}\n\n{extra}" if extra else out
 
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001

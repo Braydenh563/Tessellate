@@ -237,18 +237,12 @@
     const count = document.createElement("span");
     count.className = "first-steps-count muted";
     count.textContent = `${done} of 3 done`;
-    const bar = document.createElement("span");
+    //: The one progress bar (DESIGN.md, "How far it has got"); a native bar is a progressbar to a screen reader.
+    const bar = document.createElement("progress");
     bar.className = "first-steps-progress";
-    bar.setAttribute("role", "progressbar");
     bar.setAttribute("aria-label", "First steps done");
-    bar.setAttribute("aria-valuemin", "0");
-    bar.setAttribute("aria-valuemax", "3");
-    bar.setAttribute("aria-valuenow", String(done));
-    const fill = document.createElement("span");
-    fill.className = "first-steps-fill";
-    //: CSSOM, not a style attribute (the CSP); a transform, not a width.
-    fill.style.transform = `scaleX(${done / 3})`;
-    bar.appendChild(fill);
+    bar.max = 3;
+    bar.value = done;
     const fold = smallButton("ph:caret-down", open ? "Fold the first steps" : "Show the first steps", () => {
       prefs.set("firstStepsCollapsed", open ? "1" : "0");
       renderFirstSteps(host);

@@ -234,7 +234,25 @@
       return true;
     };
     const widest = () => Math.max(IMAGE_MIN, Math.floor(view.contentDOM.getBoundingClientRect().width - 48));
-    const controls = imageWireEdit(frame, options, { write, widest });
+    //: Remove picture (L-documents-253): the picture's markdown goes, and its line with it when nothing else is on it.
+    const remove = () => {
+      let at;
+      try {
+        at = view.posAtDOM(root());
+      } catch {
+        return;
+      }
+      const doc = view.state.doc;
+      const m = /^!\[[^\]\n]*\]\([^)\n]*\)/.exec(doc.sliceString(at, Math.min(doc.length, at + 2000)));
+      if (!m) return;
+      const line = doc.lineAt(at);
+      const alone = line.text.trim() === m[0] && line.number < doc.lines;
+      const from = alone ? line.from : at;
+      const to = alone ? line.to + 1 : at + m[0].length;
+      view.dispatch({ changes: { from, to }, selection: { anchor: from } });
+      view.focus();
+    };
+    const controls = imageWireEdit(frame, options, { write, widest, remove });
     //: The control that had the keys (the grip, or the align button after its
     //: menu) keeps them after its write redraws the picture.
     const held = docPhase2State.imageRefocus;

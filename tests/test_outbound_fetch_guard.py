@@ -45,6 +45,8 @@ OUTBOUND = {
     "http.client.HTTPConnection", "http.client.HTTPSConnection",
     "httpx.get", "httpx.post", "httpx.put", "httpx.request", "httpx.stream",
     "httpx.Client", "httpx.AsyncClient",
+    "httpx2.get", "httpx2.post", "httpx2.put", "httpx2.request", "httpx2.stream",
+    "httpx2.Client", "httpx2.AsyncClient",
     "snapshot_download", "hf_hub_download",
 }
 

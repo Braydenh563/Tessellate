@@ -677,7 +677,7 @@ function clearGraphKeyboardFocus() {
 //: `openGraphPopup` (another note) both ask here first.
 function graphPopupIsDirty() {
   if (graphPopupId === null || $("graph-popup").classList.contains("hidden")) return false;
-  if (graphPopupClean.content === "Loading…") return false;
+  if (graphPopupClean.loading) return false;
   return (
     $("graph-popup-content").value !== graphPopupClean.content || $("graph-popup-tags").value !== graphPopupClean.tags
   );
@@ -712,7 +712,7 @@ async function saveGraphPopup() {
     .map((t) => t.trim())
     .filter(Boolean);
   status.classList.remove("error");
-  status.textContent = "Saving…";
+  setLabel(status, "ph:spin Saving…");
   try {
     const wasTags = String(was.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
     //: **A save over a newer save asks first** (L-graph-33, deep audit

@@ -48,7 +48,18 @@ const { boot } = require(process.env.SWEEPS + '/lib.js');
     out.doneMenu = done.map((x) => x.textContent.trim());
     done.find((x) => /Remove/.test(x.textContent)).click(); await wait(200);
     out.afterRemove = agentRuns.length;
+    const e = addAgentRun({ kind: 'plan', name: 'Kept across a reload', icon: 'ph:compass', steps: ['Find the notes'] });
+    e.steps[0].state = 'done'; endAgentRun(e, { state: 'done' }); await wait(400);
     return out;
+  });
+  // L-chat-1113: the ended run comes back after a reload, with its step; the removed ones do not.
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(1500);
+  if (await page.locator('#lock-password').isVisible().catch(() => false)) {
+    await page.fill('#lock-password', 'testpassword123'); await page.click('#lock-submit'); await page.waitForTimeout(2500);
+  }
+  res.afterReload = await page.evaluate(async () => {
+    openActivity('runs'); await new Promise((r) => setTimeout(r, 1200));
+    return agentRuns.map((x) => `${x.name}|${x.state}|${x.steps.map((s) => s.summary.textContent).join(';')}`);
   });
   console.log(JSON.stringify(res)); await browser.close();
 })();

@@ -64,7 +64,8 @@ def _day(d: date, today: date) -> str:
 
 def _ahead(d: date, today: date) -> str:
     gap = (d - today).days
-    return f"{gap} day{'s' if abs(gap) != 1 else ''} {'away' if gap >= 0 else 'ago'}"
+    #: "-41 days ago" said the sign twice (L-chat-941).
+    return f"{abs(gap)} day{'s' if abs(gap) != 1 else ''} {'away' if gap >= 0 else 'ago'}"
 
 
 # --- a calculator that keeps its last result -------------------------------------------

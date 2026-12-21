@@ -243,19 +243,28 @@
 .answer-related-chip {
   overflow: visible;
 }
-/* A related chip and why it is there (L-chat-494), kept together on a wrap. */
-.answer-related-item {
-  display: inline-flex;
-  align-items: center;
+/* Related notes grouped by why they are there (L-chat-1656): the reason once, then its notes in an even grid. */
+.answer-related-group {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
+}
+.answer-related-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-2);
+}
+.answer-related-chips > .answer-related-chip {
+  max-width: none;
+  justify-content: flex-start;
 }
 .answer-related-why {
   font-size: var(--text-xs);
 }
 
 @media (pointer: coarse) {
-  .answer-related,
+  .answer-related-chips,
   .ask-followups {
     row-gap: calc(var(--target-min) - 1.5rem);
   }

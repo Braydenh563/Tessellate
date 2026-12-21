@@ -11,6 +11,18 @@ TAIL_LATE_TOPICS: list[dict] = []
 TAIL_LATE_TOPICS.extend(
     [
         {
+            "id": "documents-pictures",
+            "keywords": ("picture", "resize picture", "picture size", "image size", "remove picture", "align picture"),
+            "body": (
+                "Document pictures. In Live, in a note's edit box and in the graph popup, drag the corner of a picture "
+                "to resize it (or Tab to the corner and use the arrow keys). Its Size and alignment button makes it "
+                "small, medium, full width or its original size, puts it left, centre or right, or, in a document, "
+                "removes it (Undo brings it back). A note card and the timeline's note view have the same button and "
+                "corner; a picture set in one place looks the same in all, and the size is kept in the Markdown."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        {
             "id": "documents-align",
             "keywords": (
                 "align",

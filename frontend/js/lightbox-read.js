@@ -226,6 +226,20 @@
   }
   LightboxParts.read = lightboxRead;
 
+  //: A picture private to its chat (L-chat-680) is read by nothing and listed nowhere, so its lightbox menu is the
+  //: one row that files it (L-chat-1108); Undo makes it private again.
+  function lightboxPrivateMenu(item, lb) {
+    const put = (on) => apiJson(`/media/${item.id}/library`, { method: on ? "POST" : "DELETE" }).then(() => (item.private = !on));
+    const add = () => put(true).then(
+      () => offerUndo("Added a picture to the Library", "Added to your Library. Its caption is written in the background.", () => put(false), () => put(true)),
+      () => toast("The picture could not be added to the Library.", "info")
+    );
+    const menu = kebabMenu([{ label: "ph:images Add to the image library", title: "Keep this picture in your Library", run: add }, { label: "ph:image Copy image", title: "Put this picture on the clipboard", run: lb.copyPictureNow }], "More actions for this image");
+    const opener = menu.querySelector("button");
+    opener.style.minHeight = opener.style.minWidth = "max(2rem, var(--target-min))";
+    return menu;
+  }
+
   function lightboxMoreMenu(lb) {
 
     // **The AI/manage actions: gated on a media id, and only ever visible
@@ -437,7 +451,7 @@
       // `/media/{id}/caption` or `/media/{id}` DELETE would act on whatever
       // media row happens to share that number, or 404. This menu is media-
       // actions only; `item.kind` is how a document identifies itself.
-      moreMenu = item.id && !item.kind ? buildMoreMenu(item) : null;
+      moreMenu = item.id && !item.kind ? (item.private ? lightboxPrivateMenu(item, lb) : buildMoreMenu(item)) : null;
       if (moreMenu) lb.topActions.insertBefore(moreMenu, lb.closeBtn);
     };
   }

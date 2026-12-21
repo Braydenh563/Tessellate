@@ -530,8 +530,9 @@ input.backup-retention-input {
    The one-off `#id.hidden` / `.class.hidden` rules further down this file are
    each a previous instance of the same collision, patched one at a time; this
    is the rule that stops the next one. "Hidden" has no case where something
-   else should win. */
-.hidden {
+   else should win. Settings is the one exception: it is skipped, not discarded (01-forms-settings.css,
+   L-general-1108); `:where` keeps this rule's specificity. */
+.hidden:where(:not(#settings-modal)) {
   display: none !important;
 }
 /* **And the HTML attribute needs exactly the same protection.** Reported with
@@ -1576,12 +1577,6 @@ button.recording.live-level {
   gap: var(--space-2);
   margin-left: auto;
 }
-/* The transcribing state's bar, the width of the stage it sits in. */
-.meeting-progress {
-  display: block;
-  width: 100%;
-  height: var(--space-2);
-}
 /* The status line is the state's own sentence, so it sits close under the
    stage rather than a paragraph's gap away; empty it takes no room. */
 #meeting-status {
@@ -1665,7 +1660,9 @@ button.recording.live-level {
      off-screen at both ends of the loop. */
   background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%) var(--card);
   background-size: 200% 100%;
-  animation: shimmer 2s ease-in-out infinite;
+  /* It arrives after a beat (DESIGN.md, "Loading, one family"): a load that is
+     in by --motion-slow never flashes a placeholder. */
+  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
   margin-bottom: 0.5rem;
 }
 .skeleton::before,
@@ -1695,7 +1692,7 @@ button.recording.live-level {
    information). */
 :where(:root[data-motion="reduced"]) .skeleton,
 :where(:root[data-motion="reduced"]) .entry-list li.skeleton {
-  animation: none;
+  animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
   background-position: 200% 0;
 }
 :where(:root[data-motion="reduced"]) .skeleton::before,
@@ -1780,7 +1777,7 @@ kbd {
 .art-holder:empty {
   background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%) var(--card);
   background-size: 200% 100%;
-  animation: shimmer 2s ease-in-out infinite;
+  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
 }
 .art-holder > canvas:not(.art-veil) {
   transition: opacity calc(var(--ui-slow) * 2) var(--ease-out);
@@ -2062,6 +2059,8 @@ kbd {
    (`data-motion="reduced"`, the blanket in motion-still.css) would stop the
    ring dead, so unless progress motion is "always" the ring breathes through
    it; and "always" turns it regardless, last, so it wins when both are set. */
+:root[data-motion="reduced"]:not([data-progress-motion="always"]) progress:indeterminate,
+:root[data-progress-motion="still"] progress:indeterminate,
 :root[data-motion="reduced"]:not([data-progress-motion="always"]) .spinner,
 :root[data-progress-motion="still"] .spinner {
   animation: spinner-pulse var(--spinner-pulse) ease-in-out infinite !important;
@@ -2076,11 +2075,11 @@ kbd {
    explicitly (data-progress-chosen, settings.js). */
 :root[data-progress-chosen][data-progress-motion="always"] .skeleton,
 :root[data-progress-chosen][data-progress-motion="always"] .entry-list li.skeleton {
-  animation: shimmer 2s ease-in-out infinite !important;
+  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards !important;
 }
 :root[data-progress-motion="always"]:not([data-motion="reduced"]) .skeleton,
 :root[data-progress-motion="always"]:not([data-motion="reduced"]) .entry-list li.skeleton {
-  animation: shimmer 2s ease-in-out infinite !important;
+  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards !important;
 }
 
 .chat-empty-waiting #chat-suggest > .skeleton:nth-child(3) {
@@ -4174,9 +4173,9 @@ mark.lightbox-hit {
    offering things to open rather than two. */
 .answer-related {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
   margin-top: var(--space-3);
 }
 .answer-related-chip > .ph-text {

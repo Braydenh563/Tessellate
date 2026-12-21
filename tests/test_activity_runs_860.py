@@ -94,3 +94,9 @@ def test_the_panel_help_and_the_guide_name_the_per_run_controls():
     assert "/js/activity-runs.js" in (ROOT / "frontend" / "js" / "lazy-entries.js").read_text()
     for text in ("its own menu", "filter", "Clear failed"):
         assert text.lower() in guide.lower(), text
+
+
+@needs_node
+def test_an_ended_run_is_back_after_a_reload_and_a_removed_one_is_not(live):
+    """L-chat-1113: kept in `activity_runs`; Remove and the two Clears delete it there too."""
+    assert live["afterReload"] == ["Kept across a reload|done|1. Find the notes: done"]

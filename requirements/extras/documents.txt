@@ -8,7 +8,7 @@ certifi==2026.11.20 \
     --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f \
     --hash=sha256:af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   markitdown
     #   requests
 cffi==2.1.1 ; platform_python_implementation != 'PyPy' \
@@ -362,13 +362,13 @@ cryptography==51.0.1 \
     --hash=sha256:f9c18c710877eb0207015c39cc5bb13d923072e3410fa21c0f8dbccd78ca4ef7 \
     --hash=sha256:fe98363c62de07fa9ac1644432df4981eeefede15d14284b75dd365493b0a4dd
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   pdfminer-six
 defusedxml==0.7.1 \
     --hash=sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69 \
     --hash=sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   markitdown
 flatbuffers==25.12.19 \
     --hash=sha256:7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4
@@ -564,8 +564,8 @@ markitdown==0.1.9 \
     --hash=sha256:52f59c48bea9cf887224c56247f648d68beb7aa7af5a12d414748210c83c20ea \
     --hash=sha256:8f692236fc104b9251e1b86bdea969c6a1617174fe37eebb78ac6fa62a2894f0
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
-    #   -r /tmp/tmpm7pnigfx/documents.in
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -r /tmp/tmprsv_t1no/documents.in
 numpy==2.4.6 ; python_full_version < '3.12' \
     --hash=sha256:001fbb8e08d942dd57599e781f2472269ee7f2755fae407b4f67b2f0b17da3f1 \
     --hash=sha256:0280e0356c0829a18d9de1cb7eee50ec22ca639878d7240307ca0943d73cd2c4 \
@@ -640,7 +640,7 @@ numpy==2.4.6 ; python_full_version < '3.12' \
     --hash=sha256:f407cb6b8e9d6d8c626bc73c945db1706035af8fd632295547bf1c9e46d092d6 \
     --hash=sha256:f74a575920ab21fe304421a3fc28793d82e299cae9eccb37084e9fc7f3617c20
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   onnxruntime
 numpy==2.5.5 ; python_full_version >= '3.12' \
     --hash=sha256:08f1b9abf1707fa89c125aaa17e78389c063fb20ce37a141b47821e996f4a1db \
@@ -710,7 +710,7 @@ numpy==2.5.5 ; python_full_version >= '3.12' \
     --hash=sha256:fd47c92e0d1e53f9498b1a30305072434fbae6b5a305cbcab514f959e9ce0fab \
     --hash=sha256:ff5c1ab54a637c0adcdbb69ad10e5c4f1c4dedba69c0d1de383249b70c36908f
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   onnxruntime
 onnxruntime==1.32.0 \
     --hash=sha256:02ea12a28c069ea8510093d95a7f6ff8126bfd9fc5c0d3381c03b80fb2b424ba \
@@ -738,7 +738,7 @@ onnxruntime==1.32.0 \
     --hash=sha256:e36c187006e7a7c8b8d6d57f1a209dd63f52430dca6c282b177718ad6b841054 \
     --hash=sha256:efe7456952c243a05a53d5b8732953625144642c2f3989094277f6217f0c0c40
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   magika
 packaging==26.4 \
     --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2 \
@@ -839,7 +839,7 @@ pillow==13.0.0 \
     --hash=sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b \
     --hash=sha256:ffea6b2986a797c84b6d1d27d4f43e0b83c73fc16281a930891cd237cf0d08fe
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   pdfplumber
     #   python-pptx
 protobuf==7.36.2 \
@@ -881,7 +881,7 @@ pypdfium2==5.15.2 \
     --hash=sha256:fddd832b17f11cae080c395530eed01da0c003c66d6c233ba656e93ddf570ee0 \
     --hash=sha256:fe64472c32d0717669c99758ce234066500b0234730dad0327248f09399e9736
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   pdfplumber
 python-pptx==1.0.2 \
     --hash=sha256:160838e0b8565a8b1f67947675886e9fea18aa5e795db7ae531606d68e785cba \
@@ -891,7 +891,7 @@ requests==2.34.2 \
     --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0 \
     --hash=sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   markitdown
 soupsieve==4.1.5 ; python_full_version >= '3.11.5' \
     --hash=sha256:dc826c879da19a5f4bac5bc326dbf02972eaae9fb63da33737ffa176112e073e \

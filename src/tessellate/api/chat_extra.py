@@ -12,7 +12,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise, run_query
-from tessellate.ai import composer_digest_sentences, composer_study
+from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
@@ -181,14 +181,6 @@ def _near(session: Session):  # noqa: ANN202
 _CHANGES = re.compile(r"^(?:please |pls |can you |could you )*(?:edit|delete|remove|rename|move|update|merge|archive|trash|restore|replace|overwrite|unlink|untag)\b", re.I)
 
 
-def _not_rows(question: str) -> bool:
-    """"a random board" is one board picked, "documents with a table" what they hold (lane P, NT), "5 questions on my golf notes" a quiz (L-chat-758)."""
-    if composer_kinds.not_a_list(question):
-        return True
-    study_ask = composer_study.match(question)
-    return study_ask is not None and study_ask[0] in ("quiz", "flash")
-
-
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,
                   model_up: bool = False) -> list[dict] | None:
     """A question read as a query over the notebook's records ("the last 12 notes I wrote", "every time I changed my
@@ -201,7 +193,8 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     #: reader answering it lists what exists and does nothing. A find is a search, which the reader answers as rows.
     if (act := acts.parse(question, now)) is not None and act.get("intent") != "find" or _CHANGES.match(question):
         return None
-    if _not_rows(question):
+    #: One board picked (lane P), what documents hold (lane NT), a quiz or deck "on my golf notes" (L-chat-758): no list.
+    if composer_kinds.not_rows(question):
         return None
     #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
     if (money := money_events(session, question, now=now, bare=bare)) is not None:
@@ -439,16 +432,21 @@ def reminder_events(session: Session, question: str, *, now: datetime) -> list[d
     "did I pay the phone bill", "when do the bins go out"), as an answer event,
     or None. With no model it is the answer (`composer_extra`); with one it is
     handed over as facts, so both paths read the same reminders (audit 2 G3 parity)."""
-    from tessellate.ai import composer_plan
+    from tessellate.ai import composer_plan, utilities
     from tessellate.ai.composer_study import Ctx
 
     text = " ".join((question or "").split())
+    if utilities.kind_of(text) == "generate":
+        return None  # "write me a study plan" is the model's to write, from the notes it is given (L-chat-948)
     try:
-        ctx = Ctx(question=text, notes=[], now=now, reminders=_reminders(session))
+        #: The notes ride in the first context too: "when is Jess's party" is the reminder and the note's own
+        #: sentence, the same two paragraphs with a model up and off (L-chat-760).
+        notes = _notes(session)
+        ctx = Ctx(question=text, notes=notes, now=now, reminders=_reminders(session))
         reply = composer_extra.when(ctx, text)
         if reply is None:
             #: "what's on today": the agenda the composer lays out, the notes' dates and the reminders together.
-            reply = composer_plan.answer(Ctx(question=text, notes=_notes(session), now=now, reminders=ctx.reminders, goals=_goals(session)))
+            reply = composer_plan.answer(Ctx(question=text, notes=notes, now=now, reminders=ctx.reminders, goals=_goals(session)))
     except Exception:  # noqa: BLE001  # the model answers as before
         log.exception("chat: the reminder reader failed")
         return None

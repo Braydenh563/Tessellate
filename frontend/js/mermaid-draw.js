@@ -701,7 +701,7 @@
         open.disabled = false;
       }
     });
-    figure.after(open);
+    figure.after(mermaidFill.menu(source, open));
   };
 
   //: `![[a diagram]]` in a note or a document (1546 D6): the diagram document's source is fetched and

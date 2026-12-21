@@ -73,3 +73,4 @@ def settle(session: Session, parsed: dict, now: datetime) -> dict:
         return {**parsed, "ask": f"I found no time for “{anchor['what']}” in your notes. When is it, so I can set the reminder against it?"}
     clock = f"{ahead[0].hour % 12 or 12}:{ahead[0].minute:02d} {'pm' if ahead[0].hour >= 12 else 'am'}"  # "%-I" is glibc-only
     return {**parsed, "due_at": ahead[0] - offset, "said": f"{parsed['said']} ({anchor['phrase']}, at {clock})" if parsed["said"] != anchor["phrase"] else f"{anchor['phrase']} (at {clock})"}
+

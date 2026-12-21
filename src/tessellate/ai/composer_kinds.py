@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_items, composer_records, composer_show
+from tessellate.ai import activity, composer_items, composer_records, composer_show, composer_study_base
 
 log = logging.getLogger(__name__)
 
@@ -642,6 +642,14 @@ def surprised(session: Session, typed: str, now: datetime) -> str | None:
     kind, ident, title = pool[int(now.timestamp() * 1000) % len(pool)]
     return f"Here is one of your {len(pool)} notes and documents, picked at random:\n\n- {_name(kind, ident, title)}"
 
+
+
+def not_rows(question: str) -> bool:
+    """No list either: "give me 5 questions based on my golf notes" is a quiz, "flashcards from ..." a deck (L-chat-758)."""
+    if not_a_list(question):
+        return True
+    found = composer_study_base.match(question)
+    return found is not None and found[0] in ("quiz", "flash")
 
 
 def not_a_list(typed: str) -> bool:

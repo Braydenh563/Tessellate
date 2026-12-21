@@ -427,14 +427,6 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && selectionBarState.textarea) selectionBarHide();
 });
 
-//: How much text either side of the selection travels with it. Enough that a
-//: pronoun in the selection ("why does *it* do that?") has an antecedent, and
-//: small enough that a selection made in a 40,000-character document does not
-//: quietly become the whole document, the harness budgets tool *results*
-//: (§R5 item 4) but the question itself is not a tool result, so nothing else
-//: would bound this.
-const SELECTION_CONTEXT_MARGIN = 240;
-
 //: Where the selection sits, in a form the model can be told about and the
 //: app can re-check later. `line`/`column` are 1-based because that is what
 //: every editor in the world shows the user, and the number is going into a
@@ -450,6 +442,13 @@ function selectionContextFrom(textarea) {
 }
 
 function selectionOffsets(textarea, start, end) {
+  //: How much text either side of the selection travels with it. Enough that a
+  //: pronoun in the selection ("why does *it* do that?") has an antecedent, and
+  //: small enough that a selection made in a 40,000-character document does not
+  //: quietly become the whole document, the harness budgets tool *results*
+  //: (§R5 item 4) but the question itself is not a tool result, so nothing else
+  //: would bound this.
+  const SELECTION_CONTEXT_MARGIN = 240;
   const value = textarea.value;
   const text = value.slice(start, end);
   const upToCaret = value.slice(0, end);
@@ -612,3 +611,20 @@ editorFinishFence.takeBack = (textarea) => {
   for (; undone > 0; undone -= 1) CM.commands.redo(textarea.view);
   return false;
 };
+
+//: **At-mention** (L-general-748): the people the notebook already knows (entities of kind person, found in notes),
+//: by name or alias, most named first. Read when the first "@" is typed (the next key finds the names) and again
+//: after a minute; a name picked is written as "@Name " and stays plain text, as a person typing it would have.
+function editorPeopleMatches(needle) {
+  const state = editorPeopleMatches;
+  if (Date.now() - (state.at || 0) > 60000) {
+    state.at = Date.now();
+    apiJson("/entities").then((rows) => {
+      state.rows = (Array.isArray(rows) ? rows : []).filter((row) => row.kind === "person" && row.name);
+    }, () => {});
+  }
+  const query = (needle || "").trim().toLowerCase();
+  return (state.rows || [])
+    .filter((row) => !query || [row.name, ...(row.aliases || [])].some((name) => String(name).toLowerCase().includes(query)))
+    .map((row) => ({ icon: "ph:user", label: row.name, about: `${row.notes} ${row.notes === 1 ? "note" : "notes"}`, markdown: `@${row.name} ` }));
+}

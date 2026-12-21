@@ -1029,3 +1029,31 @@ def test_ollama_on_localhost_is_asked_on_the_ipv4_loopback():
     assert OllamaClient("http://LOCALHOST:11434/").base_url == "http://127.0.0.1:11434"
     assert OllamaClient("http://localhostx:1").base_url == "http://localhostx:1"
     assert OllamaClient("http://192.168.1.2:11434").base_url == "http://192.168.1.2:11434"
+
+
+def test_a_listed_status_tries_the_fallback_endpoint_without_the_key(capture_post):
+    from tessellate.ai.openai_client import OpenAICompatClient
+
+    c = OpenAICompatClient(
+        base_url="http://a/v1", api_key="k", fallback_endpoints=("http://b/v1/",)
+    )
+    c._catalog, c._context_lengths = [], {"m": 8192}
+    capture_post.queue.extend(
+        [
+            FakeResponse(status=503),
+            FakeResponse(payload={"choices": [{"message": {"content": "hi"}}]}),
+        ]
+    )
+    out = c.chat("m", [{"role": "user", "content": "x"}])
+    assert out["content"] == "hi"
+    assert [s["url"] for s in capture_post.sent] == [
+        "http://a/v1/chat/completions",
+        "http://b/v1/chat/completions",
+    ]
+
+
+def test_no_fallback_listed_means_no_second_host(capture_post, openai_client):
+    capture_post.queue.extend([FakeResponse(status=503), FakeResponse(status=503)])
+    with pytest.raises(provider_module.ProviderError):
+        openai_client.chat("m", [{"role": "user", "content": "x"}])
+    assert {s["url"] for s in capture_post.sent} == {"http://localhost:1234/v1/chat/completions"}

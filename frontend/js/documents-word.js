@@ -254,7 +254,7 @@
       numbering: { config: [{ reference: "mm-numbered", levels }] },
       footnotes: ctx.footnotes,
       features: { updateFields: Boolean(ctx.toc) },
-      sections: docWordSections(D, children).map((section) => ({ ...section, properties: { ...section.properties, ...docWordPage(D, setup) } })),
+      sections: docWordSections(D, children, docColumnsApply.ofText(text)).map((section) => ({ ...section, properties: { ...section.properties, ...docWordPage(D, setup) } })),
     });
     return D.Packer.toBlob(doc);
   }
@@ -501,8 +501,10 @@
   //: The blocks as Word sections: a `::: columns` block is its own continuous
   //: section with that many real columns, a column break between them so each
   //: starts at the top of its column; the text around it is one column.
-  function docWordSections(D, children) {
+  function docWordSections(D, children, wholeCols = 1) {
     const sections = [];
+    //: `columns: 2` or 3 in the properties (L-documents-1104): the text around a columns block is set in that many columns too.
+    const flow = wholeCols > 1 ? { column: { count: wholeCols, space: 720 } } : {};
     let run = [];
     const close = (properties) => {
       if (run.length || !sections.length) sections.push({ properties, children: run.length ? run : [new D.Paragraph("")] });
@@ -513,11 +515,11 @@
         run.push(block);
         continue;
       }
-      close(sections.length ? { type: D.SectionType.CONTINUOUS } : {});
-      const flow = block.docWordColumns.flatMap((col, index) => (index ? [new D.Paragraph({ children: [new D.ColumnBreak()] }), ...col] : col));
-      sections.push({ properties: { type: D.SectionType.CONTINUOUS, column: { count: block.docWordColumns.length, space: 720 } }, children: flow.length ? flow : [new D.Paragraph("")] });
+      close(sections.length ? { type: D.SectionType.CONTINUOUS, ...flow } : { ...flow });
+      const inner = block.docWordColumns.flatMap((col, index) => (index ? [new D.Paragraph({ children: [new D.ColumnBreak()] }), ...col] : col));
+      sections.push({ properties: { type: D.SectionType.CONTINUOUS, column: { count: block.docWordColumns.length, space: 720 } }, children: inner.length ? inner : [new D.Paragraph("")] });
     }
-    close({ type: D.SectionType.CONTINUOUS });
+    close({ type: D.SectionType.CONTINUOUS, ...flow });
     return sections;
   }
 

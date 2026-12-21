@@ -33,7 +33,10 @@ def test_the_card_offers_discard_changes_or_keep_editing():
 
 
 def test_the_guard_only_counts_a_loaded_dirty_popup():
-    assert "Loading…" in _fn("graphPopupIsDirty")
+    #: The field waits empty under a "Loading the note…" placeholder (DESIGN.md, "Loading, one family"),
+    #: not with the words as its text, so the guard reads the loading flag the opener sets.
+    assert "graphPopupClean.loading" in _fn("graphPopupIsDirty")
+    assert "loading: true" in GRAPH and '"Loading…"' not in GRAPH
 
 
 def test_nothing_saves_on_the_way_out():
