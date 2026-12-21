@@ -82,3 +82,4 @@ def test_manual_update_check_from_another_device_follows_the_switch(monkeypatch,
     app_state.set_preference("update_check_enabled", False)
     monkeypatch.setattr(routes_update, "is_another_device", lambda request: True)
     assert routes_update.check_for_update(manual=True, request=object()) == {"checked": False, "reason": "disabled"}
+

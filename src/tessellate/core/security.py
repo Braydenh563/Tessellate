@@ -618,7 +618,12 @@ class SecurityHeadersMiddleware:
                 # policy allows only 'self', data: and blob:), so requiring
                 # CORP costs no load; `same-origin` is the default resource
                 # policy, and the sandbox's runtime files say `cross-origin`.
-                headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+                # The clip page is opened by a bookmarklet from another site and reads that page
+                # through `window.opener`; same-origin would sever it (L-general-2212). It runs no
+                # debugger, so it needs no isolation.
+                headers.setdefault(
+                    "Cross-Origin-Opener-Policy", "unsafe-none" if scope.get("path") == "/clip.html" else "same-origin"
+                )
                 headers.setdefault("Cross-Origin-Embedder-Policy", "require-corp")
                 # Only the network port speaks https (core/lanserve.py), and
                 # it speaks nothing else, so a phone that has seen it once
