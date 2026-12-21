@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
 | documents | 0 | 14 | 1 | 2 | 2 | 15 |
 | mindmap | 0 | 5 | 0 | 0 | 8 | 5 |
-| ui-modernisation | 0 | 6 | 1 | 0 | 25 | 7 |
+| ui-modernisation | 0 | 5 | 1 | 0 | 25 | 6 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 32 | 1 | 5 | 56 | 33 |
-| all | 0 | 94 | 3 | 9 | 230 | 97 |
+| all | 0 | 93 | 3 | 9 | 230 | 96 |
 
 ## Dispatch
 
@@ -137,7 +137,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2052** `ui-modernisation` open, S: Loading: drive the import bars under a 1.5s hold and measure. From w-uimotion-1221, L-ui-modernisation-1904. Evidence: import report and import-directory waits (app-import.js:253, settings-data.js:540) not driven under a 1.5s hold; the other three surfaces of the row pass
 - [ ] **L-ui-modernisation-2053** `ui-modernisation` open, M: Library list bundle: defer the library-ocr-* files (about 240 KB) behind a stand-in until an image is read. From w-uimotion-1221, L-ui-modernisation-1421. Evidence: frontend/js/app.js:1240 libraryList bundle: 7 library-ocr-*.js files, about 240 KB of 800 KB JS, load on every Library open; 4x first open: ScriptDuration 600ms, RecalcStyle 418ms, 10 long tasks 56-186ms; library-lazy.css is 813 KB
 - [ ] **L-ui-modernisation-2061** `ui-modernisation` open, S: Tidy badge covers 24% of the broom icon on #notes-tidy. From w-audit-ui-1221. Evidence: button 28x28, badge 24x12, overlap 185 of 784 px2, badge 3px above top (audit H-2)
-- [ ] **L-ui-modernisation-2062** `ui-modernisation` open, S: Phone Settings: #mic-settings-controls row wider than its box (scrollWidth 329 > clientWidth 320). Fix: flex-wrap. From w-audit-ui-1221. Evidence: 390 touch (audit H-3)
 
 ## timeline
 
