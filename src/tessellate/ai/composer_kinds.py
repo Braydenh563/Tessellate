@@ -634,6 +634,51 @@ def surprised(session: Session, typed: str, now: datetime) -> str | None:
     return f"Here is one of your {len(pool)} notes and documents, picked at random:\n\n- {_name(kind, ident, title)}"
 
 
+#: "show me smth cool": one thing from the notebook, never a question back (L-chat-1649).
+_SHOW_SOMETHING = re.compile(
+    r"^(?:(?:please|pls|can you|could you)\s+)*(?:show|give|get|find|pick|tell) me (?:smth|something|somethin|sumthing)"
+    r"(?: (?:cool|fun|nice|interesting|neat|new|different|good|awesome|special|random))?(?: for me| now| please)?\W*$", re.I)
+
+
+def show_something(session: Session, typed: str, now: datetime) -> str | None:
+    """One thing worth a look, by the clock among what the notebook has: a note written on this day in an
+    earlier year, the oldest note (the forgotten one), two notes that are linked. An empty notebook says so."""
+    from tessellate.core.database import Entry, EntryLink
+
+    if not _SHOW_SOMETHING.match(" ".join(str(typed or "").split())):
+        return None
+    live = Entry.is_board == False, Entry.is_deleted == False, Entry.is_private == False  # noqa: E712
+    notes = session.scalars(select(Entry).where(*live).order_by(Entry.created_at, Entry.id)).all()
+    if not notes:
+        return "You have no notes yet, so there is nothing to show. Make one with “note:” and your words."
+    by_id = {e.id: e for e in notes}
+    today = now.date()
+    angles: list[str] = []
+    same_day = [e for e in notes if e.created_at and (e.created_at.month, e.created_at.day) == (today.month, today.day) and e.created_at.year < today.year]
+    if same_day:
+        angles.append("day")
+    angles.append("old")
+    pairs = [(a.source_entry_id, a.target_entry_id) for a in session.scalars(select(EntryLink).order_by(EntryLink.id)) if a.source_entry_id in by_id and a.target_entry_id in by_id]
+    if pairs:
+        angles.append("link")
+    tick = int(now.timestamp() * 1000)
+    angle = angles[tick % len(angles)]
+
+    def named(e) -> str:
+        return _name("note", e.id, activity._title_of(e.content))
+
+    if angle == "day":
+        e = same_day[tick % len(same_day)]
+        years = today.year - e.created_at.year
+        return f"On this day {years} year{'s' if years != 1 else ''} ago you wrote:\n\n- {named(e)}"
+    if angle == "link":
+        a, b = pairs[tick % len(pairs)]
+        return f"Two of your notes are linked, and you may not have seen them together:\n\n- {named(by_id[a])}\n- {named(by_id[b])}"
+    e = notes[0]
+    days = (today - e.created_at.date()).days if e.created_at else 0
+    return f"Here is your oldest note, written {days} day{'s' if days != 1 else ''} ago:\n\n- {named(e)}"
+
+
 def not_a_list(typed: str) -> bool:
     """"A random board" (one picked) or "notes with a table" (a content filter, `composer_holding`): never the
     records list of the kind named."""
@@ -720,7 +765,7 @@ def listed(session: Session, typed: str, now: datetime, titled: bool = False, *,
     if (holding := composer_holding.answer(session, typed)) is not None:
         return holding
     today = now.date()
-    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), surprised(session, typed, now), about(session, typed)):
+    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), surprised(session, typed, now), show_something(session, typed, now), about(session, typed)):
         if said is not None:
             return [{"type": "answer", "delta": said}]
     return find(session, typed, today, titled) if finds else None
