@@ -17,9 +17,9 @@ from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout
+from tessellate.api.chat_greeting import casual_greeting, persona_talk
 from tessellate.core import deps
 from tessellate.core.database import Category, Entry, writes
-from tessellate.core.config import user_now
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import notes as notes_repo
@@ -490,34 +490,6 @@ def hello_events(session: Session, question: str, *, now: datetime, voice: str =
         log.exception("chat: the welcome facts failed")
         return None
     return [{"type": "answer", "delta": line}] if line else None
-
-
-def persona_talk(question: str, persona: tuple[str, ...], recent: list[str], seed: str) -> str:
-    """Small talk ("hii", "thanks", "how are you", "bye") in the persona's own
-    voice, never the person's spelling back (the owner 2026-12-13); "" for Atlas
-    or any other turn (`ai/persona_smalltalk`)."""
-    from tessellate.ai import composer_smalltalk, persona_smalltalk
-
-    hour = user_now(deps.get_config()).hour
-    return persona_smalltalk.line(composer_smalltalk.social_kind(question), persona, question, recent, seed, hour) if persona else ""
-
-
-def casual_greeting(question: str, voice: str, recent: list[str], seed: str, history: list[dict] | None, persona: tuple[str, ...] = ()) -> str:
-    """A tapped hello ("heyy", "yo") answered in a line in the person's own
-    register, with no status report, card or link (INBOX 1749); "" for a
-    written hello, which keeps the welcome."""
-    from tessellate.ai import address, composer_remark, composer_smalltalk, intent, question_noise
-
-    #: A greeting that leads a request ("hey what's been happening?") is the request's, not a hello.
-    if intent.classify(question) != intent.SMALLTALK:
-        return ""
-    if composer_smalltalk.social_kind(question) not in ("greeting", "morning") or composer_remark.register(question) != "casual" or not composer_remark.bare_hello(question):
-        return ""
-    if said := persona_talk(question, persona, recent, seed):
-        return said
-    line = composer_remark.casual_hello(question, voice, recent, seed, asked_how=question_noise.asks_how(question))
-    how = composer_smalltalk.hello_how(question, voice, [line, *recent], seed)
-    return address.greet(" ".join(p for p in (line, how) if p), address.name_of(deps.get_config()), history)
 
 
 def remark_facts(session: Session, question: str) -> str:

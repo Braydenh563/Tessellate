@@ -19,7 +19,7 @@ from tessellate.ai import (
     librarian,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_extra, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
+from tessellate.api import chat_extra, chat_greeting, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -103,7 +103,7 @@ def _own_reply(req: _StreamRequest, kind: str, last: dict, recent: list[str], se
     """A joke, or the persona's own thanks, "how are you" or goodbye line; "" otherwise."""
     if kind == "joke":
         return _joke_reply(req, seed)
-    own = chat_extra.persona_talk(req.question or "", _persona(req), recent, seed) if kind in persona_smalltalk.KINDS else ""
+    own = chat_greeting.persona_talk(req.question or "", _persona(req), recent, seed) if kind in persona_smalltalk.KINDS else ""
     return composer_social.with_act_ran(own, kind, last) if own else ""
 
 
