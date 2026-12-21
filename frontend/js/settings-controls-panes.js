@@ -183,9 +183,13 @@
         }
         const dockH = dock ? dock.offsetHeight : 0;
         //: A target with no box (its group is not drawn, e.g. Models with no backend) cannot be scrolled to, so its tab hides.
-        return [dockH, dockH + nav.offsetHeight, tabs().map((tab) => !!aim(tab)?.getClientRects().length)];
+        //: A row wrapped past two lines stops sticking (Data at 1024 was a 140px block over the pane, UI pass 2026-12-21).
+        const lines = new Set(tabs().filter((tab) => !tab.hidden).map((tab) => tab.offsetTop)).size;
+        const tall = lines > 2;
+        return [dockH, tall ? dockH : dockH + nav.offsetHeight, tabs().map((tab) => !!aim(tab)?.getClientRects().length), tall];
       },
-      write: ([dockH, stickH, shown]) => {
+      write: ([dockH, stickH, shown, tall]) => {
+        nav.toggleAttribute("data-tall", tall);
         tabs().forEach((tab, i) => { tab.hidden = !shown[i]; });
         box.style.setProperty("--pane-dock-h", `${dockH}px`);
         box.style.setProperty("--pane-stick-h", `${stickH}px`);

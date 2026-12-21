@@ -7083,9 +7083,11 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     The markup names up to eight groups in short words; `syncPaneTabs` runs as the
     row is wired, sets each tab's word to its group's heading, adds a tab for a
     group the markup left out (Your data 13, Account 11) and keeps the row in the
-    page's order, and the settings row scrolls sideways rather than wrapping to
-    four sticky lines. The sweep that opens every pane and compares the words is
-    the measurement; this holds the wiring."""
+    page's order, and the row is never four sticky lines: it wraps (a sideways
+    scroll with no bar hid Appearance's tabs 6 to 8 at 1440, UI pass
+    2026-12-21) and a row past two lines takes `data-tall` and stops sticking.
+    The sweep that opens every pane and compares the words is the measurement;
+    this holds the wiring."""
     panes = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
     # Two builds of this row met in a merge (w-general6 and w-perf11); the one kept is the inner `syncPaneTabs`.
     wire = panes[panes.index("function ensurePaneTabs(box)") :]
@@ -7093,7 +7095,10 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     assert wire.index("    syncPaneTabs();") < wire.index("const tabs = () =>")
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
-    assert "flex-wrap: nowrap" in rule and "overflow-x: auto" in rule
+    assert "nowrap" not in rule and "overflow-x" not in rule
+    assert 'nav.toggleAttribute("data-tall", tall)' in wire and "const tall = lines > 2;" in wire
+    tall = css[css.index("#settings-modal .settings-section > .pane-tabs[data-tall] {") :].split("}", 1)[0]
+    assert "position: static" in tall
 
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:

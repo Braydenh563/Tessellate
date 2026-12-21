@@ -9460,27 +9460,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:627 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:691 |
-| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:203 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:631 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:695 |
+| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:207 |
 | `ensurePaneTabs` | frontend/js/settings-controls-panes.js:107 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:65 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:542 |
-| `renderAccount` | frontend/js/settings-controls-panes.js:318 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:546 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:322 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
-| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:403 |
-| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:220 |
-| `renderPinSettings` | frontend/js/settings-controls-panes.js:374 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:528 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:407 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:224 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:378 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:532 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:516 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:490 |
-| `renderToolSettings` | frontend/js/settings-controls-panes.js:419 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:594 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:551 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:583 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:574 |
-| `toolGroupOpen` | frontend/js/settings-controls-panes.js:727 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:520 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:494 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:423 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:598 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:555 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:587 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:578 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:731 |
 
 ### frontend/js/settings-controls.js (24)
 
@@ -17045,7 +17045,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/screensaver-lazy.css | 34 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 904 |
+| frontend/css/settings-controls-lazy.css | 908 |
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 96 |
 | frontend/css/sketch-pad.css | 793 |
