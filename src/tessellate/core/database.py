@@ -1286,6 +1286,10 @@ class Conversation(Base, WorkspaceMixin, PermanentIds):
     # scope. Never implies deletion; added by the auto-migrator, defaulting
     # to NULL (not archived) on every existing row.
     archived_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    #: Parent chat and last turn kept (L-chat-1654). No foreign key: a deleted parent
+    #: leaves its forks a tree of their own; its Undo, same id, rejoins them.
+    forked_from_id: Mapped[int | None] = mapped_column(Integer, default=None)
+    forked_at_turn: Mapped[int | None] = mapped_column(Integer, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, default=stamp, onupdate=stamp

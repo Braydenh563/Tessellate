@@ -101,5 +101,26 @@ def folder_counts(session: Session) -> dict[str, int]:
     return counts
 
 
+def fork_counts(session: Session, ids: Iterable[int]) -> dict[int, int]:
+    """How many chats were forked from each of these (L-chat-1654), archived ones included."""
+    ids = list(ids)
+    if not ids:
+        return {}
+    rows = session.execute(
+        select(Conversation.forked_from_id, func.count(Conversation.id))
+        .where(Conversation.forked_from_id.in_(ids))
+        .group_by(Conversation.forked_from_id)
+    )
+    return {parent: count for parent, count in rows}
+
+
+def forked_from(session: Session, ids: Iterable[int]) -> list[Conversation]:
+    """The chats forked from any of these, oldest first (the tree's one level down)."""
+    ids = list(ids)
+    if not ids:
+        return []
+    return list(session.scalars(select(Conversation).where(Conversation.forked_from_id.in_(ids)).order_by(Conversation.id)))
+
+
 def get(session: Session, conversation_id: int) -> Conversation | None:
     return session.get(Conversation, conversation_id)

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat forks remember where they came from (L-chat-1654): a fork keeps its parent and the last turn it kept (`forked_from_id`, `forked_at_turn`, Alembic b7d2f4a9c1e3), the sidebar list carries `forked_from` and `forks`, and `GET /conversations/{id}/forks` answers the whole tree from any chat in it; a deleted parent leaves its forks a tree of their own until its Undo rejoins them.
 - Composer: "what's the difference between Ask and Chat" and "do I need a ..." read as how-to frames, so the app's own Guide topic answers instead of notes that hold those words (L-chat-743); "how do I make a quiz" and "what do you do" already answered from the Guide.
 - Composer: reading a named note (L-chat-742): "what is the first line of Karen" and "how does Golf begin" quote that note's own opening, and "find the note where I mention ramen" searches for ramen instead of a note called that; title-only checklists, the quote note and the newest-notes asks already answered at this head.
 - Composer: three filler lines that add no fact are gone ("You have just the one note on that so far.", "Those are the exact words.", "You noted that yourself."); the found-answer tails stay at twelve with source-saying ones (L-chat-754).
