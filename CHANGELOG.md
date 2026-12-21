@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes: a save of a very long note tokenises its text once and remembers word folds (450k chars: 1.0 to 0.8 s); the rest of the long-note cost is its own ledger row (L-general-2066).
 - Notes: favouriting a note says it moved to the top and flashes the row there (L-general-2070).
 - Notes: saves within two minutes of each other share one history row, the version from before the sitting (30 saves in 3 s made 31 revisions) (L-general-2067).
 - Search: `NOT word` leaves a word out and `OR` or `|` between words asks for any of them (garden NOT trip returned more than garden; OR was a word) (L-general-2064).

@@ -8,6 +8,7 @@ notes the notebook holds and the note being filed alike, so they neither vote no
 
 from __future__ import annotations
 
+import functools
 import re
 
 _WHEN = (
@@ -43,6 +44,7 @@ def without_senses(text: str) -> str:
     return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", text))
 
 
+@functools.lru_cache(maxsize=65536)  # pure; a long note repeats a few thousand words (L-general-2066)
 def is_noise(word: str) -> bool:
     return word in NOISE or word.isdigit() or bool(_CLOCK.match(word))
 
@@ -66,6 +68,7 @@ def proper_names(text: str) -> set[str]:
     return {fold(word) for word in found if word not in common_words.WORDS and not is_noise(word)}
 
 
+@functools.lru_cache(maxsize=65536)
 def fold(word: str) -> str:
     """A light plural and past-tense fold: "squats" is "squat", "rostered" is "roster"."""
     if len(word) > 4 and word.endswith("ies"):
