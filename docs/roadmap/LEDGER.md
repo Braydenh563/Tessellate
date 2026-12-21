@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 9 | 0 | 0 | 7 | 9 |
-| chat | 0 | 62 | 0 | 2 | 53 | 62 |
+| chat | 0 | 61 | 0 | 2 | 53 | 61 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 174 | 5 | 11 | 229 | 179 |
+| all | 0 | 173 | 5 | 11 | 229 | 178 |
 
 ## Dispatch
 
@@ -109,7 +109,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1104** `chat` open, M: Graded ask corpus, slice 1 of L-chat-679: every owner ask plus every starter chip, expected shape per ask over the 46-note notebook, exact share printed by one command. From chatA-1220. Evidence: tests/_composer_eval.py (25 questions, grounded 1.0) is the only graded set; owner asks of 1906, 1908, 1917, 1920 are not in it
 - [ ] **L-chat-1105** `chat` open, M: Composer battery, slice 1 of L-chat-678: run the deep-audit composer agent over the 46-note notebook, one LEDGER row with a test per miss, fallback says what I can answer. From chatA-1220. Evidence: L-chat-678 asks for a battery over a 46-note notebook; no battery script exists beyond showcase_725 (25 asks)
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
-- [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256 Worker w-chat15 2026-12-21: not built; needs a Settings switch, a lightbox row and a sweep, shared with L-documents-256 which another worker owns.
 - [ ] **L-chat-1540** `chat` open, M: A question that names a note and asks two prices ('From my shop prices note, what do the bicycle and the helmet cost?') is taken by the records reader and lists every money note instead of searching for the named one; tests/test_item_cards_evals.py fails with 0 cited notes. From w-model 2026-12-20, L-chat-656 eval. Evidence: Reproduced without a model: composer_records.parse gives table notes, join money, subject empty; the answer is 'Two notes, newest first:' listing the dentist note too, search mode none. Without the 'From my X note,' prefix, or with one item, keyword search finds the note
 - [ ] **L-chat-1543** `chat` open, S: Grounding guard keeps a reply that restates only the question's own facts, such as a time. From L-general-720 held directive eval 2026-12-21. Evidence: Qwen2.5-1.5B: a reply giving only the asked time in 24-hour form (15:30) is swapped by the grounding guard for the app's Today you wrote answer, which has no time; eval 1 of 3, probes 2 of 4 Worker w-chat15 2026-12-21: not built; reproducing needs the Qwen2.5-1.5B model (`llama-dev.sh check`: llama-server and model missing here), and a guard change without the real reply would be a guess.
 - [ ] **L-chat-1544** `chat` open, M: A forced round on llama-server can come back as prose: tool_choice required is not held for Qwen2.5, so the web-first rule misses; recommendation: on prose in a forced round, hold it back and retry with the call prefilled or a schema-constrained request. From w-model 2026-12-21. Evidence: Qwen2.5-1.5B on llama-server --jinja: direct tool_choice required requests 1 of 3 calls (prose first); /chat/stream web eval 1 of 5 on 579006c0a, the forced rounds streamed 550 prose tokens and were cut at the reply cap; 3 of 5 on an earlier run

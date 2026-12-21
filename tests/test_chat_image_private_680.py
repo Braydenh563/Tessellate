@@ -37,7 +37,8 @@ def test_a_private_picture_is_flagged_on_its_message_and_unlisted_until_added(cl
 
 def test_the_chat_uploads_private_and_offers_add_to_library():
     js = frontend_text("chat-turn.js")
-    assert 'form.append("board", "true")' in js
+    # `pasted`, not `board`, since L-chat-1108: private by default, filed when Settings asks.
+    assert 'form.append("pasted", "true")' in js
     assert "ph:images Add to library" in js
     # One request both ways: POST files it, DELETE (the Undo) makes it private again.
     assert '/library`, { method: on ? "POST" : "DELETE" }' in js

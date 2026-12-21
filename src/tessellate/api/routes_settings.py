@@ -613,6 +613,8 @@ class PreferencesBody(BaseModel):
     background_filing: bool | None = None
     auto_caption_images: bool | None = None
     auto_read_image_text: bool | None = None
+    #: L-documents-256: a pasted or dropped picture is filed in the Library (off: private to its document or chat).
+    file_pasted_pictures: bool | None = None
     #: INBOX 509: the search model loads at launch (the first note files at
     #: once) or on first use (a lighter start; the first note waits for it).
     warm_search_model_at_launch: bool | None = None
@@ -817,6 +819,7 @@ def _prefs_notebook(config) -> dict:
         "background_filing": config.get_preference("background_filing", True),
         "auto_caption_images": config.get_preference("auto_caption_images", True),
         "auto_read_image_text": config.get_preference("auto_read_image_text", True),
+        "file_pasted_pictures": config.get_preference("file_pasted_pictures", False),
         "filing_wait_seconds": config.get_preference("filing_wait_seconds", None),
         "warm_search_model_at_launch": config.get_preference("warm_search_model_at_launch", True),
         "conversation_retention_days": config.get_preference("conversation_retention_days", 0),

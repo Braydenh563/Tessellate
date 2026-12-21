@@ -1227,6 +1227,7 @@ def upload_media(
     file: UploadFile,
     direct: bool = Form(False),
     board: bool = Form(False),
+    pasted: bool = Form(False),
     trust_svg: bool = Form(False),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -1274,7 +1275,10 @@ def upload_media(
     # answer "how big is it" (PLAN.md §0 P6).
     #: `board`: a picture placed on a board or map. It is not listed in the
     #: Library and nothing reads it until Save to Library (K18).
-    upload = uploads_repo.create_upload(session, stored_name, original_name, size, board and not direct)
+    #: `pasted`: a picture pasted or dropped into a document or a chat is private to it the same way,
+    #: unless Settings files pasted pictures in the Library (L-documents-256, L-chat-1108).
+    private = pasted and not deps.get_config().get_preference("file_pasted_pictures", False)
+    upload = uploads_repo.create_upload(session, stored_name, original_name, size, (board or private) and not direct)
     session.commit()
     session.refresh(upload)
     # OCR, captioning and vision OCR (core/media_process.py) all run on a
