@@ -9977,6 +9977,7 @@ Every other embed in this editor draws an *object* through the renderer
      because the card around them had already been taken away. The find bar,
      the writing panel and the phone bar are listed with them rather than
      waiting to be found on a printed page. */
+  body.printing-doc #doc-tabs-row,
   body.printing-doc #doc-statusbar,
   body.printing-doc #doc-crumbs,
   body.printing-doc #doc-prose-panel,

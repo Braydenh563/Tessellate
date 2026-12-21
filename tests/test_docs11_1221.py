@@ -46,3 +46,8 @@ def test_find_in_selection_and_format_painter_1544():
     assert 'name="in-selection"' in cm or '"in-selection"' in cm and "scope?.from" in cm
     cmds = _t("js/documents-commands.js")
     assert 'id: "format-copy"' in cmds and 'id: "format-paste"' in cmds
+
+
+def test_print_hides_the_open_tabs_row_1105():
+    css = _t("css/library-lazy.css")
+    assert "body.printing-doc #doc-tabs-row," in css
