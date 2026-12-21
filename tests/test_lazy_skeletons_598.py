@@ -46,6 +46,15 @@ def test_a_slow_surface_names_itself_with_the_ring_by_400ms():
     assert 'setAttribute("role", "status")' in body
 
 
+def test_the_opening_status_is_centred_in_the_lists_area_not_the_dock_row():
+    # L-ui-modernisation-1368: "Opening the library..." sat in the dock row under the top bar
+    # (top 52, left 8, 545px wide at 1440). It is the last grid row, centred both ways.
+    body = _block(frontend_text("navigation.js"), "function tabPlaceholder(page, on) {")
+    assert 'gridRow: "-2 / -1"' in body and 'gridColumn: "1 / -1"' in body
+    assert 'justifySelf: "center"' in body and 'alignSelf: "center"' in body
+    assert 'top: "0"' not in body and "insetInline" not in body
+
+
 def test_the_placeholder_is_stretched_over_the_page_not_centred():
     # The "horizontal line in the middle": an absolutely placed child of the
     # centring flex page shrank to its content and sat in the middle.
