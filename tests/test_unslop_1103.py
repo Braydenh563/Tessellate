@@ -306,7 +306,7 @@ def test_22_a_task_box_on_a_note_card_hands_the_tap_to_the_card():
 def test_21_the_micro_gaps_sit_on_the_scale_not_between_its_steps():
     """602 off-scale readings (gap 0.8, 1.6, 2.4px; padding-block 2.4px) across six tabs and two panes, 118 left."""
     expect = {
-        "01-forms-settings.css": {".modal-nav": "gap: var(--space-1)", ".modal-nav>div": "gap: var(--space-1)",
+        "01-forms-settings.css": {".modal-nav": "gap: var(--space-1)", ".modal-nav > div:not(.search-field)": "gap: var(--space-1)",
                                   ".entry-actions button": "padding: var(--space-1) var(--space-3)"},
         "03-dashboard-widgets.css": {".seg": "gap: var(--space-1)", ".segmented-control": "gap: var(--space-1)"},
         "04-chat-dock-appearance.css": {".setting-label": "gap: var(--space-1)", ".setting-check>span": "gap: var(--space-1)",
