@@ -18,6 +18,7 @@ is no longer in the deck, the quiz says so and starts over.
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 from tessellate.ai import composer_cards, composer_frame, composer_rank, filed_name, realise, recognise, study
 from tessellate.ai import composer_compose as compose
@@ -31,6 +32,8 @@ from tessellate.ai.composer_decks import (
     _save_quiz,
     _start_quiz,
     saving,
+    saving_deck,
+    save_deck,
     deck_text_titled as deck_text_titled,
 )
 from tessellate.ai.composer_study_base import (
@@ -59,6 +62,8 @@ def owns(question: str, history: list[dict]) -> bool:
     if (found is not None and found[0] in ("quiz", "flash")) or composer_cards.owns(question, history):
         return True
     last = str((history or [{}])[-1].get("answer") or "") if history else ""
+    if saving_deck(question, last):
+        return True
     if "Quiz finished" in last:
         return bool(_RETRY.match(question.strip())) or saving(question, last)
     return _last_header(last) is not None or resumes(question, history or [])
@@ -85,7 +90,7 @@ def _answer(ctx: Ctx) -> Reply | None:
         if kind == "terms":
             return _terms(ctx, topic, more=ctx.follow_kind == "more")
         if kind == "flash":
-            return _flashcards(ctx, topic)
+            return replace(_flashcards(ctx, topic), study=None)  # kept only on "save them" (L-chat-758)
         return _start_quiz(ctx, topic, count)
     return _retry_quiz(ctx) if _retrying(ctx, question) else _continue_quiz(ctx)
 
@@ -359,6 +364,11 @@ def _not_an_open(ctx: Ctx, found: re.Match) -> bool:
         return True
     topic = found.group("t")
     return bool(_OPEN_NOT.match(topic) or _lists_a_time(topic) or re.match(r"^(?:it|that|this)\b", topic, re.I))
+
+
+def deck_saved(ctx: Ctx) -> Reply | None:
+    """"Save them" after a deck, ahead of the readers that would take "them" as a follow-on (L-chat-758)."""
+    return save_deck(ctx) if saving_deck(ctx.asked or ctx.question, ctx.last_answer) else None
 
 
 def open_named(ctx: Ctx) -> Reply | None:

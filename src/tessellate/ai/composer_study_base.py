@@ -23,7 +23,7 @@ CARDS_SHOWN = 4
 # --- the shapes a turn arrives in -----------------------------------------------------
 
 _LEAD = r"(?:(?:please|pls|plz|can you|could you|can we|would you|would you mind|do you mind|could you please|lets|let's|let us|i want you to|i want to|i'd like you to|i'd like to|i would like to|go on|ok|okay|hey)[, ]+)*"
-_FROM = r"(?:on|about|from|over|of|for|in|covering|using|out of|around)"
+_FROM = r"(?:based on|based around|on|about|from|over|of|for|in|covering|using|out of|around)"
 _THIS = lazy_compile(r"^(?:this|that|the|my|current|open|opened|latest|newest|last)?\s*(?:note|one|page|lecture|doc|document|file)?s?$|^(?:it|this note|that note|this one|the open note|here)$", re.I)
 
 _QUIZ = (

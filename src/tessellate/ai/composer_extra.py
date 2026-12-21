@@ -66,7 +66,7 @@ def start_it(ctx: Ctx) -> Reply | None:
 
 
 def answer(ctx: Ctx) -> Reply | None:
-    for first in (open_it, start_it, composer_switch.answer, composer_study.open_named, composer_diagrams.answer, composer_goals.answer, composer_free.answer, composer_read_next.answer):
+    for first in (open_it, start_it, composer_study.deck_saved, composer_switch.answer, composer_study.open_named, composer_diagrams.answer, composer_goals.answer, composer_free.answer, composer_read_next.answer):
         if opened := first(ctx):
             return opened
     if composer_study.match(_plain(ctx)) is not None and not composer_plan.asks_schedule(_plain(ctx)):

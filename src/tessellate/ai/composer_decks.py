@@ -34,6 +34,7 @@ from tessellate.ai.composer_study_base import (
     _nothing_askable,
     askable,
     category_notes,
+    match,
     pick,
     too_thin,
     topic_notes,
@@ -71,28 +72,33 @@ def _pooled_deck(topic: str, group: list[dict]) -> list[study.Card]:
     return out[:24]
 
 
-def _category_flashcards(ctx: Ctx, topic: str, group: list[dict]) -> Reply | None:
+def _category_flashcards(ctx: Ctx, topic: str, group: list[dict], name: str | None = None) -> Reply | None:
+    """A deck pooled from several notes: a category's, a subject's ("my golf notes") or a mix ("your notes",
+    named so, never after the first note's category: L-chat-758)."""
     deck = _pooled_deck(topic, group)
     if len(deck) < 2:
         return None
-    name = str(group[0].get("category") or topic)
+    name = str(group[0].get("category") or topic) if name is None else name
+    notes = f"your {name} notes" if name else "your notes"
     label = "Save these as a note"
     shown = deck[:CARDS_SHOWN]
     sources = "; ".join(_link(n) for n in group[:4])
     lines = [pick(ctx.seed, "catflash", (
-        f"I made {len(deck)} flashcards from your {name} notes ({len(group)} of them). The first {len(shown)}:",
-        f"{len(deck)} cards across {len(group)} {name} notes, each in its note's own words. A few to start:",
-        f"Here are {len(deck)} flashcards from {name}, a few from every note. The first {len(shown)}:",
+        f"I made {len(deck)} flashcards from {notes} ({len(group)} of them). The first {len(shown)}:",
+        f"{len(deck)} cards across {len(group)} of {notes}, each in its note's own words. A few to start:",
+        f"Here are {len(deck)} flashcards from {notes}, a few from every note. The first {len(shown)}:",
     )), ""]
     for card in shown:
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]
-    lines += [f"From: {sources}.", "", label]
+    lines += [f"From: {sources}.", "", DECK_SAVE_LINE, "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text_titled(name, deck), "items": []},
                  asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(group[0])}"],
-                 study=_kept("deck", f"{name} notes", f"Study flashcards from {topic}", deck), cites=_sources(group))
+                 study=_kept("deck", f"{name} notes" if name else "your notes", f"Study flashcards from {topic}", deck), cites=_sources(group))
 
 
 _SUBJECT_WORDS = re.compile(r"^(?:my|the|all)\s+|\s+notes?$")
+#: A deck is kept only when asked (L-chat-758): the builders' `study` record is what a "save them" keeps.
+DECK_SAVE_LINE = "Say “save them” to keep the deck in your Library, or save them as a note."
 
 
 def _mixed_flashcards(ctx: Ctx) -> Reply | str:
@@ -100,7 +106,7 @@ def _mixed_flashcards(ctx: Ctx) -> Reply | str:
     mixed = askable(ctx)
     if not mixed:
         return _nothing_askable(ctx, "make flashcards from")
-    if len(mixed) >= 2 and (pooled := _category_flashcards(ctx, "your notes", mixed)):
+    if len(mixed) >= 2 and (pooled := _category_flashcards(ctx, "your notes", mixed, "")):
         return pooled
     return composer_frame.note_title(mixed[0])
 
@@ -113,15 +119,45 @@ def _flashcards(ctx: Ctx, topic: str) -> Reply:
         topic = got
     if _bare(ctx, topic):
         return _which_source(ctx, "make flashcards from", "Make flashcards from")
-    group = category_notes(topic, ctx)
-    if len(group) >= 2:
-        pooled = _category_flashcards(ctx, topic, group)
-        if pooled:
-            return pooled
+    pooled = _pooled_flashcards(ctx, topic)
+    if pooled:
+        return pooled
     notes, reply = _target(ctx, topic, "Make flashcards from", "make flashcards from", strict=False)
     if not notes:
         return reply or _which_note(ctx, "make flashcards from", "Make flashcards from")
     return _note_flashcards(ctx, topic, notes[0])
+
+
+def _pooled_flashcards(ctx: Ctx, topic: str) -> Reply | None:
+    """A category's notes, else every note about a subject ("my golf notes"), pooled as the quiz pools them
+    (L-chat-696), never the first note alone (L-chat-758)."""
+    group = category_notes(topic, ctx)
+    if len(group) >= 2 and (pooled := _category_flashcards(ctx, topic, group)):
+        return pooled
+    about = topic_notes(topic, ctx, limit=6)
+    if len(about) >= 2 and not _titled_as(_FILLER.sub(" ", topic or "").strip(" ,"), ctx, False):
+        return _category_flashcards(ctx, topic, about, _SUBJECT_WORDS.sub("", topic.strip().lower()))
+    return None
+
+
+_DECK_SAVE = lazy_compile(
+    r"^(?:ok(?:ay)?[, ]+|please[, ]+|yes[, ]+)*(?:save|keep|store)\s+(?:them|these|it|this|those|(?:the|this|these|those|that|my)\s+(?:deck|flash ?cards|cards))"
+    r"(?:\s+(?:to|in) (?:my |the )?library)?(?:\s+please)?\W*$", re.I)
+
+
+def saving_deck(question: str, last_answer: str) -> bool:
+    """"Save them", said after a deck was shown: the only way a deck reaches the Library (L-chat-758)."""
+    return DECK_SAVE_LINE in last_answer and bool(_DECK_SAVE.match(question.strip()))
+
+
+def save_deck(ctx: Ctx) -> Reply:
+    """The deck just shown, made again from the ask that made it, and kept with its study record."""
+    asked = str((ctx.history or [{}])[-1].get("question") or "")
+    found = match(asked)
+    made = _flashcards(replace(ctx, question=asked, asked=asked), found[1]) if found and found[0] == "flash" else None
+    if made is None or not made.study:
+        return Reply("Your notes changed since those flashcards, so there is nothing left to save. Ask for them again to make a new deck.")
+    return Reply(f"Keeping the {len(made.study['cards'])} flashcards from {made.study['name']} to study from the Library.", study=made.study)
 
 
 def _note_flashcards(ctx: Ctx, topic: str, note: dict) -> Reply:
@@ -138,7 +174,7 @@ def _note_flashcards(ctx: Ctx, topic: str, note: dict) -> Reply:
     )), ""]
     for card in shown:
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]
-    lines += ["Save them as a note and I can quiz you from them any time.", "", label]
+    lines += [DECK_SAVE_LINE, "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text(note, deck), "items": []},
                  asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(note)}"],
                  study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck), cites=_sources([note]))

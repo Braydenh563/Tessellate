@@ -4,7 +4,9 @@ the rows themselves and `repo/__init__.py` for the rules every repository keeps 
 
 from __future__ import annotations
 
-from sqlalchemy import select
+import json
+
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Document
@@ -23,3 +25,18 @@ def add(session: Session, title: str) -> Document:
     doc = Document(title=title, file_type="md")
     session.add(doc)
     return doc
+
+
+def plain_document_count(session: Session) -> int:
+    """How many documents are documents, less the quizzes and decks kept as study sets: Chat's "how many
+    documents" counts as the Library does (L-chat-758), not every row the Library keeps a set in."""
+    total = session.scalar(select(func.count(Document.id))) or 0
+    return total - sum(1 for d in marked_rows(session, live_only=False) if _is_set(d.properties))
+
+
+def _is_set(properties: str | None) -> bool:
+    try:
+        found = json.loads(properties or "{}").get("study")
+    except (ValueError, TypeError, AttributeError):
+        return False
+    return isinstance(found, dict) and found.get("kind") in ("quiz", "deck")

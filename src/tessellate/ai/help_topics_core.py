@@ -679,7 +679,7 @@ HELP_TOPICS: list[dict] = [
             "Quizzes run in Chat, model or none (Ask points there): “quiz me on lecture 5” asks from its definitions, bold terms and lists, "
             "and “quiz me” alone offers notes to ask from; “yes” quizzes a mix. "
             "Answer in your own words; “hint”, “skip”, “how did I do”, “multiple choice” and “stop” work any time, even after an aside; after a score “yes” retries the misses. “Save this quiz” "
-            "keeps it and its score in the Library (Quizzes), a deck in Flashcards. Both open in Chat again. “Make flashcards from this note” (or a category such as “Uni”) writes cards; “study flashcards from” it shows one at a time: flip, then got it or again. “What are the key terms in lecture 5” lists them with their definitions, and "
+            "keeps it and its score in the Library (Quizzes); “save them” keeps flashcards (Flashcards). Both open in Chat again. “Make flashcards from this note” (or a category such as “Uni”) writes cards; “study flashcards from” it shows one at a time: flip, then got it or again. “What are the key terms in lecture 5” lists them with their definitions, and "
             "“summarise lecture 5” gives a short version by section (“more” or “shorter”). "
             "“What's due this week”, “what's left to do”, “plan my week”, “when is my exam” and “how long until the exam” read your reminders, your notes' dates "
             "and your open checklist items. It also works out percentages, marks needed, dates "

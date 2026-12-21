@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a deck made in Chat is kept in the Library only on “save them”, and Chat's document counts leave out quizzes and decks, as the Library does; “make flashcards from your notes” is named “your notes”, “give me 5 questions based on my golf notes” starts a quiz, and “flashcards from my golf notes” pools every golf note (L-chat-758, tests/test_decks_on_request_l758.py).
 - Chat: a quiz keeps its turn until "stop": "how did I do?", "show me the next card", "save them" and "make it multiple choice" (answer by number) work mid-run, and a question asked between answers leaves the quiz waiting; a gap card blanks a date, number or name, never a last word ("Felt good ____."), and a reply naming one clause of a long answer is half a point, not missed (L-chat-757, tests/test_quiz_midrun_l757.py).
 - Chat: a correction naming another subject ("no, I meant the golf one", "not that, the lesson" after the gym routine) asks the question again about that subject and answers from its note, not the gym note again (L-chat-737, tests/test_engine_dialogue.py).
 - Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).
