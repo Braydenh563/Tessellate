@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import recognise_questions
+from tessellate.ai import recognise as recogniser, recognise_questions
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -13,6 +13,19 @@ from tessellate.core.lazyre import lazy_compile
 #: sentence holding a figure, never the goals' "$5,000" (L-chat-612).
 DONE_HOW_MUCH = lazy_compile(r"\bhow much (?:did|do|does|have|can|could) (?:i|you|we) (?!(?:spend|spent|pay|paid|save|saved|earn|earned|owe|cost|charge|lend|lent|borrow|give|gave|make|made|get|got)\b)[a-z]+\b(?!.*\b(?:on|for)\b)", re.I)
 MEASURE = re.compile(r"\d")
+#: A bare amount the note names as money: "Pay is 29.50 an hour", "rent is 450 a week" (L-chat-1893: "and the pay?"
+#: after "where do I work" said no note gives a price).
+_RATE = lazy_compile(
+    r"\b\d+(?:[.,]\d+)?\s*(?:an?|per|each|/)\s*(?:hour|hr|week|wk|month|fortnight|year|night|day|shift|session|lesson)\b"
+    r"|\b(?:pay|wage|salary|rent|price|fee|cost)s?\s+(?:is|was|are|were|of)\s+(?:about\s+)?\d", re.I)
+
+
+class MoneyCue:
+    """A sentence that holds an amount of money as the recogniser reads one ("$420", "85 euros") or a rate:
+    "how much are the flights" leads with the price, not with the line that merely holds a digit (audit 1030 Z32)."""
+
+    def search(self, text: str) -> bool:
+        return recogniser.says_shape("money", text) or bool(_RATE.search(text))
 
 
 def ahead_of(view) -> bool:  # noqa: ANN001

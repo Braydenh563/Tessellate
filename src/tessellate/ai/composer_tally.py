@@ -23,6 +23,13 @@ _FASTEST = re.compile(r"^(?:what|which) (?:was|is) (?:my|the) (?P<size>fastest|q
 _COMPARE_OUTINGS = re.compile(r"^compare (?:my|the) (?:two|2) (?P<noun>runs|walks|rides|swims|jogs)$")
 _BEST_IN = re.compile(r"^which (?P<noun>[a-z]+) (?:is|was|would be) (?:the )?(?:best|better|good|nicest|ideal|great) in (?P<month>[a-z]+)$")
 _BEST_CUE = re.compile(r"\b(?:best|better|good|nicest|ideal|great|perfect)\b", re.I)
+#: "what's my best golf score": the number a note says was shot or scored (L-chat-1894: it answered with golf spending).
+_BEST_SCORE = re.compile(
+    r"^(?:what(?:'s| is| was| were| are)|whats) (?:my|the) (?P<size>best|top|highest|lowest|worst) (?:(?P<subject>[a-z]+) )?(?P<noun>score|result|round|mark|grade)s?(?: (?:so far|ever|now))?$"
+)
+_SCORED = re.compile(r"\b(?:shot|scored|carded|score (?:of|was)|got|finished on)\s+(?:an?\s+|a score of\s+)?(?P<n>\d+(?:\.\d+)?)\b(?!\s*(?:%|am|pm|percent))", re.I)
+#: In these a lower number is the better one.
+_LOW_IS_BEST = frozenset("golf".split())
 
 
 _SUM_ROW = re.compile(r"\b(?:total|sum|subtotal|grand total)\b", re.IGNORECASE)
@@ -221,7 +228,30 @@ def _best_in(out, q: str, views: list) -> bool:  # noqa: ANN001
     return True
 
 
+def _best_score(out, q: str, views: list) -> bool:  # noqa: ANN001
+    """"What's my best golf score": every score a note on the subject says, the best one said first with the line
+    that holds it; golf's best is its lowest."""
+    found = _BEST_SCORE.match(q)
+    if not found:
+        return False
+    subject = found["subject"] or ""
+    about = re.compile(rf"\b{re.escape(subject)}\b", re.I) if subject else None
+    scored = [(float(m["n"]), v, s) for v in views if not about or about.search(str(v.note.get("content") or "")) for s in v.sentences for m in [_SCORED.search(s.text)] if m]
+    if not scored:
+        return False
+    #: The lowest is the best golf score and the worst of any other.
+    low = (subject in _LOW_IS_BEST) != (found["size"] in ("lowest", "worst"))
+    n, view, s = (min if low else max)(scored, key=lambda row: row[0])
+    said = f"{n:g}"
+    what = f"{subject} {found['noun']}".strip()
+    head = f"Your {found['size']} {what} is {said}" if len(scored) > 1 else f"The only {what} in your notes is {said}"
+    line = f"{head}: “{s.text.strip().rstrip('.')}” ({composer_lists._title(view)})."  # noqa: SLF001
+    out.lines.append(line)
+    composer_lists._cite(out, view, s, line)  # noqa: SLF001
+    return True
+
+
 def answer(out, asked: str, views: list) -> bool:  # noqa: ANN001
     """Say the superlative, the count or the day's distance; False when `asked` is none of these."""
     q = " ".join(composer_lists._q(asked).lower().split())  # noqa: SLF001
-    return _superlative(out, q, views) or _count_rows(out, q, views) or _count_wanted(out, q, views) or _how_far(out, q, views) or _fastest(out, q, views) or _compare_outings(out, q, views) or _best_in(out, q, views)
+    return _superlative(out, q, views) or _count_rows(out, q, views) or _count_wanted(out, q, views) or _how_far(out, q, views) or _fastest(out, q, views) or _compare_outings(out, q, views) or _best_in(out, q, views) or _best_score(out, q, views)

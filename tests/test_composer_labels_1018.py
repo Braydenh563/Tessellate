@@ -33,7 +33,8 @@ def test_who_says_days_as_clauses_and_keeps_names_capitalised():
     composer_digest_sentences._set_timing("who is Priya?")
     out = composer_digest_sentences._Out()
     assert composer_digest._who(out, "priya", _views(notes), set(), date(2026, 10, 11))
-    assert out.lines[1:] == ["Priya moved to Leeds in spring."], out.lines
+    #: One line since L-chat-1893: the count, then what the notes say of her, so the lead says who.
+    assert out.lines[0].endswith(" Priya moved to Leeds in spring."), out.lines
 
 
 def test_still_open_extra_is_a_sentence():

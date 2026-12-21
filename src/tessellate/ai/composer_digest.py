@@ -535,13 +535,7 @@ class _PlaceCue:
         return any(not any(a < m.end() <= b for a, b in days) for m in _WHERE_CUE.finditer(text))
 
 
-class _MoneyCue:
-    """A sentence that holds an amount of money as the recogniser reads one
-    ("$420", "85 euros"): "how much are the flights" leads with the price, not
-    with the line that merely holds a digit (audit 1030 Z32)."""
-
-    def search(self, text: str) -> bool:
-        return recogniser.says_shape("money", text)
+_MoneyCue = composer_digest_cues.MoneyCue
 
 
 _MONEY_ASK = lazy_compile(r"\bhow much\b|\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", re.I)
@@ -700,8 +694,9 @@ def _titled_body(view, name: str, sentence) -> str:  # noqa: ANN001
 
 
 def _who_many(out: _Out, name: str, found: list, today: date) -> None:
-    """Every note that names the person: how many, then a line from each."""
-    out.lines.append(PHRASES["who_many"].format(name=_name_said(composer_casing.own_casing(name, [v.note.get("content") for v, _ in found])), count=_count(len({v.id for v, _ in found})), span=_span([v for v, _ in found], today)))
+    """Every note that names the person: how many, then a line from each, as one paragraph so the
+    answer's lead says who the person is, not only a count (L-chat-1893: "who is Tom?")."""
+    counted = PHRASES["who_many"].format(name=_name_said(composer_casing.own_casing(name, [v.note.get("content") for v, _ in found])), count=_count(len({v.id for v, _ in found})), span=_span([v for v, _ in found], today))
     said, told = set[str](), list[str]()  # the lines read as one paragraph (L210)
     for v, s2 in found[:LINES["overview"]]:
         body = _titled_body(v, name, s2) or _tidy(_second_person(composer_refer.resolved(v, s2)), v.written)
@@ -711,11 +706,14 @@ def _who_many(out: _Out, name: str, found: list, today: date) -> None:
         #: "Sara: a jazz record" means nothing without the list it sits in.
         if v.titled and re.match(rf"{re.escape(name)}\s*:", body, re.I) and not _defines(v, name.split()):
             body = f"your {v.title} note has {body}"
+        #: "Going with Tom." has lost what it is about; the note's title says it ("your Concert note: going with Tom").
+        if v.titled and v.title and re.match(r"[A-Z][a-z]+ing\b", body) and not body.lower().startswith(("your ", "during", "morning", "evening", "nothing", "everything", "something")):
+            body = f"your {v.title} note: {body[:1].lower()}{body[1:]}"
         body = re.sub(r"^(You|Your)\b", lambda m: m.group().lower(), body)
         told.append(f"{_lead_day(v.written, today)}{body}." if _TIMED.get() else f"{body[:1].upper() + body[1:]}.")
         #: Each line cites its own note (second eye F2: one row, for the lead, stood behind sentences taken from several notes).
         out.rows.append({"sentence": body, "note_id": v.note.get("source_id", v.id), "source": s2.text, "start": s2.start, "end": s2.end, "score": 1.0, "digest": True})
-    out.lines.append(" ".join(told))
+    out.lines.append(" ".join([counted, *told]))
     if line := composer_entity.card(name, found, today):
         out.closing.append(line)
 

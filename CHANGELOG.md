@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: "who is Tom?" leads with what the notes say of him in the same paragraph as the count, and a line that lost its subject names its note ("Your Concert note: going with Tom"); "and the pay?" after "where do I work" says "Pay is 29.50 an hour" (a rate is money); "hey! whatcha doing??" is a hello, not the day's status with a note link (L-chat-1893; corpus 25 of 31).
+- Chat: "what's my best golf score" says the score a note says was shot (golf's best is its lowest), not golf spending; "do I need to follow up on anything?" names the note that says to follow up, not All clear (L-chat-1894 part; corpus 27 of 31).
 - Chat: the starter chip "What are my most common topics?" is answered (it said "I couldn't find anything on common topics"), and the topic words drop dates and fragments: "december (7)", "january (6)" and "acc (5)" no longer lead, "room", "group", "exam" do (L-chat-1892; corpus 22 of 31).
 - Chat: "and the second one?" after an answer that linked no note picks the second name it said, and a bold label such as "Also:" is no longer taken for a note (L-chat-738, slice 1).
 - Chat: a test pins that the router fallback asks back, quotes no note by a word match and offers "What can you do?" (whose answer lists what can be asked), and each of the 11 asks the 46-note corpus measures wrong has a strict test naming its LEDGER row (L-chat-1105).
