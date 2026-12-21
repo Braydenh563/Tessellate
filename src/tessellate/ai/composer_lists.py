@@ -750,15 +750,15 @@ def _due_for(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
 
 def _say_due(out, inside: list, label: str, said: str, today: date) -> None:  # noqa: ANN001
     """The header and the dated lines (at most `SHOWN`) of what is due."""
-    first, last = _day(inside[0][0], today), _day(inside[-1][0], today)
-    count = realise.count_word(len(inside)).capitalize()
-    header = f"One date is {said}: {first}." if len(inside) == 1 else f"{count} dates are {said} for {label or 'your notes'}, {first} to {last}:"
     lines = []
     for day, view, sentence in inside[:SHOWN]:
-        text = _trim(sentence.text)
         titled = view.title and composer._stem(view.title.split()[0]) not in {composer._stem(w) for w in sentence.words}
-        lines.append((f"{_day(day, today)}: {text}" + (f" ({view.title})" if titled else ""), view, sentence))
-    _block(out, header, lines)
+        lines.append((f"{_day(day, today)}: {_trim(sentence.text)}" + (f" ({view.title})" if titled else ""), view, sentence))
+    if len(lines) == 1:  # "which exam is in june": the one line is the answer, not a count of one (L-chat-980).
+        out.lines.append(line := f"{said[:1].upper()}{said[1:]}: {lines[0][0].split(': ', 1)[1]}")
+        return _cite(out, inside[0][1], inside[0][2], line)
+    first, last = _day(inside[0][0], today), _day(inside[-1][0], today)
+    _block(out, f"{realise.count_word(len(inside)).capitalize()} dates are {said} for {label or 'your notes'}, {first} to {last}:", lines)
     if len(inside) > SHOWN:
         out.lines.append(_more_on_the_right(len(inside) - SHOWN))
 

@@ -33,6 +33,7 @@ from tessellate.ai.composer_digest_sentences import (
 )
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
+    _says_the_ask, said_before,
     _FINITE,
     _REPORTS,
     _WE,
@@ -1679,16 +1680,6 @@ def _fact_words(f: Fact) -> set:
     """"He works on the data team" in the note titled "Tom" is Tom's line (audit 1031 C1); a sentence's own words beat the note's."""
     words = set(f.sentence.words)
     return words | f.view.title_words if f.sentence.words and f.sentence.words[0] in _PRONOUN_OPENERS else words
-
-
-def _says_the_ask(f: Fact, words: set, asks: set, stems: set, predicate: frozenset | set = frozenset()) -> bool:  # noqa: B008
-    """The sentence that holds the ask's own verb, in a note that holds the rest of the subject (R9-2), or the
-    word a "why is my bread dense" asks the reason of (R9-2)."""
-    if any(composer._holds(st, words) for st in predicate):  # noqa: SLF001
-        return True
-    if not asks or not any(composer._holds(st, words) for st in asks):
-        return False
-    return all(composer._holds(st, f.view.words | f.view.title_words | f.view.filed_words) for st in stems - asks)
 
 
 def _names_it(text: str, names_a_thing: bool, subject_words: list) -> bool:

@@ -16,6 +16,8 @@ _ASK = re.compile(
     r"(?:study|revise|learn|prepare)|what(?:'s| is) on (?:the |my )?(?=[\w &'-]+ (?:exam|test|quiz)\b))\s*(?:for |about |on )?(?P<x>[\w &'-]+?)\s*[?.!]*$",
     re.I,
 )
+#: "what does the mid sem cover": the thing is named, so the line says only what it covers (the 200-question set, L-chat-980).
+_COVER_ASK = re.compile(r"^(?:so |and )?what (?:does|will|do) (?:the |my )?(?P<x>[\w &'-]+?) cover\s*[?.!]*$", re.I)
 #: A sentence that says what to study: what an assessment covers, its topics, chapters or weeks.
 _COVERS = re.compile(r"\b(?:covers?|covering|topics?|chapters?|syllabus|revise|study (?:the|weeks?|chapters?)|weeks? \d+ (?:to|-) \d+)\b", re.I)
 _IT = re.compile(r"^(?:it|this|the exam)\s+(?=covers?\b)", re.I)
@@ -47,7 +49,7 @@ def _covering(view) -> list[tuple]:  # noqa: ANN001
 
 def answer(out, q: str, views: list) -> bool:  # noqa: ANN001
     """Each covering sentence of the notes on the subject, in one lead line; False when none."""
-    found = _ASK.match(" ".join(q.split()))
+    found = _ASK.match(" ".join(q.split())) or _COVER_ASK.match(" ".join(q.split()))
     if not found:
         return False
     subject = _TRAILING.sub("", found.group("x").strip())
@@ -58,7 +60,8 @@ def answer(out, q: str, views: list) -> bool:  # noqa: ANN001
         return False
     codes = [n for n in names[1:] if n.lower() != subject]
     label = f"{', '.join(codes)} ({word})" if codes else word
-    line = f"For {label}, {'; '.join(t for t, _, _ in said[:4])}."
+    said_all = "; ".join(t for t, _, _ in said[:4])
+    line = f"{said_all[:1].upper()}{said_all[1:]}." if found.re is _COVER_ASK else f"For {label}, {said_all}."
     out.lines.append(line)
     for _, view, s in said[:4]:
         composer_lists._cite(out, view, s, line)  # noqa: SLF001

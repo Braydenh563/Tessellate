@@ -19,7 +19,9 @@ _HOW_MANY_ROWS = re.compile(r"^how many (?P<noun>[a-z]+) (?:did i get|have i got
 _HOW_MANY_WANTED = re.compile(r"^how many (?P<noun>[a-z]+) do i want to (?P<verb>[a-z]+)$")
 _HOW_FAR = re.compile(r"^how far did i (?:run|walk|cycle|ride|swim|jog)(?: on (?P<day>\d{1,2}(?:st|nd|rd|th)? [a-z]+|[a-z]+ \d{1,2}(?:st|nd|rd|th)?))?$")
 _OUTING_NOUN = {"runs": "run", "run": "run", "walks": "walk", "walk": "walk", "rides": "ride", "ride": "ride", "swims": "swim", "swim": "swim", "jogs": "jog", "jog": "jog"}
-_FASTEST = re.compile(r"^(?:what|which) (?:was|is) (?:my|the) (?P<size>fastest|quickest|slowest|longest|shortest) (?P<noun>run|walk|ride|swim|jog)$")
+_FASTEST = re.compile(r"^(?:what|which) (?:was|is) (?:my|the) (?P<size>fastest|quickest|slowest|longest|shortest|faster|quicker|slower|longer|shorter) (?P<noun>run|walk|ride|swim|jog)$")
+#: "which was my faster run" of two is the fastest (L-chat-980).
+_SUPER_OF = {"faster": "fastest", "quicker": "quickest", "slower": "slowest", "longer": "longest", "shorter": "shortest"}
 _COMPARE_OUTINGS = re.compile(r"^compare (?:my|the) (?:two|2) (?P<noun>runs|walks|rides|swims|jogs)$")
 _BEST_IN = re.compile(r"^which (?P<noun>[a-z]+) (?:is|was|would be) (?:the )?(?:best|better|good|nicest|ideal|great) in (?P<month>[a-z]+)$")
 _BEST_CUE = re.compile(r"\b(?:best|better|good|nicest|ideal|great|perfect)\b", re.I)
@@ -168,6 +170,8 @@ def _outings(views: list, verb: str) -> list[tuple]:
             if len(lengths) != 1 or len(times) != 1 or lengths[0].end > times[0].at or not _says_verb(s.text, str(view.title or ""), verb):
                 continue
             label = s.text[lengths[0].end:times[0].at].strip().removeprefix("on ").removesuffix(" in").strip()
+            #: "Ran 5 km in 26 minutes on 17 December": the day after the time names it (L-chat-980).
+            label = s.text[times[0].end:].strip(" .").removeprefix("on ").strip() if label in ("", "in") else label
             found.append((label or str(view.title or ""), s.text[lengths[0].at:lengths[0].end], s.text[times[0].at:times[0].end],
                           _pace(times[0][1], lengths[0][1]), lengths[0][1], times[0][1], view, s))
     return found
@@ -178,7 +182,7 @@ def _fastest(out, q: str, views: list) -> bool:  # noqa: ANN001
     runs = _outings(views, found["noun"]) if found else []
     if len(runs) < 2:
         return False
-    size = found["size"]
+    size = _SUPER_OF.get(found["size"], found["size"])
     pick = {"fastest": lambda r: r[5] / r[4], "quickest": lambda r: r[5] / r[4], "slowest": lambda r: -r[5] / r[4],
             "longest": lambda r: -r[4], "shortest": lambda r: r[4]}[size]
     label, dist, took, pace, _m, _s, view, s = min(runs, key=pick)
@@ -251,7 +255,31 @@ def _best_score(out, q: str, views: list) -> bool:  # noqa: ANN001
     return True
 
 
+_MOST_OF = re.compile(r"^(?:what|which)(?:'s| is| was)? (?:my |the )?(?P<size>cheapest|dearest|most expensive|lowest|highest|smallest|biggest|largest) (?P<noun>[a-z]{3,})$")
+_FIGURE = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\w.]*\d)")
+
+
+def _most_of_note(out, q: str, views: list) -> bool:  # noqa: ANN001
+    """"what is my cheapest subscription": the note titled for the noun, whose lines each say one figure
+    with no currency sign ("iCloud is 4.50 a month"), ranked (L-chat-980)."""
+    found = _MOST_OF.match(q)
+    if not found:
+        return False
+    noun = found["noun"].rstrip("s")
+    for view in views:
+        units = [(t, s) for s in view.sentences for t in re.split(r"(?<=[.!?])\s+", s.text)]
+        rows = [(float(f[0].replace(",", "")), t, s) for t, s in units if len(f := _FIGURE.findall(t)) == 1]
+        if len(rows) >= 2 and re.match(rf"{re.escape(noun)}s?\b", str(view.title or ""), re.I):
+            value, said, best = _SIZE[found["size"]](rows, key=lambda r: r[0])
+            if sum(1 for r in rows if r[0] == value) == 1:
+                line = f"{said.strip().rstrip('.')}, the {found['size']} in your {view.title} note."
+                out.lines.append(line)
+                composer_lists._cite(out, view, best, line)  # noqa: SLF001
+                return True
+    return False
+
+
 def answer(out, asked: str, views: list) -> bool:  # noqa: ANN001
     """Say the superlative, the count or the day's distance; False when `asked` is none of these."""
     q = " ".join(composer_lists._q(asked).lower().split())  # noqa: SLF001
-    return _superlative(out, q, views) or _count_rows(out, q, views) or _count_wanted(out, q, views) or _how_far(out, q, views) or _fastest(out, q, views) or _compare_outings(out, q, views) or _best_in(out, q, views) or _best_score(out, q, views)
+    return _superlative(out, q, views) or _most_of_note(out, q, views) or _count_rows(out, q, views) or _count_wanted(out, q, views) or _how_far(out, q, views) or _fastest(out, q, views) or _compare_outings(out, q, views) or _best_in(out, q, views) or _best_score(out, q, views)

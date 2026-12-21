@@ -356,3 +356,32 @@ def said_as_then(said: str, line_body: str, heading, label, days, written, by_da
         return said, line_body, heading
     said = composer_stale.natural(composer_stale.as_then(said, written, today, _backshift))
     return said, said, heading
+
+
+_PRONOUNS = frozenset("her his him she he they them their its".split())
+
+
+def said_before(f, asks: set, question: str) -> bool:  # noqa: ANN001
+    """"what did Karen ask me to do" is the line that says she asked, not "Ask Karen two weeks ahead"."""
+    return bool(asks) and _ASKED_PAST.search(question or "") is not None and any(w != _unpast(w) and _unpast(w) in asks for w in f.sentence.words)
+
+
+def _unpast(word: str) -> str:
+    """"asked" is "ask", "booked" is "book": the stemmer keeps the past tense whole."""
+    return word[:-2] if word.endswith("ed") and len(word) > 4 else word
+
+
+_ASKED_PAST = re.compile(r"\bdid\b", re.I)
+
+
+def _says_the_ask(f, words: set, asks: set, stems: set, predicate: frozenset | set = frozenset()) -> bool:  # noqa: ANN001, B008
+    """The sentence that holds the ask's own verb, in a note that holds the rest of the subject (R9-2), or the
+    word a "why is my bread dense" asks the reason of (R9-2)."""
+    if any(composer_ask._holds(st, words) for st in predicate):
+        return True
+    #: "Karen asked me to send the roster" says "what did Karen ask" (the 200-question set, L-chat-980).
+    words = words | {_unpast(w) for w in words}
+    if not asks or not any(composer_ask._holds(st, words) for st in asks):
+        return False
+    #: "what does mum want for her birthday": "her" is mum, not a word the note must hold.
+    return all(composer_ask._holds(st, f.view.words | f.view.title_words | f.view.filed_words) for st in stems - asks - _PRONOUNS)

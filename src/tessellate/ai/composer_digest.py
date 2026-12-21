@@ -55,7 +55,7 @@ from tessellate.ai.composer_digest_lines import (
     MORE_LINES, _kind_of_note, _AM_DOING, _DID, _HEARD, _LAST_ONE, _LATEST_ASK, _NAMES_A_THING,
     _PLANNED, _WHEN_LAST, _WHEN_NOW, _ahead_if, _ask_stems, _behind_if, _context_note, _count,
     _fact_words, _facts, _label_names, _lines, _names_it, _narrate, _opening, _overview,
-    _predicate_stems, _prose, _row, _says_now, _says_the_ask, _sentence_day, _subject_facts,
+    _predicate_stems, _prose, _row, said_before, _says_now, _says_the_ask, _sentence_day, _subject_facts,
     _tidy, _title_is_subject, _titled_for_yes_no, _topic, _unfilled, _week_written, _yes_no,
 )
 from tessellate.ai.composer_digest_members import (
@@ -159,7 +159,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         #: A note filed or titled under the subject leads one that only uses its word (L-chat-470: "which run was faster" led with "you run functions").
         #: Not for a "latest" ask: the news leads, wherever it is filed.
         filed = not latest and composer_select.says_all(stems, f.view.filed_words | f.view.title_words)
-        return (not asked_back, id(f.view) in named, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, filed, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
+        return (not asked_back, id(f.view) in named, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, said_before(f, asks, question), filed, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
 
     return max(facts, key=rank) if facts else None
 
@@ -206,7 +206,9 @@ def _with_its_name(lead: Fact) -> str:
     body, title = lead.body, str(lead.view.title or "").strip()
     found = _PRONOUN_SAID.match(body)
     if found and lead.view.titled and 0 < len(title.split()) <= 3 and not title.endswith("…") and not _kind_of_note(title, lead.view):
-        return f"{title} {body[found.end():]}"
+        #: "She wants the blue pot" in "Mum's birthday" is Mum's want, not the birthday's (L-chat-980).
+        owner = re.match(r"(\w+)['’]s\b", title) if found.group(0)[:1].lower() in "hs" else None
+        return f"{owner.group(1) if owner else title} {body[found.end():]}"
     return (not lead.view.titled and _label_names(lead.label, lead.view) and composer_naming.person_led(lead.label, body)) or body
 
 
@@ -766,8 +768,8 @@ def _who(out: _Out, name: str, views, names: set[str], today: date) -> bool:
     found = _who_found(name, views)
     if not found:
         return False
-    #: The note about the person leads, whatever order the search gave (audit 1030 Z11: "who is Sara" led with a gift list's "Sara: a jazz record").
-    found.sort(key=lambda vs: -_defines(vs[0], name.split()))
+    #: The note about the person leads, whatever order the search gave (audit 1030 Z11: "who is Sara" led with a gift list's "Sara: a jazz record"); in it, "Milo is my cat" (L-chat-980).
+    found.sort(key=lambda vs: (-_defines(vs[0], name.split()), not re.match(rf"{re.escape(name)} (?:is|was) (?:my|your|a|an|the)\b", vs[1].text, re.I)))
     view, s = found[0]
     fact = _titled_body(view, name, s) or _who_fact(view, s)
     if len({v.id for v, _ in found}) == 1:
@@ -1179,7 +1181,7 @@ def _early(out: _Out, kind: str, asked: str, question: str, views: list, today: 
     stands for, who someone is, a comparison, what a category holds): the
     result, None when the ask fits but nothing answers it, or `_ORDINARY`."""
     names = _NAMES.get()
-    if _no_number(out, question, views) or composer_assign.answer(out, asked, views, today) or _looked_up(out, asked, question, views, today) or _asked_which(out, asked, views):
+    if _no_number(out, question, views) or composer_digest_members.code_missed(out, question, views) or composer_assign.answer(out, asked, views, today) or _looked_up(out, asked, question, views, today) or _asked_which(out, asked, views):
         return _result(out, "fact", asked)
     kind, asked = _which_names(kind, asked)
     kind, asked = _as_who(kind, asked, names - CAPITAL_ONLY.get(), views)

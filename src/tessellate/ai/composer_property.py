@@ -42,7 +42,7 @@ for _word in NUMBERED:
         lazy_compile(rf"\b{_word}\s+(?:number|no\.?|num|#)(?!\w)", re.I),
         #: The shape is a string, compiled on first use by `held` (through re's own cache):
         #: 25 of them compiled at import cost the composer's cold-import budget (PR 216 CI, 3.12).
-        rf"\b{_word}s?\s*(?:number|no\.?|num|ref(?:erence)?|code|id)?\s*[:#-]?\s*(?=[A-Za-z-]*\d)[\w-]+", f"{_word} number")
+        rf"\b{_word}s?\s*(?:number|no\.?|num|ref(?:erence)?|code|id)?\s*(?:is\s+|was\s+)?[:#-]?\s*(?=[A-Za-z-]*\d)[\w-]+", f"{_word} number")
 #: A "number" that is not a phone number: a count, a reference, a place in a list.
 _NOT_PHONE = lazy_compile(
     r"\b(?:how many|what number|which number|serial|order|house|flat|room|page|reference|booking|account|policy|ticket|"

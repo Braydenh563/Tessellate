@@ -630,3 +630,32 @@ def only_one_line(question: str) -> str:
     if not asks_for_a_topic(question) or len(_scored_members(_subject(question), views)) > 1:
         return ""
     return PHRASES["only_note"] if len(views) <= 1 else "Of the notes I read, just the one note mentions that."
+
+
+
+_CODE = lazy_compile(r"\b([a-z]{2,5}\d{3,5})\b", re.I)
+
+
+def _code_notes(question: str, views: list) -> tuple[str, list, list[str]]:  # noqa: ANN001
+    """(the code asked, the notes that name it, the question's other subject words); empty when no code is asked."""
+    asked = _CODE.search(question or "")
+    if not asked:
+        return "", [], []
+    code = asked.group(1)
+    named = [v for v in views if re.search(rf"\b{re.escape(code)}\b", f"{v.note.get('content') or ''} {v.title or ''}", re.I)]
+    return code, named, [w for w in composer.subject_terms(clean(question)) if w.lower() != code.lower()]
+
+
+def code_missed(out, question: str, views: list) -> bool:  # noqa: ANN001
+    """"when is the STAT1070 final": the notes that name the code say nothing of the rest, so the ACC2100
+    final never answers it (the 200-question set, L-chat-980). False when no code is asked, no note
+    names it (the ordinary answer says so), or one of its notes holds the rest."""
+    code, named, rest = _code_notes(question, views)
+    if not named or not rest or any(all(composer._holds(composer._stem(w), _pool(v)) for w in rest) for v in named):  # noqa: SLF001
+        return False
+    line = f"Your {code.upper()} notes say nothing about the {' '.join(rest)}."
+    out.lines.append(line)
+    #: Cited by the note that names the code, so the line is the notebook's and never read as a world question.
+    first = named[0].sentences[0] if named[0].sentences else None
+    out.rows.append({"sentence": line, "note_id": named[0].note.get("source_id", named[0].id), "source": first.text if first else "", "score": 1.0, "digest": True})
+    return True

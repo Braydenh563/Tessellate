@@ -365,6 +365,32 @@ def _from_notes(session: Session, question: str, history: list[dict]) -> str | N
     return (_budget_answer(question, _budgets(last)) if last else None) or _runs_answer(question, last) or _stays_answer(question, entries or last)
 
 
+_MORE_THAN = re.compile(
+    r"^(?:is|are|was|were|does|do) (?:my |the )?(?P<a>[a-z][\w' ]{1,30}?) (?:cost |costs )?(?P<rel>more|less|dearer|cheaper|pricier|bigger|smaller|higher|lower) than (?:my |the )?(?P<b>[a-z][\w' ]{1,30})$"
+)
+_FIGURE = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\w.]*\d)")
+
+
+def _figure_said(notes: list[Entry], side: str) -> tuple[float, str] | None:
+    """The one figure of the one sentence that names `side` ("Netflix is 17 a month"), with that sentence."""
+    named = re.compile(rf"\b{re.escape(side)}\b", re.I)
+    found = [(t, f) for e in notes for t in re.split(r"(?<=[.!?])\s+|\n+", str(e.content or "")) if named.search(t) and len(f := _FIGURE.findall(t)) == 1]
+    if len(found) != 1:
+        return None
+    text, figures = found[0]
+    return float(figures[0].replace(",", "")), text.strip().rstrip(".")
+
+
+def _more_than(session: Session, asked: re.Match) -> str | None:
+    """"is Netflix more than Spotify": yes or no, with both figures as the notes say them (L-chat-980)."""
+    notes = _all_notes(session)
+    a, b = _figure_said(notes, asked["a"]), _figure_said(notes, asked["b"])
+    if not a or not b or a[0] == b[0]:
+        return None
+    more = asked["rel"] in ("more", "dearer", "pricier", "bigger", "higher")
+    return f"{'Yes' if (a[0] > b[0]) == more else 'No'}: {a[1]}; {b[1]}."
+
+
 def _cold(session: Session, question: str, history: list[dict], today: date) -> str | None:
     """Asks that need no answer before them: a birthday order, a count, a spend, a total for a named month."""
     if _BIRTHDAY.search(question):
@@ -373,6 +399,8 @@ def _cold(session: Session, question: str, history: list[dict], today: date) -> 
         return said
     if spent := _SPENT.search(question):
         return _spent(session, spent.group("what"))
+    if (than := _MORE_THAN.match(question)) and (said := _more_than(session, than)):
+        return said
     total = _TOTAL.search(question)
     #: Only a month names a budget here ("total for november"); "total of the budget" is the money reader's.
     named = total.group("what") if total and total.group("what") in _MONTHS else None
