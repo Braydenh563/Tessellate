@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Outside servers: the list holds at most 20 (it had no cap); `/guides` and `/mcp-servers` are named as bounded in the list-limit test, and the llama-server, blind, sign-in and offline-lock sentences are registered in the message-wording lists.
 - Boards: a freehand stroke's end no longer calls the live-outline helper out of its scope (a ReferenceError on every smoothed stroke); the helper is passed in.
 - Documents: word suggestions tune themselves to each writer, on the device. A word taken rises, a word typed past falls, a word taken and put back falls further; small decayed weights (at most 300, each within 4) are kept in the data folder as the `word_tune` preference, and Settings, General, Writing has Reset word suggestions with help and Undo. A simulated user's first-row hit rate rose from 0.25 to 1.0 over eight short sessions (L-documents-314).
 - Companion: `nameMarkBuddyUnghost` is a named function, not an arrow inside the kit export, so the kit-imports test reads the carve again (`test_characters_lazy.py` was red on 20 false positives).
