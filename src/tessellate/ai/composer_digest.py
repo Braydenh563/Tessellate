@@ -68,6 +68,7 @@ from tessellate.ai.composer_digest_members import (
     _subject,
     only_one_line,
 )
+from tessellate.ai.composer_digest_cues import WhenCue as _WhenCue
 from tessellate.ai.composer_digest_gist import a_list, asks_its_items
 from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
 from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views, then_said
@@ -116,7 +117,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     figures = composer_answer.figures_of(question)
     asks_feeling = bool(_FEELING_ASK.search(question))
     latest = bool(_LATEST_ASK.search(question) or _LAST_ONE.search(question))
-    did_ask = bool(_WHEN_DID.match(clean(question)))
+    did_ask = composer_digest_cues.did_ask(_WHEN_DID, clean(question), cue)
     subject_words = list(composer.subject_terms(clean(question)))
     #: "what's the latest on X" asks for news, not for the note titled X (R9-9: how is it now).
     names_a_thing = bool(_NAMES_A_THING.match(clean(question))) and not latest
@@ -263,6 +264,20 @@ def _without_new(body: str) -> str:
     return _NEW_BOUGHT.sub(lambda m: f"{m.group(1)} {realise.with_article(m.group(2))}", body)
 
 
+def _told_day(body: str, anchor):  # noqa: ANN001, ANN202
+    """The day the sentence says it happened on; None for none, False for a time of its own that is no one day."""
+    for found in _spans(body, anchor, "past"):
+        #: "Called mum, she is coming for Christmas": a day a preposition of aim leads is where something is headed, not the day it happened
+        #: (audit 1031 C9); the note's own day stands.
+        if _AIMED_AT.search(body[:found.start]):
+            continue
+        if found.kind in ("range", "recurrence"):  # never "On 20 October, you started golf in March" (L-chat-752)
+            return False
+        if found.kind in ("date", "datetime"):
+            return found
+    return None
+
+
 def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
     """"On 17 July you bought a gaming mouse, discounted from $150 to $68.":
     the day first, then what happened, in the past and without the note's
@@ -285,19 +300,16 @@ def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
     day = lead.view.written
     #: A thing done is in the past of the note that tells it: "Planted tomatoes on 5 October" in a note of 30 October is this year's 5 October, never next year's (2026-10-30 sweep).
     #: Read against the later of written and edited (E17): a log line added at an edit is no older than it.
-    for found in _spans(body, factgraph._anchor(lead.view.note) or lead.view.written, "past"):
-        #: "Called mum, she is coming for Christmas": a day a preposition of aim leads is where something is headed, not the day it happened
-        #: (audit 1031 C9); the note's own day stands.
-        if _AIMED_AT.search(body[:found.start]):
-            continue
-        if found.kind in ("date", "datetime"):
-            value = found.value.date() if isinstance(found.value, datetime) else found.value
-            if isinstance(value, date):
-                day = value
-                #: The preposition that led the day goes with it ("ran 5 km on 3 October in 28
-                #: minutes" is not "ran 5 km on in 28 minutes", audit 1030 Z4).
-                body = re.sub(r"\s+(?:on|at)\s*$", "", body[:found.start]) + body[found.end:]
-            break
+    found = _told_day(body, factgraph._anchor(lead.view.note) or lead.view.written)
+    if found is False:
+        return False
+    if found:
+        value = found.value.date() if isinstance(found.value, datetime) else found.value
+        if isinstance(value, date):
+            day = value
+            #: The preposition that led the day goes with it ("ran 5 km on 3 October in 28
+            #: minutes" is not "ran 5 km on in 28 minutes", audit 1030 Z4).
+            body = re.sub(r"\s+(?:on|at)\s*$", "", body[:found.start]) + body[found.end:]
     body = re.sub(r"\s+(?:on|at)\s*$|\s+on(?=\s*[,.])", "", body.strip())
     body = _tidy(body, None)
     body = _PERFECT.sub(" ", body)
@@ -320,24 +332,6 @@ def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
     row["anchor"] = out.lines[-1].split(",", 1)[0]
     out.rows.append(row)
     return True
-
-
-class _WhenCue:
-    """What a "when" answer leads with: a habit's weekdays, or a sentence that
-    holds a day as the recogniser reads one ("Exam on 12 November", where the
-    old month pattern wanted "in November")."""
-
-    _DAYS = re.compile(r"\b(mon|tues|wednes|thurs|fri|satur|sun)days\b", re.I)
-
-    def search(self, text: str) -> bool:
-        return self.score(text) > 0
-
-    def score(self, text: str) -> int:
-        """2 for a day named, 1 for a habit's weekdays or a window ("this
-        week"): "Beta on 10 November" answers a "when" before "this week I
-        prepared the beta" does (audit 1030 Z21)."""
-        kinds = {s.kind for s in _spans(text, None)}
-        return 2 if kinds & {"date", "datetime"} else int(bool(self._DAYS.search(text)) or "range" in kinds)
 
 
 def _cued(cue, text: str) -> int:  # noqa: ANN001
@@ -563,6 +557,8 @@ def _single_cue(kind: str, asked: str) -> re.Pattern | None:
         return composer_digest_cues.MEASURE if composer_digest_cues.DONE_HOW_MUCH.search(asked) else _MoneyCue()
     if _HOW_LONG.match(asked):
         return _DURATION
+    if kind == "when" and composer_digest_cues.HABIT_WHEN.match(asked):
+        return _WhenCue(habit=True)
     if kind in _SINGLE_CUES:
         return _SINGLE_CUES[kind]
     if recognise_questions.event_window_asked(asked):

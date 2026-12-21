@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a note's own date no longer opens a clause that carries its own time (it said "On 20 October, you started playing golf in March"), "when do I play golf" leads with the weekly time ("You play every Saturday at 9am"), and "this week" in a note is written as the note's week ("in the week of 10 November") instead of being dropped or read as today's (L-chat-752, tests/test_composer_dates_l752.py).
 - Chat: "What else is on that week?" is offered only when that week's agenda holds a reminder, goal or dated note past the ones the answer named; it is tried on the agenda the pressed chip reads (the whole notebook), so the exam's week (only the exam) no longer offers it and the dentist's week (also the Harbor decision) still does (L-chat-756, tests/test_composer_chips_l756.py).
 - Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).
 - Filing: a small model's pick for a note of four words or fewer that the notebook's words say nothing about is held under the unsure line (60), so ask-when-unsure lets the person choose; "i like ai" no longer files to Sketches at 84 (L-general-1541, tests/test_filing_certainty.py).

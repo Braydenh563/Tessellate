@@ -221,9 +221,10 @@ def _sentence_facts(view: composer.NoteView, s, split: _Split, note_label: str, 
     pieces = _pieces_of(body)
     out: list[Fact] = []
     for n, (piece, fixed) in enumerate(pieces):
-        if not split.own and len(piece.split()) <= 6 and _RELATIVE.search(piece):
-            #: "Uni starts back next week.": true on the day it was
-            #: written, and misleading said now with no day.
+        #: "Uni starts back next week.": true on the day it was
+        #: written, and misleading said now with no day; "this week" is said as the week written (L-chat-752).
+        piece = composer_digest_cues.relative_said(piece, split.own, view.written)
+        if not piece:
             continue
         cue = _cue_for(piece, fixed, split.label, split.own, note_label, len(pieces) > 1 or len(view.sentences) > 1)
         asked = s.kind == "item" and str(s.text).rstrip().endswith("?")

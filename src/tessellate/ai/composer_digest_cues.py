@@ -41,3 +41,53 @@ def names(question: str, inside: set[str], written: set[str]) -> set[str]:
     agreed = agreed_names(question, written)
     CAPITAL_ONLY.set(agreed - named)
     return named | agreed
+
+
+#: A "when" asked of a habit, in the present: "when do I play golf", "what time does Sam train".
+HABIT_WHEN = lazy_compile(r"\s*(?:when|what time|what days?|which days?)\s+(?:do|does)\s", re.I)
+
+
+class WhenCue:
+    """What a "when" answer leads with: a habit's weekdays, or a sentence that
+    holds a day as the recogniser reads one ("Exam on 12 November", where the
+    old month pattern wanted "in November")."""
+
+    _DAYS = re.compile(r"\b(mon|tues|wednes|thurs|fri|satur|sun)days\b", re.I)
+
+    def __init__(self, habit: bool = False) -> None:
+        self.habit = habit
+
+    def search(self, text: str) -> bool:
+        return self.score(text) > 0
+
+    def score(self, text: str) -> int:
+        """2 for a day named, 1 for a habit's weekdays or a window ("this
+        week"): "Beta on 10 November" answers a "when" before "this week I
+        prepared the beta" does (audit 1030 Z21). Asked as a habit ("when do I
+        play golf"), the habit's time leads: 3 (L-chat-752: it led with "started
+        playing golf in March")."""
+        from tessellate.ai.composer_digest_sentences import _spans
+
+        kinds = {s.kind for s in _spans(text, None)}
+        weekly = bool(self._DAYS.search(text)) or "recurrence" in kinds
+        if self.habit and weekly:
+            return 3
+        return 2 if kinds & {"date", "datetime"} else int(weekly or "range" in kinds)
+
+
+def relative_said(piece: str, own: bool, written) -> str:  # noqa: ANN001
+    """A short piece that says "this week" is said as the week it was written ("in the week of 10 November");
+    one still relative ("Uni starts back next week.") is "", left out (L-chat-752)."""
+    from tessellate.ai.composer_digest_lines import _week_written
+    from tessellate.ai.composer_digest_sentences import _RELATIVE, _TODAY
+
+    if own or len(piece.split()) > 6 or not _RELATIVE.search(piece):
+        return piece
+    piece = _week_written(piece, written, _TODAY.get() or written) if written else piece
+    return "" if _RELATIVE.search(piece) else piece
+
+
+def did_ask(when_did, question: str, cue) -> bool:  # noqa: ANN001
+    """"When did I ..." wants the sentence that says the doing; a habit asked of ("when do I play golf")
+    is answered by its time instead (L-chat-752)."""
+    return bool(when_did.match(question)) and not getattr(cue, "habit", False)
