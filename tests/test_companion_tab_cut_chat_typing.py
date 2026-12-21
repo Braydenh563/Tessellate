@@ -29,7 +29,7 @@ JS = ROOT / "frontend" / "js"
 TRAVEL = (JS / "companion-travel.js").read_text(encoding="utf-8")
 VIEWS = (JS / "avatars-views.js").read_text(encoding="utf-8")
 SHEET = (ROOT / "frontend" / "css" / "companion-travel-lazy.css").read_text(encoding="utf-8")
-WIRING = (JS / "chat-attach.js").read_text(encoding="utf-8")
+WIRING = (JS / "type-focus.js").read_text(encoding="utf-8")
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
