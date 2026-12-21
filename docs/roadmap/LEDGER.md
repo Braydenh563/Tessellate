@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
-| ui-modernisation | 0 | 16 | 1 | 2 | 25 | 17 |
+| ui-modernisation | 0 | 15 | 1 | 2 | 25 | 16 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 283 | 5 | 10 | 236 | 288 |
+| all | 0 | 282 | 5 | 10 | 236 | 287 |
 
 ## Dispatch
 
@@ -237,7 +237,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-484** `ui-modernisation` open, L: [med] 650 spacing literals bypass `--density` and the lint cannot see them. From deep audit ux 2026-12-19, UX-08, med consistency. Evidence: margin, padding, gap with raw rem or px (0.4rem x110, 0.25rem x101, ...); 01-forms-settings 106, 05-sidebars-themes 102, 02-chat-graph 100, 03-dashboard-widgets 89; tests/test_style_scale.py accepts on-scale literals Verified: code. Fix (the class): `var(--space-*)` required for spacing in test_style_scale; codemod the literals
 - [ ] **L-ui-modernisation-486** `ui-modernisation` open, M: [med] Search fields: 14 of 35 skip the recipe. From deep audit ux 2026-12-19, UX-10, med consistency. Evidence: finder-input, #settings-search (bordered, no magnifier), wb-template-search, dash-widgets-search, ask-history-search, web-query, graph-group-query, doc-outline-filter, wb-search-input, global-find-input, ocr-find, learned-search, tool-filter, index.html:3319 Verified: code + run (Settings). Fix (the class): `.search-field-input` everywhere plus a lint in tests/test_ui_recipes.py
 - [ ] **L-ui-modernisation-492** `ui-modernisation` open, M: [med] No-model state said three ways, plus two more indicators. From deep audit ux 2026-12-19, UX-16, med consistency. Evidence: Chat "No model connected...", Ask "Ollama is not answering at http://127.0.0.1:11434...", Settings "Nothing answered at ..."; plus "Model: off" and the AI switch; Connect mid-banner (ends x 1107 of 1392) Verified: run. Fix (the class): one no-model banner recipe and copy; 1906 a open, re-verified
-- [ ] **L-ui-modernisation-499** `ui-modernisation` open, M: [med] Card lists cost many Tab stops. From deep audit ux 2026-12-19, UX-23, med a11y. Evidence: consist.js: each note card about 12 stops (46 notes about 550), each Timeline row 9, no arrow-key roving; Library already roves (`LIBRARY_CARD_STOPS`, library-cards.js:333) Verified: run. Fix (the class): reuse the Library roving recipe on Notes and Timeline
 - [ ] **L-ui-modernisation-505** `ui-modernisation` open, M: Settings pane switches under 50 ms via one checkVisibility helper replacing offsetParent checks. From BACKLOG audit 2026-12-19, BL-11-4, area performance, impact 2. Evidence: Two failed attempts and the blocker named in entry (settings-wiring.js:579, settings-find.js:297); L-world-class-622 not open
 - [ ] **L-ui-modernisation-507** `ui-modernisation` open, M: Per-surface font choice (UI, note body, code). From BACKLOG audit 2026-12-19, BL-15-1, area shell-settings, impact 2. Evidence: Atkinson Hyperlegible built (settings.html:2025 value readable); per-surface pair not in 00-tokens-shell.css
 - [ ] **L-ui-modernisation-510** `ui-modernisation` open, M: One loading screen with skeleton and sheen for every main page. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-20, area design-system, impact 3. Evidence: TAB_SKELETONS frontend/js/navigation-tabs.js:200 covers graph library documents only
