@@ -780,13 +780,21 @@
     }
     if (docProse.hidden) docProseFound = [];
     chip.hidden = isCode;
-    count.textContent = docProse.hidden
+    const found = docProseFound.length;
+    const full = docProse.hidden
       ? "Suggestions hidden"
-      : docProseFound.length
-        ? `${docProseFound.length.toLocaleString("en")} ${docProseFound.length === 1 ? "suggestion" : "suggestions"}${win ? " in view" : ""}`
+      : found
+        ? `${found.toLocaleString("en")} ${found === 1 ? "suggestion" : "suggestions"}${win ? " in view" : ""}`
         : win
           ? "No suggestions in view"
           : "No suggestions";
+    //: A phone shows the short form (L-documents-1344).
+    const brief = docProse.hidden ? "Hidden" : found ? found.toLocaleString("en") : "None";
+    count.replaceChildren(
+      Object.assign(document.createElement("span"), { className: "doc-prose-long", textContent: full }),
+      Object.assign(document.createElement("span"), { className: "doc-prose-short", textContent: brief }),
+    );
+    chip.setAttribute("aria-label", `Writing suggestions: ${full}`);
     chip.classList.toggle("has-findings", docProseFound.length > 0);
     docFocusSyncProse();
     //: A fresh set of findings means a fresh set of marks. The engine is told
