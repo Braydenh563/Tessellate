@@ -352,7 +352,8 @@
   color: var(--text);
   text-align: start;
 }
-.contacts-row-open:hover {
+.contacts-row-open:hover,
+.contacts-row-open:is(:focus-visible, :has(:focus-visible)) {
   border-color: var(--border);
 }
 .contacts-row-name {

@@ -22,7 +22,7 @@ reflectOnlineState();
 
 //: status-chip-says (L-world-class-104)
 for (const chip of [$("power-saver-indicator"), $("offline-indicator")]) {
-  chip?.addEventListener("click", () => toast(chip.title, "info"));
+  chip?.addEventListener("click", () => toast(chip.getAttribute("aria-description") || chip.title, "info"));
   chip?.addEventListener("keydown", (e) => e.key === "Enter" && chip.click());
 }
 

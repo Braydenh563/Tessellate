@@ -24,7 +24,10 @@
   border-radius: var(--radius-md);
   cursor: pointer;
 }
-.fork-tree .fork-row:hover {
+/* The focus rests on the treeitem, so its row takes the same ground as the pointer's; the row's own twin keeps the pair whole. */
+.fork-tree .fork-row:hover,
+.fork-tree .fork-row:is(:focus-visible, :has(:focus-visible)),
+.fork-tree li[role="treeitem"]:focus-visible > .fork-row {
   background: var(--surface-2);
   border-color: var(--divider);
 }

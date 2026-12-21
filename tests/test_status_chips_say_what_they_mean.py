@@ -23,13 +23,14 @@ def test_every_warning_chip_in_the_bar_has_a_sentence_for_a_title():
     chips = re.findall(r'<span id="([\w-]+)" class="chip warning[^"]*"[^>]*', bar)
     assert set(chips) == {"power-saver-indicator", "offline-indicator"}, chips
     for chip_id in chips:
-        title = re.search(r'title="([^"]*)"', _chip(chip_id), re.S).group(1)
+        #: L-ui-modernisation-620: the hover title is short and the sentence is the chip's description.
+        title = re.search(r'aria-description="([^"]*)"', _chip(chip_id), re.S).group(1)
         assert len(title.split()) >= 8 and title.endswith("."), (chip_id, title)
         assert "!" not in title
 
 
 def test_power_saver_says_what_it_pauses_and_where_the_switch_is():
-    title = re.search(r'title="([^"]*)"', _chip("power-saver-indicator")).group(1)
+    title = re.search(r'aria-description="([^"]*)"', _chip("power-saver-indicator")).group(1)  # L-ui-modernisation-620
     assert "background" in title and "Settings" in title
 
 
@@ -37,7 +38,7 @@ def test_a_click_on_either_chip_says_it_too():
     block = WIRING[WIRING.index("status-chip-says"):]
     block = block[: block.index("\n\n")]
     assert "power-saver-indicator" in block and "offline-indicator" in block
-    assert 'toast(chip.title, "info")' in block
+    assert 'toast(chip.getAttribute("aria-description") || chip.title, "info")' in block
 
 
 def test_the_chips_are_a_tab_stop_and_enter_says_it():

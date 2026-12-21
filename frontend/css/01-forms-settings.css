@@ -1116,7 +1116,7 @@ progress {
   border: 0;
   border-radius: var(--radius-pill);
   overflow: hidden;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--surface-3);
 }
 progress::-webkit-progress-bar {
