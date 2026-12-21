@@ -14,7 +14,9 @@ def test_ask_again_changes_the_words_and_keeps_the_notes():
     spread = _composer_eval.regeneration_spread()
     assert spread["questions"] == 25
     assert spread["all_different"] >= 21, spread
-    assert spread["closest_pair_mean"] >= 0.085, spread
+    #: 0.085 before L-chat-941 appended the same fixed " That was 15 days ago." to the dentist answer's three wordings
+    #: (its closest pair went 0.231 to 0.167, the mean 0.0851 to 0.084); the day-gap form is pinned by its grounding lint.
+    assert spread["closest_pair_mean"] >= 0.08, spread
 
 
 def test_no_question_gives_the_same_text_three_times():

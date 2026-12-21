@@ -33,9 +33,14 @@ def _number(cell: str) -> float | None:
     return float(m.group(1).replace(",", "")) if m else None
 
 
+def _body(table: dict) -> list:
+    """The rows that are things: a Total or Sum row sums the others and is never the cheapest or the highest (L-chat-1109)."""
+    return [r for r in table["rows"] if not (r and re.match(r"^(?:grand )?(?:total|sum|subtotal|average|mean)s?$", r[0].strip().strip("*"), re.I))]
+
+
 def _column(table: dict, hint: str, word: str) -> int | None:
     """The column to rank: the header the word names, else the last column of numbers that is not a year."""
-    rows = table["rows"]
+    rows = _body(table)
     numeric = [i for i in range(len(table["head"])) if rows and all(i < len(r) and _number(r[i]) is not None for r in rows)]
     if hint:
         named = [i for i in numeric if re.search(_HINTS[hint], table["head"][i], re.I)]
@@ -68,7 +73,7 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001, 
         col = _column(table, hint, word)
         if col is None:
             continue
-        ranked = sorted(table["rows"], key=lambda r: _number(r[col]) or 0.0, reverse=direction == "high")
+        ranked = sorted(_body(table), key=lambda r: _number(r[col]) or 0.0, reverse=direction == "high")
         if len(ranked) > 1 and _number(ranked[0][col]) == _number(ranked[1][col]):
             continue
         row = ranked[0]
