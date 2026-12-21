@@ -127,6 +127,9 @@ KINDS = frozenset(
         # are read last for a question like that one, and left out once the
         # person has said so `EXCLUDE_AFTER` times.
         "wrong_answer",
+        # A further category the person took off a note (L-general-695): the
+        # filer never puts that one back on that note (`refused_also`).
+        "also_refused",
     }
 )
 
@@ -596,6 +599,16 @@ def centroid_excluded(session: Session, category: str, text: str) -> bool:
         if not excerpt or excerpt & wanted:
             moved_away += 1
     return moved_away >= EXCLUDE_AFTER
+
+
+def refused_also(session: Session, entry_id: int | None) -> set[str]:
+    """The further categories taken off this note by hand: the filer's second category skips them."""
+    if not entry_id:
+        return set()
+    rows = session.scalars(select(AuditLog).where(
+        AuditLog.action == "correction", AuditLog.entity_id == entry_id, AuditLog.detail.like(f"{like_escape('also_refused')}:%", escape=LIKE_ESCAPE),
+    ))
+    return {str(p["from"]) for p in map(_payload, rows) if p.get("kind") == "also_refused" and p.get("from")}
 
 
 def excluded_categories(session: Session, text: str) -> set[str]:

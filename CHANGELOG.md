@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Filing: a note filed by meaning also goes into a second category when two categories fit almost equally (within 0.04, both confident); undoing the filer takes both away, and one you take off stays off (L-general-695, tests/test_janitor_second_category_695.py).
 - Notes: a note waiting for a category (held or never filed) shows Needs a category beside its category chip; one tap opens the Move sheet, and the chip menu's first row says why a note is where it is (L-general-615, tests/test_note_flow_0432.py).
 - Tests: the suite runs on httpx2 and fastembed 0.10 (Starlette no longer warns); the egress guards name httpx2; more property tests (title ranking, snippets), which found `clip_words` at limit 1 returning two characters, fixed (L-general-1568, 558; tests/test_properties_l558.py).
 - Library: the "Opening the library…" status (and the graph's, documents') sits centred in the list area, not as a bar in the dock row under the top bar; at 1440 it was top 52, left 8, 545px wide, now centred (720, 497) in a 139 to 855 area, same at 390 (L-ui-modernisation-1368; tests/test_lazy_skeletons_598.py).

@@ -2,9 +2,10 @@
 
 `EntryCategory` (a note's further categories, set by hand) and `NoteGroup`
 with its members (sets of notes a person gathered, apart from every sort).
-Nothing here is written by the filer or any model, so the single-category
-rule the janitor keeps is untouched: `entries.category_id` stays the one it
-decides, and a row naming that same category is simply never read.
+`entries.category_id` stays the one the filer decides, and a row naming that
+same category is simply never read. The filer adds one further category only
+for a near tie (L-general-695, `janitor.second_category`), as an undoable
+`filed` event; no model writes here.
 A repository flushes and never commits (`repo/__init__.py`).
 """
 
@@ -137,6 +138,20 @@ def set_also_in(session: Session, entry: Entry, categories: list[Category]) -> l
         session.add(EntryCategory(entry_id=entry.id, category_id=category.id))
     session.flush()
     return sorted(c.name for c in keep.values())
+
+
+def entry_also_ids(session: Session, entry_id: int) -> list[int]:
+    """The ids of the categories a note is also in, sorted: what a filing event and an undo carry."""
+    return sorted(session.scalars(select(EntryCategory.category_id).where(EntryCategory.entry_id == entry_id)))
+
+
+def set_entry_also_ids(session: Session, entry: Entry, ids: list[int]) -> None:
+    """Put a note's further categories back to exactly `ids` (an undo or a redo of `also_in`)."""
+    session.execute(delete(EntryCategory).where(EntryCategory.entry_id == entry.id))
+    live = set(session.scalars(select(Category.id).where(Category.id.in_(ids)))) if ids else set()
+    for category_id in sorted(live - {entry.category_id}):
+        session.add(EntryCategory(entry_id=entry.id, category_id=category_id))
+    session.flush()
 
 
 def move_also_in(session: Session, from_id: int, to_id: int) -> None:
