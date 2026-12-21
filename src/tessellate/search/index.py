@@ -86,22 +86,6 @@ ENTRY_KINDS = ("note", "board", "map")
 #: nodes carry an id of something indexed in its own right.
 _WORDED_OBJECT_KINDS = ("text", "topic")
 
-#: A row's columns, in order, as `search_rows` reads them back. The first three
-#: are the FTS5 table's (what a query matches against); the rest live only in
-#: `search_docs` (`index_store`): they are filters and payload, and indexing
-#: them would let a note about "the file" match `has:file`.
-_COLUMNS = (
-    "title",
-    "body",
-    "tags",
-    "kind",
-    "ref_id",
-    "source",
-    "space",
-    "flags",
-    "written",
-)
-
 #: bm25 weights for the indexed columns, in column order. A title match is
 #: worth four body matches and a tag match two: the same shape, and for the
 #: same reason, as `entries_fts`'s own `bm25(entries_fts, 1.0, 4.0)`, where the

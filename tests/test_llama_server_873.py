@@ -101,7 +101,8 @@ def test_a_pinned_download_installs_starts_answers_and_stops(served, tmp_path):
     with pytest.raises(llama_server.EngineError):
         llama_server.start("relative.gguf")
     up = llama_server.start(str(model), wait_seconds=20)
-    assert up["running"] and up["port"] and llama_server._healthy(up["port"])
+    healthy = llama_server._healthy(up["port"])
+    assert up["running"] and up["port"] and healthy
     assert llama_server.stop()["running"] is False
     assert llama_server.remove()["downloaded"] is False
 

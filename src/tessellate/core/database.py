@@ -54,7 +54,6 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     DateTime,
     LinkReason,
     PackedText,
-    SealMe,
     SealedText,
     SealedTitle,
     PermanentIds, EventFields,

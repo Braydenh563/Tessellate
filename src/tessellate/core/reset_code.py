@@ -86,7 +86,7 @@ def _drop_file() -> None:
         try:
             path.unlink()
         except OSError:
-            pass
+            pass  # already gone or not ours to delete: the code expires on its own timer regardless
 
 
 def _write_file(folder: Path, text: str) -> Path:
