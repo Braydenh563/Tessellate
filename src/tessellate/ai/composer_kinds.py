@@ -123,18 +123,24 @@ def _panel(items: list[dict]) -> dict:
     return {"type": "panel", "panel": "open_items", "items": items}
 
 
+def _find_asked(text: str, inside: re.Match | None) -> re.Match | None:
+    """The find frame the text matches. "list my documents by number of words, highest to lowest" is a sort of the
+    kind, the records reader's, not a find (L-chat-1604)."""
+    asked = _FIND.match(text) or _bare(text) or _shown(text)
+    if asked and not inside and composer_records._SORT.search(text) and _kind_said(asked.group("rest")):
+        return None
+    return asked
+
+
 def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, str] | None:
     """(the kind named, the words to search) of a find question, or None when it is not one. `titled`: the
     question names a kind and a title ("find the document Test Document"), which the open act answers with its
     own "I found no document called" line (`api/chat_extra`, which reads it with `open_acts`)."""
     inside = _SEARCH_IN.match(text)
-    asked = _FIND.match(text) or _bare(text) or _shown(text)
+    asked = _find_asked(text, inside)
     if not (inside or asked) or len(text) > 160 or activity._window(text, today) or _HELD.search(text):
         return None
     if titled:
-        return None
-    #: "list my documents by number of words, highest to lowest" is a sort of the kind, the records reader's (L-chat-1604).
-    if asked and not inside and composer_records._SORT.search(text) and _kind_said(asked.group("rest")):
         return None
     if inside:
         said = _kind_said(inside.group("kind"))
@@ -643,29 +649,32 @@ _SHOW_SOMETHING = re.compile(
     r"(?: (?:cool|fun|nice|interesting|neat|new|different|good|awesome|special|random))?(?: for me| now| please)?\W*$", re.I)
 
 
+def _show_pool(session: Session, notes: list, today: date) -> tuple[list, list[tuple[int, int]]]:
+    """The notes written on this day in an earlier year, and the linked pairs of public notes."""
+    from tessellate.core.database import EntryLink
+
+    same_day = [e for e in notes if e.created_at and (e.created_at.month, e.created_at.day) == (today.month, today.day) and e.created_at.year < today.year]
+    ids = {e.id for e in notes}
+    pairs = [(a.source_entry_id, a.target_entry_id) for a in session.scalars(select(EntryLink).order_by(EntryLink.id)) if a.source_entry_id in ids and a.target_entry_id in ids]
+    return same_day, pairs
+
+
 def show_something(session: Session, typed: str, now: datetime) -> str | None:
     """One thing worth a look, by the clock among what the notebook has: a note written on this day in an
     earlier year, the oldest note (the forgotten one), two notes that are linked. An empty notebook says so."""
-    from tessellate.core.database import Entry, EntryLink
+    from tessellate.core.database import Entry
 
     if not _SHOW_SOMETHING.match(" ".join(str(typed or "").split())):
         return None
-    live = Entry.is_board == False, Entry.is_deleted == False, Entry.is_private == False  # noqa: E712
-    notes = session.scalars(select(Entry).where(*live).order_by(Entry.created_at, Entry.id)).all()
+    notes = session.scalars(select(Entry).where(Entry.is_board == False, Entry.is_deleted == False, Entry.is_private == False).order_by(Entry.created_at, Entry.id)).all()  # noqa: E712
     if not notes:
         return "You have no notes yet, so there is nothing to show. Make one with “note:” and your words."
-    by_id = {e.id: e for e in notes}
     today = now.date()
-    angles: list[str] = []
-    same_day = [e for e in notes if e.created_at and (e.created_at.month, e.created_at.day) == (today.month, today.day) and e.created_at.year < today.year]
-    if same_day:
-        angles.append("day")
-    angles.append("old")
-    pairs = [(a.source_entry_id, a.target_entry_id) for a in session.scalars(select(EntryLink).order_by(EntryLink.id)) if a.source_entry_id in by_id and a.target_entry_id in by_id]
-    if pairs:
-        angles.append("link")
+    same_day, pairs = _show_pool(session, notes, today)
+    angles = [name for name, have in (("day", same_day), ("old", notes), ("link", pairs)) if have]
     tick = int(now.timestamp() * 1000)
     angle = angles[tick % len(angles)]
+    by_id = {e.id: e for e in notes}
 
     def named(e) -> str:
         return _name("note", e.id, activity._title_of(e.content))
@@ -677,9 +686,8 @@ def show_something(session: Session, typed: str, now: datetime) -> str | None:
     if angle == "link":
         a, b = pairs[tick % len(pairs)]
         return f"Two of your notes are linked, and you may not have seen them together:\n\n- {named(by_id[a])}\n- {named(by_id[b])}"
-    e = notes[0]
-    days = (today - e.created_at.date()).days if e.created_at else 0
-    return f"Here is your oldest note, written {days} day{'s' if days != 1 else ''} ago:\n\n- {named(e)}"
+    days = (today - notes[0].created_at.date()).days if notes[0].created_at else 0
+    return f"Here is your oldest note, written {days} day{'s' if days != 1 else ''} ago:\n\n- {named(notes[0])}"
 
 
 def not_a_list(typed: str) -> bool:
