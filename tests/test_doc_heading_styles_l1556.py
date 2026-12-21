@@ -70,7 +70,8 @@ def test_keep_with_next_reaches_read_print_and_word() -> None:
     cols = COLUMNS_JS.read_text(encoding="utf-8")
     assert 'head.style.breakAfter = "auto"' in cols and 'p.style.breakAfter = "avoid"' in cols
     assert "keepNext: false" in cols
-    assert "keepNext: Boolean(ctx.leadIns)" in (JS / "documents-word.js").read_text(encoding="utf-8")
+    word = (JS / "documents-word.js").read_text(encoding="utf-8")
+    assert "keepNext: docWordKeepNext(el, ctx)" in word and "Boolean(ctx.leadIns)" in word  # the test moved into docWordKeepNext
     assert '"keep-with-next"' in (JS / "documents-props.js").read_text(encoding="utf-8")
 
 

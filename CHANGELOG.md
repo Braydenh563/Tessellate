@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tests: the keep-with-next pin reads the Word paragraph call and its lead-in rule, now in `docWordKeepNext`; intent unchanged.
 - Tests: the completion-scan pin reads the tuned scan's `room` bound (40 tuned, `max` untuned) and the weights argument; it still stops at the rows it shows.
 - Tests: the flat-swap spell test's stub buddy answers `hasAttribute`, which the swap reads for a board move; intent unchanged.
 - Tests: the fold-help count is 56, the MCP Settings fold (84b9526c) being a fold with its own '?'.
