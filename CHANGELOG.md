@@ -27,6 +27,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: a turn reads the newest-notes pool once per write and retrieval runs two turns at a time; /statistics beside 4 chats 2.4 to 1.3 s (L-general-2206).
 - Graph projection and the duplicates scan are rebuilt in the background after a write; a duplicate group sends at most 20 notes and its real count (L-general-2210).
 - Composer: a bare note title or language word finds its note, the tool answer drops its stray label, 'what about his birthday' keeps the person from the turn before, 'reminders next week' is the week's reminders, a named list entry is answered alone, and 'write about X' keeps its phrase (L-chat-2233 to L-chat-2237).
+- Chat: a note that holds only part of a one-fact question ("when is tom's birthday", "where is my umbrella") is said not to hold it, in one line with no quoted word; the 200-question set is 185 (L-chat-1906, partly).
+- Chat: /sheet (or "make a sheet called X") makes a document holding one blank three-column table, on Confirm (L-chat-1898).
 - Screensaver: the companion's home gains a room, a window whose sky follows the hour, a rug and a lamp that lights at dusk and night, all on the page's tokens with no loop (L-documents-312, L-general-562).
 - Chat: a table in the last answer is a working set with kind, id and number columns: "which is the longest", "how many words in total", "only the documents", "the average" run over it, model off and on (L-chat-1905).
 - Chat: the composer and the AI add a contact and log a call, meeting or message against one, each a card that waits for Confirm over the one `edit_contacts` tool (model on and off), Undo takes it back, a private contact is left alone (L-chat-1908).

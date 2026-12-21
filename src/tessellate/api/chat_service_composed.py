@@ -443,7 +443,7 @@ def _composed_text(req: _StreamRequest, prepared: dict, result: dict, follow, *,
     """The composed text and the asks that close it (`_with_next_step`)."""
     text = result["text"]
     asks: list[str] = []
-    world = _world_reply(req, result, missed=missed, follow=follow)
+    world = _world_reply(req, result, missed=missed and not result.get("held"), follow=follow)
     text = world or text
     #: Said once per conversation, and never under a question about the world (L-chat-488).
     if missed and not world:

@@ -259,7 +259,7 @@ def _nothing(
         for i, word in enumerate(absent[:3]):
             if i:
                 parts.append(("template", PHRASES["or"]))
-            parts += [("template", PHRASES["open_quote"]), ("asked", word), ("template", PHRASES["close_quote"])]
+            parts.append(("asked", word))
         parts += [("template", PHRASES["stop"]), ("template", PHRASES["space"]), ("template", PHRASES[out.voiced("nothing_ask")])]
     return {
         "text": "".join(part[1] for part in parts),
@@ -289,7 +289,7 @@ def _nothing_parts(out: "_Answer", register: str, absent: list[str]) -> list[tup
     for i, word in enumerate(absent[:3]):
         if i:
             parts.append(("template", PHRASES["or"]))
-        parts += [("template", PHRASES["open_quote"]), ("asked", word), ("template", PHRASES["close_quote"])]
+        parts.append(("asked", word))
     parts += [("template", PHRASES["stop"]), ("template", PHRASES["space"]), ("template", tail.text if tail else PHRASES[out.voiced("nothing_ask")])]
     return parts
 
@@ -522,6 +522,18 @@ def _unmet_source(plan: Plan | None, question: str, views: list[NoteView]) -> li
     return [found.group(0).lower()] if found else []
 
 
+def _gone(out: _Answer, question: str, shape: str, terms: list[str], views: list[NoteView], chosen: list) -> tuple[list[str], dict] | None:
+    """What the notes lack of the question, and the flags its none-answer carries: only everyday words
+    met, or (`composer_empty_gap`) a lead note that says half of a one-fact ask. "held": a note met the
+    question, so it is the person's own and never the world's ("the gym door code")."""
+    from tessellate.ai import composer_empty_gap  # lazy: the gap reads this module's word helpers
+
+    if (everyday := everyday_only(out, question, shape, terms, views, chosen)) is not None:
+        return [_as_typed(w, question) for w in _named(everyday)], {}
+    gap = composer_empty_gap.lead_gap(out, question, shape, terms, views, chosen)
+    return (gap, {"held": True}) if gap else None
+
+
 def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views: list[NoteView], unsure: list[dict], voice: str,
                 *, chosen: list, said: str, plan: Plan | None = None) -> dict | None:
     """The notes meet the question only on an everyday word (`stray_match`):
@@ -536,8 +548,8 @@ def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views
         return _nothing(shape, unsure, voice, person, out)
     if not chosen:
         return None
-    if (everyday := everyday_only(out, question, shape, terms, views, chosen)) is not None:
-        return _nothing(shape, unsure, voice, [_as_typed(w, question) for w in _named(everyday)], out)
+    if gone := _gone(out, question, shape, terms, views, chosen):
+        return {**_nothing(shape, unsure, voice, gone[0], out), **gone[1]}
     unmet = stray_match(terms + _unmet_source(plan, question, views), views)
     stray = [w for w in unmet if topic_word(w) and w.lower() not in _RECALL_VERBS and not _act_verb(w)]
     #: One missing word before a held one is a half answer; two missing together ("bin lorry") name a thing no note has.

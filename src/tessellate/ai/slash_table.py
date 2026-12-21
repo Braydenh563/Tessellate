@@ -43,6 +43,7 @@ TABLE: tuple[tuple[str, str, str, str], ...] = (
     ('board', '/board <name>', 'a new board.', '/board Trip'),
     ('map', '/map <name>', 'a new mind map.', '/map Trip'),
     ('doc', '/doc <title>', 'a new document, which needs a model to write.', '/doc Budget'),
+    ('sheet', '/sheet [title]', 'a new document holding one blank three-column table, made once you confirm.', '/sheet Budget'),
     ('goal', '/goal <words>', 'a new goal.', '/goal Run 5k'),
     ('category', '/category <name>', 'a new category.', '/category Errands'),
     ('tag', '/tag <note> <tag>', 'a tag put on the note a name fits.', '/tag dentist health'),
@@ -70,7 +71,7 @@ MORE = ("edited", "with", "starred", "thisweek", "onthisday", "questions", "list
 MAKE = ("note", "quick", "checklist", "meeting", "remind", "board", "map", "doc", "goal", "category", "tag", "link",
         "idea", "template", "event", "skill", "folder", "clip")
 #: The ones that open a place with no words needed (L-chat-1112, `slash_make.PLACED`).
-PLACES = ("journal", "daily", "dictate", "undo")
+PLACES = ("journal", "daily", "dictate", "undo", "sheet")
 
 
 def topic() -> dict:

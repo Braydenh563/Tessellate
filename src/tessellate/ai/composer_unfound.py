@@ -181,14 +181,14 @@ _SMALL_WORDS = frozenset(
 _VERB_SYNONYMS = frozenset({"stay", "staying", "stayed"})
 
 
-def _is_unfound(out: _Answer, term: str, found: set[str], quoted: set[str], quoted_text: str = "") -> bool:
+def _is_unfound(out: _Answer, term: str, found: set[str], quoted: set[str], quoted_text: str = "", *, framed: bool = True) -> bool:
     if term.lower() in _SMALL_WORDS or _NOT_A_NOUN.search(term) or re.fullmatch(r"(?=.*[.,$%£€])[\d.,$%£€]+", term):
         return False
     if len(term) < _MISSING_MIN or _stem(term) in _INSTRUCTION_STEMS or _MANNER.search(term) or _seen(term, found):
         return False
     if term.lower() in _FOREIGN:
         return False
-    if _stem(term) in _frame_stems(out.question or ""):
+    if framed and _stem(term) in _frame_stems(out.question or ""):
         return False
     if (_alternatives(_stem(term)) - _VERB_SYNONYMS) & quoted or _said_by_shape(term, quoted_text):
         return False

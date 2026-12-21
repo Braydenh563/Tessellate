@@ -72,6 +72,7 @@ SAID: dict[str, Callable[[str], str | None]] = {
 }
 #: The ones that open a place, whole with no words (L-chat-1112): `place_acts` reads each sentence.
 PLACED: dict[str, Callable[[str], str | None]] = {
+    "sheet": lambda arg: f"make a sheet called {arg}" if arg else "make a sheet",  # a sentence bare too (L-chat-1898)
     "journal": lambda arg: "open today's note",
     "daily": lambda arg: "open today's note",
     "dictate": lambda arg: "start dictation",
