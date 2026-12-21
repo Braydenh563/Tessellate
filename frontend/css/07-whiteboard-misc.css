@@ -2783,20 +2783,10 @@ dialog[data-panel-moved]::backdrop {
      19-row list into a 3-screen scroll. */
   width: min(44rem, calc(100vw - var(--space-8)));
 }
-#dash-widgets-search {
-  width: 100%;
-  margin-top: var(--space-2);
-  margin-bottom: var(--space-4);
-  border-radius: var(--radius-pill);
-  padding-inline: var(--space-5);
-}
-#dash-widgets-search:focus {
-  border-color: var(--accent);
-}
-
-.dash-widgets-dialog #dash-widgets-search {
+.dash-widgets-dialog .dash-widgets-search {
   margin: 0;
 }
+
 .dash-widgets-list {
   max-height: min(28rem, 60vh);
   overflow-y: auto;
@@ -5077,6 +5067,11 @@ body.library-media-selecting
   margin-bottom: var(--space-2);
   border-bottom: 1px solid var(--divider);
 }
+.tool-filter-row > .tool-filter,
+.learned-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .tool-filter-row #tool-count {
   flex: 0 0 auto;
   white-space: nowrap;
@@ -5343,72 +5338,16 @@ body.library-media-selecting
 }
 /* Find, over the reading rather than over the picture, the one search this
    workspace can answer that a text search over a transcription cannot, because
-   a hit here also dims every box it is not. */
+   a hit here also dims every box it is not. The field is the `.search-field`
+   recipe (UX-10); the row only places it beside the count and the steppers. */
 .ocr-find {
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--inner);
   min-width: 0;
 }
-
-/* Same (0,1,1) rule as above, wanted this time, but spelled at the same
-   specificity so it cannot be read as accidental. */
-.ocr-find .ocr-find-input {
+.ocr-find-field {
   flex: 1 1 auto;
   min-width: 0;
-  min-block-size: var(--target-min);
-  background: none;
-  padding: 0;
-  /* **`border: none` measured as `3px solid rgb(240,242,245)`**, the bright
-     ring reported around this box ("fix the hard line around the find in what
-     was read textbox"). Same cause and same answer as `.ask-composer >
-     #question`, which documents it at length: the Appearance system sets
-     `border-style: var(--border-style) !important` on every input
-     (00-tokens-shell.css) so a user's chosen border style cannot be defeated
-     by a stray local rule, and forcing the style back to `solid` restores the
-     initial `medium` width, 3px, on a control every stylesheet involved
-     believes has no border. The id rule below answers it with
-     `--border-style: none`, the token that `!important` rule reads.
-     Right everywhere else; wrong here, where the input is the *interior* of
-     the `.ocr-find` field rather than a field of its own, so the ring drew
-     inside the wrapper's own border and read as a hard second box.
-     `box-shadow` goes with it: the recessed inset says "this is the field",
-     and the wrapper is already saying that. */
-  box-shadow: none;
-}
-/* **The id is load-bearing.** The border *width* is settled by specificity:
-   the Appearance rule's selector, `input` plus five `:not([type=…])`, is
-   (0,5,1), and the `border` shorthand at the class selector
-   (`.ocr-find .ocr-find-input`, 0,2,0) lost to the 1px input rule and
-   computed `3px solid rgb(240,242,245)`. `#ocr-find` is (1,0,0) and wins
-   outright, the same reason `.ask-composer > #question` is written with its
-   id. The style is settled by `--border-style: none`, the token the
-   Appearance `!important` rule reads, so no second `!important` is needed
-   (L-ui-modernisation-266). */
-.ocr-find #ocr-find {
-  border: none;
-  --border-style: none;
-}
-.ocr-find-input:focus {
-  outline: none;
-}
-
-@media (max-width: 599.98px) {
-  /* Find, over the reading: a 343x20 box at this width, the one control in
-     the reader that is neither in the head nor in the toolbar. */
-  .sheet-card-page .ocr-find-input {
-    min-height: var(--target-min);
-  }
-}
-/* The focus ring belongs to the whole row, not to the bare input inside it, 
-   otherwise focusing the box lights up the interior and leaves the wrapper,
-   which is what the eye reads as the control, unchanged. Same treatment
-   `.ask-composer` uses for the same reason. */
-.ocr-find:focus-within {
-  border-color: var(--accent);
 }
 
 .ocr-head h2 {
@@ -10250,7 +10189,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     min-width: 0;
     min-height: var(--target-min);
   }
-  .modal-nav input[type="search"] {
+  .modal-nav .search-field {
     flex: 1 1 8rem;
     min-width: 0;
   }
@@ -10399,7 +10338,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    sweep found two left behind by a narrower rule: "Reset layout" in the
    summary line at 28px and the footer's own "Done" at 40px, in a dialog whose
    other 96 controls were 36. */
-.dash-widgets-dialog #dash-widgets-search,
 .dash-widgets-dialog button {
   height: var(--control-h-lg);
   min-height: var(--control-h-lg);
@@ -11008,120 +10946,13 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   padding-bottom: var(--space-3);
   margin-bottom: var(--space-3);
 }
-/* **The bar is the field, on the Ask composer's own recipe.** Reported: "the
-   search icon isnt aligned with the text bar and it is hard to see the text
-   bar, maybe make it like the one in the ask page??" Both halves are the same
-   fact. The bar was a plain band with a borderless input in it, so nothing on
-   screen said "type here", and the glyph was aligned against a band rather
-   than against a field. `.ask-composer` solved this once already: the row is
-   one surface, carrying the border, the ground, the inset well and the focus
-   ring, and the input inside it is the interior rather than a second box. */
+/* The Finder's field is the `.search-field` recipe (UX-10); this is only its
+   place in the dialog. The browser's clear glyph is off: Escape clears it. */
 .finder-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   margin: var(--space-4) var(--card-pad-x);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--control-edge);
-  border-radius: var(--radius-lg);
-  background: var(--input-bg);
-  box-shadow: inset 0 1px 2px var(--field-inset);
-}
-.finder-bar:focus-within {
-  border-color: var(--accent-text);
-}
-/* The band's own floor, kept at the component because that is where this
-   file's touch section says a component fix belongs. The bar used to stand
-   46px tall by accident, on the stacked-form `margin-bottom` the field
-   carried and this rule had not turned off; that margin was also what pushed
-   the text off centre (INBOX 274). Zeroing it centred the text and left the
-   bar at 36.9px measured at 390, under the 44px this band gives anything a
-   finger lands on. The floor goes on the bar rather than on the field, so
-   `align-items: center` puts the field and its glyph on the bar's own middle,
-   which is the property being fixed rather than a second thing to keep. */
-@media (max-width: 819.98px), (pointer: coarse) {
-  .finder-bar {
-    min-height: var(--target-min);
-  }
-}
-/* The glyph is centred on its own box rather than on its inline baseline: the
-   same correction `.ask-composer-icon` carries, because `.ph`'s global
-   `vertical-align` is calibrated for an icon beside text at the same size. It
-   takes the field's own size for the same reason, so the two sit on one
-   centre line instead of the icon floating above the caret. */
-.finder-icon {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;
-  font-size: var(--text-lg);
-  color: var(--muted);
-}
-/* **No second box inside the first.** The bar is already a bordered band;
-   the app's global `input[type="search"]` rule draws a border, a ground and a
-   radius of its own, so the field arrived as a rounded box floating inside a
-   bordered row, which is a framing this app does nowhere else. Reported with
-   a screenshot. Every one of those is turned off explicitly rather than by
-   hoping specificity wins, and the focus ring goes with them, because the
-   band cannot show one: the caret and the placeholder are what say this field
-   has focus, and it takes focus the moment the dialog opens. */
-.finder-bar .finder-input,
-.finder-bar .finder-input:focus,
-.finder-bar .finder-input:focus-visible,
-.finder-bar .finder-input:focus-within {
-  flex: 1;
-  min-width: 0;
-  /* `0 none`, not `none`: the shorthand alone leaves the width at `medium`,
-     and the field was still measured at a 3px solid top border with it. A
-     width of zero is the one form of this that cannot be read back as a
-     line, whatever the style resolves to. */
-  border: 0 none;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  padding: 0;
-  /* **And the margin, not just the border and the padding** (DESIGN.md, "And
-     zero the margins, not just the heights"). Reported: "text in the find
-     anything popup window isnt centred vertically in the text box". It was
-     the stacked-form `margin-bottom` every field in this app carries, which
-     the rest of this rule had not turned off: `align-items: center` centres a
-     flex item *with its margins*, so the field plus 9.6px of margin was
-     centred and the field alone sat 4.8px above the middle. Measured before:
-     1px of room above the field and 11px below it in a 33px band, with the
-     glyph beside it dead centre, which is what makes the text look dropped.
-     After: 5px and 5px, and the field's centre on the bar's to within half a
-     pixel. Zero rather than a number, because the band's own padding is what
-     sets the height here. */
-  margin: 0;
-  height: auto;
-  color: var(--ink);
-  font-size: var(--text-lg);
-  font-family: inherit;
-  outline: none;
-}
-/* The browser's own clear affordance, which sits at a size and colour this
-   app does not use and appears only in some engines. Escape clears the field
-   and the dialog has its own close. */
-/* **The field is the band's hit area** (UI_MODERNISATION "the command
-   palette", row 7, Brief 90). Measured: the field stood 22px tall inside a
-   40px band, under the 24px floor at 1440 and half the 44px one on a phone,
-   because the band's padding sat outside it. The padding moves onto the
-   field, so a click anywhere in the band's height lands in it, and the
-   field takes the touch floor where the pointer is coarse. Measured after:
-   the field 35px in a 37px band at 1440, 44px in a 46px band on a phone. */
-.finder-bar {
-  padding-block: 0;
-}
-.finder-bar .finder-input,
-.finder-bar .finder-input:focus,
-.finder-bar .finder-input:focus-visible {
-  padding-block: var(--space-2);
-  min-height: var(--target-min);
 }
 .finder-input::-webkit-search-cancel-button {
   display: none;
-}
-.finder-input::placeholder {
-  color: var(--muted);
 }
 /* Filters and sort are one row: they are one question, "which of these, in
    what order". Reported with a screenshot: split across two rows, the second
@@ -14363,7 +14194,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   }
 }
 
-.graph-group-add-row > input,
+.graph-group-add-row > .search-field,
 .graph-group-add-row > button {
   height: auto;
   min-height: var(--control-h);

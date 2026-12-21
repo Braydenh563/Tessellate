@@ -506,9 +506,9 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   /* 38rem: the row with the 7rem tag filter and a 168px field (30rem left the filter 23px, its label cut; L-world-class-871). */
   max-width: min(38rem, 80vw);
 }
-.wb-search-icon {
-  color: var(--muted);
-  flex: 0 0 auto;
+.wb-search-field {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .wb-search-bar input {
   flex: 1 1 auto;

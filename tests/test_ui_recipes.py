@@ -3458,7 +3458,7 @@ def test_a_search_and_read_pane_is_one_field_one_list_and_one_scroller() -> None
         "the engine dot carries its words as a title and an accessible name: colour is never the only signal"
     )
 
-    field = re.search(r'<div class="web-search-field"[^>]*>(.*?)</div>', panel, re.S)
+    field = re.search(r'<div class="search-field web-search-field"[^>]*>(.*?)</div>', panel, re.S)
     assert field, "the search field is one `.web-search-field` well"
     buttons = re.findall(r"<button\b[^>]*>", field.group(1))
     assert len(buttons) == 1 and 'id="web-stop"' in buttons[0] and "hidden" in buttons[0], (
@@ -9460,3 +9460,68 @@ def test_a_find_panel_is_the_compact_recipe() -> None:
             assert "createPanel: (view) => docFindPanel(" in text
             continue
         assert "CM.search.search({ top: true })" not in text, f"{path.name}: use docCmSearch(CM)"
+
+
+# L-ui-modernisation-486 (UX-10): every search input is the recipe's `.search-field-input`
+# inside a `.search-field` well. A field that stays outside it needs its reason here.
+SEARCH_FIELD_EXCEPTIONS: dict[str, str] = {}
+
+
+def _search_inputs_outside_the_recipe(text: str) -> list[str]:
+    """ids of `input[type=search]` whose parent is not a `.search-field` or that lack the input class."""
+    stack: list[tuple[str, bool]] = []
+    bad: list[str] = []
+
+    class Walk(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            classes = (a.get("class") or "").split()
+            if tag == "input":
+                if a.get("type") == "search":
+                    in_well = bool(stack) and stack[-1][1]
+                    if not (in_well and "search-field-input" in classes):
+                        bad.append(a.get("id") or a.get("placeholder") or "?")
+                return
+            if tag in {"br", "img", "meta", "link", "hr", "source", "path"}:
+                return
+            stack.append((tag, "search-field" in classes))
+
+        def handle_endtag(self, tag):
+            while stack and stack[-1][0] != tag:
+                stack.pop()
+            if stack:
+                stack.pop()
+
+    Walk().feed(text)
+    return bad
+
+
+def test_every_search_input_sits_in_a_search_field_well() -> None:
+    """The class of INBOX 485 and UX-10: a bare `input[type=search]` draws its own box and has no magnifier."""
+    # Under pytest `index.html` reads with every surface's markup inlined (conftest), so one file is every field.
+    bad = _search_inputs_outside_the_recipe((ROOT / "frontend" / "index.html").read_text(encoding="utf-8"))
+    assert sorted(set(bad) - set(SEARCH_FIELD_EXCEPTIONS)) == [], "put the input in `div.search-field` with `.search-field-input`"
+    assert set(SEARCH_FIELD_EXCEPTIONS) <= set(bad), "an exception that now follows the recipe is removed"
+
+
+# JS-built dialog fields not yet on the recipe (LEDGER row L-ui-modernisation-1368, filed with
+# L-ui-modernisation-486): each is a hand-made box in a lazy dialog. The set only shrinks.
+JS_SEARCH_FIELD_EXCEPTIONS = {
+    "categories-panel.js:64", "tag-manager.js:462",  # `.manage-cat-search` span with its own icon and clear
+    "diagram-multi.js:202", "diagram-style.js:165",  # `search-field` put on the input itself, not on a well
+    "entity-page.js:299", "lightbox-doc.js:87", "quick-access.js:261",  # a bare `.type = "search"` box
+}
+
+
+def test_every_js_built_search_input_takes_the_recipe_class() -> None:
+    """A built `type = "search"` input names `search-field-input` within the lines around it."""
+    bad = []
+    for path in JS:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for n, line in enumerate(lines):
+            if re.search(r'\.type\s*=\s*"search"', line):
+                near = "\n".join(lines[max(0, n - 6) : n + 8])
+                if "search-field-input" not in near:
+                    bad.append(f"{path.name}:{n + 1}")
+    assert sorted(set(bad) - JS_SEARCH_FIELD_EXCEPTIONS) == [], bad
+    assert JS_SEARCH_FIELD_EXCEPTIONS <= set(bad), "an exception that now follows the recipe is removed"

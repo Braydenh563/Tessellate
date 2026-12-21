@@ -2995,26 +2995,12 @@ body.resizing-sidebar {
      to. */
   flex: 0 0 auto;
 }
-/* The filter box above the list. The sidebar's own inset field, at the
-   control height every other input in this app uses, and `margin-bottom`
+/* The filter box above the list: the `.search-field` well (UX-10), with a
+   `margin-bottom`
    rather than a gap because `.doc-outline-wrap` is a flex column whose other
    children set their own spacing. */
 .doc-outline-filter {
-  width: 100%;
-  /* `--control-h-lg`, not `--control-h`: the second is scoped (the library
-     head rows and the chat dock each set their own) and is not declared
-     anywhere up this sidebar's chain, so it resolved to nothing and the box
-     measured 42px against every other input's 36. The `-lg` token is the
-     global one and is the 2.25rem the app's controls are built on. */
-  height: var(--control-h-lg);
   margin-bottom: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--field-inset);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-md);
-  padding: 0 var(--space-3);
 }
 /* The line that says what fills an empty outline. One sentence, the muted
    ink, and the same left edge as the entries that will replace it, so the

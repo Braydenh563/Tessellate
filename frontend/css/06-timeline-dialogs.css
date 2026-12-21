@@ -1516,18 +1516,8 @@
    have moved one of them out from under it. It reserves the space whether or
    not the nav is currently scrolling, so nothing shifts sideways as sections
    are filtered in and out. */
-.settings-search {
-  width: 100%;
+.settings-search-field {
   margin-bottom: var(--space-4);
-  font-size: var(--text-md);
-  /* It is the first thing in the panel and the thing you aim at, so it says so
-     - the nav's buttons are borderless and this is not one of them. A
-     field's corner, like every field: the pill written here never applied
-     (the base field rule out-ranks one class) and pills are rare. */
-  padding-inline: var(--space-5);
-}
-.settings-search:focus {
-  border-color: var(--accent);
 }
 .modal-nav {
   scrollbar-gutter: stable;

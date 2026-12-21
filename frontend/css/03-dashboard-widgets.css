@@ -1077,67 +1077,11 @@ header#top-bar select,
   border-color: var(--muted);
 }
 
-/* --- the field: the glyph inside, Stop only while something is loading -----
-   The bar is the field (the Finder's recipe, 07-whiteboard-misc.css): the
-   well carries the app's field border, ground and inset, and the input inside
-   it turns its own off, so there is one box, not a box in a box. The focus
-   ring moves to the well for the same reason. One control height and the
-   head's own corner, so the two rows share a radius. */
+/* --- the field: the `.search-field` recipe, Stop only while something is loading
+   The well, glyph and input are the recipe's (UX-10); this is the panel's gap
+   under it. */
 .web-search-field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 0 0 auto;
-  min-width: 0;
-  /* `--control-h-lg`, the root's own 36px: `--control-h` is only set inside
-     the bars that use it, so here it resolved to nothing and the field
-     collapsed to its text (measured 22px). */
-  height: var(--control-h-lg);
   margin: 0 0 var(--space-4);
-  padding: 0 var(--space-1) 0 var(--space-4);
-  border: 1px solid var(--control-edge);
-  border-radius: var(--radius-md);
-  background: var(--input-bg);
-  box-shadow: inset 0 1px 2px var(--field-inset);
-}
-
-/* The touch band's floor, as the Finder's bar takes it: measured at 390 the
-   head's buttons stood at 44px and the field under them at 36. */
-@media (max-width: 819.98px), (pointer: coarse) {
-  .web-search-field {
-    height: var(--target-min);
-  }
-}
-
-.web-search-field:focus-within {
-  outline: 2px solid var(--accent);
-  border-color: var(--accent);
-}
-
-.web-search-icon {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  font-size: var(--text-lg);
-  color: var(--muted);
-}
-
-.web-search-field #web-query,
-.web-search-field #web-query:focus {
-  flex: 1 1 auto;
-  min-width: 0;
-  /* The well's whole height is the input, so a press beside the line of text still lands in it (it was 20 high in a 36 well). */
-  align-self: stretch;
-  height: auto;
-  margin: 0;
-  padding: 0;
-  border: 0 none;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  outline: none;
-  color: var(--ink);
-  font-size: var(--text-md);
 }
 
 .web-search-field #web-stop {

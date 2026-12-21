@@ -221,10 +221,12 @@
                point of transcribing a page is that its words become
                searchable, and until now the reading was a list you scrolled. -->
           <div class="row ocr-find">
-            <i class="ph ph-magnifying-glass ocr-find-icon" aria-hidden="true"></i>
             <label class="visually-hidden" for="ocr-find">Find in what was read</label>
-            <input id="ocr-find" type="search" class="ocr-find-input"
-              placeholder="Find in what was read" autocomplete="off">
+            <div class="search-field ocr-find-field">
+              <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+              <input id="ocr-find" type="search" class="search-field-input"
+                placeholder="Find in what was read" autocomplete="off">
+            </div>
             <span id="ocr-find-count" class="muted text-sm ocr-find-count" role="status"></span>
             <button id="ocr-find-prev" type="button" class="ghost small icon-only hidden" title="Previous match" aria-label="Previous match"><i class="ph ph-caret-up" aria-hidden="true"></i></button>
             <button id="ocr-find-next" type="button" class="ghost small icon-only hidden" title="Next match (Enter)" aria-label="Next match"><i class="ph ph-caret-down" aria-hidden="true"></i></button>

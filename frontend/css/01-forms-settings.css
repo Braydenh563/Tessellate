@@ -941,7 +941,7 @@ input[type="range"] {
 }
 .settings-group .row select,
 .settings-group .row input[type="text"],
-.settings-group .row input[type="search"],
+.settings-group .row input[type="search"]:not(.search-field-input),
 .settings-group .row input[type="number"],
 .focus-presets input[type="text"],
 .focus-presets input[type="number"] {
@@ -2879,7 +2879,6 @@ li.link-source {
   align-items: center;
   margin-bottom: var(--space-3);
 }
-.ask-history-toolbar > input,
 .ask-history-toolbar > label,
 .ask-history-toolbar > button:not(.menu-item) {
   height: var(--control-h);
@@ -2887,7 +2886,7 @@ li.link-source {
   padding-block: 0;
   margin: 0;
 }
-#ask-history-search {
+.ask-history-toolbar > .ask-history-search {
   flex: 1;
   min-width: 0;
 }
@@ -3197,7 +3196,7 @@ body.notebook-locked #toast-box {
 #global-find-bar.hidden {
   display: none;
 }
-#global-find-input {
+.global-find-field {
   width: 16rem;
   max-width: 40vw;
 }
@@ -3461,7 +3460,7 @@ mark.global-find-hit.global-find-current {
      against the left edge on the active/focused section button. */
   padding: 2px var(--space-1);
 }
-.modal-nav>div {
+.modal-nav > div:not(.search-field) {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -4891,13 +4890,13 @@ html.modal-open body {
     padding-bottom: var(--space-2);
     border-bottom: 1px solid var(--border);
   }
-  .modal-nav > div {
+  .modal-nav > div:not(.search-field) {
     flex-direction: row;
     align-items: center;
     gap: var(--space-2);
   }
   .modal-nav button,
-  .modal-nav > div > * {
+  .modal-nav > div:not(.search-field) > * {
     flex: 0 0 auto;
     white-space: nowrap;
   }
@@ -4905,7 +4904,7 @@ html.modal-open body {
      to seventeen non-shrinking buttons it collapsed to about 30px, a
      text input too narrow to show one character. It keeps a usable width and
      scrolls with everything else. */
-  .modal-nav input[type="search"],
+  .modal-nav .search-field,
   .modal-nav input[type="text"] {
     flex: 0 0 12rem;
     min-width: 12rem;
@@ -5682,13 +5681,6 @@ select {
    sits in a settings row (a slider's reset, the zoom steppers, a backup's
    delete) takes the row's height as a square rather than the 28px of
    `.small.icon-only`, which stood 4px short of the field beside it. */
-#settings-modal .settings-search {
-  /* The floor as well as the height: the nav is a scrolling flex column,
-     and a field with a height alone was shrunk to its 18px line. */
-  height: var(--settings-control-h);
-  min-height: var(--settings-control-h);
-  padding-block: 0;
-}
 #settings-modal .modal-nav button {
   min-height: var(--settings-control-h);
   padding-block: 0;
@@ -5706,7 +5698,6 @@ select {
   #settings-modal .setting-check,
   #settings-modal .check-row,
   #settings-modal .provider-option,
-  #settings-modal .settings-search,
   #settings-modal .modal-nav button {
     min-height: var(--target-min);
   }

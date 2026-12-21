@@ -1505,8 +1505,11 @@
                 <select id="learned-kind" aria-label="Kind of derived fact" title="Kind of derived fact">
                   <option value="">All kinds</option>
                 </select>
-                <input id="learned-search" type="search" placeholder="Search what it learned"
-                  aria-label="Search what it learned">
+                <div class="search-field learned-search">
+                  <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+                  <input id="learned-search" type="search" class="search-field-input" placeholder="Search what it learned"
+                    aria-label="Search what it learned">
+                </div>
               </div>
               <p class="status hidden" id="learned-status" role="status"></p>
               <!-- DESIGN.md's selection bar recipe: the count first, the
@@ -1701,8 +1704,11 @@
                    raises and could not: how many are actually on. -->
               <div class="row field-row tool-filter-row">
                 <label for="tool-filter" class="muted">Filter</label>
-                <input id="tool-filter" type="search" placeholder="Search tools"
-                  aria-label="Filter the list of tools" aria-controls="tool-list">
+                <div class="search-field tool-filter">
+                  <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+                  <input id="tool-filter" type="search" class="search-field-input" placeholder="Search tools"
+                    aria-label="Filter the list of tools" aria-controls="tool-list">
+                </div>
                 <span id="tool-count" class="muted text-sm" role="status"></span>
               </div>
               <ul id="tool-list" class="entry-list"></ul>

@@ -5296,7 +5296,7 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   min-height: max(var(--control-h), var(--target-min));
   align-items: stretch;
 }
-.graph-group-add-row > input {
+.graph-group-add-row > .search-field {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
