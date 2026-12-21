@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Import: a markdown file over the 500,000-character note cap is skipped with that number (it could be made but never saved again), and UTF-16 files with a BOM import (deep audit N-2, N-12).
 - Search and greeting: one note with a long unbroken run (base64, a data URL) no longer freezes the server; `docmeta.prose` scans linearly (100k characters 23 s to under 0.05 s) (deep audit N-1).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
