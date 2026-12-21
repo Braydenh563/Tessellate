@@ -1,4 +1,4 @@
-"""L-chat-1897: the phone strip's attach group draws in the order it is tabbed.
+"""Source text: the rule is CSS order, which only a layout engine renders. L-chat-1897: the phone strip's attach group draws in the order it is tabbed.
 
 The mode group takes `order: 2` once it holds a persona or model picker; the
 attach group kept `order: -1`, so it was drawn first and tabbed last (WCAG 2.4.3).

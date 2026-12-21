@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4853, tests 32181, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10239, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15813, test files 4853, tests 32181, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
-## Frontend functions (10238)
+## Frontend functions (10239)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7671,23 +7671,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrSyncStopButton` | frontend/js/library-ocr-reads.js:126 |
 | `trackOcrRead` | frontend/js/library-ocr-reads.js:78 |
 
-### frontend/js/library-ocr-regions.js (13)
+### frontend/js/library-ocr-regions.js (14)
 
 | Name | File:line |
 |---|---|
-| `ocrClearRegionSelection` | frontend/js/library-ocr-regions.js:472 |
-| `ocrMoveOverlays` | frontend/js/library-ocr-regions.js:464 |
+| `ocrBoxToggleWords` | frontend/js/library-ocr-regions.js:33 |
+| `ocrClearRegionSelection` | frontend/js/library-ocr-regions.js:477 |
+| `ocrMoveOverlays` | frontend/js/library-ocr-regions.js:469 |
 | `ocrPageDeleteButton` | frontend/js/library-ocr-regions.js:6 |
-| `ocrPaintRegionRect` | frontend/js/library-ocr-regions.js:482 |
-| `ocrPlaceRegionPopover` | frontend/js/library-ocr-regions.js:499 |
-| `ocrRegionCrop` | frontend/js/library-ocr-regions.js:566 |
-| `ocrRegionPoint` | frontend/js/library-ocr-regions.js:550 |
-| `ocrRenderRegions` | frontend/js/library-ocr-regions.js:32 |
-| `ocrRunRegion` | frontend/js/library-ocr-regions.js:664 |
-| `ocrSelectImage` | frontend/js/library-ocr-regions.js:454 |
-| `ocrSelectStage` | frontend/js/library-ocr-regions.js:450 |
-| `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:587 |
-| `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:736 |
+| `ocrPaintRegionRect` | frontend/js/library-ocr-regions.js:487 |
+| `ocrPlaceRegionPopover` | frontend/js/library-ocr-regions.js:504 |
+| `ocrRegionCrop` | frontend/js/library-ocr-regions.js:571 |
+| `ocrRegionPoint` | frontend/js/library-ocr-regions.js:555 |
+| `ocrRenderRegions` | frontend/js/library-ocr-regions.js:41 |
+| `ocrRunRegion` | frontend/js/library-ocr-regions.js:669 |
+| `ocrSelectImage` | frontend/js/library-ocr-regions.js:459 |
+| `ocrSelectStage` | frontend/js/library-ocr-regions.js:455 |
+| `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:592 |
+| `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:741 |
 
 ### frontend/js/library-ocr-tools.js (19)
 
@@ -18077,7 +18078,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15812)
+## Backend modules (15813)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21712,14 +21713,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `records` | src/tessellate/ai/composer_money_records.py:224 |
 | `title_of` | src/tessellate/ai/composer_money_records.py:73 |
 
-### src/tessellate/ai/composer_money_rows.py (31)
+### src/tessellate/ai/composer_money_rows.py (32)
 
 | Name | File:line |
 |---|---|
 | `Ask` | src/tessellate/ai/composer_money_rows.py:54 |
 | `_average` | src/tessellate/ai/composer_money_rows.py:286 |
 | `_by_month` | src/tessellate/ai/composer_money_rows.py:192 |
-| `_change` | src/tessellate/ai/composer_money_rows.py:306 |
+| `_change` | src/tessellate/ai/composer_money_rows.py:314 |
 | `_claimed` | src/tessellate/ai/composer_money_rows.py:142 |
 | `_columns` | src/tessellate/ai/composer_money_rows.py:113 |
 | `_count` | src/tessellate/ai/composer_money_rows.py:296 |
@@ -21731,11 +21732,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_money` | src/tessellate/ai/composer_money_rows.py:175 |
 | `_month` | src/tessellate/ai/composer_money_rows.py:179 |
 | `_named` | src/tessellate/ai/composer_money_rows.py:74 |
-| `_not_placed` | src/tessellate/ai/composer_money_rows.py:345 |
+| `_not_placed` | src/tessellate/ai/composer_money_rows.py:348 |
 | `_op` | src/tessellate/ai/composer_money_rows.py:106 |
 | `_order` | src/tessellate/ai/composer_money_rows.py:85 |
 | `_pivot` | src/tessellate/ai/composer_money_rows.py:206 |
 | `_rows` | src/tessellate/ai/composer_money_rows.py:168 |
+| `_single` | src/tessellate/ai/composer_money_rows.py:306 |
 | `_sorted` | src/tessellate/ai/composer_money_rows.py:187 |
 | `_stem` | src/tessellate/ai/composer_money_rows.py:69 |
 | `_sum` | src/tessellate/ai/composer_money_rows.py:271 |
@@ -21744,9 +21746,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_unplaced` | src/tessellate/ai/composer_money_rows.py:263 |
 | `_what` | src/tessellate/ai/composer_money_rows.py:201 |
 | `_window` | src/tessellate/ai/composer_money_rows.py:92 |
-| `answer` | src/tessellate/ai/composer_money_rows.py:360 |
+| `answer` | src/tessellate/ai/composer_money_rows.py:363 |
 | `read` | src/tessellate/ai/composer_money_rows.py:147 |
-| `say` | src/tessellate/ai/composer_money_rows.py:330 |
+| `say` | src/tessellate/ai/composer_money_rows.py:333 |
 
 ### src/tessellate/ai/composer_money_scan.py (3)
 
