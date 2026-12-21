@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 0 | 0 | 9 | 5 |
 | chat | 0 | 14 | 0 | 0 | 51 | 14 |
 | whiteboard | 0 | 3 | 0 | 1 | 6 | 3 |
-| documents | 0 | 11 | 0 | 1 | 2 | 11 |
+| documents | 0 | 12 | 0 | 0 | 2 | 12 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
 | ui-modernisation | 0 | 2 | 1 | 0 | 26 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 5 | 2 | 5 | 56 | 7 |
-| all | 0 | 42 | 3 | 7 | 228 | 45 |
+| all | 0 | 43 | 3 | 6 | 228 | 46 |
 
 ## Dispatch
 
@@ -118,7 +118,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
-- [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
+- [ ] **L-documents-314** `documents` open, M: Owner 2026-12-21: no tuning on the owner's notes; each notebook tunes itself: the word-suggestion ranker learns per user, on device, from suggestions taken, skipped and undone (weights stored in the data dir, reset in Settings, a fixed-clock simulated-user test shows the hit rate rising). Was: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
 
 ## Needs hardware
