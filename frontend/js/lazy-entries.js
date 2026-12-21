@@ -197,7 +197,7 @@ Object.assign(LAZY_MODULES, {
   //: the first edit of a rendered `$...$` and the guided equation editor both fetch it.
   mathField: ["/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js"],
   //: The guided equation editor (math-editor.js's header; DOCUMENTS_PLAN 16), on the same field.
-  mathEditor: ["/js/capture-ask-late.js", "/js/editor.js", "/css/key-grid-lazy.css", "/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js", "/css/math-editor-lazy.css", "/js/math-editor.js"],
+  mathEditor: ["/js/editor.js", "/css/key-grid-lazy.css", "/css/math-field-lazy.css", "/vendor/mathlive/mathlive.min.js", "/js/math-field.js", "/css/math-editor-lazy.css", "/js/math-editor.js"],
   //: The model badge's spec panel, editing an answer, a note's Explain row, the extract preview's Save, dictation, the phone ⋯ sheet, Clear all (gesture-kit.js's header).
   gestureKit: ["/js/media-late.js", "/js/gesture-kit.js"],
   //: One chat turn (chat-turn.js): `sendChatMessage` awaits it; the chat box's focus warms it.
@@ -270,11 +270,11 @@ Object.assign(LAZY_MODULES, {
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
   palette: ["/js/palette.js"],
   //: The "/" and "[[" menu (editor.js; L-general-153): the first selection bar, inline AI or note box brings it, as does the library bundle; editor-boot.js is what boot reads.
-  editor: ["/js/capture-ask-late.js", "/js/editor.js"],
+  editor: ["/js/editor.js"],
   //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
   captureSave: ["/js/capture-save.js"],
   //: The capture box's document chips and tag suggestions, the Ask box's stop, retry and copy, a note's highlight and the Ask history badge (capture-ask-more.js; L-general-153): the first gesture brings it.
-  captureAskMore: ["/js/sheets-selects-late.js", "/js/capture-ask-late.js", "/js/capture-ask-more.js"],
+  captureAskMore: ["/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],
 });
 //: The web panel's own door (web-panel.js, out of chat.js; L-world-class-571). Closing a panel that was never
 //: opened has nothing to do, so that call does not fetch the file; every other call to it does (the stand-in).
