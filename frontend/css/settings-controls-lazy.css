@@ -228,14 +228,14 @@
 .provider-option {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.6rem;
+  gap: var(--space-4);
   align-items: start;
   /* Tier 3: a tone inside its group, with a transparent border reserved for
      high-contrast mode -- the same budget every other settings row keeps. */
   background: var(--surface-3);
   border: 1px solid transparent;
   border-radius: calc(var(--radius) * 0.6);
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   cursor: pointer;
   /* Contains the radio-hiding rule's own `position: absolute` below. */
   position: relative;
@@ -651,13 +651,13 @@
 .searxng-host {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  margin-bottom: 0.6rem;
+  margin-bottom: var(--space-4);
 }
 .searxng-host .row {
   align-items: center;
 }
 .searxng-host p {
-  margin: 0.4rem 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-md);
 }
 /* At 200% zoom on a 360px phone the viewport is 180 CSS px and the pane's

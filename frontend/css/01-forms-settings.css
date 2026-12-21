@@ -169,7 +169,7 @@
   display: none;
 }
 .card.collapsed {
-  padding-bottom: 0.6rem;
+  padding-bottom: var(--space-4);
 }
 #sidebar ul {
   list-style: none;
@@ -184,8 +184,8 @@
 #sidebar li {
   display: flex;
   align-items: baseline;
-  gap: 0.6rem;
-  padding: 0.4rem 0.5rem;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   cursor: pointer;
   font-size: var(--text-lg);
@@ -398,7 +398,7 @@ select:focus {
 /* Not inherited: a hover restyled every button hold (L367). */
 @property --button-ground { syntax: "*"; inherits: false; }
 button {
-  padding: 0.5rem 1rem;
+  padding: var(--space-3) var(--space-6);
   border: none;
   /* `--radius-md`, the tier DESIGN.md gives buttons. A late rule in
      04-chat-dock-appearance.css used to re-set every button to
@@ -758,7 +758,7 @@ button.small {
      control, not a glyph, and 28 was what made a run of them read as a row
      of tags. Touch keeps its 44: the larger of the two wins. */
   min-height: max(var(--target-min), var(--button-min-h));
-  padding: 0 0.8rem;
+  padding: 0 var(--space-5);
   font-size: var(--text-md);
 }
 /* A menu opener standing on its own (`summary.ghost.small` with a label,
@@ -769,7 +769,7 @@ button.small {
 summary.ghost.small:not(.icon-only, .icon-button):not(.dock *) {
   min-height: max(var(--target-min), var(--button-min-h));
   padding-block: 0;
-  padding-inline: 0.8rem;
+  padding-inline: var(--space-5);
   font-size: var(--text-md);
 }
 /* **A stepper is a minus and a plus around the unit they move by**
@@ -913,7 +913,7 @@ input[type="range"] {
 }
 .row {
   display: flex;
-  gap: 0.6rem;
+  gap: var(--space-4);
   align-items: center;
 }
 /* **A settings `.row` is a control strip, and never got the control-strip
@@ -1001,10 +1001,10 @@ input[type="range"] {
   width: min(520px, 94vw);
 }
 .shortcut-list {
-  margin: 0.4rem 0;
+  margin: var(--space-2) 0;
 }
 .shortcut-list li {
-  padding: 0.4rem 0;
+  padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border);
 }
 .shortcut-list li:last-child {
@@ -1089,8 +1089,8 @@ progress {
 .chat-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-top: 1rem;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
 }
 /* One column below 1100 (DESIGN.md, "The Ask results grid", op4-1005).
    Measured (askgrid probe): two columns gave each half 262px at 820, 360 at
@@ -1110,7 +1110,7 @@ progress {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
   /* One head height for both columns (INBOX A1): the answer's has 32px
      action buttons, so the records head took the same floor rather than
      sitting 8px short. */
@@ -1262,14 +1262,14 @@ progress {
   background: var(--accent-soft);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  padding: 0.8rem 1rem;
+  padding: var(--space-5) var(--space-6);
   white-space: pre-wrap;
   backdrop-filter: blur(8px);
 }
 /* Markdown-rendered answer: tighten the default block spacing so the
    formatted output reads as one panel, not a stack of gaps. */
 .answer p {
-  margin: 0 0 0.6rem;
+  margin: 0 0 var(--space-4);
 }
 .answer p:last-child {
   margin-bottom: 0;
@@ -1277,26 +1277,26 @@ progress {
 .answer h3,
 .answer h4,
 .answer h5 {
-  margin: 0.6rem 0 0.25rem;
+  margin: var(--space-4) 0 var(--space-1);
 }
 .answer ul,
 .answer ol {
-  margin: 0 0 0.6rem;
-  padding-left: 1.5rem;
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-8);
 }
 .answer li {
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-1);
 }
 .answer code {
   background: var(--chip-bg);
-  padding: 0.05rem 0.25rem;
+  padding: 0.05rem var(--space-1);
   border-radius: var(--radius-sm);
   font-size: 0.9em;
 }
 .answer pre {
   background: var(--chip-bg);
   border-radius: var(--radius-md);
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   overflow-x: auto;
   white-space: pre;
 }
@@ -1315,7 +1315,7 @@ progress {
 .bubble-answer .md-table-wrap,
 .dash-body .md-table-wrap {
   overflow-x: auto;
-  margin: 0 0 0.6rem;
+  margin: 0 0 var(--space-4);
   border-radius: var(--radius-md);
   /* Without a cap the wrapper grows to the table instead of scrolling it. */
   max-width: 100%;
@@ -1346,8 +1346,8 @@ progress {
 .answer blockquote,
 .bubble-answer blockquote,
 .dash-body blockquote {
-  margin: 0 0 0.6rem;
-  padding: 0.25rem 1rem;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-1) var(--space-6);
   border-left: 3px solid var(--accent);
   color: var(--muted);
   background: var(--chip-bg);
@@ -1364,7 +1364,7 @@ progress {
 .dash-body hr {
   border: none;
   border-top: 1px solid var(--border);
-  margin: 0.8rem 0;
+  margin: var(--space-5) 0;
 }
 .answer del,
 .bubble-answer del,
@@ -1385,7 +1385,7 @@ progress {
 .md-ol-1-paren > li::marker { content: counter(list-item) ") "; }
 .md-task input {
   width: auto;
-  margin-right: 0.4rem;
+  margin-right: var(--space-2);
   vertical-align: middle;
 }
 /* A rendered task's box is always disabled (navigation.js), so it is a mark,
@@ -1432,23 +1432,23 @@ input.md-task-inline:disabled,
 .bubble-answer h4,
 .bubble-answer h5,
 .bubble-answer h6 {
-  margin: 0.5rem 0 0.25rem;
+  margin: var(--space-3) 0 var(--space-1);
 }
 .bubble-answer ul,
 .bubble-answer ol {
-  margin: 0 0 0.5rem;
-  padding-left: 1.5rem;
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-8);
 }
 .bubble-answer code {
   background: var(--chip-bg);
-  padding: 0.05rem 0.25rem;
+  padding: 0.05rem var(--space-1);
   border-radius: var(--radius-sm);
   font-size: 0.9em;
 }
 .bubble-answer pre {
   background: var(--chip-bg);
   border-radius: var(--radius-md);
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   overflow-x: auto;
   white-space: pre;
   /* `overflow-x: auto` only scrolls once the box is stopped from growing. */
@@ -1493,8 +1493,8 @@ input.md-task-inline:disabled,
      lets high-contrast mode put the line back. */
   background: var(--surface-2);
   border: 1px solid transparent;
-  padding: 0.6rem 0.8rem;
-  margin-bottom: 0.6rem;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-4);
 }
 /* One tier deeper when the list itself sits inside a tinted group (Settings
    → Import & export's backups, Account's sessions): tone on tone at the same
@@ -1507,7 +1507,7 @@ input.md-task-inline:disabled,
    view's own tuned padding. --space-2 each way: the owner at release, "a
    slightly larger top margin". */
 #entry-list:not(.is-rows) li {
-  padding: var(--space-2) 0.8rem;
+  padding: var(--space-2) var(--space-5);
   /* 0.15rem read as cards touching (the owner at release: "a slightly
      larger gap between notes"). */
   margin-bottom: var(--space-3);
@@ -1813,8 +1813,8 @@ input.md-task-inline:disabled,
   background: var(--inner);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 0.6rem 0.8rem;
-  margin-bottom: 0.6rem;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-4);
 }
 /* Roving-tabindex keyboard nav (app.js's applyEntryListTabOrder /
    initEntryListKeyboardNav): arrow keys move this outline between notes,
@@ -1843,7 +1843,7 @@ input.md-task-inline:disabled,
   overflow-wrap: anywhere;
 }
 .entry-content {
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--space-2);
   white-space: pre-wrap;
   /* `pre-wrap` keeps the line breaks you typed, but it still cannot break
      inside a word: so one pasted URL or long token widened the note, the
@@ -1882,7 +1882,7 @@ input.md-task-inline:disabled,
 .entry-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
 }
 .chip {
@@ -1892,7 +1892,7 @@ input.md-task-inline:disabled,
      gap replaces the icon's margin-inline-end for precise, density-independent spacing. */
   display: inline-flex;
   align-items: center;
-  padding: 0.1rem 0.6rem;
+  padding: 0.1rem var(--space-4);
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
   background: var(--accent-soft);
@@ -2047,7 +2047,7 @@ button.chip::after,
 .entry-meta-end {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
   margin-left: auto;
   flex: 0 0 auto;
 }
@@ -2354,7 +2354,7 @@ button:not(.ghost) > .spinner {
 /* No auto margin here, .entry-meta-end already owns the alignment. */
 .entry-actions {
   display: flex;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 .entry-actions button {
   padding: var(--space-1) var(--space-3);
@@ -2709,7 +2709,7 @@ button:not(.ghost) > .spinner {
 }
 .chip.link .unlink {
   cursor: pointer;
-  margin-left: 0.25rem;
+  margin-left: var(--space-1);
   font-weight: 700;
 }
 /* The ✕ follows the card's own actions: present on hover and focus, out of the
@@ -2808,10 +2808,10 @@ li.link-source {
    activity and bin panels (§36G): the Library renders both now. */
 /* --- Phase 5: quick access + toasts ------------------------------------------ */
 .recent {
-  margin-top: 0.5rem;
+  margin-top: var(--space-3);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
 }
 /* The Capture form's pre-save tag-suggestion row (app.js's
@@ -2823,7 +2823,7 @@ li.link-source {
    box, the graph legend) in layouts already spaced by their own next
    sibling's margin. */
 #entry-tag-suggestions {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-3);
 }
 /* --- Ask history: the personal-notes-browser panel (§ROADMAP item 6) ------
    Every notes-only question the Ask box has answered, searchable and
@@ -2978,7 +2978,7 @@ li.link-source {
   margin-top: var(--space-2);
 }
 #most-used-box h2 {
-  margin-top: 1rem;
+  margin-top: var(--space-6);
 }
 #most-used {
   list-style: none;
@@ -2987,12 +2987,12 @@ li.link-source {
   font-size: var(--text-md);
 }
 #most-used li {
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   cursor: pointer;
   display: flex;
   justify-content: space-between;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 @media (hover: hover) {
   #most-used li:hover,
@@ -3074,7 +3074,7 @@ body.notebook-locked #toast-box {
   border: 1px solid var(--glass-border);
   border-left: 4px solid var(--accent);
   border-radius: var(--radius-lg);
-  padding: 0.6rem 1rem;
+  padding: var(--space-4) var(--space-6);
   /* 24rem, not 340px (INBOX 584): with a real button and a gap after it,
      "Finished reading this file." wrapped to two lines beside its Show it.
      30rem since INBOX 811: a one-sentence notice with Undo and its close
@@ -3328,7 +3328,7 @@ mark.global-find-hit.global-find-current {
      inside one of them still stacks above it by DOM order, not z-index alone
      - moved together, not independently, or that relationship breaks. */
   z-index: calc(var(--layer-sheet) + 1);
-  padding: 1.5rem;
+  padding: var(--space-8);
   /* Explicit redundant restatement: a fixed box with top:0/bottom:0
      and no declared height should fill the viewport with no other
      rule touching it, and no ancestor transform/filter/zoom in the
@@ -3441,7 +3441,7 @@ mark.global-find-hit.global-find-current {
      - every settings screen lost its last inch and nothing scrolled. Pinning
      the row to minmax(0, 1fr) gives the pane a real height to scroll within. */
   grid-template-rows: minmax(0, 1fr);
-  gap: 1rem;
+  gap: var(--space-6);
   overflow: hidden;
   flex: 1;
   min-height: 0;
@@ -3469,8 +3469,8 @@ mark.global-find-hit.global-find-current {
 /* Group labels: quiet enough to scan past, clear enough to orient by. */
 /* Type comes from the eyebrow recipe at the top of this file. */
 .nav-group-label {
-  margin: 0.8rem 0 0.15rem;
-  padding: 0 0.8rem;
+  margin: var(--space-5) 0 0.15rem;
+  padding: 0 var(--space-5);
 }
 .nav-group-label:first-child {
   margin-top: 0;
@@ -3484,7 +3484,7 @@ mark.global-find-hit.global-find-current {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 0.4rem 0.8rem;
+  padding: var(--space-2) var(--space-5);
   border-radius: var(--radius-md);
   font-weight: 500;
 }
@@ -3499,12 +3499,12 @@ mark.global-find-hit.global-find-current {
 }
 .modal-content {
   overflow-y: auto;
-  padding-right: 0.4rem;
+  padding-right: var(--space-2);
   /* min-height:auto is the grid default and would defeat the row sizing
      above; the dialog itself guarantees a usable height. The bottom padding
      stops the final control sitting flush against the clipped edge. */
   min-height: 0;
-  padding-bottom: 1.25rem;
+  padding-bottom: var(--space-7);
   overscroll-behavior: contain;
   /* don't hand the scroll on to the page behind */
 }
@@ -3521,13 +3521,13 @@ mark.global-find-hit.global-find-current {
 /* --- account & security ------------------------------------------------------ */
 .stacked-label {
   display: block;
-  margin: 0.6rem 0 0.25rem;
+  margin: var(--space-4) 0 var(--space-1);
   font-size: var(--text-md);
   font-weight: 600;
   color: var(--muted);
 }
 .code-block {
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   font-family: ui-monospace, Consolas, monospace;
   font-size: var(--text-base);
   overflow-x: auto;
@@ -3566,8 +3566,8 @@ mark.global-find-hit.global-find-current {
   /* Every row as tall as the tallest card: a one-line name in a row of its
      own (Lagoon) stood 79px under rows of 96 (INBOX 437 (4)). */
   grid-auto-rows: 1fr;
-  gap: 0.5rem;
-  margin: 0.5rem 0;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
 }
 
 /* 12. **A theme card's name has room for "Quiet utilitarian".** */
@@ -3677,8 +3677,8 @@ html.modal-open body {
 }
 .log-list {
   list-style: none;
-  margin: 0.6rem 0 0;
-  padding: 0.5rem;
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
   overflow-y: auto;
   font-family: ui-monospace, Consolas, monospace;
   font-size: var(--text-base);
@@ -3687,13 +3687,13 @@ html.modal-open body {
 }
 .log-list li {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-3);
   /* Left padding, not just top/bottom: log-error/log-warn's 3px border-left
      (06-timeline-dialogs.css) sat flush against the row with nothing between
      it and a traceback <summary>'s disclosure arrow, reading as the two
      visually colliding. The gap is kept for every row, not only bordered
      ones, so a row doesn't jump sideways the moment it turns into a warning. */
-  padding: 0.15rem 0 0.15rem 0.5rem;
+  padding: 0.15rem 0 0.15rem var(--space-3);
   border-bottom: 1px dotted var(--border);
 }
 .log-list li:last-child {
@@ -4080,7 +4080,7 @@ html.modal-open body {
 .dash-body {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 .dash-body>* {
   margin: 0;
@@ -4117,7 +4117,7 @@ html.modal-open body {
 .dash-big {
   font-size: var(--text-h1);
   font-weight: 700;
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-3);
 }
 .dash-list {
   list-style: none;
@@ -4126,7 +4126,7 @@ html.modal-open body {
   font-size: var(--text-lg);
 }
 .dash-list li {
-  padding: 0.25rem 0.4rem;
+  padding: var(--space-1) var(--space-2);
   /* A row is one target, so it is never shorter than one (L-general-632:
      a one-line row measured 23px, and 23px on a phone too). The padding
      grows evenly, so the words stay in the middle of the row. */
@@ -4156,7 +4156,7 @@ html.modal-open body {
   gap: var(--space-1);
   align-items: flex-end;
   height: 38px;
-  margin-bottom: 0.6rem;
+  margin-bottom: var(--space-4);
 }
 .activity-strip span {
   flex: 1;
@@ -4446,7 +4446,7 @@ html.modal-open body {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 0.25rem 0;
+  padding: var(--space-1) 0;
 }
 .typing-dots::before {
   content: "";

@@ -700,10 +700,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-toolbar {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
-  margin-bottom: 0.6rem;
-  padding-bottom: 0.5rem;
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--border);
 }
 
@@ -880,7 +880,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 .chat-composer {
-  margin-top: 0.5rem;
+  margin-top: var(--space-3);
 }
 
 /* --- the composer dock (asked for directly) ---------------------------------
@@ -1210,7 +1210,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: 0.8rem;
+  padding: var(--space-5);
   border-radius: var(--radius);
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
@@ -1362,7 +1362,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: 0.8rem;
+  padding: var(--space-5);
   border-radius: var(--radius);
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
@@ -1576,8 +1576,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .graph-popup-info {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0.15rem 0 0.5rem;
+  gap: var(--space-1);
+  margin: 0.15rem 0 var(--space-3);
 }
 
 /* The node panel's header: identity on the left, close on the right. The
@@ -1945,7 +1945,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 /* --- markdown tables ------------------------------------------------------- */
 .md-table-wrap {
   overflow-x: auto;
-  margin: 0.5rem 0;
+  margin: var(--space-3) 0;
 }
 
 .md-table {
@@ -1957,7 +1957,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .md-table th,
 .md-table td {
   border: 1px solid var(--border);
-  padding: 0.4rem 0.6rem;
+  padding: var(--space-2) var(--space-4);
   text-align: left;
   vertical-align: top;
 }
@@ -2025,7 +2025,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   background: var(--surface-2);
   border: 1px solid transparent;
   border-radius: var(--radius);
-  padding: 1rem 1rem 1rem;
+  padding: var(--space-6) var(--space-6) var(--space-6);
   /* Both gaps of a stack of groups are the one token (L-ui-modernisation-290): the group above and the
      group-after-a-list rule below read --space-6, so a density change moves them together. */
   margin-bottom: var(--space-6);
@@ -2035,7 +2035,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    own 0.6rem and its border) while every group heading under it sat 17px in
    (the group's 1rem and its border). The title takes the group's inset. */
 .settings-section > .dock {
-  padding-inline: 1rem;
+  padding-inline: var(--space-6);
 }
 
 /* A group after a list, a status line or a tab strip kept no gap (owner bug on #257, Settings, What
@@ -2106,8 +2106,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.6rem 0;
+  gap: var(--space-6);
+  padding: var(--space-4) 0;
   border-top: 1px solid var(--divider);
   flex-wrap: wrap;
 }
@@ -2448,18 +2448,18 @@ label.setting-check,
 }
 
 .onboarding-slide {
-  padding: 1rem 0.5rem 0.25rem;
+  padding: var(--space-6) var(--space-3) var(--space-1);
   min-height: 8.5rem;
 }
 
 .onboarding-icon {
   font-size: 2.8rem;
   line-height: 1;
-  margin-bottom: 0.6rem;
+  margin-bottom: var(--space-4);
 }
 
 #onboarding-title {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-3);
 }
 
 #onboarding-text {
@@ -2488,8 +2488,8 @@ label.setting-check,
 .help-accordion details {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  margin-bottom: 0.5rem;
-  padding: 0.5rem 0.8rem;
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-5);
 }
 
 .help-accordion summary {
@@ -2498,11 +2498,11 @@ label.setting-check,
 }
 
 .help-accordion details[open] summary {
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--space-2);
 }
 
 .help-accordion p {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-3);
   font-size: var(--text-lg);
 }
 
@@ -2636,7 +2636,7 @@ label.setting-check,
 
 .setup-snippet {
   background: var(--chip-bg);
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   /* Concentric: a well inside its accordion (DESIGN.md rule 3, op4-1005). */
   border-radius: var(--radius-inner);
   font-size: var(--text-base);
@@ -2648,7 +2648,7 @@ label.setting-check,
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   min-width: 0;
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-3);
 }
 
 /* --- the web-search engine picker ------------------------------------------ */
@@ -2657,8 +2657,8 @@ label.setting-check,
    specific (fall back) that a radio button alone cannot say. */
 .provider-picker {
   display: grid;
-  gap: 0.4rem;
-  margin: 0.5rem 0 0.25rem;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-1);
 }
 
 .provider-option input {
@@ -2910,7 +2910,7 @@ span > .chip {
 }
 
 .category-actions button {
-  padding: 0 0.25rem;
+  padding: 0 var(--space-1);
   font-size: var(--text-sm);
   line-height: 1.4;
 }
@@ -3305,8 +3305,8 @@ span > .chip {
 .chat-attachments {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0 0 0.4rem;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
 }
 
 .chat-attachments.hidden {
@@ -3322,9 +3322,9 @@ span > .chip {
 .chat-nudge {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  margin: 0 0 0.4rem;
-  padding: 0.25rem 0.5rem;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-left: 2px solid var(--accent);
   border-radius: var(--radius-sm);
   background: var(--card);
@@ -3519,7 +3519,7 @@ span > .chip {
      the thoughts take what is left (464px at 1280, 360 at 1153): no width
      query, the row keeps its words wherever there are two columns. */
   grid-template-columns: minmax(0, 1fr) minmax(30rem, 1fr);
-  gap: 1rem;
+  gap: var(--space-6);
   /* **`stretch`, not `start`.** With `start` each column was only as tall as
      its own contents, and the two contents were different: measured at
      1440x900 dark, the left column ended at y=506.7 and the right at 614.2,
@@ -3532,7 +3532,7 @@ span > .chip {
 .draft-column {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-2);
   min-width: 0;
   /* The column's own control height, so the status line below can hold one
      without repeating the number. `.draft-controls` declares the same value
@@ -3565,7 +3565,7 @@ span > .chip {
 .draft-foot {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-2);
   min-height: calc(3 * var(--control-h) + 2 * (2 * var(--space-2) + 2px) + 2 * 0.4rem);
 }
 
@@ -3728,7 +3728,7 @@ span > .chip {
 /* Two classes: `.draft-controls` in 07-whiteboard-misc.css comes later in the
    cascade and sets `flex-wrap: wrap`. */
 .draft-controls.draft-desk-controls {
-  gap: 0.4rem;
+  gap: var(--space-2);
   flex-wrap: nowrap;
 }
 
@@ -3983,7 +3983,7 @@ span > .chip {
   max-height: calc(var(--page-viewport) - var(--page-top) - var(--page-bottom));
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
   /* The card is the frame; the lists inside it are what scroll. Without this
      a long document list stretches the card past the viewport and takes the
      sticky behaviour with it. */
@@ -4038,7 +4038,7 @@ span > .chip {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   flex: 1 1 auto;
   overflow-y: auto;
 }
@@ -4095,7 +4095,7 @@ span > .chip {
 .doc-main {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
   min-width: 0;
   /* .doc-sidebar reaches the grid row's full height with an explicit
      height: 100%, which overrides its inherited .card margin-bottom
@@ -4184,7 +4184,7 @@ span > .chip {
   max-width: calc(var(--doc-measure) + 2 * var(--doc-gutter));
   margin: 0 auto;
   width: 100%;
-  padding: 1.5rem var(--doc-gutter);
+  padding: var(--space-8) var(--doc-gutter);
 }
 
 /* Same default-<p>-margin fix as .doc-hint below, this is the other half of
@@ -4398,7 +4398,7 @@ span > .chip {
      `--modal-bg`'s own 4% see-through does there -- the form underneath
      survives as legible ghost text. The kebab menus float over cards and
      list rows, where 96% is fine. */
-  padding: 0.4rem;
+  padding: var(--space-2);
 }
 
 /* **Hidden until placed, and only that.** Reported: "when opening dropdown
@@ -4509,8 +4509,8 @@ span > .chip {
 .doc-gutter,
 #doc-content.doc-content-code {
   line-height: 1.6;
-  padding-top: 0.6rem;
-  padding-bottom: 0.6rem;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
 }
 
 .doc-gutter {
@@ -4601,7 +4601,7 @@ span > .chip {
    instead of sitting beside it. Anything layout-shaped added later belongs on
    the id, not here. */
 .doc-panes {
-  gap: 0.8rem;
+  gap: var(--space-5);
 }
 
 #doc-content {
@@ -4635,7 +4635,7 @@ span > .chip {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 0.8rem 1rem;
+  padding: var(--space-5) var(--space-6);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   background: var(--card);
@@ -4699,7 +4699,7 @@ span > .chip {
 }
 
 .doc-hint kbd {
-  padding: 0.05rem 0.25rem;
+  padding: 0.05rem var(--space-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
@@ -4709,7 +4709,7 @@ span > .chip {
   width: min(46rem, 92vw);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
   /* **One control height, declared on the card** (INBOX 158: "redesign and
      improve the ui and modernise the ui of the ai assistent ai edit popup").
      This is the failure DESIGN.md's own control-height section describes, and

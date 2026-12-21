@@ -118,6 +118,26 @@ def _px_offenders() -> Counter:
     return found
 
 
+#: The steps of the scale, in rem: a literal one of these is a token written out.
+STEPS = {0.25: 1, 0.4: 2, 0.5: 3, 0.6: 4, 0.8: 5, 1.0: 6, 1.25: 7, 1.5: 8, 2.0: 9}
+
+
+def test_a_spacing_step_is_written_as_its_token():
+    """A step written as its rem (`padding: 0.8rem`) is on the scale but deaf to
+    the density setting: 457 such literals stayed comfortable under compact
+    (UI pass 2026-12-21). Inside calc/min/max/clamp the rem is a size (a control
+    height, a chip), not a gap, and stays a literal."""
+    found: Counter = Counter()
+    for declaration in SPACING.findall(_stylesheet()):
+        if re.search(r"\b(?:calc|min|max|clamp)\(", declaration):
+            continue
+        for raw in VALUE.findall(declaration):
+            step = STEPS.get(abs(float(raw)))
+            if step:
+                found[f"{raw}rem is var(--space-{step})"] += 1
+    assert not found, f"spacing steps written as rem literals: {dict(found)}"
+
+
 def test_no_gap_is_a_positive_px_literal():
     """The rem scale above never read px, so `gap: 3px` and `padding-left:
     8px` sat beside the tokens unseen (UI_MODERNISATION_PLAN 13.1 row 3). A

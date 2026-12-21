@@ -6,7 +6,7 @@ CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
 
 def test_the_graph_legend_entry_sits_on_the_target_floor():
     rule = (CSS / "03-dashboard-widgets.css").read_text(encoding="utf-8").split("\n.legend-item {", 1)[1].split("}", 1)[0]
-    assert "min-height: var(--target-min);" in rule and "padding: 0 0.6rem;" in rule
+    assert "min-height: var(--target-min);" in rule and "padding: 0 var(--space-4);" in rule
 
 
 def test_the_packages_head_is_the_pane_head_size():

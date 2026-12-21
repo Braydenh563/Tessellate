@@ -2,7 +2,7 @@
 
 .improve-box {
   min-height: 6rem;
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--input-bg);
@@ -333,10 +333,10 @@
 .seg {
   display: inline-flex;
   gap: var(--space-1);
-  padding: 0.25rem;
+  padding: var(--space-1);
   border-radius: var(--radius-choice);
   background: var(--chip-bg);
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-3);
   flex-wrap: wrap;
 }
 
@@ -346,7 +346,7 @@
   box-shadow: none;
   color: var(--muted);
   font-weight: 500;
-  padding: 0.25rem 0.8rem;
+  padding: var(--space-1) var(--space-5);
 }
 
 /* **One label size for a choice control, and it was three.** `.seg button`
@@ -705,7 +705,7 @@ header#top-bar select,
 /* --- Wave O: AI Tools toggles --------------------------------------------------- */
 #task-list .entry-meta {
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 
 #task-list .entry-meta>strong {
@@ -727,7 +727,7 @@ header#top-bar select,
   display: block;
   width: 100%;
   height: 0.5rem;
-  margin: 0.4rem 0 0.1rem;
+  margin: var(--space-2) 0 0.1rem;
   accent-color: var(--accent);
 }
 
@@ -827,8 +827,8 @@ header#top-bar select,
 .tool-picker {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
-  gap: 0.15rem 0.8rem;
-  margin-top: 0.4rem;
+  gap: 0.15rem var(--space-5);
+  margin-top: var(--space-2);
 }
 
 /* `--space-4` from the switch to its label, as `.setting-check`: one on/off
@@ -857,20 +857,20 @@ header#top-bar select,
 .settings-fold summary {
   cursor: pointer;
   font-weight: 600;
-  margin: 0.5rem 0;
+  margin: var(--space-3) 0;
 }
 
 /* A labelled box in a dialog, used by the "what does this skill need?" form. */
 .field {
   display: block;
-  margin: 0.5rem 0;
+  margin: var(--space-3) 0;
 }
 
 .field>span {
   display: block;
   font-size: var(--text-md);
   color: var(--muted);
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-1);
 }
 
 .field>input {
@@ -1860,11 +1860,11 @@ header#top-bar select,
 .features-list {
   max-height: 60vh;
   overflow-y: auto;
-  padding-right: 0.25rem;
+  padding-right: var(--space-1);
 }
 
 .features-group {
-  margin: 1rem 0 0.4rem;
+  margin: var(--space-6) 0 var(--space-2);
   font-size: var(--text-base);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1872,7 +1872,7 @@ header#top-bar select,
 }
 
 .features-group:first-child {
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 
 .feature-row {
@@ -1891,8 +1891,8 @@ header#top-bar select,
   gap: 0.1rem;
   width: 100%;
   text-align: left;
-  padding: 0.6rem 0.8rem;
-  margin-bottom: 0.25rem;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-1);
   background: none;
   border: 1px solid transparent;
   border-radius: calc(var(--radius) * 0.6);
@@ -1964,7 +1964,7 @@ header#top-bar select,
   grid-auto-columns: var(--heat-cell-max);
   overflow-x: auto;
   overflow-y: hidden;
-  padding-bottom: 0.25rem;
+  padding-bottom: var(--space-1);
   /* Opens at today with no script: a right-to-left scroll box starts at its right edge, and the
      weeks are appended newest first (renderHeatmapWidget), so they still read oldest to newest. */
   direction: rtl;
@@ -2033,15 +2033,15 @@ header#top-bar select,
 
 .heat-legend {
   font-size: var(--text-sm);
-  margin-top: 0.4rem;
+  margin-top: var(--space-2);
 }
 
 .heat-legend span:first-child {
-  margin-right: 0.25rem;
+  margin-right: var(--space-1);
 }
 
 .heat-legend span:last-child {
-  margin-left: 0.25rem;
+  margin-left: var(--space-1);
 }
 
 .heat-legend {
@@ -2054,21 +2054,21 @@ header#top-bar select,
 .cat-bars {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 
 .cat-row {
   display: grid;
   grid-template-columns: minmax(4rem, 7rem) 1fr auto;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
   width: 100%;
   /* A row you press is a target, and this one was 26.8px: 1.2px under the app's
      own global floor, at every width, which is what `touch.js` reports on the
      Dashboard at 820, 1024 and 1440. The height comes from a bar and two labels
      and nothing had ever declared it, so it moves with the type scale. */
   min-height: var(--target-min);
-  padding: 0.25rem 0.25rem;
+  padding: var(--space-1) var(--space-1);
   background: none;
   border: none;
   box-shadow: none;
@@ -2117,7 +2117,7 @@ header#top-bar select,
 
 /* Rediscover widget */
 .random-note {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-3);
   font-size: var(--text-lg);
   line-height: 1.55;
   white-space: pre-wrap;
@@ -2126,7 +2126,7 @@ header#top-bar select,
 .tag-cloud {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
   line-height: 1.6;
 }
@@ -2145,7 +2145,7 @@ header#top-bar select,
 
 
 #entry-list li {
-  padding: 0.8rem 1rem;
+  padding: var(--space-5) var(--space-6);
 }
 
 @media (hover: hover) {
@@ -2179,7 +2179,7 @@ header#top-bar select,
    the text; a second 6.4px gap above the meta row on top of that stacked
    two visual breaks where one reads as clearly as two. */
 #entry-list:not(.is-rows) .entry-meta {
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -2263,7 +2263,7 @@ header#top-bar select,
    rule above would have silently taken these two properties away from
    row view as well, which was never measured or asked about. */
 #entry-list.is-rows .entry-meta {
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -2877,7 +2877,7 @@ button.answer-figure-open {
 }
 
 #reminder-compose {
-  margin-bottom: 0.8rem;
+  margin-bottom: var(--space-5);
 }
 
 /* Reminders below 1100: the list is the page, and the add form is the sheet
@@ -2899,7 +2899,7 @@ button.answer-figure-open {
   /* auto-fit, not auto-fill: auto-fill kept empty tracks at the end, so the
      six controls stopped short of the row's right edge (release). */
   grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: 0.5rem;
+  gap: var(--space-3);
   align-items: center;
 }
 
@@ -2918,7 +2918,7 @@ button.answer-figure-open {
 .reminder-form .reminder-event-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: 0.5rem;
+  gap: var(--space-3);
   grid-column: 1 / -1;
 }
 
@@ -2958,7 +2958,7 @@ button.answer-figure-open {
 .reminder-form input[type="time"],
 .reminder-form input[type="datetime-local"] {
   width: auto;
-  padding-inline: 0.6rem;
+  padding-inline: var(--space-4);
   border: 1px solid var(--control-edge);
   border-radius: var(--radius-md);
   background: var(--input-bg);
@@ -3065,8 +3065,8 @@ button.answer-figure-open {
 .reminder-group-head {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  margin: 1rem 0 0.4rem;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 var(--space-2);
   font-size: var(--text-base);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -3074,7 +3074,7 @@ button.answer-figure-open {
 }
 
 .reminder-group-head:first-child {
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 
 /* **A count is muted figures, not a pill** (INBOX 437 (4)): every other
@@ -3101,7 +3101,7 @@ button.answer-figure-open {
 
 #reminder-groups .entry-list li {
   display: block;
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   border-left-width: 3px;
 }
 
@@ -3115,7 +3115,7 @@ button.answer-figure-open {
 }
 
 #reminder-groups .entry-meta {
-  gap: 0.6rem;
+  gap: var(--space-4);
   align-items: center;
 }
 
@@ -3188,8 +3188,8 @@ button.answer-figure-open {
 .tab-badge {
   display: inline-block;
   min-width: 1.15rem;
-  margin-left: 0.4rem;
-  padding: 0 0.25rem;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--error);
   color: var(--on-error);
@@ -3380,13 +3380,13 @@ button.answer-figure-open {
 .emblem-centred {
   display: flex;
   justify-content: center;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-3);
 }
 
 .emblem-lock {
   display: flex;
   justify-content: center;
-  margin-bottom: 0.6rem;
+  margin-bottom: var(--space-4);
   /* The mark is drawn by script once the lock screen shows (76px,
      phone-shell.js); the room is kept before it, or the card grew by it
      under the reader's eyes (INBOX 577: the lock card's 0.003 layout shift,
@@ -3395,7 +3395,7 @@ button.answer-figure-open {
 }
 
 #about-emblem {
-  margin-bottom: 0.6rem;
+  margin-bottom: var(--space-4);
 }
 
 .msg-avatar {
@@ -3437,7 +3437,7 @@ button.answer-figure-open {
 .msg-role-assistant {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 /* **This head joins family 4 while we are here**, and it pays for itself in the
@@ -3501,7 +3501,7 @@ button.answer-figure-open {
      row's room (`.msg-actions`, hung under each bubble), so they never sit
      on a bubble or the next one. */
   gap: calc(var(--space-9) + var(--space-3));
-  padding: 0.6rem 0.4rem 0.25rem;
+  padding: var(--space-4) var(--space-2) var(--space-1);
   /* **No `scroll-behavior: smooth` here.** Reported: "I scrolled up on a chat
      and then I couldnt scroll back down to the bottom unless I clicked the
      'jump to latest' button, the scrollbar just shortened at the bottom and
@@ -3651,14 +3651,14 @@ button.answer-figure-open {
 .msg.assistant .bubble-answer h3,
 .msg.assistant .bubble-answer h4,
 .msg.assistant .bubble-answer h5 {
-  margin: 0.8rem 0 0.4rem;
+  margin: var(--space-5) 0 var(--space-2);
   font-size: var(--text-lg);
 }
 
 .msg.assistant .bubble-answer ul,
 .msg.assistant .bubble-answer ol {
-  margin: 0 0 0.6rem;
-  padding-left: 1.25rem;
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-7);
 }
 
 /* Inline code only. Written as `.bubble-answer code` it also matched the code
@@ -3669,7 +3669,7 @@ button.answer-figure-open {
    block's `code` was this fill and `0.8px 4px` of padding, inline). */
 .msg.assistant .bubble-answer :not(pre) > code {
   background: var(--chip-bg);
-  padding: 0.05rem 0.25rem;
+  padding: 0.05rem var(--space-1);
   border-radius: var(--radius-sm);
   font-size: 0.86em;
 }
@@ -3684,7 +3684,7 @@ button.answer-figure-open {
 
 .chat-composer #chat-input {
   margin: 0;
-  padding: 0.8rem 1rem;
+  padding: var(--space-5) var(--space-6);
   border-radius: calc(var(--radius) * 0.8);
   /* `.row input, .row select { flex: 1 }` does not match a textarea, and the
      box collapsed to its intrinsic width the moment it stopped being an
@@ -3695,7 +3695,7 @@ button.answer-figure-open {
 }
 
 .chat-composer button {
-  padding: 0.6rem 1rem;
+  padding: var(--space-4) var(--space-6);
 }
 
 /* Conversation list: a clear active row with an accent spine. */
@@ -3704,7 +3704,7 @@ button.answer-figure-open {
 }
 
 #conversation-list li {
-  padding: 0.4rem 0.6rem;
+  padding: var(--space-2) var(--space-4);
   margin-bottom: 0.15rem;
   border-left: 3px solid transparent;
 }
@@ -3766,7 +3766,7 @@ button.answer-figure-open {
 }
 
 .chat-empty {
-  padding: 1.5rem 1rem;
+  padding: var(--space-8) var(--space-6);
 }
 
 /* --- graph polish ----------------------------------------------------------- */
@@ -3818,16 +3818,16 @@ button.answer-figure-open {
 
 /* Legend entries read as toggle pills. */
 #graph-legend {
-  gap: 0.4rem;
-  margin-bottom: 0.4rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
 .legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
   /* On the size ramp: padding plus line height made it 29 px, off the 28 floor every other small control sits on (L-ui-modernisation-488). */
-  padding: 0 0.6rem;
+  padding: 0 var(--space-4);
   min-height: var(--target-min);
   font-size: var(--text-base);
   font-weight: 600;
@@ -3933,7 +3933,7 @@ button.answer-figure-open {
   background: var(--chip-bg);
   border: 1px solid transparent;
   border-radius: var(--radius-choice);
-  padding: 0.25rem;
+  padding: var(--space-1);
   gap: var(--space-1);
 }
 
@@ -3943,7 +3943,7 @@ button.answer-figure-open {
 
 .segmented-control label {
   cursor: pointer;
-  padding: 0.25rem 0.8rem;
+  padding: var(--space-1) var(--space-5);
   /* Contains the radio-hiding rule's own `position: absolute` below. */
   position: relative;
   font-size: var(--text-md);

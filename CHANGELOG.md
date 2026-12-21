@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Spacing: 458 margin, padding and gap values written as the rem of a scale step now read the `--space-*` token, so the density setting moves them (compact used to leave them comfortable); a new lint keeps it so (UI pass, L-ui-modernisation-1369, tests/test_style_scale.py).
 - Library: the "Opening the library…" status (and the graph's, documents') sits centred in the list area, not as a bar in the dock row under the top bar; at 1440 it was top 52, left 8, 545px wide, now centred (720, 497) in a 139 to 855 area, same at 390 (L-ui-modernisation-1368; tests/test_lazy_skeletons_598.py).
 - Graph and categories: automatic category colours come from a ring made for the number of categories (one OKLCH lightness and chroma, no olive or mustard, Uncategorised grey); at the owner's eleven the closest pair is 25.7 degrees of hue and 0.070 OKLab apart, from 18.6 and 0.056, legend, dots and map pixels alike in both themes (L-graph-1806, tests/test_category_colour.py).
 - Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).

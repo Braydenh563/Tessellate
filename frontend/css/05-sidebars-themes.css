@@ -375,8 +375,8 @@
 .msg-edit {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 .msg-edit textarea {
   width: 100%;
@@ -389,7 +389,7 @@
   margin: 0;
 }
 .msg-edit-actions {
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 .msg-body.hidden,
 .msg-actions.hidden {
@@ -712,7 +712,7 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
 /* --- filter help (the list inside `#search-help-hint`, a `.help-body`) -------- */
 .search-help-list {
   margin: 0;
-  padding-left: 1rem;
+  padding-left: var(--space-6);
   display: grid;
   gap: 0.15rem;
 }
@@ -726,8 +726,8 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
 .saved-searches {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0 0 0.6rem;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
 }
 .saved-searches.hidden {
   display: none;
@@ -735,8 +735,8 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
 .chip.saved-search {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding-right: 0.4rem;
+  gap: var(--space-1);
+  padding-right: var(--space-2);
 }
 .saved-search-apply,
 .saved-search-remove {
@@ -772,7 +772,7 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 .shortcut-list li>span {
   flex: 1 1 10rem;
@@ -1822,33 +1822,33 @@ math .math-xcancel {
 }
 /* --- duplicate tidy-up -------------------------------------------------------- */
 .duplicate-group {
-  margin: 0.6rem 0;
-  padding: 0.6rem 0.8rem;
+  margin: var(--space-4) 0;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   background: var(--card);
 }
 .duplicate-group>p {
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--space-2);
   font-size: var(--text-base);
 }
 .duplicate-note {
   display: flex;
   align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.25rem 0;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
   font-size: var(--text-md);
   cursor: pointer;
 }
 .duplicate-note input {
   width: auto;
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
   flex: 0 0 auto;
 }
 .duplicate-group .row {
-  margin-top: 0.5rem;
+  margin-top: var(--space-3);
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 .duplicate-group .row label {
   display: inline-flex;
@@ -1877,12 +1877,12 @@ math .math-xcancel {
 #history-list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
   max-height: 60vh;
   overflow-y: auto;
 }
 .history-entry {
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   background: var(--card);
@@ -1893,11 +1893,11 @@ math .math-xcancel {
   background: var(--accent-soft);
 }
 .history-entry>p:first-child {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--space-1);
   font-size: var(--text-sm);
 }
 .history-entry>p:nth-child(2) {
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--space-2);
   font-size: var(--text-md);
   white-space: pre-wrap;
 }
@@ -2061,7 +2061,7 @@ body.resizing-sidebar {
 /* The reduced-motion stand-in for the typing dots: a word, not a gesture. */
 .typing-label {
   display: inline-block;
-  padding: 0.25rem 0;
+  padding: var(--space-1) 0;
   color: var(--muted);
   font-size: var(--text-lg);
   font-style: italic;
@@ -2114,8 +2114,8 @@ body.resizing-sidebar {
   --control-h: var(--control-h-lg);
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.4rem 0.4rem;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2);
   border: 1px solid var(--glass-border);
   position: sticky;
   top: 0;
@@ -2137,7 +2137,7 @@ body.resizing-sidebar {
      *"there should be the option to have the tool bar as a horizontal scroll
      or expanded."* */
   flex-wrap: wrap;
-  row-gap: 0.25rem;
+  row-gap: var(--space-1);
   overflow: visible;
 }
 /* Reported short a second time after the class rule above was already
@@ -2269,7 +2269,7 @@ body.resizing-sidebar {
 .doc-toolbar-tools {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
   margin-left: auto;
   padding-left: var(--space-3);
 }
@@ -2361,7 +2361,7 @@ body.resizing-sidebar {
      box, so anything less puts glyphs underneath it. */
   max-width: 12rem;
   margin: 0;
-  padding: 0.25rem var(--space-9) 0.25rem 0.4rem;
+  padding: var(--space-1) var(--space-9) var(--space-1) var(--space-2);
   font-size: var(--text-base);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
@@ -2550,7 +2550,7 @@ body.resizing-sidebar {
 .doc-toolbar-sep {
   width: 1px;
   height: 1.1rem;
-  margin: 0 0.25rem;
+  margin: 0 var(--space-1);
   background: var(--border);
 }
 
@@ -2568,8 +2568,8 @@ body.resizing-sidebar {
    nothing can say why. */
 .hint-inline {
   display: block;
-  margin-top: 0.25rem;
-  padding-left: 0.5rem;
+  margin-top: var(--space-1);
+  padding-left: var(--space-3);
   border-left: 2px solid var(--accent);
   opacity: 0.85;
 }
@@ -2613,7 +2613,7 @@ body.resizing-sidebar {
   margin-inline: 0;
 }
 #conversation-list li {
-  gap: 0.4rem;
+  gap: var(--space-2);
   align-items: center;
 }
 /* min-width: 0 is what lets a flex child actually shrink below its content.
@@ -2664,7 +2664,7 @@ body.resizing-sidebar {
   height: 1px;
   min-height: 0;
   padding: 0;
-  margin: 0.4rem 0.25rem;
+  margin: var(--space-2) var(--space-1);
   background: var(--border);
   border: 0;
   cursor: default;
@@ -2684,21 +2684,21 @@ body.resizing-sidebar {
 }
 /* The persona's actual system prompt, on demand. */
 .persona-prompt {
-  margin: 0 0 0.6rem;
-  padding: 0.6rem 0.8rem;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-md);
   background: var(--chip-bg);
   border-left: 3px solid var(--accent);
   font-size: var(--text-md);
 }
 .persona-prompt p {
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
   white-space: pre-wrap;
   color: var(--muted);
 }
 /* Code blocks: a header strip naming the language, with a copy button. */
 .code-block {
-  margin: 0.6rem 0;
+  margin: var(--space-4) 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -2708,8 +2708,8 @@ body.resizing-sidebar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.25rem 0.4rem 0.25rem 0.8rem;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-5);
   border-bottom: 1px solid var(--border);
 }
 /* **The bar is one line** (wrap/zoom sweep, 2026-11-11): in a 331px chat
@@ -2728,7 +2728,7 @@ body.resizing-sidebar {
   color: var(--muted);
 }
 .code-copy {
-  padding: 0.15rem 0.5rem;
+  padding: 0.15rem var(--space-3);
   font-size: var(--text-sm);
 }
 /* **One control, divided** (the owner: "I want the buttons in the table to
@@ -2920,7 +2920,7 @@ body.resizing-sidebar {
 }
 .code-block pre {
   margin: 0;
-  padding: 0.8rem 0.8rem;
+  padding: var(--space-5) var(--space-5);
   overflow-x: auto;
   background: transparent;
 }
@@ -2938,32 +2938,32 @@ body.resizing-sidebar {
 }
 /* Editing an answer in place. */
 .answer-editor {
-  margin-top: 0.4rem;
+  margin-top: var(--space-2);
 }
 .answer-editor textarea {
   width: 100%;
   font-family: inherit;
   font-size: var(--text-lg);
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--space-2);
 }
 /* Never let an edited answer pass as the model's own words. */
 .edited-marker {
   display: inline-block;
   font-size: var(--text-sm);
-  padding: 0.05rem 0.4rem;
+  padding: 0.05rem var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--warn-soft);
   color: var(--warn);
-  margin-top: 0.4rem;
+  margin-top: var(--space-2);
 }
 /* --- documents: outline, live stats, and where the file actually is ---------- */
 .doc-outline-wrap {
-  margin-top: 1rem;
+  margin-top: var(--space-6);
   border-top: 1px solid var(--border);
-  padding-top: 0.6rem;
+  padding-top: var(--space-4);
 }
 .doc-outline-wrap h3 {
-  margin: 0 0 0.4rem;
+  margin: 0 0 var(--space-2);
 }
 .doc-outline {
   list-style: none;
@@ -3065,7 +3065,7 @@ body.resizing-sidebar {
 }
 .storage-path {
   display: block;
-  padding: 0.4rem 0.5rem;
+  padding: var(--space-2) var(--space-3);
   background: var(--chip-bg);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
@@ -3652,14 +3652,14 @@ body.resizing-sidebar {
   /* One card height for the whole grid, as `.theme-presets` (INBOX 437 (4)):
      the rows were 162 and 146px by how long each row's longest line ran. */
   grid-auto-rows: 1fr;
-  gap: 0.6rem;
-  margin: 0.4rem 0 1rem;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 var(--space-6);
 }
 .theme-card {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.5rem;
+  gap: var(--space-2);
+  padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) * 0.8);
   background: var(--inner);
@@ -3845,7 +3845,7 @@ button.is-on {
   header#top-bar {
     --header-pad-y: var(--space-2);
     --header-pad-x: var(--space-5);
-    gap: 0.6rem;
+    gap: var(--space-4);
     /* The header's own controls wrap rather than push the window sideways;
        the tab strip is not in it below 600 (`dockTabBar`). */
     flex-wrap: wrap;
@@ -3864,11 +3864,11 @@ button.is-on {
      padding here is how one breakpoint quietly grows its own control size. */
   #tab-bar button {
     flex: 0 0 auto;
-    padding-inline: 0.8rem;
+    padding-inline: var(--space-5);
   }
   .header-controls {
     margin-left: auto;
-    gap: 0.4rem;
+    gap: var(--space-2);
   }
   /* Give content the screen back: 2rem of side padding is a tenth of a phone.
      One declaration, on the shell, this used to be four rules naming four
@@ -4212,9 +4212,9 @@ textarea.autogrow {
 /* The one-time offer to set a name for the greeting. Quiet enough to ignore. */
 .name-nudge {
   display: inline-flex;
-  gap: 0.25rem;
+  gap: var(--space-1);
   align-items: center;
-  margin-left: 0.6rem;
+  margin-left: var(--space-4);
   vertical-align: middle;
 }
 .name-nudge button {
@@ -4227,7 +4227,7 @@ textarea.autogrow {
      across seven tabs). */
   height: var(--control-h-dense);
   padding-block: 0;
-  padding-inline: 0.6rem;
+  padding-inline: var(--space-4);
 }
 /* Measured again after the density pass (INBOX 437 (4)): "Add your name" 32px
    from `.small`'s height, the X 28px from `.icon-only`'s, two heights on one
@@ -4278,7 +4278,7 @@ textarea.autogrow {
 /* "Go to it" beside the save confirmation. */
 .jump-to-note {
   font-size: var(--text-base);
-  padding: 0.15rem 0.5rem;
+  padding: 0.15rem var(--space-3);
 }
 /* --- top bar polish ----------------------------------------------------------
    The controls are a row of small buttons of slightly different content
@@ -4299,8 +4299,8 @@ textarea.autogrow {
   height: var(--header-control-h);
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding-inline: 0.8rem;
+  gap: var(--space-1);
+  padding-inline: var(--space-5);
 }
 /* **A smaller tile** (INBOX 618): 28px, under the bar's 44px controls
    rather than one of them, so the mark sits beside the bar's controls
@@ -4329,7 +4329,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
    Asked for: bring the generated content further left, and stop long links
    escaping the bubble on the right. */
 .msg.assistant {
-  padding-left: 0.8rem;
+  padding-left: var(--space-5);
 }
 .msg.assistant .agent-steps {
   margin-left: 0;
@@ -4369,7 +4369,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
   display: block;
   width: 100%;
   height: 0.5rem;
-  margin: 0.4rem 0 0.25rem;
+  margin: var(--space-2) 0 var(--space-1);
   accent-color: var(--accent);
 }
 .install-line {
@@ -4390,8 +4390,8 @@ html[data-chrome="native"] #top-bar #brand-logo {
 .task-log-lines {
   max-height: 9rem;
   overflow: auto;
-  margin: 0.25rem 0 0;
-  padding: 0.4rem 0.5rem;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
   background: var(--chip-bg);
   border-radius: var(--radius);
   font-size: var(--text-sm);
@@ -5313,10 +5313,10 @@ button.ghost.doc-template-choice[aria-checked="true"] {
    the header stops holding five buttons. */
 @media (max-width: 599.98px) {
   header#top-bar {
-    gap: 0.4rem;
+    gap: var(--space-2);
   }
   .header-controls {
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
 }
 /* --- and inside a small phone --------------------------------------------
@@ -5347,7 +5347,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
    recognise the connection, not to read the note in the sidebar. */
 .doc-backlink-context {
   margin: 0;
-  padding-left: 0.25rem;
+  padding-left: var(--space-1);
   color: var(--muted);
   font-size: var(--text-sm);
   line-height: 1.45;
@@ -5377,7 +5377,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding-left: 0.25rem;
+  padding-left: var(--space-1);
 }
 /* A list row's action is quiet (the recipe the insight verdicts and Tidy's
    dismiss share): no edge or fill at rest, the veil on hover and focus. It was
