@@ -9,7 +9,7 @@ like any other, or says what is missing. Nothing here writes.
 from __future__ import annotations
 
 import re
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -47,14 +47,12 @@ def read(text: str) -> dict | None:
     }
 
 
-def settle(session: Session, parsed: dict, now: datetime, ask_when=None) -> dict:  # noqa: ANN001
+def settle(session: Session, parsed: dict, now: datetime) -> dict:
     """`parsed` with `due_at` set from the note's own time, or `ask` saying why it cannot be."""
     from tessellate.core.database import Entry, EntryDate
 
     anchor = parsed["anchor"]
     what = anchor["what"].casefold()
-    if anchor.get("day"):
-        return _settle_day(session, parsed, anchor, now, ask_when)
     offset = timedelta(minutes=anchor["minutes"])
     #: One convention: `EntryDate.at` is the writer's wall clock with no zone
     #: (`entry/manager.py`), so `now` and each row are read that way before they meet.
@@ -76,35 +74,3 @@ def settle(session: Session, parsed: dict, now: datetime, ask_when=None) -> dict
     clock = f"{ahead[0].hour % 12 or 12}:{ahead[0].minute:02d} {'pm' if ahead[0].hour >= 12 else 'am'}"  # "%-I" is glibc-only
     return {**parsed, "due_at": ahead[0] - offset, "said": f"{parsed['said']} ({anchor['phrase']}, at {clock})" if parsed["said"] != anchor["phrase"] else f"{anchor['phrase']} (at {clock})"}
 
-
-#: The hour a reminder for a whole day is set at (the reminder form's own default).
-_DAY_HOUR = 9
-
-
-def _settle_day(session: Session, parsed: dict, anchor: dict, now: datetime, ask_when=None) -> dict:  # noqa: ANN001
-    """"the day before jess's party": the first date still ahead in a note naming the thing (every word of it), minus the length, at 9am; asks when it finds none."""
-    from tessellate.core.database import Entry, EntryDate
-
-    now = now.replace(tzinfo=None)
-    offset = timedelta(minutes=anchor["minutes"])
-    words = [w for w in re.findall(r"[\w']+", anchor["what"].casefold()) if len(w) > 1]
-    named = [re.compile(rf"(?<!\w){re.escape(w)}(?!\w)") for w in words]
-    ahead: list[datetime] = []
-    if words:
-        like = "%" + like_escape(max(words, key=len)) + "%"
-        rows = session.execute(
-            select(EntryDate.at, Entry.content).join(Entry, Entry.id == EntryDate.entry_id)
-            .where(Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.is_board.is_(False), Entry.content.ilike(like, escape=LIKE_ESCAPE))
-            .order_by(EntryDate.at).limit(_LOOKED_AT)
-        ).all()
-        for at, content in rows:
-            low = (content or "").casefold()
-            at = at.replace(tzinfo=None)
-            due = datetime.combine(at.date() - offset, at.time() if at.time() != time(0, 0) else time(_DAY_HOUR))
-            if due > now and all(n.search(low) for n in named):
-                ahead.append(due)
-    if not ahead:
-        ask = {"ask": ask_when(parsed)} if ask_when else {}  # the caller (`commands`) words it: importing `commands` here was a cycle
-        return {**parsed, "anchor": None, "time_given": False, **ask}
-    due = min(ahead)
-    return {**parsed, "anchor": None, "due_at": due, "time_given": True, "said": f"{parsed['said']} ({anchor['phrase']}, {due:%A} {due.day} {due:%B})"}

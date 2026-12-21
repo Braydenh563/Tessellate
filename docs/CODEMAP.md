@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15533, test files 4788, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15532, test files 4788, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
 ## Frontend functions (10151)
 
@@ -17933,7 +17933,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15533)
+## Backend modules (15532)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18354,12 +18354,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unrun_act_events` | src/tessellate/ai/agent_turn.py:1101 |
 | `waiting_line` | src/tessellate/ai/agent_turn.py:1096 |
 
-### src/tessellate/ai/anchor_acts.py (4)
+### src/tessellate/ai/anchor_acts.py (3)
 
 | Name | File:line |
 |---|---|
 | `_minutes` | src/tessellate/ai/anchor_acts.py:29 |
-| `_settle_day` | src/tessellate/ai/anchor_acts.py:84 |
 | `read` | src/tessellate/ai/anchor_acts.py:33 |
 | `settle` | src/tessellate/ai/anchor_acts.py:50 |
 
@@ -19085,29 +19084,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_as_typed_case` | src/tessellate/ai/commands_reminders.py:37 |
 | `_bare_reminder` | src/tessellate/ai/commands_reminders.py:43 |
 | `_before_without_a_time` | src/tessellate/ai/commands_reminders.py:90 |
-| `_change_to_day` | src/tessellate/ai/commands_reminders.py:421 |
+| `_change_to_day` | src/tessellate/ai/commands_reminders.py:414 |
 | `_clock_window` | src/tessellate/ai/commands_reminders.py:60 |
-| `_fact_split` | src/tessellate/ai/commands_reminders.py:115 |
-| `_gap_or_unread` | src/tessellate/ai/commands_reminders.py:157 |
-| `_impossible_day` | src/tessellate/ai/commands_reminders.py:239 |
-| `_move` | src/tessellate/ai/commands_reminders.py:396 |
-| `_move_category` | src/tessellate/ai/commands_reminders.py:379 |
-| `_move_or_reschedule` | src/tessellate/ai/commands_reminders.py:429 |
-| `_note_then_tags` | src/tessellate/ai/commands_reminders.py:352 |
+| `_fact_split` | src/tessellate/ai/commands_reminders.py:108 |
+| `_gap_or_unread` | src/tessellate/ai/commands_reminders.py:150 |
+| `_impossible_day` | src/tessellate/ai/commands_reminders.py:232 |
+| `_move` | src/tessellate/ai/commands_reminders.py:389 |
+| `_move_category` | src/tessellate/ai/commands_reminders.py:372 |
+| `_move_or_reschedule` | src/tessellate/ai/commands_reminders.py:422 |
+| `_note_then_tags` | src/tessellate/ai/commands_reminders.py:345 |
 | `_read_when` | src/tessellate/ai/commands_reminders.py:79 |
-| `_read_when_or_fact` | src/tessellate/ai/commands_reminders.py:148 |
-| `_reminder` | src/tessellate/ai/commands_reminders.py:167 |
-| `_reminder_gap` | src/tessellate/ai/commands_reminders.py:248 |
+| `_read_when_or_fact` | src/tessellate/ai/commands_reminders.py:141 |
+| `_reminder` | src/tessellate/ai/commands_reminders.py:160 |
+| `_reminder_gap` | src/tessellate/ai/commands_reminders.py:241 |
 | `_repeat_of` | src/tessellate/ai/commands_reminders.py:51 |
-| `_split_fact` | src/tessellate/ai/commands_reminders.py:141 |
-| `_tag` | src/tessellate/ai/commands_reminders.py:260 |
-| `_tag_added` | src/tessellate/ai/commands_reminders.py:282 |
-| `_tag_hashed` | src/tessellate/ai/commands_reminders.py:332 |
-| `_tag_placed` | src/tessellate/ai/commands_reminders.py:301 |
-| `_tag_these` | src/tessellate/ai/commands_reminders.py:342 |
-| `_tag_with` | src/tessellate/ai/commands_reminders.py:319 |
-| `_unreadable_time` | src/tessellate/ai/commands_reminders.py:227 |
-| `_with_colons` | src/tessellate/ai/commands_reminders.py:137 |
+| `_split_fact` | src/tessellate/ai/commands_reminders.py:134 |
+| `_tag` | src/tessellate/ai/commands_reminders.py:253 |
+| `_tag_added` | src/tessellate/ai/commands_reminders.py:275 |
+| `_tag_hashed` | src/tessellate/ai/commands_reminders.py:325 |
+| `_tag_placed` | src/tessellate/ai/commands_reminders.py:294 |
+| `_tag_these` | src/tessellate/ai/commands_reminders.py:335 |
+| `_tag_with` | src/tessellate/ai/commands_reminders.py:312 |
+| `_unreadable_time` | src/tessellate/ai/commands_reminders.py:220 |
+| `_with_colons` | src/tessellate/ai/commands_reminders.py:130 |
 | `_without_dangling` | src/tessellate/ai/commands_reminders.py:31 |
 | `_without_lead` | src/tessellate/ai/commands_reminders.py:19 |
 
