@@ -97,7 +97,9 @@ def more_topic() -> dict:
             "Choosing /list from the / menu guides it a step at a time (tick the kinds, then when, then a word), "
             "writing the command in the box as you go, with Back and Cancel. "
             "A mistyped command is put right: one clear reading is run and said (\"Read as /recent 5.\"), "
-            "and otherwise the nearest commands are offered to tap."
+            "and otherwise the nearest commands are offered to tap. "
+            "With no model, a sentence that could be two commands says which it ran and offers the other, "
+            "and one that asks for several lists (\"show my open todos and my pinned notes\") runs each in order."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }
