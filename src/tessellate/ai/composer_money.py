@@ -17,7 +17,7 @@ import re
 from datetime import date, timedelta
 from typing import NamedTuple
 
-from tessellate.ai import composer_money_scan
+from tessellate.ai import composer_money_goal, composer_money_scan
 #: `left_out_line` is read by the chat routes through this front door (tests/test_composer_boundary.py).
 from tessellate.ai.composer_money_scan import Scanned, left_out_line
 
@@ -1342,13 +1342,13 @@ def sums_a_measure(question: str) -> bool:
     """"How many km have I run" is a sum, asked before the one-value slots
     ("how many km is the walk") read a single sentence."""
     q = " ".join(composer_lists._q(question).split())  # noqa: SLF001
-    return _measure_asked(q) is not None or _left_asked(q) is not None or _target_asked(q) is not None or _difference_asked(q) is not None or _versus_asked(q) is not None
+    return composer_money_goal.asked(q) is not None or _measure_asked(q) is not None or _left_asked(q) is not None or _target_asked(q) is not None or _difference_asked(q) is not None or _versus_asked(q) is not None
 
 
 def records_amounts(text: str) -> bool:
     """A note that names spending, a refund or a budget and holds an amount, or holds a measure."""
     #: A standing amount ("£412 a year") is an amount a note records, whatever its words (R9-10).
-    return bool(_read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text))) or bool(_RATE.search(text)) or any(m[0] != "money" for m in recognise.measures(text))
+    return bool(_read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text))) or bool(_RATE.search(text)) or composer_money_goal.holds_savings(text) or any(m[0] != "money" for m in recognise.measures(text))
 
 
 def recorded_notes(list_page, holds=None) -> Scanned:  # noqa: ANN001
@@ -1363,6 +1363,8 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
         return True
     if verses := _versus_asked(q):
         return _versus(out, verses, views)
+    if composer_money_goal.answer(out, q, views, today, _BASE, _say, lambda v: frozenset(_forms(v) | _forms(_done(v)))):
+        return True
     if target := _target_asked(q):
         return _toward(out, target, views, today)
     if left := _left_asked(q):

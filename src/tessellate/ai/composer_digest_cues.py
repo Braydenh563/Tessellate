@@ -41,3 +41,15 @@ def names(question: str, inside: set[str], written: set[str]) -> set[str]:
     agreed = agreed_names(question, written)
     CAPITAL_ONLY.set(agreed - named)
     return named | agreed
+
+
+#: A rate with no currency sign ("Pay is 29.50 an hour") is an amount too (L-chat-1893).
+RATE = lazy_compile(r"\b\d[\d,]*(?:\.\d+)?\s*(?:an?|per|/)\s*(?:hour|hr|day|week|fortnight|month|year)\b", re.I)
+
+
+def said_before(body: str, words: frozenset, said: set, seen: list[frozenset]) -> bool:
+    """The same fact written in two notes, in words that mostly agree (L-chat-1661); records what it was shown."""
+    again = body in said or bool(words) and any(w and len(words & w) >= 0.7 * min(len(words), len(w)) for w in seen)
+    said.add(body)
+    seen.append(words)
+    return again

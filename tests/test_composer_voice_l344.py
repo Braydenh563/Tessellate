@@ -8,14 +8,14 @@ from types import SimpleNamespace
 from tessellate.ai import composer_entity, composer_smalltalk
 
 
-def _view(content: str, title: str = ""):
-    return SimpleNamespace(id=1, note={"content": content}, title=title, written=date(2026, 11, 1))
+def _view(content: str, title: str = "", id: int = 1):
+    return SimpleNamespace(id=id, note={"content": content}, title=title, written=date(2026, 11, 1))
 
 
 def test_beside_names_skip_ordinary_words_and_title_words():
     found = [
         (_view("Sat with Daniel and Clear Fast today, Priya read Thinking, Fast and Slow", "Thinking, Fast and Slow"), None),
-        (_view("Walked with Daniel and Amy to Clear lake", "Walk"), None),
+        (_view("Walked with Daniel and Amy to Clear lake", "Walk", 2), None),
     ]
     said = composer_entity.card("Priya", found, date(2026, 12, 6))
     assert "Clear" not in said and "Fast" not in said and "Daniel" in said, said

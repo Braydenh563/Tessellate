@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4788, tests 31841, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15539, test files 4789, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
 ## Frontend functions (10151)
 
@@ -17933,7 +17933,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15526)
+## Backend modules (15539)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20054,7 +20054,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `filed_beside` | src/tessellate/ai/composer_digest_chips.py:375 |
 | `polish` | src/tessellate/ai/composer_digest_chips.py:93 |
 
-### src/tessellate/ai/composer_digest_cues.py (4)
+### src/tessellate/ai/composer_digest_cues.py (5)
 
 | Name | File:line |
 |---|---|
@@ -20062,6 +20062,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ahead_of` | src/tessellate/ai/composer_digest_cues.py:18 |
 | `asked_names` | src/tessellate/ai/composer_digest_cues.py:23 |
 | `names` | src/tessellate/ai/composer_digest_cues.py:36 |
+| `said_before` | src/tessellate/ai/composer_digest_cues.py:50 |
 
 ### src/tessellate/ai/composer_digest_gist.py (30)
 
@@ -20518,7 +20519,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_beside` | src/tessellate/ai/composer_entity.py:25 |
 | `_list` | src/tessellate/ai/composer_entity.py:21 |
-| `card` | src/tessellate/ai/composer_entity.py:37 |
+| `card` | src/tessellate/ai/composer_entity.py:39 |
 
 ### src/tessellate/ai/composer_epoch.py (4)
 
@@ -21413,6 +21414,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `records_amounts` | src/tessellate/ai/composer_money.py:1348 |
 | `spent_only` | src/tessellate/ai/composer_money.py:512 |
 | `sums_a_measure` | src/tessellate/ai/composer_money.py:1341 |
+
+### src/tessellate/ai/composer_money_goal.py (12)
+
+| Name | File:line |
+|---|---|
+| `_cite_all` | src/tessellate/ai/composer_money_goal.py:58 |
+| `_goal_of` | src/tessellate/ai/composer_money_goal.py:73 |
+| `_run_of` | src/tessellate/ai/composer_money_goal.py:100 |
+| `_saved_in` | src/tessellate/ai/composer_money_goal.py:79 |
+| `_sum_said` | src/tessellate/ai/composer_money_goal.py:54 |
+| `_verdict` | src/tessellate/ai/composer_money_goal.py:64 |
+| `answer` | src/tessellate/ai/composer_money_goal.py:42 |
+| `asked` | src/tessellate/ai/composer_money_goal.py:37 |
+| `faster` | src/tessellate/ai/composer_money_goal.py:118 |
+| `figures` | src/tessellate/ai/composer_money_goal.py:22 |
+| `holds_savings` | src/tessellate/ai/composer_money_goal.py:32 |
+| `saved_toward` | src/tessellate/ai/composer_money_goal.py:85 |
 
 ### src/tessellate/ai/composer_money_kind.py (21)
 
@@ -24196,8 +24214,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `asks_about_a_part` | src/tessellate/ai/help_surface.py:45 |
-| `surface_word` | src/tessellate/ai/help_surface.py:21 |
+| `asks_about_a_part` | src/tessellate/ai/help_surface.py:46 |
+| `surface_word` | src/tessellate/ai/help_surface.py:22 |
 
 ### src/tessellate/ai/help_targets.py (1)
 
@@ -38783,7 +38801,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31841)
+## Tests (31846)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39707,6 +39725,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_bare_call_1110.py | 3 |
 | tests/test_composer_bare_title.py | 2 |
 | tests/test_composer_batch2_1111.py | 14 |
+| tests/test_composer_battery_1105.py | 5 |
 | tests/test_composer_bc1_1111.py | 8 |
 | tests/test_composer_bc4_1111.py | 1 |
 | tests/test_composer_bc6_1111.py | 10 |

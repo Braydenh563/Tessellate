@@ -76,7 +76,7 @@ def register(message: str) -> str:
 #: What may follow the hello word in a message that is still only a hello ("hey there", "hi how are you doing today").
 _HELLO_REST = frozenset(
     "there all everyone atlas mate buddy friend again you how are is it going things doing today u r ya whats what's hows up sup with the day "
-    "been good morning afternoon evening".split()
+    "been good morning afternoon evening whatcha watcha whatchu wassup".split()
 )
 
 

@@ -23,15 +23,17 @@ def _list(names: list[str]) -> str:
 
 
 def _beside(notes: dict, own: set[str]) -> list[str]:
-    """The names most often written in the same notes, never the card's own."""
+    """The names written in at least two of the same notes (a name in one note is a place or a word, not
+    company, L-chat-1660), never the card's own."""
     beside: Counter = Counter()
     for v in notes.values():
         beside.update({m.group(0) for m in _NAME.finditer(str(v.note.get("content") or ""))} - _NOT_NAMES)
+    beside = Counter({n: c for n, c in beside.items() if n.removesuffix("s") not in _NOT_NAMES})
     #: A person, not a word of the language ("Clear", "Fast") nor a part of a title or of the subject's own name (L-chat-344).
     titled = {w for v in notes.values() for w in re.findall(r"[a-z]+", str(getattr(v, "title", "") or "").lower())}
     ordinary = common_words.WORDS | common_words_more.MORE
     return [n for n, c in sorted(beside.items(), key=lambda kv: (-kv[1], kv[0]))
-            if c >= 1 and (low := n.lower()) not in own and low not in ordinary and low not in titled][:3]
+            if c >= 2 and (low := n.lower()) not in own and low not in ordinary and low not in titled][:3]
 
 
 def card(name: str, found: list, today: date) -> str:

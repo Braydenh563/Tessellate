@@ -238,4 +238,4 @@ def test_how_did_i_meet_a_name_is_answered_by_who_they_are(question):
         _note(3, "# Mia food reminder\n\n#mia\n\nMia is a friend from the university ceramics club. She's vegetarian.", datetime(2026, 10, 3, 9)),
     ]
     said = composer_digest.answer(question, notes, today=datetime(2026, 10, 30).date())["text"]
-    assert "ceramics club" in said.split("\n\n", 2)[1] and "Thursdays" not in said, said
+    assert "ceramics club" in said.split("\n\n", 2)[0] and "Thursdays" not in said, said
