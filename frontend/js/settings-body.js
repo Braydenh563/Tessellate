@@ -88,7 +88,7 @@ const SURFACES = Object.assign(new Map(), {
         SURFACES.warmLater(0);
       })
       .catch(() => {})
-      .finally(() => (entry.fetching = null));
+      .finally(() => ((entry.fetching = null), (entry.tried = true)));
     return entry.fetching;
   },
 
@@ -167,6 +167,10 @@ const SURFACES = Object.assign(new Map(), {
     //: Its hooks one a slot (L-general-1894: the wiring of Notes was 37 ms and Chat's 50 ms in the slot that built them).
     const owing = [...SURFACES].find(([, entry]) => entry.late?.length);
     if (owing) return SURFACES.late(owing[1], 1), SURFACES.warmLater(owing[1].late.length ? 30 : 1000);
+    //: A fetched tab page marked `data-warm` (Reminders, Timeline: L-general-1630) is fetched here, one a slot, so its first press finds
+    //: the text in and parses ahead like an inlined one; any other fetched surface still waits for a sign of an open.
+    const fetching = [...SURFACES].find(([, entry]) => entry.tpl?.dataset?.src && "warm" in entry.tpl.dataset && !entry.tried && entry.fetched == null && !entry.frag && !entry.done);
+    if (fetching) return SURFACES.load(fetching[0]).then(() => SURFACES.warmLater(30));
     //: A fetched surface is parsed ahead only once its text is in: the fetch itself waits for a sign of an open.
     const waiting = [...SURFACES].filter(([, entry]) => entry.tpl && !entry.frag && !entry.done && !entry.tpl.content && (entry.fetched != null || !entry.tpl.dataset?.src));
     //: Notes before Settings (L603): the Notes press is the first interaction, and parsing
