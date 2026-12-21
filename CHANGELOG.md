@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Companion: the six fidget acts (bounce, wiggle, sway, little dance, wave, shake off) now show through the day: the gate is 120 s, not 1800 (first at 300 s); over twelve seeded hours each shows in 5 to 9 hours, the table's 8 to 11, was 0 to 5 (L-general-1647, tests/test_companion_weights_1108.py).
 - Mind map: a map opens at 1:1 on its root at every width, not fitted; the 65% phone floor is gone. Measured 1280 and 390 with 31 topics: k 1, root clear of the tool strip, unchanged after a resize (L-ui-modernisation-480).
 - CI: the complexity workflow fails on any function Radon grades D or worse (0 today; L-general-1125, owner-approved 2026-12-21).
 - Chat: Atlas is the default speaking voice (the capability rundown opens "I'm Atlas."); a persona's reply and the text a model is handed name no speaker (L-chat-1646, tests/test_capability_no_speaker_l769.py).
