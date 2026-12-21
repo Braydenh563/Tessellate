@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 9 | 0 |
 | chat | 0 | 14 | 0 | 0 | 51 | 14 |
 | whiteboard | 0 | 1 | 0 | 1 | 6 | 1 |
-| documents | 0 | 2 | 0 | 1 | 2 | 2 |
+| documents | 0 | 1 | 0 | 1 | 2 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
 | ui-modernisation | 0 | 2 | 1 | 0 | 26 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 7 | 2 | 5 | 56 | 9 |
-| all | 0 | 28 | 3 | 7 | 228 | 31 |
+| all | 0 | 27 | 3 | 7 | 228 | 30 |
 
 ## Dispatch
 
@@ -122,7 +122,6 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
-- [ ] **L-documents-1557** `documents` open, S: Owner 2026-12-21: the title gets its own row (Back and full title on row 1, actions on row 2); retire the INBOX 1717 one-row basis under 600. Phone document dock: two decisions disagree on the title's row (INBOX 1717 one row, L-world-class-132 its own row). From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: 390: #doc-title 77px ('Audit pr') beside the actions; INBOX 1717 pins an 8rem name basis under 600 of dock (test_zoom_wrap_1717), L-world-class-132 wanted Back and the title on their own row; the active tab already names the doc
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
 
 ## Needs hardware

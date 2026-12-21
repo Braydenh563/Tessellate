@@ -17023,11 +17023,6 @@ input[type="color"].wb-mixed {
     min-width: 5rem;
   }
 }
-@container docdock (max-width: 599.98px) {
-  #tab-documents .doc-dock > .doc-dock-identity {
-    flex-basis: 8rem;
-  }
-}
 /* **The dock stays one row at every zoom (wrapzoom 2026-11-11), on Phase 9's
    1100.** A code file's actions measured 808px (1062 with "Install Python in
    Settings, Packages") in a 931px dock at 1280, so the name sat on a line of
@@ -18646,6 +18641,17 @@ input[type="color"].wb-mixed {
     border: 0;
     border-radius: 0;
     background: transparent;
+  }
+}
+
+/* **Under 600 of dock Back and the full title are row 1, the actions row 2**
+   (owner, 2026-12-21, L-documents-1557; it retires INBOX 1717's one-row 8rem
+   name here: the 1100 rule above left the title 93px beside the actions at 390,
+   'Audit pr'). Written after the 1100 rule, which has the same specificity and
+   sets 8rem. The actions' own margin-left: auto keeps them on the right edge. */
+@container docdock (max-width: 599.98px) {
+  #tab-documents .doc-dock > .doc-dock-identity {
+    flex: 1 0 100%;
   }
 }
 

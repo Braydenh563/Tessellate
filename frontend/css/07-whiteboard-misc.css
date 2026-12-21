@@ -11489,15 +11489,17 @@ body .chip.item-label,
    - the formatting bar stands above the tab bar rather than over it, rides
      the keyboard when it is up, and is not drawn while reading. */
 @media (max-width: 599.98px) {
-  /* Back and title get their own row under the actions, a diagram's too: beside
-     them the title was 55px at 390 (L-world-class-132, L-documents-191). */
+  /* Back and title get their own row above the actions, a diagram's too: beside
+     them the title was 55px at 390 (L-world-class-132, L-documents-191; row
+     order settled by L-documents-1557). */
   #tab-documents .doc-dock {
     flex-wrap: wrap;
   }
   #tab-documents .doc-dock > .doc-dock-identity {
     flex: 1 0 100%;
     min-width: 0;
-    order: 1;
+    /* Ahead of the dock's nav toggle too, so row 2 is the toggle and the actions. */
+    order: -1;
   }
 
 #tab-documents .doc-back-label,
