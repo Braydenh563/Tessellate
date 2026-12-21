@@ -44,6 +44,8 @@ def upgrade() -> None:
     """Upgrade schema."""
     for table in TABLES:
         have = _existing(table)
+        if not have:  # a partial database without the table (tests/test_event_columns_migration.py)
+            continue
         with op.batch_alter_table(table, schema=None) as batch_op:
             for column in _columns():
                 if column.name not in have:
@@ -52,8 +54,13 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
+    #: The app's `readings` view (core/readings.py, remade on every start) reads media_uploads, and
+    #: SQLite's batch rebuild renames a table the view names: that fails with "no such table".
+    op.execute("DROP VIEW IF EXISTS readings")
     for table in TABLES:
         have = _existing(table)
+        if not have:
+            continue
         with op.batch_alter_table(table, schema=None) as batch_op:
             for column in _columns():
                 if column.name in have:

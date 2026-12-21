@@ -10466,53 +10466,53 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `paintTimelineCalendar` | frontend/js/timeline-calendar.js:185 |
-| `timelineCalAdd` | frontend/js/timeline-calendar.js:841 |
-| `timelineCalCell` | frontend/js/timeline-calendar.js:443 |
-| `timelineCalCellHead` | frontend/js/timeline-calendar.js:550 |
+| `timelineCalAdd` | frontend/js/timeline-calendar.js:839 |
+| `timelineCalCell` | frontend/js/timeline-calendar.js:442 |
+| `timelineCalCellHead` | frontend/js/timeline-calendar.js:548 |
 | `timelineCalDate` | frontend/js/timeline-calendar.js:81 |
-| `timelineCalDayLabel` | frontend/js/timeline-calendar.js:399 |
+| `timelineCalDayLabel` | frontend/js/timeline-calendar.js:398 |
 | `timelineCalDays` | frontend/js/timeline-calendar.js:133 |
-| `timelineCalDots` | frontend/js/timeline-calendar.js:572 |
-| `timelineCalDragEnd` | frontend/js/timeline-calendar.js:878 |
-| `timelineCalDragOver` | frontend/js/timeline-calendar.js:866 |
-| `timelineCalDragStart` | frontend/js/timeline-calendar.js:857 |
+| `timelineCalDots` | frontend/js/timeline-calendar.js:570 |
+| `timelineCalDragEnd` | frontend/js/timeline-calendar.js:876 |
+| `timelineCalDragOver` | frontend/js/timeline-calendar.js:864 |
+| `timelineCalDragStart` | frontend/js/timeline-calendar.js:855 |
 | `timelineCalDraw` | frontend/js/timeline-calendar.js:226 |
-| `timelineCalDrop` | frontend/js/timeline-calendar.js:885 |
-| `timelineCalDropTarget` | frontend/js/timeline-calendar.js:853 |
+| `timelineCalDrop` | frontend/js/timeline-calendar.js:883 |
+| `timelineCalDropTarget` | frontend/js/timeline-calendar.js:851 |
 | `timelineCalFetch` | frontend/js/timeline-calendar.js:117 |
-| `timelineCalFill` | frontend/js/timeline-calendar.js:483 |
-| `timelineCalFit` | frontend/js/timeline-calendar.js:500 |
-| `timelineCalFocus` | frontend/js/timeline-calendar.js:822 |
-| `timelineCalGlyph` | frontend/js/timeline-calendar.js:597 |
+| `timelineCalFill` | frontend/js/timeline-calendar.js:481 |
+| `timelineCalFit` | frontend/js/timeline-calendar.js:498 |
+| `timelineCalFocus` | frontend/js/timeline-calendar.js:820 |
+| `timelineCalGlyph` | frontend/js/timeline-calendar.js:595 |
 | `timelineCalHead` | frontend/js/timeline-calendar.js:320 |
-| `timelineCalItem` | frontend/js/timeline-calendar.js:609 |
-| `timelineCalKeyMove` | frontend/js/timeline-calendar.js:806 |
-| `timelineCalKeys` | frontend/js/timeline-calendar.js:780 |
-| `timelineCalMonth` | frontend/js/timeline-calendar.js:408 |
-| `timelineCalMore` | frontend/js/timeline-calendar.js:471 |
+| `timelineCalItem` | frontend/js/timeline-calendar.js:607 |
+| `timelineCalKeyMove` | frontend/js/timeline-calendar.js:804 |
+| `timelineCalKeys` | frontend/js/timeline-calendar.js:778 |
+| `timelineCalMonth` | frontend/js/timeline-calendar.js:407 |
+| `timelineCalMore` | frontend/js/timeline-calendar.js:470 |
 | `timelineCalMoreHint` | frontend/js/timeline-calendar.js:276 |
 | `timelineCalMount` | frontend/js/timeline-calendar.js:314 |
-| `timelineCalMove` | frontend/js/timeline-calendar.js:734 |
-| `timelineCalMovePage` | frontend/js/timeline-calendar.js:927 |
-| `timelineCalMoveReminder` | frontend/js/timeline-calendar.js:900 |
-| `timelineCalOpenDay` | frontend/js/timeline-calendar.js:711 |
-| `timelineCalOpenRow` | frontend/js/timeline-calendar.js:683 |
-| `timelineCalPick` | frontend/js/timeline-calendar.js:702 |
+| `timelineCalMove` | frontend/js/timeline-calendar.js:732 |
+| `timelineCalMovePage` | frontend/js/timeline-calendar.js:925 |
+| `timelineCalMoveReminder` | frontend/js/timeline-calendar.js:898 |
+| `timelineCalOpenDay` | frontend/js/timeline-calendar.js:709 |
+| `timelineCalOpenRow` | frontend/js/timeline-calendar.js:681 |
+| `timelineCalPick` | frontend/js/timeline-calendar.js:700 |
 | `timelineCalRange` | frontend/js/timeline-calendar.js:95 |
 | `timelineCalRefocus` | frontend/js/timeline-calendar.js:299 |
-| `timelineCalSetSpan` | frontend/js/timeline-calendar.js:675 |
+| `timelineCalSetSpan` | frontend/js/timeline-calendar.js:673 |
 | `timelineCalShowToday` | frontend/js/timeline-calendar.js:289 |
 | `timelineCalSpan` | frontend/js/timeline-calendar.js:87 |
 | `timelineCalSpanKeys` | frontend/js/timeline-calendar.js:69 |
-| `timelineCalSpanSeg` | frontend/js/timeline-calendar.js:371 |
-| `timelineCalStop` | frontend/js/timeline-calendar.js:435 |
-| `timelineCalTimed` | frontend/js/timeline-calendar.js:545 |
+| `timelineCalSpanSeg` | frontend/js/timeline-calendar.js:370 |
+| `timelineCalStop` | frontend/js/timeline-calendar.js:434 |
+| `timelineCalTimed` | frontend/js/timeline-calendar.js:543 |
 | `timelineCalUrl` | frontend/js/timeline-calendar.js:109 |
-| `timelineCalWeek` | frontend/js/timeline-calendar.js:628 |
-| `timelineCalWeekHead` | frontend/js/timeline-calendar.js:662 |
-| `timelineCalendarOn` | frontend/js/timeline-calendar.js:757 |
-| `timelineCalendarReminders` | frontend/js/timeline-calendar.js:769 |
-| `timelineCalendarToday` | frontend/js/timeline-calendar.js:748 |
+| `timelineCalWeek` | frontend/js/timeline-calendar.js:626 |
+| `timelineCalWeekHead` | frontend/js/timeline-calendar.js:660 |
+| `timelineCalendarOn` | frontend/js/timeline-calendar.js:755 |
+| `timelineCalendarReminders` | frontend/js/timeline-calendar.js:767 |
+| `timelineCalendarToday` | frontend/js/timeline-calendar.js:746 |
 
 ### frontend/js/timeline-detail.js (2)
 
@@ -12866,30 +12866,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbFramesInOrder` | frontend/js/whiteboard-present.js:17 |
-| `wbGenerateMapFromNotes` | frontend/js/whiteboard-present.js:677 |
-| `wbLaserLeave` | frontend/js/whiteboard-present.js:411 |
-| `wbLaserTrail` | frontend/js/whiteboard-present.js:387 |
-| `wbPresentApplyFold` | frontend/js/whiteboard-present.js:115 |
-| `wbPresentCaption` | frontend/js/whiteboard-present.js:192 |
-| `wbPresentCursorWake` | frontend/js/whiteboard-present.js:100 |
-| `wbPresentFold` | frontend/js/whiteboard-present.js:120 |
-| `wbPresentFolded` | frontend/js/whiteboard-present.js:111 |
-| `wbPresentLaser` | frontend/js/whiteboard-present.js:350 |
-| `wbPresentLaserButton` | frontend/js/whiteboard-present.js:341 |
-| `wbPresentRingAt` | frontend/js/whiteboard-present.js:494 |
-| `wbPresentRingEl` | frontend/js/whiteboard-present.js:487 |
-| `wbPresentRingFollow` | frontend/js/whiteboard-present.js:517 |
-| `wbPresentRingItems` | frontend/js/whiteboard-present.js:481 |
-| `wbPresentRingOn` | frontend/js/whiteboard-present.js:471 |
-| `wbPresentRingToggle` | frontend/js/whiteboard-present.js:475 |
-| `wbPresentRingWalk` | frontend/js/whiteboard-present.js:537 |
-| `wbPresentShow` | frontend/js/whiteboard-present.js:129 |
-| `wbPresentSteps` | frontend/js/whiteboard-present.js:38 |
-| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:724 |
-| `wbStartPresenting` | frontend/js/whiteboard-present.js:55 |
-| `wbStopPresenting` | frontend/js/whiteboard-present.js:416 |
-| `wbViewOnlyGate` | frontend/js/whiteboard-present.js:454 |
+| `wbFramesInOrder` | frontend/js/whiteboard-present.js:15 |
+| `wbGenerateMapFromNotes` | frontend/js/whiteboard-present.js:671 |
+| `wbLaserLeave` | frontend/js/whiteboard-present.js:405 |
+| `wbLaserTrail` | frontend/js/whiteboard-present.js:381 |
+| `wbPresentApplyFold` | frontend/js/whiteboard-present.js:113 |
+| `wbPresentCaption` | frontend/js/whiteboard-present.js:188 |
+| `wbPresentCursorWake` | frontend/js/whiteboard-present.js:98 |
+| `wbPresentFold` | frontend/js/whiteboard-present.js:118 |
+| `wbPresentFolded` | frontend/js/whiteboard-present.js:109 |
+| `wbPresentLaser` | frontend/js/whiteboard-present.js:344 |
+| `wbPresentLaserButton` | frontend/js/whiteboard-present.js:335 |
+| `wbPresentRingAt` | frontend/js/whiteboard-present.js:488 |
+| `wbPresentRingEl` | frontend/js/whiteboard-present.js:481 |
+| `wbPresentRingFollow` | frontend/js/whiteboard-present.js:511 |
+| `wbPresentRingItems` | frontend/js/whiteboard-present.js:475 |
+| `wbPresentRingOn` | frontend/js/whiteboard-present.js:465 |
+| `wbPresentRingToggle` | frontend/js/whiteboard-present.js:469 |
+| `wbPresentRingWalk` | frontend/js/whiteboard-present.js:531 |
+| `wbPresentShow` | frontend/js/whiteboard-present.js:127 |
+| `wbPresentSteps` | frontend/js/whiteboard-present.js:36 |
+| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:718 |
+| `wbStartPresenting` | frontend/js/whiteboard-present.js:53 |
+| `wbStopPresenting` | frontend/js/whiteboard-present.js:410 |
+| `wbViewOnlyGate` | frontend/js/whiteboard-present.js:448 |
 
 ### frontend/js/whiteboard-render.js (5)
 
@@ -44004,12 +44004,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:264 |
+| Needs hardware | docs/roadmap/LEDGER.md:263 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:255 |
+| Owner calls | docs/roadmap/LEDGER.md:254 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44192,7 +44192,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:506 |
+| Plan session briefs | docs/roadmap/LEDGER.md:505 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44250,25 +44250,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:64 |
-| chat | docs/roadmap/LEDGER.md:522 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:606 |
+| chat | docs/roadmap/LEDGER.md:521 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:605 |
 | documents | docs/roadmap/LEDGER.md:146 |
-| documents | docs/roadmap/LEDGER.md:546 |
+| documents | docs/roadmap/LEDGER.md:545 |
 | general | docs/roadmap/LEDGER.md:200 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:510 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:618 |
+| graph | docs/roadmap/LEDGER.md:509 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:617 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:167 |
-| mindmap | docs/roadmap/LEDGER.md:558 |
+| mindmap | docs/roadmap/LEDGER.md:557 |
 | timeline | docs/roadmap/LEDGER.md:190 |
-| timeline | docs/roadmap/LEDGER.md:582 |
+| timeline | docs/roadmap/LEDGER.md:581 |
 | ui-modernisation | docs/roadmap/LEDGER.md:171 |
-| ui-modernisation | docs/roadmap/LEDGER.md:570 |
+| ui-modernisation | docs/roadmap/LEDGER.md:569 |
 | whiteboard | docs/roadmap/LEDGER.md:139 |
-| whiteboard | docs/roadmap/LEDGER.md:534 |
+| whiteboard | docs/roadmap/LEDGER.md:533 |
 | world-class | docs/roadmap/LEDGER.md:194 |
-| world-class | docs/roadmap/LEDGER.md:594 |
+| world-class | docs/roadmap/LEDGER.md:593 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

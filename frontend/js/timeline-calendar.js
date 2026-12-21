@@ -365,9 +365,8 @@
 
   //: The strip is kept between paints and only its buttons' state changes: a
   //: strip built afresh each paint has no earlier position for `glideStrip`
-  //: (shell-reminders.js) to slide from, so the choice jumped (the owner,
-  //: 2026-10-11). Month is left out below 1024, so the kept strip is rebuilt
-  //: when the set of options differs.
+  //: (shell-reminders.js) to slide from, so the choice jumped (the owner, 2026-10-11). Month is left out below 1024,
+  //: so the kept strip is rebuilt when the set of options differs.
   function timelineCalSpanSeg(span) {
     const wide = window.matchMedia("(min-width: 1024px)").matches;
     const names = TIMELINE_CAL_SPANS.filter((name) => wide || name !== "month");
@@ -477,9 +476,8 @@
 
   //: A month cell or the all-day row: the day's timed rows, then what was
   //: written as chips with titles (the owner, 2026-10-11: "items show only as
-  //: dots"). How many fit is measured once the grid is in the page
-  //: (`timelineCalFit`); a cell too short for a chip and a "+n" falls back to
-  //: the dots of decision 15.
+  //: dots"). How many fit is measured once the grid is in the page (`timelineCalFit`); a cell too short for a chip
+  //: and a "+n" falls back to the dots of decision 15.
   function timelineCalFill(cell, key, day, items, place, stop) {
     const shown = place === "allday" ? items.filter((row) => !timelineCalTimed(row)) : items;
     const notes = day ? day.dots : [];
@@ -967,8 +965,7 @@
         if (event.detail >= 2) return timelineCalAdd(cell.dataset.calDay, cell.dataset.calHour === undefined ? null : Number(cell.dataset.calHour));
         //: A press on a day's own ground opens the day (the owner, 2026-10-11:
         //: "I cant click on or interact with calender dates"), held for a double
-        //: click's length so the second press adds rather than landing in the
-        //: Day view the first one drew.
+        //: click's length so the second press adds rather than landing in the Day view the first one drew.
         if (cell.classList.contains("timeline-cal-stop") && event.detail === 1) {
           timelineCal.pickTimer = setTimeout(() => timelineCalPick(cell.dataset.calDay), TIMELINE_CAL_DOUBLE_MS);
         }

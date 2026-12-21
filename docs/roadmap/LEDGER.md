@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 14 | 1 | 2 | 25 | 15 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
-| general | 0 | 55 | 4 | 6 | 52 | 59 |
-| all | 0 | 181 | 5 | 11 | 229 | 186 |
+| general | 0 | 54 | 4 | 6 | 52 | 58 |
+| all | 0 | 180 | 5 | 11 | 229 | 185 |
 
 ## Dispatch
 
@@ -221,7 +221,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-696** `general` open, M: Collections: hand-made groups with a join table and no AI. From BACKLOG audit 2026-12-19, BL-23-2, area notes, impact 2. Evidence: No collections table in core/database.py Note (w-general12 2026-12-21): not built this pass: a new feature (M), needs design first (table, route, UI, help, tests); no partial code left.
 - [ ] **L-general-704** `general` open, S: Add a paste-a-highlight box with source URL and title. From BACKLOG audit 2026-12-19, BL-65-1, area notes, impact 2. Evidence: source_url only in clip.js selection.js entry-card.js Note (w-general12 2026-12-21): not built this pass: a new feature (M), needs design first (table, route, UI, help, tests); no partial code left.
 - [ ] **L-general-708** `general` open, M: Add a one-tap record-a-thought tile that transcribes and files. From BACKLOG audit 2026-12-19, BL-95-8, area notes, impact 3. Evidence: no tile found Note (w-general12 2026-12-21): not built this pass: a new feature (M), needs design first (table, route, UI, help, tests); no partial code left.
-- [ ] **L-general-727** `general` open, L: Parity programme leftovers: presenter view and speaker notes, EXIF date and GPS, rating and flag, chart this table. From BACKLOG audit 2026-12-19, BL-placed-from-brie-4, area documents, impact 3. Evidence: built: OPML FreeMind draw.io export, SRT VTT routes_recordings.py:721, wbPasteTableItem, wb_boards.py:417 layers, routes_files.py:867 PDF password, table SUM; the four named not found
 - [ ] **L-general-746** `general` partly, S: E2E flake on held answers: reproduced 2 of 16 and 3 of 24 (`--repeat-each`, 3 workers, notebook project); the form's row is rebuilt by a list redraw landing in the first ~100 ms after Edit (the element handle is detached, or focus sits on body and `restoreFocusTo` then gives it to the CodeMirror body), so the typed tag goes nowhere. Next: find which redraw (the capture's filing finishing) and carry the edit row through it; a rAF guard in the body focus alone did not clear it. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-30, area tests-ci, impact 2. Evidence: not verified fixed Skipped by the lead 2026-12-21: needs a --repeat-each reproduction on a quiet box; the redraw that detaches the edit row is not yet identified.
 - [ ] **L-general-748** `general` open, M: At-mention menu for contacts in notes, documents and chat. From BACKLOG audit 2026-12-19, BL-contact-book-own-3, area notes, impact 3. Evidence: no contacts feature Note (w-general12 2026-12-21): not built this pass: a new feature (M), needs design first (table, route, UI, help, tests); no partial code left.
 - [ ] **L-general-772** `general` blocked-hardware, M: Run reach.js depth 3 and 4 in SHARD2 passes of 600 s each on a quiet machine. From BACKLOG audit 2026-12-19, BL-blocked-hardware-5, area tests-ci, impact 1. Evidence: scratchpad/ui-sweeps/reach.js takes SHARD2=i/n; about 40 runs needed; no LEDGER row; L-general-77 Blocked (worker g2bleft 2026-12-20): about 40 SHARD2 passes of 600 s each need a quiet machine; this box runs three workers on four cores.

@@ -155,7 +155,7 @@
         docTableGo(context, docTableSetCellEdits(context.table, [{ row: context.cell.row, col: context.cell.col,
           text: `=${fn}(${docViewState.tableFilter.letters(context.cell.col)})` }]), context.cell.row, context.cell.col),
     })),
-    { id: "chart", group: "formula", label: "Chart this table", title: "Insert a chart of this table's numbers below it",
+    { id: "chart", group: "formula", label: "Chart this table", title: "Chart this table's numbers below it",
       enabled: (context) => !!docTableParse.chart(context), run: (context) => docTableDispatch(context, docTableParse.chart(context)) },
     {
       id: "select-row",

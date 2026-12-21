@@ -1837,7 +1837,7 @@
       { label: "ph:pencil-simple Rename", title: "Rename this page (F2)", run: () => wbPageRename(id) },
       { label: "ph:arrows-in Fit to contents", title: "Snug the frame to what is inside it", run: () => wbFrameFit((wbState.objects || []).find((o) => o.id === id), "nesw") },
       { label: "ph:presentation Present from here", title: "Start the presentation on this page (P)", run: () => wbPagePresent(id) },
-      { label: "ph:note-pencil Speaker notes", title: "Present from this page with the notes box open", run: () => wbPagePresent(id, true) },
+      { label: "ph:note-pencil Speaker notes", title: "Present from here with notes open", run: () => wbPagePresent(id, true) },
       { label: "ph:trash Delete the frame", title: "What it holds stays on the board", group: "delete", run: () => {
         wbPageGo(id);
         deleteWbSelection();
