@@ -129,3 +129,23 @@
 .entry-list li.lan-network-row .entry-actions {
   opacity: 1;
 }
+/* L-general-1774: the name and address stay left and the row's actions sit at
+   the right edge, not against the name; Forget waits in the danger ink (the
+   owner: "Forget in the danger ghost style"), its tint still on aim. */
+.entry-list li.lan-network-row > .entry-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.entry-list li.lan-network-row .entry-actions {
+  margin-left: auto;
+  flex: none;
+}
+.entry-list li.lan-network-row .entry-actions button.quiet.danger {
+  color: var(--error);
+}
+.entry-list li.lan-network-row > .entry-meta > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

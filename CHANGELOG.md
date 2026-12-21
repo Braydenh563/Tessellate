@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Tests: Hypothesis joins the test requirements; property tests for `link_strength` (bounds, monotone in confidence) and `rewrite_media_links` (idempotent, no-op without files), fixed seed (L-general-558, partly).
+- Settings, trusted networks: a row's Stop trusting and Forget sit at the right edge, name and address left, Forget in the danger ink (L-general-1774); L-general-1569 already green at head.
 - Menus: `openActionMenu` reads the opener and its scroll parent before it writes, so the open no longer restyles for them (L-general-554, partly: the focus and placement reads after the writes remain).
 - Live captions: Start answers at once while the app's own helper loads its model (it waited 4.9 s); audio chunks are kept and answered `warming` until the helper is up, and a failed start shows on the next chunk (L-general-579).
 - Dashboard constellation: p5's fetch starts within 300 ms (an idle callback with a deadline) instead of 2 to 3 s late on a busy dashboard (L-general-583).

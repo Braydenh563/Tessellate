@@ -16,10 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 87 | 4 | 5 | 52 | 91 |
-| all | 0 | 285 | 5 | 10 | 236 | 290 |
-| general | 0 | 84 | 4 | 5 | 52 | 88 |
-| all | 0 | 282 | 5 | 10 | 236 | 287 |
+| general | 0 | 77 | 4 | 5 | 52 | 81 |
+| all | 0 | 275 | 5 | 10 | 236 | 280 |
 
 ## Dispatch
 
@@ -341,11 +339,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1767** `general` open, S: Toasts: a dimmed yielding toast cannot be brought back; reveal it on hover or a key. From owner 2026-12-20. Evidence: 01-forms-settings.css:3059, status.js:1021 toastYield
 - [ ] **L-general-1768** `general` open, M: Manage categories multi-select: a highlight glitch as each row is selected; Uncategorised closes the panel instead of toggling; no Select all or Deselect all. From owner 2026-12-20.
 - [ ] **L-general-1769** `general` open, S: Rows view at 768: hovering hides '+ Tag' under the action strip. From polish2 measured 2026-12-20. Evidence: 07-whiteboard-misc.css ~12592
-- [ ] **L-general-1770** `general` open, S: Tasks dock at 360: 'New project' wraps; .dock-actions has a 101px margin-left. From polish2 measured 2026-12-20.
 - [ ] **L-general-1771** `general` open, S: Note page at 360: a task's checkbox sits below its text. From polish2 measured 2026-12-20. Evidence: 01-forms-settings.css ~1407 scoped to #entry-list
 - [ ] **L-general-1772** `general` open, S: Library at 360: a 41px gap between #library-filters and #library-grid. From polish2 measured 2026-12-20.
 - [ ] **L-general-1773** `general` open, S: UI sweeps: companioninteract read eyes[0]=0 at dx -120 after 160ms once; sample after the gaze settles, not on a timer. From CI 1b7f22e7. Evidence: companioninteract.js 40-52; passed 3 of 3 locally
-- [ ] **L-general-1774** `general` open, S: Settings, trusted networks: a row's Stop trusting and Forget sit against the name; align the actions right on the row (name and address left), Forget in the danger ghost style, both on the button recipe. From owner 2026-12-20.
 - [ ] **L-general-1775** `general` open, M: Notes formatting: capture and edit bars lack what notes can render (headings, numbered list, quote, equation, symbol); one shared bar component, the note bars showing the markdown subset with the rest under More, document-only tools (align, annotate, underline) left to Documents. From owner 2026-12-20. Evidence: index.html data-md: capture and edit bars have bold, italic, link, list, task (strike, highlight, emoji, code, clear on one); only Documents has headings, numbered list, underline, align, sub/sup, equation, symbol, annotate
 - [ ] **L-general-1776** `general` open, S: Phone dock-fab (z 44) over open-menu cards, and the back-to-top button at 390 in the document editor was not reproduced (button never offered in the sweep). From totop agent 2026-12-20. Evidence: tests/test_global_scope_ratchet.py: 5837 names vs cap 5834 at the hub head without this commit; frontend/js/dock-fab z 44 sits over cards at dock-1 on phone
 
@@ -604,7 +600,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-1564** `general` open, M: The search index stores note text a second time. From worker filing 2026-12-20, measured for L-general-763. Evidence: search_index_content is 16.4% of a 4000-note DB
 - [ ] **L-general-1565** `general` open, M: Reminder form fields and help for description, place, people and importance. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: 79be00e6 built the model, API, set_reminder tool, chat sentences and ICS export only; no form field, Settings or Help entry; help_topics_core.py is at its caps
 - [ ] **L-general-1568** `general` open, M: Move the suite to httpx2 and fastembed 0.10 in its own PR. From L-chat-709, worker chatB2 2026-12-20. Evidence: fastapi/testclient.py:1 StarletteDeprecationWarning: httpx with starlette.testclient is deprecated
-- [ ] **L-general-1569** `general` open, S: The dictation no-report test cannot find its function: red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_no_report_on_expected.py::test_dictation_without_the_add_on_says_where_to_get_it_not_report_this, ValueError in _function
 - [ ] **L-general-1570** `general` open, L: Leg 2 CI failures left after the tests worker: each test against its source change. From CI Tests 3.11 leg 2 on 579646a3, worker tests 2026-12-20. Evidence: serial run: 31 source-text failures left (composer ask_threads/l219/howto delete/z34/g7 greeting; companion atlas idle/shape lids/tickle boop/branch count nameMarkBuddyAct 102>100; doc_conflict_banner x4; settings b57; undo_store docWatchLock; wb touch marquee/tiny grips/width sweep/boundary_set/left drag; kebab sheet x2; nested_interactive 55>53; code_editing indentUnit; diagram foot; graph label room; no_report dictation; static_warm boards pack 189>186)
 - [ ] **L-chat-1382** `chat` blocked-hardware, M: Desktop companion remark bubble. From comp worker L-chat-804 2020-12-20. Evidence: Left from L-chat-804: the desk figure's one-a-day remark bubble. The window must grow to hold a bubble and its place and size are only seen on a Windows desktop; the search rows were fixed (notes before chats, repeat chats folded, emphasis stripped, kind apart from text).
 
