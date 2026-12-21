@@ -19,8 +19,8 @@ def _unlock():
 
 def test_lock_is_off_on_a_fresh_notebook(app_state, client):
     assert app_state.get_preference("offline_lock", None) in (None, False)
-    assert client.get("/preferences").json()["offline_lock"] is False
-    assert client.get("/privacy/receipt").json()["offline_lock"] is False
+    prefs, receipt = client.get("/preferences").json(), client.get("/privacy/receipt").json()
+    assert prefs["offline_lock"] is False and receipt["offline_lock"] is False
 
 
 def test_locked_refuses_a_name_lookup_and_an_internet_address():
@@ -51,7 +51,8 @@ def test_unlocking_lets_the_lookup_reach_the_resolver_again(monkeypatch):
 
 
 def test_the_preference_turns_the_lock_on_and_back_off(client):
-    assert client.put("/preferences", json={"offline_lock": True}).json()["offline_lock"] is True
+    saved = client.put("/preferences", json={"offline_lock": True}).json()
+    assert saved["offline_lock"] is True
     assert egress.offline_lock() is True
     client.put("/preferences", json={"offline_lock": False})
     assert egress.offline_lock() is False

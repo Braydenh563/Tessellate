@@ -29308,31 +29308,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_address` | src/tessellate/api/chat_service.py:511 |
-| `_answer_lines` | src/tessellate/api/chat_service.py:657 |
-| `_asked` | src/tessellate/api/chat_service.py:494 |
-| `_brief` | src/tessellate/api/chat_service.py:620 |
+| `_address` | src/tessellate/api/chat_service.py:510 |
+| `_answer_lines` | src/tessellate/api/chat_service.py:656 |
+| `_asked` | src/tessellate/api/chat_service.py:493 |
+| `_brief` | src/tessellate/api/chat_service.py:619 |
 | `_chat_images` | src/tessellate/api/chat_service.py:205 |
-| `_check_model_prose` | src/tessellate/api/chat_service.py:374 |
-| `_choose_events` | src/tessellate/api/chat_service.py:341 |
+| `_check_model_prose` | src/tessellate/api/chat_service.py:373 |
+| `_choose_events` | src/tessellate/api/chat_service.py:340 |
 | `_composed_chat` | src/tessellate/api/chat_service.py:220 |
-| `_ground_final` | src/tessellate/api/chat_service.py:403 |
+| `_ground_final` | src/tessellate/api/chat_service.py:402 |
 | `_held_turn` | src/tessellate/api/chat_service.py:122 |
-| `_interactive_lines` | src/tessellate/api/chat_service.py:637 |
-| `_lines_for` | src/tessellate/api/chat_service.py:651 |
-| `_offered_open` | src/tessellate/api/chat_service.py:296 |
-| `_plan_turn` | src/tessellate/api/chat_service.py:312 |
+| `_interactive_lines` | src/tessellate/api/chat_service.py:636 |
+| `_lines_for` | src/tessellate/api/chat_service.py:650 |
+| `_offered_open` | src/tessellate/api/chat_service.py:295 |
+| `_plan_turn` | src/tessellate/api/chat_service.py:311 |
 | `_prepare` | src/tessellate/api/chat_service.py:59 |
-| `_prime_model_notes` | src/tessellate/api/chat_service.py:330 |
-| `_settle_turn` | src/tessellate/api/chat_service.py:443 |
-| `_skill_lines` | src/tessellate/api/chat_service.py:663 |
-| `_stop_when_gone` | src/tessellate/api/chat_service.py:630 |
-| `_stream_lines` | src/tessellate/api/chat_service.py:466 |
-| `_stream_prepare` | src/tessellate/api/chat_service.py:253 |
-| `_stream_request` | src/tessellate/api/chat_service.py:534 |
-| `_unsaid_greeting` | src/tessellate/api/chat_service.py:433 |
+| `_prime_model_notes` | src/tessellate/api/chat_service.py:329 |
+| `_settle_turn` | src/tessellate/api/chat_service.py:442 |
+| `_skill_lines` | src/tessellate/api/chat_service.py:662 |
+| `_stop_when_gone` | src/tessellate/api/chat_service.py:629 |
+| `_stream_lines` | src/tessellate/api/chat_service.py:465 |
+| `_stream_prepare` | src/tessellate/api/chat_service.py:252 |
+| `_stream_request` | src/tessellate/api/chat_service.py:533 |
+| `_unsaid_greeting` | src/tessellate/api/chat_service.py:432 |
 | `blocking_turn` | src/tessellate/api/chat_service.py:108 |
-| `stream_lines` | src/tessellate/api/chat_service.py:594 |
+| `stream_lines` | src/tessellate/api/chat_service.py:593 |
 
 ### src/tessellate/api/chat_service_assist.py (17)
 

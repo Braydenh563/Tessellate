@@ -47,7 +47,8 @@ def test_q_matches_text_details_place_and_people(client):
 def test_q_pages_the_done_list_with_a_matching_total(client):
     made = [_remind(client, f"Invoice {n}") for n in range(3)] + [_remind(client, "Other")]
     for rid in made:
-        assert client.post(f"/reminders/{rid}/complete").status_code == 200
+        done = client.post(f"/reminders/{rid}/complete")
+        assert done.status_code == 200
     first = client.get("/reminders", params={"only_done": True, "q": "invoice", "limit": 2})
     assert len(first.json()) == 2 and first.headers["X-Total-Count"] == "3"
     rest = client.get("/reminders", params={"only_done": True, "q": "invoice", "limit": 2, "cursor": first.headers["X-Next-Cursor"]})

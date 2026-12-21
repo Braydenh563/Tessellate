@@ -220,7 +220,7 @@ _OFF_CAUSE = "The AI is not running, so this comes from your notes alone."
 def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     """The non-streaming answer when no model runs: the stream's own turn (the
     composer, the counted answers, the slash commands), read to its end, under
-    a line that says why. It used to be an apology over the matching notes
+    a line that says why (none over a count, which needs no model). It used to be an apology over the matching notes
     while the same question in the Chat tab got a composed answer (audit 1031
     AI6)."""
     req = _stream_request(body, session)
@@ -241,7 +241,6 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     skip = ("ai_response", "answered_by", "ollama_running", "raw_results", "search_mode")
     fields = {k: meta[k] for k in ChatResponse.model_fields if k in meta and k not in skip}
     return ChatResponse(
-        #: A count needs no model, so it carries no "the AI is not running" lead (as `answered` says above).
         ai_response=("" if meta.get("search_mode") == "stats" else f"{cause}\n\n") + "".join(text).strip(),
         raw_results=meta.get("raw_results") or [],
         search_mode=meta.get("search_mode") or "keyword",
