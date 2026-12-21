@@ -1218,7 +1218,7 @@ def test_sleep_holds_through_input_moves_and_tab_switches() -> None:
     stir = _fn("nameMarkBuddyStir")
     assert "nameMarkBuddyWake" not in stir and 'buddy.classList.add("nmb-stir");' in stir
     go = _fn("nameMarkBuddyGo")
-    assert go.index("if (nameMarkBuddyAsleep(buddy)) {") < go.index('nameMarkBuddyAct("");\n  const char')
+    assert go.index("if (nameMarkBuddyAsleep(buddy)) {") < go.index('nameMarkBuddyEndAct();')
     enter = _fn("nameMarkBuddyEnter")
     assert 'return "asleep";' in enter and enter.index("nameMarkBuddyAsleep(buddy)") < enter.index("nameMarkBuddyNoTravel()")
     cue = _fn("nameMarkBuddyCue")
