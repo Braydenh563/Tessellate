@@ -1,0 +1,15 @@
+"""Source text: the bar's show is driven by a live selection in CodeMirror, measured in the app (bar at y=215 over the match before, hidden after).
+
+L-documents-1345: stepping through find matches must not draw the selection bar over the text under the find panel."""
+
+from pathlib import Path
+
+JS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "editor-selection-bar.js"
+
+
+def test_the_bar_stands_down_while_the_selection_is_the_current_find_match():
+    text = JS.read_text(encoding="utf-8")
+    show = text[text.index("function selectionBarShow") :]
+    guard = show.index("#doc-editor .cm-searchMatch-selected")
+    assert guard < show.index("selectionBarElement()")
+    assert "selectionBarHide();\n    return false;" in show[guard : guard + 120]
