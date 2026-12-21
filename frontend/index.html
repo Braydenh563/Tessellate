@@ -5630,12 +5630,15 @@ Link to another note with [[its first few words]]."></textarea>
   `.tabs-line`, words only; each tab carries its own x, and Delete or a
   middle-click closes one too. Shown while another one is open; empty
   and hidden otherwise. -->
-        <div id="doc-tabs-row" class="doc-tabs-row hidden">
-          <div id="doc-tabs" class="tabs-line edge-fade" role="tablist" aria-label="Open documents"></div>
+        <!-- One row for both (L-documents-1545): the tabs take the room, the heading trail sits at the row's end, and the row is gone while both are hidden. -->
+        <div class="doc-trail-row">
+          <div id="doc-tabs-row" class="doc-tabs-row hidden">
+            <div id="doc-tabs" class="tabs-line edge-fade" role="tablist" aria-label="Open documents"></div>
+          </div>
+          <nav id="doc-crumbs" class="doc-crumbs edge-fade hidden" aria-label="Breadcrumb">
+            <ol class="doc-crumbs-list" data-holds-notebook></ol>
+          </nav>
         </div>
-        <nav id="doc-crumbs" class="doc-crumbs edge-fade hidden" aria-label="Breadcrumb">
-          <ol class="doc-crumbs-list" data-holds-notebook></ol>
-        </nav>
         <div class="doc-panes" id="doc-panes">
           <!-- One editor, in every mode but Read. Live and Source are the
   same CodeMirror view with the markdown decorations on or off
@@ -5799,6 +5802,9 @@ Link to another note with [[its first few words]]."></textarea>
           <!-- Read aloud's way out, on screen for as long as it speaks. -->
           <button id="doc-read-stop" class="doc-statusbar-item doc-statusbar-button" type="button" hidden
             title="Stop reading aloud (Esc)"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop reading</button>
+          <!-- The Python runner is missing (L-documents-1545): a chip here in place of a banner above the code. It opens Settings at the package's row. -->
+          <button id="doc-py-chip" class="doc-statusbar-item doc-statusbar-button" type="button" hidden
+            title="Running Python files needs the Python runner. Open Packages"><i class="ph ph-warning ph-lead" aria-hidden="true"></i> Python runner</button>
           <span class="doc-statusbar-spacer"></span>
           <span id="doc-caret" class="doc-statusbar-item doc-statusbar-fact"
             title="Caret position" aria-description="Where the caret is (and how far through a long document), and what is selected">Ln 1, Col 1</span>

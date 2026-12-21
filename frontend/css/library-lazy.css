@@ -19159,6 +19159,25 @@ input[type="color"].wb-mixed {
    under it. It shows on the open tab and on a tab under the pointer or the
    focus; elsewhere it keeps its room, so no tab changes width on hover, and on
    a touch screen, with no hover, it always shows. */
+/* The tabs and the heading trail share one row (L-documents-1545: 28 + 22 + gap was 56px above the text at 1440). The
+   row has no box while both are hidden, so the column's gap is not spent on nothing. */
+.doc-trail-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.doc-trail-row:not(:has(> :not(.hidden))) {
+  display: none;
+}
+.doc-trail-row > .doc-tabs-row {
+  flex: 1 1 0;
+}
+.doc-trail-row > .doc-crumbs {
+  flex: 0 1 auto;
+  max-width: 45%;
+}
 .doc-tabs-row {
   display: flex;
   align-items: center;

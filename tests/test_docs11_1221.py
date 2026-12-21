@@ -51,3 +51,14 @@ def test_find_in_selection_and_format_painter_1544():
 def test_print_hides_the_open_tabs_row_1105():
     css = _t("css/library-lazy.css")
     assert "body.printing-doc #doc-tabs-row," in css
+
+
+def test_tabs_and_crumbs_share_one_row_and_python_banner_is_a_chip_1545():
+    html = _t("index.html")
+    row = html[html.index('class="doc-trail-row"') :]
+    assert row.index('id="doc-tabs-row"') < row.index('id="doc-crumbs"') < row.index("doc-panes")
+    css = _t("css/library-lazy.css")
+    assert ".doc-trail-row:not(:has(> :not(.hidden)))" in css
+    assert 'id="doc-py-chip"' in html
+    tools = _t("js/documents-code-tools.js")
+    assert 'revealFeature("extra-row", "pyodide")' in tools

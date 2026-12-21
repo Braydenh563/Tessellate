@@ -534,6 +534,8 @@ function docRunSelectFrame(runner) {
   }
 }
 
+$("doc-py-chip")?.addEventListener("click", () => revealFeature("extra-row", "pyodide"));
+
 //: Run's state for the open type (25 row 2): a .py document with no Python
 //: installed shows Run disabled; the one prompt is the card's notice (L-documents-294).
 //: Asked again on every open, so an install counts at the next document.
@@ -545,10 +547,9 @@ async function docRunSyncAvailability(type) {
   //: Another document opened while that was asked: its own call decides.
   if (docFileType().ext !== type.ext) return;
   if (python && ready) docPyWarm();
-  //: The one optional-package notice (extra-notice.js), on the document card.
-  const card = document.querySelector(".doc-main");
-  if (python && !ready) extraNoticeMount(card, "pyodide", { fresh: true });
-  else card?.querySelector(':scope > .extra-notice[data-extra="pyodide"]')?.remove();
+  //: A chip in the status bar, not a 59px banner above the code (L-documents-1545); it opens Settings at the package's row.
+  const chip = $("doc-py-chip");
+  if (chip) chip.hidden = !(python && !ready);
   run.disabled = !ready;
   //: A stylesheet, a drawing and a table are shown, not run: the button and its title say so (L-documents-166).
   const shown = docRunSyncAvailability.shown[type.ext];
