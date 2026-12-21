@@ -807,25 +807,21 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   return items ? kebabMenu.fill(wrap, items, ariaLabel, anchor) : wrap;
 }
 
-//: **A stub is filled in place** (L-ui-modernisation-1367): the Library swapped a new wrap in on the first press, so its
-//: opener was a new node after Escape (any state on the old one lost, a screen reader re-announced it).
+//: **A stub is filled in place** (L-ui-modernisation-1367): a new wrap swapped in made the opener a new node after Escape.
 kebabMenu.fill = (wrap, items, ariaLabel, anchor = null) => {
   const opener = wrap.firstElementChild;
-  const menu = document.createElement("div");
-  menu.className = "action-menu hidden";
+  const menu = Object.assign(document.createElement("div"), { className: "action-menu hidden" });
   menu.setAttribute("role", "menu");
   //: A menu is named (APG menu button); the opener already is, by the same words.
   if (ariaLabel) menu.setAttribute("aria-label", ariaLabel);
-
-  //: `wrap.press` opens it from the press that filled it: `click()` on an opener whose click is in progress is a no-op (HTML spec).
+  //: `wrap.press` opens it from the press that filled it (`click()` mid-click is a no-op, HTML spec).
   const press = (wrap.press = () => {
     window.objKebabRows?.(menu);
     if (window.matchMedia(PHONE_ACTION_SHEET).matches) {
       openKebabSheet(menu, opener, ariaLabel);
       return;
     }
-    const willOpen = menu.classList.contains("hidden");
-    if (willOpen) {
+    if (menu.classList.contains("hidden")) {
       openActionMenu(menu, opener);
       //: `kebabMenu.beside` is in diagram-library.js, the only file whose menus pass an `anchor`.
       if (anchor) kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener);
@@ -835,9 +831,7 @@ kebabMenu.fill = (wrap, items, ariaLabel, anchor = null) => {
   kebabMenu.rows(menu, items);
   wireMenuKeyboard(menu, opener);
   wrap.append(menu);
-  //: What a right-click on the row this menu belongs to opens at the pointer
-  //: (`openRowMenu`), and what F2 looks through for Rename: the same items,
-  //: so the two ways in cannot disagree about what the row can do.
+  //: What a right-click on the row opens at the pointer (`openRowMenu`) and F2 looks through for Rename: the same items.
   wrap.rowMenu = { items, ariaLabel };
   //: **Every ⋯ menu escapes its container, not just the ones somebody
   //: remembered.** Reported three times across three surfaces, the documents

@@ -1335,10 +1335,9 @@
     const stub = kebabMenu(null, named, { vertical: true });
     stub.rowMenu = { items, ariaLabel: named };
     //: Filled in place once (`kebabMenu.fill`), so the opener keeps its node and focus.
-    let built = false;
+    let built = 0;
     rowOn(stub.firstElementChild, "click", (event) => {
-      if (built) return;
-      built = true;
+      if (built++) return;
       event.stopPropagation();
       kebabMenu.fill(stub, items, named).press();
     });
