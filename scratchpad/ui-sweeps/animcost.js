@@ -39,10 +39,12 @@
 //   MODE=app BASE=http://127.0.0.1:8781 node scratchpad/ui-sweeps/animcost.js
 //
 const { chromium } = require('playwright');
+const { boot } = require('./lib.js');
 const BASE = process.env.BASE || 'http://127.0.0.1:8808';
 const HOLD_MS = 3200;      // longer than the 2.4s crawl
 const WINDOW_MS = 2400;    // the crawl's own duration
 const RUNS = Number(process.env.RUNS || 3);
+const LAYOUT = new Set(['width','height','min-width','max-width','min-height','max-height','top','right','bottom','left','inset','margin','padding','margin-top','margin-bottom','margin-left','margin-right','padding-top','padding-bottom','padding-left','padding-right','margin-inline','margin-block','padding-inline','padding-block','block-size','inline-size','grid-template-rows','grid-template-columns','flex-basis','font-size','line-height','border-width','gap']);
 
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -172,11 +174,11 @@ if (process.env.MODE === 'app') return void appMotion();
   console.log('  0 findings');
 })();
 
-const { boot } = require('./lib.js');
-const LAYOUT = new Set(['width','height','min-width','max-width','min-height','max-height','top','right','bottom','left','inset','margin','padding','margin-top','margin-bottom','margin-left','margin-right','padding-top','padding-bottom','padding-left','padding-right','margin-inline','margin-block','padding-inline','padding-block','block-size','inline-size','grid-template-rows','grid-template-columns','flex-basis','font-size','line-height','border-width','gap']);
 async function appMotion() {
   const fs = require('fs');
-  const { browser, page } = await boot(process.env.REDUCED ? { reducedMotion: 'reduce' } : {});
+  // PHONE=1: 390x844 (L-ui-modernisation-1423): tabs that are not in the dock are skipped, and the More sheet and the dock recede are stepped.
+  const phone = !!process.env.PHONE;
+  const { browser, page } = await boot({ ...(process.env.REDUCED ? { reducedMotion: 'reduce' } : {}), ...(phone ? { viewport: { width: 390, height: 844 } } : {}) });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Performance.enable');
   await page.evaluate(async () => {
@@ -214,9 +216,10 @@ async function appMotion() {
     const lt = await page.evaluate(() => window.__lt.slice());
     steps.push({ name, layouts: b.LayoutCount - a.LayoutCount, recalcs: b.RecalcStyleCount - a.RecalcStyleCount, layoutMs: +((b.LayoutDuration - a.LayoutDuration) * 1000).toFixed(1), longTasks: lt.length, longMs: Math.round(lt.reduce((s, x) => s + x, 0)) });
   };
-  for (const round of [1, 2]) for (const t of ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders', 'notes']) await step(`tab ${t} r${round}`, () => page.click(`#tab-btn-${t}`));
+  for (const round of [1, 2]) for (const t of ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders', 'notes']) { if (phone && !(await page.isVisible(`#tab-btn-${t}`))) continue; await step(`tab ${t} r${round}`, () => page.click(`#tab-btn-${t}`)); }
   const loopsByTab = {};
   for (const t of ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders']) {
+    if (phone && !(await page.isVisible(`#tab-btn-${t}`))) continue;
     await page.click(`#tab-btn-${t}`); await page.waitForTimeout(1200);
     loopsByTab[t] = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && (a.effect?.getTiming?.().iterations === Infinity)).map((a) => (a.animationName || a.transitionProperty || a.id || '?') + '@' + (a.effect?.target?.id || String(a.effect?.target?.className?.baseVal ?? a.effect?.target?.className).split(' ')[0])));
   }
@@ -227,6 +230,12 @@ async function appMotion() {
   for (let i = 0; i < 3; i++) {
     await step('palette open', () => page.keyboard.press('Control+k'));
     await step('palette close', () => page.keyboard.press('Escape'));
+  }
+  if (phone) for (let i = 0; i < 3; i++) {
+    await step('phone more open', () => page.click('#phone-more-btn'));
+    await step('phone more close', () => page.keyboard.press('Escape'));
+    await step('dock recede', () => page.evaluate(() => document.getElementById('phone-tab-dock').setAttribute('data-receded', '')));
+    await step('dock return', () => page.evaluate(() => document.getElementById('phone-tab-dock').removeAttribute('data-receded')));
   }
   await page.click('#tab-btn-notes'); await page.waitForTimeout(500);
   for (let i = 0; i < 3; i++) {
