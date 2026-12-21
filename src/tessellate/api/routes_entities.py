@@ -26,6 +26,7 @@ from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry.manager_text import plain_label
 from tessellate.entry.mentions import sentence_around
+from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import entities as entities_repo
 from tessellate.repo import relations as relations_repo
 from tessellate.repo import reminders as reminders_repo
@@ -169,6 +170,8 @@ def entity_page(entity_id: int, session: Session = Depends(get_session)) -> dict
         "found_by": _found_by(entity),
         "first_seen": min(seen).isoformat() if seen else None,
         "last_seen": max(seen).isoformat() if seen else None,
+        # L-general-747: the contact that is this person's stored form, so the page opens it.
+        "contact": contacts_repo.for_entity_ids(session, [entity.id]).get(entity.id),
     }
 
 

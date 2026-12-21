@@ -19,6 +19,7 @@ API = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "api"
 #: Each moved resource and the models only its repository may name.
 MOVED = {
     "bookmarks": {"Bookmark", "EntryBookmark", "DocumentBookmark"},
+    "contacts": {"Contact", "ContactInteraction", "ContactNote"},
     "relation_types": {"RelationType"},
     "reminders": {"Reminder"},
     "properties": {"EntryProperty"},

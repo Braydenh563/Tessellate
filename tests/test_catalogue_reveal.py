@@ -73,6 +73,8 @@ SCRIPTS = (
     "meetings.js",
     #: Tidy (INBOX 691), a lazy bundle.
     "tidy.js",
+    #: Contacts (L-general-747), a lazy bundle.
+    "contacts.js",
 )
 
 

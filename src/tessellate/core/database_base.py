@@ -94,7 +94,11 @@ _SEALED_COLUMNS: dict[type, tuple[str, ...]] = {}
 #: Rows a space owns outright: sealed while their space is private. Filled
 #: once the classes exist (end of module); one list, never reassigned.
 _SPACE_SEALED: list[type] = []
-__all__ = ["_SEALED_COLUMNS", "_SPACE_SEALED"]  # database.py imports both
+#: A space-sealed row that can also be private in its own right: class -> its flag column.
+_OWN_PRIVATE: dict[type, str] = {}
+#: A row sealed when the row it belongs to is: class -> (owner class, foreign key column).
+_SEALED_BY_OWNER: dict[type, tuple[type, str]] = {}
+__all__ = ["_OWN_PRIVATE", "_SEALED_BY_OWNER", "_SEALED_COLUMNS", "_SPACE_SEALED"]  # database.py imports all four
 
 
 #: Markdown a model puts in a link reason ("The packing list is for the

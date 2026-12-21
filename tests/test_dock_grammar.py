@@ -71,6 +71,7 @@ ON_THE_GRAMMAR = {
     "graph",
     "library",
     "library-boards",
+    "library-contacts",
     "library-contents",
     "library-docs",
     "library-links",

@@ -143,5 +143,29 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
+        #: L-general-747: contacts.js, the Library's Contacts tab.
+        {
+            "id": "contacts",
+            "keywords": (
+                "contact", "contacts", "contact book", "address book", "phone number", "email address",
+                "interaction log", "log a call", "people i know", "person record", "birthday",
+            ),
+            "body": (
+                "Library, Contacts keeps the people you know as records on this computer; New contact "
+                "makes one (or Make a contact in a person's page menu, from the names your notes use). "
+                "A contact has a name, an About line, Contact details (a phone, an email, an address "
+                "or a link, each with a label, and a phone or an email opens your phone or mail app) "
+                "and Fields you name yourself, a birthday or where you met; Edit changes them. "
+                "Interactions is the log: Log adds what happened with its day and Link a note joins "
+                "notes to the line; a line's menu edits, links or removes it. Events lists the "
+                "reminders and events that name them, and Named in the notes that do. A contact is "
+                "the stored form of the person your notes name, so Contact on their page opens it "
+                "and Open their page goes back. Make private seals it with your password, as a "
+                "private note is, and a private or binned note is never listed on a contact. "
+                "Search finds a contact by any of its words; contacts are not in the notebook's "
+                "search. Delete removes the contact and its log (with Undo); the notes stay."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
     ]
 )

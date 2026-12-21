@@ -96,6 +96,15 @@
         const menu = kebabMenu(entityMenuItems(page), `Actions for ${page.name}`);
         menu.querySelector("button")?.classList.add("dialog-head-btn");
         const closeButton = head.querySelector(".sheet-close");
+        //: L-general-747: a person kept as a contact opens it from their page, one press.
+        if (page.contact) {
+          const contact = smallButton("ph:address-book Contact", "Open their contact: details and the log of what happened", () => {
+            entityPageClose?.();
+            openContact(page.contact);
+          });
+          contact.classList.add("dialog-head-btn");
+          actions.append(contact);
+        }
         actions.append(menu, ...(closeButton ? [closeButton] : []));
         head.appendChild(actions);
         const body = document.createElement("div");
@@ -250,6 +259,10 @@
 
   function entityMenuItems(page) {
     return [
+      //: L-general-747: the contact is this name's stored form; one is made from the page with its name.
+      page.contact
+        ? { label: "ph:address-book Open contact", title: "Their details and what happened", run: () => (entityPageClose?.(), openContact(page.contact)) }
+        : { label: "ph:address-book Make a contact", title: "Keep their details and a log", run: () => (entityPageClose?.(), openContactEditor({ name: page.name, entity_id: page.id })) },
       {
         label: "ph:tag Kind",
         items: [...Object.entries(ENTITY_KIND_WORDS), ["", "No kind"]].map(([key, word]) => ({

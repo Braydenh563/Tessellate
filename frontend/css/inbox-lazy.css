@@ -320,3 +320,106 @@
   margin: var(--space-4) 0 0;
   font-size: var(--text-sm);
 }
+
+/* The contact book (L-general-747, contacts.js): the Library tab's rows are the
+   Recordings rows' shape (one surface tile, a name, a quiet line and the log's
+   size); a contact's sheet is the entity page's sections, with a section head
+   that can carry one action (Log). */
+.contacts-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.contacts-row-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--row-h);
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: start;
+}
+.contacts-row-open:hover {
+  border-color: var(--border);
+}
+.contacts-row-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.contacts-row-sub,
+.contacts-row-meta {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contacts-row-meta:empty,
+.contacts-row-sub:empty {
+  display: none;
+}
+.contact-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.contact-description,
+.contact-log-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.contact-detail-value {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.contact-field {
+  flex-direction: row;
+  gap: var(--space-3);
+}
+.contact-field-label {
+  flex: 0 0 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.contact-field-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.contact-log-row .entity-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.contact-log-notes {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.contact-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.contact-form-about {
+  width: 100%;
+  resize: vertical;
+}
+.contact-form-detail > .select-shell,
+.contact-form-detail > select {
+  flex: 0 0 9rem;
+}
+.contact-form-detail > .contact-form-label {
+  flex: 0 1 8rem;
+}

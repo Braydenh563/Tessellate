@@ -141,6 +141,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_reminders", "open_router", OPEN, "/reminders"),
     Row("routes_bookmarks", "router", LOCKED, "/bookmarks"),
     Row("routes_goals", "router", LOCKED, "/goals"),
+    Row("routes_contacts", "router", LOCKED, "/contacts"),
     Row("routes_voice", "router", LOCKED, "/voice"),
     Row("routes_studio", "router", LOCKED, "/studio"),
     Row("routes_folder_sync", "router", LOCKED, "/sync"),
