@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Companion: tab flips re-measured; the pacer's periodic look no longer forces style on a flip (0 forced in six 4x runs; it reads after the frame's layout), so no change was needed (L-ui-modernisation-514).
 - Companion: an act restyles the head's path and the eased parts, not the whole figure: the head's two pose numbers pass only along the groups above the head, and the easing class no longer invalidates every element under the companion (an act's forced restyle 449 to 930 elements before, 126 to 182 after; forced companion style per six-act run 912 to 1,025 ms before, 551 to 697 ms after at 4x; L-ui-modernisation-469).
 - Faster start: the Notes and Chat pages are no longer built inside the first layout (1,408 fewer elements at one second; the longest 4x boot task median 243 to 195 ms).
 - Companion: a perch the chooser found over words is marked, so the smaller-size retry no longer takes it as clean (perchwords: bar stand over 1,387 px of notes), and a scroll makes the next look read the words under the perch once (L-ui-modernisation-1360).
