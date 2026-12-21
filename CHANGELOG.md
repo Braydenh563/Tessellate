@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Welcome and Home's first steps: the name field is 32px like the card's buttons (44 under touch), not the base field's 42.
 - Lock screen: the card has one 24px inset on all sides (it was 13 above the emblem and 21 under the Forgot link) and the password field and Unlock are one height, 40px or 44 under touch (they were 45 and 38); Home's "First steps" title is 16px like the other card titles (it was 14.7).
 - Settings, Library, Dashboard, Reminders, Timeline, lock and welcome: a paragraph takes `--space-3` (8px) above and below, not the browser's 1em (13.6 and 14.7px, about 60 in Settings), so it follows density (UI pass, L-ui-modernisation-1369).
 - Spacing: 458 margin, padding and gap values written as the rem of a scale step now read the `--space-*` token, so the density setting moves them (compact used to leave them comfortable); a new lint keeps it so (UI pass, L-ui-modernisation-1369, tests/test_style_scale.py).

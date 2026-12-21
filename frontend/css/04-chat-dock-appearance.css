@@ -2479,9 +2479,14 @@ label.setting-check,
   display: none;
 }
 
+/* The welcome's name field and the first-steps one (first-run-lazy.css) are
+   as tall as the card's own buttons, 32 (`.small`): the base field's 42 stood
+   over Skip and Get started (UI pass 2026-12-21); 44 under touch. */
 .onboarding-name {
   flex: 1 1 10rem;
   min-width: 0;
+  block-size: max(var(--target-min), var(--control-h-lg));
+  padding-block: 0;
 }
 
 /* --- help guide accordion ------------------------------------------------------ */

@@ -3479,7 +3479,7 @@ mark.global-find-hit.global-find-current {
 /* Group labels: quiet enough to scan past, clear enough to orient by. */
 /* Type comes from the eyebrow recipe at the top of this file. */
 .nav-group-label {
-  margin: var(--space-5) 0 0.15rem;
+  margin: var(--space-5) 0 var(--space-1);
   padding: 0 var(--space-5);
 }
 .nav-group-label:first-child {
