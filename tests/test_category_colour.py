@@ -10,8 +10,14 @@ that draws a category reads it from the one place.
 
 from __future__ import annotations
 
+import itertools
+import json
+import math
 import re
+import shutil
 import sqlite3
+import subprocess
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -267,20 +273,74 @@ def _alembic_head() -> str:
     return ScriptDirectory.from_config(config).get_current_head()
 
 
-def _auto_colours() -> list[str]:
-    block = re.search(r"const CATEGORY_AUTO_COLOURS = \[(.*?)\];", frontend_text("notes-list.js"), re.S)
-    assert block, "notes-list.js has no CATEGORY_AUTO_COLOURS"
-    return re.findall(r"#[0-9a-f]{6}", block.group(1))
-
-
-def test_automatic_colours_are_distinct_and_read_in_both_themes():
-    """L-graph-133: fifteen categories drew on about four hues. Now the first twelve (in the order
-    the categories were made) are the picker's twelve swatches, all different, and they repeat
-    after that; each clears 3:1 on every ground."""
-    colours = _auto_colours()
-    assert len(colours) == 12 and set(colours) == set(_palette().values())
-    for hex_colour in colours:
-        for ground in LIGHT_GROUNDS + DARK_GROUNDS:
-            assert _contrast(hex_colour, ground) >= 3.0, f"{hex_colour} on {ground}"
+def _ring(counts) -> dict[int, list[str]]:
+    """`categoryRing` run in node for each count: the region from its `const` to the grey after it."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
     text = frontend_text("notes-list.js")
-    assert "categoryMeta.get(name)?.rank" in text and "r.rank = i" in text
+    region = text[text.index("const categoryRing") : text.index("const CATEGORY_NONE_DOT")]
+    #: A file, not `node -e`: the conftest's installer guard refuses any argv with "pip" in it.
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as handle:
+        handle.write(region + f"\nconsole.log(JSON.stringify(Object.fromEntries({list(counts)}.map((n) => [n, categoryRing(n)]))));\n")
+    try:
+        out = subprocess.run([node, handle.name], capture_output=True, text=True, timeout=60, check=True)
+    finally:
+        Path(handle.name).unlink(missing_ok=True)
+    return {int(n): ring for n, ring in json.loads(out.stdout).items()}
+
+
+def _oklab(hex_colour: str) -> tuple[float, float, float]:
+    def channel(i: int) -> float:
+        c = int(hex_colour[i : i + 2], 16) / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = channel(1), channel(3), channel(5)
+    lms = (
+        (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3),
+        (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3),
+        (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3),
+    )
+    long_, medium, short = lms
+    return (
+        0.2104542553 * long_ + 0.7936177850 * medium - 0.0040720468 * short,
+        1.9779984951 * long_ - 2.4285922050 * medium + 0.4505937099 * short,
+        0.0259040371 * long_ + 0.7827717662 * medium - 0.8086757660 * short,
+    )
+
+
+def _hue(hex_colour: str) -> float:
+    _, a, b = _oklab(hex_colour)
+    return math.degrees(math.atan2(b, a)) % 360
+
+
+def test_automatic_colours_are_spread_apart_and_read_in_both_themes():
+    """L-graph-1806: the owner's 41-note map drew three near-identical blues, a muddy gold and two
+    olives from a fixed list of twelve (closest pair 18.6 degrees of OKLCH hue apart, OKLab distance
+    0.056). The ring is now made for the count: every colour clears 3:1 on every ground, none is in
+    the olive and mustard band, all share one lightness, and up to eleven categories no two are
+    within 25 degrees of hue or 0.07 of OKLab distance (the old list's best eleven reached 0.0697)."""
+    rings = _ring(range(1, 17))
+    for n, ring in rings.items():
+        assert len(ring) == n and len(set(ring)) == n, n
+        for hex_colour in ring:
+            for ground in LIGHT_GROUNDS + DARK_GROUNDS:
+                assert _contrast(hex_colour, ground) >= 3.0, f"{n}: {hex_colour} on {ground}"
+            assert not 64 < _hue(hex_colour) < 133, f"{n}: {hex_colour} is olive or mustard"
+            assert abs(_oklab(hex_colour)[0] - 0.6) < 0.005, f"{n}: {hex_colour} is off the ring's lightness"
+        if 2 <= n <= 11:
+            hues = sorted(map(_hue, ring))
+            gaps = [(hues[(i + 1) % n] - hues[i]) % 360 for i in range(n)]
+            closest = min(math.dist(_oklab(a), _oklab(b)) for a, b in itertools.combinations(ring, 2))
+            assert min(gaps) >= 25, f"{n}: hues {min(gaps):.1f} degrees apart"
+            assert closest >= 0.07, f"{n}: two colours {closest:.4f} apart"
+
+
+def test_uncategorised_is_grey_and_the_ring_counts_the_others():
+    text = frontend_text("notes-list.js")
+    grey = re.search(r'const CATEGORY_NONE_DOT = "(#[0-9a-f]{6})"', text).group(1)
+    for ground in LIGHT_GROUNDS + DARK_GROUNDS:
+        assert _contrast(grey, ground) >= 3.0, ground
+    assert 'name === "Uncategorised") return CATEGORY_NONE_DOT' in text
+    assert "categoryMeta.get(name)?.rank" in text and "placed.forEach((r, i) => r.rank = i)" in text
+    assert "categoryCount = placed.length" in text
