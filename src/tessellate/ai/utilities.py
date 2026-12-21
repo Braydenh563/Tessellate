@@ -400,11 +400,11 @@ def _in_symbols(text: str) -> str:
 
 
 def _sum_of(question: str, text: str) -> str | None:
-    said = arithmetic.sum_in(question) or arithmetic.sum_in(text)
+    said = arithmetic.sum_in(question, refused=True) or arithmetic.sum_in(text, refused=True)
     if said:
         return said
     symbols = _in_symbols(text)
-    return arithmetic.sum_in(symbols) if symbols != text and re.search(r"\d", symbols) else None
+    return arithmetic.sum_in(symbols, refused=True) if symbols != text and re.search(r"\d", symbols) else None
 
 
 #: A list's average and friends (CHAT_PLAN A1): "average of 3, 8, 10",
@@ -417,7 +417,7 @@ _LIST_OF = lazy_compile(
 _LIST_WORDS = {"average": "mean", "biggest": "largest", "max": "largest", "maximum": "largest", "smallest": "smallest", "min": "smallest", "minimum": "smallest", "total": "sum"}
 _ROOT = lazy_compile(r"^(?:what(?:'?s| is) )?(?:the )?(square|cube) root of (-?\d+(?:\.\d+)?)$", re.I)
 #: "sqrt 144", "√2", "cbrt 27": the calculator's own spelling of a root (Utilities row 1, the 40-phrase set).
-_ROOT_SIGN = lazy_compile(r"^(sqrt|√|cbrt|∛)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$", re.I)
+_ROOT_SIGN = lazy_compile(r"^(?:what(?:'?s| is) )?(sqrt|√|cbrt|∛)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$", re.I)
 #: "what is 7!", "factorial of 5": `_clean` drops a closing "!", so this reads the question (L-chat-22).
 _FACTORIAL = lazy_compile(r"^(?:what(?:'?s| is) )?(?:(\d{1,3})!|(?:the )?factorial of (\d{1,3}))$", re.I)
 #: 17! is the last below `arithmetic.MAX_MAGNITUDE`.
@@ -887,6 +887,9 @@ class _Ask(NamedTuple):
 
 def _answer_sum(ask: _Ask) -> list[tuple]:
     expr = _sum_of(ask.question, ask.text)
+    refused = arithmetic.refusal(expr)
+    if refused:
+        return [("computed", f"{expr.strip()} {refused}")]
     value = arithmetic.spoken(arithmetic.evaluate(expr))
     read = " ".join(expr.replace("*", " × ").replace("/", " ÷ ").replace("^", " to the power of ").replace("%", " mod ").split())
     said = [("computed", f"{expr.strip()} is {value}.")]

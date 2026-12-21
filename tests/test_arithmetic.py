@@ -58,3 +58,20 @@ def test_anything_but_bounded_arithmetic_is_refused(text):
 )
 def test_a_question_that_is_not_only_a_sum_goes_to_the_notes(question):
     assert arithmetic.sum_in(question) is None
+
+
+@pytest.mark.parametrize(
+    ("question", "answer"),
+    [
+        ("what is 1/0", "1/0 divides by zero, which has no answer."),
+        ("what is sqrt(16)", "The square root of 16 is 4."),
+        ("what is 2^1000000", "2^1000000 is too large for me to work out; I keep to answers under a quadrillion."),
+        ("1 000 + 5", "1 000 + 5 is 1,005."),
+        ("3.5e3 + 1", "3.5e3 + 1 is 3,501."),
+    ],
+)
+def test_calculator_edge_cases_are_answered_not_sent_to_the_web(question, answer):
+    """L-chat-2220: each fell through to a notes search or the web nudge."""
+    result = composer.compose(question, [])
+    assert result["shape"] == "utility"
+    assert result["text"].startswith(answer)
