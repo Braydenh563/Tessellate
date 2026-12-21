@@ -6718,7 +6718,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `arcFrame` | frontend/js/graph-layout.js:540 |
 | `arcPath` | frontend/js/graph-layout.js:515 |
-| `fillTracePickers` | frontend/js/graph-layout.js:704 |
+| `fillTracePickers` | frontend/js/graph-layout.js:701 |
 | `frameTree` | frontend/js/graph-layout.js:588 |
 | `graphGroupNode` | frontend/js/graph-layout.js:180 |
 | `graphLayout` | frontend/js/graph-layout.js:92 |
@@ -6733,14 +6733,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hierarchyPath` | frontend/js/graph-layout.js:497 |
 | `layoutHierarchy` | frontend/js/graph-layout.js:344 |
 | `layoutTreemap` | frontend/js/graph-layout.js:278 |
-| `pickTraceEnd` | frontend/js/graph-layout.js:745 |
+| `pickTraceEnd` | frontend/js/graph-layout.js:742 |
 | `radialRings` | frontend/js/graph-layout.js:240 |
 | `replyLoops` | frontend/js/graph-layout.js:260 |
 | `setGraphPhysicsEnabled` | frontend/js/graph-layout.js:124 |
-| `setTracePanelOpen` | frontend/js/graph-layout.js:711 |
-| `traceHint` | frontend/js/graph-layout.js:781 |
-| `traceLabel` | frontend/js/graph-layout.js:800 |
-| `unpickTraceEnd` | frontend/js/graph-layout.js:788 |
+| `setTracePanelOpen` | frontend/js/graph-layout.js:708 |
+| `traceHint` | frontend/js/graph-layout.js:778 |
+| `traceLabel` | frontend/js/graph-layout.js:797 |
+| `unpickTraceEnd` | frontend/js/graph-layout.js:785 |
 
 ### frontend/js/graph-matrix.js (21)
 
