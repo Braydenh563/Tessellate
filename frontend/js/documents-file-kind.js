@@ -545,10 +545,9 @@
     }
   })();
 
-  //: A code file's phone rows (L-documents-211): Find, Go to line and Go to symbol have a key and no button, so a
+  //: A code file's phone rows (L-documents-211): Go to line and Go to symbol have a key and no button, so a
   //: phone with no keyboard could not reach them. Made here for the boot document's element cap; shown by `.doc-code-only`.
   const DOC_CODE_PHONE_ROWS = [
-    ["ph:magnifying-glass", "Find in file", () => toggleDocFindBar(true)],
     ["ph:arrow-line-down", "Go to line", () => window.CM6?.search.gotoLine(docCmView)],
     ["ph:tree-structure", "Go to symbol", () => docOpenSymbols()],
     ["ph:bug", "Debug", () => docPanelToggle("debug")],
