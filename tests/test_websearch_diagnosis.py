@@ -251,8 +251,10 @@ def test_searxng_only_still_refuses_to_fall_back():
 def test_the_settings_copy_no_longer_calls_searxng_optional():
     from tessellate.api.app import FRONTEND_DIR
 
-    html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
-    block = html.split("Your SearXNG instance", 1)[1][:1600]
+    # The Settings panes live in surfaces/settings.html now, and the pane tab bar names the fold first, so the block
+    # is read from the fold's own heading, not from the first mention of its name.
+    html = (FRONTEND_DIR / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    block = html.split('<h3 class="inline-h3">Your SearXNG instance', 1)[1][:1600]
     assert "optional, self-hosted" not in block
     assert "recommended" in block.lower()
 
