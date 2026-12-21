@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor phone: the key strip fades at its right edge while more keys lie past it (remainder is a new row) (L-documents-2048).
 - Code editor: opaque sticky gutter over long lines, Ctrl+H in Find opens Replace (remainder is a new row) (L-documents-2051).
 - Code editor: selection tint 34 percent accent (L-documents-2044).
 - Code editor: a 1px accent focus ring (L-documents-2045).
