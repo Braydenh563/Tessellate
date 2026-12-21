@@ -198,6 +198,32 @@
     return found ? Number(found[1]) : 1;
   }
 
+  //: Document-wide heading styles (L-documents-1556): `heading-font` (serif, sans, mono), `heading-size` (small, large) and
+  //: `heading-color` (a hex colour) in the front matter set every heading of the document, in Read, print, the HTML export and
+  //: Word. The values are read from the entries, anything else is ignored, so a typo changes nothing.
+  const DOC_HEADING_FONTS = { serif: 'Georgia, "Times New Roman", serif', sans: 'system-ui, "Segoe UI", sans-serif', mono: 'ui-monospace, Consolas, monospace' };
+  const DOC_HEADING_SCALES = { small: 0.85, large: 1.2 };
+  //: `keep-with-next` (L-documents-2035): `headings` (the default: a heading stays with the block after it), `lead-ins` (a paragraph
+  //: that ends in a colon does too) or `off`. Read with columns, print, the HTML export and Word honour it; the plain screen has no
+  //: page to break, so it shows nothing there.
+  function docKeepOf(entries) {
+    const entry = (entries || []).find((e) => e.key === "keep-with-next");
+    const word = entry && entry.value ? String(entry.value.text).trim().toLowerCase() : "";
+    return word === "off" || word === "lead-ins" ? word : "headings";
+  }
+  function docHeadingStyleOf(entries) {
+    const get = (key) => {
+      const entry = (entries || []).find((e) => e.key === key);
+      return entry && entry.value ? String(entry.value.text).trim().toLowerCase() : "";
+    };
+    const font = get("heading-font"), size = get("heading-size"), color = get("heading-color");
+    return {
+      font: DOC_HEADING_FONTS[font] ? font : "",
+      size: DOC_HEADING_SCALES[size] ? size : "",
+      color: /^#([0-9a-f]{3}|[0-9a-f]{6})$/.test(color) ? color : "",
+    };
+  }
+
   //: `\newpage` as its own paragraph where the selection is: a blank line each side, the caret after it.
   //: This is the one line Read, print, Word and the HTML export already read (`MD_PAGE_BREAK`).
   function docPageBreakEdit(text, start, end) {
@@ -423,6 +449,124 @@
     return entry && entry.value ? docColumnsCount(entry.value.text) : 1;
   };
 
+  const DOC_HEADING_KEYS = ["heading-font", "heading-size", "heading-color"];
+  //: One "headings" row of three controls: font, size and colour. A control left at its default removes its key.
+  function docHeadingsPropsRow(host, fm, props) {
+    const now = docHeadingStyleOf(fm.entries);
+    const row = document.createElement("div");
+    row.className = now.font || now.size || now.color ? "doc-prop-row" : "doc-prop-row doc-prop-unset";
+    const key = document.createElement("span");
+    key.className = "doc-prop-key";
+    key.textContent = "headings";
+    key.title = "Font, size and colour of every heading";
+    const value = document.createElement("div");
+    value.className = "doc-prop-value doc-prop-headings";
+    const write = (name, wanted) => {
+      const at = props.now();
+      if (!at) return;
+      const edits = wanted ? props.set(at, name, wanted) : props.remove(at, name);
+      if (edits.length) props.dispatch(edits);
+      props.redraw();
+    };
+    const pick = (name, label, current, options) => {
+      const select = document.createElement("select");
+      select.className = "doc-prop-select";
+      select.setAttribute("aria-label", label);
+      for (const [id, text] of options) select.append(new Option(text, id));
+      select.value = current;
+      select.addEventListener("change", () => write(name, select.value));
+      value.append(select);
+    };
+    pick("heading-font", "Heading font", now.font, [["", "Heading font"], ["serif", "Serif"], ["sans", "Sans"], ["mono", "Mono"]]);
+    pick("heading-size", "Heading size", now.size, [["", "Heading size"], ["small", "Smaller"], ["large", "Larger"]]);
+    const color = document.createElement("input");
+    color.type = "color";
+    color.className = "doc-prop-colour";
+    color.setAttribute("aria-label", "Heading colour");
+    color.value = now.color.length === 4 ? "#" + [...now.color.slice(1)].map((c) => c + c).join("") : now.color || "#000000";
+    color.addEventListener("change", () => write("heading-color", color.value));
+    value.append(color);
+    const clear = props.icon("trash", "Clear heading styles");
+    clear.addEventListener("click", () => {
+      const at = props.now();
+      if (!at) return;
+      const edits = DOC_HEADING_KEYS.flatMap((name) => props.remove(at, name));
+      if (edits.length) props.dispatch(edits);
+      props.redraw();
+    });
+    row.append(key, value, clear);
+    host.appendChild(row);
+    //: Keep with next is its own row: it is about where a page may break, not how a heading looks.
+    const keep = docKeepOf(fm.entries);
+    const keepRow = document.createElement("div");
+    keepRow.className = fm.entries.some((e) => e.key === "keep-with-next") ? "doc-prop-row" : "doc-prop-row doc-prop-unset";
+    const keepKey = document.createElement("span");
+    keepKey.className = "doc-prop-key";
+    keepKey.textContent = "keep with next";
+    keepKey.title = "Where a page or column may break: Read with columns, print, HTML and Word";
+    const keepValue = document.createElement("div");
+    keepValue.className = "doc-prop-value";
+    const keepSelect = document.createElement("select");
+    keepSelect.className = "doc-prop-select";
+    keepSelect.setAttribute("aria-label", "Keep with next");
+    for (const [id, text] of [["headings", "Headings stay with the next block"], ["lead-ins", "Headings and lines ending in a colon"], ["off", "Off"]]) keepSelect.append(new Option(text, id));
+    keepSelect.value = keep;
+    keepSelect.addEventListener("change", () => write("keep-with-next", keepSelect.value === "headings" ? "" : keepSelect.value));
+    keepValue.append(keepSelect);
+    const spacer = props.icon("trash", "");
+    spacer.classList.add("doc-prop-spacer");
+    spacer.removeAttribute("aria-label");
+    spacer.removeAttribute("title");
+    keepRow.append(keepKey, keepValue, spacer);
+    host.appendChild(keepRow);
+  }
+
+  //: The preview's side of the same setting, run after the body is drawn: written on each heading itself, because the
+  //: stylesheet's custom-property budget has no room for three values it would only carry.
+  function docHeadingsApply(preview, fm) {
+    const keep = docKeepOf(fm && fm.entries);
+    if (keep === "off") for (const head of preview.querySelectorAll(".md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6")) head.style.breakAfter = "auto";
+    if (keep === "lead-ins") for (const p of preview.querySelectorAll(":scope > p")) if (/:\s*$/.test(p.textContent)) p.style.breakAfter = "avoid";
+    const style = docHeadingStyleOf(fm && fm.entries);
+    if (!style.font && !style.size && !style.color) return;
+    const bases = { 1: 1.8, 2: 1.5, 3: 1.25, 4: 1.1, 5: 1, 6: 1 };
+    for (const head of preview.querySelectorAll(".md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6")) {
+      if (style.font) head.style.fontFamily = DOC_HEADING_FONTS[style.font];
+      if (style.color) head.style.color = style.color;
+      if (style.size) head.style.fontSize = +(bases[head.className.match(/md-h(\d)/)[1]] * DOC_HEADING_SCALES[style.size]).toFixed(3) + "em";
+    }
+  }
+  //: The saved HTML's rules: that page's own h1 to h6 sizes times the scale.
+  docHeadingsApply.css = (text) => {
+    const style = docHeadingStyleOf(docFrontmatterParse(text)?.entries);
+    const rules = [];
+    const heads = "main :is(h1, h2, h3, h4, h5, h6)";
+    if (style.font) rules.push(heads + " { font-family: " + DOC_HEADING_FONTS[style.font] + "; }");
+    if (style.color) rules.push(heads + " { color: " + style.color + "; }");
+    if (style.size) {
+      [2, 1.5, 1.17, 1, 0.83, 0.67].forEach((rem, i) => rules.push("main h" + (i + 1) + " { font-size: " + +(rem * DOC_HEADING_SCALES[style.size]).toFixed(3) + "rem; }"));
+    }
+    return rules.length ? rules.join("\n") + "\n" : "";
+  };
+  //: Word's heading styles 1 to 3 laid over `base` (the print style's own): run sizes are half points (16, 13 and 12 pt).
+  docHeadingsApply.keepLeadIns = (text) => docKeepOf(docFrontmatterParse(text)?.entries) === "lead-ins";
+  docHeadingsApply.word = (text, base) => {
+    const style = docHeadingStyleOf(docFrontmatterParse(text)?.entries);
+    const out = { ...base };
+    if (docKeepOf(docFrontmatterParse(text)?.entries) === "off") {
+      for (const id of ["heading1", "heading2", "heading3"]) out[id] = { ...out[id], paragraph: { ...(out[id] && out[id].paragraph), keepNext: false } };
+    }
+    [32, 26, 24].forEach((half, i) => {
+      const run = {};
+      if (style.font) run.font = { serif: "Georgia", sans: "Segoe UI", mono: "Consolas" }[style.font];
+      if (style.color) run.color = style.color.length === 4 ? [...style.color.slice(1)].map((c) => c + c).join("") : style.color.slice(1);
+      if (style.size) run.size = Math.round(half * DOC_HEADING_SCALES[style.size]);
+      const id = "heading" + (i + 1);
+      if (Object.keys(run).length) out[id] = { ...out[id], run: { ...(out[id] && out[id].run), ...run } };
+    });
+    return out;
+  };
+
   // -----------------------------------------------------------------------------
   // The page break in Live: a labelled rule instead of `\newpage`
   // -----------------------------------------------------------------------------
@@ -472,5 +616,5 @@
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
   Object.assign(window, { docColumnsBlocks, docColumnsField, docColumnsArrowKeymap });
-  Object.assign(docColumnsField, { run: docColumnsRun, apply: docColumnsApply, propsRow: docColumnsPropsRow, pageBreak: docPageBreakPlugin });
+  Object.assign(docColumnsField, { run: docColumnsRun, apply: docColumnsApply, propsRow: docColumnsPropsRow, headingsRow: docHeadingsPropsRow, headings: docHeadingsApply, pageBreak: docPageBreakPlugin });
 })();

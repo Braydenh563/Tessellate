@@ -16,6 +16,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Phone Settings: the microphone's switch rows no longer bleed 9px past their box (scrollWidth 329 over 320 at 390, now 320 over 320) (L-ui-modernisation-2062).
 - Notes: the Connections rail hides when its note is filtered out of the list (no-match filter left it open on a stale note; hidden and 0px wide after, back on clearing) (L-ui-modernisation-2060).
 - Lock screen: a wrong password from the server says "That password is wrong. Try again, or use Forgot your password." and the field stays selected (L-ui-modernisation-2063).
+- Code editor: Alt+click adds a cursor (it started a column select, so the help line was false); Shift+Alt and a drag makes the column; rename symbol and colour swatches were already built (L-documents-2043).
+- Code editor: first edit on a quick leave and status counts after Alt+Down do not reproduce at 390 touch (typed then openDocument, tab switch, visibility hidden and reload all kept the text; caret readout updates in 100 ms) (L-documents-2080).
+- Documents: the Word and HTML exports threw "docColumnsApply is not defined" (the columns reader is private to its file); both now go through docColumnsField (L-documents-2035).
+- Documents: keep with next as a setting (headings, headings and colon lines, off) honoured by Read with columns, print, HTML and Word (L-documents-2035).
+- Documents: document-wide heading styles, a headings row in the properties (heading-font, heading-size, heading-color) shared by Read, print, HTML and Word (L-documents-1556).
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Property tests for the undo diff range and graph cooling rate (graph layout and search highlight left as L-general-2083) (L-general-2041).
 - OCR: a picture Tesseract read and found nothing in is stored as empty, so a restart does not read it again (L-general-2054).

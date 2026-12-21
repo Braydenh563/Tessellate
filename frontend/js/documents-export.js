@@ -383,7 +383,7 @@ main { max-width: none; margin: 0; }
   //: `columns: 2` or 3 in the properties (L-documents-1104): the saved page sets the body in that many columns, the same rules
   //: as Read (headings stay with their lines, the wide blocks take the full width). One column, or none, adds nothing.
   function docExportColumnsCss(text) {
-    const count = docColumnsApply.ofText(text);
+    const count = docColumnsField.apply.ofText(text);
     if (count < 2) return "";
     return "main { column-count: " + count + "; column-gap: 2em; }\n" +
       "main :is(h1, h2, h3, h4, h5, h6) { break-inside: avoid; break-after: avoid; }\n" +
@@ -430,7 +430,7 @@ main { max-width: none; margin: 0; }
         const savedOn = `${currentDoc.title || "Untitled"} · exported ${new Date().toLocaleDateString()}`;
         const html = slides
           ? docExportHtmlDocument.deck(currentDoc.title, clone, iconCss)
-          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + docPrintSetupRead.styleCss(setup?.style, "main") + docExportColumnsCss(docText()));
+          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + docPrintSetupRead.styleCss(setup?.style, "main") + docExportColumnsCss(docText()) + docColumnsField.headings.css(docText()));
         await saveFile(docExportName(slides ? `${currentDoc.title || "Untitled"} slides` : currentDoc.title, "html"), new Blob([html], { type: "text/html" }));
         if (images.dropped) {
           toast(voiceLine("done", `Saved. ${images.dropped} image(s) could not be embedded and are named in the text`));
