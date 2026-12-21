@@ -552,7 +552,7 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False, due_only: 
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
-    return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=[{"note_id": e.note_id, "sentence": e.text} for e in found if e.note_id is not None and e.kind in ("note", "reminder")])
+    return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=due_lines.cites(found))
 
 
 def _item_chips(found: list[Event], today: date) -> list[str]:

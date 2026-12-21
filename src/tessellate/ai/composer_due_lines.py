@@ -93,3 +93,8 @@ def later_lines(later: list, found: list, short) -> list[str]:  # noqa: ANN001
     shown = {e.text for e in found}
     more = [e for e in later if e.text not in shown and (e.kind in ("reminder", "goal") or _DUE_WORDED.search(e.text))][:3]
     return ["", "**Due later**", *[f"- {e.text} ({short(e.day)})" for e in more]] if more else []
+
+
+def cites(found: list) -> list[dict]:
+    """The notes a due answer's items come from, as the turn's citations (notes and reminders made from one)."""
+    return [{"note_id": e.note_id, "sentence": e.text} for e in found if e.note_id is not None and e.kind in ("note", "reminder")]

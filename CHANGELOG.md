@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: word suggestions tune themselves to each writer, on the device. A word taken rises, a word typed past falls, a word taken and put back falls further; small decayed weights (at most 300, each within 4) are kept in the data folder as the `word_tune` preference, and Settings, General, Writing has Reset word suggestions with help and Undo. A simulated user's first-row hit rate rose from 0.25 to 1.0 over eight short sessions (L-documents-314).
 - Companion: `nameMarkBuddyUnghost` is a named function, not an arrow inside the kit export, so the kit-imports test reads the carve again (`test_characters_lazy.py` was red on 20 false positives).
 - Desk companion: the fallback card window is keyed on a near-black back colour (not pywebview's white), a failed overlay import falls back with the reason in the log and the card's menu, and a missing native handle is logged once (owner 2026-12-21; real-Windows check is a LEDGER row).
+- Agent popup: a shorter prompt ("Ask the agent…") when the field is too narrow; at 360 the prompt was 231px in a 203px field, 118px after.
+- Empty states: the action row is centred under the words (Contacts' New contact centre x 960 = the text's at 1920).
+- Contacts: a detail or field row just added keeps one row of room inside the dialog's scroll area (0.4px before, 37px after at 1280x600).
 - Chat: a due answer links each reminder to its note, cites it and offers Open the note (0 links, 0 cites before, 1 and 1 after).
 - Agent popup: the agent glyph is drawn once, in the title (3 before: chip, title, input row).
 - Adapt to me: four learned stores (suggestion pacing, capture defaults, home order, answer defaults and reminder times) with list, edit, remove and reset, a global off switch, and no private-note input (`ai/adapt_*.py`); not yet wired to routes or UI (L-general-2321..2323, L-chat-2238).
