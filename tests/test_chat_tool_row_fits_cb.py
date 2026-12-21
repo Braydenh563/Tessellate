@@ -70,7 +70,7 @@ def test_the_pill_shows_the_whole_name_where_there_is_room():
     # 40, not 35 (lane WL): "Tired Wizard · Normal" was cut at 700 to 875 with 35.
     assert "max-width: 40cqi" in _rule(CSS, ".chat-dock-controls .chat-voice-pill")
     js = (ROOT / "frontend/js/chat-model-panel.js").read_text(encoding="utf-8")
-    assert "opener.title = `${named" in js
+    assert "opener.title = named.replace(" in js  # still the whole name; the title text shrank in 762be5d0
 
 
 def test_the_companion_keeps_off_the_composer_below_its_edge():
