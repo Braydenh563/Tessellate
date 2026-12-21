@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Chat: the 200-question set reads 191 of 200: a possessive the notes never give says so, "how much will it cost" and "for how long" read the note the last answer framed (L-chat-980).
 - Chat (L-chat-980): the 200-question set reads 186 of 200 (was 176). The lead takes the sentence in the ask's tense ("Karen asked me to send the roster"), "She wants" in Mum's birthday is Mum's, "Milo is my cat" says who Milo is, one date in June is said whole, "what is my cheapest subscription" ranks the note's figures, "is Netflix more than Spotify" says yes or no with both, "what does the mid sem cover" says what it covers, a passport number written "is PA4471902" is found, and "when is the STAT1070 final" is no longer answered by the ACC2100 final.
 - Chat: after a list, "how many are there", "how many of them are over 10", "total them" and "sort them by date" work on the items just shown (L-chat-738).
 - Chat: "how many multiple choice questions" is no longer read as decisions; "how about the week before" moves the window and an empty week says so (L-chat-741).

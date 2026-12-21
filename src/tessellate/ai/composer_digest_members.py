@@ -659,3 +659,38 @@ def code_missed(out, question: str, views: list) -> bool:  # noqa: ANN001
     first = named[0].sentences[0] if named[0].sentences else None
     out.rows.append({"sentence": line, "note_id": named[0].note.get("source_id", named[0].id), "source": first.text if first else "", "score": 1.0, "digest": True})
     return True
+
+
+_OWNED = lazy_compile(r"\b(?:(?P<my>my|our|the)\s+)?(?P<owner>[a-z]+)['’]s\s+(?P<thing>[a-z]+(?:\s+[a-z]+)?)\s*\??$", re.I)
+
+
+def _owner_line(asked: re.Match, question: str) -> str:
+    """"Your notes don't say when Tom's birthday is.", "Your notes don't give your dentist's fee."."""
+    lead, owner, thing = (asked["my"] or "").lower(), asked["owner"], asked["thing"]
+    whose = f"your {owner}" if lead in ("my", "our") else f"the {owner}" if lead else owner.capitalize()
+    wh = re.match(r"\s*(who|when|where)\s+(is|was|are)\b", question or "", re.I)
+    return f"Your notes don't say {wh[1].lower()} {whose}'s {thing} {wh[2].lower()}." if wh else f"Your notes don't give {whose}'s {thing}."
+
+
+#: A note, a number or an address asked of a person has its own reader, which says so in the notebook's words.
+_OWN_READERS = lazy_compile(r"\b(?:notes?|about|number|phone|mobile|email|address)\b", re.I)
+
+
+def owner_missed(out, question: str, views: list) -> bool:  # noqa: ANN001
+    """"who is my dentist's receptionist", "when is Tom's birthday": the notes that name the owner never
+    say the thing, so the nearest note (the Dentist note, Mum's birthday) never answers it (L-chat-980).
+    False when nothing is owned, no note names the owner, or one of them holds the thing."""
+    asked = _OWNED.search(" ".join((question or "").split()))
+    if not asked:
+        return False
+    owner, thing = asked["owner"], asked["thing"]
+    if _OWN_READERS.search(thing):
+        return False
+    named = [v for v in views if composer._holds(composer._stem(owner), _pool(v))]  # noqa: SLF001
+    if not named or any(all(composer._holds(composer._stem(w), _pool(v)) for w in thing.split()) for v in named):  # noqa: SLF001
+        return False
+    line = _owner_line(asked, question)
+    out.lines.append(line)
+    first = named[0].sentences[0] if named[0].sentences else None
+    out.rows.append({"sentence": line, "note_id": named[0].note.get("source_id", named[0].id), "source": first.text if first else "", "score": 1.0, "digest": True})
+    return True

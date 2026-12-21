@@ -29,6 +29,9 @@ ASKS = [
     ("what does the mid sem cover", "The mid sem covers weeks 1 to 6."),
     ("what is my passport number", "PA4471902"),
     ("when is the stat1070 final", "Your STAT1070 notes say nothing about the final."),
+    ("when is tom's birthday", "Your notes don't say when Tom's birthday is."),
+    ("who is my dentist's receptionist", "Your notes don't say who your dentist's receptionist is."),
+    ("when is mum's birthday", "9 March"),
 ]
 
 
@@ -54,3 +57,33 @@ def test_each_miss_now_leads_with_its_answer(seeded):
 
 def test_a_code_the_lead_note_holds_is_answered_as_before(seeded):
     assert "18 June" in _ask_set.lead(_ask_set._ask(seeded, "when is the acc2100 final", [])["text"])  # noqa: SLF001
+
+
+def _frame_turn(client, ask: str) -> dict:
+    got = _ask_set._ask(client, ask, [])  # noqa: SLF001
+    return {"question": ask, "answer": got["text"], **({"frame": got["frame"]} if got["frame"] else {})}
+
+
+@pytest.mark.parametrize(("first", "then", "want"), [
+    ("when is my dentist appointment", "how much will it cost", "180: “Check-up costs 180”"),
+    ("where am I staying in tokyo", "for how long", "For 9 nights:"),
+])
+def test_a_follow_up_reads_the_framed_note(seeded, first, then, want):
+    """"How much will it cost" is the framed subject's price; "for how long" the span its sentence gives."""
+    lead = _ask_set.lead(_ask_set._ask(seeded, then, [_frame_turn(seeded, first)])["text"])  # noqa: SLF001
+    assert want in lead
+
+
+def test_a_title_alone_prices_only_the_framed_subject(seeded, session):
+    """"Check-up costs 180" is the framed Dentist note's price; unframed, or two priced lines under one title, it is not."""
+    from datetime import datetime
+
+    from tessellate.ai import ask_slot, composer
+    from tessellate.entry import manager
+
+    manager.create_entry(session, "# Kitchen reno\n\nBench top costs 900. Tap costs 240.")
+    session.commit()
+    now, words = datetime(2026, 12, 19, 9), composer._words  # noqa: SLF001
+    assert ask_slot.said(session, "how much will the dentist appointment cost", now, words, framed=True)[0].startswith("180:")
+    assert ask_slot.said(session, "how much will the dentist appointment cost", now, words) is None
+    assert ask_slot.said(session, "how much will the kitchen reno cost", now, words, framed=True) is None

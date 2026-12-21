@@ -1181,7 +1181,7 @@ def _early(out: _Out, kind: str, asked: str, question: str, views: list, today: 
     stands for, who someone is, a comparison, what a category holds): the
     result, None when the ask fits but nothing answers it, or `_ORDINARY`."""
     names = _NAMES.get()
-    if _no_number(out, question, views) or composer_digest_members.code_missed(out, question, views) or composer_assign.answer(out, asked, views, today) or _looked_up(out, asked, question, views, today) or _asked_which(out, asked, views):
+    if _no_number(out, question, views) or composer_digest_members.code_missed(out, question, views) or composer_assign.answer(out, asked, views, today) or _looked_up(out, asked, question, views, today) or _asked_which(out, asked, views) or composer_digest_members.owner_missed(out, question, views):
         return _result(out, "fact", asked)
     kind, asked = _which_names(kind, asked)
     kind, asked = _as_who(kind, asked, names - CAPITAL_ONLY.get(), views)

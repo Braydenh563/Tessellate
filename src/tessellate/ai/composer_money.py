@@ -404,7 +404,7 @@ _AUX = frozenset("is are was were am be been being do does did have has had ther
 def _subject(rest: str) -> tuple[list[str], str]:
     """The stems of what the money went on, and those words as typed ("the plumber")."""
     said = " ".join(_WINDOW.sub(" ", recognise.without_windows(re.sub(r"\b(?:of )?20\d\d\b", " ", re.sub(r"[^\w\s'-]", " ", rest)))).split())
-    said = re.sub(r"^(?:on|for|to|in)\s+", "", said, flags=re.I)
+    said = re.sub(r"^(?:will\s+|would\s+)?(?:on|for|to|in)\s+|^(?:will|would)\s+", "", said, flags=re.I)
     said = re.sub(r"\bmy\b", "your", said, flags=re.I)
     #: "book spending is actually recorded": the subject stops at the verb.
     words = said.split()

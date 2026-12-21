@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10128, frontend ids 3049, CSS sections 559, backend routes 826, backend modules 15460, test files 4736, tests 31635, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10128, frontend ids 3049, CSS sections 559, backend routes 826, backend modules 15466, test files 4736, tests 31637, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10128)
 
@@ -17896,7 +17896,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15460)
+## Backend modules (15466)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18469,10 +18469,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `said` | src/tessellate/ai/ask_claim.py:201 |
 | `same` | src/tessellate/ai/ask_claim.py:120 |
 
-### src/tessellate/ai/ask_events.py (1)
+### src/tessellate/ai/ask_events.py (4)
 
 | Name | File:line |
 |---|---|
+| `_how_long` | src/tessellate/ai/ask_events.py:46 |
+| `_slot_on` | src/tessellate/ai/ask_events.py:38 |
+| `_span_said` | src/tessellate/ai/ask_events.py:57 |
 | `events` | src/tessellate/ai/ask_events.py:13 |
 
 ### src/tessellate/ai/ask_focus.py (22)
@@ -18502,20 +18505,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `read` | src/tessellate/ai/ask_focus.py:64 |
 | `said` | src/tessellate/ai/ask_focus.py:83 |
 
-### src/tessellate/ai/ask_slot.py (10)
+### src/tessellate/ai/ask_slot.py (11)
 
 | Name | File:line |
 |---|---|
-| `Slot` | src/tessellate/ai/ask_slot.py:42 |
-| `_amount` | src/tessellate/ai/ask_slot.py:83 |
-| `_best` | src/tessellate/ai/ask_slot.py:126 |
-| `_done_to` | src/tessellate/ai/ask_slot.py:75 |
-| `_elsewhere` | src/tessellate/ai/ask_slot.py:50 |
-| `_filled` | src/tessellate/ai/ask_slot.py:112 |
-| `_named` | src/tessellate/ai/ask_slot.py:93 |
-| `_span` | src/tessellate/ai/ask_slot.py:101 |
-| `read` | src/tessellate/ai/ask_slot.py:59 |
-| `said` | src/tessellate/ai/ask_slot.py:146 |
+| `Slot` | src/tessellate/ai/ask_slot.py:43 |
+| `_amount` | src/tessellate/ai/ask_slot.py:86 |
+| `_best` | src/tessellate/ai/ask_slot.py:138 |
+| `_done_to` | src/tessellate/ai/ask_slot.py:78 |
+| `_elsewhere` | src/tessellate/ai/ask_slot.py:53 |
+| `_filled` | src/tessellate/ai/ask_slot.py:115 |
+| `_fills` | src/tessellate/ai/ask_slot.py:131 |
+| `_named` | src/tessellate/ai/ask_slot.py:96 |
+| `_span` | src/tessellate/ai/ask_slot.py:104 |
+| `read` | src/tessellate/ai/ask_slot.py:62 |
+| `said` | src/tessellate/ai/ask_slot.py:156 |
 
 ### src/tessellate/ai/autonomous.py (42)
 
@@ -20197,7 +20201,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_measures` | src/tessellate/ai/composer_digest_measures.py:19 |
 | `_progress` | src/tessellate/ai/composer_digest_measures.py:36 |
 
-### src/tessellate/ai/composer_digest_members.py (51)
+### src/tessellate/ai/composer_digest_members.py (53)
 
 | Name | File:line |
 |---|---|
@@ -20219,6 +20223,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_offer` | src/tessellate/ai/composer_digest_members.py:380 |
 | `_on_topic` | src/tessellate/ai/composer_digest_members.py:345 |
 | `_open_actions` | src/tessellate/ai/composer_digest_members.py:369 |
+| `_owner_line` | src/tessellate/ai/composer_digest_members.py:667 |
 | `_pool` | src/tessellate/ai/composer_digest_members.py:38 |
 | `_said_as_typed` | src/tessellate/ai/composer_digest_members.py:72 |
 | `_scored_members` | src/tessellate/ai/composer_digest_members.py:165 |
@@ -20248,6 +20253,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `named_members` | src/tessellate/ai/composer_digest_members.py:595 |
 | `off_label` | src/tessellate/ai/composer_digest_members.py:543 |
 | `only_one_line` | src/tessellate/ai/composer_digest_members.py:626 |
+| `owner_missed` | src/tessellate/ai/composer_digest_members.py:679 |
 | `said_whole` | src/tessellate/ai/composer_digest_members.py:514 |
 | `untold` | src/tessellate/ai/composer_digest_members.py:487 |
 | `wants_each` | src/tessellate/ai/composer_digest_members.py:536 |
@@ -38645,7 +38651,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31635)
+## Tests (31637)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38794,7 +38800,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ask_history.py | 17 |
 | tests/test_ask_history_targets_545.py | 2 |
 | tests/test_ask_locale.py | 2 |
-| tests/test_ask_misses_980.py | 2 |
+| tests/test_ask_misses_980.py | 4 |
 | tests/test_ask_next_label_547.py | 1 |
 | tests/test_ask_one_empty_state_l15.py | 2 |
 | tests/test_ask_open_differs_l228.py | 1 |

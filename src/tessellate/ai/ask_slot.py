@@ -16,7 +16,7 @@ that name no thing ("where is it", read by `ask_focus`).
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from sqlalchemy.orm import Session
@@ -35,6 +35,7 @@ _WEAK = frozenset({"cost", "pay", "price", "get", "go", "going", "money", "worth
 #: A debt is not a price: "Tom owes me 50 for the concert tickets" does not say what the tickets cost.
 _DEBT = re.compile(r"\bow(?:e|es|ed|ing)\b", re.I)
 _PRICED = re.compile(rf"(?:{ask_focus._COST_BEFORE.pattern}|(?:have|has|had|got)\s+[£$€]?$|:\s*[£$€]?$)", re.I)
+_COSTS = re.compile(r"\b(?:costs?|will cost|is|was|comes? to|came to)\s+[£$€]?\d", re.I)
 _HANDED = re.compile(r"\b(?:to|with|by|from)\s+$", re.I)
 
 
@@ -45,6 +46,8 @@ class Slot:
     ask: str
     about: tuple[str, ...]
     doing: ask_claim.Claim | None = None
+    #: Asked of the subject the last answer framed ("how much will it cost"): its note's one price is its own.
+    framed: bool = False
 
 
 def _elsewhere(ask: str, aux: str, rest: str) -> bool:
@@ -117,10 +120,19 @@ def _filled(words: ask_claim.Words, slot: Slot, now: datetime, title: tuple[str,
     own = {w for w in slot.about if ask_claim.same(w, set(words(sentence)))}
     named = {w for w in slot.about if w not in own and ask_claim.same(w, set(title))}
     span = _span(words, slot, sentence, now)
-    #: An amount under a title alone ("Flights $1,240" in the trip's note) is one line of a sum, not the trip's cost.
-    if not span or not (own or (named and slot.ask != "how much")):
+    #: An amount under a title alone ("Flights $1,240" in the trip's note) is one line of a sum, not the trip's cost,
+    #: unless the last answer framed that note and the sentence is its only priced line ("Check-up costs 180", `_best`).
+    priced = slot.framed and slot.ask == "how much" and _COSTS.search(sentence)
+    if not span or not (own or (named and (slot.ask != "how much" or priced))):
         return None
     return (len(own), len(named), -at), span
+
+
+def _fills(words: ask_claim.Words, slot: Slot, now: datetime, title: tuple[str, ...], sentences: list[str]) -> list[tuple[int, tuple]]:
+    """(index, (rank, span)) of each sentence of a note that fills the slot. Two priced lines under the title
+    alone are a sum's parts, not the cost asked for, so neither is kept."""
+    fills = [(at, f) for at, sentence in enumerate(sentences) if (f := _filled(words, slot, now, title, at, sentence))]
+    return [(at, f) for at, f in fills if f[0][0] or sum(not g[0][0] for _, g in fills) < 2]
 
 
 def _best(session: Session, slot: Slot, now: datetime, words: ask_claim.Words) -> tuple | None:
@@ -131,10 +143,8 @@ def _best(session: Session, slot: Slot, now: datetime, words: ask_claim.Words) -
         noted = {w for s in sentences for w in words(s)} | set(title)
         if not all(ask_claim.same(w, noted) for w in slot.about):
             continue
-        for at, sentence in enumerate(sentences):
-            filled = _filled(words, slot, now, title, at, sentence)
-            if filled is None:
-                continue
+        for at, filled in _fills(words, slot, now, title, sentences):
+            sentence = sentences[at]
             level = best is not None and filled[0][:2] == best[0][:2]
             tied += level and note_id != best[3]
             if best is None or filled[0] > best[0]:
@@ -143,11 +153,12 @@ def _best(session: Session, slot: Slot, now: datetime, words: ask_claim.Words) -
     return None if tied else best
 
 
-def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:
+def said(session: Session, question: str, now: datetime, words: ask_claim.Words, framed: bool = False) -> tuple[str, int, str] | None:
     """(the answer, the note it quotes, what was asked about) when a visible note's sentence fills the slot."""
     slot = read(question, now, words)
     if slot is None:
         return None
+    slot = replace(slot, framed=framed)
     best = _best(session, slot, now, words)
     if best is None:
         return None
