@@ -58,8 +58,7 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     SealedTitle,
     PermanentIds, EventFields,
     WorkspaceMixin,
-    _SEALED_COLUMNS,
-    _SPACE_SEALED,
+    _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED,
     note_private,
     plain_reason,
     stamp,
@@ -327,17 +326,17 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
     if isinstance(obj, tuple(_SPACE_SEALED)):
         # Before `_set_workspace` has stamped a new row: the request's space.
         space = obj.workspace_id or session.info.get("workspace_id") or "default"
-        # L-general-643: a private note's file too, wherever the note lives;
-        # L-general-784: and a picture while any private note embeds it.
         private = space in (_private_space_ids(session) if private_spaces is None else private_spaces)
-        if isinstance(obj, MediaUpload):
-            return private or bool(obj.in_private_note)
-        return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))
+        flag = _OWN_PRIVATE.get(type(obj))  # private in its own right: a picture in a private note (L-general-784), a contact
+        if flag:
+            return private or bool(getattr(obj, flag))
+        return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))  # L-general-643
     if isinstance(obj, (Document, Entry)):
         return bool(obj.is_private)
-    if isinstance(obj, (DocumentRevision, DocumentAiEdit, DocumentAskTurn)):
-        owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
-        return bool(owner is not None and owner.is_private)
+    link = _SEALED_BY_OWNER.get(type(obj))  # a document's revision, a contact's interaction (its space found here if not given)
+    if link is not None:
+        owner = session.get(link[0], getattr(obj, link[1])) if getattr(obj, link[1]) is not None else None
+        return owner is not None and _sealed_owner_private(session, owner, private_spaces, boards)
     return note_private(session, getattr(obj, "board_id", None) or getattr(obj, "entry_id", None), boards)  # a board item, or a note's revision (L-general-779)
 
 
@@ -379,7 +378,7 @@ def _seal_private_writes(session, flush_context, instances):
     """Every write to a row whose owner is private goes in encrypted."""
     with session.no_autoflush:
         rows = [obj for obj in list(session.new) + list(session.dirty) if type(obj) in _SEALED_COLUMNS]
-        private_spaces = _private_space_ids(session) if any(isinstance(obj, tuple(_SPACE_SEALED)) for obj in rows) else set()
+        private_spaces = _private_space_ids(session) if any(isinstance(obj, tuple(_SPACE_SEALED)) for obj in rows) else None
         boards: dict = {}
         for obj in rows:
             if _sealed_owner_private(session, obj, private_spaces, boards):
@@ -1831,6 +1830,7 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     WhiteboardObject,
     WhiteboardSketch,
 )
+from tessellate.core.database_contacts import Contact, ContactInteraction, ContactNote  # noqa: E402, F401  (L-general-747)
 
 # The model names the rest of the code imports from here (the models facade); plain_reason comes from database_base.
 __all__ = ["AuditLog", "BinnedReading", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",

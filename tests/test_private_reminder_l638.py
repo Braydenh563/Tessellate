@@ -88,6 +88,7 @@ DISPOSITION = {
     "entry_opens": "a day, no words",
     "entry_properties": "sealed by set_private",
     "entry_revisions": "sealed by _encrypt_history",
+    "contact_notes": "ids only; a private or binned note is left out of every list (repo/contacts.py)",
     "goal_notes": "ids only",
     "note_group_members": "ids only",
     "note_scores": "numbers only",

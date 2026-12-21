@@ -34,6 +34,7 @@ from tessellate.core.database import (
     EntryDate,
     EntryOpen,
     EntryLink,
+    ContactNote,
     GoalNote,
     EntryProperty,
     NoteGroupMember,
@@ -237,6 +238,8 @@ def _delete_entry_dependents(session: Session, ids: list[int]) -> None:
     session.execute(delete(WhiteboardNode).where(WhiteboardNode.entry_id.in_(ids)))
     # L-chat-279: a goal's link to a note points at the note; the goal keeps its steps.
     session.execute(delete(GoalNote).where(GoalNote.entry_id.in_(ids)))
+    # L-general-747: an interaction's link to a note goes with the note; the interaction stays.
+    session.execute(delete(ContactNote).where(ContactNote.entry_id.in_(ids)))
 
 
 def _detach_board_contents(session: Session, ids: list[int], uploads_dir: Path | None) -> None:

@@ -230,6 +230,13 @@ survive its archiving; the numbering is that file's.
    Measured numbers are on the row; shipping the frames is
    L-ui-modernisation-152 (a full render fails 39 tests). The frames are per
    look, not themed: one capture per look serves both themes.
+8. **The contact book is a Library sub-tab, a contact a sheet (L-general-747,
+   2026-12-21):** a list of people is browsed like Bookmarks, so Contacts sits
+   beside it on the one glass card; a contact opens in `openSheet` with a
+   kebab, as the entity page does, not a pop-up workspace (nothing is drawn).
+   A contact is its person entity's stored form (`entity_id`), so the entity
+   page opens it. Contacts stay out of the search index (a private one's
+   words are sealed like a private note's); the tab's own filter finds them.
    rather than a same-session, same-commit add. Left inline then; the
    later pass is built (briefs-1011, 2026-10-11: countjs 1+1 to 0, HISTORY).
 

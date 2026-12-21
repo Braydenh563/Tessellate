@@ -194,7 +194,7 @@ def _members(session: Session, space_id: str) -> tuple[list[Entry], list[Documen
 
 
 #: What a private space owns outright (`database._SPACE_SEALED`, L697).
-SPACE_OWNED = (Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment)
+SPACE_OWNED = (Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment, database.Contact)
 
 
 def file_of(row: object):  # noqa: ANN201  # Path | None
@@ -245,7 +245,13 @@ def _owned_rows(session: Session, space_id: str) -> list:
     from tessellate.entry.bin import including_binned
 
     with including_binned(session), impersonate_workspace(session, ""):
-        return [row for model in SPACE_OWNED for row in session.scalars(select(model).where(model.workspace_id == space_id))]
+        rows = [row for model in SPACE_OWNED for row in session.scalars(select(model).where(model.workspace_id == space_id))]
+    # A contact's log has no space of its own: it goes with its contact (L-general-747).
+    contact_ids = [row.id for row in rows if isinstance(row, database.Contact)]
+    if contact_ids:
+        log = database.ContactInteraction
+        rows += list(session.scalars(select(log).where(log.contact_id.in_(contact_ids))))
+    return rows
 
 
 #: At most this many of a private space's notes go to one chat turn.
@@ -313,7 +319,13 @@ def _not_privately_noted(session: Session, rows: list) -> list:
     not by the space), which stay sealed with their note (L-general-643)."""
     from tessellate.core.database import impersonate_workspace
 
+    private_contacts = {row.id for row in rows if isinstance(row, database.Contact) and row.is_private}
+
     def own(row) -> bool:  # noqa: ANN001
+        if isinstance(row, database.Contact):  # private in its own right (L-general-747): stays sealed
+            return row.id in private_contacts
+        if isinstance(row, database.ContactInteraction):
+            return row.contact_id in private_contacts
         if isinstance(row, MediaUpload):
             return bool(row.in_private_note)  # a picture a private note still embeds (L-general-784)
         if not isinstance(row, Attachment) or row.entry_id is None:

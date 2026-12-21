@@ -1209,6 +1209,8 @@ LIST_ROWS = {
     ".meeting-action": ".meeting-actions-list",
     #: Library, Recordings (WORLD_CLASS_PLAN 28.5 row 6).
     ".recording-row": ".recordings-list",
+    #: Library, Contacts (L-general-747): the Recordings rows' shape.
+    ".contacts-row-open": ".contacts-list",
     #: A code file's snippets, in the code panel (INBOX 788).
     ".doc-snippet-row": ".doc-snippet-list",
     #: A diagram's blocks, in the block pane (1546 P2; the tree is the one list, groups nest inside it).
@@ -9436,9 +9438,9 @@ def test_every_library_tab_stands_on_one_card_glass_panel():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     views = re.findall(r'<div id="(library-view-[a-z]+)" class="library-view-section[^"]*">', html)
     assert {"library-view-documents", "library-view-docs", "library-view-media", "library-view-links",
-            "library-view-recordings", "library-view-contents", "library-view-skills"} <= set(views)
+            "library-view-recordings", "library-view-contents", "library-view-skills", "library-view-contacts"} <= set(views)
     for view in ("library-view-documents", "library-view-docs", "library-view-media", "library-view-links",
-                 "library-view-recordings", "library-view-contents"):
+                 "library-view-recordings", "library-view-contents", "library-view-contacts"):
         body = html[html.index(f'id="{view}"'):]
         assert re.match(r'[^>]*>\s*<section class="card[^"]*glass', body, re.S), view
     all_view = html[html.index('id="library-view-documents"'):html.index('id="library-view-docs"')]
@@ -9460,3 +9462,29 @@ def test_a_find_panel_is_the_compact_recipe() -> None:
             assert "createPanel: (view) => docFindPanel(" in text
             continue
         assert "CM.search.search({ top: true })" not in text, f"{path.name}: use docCmSearch(CM)"
+
+
+def test_a_contact_is_the_entity_pages_sheet_from_the_recipes_l747():
+    """L-general-747: the contact book is built from the recipe index, never from scratch. The Library tab is a
+    dock (title and help, one search, one filled New contact routed by the empty-action listener) over a list
+    that the lock purges; a contact is `openSheet` with the entity page's sections and a `kebabMenu`; a log
+    line's acts are `rowActions`; the forms are the properties sheet's rows; a link to a note opens the note;
+    no inline style and no blur of its own."""
+    html = index_html_text()
+    view = html[html.index('id="library-view-contacts"') : html.index('id="library-view-recordings"')]
+    assert 'data-dock-name="library-contacts"' in view and 'data-help-for="contacts-help"' in view
+    assert 'class="search-field dock-search"' in view and 'id="contacts-search"' in view
+    assert view.count('class="small"') == 1 and 'data-empty-action="new-contact"' in view
+    assert 'id="contacts-list"' in view and "data-holds-notebook" in view
+    js = frontend_text("contacts.js")
+    for needed in ("openSheet({", "kebabMenu(contactMenuItems(page)", "rowActions([", "entity-section", "prop-row",
+                   "pickEntryDialog(", "flashEntry(note.id)", "empty-state", 'dataset.emptyAction = "new-contact"',
+                   'setAttribute("data-holds-notebook"', "ensureVaultOpen()"):
+        assert needed in js, needed
+    assert ".style." not in js and "innerHTML" not in js
+    assert 'action === "new-contact"' in frontend_text("navigation.js")
+    entity = frontend_text("entity-page.js")
+    assert "openContact(page.contact)" in entity and "openContactEditor({ name: page.name, entity_id: page.id })" in entity
+    css = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")
+    block = css[css.index(".contacts-list {") :]
+    assert "backdrop-filter" not in block and not re.search(r"\d+px", block.replace("1px solid", ""))

@@ -25,14 +25,16 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def _existing_columns(table: str) -> set:
-    """`_add_missing_columns()` runs ahead of Alembic on every startup, so the column is usually there."""
+    """`_add_missing_columns()` runs ahead of Alembic on every startup, so the column is usually there;
+    an empty set when the table is not there at all (a partial database, tests/test_event_columns_migration.py)."""
     bind = op.get_bind()
     return {row[1] for row in bind.exec_driver_sql(f'PRAGMA table_info("{table}")')}
 
 
 def upgrade() -> None:
     """Upgrade schema."""
-    if "filing_offer" not in _existing_columns("entries"):
+    columns = _existing_columns("entries")
+    if columns and "filing_offer" not in columns:
         op.get_bind().exec_driver_sql("ALTER TABLE entries ADD COLUMN filing_offer TEXT NOT NULL DEFAULT ''")
 
 

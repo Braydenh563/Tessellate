@@ -1780,6 +1780,8 @@ document.addEventListener("click", async (event) => {
     //: (tests/test_new_document_opens_new.py).
     await ensureModule("boards");
     $("wb-boards-new")?.click();
+  } else if (action === "new-contact") {
+    openContactEditor();
   } else if (action === "add-link") {
     $("bookmark-form")?.classList.remove("hidden");
     $("bookmark-url-input")?.focus();

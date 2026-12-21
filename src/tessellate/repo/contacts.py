@@ -1,0 +1,577 @@
+"""Contacts (L-general-747): the contact book's rows, its interaction log and the notes an interaction links.
+See `repo/__init__.py` for the rules every repository keeps.
+
+**The stored form of a person entity.** A contact points at the person entity the notes name (`entity_id`), made
+when no entity has the name yet, so extraction finding the name in a later note lands on the same entity and the
+entity page opens the contact. A private contact, or one in a private space, never writes its name into the
+entity table (nothing seals that table): it links an entity only when the notes already named one.
+
+**Private notes rules.** A private or binned note lends nothing: it is left out of an interaction's linked notes and
+of "Named in" (the same rule as `goal_notes` and the entity page), and a private contact's words are sealed with the
+vault key, readable only while it is open. Contacts are not in the search index: a phone number or an address is
+found by the Contacts tab's own filter, so no copy of it lives outside its sealed row (the general plan's
+decision on contacts).
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+
+from sqlalchemy import delete as sa_delete
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from tessellate.core.database import (
+    Contact,
+    ContactInteraction,
+    ContactNote,
+    Entity,
+    EntityMention,
+    Entry,
+    Reminder,
+    seal_row,
+    unseal_row,
+)
+from tessellate.core import database
+from tessellate.repo import Conflict, Invalid, NotFound
+
+#: The kinds of contact detail, each with the link it opens (the frontend's `CONTACT_DETAIL_KINDS`).
+DETAIL_KINDS = ("phone", "email", "address", "link")
+MAX_DETAILS = 30
+MAX_FIELDS = 40
+MAX_NOTES_PER_INTERACTION = 20
+#: Rows on a contact's page: the newest interactions and events, and the notes naming them.
+PAGE_INTERACTIONS = 200
+PAGE_EVENTS = 20
+PAGE_NAMED_IN = 30
+#: Reminders read when looking for the events a contact is named in.
+EVENT_SCAN = 2000
+NOT_FOUND = "That contact could not be found."
+LOCKED = "Unlock the app first: the encryption key isn't loaded."
+
+
+def _now() -> datetime:
+    """Read through the module so a pinned clock reaches a lazily loaded route."""
+    return database.utcnow()
+
+
+def _json_list(stored: str | None) -> list:
+    try:
+        value = json.loads(stored or "[]")
+    except (TypeError, ValueError):
+        return []
+    return value if isinstance(value, list) else []
+
+
+def _line(value: object, limit: int) -> str:
+    return " ".join(str(value or "").split())[:limit]
+
+
+def clean_details(raw: object) -> list[dict]:
+    """`{kind, label, value}` rows: a known kind, a value, at most `MAX_DETAILS`."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise Invalid("Contact details must be a list.")
+    rows = []
+    for item in raw[: MAX_DETAILS + 1]:
+        if not isinstance(item, dict):
+            raise Invalid("Each contact detail needs a kind and a value.")
+        kind = str(item.get("kind") or "").strip().lower()
+        if kind not in DETAIL_KINDS:
+            raise Invalid("A contact detail is a phone, an email, an address or a link.")
+        value = str(item.get("value") or "").strip()[:500] if kind == "address" else _line(item.get("value"), 500)
+        if value:
+            rows.append({"kind": kind, "label": _line(item.get("label"), 60), "value": value})
+    if len(rows) > MAX_DETAILS:
+        raise Invalid(f"A contact keeps at most {MAX_DETAILS} details.")
+    return rows
+
+
+def clean_fields(raw: object) -> list[dict]:
+    """`{label, value}` rows a person names themselves (a birthday, a company, how you met)."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise Invalid("Fields must be a list.")
+    rows = []
+    for item in raw[: MAX_FIELDS + 1]:
+        if not isinstance(item, dict):
+            raise Invalid("Each field needs a label and a value.")
+        label, value = _line(item.get("label"), 80), str(item.get("value") or "").strip()[:2000]
+        if label or value:
+            if not label:
+                raise Invalid("A field needs a label.")
+            rows.append({"label": label, "value": value})
+    if len(rows) > MAX_FIELDS:
+        raise Invalid(f"A contact keeps at most {MAX_FIELDS} fields.")
+    return rows
+
+
+def _clean_name(name: object) -> str:
+    cleaned = _line(name, 200)
+    if not cleaned:
+        raise Invalid("A contact needs a name.")
+    return cleaned
+
+
+def _space_private(session: Session, workspace_id: str | None) -> bool:
+    from tessellate.entry import private_space
+
+    return private_space.is_private_space(session, workspace_id or session.info.get("workspace_id") or "default")
+
+
+def _vault_open() -> bool:
+    from tessellate.core import vault
+
+    return vault.key() is not None
+
+
+# ---- the entity a contact is the record of ------------------------------------------------------------------
+
+
+def _survivor(session: Session, entity: Entity | None) -> Entity | None:
+    for _ in range(10):
+        if entity is None or entity.merged_into is None:
+            return entity
+        entity = session.get(Entity, entity.merged_into)
+    return entity
+
+
+def _person_named(session: Session, name: str) -> Entity | None:
+    """The entity the notes already call `name` (its name or one of its other names, any case)."""
+    folded = name.casefold()
+    for entity in session.scalars(select(Entity).where(func.lower(Entity.name) == name.lower(), Entity.merged_into.is_(None))):
+        return entity
+    for entity in session.scalars(select(Entity).where(Entity.aliases.is_not(None), Entity.merged_into.is_(None))):
+        if any(str(alias).casefold() == folded for alias in entity.aliases or []):
+            return entity
+    return None
+
+
+def _link_entity(session: Session, contact: Contact, entity_id: int | None) -> None:
+    """Point the contact at its person: the entity asked for, else the one the notes call it, else a new
+    person entity, unless the contact is private (a private name is never copied out of its sealed row)."""
+    if entity_id is not None:
+        entity = _survivor(session, session.get(Entity, entity_id))
+        if entity is None:
+            raise NotFound("That name could not be found.")
+        held = for_entity_ids(session, [entity.id])
+        if held and held.get(entity.id) not in (None, contact.id):
+            raise Conflict("That name already has a contact.")
+        contact.entity_id = entity.id
+        if entity.kind is None:
+            entity.kind = "person"
+        return
+    entity = _person_named(session, contact.name)
+    if entity is not None and entity.id not in for_entity_ids(session, [entity.id]):
+        contact.entity_id = entity.id
+        return
+    if entity is None and not contact.is_private and not _space_private(session, contact.workspace_id):
+        made = Entity(name=contact.name, kind="person", model="local")
+        session.add(made)
+        session.flush()
+        contact.entity_id = made.id
+
+
+def _merged_into(session: Session, entity_ids: list[int]) -> dict[int, int]:
+    """Every entity merged (in one or more hops) into one of `entity_ids`, mapped to it."""
+    found = {i: i for i in entity_ids}
+    frontier = list(entity_ids)
+    for _ in range(10):
+        if not frontier:
+            break
+        rows = session.execute(select(Entity.id, Entity.merged_into).where(Entity.merged_into.in_(frontier))).all()
+        frontier = []
+        for gone, into in rows:
+            if gone not in found:
+                found[gone] = found[into]
+                frontier.append(gone)
+    return found
+
+
+def for_entity_ids(session: Session, entity_ids: list[int]) -> dict[int, int]:
+    """`{entity id: contact id}` for each entity a contact records, through merges (a contact made for
+    "Sam" still opens from "Sam Lee" after the two were merged)."""
+    if not entity_ids:
+        return {}
+    chain = _merged_into(session, entity_ids)
+    rows = session.execute(select(Contact.entity_id, Contact.id).where(Contact.entity_id.in_(list(chain)))).all()
+    return {chain[entity_id]: contact_id for entity_id, contact_id in rows}
+
+
+# ---- reads -----------------------------------------------------------------------------------------------------
+
+
+def find(session: Session, contact_id: int) -> Contact | None:
+    return session.get(Contact, contact_id)
+
+
+def get(session: Session, contact_id: int) -> Contact:
+    contact = find(session, contact_id)
+    if contact is None:
+        raise NotFound(NOT_FOUND)
+    return contact
+
+
+def _sealed_unreadable(contact: Contact) -> bool:
+    """A private contact while the key is not loaded: its name reads as the placeholder."""
+    return bool(contact.is_private) and not _vault_open()
+
+
+def row(contact: Contact, counts: dict | None = None) -> dict:
+    """A contact as a list shows it: name, its first lines, the first detail, the log's size and last day."""
+    count, last = (counts or {}).get(contact.id, (0, None))
+    details = _json_list(contact.details)
+    return {
+        "id": contact.id,
+        "name": contact.name,
+        "entity_id": contact.entity_id,
+        "description": _line(contact.description, 160),
+        "first_detail": details[0] if details else None,
+        "interactions": count,
+        "last_at": last.isoformat() if last else None,
+        "is_private": bool(contact.is_private),
+        "locked": _sealed_unreadable(contact),
+        "updated_at": contact.updated_at.isoformat() if contact.updated_at else None,
+    }
+
+
+def _log_counts(session: Session, ids: list[int]) -> dict[int, tuple[int, datetime | None]]:
+    if not ids:
+        return {}
+    rows = session.execute(
+        select(ContactInteraction.contact_id, func.count(ContactInteraction.id), func.max(ContactInteraction.at))
+        .where(ContactInteraction.contact_id.in_(ids))
+        .group_by(ContactInteraction.contact_id)
+    ).all()
+    return {contact_id: (count, last) for contact_id, count, last in rows}
+
+
+def listing(session: Session, query: str = "") -> list[dict]:
+    """Every contact in the space, by name; `query` keeps those whose name, description, details or fields
+    hold it (read after decryption, so a private contact is found while the app is unlocked)."""
+    contacts = list(session.scalars(select(Contact)))
+    counts = _log_counts(session, [c.id for c in contacts])
+    needle = query.strip().casefold()
+    rows = []
+    for contact in contacts:
+        if needle:
+            hay = " ".join((contact.name or "", contact.description or "", contact.details or "", contact.fields or "")).casefold()
+            if needle not in hay:
+                continue
+        rows.append(row(contact, counts))
+    rows.sort(key=lambda r: (r["name"] or "").casefold())
+    return rows
+
+
+def _visible_notes(session: Session, ids: set[int]) -> dict[int, Entry]:
+    """The notes of `ids` a list may name: not private, not in the bin (the private notes rule)."""
+    if not ids:
+        return {}
+    rows = session.scalars(select(Entry).where(Entry.id.in_(ids), Entry.is_private.is_(False), Entry.is_deleted.is_(False)))
+    return {entry.id: entry for entry in rows}
+
+
+def _title(entry: Entry) -> str:
+    from tessellate.ai.study import note_title  # the one name reader, outside the composer boundary
+
+    return note_title(entry.content or "", size=80)
+
+
+def _interactions(session: Session, contact: Contact) -> list[dict]:
+    log = list(
+        session.scalars(
+            select(ContactInteraction)
+            .where(ContactInteraction.contact_id == contact.id)
+            .order_by(ContactInteraction.at.desc(), ContactInteraction.id.desc())
+            .limit(PAGE_INTERACTIONS)
+        )
+    )
+    links: dict[int, list[int]] = {}
+    if log:
+        for interaction_id, entry_id in session.execute(
+            select(ContactNote.interaction_id, ContactNote.entry_id)
+            .where(ContactNote.interaction_id.in_([i.id for i in log]))
+            .order_by(ContactNote.id)
+        ):
+            links.setdefault(interaction_id, []).append(entry_id)
+    notes = _visible_notes(session, {e for ids in links.values() for e in ids})
+    return [
+        {
+            "id": item.id,
+            "at": item.at.isoformat(),
+            "text": item.text,
+            "notes": [{"id": n, "title": _title(notes[n])} for n in links.get(item.id, []) if n in notes],
+        }
+        for item in log
+    ]
+
+
+def _named_in(session: Session, contact: Contact) -> list[dict]:
+    """The notes that name its person, newest first (the entity's mentions, visible notes only)."""
+    if contact.entity_id is None:
+        return []
+    chain = list(_merged_into(session, [contact.entity_id]))
+    ids = set(session.scalars(select(EntityMention.entry_id).where(EntityMention.entity_id.in_(chain))))
+    notes = sorted(_visible_notes(session, ids).values(), key=lambda e: e.created_at, reverse=True)
+    return [{"id": n.id, "title": _title(n), "at": n.created_at.isoformat() if n.created_at else None} for n in notes[:PAGE_NAMED_IN]]
+
+
+def _names(session: Session, contact: Contact) -> set[str]:
+    """The contact's name and its person's name and aliases, folded: what an event's people are matched on."""
+    names = {contact.name.casefold()}
+    entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
+    if entity is not None:
+        names |= {entity.name.casefold(), *(str(a).casefold() for a in entity.aliases or [])}
+    return names
+
+
+def _event(r: Reminder) -> dict:
+    return {
+        "id": r.id,
+        "text": r.text,
+        "kind": r.kind,
+        "due_at": r.due_at.isoformat(),
+        "end_at": r.end_at.isoformat() if r.end_at else None,
+        "location": r.location or "",
+        "done": bool(r.done),
+    }
+
+
+def _events(session: Session, contact: Contact) -> list[dict]:
+    """Reminders and events whose people include the contact's name (TIMELINE_PLAN, L-timeline-23), newest
+    first; one on a private note is left out, as the rest of the page leaves the note out."""
+    if _sealed_unreadable(contact):
+        return []
+    names = _names(session, contact)
+    rows = session.scalars(select(Reminder).where(Reminder.people != "[]").order_by(Reminder.due_at.desc()).limit(EVENT_SCAN))
+    hits = [r for r in rows if {str(p).casefold().strip() for p in _json_list(r.people)} & names]
+    notes = {r.entry_id for r in hits if r.entry_id is not None}
+    shown = set(_visible_notes(session, notes)) if notes else set()
+    return [_event(r) for r in hits if r.entry_id is None or r.entry_id in shown][:PAGE_EVENTS]
+
+
+def page(session: Session, contact: Contact) -> dict:
+    """A contact's whole record: its details and fields, its log with each line's notes, the notes that name its
+    person and the events it is in."""
+    out = row(contact, _log_counts(session, [contact.id]))
+    locked = out["locked"]
+    out.update(
+        {
+            "description": "" if locked else contact.description or "",
+            "details": [] if locked else _json_list(contact.details),
+            "fields": [] if locked else _json_list(contact.fields),
+            "log": [] if locked else _interactions(session, contact),
+            "named_in": _named_in(session, contact),
+            "events": _events(session, contact),
+            "entity_name": None,
+            "created_at": contact.created_at.isoformat() if contact.created_at else None,
+        }
+    )
+    if contact.entity_id is not None:
+        entity = session.get(Entity, contact.entity_id)
+        out["entity_name"] = entity.name if entity is not None else None
+    return out
+
+
+# ---- writes ----------------------------------------------------------------------------------------------------
+
+
+def _refuse_locked(contact: Contact) -> None:
+    if (contact.is_private or _space_private_cached(contact)) and not _vault_open():
+        raise Conflict(LOCKED)
+
+
+def _space_private_cached(contact: Contact) -> bool:
+    from sqlalchemy.orm import object_session
+
+    session = object_session(contact)
+    return bool(session) and _space_private(session, contact.workspace_id)
+
+
+def create(
+    session: Session,
+    *,
+    name: str,
+    description: str = "",
+    details: list | None = None,
+    fields: list | None = None,
+    entity_id: int | None = None,
+    is_private: bool = False,
+) -> Contact:
+    contact = Contact(
+        name=_clean_name(name),
+        description=str(description or "").strip()[:20_000],
+        details=json.dumps(clean_details(details)),
+        fields=json.dumps(clean_fields(fields)),
+        is_private=bool(is_private),
+    )
+    if (contact.is_private or _space_private(session, None)) and not _vault_open():
+        raise Conflict(LOCKED)
+    session.add(contact)
+    session.flush()
+    _link_entity(session, contact, entity_id)
+    session.flush()
+    _log(session, "created", contact)
+    return contact
+
+
+def update(session: Session, contact: Contact, changes: dict) -> Contact:
+    """Change the fields sent (name, description, details, fields, entity_id); others stay."""
+    _refuse_locked(contact)
+    if "name" in changes:
+        contact.name = _clean_name(changes["name"])
+    if "description" in changes:
+        contact.description = str(changes["description"] or "").strip()[:20_000]
+    if "details" in changes:
+        contact.details = json.dumps(clean_details(changes["details"]))
+    if "fields" in changes:
+        contact.fields = json.dumps(clean_fields(changes["fields"]))
+    if "entity_id" in changes:
+        if changes["entity_id"] is None:
+            contact.entity_id = None
+        else:
+            _link_entity(session, contact, int(changes["entity_id"]))
+    contact.updated_at = _now()
+    session.flush()
+    _log(session, "edited", contact)
+    return contact
+
+
+def set_private(session: Session, contact: Contact, private: bool) -> Contact:
+    """Seal its words (and its log's) with the vault key, or write them back plain. Needs the key either way;
+    a contact in a private space stays sealed with the space."""
+    if not _vault_open():
+        raise Conflict(LOCKED)
+    if not private and _space_private(session, contact.workspace_id):
+        from tessellate.entry import private_space
+
+        raise Conflict(private_space.MOVE_OUT_TO_SHARE)
+    if bool(contact.is_private) == bool(private):
+        return contact
+    contact.is_private = bool(private)
+    log = list(session.scalars(select(ContactInteraction).where(ContactInteraction.contact_id == contact.id)))
+    for item in (contact, *log):
+        if private:
+            seal_row(item, every_column=True)
+        else:
+            unseal_row(item)
+    contact.updated_at = _now()
+    session.flush()
+    _log(session, "edited", contact, "private" if private else "ordinary")
+    return contact
+
+
+def delete(session: Session, contact: Contact) -> None:
+    ids = list(session.scalars(select(ContactInteraction.id).where(ContactInteraction.contact_id == contact.id)))
+    if ids:
+        session.execute(sa_delete(ContactNote).where(ContactNote.interaction_id.in_(ids)))
+        session.execute(sa_delete(ContactInteraction).where(ContactInteraction.id.in_(ids)))
+    _log(session, "deleted", contact)
+    session.delete(contact)
+    session.flush()
+
+
+def _clean_note_ids(session: Session, raw: object) -> list[int]:
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or not all(isinstance(i, int) for i in raw):
+        raise Invalid("Linked notes are a list of note ids.")
+    ids = list(dict.fromkeys(raw))[: MAX_NOTES_PER_INTERACTION + 1]
+    if len(ids) > MAX_NOTES_PER_INTERACTION:
+        raise Invalid(f"An interaction links at most {MAX_NOTES_PER_INTERACTION} notes.")
+    found = set(session.scalars(select(Entry.id).where(Entry.id.in_(ids), Entry.is_deleted.is_(False)))) if ids else set()
+    if set(ids) - found:
+        raise NotFound("That note could not be found.")
+    return ids
+
+
+def _interaction(session: Session, contact: Contact, interaction_id: int) -> ContactInteraction:
+    item = session.get(ContactInteraction, interaction_id)
+    if item is None or item.contact_id != contact.id:
+        raise NotFound("That interaction could not be found.")
+    return item
+
+
+def _set_notes(session: Session, item: ContactInteraction, note_ids: list[int]) -> None:
+    session.execute(sa_delete(ContactNote).where(ContactNote.interaction_id == item.id))
+    for entry_id in note_ids:
+        session.add(ContactNote(interaction_id=item.id, entry_id=entry_id))
+
+
+def _text(raw: object) -> str:
+    text = str(raw or "").strip()[:10_000]
+    if not text:
+        raise Invalid("Say what happened.")
+    return text
+
+
+def add_interaction(session: Session, contact: Contact, *, at: datetime | None, text: str, note_ids: list | None = None) -> ContactInteraction:
+    _refuse_locked(contact)
+    ids = _clean_note_ids(session, note_ids)
+    item = ContactInteraction(contact_id=contact.id, at=at or _now(), text=_text(text))
+    session.add(item)
+    session.flush()
+    _set_notes(session, item, ids)
+    contact.updated_at = _now()
+    session.flush()
+    return item
+
+
+def update_interaction(session: Session, contact: Contact, interaction_id: int, changes: dict) -> ContactInteraction:
+    _refuse_locked(contact)
+    item = _interaction(session, contact, interaction_id)
+    if "text" in changes:
+        item.text = _text(changes["text"])
+    if changes.get("at") is not None:
+        item.at = changes["at"]
+    if "note_ids" in changes:
+        _set_notes(session, item, _clean_note_ids(session, changes["note_ids"]))
+    contact.updated_at = _now()
+    session.flush()
+    return item
+
+
+def remove_interaction(session: Session, contact: Contact, interaction_id: int) -> None:
+    item = _interaction(session, contact, interaction_id)
+    session.execute(sa_delete(ContactNote).where(ContactNote.interaction_id == item.id))
+    session.delete(item)
+    contact.updated_at = _now()
+    session.flush()
+
+
+def link_note(session: Session, contact: Contact, interaction_id: int, entry_id: int) -> bool:
+    """Add one note to an interaction; False when it was there already."""
+    _refuse_locked(contact)
+    item = _interaction(session, contact, interaction_id)
+    _clean_note_ids(session, [entry_id])
+    have = list(session.scalars(select(ContactNote.entry_id).where(ContactNote.interaction_id == item.id)))
+    if entry_id in have:
+        return False
+    if len(have) >= MAX_NOTES_PER_INTERACTION:
+        raise Invalid(f"An interaction links at most {MAX_NOTES_PER_INTERACTION} notes.")
+    session.add(ContactNote(interaction_id=item.id, entry_id=entry_id))
+    session.flush()
+    return True
+
+
+def unlink_note(session: Session, contact: Contact, interaction_id: int, entry_id: int) -> bool:
+    item = _interaction(session, contact, interaction_id)
+    gone = session.execute(
+        sa_delete(ContactNote).where(ContactNote.interaction_id == item.id, ContactNote.entry_id == entry_id)
+    ).rowcount
+    session.flush()
+    return bool(gone)
+
+
+def _log(session: Session, action: str, contact: Contact, detail: str | None = None) -> None:
+    """The activity log names the contact by id only: its name may be sealed, and the log is not."""
+    from tessellate.entry.manager import log_action
+
+    log_action(session, action, "contact", contact.id, detail)
+
+
+def count(session: Session) -> int:
+    return session.scalar(select(func.count(Contact.id))) or 0
