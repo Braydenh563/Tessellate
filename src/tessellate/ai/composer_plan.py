@@ -274,6 +274,7 @@ def _reminder_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], lis
     coming: list[Event] = []
     overdue: list[Event] = []
     seen: set[tuple[str, datetime]] = set()
+    by_id = {n.get("id"): n for n in ctx.notes}
     for r in ctx.reminders:
         due = r.get("due_at")
         if not isinstance(due, datetime) or r.get("done"):
@@ -284,7 +285,10 @@ def _reminder_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], lis
             continue
         seen.add(key)
         at = clock_words.clock_time(due)
-        ev = Event(due.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), "", at, str(r.get("priority") or ""))
+        #: The reminder's own note is its link and its citation (owner 2026-12-21: "no card or link to the reminder").
+        src = by_id.get(r.get("entry_id"))
+        title = study.title_of(str(src.get("content") or "")) if src else ""
+        ev = Event(due.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), title, at, str(r.get("priority") or ""), shown=composer_frame.name_of(src) if src else "")
         if due.date() < ctx.now.date():
             overdue.append(ev)
         elif start <= due.date() <= end:
@@ -551,7 +555,8 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False, due_only: 
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
-    return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])])
+    cites = [{"note_id": e.note_id, "sentence": e.text} for e in found if e.note_id is not None and e.kind in ("note", "reminder")]
+    return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=cites)
 
 
 def _item_chips(found: list[Event], today: date) -> list[str]:
@@ -559,10 +564,12 @@ def _item_chips(found: list[Event], today: date) -> list[str]:
     first note listed, and set a reminder for the first dated note line. Each
     is a sentence the app acts on; a reminder item already is one."""
     shown = found[:MAX_ITEMS]
-    named = next((e for e in shown if e.kind == "note" and e.note_id is not None and _chip_title(e.title)), None)
+    named = next((e for e in shown if e.kind in ("note", "reminder") and e.note_id is not None and _chip_title(e.title)), None)
     if named is None:
         return []
     title = _chip_title(named.title)
+    if named.kind == "reminder":  #: a reminder is already one: only its note is offered
+        return [f"Open the {title} note"]
     when = "today" if named.day == today else "tomorrow" if named.day == today + timedelta(days=1) else f"on {realise.say_day(named.day, weekday=False)}"
     return [f"Open the {title} note", f"Remind me about {title} {when}"]
 
