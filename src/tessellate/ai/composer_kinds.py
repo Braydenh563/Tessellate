@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_items
+from tessellate.ai import activity, composer_items, composer_records
 
 log = logging.getLogger(__name__)
 
@@ -132,6 +132,9 @@ def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, st
     if not (inside or asked) or len(text) > 160 or activity._window(text, today) or _HELD.search(text):
         return None
     if titled:
+        return None
+    #: "list my documents by number of words, highest to lowest" is a sort of the kind, the records reader's (L-chat-1604).
+    if asked and not inside and composer_records._SORT.search(text) and _kind_said(asked.group("rest")):
         return None
     if inside:
         said = _kind_said(inside.group("kind"))

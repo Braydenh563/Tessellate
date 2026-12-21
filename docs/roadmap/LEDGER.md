@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 113 | 0 | 2 | 57 | 113 |
+| chat | 0 | 111 | 0 | 2 | 57 | 111 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 286 | 5 | 10 | 236 | 291 |
+| all | 0 | 284 | 5 | 10 | 236 | 289 |
 
 ## Dispatch
 
@@ -149,7 +149,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
 - [ ] **L-chat-1603** `chat` open, M: Pick-up walk: plain-bullet notes say no open items, no offer with a model running, and the chips are unmeasured in the browser. From L-chat-700, worker chatB3 2026-12-20. Evidence: api/chat_service_walk.py open_items reads '- [ ]' lines only; composed answers and greetings carry the offer, a model-on Chat turn has no tip; chips tested over the stream, not in the browser
-- [ ] **L-chat-1604** `chat` open, S: Two more document sort phrasings answer from nothing. From L-chat-708, worker chatB3 2026-12-20. Evidence: 'list my documents by number of words, highest to lowest' says no document matches (kinds find route); 'my documents from most words to fewest' says nothing found
 - [ ] **L-chat-1605** `chat` open, S: Find anything kind counts cap at the first page of results. From L-chat-724, worker chatB3 2026-12-20. Evidence: finder chip counts come from the first ranked page (about 31 hits), so a kind's count caps near 30
 - [ ] **L-chat-1606** `chat` open, S: Measure the template picker row after the glyph moved inside the name. From L-chat-720, worker chatB3 2026-12-20. Evidence: note-templates.js noteTemplateRow: the glyph moved inside the name after the boot CSS cap; not measured in the browser, nor the picker at 360 px
 - [ ] **L-chat-1440** `chat` open, S: First run: the first-steps card offers a model connection and ticks the name live. From L-chat-956 build, chatD 2026-12-20. Evidence: 55c69ca1 took Download a starter model and Connect a model off the welcome (frontend/js/onboarding.js); Bring notes in, the sample notebook and the tour are on the first-steps menu (frontend/js/first-run.js:192-198), a model is not; after the name is saved on the welcome the card ticks '1. Your name' only after a reload
@@ -183,7 +182,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1386** `chat` open, S: [low] Chat act 'add example notes' (adds the sample notebook) so the empty-chat starter can offer it. From greet worker, L-chat-792. Evidence: EMPTY_STARTERS offers 'Write my first note', 'What can you do?', 'How do I get started?'; the ledger's 'Add example notes' chip is not offered because chat answers 'You have no notes yet' to it: chat has no act that adds the sample notebook (routes_entries example-notes offer exists).
 - [ ] **L-chat-1646** `chat` owner-call, S: Default speaking voice: L-chat-862 names Atlas, L-chat-769 and 790 say otherwise; owner call. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_capability speaker change 607a7487 on agent/ci-1220
 - [ ] **L-chat-1647** `chat` open, S: A bulk export act: export my notes tagged X as a zip, with or without a model (decision 75). From act parity recheck of export_notes, 2026-12-20 (L-general-1765). Evidence: export_notes zips many notes (by tag, category, or all); the only export act, note_export, saves one note, so no act says it in words (test_act_parity_l288)
-- [ ] **L-chat-1648** `chat` open, S: Four leftover composer failures, found while checking hello and slot routing. From agent chatci-1220, 2026-12-20. Evidence: fail at b833bff4 alone: tests/test_composer_cfix_1031.py::test_c42_chat_and_ask_offer_the_same_next_asks (3 cases), tests/test_composer_class_1031.py::test_notes_listed_oldest_first_start_at_the_oldest[sort my notes by date]
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
