@@ -46,6 +46,7 @@ SCRIPT = "\n".join(
     [
         _const(GRAPH, "GRAPH_FIT_MARGIN"),
         _const(GRAPH, "GRAPH_FIT_MAX_ZOOM"),
+        _const(GRAPH, "GRAPH_FIT_FLOOR"),
         _const(GRAPH, "GRAPH_FIT_OVER_SHARE"),
         _function(GRAPH, "graphMinimapFinite"),
         _function(GRAPH, "graphFitFrame"),
@@ -119,6 +120,7 @@ FRAME = "\n".join(
     [
         _const(GRAPH, "GRAPH_FIT_MARGIN"),
         _const(GRAPH, "GRAPH_FIT_MAX_ZOOM"),
+        _const(GRAPH, "GRAPH_FIT_FLOOR"),
         _const(GRAPH, "GRAPH_FIT_OVER_SHARE"),
         _function(GRAPH, "graphFitFrame"),
         """
