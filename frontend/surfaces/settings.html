@@ -120,7 +120,7 @@
                 <select id="chat-model-select" aria-label="Model used for chat" title="Model used for chat"></select>
                 <button id="chat-model-apply" class="ghost small">Use this model</button>
                 <!-- Rule 5: the model leaves memory now, not at its idle timeout. -->
-                <button id="chat-model-stop" class="ghost small" type="button" title="Stop any answer and unload the model from memory"><i class="ph ph-stop-circle ph-lead" aria-hidden="true"></i> Stop the model</button>
+                <button id="chat-model-stop" class="ghost small" type="button" title="Stop and unload the model" aria-description="Stop any answer and unload the model from memory"><i class="ph ph-stop-circle ph-lead" aria-hidden="true"></i> Stop the model</button>
               </div>
               <p id="chat-model-note" class="status"></p>
               <div class="row align-center" id="ask-answerer-row">
@@ -168,7 +168,7 @@
                 <input type="number" id="model-context-window" min="0" step="1024"
                   placeholder="Auto" inputmode="numeric"
                   aria-describedby="model-context-note"
-                  title="Tokens this model is run at. Leave empty for the model file's own value.">
+                  title="Context window in tokens" aria-description="Tokens this model is run at. Leave empty for the model file's own value.">
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="model-context-help" aria-controls="model-context-help" aria-expanded="false"
                   title="About the context window" aria-label="About the context window">
@@ -340,7 +340,7 @@
               <div id="feature-models-list" class="feature-models"></div>
               <div class="row">
                 <button id="feature-models-reset" class="ghost small" type="button"
-                  title="Hand every feature back to the model it inherits"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Reset every feature</button>
+                  title="Reset every feature's model" aria-description="Hand every feature back to the model it inherits"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Reset every feature</button>
               </div>
               <p id="feature-models-reset-note" class="muted"></p>
               <div class="help-body hidden" id="feature-models-help" role="dialog" aria-label="About a model per feature">
@@ -479,7 +479,7 @@
                 <p id="suggested-hardware" class="muted">Models Ollama can download for you.</p>
                 <button type="button" id="suggested-hardware-edit" class="ghost small hidden"
                   aria-expanded="false" aria-controls="suggested-hardware-form"
-                  title="Correct the memory and graphics card this page detected">Edit</button>
+                  title="Correct the detected hardware" aria-description="Correct the memory and graphics card this page detected">Edit</button>
               </div>
               <form id="suggested-hardware-form" class="row hidden" autocomplete="off">
                 <label>Memory (GB)
@@ -1071,7 +1071,7 @@
             <div class="row dashboard-persona-row">
               <span class="persona-mark dashboard-persona-mark" id="dashboard-persona-mark" aria-hidden="true"></span>
               <select id="dashboard-persona-select" class="small-select" aria-label="Dashboard greeting persona"></select>
-              <button id="dashboard-greeting-regenerate" class="ghost small" type="button" title="Picks another line. With no model running the composer writes it in this persona's voice from your day; a model would write it fresh.">
+              <button id="dashboard-greeting-regenerate" class="ghost small" type="button" title="Pick another greeting line" aria-description="Picks another line. With no model running the composer writes it in this persona's voice from your day; a model would write it fresh.">
                 <i class="ph ph-arrows-clockwise ph-lead" aria-hidden="true"></i> Regenerate greeting
               </button>
               <span id="dashboard-greeting-status" class="status"></span>
@@ -1324,7 +1324,7 @@
               <!-- INBOX 430: a body from the name and the line, or another take. -->
               <button id="template-draft" class="ghost small edged" type="button" data-needs-model="Drafting a template needs the local AI"
                 data-model-offer="Writing the template by hand and saving it works without one."
-                title="Atlas writes the template from its name and line; press again for another version"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft with Atlas</button>
+                title="Draft the template with Atlas" aria-description="Atlas writes the template from its name and line; press again for another version"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Draft with Atlas</button>
               <button id="template-cancel" class="ghost small hidden">Cancel edit</button>
               <span id="template-status" class="status"></span>
             </div>
@@ -1421,7 +1421,7 @@
                 </button></div>
               <div class="dock-actions">
                 <button type="button" id="learned-check" class="ghost small"
-                  title="Re-read what it learned against your notes as they are now"><i class="ph ph-seal-check ph-lead" aria-hidden="true"></i> Check what it learned</button>
+                  title="Check what it learned again" aria-description="Re-read what it learned against your notes as they are now"><i class="ph ph-seal-check ph-lead" aria-hidden="true"></i> Check what it learned</button>
               </div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="learned-tabs" aria-label="Learned sections">
@@ -1430,7 +1430,7 @@
               <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>All of it at once</button>
             </nav>
             <p class="muted">Everything Atlas worked out on its own, yours to correct, delete or switch off.</p>
-            <label class="check-row" title="Each night, after Atlas has read your notes, it re-reads what it learned against them. Off: only the button runs it.">
+            <label class="check-row" title="Check what it learned each night" aria-description="Each night, after Atlas has read your notes, it re-reads what it learned against them. Off: only the button runs it.">
               <input type="checkbox" id="pref-learned-audit">
               <span>Check what it learned on its own schedule</span>
             </label>
@@ -2047,7 +2047,7 @@
               <summary><h3 class="inline-h3">Typography &amp; layout</h3></summary>
 
               <div class="setting-row">
-                <div class="setting-label"><span>Text size <span class="chip setting-scope" title="Kept on this device only: another browser, computer or phone has its own"><span class="ph-text">On this device</span></span></span></div>
+                <div class="setting-label"><span>Text size <span class="chip setting-scope" title="Kept on this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><span class="ph-text">On this device</span></span></span></div>
                 <div class="seg" id="fontsize-seg" role="group" aria-label="Text size">
                   <button data-fontsize="small">Small</button>
                   <button data-fontsize="normal">Normal</button>
@@ -2075,7 +2075,7 @@
                        in frontend/vendor/atkinson with its licence, so it is
                        there offline; drawn for low vision, each letter told
                        apart from its neighbours (l, I and 1; O and 0). -->
-                  <option value="readable" data-menu-class="select-face-readable" title="Atkinson Hyperlegible: each letter told apart from the ones it is mistaken for">Readable</option>
+                  <option value="readable" data-menu-class="select-face-readable" title="Atkinson Hyperlegible" aria-description="Atkinson Hyperlegible: each letter told apart from the ones it is mistaken for">Readable</option>
                 </select>
               </div>
 
@@ -2108,11 +2108,11 @@
 
               <div class="setting-row">
                 <div class="setting-label">
-                  <span>Density <span class="chip setting-scope" title="Kept on this device only: another browser, computer or phone has its own"><span class="ph-text">On this device</span></span></span>
+                  <span>Density <span class="chip setting-scope" title="Kept on this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><span class="ph-text">On this device</span></span></span>
                   <small class="muted">How much breathing room between elements.</small>
                 </div>
                 <select id="density-seg" class="small-select setting-control" aria-label="Density">
-                  <option value="auto" title="Compact on a window 700px tall or less, the look's own spacing on a taller one">Auto</option>
+                  <option value="auto" title="Compact when the window is short" aria-description="Compact on a window 700px tall or less, the look's own spacing on a taller one">Auto</option>
                   <option value="comfortable">Comfortable</option>
                   <option value="compact">Compact</option>
                   <option value="spacious">Spacious</option>
@@ -2165,7 +2165,7 @@
                    approach works for this codebase. -->
               <div class="setting-row">
                 <div class="setting-label">
-                  <span>Zoom <span class="chip setting-scope" title="Kept on this device only: another browser, computer or phone has its own"><span class="ph-text">On this device</span></span></span>
+                  <span>Zoom <span class="chip setting-scope" title="Kept on this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><span class="ph-text">On this device</span></span></span>
                   <small class="muted">Scales the whole interface, like a browser zoom that stays set. Combines with Text size above.</small>
                 </div>
                 <div class="row setting-control">
@@ -2488,7 +2488,7 @@
                     <option value="atlas">Atlas</option>
                     <option value="custom">Your own character</option>
                   </select>
-                  <button type="button" id="avatar-buddy-recall" class="ghost small" title="Bring it back to a free spot and forget the places you gave it">Call back</button>
+                  <button type="button" id="avatar-buddy-recall" class="ghost small" title="Bring it back to a free spot" aria-description="Bring it back to a free spot and forget the places you gave it">Call back</button>
                 </div>
                 <!-- Shown when the companion is you or your own character and
                    you have not made that face yet (`nameMarkBuddyMakeHint`):
@@ -2500,7 +2500,7 @@
                    the size its corner handle gave it (`nameMarkBuddySizeSelect`). -->
               <div class="setting-row" id="avatar-buddy-size-row">
                 <div class="setting-label">
-                  <span>Companion size <span class="chip setting-scope" title="Kept on this device only: another browser, computer or phone has its own"><span class="ph-text">On this device</span></span></span>
+                  <span>Companion size <span class="chip setting-scope" title="Kept on this device only" aria-description="Kept on this device only: another browser, computer or phone has its own"><span class="ph-text">On this device</span></span></span>
                   <small class="muted">Or drag the handle at its corner; double-click it for Medium again.</small>
                 </div>
                 <select id="avatar-buddy-size" class="small-select setting-control" aria-label="Companion size">
@@ -3669,7 +3669,7 @@
               <input id="pref-searxng" type="text" maxlength="200"
                 placeholder="http://localhost:8888">
               <button id="searxng-detect" class="ghost small"
-                title="Look for a SearXNG on the usual local ports"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i> Auto-detect</button>
+                title="Look for a local SearXNG" aria-description="Look for a SearXNG on the usual local ports"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i> Auto-detect</button>
             </div>
             <p id="searxng-status" class="status" role="status"></p>
             <p class="muted"><strong>SearXNG is the recommended way to search.</strong> It gives better results, and the query never leaves your own network.</p>
@@ -3726,7 +3726,7 @@
                 <button id="searxng-start" class="small"><i class="ph ph-play ph-lead" aria-hidden="true"></i> Start SearXNG</button>
                 <button id="searxng-stop" class="ghost small"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
                 <button id="searxng-reinstall" class="ghost small"
-                  title="Delete the SearXNG install and set it up again from scratch"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reinstall</button>
+                  title="Reinstall SearXNG from scratch" aria-description="Delete the SearXNG install and set it up again from scratch"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reinstall</button>
               </div>
               <p id="searxng-host-status" class="status" role="status"></p>
               <!-- Reported as web search "disabling itself". It was not the
@@ -4413,7 +4413,7 @@
               </div>
               <div class="row wrap">
                 <button id="sync-reset" class="ghost small" type="button"
-                  title="For a notebook folder copied to a second computer">Make a new sync id</button>
+                  title="For a copied notebook folder" aria-description="For a notebook folder copied to a second computer">Make a new sync id</button>
               </div>
               <h4 class="setting-subhead">Sync through a folder</h4>
               <p class="muted">For computers that are not on the same network: an encrypted file in a folder you choose.</p>
@@ -4511,10 +4511,10 @@
                 <input id="import-md-files" aria-label="Choose markdown files to import" title="Choose markdown files to import" type="file" accept=".md,.markdown,.txt" multiple class="hidden">
                 <button id="import-md" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> Import files</button>
                 <input id="import-md-folder" aria-label="Choose a vault folder to import"
-                  title="Choose a whole folder, every .md inside it, with its folders kept"
+                  title="Choose a whole vault folder" aria-description="Choose a whole folder, every .md inside it, with its folders kept"
                   type="file" webkitdirectory directory multiple class="hidden">
                 <button id="import-md-folder-btn" class="small ghost" type="button"
-                  title="A whole folder, every .md inside it, with its folders kept"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> Import a folder</button>
+                  title="Import a whole vault folder" aria-description="A whole folder, every .md inside it, with its folders kept"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> Import a folder</button>
               </div>
               <p id="import-md-status" class="status" role="status"></p>
               <p class="muted">
@@ -5459,7 +5459,7 @@
               <!-- INBOX 1695 (d): every ordinary note sealed at once, behind a confirm. -->
               <div class="row">
                 <button id="account-make-all-private" class="ghost small" type="button"
-                  title="Lock every ordinary note. Private notes are out of Ask, chat, filing and meaning search.">
+                  title="Make every ordinary note private" aria-description="Lock every ordinary note. Private notes are out of Ask, chat, filing and meaning search.">
                   <i class="ph ph-lock-key ph-lead" aria-hidden="true"></i> Make all notes private</button>
                 <span id="account-make-all-status" class="status" role="status"></span>
               </div>
@@ -5674,7 +5674,7 @@
                   <button data-view="list" type="button" class="active icon-only"
                     title="One record a row" aria-label="Show the log as a list"><i class="ph ph-rows" aria-hidden="true"></i></button>
                   <button data-view="terminal" type="button" class="icon-only"
-                    title="The way it would print to a console window" aria-label="Show the log as terminal output"><i class="ph ph-terminal-window" aria-hidden="true"></i></button>
+                    title="Console-style log" aria-description="The way it would print to a console window" aria-label="Show the log as terminal output"><i class="ph ph-terminal-window" aria-hidden="true"></i></button>
                 </div>
               </div>
               <div class="dock-actions">
@@ -5722,11 +5722,11 @@
                       </select>
                     </div>
                     <label class="dock-menu-check checkbox-label"
-                      title="The server's line for every request the app makes. Off, the log is the app's own events.">
+                      title="Show the server's request lines" aria-description="The server's line for every request the app makes. Off, the log is the app's own events.">
                       <input type="checkbox" id="log-requests"> <i class="ph ph-arrows-left-right ph-lead" aria-hidden="true"></i> Show request lines
                     </label>
                     <label class="dock-menu-check checkbox-label" id="log-follow-label"
-                      title="Keep the newest records in view. Scroll up to pause.">
+                      title="Follow the newest records" aria-description="Keep the newest records in view. Scroll up to pause.">
                       <input type="checkbox" id="log-follow" checked> <i class="ph ph-arrow-line-down ph-lead" aria-hidden="true"></i> Follow new records
                     </label>
                     <!-- Email it lives in the menu, not the bar: as a fourth control
@@ -5741,7 +5741,7 @@
                     <button id="logs-diag-save" class="doc-dock-menu-item" type="button"
                       title="The same report as a text file"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i> Save diagnostics as file</button>
                     <label class="dock-menu-check checkbox-label"
-                      title="Times the animation loops by script so the report can name a costly one. Off, the report has no animation figures.">
+                      title="Time animation loops for the report" aria-description="Times the animation loops by script so the report can name a costly one. Off, the report has no animation figures.">
                       <input type="checkbox" id="logs-sampler" checked> <i class="ph ph-gauge ph-lead" aria-hidden="true"></i> Time animation loops
                     </label>
                     <button id="logs-copy" class="doc-dock-menu-item" type="button"></button>
@@ -5804,7 +5804,7 @@
               <div class="row wrap tour-replay-row">
                 <button id="tour-start-btn" class="small" type="button">Start the tour</button>
                 <button id="show-guide-btn" class="ghost small quiet" type="button"><i class="ph ph-play ph-lead" aria-hidden="true"></i> Replay the welcome</button>
-                <button id="show-get-started-btn" class="ghost small quiet" type="button" title="Bring back the dashboard's First steps button and checklist"><i class="ph ph-list-checks ph-lead" aria-hidden="true"></i> Show first steps</button>
+                <button id="show-get-started-btn" class="ghost small quiet" type="button" title="Bring back First steps" aria-description="Bring back the dashboard's First steps button and checklist"><i class="ph ph-list-checks ph-lead" aria-hidden="true"></i> Show first steps</button>
               </div>
               <!-- One row per part of the app, its name over what it covers
                    (INBOX 804: it was a wall of fourteen bordered buttons). -->
@@ -5930,7 +5930,7 @@
               <div class="row hidden" id="about-restart-row">
                 <button id="about-restart" class="ghost small" type="button">Restart Tessellate</button>
                 <button id="about-force-reload" data-shortcut="forceReload" class="ghost small" type="button"
-                  title="Reload the app and clear its cached files">Reload the app</button>
+                  title="Reload and clear cached files" aria-description="Reload the app and clear its cached files">Reload the app</button>
                 <span class="muted">Some changes, an installed extra, a switched model backend, only take effect after a restart.</span>
               </div>
               <!-- Install as an app (WORLD_CLASS_PLAN 25d). Shown by

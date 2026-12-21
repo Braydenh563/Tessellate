@@ -53,7 +53,7 @@
                  a view of the page, like Bold is a view of a word. Disabled,
                  with the reason in its title, when the reading has no boxes. -->
             <button type="button" id="ocr-regions" class="ghost ocr-regions-toggle" data-fold="3"
-              aria-pressed="true" title="Draw a box around each block the reader found"><i class="ph ph-bounding-box ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Regions</span></button>
+              aria-pressed="true" title="Show reader regions" aria-description="Draw a box around each block the reader found"><i class="ph ph-bounding-box ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Regions</span></button>
             <!-- **Zoom, one control.** Fit and 100% were a two-word segment
                  and the zoom pair stood beside it with a readout between: four
                  things for one question. Now one strip, the graph zoom's
@@ -66,7 +66,7 @@
               <button type="button" id="ocr-zoom-out" class="ghost small icon-only"
                 title="Zoom out (-)" aria-label="Zoom out" aria-keyshortcuts="-"><i class="ph ph-minus" aria-hidden="true"></i></button>
               <button type="button" id="ocr-zoom-level" class="ghost small ocr-zoom-level"
-                title="Show the page at 100%, its own size on paper" aria-label="Zoom level: Fit. Press for 100%">Fit</button>
+                title="Show at 100%" aria-description="Show the page at 100%, its own size on paper" aria-label="Zoom level: Fit. Press for 100%">Fit</button>
               <button type="button" id="ocr-zoom-in" class="ghost small icon-only"
                 title="Zoom in (+)" aria-label="Zoom in" aria-keyshortcuts="+"><i class="ph ph-plus" aria-hidden="true"></i></button>
               <button type="button" id="ocr-zoom-fit" class="ghost small icon-only" aria-pressed="true" data-glyph-on="ph-arrows-in" data-glyph-off="ph-arrows-out"
@@ -117,7 +117,7 @@
                   <p id="ocr-rapidocr-missing" class="ocr-rapidocr-missing hidden">
                     <span class="muted">RapidOCR, not installed.</span>
                     <button type="button" id="ocr-rapidocr-install" class="ghost small"
-                      title="Open Settings, Packages at RapidOCR's row"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Install</button>
+                      title="Open RapidOCR in Packages" aria-description="Open Settings, Packages at RapidOCR's row"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Install</button>
                   </p>
                 </div>
                 <!-- **The engine, said once** (INBOX 443 (3)): whether
@@ -207,7 +207,7 @@
             <button type="button" id="ocr-region-read" class="ghost small"
               title="Transcribe the text inside the rectangle"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> Read text</button>
             <button type="button" id="ocr-region-describe" class="ghost small"
-              title="Describe the figure, chart or diagram inside the rectangle"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Describe</button>
+              title="Describe the boxed figure" aria-description="Describe the figure, chart or diagram inside the rectangle"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Describe</button>
             <button type="button" id="ocr-region-cancel" class="ghost small icon-only"
               title="Clear the rectangle (Escape)" aria-label="Clear the rectangle"><i class="ph ph-x" aria-hidden="true"></i></button>
           </div>
@@ -280,7 +280,7 @@
                  actions, not a red sentence in the middle of the read controls.
                  Reported: "the button is also ugly and not good where it is." -->
             <button id="ocr-delete-reading" class="ghost small icon-only danger hidden ocr-in-menu" type="button"
-              title="Delete this reading (you can read it again any time)" aria-label="Delete this reading"><i class="ph ph-trash" aria-hidden="true"></i></button>
+              title="Delete this reading" aria-description="Delete this reading (you can read it again any time)" aria-label="Delete this reading"><i class="ph ph-trash" aria-hidden="true"></i></button>
             <!-- A stored reading with a degenerate loop in it ("Test, Test,
                  Test, ...") stays looped forever otherwise: nothing re-reads
                  a reading that is already on the row (INBOX 423f). Runs the
@@ -301,7 +301,7 @@
                  route, whose prompt asks about figures rather than "what does
                  this image show". -->
             <button id="ocr-describe" class="ghost small hidden ocr-in-menu" type="button"
-              title="Describe this image with the vision model (writes its caption)"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span id="ocr-describe-label" class="toolbar-word">Describe</span></button>
+              title="Describe this image" aria-description="Describe this image with the vision model (writes its caption)"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span id="ocr-describe-label" class="toolbar-word">Describe</span></button>
             <!-- Named, not just drawn. The control existed and the owner
                  still asked for it (2026-09-21, "there should be a way to copy
                  all extracted text in the ocr workspace and files subtab"): an
@@ -321,7 +321,7 @@
                  speech bubble alone read as "comment"; it asks the chat about
                  this page, and the page goes as a chip, not as text in the box. -->
             <button id="ocr-to-chat" class="ghost small" type="button"
-              title="Ask the chat about this page: its text goes with your next message as a chip" aria-label="Ask about this page in chat"><i class="ph ph-chat-circle-text ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Ask</span></button>
+              title="Ask the chat about this page" aria-description="Ask the chat about this page: its text goes with your next message as a chip" aria-label="Ask about this page in chat"><i class="ph ph-chat-circle-text ph-lead" aria-hidden="true"></i> <span class="toolbar-word">Ask</span></button>
             <!-- **One row** (INBOX 717): measured at 1440 the foot wrapped, Ask
                  and Save as note on a second line under Describe this page,
                  Copy all and the ⋯, in a 415px pane. Describe, Clean up and

@@ -44,7 +44,7 @@ def test_the_head_carries_a_quiet_mark_with_a_title():
     html = INDEX_HTML.read_text(encoding="utf-8")
     mark = re.search(r'<span id="chat-private-mark"[^>]*>.*?</span>', html, re.S).group(0)
     assert "hidden" in mark and "ph-ghost" in mark and "Private" in mark
-    assert 'title="Private chat: nothing here is saved or remembered"' in mark
+    assert 'aria-description="Private chat: nothing here is saved or remembered"' in mark
     assert 'class="chat-usage chat-private-mark"' in mark  # the head's own pill, not a new shape
 
 

@@ -325,7 +325,7 @@ function timelineTableRow(row) {
   time.dateTime = row.whenIso;
   //: The year only when it is not this one; the hover below keeps the whole date either way.
   time.textContent = row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : (row.when.getFullYear() === new Date().getFullYear() ? TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE).format(row.when);
-  time.title = TIMELINE_ROW_FULL_DATE.hover(row);
+  TIMELINE_ROW_FULL_DATE.name(time, row);
   when.appendChild(time);
   tr.appendChild(when);
 
