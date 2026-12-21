@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Companion: clicking the desktop figure shows the top remark from your notes (the same `/insights/remarks` the in-app click asks) above Quick note, with its Set a reminder action; left out when the switch is off, locked, empty or slow; tests/test_desk_remark_l1103.py (L-general-1103).
 - Companion: both figures rest their timers while the page is hidden and draw less while you type (the blink, the micro-moves, the glance and the outfit change in the app; the rest and spell loops on the desktop, 536 to 97 draws in 120 s of typing); tests/test_figures_pause_l1103.py (L-general-1103).
 - Companion: after a note is saved and filed the in-app figure says "Filed under “X”." with a Move button that opens the category list; quiet when the figure is off, asleep, in a menu, or the Say something from your notes switch is off (L-general-1103, tests/test_companion_filed_say_l1103.py).
 - Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).
