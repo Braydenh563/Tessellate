@@ -75,27 +75,27 @@
 
   function renderRelatedElsewhere(target, items) {
     if (!target || !items || !items.length) return;
-    const row = document.createElement("div");
-    row.className = "answer-related";
+    const row = Object.assign(document.createElement("div"), { className: "answer-related" });
     row.appendChild(mutedSpan("answer-grounding-label", "Elsewhere in your notebook:"));
     const icons = { document: "ph:file-text", chat: "ph:chat-circle", reminder: "ph:bell", note: "ph:note" };
-    for (const item of items) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "chip chip-interactive answer-related-chip";
-      setNoteLabel(button, icons[item.kind] || "ph:link", item.label || item.kind, 120);
-      button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
-      button.addEventListener("click", () => {
-        if (item.kind === "document") (switchTab("documents"), openDocument(item.id));
-        else if (item.kind === "chat") (switchTab("chat"), openConversation?.(item.id));
-        else if (item.kind === "reminder") switchTab("reminders");
-        else if (item.kind === "note") flashEntry(item.id);
-      });
-      //: Why it is here, beside it (L-chat-494): a link reason, shared tag, person or day.
-      const pair = document.createElement("span");
-      pair.className = "answer-related-item";
-      pair.append(button, ...(item.reason ? [mutedSpan("answer-related-why", item.reason)] : []));
-      row.appendChild(pair);
+    const groups = new Map(); //: L-chat-1656: notes sharing a reason sit under it, said once.
+    for (const item of items) groups.set(item.reason || "", [...(groups.get(item.reason || "") || []), item]);
+    for (const [reason, group] of groups) {
+      const block = Object.assign(document.createElement("div"), { className: "answer-related-group" });
+      block.setAttribute("role", "group");
+      if (reason) block.appendChild(mutedSpan("answer-related-why", reason));
+      const chips = Object.assign(document.createElement("div"), { className: "answer-related-chips" });
+      for (const item of group) {
+        const button = Object.assign(document.createElement("button"), { type: "button", className: "chip chip-interactive answer-related-chip" });
+        setNoteLabel(button, icons[item.kind] || "ph:link", item.label || item.kind, 120);
+        button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
+        button.addEventListener("click", () => {
+          const go = { document: () => (switchTab("documents"), openDocument(item.id)), chat: () => (switchTab("chat"), openConversation?.(item.id)), reminder: () => switchTab("reminders"), note: () => flashEntry(item.id) };
+          go[item.kind]?.();
+        });
+        chips.appendChild(button);
+      }
+      row.appendChild(block).appendChild(chips);
     }
     target.appendChild(row);
   }

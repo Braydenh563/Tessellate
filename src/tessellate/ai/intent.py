@@ -88,6 +88,8 @@ _ABOUT_APP_PATTERNS = (
     r"recovery key|notifications?|phone|another computer|data)\b",
     r"where (?:is|are|do i find|can i find) (?:the |my )?.{0,40}\b(?:button|setting|settings|menu|tab|panel|option|toggle|switch)\b",
     r"what(?:'s| is) (?:tessellate|memorymap|memory map|this app|atlas)",
+    #: "do I need a model" asks the Models help, not the notes that hold the word (L-chat-1653).
+    r"do i (?:need|have to (?:have|use|install)) (?:a |an |the )?(?:model|ai|llm|ai model|local model)(?: to (?:use|run|ask|chat)(?: this| the app| tessellate)?)?",
     r"(?:can|could) you help(?: me)?(?: with)?",
     r"what (?:kinds?|sorts?|types?) of (?:stuff|things|questions|tasks|jobs) (?:can|could|do|will) you (?:help(?: me)? with|do|answer|handle)",
     r"help",

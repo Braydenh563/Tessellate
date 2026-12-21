@@ -426,3 +426,13 @@ def test_a16_every_stated_count_recounts_from_its_derived_from_query(client):
     #: A wrong value is caught: the eval recount is not a copy of the stated number.
     wrong = stat_answer.Measure("tag-count", 99, "tag:gym")
     assert notebook_recount.recount(session, wrong) == 2
+
+
+def test_most_common_topics_is_the_subjects_reader_716(client):
+    """L-chat-716: the bare phrasings answered 'I did not catch what it was after'."""
+    with _session() as session:
+        _note(session, "a", ["work"])
+        session.commit()
+        for phrasing in ("most common topics", "what are my most common topics", "my top topics", "what are the most frequent subjects"):
+            got = notebook_stats.answer(phrasing, session)
+            assert got is not None and got.kind == "subjects", phrasing

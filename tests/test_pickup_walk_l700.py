@@ -181,3 +181,19 @@ def test_a_plain_bullet_list_is_walked_item_by_item(client, session, monkeypatch
     session.expire_all()
     assert "- [x] Post the parcel" in session.get(type(note), note.id).content
     assert "Buy stamps" in _said(done)
+
+
+def test_a_hello_with_a_model_up_carries_the_pick_up_offer_too(request, session, monkeypatch):
+    """L-chat-1671: a bare hello costs no model round, so it never reached `greeting_events`; the offer belongs to it as it
+    does with no model."""
+    request.getfixturevalue("fake_ollama")
+    request.getfixturevalue("fake_embeddings")
+    client = request.getfixturevalue("ai_client")
+    pin_clock(monkeypatch, SUITE_NOW)
+    note = manager.create_entry(session, DENTIST)
+    session.commit()
+    events = _stream(client, "hello", open_note_id=note.id, screen=SCREEN)
+    tip = "".join(e["text"] for e in events if e["type"] == "tip")
+    assert "“Dentist”" in tip, [e["type"] for e in events]
+    assert all(chip in _asks(events) for chip in CHIPS), _asks(events)
+    assert _frame(events).get("pickup") == {"note_id": note.id}

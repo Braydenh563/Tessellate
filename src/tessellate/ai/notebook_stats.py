@@ -221,6 +221,7 @@ def looks_like_a_question_about_the_notebook(message: str) -> bool:
         or re.search(r"\b(?:compare|versus|vs\.?)\b.*\b(?:this|last|previous)\s+(?:week|month|year)\b", text)
         or re.search(r"^what (?:are|were) (?:my |the )?(?:main |biggest |top |common |recurring )?(?:themes|topics|subjects|areas)\b", text)
         or stats_is_subject(text)
+        or re.search(r"\bmost (?:common |frequent |popular )?(?:topics|subjects|themes)\b|\b(?:top|commonest) (?:topics|subjects|themes)\b", text)
         #: The ask the composer itself offers ("which was my busiest month") names no note (L-chat-337).
         or re.search(r"\b(?:busiest|most active)\s+(?:month|week|year)\b|\bwhich\s+(?:month|week|year)\b.*\b(?:most|busiest)\b", text)
         or re.search(r"\b(?:how many|number of|count of|total) links\b", text)
@@ -1511,6 +1512,8 @@ _LATER_RULES = (
     #: "what are the main themes in my notes" asks the same, not for the word "themes" (L-chat-485).
     #: Only when the notes are named: a bare "what are my main themes" is the notebook's overview (z17).
     (lambda t: _asks(t, r"\b(?:main|common|recurring|biggest|key) (?:themes|topics|subjects)\b", r"\bnotes\b"), _top_subjects),
+    #: "most common topics" with no notes named is the same question (L-chat-716); "main themes" alone stays the overview (z17).
+    (lambda t: _asks(t, r"\b(?:most|top|commonest) (?:common |frequent |popular )?(?:topics|subjects|themes)\b|\bmost (?:common|frequent|popular) (?:topics|subjects|themes)\b"), _top_subjects),
     (lambda t: _asks(t, r"\bwords?\b|word count|wordcount", r"\bhow many|\btotal|\bwritten|\bcount") and not _names_a_thing(t), _word_count),
     (lambda t: _asks(t, r"longest|biggest|largest", r"\bnotes?\b"), _longest_notes),
     (lambda t: _asks(t, r"shortest|smallest", r"\bnotes?\b"), _shortest_notes),

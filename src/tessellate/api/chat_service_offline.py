@@ -377,8 +377,9 @@ def _bare_small_talk_events(req: _StreamRequest, prepared: dict) -> list[dict] |
     #: A tapped hello ("heyy") or a persona's aside is the same line the no-model chat says (decision 75).
     recent, seed = _reply_seed(req)
     if (own := chat_extra._hello_or_aside(req.body.question or "", _composer_voice(), recent, seed, req.history or [], _persona(req))) is not None:
-        return own
-    return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared)]
+        return [*own, *_hello_pick_up(req, prepared)]
+    #: The pick-up offer too (L-chat-1671): a hello with a note open offers it with a model up as it does without one.
+    return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared), *_hello_pick_up(req, prepared)]
 
 
 def _small_talk_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list | None:
@@ -413,6 +414,11 @@ def _small_talk_events(req: _StreamRequest, prepared: dict, ollama_running: bool
         #: so rather than "the AI model isn't running".
         return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared), *chat_service_walk.greeting_events(req)]
     return None
+
+
+def _hello_pick_up(req: _StreamRequest, prepared: dict) -> list[dict]:
+    """The pick-up offer on a hello or a good morning only, never on thanks or goodbye."""
+    return chat_service_walk.greeting_events(req) if composer_smalltalk.social_kind(req.question or "", prepared["intent"]) in ("greeting", "morning") else []
 
 
 def _persona_asks(req: _StreamRequest, prepared: dict) -> list[dict]:
