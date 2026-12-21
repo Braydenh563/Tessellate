@@ -1,4 +1,4 @@
-"""Owner bugs 2026-12-21: the new-contact add buttons and switch gap, the folder name field's room and single ring."""
+"""Source text: the layout was measured in the running app (sweep numbers in CHANGELOG); a browser is not run here. Owner bugs 2026-12-21: add buttons under their sections, the switch gap, the folder field room and one ring."""
 
 from pathlib import Path
 
