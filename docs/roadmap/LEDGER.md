@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 9 | 0 | 0 | 7 | 9 |
-| chat | 0 | 69 | 0 | 2 | 53 | 69 |
+| chat | 0 | 68 | 0 | 2 | 53 | 68 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 181 | 5 | 11 | 229 | 186 |
+| all | 0 | 180 | 5 | 11 | 229 | 185 |
 
 ## Dispatch
 
@@ -86,7 +86,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-761** `chat` open, S: [low] With a model up and nothing for it to say, the reply contradicts its own table. From deep audit composer 2026-12-19, C-33, low ux. Evidence: "what's due this week?" model on -> "I could not find anything in your notes about that." followed by the reminders table (search_mode `outside_range`); model off gives the full week. The sentence is the fixture's, the missing notes in its prompt are the app's. Verified: run (fake). Fix (the class): Same as C-32: the week answer goes in as facts.
 - [ ] **L-chat-763** `chat` open, S: [low] "add a task" becomes a reminder and asks a time. From deep audit composer 2026-12-19, C-35, low missing. Evidence: "add a task: buy golf tees" -> "What time should I remind you to buy golf tees?" (`o3.jsonl`). Verified: run. Fix (the class): A task with no time is a checklist item or an undated reminder; ask where, not when.
 - [ ] **L-chat-764** `chat` open, S: [low] "bin the note about chess" after "unpin it" searches "Golf note about chess". From deep audit composer 2026-12-19, C-36, low bug. Evidence: "I looked for a note about “Golf note about chess” and found none." Verified: run. Fix (the class): A named target replaces the carried subject (same rule as C-08).
-- [ ] **L-chat-773** `chat` open, M: [med] The Chat welcome ignores the persona, the notebook and the time. Two fixed variants exist; a persona gets the generic one with broken grammar. Starter chips are the same three for an empty and a 46-note notebook. From deep audit ai 2026-12-19, A9, med ux. Evidence: `frontend/js/chat.js:284,328`. Shown: "Chat with your Bob / Ask anything; the answers come from your saved notes." ("Chat with your Pirate", "Chat with your Analyst"); Atlas: "Explore your notebook with Atlas / Ask me anything, and I'll show you the notes behind the answer." Chips at 46 notes: "What have I saved recently? / Summarise my notes. / What are my most common topics?" under the label "Try in Ask:" while on the Chat tab. Verified: run. Fix (the class): One welcome builder shared by Chat, Ask and the dashboard: persona's line, one fact from the notebook (due today, newest note), starters drawn from the person's own tags. Compare ChatGPT's and Notion AI's empty states, which offer starters from the workspace.
 - [ ] **L-chat-805** `chat` blocked-hardware, M: [low] The native desktop figure is busy when nothing is happening: simulated on the engine's own fake clock for 20 idle minutes it asks to wake 7.3 times a second, spends 28% of the time in an act and 11% warping, moves 321 px a minute and never sleeps. Reduced motion: still, 2 wakes a second. From deep audit ai 2026-12-19, A41, low perf. Evidence: `audit/ai/engine_sim.py` over `src/tessellate/core/overlay/engine.py` (`Engine.update`, pointer parked at 100,100): shares sit 0.50, act 0.28, warp 0.11, stand 0.09, walk 0.02; 1.4 state changes a minute. Simulation only: no window, no real timer. Verified: code (simulation). Fix (the class): A calm setting as the default after the first minutes (acts per 10 minutes, not per minute), and sleep after N idle minutes with a 1 Hz wake; measure real CPU on Windows. Comp worker 2020-12-20: not built. The engine's rest timings (`IDLE_SIT` 10 min, `IDLE_SLEEP` 20 min) are the owner's taken call and its comment says small acts keep going while the person is away, so a calmer default is an owner decision; the real CPU cost needs a Windows desktop with a real timer (the fake-clock simulation cannot show it).
 - [ ] **L-chat-822** `chat` open, L: Blind A and B model comparison with votes, reveal, per-column settings and grouped sample prompts. From BACKLOG audit 2026-12-19, BL-5-5, area chat-ai, impact 2. Evidence: Bench exists (ai/bench.py, frontend/js/model-bench.js:140) but no side by side vote UI (grep Vote A in frontend/js empty)
 - [ ] **L-chat-828** `chat` open, L: Spaced-repetition review queue over notes. From BACKLOG audit 2026-12-19, BL-17-4, area notes, impact 2. Evidence: Quiz and flashcards in chat exist (README, ai/composer_study.py) but no due-date review queue; entry says nothing found
