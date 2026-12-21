@@ -17,8 +17,8 @@ key press wherever the focus is, which is the whole feature. No new package:
   windows), so `unavailable()` says so and nothing is grabbed. The same for no
   `DISPLAY` and no libX11: a plain reason, never a crash.
 
-Not run on a real X session in the tests: `listen` takes the library object, so
-the tests hand it a fake one (`tests/test_hotkey_x11_1100.py`).
+`tests/test_hotkey_x11_1100.py` hands `listen` a fake library; its last test runs the real
+libX11 against an Xvfb server (skipped where Xvfb or libXtst is missing).
 """
 
 from __future__ import annotations
@@ -108,7 +108,9 @@ def _load() -> Any:
     sig(x.XPending, c.c_int, c.c_void_p)
     sig(x.XNextEvent, c.c_int, c.c_void_p, c.POINTER(XEvent))
     sig(x.XConnectionNumber, c.c_int, c.c_void_p)
-    sig(x.XSetErrorHandler, c.c_void_p, _ERROR_HANDLER_TYPE)
+    # The previous handler comes back as a bare pointer, so it is taken as one too: a typed CFUNCTYPE argument
+    # refuses the int the restore passes (found on a real libX11 under Xvfb, L-general-1100).
+    sig(x.XSetErrorHandler, c.c_void_p, c.c_void_p)
     return x
 
 
