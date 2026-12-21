@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 9 | 2 |
-| chat | 0 | 24 | 0 | 0 | 56 | 24 |
+| chat | 0 | 23 | 0 | 0 | 56 | 23 |
 | whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
 | documents | 0 | 4 | 0 | 2 | 2 | 4 |
 | mindmap | 0 | 5 | 0 | 0 | 8 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 22 | 2 | 5 | 56 | 24 |
-| all | 0 | 63 | 4 | 9 | 232 | 67 |
+| all | 0 | 62 | 4 | 9 | 232 | 66 |
 
 ## Dispatch
 
@@ -513,4 +513,3 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-chat-1907** `chat` open, L: L-chat-1107 next slices: scripted multi-turn conversations for each act and in-app feature, vague asks, and the same scripts with the model on. From L-chat-1107 rest, 2026-12-21. Evidence: slice 1 covers 5 scripts, model off only; no model-on run, no vague asks beyond 'and the X', no per-act or in-app-feature scripts
 - [ ] **L-chat-1908** `chat` open, M: L-chat-869 next slice: composer and AI add and log contacts with consent, model on and off. From L-chat-869 rest, 2026-12-21. Evidence: no contacts store: add, log and edit with consent (decision 75) are not built
 - [ ] **L-chat-2054** `chat` open, S: Review queue leftovers: an Add to review item in a note's menu and a due-count card on the dashboard. From L-chat-828 slice. Evidence: queue, grade, undo built; no per-note Add to review menu item, no dashboard due count
-- [ ] **L-chat-1898** `chat` open, M: A /sheet command, once the owner names what a sheet is. From L-chat-1112 remainder, w-chat25 2026-12-21. Evidence: owner call: no spreadsheet object kind exists (grep -i sheet frontend/js finds only bottom sheets and the report sheet); /sheet needs the owner to decide whether a table note, a document table or a new kind is the sheet
