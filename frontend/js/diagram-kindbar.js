@@ -32,12 +32,15 @@
     er: "erDiagram\n    CUSTOMER ||--o{ ORDER : places\n    CUSTOMER {\n        string name\n    }\n",
   };
 
-  //: A new empty source of `to`, keeping the front matter of the one it replaces.
+  //: A new source of `to` on its starter, keeping the front matter of the one it replaces. Switching back to a flowchart
+  //: opens on the same three-box starter a new diagram does (the owner 2026-12-20: it came back empty while every other kind
+  //: showed an example); read at call time, since documents-mermaid.js sets it.
   const fresh = (source, to) => {
     const front = diagramModel.front(String(source || "").replace(/\r/g, ""));
     const header = KINDS.find(([key]) => key === to)[2];
     const lead = front.front.length ? `${front.front.join("\n")}\n` : "";
-    return `${lead}${STARTERS[to] || `${header}\n`}`;
+    const starter = STARTERS[to] || (to === "flowchart" && diagramModel.starter ? `${diagramModel.starter}\n` : `${header}\n`);
+    return `${lead}${starter}`;
   };
 
   //: The kind just pressed: the pane is drawn again and the bar with it, so the new bar takes the focus the old one lost.

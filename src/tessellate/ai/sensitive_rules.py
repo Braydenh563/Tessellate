@@ -8,12 +8,15 @@ rule for that topic ("File Health notes into Health & Fitness from now on"), kep
 
 from __future__ import annotations
 
+import logging
 from collections import Counter
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.lexical_hold import _auto_file_sensitive, sensitive_subject
+
+logger = logging.getLogger(__name__)
 
 #: The preference: `{topic: category}`, the topics the person lets file themselves, and where.
 PREF = "sensitive_filing"
@@ -31,7 +34,8 @@ def rules() -> dict[str, str]:
         from tessellate.core import deps
 
         kept = deps.get_config().get_preference(PREF, None)
-    except Exception:  # noqa: BLE001 - no config (a script, a bare test): no rules
+    except Exception as exc:  # noqa: BLE001 - no config (a script, a bare test): no rules
+        logger.debug("sensitive rules: no preference store (%s); filing goes on without standing rules", exc)
         return {}
     return {str(k): str(v) for k, v in kept.items()} if isinstance(kept, dict) else {}
 

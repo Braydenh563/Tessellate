@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10042, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4631, tests 31277, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10042, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4631, tests 31278, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
 ## Frontend functions (10042)
 
@@ -3731,21 +3731,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `blankOf` | frontend/js/diagram-kindbar.js:70 |
-| `choose` | frontend/js/diagram-kindbar.js:154 |
-| `decorate` | frontend/js/diagram-kindbar.js:116 |
-| `expand` | frontend/js/diagram-kindbar.js:181 |
-| `fold` | frontend/js/diagram-kindbar.js:196 |
-| `fresh` | frontend/js/diagram-kindbar.js:36 |
-| `hist` | frontend/js/diagram-kindbar.js:255 |
-| `historyKey` | frontend/js/diagram-kindbar.js:170 |
-| `lost` | frontend/js/diagram-kindbar.js:144 |
-| `more` | frontend/js/diagram-kindbar.js:216 |
-| `mount` | frontend/js/diagram-kindbar.js:73 |
-| `open` | frontend/js/diagram-kindbar.js:101 |
-| `said` | frontend/js/diagram-kindbar.js:236 |
-| `sample` | frontend/js/diagram-kindbar.js:58 |
-| `untouched` | frontend/js/diagram-kindbar.js:141 |
+| `blankOf` | frontend/js/diagram-kindbar.js:73 |
+| `choose` | frontend/js/diagram-kindbar.js:157 |
+| `decorate` | frontend/js/diagram-kindbar.js:119 |
+| `expand` | frontend/js/diagram-kindbar.js:184 |
+| `fold` | frontend/js/diagram-kindbar.js:199 |
+| `fresh` | frontend/js/diagram-kindbar.js:38 |
+| `hist` | frontend/js/diagram-kindbar.js:258 |
+| `historyKey` | frontend/js/diagram-kindbar.js:173 |
+| `lost` | frontend/js/diagram-kindbar.js:147 |
+| `more` | frontend/js/diagram-kindbar.js:219 |
+| `mount` | frontend/js/diagram-kindbar.js:76 |
+| `open` | frontend/js/diagram-kindbar.js:104 |
+| `said` | frontend/js/diagram-kindbar.js:239 |
+| `sample` | frontend/js/diagram-kindbar.js:61 |
+| `untouched` | frontend/js/diagram-kindbar.js:144 |
 
 ### frontend/js/diagram-kinds-more.js (35)
 
@@ -26167,13 +26167,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `allows` | src/tessellate/ai/sensitive_rules.py:39 |
-| `held` | src/tessellate/ai/sensitive_rules.py:49 |
-| `holds_sensitive` | src/tessellate/ai/sensitive_rules.py:80 |
-| `offer` | src/tessellate/ai/sensitive_rules.py:55 |
-| `rules` | src/tessellate/ai/sensitive_rules.py:28 |
-| `subject_or_named` | src/tessellate/ai/sensitive_rules.py:72 |
-| `waits_line` | src/tessellate/ai/sensitive_rules.py:44 |
+| `allows` | src/tessellate/ai/sensitive_rules.py:43 |
+| `held` | src/tessellate/ai/sensitive_rules.py:53 |
+| `holds_sensitive` | src/tessellate/ai/sensitive_rules.py:84 |
+| `offer` | src/tessellate/ai/sensitive_rules.py:59 |
+| `rules` | src/tessellate/ai/sensitive_rules.py:31 |
+| `subject_or_named` | src/tessellate/ai/sensitive_rules.py:76 |
+| `waits_line` | src/tessellate/ai/sensitive_rules.py:48 |
 
 ### src/tessellate/ai/sentiment.py (4)
 
@@ -38309,7 +38309,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31277)
+## Tests (31278)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39752,7 +39752,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_diagram_head_export_1110.py | 4 |
 | tests/test_diagram_head_menu.py | 2 |
 | tests/test_diagram_kinds.py | 33 |
-| tests/test_diagram_kinds_more.py | 12 |
+| tests/test_diagram_kinds_more.py | 13 |
 | tests/test_diagram_let_go_1696.py | 3 |
 | tests/test_diagram_library_1594.py | 8 |
 | tests/test_diagram_links_1771.py | 5 |
@@ -43348,12 +43348,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:355 |
+| Needs hardware | docs/roadmap/LEDGER.md:359 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:346 |
+| Owner calls | docs/roadmap/LEDGER.md:350 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43536,7 +43536,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:611 |
+| Plan session briefs | docs/roadmap/LEDGER.md:615 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43594,25 +43594,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:73 |
-| chat | docs/roadmap/LEDGER.md:627 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:711 |
-| documents | docs/roadmap/LEDGER.md:196 |
-| documents | docs/roadmap/LEDGER.md:651 |
-| general | docs/roadmap/LEDGER.md:263 |
+| chat | docs/roadmap/LEDGER.md:631 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:715 |
+| documents | docs/roadmap/LEDGER.md:199 |
+| documents | docs/roadmap/LEDGER.md:655 |
+| general | docs/roadmap/LEDGER.md:266 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:615 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:723 |
+| graph | docs/roadmap/LEDGER.md:619 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:727 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:220 |
-| mindmap | docs/roadmap/LEDGER.md:663 |
-| timeline | docs/roadmap/LEDGER.md:251 |
-| timeline | docs/roadmap/LEDGER.md:687 |
-| ui-modernisation | docs/roadmap/LEDGER.md:225 |
-| ui-modernisation | docs/roadmap/LEDGER.md:675 |
-| whiteboard | docs/roadmap/LEDGER.md:189 |
-| whiteboard | docs/roadmap/LEDGER.md:639 |
-| world-class | docs/roadmap/LEDGER.md:256 |
-| world-class | docs/roadmap/LEDGER.md:699 |
+| mindmap | docs/roadmap/LEDGER.md:223 |
+| mindmap | docs/roadmap/LEDGER.md:667 |
+| timeline | docs/roadmap/LEDGER.md:254 |
+| timeline | docs/roadmap/LEDGER.md:691 |
+| ui-modernisation | docs/roadmap/LEDGER.md:228 |
+| ui-modernisation | docs/roadmap/LEDGER.md:679 |
+| whiteboard | docs/roadmap/LEDGER.md:190 |
+| whiteboard | docs/roadmap/LEDGER.md:643 |
+| world-class | docs/roadmap/LEDGER.md:259 |
+| world-class | docs/roadmap/LEDGER.md:703 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

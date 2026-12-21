@@ -14,6 +14,8 @@ from tests._greeting_lines import all_lines, shown
 @pytest.mark.parametrize("names_you", [False, True])
 def test_no_line_has_two_commas(names_you: bool) -> None:
     lines = all_lines()
-    assert len(lines) > 3000
+    # A guard that the enumeration reaches the corpus, not a count of it: chatD's whole-sentence rewrite
+    # (L-chat-930, e3e35aef) took the producible lines from over 3,000 to 879 (measured 2026-12-20).
+    assert len(lines) > 800
     bad = [(v, s, shown(v, line, names_you=names_you)) for v, s, line in lines if shown(v, line, names_you=names_you).count(",") >= 2]
     assert bad == []
