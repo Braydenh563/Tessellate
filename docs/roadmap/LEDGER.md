@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 1 | 0 | 25 | 22 |
 | timeline | 0 | 1 | 0 | 0 | 6 | 1 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
-| general | 0 | 45 | 4 | 3 | 52 | 49 |
-| all | 0 | 146 | 6 | 5 | 229 | 152 |
+| general | 0 | 44 | 4 | 3 | 52 | 48 |
+| all | 0 | 145 | 6 | 5 | 229 | 151 |
 
 ## Dispatch
 
@@ -454,7 +454,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-778** `general` blocked-hardware, S: Check on Windows that a cold start over 10 s closes the late window and keeps the custom companion look. From BACKLOG audit 2026-12-19, BL-blocked-hardware-15, area companions, impact 1. Evidence: tests/test_overlay_late_start_114.py and test_desk_look_fallback_114.py are fakes; L-general-116
 - [ ] **L-general-1122** `general` open, M: Two unreproduced crashes from random-click runs: a CodeMirror changeset range error and a tab crash on Settings, Your look. From w-holes-1220. Evidence: random-click runs at 360: one 'CodeMirror plugin crashed: RangeError: Position 4 is out of range for changeset of length 0' (seed 6, ended in the writing room); at 1440 seed 5 Chromium 'Target crashed' after Settings summary 'Your look'. Neither reproduced Also seen: CodeMirror "Selection points outside of document" after New note, Strikethrough, type, Undo at 360.
 - [ ] **L-general-1124** `general` open, S: Find what moves the agent help panel's sibling at phone width. From w-holes-1220. Evidence: the 7cef7756 guard stops the page error; the click path (360 wide, agent panel, About the agent, Close) threw 5 times in random runs and never in 8 scripted tries
-- [ ] **L-general-1561** `general` open, M: The long-task floor while a chat answer streams is companion avatar and lag-watch frames, not the chat render. From worker perfb 2026-12-20, found on L-general-670. Evidence: LoAF at 4x while a fake model streams 12k chars: top frames are the avatars.js bundle plus lag-watch.js at 100 to 235 ms; chat render is about 1 ms a flush
 - [ ] **L-general-1564** `general` open, M: The search index stores note text a second time. From worker filing 2026-12-20, measured for L-general-763. Evidence: search_index_content is 16.4% of a 4000-note DB
 - [ ] **L-general-1568** `general` open, M: Move the suite to httpx2 and fastembed 0.10 in its own PR. From L-chat-709, worker chatB2 2026-12-20. Evidence: fastapi/testclient.py:1 StarletteDeprecationWarning: httpx with starlette.testclient is deprecated Measured 2026-12-21 (w-general10): with httpx2 installed on the current head, test_filing_certainty, test_log_console and test_ledger all pass (exit 0), so a small sample is clean; the row needs the whole suite on fastembed 0.10 and httpx2, which standing order 5a bars to agents (four cores). Owner or hub: one full run in its own PR.
 - [ ] **L-general-1890** `general` open, S: Clock widget: the timer's length box border is cut off on the left. From owner 2026-12-21. Evidence: owner screenshot: the Clock widget's Timer length input, its left border and focus ring cut off at the pane edge (frontend/js/utility-tools.js clockTimerPane, .clock-length)

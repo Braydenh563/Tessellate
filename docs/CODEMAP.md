@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4788, tests 31843, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4789, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
 ## Frontend functions (10151)
 
@@ -480,41 +480,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `assistantAvatar` | frontend/js/chat-agent.js:370 |
-| `cardTextPreview` | frontend/js/chat-agent.js:590 |
-| `chatHeadIsAtlas` | frontend/js/chat-agent.js:344 |
-| `chatHeadKey` | frontend/js/chat-agent.js:349 |
+| `assistantAvatar` | frontend/js/chat-agent.js:372 |
+| `cardTextPreview` | frontend/js/chat-agent.js:592 |
+| `chatHeadIsAtlas` | frontend/js/chat-agent.js:346 |
+| `chatHeadKey` | frontend/js/chat-agent.js:351 |
 | `chatPositions` | frontend/js/chat-agent.js:99 |
-| `clearDraftTarget` | frontend/js/chat-agent.js:841 |
-| `dropChatBubble` | frontend/js/chat-agent.js:297 |
+| `clearDraftTarget` | frontend/js/chat-agent.js:843 |
+| `dropChatBubble` | frontend/js/chat-agent.js:299 |
 | `followBottom` | frontend/js/chat-agent.js:39 |
 | `followReleased` | frontend/js/chat-agent.js:27 |
-| `isImageCardUrl` | frontend/js/chat-agent.js:582 |
+| `isImageCardUrl` | frontend/js/chat-agent.js:584 |
 | `keepAtBottom` | frontend/js/chat-agent.js:123 |
 | `nestedTakesWheelUp` | frontend/js/chat-agent.js:33 |
 | `noteChatPosition` | frontend/js/chat-agent.js:104 |
-| `notebookCard` | frontend/js/chat-agent.js:230 |
-| `paintAssistantAvatar` | frontend/js/chat-agent.js:390 |
-| `paintAssistantHeads` | frontend/js/chat-agent.js:406 |
-| `paintDraftStepBack` | frontend/js/chat-agent.js:917 |
-| `paintUserMarks` | frontend/js/chat-agent.js:268 |
-| `paneWordCount` | frontend/js/chat-agent.js:857 |
-| `pushDraftUndo` | frontend/js/chat-agent.js:880 |
-| `putDraftBack` | frontend/js/chat-agent.js:906 |
-| `renderDraftSources` | frontend/js/chat-agent.js:760 |
-| `renderDraftTarget` | frontend/js/chat-agent.js:828 |
-| `renderDraftVersions` | frontend/js/chat-agent.js:792 |
-| `repaintAssistantAvatars` | frontend/js/chat-agent.js:397 |
-| `restoreDraftLocally` | frontend/js/chat-agent.js:729 |
-| `saveDraftLocally` | frontend/js/chat-agent.js:707 |
-| `setDraftStatus` | frontend/js/chat-agent.js:849 |
-| `showWaiting` | frontend/js/chat-agent.js:602 |
-| `sourceHost` | frontend/js/chat-agent.js:676 |
+| `notebookCard` | frontend/js/chat-agent.js:232 |
+| `paintAssistantAvatar` | frontend/js/chat-agent.js:392 |
+| `paintAssistantHeads` | frontend/js/chat-agent.js:408 |
+| `paintDraftStepBack` | frontend/js/chat-agent.js:919 |
+| `paintUserMarks` | frontend/js/chat-agent.js:270 |
+| `paneWordCount` | frontend/js/chat-agent.js:859 |
+| `pushDraftUndo` | frontend/js/chat-agent.js:882 |
+| `putDraftBack` | frontend/js/chat-agent.js:908 |
+| `renderDraftSources` | frontend/js/chat-agent.js:762 |
+| `renderDraftTarget` | frontend/js/chat-agent.js:830 |
+| `renderDraftVersions` | frontend/js/chat-agent.js:794 |
+| `repaintAssistantAvatars` | frontend/js/chat-agent.js:399 |
+| `restoreDraftLocally` | frontend/js/chat-agent.js:731 |
+| `saveDraftLocally` | frontend/js/chat-agent.js:709 |
+| `setDraftStatus` | frontend/js/chat-agent.js:851 |
+| `showWaiting` | frontend/js/chat-agent.js:604 |
+| `sourceHost` | frontend/js/chat-agent.js:678 |
 | `syncChatJumpLatest` | frontend/js/chat-agent.js:147 |
-| `thinkingFold` | frontend/js/chat-agent.js:303 |
-| `thinkingPaint` | frontend/js/chat-agent.js:317 |
-| `updateDraftCount` | frontend/js/chat-agent.js:863 |
-| `userMarkSeed` | frontend/js/chat-agent.js:257 |
+| `thinkingFold` | frontend/js/chat-agent.js:305 |
+| `thinkingPaint` | frontend/js/chat-agent.js:319 |
+| `updateDraftCount` | frontend/js/chat-agent.js:865 |
+| `userMarkSeed` | frontend/js/chat-agent.js:259 |
 
 ### frontend/js/chat-attach.js (48)
 
@@ -811,8 +811,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `scrollTopTargetEl` | frontend/js/navigation-scroll.js:113 |
 | `scrollingPage` | frontend/js/navigation-scroll.js:57 |
 | `spacingPx` | frontend/js/navigation-scroll.js:258 |
-| `syncScrollLock` | frontend/js/navigation-scroll.js:438 |
-| `zoomWheelDelta` | frontend/js/navigation-scroll.js:456 |
+| `syncScrollLock` | frontend/js/navigation-scroll.js:440 |
+| `zoomWheelDelta` | frontend/js/navigation-scroll.js:458 |
 
 ### frontend/js/router.js (12)
 
@@ -38783,7 +38783,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31843)
+## Tests (31846)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39431,6 +39431,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_stop_done_w1.py | 9 |
 | tests/test_chat_stop_keeps_queue.py | 3 |
 | tests/test_chat_stray_keys.py | 2 |
+| tests/test_chat_stream_floor_1561.py | 3 |
 | tests/test_chat_stream_scope.py | 1 |
 | tests/test_chat_stream_scroll_l670.py | 2 |
 | tests/test_chat_tab_has_ai9.py | 2 |
@@ -44168,7 +44169,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:466 |
+| Plan session briefs | docs/roadmap/LEDGER.md:465 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44226,25 +44227,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:62 |
-| chat | docs/roadmap/LEDGER.md:482 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:566 |
+| chat | docs/roadmap/LEDGER.md:481 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:565 |
 | documents | docs/roadmap/LEDGER.md:124 |
-| documents | docs/roadmap/LEDGER.md:506 |
+| documents | docs/roadmap/LEDGER.md:505 |
 | general | docs/roadmap/LEDGER.md:176 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:470 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:578 |
+| graph | docs/roadmap/LEDGER.md:469 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:577 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:139 |
-| mindmap | docs/roadmap/LEDGER.md:518 |
+| mindmap | docs/roadmap/LEDGER.md:517 |
 | timeline | docs/roadmap/LEDGER.md:167 |
-| timeline | docs/roadmap/LEDGER.md:542 |
+| timeline | docs/roadmap/LEDGER.md:541 |
 | ui-modernisation | docs/roadmap/LEDGER.md:143 |
-| ui-modernisation | docs/roadmap/LEDGER.md:530 |
+| ui-modernisation | docs/roadmap/LEDGER.md:529 |
 | whiteboard | docs/roadmap/LEDGER.md:118 |
-| whiteboard | docs/roadmap/LEDGER.md:494 |
+| whiteboard | docs/roadmap/LEDGER.md:493 |
 | world-class | docs/roadmap/LEDGER.md:170 |
-| world-class | docs/roadmap/LEDGER.md:554 |
+| world-class | docs/roadmap/LEDGER.md:553 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

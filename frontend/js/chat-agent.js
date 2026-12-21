@@ -193,7 +193,9 @@ function syncChatJumpLatest() {
   const streaming = Boolean(chatStreaming);
   button.classList.toggle("is-generating-pill", streaming);
   const label = $("chat-jump-latest-label");
-  if (label) label.textContent = streaming ? "Still writing" : "Jump to latest";
+  const words = streaming ? "Still writing" : "Jump to latest";
+  //: Only on a change: it runs every streamed frame, and a same-text write still replaces the node (L-general-1561).
+  if (label && label.textContent !== words) label.textContent = words;
   const dots = $("chat-jump-latest-dots");
   if (!dots) return;
   //: Rebuilt only when the phase actually changes: `typingDots` starts an
