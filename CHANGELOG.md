@@ -4,7 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
-- Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.Code scanning: PR 391 alerts 2712 to 2719 fixed (the MCP descriptors open in one `with`, the companion warning flag is a set, unused re-exports dropped, the adapt sources loaded by `import_module`, the tray names aliased where callers read them).
+- Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
+- Code scanning: PR 391 alerts 2712 to 2719 fixed (the MCP descriptors open in one `with`, the companion warning flag is a set, unused re-exports dropped, the adapt sources loaded by `import_module`, the tray names aliased where callers read them).
 - Help: the keyword thinning moved to `help_words.find_words`, keeping `help_chat.py` at its 1,360-line cap.
 - Tests: two lint fixes ruff found on b6264799 (an unused import, a lambda made a def).
 - Documents: the stream-mode table (`DOC_CM_STREAM`) lives inside `docCmLanguageFor`, so a Go, C, SQL, Java, C#, Rust or shell file mounts its colours when the function is lifted alone; the node harness read it as undefined.
