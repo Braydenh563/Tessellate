@@ -1,0 +1,140 @@
+"""Capture defaults: a guess at a new note's category and tags (L-general-2322).
+
+Counts which category and tags the person's notes got, by time-of-day part,
+and which chips they removed. Only categories and tags are stored, never
+note text, and a private note is never recorded. The caller passes the
+current corrections' `excluded_categories` (ai.learning) so a category the
+person keeps moving notes out of is not guessed.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from pathlib import Path
+
+from tessellate.ai import adapt_store as store
+
+NAME = "capture"
+MIN_SCORE = 1.5  # about two recent notes before a chip appears
+MAX_TAGS = 3
+
+
+def part(hour: int) -> str:
+    return (
+        "night" if hour < 6 else "morning" if hour < 12 else "afternoon" if hour < 18 else "evening"
+    )
+
+
+def _data(data_dir: Path) -> dict:
+    return store.read(data_dir, NAME, {"filed": [], "removed": []})
+
+
+def record_filed(
+    data_dir: Path, category: str | None, tags: list[str], now: datetime, private: bool = False
+) -> bool:
+    if not store.allow(data_dir, private) or not (category or tags):
+        return False
+    data = _data(data_dir)
+    data["filed"].append(
+        {
+            "category": category or "",
+            "tags": sorted(set(tags)),
+            "at": now.isoformat(),
+            "part": part(now.hour),
+        }
+    )
+    data["filed"] = data["filed"][-300:]
+    store.write(data_dir, NAME, data)
+    return True
+
+
+def record_removed(data_dir: Path, kind: str, value: str, now: datetime) -> bool:
+    """The person took a guessed chip off (`kind` is category or tag): it is guessed less."""
+    if not store.is_on(data_dir):
+        return False
+    data = _data(data_dir)
+    data["removed"].append({"kind": kind, "value": value, "at": now.isoformat()})
+    store.write(data_dir, NAME, data)
+    return True
+
+
+def _scores(data: dict, now: datetime) -> tuple[dict[str, float], dict[str, float]]:
+    """Decayed (category, tag) scores; this time of day counts half again, a removal counts against."""
+    cats: dict[str, float] = {}
+    tags: dict[str, float] = {}
+    for f in data["filed"]:
+        w = store.decay(1.0, f["at"], now) * (1.5 if f["part"] == part(now.hour) else 1.0)
+        if f["category"]:
+            cats[f["category"]] = cats.get(f["category"], 0.0) + w
+        for t in f["tags"]:
+            tags[t] = tags.get(t, 0.0) + w
+    for r in data["removed"]:
+        pool = cats if r["kind"] == "category" else tags
+        if r["value"] in pool:
+            pool[r["value"]] -= 4.0 * store.decay(1.0, r["at"], now)
+    return cats, tags
+
+
+def guess(data_dir: Path, now: datetime, excluded: set[str] = frozenset()) -> dict:
+    """`{"category": {value, why} | None, "tags": [{value, why}]}`; empty while the switch is off."""
+    if not store.is_on(data_dir):
+        return {"category": None, "tags": []}
+    cats, tags = _scores(_data(data_dir), now)
+    hit = [(s, c) for c, s in cats.items() if s >= MIN_SCORE and c not in excluded]
+    top = max(hit)[1] if hit else None
+    ranked = sorted(((s, t) for t, s in tags.items() if s >= MIN_SCORE), reverse=True)[:MAX_TAGS]
+    return {
+        "category": {"value": top, "why": f"Your recent notes this {part(now.hour)} went here."}
+        if top
+        else None,
+        "tags": [{"value": t, "why": "You tagged recent notes like this."} for _s, t in ranked],
+    }
+
+
+def list_items(data_dir: Path, now: datetime) -> list[dict]:
+    g = guess(data_dir, now)
+    rows = []
+    if g["category"]:
+        rows.append(
+            {
+                "id": "category:" + g["category"]["value"],
+                "label": "Default category",
+                "value": g["category"]["value"],
+                "why": g["category"]["why"],
+            }
+        )
+    rows += [
+        {"id": "tag:" + t["value"], "label": "Default tag", "value": t["value"], "why": t["why"]}
+        for t in g["tags"]
+    ]
+    return rows
+
+
+def remove(data_dir: Path, item_id: str, now: datetime) -> None:
+    """Remove one learned default: forget its history and stop guessing it."""
+    kind, _, value = item_id.partition(":")
+    data = _data(data_dir)
+    if kind == "category":
+        data["filed"] = [
+            dict(f, category="") if f["category"] == value else f for f in data["filed"]
+        ]
+    else:
+        data["filed"] = [dict(f, tags=[t for t in f["tags"] if t != value]) for f in data["filed"]]
+    data["removed"] = [r for r in data["removed"] if r["value"] != value]
+    store.write(data_dir, NAME, data)
+
+
+def edit(data_dir: Path, item_id: str, new_value: str, now: datetime) -> None:
+    """Rename a learned default (a category or tag the person calls something else)."""
+    kind, _, value = item_id.partition(":")
+    data = _data(data_dir)
+    for f in data["filed"]:
+        if kind == "category" and f["category"] == value:
+            f["category"] = new_value
+        elif kind == "tag" and value in f["tags"]:
+            f["tags"] = sorted({new_value if t == value else t for t in f["tags"]})
+    store.write(data_dir, NAME, data)
+
+
+def reset(data_dir: Path) -> None:
+    store.wipe(data_dir, NAME)
