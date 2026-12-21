@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a lead-in then a question after a comma is answered on the question, the digest included; "actually never mind" is a closer; "which is newest?" ranks the last answer's dated items; a monthly price no longer reads as pay (L-chat-1894, owner asks 30 of 31).
 - Chat: "who is Tom?" leads with what the notes say of him in the same paragraph as the count, and a line that lost its subject names its note ("Your Concert note: going with Tom"); "and the pay?" after "where do I work" says "Pay is 29.50 an hour" (a rate is money); "hey! whatcha doing??" is a hello, not the day's status with a note link (L-chat-1893; corpus 25 of 31).
 - Chat: "what's my best golf score" says the score a note says was shot (golf's best is its lowest), not golf spending; "do I need to follow up on anything?" names the note that says to follow up, not All clear (L-chat-1894 part; corpus 27 of 31).
 - Chat: the starter chip "What are my most common topics?" is answered (it said "I couldn't find anything on common topics"), and the topic words drop dates and fragments: "december (7)", "january (6)" and "acc (5)" no longer lead, "room", "group", "exam" do (L-chat-1892; corpus 22 of 31).

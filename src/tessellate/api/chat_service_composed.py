@@ -46,7 +46,8 @@ def _digest_for(req: _StreamRequest, prepared: dict, follow, current: list, rest
     if digest is not None or (follow and not restated) or not _may_digest(prepared, req.question):
         return digest
     ask = lambda pool: composer.offered(composer_digest.answer(  # noqa: E731
-        follow.question if restated else req.question, pool, today=today,
+        #: A long message is read on its asking clause, as the search and the composer read it (decision 75).
+        follow.question if restated else composer.focus(req.question), pool, today=today,
         #: A retry rewords the answer (INBOX 1466) and, over one note, reads the others (L93).
         voice=_cs()._answer_voice(), turn=len(req.history or []) + req.body.attempt,
         insight=_insight_level(), learned=_insight_memory(req.session), known=_verdicts(req.session),

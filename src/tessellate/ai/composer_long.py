@@ -94,7 +94,10 @@ _ASK_VERB = lazy_compile(
 _HEDGE = lazy_compile(r"^(?:it|it's|its|it was|that|that's|this|there|there's|i|i'm|im|i've|i think|maybe|probably|perhaps|or|not sure|something)\b", re.I)
 
 #: A clause after a comma that asks: "I was on about the launch, who owns the landing page".
-_TRAILING_ASK = lazy_compile(rf",\s+(?=(?:{_WH})\s+(?:{_AUX}|owns|owned|said|wrote|has|helped|booked|did|does)\b)", re.I)
+#: "what to study this week, what exams are coming up": a "what"/"which" with its noun before the verb.
+_TRAILING_ASK = lazy_compile(
+    rf",\s+(?=(?:{_WH})\s+(?:(?:what|which)\s+)?(?:[a-z]+\s+)?(?:{_AUX}|owns|owned|said|wrote|has|helped|booked|did|does)\b)", re.I
+)
 
 #: The sides a "which" asks between: "A or B", "A, B or C", "A vs B".
 _CHOICES = lazy_compile(r"\b(?:or|vs|versus)\b", re.I)

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import phrasing, recognise_questions
+from tessellate.ai import composer_newest, phrasing, recognise_questions
 
 _END = r"[\s?.!]*$"
 
@@ -69,7 +69,8 @@ _BULLETS = re.compile(rf"^{_POLITE}(?:(?:in )?(?:bullets?|bullet points?|a list|
 
 #: C13: "back" restores the answer before the last; "start over" and "stop" end the thread.
 _BACK = re.compile(rf"^{_POLITE}(?:go )?back(?: to (?:the )?(?:last|previous|earlier|one before)(?: answer| one)?)?(?: please)?{_END}")
-_RESET = re.compile(rf"^{_POLITE}(?:start (?:over|again|afresh)|begin again|forget (?:that|it|all that)|never ?mind|stop|cancel that)(?: please)?{_END}")
+#: "actually never mind", "oh forget it": a turn back on itself opens with its own word (F-14, L-chat-1894).
+_RESET = re.compile(rf"^(?:(?:actually|oh|ah|um|hmm|no|nah|wait)[,.]? +)?{_POLITE}(?:start (?:over|again|afresh)|begin again|forget (?:that|it|all that)|never ?mind|stop|cancel that)(?: please)?{_END}")
 _RESET_LINES = ["Starting fresh. What would you like to look up?", "Cleared. Ask me anything about your notes.", "Dropped. What next?"]
 _BACK_LINES = ["Back to the one before:", "The answer before that was:", "Here is the earlier one:"]
 _NO_BACK = ["That was my first answer, so there is nothing earlier to go back to.", "There is no earlier answer in this chat yet."]
@@ -552,7 +553,7 @@ def first_due(question: str, history: list[dict] | None) -> str | None:
 
 def reply(question: str, history: list[dict] | None, seed: str = "") -> str | None:
     """Whatever the readers make of this turn, or None to search."""
-    return answered_how(question, history, seed) or declined(question, history, seed) or meta(question, history, seed) or first_due(question, history) or compare(question, history, seed) or social(question, history, seed) or reaction(question, history, seed)
+    return answered_how(question, history, seed) or declined(question, history, seed) or meta(question, history, seed) or first_due(question, history) or composer_newest.reply(question, history) or compare(question, history, seed) or social(question, history, seed) or reaction(question, history, seed)
 
 
 def reaction(question: str, history: list[dict] | None, seed: str = "") -> str | None:

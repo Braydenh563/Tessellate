@@ -15,8 +15,9 @@ DONE_HOW_MUCH = lazy_compile(r"\bhow much (?:did|do|does|have|can|could) (?:i|yo
 MEASURE = re.compile(r"\d")
 #: A bare amount the note names as money: "Pay is 29.50 an hour", "rent is 450 a week" (L-chat-1893: "and the pay?"
 #: after "where do I work" said no note gives a price).
+#: A pay rate ("29.50 an hour"); "45 a month" is left to the asked noun, so "how much data" keeps "60 GB" (ask set).
 _RATE = lazy_compile(
-    r"\b\d+(?:[.,]\d+)?\s*(?:an?|per|each|/)\s*(?:hour|hr|week|wk|month|fortnight|year|night|day|shift|session|lesson)\b"
+    r"\b\d+(?:[.,]\d+)?\s*(?:an?|per|each|/)\s*(?:hour|hr|night|shift|session|lesson)\b"
     r"|\b(?:pay|wage|salary|rent|price|fee|cost)s?\s+(?:is|was|are|were|of)\s+(?:about\s+)?\d", re.I)
 
 
