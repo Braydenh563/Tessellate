@@ -240,6 +240,26 @@
   "notice": "frontend/vendor/emmet/LICENSE"
  },
  {
+  "path": "frontend/vendor/emoji/LICENSE",
+  "sha256": "5c4e1582dcae9429a5d00ec0a64185c3a711f9757b2308fdf275d90b120f6149",
+  "size": 1075,
+  "library": "Emoji data",
+  "version": "emojibase-data 18.0.0, emoji 15.0 (emoji.json: 1,870 emoji with their CLDR names and keywords, GitHub shortcodes and skin tones, built by scripts/build_emoji_data.py)",
+  "upstream": "https://github.com/milesj/emojibase",
+  "licence": "MIT",
+  "notice": "frontend/vendor/emoji/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/emoji/emoji.json",
+  "sha256": "dde5b8871ae5230b9278950ba6a328ae52394567eb4d79e98265596b3afeea1e",
+  "size": 131316,
+  "library": "Emoji data",
+  "version": "emojibase-data 18.0.0, emoji 15.0 (emoji.json: 1,870 emoji with their CLDR names and keywords, GitHub shortcodes and skin tones, built by scripts/build_emoji_data.py)",
+  "upstream": "https://github.com/milesj/emojibase",
+  "licence": "MIT",
+  "notice": "frontend/vendor/emoji/LICENSE"
+ },
+ {
   "path": "frontend/vendor/harper/BinaryModule-BmeyZWwZ.js",
   "sha256": "8728c2c143a4437929401149390170372874d1aa4376dc0f517dd3518aa88015",
   "size": 97235,
@@ -771,8 +791,8 @@
  },
  {
   "path": "frontend/vendor/phosphor/Phosphor.woff2",
-  "sha256": "3952b88e941d93fe681e3c09c16a2db4fae151d3e92167dcaa1b5cafd667d2dc",
-  "size": 56980,
+  "sha256": "6830909c57adb76ff689f3049434295d73d405bd4d030609c04a8bb33c925b1c",
+  "size": 56968,
   "library": "Phosphor Icons",
   "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",

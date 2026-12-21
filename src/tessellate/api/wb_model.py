@@ -217,18 +217,18 @@ _EMOJI_JOINERS = {0x200D, 0xFE0E, 0xFE0F, 0x20E3}
 def _is_one_emoji(value: str) -> bool:
     """Whether `value` is one emoji (pictographs and what joins them), not text.
 
-    Short (16 code points covers the longest family or flag sequence), with no
-    ASCII and no control, format or private character but the joiners an
-    emoji uses: so a label, markup or an invisible run cannot ride in as an
-    "icon". The glyph is drawn with `textContent`, so this guards meaning
-    rather than being the only thing between a value and the page."""
-    if not value or len(value) > 16:
-        return False
+    Short (16 code points covers the longest family or flag sequence), with no ASCII (but a keycap's
+    digit, # or *, L-ui-modernisation-1375) and no control, format or private character but the joiners
+    an emoji uses: so a label, markup or an invisible run cannot ride in as an "icon". The glyph is drawn
+    with `textContent`, so this guards meaning rather than being the only thing between a value and the page."""
+    keycap = len(value) == 3 and value[0] in "#*0123456789" and value[1:] == "\ufe0f\u20e3"
+    if keycap or not value or len(value) > 16:
+        return keycap
     for char in value:
         point = ord(char)
         if point in _EMOJI_JOINERS or 0x1F3FB <= point <= 0x1F3FF or 0xE0020 <= point <= 0xE007F:
             continue
-        pictograph = 0x2100 <= point <= 0x2BFF or 0x1F000 <= point <= 0x1FAFF or point in (0x203C, 0x2049, 0x3030, 0x303D, 0x3297, 0x3299)
+        pictograph = 0x2100 <= point <= 0x2BFF or 0x1F000 <= point <= 0x1FAFF or point in (0xA9, 0xAE, 0x203C, 0x2049, 0x3030, 0x303D, 0x3297, 0x3299)
         if not pictograph or unicodedata.category(char) in {"Cc", "Cf", "Co", "Cn"}:
             return False
     return True

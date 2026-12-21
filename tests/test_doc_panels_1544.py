@@ -41,7 +41,8 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not avai
 HARNESS = r"""
 const vm = require("node:vm");
 const fs = require("node:fs");
-const ctx = { JSON, Array, Object, Set, Map, console, prefs: { json: (k, f) => f, set() {} } };
+// The picker asks for its emoji table as it loads (L-ui-modernisation-1375): a fetch that never answers.
+const ctx = { JSON, Array, Object, Set, Map, console, fetch: () => new Promise(() => {}), prefs: { json: (k, f) => f, set() {} } };
 ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), ctx);

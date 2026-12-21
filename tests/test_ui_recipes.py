@@ -9558,3 +9558,21 @@ def test_no_surface_keeps_its_own_loading_motion():
     offenders = [f"{p.name}:{text[: m.start()].count(chr(10)) + 1}" for p in JS
                  for text in [p.read_text(encoding="utf-8")] for m in plain.finditer(text)]
     assert not offenders, offenders
+
+
+def test_the_emoji_skin_tone_is_one_radio_group_in_the_picker() -> None:
+    """DESIGN.md's picker row (L-ui-modernisation-1376): a skin tone is chosen in
+    one place, the picker's `.icon-picker-tones` radio group, remembered on this
+    device; no other script builds a tone control or a second set of modifiers
+    (avatars-draw.js's skin tones are a drawn face's colours, not emoji)."""
+    root = Path(__file__).resolve().parents[1]
+    picker = (root / "frontend" / "js" / "icon-picker.js").read_text(encoding="utf-8")
+    assert 'tones.className = "icon-picker-tones";' in picker and '"radiogroup"' in picker
+    others = sorted(
+        path.name
+        for path in (root / "frontend" / "js").glob("*.js")
+        if path.name != "icon-picker.js" and re.search(r"0x1f3f[a-f]|\\u\{1F3F[B-F]\}|icon-picker-tone", path.read_text(encoding="utf-8"), re.I)
+    )
+    assert others == [], others
+    design = (root / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "`.icon-picker-tones`, a `role=\"radiogroup\"`" in design

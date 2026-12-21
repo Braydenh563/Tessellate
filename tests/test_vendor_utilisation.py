@@ -45,6 +45,8 @@ CALLED_FLOOR = {
     #: 24 since VC6: import_words, clear_words, ignore_lints, clear_ignored_lints and the dialects.
     "harper": 24,
     "phosphor": 260,
+    #: L-ui-modernisation-1375: the picker's groups, search, skin tones and the document shortcodes.
+    "emoji": 4,
     #: 3 since VC8: search_manager._one_edit_words asks `variants.is_english` (search typo tolerance).
     "wordlist": 3,
     #: INBOX 1731: check, suggest, both dictionaries, frequency ranking, own words.
@@ -94,6 +96,7 @@ FULLY_USED = {
     "stencils": "every board-library set is offered in the shape library",
     "jsbeautify": "its three formatters and the selection are all reached from Format",
     "atkinson": "only the four faces the Readable font draws were vendored",
+    "emoji": "a table built for the picker: only the columns it reads were kept (scripts/build_emoji_data.py)",
 }
 
 

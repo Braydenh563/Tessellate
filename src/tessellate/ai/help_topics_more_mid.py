@@ -1193,13 +1193,14 @@ MID_TOPICS.extend(
                 "emoji", "emojis", "icon", "icons", "sticker", "stickers", "emoji picker",
                 "icon picker", "insert an emoji", "insert an icon", "drag an icon", ":ph-",
                 "symbol", "symbols", "insert a symbol", "special characters", "greek letters", "arrows",
+                "skin tone", "emoji skin tone", "shortcode",
             ),
             "body": (
-                "One picker holds every Phosphor icon the app ships "
-                "and about 470 emoji: Emoji or Icons in the tab strip under its title, "
-                "type to search, Recent first, arrows and Enter to choose, Escape to close. "
-                "The last Emoji group is Japanese emoticons (kaomoji such as a shrug or a table flip), "
-                "found by name or by words like happy, cry and angry. On a board or a "
+                "One picker holds every Phosphor icon and all 1,870 emoji (kept offline): "
+                "Emoji or Icons in the tab strip, search by name, a related word (party) or shortcode, "
+                "arrows and Enter to choose, Escape to close. "
+                "The hands under the search set a skin tone. "
+                "The last Emoji group is Japanese emoticons (a shrug, a table flip). On a board or a "
                 "map, the smiley on the tool dock (Add on a board, Map on a map) or Insert, "
                 "Emoji and icons… keeps it open: press one to place it "
                 "in the middle of the view, or drag it where it goes. An emoji lands "

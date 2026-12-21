@@ -101,6 +101,9 @@ def test_one_emoji_rule():
     assert not _is_one_emoji("")
     assert not _is_one_emoji("fire")
     assert not _is_one_emoji("\U0001F525 ")
+    # A keycap and the two signs Unicode counts as emoji pass; a bare digit or an unfinished keycap does not.
+    assert _is_one_emoji("1\ufe0f\u20e3") and _is_one_emoji("#\ufe0f\u20e3") and _is_one_emoji("\u00a9\ufe0f")
+    assert not _is_one_emoji("1") and not _is_one_emoji("1\ufe0f") and not _is_one_emoji("a\ufe0f\u20e3")
 
 
 def test_a_topic_can_be_filled_solid_and_a_text_box_can_be_a_sticker(client):

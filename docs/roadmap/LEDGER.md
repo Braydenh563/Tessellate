@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 4 | 0 | 0 | 6 | 4 |
 | documents | 0 | 13 | 0 | 1 | 2 | 13 |
 | mindmap | 0 | 1 | 1 | 0 | 6 | 2 |
-| ui-modernisation | 0 | 28 | 1 | 0 | 25 | 29 |
+| ui-modernisation | 0 | 26 | 1 | 0 | 25 | 27 |
 | timeline | 0 | 1 | 0 | 0 | 6 | 1 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 47 | 4 | 3 | 52 | 51 |
-| all | 0 | 155 | 6 | 5 | 229 | 161 |
+| all | 0 | 153 | 6 | 5 | 229 | 159 |
 
 ## Dispatch
 
@@ -163,8 +163,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1372** `ui-modernisation` open, S: Loading: drive the unreached waits (documents, boards, import, chat thinking) under a 1.5s delay and measure. From ux-auditor, w-uipass-loading 2026-12-21. Evidence: not reached by the audit: documents tab, boards, connections, update/releases pane, import bars, chat thinking at runtime; static review only
 - [ ] **L-ui-modernisation-1373** `ui-modernisation` open, S: Loading: .status.busy says busy by colour alone; give it the ring in its label. From ux-auditor, w-uipass-loading 2026-12-21. Evidence: search-engine-health busy is rgb(251,191,36) text only, no ring; 01-forms-settings.css:1081
 - [ ] **L-ui-modernisation-1374** `ui-modernisation` open, S: Loading: a status line inserted with its words may not be announced; add the words after insertion or use a standing region. From ux-auditor, w-uipass-loading 2026-12-21. Evidence: loadingLine and tabPlaceholder insert a role=status node already holding its words; live regions are announced reliably only when text changes inside an existing region
-- [ ] **L-ui-modernisation-1375** `ui-modernisation` open, M: Emoji picker: the full Unicode emoji set (lazy, offline) with CLDR keywords and GitHub shortcodes. From owner-2026-12-21-icons. Evidence: frontend/js/icon-picker.js:40 ICON_EMOJI_SOURCE, 429 emoji measured in the open picker (probe 1440); search: flag 3, dog 1, happy 6
-- [ ] **L-ui-modernisation-1376** `ui-modernisation` open, S: Emoji picker: a skin tone choice, remembered on this device. From owner-2026-12-21-icons. Evidence: icon-picker.js: no skin tone anywhere (probe: .icon-picker [class*=skin] absent); 311 emoji take a tone
 - [ ] **L-ui-modernisation-1378** `ui-modernisation` open, S: Note types: choose and show an icon. From owner-2026-12-21-icons. Evidence: database.py:1045 NoteType.icon stored and PATCHable (routes_properties.py:67); note-properties.js:170 Note types sheet has no icon choice and draws none
 - [ ] **L-ui-modernisation-1379** `ui-modernisation` open, M: Categories: an icon of their own, chosen from the one picker. From owner-2026-12-21-icons. Evidence: database.py:505 Category has colour, no icon; Manage categories (categories-panel.js) offers colour only
 - [ ] **L-ui-modernisation-1380** `ui-modernisation` open, S: Symbols tab: a larger set (accents, units, box drawing, more arrows and maths). From owner-2026-12-21-icons. Evidence: icon-picker.js:401 symbolSource: 9 groups, about 180 characters; no box drawing, units, accented letters, Roman numerals, more arrows

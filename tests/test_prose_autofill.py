@@ -46,16 +46,19 @@ def _function(path: Path, name: str) -> str:
 
 
 def _picker_shortcodes() -> str:
-    """The icon picker's own emoji data and `window.iconShortcodes`, cut out of
-    its file: the completion's names are aliases of the picker's emoji and the
-    picker is a lazy script, so the harness stands in for it with the real text."""
+    """`window.iconShortcodes`, cut out of the icon picker, over the vendored
+    emoji table it fetches (L-ui-modernisation-1375): the completion's names
+    are GitHub's shortcodes from that table and the picker is a lazy script, so
+    the harness stands in for it with the real text and the real data."""
     text = (ROOT / "frontend" / "js" / "icon-picker.js").read_text(encoding="utf-8")
-    source = text[text.index("const ICON_EMOJI_SOURCE = [") : text.index("\n  ];", text.index("const ICON_EMOJI_SOURCE = ["))] + "\n];"
-    codes = text[text.index("const ICON_SHORTCODES ="):]
-    codes = codes[: codes.index(";\n") + 2]
     fn = text[text.index("window.iconShortcodes = () => {"):]
     fn = fn[: fn.index("\n  };") + 5]
-    return f"const window = {{}}; const iconPickerState = {{}}; function ensureModule() {{}}\n{source}\n{codes}\n{fn}\n"
+    data = ROOT / "frontend" / "vendor" / "emoji" / "emoji.json"
+    return (
+        "const window = {}; function ensureModule() {}\n"
+        f"const iconPickerState = {{ loadEmoji() {{}}, data: JSON.parse(require('fs').readFileSync({json.dumps(str(data))}, 'utf8')) }};\n"
+        f"{fn}\n"
+    )
 
 
 def run(calls: list) -> list:
@@ -299,10 +302,13 @@ def test_a_colon_and_two_letters_open_the_shortcodes() -> None:
 
 @node
 def test_shortcodes_match_a_later_word_after_the_first() -> None:
-    heart, count = run([["emoji", "heart"], ["emojiCount"]])
+    #: With the whole table (L-ui-modernisation-1375) eight names start with "heart", so a
+    #: later word is shown by a query nothing starts with.
+    heart, monocle, count = run([["emoji", "heart"], ["emoji", "monocle"], ["emojiCount"]])
     names = [n for n, _ in heart]
-    assert names[0] == "heart" and "green_heart" in names
-    assert count >= 200
+    assert names[0] == "heart" and len(names) == 8
+    assert "face_with_monocle" in [n for n, _ in monocle]
+    assert count >= 1500
 
 
 # --- pairs ------------------------------------------------------------------------

@@ -130,3 +130,42 @@
 .icon-picker-hint {
   min-height: 1.4em;
 }
+
+/* Skin tone (L-ui-modernisation-1376): six swatches in a row under the search,
+   a radio group; the chosen one carries the accent ring. Square at the tile's
+   target size so a thumb hits each at 390. */
+.icon-picker-tones {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.icon-picker-tones[hidden] {
+  display: none;
+}
+
+.icon-picker-tone {
+  display: grid;
+  place-items: center;
+  width: var(--control-h-lg);
+  height: var(--control-h-lg);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-inner);
+  background: none;
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-picker-tone:hover {
+  background: var(--accent-soft);
+}
+
+.icon-picker-tone[aria-checked="true"] {
+  border-color: var(--accent);
+}
+
+.icon-picker-tone:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
