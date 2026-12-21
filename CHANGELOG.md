@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Reminders: a search field in the dock narrows the list by words, details, place or people (`GET /reminders?q=`, done ones paged on the server); "rent" left 1 of 5 rows, "zzz" says No reminders match, Esc gives back 5 (L-timeline-1723).
 - Documents: Duplicate on a document's menu (the Library's and the Documents list's), "<title> (copy)" with the same text, kind and parent; Undo bins it (2 documents to 3, Undo to 2) (L-documents-1545).
 - Library: a note's menu has Duplicate, the same one function as the Notes card's (entry-menu.js `fillEntryMenu.duplicate`); Podcast ideas gave "# Podcast ideas (copy)", opened in Notes (L-general-1892).
 - Reminders: Duplicate on a reminder's menu makes the same reminder again with every detail, its time kept while ahead, else the next hour; Undo bins the copy (5 rows to 6, Undo to 5) (L-timeline-1722).

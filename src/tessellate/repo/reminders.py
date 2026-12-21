@@ -63,9 +63,13 @@ def page(
     include_done: bool = True,
     only_done: bool = False,
     due_before: datetime | None = None,
+    q: str | None = None,
 ) -> tuple[list[Reminder], int]:
     """A page soonest first and the total of the same filtered set: a total
-    that answers a different question from the rows is worse than none."""
+    that answers a different question from the rows is worse than none.
+    `q` (L-timeline-1723) matches the words, details, place and people in
+    Python, after the read: those columns are sealed for a private owner,
+    where a SQL LIKE would compare against ciphertext."""
     filters = []
     if entry_id is not None:
         filters.append(Reminder.entry_id == entry_id)
@@ -77,9 +81,19 @@ def page(
         filters.append(Reminder.done.is_(False))
     if due_before is not None:
         filters.append(Reminder.due_at <= due_before)
+    if q and q.strip():
+        found = [r for r in session.scalars(select(Reminder).where(*filters).order_by(*ORDER)) if matches(r, q)]
+        return found[offset : offset + limit], len(found)
     total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
     rows = session.scalars(select(Reminder).where(*filters).order_by(*ORDER).limit(limit).offset(offset))
     return list(rows), total
+
+
+def matches(reminder: Reminder, q: str) -> bool:
+    """Every word of `q` is somewhere in the reminder's text, details, place or people."""
+    people = " ".join(str(p) for p in reminder_detail.people_out(getattr(reminder, "people", "[]")))
+    hay = " ".join((reminder.text or "", getattr(reminder, "description", "") or "", getattr(reminder, "location", "") or "", people)).casefold()
+    return all(word in hay for word in q.casefold().split())
 
 
 def every(session: Session, *, include_done: bool = False, limit: int | None = None) -> list[Reminder]:

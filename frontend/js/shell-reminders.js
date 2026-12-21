@@ -976,9 +976,13 @@ async function loadReminders() {
   //: for the total that keeps "Clear completed" and the empty state honest).
   const token = ++remindersDone.token;
   const wantDone = reminderFilter !== "open";
+  //: Search (L-timeline-1723): the open list is already here, so it narrows in the page; the
+  //: done list pages on the server, so it asks with `q` and its total counts the matches.
+  const q = ($("reminder-search")?.value || "").trim();
+  remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
   const [openRows, donePage] = await Promise.all([
-    openReminders(0).catch(() => null),
-    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : 1}`)
+    openReminders(0).then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
+    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : 1}${remindersDone.q}`)
       .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
       .catch(() => null),
   ]);
@@ -993,11 +997,11 @@ async function loadReminders() {
   //: The focused row's key, kept across the redraw: a ticked reminder moves group and its row is rebuilt,
   //: which dropped focus to the page's body (L-ui-modernisation-359).
   const held = reminderFocusHeld(groupsBox);
-  reminderRows.begin(reminderFilter, groupsBox);
+  reminderRows.begin(`${reminderFilter}|${q}`, groupsBox);
   groupsBox.replaceChildren();
   const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
   const everything = openRows.length + donePage.total;
-  $("reminders-empty").classList.toggle("hidden", everything > 0);
+  $("reminders-empty").classList.toggle("hidden", everything > 0 || !!q);
   $("reminder-clear-done").classList.toggle("hidden", !donePage.total);
 
   const now = new Date();
@@ -1013,11 +1017,12 @@ async function loadReminders() {
   }
 
   // Nothing in this filter, but reminders do exist elsewhere.
-  if (everything && !reminders.length) {
+  if ((everything || q) && !reminders.length) {
     const none = document.createElement("p");
     none.className = "muted";
-    none.textContent =
-      reminderFilter === "done"
+    none.textContent = q
+      ? `No reminders match “${q}”.`
+      : reminderFilter === "done"
         ? "Nothing completed yet."
         : "All clear: nothing open.";
     groupsBox.appendChild(none);
@@ -1077,6 +1082,12 @@ function reminderFocusBack(box, held) {
 
 //: The next page of done reminders when the end of the list scrolls into view
 //: (a button too, for a keyboard and for a browser with no observer).
+//: The same words as the server's `matches`: every word somewhere in the reminder.
+loadReminders.matches = function (r, q) {
+  const hay = [r.text, r.description, r.location, ...(r.people || []), r.target_title].filter(Boolean).join(" ").toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
+};
+
 remindersDone.watch = function (ul) {
   const mine = remindersDone.token;
   if (!remindersDone.cursor) return;
@@ -1093,7 +1104,7 @@ remindersDone.watch = function (ul) {
     if (busy || mine !== remindersDone.token || !remindersDone.cursor) return;
     busy = true;
     try {
-      const response = await api(`/reminders?only_done=true&limit=${remindersDone.page}&cursor=${encodeURIComponent(remindersDone.cursor)}`);
+      const response = await api(`/reminders?only_done=true&limit=${remindersDone.page}${remindersDone.q || ""}&cursor=${encodeURIComponent(remindersDone.cursor)}`);
       const rows = await response.json();
       if (mine !== remindersDone.token) return;
       remindersDone.cursor = response.headers.get("X-Next-Cursor");

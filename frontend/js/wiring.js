@@ -1406,6 +1406,9 @@ onSurface("reminders", () => {
       loadReminders();
     });
   }
+  //: Search within reminders (L-timeline-1723): a pause after typing redraws; Esc on a
+  //: type=search field clears it, which fires `input` too.
+  $("reminder-search")?.addEventListener("input", debounced(() => loadReminders()));
   //: **One calendar** (TIMELINE_PLAN decision 19, INBOX 768): Calendar opens
   //: the Timeline's calendar showing only reminders, where a reminder drags to
   //: another day; the month grid this tab drew beside its list went.
