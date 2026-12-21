@@ -882,6 +882,8 @@
         img.addEventListener("click", () =>
           openLightbox(
             images.map((i) => ({
+              id: i.id,
+              private: i.private,
               filename: i.name,
               getUrl: () => mediaSrc(i.url),
               caption: i.caption || "",
@@ -932,6 +934,8 @@
           badge.addEventListener("click", () =>
             openLightbox(
               images.map((i) => ({
+                id: i.id,
+                private: i.private,
                 filename: i.name,
                 getUrl: () => mediaSrc(i.url),
                 caption: i.caption || "",
