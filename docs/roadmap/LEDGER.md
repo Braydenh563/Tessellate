@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 13 | 0 | 0 | 7 | 13 |
-| chat | 0 | 43 | 0 | 0 | 53 | 43 |
+| chat | 0 | 42 | 0 | 0 | 53 | 42 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 12 | 0 | 2 | 2 | 12 |
 | mindmap | 0 | 4 | 1 | 0 | 6 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
 | general | 0 | 27 | 4 | 3 | 52 | 31 |
-| all | 0 | 117 | 6 | 5 | 229 | 123 |
+| all | 0 | 116 | 6 | 5 | 229 | 122 |
 
 ## Dispatch
 
@@ -106,7 +106,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1666** `chat` open, S: Composer: a title-less note cannot be asked for by its opening words. From composer battery 2026-12-21 (L-chat-1105). Evidence: 'what is the note that starts Karen asked me' answers from the Karen note, not the title-less note opening with those words
 - [ ] **L-chat-1667** `chat` open, S: Composer: 'what do I owe' leads with money owed to you. From composer battery 2026-12-21 (L-chat-1105). Evidence: 'what do I owe' leads with 'Tom owes you 50' (owed to you, the opposite direction); composer_money*.py
 - [ ] **L-chat-1668** `chat` open, S: Composer: reading list ask leads with the wrong note; a why ask returns the fact, not the reason. From composer battery 2026-12-21 (L-chat-1105). Evidence: 'tell me about my reading list' leads with 'Reading Dune now', not the Reading list note, with four unrelated records; 'why did I book the car service' gives the booking line, no reason
-- [ ] **L-chat-1892** `chat` open, S: [high] A starter chip the app offers is answered with the not-found line. From L-chat-1104 corpus 2026-12-21. Evidence: tests/_owner_asks.py: the starter chip 'What are my most common topics?' (routes_chat_meta.py:104) answers "I couldn't find anything on 'common topics'" on the 46-note notebook, model off
 - [ ] **L-chat-1897** `chat` open, S: Phone composer: attach buttons are the last Tab stops though drawn first on the row. From chatpass ux-auditor 2026-12-21. Evidence: 390 touch: #chat-input, mic, send, persona, Agent, more, then #attach-note and #attach-image, which draw on the same row at y713 left of them (WCAG 2.4.3); CSS order, not DOM order
 - [ ] **L-chat-1893** `chat` open, M: Owner asks the corpus misses outside L-chat-738, 741 and 949: who-lead, pay follow-up, greeting quoting a note. From L-chat-1104 corpus 2026-12-21. Evidence: tests/_owner_asks.py, model off: 'who is Tom?' leads 'Tom comes up in three notes.' (no who); 'where do I work' then 'and the pay?' -> 'None of your notes give a price.' (Cafe roster says 29.50 an hour); 'hey! whatcha doing??' quotes the newest note in a greeting
 - [ ] **L-chat-1894** `chat` open, M: [high] Seven owner asks the corpus measures wrong: a best score answered with spending, follow-ups, study-for, an exams question read as a journal entry, never mind, and two list follow-ons. From w-chat12-1221. Evidence: tests/test_owner_asks_1104.py strict-xfail per miss, measured 2026-12-21 at 20 of 31: 'what's my best golf score' answers with golf spending; 'do I need to follow up on anything?' says All clear over the Follow ups note; 'what do I need to study for accounting' gives the checklist line; F-14 'what exams are coming up?' is read as a journal entry; 'actually never mind' gets the clarify line; 'and the second one?' and 'which is newest?' lose the list they follow

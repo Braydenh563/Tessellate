@@ -55,18 +55,26 @@ def _sentences(content: str) -> list[str]:
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", content) if s.strip() and not s.lstrip().startswith("#")]
 
 
+def _money_figures(text: str) -> list:
+    """The amounts the money reader can read in `text` (it reads a sign or a word, never a bare "240")."""
+    from tessellate.ai import recognise
+
+    return [m for m in recognise.measures(text) if m[0] == "money"]
+
+
 def _amount_elsewhere(what: str, notes: Iterable[dict], own: dict) -> bool:
-    """Whether a note other than `own` has a line naming `what` with a figure in it."""
+    """Whether a note other than `own` has a line naming `what` with an amount the money reader can read."""
     word = re.compile(rf"\b{re.escape(what.rstrip('s'))}", re.I)
     return any(
-        n is not own and any(word.search(line) and re.search(r"\d", line) for line in str(n.get("content") or "").splitlines())
+        n is not own and any(word.search(line) and _money_figures(line) for line in str(n.get("content") or "").splitlines())
         for n in notes
     )
 
 
 def _several_amounts(note: dict) -> bool:
-    """Whether the note holds more than one figure (spent, planned, a budget): the money reader says which is which."""
-    return len(set(re.findall(r"\d[\d,.]*", str(note.get("content") or "")))) > 1
+    """Whether the note holds more than one readable amount (spent, planned, a budget): the money reader says which is which.
+    A note it cannot read ("Spent 240 on golf") stays this pair's answer, or nothing would say it."""
+    return len({m[1] for m in _money_figures(str(note.get("content") or ""))}) > 1
 
 
 def _note_hit(pair, asked, q: str, what: str, pattern, note: dict) -> tuple[str, dict] | None:  # noqa: ANN001
