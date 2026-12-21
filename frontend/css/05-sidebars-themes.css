@@ -298,7 +298,6 @@
   body.printing-doc .doc-sidebar,
   body.printing-doc .doc-toolbar,
   body.printing-doc .doc-dock,
-  body.printing-doc .doc-hint,
   body.printing-doc #doc-content,
   body.printing-doc #doc-status,
   body.printing-doc .scroll-top,
@@ -4503,8 +4502,13 @@ html[data-chrome="native"] #top-bar #brand-logo {
   align-items: center;
   gap: var(--space-3);
   flex-wrap: nowrap;
-  margin-top: var(--space-2);
-  padding: var(--space-1) var(--space-2);
+  /* The card's gap is the space above it, and the buttons' 28px target is its
+     height: a margin and a 4px padding made it 38px, and 15px off the editor
+     (L-ui-modernisation-1369). */
+  margin-top: 0;
+  flex: 0 0 auto;
+  min-height: max(1.5rem, 24px);
+  padding: 0 var(--space-2);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   color: var(--muted);
@@ -4516,6 +4520,9 @@ html[data-chrome="native"] #top-bar #brand-logo {
 
 @media (max-width: 599.98px) {
   #tab-documents .doc-statusbar {
+    /* A phone gives the strip its 24px floor and the editor the rest: the
+       44px targets inside would make it 46 (L-ui-modernisation-1369). */
+    flex-shrink: 1;
     overflow: hidden;
     /* The buttons keep their words, so the gaps give way: the mono font
        put the file type button 7px past the strip at 390px. */

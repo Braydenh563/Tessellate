@@ -5199,6 +5199,27 @@ Link to another note with [[its first few words]]."></textarea>
               data-help-for="doc-dock-help" aria-controls="doc-dock-help" aria-expanded="false"
               title="About these controls" aria-label="About these controls"><i class="ph ph-question" aria-hidden="true"></i></button>
             <div class="help-body hidden" id="doc-dock-help" role="dialog" aria-label="About the document controls">
+              <!-- The keys line for this kind of file, first in the help rather than a permanent
+  line under the editor: two lines of chords cost the page 46px at 1440 (L-ui-modernisation-1369).
+  No "Saves automatically." first: the dock's own "Saved" says where the save is, live (INBOX 437 (4)). -->
+              <p class="muted doc-hint doc-hint-prose">
+                <kbd>Ctrl</kbd>+<kbd>S</kbd> saves now,
+                <kbd>Ctrl</kbd>+<kbd>B</kbd>/<kbd>I</kbd> wrap the selection in bold or italics,
+                <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> strikes it through.
+              </p>
+              <!-- A code file's line: the chords that mean something in code. -->
+              <p class="muted doc-hint doc-hint-code">
+                <kbd>Ctrl</kbd>+<kbd>S</kbd> saves now,
+                <kbd>Ctrl</kbd>+<kbd>J</kbd> shows or hides the panel,
+                <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> runs the file.
+              </p>
+              <!-- A diagram's line: the builder's keys, which every kind shares (audit 1206 row 12:
+  the code line named Ctrl+J and Ctrl+Shift+Enter, which do nothing here). -->
+              <p class="muted doc-hint doc-hint-diagram">
+                <kbd>Ctrl</kbd>+<kbd>S</kbd> saves now. On a block, <kbd>Enter</kbd> renames it,
+                <kbd>Insert</kbd> adds one after it, <kbd>Delete</kbd> removes it,
+                <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
+              </p>
               <p>View: Edit shows the markdown as it will look (Live), the markdown
                 itself (Source), a preview beside it (Split) or just the text
                 (Plain), and Read shows the finished page. Formatting shows the
@@ -5797,26 +5818,6 @@ Link to another note with [[its first few words]]."></textarea>
   nothing can clip it. -->
         <div id="doc-suggest-menu" class="doc-suggest-menu hidden" role="menu"
           aria-label="Suggestions for this word"></div>
-        <!-- No "Saves automatically." first: the dock's own "Saved" says
-  where the save is, live (INBOX 437 (4)). -->
-        <p class="muted doc-hint doc-hint-prose">
-          <kbd>Ctrl</kbd>+<kbd>S</kbd> saves now,
-          <kbd>Ctrl</kbd>+<kbd>B</kbd>/<kbd>I</kbd> wrap the selection in bold or italics,
-          <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> strikes it through.
-        </p>
-        <!-- A code file's line: the chords that mean something in code. -->
-        <p class="muted doc-hint doc-hint-code">
-          <kbd>Ctrl</kbd>+<kbd>S</kbd> saves now,
-          <kbd>Ctrl</kbd>+<kbd>J</kbd> shows or hides the panel,
-          <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> runs the file.
-        </p>
-        <!-- A diagram's line: the builder's keys, which every kind shares (audit 1206 row 12:
-  the code line named Ctrl+J and Ctrl+Shift+Enter, which do nothing here). -->
-        <p class="muted doc-hint doc-hint-diagram">
-          <kbd>Ctrl</kbd>+<kbd>S</kbd> saves now. On a block, <kbd>Enter</kbd> renames it,
-          <kbd>Insert</kbd> adds one after it, <kbd>Delete</kbd> removes it,
-          <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
-        </p>
       </section>
     </div>
 

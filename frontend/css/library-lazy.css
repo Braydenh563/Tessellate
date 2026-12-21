@@ -8329,16 +8329,9 @@ textarea.has-gutter {
   white-space: pre;
   overflow-x: auto;
 }
-.doc-hint {
-  /* <p> carries the UA default `margin: 1em 0`, nothing here ever zeroed it,
-     so it stacked with .doc-main's own `gap` and #doc-status's identical
-     unreset margin above it. Live-reproduced: the gap between the editor and
-     this hint measured ~65px and was present on a fresh, never-resized load, 
-     unrelated to the #doc-panes-manual resize mechanism right above this rule
-     despite looking like the same symptom. */
-  margin: 0;
-  font-size: var(--text-base);
-}
+/* The keys lines sit first in the dock's help (L-ui-modernisation-1369) and
+   take its paragraph rhythm (`.help-body > p`); here only the line under the
+   editor's old `margin: 0` is gone, which would have pressed them together. */
 .doc-ai-result-block {
   display: flex;
   flex-direction: column;
@@ -14819,29 +14812,12 @@ sheet-host.doc-history-dialog {
   border-bottom: 1px solid var(--border);
 }
 
-/* The footer and the keys line stand on the editor's own column: a code
-   file's editor is capped and centred (`.doc-editor .cm-editor`, 78ch), so
-   the bar under it that spanned the whole card read as a second, wider grid.
-   The prose shortcuts (bold, italics) mean nothing in code; its own line
-   names the chords that do. */
-/* The cap is the editor's own `78ch`, taken as a length where the editor's
-   font applies (a registered property computes at the element that declares
-   it), because `78ch` written on the bar would count its smaller type. */
-@property --doc-code-cap {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-.doc-main {
-  --doc-code-cap: 78ch;
-}
-#tab-documents.doc-is-code:not(.doc-wide) .doc-statusbar,
-#tab-documents.doc-is-code:not(.doc-wide) .doc-hint {
-  width: 100%;
-  max-width: var(--doc-code-cap);
-  margin-inline: auto;
-  box-sizing: border-box;
-}
+/* The status bar spans the editor's width for every kind of file: a code
+   file's editor is no longer capped, so the 78ch cap the bar kept (from when it
+   was) drew it 724px wide and centred under a 1120px editor at 1440
+   (L-ui-modernisation-1369). The keys lines live in the dock's help now; the
+   prose shortcuts (bold, italics) mean nothing in code, so its own line names
+   the chords that do. */
 .doc-hint-code,
 .doc-hint-diagram {
   display: none;
@@ -19104,7 +19080,11 @@ input[type="color"].wb-mixed {
   gap: var(--space-1);
   justify-content: flex-start;
   max-width: 14rem;
-  padding-inline-end: var(--space-2);
+  /* An editor's file tab is the dense step (the sub-tab strip's 28 in DESIGN.md's
+     height table), not the composers' 36: the strip measured 40px above the
+     code at 1440 (L-ui-modernisation-1369). */
+  height: max(var(--control-h-dense), var(--target-min));
+  padding-inline: var(--space-4) var(--space-2);
 }
 .doc-tab-name {
   /* The name takes the spare room and the x stays at the tab's end: a short tab
