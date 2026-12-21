@@ -460,6 +460,16 @@ function libraryWarmDocEngine() {
         if (await idle(() => window.loadCodeMirror())) {
           await idle(() => ensureDocEditor());
           await idle(() => loadDocTypeTable());
+          //: The surface laid out before the press (L-documents-302): `display: none` keeps no styles, so the first show styled the whole
+          //: Documents tab (30 to 60 ms of the click). Shown out of flow and invisible for one synchronous read, then hidden again: no frame sees it.
+          await idle(() => {
+            const tab = $("tab-documents");
+            if (!tab?.classList.contains("hidden") || libraryWarmDocEngine.laidOut) return;
+            libraryWarmDocEngine.laidOut = true;
+            tab.classList.replace("hidden", "doc-layout-warm");
+            tab.getBoundingClientRect();
+            tab.classList.replace("doc-layout-warm", "hidden");
+          });
         }
       }, 1000)
     );

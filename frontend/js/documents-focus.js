@@ -422,10 +422,19 @@
   const DOC_FOCUS_SIDEBAR_KEY = "doc-focus-sidebar";
   const DOC_FOCUS_NARROW = "(max-width: 720px)";
 
+  //: The sidebar's own class for "shown as focus mode's panel" (L-documents-310). The rules that undo the folded sidebar's hiding end in
+  //: `> *`; written under `#tab-documents.doc-focus` they made the toggle restyle the tab's whole subtree (about 2,800 elements, 11 to 16 ms),
+  //: and under this class only the sidebar's own.
+  function syncDocSidebarFocus() {
+    const tab = $("tab-documents");
+    $("doc-sidebar")?.classList.toggle("doc-sbf", !!tab?.classList.contains("doc-focus") && tab.classList.contains("doc-focus-sidebar"));
+  }
+
   function setDocFocusSidebar(on) {
     const tab = $("tab-documents");
     if (!tab) return;
     tab.classList.toggle("doc-focus-sidebar", on);
+    syncDocSidebarFocus();
     const button = $("doc-focus-sidebar");
     if (button) {
       button.setAttribute("aria-pressed", String(on));
@@ -451,6 +460,7 @@
     const on = typeof force === "boolean" ? force : !tab.classList.contains("doc-focus");
     tab.classList.toggle("doc-focus", on);
     tab.classList.remove("doc-focus-idle");
+    syncDocSidebarFocus();
     //: The suggestions panel's grip is offered in the mode as well (INBOX 1408).
     applyDocProseDock();
     try {

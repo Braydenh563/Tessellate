@@ -20261,3 +20261,11 @@ input[type="color"].wb-mixed {
   flex: 1;
   border-top: 1px dashed var(--border);
 }
+
+/* The Documents tab laid out while it is hidden (library-contents-more.js `libraryWarmDocEngine`, L-documents-302): out of flow, never painted. */
+#tab-documents.doc-layout-warm {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
