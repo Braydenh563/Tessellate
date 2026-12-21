@@ -1903,11 +1903,11 @@ async function refreshJobRuns() {
     jobRunsInFlight = false;
   }
   window.renderJobOverview?.(); // settings-sections.js, with the Settings bundle; the list is only in the page once Settings is open
-  const lines = [...document.querySelectorAll("[data-job-line]")];
+  //: A live class list, not a document walk (13ms of a 4x switch); no layout read (L-ui-modernisation-505).
+  const lines = [...document.getElementsByClassName("job-line")];
   for (const el of lines) paintJobLine(el);
   clearTimeout(jobRunsTimer);
-  //: Layout is read only for a running line: after the paint above, the first `offsetParent` laid out the page (INBOX 1696 f).
-  const running = lines.some((el) => el.dataset.jobRunning === "1" && el.offsetParent);
+  const running = lines.some((el) => el.dataset.jobRunning === "1" && el.checkVisibility());
   if (running && authToken()) jobRunsTimer = setTimeout(refreshJobRuns, 2000);
 }
 

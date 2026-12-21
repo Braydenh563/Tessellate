@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10110, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15352, test files 4664, tests 31392, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10110, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15352, test files 4665, tests 31394, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
 ## Frontend functions (10110)
 
@@ -842,31 +842,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `autoGrow` | frontend/js/settings-panes.js:40 |
-| `autoGrowInputs` | frontend/js/settings-panes.js:199 |
+| `autoGrowInputs` | frontend/js/settings-panes.js:196 |
 | `autoGrowLimit` | frontend/js/settings-panes.js:32 |
-| `autoGrowStillFits` | frontend/js/settings-panes.js:171 |
-| `autoGrowVisible` | frontend/js/settings-panes.js:214 |
-| `catalogueRun` | frontend/js/settings-panes.js:943 |
-| `chatDockReleaseRing` | frontend/js/settings-panes.js:372 |
-| `chatDockSuppressRing` | frontend/js/settings-panes.js:353 |
-| `checkForSourceUpdateNotice` | frontend/js/settings-panes.js:643 |
-| `currentZoom` | frontend/js/settings-panes.js:844 |
-| `downloadExport` | frontend/js/settings-panes.js:818 |
-| `fitChatEmpty` | frontend/js/settings-panes.js:304 |
-| `fitComposerToDock` | frontend/js/settings-panes.js:257 |
-| `hud` | frontend/js/settings-panes.js:890 |
-| `initAutoGrow` | frontend/js/settings-panes.js:474 |
-| `initComposerResize` | frontend/js/settings-panes.js:388 |
-| `loadPreferences` | frontend/js/settings-panes.js:618 |
-| `markPrefsSaved` | frontend/js/settings-panes.js:809 |
-| `nudgeZoom` | frontend/js/settings-panes.js:911 |
-| `paletteCaughtNow` | frontend/js/settings-panes.js:1009 |
-| `refitComposer` | frontend/js/settings-panes.js:283 |
-| `reportTimezone` | frontend/js/settings-panes.js:560 |
-| `savePrefs` | frontend/js/settings-panes.js:702 |
-| `setPreference` | frontend/js/settings-panes.js:666 |
-| `setZoom` | frontend/js/settings-panes.js:848 |
-| `watchOverlays` | frontend/js/settings-panes.js:486 |
+| `autoGrowStillFits` | frontend/js/settings-panes.js:168 |
+| `autoGrowVisible` | frontend/js/settings-panes.js:211 |
+| `catalogueRun` | frontend/js/settings-panes.js:939 |
+| `chatDockReleaseRing` | frontend/js/settings-panes.js:369 |
+| `chatDockSuppressRing` | frontend/js/settings-panes.js:350 |
+| `checkForSourceUpdateNotice` | frontend/js/settings-panes.js:639 |
+| `currentZoom` | frontend/js/settings-panes.js:840 |
+| `downloadExport` | frontend/js/settings-panes.js:814 |
+| `fitChatEmpty` | frontend/js/settings-panes.js:301 |
+| `fitComposerToDock` | frontend/js/settings-panes.js:254 |
+| `hud` | frontend/js/settings-panes.js:886 |
+| `initAutoGrow` | frontend/js/settings-panes.js:470 |
+| `initComposerResize` | frontend/js/settings-panes.js:385 |
+| `loadPreferences` | frontend/js/settings-panes.js:614 |
+| `markPrefsSaved` | frontend/js/settings-panes.js:805 |
+| `nudgeZoom` | frontend/js/settings-panes.js:907 |
+| `paletteCaughtNow` | frontend/js/settings-panes.js:1005 |
+| `refitComposer` | frontend/js/settings-panes.js:280 |
+| `reportTimezone` | frontend/js/settings-panes.js:556 |
+| `savePrefs` | frontend/js/settings-panes.js:698 |
+| `setPreference` | frontend/js/settings-panes.js:662 |
+| `setZoom` | frontend/js/settings-panes.js:844 |
+| `watchOverlays` | frontend/js/settings-panes.js:482 |
 
 ### frontend/js/media.js (10)
 
@@ -38428,7 +38428,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31392)
+## Tests (31394)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42239,6 +42239,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_skeletons.py | 5 |
 | tests/test_settings_surface_760.py | 8 |
 | tests/test_settings_switch_divider.py | 2 |
+| tests/test_settings_switch_drawn_505.py | 2 |
 | tests/test_settings_switch_identity.py | 2 |
 | tests/test_settings_tools_mcp_box_l_ui_82.py | 3 |
 | tests/test_settings_warm_idle_lgraph69.py | 4 |
