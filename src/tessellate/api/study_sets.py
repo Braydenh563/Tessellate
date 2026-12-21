@@ -11,9 +11,12 @@ the chat turn's other writes do.
 from __future__ import annotations
 
 import json
+from datetime import date
 
 from sqlalchemy.orm import Session
 
+from tessellate.api import study_review
+from tessellate.core import clock
 from tessellate.core.database_base import stamp
 from tessellate.core.database_models_more import Document
 from tessellate.repo import study as repo
@@ -56,8 +59,13 @@ def _save(session: Session, record: dict) -> Document | None:
                 **({"score": record["score"], "answered": record["answered"]} if record.get("answered") else {})}
     elif doc is not None and record.get("answered"):
         kept = {**(marked(doc) or {}), "score": record["score"], "answered": record["answered"]}
+    elif doc is not None and record.get("reviewed"):
+        kept = dict(marked(doc) or {})
     else:
         return None
+    if record.get("answered") or record.get("reviewed"):
+        #: A scored run or a deck run to the end moves the set's review on (L-chat-828).
+        kept["review"] = study_review.scheduled(kept.get("review"), study_review.passed(record), clock.today())
     doc.properties = json.dumps({**json.loads(doc.properties or "{}"), "study": kept})
     doc.updated_at = stamp()
     session.flush()
@@ -107,8 +115,47 @@ def count(session: Session) -> int:
 
 
 def detail(record: dict) -> str:
-    """The Library card's line: a quiz's last score, else how many cards."""
+    """The Library card's line: a quiz's last score, else how many cards; then when it is next due for review."""
     if record.get("answered"):
-        return f"Last score {record['score']} of {record['answered']}"
-    cards = int(record.get("cards") or 0)
-    return f"{cards} card{'' if cards == 1 else 's'}" if record["kind"] == "deck" else f"{cards} question{'' if cards == 1 else 's'}, not taken yet"
+        said = f"Last score {record['score']} of {record['answered']}"
+    else:
+        cards = int(record.get("cards") or 0)
+        said = f"{cards} card{'' if cards == 1 else 's'}" if record["kind"] == "deck" else f"{cards} question{'' if cards == 1 else 's'}, not taken yet"
+    due = str((record.get("review") or {}).get("due") or "")
+    if not due:
+        return said
+    day, today = study_review.due_day(record, None), clock.today()
+    return f"{said}, due for review" if day and day <= today else f"{said}, review on {day.day} {day:%b}" if day else said
+
+
+def due(session: Session, today: date) -> list[tuple[date, str, str, str]]:
+    """(due day, kind, name, the line that starts it) for each saved set due by `today`, oldest due first."""
+    out = []
+    for doc in repo.marked_rows(session):
+        record = marked(doc)
+        day = study_review.due_day(record, doc.created_at) if record else None
+        if record and day and day <= today:
+            name = doc.title.split(": ", 1)[-1]
+            start = str(record.get("retake") or "").strip() or (f"Study flashcards from {name}" if record["kind"] == "deck" else f"Quiz me on {name}")
+            out.append((day, record["kind"], name, start))
+    return sorted(out, key=lambda row: (row[0], row[2].casefold()))
+
+
+def review_events(session: Session, today: date) -> list[dict]:
+    """The queue as the turn's answer, each due set's start line as a chip."""
+    rows = due(session, today)
+    if not rows:
+        upcoming = _next_due(session, today)
+        after = f" The next is due on {upcoming[0].day} {upcoming[0]:%B}: {upcoming[1]}." if upcoming else " Save a quiz or a deck from Chat and it joins the queue."
+        return [{"type": "answer", "delta": f"Nothing is due for review today.{after}"}]
+    kinds = {"quiz": "quiz", "deck": "flashcards"}
+    lines = [f"- **{name}** ({kinds[kind]}), due {study_review.said_when(day, today)}" for day, kind, name, _ in rows[:8]]
+    head = f"{len(rows)} saved set{'' if len(rows) == 1 else 's'} due for review:"
+    return [{"type": "answer", "delta": "\n".join([head, "", *lines])},
+            {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [start for *_, start in rows[:4]]}}]
+
+
+def _next_due(session: Session, today: date) -> tuple[date, str] | None:
+    ahead = [(day, doc.title.split(": ", 1)[-1]) for doc in repo.marked_rows(session)
+             if (record := marked(doc)) and (day := study_review.due_day(record, doc.created_at)) and day > today]
+    return min(ahead) if ahead else None

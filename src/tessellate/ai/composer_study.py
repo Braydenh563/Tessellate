@@ -67,7 +67,9 @@ def answer(ctx: Ctx) -> Reply | None:
     """A flashcard run's turn (composer_cards), else a study reader's."""
     got = composer_cards.answer(ctx, _flashcards)
     if isinstance(got, tuple):
-        return Reply(got[0], asks=got[1])
+        #: A deck run to the end is a review the Library's queue counts (L-chat-828).
+        ended = re.match(rf"{composer_cards.DONE}: every one of the \d+ cards from \*\*(?P<t>.+?)\*\*", got[0])
+        return Reply(got[0], asks=got[1], study={"kind": "deck", "name": ended["t"], "reviewed": True} if ended else None)
     return got or _answer(ctx)
 
 
