@@ -127,6 +127,9 @@ jobs:
           pip install -r requirements.txt
           pip install -e ".[test]"
 
+      - name: Install the JS property-test dependency
+        run: npm ci --prefix tests/js_props
+
       # --durations=0 with a one-second floor names every slow test; the junit file is summed by test file below,
       # so one run shows the whole tail and not only the fifteen slowest (OPEN W24).
       - name: Run the test suite
