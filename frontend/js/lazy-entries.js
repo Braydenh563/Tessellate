@@ -607,7 +607,15 @@ function lazyBundleRuns(files) {
     return { js, url: `/bundle.js?f=${js.map((f) => f.slice(4))}&h=${(h >>> 0).toString(36)}` };
   });
 }
+//: **A bundle the Library's warm is still fetching is not asked for twice** (L-whiteboard-145): a board opened
+//: while `libraryWarmDocEngine`'s `fetch` was in flight inserted the same url as a script, and the cache does not
+//: join the two, so 300 KB came down twice. The insertion waits for that fetch, then reads the cache.
 function lazyFiles(files) {
+  const warm = lazyBundleRuns(files).map((run) => lazyFiles.warm.get(run.url)).filter(Boolean);
+  if (warm.length) {
+    const later = Promise.all(warm).then(() => lazyFiles(files));
+    return files.map((f, i) => later.then((loads) => loads[i]));
+  }
   const first = new Map(lazyBundleRuns(files).map((run) => [run.js[0], run]));
   return files.map((f) => {
     const run = first.get(f);
@@ -619,3 +627,6 @@ function lazyFiles(files) {
     return lazyScript(f);
   });
 }
+//: A low-priority warm fetch, kept on `lazyFiles.warm` while in flight so `lazyFiles` can wait for it.
+lazyFiles.warm = new Map();
+lazyFiles.fetchWarm = (file) => lazyFiles.warm.set(file, fetch(file, { priority: "low" }).catch(() => 0).finally(() => lazyFiles.warm.delete(file))).get(file);

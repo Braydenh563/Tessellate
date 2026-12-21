@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10130, frontend ids 3052, CSS sections 559, backend routes 823, backend modules 15428, test files 4733, tests 31625, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10130, frontend ids 3052, CSS sections 559, backend routes 823, backend modules 15428, test files 4734, tests 31627, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10130)
 
@@ -114,7 +114,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `emblemHead` | frontend/js/lazy-entries.js:418 |
 | `installCharacterStandIns` | frontend/js/lazy-entries.js:447 |
 | `lazyBundleRuns` | frontend/js/lazy-entries.js:597 |
-| `lazyFiles` | frontend/js/lazy-entries.js:610 |
+| `lazyFiles` | frontend/js/lazy-entries.js:613 |
 | `lazyLoadFailed` | frontend/js/lazy-entries.js:480 |
 | `loadCharactersIdle` | frontend/js/lazy-entries.js:441 |
 | `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:468 |
@@ -38585,7 +38585,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31625)
+## Tests (31627)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42989,6 +42989,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wait_helper_772.py | 3 |
 | tests/test_waiting_cards.py | 4 |
 | tests/test_warm12_1101.py | 10 |
+| tests/test_warm_fetch_joined_145.py | 2 |
 | tests/test_warm_no_bundle_pull.py | 7 |
 | tests/test_warm_reads_l169.py | 3 |
 | tests/test_warm_timer_955.py | 1 |
