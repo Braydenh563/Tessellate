@@ -243,7 +243,7 @@ def test_the_view_is_a_lazy_layout_beside_the_others():
     assert "graph-tessellate.js" not in HTML  # not a boot script
     options = HTML[HTML.index('<select id="graph-layout"') :]
     options = options[: options.index("</select>")]
-    assert re.findall(r'value="(\w+)"', options)[-2:] == ["treemap", "tessellation"]
+    assert re.findall(r'value="(\w+)"', options)[-5:] == ["treemap", "tessellation", "matrix", "timeline", "subway"]
     assert '"tessellation"' in GRAPH[GRAPH.index("function graphLayout()") :][:300]
     assert 'if (kind === "tessellation") return gcTess.layout(' in GRAPH
     look = HTML[HTML.index('<select id="graph-tess-look"') :]

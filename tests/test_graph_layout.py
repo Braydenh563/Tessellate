@@ -434,6 +434,7 @@ def _const(name: str) -> str:
 ORDER_SCRIPT = "\n".join(
     [
         f"const d3 = require({json.dumps(str(D3))});",
+        "const window = {};  // layoutHierarchy asks window.gcLayouts for the file-per-layout kinds; none loads here",
         *(_const(name) for name in ("TREE_ROW", "TREE_COL", "RADIAL_ARC", "RADIAL_LABEL", "RADIAL_GAP", "REPLY_RING", "ARC_FIT")),
         _graph_function("graphGroupNode"),
         _graph_function("radialRings"),
