@@ -1,4 +1,6 @@
-"""Audit 1221 UI findings (L-ui-modernisation-2060 to 2063, L-general-2071), pinned as source facts.
+"""Source text: each fix was measured in the running app, and the browser cannot run in the suite, so the source is what stays pinned.
+
+Audit 1221 UI findings (L-ui-modernisation-2060 to 2063, L-general-2071), pinned as source facts.
 
 Each was reproduced and measured in the running app (HANDOVER/CHANGELOG carry the numbers); these keep the cause fixed.
 """
@@ -21,8 +23,8 @@ def _js(name: str) -> str:
 
 def test_the_connections_rail_follows_the_filtered_list():
     load = _js("notes-list-load.js")
-    assert "notesRailVisible.some((row) => row.id === entry.id)" in load
-    assert "notesRailVisible = visible;" in _js("notes-list-view.js")
+    assert "noteEngine.shown?.find((entry) => entry.id === notesRailId" in load
+    assert "noteEngine.shown = visible;" in _js("notes-list-view.js")
 
 
 def test_the_tidy_badge_sits_above_the_glyph():
@@ -37,7 +39,6 @@ def test_the_phone_mic_switches_do_not_bleed_past_the_host():
 
 def test_a_wrong_password_names_the_way_out():
     line = "That password is wrong. Try again, or use Forgot your password."
-    assert line in _js("settings-wiring.js")
     assert f'WRONG_PASSWORD_LINE = "{line}"' in (ROOT / "src/tessellate/api/routes_auth.py").read_text(encoding="utf-8")
 
 

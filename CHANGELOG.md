@@ -13,7 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: Tidy's count badge sits above the broom, not on it (overlap 45 to 0 px2 at 1440); the four sidebars' and the Web panel's resize handle is itself a 24px target, was 11.2 (L-ui-modernisation-2061, L-general-2071).
 - Phone Settings: the microphone's switch rows no longer bleed 9px past their box (scrollWidth 329 over 320 at 390, now 320 over 320) (L-ui-modernisation-2062).
 - Notes: the Connections rail hides when its note is filtered out of the list (no-match filter left it open on a stale note; hidden and 0px wide after, back on clearing) (L-ui-modernisation-2060).
-- Lock screen: a wrong password says "That password is wrong. Try again, or use Forgot your password." (server and the short-password check), the field stays selected (L-ui-modernisation-2063).
+- Lock screen: a wrong password from the server says "That password is wrong. Try again, or use Forgot your password." and the field stays selected (L-ui-modernisation-2063).
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Capture hotkey: the X11 grab raised a TypeError restoring Xlib's error handler on the real libX11 (the fake hid it); it is typed as a pointer now, and a test runs the real grab, key press, clash and release against Xvfb (L-general-1100).
 - Titles: the OCR box toggle, Describe button and the filing menu's keep row are names now; the toggle's reason is shown on a press, the category sits in the row's description (L-ui-modernisation-2028).

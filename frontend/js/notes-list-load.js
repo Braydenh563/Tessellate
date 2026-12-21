@@ -648,8 +648,6 @@ const NOTES_RAIL_MIN_READING = 600;
 const NOTES_RAIL_KEY = "notes-rail";
 const notesRailWide = window.matchMedia(`(min-width: ${NOTES_RAIL_MIN_WIDTH}px)`);
 let notesRailId = null;
-//: The rows the list is showing now (set by `renderEntries`): a note the filter dropped does not keep the column (audit H-1, L-ui-modernisation-2060).
-let notesRailVisible = null;
 let notesRailSeenEditing = null;
 let notesRailSeenOpened = null;
 let notesRailTimer = 0;
@@ -703,9 +701,8 @@ function scheduleNotesRail(browse) {
 function notesRailWanted() {
   if (!notesRailWide.matches || notesRailHiddenByChoice()) return null;
   if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return null;
-  if ($("browse")?.classList.contains("hidden")) return null;
-  if (notesRailId == null) return null;
-  return allEntries.find((entry) => entry.id === notesRailId && !entry.is_draft && (!notesRailVisible || notesRailVisible.some((row) => row.id === entry.id))) || null;
+  if ($("browse")?.classList.contains("hidden") || notesRailId == null) return null;
+  return noteEngine.shown?.find((entry) => entry.id === notesRailId && !entry.is_draft);
 }
 
 function syncNotesRailToggle() {

@@ -22,6 +22,6 @@ def _submit() -> str:
 def test_an_empty_unlock_asks_for_the_password():
     body = _submit()
     assert 'lockFail("Type your password.")' in body
-    assert 'lockFail(WRONG_PASSWORD_LINE)' in body
+    assert 'lockFail("That password is wrong.")' in body
     assert re.search(r'mode === "setup"[^\n]*\n?[^\n]*Use at least 8 characters', body)
     assert "Use at least ${floor}" not in body

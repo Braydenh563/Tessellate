@@ -1403,10 +1403,7 @@
           show(was);
           throw error;
         }
-        //: On the global stack, because a mis-click here is silent: the star
-        //: changes shape and the note moves to the top of the list, and there
-        //: was nothing that put it back. Reported as the undo stack being
-        //: "significantly outdated and dont register a lot of actions".
+        //: On the global stack, because a mis-click here is silent: the star changes and the note moves, and nothing put it back.
         pushEntryPutUndo(
           entry.id,
           was ? "Removed a favourite" : "Added a favourite",
@@ -1414,15 +1411,8 @@
           { pinned: !was }
         );
         await loadEntries();
-        //: The row moves from under the pointer, so say so and mark where it went (L-general-2070).
-        announce(was ? "Removed from Favourites." : "Added to Favourites. It moved to the top.");
-        const moved = noteRowFor(entry.id);
-        if (moved) {
-          moved.classList.remove("flash");
-          void moved.offsetWidth;
-          moved.classList.add("flash");
-          setTimeout(() => moved.classList.remove("flash"), 2700);
-        }
+        announce(was ? "Unfavourited." : "Favourited, moved up.");
+        noteRowFor(entry.id)?.classList.add("flash");
       }
     );
     button.classList.add("favourite-btn");

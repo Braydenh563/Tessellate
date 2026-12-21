@@ -36,6 +36,7 @@ from tessellate.ai import recognise
 from tessellate.ai import recognise_questions
 from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
+from tessellate.search.query_habits import IS_DERIVED, private_notice, read_shouted
 
 #: **How much of a question anything reads** (audit 1031 AI9, HR7): the one
 #: number the search, the warm, the finder routes, the next-question route and the
@@ -93,24 +94,17 @@ class Understood:
     #: in here: they mean the same thing as a time phrase and go to
     #: `since`/`until`, or a caller would have to apply dates two ways.
     filters: dict[str, list[str]] = field(default_factory=_empty_filters)
-    #: Quoted runs, `"exact phrase"`, in the order typed. The words stay in
-    #: `subject` as well: the phrase is a *requirement* on top of the words,
-    #: not a replacement for them, and the embedding still wants the text.
+    #: Quoted runs, `"exact phrase"`, in the order typed. The words stay in `subject` as well: the phrase is a
+    #: *requirement* on top of the words, not a replacement, and the embedding still wants the text.
     phrases: list[str] = field(default_factory=list)
-    #: Words after a leading `-`. A hit containing any of these is dropped,
-    #: which is the whole of what the operator promises.
+    #: Words after a leading `-`. A hit containing any of these is dropped: the whole of the promise.
     excluded: list[str] = field(default_factory=list)
-    #: True when the words were joined with `OR` or `|`: a hit needs any of
-    #: them, not all (L-general-2064).
-    any_word: bool = False
-    #: Operators after a leading `-` (`-tag:work`, `-kind:document`): a hit
-    #: carrying any of these is dropped, as `excluded` drops a word. Same
-    #: keys as `filters`, always present (shell audit S50 left them out).
+    any_word: bool = False  # `OR` or `|` joined the words: any of them will do (L-general-2064)
+    #: Operators after a leading `-` (`-tag:work`, `-kind:document`): a hit carrying any is dropped, as `excluded`
+    #: drops a word. Same keys as `filters`, always present (shell audit S50 left them out).
     without: dict[str, list[str]] = field(default_factory=_empty_filters)
-    #: Sentences about what the query asked for that nothing answers: a flag
-    #: or `has:` word the search does not know, or `name:` that is no
-    #: operator. Reported beside the results rather than swallowed (audit
-    #: 1029 N16: `has:attachment` matched nothing and said nothing).
+    #: Sentences about what the query asked for that nothing answers: a flag or `has:` word the search does not
+    #: know, or `name:` that is no operator. Reported beside the results (audit 1029 N16: `has:attachment` said nothing).
     notices: list[str] = field(default_factory=list)
     #: `cat:Work` and `category:"Home office"`, the notes filed under any of
     #: these (audit 1031 N1: the Notes filter box always read them; the finder
@@ -300,10 +294,6 @@ _OPERATOR_NAMES = {
 #: the app calls things elsewhere ("Favourites" is the pin; a file is an
 #: attachment), so the name a person reads in the app works as typed.
 IS_VALUES = ("pinned", "archived", "done", "open", "urgent", "draft", "clipped", "deleted")
-#: The `is:` words the Notes filter box also takes (`NOTE_FLAGS` in notes-list.js; tests/test_search_is_words_2065.py keeps the
-#: two in step). They are answered from the notes and their links, not from an index flag (`engine._derived_is`); `private`
-#: is known so it can say private notes are not searched, instead of "No filter called".
-IS_DERIVED = ("linked", "untagged", "untitled", "review", "private")
 HAS_VALUES = ("file", "image", "link", "reminder", "highlight")
 _VALUE_ALIASES = {
     "is": {
@@ -354,12 +344,6 @@ _PHRASE = lazy_compile(r'"([^"]+)"')
 
 #: A word the person does not want. Leading `-`, and only at the start of a
 #: token, so "state-of-the-art" and a negative number keep their hyphens.
-#: Search-box habit from every other search box: uppercase `NOT word` is
-#: `-word`, and uppercase `OR` or a bare `|` between words asks for any of
-#: them (L-general-2064). Lowercase stays ordinary words ("not" and "or" are
-#: words people write), so only the shouted form is an operator.
-_NOT_WORD = lazy_compile(r"(?<!\S)NOT\s+(?=[\w])")
-_OR_WORD = lazy_compile(r"(?<!\S)(?:OR|\|)(?!\S)")
 _EXCLUDED = lazy_compile(r"(?<!\S)-([\w][\w'-]*)")
 
 #: `-tag:work`: an operator the person does not want. Read before the
@@ -541,8 +525,7 @@ def operator_notices(remainder: str, filters: dict[str, list[str]]) -> list[str]
             near = close_names.closest(value, list(known))
             hint = f"Did you mean {key}:{near}?" if near else f"Try {', '.join(f'{key}:{word}' for word in known[:4])}."
             notices.append(f"No filter called {key}:{value}. {hint}")
-    if "private" in (value.lower() for value in filters.get("is", [])):
-        notices.append("Private notes are not searched here, by design. Open the Notes tab and type is:private in its filter.")
+    notices.extend(private_notice(filters))
     for match in _UNKNOWN_OPERATOR.finditer(remainder):
         name = match.group(1).lower()
         if name not in _NOT_OPERATORS:
@@ -603,8 +586,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     text, categories, without_categories = _take_categories(text)
     text, groups = _take_groups(text)
     text, tag_count = _take_tag_count(text)
-    any_word = bool(_OR_WORD.search(text))
-    text = _OR_WORD.sub(" ", _NOT_WORD.sub("-", text))
+    text, any_word = read_shouted(text)
     remainder, filters, phrases, excluded, since, until = _parse_operators(text, today, locale)
     operator_dates = since is not None or until is not None
     kept = remainder
@@ -640,8 +622,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
         soft=soft,
         filters=filters,
         phrases=phrases,
-        excluded=excluded,
-        any_word=any_word,
+        excluded=excluded, any_word=any_word,
         without=without,
         notices=operator_notices(remainder, filters),
         categories=categories,

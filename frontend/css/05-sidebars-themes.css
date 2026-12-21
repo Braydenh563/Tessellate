@@ -2029,19 +2029,20 @@ math .math-xcancel {
    not the 24px box. Other `.sidebar-resize` users (diagram, code and prose splits) size themselves. */
 :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize,
 .web-panel-resize {
-  --grip: var(--border);
-  --grip-w: 0.14rem;
   width: 1.5rem;
-  background: linear-gradient(to left, transparent 0.28rem, var(--grip) 0.28rem, var(--grip) calc(0.28rem + var(--grip-w)), transparent calc(0.28rem + var(--grip-w)));
+  background: linear-gradient(to left, transparent 0.28rem, var(--border) 0.28rem, var(--border) 0.42rem, transparent 0.42rem);
 }
 :is(#skills-sidebar) > .sidebar-resize,
 .web-panel-resize {
-  background: linear-gradient(to right, transparent 0.28rem, var(--grip) 0.28rem, var(--grip) calc(0.28rem + var(--grip-w)), transparent calc(0.28rem + var(--grip-w)));
+  background: linear-gradient(to right, transparent 0.28rem, var(--border) 0.28rem, var(--border) 0.42rem, transparent 0.42rem);
 }
-:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize:is(:hover, :focus-visible),
+:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize:is(:hover, :focus-visible) {
+  background: linear-gradient(to left, transparent 0.28rem, var(--accent) 0.28rem, var(--accent) 0.58rem, transparent 0.58rem);
+  outline: none;
+}
+:is(#skills-sidebar) > .sidebar-resize:is(:hover, :focus-visible),
 .web-panel-resize:is(:hover, :focus-visible) {
-  --grip: var(--accent);
-  --grip-w: 0.3rem;
+  background: linear-gradient(to right, transparent 0.28rem, var(--accent) 0.28rem, var(--accent) 0.58rem, transparent 0.58rem);
   outline: none;
 }
 :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize:focus-visible,

@@ -46,7 +46,7 @@ from functools import lru_cache
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_evidence, filing_first, filing_noise, note_shape, plain_words
+from tessellate.ai import filing_evidence, filing_first, filing_noise, note_shape, plain_words, token_memo
 from tessellate.ai.filing_decision import Candidate, Decision, Proposal
 from tessellate.ai.lexical_hold import _auto_file_sensitive, is_unsure, sensitive_subject
 from tessellate.ai import sensitive_rules
@@ -97,21 +97,9 @@ MIN_LEAD = 2.0
 MAX_EXAMPLES = 4000
 
 
+@token_memo.long_texts
 def tokens(text: str) -> list[str]:
-    """Lower-case words, stop words out, a light plural fold ("squats" and
-    "squat" are one word), digits kept ("5x5" is a gym word).
-
-    A save tokenises the same text a dozen times (19 calls on a 450k-char note,
-    0.74 s), so a long text is remembered for the next call (L-general-2066)."""
-    return list(_tokens_cached(text)) if len(text or "") > 20000 else _tokens(text)
-
-
-@lru_cache(maxsize=4)
-def _tokens_cached(text: str) -> tuple[str, ...]:
-    return tuple(_tokens(text))
-
-
-def _tokens(text: str) -> list[str]:
+    """Lower-case words, stop words out, a light plural fold ("squats" is "squat"), digits kept ("5x5" is a gym word)."""
     out = []
     for run in _CJK.findall(text or ""):
         out.extend([run] if len(run) == 1 else [run[i : i + 2] for i in range(len(run) - 1)])

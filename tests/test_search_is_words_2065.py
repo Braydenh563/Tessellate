@@ -1,4 +1,6 @@
-"""L-general-2065 (audit N-4): the Notes filter box and Find anything take the same `is:` words.
+"""Source text: the Notes filter is client JS, so its word table is read from source to keep the two parsers in step.
+
+L-general-2065 (audit N-4): the Notes filter box and Find anything take the same `is:` words.
 
 The Guide lists is:favourite, pinned, private, linked, untagged, untitled, draft and review for the filter box; the main search
 read only the index row's flags, so `is:untagged` was "No filter called" and `is:private` matched nothing without a word.
@@ -39,7 +41,8 @@ def test_the_derived_is_words_answer_from_the_notes_themselves(client):
     drafted = _note(client, "garden draft note", is_draft=True)
     assert _ids(client, "garden is:drafts")[0] == {drafted}
     other = _note(client, "garden other note")
-    assert client.post(f"/entries/{plain}/links", json={"target_id": other}).status_code < 300
+    linked = client.post(f"/entries/{plain}/links", json={"target_id": other})
+    assert linked.status_code < 300
     assert _ids(client, "garden is:linked")[0] == {plain, other}
     # Filed by hand, a note is not waiting for review; one nobody settled is.
     settled = _note(client, "garden settled note", category="Cooking")

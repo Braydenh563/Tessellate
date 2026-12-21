@@ -1321,31 +1321,14 @@ def document_came_from_outside(session: Session, document_id: int) -> bool:
 MAX_REVISIONS = 20
 
 
-#: Saves this close together are one sitting: the history keeps the version
-#: from before the sitting, not one row per autosave (L-general-2067).
-SITTING_SECONDS = 120
-
-
 @events.writes("entry", "revised")
-def record_revision(session: Session, entry: Entry, *, sitting_seconds: int = 0):  # noqa: ANN201
+def record_revision(session: Session, entry: Entry):  # noqa: ANN201
     """Save the note as it is now, before it's changed. Returns the revision.
-
-    With `sitting_seconds`, a save within that long of the newest revision adds
-    no row: that row already holds the version from before the sitting.
 
     Private notes store their ciphertext, which is what's in the column, a
     revision must never be the one place a private note sits in the clear.
     """
 
-    if sitting_seconds:
-        latest = session.scalars(
-            select(EntryRevision).where(EntryRevision.entry_id == entry.id).order_by(EntryRevision.id.desc()).limit(1)
-        ).first()
-        if latest is not None and latest.created_at is not None:
-            age = utcnow().replace(tzinfo=None) - latest.created_at.replace(tzinfo=None)
-            if age.total_seconds() < sitting_seconds:
-                latest.created_at = utcnow()  # the sitting goes on from this save
-                return latest
     revision = EntryRevision(
         entry_id=entry.id, content=entry.content, tags=entry.tags or "[]"
     )
