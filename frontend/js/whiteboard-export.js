@@ -1494,7 +1494,7 @@
     sizeLabel.textContent = "Size";
     const sizeSeg = wbExportSegment(
       "Picture size",
-      WB_EXPORT_SCALES.map((n) => ({ value: String(n), label: `${n}x`, title: n === 1 ? "One pixel per board unit" : `${n} pixels per board unit, sharper on a high-resolution screen or in print` })),
+      WB_EXPORT_SCALES.map((n) => ({ value: String(n), label: `${n}x`, title: n === 1 ? "One pixel per board unit" : `${n} pixels per board unit, sharper in print` })),
       String(pngPrefs.scale),
       (value) => {
         pngPrefs.scale = Number(value);
@@ -1564,7 +1564,7 @@
     dpiLabel.textContent = "Resolution";
     const dpiSeg = wbExportSegment(
       "Resolution, dots per inch",
-      wbFmtState.exporters.dpis.map((n) => ({ value: String(n), label: String(n), title: `${n} dots per inch written into the file, for the size it prints at` })),
+      wbFmtState.exporters.dpis.map((n) => ({ value: String(n), label: String(n), title: `${n} dots per inch, for the printed size` })),
       String(pngPrefs.dpi),
       (value) => {
         pngPrefs.dpi = Number(value);

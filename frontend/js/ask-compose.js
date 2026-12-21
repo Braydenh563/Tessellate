@@ -63,7 +63,7 @@
     box.disabled = off;
     const cause = off ? askAiOffCause() : "";
     const label = box.closest("label");
-    if (label) label.title = off ? `${cause} Answers come from your notes. Connect a model in Settings, Models.` : ASK_AI_ON_TITLE;
+    if (label) label.title = off ? `${cause} Answers use your notes only.` : ASK_AI_ON_TITLE;
     //: The Ask notice says the same sentence as the other surfaces (L-chat-777: one builder, no product
     //: name or address in the words); the exact cause waits in the action's hover text.
     const action = document.querySelector("#ask-offline .ai-offline-split > button, #ask-offline > button");

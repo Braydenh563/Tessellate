@@ -27,7 +27,7 @@
     chip.classList.toggle("is-online", verdictKey === "internet");
     chip.querySelector("i").className = `ph ph-${icon} ph-lead`;
     chip.querySelector(".privacy-chip-word").textContent = word;
-    chip.title = `${sentence} Open the privacy record.`;
+    chip.title = `${word}: open the privacy record`;
     chip.setAttribute("aria-label", `${word}: ${sentence} Open the privacy record`);
     //: The phone's header row reads these (phone-shell.js, `live` rows).
     chip.dataset.menuLabel = `ph:${icon} ${word}: privacy record`;
