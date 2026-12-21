@@ -127,8 +127,6 @@ def _items(session: Session, src: Source) -> list[dict[str, Any]]:
 
 def overview(session: Session) -> dict[str, Any]:
     """The whole page: the switch and every source with its items."""
-    from tessellate.ai import adapt_sources  # noqa: F401  # registers the built-in sources
-
     ordered = sorted(SOURCES.values(), key=lambda s: s.order)
     return {
         "on": on(),
@@ -145,10 +143,6 @@ def overview(session: Session) -> dict[str, Any]:
             for s in ordered
         ],
     }
-
-
-def _load() -> None:
-    from tessellate.ai import adapt_sources  # noqa: F401
 
 
 #: token -> undo callable, newest last: Undo is for this run of the app (the page's own undo stack is too).
@@ -175,7 +169,6 @@ def undo(session: Session, token: str) -> None:
 
 
 def edit(session: Session, source_id: str, item_id: str, text: str) -> str | None:
-    _load()
     src = _source(source_id)
     if src.edit is None:
         raise Unsupported("That can't be edited, only removed.")
@@ -183,7 +176,6 @@ def edit(session: Session, source_id: str, item_id: str, text: str) -> str | Non
 
 
 def remove(session: Session, source_id: str, item_id: str) -> str | None:
-    _load()
     src = _source(source_id)
     if src.remove is None:
         raise Unsupported("That can't be removed one at a time.")
@@ -192,7 +184,6 @@ def remove(session: Session, source_id: str, item_id: str) -> str | None:
 
 def reset(session: Session, source_id: str) -> tuple[int, str | None]:
     """(how many changed, an undo token). A source's `reset` returns the count, or `(count, undo)`."""
-    _load()
     src = _source(source_id)
     if src.reset is None:
         raise Unsupported("That can't be reset.")
