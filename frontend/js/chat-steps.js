@@ -34,7 +34,7 @@
     const { input } = chatSteps;
     input.value = chatStepsLine();
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    if (typeof editorCloseMenu === "function") setTimeout(() => editorCloseMenu("steps"), 0);
+    setTimeout(() => window.editorCloseMenu?.("steps"), 0);
   }
 
   function chatStepsClose(keepText) {
@@ -106,7 +106,7 @@
     el.append(lead, row);
     el.classList.remove("hidden");
     //: The slash menu lists the same command a frame earlier; the panel is the answer to it, so the menu steps aside.
-    if (typeof editorCloseMenu === "function") setTimeout(() => editorCloseMenu("steps"), 0);
+    setTimeout(() => window.editorCloseMenu?.("steps"), 0);
   }
 
   function chatStepsSee() {

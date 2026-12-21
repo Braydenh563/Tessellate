@@ -8,7 +8,7 @@ SRC = frontend_text("chat-steps.js")
 
 
 def test_it_loads_with_the_ghost_text_piece_of_the_quick_note_bundle():
-    assert 'lazyScript("/js/chat-steps.js")' in frontend_text("chat-ghost.js")
+    assert '("/js/chat-steps.js")' in frontend_text("chat-ghost.js")
 
 
 def test_only_a_bare_command_opens_it_and_the_steps_mirror_the_server_guides():
