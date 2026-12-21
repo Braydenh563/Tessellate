@@ -35,7 +35,11 @@ def _plain(text: str) -> str:
 def rows(answer: str) -> list[str]:
     """The sentences an answer said about the notes, without the words saying where they came from."""
     found = []
-    for line in re.split(r"\n+", answer or ""):
+    lines = [line for line in re.split(r"\n+", answer or "") if line.strip()]
+    for at, line in enumerate(lines):
+        #: "You have one note tagged goal, 2 January:" introduces the lines under it; it is not one of them.
+        if line.rstrip().endswith(":") and at < len(lines) - 1:
+            continue
         for part in re.split(r"(?<=[.!?])\s+(?=[A-Z“\"])", _plain(line)):
             part = _FROM_NOTE.sub("", _LEAD_IN.sub("", part.strip(" -•“”\"")).strip().rstrip(".")).strip() + "."
             if len(part.split()) >= 3 and not _ATTRIBUTION.search(part) and part not in found:

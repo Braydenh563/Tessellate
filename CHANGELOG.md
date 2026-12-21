@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: "the second one" after a one-note list is that note's second item again; the working set no longer counts the answer's lead-in line ("You have one note tagged goal, 2 January:") as a row.
 - Boards: Enter on a new mind map focuses the active board's container (it named the page board by id); the Help entry "How word suggestions learn" has its title and path.
 - Lazy routes: the llama-server and blind rows name the first path segment `/models`, as the host matches on it (their own prefixes were never reached before another row's first request, so they answered 404/405 to an unauthenticated call).
 - Outside servers: the list holds at most 20 (it had no cap); `/guides` and `/mcp-servers` are named as bounded in the list-limit test, and the llama-server, blind, sign-in and offline-lock sentences are registered in the message-wording lists.
