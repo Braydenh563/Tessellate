@@ -952,7 +952,10 @@ function docCmGutter(CM) {
   const markerDOM = (open) => {
     const icon = document.createElement("i");
     icon.className = `ph ph-caret-${open ? "down" : "right"} cm-fold-caret`;
-    icon.setAttribute("aria-hidden", "true");
+    //: A name, not a hidden icon: the press target is the gutter cell, which holds only this (L-documents-2047).
+    icon.setAttribute("role", "img");
+    icon.setAttribute("aria-label", open ? "Fold" : "Unfold");
+    icon.title = open ? "Fold" : "Unfold";
     return icon;
   };
   return [CM.view.lineNumbers(), CM.view.highlightActiveLineGutter(), CM.view.highlightActiveLine(), CM.language.foldGutter({ markerDOM })];

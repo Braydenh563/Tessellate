@@ -66,6 +66,28 @@
   outline-offset: -1px;
 }
 
+/* **A code file shows its focus too** (L-documents-2045, ux-auditor: outline and
+   box-shadow none at 1440 and 390, the caret the only sign). The page's hairline
+   recipe, one pixel of `--accent` inside the box; the gutter and caret stay. */
+.doc-editor .cm-editor.doc-content-code.cm-focused {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* **The gutter is opaque** (L-documents-2051): it is sticky over a scrolling line, and
+   transparent it let a 600-character line draw under its numbers. The pane's own ground. */
+.doc-editor .cm-editor.doc-content-code .cm-gutters {
+  background-color: var(--card);
+}
+
+/* **A code selection is a tint you can see** (L-documents-2044: `--accent-soft`
+   over the editor ground measured 1.1:1). Out-ranks the theme's focused rule. */
+.doc-editor .cm-editor.doc-content-code .cm-selectionBackground,
+.doc-editor .cm-editor.doc-content-code.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.doc-editor .cm-editor.doc-content-code .cm-content ::selection {
+  background-color: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
 /* **A code file uses the pane's width** (INBOX 788; measured by the docsui
    agent and again by `codedocs.js`: a .py at 1440 drew 724px of a 1,090px
    pane, centred). Code has no reading measure: a line is as long as it is,

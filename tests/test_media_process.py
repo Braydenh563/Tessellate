@@ -296,6 +296,11 @@ def test_a_note_saved_again_does_not_read_its_pictures_again(monkeypatch, tmp_pa
     stored = SimpleNamespace(id=8, filename="def.png", ocr_text="hello", caption="a cat", vision_ocr_text="hello")
     media_process.process_committed_upload(stored, tmp_path)
     assert asked == ["ocr", "caption", "vision"]
+    #: Tesseract read this one and found nothing ("" stored): not asked again after a restart (L-general-2054).
+    media_process._ASKED.clear()
+    empty = SimpleNamespace(id=9, filename="ghi.png", ocr_text="", caption="x", vision_ocr_text="")
+    media_process.process_committed_upload(empty, tmp_path)
+    assert asked == ["ocr", "caption", "vision"]
 
 
 def test_centring_a_picture_saves_the_note_without_reading_the_picture_again(ai_client, monkeypatch):

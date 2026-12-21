@@ -1171,7 +1171,8 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
 
     with deps.get_db().session() as session:
         upload = session.get(MediaUpload, upload_id)
-        if upload is None or upload.ocr_text:
+        #: `""` is a read that found nothing (L-general-2054); only NULL is a read never made.
+        if upload is None or upload.ocr_text is not None:
             return
     try:
         if deps.get_model_manager().resolve_vision_model(deps.get_ollama()):
@@ -1179,7 +1180,9 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
     except Exception:  # noqa: BLE001  # no backend reachable: Tesseract is the reader
         logger.debug("extract_and_store: no backend reachable: Tesseract is the reader", exc_info=True)
     text = extract_text(image_path)
-    if not text:
+    #: A picture Tesseract read and found nothing in is stored as "" (L-general-2054): only NULL
+    #: means unread, so a restart does not read it again. No reader installed stores nothing.
+    if not text and not tesseract_available():
         return
     jobs.check_stop()  # Stop pressed while Tesseract read: the text is not stored
     # Imported here, not at module level: this file has to stay importable

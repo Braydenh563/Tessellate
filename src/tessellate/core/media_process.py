@@ -127,7 +127,7 @@ def process_committed_upload(upload: MediaUpload, media_dir: Path) -> None:
         _read_sealed(upload, path, ocr, read_text)
         return
     suffix = Path(upload.filename).suffix.lower()
-    if read_text and suffix in ocr.OCR_SUFFIXES and _due(upload, "ocr", upload.ocr_text):
+    if read_text and suffix in ocr.OCR_SUFFIXES and _due(upload, "ocr", _read_marker(upload.ocr_text)):
         ocr.extract_in_background(upload.id, path)
     if (
         describe

@@ -17108,7 +17108,7 @@ input[type="color"].wb-mixed {
     min-width: 2ch;
   }
   .doc-editor .cm-editor .cm-foldGutter {
-    width: 0.9em;
+    width: 1.5rem; /* the 24px target floor (WCAG 2.5.8), L-documents-2047 */
   }
 }
 
@@ -17763,6 +17763,16 @@ input[type="color"].wb-mixed {
   cursor: pointer;
 }
 
+@property --doc-bar-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes doc-bar-fade {
+  from { --doc-bar-fade: 28px; }
+  to { --doc-bar-fade: 0px; }
+}
+
 @media (max-width: 599.98px) {
   /* A code file's bar: the markdown buttons give way to Tab, undo and the
      brackets (documents-code.js, `docCodeKeyPress`), and the row scrolls
@@ -17773,6 +17783,13 @@ input[type="color"].wb-mixed {
   #tab-documents.doc-is-code .doc-phone-bar {
     justify-content: flex-start;
     overflow-x: auto;
+  }
+  /* A scroll cue (L-documents-2048): the right edge fades while more keys lie
+     past it, driven by the bar's own scroll, so a bar that fits has none. */
+  #tab-documents.doc-is-code .doc-phone-bar {
+    mask-image: linear-gradient(to right, CanvasText calc(100% - var(--doc-bar-fade)), transparent);
+    animation: doc-bar-fade linear both;
+    animation-timeline: scroll(self inline);
   }
   #tab-documents.doc-is-code .doc-phone-bar > :not(.doc-code-key) {
     display: none;

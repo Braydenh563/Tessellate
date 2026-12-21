@@ -5,6 +5,19 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
+- Property tests for the undo diff range and graph cooling rate (graph layout and search highlight left as L-general-2083) (L-general-2041).
+- OCR: a picture Tesseract read and found nothing in is stored as empty, so a restart does not read it again (L-general-2054).
+- Import report: the sheet opens at once with a Loading line instead of nothing for a slow read (L-ui-modernisation-2052).
+- Status bar: Find, Guide and Activity titles are short names (remainder is a new row) (L-ui-modernisation-2032).
+- Code editor phone: the key strip fades at its right edge while more keys lie past it (remainder is a new row) (L-documents-2048).
+- Code editor: opaque sticky gutter over long lines, Ctrl+H in Find opens Replace (remainder is a new row) (L-documents-2051).
+- Code editor: selection tint 34 percent accent (L-documents-2044).
+- Code editor: a 1px accent focus ring (L-documents-2045).
+- Code editor: fold lane is 28px (24 on phone) wide and named Fold or Unfold (L-documents-2047).
+- Code editor: the selection bar goes under the last selected line when it cannot sit above (L-documents-2046).
+- Code editor: Ctrl+Shift+[ and ] fold and unfold (foldKeymap already bound; the row was stale) (L-documents-2050).
+- Documents: a new document titled with a known extension (hello.js) takes that type (L-documents-2049).
+- Code editor: indent guides were already built (cm-indent-nN line classes, documents-cm-theme-rules.js:211); the row was stale (L-documents-2042).
 - Capture hotkey: the X11 grab raised a TypeError restoring Xlib's error handler on the real libX11 (the fake hid it); it is typed as a pointer now, and a test runs the real grab, key press, clash and release against Xvfb (L-general-1100).
 - Titles: the OCR box toggle, Describe button and the filing menu's keep row are names now; the toggle's reason is shown on a press, the category sits in the row's description (L-ui-modernisation-2028).
 - Notes list and phone bar touch targets re-measured at 390 touch: chips and card kebab draw 24 and 32px but hit 44px (elementFromPoint, the FE-14 overhang), phone-more 78x56, chat tab bottom 844 of 844; no change needed, guarded by tests/test_chip_target.py and test_entry_menu_target_phone.py (L-ui-modernisation-1893).

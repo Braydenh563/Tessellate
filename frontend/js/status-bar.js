@@ -141,7 +141,7 @@ function renderStatusBar() {
       //: The first task's name is already the label, and the label is part
       //: of the accessible name, so the title carries only what it adds
       //: (HR10: "running: X: X"): its detail, then the ones behind it.
-      title: [[task.detail, ...backgroundTasks.slice(1).map((t) => `${t.label}${t.detail ? `, ${t.detail}` : ""}`)].filter(Boolean).join("\n"), "Click to open Activity, where each run shows its lines and can stop."].filter(Boolean).join("\n\n"),
+      title: [[task.detail, ...backgroundTasks.slice(1).map((t) => `${t.label}${t.detail ? `, ${t.detail}` : ""}`)].filter(Boolean).join("\n"), "Click to open Activity"].filter(Boolean).join("\n\n"),
     });
   }
 
@@ -202,7 +202,7 @@ function renderStatusBar() {
     //: names the button here so a screen reader and voice control keep it.
     find.setAttribute("aria-label", "Find");
     //: Built the same way the agent's hint two controls up is.
-    find.title = shortcutTitle("Search everything you keep, and the app itself", "findAnything");
+    find.title = shortcutTitle("Search your notes and the app", "findAnything");
   }
 
   const guide = $("status-guide");
@@ -224,7 +224,7 @@ function renderStatusBar() {
     const guideName = typeof GUIDE_NAME === "string" ? GUIDE_NAME : "Atlas";
     guide.append(glyph, word);
     guide.setAttribute("aria-label", "Guide");
-    guide.title = shortcutTitle(`Ask ${guideName} how this app works, from any tab`, "askAtlas");
+    guide.title = shortcutTitle(`Ask ${guideName} about this app`, "askAtlas");
   }
 }
 
