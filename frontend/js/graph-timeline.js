@@ -180,8 +180,7 @@
     return `notes run left to right by when they were made, ${tl.unit === "year" ? "by year" : "by month"}; links arc above. Notes made close together stack in rows.`;
   }
 
-  window.gcLayouts = window.gcLayouts || {};
-  window.gcLayouts.timeline = {
+  (window.gcLayouts ||= {}).timeline = {
     layout: (nodes) => hooks(layoutTimeline(nodes)),
     line: (s) => timelineLine(s && s.tree),
   };

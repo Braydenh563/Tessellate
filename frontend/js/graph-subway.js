@@ -242,8 +242,7 @@
     return `each coloured line is a category (${nounCount(sw.lines.length, "line")}), each station a note; links run straight or at 45 degrees; a ringed station links to three or more other lines.`;
   }
 
-  window.gcLayouts = window.gcLayouts || {};
-  window.gcLayouts.subway = {
+  (window.gcLayouts ||= {}).subway = {
     layout: (nodes, width, height, info) => hooks(layoutSubway(nodes, width, height, info)),
     line: (s) => subwayLine(s && s.tree),
     route,

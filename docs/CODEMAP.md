@@ -456,12 +456,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fillPersonaMark` | frontend/js/chat-model-panel.js:98 |
 | `loadResponseModes` | frontend/js/chat-model-panel.js:42 |
 | `personaOptions` | frontend/js/chat-model-panel.js:115 |
-| `renderChatContextMeter` | frontend/js/chat-model-panel.js:269 |
-| `renderChatTurnCount` | frontend/js/chat-model-panel.js:295 |
-| `renderChatUsage` | frontend/js/chat-model-panel.js:252 |
+| `renderChatContextMeter` | frontend/js/chat-model-panel.js:266 |
+| `renderChatTurnCount` | frontend/js/chat-model-panel.js:292 |
+| `renderChatUsage` | frontend/js/chat-model-panel.js:249 |
 | `renderModelSpec` | frontend/js/chat-model-panel.js:28 |
 | `setResponseMode` | frontend/js/chat-model-panel.js:75 |
-| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:244 |
+| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:241 |
 
 ### frontend/js/chat-progress.js (12)
 
@@ -6764,22 +6764,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `closeGraphNewNote` | frontend/js/graph-minimap.js:49 |
 | `exportGraphPng` | frontend/js/graph-minimap.js:107 |
-| `graphGlide` | frontend/js/graph-minimap.js:552 |
-| `graphGlideMs` | frontend/js/graph-minimap.js:483 |
+| `graphGlide` | frontend/js/graph-minimap.js:550 |
+| `graphGlideMs` | frontend/js/graph-minimap.js:481 |
 | `graphMinimapCanShow` | frontend/js/graph-minimap.js:209 |
 | `graphMinimapChildren` | frontend/js/graph-minimap.js:231 |
 | `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:164 |
-| `graphMinimapFinite` | frontend/js/graph-minimap.js:588 |
-| `graphMinimapFrame` | frontend/js/graph-minimap.js:602 |
+| `graphMinimapFinite` | frontend/js/graph-minimap.js:586 |
+| `graphMinimapFrame` | frontend/js/graph-minimap.js:600 |
 | `graphMinimapPaint` | frontend/js/graph-minimap.js:327 |
 | `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:216 |
 | `graphMinimapSet` | frontend/js/graph-minimap.js:249 |
 | `graphMinimapShown` | frontend/js/graph-minimap.js:201 |
 | `graphNewMayLeave` | frontend/js/graph-minimap.js:31 |
-| `graphRailOffset` | frontend/js/graph-minimap.js:729 |
-| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:689 |
-| `initGraphRailToken` | frontend/js/graph-minimap.js:734 |
-| `initGraphToastClearance` | frontend/js/graph-minimap.js:761 |
+| `graphRailOffset` | frontend/js/graph-minimap.js:727 |
+| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:687 |
+| `initGraphRailToken` | frontend/js/graph-minimap.js:732 |
+| `initGraphToastClearance` | frontend/js/graph-minimap.js:759 |
 | `placeGraphNewNote` | frontend/js/graph-minimap.js:7 |
 | `saveGraphNewNote` | frontend/js/graph-minimap.js:60 |
 

@@ -377,7 +377,7 @@ def test_shape_is_dimmed_with_its_reason_off_the_force_layout():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'class="graph-option-row graph-physics" id="graph-shape-row"' in html
     help_text = help_chat_text()
-    assert "the Force layout's own, dimmed under the others" in help_text
+    assert "Force's own, dimmed elsewhere" in help_text
 
 
 # The graph names a fixed layout with a chip, and notes leaving the picture fade out.

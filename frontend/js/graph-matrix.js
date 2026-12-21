@@ -329,8 +329,7 @@
     return "each square is a link between the note on its row and the note on its column; notes are filed by category, best-linked first.";
   }
 
-  window.gcLayouts = window.gcLayouts || {};
-  window.gcLayouts.matrix = {
+  (window.gcLayouts ||= {}).matrix = {
     layout: (nodes, width, height, info) => hooks(layoutMatrix(nodes, width, height, info)),
     line: (s) => matrixLine(s && s.tree),
     cellRects,

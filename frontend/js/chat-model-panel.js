@@ -124,10 +124,7 @@ function personaOptions() {
   // name -> its prompt, so the dropdown can describe each persona on hover.
   const overrides = new Map(custom.map((p) => [p.name, p]));
   const fullPrompt = (name) => (overrides.get(name) || {}).prompt || builtinPersonas()[name] || "";
-  const describe = (name) => {
-    const prompt = fullPrompt(name);
-    return prompt.length > 200 ? prompt.slice(0, 199) + "…" : prompt;
-  };
+  const describe = (name) => fullPrompt(name).replace(/^([^]{199})[^]{2,}/, "$1…");
   select.replaceChildren();
   for (const name of names) {
     const option = document.createElement("option");
