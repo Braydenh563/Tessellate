@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 1 | 0 | 25 | 10 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 32 | 1 | 5 | 56 | 33 |
-| all | 0 | 115 | 3 | 9 | 230 | 118 |
+| general | 0 | 31 | 1 | 5 | 56 | 32 |
+| all | 0 | 114 | 3 | 9 | 230 | 117 |
 
 ## Dispatch
 
@@ -190,7 +190,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2069** `general` open, S: PUT /entries/{id} with properties returns 200 and changes nothing. Fix: refuse unknown body fields or write front matter. From w-audit-ui-1221. Evidence: PUT {properties:{Mood:[fine]}} 200, properties still {} (audit N-16)
 - [ ] **L-general-2070** `general` open, S: Favouriting a row moves it to the top with no announcement or flash; the note leaves under the pointer. From w-audit-ui-1221. Evidence: row 8 clicked, toast list only 'All notes: 207 notes' (audit N-14)
 - [ ] **L-general-2071** `general` open, S: Sidebar resize handle is 11.2x801 px; a pointer target needs 24 px. From w-audit-ui-1221. Evidence: a11ysurfaces 1358: div.sidebar-resize 11.2x801.2 (audit N-15)
-- [ ] **L-general-2072** `general` open, M: Deep audit ux, docs, code, board, graph agents not run this session (context limit); run them next. Shell H-4 (chat tab switch 334 ms at 4x, worst) belongs on L-general-1107/1778. From w-audit-ui-1221. Evidence: findings-notes.md and findings-shell.md in the worker scratchpad only; ux agent was cancelled mid-run
 - [ ] **L-general-2200** `general` open, M: Offline lock does not cover the SearXNG docker and pip install subprocesses: refuse them while the lock is on. From audit-1221-core. Evidence: src/tessellate/search/searxng_docker.py:223, searxng_install.py:384-405: docker pull and pip install run as subprocesses, outside the in-process Offline lock hook
 - [ ] **L-general-2201** `general` open, M: Pin the SearXNG image by digest and verify the install tarball sha256 and requirements hashes. From audit-1221-core. Evidence: searxng_docker.py:40 IMAGE searxng/searxng:latest unpinned; searxng_install.py:80,240 tarball _download has no sha256, pip requirements unhashed
 - [ ] **L-general-2202** `general` open, S: OAuth client registration has no rate limit and the consent page shows no redirect host. From audit-1221-core. Evidence: api/routes_mcp_oauth.py:88, core/mcp_oauth.py:101-120: 300 POST /oauth/register in 0.96 s all 201 from one client, each rewrites preferences.json; any redirect_uri accepted
