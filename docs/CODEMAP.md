@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10124, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15441, test files 4739, tests 31626, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10124, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15442, test files 4739, tests 31626, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10124)
 
@@ -17889,7 +17889,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15441)
+## Backend modules (15442)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24630,7 +24630,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_words` | src/tessellate/ai/memory.py:143 |
 | `persona_with_memory` | src/tessellate/ai/memory.py:60 |
 | `recalled_for` | src/tessellate/ai/memory.py:111 |
-| `with_recalled` | src/tessellate/ai/memory.py:150 |
+| `with_recalled` | src/tessellate/ai/memory.py:148 |
 
 ### src/tessellate/ai/mermaid_check.py (10)
 
@@ -36489,37 +36489,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `wiki_link_targets` | src/tessellate/entry/manager_wiki.py:18 |
 | `wiki_opening` | src/tessellate/entry/manager_wiki.py:107 |
 
-### src/tessellate/entry/meetings.py (27)
+### src/tessellate/entry/meetings.py (28)
 
 | Name | File:line |
 |---|---|
-| `_as_owned` | src/tessellate/entry/meetings.py:398 |
-| `_body_offset` | src/tessellate/entry/meetings.py:143 |
-| `_clean` | src/tessellate/entry/meetings.py:97 |
-| `_content_words` | src/tessellate/entry/meetings.py:459 |
-| `_inline` | src/tessellate/entry/meetings.py:216 |
-| `_is_decision` | src/tessellate/entry/meetings.py:409 |
-| `_is_placeholder` | src/tessellate/entry/meetings.py:260 |
-| `_named_commit` | src/tessellate/entry/meetings.py:414 |
-| `_owner_of` | src/tessellate/entry/meetings.py:380 |
-| `_read_line` | src/tessellate/entry/meetings.py:421 |
-| `_section_of` | src/tessellate/entry/meetings.py:139 |
-| `_sections` | src/tessellate/entry/meetings.py:152 |
-| `_sentences` | src/tessellate/entry/meetings.py:367 |
-| `_split_inline` | src/tessellate/entry/meetings.py:211 |
-| `action_items` | src/tessellate/entry/meetings.py:176 |
-| `already_written` | src/tessellate/entry/meetings.py:463 |
-| `append_to_section` | src/tessellate/entry/meetings.py:269 |
-| `attendees` | src/tessellate/entry/meetings.py:300 |
-| `compose` | src/tessellate/entry/meetings.py:101 |
-| `find_items` | src/tessellate/entry/meetings.py:440 |
-| `is_meeting` | src/tessellate/entry/meetings.py:130 |
-| `meeting_date` | src/tessellate/entry/meetings.py:294 |
-| `merge_transcript` | src/tessellate/entry/meetings.py:481 |
-| `reminder_text` | src/tessellate/entry/meetings.py:314 |
-| `section_items` | src/tessellate/entry/meetings.py:229 |
-| `section_text` | src/tessellate/entry/meetings.py:250 |
-| `strip_cite` | src/tessellate/entry/meetings.py:172 |
+| `_as_owned` | src/tessellate/entry/meetings.py:438 |
+| `_body_offset` | src/tessellate/entry/meetings.py:147 |
+| `_clean` | src/tessellate/entry/meetings.py:101 |
+| `_content_words` | src/tessellate/entry/meetings.py:499 |
+| `_inline` | src/tessellate/entry/meetings.py:230 |
+| `_is_decision` | src/tessellate/entry/meetings.py:449 |
+| `_is_placeholder` | src/tessellate/entry/meetings.py:274 |
+| `_named_commit` | src/tessellate/entry/meetings.py:454 |
+| `_owner_of` | src/tessellate/entry/meetings.py:420 |
+| `_read_line` | src/tessellate/entry/meetings.py:461 |
+| `_section_of` | src/tessellate/entry/meetings.py:143 |
+| `_sections` | src/tessellate/entry/meetings.py:156 |
+| `_sentences` | src/tessellate/entry/meetings.py:407 |
+| `_split_inline` | src/tessellate/entry/meetings.py:225 |
+| `_split_sentences` | src/tessellate/entry/meetings.py:380 |
+| `action_items` | src/tessellate/entry/meetings.py:190 |
+| `already_written` | src/tessellate/entry/meetings.py:503 |
+| `append_to_section` | src/tessellate/entry/meetings.py:283 |
+| `attendees` | src/tessellate/entry/meetings.py:314 |
+| `compose` | src/tessellate/entry/meetings.py:105 |
+| `find_items` | src/tessellate/entry/meetings.py:480 |
+| `is_meeting` | src/tessellate/entry/meetings.py:134 |
+| `meeting_date` | src/tessellate/entry/meetings.py:308 |
+| `merge_transcript` | src/tessellate/entry/meetings.py:521 |
+| `reminder_text` | src/tessellate/entry/meetings.py:328 |
+| `section_items` | src/tessellate/entry/meetings.py:243 |
+| `section_text` | src/tessellate/entry/meetings.py:264 |
+| `strip_cite` | src/tessellate/entry/meetings.py:176 |
 
 ### src/tessellate/entry/meetings_cues.py (2)
 
