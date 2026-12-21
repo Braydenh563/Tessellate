@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 6 | 0 | 0 | 7 | 6 |
 | chat | 0 | 52 | 0 | 1 | 53 | 52 |
 | whiteboard | 0 | 4 | 0 | 0 | 6 | 4 |
-| documents | 0 | 14 | 0 | 1 | 2 | 14 |
+| documents | 0 | 13 | 0 | 1 | 2 | 13 |
 | mindmap | 0 | 1 | 1 | 0 | 6 | 2 |
 | ui-modernisation | 0 | 21 | 1 | 0 | 25 | 22 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 47 | 4 | 3 | 52 | 51 |
-| all | 0 | 150 | 6 | 5 | 229 | 156 |
+| all | 0 | 149 | 6 | 5 | 229 | 155 |
 
 ## Dispatch
 
@@ -135,7 +135,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1357** `documents` open, S: Documents: an emoji picker from the Insert menu. From L-documents-252 split, w-docs8 2026-12-21. Evidence: Owner 2026-12-16 (INBOX 1921 m): emoji buttons in the formatting bar; the slash menu has none. Recipe: kebabMenu-style picker from the Insert menu, not a new bar button (toolbar width)
 - [ ] **L-documents-1543** `documents` open, M: Documents: click selects a picture with an outline, and a Wrap choice lets text flow beside it. From L-documents-253 split, w-docs9 2026-12-21. Evidence: INBOX 1921 (m.1): size presets, alignment and Remove are built (L-documents-253); corner handles and the caret line above or below are L-documents-1355. Left: a click on a picture draws no selection outline (measured on 8791: the frame has no :focus or selected style), and the menu has no Wrap (text beside a left or right picture).
 - [ ] **L-documents-1544** `documents` open, M: Documents: the word-processor gaps the L-documents-257 audit found (find in selection, format painter, document-wide heading styles, tracked changes by a person; drop caps, keep with next, mail merge fields). From L-documents-257 audit, w-docs9 2026-12-21. Evidence: Grep of frontend/js for each candidate found none of these. Recommendation: build find in selection and a format painter first (everyday editing); document-wide heading styles next; tracked changes by a person is L-size; drop caps, keep with next and mail merge are print-shop features with little use in a notebook, leave unless asked.
-- [ ] **L-documents-1545** `documents` open, S: Documents: no Duplicate in a document's menu. From owner 2026-12-21 missing. Evidence: Drove Library > Documents on :8781: a document's menu is Preview, Rename, New sub-page, Move under, Download .md, Copy, Delete, Copy and arrange; no Duplicate (library-render.js), and no duplicate route in routes_documents.py, while a board's menu has Duplicate
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` partly, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost.

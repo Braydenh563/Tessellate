@@ -155,9 +155,29 @@
     return all.find((d) => d.id === id)?.title || "";
   }
 
-  //: The two kebab rows, for library.js's row menu: New sub-page always, Move under, and Move to the top level on a child.
+  //: **Duplicate** (L-documents-1545): the same text and kind as "<title> (copy)", beside the original (the same
+  //: parent); Undo bins the copy and Redo brings the same one back, as a new sub-page's does.
+  async function duplicate(doc) {
+    try {
+      const full = await apiJson(`/documents/${doc.id}`);
+      const title = `${(full.title || "Untitled").slice(0, 193)} (copy)`;
+      const made = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content: full.content || "", file_type: full.file_type, parent_id: full.parent_id ?? null }) });
+      refresh();
+      offerUndo(
+        `Duplicated “${clipText(full.title || "Untitled", 40)}”`,
+        `Made ${toastName(made.title, "the copy")}.`,
+        async () => (await apiJson(`/documents/${made.id}`, { method: "DELETE" }), refresh()),
+        async () => (await apiJson(`/documents/${made.id}/restore`, { method: "POST" }), refresh())
+      );
+    } catch (error) {
+      toast(voiceLine("failed", "duplicate the document", error.message), true);
+    }
+  }
+
+  //: The kebab rows, for library.js's row menu: Duplicate and New sub-page always, Move under, and Move to the top level on a child.
   function menuItems(doc) {
     const items = [
+      makeMenuItem("ph:copy Duplicate", "Make a copy of this document beside it", () => duplicate(doc)),
       makeMenuItem("ph:file-plus New sub-page", "Make a document under this one", () => newSubpage(doc)),
       makeMenuItem("ph:tree-view Move under", "Put this document under another one", () => moveUnder(doc)),
     ];
@@ -239,5 +259,5 @@
   if (typeof currentDoc !== "undefined" && currentDoc?.id) crumbs(currentDoc);
 
   //: The file's whole surface, one name in the shared scope (documents-blockref.js's pattern).
-  Object.assign(window, { docSubpagesPiece: { order, decorate, menuItems, slash } });
+  Object.assign(window, { docSubpagesPiece: { order, decorate, menuItems, slash, duplicate } });
 })();

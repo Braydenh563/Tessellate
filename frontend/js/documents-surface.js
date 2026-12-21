@@ -761,6 +761,7 @@
             const got = await apiJson(`/documents/${doc.id}/suggest-title`, { method: "POST" }).catch((e) => toast(e.message, true));
             if (got?.title && got.title !== doc.title) await renameDocumentWithUndo(doc, got.title).catch((e) => toast(e.message, true));
           }),
+          makeMenuItem("ph:copy Duplicate", "Make a copy of this document beside it", () => lazyScript("/js/documents-subpages.js").then(() => docSubpagesPiece.duplicate(doc))),
           appLinkMenuItem("document", doc.id),
           // Not destructive, so not grouped with Delete below, same
           // "keep it, but out of the way" action the Notes tab already has
