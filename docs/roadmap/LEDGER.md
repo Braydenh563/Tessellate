@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 0 | 0 | 8 | 3 |
-| chat | 0 | 25 | 0 | 0 | 55 | 25 |
+| chat | 0 | 23 | 0 | 0 | 55 | 23 |
 | whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
 | documents | 0 | 14 | 1 | 2 | 2 | 15 |
 | mindmap | 0 | 5 | 0 | 0 | 8 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 32 | 1 | 5 | 56 | 33 |
-| all | 0 | 90 | 3 | 9 | 230 | 93 |
+| all | 0 | 88 | 3 | 9 | 230 | 91 |
 
 ## Dispatch
 
@@ -74,8 +74,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1894** `chat` open, M: [high] Seven owner asks the corpus measures wrong: a best score answered with spending, follow-ups, study-for, an exams question read as a journal entry, never mind, and two list follow-ons. From w-chat12-1221. Evidence: tests/test_owner_asks_1104.py strict-xfail per miss, measured 2026-12-21 at 20 of 31: 'what's my best golf score' answers with golf spending; 'do I need to follow up on anything?' says All clear over the Follow ups note; 'what do I need to study for accounting' gives the checklist line; F-14 'what exams are coming up?' is read as a journal entry; 'actually never mind' gets the clarify line; 'and the second one?' and 'which is newest?' lose the list they follow
 - [ ] **L-chat-1902** `chat` open, M: Eleven composer tests red on the hub head (did I book, highest quote, two-turn when is it). From w-realmodel 2026-12-21. Evidence: Fail at 99444190 (before this branch's commits) and on the branch, serial: test_composer_slots_1029 'did I book the {p} follow-up' x6 (answers the raw checklist, not 'Not yet'), test_composer_r9_tally_1109::test_highest_quote_is_never_the_total_row, test_composer_r9_follow_1109 'when is it / about the doctor|concert' x4; CI Tests red on 99444190
 - [ ] **L-chat-2033** `chat` open, M: MCP consume, wiring: Settings, MCP servers list (name, command, per-tool switches off by default, Offline lock note), the agent registry exposing mcp__server__tool with a confirm card every call and tainted results, a help topic. From L-chat-1896 split, w-features 2026-12-21. Evidence: src/tessellate/ai/mcp_client.py (client built, tests/test_mcp_client_1896.py); agent registry, Settings list and confirm card not wired
-- [ ] **L-chat-2226** `chat` open, S: Composer searches non-English stop words as keywords; say it reads English only. From audit-1221-ai. Evidence: 'quién es alice' answers 'nothing in these notes about quién'
-- [ ] **L-chat-2227** `chat` open, S: Composer conflates tasks and reminders. From audit-1221-ai. Evidence: 'what are my tasks' answers 'You have no reminders waiting'
 - [ ] **L-chat-2228** `chat` open, M: Slot readers (when, how much, what time) answer from the wrong note or sentence. From audit-1221-composer. Evidence: composer_slots: 'when does the Mexico trip start' quotes the Spanish tutor sentence; 'how much is rent' leads with savings; 'what time is the meeting with Sam' says no time though the note holds 3pm. Slot sentence must hold the slot value (audit composer.md C-06)
 - [ ] **L-chat-2229** `chat` open, M: Money reader misses amounts that are in the notes. From audit-1221-composer. Evidence: composer_money.py:586: 'what did I pay for electricity' says no amounts though a note holds 84.20; subscriptions and iCloud asks refuse likewise (C-07)
 - [ ] **L-chat-2230** `chat` open, M: Compare answers do not compare. From audit-1221-composer. Evidence: 'compare Netflix and Spotify' never says 10.99 is cheaper; 'Spanish and Spanish verbs' have no subject in common (C-08)

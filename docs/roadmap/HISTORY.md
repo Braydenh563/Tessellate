@@ -57304,6 +57304,8 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-chat-2227** `chat` open, S: Composer conflates tasks and reminders. From audit-1221-ai. Evidence: 'what are my tasks' answers 'You have no reminders waiting' Built: 2716998e, tests/test_my_tasks_not_reminders_l2227.py
+- [x] **L-chat-2226** `chat` open, S: Composer searches non-English stop words as keywords; say it reads English only. From audit-1221-ai. Evidence: 'quién es alice' answers 'nothing in these notes about quién' Built: 2716998e, tests/test_arithmetic.py
 - [x] **L-chat-2224** `chat` open, S: Answer badge chip is under 24px (44px on touch). From audit-1221-ai. Evidence: chip-interactive 'About this badge' 173x20 at 1440, 148x20 touch Built: b4347f37, 24 and 44 measured, tests/test_chat_targets_l352.py
 - [x] **L-chat-2223** `chat` open, M: Help chat lacks concept topics for note, board and private space. From audit-1221-ai. Evidence: /help/ask: 'what is a board' returns Board history, 'what is a note' no help, 'how do I make a note private' returns Capture steps Built: 24481f12, tests/test_help_concepts_l2223.py
 - [x] **L-chat-2225** `chat` open, S: Disable the act card on first press and ignore 409 for an already-run act. From audit-1221-ai. Evidence: double click Confirm: second POST /chat/command/run 409, console error, no message Built: a0d1c0fe, tests/test_act_card_press_once.py
