@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Reminders: the Confirm card says the people, place, importance and note it picked up, and "with Docker" is no longer read as a person (tests/test_reminder_detail_card_1109.py)
 - Chat: with one note attached, "when's it", "when's this" and "sum this up" read that note (tests/test_attached_siblings_1221.py)
 - Chat: "introduce yourself" is read as who are you and answered as Atlas (tests/test_composer_social.py)
 - Extract notes with no model: a short three-subject paragraph (27 words: assignment, gym, golf) now splits into three notes; the subject split starts at 20 words, not 30 (tests/test_split_short_paragraph_1220.py)

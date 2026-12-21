@@ -782,7 +782,7 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     )
     said = parsed.get("said") or parsed["text"]
     again = _REPEAT_WORDS.get(parsed.get("recurring") or "")
-    label = f"{'Add a task due' if parsed.get('task') else 'Remind you'} {when_said}{f', then {again}' if again else ''}: {said}"
+    label = f"{'Add a task due' if parsed.get('task') else 'Remind you'} {when_said}{f', then {again}' if again else ''}: {said}{reminder_detail.says_in_brackets(parsed)}"
     arguments = {"text": parsed["text"], "due_at": due.isoformat(), **({"recurring": parsed["recurring"]} if again else {}), **reminder_detail.said(parsed)}
     note = _reminder_note(session, said, note_ids)
     if note is not None:
