@@ -1,4 +1,4 @@
-"""A pointer that comes to rest outside the near range is looked at (L-chat-1381)."""
+"""Source text: the eye look is a timer and a throttle in a browser-only script, covered by the 1.1 s pointer sweep; A pointer that comes to rest outside the near range is looked at (L-chat-1381)."""
 
 from pathlib import Path
 
