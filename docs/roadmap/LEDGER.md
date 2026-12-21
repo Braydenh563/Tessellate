@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 1 | 0 | 26 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 6 | 2 | 5 | 56 | 8 |
-| all | 0 | 24 | 3 | 7 | 228 | 27 |
+| general | 0 | 6 | 2 | 5 | 57 | 8 |
+| all | 0 | 24 | 3 | 7 | 229 | 27 |
 
 ## Dispatch
 
@@ -337,6 +337,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-2031** `general` blocked-hardware, S: Run the capture hotkey on real Windows and a real Wayland session. From w-hw-rest 2026-12-21. Evidence: Left from L-general-1100: Windows RegisterHotKey registration and clash on real Windows; a real Wayland session (row says not available) and macOS (no backend). The X11 half ran on Xvfb with XTest (tests/test_hotkey_x11_1100.py).
 - [ ] **L-general-2040** `general` blocked-hardware, S: Run compose on a machine with a Docker daemon and click the Offline lock inside the container. From L-general-1895. Evidence: docker CLI present but no daemon here (docker info refused, 2026-12-21): run docker compose up from the repo root, open Settings, Privacy, click Offline lock, press a locked web search; the lock itself was driven in the browser on :8797 (toggle, then 403 offline_lock)
 - [ ] **L-ui-modernisation-2321** `ui-modernisation` blocked-hardware, S: Run the W34 sweep list on a real touch device (tap targets, Put it back, resize handles). From w-sweep-1221 (from L-ui-modernisation-643). Evidence: emulated viewport 390x844 only; coarse-pointer targets were measured with matchMedia emulation in w-ui642
+- [ ] **L-general-2321** `general` blocked-hardware, S: Real Windows: confirm the fallback card window is see-through (background_color key #010101), has no taskbar button, and the log says why the overlay fell back. From owner 2026-12-21 desk companion in an opaque white box with a taskbar thumbnail. Evidence: tests/test_companion_card_fallback.py; needs real Windows
 
 ## Plan session briefs
 

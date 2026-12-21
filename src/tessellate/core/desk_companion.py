@@ -85,6 +85,9 @@ POS_PREF = "desktop_companion_pos"
 #: clicks through its clear parts without a native region, so the least it covers is what it leaves clickable. A page
 #: resizes it within MIN_SIZE and MAX_SIZE (a panel for a note or a search is the biggest it gets).
 REST_SIZE = (112, 152)
+
+#: The back colour the see-through card window is keyed on: near black, never the page's own white.
+KEY_COLOUR = "#010101"
 MIN_SIZE = (96, 96)
 MAX_SIZE = (480, 560)
 #: Clear of the screen's edge and of the taskbar's.
@@ -876,6 +879,9 @@ class DeskCompanion:
             "easy_drag": False,
             "transparent": see_through,  # the resting figure only: the overlay's quick panel keeps its surface
             "shadow": not see_through,  # the Windows drop shadow outlines the whole window
+            # WinForms keys the window's transparency on its back colour: pywebview's default is white, which
+            # shows as an opaque white box when the key does not take (owner, 2026-12-21).
+            "background_color": KEY_COLOUR,
             "hidden": True,
             "js_api": DeskApi(self),
             # Does not take focus when shown; the taskbar button is removed in
@@ -887,11 +893,15 @@ class DeskCompanion:
             "min_size": MIN_SIZE,
         }
         try:
+            logger.info(
+                "desk companion: card window options: transparent=%s, shadow=%s, url=%s",
+                options["transparent"], options["shadow"], url,
+            )
             return self.webview.create_window("Tessellate companion", **options)
         except TypeError:
             # An older pywebview without one of the newer options: a plainer
             # window beats none.
-            for name in ("hidden", "easy_drag", "transparent", "shadow", "focus", "min_size"):
+            for name in ("hidden", "easy_drag", "transparent", "shadow", "focus", "min_size", "background_color"):
                 options.pop(name, None)
             return self.webview.create_window("Tessellate companion", **options)
 
@@ -1749,7 +1759,12 @@ def _default_overlay_factory() -> Callable[..., Any] | None:
         if note:
             logger.info("desk companion: %s", note)
         return None
-    from tessellate.core.overlay.runner import OverlayRunner
+    try:
+        from tessellate.core.overlay.runner import OverlayRunner
+    except Exception as exc:  # noqa: BLE001 - a failed import must leave the card window, with the reason in the log
+        OVERLAY_NOTE = f"the see-through figure could not be loaded ({type(exc).__name__}: {exc})"
+        logger.warning("desk companion: the overlay could not be loaded, using the card window instead", exc_info=True)
+        return None
 
     return OverlayRunner
 
@@ -1781,6 +1796,9 @@ def attach(
     )
     companion.on_change = on_change
     companion.overlay_note = OVERLAY_NOTE if overlay_factory == "auto" else ""
+    if factory is None and companion.overlay_note:
+        companion.overlay_why = companion.overlay_note
+        logger.info("desk companion: using the card window (%s)", companion.overlay_why)
     followed = _follow(main_window, companion)
     with _lock:
         _active = companion
