@@ -32,11 +32,12 @@ NEED_FULL = {
 MOODS = ("happy", "curious", "sleepy", "startled", "proud", "bored")
 #: How long an event keeps a mood in front (seconds).
 MOOD_FOR = 25.0
-#: The lively ones are chosen acts, rare (INBOX 1670): the first comes no sooner than
-#: `FIDGET_FIRST` seconds in, then one at most every `FIDGET_GAP`, about two an hour at most.
+#: The lively ones are chosen acts (INBOX 1670), loosened by the owner 2026-12-21 (L-general-1647) so the six table acts
+#: show through the day: the first no sooner than `FIDGET_FIRST` seconds in, then one at most every `FIDGET_GAP`
+#: (measured over twelve seeded hours: each in 5 to 9 of 12, the table's 8 to 11; it was 0 to 5 at 600/1800 s).
 FIDGETS = frozenset({"bounce", "wiggle", "sway", "float_loop", "little_dance", "wave_idle", "shake_off"})
-FIDGET_FIRST = 600.0
-FIDGET_GAP = 1800.0
+FIDGET_FIRST = 300.0
+FIDGET_GAP = 120.0
 #: How long a hang lasts by mood (INBOX 1670, 1696 b): one to five minutes. A tired one lets go sooner, a curious or bored one stays and looks about.
 HANG_BY_MOOD = {
     "sleepy": (60.0, 120.0), "startled": (60.0, 90.0), "happy": (90.0, 240.0), "proud": (90.0, 180.0),

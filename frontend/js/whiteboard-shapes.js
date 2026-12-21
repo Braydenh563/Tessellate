@@ -477,23 +477,13 @@ const WB_ZOOM_KEYS = {
   Numpad1: () => wbZoomTo100(),
 };
 
-//: A fit tighter than this is a map you cannot read: the nodes are there, the
-//: words in them are not. Below it, framing the root at 1:1 beats fitting the
-//: whole tree, which is what every map tool does on open.
-const WB_MAP_OPEN_MIN_SCALE = 0.45;
-
-//: **On a phone the floor is the text, not the tree** (blind test 1031, 390px:
-//: a 7-topic template framed at 0.24, so a 17px topic read at 4px, a pill was
-//: 44x11 and the 24px add handle covered it). The owner, 2026-11-09: fit the
-//: whole map down to a minimum readable zoom, and when it is still too big,
-//: centre the root at that zoom. A topic's own text is 17px, so 0.65 reads at
-//: 11px (the floor; 0.72 read at 12px but left a 5-topic map 1 of 5 in view),
-//: and the fit's margin is 16px rather than 64 (the canvas is 372px wide). The
-//: canvas width is the test rather than the pointer: a narrow desktop window
-//: has the same problem.
+//: **A narrow canvas centres the map's root** (blind test 1031, 390px: a fit
+//: framed a 7-topic template at 0.24, so a 17px topic read at 4px). A map now
+//: opens at 1:1 everywhere (owner, 2026-12-21); on a canvas this narrow or less
+//: the root is centred and the margin is 16px rather than 64. The canvas width
+//: is the test rather than the pointer: a narrow desktop window has the same
+//: problem.
 const WB_MAP_PHONE_MAX_WIDTH = 600;
-
-const WB_MAP_PHONE_SCALE = 0.65;
 
 //: **A phone opens a board at a readable zoom** (L-whiteboard-147: a 390px
 //: screen fitted a 1500px board at 21%, sticky text about 3px). Fit still

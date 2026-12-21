@@ -47,6 +47,24 @@ def test_the_desk_mind_reproduces_the_seeded_hours() -> None:
     assert abs(statistics.mean(mind) - statistics.mean(table)) <= TOLERANCE, (mind, table)
 
 
+#: The six table acts the fidget gate once held under the table (owner 2026-12-21, L-general-1647). Over the twelve seeded
+#: hours (four hours, three seeds) the Mind starts each in 5 to 9 hours (gate 1800 s: 0 to 5), the table in 8 to 11.
+FIDGET_SIX = ("bounce", "wiggle", "sway", "little_dance", "wave_idle", "shake_off")
+
+
+def test_the_six_fidget_acts_show_through_the_day() -> None:
+    by = catalogue.by_desk_name()
+    mind = [_desk_hour(s, h) for h in HOURS for s in SEEDS]
+    table = [seeded_hour(s, h, "desk")["acts"] for h in HOURS for s in SEEDS]
+    bad = {}
+    for name in FIDGET_SIX:
+        act = by[name]["id"]
+        seen, wanted = sum(act in hr for hr in mind), sum(act in hr for hr in table)
+        if seen < 5 or abs(seen - wanted) > 4:
+            bad[name] = (seen, wanted)
+    assert bad == {}, bad
+
+
 def test_the_desk_factor_follows_the_table() -> None:
     nap = catalogue.by_desk_name()["curl_up"]
     assert nap["id"] == "act.nap"

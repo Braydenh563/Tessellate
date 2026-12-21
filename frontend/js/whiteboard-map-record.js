@@ -810,12 +810,10 @@
   }
 
   //: A whole-map tidy that spilled fits the map, as it always did; only a narrow
-  //: canvas (`wbMapFrameScales`) takes the phone frame, where a fit reads at 4px.
-  //: On desktop `wbFrameMapOnOpen` would jump a large map to its root at 1:1
-  //: instead of showing all of it.
+  //: canvas takes the 1:1 frame of `wbFrameMapOnOpen`, where a fit reads at 4px.
   function wbFrameSpilledMap() {
     const container = wbInstances.container();
-    if (container && wbMapFrameScales(container).open < 1) wbFrameMapOnOpen();
+    if (container && container.clientWidth <= WB_MAP_PHONE_MAX_WIDTH) wbFrameMapOnOpen();
     else wbZoomToFit({ animate: false });
   }
 

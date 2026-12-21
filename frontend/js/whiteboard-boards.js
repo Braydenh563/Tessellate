@@ -476,8 +476,7 @@
         window.wbLastCreatedBoard = board;
         await openWhiteboardBoard(board.id);
         if (board.type === "map") await wbMapTidyFresh();
-        //: A map frames itself (`wbFrameMapOnOpen`: a fit, or 1:1 on its root
-        //: when the fit would be unreadable); fitting it again here made a
+        //: A map frames itself (`wbFrameMapOnOpen`: 1:1 on its root); fitting it again here made a
         //: wide template open at 17% on a phone.
         if (board.type !== "map") wbFrameBoardOnOpen();
         toast(`"${board.title}" started from a template.`);

@@ -508,48 +508,42 @@
     wbZoomToFit({ bounds, padding: 32, maxScale: 2, refit: false });
   }
 
+  //: A map opens at 1:1 on its root, on every width (owner, 2026-12-21: "opens
+  //: at 1:1 on the root, not fitted"; L-ui-modernisation-480). A fit made a big
+  //: map a picture, and the phone's 65% floor cut topics at the edges.
   function wbMapFrameScales(container) {
     const phone = container.clientWidth <= WB_MAP_PHONE_MAX_WIDTH;
-    return phone
-      ? { min: WB_MAP_PHONE_SCALE, open: WB_MAP_PHONE_SCALE, pad: 16, centre: true }
-      : { min: WB_MAP_OPEN_MIN_SCALE, open: 1, pad: 64, centre: false };
+    return { open: 1, pad: phone ? 16 : 64, centre: phone };
   }
 
   //: **Frame a map when it opens**, rather than leaving the canvas wherever the
   //: last board left it.
   //:
-  //: Reported (mindmap.md H item 2, measured while reproducing report B): a map
-  //: whose root sits at the board origin opens with that root under
-  //: `#wb-topbar`, and a double-click on its text hits the top bar instead of
-  //: the node. Measured before this: the root's box was (16, 128)-(216, 172)
-  //: against a top bar of (24, 136)-(1416, 182), and `elementFromPoint` at the
-  //: root's own centre returned a top-bar button.
-  //:
-  //: Fit first, because a map is a tree and its shape is the point; but a fit
-  //: that lands under `WB_MAP_OPEN_MIN_SCALE` is a picture of a map rather than
-  //: a map, so a big one opens on its root at 1:1 instead. Only maps: an
-  //: ordinary board is a place you arrange by hand, and re-framing one on every
-  //: open would throw away the view its owner left it in.
+  //: Reported (mindmap.md H item 2): a map whose root sits at the board origin
+  //: opened with that root under `#wb-topbar`, and a double-click on its text hit
+  //: the top bar instead of the node. The view now starts at 1:1 with the root
+  //: in the free area (`wbMapOpenTarget`); an empty map has nothing to frame and
+  //: takes the plain fit. Only maps: an ordinary board is a place you arrange by
+  //: hand, and re-framing one on every open would throw away its view.
   function wbFrameMapOnOpen() {
     if (!wbIsMap()) return;
     const container = wbInstances.container();
     if (!container) return;
     const scales = wbMapFrameScales(container);
-    wbZoomToFit({ animate: false, padding: scales.pad });
-    if (d3.zoomTransform(container).k >= scales.min) return;
     const root = wbMapIndex().roots[0];
     const bounds = wbContentBounds();
-    if (!root || !bounds) return;
-    //: Not a fit any more: a panel opening must not refit this view back to the
-    //: illegible one (`wbRefitIfFitted` did exactly that 50ms after open on a
-    //: wide window, so the same map opened at 0.4 there and at 1:1 on a narrow
-    //: one).
+    if (!root || !bounds) {
+      wbZoomToFit({ animate: false, padding: scales.pad });
+      return;
+    }
+    //: Not a fit: a panel opening or a resize must not refit this view
+    //: (`wbRefitIfFitted` skips it), so a view the person panned stays put.
     wbFit.on = false;
     const target = wbMapOpenTarget(bounds, wbItemBBox("object", root), wbFreeArea(container), scales.open, 48, scales.centre);
     d3.select(container).call(wbZoom.transform, d3.zoomIdentity.translate(target.x, target.y).scale(target.k));
   }
 
-  //: **Where a map too big to fit opens at 1:1.** Owner, 2026-10-19: "when I go
+  //: **Where a map opens at 1:1.** Owner, 2026-10-19: "when I go
   //: onto the mindmap it doesnt focus me on the content and puts me down and to
   //: the right where nothing is." The old fallback centred the root in the free
   //: area, which for a map that grows right and down from its root (every
@@ -750,5 +744,5 @@
   }
   wbItemBBox.framedPorts = wbItemFramedPorts;
   wbItemBBox.anchorBox = wbAnchorBox;
-  Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbMapFrameScales, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
+  Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
 })();

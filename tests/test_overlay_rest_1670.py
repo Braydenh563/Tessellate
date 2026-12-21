@@ -82,11 +82,14 @@ def test_the_idle_wakes_stay_at_or_below_the_old_rate(gait: str, seed: int) -> N
     assert h["wakes_per_min"] - h["hang_wakes_per_min"] <= 500, h["hang_wakes_per_min"]  # measured about 380 to 440
 
 
-def test_fidgets_are_at_most_two_an_hour() -> None:
+def test_fidgets_are_no_closer_than_the_gap() -> None:
+    """Intent moved (the owner, 2026-12-21, L-general-1647): the lively acts show through the day, so the cap is one
+    every `FIDGET_GAP` (120 s) after the first at `FIDGET_FIRST`, not two an hour; still a chosen act, never a burst."""
+    cap = 1 + int((3600.0 - bh.FIDGET_FIRST) // bh.FIDGET_GAP)
     for gait in GAITS:
         for seed in SEEDS:
             starts = hour(gait, seed)["starts"]
-            assert sum(starts.get(a, 0) for a in ("bounce", "wiggle", "sway", "float_loop", "little_dance", "wave_idle", "shake_off")) <= 2, (gait, seed, starts)
+            assert sum(starts.get(a, 0) for a in ("bounce", "wiggle", "sway", "float_loop", "little_dance", "wave_idle", "shake_off")) <= cap, (gait, seed, starts)
 
 
 # --- it travels in its own ways, never across the middle ---------------------------------------

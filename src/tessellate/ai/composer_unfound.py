@@ -121,7 +121,12 @@ _FRAME_SHAPES = lazy_compile(
     #: An order's verb ("mark what I spent", "give me my", "tell me the") and the
     #: verb of "what tag fits my budget" (audit 1028 E22).
     r"|^\s*(?:please\s+|(?:can|could) you\s+)?(\w+)\s+(?:me\s+|us\s+)?(?:what|how|all|every|everything|my|the)\b"
-    r"|\b(?:what|which)\s+\w+\s+(\w+s)\s+(?:my|the|a|an|your|our)\b",
+    r"|\b(?:what|which)\s+\w+\s+(\w+s)\s+(?:my|the|a|an|your|our)\b"
+    #: The verb the question asks about is the relation, not a thing a note holds (L-chat-1657: "who teaches piano"
+    #: answered by "Piano lessons ... with Mrs Chen" said "I can't find anything about “teaches”"): the word after
+    #: "who", and the verb that ends "what does Ana teach".
+    r"|\bwhom? (\w+s)\b"
+    r"|\b(?:does|did) (?!the\b|a\b|an\b|my\b|your\b|our\b|his\b|her\b|their\b|this\b|that\b|any\b)\w+ (\w+)\s*\??\s*$",
     re.I,
 )
 
