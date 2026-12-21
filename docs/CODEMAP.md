@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4633, tests 31291, plan headings 676, app scripts 44, boot scripts 59, script files 652.
+Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4633, tests 31291, plan headings 676, app scripts 44, boot scripts 59, script files 653.
 
 ## Frontend functions (10046)
 
@@ -592,41 +592,40 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `webPanelMaxWidth` | frontend/js/sidebar-resize.js:556 |
 | `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:265 |
 
-### frontend/js/sheets-selects.js (31)
+### frontend/js/sheets-selects.js (30)
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:1317 |
-| `annotateSliders` | frontend/js/sheets-selects.js:467 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:1416 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:1366 |
-| `clampToolbarMenu` | frontend/js/sheets-selects.js:955 |
-| `dateFieldFace` | frontend/js/sheets-selects.js:497 |
-| `editedMarker` | frontend/js/sheets-selects.js:1235 |
-| `enhanceAllSelects` | frontend/js/sheets-selects.js:478 |
-| `enhanceDateField` | frontend/js/sheets-selects.js:508 |
-| `enhanceSelect` | frontend/js/sheets-selects.js:129 |
-| `focusBackTo` | frontend/js/sheets-selects.js:1464 |
-| `focusSelect` | frontend/js/sheets-selects.js:571 |
-| `formatTokens` | frontend/js/sheets-selects.js:1183 |
-| `kebabMenu` | frontend/js/sheets-selects.js:852 |
-| `labelledMenu` | frontend/js/sheets-selects.js:31 |
-| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1154 |
-| `listFilter` | frontend/js/sheets-selects.js:670 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:1244 |
+| `aiNameNow` | frontend/js/sheets-selects.js:1245 |
+| `annotateSliders` | frontend/js/sheets-selects.js:395 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:1344 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:1294 |
+| `clampToolbarMenu` | frontend/js/sheets-selects.js:883 |
+| `dateFieldFace` | frontend/js/sheets-selects.js:425 |
+| `editedMarker` | frontend/js/sheets-selects.js:1163 |
+| `enhanceAllSelects` | frontend/js/sheets-selects.js:406 |
+| `enhanceDateField` | frontend/js/sheets-selects.js:436 |
+| `enhanceSelect` | frontend/js/sheets-selects.js:57 |
+| `focusBackTo` | frontend/js/sheets-selects.js:1392 |
+| `focusSelect` | frontend/js/sheets-selects.js:499 |
+| `formatTokens` | frontend/js/sheets-selects.js:1111 |
+| `kebabMenu` | frontend/js/sheets-selects.js:780 |
+| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1082 |
+| `listFilter` | frontend/js/sheets-selects.js:598 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:1172 |
 | `makeMenuItem` | frontend/js/sheets-selects.js:11 |
-| `menuRowFits` | frontend/js/sheets-selects.js:737 |
-| `parseServerTime` | frontend/js/sheets-selects.js:1192 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:1323 |
-| `relativeTime` | frontend/js/sheets-selects.js:1202 |
-| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1063 |
-| `rowActions` | frontend/js/sheets-selects.js:644 |
-| `selectFaceText` | frontend/js/sheets-selects.js:118 |
-| `shortModelName` | frontend/js/sheets-selects.js:1109 |
-| `stagePrimary` | frontend/js/sheets-selects.js:1437 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:1382 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:1403 |
-| `watchForSelects` | frontend/js/sheets-selects.js:583 |
+| `menuRowFits` | frontend/js/sheets-selects.js:665 |
+| `parseServerTime` | frontend/js/sheets-selects.js:1120 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:1251 |
+| `relativeTime` | frontend/js/sheets-selects.js:1130 |
+| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:991 |
+| `rowActions` | frontend/js/sheets-selects.js:572 |
+| `selectFaceText` | frontend/js/sheets-selects.js:46 |
+| `shortModelName` | frontend/js/sheets-selects.js:1037 |
+| `stagePrimary` | frontend/js/sheets-selects.js:1365 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:1310 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:1331 |
+| `watchForSelects` | frontend/js/sheets-selects.js:511 |
 
 ### frontend/js/skills-boot.js (11)
 
@@ -9763,6 +9762,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `sharedIntakeAsk` | frontend/js/shared-intake.js:66 |
 | `sharedIntakeInstalled` | frontend/js/shared-intake.js:62 |
 | `takeSharedIntake` | frontend/js/shared-intake.js:72 |
+
+### frontend/js/sheets-selects-late.js (1)
+
+| Name | File:line |
+|---|---|
+| `labelledMenu` | frontend/js/sheets-selects-late.js:19 |
 
 ### frontend/js/shell-reminders-late.js (2)
 

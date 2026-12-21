@@ -264,7 +264,7 @@ Object.assign(LAZY_MODULES, {
   docCsvGrid: ["/css/doc-csv-grid-lazy.css", "/js/documents-csvgrid.js"],
   //: Skills, the composer's nudges, saving a file and the selection bar's actions (skills.js; L-general-153): no
   //: boot path runs them, so they come with the first gesture; what boot reads synchronously is skills-boot.js.
-  skills: ["/js/skills.js"],
+  skills: ["/js/sheets-selects-late.js", "/js/skills.js"],
   //: The Timeline (timeline.js, timeline-scrubber.js; L-general-153): its tab's first press brings it.
   timeline: ["/js/timeline.js", "/js/timeline-scrubber.js"],
   //: The popup agent (palette.js; L-general-153): Ctrl+K, the status bar's agent button and the drop of files come with the first gesture; what boot reads synchronously is palette-boot.js.
@@ -274,7 +274,7 @@ Object.assign(LAZY_MODULES, {
   //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
   captureSave: ["/js/capture-save.js"],
   //: The capture box's document chips and tag suggestions, the Ask box's stop, retry and copy, a note's highlight and the Ask history badge (capture-ask-more.js; L-general-153): the first gesture brings it.
-  captureAskMore: ["/js/capture-ask-more.js"],
+  captureAskMore: ["/js/sheets-selects-late.js", "/js/capture-ask-more.js"],
 });
 //: The web panel's own door (web-panel.js, out of chat.js; L-world-class-571). Closing a panel that was never
 //: opened has nothing to do, so that call does not fetch the file; every other call to it does (the stand-in).
