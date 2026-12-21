@@ -563,26 +563,7 @@ def _due_listing(ctx: Ctx, win: tuple[date, date, str], span: str, items: tuple[
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
-    return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=[{"note_id": e.note_id, "sentence": e.text} for e in found if e.note_id is not None and e.kind in ("note", "reminder")])
-
-
-def _item_chips(found: list[Event], today: date) -> list[str]:
-    """The Next chips an answer's own items give (audit 1028 E67): open the
-    first note listed, and set a reminder for the first dated note line. Each
-    is a sentence the app acts on; a reminder item already is one."""
-    named = next((e for e in found[:MAX_ITEMS] if e.kind in ("note", "reminder") and e.note_id is not None and _chip_title(e.title)), None)
-    if named is None:
-        return []
-    title = _chip_title(named.title)
-    when = "today" if named.day == today else "tomorrow" if named.day == today + timedelta(days=1) else f"on {realise.say_day(named.day, weekday=False)}"
-    return [f"Open the {title} note", *([] if named.kind == "reminder" else [f"Remind me about {title} {when}"])]  #: a reminder is already one
-
-
-def _chip_title(title: str) -> str:
-    """A note's name as a chip says it, or "" when it is cut short or holds a
-    mark the ask would trip on."""
-    title = " ".join((title or "").split())
-    return "" if not title or title.endswith("…") or len(title) > 40 or re.search(r"[\"“”‘’\[\]#]", title) else title
+    return Reply("\n".join(lines), asks=[*due_lines.item_chips(found, today, MAX_ITEMS), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=[{"note_id": e.note_id, "sentence": e.text} for e in found if e.note_id is not None and e.kind in ("note", "reminder")])
 
 
 #: What goes on from "Nothing is overdue." or an empty reminders count (F5).
@@ -807,7 +788,7 @@ def _kind_due(ctx: Ctx, kinds: set[str], today: date) -> Reply | None:
         return None
     noun = next(_KIND_OF[s] for s in kinds if s in _KIND_OF)
     head = f"{len(kept)} {noun}{'s' if len(kept) != 1 else ''} ahead in your notes:"
-    return Reply("\n".join([head, *_grouped(kept, today)]), asks=_item_chips(kept, today))
+    return Reply("\n".join([head, *_grouped(kept, today)]), asks=due_lines.item_chips(kept, today, MAX_ITEMS))
 
 
 def _meetings_ahead(ctx: Ctx, today: date) -> Reply | None:

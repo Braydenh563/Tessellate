@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: the due answer's Next chips moved from `composer_plan.py` to `composer_due_lines.py`, and `_due` is split by step (`_empty_window`, `_due_listing`) so it is under the complexity bar.
+- Scratchpad: the one-off `ocrdefer2053.js` sweep is deleted (its numbers are in the Library boot-bytes line above); 766 tracked files.
 - Boot JS: the fold count noun uses the default plural, the chat welcome fact reads `said?.` once, and the note meta fit measures the edited width with `?? 0` (app scripts 250,469 to under the 250,450 gzipped cap, cap unchanged).
 - Desk companion: the tray menu redraw marshalling moved from `desk_companion.py` (1988 lines) to `desk_companion_tray.py`; the line cap holds again.
 - Chat: the persona small talk and tapped-hello lines moved from `chat_extra.py` (813 lines) to `chat_greeting.py`; the 800-line bar holds again.
