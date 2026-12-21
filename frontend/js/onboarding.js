@@ -70,6 +70,8 @@
     if (!name) return;
     try {
       prefsCache = await apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ display_name: name }) });
+      //: The first-steps card ticks "Your name" now, not after a reload (L-chat-1440).
+      renderFirstStepsLazy();
     } catch (error) {
       toast(`Your name could not be saved: ${error.message}`, true);
     }

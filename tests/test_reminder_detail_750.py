@@ -104,6 +104,9 @@ def test_both_paths_end_in_the_same_stored_fields(client, session, notebook):
     ("book the pool make it important", {"importance": "important"}),
     ("lunch with Ana Lopez and Tom", {"people": ["Ana Lopez", "Tom"]}),
     ("an important meeting", {}),
+    ("fix the bug with Docker", {}),
+    ("deploy with Kubernetes tomorrow", {}),
+    ("call the dentist tomorrow 9am with Sam and Priya", {"people": ["Sam", "Priya"]}),
 ])
 def test_the_reader_takes_only_what_is_said_outright(said, want):
     assert reminder_detail.split(said)[1] == want
@@ -125,3 +128,13 @@ def test_a_private_space_seals_the_four_fields_in_the_file_and_locks_them_when_c
     vault.close()
     locked = session.get(Reminder, made.json()["id"])
     assert "Quillfeather" not in f"{locked.description}{locked.location}{locked.people}"
+
+
+def test_the_confirm_card_says_the_fields_it_picked_up_and_a_bare_reminder_is_unchanged():
+    """L-chat-1560: the card names the people, place and importance, so Confirm is not a blind yes."""
+    from tessellate.ai.tools import tool_confirm
+
+    say = tool_confirm._LABELS["set_reminder"]
+    assert reminder_detail.clause({"people": ["Sam", "Priya"], "location": "Main street", "importance": "critical"}) == " (with Sam, Priya, at Main street, marked critical)"
+    assert reminder_detail.clause({"text": "x", "importance": "normal"}) == ""
+    assert "Sam" in say({"text": "call", "due_at": "2026-12-01T09:00", "people": ["Sam"]}, {})

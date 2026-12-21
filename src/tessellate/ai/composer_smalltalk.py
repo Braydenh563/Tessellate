@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import re
 
-from tessellate.ai import composer_compose, composer_lines, composer_parts, composer_replies, composer_tables, phrasing, question_noise
+from tessellate.ai import composer_compose, composer_lines, composer_parts, composer_replies, composer_tables, persona_clock, phrasing, question_noise
 from tessellate.ai.composer_answer import _SESSION
 from tessellate.ai.composer_ask import subject_terms
 from tessellate.ai.composer_body import _asked_span
@@ -277,6 +277,7 @@ def social(
     seed: str = "",
     invite: str = "",
     first_turn: bool = False,
+    hour: int | None = None,
 ) -> str:
     """The app's reply to a conversational turn with no model running (INBOX
     741: "any and all conversational messages"): warm, short, of the turn's
@@ -286,14 +287,17 @@ def social(
     step on what was being talked about. `seed` is the conversation's: the
     same seed and turns give the same words. `invite` is a word of the
     newest note: a hello, a test or an unclear turn ends on an ask about it
-    (`INVITES`) when its opener offered none."""
+    (`INVITES`) when its opener offered none. `hour` is the person's local
+    one: a stored line that names the morning or the night is kept to the
+    hours it is true in (`persona_clock`, L-chat-1384), so "good morning" at
+    22:30 is answered with a hello, in kind but not wrong about the clock."""
     #: A repair is worded by the route, which has the turn before
     #: (`composer_social.repair`); anywhere else it is confusion.
     kind = social_kind(message, intent).replace("repair", "confused")
     #: Retry copy ("that was clumsy, I will redo it") answers an answer: on a first turn there is none (L-chat-344).
     if kind == "confused" and first_turn:
         kind = "unclear"
-    line = _social_line(message, kind, previous, last_question, voice, recent, seed)
+    line = _social_line(message, kind, previous, last_question, voice, recent, seed, hour)
     if kind == "joke" and (about := _JOKE_ABOUT.search(message or "")):
         #: A joke on a named subject is still small talk (never a notes search); say plainly there is none on it.
         line = f"{line} I have none about {about.group(1).strip(' ?.!')}."
@@ -322,7 +326,7 @@ def greeting_ask(message: str, voice: str, seed: str) -> str:
     return _pick(message, f"greeting_ask:{seed}", pool) if pool else ""
 
 
-def _social_line(message: str, kind: str, previous: str, last_question: str, voice: str, recent, seed: str) -> str:  # noqa: ANN001
+def _social_line(message: str, kind: str, previous: str, last_question: str, voice: str, recent, seed: str, hour: int | None = None) -> str:  # noqa: ANN001
     """The stored opener of `kind`, and a next step after an acknowledgement."""
     recent = [r for r in recent if r] or ([previous] if previous else [])
     professional = composer_tables.voice_of(voice) == "professional"
@@ -331,7 +335,7 @@ def _social_line(message: str, kind: str, previous: str, last_question: str, voi
         mood = composer_compose.mood_of(message, voice=voice, seed=f"{seed or _SESSION.get()}|{message}")
         line = phrasing.choose(composer_compose.eligible(f"social_{kind}", mood), f"social:{kind}:{message}", recent, seed or _SESSION.get())
     else:
-        line = _stored_social(message, kind, professional, recent, seed)
+        line = _stored_social(message, kind, professional, recent, seed, hour)
     subject = _talked_about(last_question) if kind in _NEXT_STEP_KINDS else ""
     if subject and len(subject) <= 40 and _spelt(subject):
         line = f"{line} {_next_step(line, message, subject, professional)}"
@@ -365,8 +369,12 @@ def social_surfaces(kind: str, professional: bool = False) -> list[str]:
     return [*(SOCIAL_PROFESSIONAL if professional else SOCIAL)[kind], *built]
 
 
-def _stored_social(message: str, kind: str, professional: bool, recent: list[str], seed: str) -> str:
-    lines = (SOCIAL_PROFESSIONAL if professional else SOCIAL)[kind]
+def _stored_social(message: str, kind: str, professional: bool, recent: list[str], seed: str, hour: int | None = None) -> str:
+    table = SOCIAL_PROFESSIONAL if professional else SOCIAL
+    lines = table[kind]
+    if hour is not None:
+        #: A hello that is false at this hour falls back to the plain greeting's lines.
+        lines = [x for x in lines if persona_clock.fits(x, hour)] or [x for x in table["greeting"] if persona_clock.fits(x, hour)] or lines
     #: A composed line never ends on a sentence one of the last few ended on.
     lines = [x for x in lines if not composer_parts.repeats_tail(x, recent[-phrasing.RECENT:])] or lines
     return phrasing.choose(lines, f"social:{kind}:{message}", recent, seed or _SESSION.get())
