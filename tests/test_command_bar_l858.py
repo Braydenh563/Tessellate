@@ -1,4 +1,4 @@
-"""L-chat-858: Ctrl+/ away from any writing opens the agent popup with the command list; its menu keeps the chat."""
+"""Source text: the bar is wired by a key handler and a lazy entry whose effect needs a browser; the sweep drove it, this pins the wiring. L-chat-858: Ctrl+/ away from any writing opens the agent popup with the command list; its menu keeps the chat."""
 from tests._app_js import app_js_text
 
 
