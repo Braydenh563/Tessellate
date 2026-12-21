@@ -1,4 +1,4 @@
-"""L-chat-826 follow-up: "Google who won the most recent Formula 1 race" through
+"""L-chat-826, the second ask: "Google who won the most recent Formula 1 race" through
 the real `/chat/stream` on a small OpenAI-compatible model (fake transport).
 
 "most recent" reads as a date window of the notes (meta `dated`); that is only
