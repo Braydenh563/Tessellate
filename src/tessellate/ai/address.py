@@ -128,12 +128,19 @@ def run_step(config, args: dict) -> dict:  # noqa: ANN001
 _HELLO = re.compile(r"^(Good (?:morning|afternoon|evening)|Morning|Evening|Hello|Hi|Hey|Welcome)(?=[.,])")
 
 
-def greet(text: str, name: str, history: list[dict] | None) -> str:
+_GREETS = re.compile(r"\b(?:good (?:morning|afternoon|evening)|morning|evening|hello|hi|hey|welcome)\b", re.I)
+
+
+def greet(text: str, name: str, history: list[dict] | None, welcome: bool = False) -> str:
     """The name on the first hello of a chat only ("Good morning, Alex."); a
     second hello, any chat that has begun, or a hello that already calls the
-    person something ("Good morning, friend.") is left as it is."""
+    person something ("Good morning, friend.") is left as it is. `welcome`: a
+    welcome with no greeting word ("Your notebook is new.", an empty notebook's
+    line) opens with one, so the first hello still names you."""
     if not name or any(turn.get("answer") for turn in history or []) or addressed(text.split(". ", 1)[0]):
         return text
+    if welcome and text and not _GREETS.search(text.split(". ", 1)[0]):
+        return f"Welcome, {name}. {text}"
     return _HELLO.sub(lambda m: f"{m.group(1)}, {name}", text, count=1)
 
 
