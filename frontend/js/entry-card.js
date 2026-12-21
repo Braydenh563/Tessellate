@@ -912,7 +912,8 @@
     // saved while no AI was running, it accused a perfectly good note of being
     // suspect: which is most notes if you don't run Ollama.
     const aiDidFile = entry.ai_confidence > 0 && !entry.user_filed;
-    // Plain-language hover: "confidence" alone is jargon and does not say about what.
+    // Plain-language explanation on hover, "confidence" is jargon otherwise,
+    // and the number alone doesn't say what it's confident *about*.
     const confidenceHint = "Atlas's estimate that it picked the right category. Low, so worth a look.";
     //: A confident score is quiet text beside the category (INBOX 440); a low
     //: one is the warn mark, because that one is a request to check.
@@ -942,9 +943,8 @@
       flashed.classList.add("badge-flash");
       flashConfidenceId = null;
     }
-    //: Beside the category, as the high score is; a waiting note says so there too (L-general-615).
-    const flag = confidenceChip || (options.actions && needsCategoryChip(entry));
-    if (flag) categoryChip ? categoryChip.after(flag) : meta.appendChild(flag);
+    //: Beside the category, as the high score is: how sure leads the line.
+    if (confidenceChip) categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip);
 
     // The documents this note feeds. Notes and documents are separate things
     // on purpose; this is the one place that says they are about the same one.

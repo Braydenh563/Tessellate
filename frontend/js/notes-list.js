@@ -304,18 +304,6 @@ function entryNeedsReview(entry) {
   return unsure || !entry.category || entry.category === "Uncategorised";
 }
 
-//: A waiting note shows it on the card (L-general-615): its chip read "Uncategorised" like any other, and the
-//: choices lived only in a toast already gone. One tap opens the same pick as the category menu's Move.
-function needsCategoryChip(entry) {
-  if (!entry.id || entry.deleted_at || !entryNeedsReview(entry) || (entry.category && entry.category !== "Uncategorised")) return null;
-  const flag = chip("ph:folder-simple Needs a category", "review needs-category", (event) => {
-    event.stopPropagation();
-    chooseNoteCategory([entry.id], entry.category);
-  });
-  flag.title = "Waiting for a category: pick one";
-  return flag;
-}
-
 //: **The Notes tab, filtered, from anywhere.** The palette's "Show untagged
 //: notes", the dashboard's Loose ends widget and the untagged nudge in the
 //: bell all land here (INBOX 162: "notes with no tags or other things arent
