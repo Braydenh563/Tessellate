@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Offline lock: now refuses the SearXNG image pull, source install, extras installs and browser page reads, names itself in web-address errors; SearXNG image is pinned by digest (L-general-2200, 2201, 2211, 2214, 2217).
+- OAuth client registration is rate limited; manual update check is for this computer only; a background note poll no longer keeps an idle session alive; the clip page keeps its opener (L-general-2202, 2216, 2213, 2212).
+- A failed schema update shows in /health and Settings, About; read_url and browser_open with an untyped query wait for a card; Statistics caches word counts; chat fold reads batched (L-general-2203, 2204, 2205, 2207, 2208).
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Capture hotkey: the X11 grab raised a TypeError restoring Xlib's error handler on the real libX11 (the fake hid it); it is typed as a pointer now, and a test runs the real grab, key press, clash and release against Xvfb (L-general-1100).
 - Titles: the OCR box toggle, Describe button and the filing menu's keep row are names now; the toggle's reason is shown on a press, the category sits in the row's description (L-ui-modernisation-2028).

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 32 | 1 | 5 | 56 | 33 |
-| all | 0 | 96 | 3 | 9 | 230 | 99 |
+| general | 0 | 20 | 1 | 5 | 56 | 21 |
+| all | 0 | 84 | 3 | 9 | 230 | 87 |
 
 ## Dispatch
 
@@ -172,24 +172,12 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2070** `general` open, S: Favouriting a row moves it to the top with no announcement or flash; the note leaves under the pointer. From w-audit-ui-1221. Evidence: row 8 clicked, toast list only 'All notes: 207 notes' (audit N-14)
 - [ ] **L-general-2071** `general` open, S: Sidebar resize handle is 11.2x801 px; a pointer target needs 24 px. From w-audit-ui-1221. Evidence: a11ysurfaces 1358: div.sidebar-resize 11.2x801.2 (audit N-15)
 - [ ] **L-general-2072** `general` open, M: Deep audit ux, docs, code, board, graph agents not run this session (context limit); run them next. Shell H-4 (chat tab switch 334 ms at 4x, worst) belongs on L-general-1107/1778. From w-audit-ui-1221. Evidence: findings-notes.md and findings-shell.md in the worker scratchpad only; ux agent was cancelled mid-run
-- [ ] **L-general-2200** `general` open, M: Offline lock does not cover the SearXNG docker and pip install subprocesses: refuse them while the lock is on. From audit-1221-core. Evidence: src/tessellate/search/searxng_docker.py:223, searxng_install.py:384-405: docker pull and pip install run as subprocesses, outside the in-process Offline lock hook
 - [ ] **L-general-2201** `general` open, M: Pin the SearXNG image by digest and verify the install tarball sha256 and requirements hashes. From audit-1221-core. Evidence: searxng_docker.py:40 IMAGE searxng/searxng:latest unpinned; searxng_install.py:80,240 tarball _download has no sha256, pip requirements unhashed
-- [ ] **L-general-2202** `general` open, S: OAuth client registration has no rate limit and the consent page shows no redirect host. From audit-1221-core. Evidence: api/routes_mcp_oauth.py:88, core/mcp_oauth.py:101-120: 300 POST /oauth/register in 0.96 s all 201 from one client, each rewrites preferences.json; any redirect_uri accepted
-- [ ] **L-general-2203** `general` open, S: A failed Alembic upgrade at start is only logged; show a notice that the notebook did not finish updating. From audit-1221-core. Evidence: core/database_manager.py:146-243 _ensure_alembic_baseline swallows every failure with a log warning
-- [ ] **L-general-2204** `general` open, M: Park read_url and browser_open when the address carries a query string the person did not type. From audit-1221-core. Evidence: agent_guards.py:194 _unasked_web guards only web_search; read_url/browser_open run with no card on an untainted turn (w-audit H4)
-- [ ] **L-general-2205** `general` open, M: Chat turn with 'budget' spends most time in the date recogniser. From audit-1221-perf. Evidence: composer_money_records.py:188 _said_month runs recognise per sentence: 0.87 s of a 1.49 s /chat turn at 1,200 notes (P-1, P-3: recognise_windows.find 0.30 s)
 - [ ] **L-general-2206** `general` open, M: Concurrent chat retrieval starves other requests. From audit-1221-perf. Evidence: 4 concurrent chats make GET /statistics 3.5 s and /search 400 ms; 8 chats 8.4 s (idle 80 ms) (P-4); fix P-1/P-3 then cap turn prep
-- [ ] **L-general-2207** `general` open, M: Statistics recounts words in every note on every call. From audit-1221-perf. Evidence: notebook_stats.py:804,1163 note_words: GET /statistics 75-125 ms every call at 1,200 notes, 290k regex calls (P-5)
-- [ ] **L-general-2208** `general` open, M: Opening a long conversation forces layout per bubble. From audit-1221-perf. Evidence: chat-turn.js:1163 addBubble: 15 rAF callbacks each force layout, 543 ms long frame opening a 30-message conversation (P-6)
 - [ ] **L-general-2209** `general` open, M: Boot list payload carries 48 fields per note. From audit-1221-perf. Evidence: Boot fetches /entries?limit=1000 = 2.19 MB raw (121 KB gz) at 1,200 notes; JSON parse 38-116 ms (P-7)
 - [ ] **L-general-2210** `general` open, L: First dashboard or graph visit after a save pays a recompute; duplicates group uncapped. From audit-1221-perf. Evidence: Cold after a write at 1,200 notes: /graph/projection 924 ms, /insights/remarks 400 ms, /tidy 250 ms, /duplicates 430 ms (P-8); /duplicates one group of 1,200 full entries 1.1 MB gz (P-9)
-- [ ] **L-general-2211** `general` open, M: Offline lock does not stop pip installs of extras (high, security): refuse start/start_bulk while locked. From deep-audit-extras. Evidence: core/extras.py:1297 Popen pip, no offline_lock check; egress hook is per-process (egress.py:429); in-process downloads are refused (run), pip not run
-- [ ] **L-general-2212** `general` open, S: Web clipper bookmarklet cannot hand over the page: clip.html served COOP same-origin severs window.opener (med, bug). From deep-audit-extras. Evidence: run: cross-origin popup of :8799/clip.html has opener=false; security.py:621 COOP same-origin; clip.js:103
-- [ ] **L-general-2213** `general` open, S: Idle auto-lock never fires while a tab is open: background polls refresh the session idle clock (med, bug). From deep-audit-extras. Evidence: run: ttl 1 min, 90 s open tab, 12/12 /entries/changes 200; routes_auth.py:348-362 _token_valid refreshes idle clock; notes-sync.js:28
-- [ ] **L-general-2214** `general` open, S: Offline lock not named by web clip, image fetch, extras downloads, update check (low, ux). From deep-audit-extras. Evidence: run: lock on: /links/clip says Couldn't look up that web address; spell-fr install says check the connection; routes_webclip.py:63, extra_downloads.py, routes_update.py:139
 - [ ] **L-general-2215** `general` open, S: Reset code is written to server.log in the data dir when stderr is not a terminal (low, security). From deep-audit-extras. Evidence: reset_code.py:105 prints to stderr; run: POST /auth/reset-code -> where log, server.log in data dir
-- [ ] **L-general-2216** `general` open, S: GET /update/check?manual=true lets any signed-in LAN device make this computer call GitHub (low, security). From deep-audit-extras. Evidence: routes_update.py:106,203: manual=true skips update_check_enabled, no this_computer gate
-- [ ] **L-general-2217** `general` open, S: browser_reads connections invisible to the egress receipt and Offline lock hook (low, privacy). From deep-audit-extras. Evidence: search/browser_reads.py:59-100 curl_cffi native sockets bypass audit hook
+- [ ] **L-general-2150** `general` open, M: Pin pip requirements for the SearXNG install with hashes (image digest and source tree sha256 are done). From w-core2-1221 audit 2201. Evidence: searxng_install.py, docs requirements
 
 ## Owner calls
 
