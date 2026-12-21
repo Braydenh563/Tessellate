@@ -26,6 +26,16 @@
      exactly the behaviour a journal wants: the day you are reading stays at
      the top until its last row has gone by, then the next day takes over. */
   min-width: 0;
+  /* The feed's gap sat outside the bucket, so a sticky head was pushed out a gap before the next bucket's
+     head reached the top (up to 24px with no head pinned, 19 of 196 offsets at 1024). The gap is the bucket's
+     own tail now: its ::after is inside the head's containing block and the negative margin cancels the
+     feed's gap, so the total height is unchanged (L-ui-modernisation-1365). */
+  margin-bottom: calc(var(--space-6) * -1);
+}
+.timeline-bucket::after {
+  content: "";
+  display: block;
+  height: var(--space-6);
 }
 /* The date, written the way a person says it. Scoped through `.timeline-feed`
    to out-specify `.card h3` (01-forms-settings.css), which is the app's
@@ -37,6 +47,8 @@
   color: var(--ink);
   text-transform: none;
   letter-spacing: normal;
+  /* Beats `.card h3`'s margins (0,1,1): none below, so a sticky head leaves the moment the next one arrives. */
+  margin: 0;
 }
 .timeline-bucket-head {
   position: sticky;
@@ -45,7 +57,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin: 0 0 var(--row-gap);
+  margin: 0;
   padding: var(--space-2) var(--space-3);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -57,6 +69,9 @@
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
+.timeline-feed .timeline-bucket-head + :is(.timeline-rows, .timeline-bucket-empty) {
+  margin-top: var(--row-gap);
+}
 /* Today's note button sits at the day head's end, like the other days' counts. */
 .timeline-bucket-head > .timeline-today-action {
   margin-inline-start: auto;
