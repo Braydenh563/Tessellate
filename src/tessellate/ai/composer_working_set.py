@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
+from tessellate.ai import composer_working_table
 from tessellate.ai.composer_study_base import Ctx, Reply
 
 _MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
@@ -111,6 +112,8 @@ def _total(items: list[str]) -> Reply | None:
 def answer(ctx: Ctx) -> Reply | None:
     """The reply to a question about the lines the last answer gave, or None when the ask is not one."""
     asked = " ".join((ctx.asked or ctx.question or "").split())
+    if ctx.history and (tabled := composer_working_table.answer(composer_working_table.latest(ctx.history, ctx.last_answer), asked)) is not None:
+        return tabled
     items = rows(listed_answer(ctx))
     if len(items) < 2 or not ctx.history:
         return None

@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10263, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15966, test files 4904, tests 32340, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10263, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15982, test files 4904, tests 32346, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10263)
 
@@ -18151,7 +18151,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15966)
+## Backend modules (15982)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23481,16 +23481,37 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_count` | src/tessellate/ai/composer_working_set.py:93 |
-| `_list` | src/tessellate/ai/composer_working_set.py:71 |
-| `_pick` | src/tessellate/ai/composer_working_set.py:82 |
-| `_plain` | src/tessellate/ai/composer_working_set.py:30 |
-| `_sorted` | src/tessellate/ai/composer_working_set.py:75 |
-| `_total` | src/tessellate/ai/composer_working_set.py:101 |
-| `answer` | src/tessellate/ai/composer_working_set.py:111 |
-| `listed_answer` | src/tessellate/ai/composer_working_set.py:48 |
-| `rows` | src/tessellate/ai/composer_working_set.py:34 |
-| `when` | src/tessellate/ai/composer_working_set.py:57 |
+| `_count` | src/tessellate/ai/composer_working_set.py:94 |
+| `_list` | src/tessellate/ai/composer_working_set.py:72 |
+| `_pick` | src/tessellate/ai/composer_working_set.py:83 |
+| `_plain` | src/tessellate/ai/composer_working_set.py:31 |
+| `_sorted` | src/tessellate/ai/composer_working_set.py:76 |
+| `_total` | src/tessellate/ai/composer_working_set.py:102 |
+| `answer` | src/tessellate/ai/composer_working_set.py:112 |
+| `listed_answer` | src/tessellate/ai/composer_working_set.py:49 |
+| `rows` | src/tessellate/ai/composer_working_set.py:35 |
+| `when` | src/tessellate/ai/composer_working_set.py:58 |
+
+### src/tessellate/ai/composer_working_table.py (16)
+
+| Name | File:line |
+|---|---|
+| `Row` | src/tessellate/ai/composer_working_table.py:30 |
+| `_best` | src/tessellate/ai/composer_working_table.py:91 |
+| `_cells` | src/tessellate/ai/composer_working_table.py:38 |
+| `_column` | src/tessellate/ai/composer_working_table.py:67 |
+| `_count_kind` | src/tessellate/ai/composer_working_table.py:135 |
+| `_kind_of` | src/tessellate/ai/composer_working_table.py:122 |
+| `_name` | src/tessellate/ai/composer_working_table.py:87 |
+| `_number` | src/tessellate/ai/composer_working_table.py:42 |
+| `_only` | src/tessellate/ai/composer_working_table.py:126 |
+| `_row` | src/tessellate/ai/composer_working_table.py:49 |
+| `_show` | src/tessellate/ai/composer_working_table.py:83 |
+| `_sum` | src/tessellate/ai/composer_working_table.py:106 |
+| `_unit` | src/tessellate/ai/composer_working_table.py:78 |
+| `answer` | src/tessellate/ai/composer_working_table.py:151 |
+| `latest` | src/tessellate/ai/composer_working_table.py:143 |
+| `table` | src/tessellate/ai/composer_working_table.py:59 |
 
 ### src/tessellate/ai/composer_write.py (48)
 
@@ -39671,7 +39692,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32340)
+## Tests (32346)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40964,7 +40985,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_window_matrix_l326.py | 3 |
 | tests/test_composer_window_topic_l326.py | 3 |
 | tests/test_composer_windows_1206.py | 14 |
-| tests/test_composer_working_set_738.py | 4 |
+| tests/test_composer_working_set_738.py | 10 |
 | tests/test_composer_write_redos.py | 3 |
 | tests/test_composer_yearly_244.py | 4 |
 | tests/test_composer_z_1030.py | 3 |

@@ -44,3 +44,71 @@ def test_sort_count_and_ordinal_run_over_the_last_answer(client, session, monkey
 def test_how_many_of_them_filters_the_lines(client, session, monkeypatch):
     assert _chain(client, session, monkeypatch, "how many of them are about deloitte").startswith("1 of those 3 lines mentions deloitte")
     assert _chain(client, session, monkeypatch, "the last one").startswith("The last one: KPMG")
+
+
+# L-chat-1905: a table answer's rows keep kind, id and number columns.
+MIXED = ("You have four rows.\n\n| Item | Words | Cost |\n| --- | --- | --- |\n| [Lease](#/docs/1) | 10 words | $320 |\n| [Dentist](#/notes/7) | 3 words | $180 |\n"
+         "| [Packing](#/docs/3) | 40 words | $45 |\n| [Wifi](#/notes/9) | 1 word | $12.50 |")
+
+
+def _table(asked: str) -> str:
+    from tessellate.ai import composer_working_table as wt
+
+    return wt.answer(MIXED, asked).text
+
+
+def test_table_rows_keep_kind_id_and_numbers():
+    from tessellate.ai import composer_working_table as wt
+
+    head, rows = wt.table(MIXED)
+    assert head == ["Item", "Words", "Cost"]
+    assert [(r.label, r.kind) for r in rows] == [("Lease", "document"), ("Dentist", "note"), ("Packing", "document"), ("Wifi", "note")]
+    assert rows[0].link == "[Lease](#/docs/1)" and rows[3].nums[2][0] == 12.5
+
+
+def test_superlatives_pick_the_column_the_ask_names():
+    assert _table("which is the longest").startswith("[Packing](#/docs/3) is the longest, 40 words.")
+    assert _table("which has the fewest words").startswith("[Wifi](#/notes/9) has the fewest words, 1 word.")
+    assert _table("which is the cheapest").startswith("[Wifi](#/notes/9) is the cheapest, $12.50.")
+    assert wt_none("which has the most calories")
+
+
+def wt_none(asked: str) -> bool:
+    from tessellate.ai import composer_working_table as wt
+
+    return wt.answer(MIXED, asked) is None
+
+
+def test_sums_and_averages_run_down_a_column():
+    assert _table("how many words in total") == "4 rows add up to 54 words."
+    assert _table("total the cost") == "4 rows add up to $557.50."
+    assert _table("what is the average") == "The average is 13.5 words across 4 rows."
+
+
+def test_filter_and_count_by_kind():
+    assert _table("only the documents").startswith("2 of the 4 rows are documents.") and "Dentist" not in _table("only the documents")
+    assert _table("how many of them are notes") == "2 of the 4 rows are notes."
+
+
+def test_the_pick_leaves_the_table_as_the_set():
+    from tessellate.ai import composer_working_table as wt
+
+    pick = "[Packing](#/docs/3) is the longest, 40 words."
+    assert wt.latest([{"question": "list", "answer": MIXED}, {"question": "which", "answer": pick}], pick) == MIXED
+    assert wt.latest([], "no table here") == ""
+
+
+def test_a_documents_table_then_which_is_the_longest(client):
+    import json
+
+    for title, body in (("Lease", "a b c d e f"), ("Brief", "a b"), ("Plan", "a b c d e f g h i j")):
+        client.post("/documents", json={"title": title, "content": body})
+
+    def ask(q, history):
+        with client.stream("POST", "/chat/stream", json={"question": q, "use_tools": False, "history": history}) as r:
+            return "".join(e["delta"] for e in (json.loads(line) for line in r.iter_lines() if line.strip()) if e["type"] == "answer")
+
+    listed = ask("list all my documents", [])
+    turns = [{"question": "list all my documents", "answer": listed}]
+    assert "Plan" in ask("which is the longest", turns).split(" is the longest")[0]
+    assert ask("how many words in total", turns) == "3 rows add up to 18 words."
