@@ -40,7 +40,7 @@ from tessellate.ai import composer_ages, composer_answer, composer_firstline, co
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
-from tessellate.ai import composer_digest_chips, composer_digest_cues, recognise as recogniser, recognise_questions
+from tessellate.ai import composer_digest_chips, composer_digest_cues, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CAPITAL_ONLY, CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
@@ -706,9 +706,7 @@ def _who_many(out: _Out, name: str, found: list, today: date) -> None:
         #: "Sara: a jazz record" means nothing without the list it sits in.
         if v.titled and re.match(rf"{re.escape(name)}\s*:", body, re.I) and not _defines(v, name.split()):
             body = f"your {v.title} note has {body}"
-        #: "Going with Tom." has lost what it is about; the note's title says it ("your Concert note: going with Tom").
-        if v.titled and v.title and re.match(r"[A-Z][a-z]+ing\b", body) and not body.lower().startswith(("your ", "during", "morning", "evening", "nothing", "everything", "something")):
-            body = f"your {v.title} note: {body[:1].lower()}{body[1:]}"
+        body = composer_digest_cues.subjectless(v, body)
         body = re.sub(r"^(You|Your)\b", lambda m: m.group().lower(), body)
         told.append(f"{_lead_day(v.written, today)}{body}." if _TIMED.get() else f"{body[:1].upper() + body[1:]}.")
         #: Each line cites its own note (second eye F2: one row, for the lead, stood behind sentences taken from several notes).

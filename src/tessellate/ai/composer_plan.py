@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
+from tessellate.ai import clock_words, composer_done, composer_follow_ups, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
 from tessellate.ai import recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
@@ -906,26 +906,6 @@ def _has_todo_note(ctx: Ctx) -> bool:
     return any(re.fullmatch(r"to[- ]?do", first(n), re.I) for n in ctx.notes[:300])
 
 
-#: A line of prose that says a follow-up is still to be done ("Follow up with the Deloitte recruiter next Monday"):
-#: "do I need to follow up on anything" said All clear over it (L-chat-1894).
-#: Only a line that says to do it: "good follow-up questions keep a chat going" is about follow-ups (L-chat-676).
-_FOLLOW_LINE = lazy_compile(
-    r"^\W*(?:(?:i |we )?(?:need|have|must|should|want|ought) to |remember to |don't forget to |to do:? )?(?:follow[- ]up (?:with|on)|chase(?: up)?|get back to|check in with|call back)\b", re.I)
-_FOLLOW_ASK = lazy_compile(r"\bfollow(?:ing)?[- ]?up\b|\bchase\b|\bget back to\b", re.I)
-
-
-def _follow_ups(ctx: Ctx) -> list[tuple[str, dict]]:
-    from tessellate.ai.composer_read import read_note  # noqa: PLC0415
-
-    out: list[tuple[str, dict]] = []
-    for i, note in enumerate(ctx.notes[:300]):
-        view = read_note(note, i)
-        for s in view.sentences if view else ():
-            if s.kind != "task" and _FOLLOW_LINE.search(s.text):
-                out.append((s.text.strip().rstrip("."), note))
-    return out
-
-
 def _left(ctx: Ctx) -> Reply | None:
     if ctx.open_ids:
         return None  # with a note open, that note's own list (composer_open)
@@ -934,14 +914,8 @@ def _left(ctx: Ctx) -> Reply | None:
     if callable(ctx.older_open) and (older := ctx.older_open()):
         ctx = replace(ctx, notes=[*ctx.notes, *older])  # every open item is counted, not only the pool's
     tasks = _not_reminded(reminders, _open_tasks(ctx, limit=len(ctx.notes) * 1000))  # every open item is counted; OPEN_LIMIT are listed
-    follows = _follow_ups(ctx) if _FOLLOW_ASK.search(ctx.question or "") else []
-    if follows:
-        lead = "; ".join(f"{text} ([{composer_frame.name_of(note)}](#/notes/{note['id']}))" for text, note in follows[:3])
-        also = [realise.counted(n, word) for n, word in ((len(reminders), "reminder"), (len(tasks), "unticked checklist item")) if n]
-        rest = f" Also open: {' and '.join(also)}." if also else ""
-        return Reply(f"Yes: {lead[:1].lower()}{lead[1:]}.{rest}")
-    if not reminders and not tasks:
-        return Reply(compose.say("left_none", ctx.mood))
+    if done := composer_follow_ups.reply(ctx, reminders, tasks, compose.say("left_none", ctx.mood)):
+        return done
     r = realise.counted(len(reminders), "reminder")
     t = realise.counted(len(tasks), "unticked checklist item")
     if not reminders or not tasks:

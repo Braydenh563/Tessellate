@@ -54,3 +54,10 @@ def names(question: str, inside: set[str], written: set[str]) -> set[str]:
     agreed = agreed_names(question, written)
     CAPITAL_ONLY.set(agreed - named)
     return named | agreed
+
+
+def subjectless(view, body: str) -> str:  # noqa: ANN001
+    """"Going with Tom." has lost what it is about; the note's title says it ("your Concert note: going with Tom")."""
+    if view.titled and view.title and re.match(r"[A-Z][a-z]+ing\b", body) and not body.lower().startswith(("during", "morning", "evening", "nothing", "everything", "something")):
+        return f"your {view.title} note: {body[:1].lower()}{body[1:]}"
+    return body
