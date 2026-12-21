@@ -98,6 +98,11 @@ def _title_month(title: str, written: date) -> date | None:
 def _said_month(sentence: str, written: date) -> date | None:
     """The month a sentence names ("in January"), read by the recogniser: the
     first such month from the one written onward, else the latest before."""
+    #: The recogniser costs most of a budget turn (L-general-2205: 0.87 s of 1.49 s at 1,200 notes), and a month
+    #: range needs a month's name or the word "month" ("last month"): a sentence with neither skips it.
+    lowered = sentence.lower()
+    if "month" not in lowered and not any(w in recognise.MONTH_NAMES for w in re.findall(r"[a-z]+", lowered)):
+        return None
     starts = [span.value[0] for span in recognise.recognise(sentence, now=datetime.combine(written, datetime.min.time()))
               if span.kind == "range" and span.value[2] == "month"]
     if not starts:
