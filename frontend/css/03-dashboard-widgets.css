@@ -724,11 +724,7 @@ header#top-bar select,
 /* Full width, on its own line: inline after the label it ran off the right
    edge of the card as soon as the job name got long. */
 .task-progress {
-  display: block;
-  width: 100%;
-  height: 0.5rem;
   margin: 0.4rem 0 0.1rem;
-  accent-color: var(--accent);
 }
 
 /* **Zero horizontal padding**, reported directly with a screenshot: "the

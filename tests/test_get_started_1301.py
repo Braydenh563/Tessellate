@@ -36,10 +36,12 @@ def _body(text: str, head: str) -> str:
 
 def test_the_card_is_one_head_row_over_the_steps():
     card = _body(FIRST, "function firstStepsCard(")
-    for part in ('"first-steps-head"', '"first-steps-progress"', '"progressbar"', '"aria-valuenow"', "kebabMenu(", '"aria-expanded"'):
+    for part in ('"first-steps-head"', '"first-steps-progress"', "kebabMenu(", '"aria-expanded"'):
         assert part in card, part
-    #: The fill moves by transform through the CSSOM: the CSP refuses style=.
-    assert "fill.style.transform = `scaleX(${done / 3})`" in card
+    #: The count is the one progress bar (DESIGN.md, "How far it has got"): a native
+    #: <progress>, a progressbar to a screen reader, no hand-built fill (it was a span
+    #: with role and aria-value attributes and a scaleX fill).
+    assert 'document.createElement("progress")' in card and "bar.value = done" in card
     #: The row of doors under the steps came and went with the sample notes.
     assert "first-steps-more" not in FIRST and "first-steps-more" not in LAZY
     assert "firstStepsDoor" not in FIRST

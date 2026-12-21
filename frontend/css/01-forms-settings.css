@@ -1081,9 +1081,48 @@ kbd {
 .status.busy {
   color: var(--warn);
 }
+/* The one progress bar (DESIGN.md, "How far it has got"): every <progress>
+   is this, and a surface sets its width and margins only. Native, it was the
+   browser's 14.7px grey #efefef track in both themes beside 8, 6.4 and 4px
+   variants of its own. Without a value it is indeterminate: an accent band
+   crosses the track; reduced motion rests the band and breathes it (the
+   spinner's override, 02-chat-graph.css). */
 progress {
-  accent-color: var(--accent);
+  appearance: none;
+  display: block;
   width: 100%;
+  block-size: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  color: var(--accent);
+  background: var(--surface-3);
+}
+progress::-webkit-progress-bar {
+  background: transparent;
+}
+progress::-webkit-progress-value {
+  background: currentColor;
+  border-radius: inherit;
+}
+progress::-moz-progress-bar {
+  background: currentColor;
+  border-radius: inherit;
+}
+progress:indeterminate {
+  background: linear-gradient(currentColor 0 0) 50% 0 / 35% 100% no-repeat, var(--surface-3);
+  animation: progress-sweep 1.4s var(--ease-out) infinite;
+}
+progress:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+@keyframes progress-sweep {
+  from {
+    background-position: -60% 0, 0 0;
+  }
+  to {
+    background-position: 160% 0, 0 0;
+  }
 }
 /* --- chat panel: answer and raw records side by side --------------------- */
 .chat-grid {
@@ -6075,9 +6114,6 @@ select {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-}
-.model-progress {
-  width: 100%;
 }
 .model-progress-text {
   font-size: var(--text-xs);

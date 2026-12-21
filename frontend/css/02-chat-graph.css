@@ -1576,12 +1576,6 @@ button.recording.live-level {
   gap: var(--space-2);
   margin-left: auto;
 }
-/* The transcribing state's bar, the width of the stage it sits in. */
-.meeting-progress {
-  display: block;
-  width: 100%;
-  height: var(--space-2);
-}
 /* The status line is the state's own sentence, so it sits close under the
    stage rather than a paragraph's gap away; empty it takes no room. */
 #meeting-status {
@@ -2062,6 +2056,8 @@ kbd {
    (`data-motion="reduced"`, the blanket in motion-still.css) would stop the
    ring dead, so unless progress motion is "always" the ring breathes through
    it; and "always" turns it regardless, last, so it wins when both are set. */
+:root[data-motion="reduced"]:not([data-progress-motion="always"]) progress:indeterminate,
+:root[data-progress-motion="still"] progress:indeterminate,
 :root[data-motion="reduced"]:not([data-progress-motion="always"]) .spinner,
 :root[data-progress-motion="still"] .spinner {
   animation: spinner-pulse var(--spinner-pulse) ease-in-out infinite !important;

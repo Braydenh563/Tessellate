@@ -40,17 +40,6 @@
 .first-steps-progress {
   flex: 1 1 8rem;
   max-width: 16rem;
-  height: var(--space-1);
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--surface-3);
-}
-.first-steps-fill {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform-origin: left center;
-  transition: transform var(--ui-base) var(--ease-out);
 }
 .first-steps-fold {
   margin-left: auto;

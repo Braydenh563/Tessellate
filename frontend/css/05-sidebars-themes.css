@@ -4366,11 +4366,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
    stuck look the same. Reported: "the searxng reinstall doesn't have a
    progress bar so idk if it has frozen or is working". */
 .install-progress {
-  display: block;
-  width: 100%;
-  height: 0.5rem;
   margin: 0.4rem 0 0.25rem;
-  accent-color: var(--accent);
 }
 .install-line {
   font-family: var(--mono, ui-monospace, monospace);

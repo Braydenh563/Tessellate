@@ -14479,11 +14479,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   width: 100%;
   text-align: start;
 }
-.dash-goal-bar {
-  width: 100%;
-  height: var(--space-2);
-  accent-color: var(--accent);
-}
 
 /* --- Capture: the add tools as a quiet toolbar (INBOX 395) --- */
 /* The owner, of the Capture card's "Add to this note" and "Filing" rows: "is
