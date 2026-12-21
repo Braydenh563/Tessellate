@@ -307,8 +307,7 @@
     //: `visibility: hidden` is the difference: the box is laid out and
     //: measurable, and it paints nothing until the last line puts it back. The
     //: same two-step `showSelectionPopupAt` uses, and for the same reason.
-    //: Every read of the opener and its scroll parent comes first (L-general-554): after the
-    //: writes below each one asked the browser to restyle again, five forced passes a click.
+    //: Reads first (L-general-554): a read after a write restyled again, five forced passes a click.
     const openerBox = opener.getBoundingClientRect();
     const bound = nearestScrollParent(opener).getBoundingClientRect();
     const wasVisibility = menu.style.visibility;

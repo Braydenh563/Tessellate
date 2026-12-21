@@ -194,8 +194,7 @@
   }
 
   //: The card, then the open questions count and the oldest one (I3).
-  //: L-general-697: the day's forgotten connection (`GET /resurface/connection`), two old notes about one thing
-  //: that were never linked. Each row opens its note through `data-obj`; nothing is shown without a pair.
+  //: L-general-697: the day's forgotten connection, two old unlinked notes; none without a pair.
   async function renderForgottenConnection(body) {
     let found;
     try {
@@ -204,28 +203,22 @@
       return;
     }
     if (!found || !found.pair) return;
-    const lead = document.createElement("p");
-    lead.className = "muted night-connection";
-    lead.textContent = "Two notes you never linked, written months apart:";
-    const list = document.createElement("ul");
-    list.className = "dash-list";
+    const lead = Object.assign(document.createElement("p"), { className: "muted night-connection", textContent: "Two notes you never linked, written months apart:" });
+    const list = Object.assign(document.createElement("ul"), { className: "dash-list" });
     for (const card of found.pair) {
-      const li = document.createElement("li");
+      const li = Object.assign(document.createElement("li"), { title: "Open this note", tabIndex: 0 });
       li.dataset.obj = `note:${card.id}`;
-      const text = document.createElement("span");
-      text.className = "dash-list-text";
-      text.textContent = `${card.title} (${new Date(card.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" })})`;
-      li.appendChild(text);
-      li.title = "Open this note";
-      li.tabIndex = 0;
-      li.addEventListener("click", () => flashEntry(card.id));
-      li.addEventListener("keydown", (e) => {
-        if ((e.key === "Enter" || e.key === " ") && e.target === li) {
+      const open = (e) => {
+        if (e.type === "click" || ((e.key === "Enter" || e.key === " ") && e.target === li)) {
           e.preventDefault();
           flashEntry(card.id);
         }
-      });
-      list.appendChild(li);
+      };
+      li.addEventListener("click", open);
+      li.addEventListener("keydown", open);
+      const year = new Date(card.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+      li.append(Object.assign(document.createElement("span"), { className: "dash-list-text", textContent: `${card.title} (${year})` }));
+      list.append(li);
     }
     body.append(lead, list);
   }

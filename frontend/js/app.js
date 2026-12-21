@@ -682,14 +682,12 @@ const LOCK_PURGE_IDS = [
 //: The server side was already right (every endpoint answers 401 while locked, verified in the same audit), so this closes the client half.
 //:
 //: Safe because unlocking runs `startApp()`, which re-fetches and re-renders all of it. The codebase already reasons this way elsewhere, `hideBootSplash` removes itself from the DOM rather than leaving a hidden overlay, on the same principle that nothing should sit over the viewport invisibly.
-//: The unsaved capture draft while the app is locked: in memory only, never in localStorage (L-general-1119).
-let lockedDraft = null;
 function purgeLockedContent() {
   const draftBox = $("entry-content");
   if (draftBox) {
     clearTimeout(draftBox.draftTimer);
     draftBox.draftTimer = 0;
-    if (draftBox.value.trim()) lockedDraft = draftBox.value;
+    draftBox.held = draftBox.value.trim() && draftBox.value; //: memory only while locked (L-general-1119)
     draftBox.value = "";
   }
   prefs.remove("captureDraft");
@@ -810,13 +808,9 @@ async function initAuth() {
 }
 
 function startApp() {
-  //: Put the draft back from memory after an unlock (L-general-1119); `input` re-saves it.
-  const draftBox = $("entry-content");
-  if (lockedDraft !== null && draftBox && !draftBox.value) {
-    draftBox.value = lockedDraft;
-    draftBox.dispatchEvent(new Event("input"));
-  }
-  lockedDraft = null;
+  const draftBox = $("entry-content"); //: the draft held while locked comes back; `input` re-saves it
+  if (draftBox?.held && !draftBox.value) { draftBox.value = draftBox.held; draftBox.dispatchEvent(new Event("input")); }
+  if (draftBox) draftBox.held = "";
   // Whatever the shell was last saying about being unable to reach the server
   // is now provably false, we are about to talk to it. Left uncleared, the
   // "check it's running, then refresh" line sat under the capture form for the

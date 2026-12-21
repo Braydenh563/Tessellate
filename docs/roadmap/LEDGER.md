@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 77 | 4 | 5 | 52 | 81 |
-| all | 0 | 275 | 5 | 10 | 236 | 280 |
+| general | 0 | 78 | 4 | 5 | 52 | 82 |
+| all | 0 | 276 | 5 | 10 | 236 | 281 |
 
 ## Dispatch
 
@@ -344,6 +344,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1773** `general` open, S: UI sweeps: companioninteract read eyes[0]=0 at dx -120 after 160ms once; sample after the gaze settles, not on a timer. From CI 1b7f22e7. Evidence: companioninteract.js 40-52; passed 3 of 3 locally
 - [ ] **L-general-1775** `general` open, M: Notes formatting: capture and edit bars lack what notes can render (headings, numbered list, quote, equation, symbol); one shared bar component, the note bars showing the markdown subset with the rest under More, document-only tools (align, annotate, underline) left to Documents. From owner 2026-12-20. Evidence: index.html data-md: capture and edit bars have bold, italic, link, list, task (strike, highlight, emoji, code, clear on one); only Documents has headings, numbered list, underline, align, sub/sup, equation, symbol, annotate
 - [ ] **L-general-1776** `general` open, S: Phone dock-fab (z 44) over open-menu cards, and the back-to-top button at 390 in the document editor was not reproduced (button never offered in the sweep). From totop agent 2026-12-20. Evidence: tests/test_global_scope_ratchet.py: 5837 names vs cap 5834 at the hub head without this commit; frontend/js/dock-fab z 44 sits over cards at dock-1 on phone
+- [ ] **L-general-1777** `general` open, M: Boot JS gzip total 103 bytes over its cap after the three worker merges: win the bytes back (for example clip q server-side in routes_read instead of in quickadd.js and app-palette.js). From w-general7-1221 merge of general1, 2, 4. Evidence: tests/test_static_compression.py: scripts total 250553 gzipped, cap 250450 (103 over); per-file gz growth vs 581ba91a: app.js +150 (held capture draft), dash-art.js +51 (583), menus.js +46 (554), quickadd.js +29 (1123 clip), dashboard.js +17; comments are stripped at serve time so only code counts; dash-night.js is lazy
 
 ## Owner calls
 
