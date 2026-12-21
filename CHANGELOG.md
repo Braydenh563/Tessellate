@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Docs: CODEMAP regenerated for this branch's companion and composer changes.
 - Ledger: L-general-1785 closed with measurements; the companion's look on a tab switch is 26 to 39ms at 4x, from about 110ms, the rest being the new tab's one control sweep and face hit test.
 - Companion: the rest's flat picture no longer reads every part again on a tab switch: `data-nmb-hush` (pointer events only) is a quiet flag and the rest's `atl-calm` pause marks nothing stale; at 4x over 14 switches the picture's copies went from 18 (9,549 style reads, 2,067ms) to 2 (0 reads, 32ms), and busy companion script from 4,346 to 1,768ms (L-general-1786).
 - Companion: a look asked while a tab is still arriving waits out the 400ms settling window with one timer, and the rig's next look comes at its end, instead of retrying a frame and two size-observer passes at a time; at 4x over 14 switches with an act each, the shared observer's callbacks went from 477, 555, 577 to 366, 315, 294 (38 to 23 a switch) and its looks from 386 to 118 (L-chat-1643, tests/test_companion_settle_wait_l1643.py).
