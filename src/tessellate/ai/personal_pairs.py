@@ -1,0 +1,80 @@
+"""First-person questions answered from the statement that matches them (L-chat-748).
+
+"how old am I" meets "I am 21.", "how much do I earn an hour" meets "Pay is 28
+dollars an hour", "how much have I spent on golf" meets "Spent 85 dollars on golf
+balls", "did I get an extension" meets the sentence after "extension". Each pair
+is data: the question pattern, then the statement pattern built from what the
+question named. The answer is the note's own sentence and its day, nothing added.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+from tessellate.core.lazyre import lazy_compile
+
+_SUBJECT = r"(?P<what>[a-z][a-z' -]{1,40}?)"
+_QUESTION_END = r"\s*$"
+_GAVE = re.compile(r"\b(?:gave|got|granted|received|approved)\b", re.I)
+
+
+@dataclass(frozen=True)
+class Pair:
+    """`ask` names the subject in group `what` (or none); `statement` takes the subject through `{what}`."""
+
+    ask: object
+    statement: str
+    unit: bool = False
+
+
+PAIRS: tuple[Pair, ...] = (
+    Pair(lazy_compile(r"^(?:how old am i|what(?:'s| is) my age)" + _QUESTION_END), r"\bI(?:'m| am) (?P<value>\d{1,3})(?: years old)?(?=\s*[.,;!]|\s*$)"),
+    Pair(lazy_compile(r"^how much (?:do|did) i (?:earn|make|get paid)(?: an? | per | each )?(?P<what>hour|day|week|month|year)?" + _QUESTION_END),
+         r"\b(?:pay|wage|salary|rate) is [^.!?\n]*?\d[^.!?\n]*", True),
+    Pair(lazy_compile(r"^how much (?:have i|did i|do i) (?:spent?|spend|paid?|pay) on (?:my |the |a )?" + _SUBJECT + _QUESTION_END),
+         r"\b(?:spent|paid)\b[^.!?\n]*?\d[^.!?\n]*? on [^.!?\n]*\b{what}\w*"),
+    Pair(lazy_compile(r"^when did i (?:start|begin) (?:playing |doing |learning |using )?(?:my |the |a )?" + _SUBJECT + _QUESTION_END),
+         r"\bI (?:started|began)\b[^.!?\n]*\b{what}\w*[^.!?\n]*"),
+    Pair(lazy_compile(r"^did i (?:get|receive|have|win|buy|book) (?:an? |the |any )?" + _SUBJECT + _QUESTION_END),
+         r"[^.!?\n]*\b{what}\w*[^.!?\n]*"),
+)
+
+
+def _sentences(content: str) -> list[str]:
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", content) if s.strip() and not s.lstrip().startswith("#")]
+
+
+def match(question: str, notes: Iterable[dict]) -> tuple[str, dict] | None:
+    """(the statement's sentence, its note) for the newest note holding it, or None."""
+    q = re.sub(r"\s+", " ", question.strip().lower()).rstrip("?!. ")
+    for pair in PAIRS:
+        asked = pair.ask.match(q)
+        if not asked:
+            continue
+        what = (asked.groupdict().get("what") or "").strip()
+        pattern = re.compile(pair.statement.replace("{what}", re.escape(what.rstrip("s")) if what else ""), re.I)
+        for note in notes:
+            sentences = _sentences(str(note.get("content") or ""))
+            for i, sentence in enumerate(sentences):
+                found = pattern.search(sentence)
+                if not found:
+                    continue
+                if pair.unit and what and what not in sentence.lower():
+                    continue
+                said = sentence
+                if q.startswith("did i ") and not _GAVE.search(sentence) and i + 1 < len(sentences):
+                    said = f"{sentence} {sentences[i + 1]}"
+                return said, note
+    return None
+
+
+_FLIP = (("I am", "You are"), ("I'm", "You're"), ("I've", "You've"), ("I", "You"), ("me", "you"), ("my", "your"), ("mine", "yours"))
+
+
+def second_person(sentence: str) -> str:
+    """The note's first-person sentence said to the person ("I started golf" to "You started golf")."""
+    for old, new in _FLIP:
+        sentence = re.sub(rf"\b{old}\b", new, sentence)
+    return sentence[:1].upper() + sentence[1:]

@@ -179,14 +179,32 @@ def answer(question: str, notes: Callable[[], list[dict]] | list[dict], today: d
     the notebook is read only for a question that needs it."""
     kind = asked(question)
     if kind is None:
-        return None
-    held = facts(notes() if callable(notes) else notes)
+        return _paired(question, notes, today)
+    loaded = notes() if callable(notes) else notes
+    held = facts(loaded)
     today = today or clock.today()
+    if kind[0] == "age" and not any(f.key in ("born", "birthday") for f in held):
+        stated = _paired(question, loaded, today)
+        if stated:
+            return stated
     said = _SAY[kind[0]](kind[1], held, today)
     return _result(*said) if said else None
 
 
 # --- saying it -------------------------------------------------------------------
+
+
+def _paired(question: str, notes: Callable[[], list[dict]] | list[dict], today: date | None) -> dict | None:
+    """A first-person question the notes answer in one statement (L-chat-748): the sentence, said to the person."""
+    from tessellate.ai import personal_pairs
+
+    found = personal_pairs.match(question, notes() if callable(notes) else notes)
+    if found is None:
+        return None
+    sentence, note = found
+    fact = Fact("pair", personal_pairs.second_person(sentence.rstrip(".!?")), "", note, sentence)
+    line = _line(fact, today or clock.today())
+    return _result([line], [_row(fact, line)])
 
 
 def _day(fact: Fact, today: date) -> str:
