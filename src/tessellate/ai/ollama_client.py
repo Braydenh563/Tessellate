@@ -803,6 +803,8 @@ class OllamaClient(Provider):
             # guessed. The OpenAI path cannot always say the same, and the UI
             # marks an estimate as one.
             "usage_source": "real",
+            #: The reply stopped at `num_predict`, mid-sentence (L-chat-953).
+            **({"cut_at_cap": True} if payload.get("done_reason") == "length" else {}),
         }
 
     _offered_names = staticmethod(offered_tool_names)

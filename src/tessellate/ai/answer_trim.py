@@ -62,6 +62,7 @@ _CLOSERS = re.compile(
         | (?:feel\s+free\s+to)\b[^.!?]*
         | (?:i\s+hope\s+(?:this|that)\s+helps)\b[^.!?]*
         | (?:hope\s+(?:this|that)\s+helps)\b[^.!?]*
+        | (?:i\s+hope\s+(?:this|the)\s+draft)\b[^.!?]*
         | (?:would\s+you\s+like\s+me\s+to)\b[^.!?]*
         | (?:do\s+you\s+want\s+me\s+to)\b[^.!?]*
         | (?:if\s+you(?:'d|\s+would)\s+like)\b[^.!?]*
@@ -181,5 +182,60 @@ def trim_assistant_padding(text: str) -> str:
         paragraphs[-1] = _strip_closers(paragraphs[-1])
     while len(paragraphs) > 1 and not paragraphs[-1].strip():
         paragraphs.pop()
-    out = "\n\n".join(paragraphs).strip()
+    out = _PLACEHOLDER_SIGN_OFF.sub("", "\n\n".join(paragraphs)).strip()
     return out or text
+
+
+#: A drafted text signed with a name the model did not have: "Best,\n[Your Name]", "Cheers, [Your Name]",
+#: "Best,\nYou" (L-chat-953, 3 of 4 drafts to Karen on a 1.5B model, each then flagged as an unbacked name).
+#: Only with a placeholder or "You" after it: a real name signed is the person's own choice to keep.
+_PLACEHOLDER_SIGN_OFF = re.compile(
+    r"(?:\n|(?<=[.!?])[ \t])[ \t]*(?:best(?: wishes)?|cheers|yours(?: truly)?|thanks|regards|kind regards|warm regards|(?:with )?love|warmly|"
+    r"sincerely|take care|talk soon|see you(?: later| soon)?)\b[^\n\[]{0,12}[ \t]*\n?[ \t]*(?:\[[^\]\n]{1,25}\]|you)[ \t.]*$",
+    re.IGNORECASE,
+)
+
+
+#: A sentence's end: the stop, any closing quote or bracket, then a space or the end.
+_SENTENCE_END = re.compile(r"[.!?][)\]\"'\u201d\u2019*]*(?=\s|$)")
+
+
+def to_last_sentence(text: str) -> str:
+    """A reply the token cap cut, ended at its last full sentence or list line (L-chat-953: "who owes me
+    money" stopped mid-sentence at the cap). Unchanged when nothing whole is left to end at."""
+    body = (text or "").rstrip()
+    ends = [m.end() for m in _SENTENCE_END.finditer(body)]
+    line = body.rfind("\n")
+    cut = max(ends[-1] if ends else 0, line if line > 0 else 0)
+    return body[:cut].rstrip() if cut else body
+
+
+_MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
+#: A weekday beside a whole date, either way round: "Monday, 14 March 2027", "Monday, March 14, 2027".
+_DAY_AND_DATE = re.compile(
+    rf"\b(?P<wd>(?:mon|tues|wednes|thurs|fri|satur|sun)day),?[ \t]+(?:the[ \t]+)?"
+    rf"(?:(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?(?:[ \t]+of)?[ \t]+(?P<m1>{_MONTHS})|(?P<m2>{_MONTHS})[ \t]+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?,?)"
+    rf"[ \t]+(?P<y>\d{{4}})\b",
+    re.IGNORECASE,
+)
+
+
+def fix_weekdays(text: str) -> str:
+    """A weekday the model put beside a whole date, made the date's own: handed "Sunday 14 March 2027" in the
+    prompt, a 1.5B model wrote "Monday, 14 March 2027" (L-chat-953, real inference). The calendar is the
+    app's to know; a date that is not a real day is left as written."""
+    import calendar
+    from datetime import date
+
+    def mend(m: re.Match) -> str:
+        month = [n.lower() for n in calendar.month_name].index((m.group("m1") or m.group("m2")).lower())
+        try:
+            real = date(int(m.group("y")), month, int(m.group("d1") or m.group("d2"))).strftime("%A")
+        except ValueError:
+            return m.group(0)
+        said = m.group("wd")
+        if said.lower() == real.lower():
+            return m.group(0)
+        return real.lower() + m.group(0)[len(said):] if said.islower() else real + m.group(0)[len(said):]
+
+    return _DAY_AND_DATE.sub(mend, text or "")

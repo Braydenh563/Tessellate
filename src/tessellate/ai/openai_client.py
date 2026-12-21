@@ -124,6 +124,16 @@ _OPENAI_SAMPLING = frozenset({"temperature", "top_p"})
 #: server accepts in milliseconds; past this it is off or unreachable.
 CONNECT_TIMEOUT_SECONDS = 5.0
 
+def _finish_reason(choices: list, before: str) -> str:
+    """The frame's `finish_reason`, else the one seen before: the usage frame that follows has no choices."""
+    return str(((choices[0] or {}).get("finish_reason") if choices else None) or before)
+
+
+def _cap_flag(finish: str) -> dict:
+    """`cut_at_cap` on the stats when the reply stopped at `max_tokens` (L-chat-953)."""
+    return {"cut_at_cap": True} if finish == "length" else {}
+
+
 class OpenAICompatClient(Provider):
     """Anything that serves `/v1/chat/completions`.
 
@@ -799,6 +809,7 @@ class OpenAICompatClient(Provider):
         for attempt in range(2):
             last: dict = {}
             streamed_chars = 0  # for the estimate, when the server reports no usage
+            finish = ""  # "length": the reply stopped at the token cap
             try:
                 with self._post(
                     self._payload(
@@ -817,6 +828,7 @@ class OpenAICompatClient(Provider):
                     for payload in self._sse_payloads(response):
                         last = payload
                         choices = payload.get("choices") or []
+                        finish = _finish_reason(choices, finish)
                         delta = (choices[0] or {}).get("delta") if choices else None
                         content, thinking = self._delta_text(delta or {})
                         streamed_chars += len(content) + len(thinking)
@@ -833,6 +845,7 @@ class OpenAICompatClient(Provider):
                             prompt_chars=self._chars_in(messages),
                             output_chars=streamed_chars,
                         )
+                        | _cap_flag(finish)
                     }
                 return
             except requests.HTTPError as exc:

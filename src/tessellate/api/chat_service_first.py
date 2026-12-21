@@ -379,7 +379,8 @@ def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
     #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
     #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
     return (chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only), model_up=True)
-            or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question) or _focus_events(req))
+            or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question) or _focus_events(req)
+            or chat_extra.worked_events(req.session, question, now))
 
 
 def _focus_events(req: _StreamRequest) -> list[dict] | None:
