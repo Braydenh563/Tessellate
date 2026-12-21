@@ -362,10 +362,15 @@ function glideStrip(strip) {
       const m = new DOMMatrix(getComputedStyle(strip, "::before").transform);
       from = { x: at.x + m.e, y: at.y + m.f, w: at.w * m.a, h: at.h * m.d };
     }
-    //: Read before the writes: after them the read paid a style pass (3 to 30ms at a tab switch).
-    const tokens = getComputedStyle(strip);
-    const ms = parseFloat(tokens.getPropertyValue("--ui-slow")) * 1000;
-    return { next, from, ms, ease: tokens.getPropertyValue("--ease-in-out").trim() || "ease-in-out" };
+    //: Read and animated before the writes, in the observer's read phase: a pseudo-element `animate` settles
+    //: style, and in the write phase that settle paid for the batch's other writers (L-general-568).
+    if (from && window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype) {
+      const tokens = getComputedStyle(strip);
+      const ms = parseFloat(tokens.getPropertyValue("--ui-slow")) * 1000;
+      glided?.cancel();
+      if (ms) glided = strip.animate([{ transform: `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})` }, { transform: "none" }], { duration: ms, easing: tokens.getPropertyValue("--ease-in-out").trim() || "ease-in-out", pseudoElement: "::before" });
+    }
+    return next;
   };
   const draw = (seen) => {
     if (seen === false) return;
@@ -374,17 +379,9 @@ function glideStrip(strip) {
       at = null;
       return;
     }
-    const { next, from, ms, ease } = seen;
-    //: Animate BEFORE the writes: `animate` on a pseudo-element settles style, and after the `--glide-*` writes
-    //: that was a pass over every inheriting descendant (L-world-class-952). Not `getAnimations`: also a pass.
-    if (from && ms && window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype) {
-      glided?.cancel();
-      const lift = `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})`;
-      glided = strip.animate([{ transform: lift }, { transform: "none" }], { duration: ms, easing: ease, pseudoElement: "::before" });
-    }
-    for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${next[k]}px`);
+    for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${seen[k]}px`);
     if (!strip.classList.contains("has-glide")) strip.classList.add("has-glide");
-    at = next;
+    at = seen;
   };
   const place = (move) => draw(measure(move));
   strip.glide = place;

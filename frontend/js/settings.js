@@ -76,6 +76,13 @@ function settingsScroller(name) {
     if (overflow === "auto" || overflow === "scroll") {
       host._scroller = el;
       host._scrollerAt = innerWidth;
+      //: Where it sits, read in its own scroll event (layout is clean there), so a pane switch
+      //: resets it only when it has moved: writing `scrollTop` on every open laid out the
+      //: just-shown window inside the press (79 ms style and 17 layout at 4x, L-general-1108).
+      if (!el._topWatched) {
+        el._topWatched = true;
+        el.addEventListener("scroll", () => { el._top = el.scrollTop; }, { passive: true });
+      }
       return el;
     }
   }
@@ -132,7 +139,10 @@ function showSettingsSection(name, settle = false) {
   //: reset", so the first section opened halfway down. The section's own
   //: scrolling ancestor goes back to the top whenever the section changes.
   const scroller = settingsScroller(name);
-  if (scroller) scroller.scrollTop = 0;
+  if (scroller?._top) {
+    scroller.scrollTop = 0;
+    scroller._top = 0;
+  }
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
   //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.

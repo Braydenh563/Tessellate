@@ -17,7 +17,7 @@ const { boot } = require('./lib.js');
   const read = (id) => page.evaluate((id) => {
     const li = document.querySelector(`#entry-list li[data-id="${id}"]`);
     const body = li.querySelector('.entry-content');
-    return { toggle: Boolean(li.querySelector('.entry-more')), height: body.clientHeight, scroll: body.scrollHeight, chars: body.textContent.length };
+    return { toggle: Boolean(li.querySelector('.entry-more:not([hidden])')), height: body.clientHeight, scroll: body.scrollHeight, chars: body.textContent.length };
   }, id);
   const short = await read(fits);
   const before = await read(long);
