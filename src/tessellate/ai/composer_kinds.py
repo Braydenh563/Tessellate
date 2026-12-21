@@ -625,7 +625,7 @@ def picked(session: Session, typed: str, now: datetime) -> str | None:
 
 
 #: "surprise me": one thing from the notebook, not a question back (L-chat-708).
-_SURPRISE = re.compile(r"^(?:(?:please|pls|can you|could you)\s+)*(?:surprise me|show me something random|pick something (?:for me|at random))\W*$", re.I)
+_SURPRISE = re.compile(r"^(?:(?:please|pls|can you|could you)\s+)*(?:surprise me|show me something random|pick something (?:for me|at random)|(?:got |have you got |is there |show me |tell me |find me |give me )?(?:anything|something) (?:interesting|cool|fun|good|neat)(?: (?:for me|in there|in my notes))?)\W*$", re.I)
 
 
 def surprised(session: Session, typed: str, now: datetime) -> str | None:

@@ -299,7 +299,26 @@ def _pasted_count(text: str, mood: compose.Mood) -> Reply | None:
                                  read=utilities.reading_time(words) or "a few seconds"), "the text you gave")
 
 
+def _document_count(ctx: Ctx, topic: str) -> Reply | None:
+    """"How many words is test-checklist": the live document whose title is the topic (hyphens are spaces), measured as a note is (L-chat-744)."""
+    if not callable(ctx.documents_read) or not topic:
+        return None
+    wanted = study.content_stems(re.sub(r"[-_]+", " ", topic))
+    for d in ctx.documents_read():
+        title = study.content_stems(re.sub(r"[-_]+", " ", d["title"]))
+        if wanted and title and wanted == title:
+            counted = utilities.counts(d["content"])
+            words = counted["words"]
+            read = f", {_read_said(counted['read'])}" if counted["read"] else ""
+            label = str(d["title"]).replace("[", "(").replace("]", ")")
+            return Reply(f"Your document [**{label}**](#/docs/{d['id']}) has {words} word{'s' if words != 1 else ''}, {counted['chars']} characters{read}.")
+    return None
+
+
 def _note_count(ctx: Ctx, topic: str) -> Reply | None:
+    said = _document_count(ctx, topic)
+    if said is not None and not any(study.content_stems(re.sub(r"[-_]+", " ", study.title_of(str(n.get("content") or "")))) == study.content_stems(re.sub(r"[-_]+", " ", topic)) for n in ctx.notes):
+        return said  # a document titled as asked outranks a note that only mentions the words
     if re.match(r"^(?:my notes|all my notes|everything|the notebook|my notebook)$", topic, re.I) or not topic and not ctx.open_ids:
         return None
     notes = topic_notes(topic, ctx)

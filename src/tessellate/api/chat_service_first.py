@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
-from tessellate.ai import composer_dialogue, composer_study, composer_talk, setting_asks
+from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, setting_asks
 from tessellate.ai import briefing
 from tessellate.ai import (
     acts,
@@ -571,6 +571,11 @@ def _order_them(req: _StreamRequest) -> str | None:
     return composer_extra.composer_follow_rank.order_them(req.question, str(turns[-1]["question"])) if turns and _reads_follow_ons(req) else None
 
 
+def _cuts_last_reply(req: _StreamRequest, more) -> bool:  # noqa: ANN001
+    """"Shorter" cuts the reply before (`composer_chat._shorter`); asked again "briefly" it came back as a different list, an agenda or the same reply (L-chat-750)."""
+    return more is not None and more.kind == "length" and more.question.startswith("briefly, ") and bool(composer_chat.meta(req.question, req.history))
+
+
 def _follow_up(req: _StreamRequest):
     """The follow-on the turn before gives this one: a spoken act stands in
     for the question itself; a composed turn's "tell me more" is
@@ -579,6 +584,8 @@ def _follow_up(req: _StreamRequest):
         return None  # "tick the first one" is the act on the task the list showed (R9-9), not a follow-on to rewrite
     composed = _reads_follow_ons(req)
     more = composer.follow_on(req.question, req.history) if composed else None
+    if _cuts_last_reply(req, more):
+        return None
     #: "go on" after "Say yes to start a mixed quiz" takes the offer (L-chat-301), not more of the pick.
     if more is not None and more.kind == "more" and not composer_talk.study_yes(req.question, req.history):
         #: A composed "tell me more" is the turn before again at more length,
