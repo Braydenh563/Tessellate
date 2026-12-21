@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10049, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15332, test files 4638, tests 31300, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10050, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15332, test files 4638, tests 31300, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
-## Frontend functions (10049)
+## Frontend functions (10050)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4284,32 +4284,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docAiFindings` | frontend/js/documents-check-ai.js:55 |
 | `openDocDictionary` | frontend/js/documents-check-ai.js:139 |
 
-### frontend/js/documents-cm-load.js (24)
+### frontend/js/documents-cm-load.js (25)
 
 | Name | File:line |
 |---|---|
-| `docCmHighlight` | frontend/js/documents-cm-load.js:523 |
+| `docCmHighlight` | frontend/js/documents-cm-load.js:524 |
 | `docCmLanguageFor` | frontend/js/documents-cm-load.js:150 |
-| `docCmSearch` | frontend/js/documents-cm-load.js:495 |
-| `docCmStateBuilt` | frontend/js/documents-cm-load.js:579 |
-| `docCmViewShown` | frontend/js/documents-cm-load.js:662 |
+| `docCmSearch` | frontend/js/documents-cm-load.js:496 |
+| `docCmStateBuilt` | frontend/js/documents-cm-load.js:580 |
+| `docCmViewShown` | frontend/js/documents-cm-load.js:663 |
 | `docFindButton` | frontend/js/documents-cm-load.js:346 |
 | `docFindEl` | frontend/js/documents-cm-load.js:339 |
-| `docFindFoldMenu` | frontend/js/documents-cm-load.js:372 |
+| `docFindFolder` | frontend/js/documents-cm-load.js:372 |
 | `docFindIcon` | frontend/js/documents-cm-load.js:347 |
-| `docFindPanel` | frontend/js/documents-cm-load.js:386 |
+| `docFindKeys` | frontend/js/documents-cm-load.js:390 |
+| `docFindPanel` | frontend/js/documents-cm-load.js:399 |
 | `docFindScopeMenu` | frontend/js/documents-cm-load.js:363 |
 | `docFindToggles` | frontend/js/documents-cm-load.js:348 |
-| `docHistoryPersist` | frontend/js/documents-cm-load.js:644 |
-| `docHistoryRestore` | frontend/js/documents-cm-load.js:627 |
+| `docHistoryPersist` | frontend/js/documents-cm-load.js:645 |
+| `docHistoryRestore` | frontend/js/documents-cm-load.js:628 |
 | `docListGuides` | frontend/js/documents-cm-load.js:298 |
-| `docLockPurged` | frontend/js/documents-cm-load.js:699 |
+| `docLockPurged` | frontend/js/documents-cm-load.js:700 |
 | `docRedo` | frontend/js/documents-cm-load.js:20 |
-| `docReopenAfterLock` | frontend/js/documents-cm-load.js:714 |
-| `docResetDocument` | frontend/js/documents-cm-load.js:585 |
+| `docReopenAfterLock` | frontend/js/documents-cm-load.js:715 |
+| `docResetDocument` | frontend/js/documents-cm-load.js:586 |
 | `docSearchCountText` | frontend/js/documents-cm-load.js:319 |
 | `docTableGridRules` | frontend/js/documents-cm-load.js:239 |
-| `docWatchLock` | frontend/js/documents-cm-load.js:666 |
+| `docWatchLock` | frontend/js/documents-cm-load.js:667 |
 | `loadCodeMirror` | frontend/js/documents-cm-load.js:54 |
 | `warmDocumentEngine` | frontend/js/documents-cm-load.js:34 |
 
@@ -5272,28 +5273,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docAppendRendered` | frontend/js/documents-preview.js:517 |
+| `docAppendRendered` | frontend/js/documents-preview.js:515 |
 | `docCaretVisibleLine` | frontend/js/documents-preview.js:47 |
-| `docGutters` | frontend/js/documents-preview.js:645 |
-| `docPropsReadNode` | frontend/js/documents-preview.js:530 |
-| `docRenderBody` | frontend/js/documents-preview.js:407 |
-| `docRenderFlow` | frontend/js/documents-preview.js:488 |
-| `docTaskLines` | frontend/js/documents-preview.js:326 |
+| `docGutters` | frontend/js/documents-preview.js:643 |
+| `docPropsReadNode` | frontend/js/documents-preview.js:528 |
+| `docRenderBody` | frontend/js/documents-preview.js:405 |
+| `docRenderFlow` | frontend/js/documents-preview.js:486 |
+| `docTaskLines` | frontend/js/documents-preview.js:324 |
 | `docWhereLine` | frontend/js/documents-preview.js:79 |
-| `docWireReadTasks` | frontend/js/documents-preview.js:354 |
+| `docWireReadTasks` | frontend/js/documents-preview.js:352 |
 | `jumpToDocLine` | frontend/js/documents-preview.js:178 |
 | `keepOutlineRowInView` | frontend/js/documents-preview.js:89 |
-| `layerDocWikiLinks` | frontend/js/documents-preview.js:565 |
+| `layerDocWikiLinks` | frontend/js/documents-preview.js:563 |
 | `markDocOutline` | frontend/js/documents-preview.js:105 |
-| `mountGutterFor` | frontend/js/documents-preview.js:788 |
-| `renderDocGutter` | frontend/js/documents-preview.js:752 |
+| `mountGutterFor` | frontend/js/documents-preview.js:786 |
+| `renderDocGutter` | frontend/js/documents-preview.js:750 |
 | `renderDocPreview` | frontend/js/documents-preview.js:223 |
 | `renderDocStorage` | frontend/js/documents-preview.js:192 |
 | `scheduleDocOutlineSpy` | frontend/js/documents-preview.js:160 |
 | `scheduleDocPreview` | frontend/js/documents-preview.js:210 |
-| `syncDocGutterMetrics` | frontend/js/documents-preview.js:692 |
-| `watchDocGutter` | frontend/js/documents-preview.js:731 |
-| `withDocPreviewShown` | frontend/js/documents-preview.js:630 |
+| `syncDocGutterMetrics` | frontend/js/documents-preview.js:690 |
+| `watchDocGutter` | frontend/js/documents-preview.js:729 |
+| `withDocPreviewShown` | frontend/js/documents-preview.js:628 |
 
 ### frontend/js/documents-print.js (12)
 

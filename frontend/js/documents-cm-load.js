@@ -369,19 +369,32 @@
   }
   //: On a phone the three options and the scope menu fold into one menu whose rows say their state (L-documents-1346): the tools
   //: then fit one row of 44px targets. Both sets are in the panel; the stylesheet shows the one the width asks for.
-  function docFindFoldMenu(CM, view, toggles, commit, scopes) {
-    const rows = [["case", "Match case"], ["word", "Whole word"], ["regexp", "Regular expression"]].map(([name, label]) => ({
-      label: `${label}: ${toggles[name].getAttribute("aria-pressed") === "true" ? "on" : "off"}`,
-      run: () => { toggles[name].setAttribute("aria-pressed", String(toggles[name].getAttribute("aria-pressed") !== "true")); commit(); },
-    }));
-    const asked = () => CM.search.getSearchQuery(view.state);
-    if (scopes) rows.push(
-      { label: "ph:magnifying-glass Find in all documents", run: () => docFindInDocuments(asked().search) },
-      { label: "ph:swap Replace in all documents", run: () => { const q = asked(); openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord }); } },
-    );
-    const menu = kebabMenu(rows, "Search options");
-    menu.classList.add("cm-search-fold");
-    return menu;
+  function docFindFolder(CM, view, toggles, commit, scopes) {
+    let fold = null;
+    return () => {
+      const rows = [["case", "Match case"], ["word", "Whole word"], ["regexp", "Regular expression"]].map(([name, label]) => ({
+        label: `${label}: ${toggles[name].getAttribute("aria-pressed") === "true" ? "on" : "off"}`,
+        run: () => { toggles[name].setAttribute("aria-pressed", String(toggles[name].getAttribute("aria-pressed") !== "true")); commit(); },
+      }));
+      const asked = () => CM.search.getSearchQuery(view.state);
+      if (scopes) rows.push(
+        { label: "ph:magnifying-glass Find in all documents", run: () => docFindInDocuments(asked().search) },
+        { label: "ph:swap Replace in all documents", run: () => { const q = asked(); openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord }); } },
+      );
+      const next = kebabMenu(rows, "Search options");
+      next.classList.add("cm-search-fold");
+      if (fold) fold.replaceWith(next);
+      return (fold = next);
+    };
+  }
+  function docFindKeys(CM, view, dom, search, replace) {
+    dom.addEventListener("keydown", (event) => {
+      if (event.target.closest?.(".menu-wrap")) return;
+      if (CM.view.runScopeHandlers(view, event, "search-panel")) return void event.preventDefault();
+      if (event.key !== "Enter" || event.isComposing) return;
+      if (event.target === search) { event.preventDefault(); (event.shiftKey ? CM.search.findPrevious : CM.search.findNext)(view); }
+      else if (event.target === replace) { event.preventDefault(); CM.search.replaceNext(view); }
+    });
   }
   function docFindPanel(view, CM, { scopes = false } = {}) {
     let query = CM.search.getSearchQuery(view.state);
@@ -391,14 +404,9 @@
     const replace = field("replace", "Replace with", query.replace);
     const count = docFindEl("span", { className: "cm-search-count muted text-sm", attrs: { role: "status" } });
     const { toggles, buttons } = docFindToggles(CM, view, () => commit());
-    let fold = null;
-    const refold = () => {
-      const next = docFindFoldMenu(CM, view, toggles, () => commit(), scopes);
-      if (fold) fold.replaceWith(next);
-      fold = next;
-    };
+    const refold = docFindFolder(CM, view, toggles, () => commit(), scopes);
+    const fold = refold();
     const sync = () => {
-      refold();
       toggles.case.setAttribute("aria-pressed", String(query.caseSensitive));
       toggles.word.setAttribute("aria-pressed", String(query.wholeWord));
       toggles.regexp.setAttribute("aria-pressed", String(query.regexp));
@@ -410,7 +418,6 @@
       if (next.eq(query)) return;
       query = next;
       view.dispatch({ effects: CM.search.setSearchQuery.of(next) });
-      refold();
     };
     const step = (name, label, icon, run) => {
       const button = docFindButton(name, label, [docFindIcon(icon)], "cm-button cm-search-step");
@@ -422,7 +429,6 @@
     chevron.setAttribute("aria-controls", "cm-search-replace-row");
     const close = docFindButton("close", "Close find", [docFindIcon("x")], "cm-search-close");
     close.addEventListener("click", () => CM.search.closeSearchPanel(view));
-    refold();
     const tools = docFindEl("span", { className: "cm-search-tools" }, [count, step("prev", "Previous match", "caret-up", CM.search.findPrevious), step("next", "Next match", "caret-down", CM.search.findNext), ...buttons, ...(scopes ? [docFindScopeMenu(CM, view)] : []), fold, close]);
     const one = docFindButton("replace-one", "Replace", [document.createTextNode("Replace")]);
     one.addEventListener("click", () => CM.search.replaceNext(view));
@@ -448,13 +454,7 @@
     dom.docFindReplace = showReplace;
     dom.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && commit());
     dom.addEventListener("change", commit);
-    dom.addEventListener("keydown", (event) => {
-      if (event.target.closest?.(".menu-wrap")) return;
-      if (CM.view.runScopeHandlers(view, event, "search-panel")) return void event.preventDefault();
-      if (event.key !== "Enter" || event.isComposing) return;
-      if (event.target === search) { event.preventDefault(); (event.shiftKey ? CM.search.findPrevious : CM.search.findNext)(view); }
-      else if (event.target === replace) { event.preventDefault(); CM.search.replaceNext(view); }
-    });
+    docFindKeys(CM, view, dom, search, replace);
     const show = (state, update) => {
       count.textContent = docSearchCountText(state, CM);
       const replaced = update?.transactions.find((tr) => tr.isUserEvent("input.replace.all"));
@@ -486,6 +486,7 @@
           }
         }
         if (changed) sync();
+        if (asked) refold();
         clear();
         if (asked || update.docChanged || update.selectionSet) show(update.state, update);
       },
