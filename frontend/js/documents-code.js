@@ -1485,24 +1485,6 @@ function docCodeIndentAt(cx, pos) {
   return level * cx.unit;
 }
 
-//: **A closing triple quote steps over the three the opener inserted**
-//: (L-documents-1550). CodeMirror inserts `""""""` for `"""` but only steps
-//: over a closer it tracked, so `"""Say hi."""` left two extra quotes. Typing
-//: a quote with the same three quotes right after the caret moves past one.
-function docTripleQuoteStep(view, from, to, ch) {
-  if (from !== to || (ch !== '"' && ch !== "'")) return false;
-  const doc = view.state.doc;
-  if (doc.sliceString(from, from + 1) !== ch || doc.length > 200000) return false;
-  //: Inside a triple-quoted string = an odd number of triple delimiters before the caret.
-  const triples = doc.sliceString(0, from).split(ch.repeat(3)).length - 1;
-  if (triples % 2 !== 1) return false;
-  view.dispatch({ selection: { anchor: from + 1 }, userEvent: "input.type" });
-  return true;
-}
-function docTripleQuoteStepExt(CM) {
-  return CM.view.EditorView.inputHandler.of((view, from, to, text) => docTripleQuoteStep(view, from, to, text));
-}
-
 //: Pairs, Enter and the unit, for the open code document. Part of
 //: `docCodeTools`, so it is in the same compartment and follows the file
 //: type and Plain the same way the diagnostics do.
@@ -1510,8 +1492,7 @@ function docCodeEditing(CM, type) {
   const ext = type.ext;
   const parts = [
     CM.language.indentUnit.of(docIndent.show(docIndent.unit(type))),
-    ...(ext === "py" ? [docTripleQuoteStepExt(CM)] : []),
-    CM.autocomplete.closeBrackets(),
+    ...(ext === "py" ? [docIndent.tripleQuoteStep(CM)] : []), CM.autocomplete.closeBrackets(),
     CM.view.keymap.of([
       ...CM.autocomplete.closeBracketsKeymap,
       //: VS Code's chord for Format Document, which formats the selection

@@ -1,4 +1,4 @@
-"""L-documents-1555: the phone code bar's keys are one style, and the footer names the file type once."""
+"""Source text: the behaviour is in the browser and was measured there; this pins the wiring. L-documents-1555: the phone code bar's keys are one style, and the footer names the file type once."""
 
 import re
 from pathlib import Path

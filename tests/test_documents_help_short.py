@@ -1,4 +1,4 @@
-"""L-documents-1546 and L-documents-1553: the Documents help is one line per section with the rest folded, and it
+"""Source text: the behaviour is in the browser and was measured there; this pins the wiring. L-documents-1546 and L-documents-1553: the Documents help is one line per section with the rest folded, and it
 leads with what the open file has (it is moved to <body> while open, so it carries the file kind itself)."""
 
 import re
@@ -25,7 +25,7 @@ def test_each_long_section_is_one_visible_line_with_the_rest_folded() -> None:
 
 
 def test_the_help_carries_the_file_kind_and_hides_the_other_kinds_sections() -> None:
-    assert '$("doc-dock-help")?.classList.toggle("doc-is-code", code);' in KIND
+    assert '$("doc-dock-help").classList.toggle("doc-is-code", code);' in KIND
     assert "#doc-dock-help.doc-is-code .doc-help-view" in CSS
     assert "#doc-dock-help:not(.doc-is-code) .doc-help-code" in CSS
     assert "#doc-dock-help.doc-is-code .doc-hint-prose" in CSS

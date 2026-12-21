@@ -1,4 +1,4 @@
-"""L-documents-1548: a fold made with the pointer does not peek open again under the pointer that made it."""
+"""Source text: the behaviour is in the browser and was measured there; this pins the wiring. L-documents-1548: a fold made with the pointer does not peek open again under the pointer that made it."""
 
 from pathlib import Path
 

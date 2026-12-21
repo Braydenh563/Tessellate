@@ -248,8 +248,8 @@
     //: preview, which holds the builder, is no tab stop of its own, so Tab runs title, the seg, About, More, Add box, first block.
     $("tab-documents")?.classList.toggle("doc-is-diagram", type.ext === "mmd");
     //: The help popover is moved to <body> while it is open, out from under #tab-documents, so it carries the kind itself (L-documents-1546).
-    $("doc-dock-help")?.classList.toggle("doc-is-code", code);
-    $("doc-dock-help")?.classList.toggle("doc-is-diagram", type.ext === "mmd");
+    $("doc-dock-help").classList.toggle("doc-is-code", code);
+    $("doc-dock-help").classList.toggle("doc-is-diagram", type.ext === "mmd");
     if ($("doc-preview")) $("doc-preview").tabIndex = type.ext === "mmd" ? -1 : 0;
     //: The code panel (INBOX 788) comes back with a code file if it was open,
     //: and the sections tab with a prose document (INBOX 904 B18); its words

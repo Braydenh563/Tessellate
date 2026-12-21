@@ -1,4 +1,4 @@
-"""L-documents-1552: the first Replace press selects the next match and replaces it, instead of only selecting."""
+"""Source text: the behaviour is in the browser and was measured there; this pins the wiring. L-documents-1552: the first Replace press selects the next match and replaces it, instead of only selecting."""
 
 from pathlib import Path
 

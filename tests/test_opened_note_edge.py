@@ -1,4 +1,4 @@
-"""L-graph-1813: a note opened from the graph (or any jump) keeps an accent edge once the flash is gone."""
+"""Source text: the behaviour is in the browser and was measured there; this pins the wiring. L-graph-1813: a note opened from the graph (or any jump) keeps an accent edge once the flash is gone."""
 
 from pathlib import Path
 
@@ -12,7 +12,7 @@ def test_flash_entry_marks_the_opened_row_and_clears_the_last_one() -> None:
     at = js.index("async function flashEntry")
     body = js[at : at + 5000]
     assert 'classList.add("is-opened")' in body
-    assert 'querySelectorAll(".entry-list li.is-opened")' in body
+    assert 'card.closest?.(".entry-list")?.querySelectorAll("li.is-opened")' in body
 
 
 def test_the_opened_edge_is_an_accent_inset_that_does_not_move_the_row() -> None:
