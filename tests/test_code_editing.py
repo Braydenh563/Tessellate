@@ -469,3 +469,32 @@ def test_quick_fixes_are_recomputed_when_chosen_and_opened_by_the_recipe():
     assert "/expected ':'/i.test(d.message)" in _function("docCodeLintSource")
     table = source[source.index("// DOC-COMMANDS-BEGIN") : source.index("// DOC-COMMANDS-END")]
     assert 'keys: "Alt+Enter",\n    code: true, run: () => docOpenCodeFixes()' in table
+
+
+def test_scala_proto_and_graphql_are_reindented_by_their_braces_l_documents_2127():
+    got = run([
+        ["docFormatCodeText", 'object A {\ndef f(x: Int) = {\nval s = """a  \n b"""\nx + 1\n}\n}', "scala", "  "],
+        ["docFormatCodeText", "message M {\nstring a = 1;   \nmessage N {\nint32 b = 2;\n}\n}", "proto", "  "],
+        ["docFormatCodeText", 'type Q {\n"""\nnote {\n"""\nid: ID\n}\n# c {\nquery { a }', "graphql", "  "],
+        ["docFormatCodeText", "type Q {\nid: ID!\nname: String\n}", "graphql", "  "],
+    ])
+    assert got[0]["text"] == 'object A {\n  def f(x: Int) = {\n    val s = """a  \n b"""\n    x + 1\n  }\n}\n'
+    assert got[1]["text"] == "message M {\n  string a = 1;\n  message N {\n    int32 b = 2;\n  }\n}\n"
+    #: A brace inside a block string or a `#` comment is not structure, and the string's own lines are left alone.
+    assert got[2]["text"] == 'type Q {\n  """\nnote {\n"""\n  id: ID\n}\n# c {\nquery { a }\n'
+    assert got[3]["text"] == "type Q {\n  id: ID!\n  name: String\n}\n"
+
+
+def test_format_says_what_it_did_for_a_language_without_a_formatter_l_documents_2127():
+    text = (Path(__file__).resolve().parents[1] / "frontend/js/documents-code-format.js").read_text(encoding="utf-8")
+    assert "Trimmed line ends" in text and "Line ends are tidy and the indentation is left as written" in text
+    assert "no formatter for this language" in text
+
+
+def test_every_offered_code_type_has_colours_but_graphql_l_documents_2127():
+    from tessellate.core import filetypes
+
+    load = (Path(__file__).resolve().parents[1] / "frontend/js/documents-cm-load.js").read_text(encoding="utf-8")
+    cased = set(re.findall(r'case "([a-z0-9]+)":', load[load.index("function docCmLanguageFor"):]))
+    plain = {ft.ext for ft in filetypes.FILE_TYPES if ft.group == "Code" and ft.ext not in cased}
+    assert plain <= {"graphql", "csv", "tsv", "txt"}, plain

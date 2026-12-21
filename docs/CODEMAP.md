@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10276, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4927, tests 32439, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10276, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4927, tests 32442, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10276)
 
@@ -4353,22 +4353,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCapIdleSlices` | frontend/js/documents-cm-load.js:56 |
-| `docCmHighlight` | frontend/js/documents-cm-load.js:354 |
+| `docCmHighlight` | frontend/js/documents-cm-load.js:365 |
 | `docCmLanguageFor` | frontend/js/documents-cm-load.js:165 |
-| `docCmStateBuilt` | frontend/js/documents-cm-load.js:413 |
-| `docCmViewShown` | frontend/js/documents-cm-load.js:526 |
-| `docEolApply` | frontend/js/documents-cm-load.js:426 |
-| `docEolName` | frontend/js/documents-cm-load.js:429 |
-| `docEolOf` | frontend/js/documents-cm-load.js:421 |
-| `docHistoryPersist` | frontend/js/documents-cm-load.js:508 |
-| `docHistoryRestore` | frontend/js/documents-cm-load.js:491 |
-| `docListGuides` | frontend/js/documents-cm-load.js:313 |
-| `docLockPurged` | frontend/js/documents-cm-load.js:563 |
+| `docCmStateBuilt` | frontend/js/documents-cm-load.js:424 |
+| `docCmViewShown` | frontend/js/documents-cm-load.js:537 |
+| `docEolApply` | frontend/js/documents-cm-load.js:437 |
+| `docEolName` | frontend/js/documents-cm-load.js:440 |
+| `docEolOf` | frontend/js/documents-cm-load.js:432 |
+| `docHistoryPersist` | frontend/js/documents-cm-load.js:519 |
+| `docHistoryRestore` | frontend/js/documents-cm-load.js:502 |
+| `docListGuides` | frontend/js/documents-cm-load.js:324 |
+| `docLockPurged` | frontend/js/documents-cm-load.js:574 |
 | `docRedo` | frontend/js/documents-cm-load.js:20 |
-| `docReopenAfterLock` | frontend/js/documents-cm-load.js:578 |
-| `docResetDocument` | frontend/js/documents-cm-load.js:433 |
-| `docTableGridRules` | frontend/js/documents-cm-load.js:254 |
-| `docWatchLock` | frontend/js/documents-cm-load.js:530 |
+| `docReopenAfterLock` | frontend/js/documents-cm-load.js:589 |
+| `docResetDocument` | frontend/js/documents-cm-load.js:444 |
+| `docTableGridRules` | frontend/js/documents-cm-load.js:265 |
+| `docWatchLock` | frontend/js/documents-cm-load.js:541 |
 | `loadCodeMirror` | frontend/js/documents-cm-load.js:67 |
 | `warmDocumentEngine` | frontend/js/documents-cm-load.js:34 |
 
@@ -4632,33 +4632,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docApplyCodeFix` | frontend/js/documents-code.js:1616 |
-| `docCodeActions` | frontend/js/documents-code.js:1631 |
-| `docCodeEditing` | frontend/js/documents-code.js:1491 |
-| `docCodeFixNow` | frontend/js/documents-code.js:1598 |
-| `docCodeFixes` | frontend/js/documents-code.js:1215 |
-| `docCodeIndentAt` | frontend/js/documents-code.js:1476 |
-| `docCodeIndentLevel` | frontend/js/documents-code.js:1160 |
-| `docCodeInsertPoint` | frontend/js/documents-code.js:1206 |
-| `docCodeInsertPointForString` | frontend/js/documents-code.js:1293 |
-| `docCodeKeyPress` | frontend/js/documents-code.js:1716 |
-| `docCodeLastCodeBefore` | frontend/js/documents-code.js:1276 |
-| `docCodeLineOf` | frontend/js/documents-code.js:1149 |
-| `docCodePairs` | frontend/js/documents-code.js:1465 |
-| `docCodeProblemMessage` | frontend/js/documents-code.js:1169 |
+| `docApplyCodeFix` | frontend/js/documents-code.js:1620 |
+| `docCodeActions` | frontend/js/documents-code.js:1635 |
+| `docCodeEditing` | frontend/js/documents-code.js:1495 |
+| `docCodeFixNow` | frontend/js/documents-code.js:1602 |
+| `docCodeFixes` | frontend/js/documents-code.js:1219 |
+| `docCodeIndentAt` | frontend/js/documents-code.js:1480 |
+| `docCodeIndentLevel` | frontend/js/documents-code.js:1164 |
+| `docCodeInsertPoint` | frontend/js/documents-code.js:1210 |
+| `docCodeInsertPointForString` | frontend/js/documents-code.js:1297 |
+| `docCodeKeyPress` | frontend/js/documents-code.js:1720 |
+| `docCodeLastCodeBefore` | frontend/js/documents-code.js:1280 |
+| `docCodeLineOf` | frontend/js/documents-code.js:1153 |
+| `docCodePairs` | frontend/js/documents-code.js:1469 |
+| `docCodeProblemMessage` | frontend/js/documents-code.js:1173 |
 | `docCodeProfile` | frontend/js/documents-code.js:610 |
-| `docCodeScan` | frontend/js/documents-code.js:698 |
+| `docCodeScan` | frontend/js/documents-code.js:702 |
 | `docCompletionExtras` | frontend/js/documents-code.js:536 |
-| `docFormatCode` | frontend/js/documents-code.js:1565 |
-| `docIndentMixFixes` | frontend/js/documents-code.js:1379 |
-| `docJsonFixes` | frontend/js/documents-code.js:1303 |
-| `docOpenCodeFixes` | frontend/js/documents-code.js:1646 |
+| `docFormatCode` | frontend/js/documents-code.js:1569 |
+| `docIndentMixFixes` | frontend/js/documents-code.js:1383 |
+| `docJsonFixes` | frontend/js/documents-code.js:1307 |
+| `docOpenCodeFixes` | frontend/js/documents-code.js:1650 |
 | `docOpenSymbols` | frontend/js/documents-code.js:515 |
-| `docPythonColonFix` | frontend/js/documents-code.js:1356 |
+| `docPythonColonFix` | frontend/js/documents-code.js:1360 |
 | `docRunCell` | frontend/js/documents-code.js:372 |
 | `docRunCode` | frontend/js/documents-code.js:237 |
 | `docRunSelection` | frontend/js/documents-code.js:361 |
-| `docTreeHasJsx` | frontend/js/documents-code.js:1551 |
+| `docTreeHasJsx` | frontend/js/documents-code.js:1555 |
 
 ### frontend/js/documents-codekit.js (47)
 
@@ -39790,7 +39790,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32439)
+## Tests (32442)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40536,7 +40536,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_completion.py | 29 |
 | tests/test_code_dock_phone_287.py | 1 |
 | tests/test_code_documents.py | 53 |
-| tests/test_code_editing.py | 24 |
+| tests/test_code_editing.py | 27 |
 | tests/test_code_editor_leftovers.py | 8 |
 | tests/test_code_editor_polish_1220.py | 6 |
 | tests/test_code_editor_polish_2044.py | 10 |
@@ -45317,7 +45317,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:358 |
+| Plan session briefs | docs/roadmap/LEDGER.md:357 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45375,27 +45375,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:374 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:458 |
+| chat | docs/roadmap/LEDGER.md:373 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:457 |
 | documents | docs/roadmap/LEDGER.md:76 |
 | documents | docs/roadmap/LEDGER.md:84 |
-| documents | docs/roadmap/LEDGER.md:398 |
+| documents | docs/roadmap/LEDGER.md:397 |
 | general | docs/roadmap/LEDGER.md:99 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:362 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:470 |
+| graph | docs/roadmap/LEDGER.md:361 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:469 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:80 |
 | mindmap | docs/roadmap/LEDGER.md:86 |
-| mindmap | docs/roadmap/LEDGER.md:410 |
+| mindmap | docs/roadmap/LEDGER.md:409 |
 | timeline | docs/roadmap/LEDGER.md:92 |
-| timeline | docs/roadmap/LEDGER.md:434 |
+| timeline | docs/roadmap/LEDGER.md:433 |
 | ui-modernisation | docs/roadmap/LEDGER.md:88 |
-| ui-modernisation | docs/roadmap/LEDGER.md:422 |
+| ui-modernisation | docs/roadmap/LEDGER.md:421 |
 | whiteboard | docs/roadmap/LEDGER.md:72 |
-| whiteboard | docs/roadmap/LEDGER.md:386 |
+| whiteboard | docs/roadmap/LEDGER.md:385 |
 | world-class | docs/roadmap/LEDGER.md:94 |
-| world-class | docs/roadmap/LEDGER.md:446 |
+| world-class | docs/roadmap/LEDGER.md:445 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

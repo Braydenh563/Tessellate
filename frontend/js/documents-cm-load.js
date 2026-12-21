@@ -220,6 +220,17 @@
       case "dockerfile": return stream(CM.dockerFile);
       case "vb": return stream(CM.vb);
       case "vbs": return stream(CM.vbScript);
+      //: L-documents-2127: the types the editor offered and drew plain. Makefile, Environment file and Vue borrow a neighbour's colours (a Makefile reads as shell, an env file as properties, a Vue file as HTML); GraphQL has no mode here and stays plain.
+      case "lua": return stream(CM.lua);
+      case "pl": return stream(CM.perl);
+      case "ps1": return stream(CM.powerShell);
+      case "proto": return stream(CM.protobuf);
+      case "scala": return stream(CM.scala);
+      case "sass": return stream(CM.sass);
+      case "styl": return stream(CM.stylus);
+      case "makefile": return stream(CM.shell);
+      case "env": return stream(CM.properties);
+      case "vue": return CM.html.html();
       //: `php` is a separate lazy file (php.min.js, `docCmParts.loadPhp`), so until it is
       //: loaded this is plain text. **`csv` stays plain on purpose**: a CSV has no syntax to colour, a highlighter
       //: would draw attention to its commas and nothing else, and what it wants is a table view (DOCUMENTS_PLAN).

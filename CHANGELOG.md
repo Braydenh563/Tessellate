@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor: Lua, Perl, PowerShell, Protocol Buffers, Scala, Sass and Stylus are coloured (Makefile, Environment file and Vue borrow a neighbour's colours; GraphQL stays plain); Format re-indents Scala, Protocol Buffers and GraphQL, and for a language with no formatter says it only trimmed line ends.
 - Find anything: a code file hit opens on the line that matched (it opened at line 1) and quotes that line as written.
 - Code files: a CRLF or CR file keeps its line ending when saved, and the status bar says CRLF or CR (it was rewritten to LF on the first edit).
 - Graph timeline: a notebook whose notes all fall in December is labelled with its own year, not the next one.

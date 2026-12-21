@@ -544,12 +544,15 @@ MID_TOPICS: list[dict] = [
         #: (documents-code.js); the chords are checked against the first.
         "body": (
             "A document can be code: give it the extension (fix.py, index.html). "
-            "You get syntax colours (PHP loads on first open), error underlines listed in the Problems "
+            "You get syntax colours (PHP loads on first open; every offered type has them except GraphQL, and a Makefile, an Environment file and a Vue file borrow the shell, properties and HTML colours), error underlines listed in the Problems "
             "panel, hover notes, colour swatches, indent guides and self-closing "
             "brackets. Completions and snippets open as you type "
             "(the Code completions topic). HTML, CSS, SCSS, Sass, Stylus and Less have Emmet: type ! or ul>li*3 "
             "and press Enter or Tab; the command palette (Ctrl+K) has Emmet "
-            "wrap and balance inward or outward. Keys: Shift+Alt+F formats, "
+            "wrap and balance inward or outward. Keys: Shift+Alt+F formats (JSON, HTML, XML, JavaScript and CSS "
+            "are laid out in full; C, C++, C#, Java, Kotlin, Scala, Go, Rust, Swift, PHP, TypeScript, R, Protocol Buffers and GraphQL "
+            "get their braces re-indented and their line ends trimmed; any other language only gets its line ends trimmed, "
+            "and Format says so), "
             "Ctrl+/ toggles a line comment, Shift+Alt+A a block comment, Alt+Z "
             "wraps long lines, Ctrl+G goes to a line, "
             "F8 and Shift+F8 step through problems, "

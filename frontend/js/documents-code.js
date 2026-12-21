@@ -621,6 +621,10 @@ function docCodeProfile(ext) {
     case "kt": return { ...cLike, nest: true, quotes: [q('"""', '"""', true, false), dq, sq], caseStyle: null };
     case "go": return { ...cLike, quotes: [dq, sq, q("`", "`", true, false)], caseStyle: "flush" };
     case "rs": return { ...cLike, nest: true, quotes: [q('"', '"', true)], rustChars: true, rustRaw: true, caseStyle: null };
+    //: L-documents-2127: braces decide their indentation too. Scala nests its comments and has triple-quoted strings; Protocol Buffers is plain C-style; GraphQL has `#` comments, `"""` block strings and no semicolons.
+    case "scala": return { ...cLike, nest: true, quotes: [q('"""', '"""', true, false), dq, sq], caseStyle: null };
+    case "proto": return { ...cLike, caseStyle: null };
+    case "graphql": return { line: ["#"], block: null, quotes: [q('"""', '"""', true, false), dq] };
     case "swift": return { ...cLike, nest: true, quotes: [q('"""', '"""', true), dq], caseStyle: "flush" };
     case "php":
       return { ...cLike, line: ["//", "#"], quotes: [q('"', '"', true), q("'", "'", true)], phpTags: true,

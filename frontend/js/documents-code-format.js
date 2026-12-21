@@ -62,7 +62,7 @@
   //: whitespace tidied and its indentation left exactly as written: Python's
   //: and YAML's indentation *is* their syntax, and shell, SQL, Ruby, TOML and
   //: INI have no bracket structure an indent could be derived from.
-  const DOC_FORMAT_REINDENT = new Set(["c", "cpp", "cs", "java", "kt", "go", "rs", "swift", "php", "js", "ts", "css", "r"]);
+  const DOC_FORMAT_REINDENT = new Set(["c", "cpp", "cs", "java", "kt", "go", "rs", "swift", "php", "js", "ts", "css", "r", "scala", "proto", "graphql"]);
 
   //: **Format: the brackets decide the indentation, and nothing else moves.**
   //: `unit` is the file type's indent (four spaces, two, or a tab). `range`,
@@ -89,7 +89,7 @@
   //: that is not there would scatter the text rather than tidy it.
   function docFormatCodeText(text, ext, unit, range = null) {
     const scan = docCodeScan(text, ext);
-    if (!scan.profile) return { error: `There is no formatter for .${ext} files yet.` };
+    if (!scan.profile) return { error: `Format has nothing for .${ext} files: the app has no formatter for this language. Your text is unchanged.` };
     if (scan.problems.length) {
       //: The cause before its consequences: an open string or comment
       //: explains the brackets after it, not the other way round.
@@ -592,7 +592,9 @@
     }
     if (!changes.length) {
       //: The plain pass only re-indents braces and trims line ends; saying "Already formatted" of Python was a claim it cannot make.
-      toast(selection ? "The selection is already formatted." : beautify || ["json", "html", "xml"].includes(type.ext) ? "Already formatted." : "Indentation and line ends are tidy. There is no full formatter for this language here.");
+      //: L-documents-2127: what was checked is said, by what the pass does for the type (braces re-indented, or line ends only).
+      const checked = DOC_FORMAT_REINDENT.has(type.ext) ? "Braces and line ends are tidy" : "Line ends are tidy and the indentation is left as written";
+      toast(selection ? "The selection is already formatted." : beautify || ["json", "html", "xml"].includes(type.ext) ? "Already formatted." : `${checked}. There is no full formatter for this language here.`);
       return true;
     }
     //: The save refuses a file over its type's limit, `docMaxChars` (422), so a Format that grows a file past it
@@ -606,7 +608,11 @@
       changes,
       annotations: [CM.commands.isolateHistory.of("full"), CM.state.Transaction.userEvent.of("format")],
     });
-    toast(`${selection ? "Formatted the selection" : "Formatted the document"}. Ctrl+Z undoes it.`);
+    //: A type with no layout formatter (Python, YAML, SQL, shell and the like) only had its line ends trimmed: said as that, not as "Formatted".
+    const full = beautify || DOC_FORMAT_REINDENT.has(type.ext) || ["json", "html", "xml"].includes(type.ext);
+    toast(full
+      ? `${selection ? "Formatted the selection" : "Formatted the document"}. Ctrl+Z undoes it.`
+      : `Trimmed line ends${selection ? " in the selection" : ""}. There is no full formatter for this language here. Ctrl+Z undoes it.`);
     return true;
   }
 
