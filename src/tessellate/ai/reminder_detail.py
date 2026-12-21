@@ -3,7 +3,7 @@
 One reader for the composer, so a sentence says the same fields a model passes to `set_reminder` (parity, both ways):
     "call the dentist tomorrow 9am with Sam and Priya; location: Main street clinic; description: bring the form"
     "pay rent friday, mark it critical"
-Only the words that say a field outright are taken; free-text guesses (a place named without a cue) are L-chat-872's.
+Only the words that say a field outright are taken, plus a capitalised place after "at" or "in" (L-chat-872).
 """
 
 from __future__ import annotations
@@ -24,6 +24,20 @@ _IMPORTANT = re.compile(
 )
 _NAME = r"[A-Z][a-z]+(?:\s[A-Z][a-z]+)?"
 _PEOPLE = re.compile(rf"\bwith ({_NAME}(?:(?:,\s*|\s+and\s+|,\s*and\s+){_NAME})*)")
+
+
+#: A place named without a cue (L-chat-872): "at Main Street Clinic", "in Leeds". Capitalised words only, so "at 9am",
+#: "in March" and "at the pub" stay as they are; the words that are dates are refused in `_place`.
+_PLACE = re.compile(r"\b(?:at|in) ([A-Z][\w'-]{0,30}(?: [A-Z][\w'-]{0,30}){0,3})(?![\w'-])")
+_NOT_PLACE = frozenset(
+    "january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday "
+    "christmas easter halloween new today tomorrow tonight noon midnight the a an".split()
+)
+
+
+def _place(text: str) -> re.Match | None:
+    """The first capitalised place after "at" or "in" whose first word is not a date word."""
+    return next((m for m in _PLACE.finditer(text) if m.group(1).split()[0].lower() not in _NOT_PLACE), None)
 
 
 def as_list(value) -> list[str]:  # noqa: ANN001
@@ -79,6 +93,9 @@ def split(text: str) -> tuple[str, dict]:
     if who := _PEOPLE.search(text):
         found["people"] = as_list(who.group(1))
         text = _PEOPLE.sub("", text, count=1)
+    if "location" not in found and (where := _place(text)):
+        found["location"] = where.group(1)[:200]
+        text = text[: where.start()] + text[where.end():]
     return re.sub(r"\s+", " ", text).strip(" ,;"), found
 
 

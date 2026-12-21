@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 113 | 0 | 2 | 57 | 113 |
+| chat | 0 | 111 | 0 | 2 | 57 | 111 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 286 | 5 | 10 | 236 | 291 |
+| all | 0 | 284 | 5 | 10 | 236 | 289 |
 
 ## Dispatch
 
@@ -120,9 +120,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
 - [ ] **L-chat-858** `chat` open, S: Palette command mode: Ctrl+slash and Open in chat. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-16, area shell-settings, impact 2. Evidence: cmdPaletteAsk frontend/js/palette.js:910 exists; rest not verified
 - [ ] **L-chat-869** `chat` open, M: Composer and AI read, add and log contacts with consent (decision 75). From BACKLOG audit 2026-12-19, BL-contact-book-own-6, area chat-ai, impact 2. Evidence: no contacts feature
-- [ ] **L-chat-872** `chat` open, M: Extract times, people, location and description from free text. From BACKLOG audit 2026-12-19, BL-reminders-detail-2, area composer, impact 3. Evidence: not found
 - [ ] **L-chat-873** `chat` open, L: One-click llama-server download and managed lifecycle like the captions helper. From BACKLOG audit 2026-12-19, BL-llama-cpp-one-cl-1, area chat-ai, impact 3. Evidence: not built; HISTORY mention only
-- [ ] **L-chat-924** `chat` open, M: Keep an act sentence on the engine path on tiny and small model tiers so its card shows in under 1 s. From BACKLOG audit 2026-12-19, BL-device-and-owner-75, area chat-ai, impact 3. Evidence: api/chat_service.py:310 _plan_turn hands every act to the agent when a model is up; 'Remind me on Friday' took 110 s on the 1.5B; no tier check; not in LEDGER; L826b
 - [ ] **L-chat-1100** `chat` open, M: Ask: audit answers that return the composer with no matching records when records exist. From L-ui-modernisation-474 second half. Evidence: INBOX 1906 (c): find each Ask answer that comes back with the composer alone and no records when records exist; pin each case in a test; not started
 - [ ] **L-chat-939** `chat` open, S: [med] Person shift rewrites note text into nonsense: 'Accrued expenses are liabilities' becomes 'You accrued expenses are liabilities'; 'Her birthday party' leads with a dangling Her. From Fable audit composer 2026-12-20, F-04, med bug. Evidence: Seen in 'what does it cover' and 'what did I do on saturday' ('Her birthday party is 19 December ... [Jess]'), and 'James clear comes up once' (name casing lost). Verified: run. Fix (the class): the I-to-you shift applies only to a first-person pronoun token, never to a sentence-initial word that merely starts with A or I; a quoted sentence with a leading pronoun gets its antecedent from the note title; names keep the note's casing.
 - [ ] **L-chat-940** `chat` open, M: [med] Answers repeat the whole sentence and dump the rest of the note under Also, leaking unrelated lines; the asked slot is not led. From Fable audit composer 2026-12-20, F-05, med bug. Evidence: 'where is it?' -> the full mid sem sentence plus 'Those are the exact words.'; 'how much is rent' -> 'Rent is due on the 1st' plus the wifi password, bins and the landlord's phone, while Budget's 'Rent 210 a week' is ignored (a model finds 210); 'what should I get mum' leads with the date, the wish is bullet 1 of Also; 'what is Liam doing' buries 'Liam does ratios'. One-word 'uni' gives 16 paragraphs. Verified: run. Fix (the class): lead with the clause holding the asked slot; Also holds only lines sharing the subject, capped at three; a one-word ask gets a five-line overview with a 'more' chip. Adjacent to L-chat-750 (summaries), not the same reader.
