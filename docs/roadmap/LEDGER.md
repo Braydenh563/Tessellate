@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
-| ui-modernisation | 0 | 14 | 1 | 2 | 25 | 15 |
+| ui-modernisation | 0 | 13 | 1 | 2 | 25 | 14 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 184 | 5 | 11 | 229 | 189 |
+| all | 0 | 183 | 5 | 11 | 229 | 188 |
 
 ## Dispatch
 
@@ -185,7 +185,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1360** `ui-modernisation` open, M: The companion stays on a window-bar perch that a scroll has put over words. From L-ui-modernisation-645 sweep triage, worker w-ui642 2026-12-20. Evidence: scratchpad/ui-sweeps/perchwords.js: 1 bad of 8 on fresh data, 3 of 24 with 52 notes; dashboard, perch kind bar on footer#status-bar, 126 to 4,240 px over words; avatars-place.js nameMarkBuddyStillGood (about line 289) checks controls but never re-measures words after a scroll; a beat-only words check had no effect, the chooser has to re-run; worker w-uimod-1221 2026-12-21: a words check in nameMarkBuddyStillGood and a look-through of #status-bar in nameMarkBuddyWordsUnder (avatars-shape.js:484) each left perchwords at 9 bad of 38 settled, identical to base: the stand perch at 153,519 is bad at scroll 0 too (637 px over notes text), so wordsUnder and the sweep disagree about which words count
 - [ ] **L-ui-modernisation-1366** `ui-modernisation` open, M: A Settings pane switch is 118 to 143 ms median at 4x CPU: native restyle of the shown pane and pushState. From L-ui-modernisation-505, w-uimod4 2026-12-21. Evidence: setswitch sweep at 4x CPU, 21 panes: median 118 to 143 ms, style 1.6 to 2.0 s over 21 switches (native restyle of the shown pane), history.pushState 15 ms each (router.js routerOnVisit); 1x median 28 ms
 - [ ] **L-ui-modernisation-1367** `ui-modernisation` open, S: Library card redraws on menu close; notekeys chip steps stale. From L-ui-modernisation-513 sweep, worker w-uimod4-1221 2026-12-21. Evidence: surfaceconventions.js at 1440: the Library card's kebab opener is a new element after Escape closes its menu (redrawn true; Notes, Documents and Chat keep theirs); the focus lands on the redrawn card's opener with the same label, so the user sees no loss, but a screen reader re-announces and any state on the old node is dropped. Also notekeys.js step 'Tab to category chip' matches the old label ': change'; the chip now reads 'Category X: show notes, move or manage' and opens a menu, not the chooser sheet: the sweep needs its two steps rewritten
-- [ ] **L-ui-modernisation-1368** `ui-modernisation` open, S: Library loading indicator placement on All, Documents and other library pages. From owner 2026-12-21. Evidence: Library All page: loading bar with spinner sits near the top bar, not where the list renders
 
 ## timeline
 - [ ] **L-timeline-1720** `timeline` open, S: ICS import reads DTEND and LOCATION back (end_at makes an event, location), telling a real end from the 15 minute stand-in. From L-timeline-1526 import half. Evidence: src/tessellate/core/ics_import.py:159 _apply reads no DTEND or LOCATION; own exports write a 15 minute stand-in DTEND, so reading DTEND naively would turn every reminder into an event
