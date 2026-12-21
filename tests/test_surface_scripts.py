@@ -114,6 +114,7 @@ function makeFragment(html) {
     getElementById: (id) => (ids.has(id) && !nested.some((n) => n[2].includes(`id="${id}"`)) ? { id } : null),
     querySelectorAll: () => nested.map((n) => tplFrom(n[1], n[2], null)),
     ids,
+    children: [],
   };
 }
 function tplFrom(name, html, text) {
@@ -125,7 +126,7 @@ function tplFrom(name, html, text) {
   return el;
 }
 function scriptFrom(name, text, nests) {
-  return { dataset: { surface: name, ...(nests ? { nests } : {}) }, text, parentNode: { name }, replaceWith(frag) {
+  return { dataset: { surface: name, ...(nests ? { nests } : {}) }, text, parentNode: { name }, before() {}, replaceWith(frag) {
     log.push('stamp ' + name);
     for (const id of frag.ids) if (frag.getElementById(id)) live.set(id, { id, live: 1 });
   } };
@@ -138,6 +139,7 @@ const scripts = [
 const document = {
   querySelectorAll: () => scripts,
   getElementById: (id) => live.get(id) ?? null,
+  createDocumentFragment: () => ({ append() {}, getElementById: () => null }),
   createElement: () => { const holder = { get content() { parses++; return makeFragment(this._html); } }; Object.defineProperty(holder, 'innerHTML', { set(v) { this._html = v; } }); return holder; },
 };
 const window = { initHelpToggles: (h) => log.push('help ' + h.name) };
@@ -243,3 +245,33 @@ def test_idle_warming_parses_one_surface_per_slot_and_the_build_then_parses_noth
     assert r["parses"] == 2, "the nested board is already parsed with the library, and the build reuses the warm parse"
     assert r["idle"] == 0, "nothing left to warm: the chain stops"
     assert r["log"] == ["stamp notes", "help notes"]
+
+
+@needs_node
+def test_a_tab_page_goes_into_the_page_in_slices_and_a_press_finishes_it_with_its_hooks_first():
+    """L-general-1894: the warm-up's insert and its `onSurface` hooks were one 70 to 100 ms task at 4x."""
+    r = _run(
+        """
+        const frags = [];
+        document.createDocumentFragment = () => {
+          const f = { items: [], append(...n) { this.items.push(...n); }, get firstChild() { return this.items[0] ?? null; }, getElementById(id) { return this.items.find((n) => n.id === id) ?? null; } };
+          frags.push(f);
+          return f;
+        };
+        const placed = [];
+        const shell = { childNodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }], append(n) { const f = frags.find((x) => x.items[0] === n); f ? f.items.shift() : null; placed.push(n.id); } };
+        const entry = SURFACES.get('notes');
+        SURFACES.fragment('notes', entry);
+        entry.frag = Object.assign(entry.frag, { children: [shell] });
+        entry.tpl.before = () => {};
+        onSurface('notes', () => log.push('hook 1'));
+        onSurface('notes', () => log.push('hook 2'));
+        const moved = SURFACES.insertSlice('notes', 0);
+        const holds = SURFACES.holds('notes', entry, 'b');
+        const built = surfaceBuild('notes');
+        console.log(JSON.stringify({ moved, holds, built, placed, log }));
+        """
+    )
+    assert r["moved"] is False and r["holds"] is True, "a zero budget moves nothing; the ids still count as the surface's"
+    assert r["built"] is True and r["placed"] == [None], "a press moves what is left in one append (the rest fragment)"
+    assert r["log"] == ["stamp notes", "help notes", "hook 1", "hook 2"], "the hooks run at the build, none left late"

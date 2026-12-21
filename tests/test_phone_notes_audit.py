@@ -137,7 +137,7 @@ def test_the_drawer_opener_says_what_it_holds_and_closes_on_a_choice():
     assert '[data-dock-name="notes"]\', label: "Categories" }' in shell
     assert "Categories and tags" not in shell
     # One closer for Notes' categories and Chat's conversations (chatpass: Chat's + left its drawer open).
-    assert 'onSurface("notes", () => closePhoneSheetOnChoose("sidebar", ["category-list"]));' in shell
+    assert 'onSurface("notes", () => setSidebarSheet.closeOnChoose("sidebar", ["category-list"]));' in shell
     close = shell[shell.index("function closePhoneSheetOnChoose("):]
     close = close[: close.index("\n}\n")]
     # Through the one setter, which keeps the sidebar's inert in step (sheets-selects.js).

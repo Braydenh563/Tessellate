@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boot: the idle warm-up puts a parsed tab page into the page in 8 ms slices and runs its `onSurface` hooks one a slot (a press or a `$` finishes both first); `settings-body.js:go` 4x median 91 to under 30 ms (L-general-1894). The phone sheet closer is `setSidebarSheet.closeOnChoose`, so its load-time ids no longer reach Notes and Chat before they are built.
 - Tests: three stale assertions follow the code (the faded companion leaves the tab order through `nameMarkBuddyDodge.ghost`, not `inert`; `rowMenu` is set in `kebabMenu.fill`; the coarse row-gap rule names `.answer-related-chips`) (L-general-1899).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
