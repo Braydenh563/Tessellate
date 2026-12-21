@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10127, frontend ids 3051, CSS sections 559, backend routes 823, backend modules 15423, test files 4737, tests 31639, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10127, frontend ids 3051, CSS sections 559, backend routes 823, backend modules 15424, test files 4738, tests 31643, plan headings 677, app scripts 44, boot scripts 59, script files 659.
 
 ## Frontend functions (10127)
 
@@ -44,18 +44,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1076 |
 | `chipWords` | frontend/js/app.js:1071 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1413 |
+| `ensureModule` | frontend/js/app.js:1414 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:747 |
 | `initAuth` | frontend/js/app.js:760 |
-| `installStandIns` | frontend/js/app.js:1600 |
-| `lazyAssetStamp` | frontend/js/app.js:1370 |
-| `lazyScript` | frontend/js/app.js:1388 |
+| `installStandIns` | frontend/js/app.js:1601 |
+| `lazyAssetStamp` | frontend/js/app.js:1371 |
+| `lazyScript` | frontend/js/app.js:1389 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:719 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1445 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1446 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:960 |
@@ -72,7 +72,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:809 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1351 |
+| `whenScriptsLoaded` | frontend/js/app.js:1352 |
 
 ### frontend/js/prefs.js (9)
 
@@ -4579,16 +4579,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docApplyCodeFix` | frontend/js/documents-code.js:1671 |
-| `docCodeActions` | frontend/js/documents-code.js:1686 |
-| `docCodeEditing` | frontend/js/documents-code.js:1546 |
-| `docCodeFixNow` | frontend/js/documents-code.js:1653 |
+| `docApplyCodeFix` | frontend/js/documents-code.js:1616 |
+| `docCodeActions` | frontend/js/documents-code.js:1631 |
+| `docCodeEditing` | frontend/js/documents-code.js:1491 |
+| `docCodeFixNow` | frontend/js/documents-code.js:1598 |
 | `docCodeFixes` | frontend/js/documents-code.js:1215 |
 | `docCodeIndentAt` | frontend/js/documents-code.js:1476 |
 | `docCodeIndentLevel` | frontend/js/documents-code.js:1160 |
 | `docCodeInsertPoint` | frontend/js/documents-code.js:1206 |
 | `docCodeInsertPointForString` | frontend/js/documents-code.js:1293 |
-| `docCodeKeyPress` | frontend/js/documents-code.js:1771 |
+| `docCodeKeyPress` | frontend/js/documents-code.js:1716 |
 | `docCodeLastCodeBefore` | frontend/js/documents-code.js:1276 |
 | `docCodeLineOf` | frontend/js/documents-code.js:1149 |
 | `docCodePairs` | frontend/js/documents-code.js:1465 |
@@ -4596,16 +4596,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docCodeProfile` | frontend/js/documents-code.js:610 |
 | `docCodeScan` | frontend/js/documents-code.js:698 |
 | `docCompletionExtras` | frontend/js/documents-code.js:536 |
-| `docFormatCode` | frontend/js/documents-code.js:1620 |
+| `docFormatCode` | frontend/js/documents-code.js:1565 |
 | `docIndentMixFixes` | frontend/js/documents-code.js:1379 |
 | `docJsonFixes` | frontend/js/documents-code.js:1303 |
-| `docOpenCodeFixes` | frontend/js/documents-code.js:1701 |
+| `docOpenCodeFixes` | frontend/js/documents-code.js:1646 |
 | `docOpenSymbols` | frontend/js/documents-code.js:515 |
 | `docPythonColonFix` | frontend/js/documents-code.js:1356 |
 | `docRunCell` | frontend/js/documents-code.js:372 |
 | `docRunCode` | frontend/js/documents-code.js:237 |
 | `docRunSelection` | frontend/js/documents-code.js:361 |
-| `docTreeHasJsx` | frontend/js/documents-code.js:1606 |
+| `docTreeHasJsx` | frontend/js/documents-code.js:1551 |
 
 ### frontend/js/documents-codekit.js (47)
 
@@ -4837,20 +4837,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `boardEditButton` | frontend/js/documents-embeds.js:80 |
-| `docEmbedChip` | frontend/js/documents-embeds.js:261 |
-| `docEmbedFill` | frontend/js/documents-embeds.js:272 |
+| `docEmbedChip` | frontend/js/documents-embeds.js:279 |
+| `docEmbedFill` | frontend/js/documents-embeds.js:290 |
 | `docEmbedNode` | frontend/js/documents-embeds.js:110 |
 | `docEmbedTarget` | frontend/js/documents-embeds.js:40 |
-| `docFileDropBox` | frontend/js/documents-embeds.js:458 |
+| `docFileDropBox` | frontend/js/documents-embeds.js:476 |
 | `docImageLive` | frontend/js/documents-embeds.js:218 |
-| `docOpenLink` | frontend/js/documents-embeds.js:442 |
-| `docOpenResolvedWikiTarget` | frontend/js/documents-embeds.js:412 |
-| `docOpenWikiTarget` | frontend/js/documents-embeds.js:434 |
+| `docOpenLink` | frontend/js/documents-embeds.js:460 |
+| `docOpenResolvedWikiTarget` | frontend/js/documents-embeds.js:430 |
+| `docOpenWikiTarget` | frontend/js/documents-embeds.js:452 |
 | `docRecordingsLoad` | frontend/js/documents-embeds.js:64 |
 | `docRecordingsStale` | frontend/js/documents-embeds.js:63 |
-| `docResolveWikiTarget` | frontend/js/documents-embeds.js:368 |
-| `docWikiTargetLabel` | frontend/js/documents-embeds.js:394 |
-| `syncedRedraw` | frontend/js/documents-embeds.js:503 |
+| `docResolveWikiTarget` | frontend/js/documents-embeds.js:386 |
+| `docWikiTargetLabel` | frontend/js/documents-embeds.js:412 |
+| `syncedRedraw` | frontend/js/documents-embeds.js:521 |
 
 ### frontend/js/documents-export-ops.js (28)
 
@@ -7225,18 +7225,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `imageAltWith` | frontend/js/image-layout.js:70 |
 | `imageApplyOptions` | frontend/js/image-layout.js:123 |
-| `imageEditTarget` | frontend/js/image-layout.js:337 |
-| `imageFocusEdit` | frontend/js/image-layout.js:425 |
-| `imageHoverEdit` | frontend/js/image-layout.js:421 |
-| `imageLayout` | frontend/js/image-layout.js:242 |
+| `imageEditTarget` | frontend/js/image-layout.js:348 |
+| `imageFocusEdit` | frontend/js/image-layout.js:436 |
+| `imageHoverEdit` | frontend/js/image-layout.js:432 |
+| `imageLayout` | frontend/js/image-layout.js:253 |
 | `imageLayoutRoot` | frontend/js/image-layout.js:102 |
 | `imageOptions` | frontend/js/image-layout.js:34 |
 | `imageOptionsFromAlt` | frontend/js/image-layout.js:91 |
-| `imageRefocus` | frontend/js/image-layout.js:405 |
-| `imageSaveNote` | frontend/js/image-layout.js:349 |
-| `imageWireAll` | frontend/js/image-layout.js:417 |
+| `imageRefocus` | frontend/js/image-layout.js:416 |
+| `imageSaveNote` | frontend/js/image-layout.js:360 |
+| `imageWireAll` | frontend/js/image-layout.js:428 |
 | `imageWireEdit` | frontend/js/image-layout.js:155 |
-| `imageWirePicture` | frontend/js/image-layout.js:378 |
+| `imageWirePicture` | frontend/js/image-layout.js:389 |
 
 ### frontend/js/improve-panel.js (5)
 
@@ -17894,7 +17894,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15423)
+## Backend modules (15424)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23238,31 +23238,37 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `build_messages` | src/tessellate/ai/document_ask.py:28 |
 | `offline_message` | src/tessellate/ai/document_ask.py:48 |
 
-### src/tessellate/ai/drafter.py (21)
+### src/tessellate/ai/drafter.py (18)
 
 | Name | File:line |
 |---|---|
-| `_appends` | src/tessellate/ai/drafter.py:386 |
-| `_continue_join` | src/tessellate/ai/drafter.py:111 |
-| `_continued` | src/tessellate/ai/drafter.py:117 |
-| `_kind_prompt` | src/tessellate/ai/drafter.py:204 |
-| `_norm` | src/tessellate/ai/drafter.py:283 |
-| `_parse_rephrasings` | src/tessellate/ai/drafter.py:678 |
-| `_sources_block` | src/tessellate/ai/drafter.py:255 |
-| `_steer` | src/tessellate/ai/drafter.py:239 |
-| `_unsourced` | src/tessellate/ai/drafter.py:307 |
-| `build_messages` | src/tessellate/ai/drafter.py:313 |
-| `compose` | src/tessellate/ai/drafter.py:347 |
-| `compose_document_edit` | src/tessellate/ai/drafter.py:543 |
-| `compose_stream` | src/tessellate/ai/drafter.py:391 |
-| `composed` | src/tessellate/ai/drafter.py:481 |
-| `offline_message` | src/tessellate/ai/drafter.py:32 |
-| `parse_review_line` | src/tessellate/ai/drafter.py:732 |
-| `rephrase` | src/tessellate/ai/drafter.py:637 |
-| `review_stream` | src/tessellate/ai/drafter.py:763 |
-| `suggest_title` | src/tessellate/ai/drafter.py:599 |
-| `unsourced_specifics` | src/tessellate/ai/drafter.py:287 |
-| `was_offline` | src/tessellate/ai/drafter.py:39 |
+| `_kind_prompt` | src/tessellate/ai/drafter.py:187 |
+| `_norm` | src/tessellate/ai/drafter.py:266 |
+| `_parse_rephrasings` | src/tessellate/ai/drafter.py:643 |
+| `_sources_block` | src/tessellate/ai/drafter.py:238 |
+| `_steer` | src/tessellate/ai/drafter.py:222 |
+| `_unsourced` | src/tessellate/ai/drafter.py:290 |
+| `build_messages` | src/tessellate/ai/drafter.py:296 |
+| `compose` | src/tessellate/ai/drafter.py:330 |
+| `compose_document_edit` | src/tessellate/ai/drafter.py:508 |
+| `compose_stream` | src/tessellate/ai/drafter.py:369 |
+| `composed` | src/tessellate/ai/drafter.py:446 |
+| `offline_message` | src/tessellate/ai/drafter.py:33 |
+| `parse_review_line` | src/tessellate/ai/drafter.py:697 |
+| `rephrase` | src/tessellate/ai/drafter.py:602 |
+| `review_stream` | src/tessellate/ai/drafter.py:728 |
+| `suggest_title` | src/tessellate/ai/drafter.py:564 |
+| `unsourced_specifics` | src/tessellate/ai/drafter.py:270 |
+| `was_offline` | src/tessellate/ai/drafter.py:40 |
+
+### src/tessellate/ai/drafter_continue.py (4)
+
+| Name | File:line |
+|---|---|
+| `ContinueStream` | src/tessellate/ai/drafter_continue.py:31 |
+| `_join` | src/tessellate/ai/drafter_continue.py:16 |
+| `appends` | src/tessellate/ai/drafter_continue.py:11 |
+| `continued` | src/tessellate/ai/drafter_continue.py:22 |
 
 ### src/tessellate/ai/due_summary.py (6)
 
@@ -38576,7 +38582,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31639)
+## Tests (31643)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40946,6 +40952,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_idle_style_1103.py | 3 |
 | tests/test_image_layout.py | 10 |
 | tests/test_image_read_once.py | 8 |
+| tests/test_image_size_presets.py | 4 |
 | tests/test_images_reader_l651.py | 2 |
 | tests/test_import_batches_891.py | 6 |
 | tests/test_import_bin_clock.py | 2 |

@@ -32,7 +32,7 @@ def _run(stored, content, steps):
         json.dumps(json.dumps(stored)) if stored else "undefined",
         json.dumps(content),
         _block("documents-file-kind.js", "  function docDetectIndent(", "\n  }\n"),
-        _block("documents-code.js", "const docIndent = {", "\n};\n"),
+        _block("documents-code-indent.js", "const docIndent = {", "\n};\n"),
         json.dumps(steps),
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
