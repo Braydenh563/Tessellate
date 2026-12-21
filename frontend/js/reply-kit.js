@@ -842,7 +842,7 @@
         const clamped = body.classList.toggle("entry-clamped");
         more.textContent = clamped ? "Show more" : "Show less";
       });
-      body.after(more);
+      body.after(more, ...body.querySelectorAll(":scope > img.entry-row-thumb"));
       //: Measured, not guessed, by the note card's own observer: a card drawn in
       //: a hidden tab reads 0 and waits, and a text that fits loses its button.
       body.unclip = () => {

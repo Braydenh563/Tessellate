@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10323, frontend ids 3101, CSS sections 559, backend routes 870, backend modules 16099, test files 4953, tests 32560, plan headings 683, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10324, frontend ids 3101, CSS sections 559, backend routes 870, backend modules 16100, test files 4954, tests 32566, plan headings 683, app scripts 44, boot scripts 59, script files 665.
 
-## Frontend functions (10323)
+## Frontend functions (10324)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -127,7 +127,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `warmOnFirst` | frontend/js/lazy-entries.js:525 |
 | `warmOnLabel` | frontend/js/lazy-entries.js:552 |
 
-### frontend/js/att-chip.js (8)
+### frontend/js/att-chip.js (9)
 
 | Name | File:line |
 |---|---|
@@ -138,7 +138,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fileKindLabel` | frontend/js/att-chip.js:43 |
 | `formatFileSize` | frontend/js/att-chip.js:58 |
 | `isImageFile` | frontend/js/att-chip.js:162 |
-| `ownFileLinks` | frontend/js/att-chip.js:183 |
+| `ownFileLinks` | frontend/js/att-chip.js:186 |
+| `plainImageAlt` | frontend/js/att-chip.js:185 |
 
 ### frontend/js/note-cards.js (18)
 
@@ -521,48 +522,48 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachLibraryFile` | frontend/js/chat-attach.js:209 |
 | `attachSelectionContext` | frontend/js/chat-attach.js:356 |
 | `attachedNotes` | frontend/js/chat-attach.js:409 |
-| `chatDeleteUndo` | frontend/js/chat-attach.js:1118 |
-| `chatDockMoreOpen` | frontend/js/chat-attach.js:873 |
-| `chatLeaveHeld` | frontend/js/chat-attach.js:1024 |
-| `chatTidyTyped` | frontend/js/chat-attach.js:925 |
-| `chatTypeTarget` | frontend/js/chat-attach.js:1168 |
-| `chatWriteRecord` | frontend/js/chat-attach.js:1147 |
+| `chatDeleteUndo` | frontend/js/chat-attach.js:1120 |
+| `chatDockMoreOpen` | frontend/js/chat-attach.js:875 |
+| `chatLeaveHeld` | frontend/js/chat-attach.js:1026 |
+| `chatTidyTyped` | frontend/js/chat-attach.js:927 |
+| `chatTypeTarget` | frontend/js/chat-attach.js:1170 |
+| `chatWriteRecord` | frontend/js/chat-attach.js:1149 |
 | `clearSelectionAttachment` | frontend/js/chat-attach.js:380 |
-| `closeChatDockMore` | frontend/js/chat-attach.js:913 |
+| `closeChatDockMore` | frontend/js/chat-attach.js:915 |
 | `closeExtractPreview` | frontend/js/chat-attach.js:56 |
-| `closeNotePicker` | frontend/js/chat-attach.js:857 |
-| `deleteCurrentChat` | frontend/js/chat-attach.js:1092 |
-| `exportChatMarkdown` | frontend/js/chat-attach.js:1152 |
+| `closeNotePicker` | frontend/js/chat-attach.js:859 |
+| `deleteCurrentChat` | frontend/js/chat-attach.js:1094 |
+| `exportChatMarkdown` | frontend/js/chat-attach.js:1154 |
 | `flattenNoteMarkdown` | frontend/js/chat-attach.js:438 |
-| `followupMatches` | frontend/js/chat-attach.js:967 |
-| `newChatConversation` | frontend/js/chat-attach.js:1035 |
+| `followupMatches` | frontend/js/chat-attach.js:969 |
+| `newChatConversation` | frontend/js/chat-attach.js:1037 |
 | `noteLabel` | frontend/js/chat-attach.js:415 |
-| `noteNamePlain` | frontend/js/chat-attach.js:477 |
-| `notePickerColumns` | frontend/js/chat-attach.js:717 |
-| `notePickerEmpty` | frontend/js/chat-attach.js:681 |
-| `notePickerFacts` | frontend/js/chat-attach.js:527 |
-| `notePickerKeydown` | frontend/js/chat-attach.js:731 |
-| `notePickerOpen` | frontend/js/chat-attach.js:867 |
-| `notePickerPage` | frontend/js/chat-attach.js:698 |
-| `notePickerRoving` | frontend/js/chat-attach.js:707 |
-| `notePickerShape` | frontend/js/chat-attach.js:537 |
-| `notePickerUsedIn` | frontend/js/chat-attach.js:519 |
-| `openChatDockMore` | frontend/js/chat-attach.js:886 |
+| `noteNamePlain` | frontend/js/chat-attach.js:479 |
+| `notePickerColumns` | frontend/js/chat-attach.js:719 |
+| `notePickerEmpty` | frontend/js/chat-attach.js:683 |
+| `notePickerFacts` | frontend/js/chat-attach.js:529 |
+| `notePickerKeydown` | frontend/js/chat-attach.js:733 |
+| `notePickerOpen` | frontend/js/chat-attach.js:869 |
+| `notePickerPage` | frontend/js/chat-attach.js:700 |
+| `notePickerRoving` | frontend/js/chat-attach.js:709 |
+| `notePickerShape` | frontend/js/chat-attach.js:539 |
+| `notePickerUsedIn` | frontend/js/chat-attach.js:521 |
+| `openChatDockMore` | frontend/js/chat-attach.js:888 |
 | `openExtractPreview` | frontend/js/chat-attach.js:22 |
-| `openNotePicker` | frontend/js/chat-attach.js:819 |
-| `plainText` | frontend/js/chat-attach.js:455 |
-| `promptTitle` | frontend/js/chat-attach.js:1136 |
-| `releaseChatComposer` | frontend/js/chat-attach.js:985 |
-| `renderAttachments` | frontend/js/chat-attach.js:483 |
+| `openNotePicker` | frontend/js/chat-attach.js:821 |
+| `plainText` | frontend/js/chat-attach.js:457 |
+| `promptTitle` | frontend/js/chat-attach.js:1138 |
+| `releaseChatComposer` | frontend/js/chat-attach.js:987 |
+| `renderAttachments` | frontend/js/chat-attach.js:485 |
 | `renderBoardAttachments` | frontend/js/chat-attach.js:266 |
 | `renderDocumentAttachments` | frontend/js/chat-attach.js:312 |
 | `renderFileAttachments` | frontend/js/chat-attach.js:218 |
 | `renderImageAttachments` | frontend/js/chat-attach.js:81 |
 | `renderSelectionAttachment` | frontend/js/chat-attach.js:385 |
-| `sendChatMessage` | frontend/js/chat-attach.js:933 |
-| `setActiveChoice` | frontend/js/chat-attach.js:463 |
-| `setNotePickerSource` | frontend/js/chat-attach.js:792 |
-| `syncChatPrivate` | frontend/js/chat-attach.js:1030 |
+| `sendChatMessage` | frontend/js/chat-attach.js:935 |
+| `setActiveChoice` | frontend/js/chat-attach.js:465 |
+| `setNotePickerSource` | frontend/js/chat-attach.js:794 |
+| `syncChatPrivate` | frontend/js/chat-attach.js:1032 |
 
 ### frontend/js/sidebar-resize.js (20)
 
@@ -1661,22 +1662,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `answerFigure` | frontend/js/answer-ground.js:247 |
-| `answerObject` | frontend/js/answer-ground.js:340 |
-| `askNotesOnTheRight` | frontend/js/answer-ground.js:435 |
-| `drawAnswerPanels` | frontend/js/answer-ground.js:443 |
-| `everyRowScored` | frontend/js/answer-ground.js:491 |
-| `evidenceCardVerdict` | frontend/js/answer-ground.js:240 |
-| `evidenceChecksOn` | frontend/js/answer-ground.js:114 |
-| `evidenceRows` | frontend/js/answer-ground.js:160 |
-| `evidenceToggle` | frontend/js/answer-ground.js:128 |
-| `finishReply` | frontend/js/answer-ground.js:450 |
-| `matchReasonBadge` | frontend/js/answer-ground.js:496 |
-| `placeAnswerFigures` | frontend/js/answer-ground.js:282 |
+| `answerFigure` | frontend/js/answer-ground.js:248 |
+| `answerObject` | frontend/js/answer-ground.js:344 |
+| `askNotesOnTheRight` | frontend/js/answer-ground.js:439 |
+| `drawAnswerPanels` | frontend/js/answer-ground.js:447 |
+| `everyRowScored` | frontend/js/answer-ground.js:495 |
+| `evidenceCardVerdict` | frontend/js/answer-ground.js:241 |
+| `evidenceChecksOn` | frontend/js/answer-ground.js:115 |
+| `evidenceRows` | frontend/js/answer-ground.js:161 |
+| `evidenceToggle` | frontend/js/answer-ground.js:129 |
+| `finishReply` | frontend/js/answer-ground.js:454 |
+| `matchReasonBadge` | frontend/js/answer-ground.js:500 |
+| `placeAnswerFigures` | frontend/js/answer-ground.js:285 |
 | `renderAnswerGrounding` | frontend/js/answer-ground.js:6 |
-| `renderAskAnswerFoot` | frontend/js/answer-ground.js:380 |
-| `renderEvidenceView` | frontend/js/answer-ground.js:182 |
-| `setAnsweredBy` | frontend/js/answer-ground.js:470 |
+| `renderAskAnswerFoot` | frontend/js/answer-ground.js:384 |
+| `renderEvidenceView` | frontend/js/answer-ground.js:183 |
+| `setAnsweredBy` | frontend/js/answer-ground.js:474 |
 
 ### frontend/js/answer-kit.js (47)
 
@@ -17326,7 +17327,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/quickadd-lazy.css | 65 |
 | frontend/css/recovery-lazy.css | 112 |
 | frontend/css/reply-items-lazy.css | 141 |
-| frontend/css/reply-kit-lazy.css | 1092 |
+| frontend/css/reply-kit-lazy.css | 1109 |
 | frontend/css/reveal-lazy.css | 19 |
 | frontend/css/screen-driver-lazy.css | 36 |
 | frontend/css/screensaver-lazy.css | 87 |
@@ -18227,7 +18228,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16099)
+## Backend modules (16100)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21334,7 +21335,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_found` | src/tessellate/ai/composer_holding.py:79 |
-| `answer` | src/tessellate/ai/composer_holding.py:98 |
+| `answer` | src/tessellate/ai/composer_holding.py:99 |
 | `asked` | src/tessellate/ai/composer_holding.py:49 |
 | `count_kinds` | src/tessellate/ai/composer_holding.py:71 |
 | `holds` | src/tessellate/ai/composer_holding.py:61 |
@@ -21366,48 +21367,49 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `window_verb_stems` | src/tessellate/ai/composer_intent.py:251 |
 | `without_event_window` | src/tessellate/ai/composer_intent.py:275 |
 
-### src/tessellate/ai/composer_items.py (38)
+### src/tessellate/ai/composer_items.py (39)
 
 | Name | File:line |
 |---|---|
-| `_all_items` | src/tessellate/ai/composer_items.py:210 |
-| `_attached` | src/tessellate/ai/composer_items.py:152 |
-| `_by_item` | src/tessellate/ai/composer_items.py:360 |
-| `_by_note` | src/tessellate/ai/composer_items.py:366 |
-| `_caption` | src/tessellate/ai/composer_items.py:65 |
+| `_all_items` | src/tessellate/ai/composer_items.py:220 |
+| `_alt_name` | src/tessellate/ai/composer_items.py:69 |
+| `_attached` | src/tessellate/ai/composer_items.py:162 |
+| `_by_item` | src/tessellate/ai/composer_items.py:370 |
+| `_by_note` | src/tessellate/ai/composer_items.py:376 |
+| `_caption` | src/tessellate/ai/composer_items.py:75 |
 | `_cells` | src/tessellate/ai/composer_items.py:52 |
-| `_checklist` | src/tessellate/ai/composer_items.py:102 |
-| `_cite` | src/tessellate/ai/composer_items.py:219 |
-| `_clean` | src/tessellate/ai/composer_items.py:277 |
-| `_figure` | src/tessellate/ai/composer_items.py:95 |
-| `_held` | src/tessellate/ai/composer_items.py:332 |
-| `_in_note` | src/tessellate/ai/composer_items.py:399 |
-| `_links` | src/tessellate/ai/composer_items.py:110 |
-| `_listed` | src/tessellate/ai/composer_items.py:284 |
-| `_listing` | src/tessellate/ai/composer_items.py:343 |
-| `_mentions` | src/tessellate/ai/composer_items.py:318 |
-| `_named` | src/tessellate/ai/composer_items.py:381 |
-| `_notes` | src/tessellate/ai/composer_items.py:179 |
-| `_numbered` | src/tessellate/ai/composer_items.py:144 |
-| `_of_kind` | src/tessellate/ai/composer_items.py:328 |
+| `_checklist` | src/tessellate/ai/composer_items.py:112 |
+| `_cite` | src/tessellate/ai/composer_items.py:229 |
+| `_clean` | src/tessellate/ai/composer_items.py:287 |
+| `_figure` | src/tessellate/ai/composer_items.py:105 |
+| `_held` | src/tessellate/ai/composer_items.py:342 |
+| `_in_note` | src/tessellate/ai/composer_items.py:409 |
+| `_links` | src/tessellate/ai/composer_items.py:120 |
+| `_listed` | src/tessellate/ai/composer_items.py:294 |
+| `_listing` | src/tessellate/ai/composer_items.py:353 |
+| `_mentions` | src/tessellate/ai/composer_items.py:328 |
+| `_named` | src/tessellate/ai/composer_items.py:391 |
+| `_notes` | src/tessellate/ai/composer_items.py:189 |
+| `_numbered` | src/tessellate/ai/composer_items.py:154 |
+| `_of_kind` | src/tessellate/ai/composer_items.py:338 |
 | `_plain` | src/tessellate/ai/composer_items.py:59 |
-| `_plural` | src/tessellate/ai/composer_items.py:323 |
-| `_quote_items` | src/tessellate/ai/composer_items.py:416 |
-| `_quoted` | src/tessellate/ai/composer_items.py:433 |
-| `_say` | src/tessellate/ai/composer_items.py:377 |
-| `_strip_properties` | src/tessellate/ai/composer_items.py:77 |
-| `_table` | src/tessellate/ai/composer_items.py:86 |
-| `_words` | src/tessellate/ai/composer_items.py:313 |
-| `answer` | src/tessellate/ai/composer_items.py:297 |
-| `asked_kinds` | src/tessellate/ai/composer_items.py:445 |
-| `card` | src/tessellate/ai/composer_items.py:189 |
-| `cited` | src/tessellate/ai/composer_items.py:450 |
-| `extract` | src/tessellate/ai/composer_items.py:116 |
-| `found_card` | src/tessellate/ai/composer_items.py:199 |
-| `kind_said` | src/tessellate/ai/composer_items.py:273 |
-| `note_items` | src/tessellate/ai/composer_items.py:162 |
-| `panel` | src/tessellate/ai/composer_items.py:205 |
-| `quote_table` | src/tessellate/ai/composer_items.py:223 |
+| `_plural` | src/tessellate/ai/composer_items.py:333 |
+| `_quote_items` | src/tessellate/ai/composer_items.py:426 |
+| `_quoted` | src/tessellate/ai/composer_items.py:443 |
+| `_say` | src/tessellate/ai/composer_items.py:387 |
+| `_strip_properties` | src/tessellate/ai/composer_items.py:87 |
+| `_table` | src/tessellate/ai/composer_items.py:96 |
+| `_words` | src/tessellate/ai/composer_items.py:323 |
+| `answer` | src/tessellate/ai/composer_items.py:307 |
+| `asked_kinds` | src/tessellate/ai/composer_items.py:455 |
+| `card` | src/tessellate/ai/composer_items.py:199 |
+| `cited` | src/tessellate/ai/composer_items.py:460 |
+| `extract` | src/tessellate/ai/composer_items.py:126 |
+| `found_card` | src/tessellate/ai/composer_items.py:209 |
+| `kind_said` | src/tessellate/ai/composer_items.py:283 |
+| `note_items` | src/tessellate/ai/composer_items.py:172 |
+| `panel` | src/tessellate/ai/composer_items.py:215 |
+| `quote_table` | src/tessellate/ai/composer_items.py:233 |
 
 ### src/tessellate/ai/composer_jokebook.py (2)
 
@@ -39970,7 +39972,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32560)
+## Tests (32566)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40121,6 +40123,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ask_head_press_1423.py | 6 |
 | tests/test_ask_history.py | 17 |
 | tests/test_ask_history_targets_545.py | 2 |
+| tests/test_ask_images_1221.py | 6 |
 | tests/test_ask_locale.py | 2 |
 | tests/test_ask_next_label_547.py | 1 |
 | tests/test_ask_one_empty_state_l15.py | 2 |

@@ -14,7 +14,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, realise
+from tessellate.ai import activity, composer_frame, realise
 
 #: (structure, the words that ask for it, how it is said, its markdown)
 _STRUCTURES = (
@@ -85,7 +85,8 @@ def _found(session: Session, structure: str, documents_only: bool) -> list[tuple
         notes = session.scalars(select(Entry).where(Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == False)  # noqa: E712
                                 .order_by(Entry.created_at.desc(), Entry.id.desc())).all()
         pictured = set(session.scalars(select(Attachment.entry_id).where(Attachment.mime.like("image/%")))) if structure == "picture" else set()
-        found += [("note", e.id, activity._note_name(e.content)) for e in notes if holds(e.content, structure) or e.id in pictured]  # noqa: SLF001
+        #: A list of names says each note's own title ("Open “random ahh sketch”"), never the prose "your X note".
+        found += [("note", e.id, composer_frame.note_title(e.content) or activity._note_name(e.content)) for e in notes if holds(e.content, structure) or e.id in pictured]  # noqa: SLF001
     docs = session.scalars(select(Document).where(Document.deleted_at.is_(None)).order_by(Document.created_at.desc(), Document.id.desc())).all()
     #: A saved quiz or flashcard deck is a Document row too (repo/study.py), never a document the person wrote.
     found += [("document", d.id, (d.title or "Untitled").strip()) for d in docs if '"study"' not in (d.properties or "") and holds(d.content, structure)]
