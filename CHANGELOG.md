@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Chat: choosing /list from the / menu guides it a step at a time: tick the kinds, then when they changed, then a word, each choice writing the command in the box, with Back and Cancel. Closes L-chat-1110.
 - Chat: saved quizzes and decks come back for review on a spaced schedule (1, 3, 7, 14, 30, 60 days; a pass at 80% moves a set up a step, a miss starts it over). "What's due for review" lists them with start chips, the library line says when each is due, and a finished deck counts as a review. Closes L-chat-828.
 - Chat: scripted multi-turn conversations (39 turns over follow-ups, slots, corrections, sign-offs, vague asks and acts) all read right with no model: "and next week", "which was fastest", "how many runs", "what days", "to who", "on clubs?" and "what do I owe" now answer from the note (L-chat-1107).
 

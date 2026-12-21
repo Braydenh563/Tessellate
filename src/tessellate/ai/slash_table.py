@@ -94,6 +94,8 @@ def more_topic() -> dict:
             "/time, /open, /new and /list are read as the plain sentence they stand for, so \"/new buy milk\" and "
             "\"create a note: buy milk\" are one thing, and a note is made only once you confirm. "
             "A command typed without the words it needs says how to type it and offers examples to tap. "
+            "Choosing /list from the / menu guides it a step at a time (tick the kinds, then when, then a word), "
+            "writing the command in the box as you go, with Back and Cancel. "
             "A mistyped command is put right: one clear reading is run and said (\"Read as /recent 5.\"), "
             "and otherwise the nearest commands are offered to tap."
         ),

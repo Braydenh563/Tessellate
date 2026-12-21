@@ -45,6 +45,19 @@ ARGS: dict[str, dict] = {
         "empty": "Reminders that are due. Add week to see the next seven days.",
         "reading": "Reminders due {arg}.",
     },
+    # L-chat-1110: a stepped guide (which kinds, which period, which word) that
+    # fills the command line as it goes; slash_list.py reads what it writes.
+    "list": {
+        "kind": "steps",
+        "chips": [],
+        "empty": "Tick the kinds to list, then narrow by when and by a word if you like.",
+        "reading": "Lists {arg}.",
+        "steps": [
+            {"ask": "Which kinds?", "multi": True, "chips": ["notes", "documents", "boards", "mind maps", "reminders", "files", "meetings"]},
+            {"ask": "Changed when?", "lead": "edited", "chips": ["today", "yesterday", "this week", "last week", "last month"], "skip": "Any time"},
+            {"ask": "Holding which word?", "lead": "with", "free": True, "chips": [], "skip": "Any word"},
+        ],
+    },
     "count": {
         "kind": "tag",
         "chips": [],

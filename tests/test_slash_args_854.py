@@ -6,20 +6,13 @@ The server half (`ai/slash_args.py`, `GET /chat/commands/args`) is asserted here
 
 from __future__ import annotations
 
-import json
-import os
-import shutil
-import socket
-import subprocess
-import sys
-import time
-import urllib.request
 from pathlib import Path
 
 import pytest
 
 from tessellate.ai import slash, slash_args
 from tessellate.entry import manager
+from tests import _slash_live
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,40 +47,12 @@ def test_every_reading_says_where_the_typed_words_go():
         assert "{arg}" in spec["reading"] and spec["empty"], name
 
 
-NODE = shutil.which("node")
+NODE = _slash_live.NODE
 
 
 @pytest.fixture(scope="module")
 def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
-    data = tmp_path_factory.mktemp("slashargs-data")
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_NO_AUTO_INSTALL": "1", "TESSELLATE_DATA_DIR": str(data)}
-    server = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)],
-        env=env, stdout=(data / "server.log").open("w"), stderr=subprocess.STDOUT,
-    )
-    try:
-        for _ in range(80):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=1)
-                break
-            except OSError:
-                time.sleep(0.5)
-        else:
-            pytest.skip("the server did not come up")
-        node_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data)}
-        node_env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
-        node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
-        run = subprocess.run([NODE, str(ROOT / "tests" / "_slash_args_live.js")], capture_output=True, text=True, env=node_env, timeout=240)
-        if "Executable doesn't exist" in run.stderr or "Cannot find module" in run.stderr:
-            pytest.skip("needs playwright and its browser")
-        assert run.returncode == 0, run.stderr[-2000:]
-        return json.loads(run.stdout.strip().splitlines()[-1])
-    finally:
-        server.terminate()
-        server.wait(timeout=20)
+    return _slash_live.run_live(tmp_path_factory, "_slash_args_live.js")
 
 
 needs_node = pytest.mark.skipif(not NODE, reason="needs node")

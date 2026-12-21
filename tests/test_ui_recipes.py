@@ -7832,6 +7832,18 @@ def test_an_inline_toggle_is_a_bare_switch():
     assert ".checkbox-label:has(input:checked)" not in css, "the knob says on; a checked fill doubles it"
 
 
+def test_a_commands_stepped_guide_is_the_argument_strip_with_one_filled_step_button() -> None:
+    """L-chat-1110: a bare command that needs several choices (/list: kinds, then when, then a word) is the "/" argument
+    strip asking one step at a time over the chat box, never a dialog: the choices are the strip's chips (a multiple choice
+    ticks them with `aria-pressed`), then Cancel and Back as ghosts and the one filled step button last."""
+    js = (ROOT / "frontend" / "js" / "slash-args.js").read_text(encoding="utf-8")
+    assert 'strip.className = "slash-args slash-steps"' in js
+    nav = re.search(r"for \(const \[cls, words, run, filled\] of \[(.*?)\]\) \{", js, re.S).group(1)
+    assert re.findall(r'"(slash-steps-\w+)"', nav) == ["slash-steps-cancel", "slash-steps-back", "slash-steps-next"]
+    assert nav.count("true") == 1 and nav.rstrip().endswith("true]"), "the one filled button is the last"
+    assert "openSheet" not in js and "confirmDialog" not in js and "space-dialog" not in js
+
+
 def test_a_status_bar_popover_has_the_one_close_head() -> None:
     """INBOX 1603: "this tray popup is now showing and I cant close it, there
     isnt even a minimise or close x button". Every status-bar popover that holds
