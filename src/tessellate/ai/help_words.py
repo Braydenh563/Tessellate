@@ -151,3 +151,9 @@ def forgive(words: Iterable[str], vocabulary: Iterable[str], english: frozenset[
         if best:
             fixes[word] = best[1]
     return fixes
+
+
+def find_words(keywords) -> str:  # noqa: ANN001
+    """The keywords the search reads, less any whole-word part of another keyword ("ask" beside "ask questions"): same matches, fewer bytes."""
+    kept = list(dict.fromkeys(keywords))
+    return " ".join(k for k in kept if not any(k != o and f" {k.lower()} " in f" {o.lower()} " for o in kept))

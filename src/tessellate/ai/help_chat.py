@@ -585,12 +585,6 @@ def source_names(topics: list[dict]) -> list[str]:
     return [topic_title(t) if t["id"].startswith("act-") else t["id"].replace("-", " ").replace("_", " ").capitalize() for t in topics]
 
 
-def _find_words(keywords) -> str:  # noqa: ANN001
-    """The keywords the search reads, less any whole-word part of another keyword ("ask" beside "ask questions"): same matches, fewer bytes."""
-    kept = list(dict.fromkeys(keywords))
-    return " ".join(k for k in kept if not any(k != o and f" {k.lower()} " in f" {o.lower()} " for o in kept))
-
-
 def help_listing() -> dict:
     """Every entry, in `HELP_GROUPS` order, for Settings, Help (INBOX 448).
 
@@ -611,7 +605,7 @@ def help_listing() -> dict:
                     "path": TOPIC_META.get(topic_id, {}).get("path", ""),
                     "lead": TOPIC_LEADS.get(topic_id, ""),  # never prompt text (INBOX 1612)
                     "body": topic["body"],
-                    "find": _find_words(topic["keywords"]),
+                    "find": help_words.find_words(topic["keywords"]),
                     "link": topic["badge"],
                     "image": image_for(topic_id),
                 }

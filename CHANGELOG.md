@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Help: the keyword thinning moved to `help_words.find_words`, keeping `help_chat.py` at its 1,360-line cap.
 - Tests: two lint fixes ruff found on b6264799 (an unused import, a lambda made a def).
 - Documents: the stream-mode table (`DOC_CM_STREAM`) lives inside `docCmLanguageFor`, so a Go, C, SQL, Java, C#, Rust or shell file mounts its colours when the function is lifted alone; the node harness read it as undefined.
 - Tests: the extra-notice mount pin drops pyodide (its card became the `doc-py-chip`, 28b9e69f) and pins the chip's reveal instead.
