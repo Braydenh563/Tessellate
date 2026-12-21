@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 9 | 0 | 0 | 7 | 9 |
-| chat | 0 | 65 | 0 | 2 | 53 | 65 |
+| chat | 0 | 64 | 0 | 2 | 53 | 64 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 177 | 5 | 11 | 229 | 182 |
+| all | 0 | 176 | 5 | 11 | 229 | 181 |
 
 ## Dispatch
 
@@ -90,7 +90,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-829** `chat` open, M: Opt-in fallback endpoints for chat and agent turns on listed retryable statuses. From BACKLOG audit 2026-12-19, BL-18-5, area harness, impact 2. Evidence: grep fallback_endpoints in src is empty
 - [ ] **L-chat-842** `chat` open, L: Add a Guides feature for long-lived guided material. From BACKLOG audit 2026-12-19, BL-96-4, area chat-ai, impact 3. Evidence: no Guide class in core/database.py
 - [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
-- [ ] **L-chat-858** `chat` open, S: Palette command mode: Ctrl+slash and Open in chat. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-16, area shell-settings, impact 2. Evidence: cmdPaletteAsk frontend/js/palette.js:910 exists; rest not verified Not built, checked 2026-12-21: grep finds no 'Open in chat' and no Ctrl+slash in palette.js; cmdPaletteAsk exists (palette.js:910). Needs UI, help and manual-parity work (M).
 - [ ] **L-chat-869** `chat` open, M: Composer and AI read, add and log contacts with consent (decision 75). From BACKLOG audit 2026-12-19, BL-contact-book-own-6, area chat-ai, impact 2. Evidence: no contacts feature
 - [ ] **L-chat-873** `chat` open, L: One-click llama-server download and managed lifecycle like the captions helper. From BACKLOG audit 2026-12-19, BL-llama-cpp-one-cl-1, area chat-ai, impact 3. Evidence: not built; HISTORY mention only
 - [ ] **L-chat-1100** `chat` open, M: Ask: audit answers that return the composer with no matching records when records exist. From L-ui-modernisation-474 second half. Evidence: INBOX 1906 (c): find each Ask answer that comes back with the composer alone and no records when records exist; pin each case in a test; not started

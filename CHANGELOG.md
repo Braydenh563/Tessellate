@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Palette: Ctrl+/ away from any writing opens the agent popup with the command list showing, and its menu's Open in chat carries the conversation on in the Chat tab (L-chat-858).
 - Chat: "what did I write today?" no longer counts or lists a board or mind map known only by its category (L-chat-755; the checklist panel could not be reproduced).
 - Chat: a miss reply over a table of facts falls back to the engine's answer (L-chat-761).
 - Chat: with a model up, "when is it" hands the model the reminder and the note's own sentence together (L-chat-760).

@@ -305,6 +305,18 @@ function toggleAgentPalette() {
   }
 }
 
+//: **The command bar** (INBOX 2026-10-12, "quick command bar from anywhere"): Ctrl+/ where nothing is
+//: being written opens the agent bar with "/" typed, so its command list is showing; the bar's own
+//: slash menu, guides, results and Undo are the rest of it, with or without a model.
+function openCommandBar() {
+  if (cmdPaletteOverlay.classList.contains("hidden")) toggleAgentPalette();
+  if (!cmdPaletteInput || cmdPaletteInput.value.trim()) return;
+  cmdPaletteInput.value = "/";
+  cmdPaletteInput.setSelectionRange(1, 1);
+  cmdPaletteInput.focus();
+  cmdPaletteInput.dispatchEvent(new InputEvent("input", { bubbles: true, data: "/" }));
+}
+
 //: The palette's own parts, moved into `openSheet` and put back when it
 //: has gone (DESIGN.md "A sheet": the markup moved in, never a second copy).
 //: The head stays behind but for its '?', which joins the sheet's head.
@@ -397,7 +409,7 @@ function cmdPaletteReset() {
 //: the rest are appended, which is exactly the sequence the Chat tab performs
 //: live; there is no bulk endpoint and adding one to save a round trip per
 //: turn would be a second way to write the same row.
-async function cmdPaletteSaveAsChat() {
+async function cmdPaletteSaveAsChat({ open = false } = {}) {
   if (!cmdPaletteTurns.length) return;
   const status = $("command-palette-status");
   setLabel(status, "ph:spin Saving…");
@@ -434,11 +446,19 @@ async function cmdPaletteSaveAsChat() {
         loadConversationList().catch(() => {});
       }
     );
-    toastAction(`Saved as "${conversation.title}"`, "Open it", () => {
+    const openIt = () => {
       toggleAgentPalette();
       switchTab("chat");
       return openConversation(conversation.id);
-    }, { go: { open: "conversation", id: conversation.id } });
+    };
+    //: **Open in chat** is the same save with the thread opened at once (the quick bar's
+    //: "continue it there", INBOX 2026-10-12): no toast to press, the Chat tab is up.
+    if (open) {
+      loadConversationList().catch(() => {});
+      renderCmdPaletteMenu();
+      return openIt();
+    }
+    toastAction(`Saved as "${conversation.title}"`, "Open it", openIt, { go: { open: "conversation", id: conversation.id } });
     //: The list behind the Chat tab's sidebar is stale the moment this lands,
     //: and it is cheap to refresh: without it the new thread is missing until
     //: something else happens to reload it.
@@ -460,6 +480,14 @@ function renderCmdPaletteMenu() {
   host.replaceChildren(
     kebabMenu(
       [
+        {
+          label: "ph:chat-circle-text Open in chat",
+          title: saved
+            ? "Keep this conversation and carry on in the Chat tab"
+            : "Ask the agent something first, then this can carry on in Chat",
+          disabled: !saved,
+          run: () => (saved ? cmdPaletteSaveAsChat({ open: true }) : undefined),
+        },
         {
           label: "ph:floppy-disk Save as chat",
           title: saved
