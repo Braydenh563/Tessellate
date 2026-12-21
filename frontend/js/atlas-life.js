@@ -799,16 +799,14 @@
   //: in flight) is left to finish; one that has since been cancelled is idle, not paused, and stays so.
   atlasTailCalm.rest.sync = (box, state) => {
     const r = atlasTailCalm.rest;
-    //: The loops a rest holds: running and endless (or, under a board gesture, a look easing), never a spell's own
-    //: `atl-ds-*` keyframes, which are the act itself (L-general-438).
+    //: The loops a rest holds: running and endless (or, under a board gesture, a look easing), never a spell's own `atl-ds-*` keyframes (L-general-438).
     const loops = (host, board) => host.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && !/^atl-ds-/.test(a.animationName || "") && (a.effect?.getComputedTiming().iterations === Infinity || (board && !!a.transitionProperty)));
     const acts = (host) => (String(host.className).match(/\bnmb-act-[\w-]+/g) || []).join(" ");
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
     if (resting && !r.held) {
       const host = box.closest("#nm-buddy, #desk-pet");
-      //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased
-      //: frame repainted the figure, a zoom step 58 to 66ms with every loop held (15 to 34 with no companion).
+      //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased frame repainted the figure (zoom step 58 to 66ms, 15 to 34 with no companion).
       const board = host.hasAttribute?.("data-board-moving");
       r.held = loops(host, board);
       r.heldActs = acts(host);
@@ -818,13 +816,8 @@
       //: A spell begun or ended while resting replaced loops by its CSS: the ones its end brought back start running.
       const host = box.closest("#nm-buddy, #desk-pet");
       const now = acts(host);
-      //: A gesture over, the eased looks it held play on (a crossfade stayed frozen mid-way until real input, L-general-1780);
-      //: the endless loops stay held.
-      if (!host.hasAttribute?.("data-board-moving")) {
-        const eased = r.held.filter((a) => a.transitionProperty && a.effect?.getComputedTiming().iterations !== Infinity);
-        for (const a of eased) if (a.playState === "paused") a.play();
-        if (eased.length) r.held = r.held.filter((a) => !eased.includes(a));
-      }
+      //: A gesture over, the eased looks it held play on (not frozen mid-crossfade, L-general-1780); the endless loops stay held.
+      if (!host.hasAttribute?.("data-board-moving")) r.held = r.held.filter((a) => !a.transitionProperty || a.effect?.getComputedTiming().iterations === Infinity || (a.play(), false));
       if (now !== r.heldActs) {
         r.heldActs = now;
         const fresh = loops(host, host.hasAttribute?.("data-board-moving"));
