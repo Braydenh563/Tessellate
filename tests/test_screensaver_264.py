@@ -64,3 +64,12 @@ def test_room_props_follow_the_hour_and_add_no_loops():
     for time in ("dawn", "dusk", "night"):
         assert f'.screensaver[data-time="{time}"]' in CSS
     assert "animation" not in CSS and "--screensaver" not in CSS
+
+
+def test_companion_uses_the_props_from_the_walk_loop():
+    #: L-general-562 activity set: the existing step picks a prop, walks to its centre and does the app's own act; no new timer or loop.
+    assert 'const USES = { rug: "lie", lamp: "read", window: "look" }' in SAVER
+    assert "propX(use, bounds)" in SAVER and "nameMarkBuddyAct(USES[use]" in SAVER
+    assert SAVER.count("setTimeout(") == 4 and "requestAnimationFrame" not in SAVER
+    for act in ("lie", "read", "look"):
+        assert f'"{act}"' in (ROOT / "frontend/js/avatars-acts.js").read_text() or f"{act}:" in (ROOT / "frontend/js/avatars-acts.js").read_text()

@@ -1514,3 +1514,7 @@ Driven on a JavaScript document in Chromium at 1440 (`node` probe, port 8797): "
 | Show whitespace | grep | `documents-view.js:803` (a tool preference) |
 | Indent guides | missing | no extension loaded (L-documents-2042) |
 | Multiple cursors by Alt+click, rename symbol, colour picker | built | Alt+click (documents-view.js), F2 `docRenameSymbol`, `.cm-color-swatch` in CSS (L-documents-2043) |
+
+### Brief: the home scene's activity set (L-general-562, 2026-12-21)
+
+The companion uses the room's props from the existing walk-and-rest loop (`screensaver.js` `screensaverStep`): two steps in three go to a prop other than the one it is at (x from the prop's own box, kept in the walk's bounds), then it does the app's own act there for the rest: rug `lie`, lamp `read`, window `look`. No new loop or timer; reduced motion and the still kind never start the loop, so no prop is used. Lazy bundle only.

@@ -10,7 +10,27 @@
     if (!buddy || buddy.classList.contains("nm-buddy-dragging")) return;
     const tab = nameMarkBuddyTab();
     nmb.tab = tab;
-    nameMarkBuddyMoveTo(buddy, K.nameMarkBuddyNextSpot(tab, near), instant);
+    nameMarkBuddyMoveTo(buddy, nameMarkBuddySpotAtOwnSize(tab, near), instant);
+  }
+
+  //: **Chosen at its own size, whatever size it stands at** (L-ui-modernisation-2029): the chooser tries the smaller size only from a
+  //: larger one, so a beat that came while it stood fitted (0.75) chose at 0.75, found no `fit` to hand over, and the move took the
+  //: spot at the saved size: over 768 px of words at 1093x614, then fitted again at the next beat, every 3 s. Standing fitted, the
+  //: choice is made as at the saved size, with that size's own walk of the page (kept and put back as the chooser's retry does).
+  function nameMarkBuddySpotAtOwnSize(tab, near) {
+    const own = K.nameMarkBuddyScaleSaved();
+    if (nmb.fitting || nmb.canvas || (nmb.scale || 1) > K.NMB_FIT_SCALE + 0.05 || own <= K.NMB_FIT_SCALE + 0.05) return K.nameMarkBuddyNextSpot(tab, near);
+    const was = { scale: nmb.scale, index: K.st.nameMarkBuddyIndex, covers: nmb.covers };
+    try {
+      nmb.scale = own;
+      K.st.nameMarkBuddyIndex = null;
+      nmb.covers = null;
+      return K.nameMarkBuddyNextSpot(tab, near);
+    } finally {
+      nmb.scale = was.scale;
+      K.st.nameMarkBuddyIndex = was.index;
+      nmb.covers = was.covers;
+    }
   }
 
   //: **Something under it** (INBOX 582, the owner: "bro's just perched on
@@ -290,7 +310,7 @@
     if (!Number.isFinite(nmb.x) || nmb.perch === "errand" || nmb.outOfSight) return false;
     if (nmb.glue && (nmb.glue.lost || nmb.glue.held)) return false;
     if (!nameMarkBuddySupported()) return false;
-    if (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H) return false;
+    if (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H * Number(nmb.legs !== "peek")) return false;
     const buddy = document.getElementById("nm-buddy");
     if (buddy && nameMarkBuddyFaceControls(buddy).length) return false;
     return !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(obstacles, nmb.spot) : obstacles, nmb.legs);
