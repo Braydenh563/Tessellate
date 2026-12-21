@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Empty states (Library, Timeline, Reminders, Notes): the description and the Ask Atlas line are centred under the title at 1440 (their boxes sat at the start of the state, centre 372 and 310 under a title at 720).
 - Welcome and Home's first steps: the name field is 32px like the card's buttons (44 under touch), not the base field's 42.
 - Lock screen: the card has one 24px inset on all sides (it was 13 above the emblem and 21 under the Forgot link) and the password field and Unlock are one height, 40px or 44 under touch (they were 45 and 38); Home's "First steps" title is 16px like the other card titles (it was 14.7).
 - Settings, Library, Dashboard, Reminders, Timeline, lock and welcome: a paragraph takes `--space-3` (8px) above and below, not the browser's 1em (13.6 and 14.7px, about 60 in Settings), so it follows density (UI pass, L-ui-modernisation-1369).
