@@ -434,7 +434,7 @@ def _const(name: str) -> str:
 ORDER_SCRIPT = "\n".join(
     [
         f"const d3 = require({json.dumps(str(D3))});",
-        "const window = {};  // layoutHierarchy asks window.gcLayouts for the file-per-layout kinds; none loads here",
+        "globalThis.window = {};  // layoutHierarchy asks window.gcLayouts for the file-per-layout kinds; none loads here",
         *(_const(name) for name in ("TREE_ROW", "TREE_COL", "RADIAL_ARC", "RADIAL_LABEL", "RADIAL_GAP", "REPLY_RING", "ARC_FIT")),
         _graph_function("graphGroupNode"),
         _graph_function("radialRings"),
@@ -542,6 +542,7 @@ FIT_SCRIPT = "\n".join(
 let got = null;
 const graphGlide = (_svg, _zoom, _method, args) => { got = args[0]; return { on() {} }; };
 const gcStill = () => false;
+const GraphCanvasKit = { gcWholeShift: () => 0 }; // the minimap-corner nudge (L-graph-130) is its own test
 const d3 = { zoomIdentity: { translate(x, y) { return { scale(k) { return { x, y, k }; } }; } } };
 const svg = {};
 // A ring of twelve notes round (600, 400), every one at radius 150.
