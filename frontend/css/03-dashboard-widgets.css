@@ -2903,6 +2903,12 @@ button.answer-figure-open {
   align-items: center;
 }
 
+/* The open "More options" fold: the form sat flush under its summary (measured 0px, the owner,
+   2026-12-21: "no vertical gap"). The form's own row gap, `--space-3`, between a summary and its body. */
+.reminder-more[open] > .reminder-form {
+  margin-top: var(--space-3);
+}
+
 .reminder-form>* {
   margin: 0;
   min-width: 0;

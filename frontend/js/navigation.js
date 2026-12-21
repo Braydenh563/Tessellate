@@ -1525,7 +1525,6 @@ document.addEventListener(
     //: measures it.
     //: A close waits out the leave fade (`.is-leaving`, ui-reveal-lazy.css): moving a node cancels an animation.
     const settle = () => {
-      menu.classList.remove("is-leaving");
       if (menu.open) return;
       list.hidden = true;
       // Closed: put an escaped list back where it lives in the DOM (a no-op
@@ -1534,7 +1533,7 @@ document.addEventListener(
       restoreEscapedMenu(list);
       list.style.maxHeight = "";
       list.style.overflowY = "";
-      menu.classList.remove("doc-dock-menu-up");
+      menu.classList.remove("doc-dock-menu-up", "is-leaving");
       menu._placementWatch?.disconnect();
     };
     if (!menu.open) {
@@ -1542,7 +1541,6 @@ document.addEventListener(
       setTimeout(settle, 150);
       return;
     }
-    menu.classList.remove("is-leaving");
     list.hidden = false;
     if (isDockKebab) {
       placeDockMenuInWindow(menu, list);

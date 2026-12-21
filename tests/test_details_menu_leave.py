@@ -31,4 +31,4 @@ def test_the_close_waits_out_the_fade() -> None:
     nav = read("js/navigation.js")
     body = nav[nav.index("const settle = () => {") :][:1500]
     assert 'menu.classList.add("is-leaving");\n      setTimeout(settle, 150);' in body
-    assert body.index("list.hidden = true;") > body.index("menu.classList.remove"), "hide and move home only when settled"
+    assert 'menu.classList.remove("doc-dock-menu-up", "is-leaving");' in body.split("};")[0], "the class goes when settled"

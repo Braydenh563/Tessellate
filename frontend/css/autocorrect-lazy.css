@@ -1,0 +1,30 @@
+/* autocorrect-lazy.css: the underline over a corrected word, loaded by autocorrect.js itself. It sat in
+   library-lazy.css, so on any page that bundle had not loaded for (Reminders, Notes) the button was
+   unstyled and fell into the page's flow.
+
+   The underline (Brief 94): a button over the
+   corrected word for five seconds, a click puts the word back. It sits in the
+   window's coordinates, a layer above its box set in script. */
+.autocorrect-mark {
+  position: fixed;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding-right: 0;
+  padding-left: 0;
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.autocorrect-mark:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.autocorrect-mark:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}

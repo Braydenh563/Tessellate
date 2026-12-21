@@ -24,6 +24,8 @@
 //: second the owner's, from tests/fixtures/owner_typos.json (Brief 90),
 //: without the slips that are real words ("thes", "ny", "ro", "mut").
 (() => {
+  //: Its own sheet (the underline was in library-lazy.css, which Reminders never loads); absent in the unit harness.
+  globalThis.lazyScript?.("/css/autocorrect-lazy.css");
   const AUTOCORRECT_TYPOS = {
     teh: "the", adn: "and", taht: "that", tehn: "then", thsi: "this",
     thier: "their", recieve: "receive", recieved: "received", seperate: "separate",
