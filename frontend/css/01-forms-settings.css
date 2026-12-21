@@ -3398,6 +3398,13 @@ mark.global-find-hit.global-find-current {
 }
 /* Settings is fully opaque unless glass is on (06-timeline-dialogs.css floors it at 30%): its groups are a
    4% ink tint, and the sticky filter row paints the same tint over the same base to hide rows scrolling under it. */
+/* Closed Settings stays rendered but skipped (L-general-1108): `display: none` threw away 4,000 elements'
+   style and layout, so each open restyled ~400 and each close detached them (4x CPU: open style 120-186 to
+   73-109ms, close 95-123 to 68-102ms). Hidden and unhittable as before; `.hidden` leaves this one alone. */
+#settings-modal.hidden {
+  content-visibility: hidden;
+  visibility: hidden;
+}
 #settings-modal .modal-card {
   /* Wider than a plain dialog: a two-column pane whose fields (a backend
      picker beside its address and Connect) were clipping their own values

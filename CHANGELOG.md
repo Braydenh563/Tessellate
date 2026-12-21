@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings: a closed window is skipped (`content-visibility: hidden`, `visibility: hidden`) rather than discarded by `display: none`, so its 4,000 elements keep their style and layout; 4x CPU, 401 notes, 3 traced runs (w-general9 settrace sweep): open style 120 to 186 ms down to 73 to 109, layout 20 to 35 down to 7 to 19, close style 95 to 123 down to 68 to 102 (7 runs); closed, it is not hit (elementFromPoint) and takes no focus (0 of 60 Tab presses) (L-general-1108).
 - Tasks: a project's open button measured at 4x CPU, 401 notes, 4 runs (w-general9 sweep): handler 18 to 66 ms with 0 ms forced layout, flashEntry's rAF 6 to 16 ms forced; the owner's 133 ms forced is not reproduced; the frame's remaining 150 ms is the Notes tab's own style and layout, L-general-1107 (L-general-1111).
 - Tests: property tests (Hypothesis, derandomized) for the undo bin's round trip, inline markdown stripping, wiki links, and a note's markdown export read back by the import (L-general-558); 17 properties in all, 200 cases each.
 - Chat: `chatSourcesFrom` hands a read tool's web and file sources to `chatToolSources`, 63 to under the 60-branch cap; of the 31 leg-2 source-text failures (L-general-1570) this was the one still red, the other 30 pass on 80865e93 (27 files, serial-safe, -n 4).
