@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Mind map: a topic keeps its words and number runs whole when its box is sized to its text (min-content "Q4 2026 plan" 12 letter fragments to 3 words) (L-mindmap-50).
 - Toasts step aside (fade, clicks pass through) for an open modal overlay dialog such as How this map looks, measured opacity 1 to 0.12 over its Thickness and Arrowhead rows (L-whiteboard-1587).
 - Boards: the first press on the Shapes button opens the list of shapes instead of the line-style bar; later presses pick the last shape (measured: menu open, tool still select) (L-whiteboard-1586).
 - Boards: the Format panel switches sit in a label held to the target floor (switch 32x18, hit area 32x28) (L-whiteboard-1585).
