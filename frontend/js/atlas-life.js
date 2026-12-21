@@ -453,7 +453,10 @@
     box.dataset.atlTail = "live";
     atlasTailWake(box);
   }
+  //: `happy` and the `hem_kick` it spells for 2.5 s of every 12 are one gladness to the tail: it keeps its act (L-world-class-1562).
+  atlasTailPick.same = (a, b) => a === b || ((a === "happy" || a === "hem_kick") && (b === "happy" || b === "hem_kick"));
   function atlasTailPick(tail, state, now) {
+    if (state !== tail.state && now < tail.until && atlasTailPick.same(state, tail.state)) return void (tail.state = state);
     const moody = state === "idle" || state === "sit" ? atlasTailPick.byMood[tail.box.dataset.atlasMood] : null;
     const list = moody || ATLAS_TAIL_BY_STATE[state] || ATLAS_TAIL_BY_STATE.idle;
     const choices = list.length > 1 ? list.filter(([name]) => name !== tail.act) : list;
@@ -461,10 +464,9 @@
     let act = choices[0][0];
     for (const [name, w] of choices) {
       r -= w;
-      if (r <= 0) {
-        act = name;
-        break;
-      }
+      if (r > 0) continue;
+      act = name;
+      break;
     }
     //: Each time a behaviour is taken up it is its own: its swing, its speed
     //: and how far it curls vary a little about the table's (INBOX 601, the
@@ -473,8 +475,7 @@
     const base = ATLAS_TAIL_ACTS[act];
     const jit = (lo, hi) => lo + Math.random() * (hi - lo);
     tail.goal = { curl: base.curl + jit(-0.18, 0.18), amp: base.amp * jit(0.8, 1.25), period: base.period * jit(0.85, 1.2), k: base.k * jit(0.85, 1.15), tip: base.tip || 0, env: base.env || 1.5 };
-    tail.act = act;
-    tail.state = state;
+    Object.assign(tail, { act, state });
     const calm = !base.ms && atlasTailCalm(tail, tail.box);
     tail.until = now + (base.ms || (calm ? 5000 + Math.random() * 4000 : 4000 + Math.random() * 5000));
     tail.settle = now + ATLAS_TAIL_SETTLE_MS;
@@ -590,7 +591,7 @@
     //: are all this beat does.
     //: **The desk window sways the tail whole, awake too** (L744, the owner 2026-11-29): any state rests once settled and holds until the state changes; an act running out draws nothing new there.
     const desk = document.body.classList.contains("desk-page");
-    const holds = tail.resting && live && (desk || atlasTailCalm(tail, box)) && atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box) === tail.state && (desk || now < tail.until || atlasTailCalm.resting(box, tail.state));
+    const holds = tail.resting && live && (desk || atlasTailCalm(tail, box)) && atlasTailPick.same(atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box), tail.state) && (desk || now < tail.until || atlasTailCalm.resting(box, tail.state));
     if (tail.resting && !holds) atlasTailUnrest(tail);
     //: And the chest's breath (`atlasBreathFrame`), at the rate of the moment.
     atlasBreathFrame(box, live);
