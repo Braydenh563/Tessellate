@@ -706,7 +706,7 @@
               },
               {
                 label: "ph:hand-palm Leave it where it is",
-                title: `Stop filing; it stays in “${entry.category}”`,
+                title: "Stop filing; keep its category", description: `It stays in “${entry.category}”`,
                 run: stop("keep", (category) => `Left in “${category}”.`),
               },
               {

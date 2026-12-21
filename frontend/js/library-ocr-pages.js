@@ -437,8 +437,8 @@ async function ocrLoadPage(image, page = 0, opts = {}) {
     const describeBtn = $("ocr-describe");
     if (describeBtn) {
       describeBtn.title = isImage
-        ? "Describe this image with the vision model (writes its caption)"
-        : "Describe the figures, charts and diagrams on this page";
+        ? "Describe with the vision model"
+        : "Describe figures, charts and diagrams";
     }
     //: Describe is a row of the reading's ⋯ (INBOX 717): offered now it shows.
     ocrSyncMoreMenu();
