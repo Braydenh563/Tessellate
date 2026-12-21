@@ -3363,6 +3363,11 @@ mark.global-find-hit.global-find-current {
   border-radius: var(--radius);
   animation: flash-outline 2.6s var(--ease-out);
 }
+/* The note a jump opened keeps an accent edge after the flash fades (L-graph-1813): at 390 the
+   flash is gone in 2.7s and an expanded row alone did not read as "this is the note I opened". */
+.entry-list li.is-opened {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
 /* Reduced motion still gets the highlight, it just doesn't animate away. */
 :where(:root[data-motion="reduced"]) .entry-list li.flash,
 :where(:root[data-motion="reduced"]) .flash-target.flash,
