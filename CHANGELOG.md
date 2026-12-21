@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Editor: type @ before a name in a note, a document or the chat box to pick a person Atlas has found (L-general-748).
+- Notes: Paste a highlight (command palette) takes a passage with its address and title and saves it as a quote note with its source (L-general-704).
+- Quick access: Record a thought (palette row and a tile you can add) records, transcribes on this computer and files the words as a note; run it again to stop (L-general-708).
 - Notes: a task line on the note page draws its box at the text size, 44px to 18px at 360 (L-general-1771).
 - Backup: restoring a plain file that is not a database now says the backup is damaged and leaves the notebook alone, as a gzip already did (L-general-1891); rolling backups are gzipped (L-general-1562, tests/test_backup_gzip.py).
 - Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).

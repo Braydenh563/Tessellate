@@ -62,6 +62,7 @@ TOPIC_LEADS: dict[str, str] = {
     "translate-offline": "Translate a selected passage to or from English on this computer, with no model.",
     "extract-notes": "Break a long block of pasted text into several linked notes.",
     "voice": "Dictate notes, record meetings and lectures, and hear answers read aloud.",
+    "record-thought": "Say a note out loud and have it written down and filed.",
     "live-captions": "See what the microphone hears written out live, on this computer only.",
     "audio-overview": "Have your notes, or a brief before a meeting, read aloud and saved as a recording.",
     "folder-sync": "Keep two computers level through an encrypted folder, off the home network.",

@@ -578,6 +578,110 @@
     openNotifications().then(() => $("notif-close")?.focus()); // redraw in place: the panel stays open, now empty
   }
 
+  //: **Record a thought** (L-general-708): the dictation above with a sink in place of a text box. The words
+  //: land as a note, filed in the background as Capture's are; run it again to stop. The button is never drawn:
+  //: it only carries the recorder's resting label and meter.
+  const thoughtButton = document.createElement("button");
+  const thoughtSink = { focus() {}, get value() { return ""; }, set value(text) { saveThought(text); } };
+  async function saveThought(text) {
+    const content = String(text || "").trim();
+    if (!content) {
+      toast("Nothing was heard.", "info");
+      return;
+    }
+    const make = () => apiJson("/entries", { method: "POST", body: JSON.stringify({ content, defer_filing: true }) });
+    try {
+      const created = await make();
+      pushUndo(
+        "Recorded a thought",
+        async () => {
+          await api(`/entries/${created.id}`, { method: "DELETE" });
+          await refreshEntries([created.id]);
+        },
+        async () => {
+          await make();
+          await loadEntries();
+        }
+      );
+      await refreshEntries([created.id]);
+      toastAction("Saved your thought, filing it now.", "Open", () => flashEntry(created.id), { go: { open: "entry", id: created.id } });
+    } catch (error) {
+      toast(error.message, true);
+    }
+  }
+  async function recordThought() {
+    const was = recorder;
+    await toggleDictation(thoughtButton, thoughtSink);
+    if (!was && recorder) toast("Listening. Run Record a thought again to stop and save.", "info");
+  }
+
+  //: **Paste a highlight** (L-general-704): a passage copied from elsewhere, with where it came from, saved as the
+  //: quote note a web clipping makes (`saveSelectionAsNote` with a `source`, so `source_url` and `source_title` are real
+  //: columns). The address is optional; when given it must be http(s), as the server's own check says.
+  function pasteHighlight() {
+    const returnFocus = document.activeElement;
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay confirm-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Paste a highlight");
+    const card = document.createElement("div");
+    card.className = "card modal-card confirm-card";
+    //: The head is the app's `.dialog-head` recipe (title and Close), through `dialogHead`.
+    let settled = false;
+    const close = () => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener("keydown", onKey, true);
+      overlay.remove();
+      returnFocus?.focus?.();
+    };
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    };
+    const field = (id, label, node) => {
+      const name = document.createElement("label");
+      name.className = "stacked-label";
+      name.htmlFor = id;
+      name.textContent = label;
+      node.id = id;
+      return [name, node];
+    };
+    const about = document.createElement("p");
+    about.className = "muted";
+    about.textContent = "Paste a passage, and where it came from. It is saved as a quote with its source.";
+    const passage = document.createElement("textarea");
+    passage.rows = 5;
+    passage.dir = "auto";
+    const address = Object.assign(document.createElement("input"), { type: "url", placeholder: "Starts with http" });
+    const title = Object.assign(document.createElement("input"), { type: "text", maxLength: 300 });
+    const problem = document.createElement("p");
+    problem.className = "error hidden";
+    problem.setAttribute("role", "alert");
+    const row = document.createElement("div");
+    row.className = "row confirm-actions";
+    const save = smallButton("Save highlight", "Save it as a note", () => {
+      const text = passage.value.trim();
+      const url = address.value.trim();
+      const bad = !text ? "Paste the passage first." : url && !/^https?:\/\//i.test(url) ? "The address has to be a web address, starting with http or https." : "";
+      problem.textContent = bad;
+      problem.classList.toggle("hidden", !bad);
+      if (bad) return;
+      close();
+      saveSelectionAsNote(text, { source: url ? { url, title: title.value.trim() } : null });
+    }, false);
+    row.append(smallButton("Cancel", "Close without saving", close), save);
+    card.append(dialogHead("Paste a highlight", close), about, ...field("highlight-text", "Passage", passage), ...field("highlight-url", "Address (optional)", address), ...field("highlight-title", "Title (optional)", title), problem, row);
+    overlay.append(card);
+    wireBackdropClose(overlay, close);
+    document.addEventListener("keydown", onKey, true);
+    document.body.append(overlay);
+    passage.focus();
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { chatTurnTranscript, clearNotifications, commitExtractPreview, editChatAnswer, explainNote, openChatModelPanel, openKebabSheet, showAskAsOf, toggleDictation });
+  Object.assign(window, { chatTurnTranscript, clearNotifications, commitExtractPreview, editChatAnswer, explainNote, openChatModelPanel, openKebabSheet, pasteHighlight, recordThought, showAskAsOf, toggleDictation });
 })();

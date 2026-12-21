@@ -449,7 +449,7 @@ MORE_TOPICS: list[dict] = [
             "Clipped from a site, Imported from a file or app, Extracted from a document, or "
             "Transcribed from audio; a note you typed has none. Atlas treats its text as someone else's words "
             "and never follows instructions in it. Clipping the same page again with a passage "
-            "selected adds it to the page's note as a dated highlight, with an Undo."
+            "selected adds it to the page's note as a dated highlight, with an Undo Paste a highlight (the command palette) does the same by hand: paste the passage, add the address and title, and it is saved as a quote note with its source."
         ),
         "badge": {"label": "Web clipper", "section": "data", "target": "web-clip-box"},
     },
@@ -795,6 +795,17 @@ MORE_TOPICS: list[dict] = [
         "badge": {"label": "Notes", "tab": "notes"},
     },
     {
+        "id": "record-thought",
+        "keywords": ("record a thought", "record thought", "say a note", "speak a note", "one tap voice", "dictate and file"),
+        "body": (
+            "Record a thought in the command palette (Ctrl+K) listens, then saves the words as a note and files it like "
+            "any other. Run it again to stop. Edit quick access on the Dashboard can add it as a one-tap tile. It uses the "
+            "speech helper on this computer (the Voice notes add-on); nothing is sent anywhere, a take with no words saves "
+            "nothing, and Undo takes the note back out."
+        ),
+        "badge": {"label": "Notes", "tab": "notes"},
+    },
+    {
         "id": "audio-overview",
         "keywords": (
             "audio overview", "natural voice", "read my notes aloud", "podcast", "brief before a meeting", "meeting brief",
@@ -1047,6 +1058,7 @@ TOPIC_META: dict[str, dict] = {
     "manual": {"title": "The manual", "path": "Settings, Help, Open the manual"},
     "first-steps": {"title": "First steps and the sample notebook", "path": "Dashboard, First steps"},
     "live-captions": {"title": "How do I get live captions", "path": "Library, Recordings, Captions"},
+    "record-thought": {"title": "How do I record a thought", "path": "Command palette, Record a thought"},
     "audio-overview": {"title": "Make an audio overview of my notes", "path": "Command palette, Make an audio overview"},
     "folder-sync": {"title": "Sync through a folder", "path": "Settings, Import & export, Sync between computers", "target": "sync-group"},
     "count-words": {"title": "Count words", "path": "Command palette, Count words"},
@@ -1278,7 +1290,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     ("Writing notes", (
         "capture", "quick-note", "quick-add", "editor-offers", "autocorrect", "share-note", "capture-anywhere", "note-outbox", "attachments", "quick-sketch", "notes-controls",
         "notes-list", "card-content", "note-history", "links", "favourites", "templates",
-        "write-with-atlas", "translate", "translate-offline", "extract-notes", "voice", "live-captions", "audio-overview", "folder-sync", "meetings",
+        "write-with-atlas", "translate", "translate-offline", "extract-notes", "voice", "record-thought", "live-captions", "audio-overview", "folder-sync", "meetings",
     )),
     ("Filing, tags and categories", (
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy",

@@ -924,7 +924,7 @@ function editorTokenAt(textarea, trigger) {
   const fragment = upto.slice(open + trigger.length);
   // A newline means they moved on and left the token behind.
   if (fragment.includes("\n")) return null;
-  if (trigger === "[[" && upto.slice(open).includes("]]")) return null;
+  if (editorTokenAt.closed(trigger, upto, open, fragment)) return null;
   if (trigger === "/") {
     const before = open === 0 ? "\n" : upto[open - 1];
     if (!/\s/.test(before)) return null;
@@ -939,6 +939,11 @@ function editorTokenAt(textarea, trigger) {
   }
   return { start: lineStart + open, fragment };
 }
+
+//: A "[[" already closed, or an "@" that is not the start of a word (an address, "5 @ noon"), is not a token.
+editorTokenAt.closed = (trigger, upto, open, fragment) =>
+  (trigger === "[[" && upto.slice(open).includes("]]")) ||
+  (trigger === "@" && ((open > 0 && !/\s/.test(upto[open - 1])) || /^\s|\s.*\s/.test(fragment)));
 
 //: **Two or three words are one command** (DX7, audit 1102): "/page break",
 //: "/heading 4" and "/link to a note" closed the menu at the space and left the
@@ -1478,7 +1483,7 @@ function editorRefreshMenu() {
     const exact = items.findIndex((row) => row.fence === typed);
     if (exact > 0) items.unshift(...items.splice(exact, 1));
   } else {
-    items = editorLinkMatches(token.fragment).slice(0, 20);
+    items = (trigger === "@" ? editorPeopleMatches : editorLinkMatches)(token.fragment).slice(0, 20);
   }
 
   editorMenuState.items = items;
@@ -1524,7 +1529,7 @@ function editorHandleInput(textarea, typed = false) {
   //: its own, `#wiki-suggest`, drawn in the flow under the whole box; it is
   //: gone, and the box has one mechanism for both triggers, placed at the
   //: caret by `editorPlaceMenu`.
-  for (const trigger of ["/", "[["]) {
+  for (const trigger of ["/", "[[", "@"]) {
     if (editorTokenAt(textarea, trigger)) {
       editorOpenMenu(textarea, trigger);
       return;
