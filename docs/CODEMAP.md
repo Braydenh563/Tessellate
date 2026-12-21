@@ -398,21 +398,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `topicRepeatsTag` | frontend/js/notes-list-load.js:469 |
 | `warmNoteFilterIndex` | frontend/js/notes-list-load.js:88 |
 
-### frontend/js/capture-ask.js (11)
+### frontend/js/capture-ask.js (10)
 
 | Name | File:line |
 |---|---|
-| `announce` | frontend/js/capture-ask.js:200 |
-| `answerLead` | frontend/js/capture-ask.js:275 |
-| `captureNeedsWords` | frontend/js/capture-ask.js:140 |
-| `holdPictureTokens` | frontend/js/capture-ask.js:283 |
-| `liveMarkdownRenderer` | frontend/js/capture-ask.js:340 |
-| `loadTemplates` | frontend/js/capture-ask.js:468 |
-| `noteSurfaceIfAny` | frontend/js/capture-ask.js:101 |
-| `noteTemplateText` | frontend/js/capture-ask.js:84 |
-| `pictureItems` | frontend/js/capture-ask.js:258 |
+| `announce` | frontend/js/capture-ask.js:181 |
+| `answerLead` | frontend/js/capture-ask.js:256 |
+| `captureNeedsWords` | frontend/js/capture-ask.js:121 |
+| `holdPictureTokens` | frontend/js/capture-ask.js:264 |
+| `liveMarkdownRenderer` | frontend/js/capture-ask.js:321 |
+| `loadTemplates` | frontend/js/capture-ask.js:449 |
+| `noteSurfaceIfAny` | frontend/js/capture-ask.js:82 |
+| `pictureItems` | frontend/js/capture-ask.js:239 |
 | `stampDate` | frontend/js/capture-ask.js:77 |
-| `withTitle` | frontend/js/capture-ask.js:115 |
+| `withTitle` | frontend/js/capture-ask.js:96 |
 
 ### frontend/js/chat.js (25)
 
@@ -2790,11 +2789,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopRecorderWords` | frontend/js/captions.js:325 |
 | `toggleLiveCaptions` | frontend/js/captions.js:333 |
 
-### frontend/js/capture-ask-late.js (1)
+### frontend/js/capture-ask-late.js (2)
 
 | Name | File:line |
 |---|---|
 | `evidenceSpan` | frontend/js/capture-ask-late.js:16 |
+| `noteTemplateText` | frontend/js/capture-ask-late.js:28 |
 
 ### frontend/js/capture-ask-more.js (24)
 
