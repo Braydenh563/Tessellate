@@ -688,8 +688,7 @@ function purgeLockedContent() {
   const draftBox = $("entry-content");
   if (draftBox) {
     clearTimeout(draftBox.draftTimer);
-    draftBox.draftTimer = 0;
-    if (draftBox.value.trim()) lockedDraft = draftBox.value;
+    lockedDraft = draftBox.value.trim() && draftBox.value;
     draftBox.value = "";
   }
   prefs.remove("captureDraft");
@@ -812,7 +811,7 @@ async function initAuth() {
 function startApp() {
   //: Put the draft back from memory after an unlock (L-general-1119); `input` re-saves it.
   const draftBox = $("entry-content");
-  if (lockedDraft !== null && draftBox && !draftBox.value) {
+  if (lockedDraft && draftBox && !draftBox.value) {
     draftBox.value = lockedDraft;
     draftBox.dispatchEvent(new Event("input"));
   }
@@ -1175,7 +1174,7 @@ const LAZY_MODULES = {
   askHistory: ["/js/capture-ask-late.js", "/js/status-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-history.js", "/js/ask-chart.js"],
   //: The Ask box's Use AI switch (ask-compose.js), preloaded below.
   wikiPeek: ["/js/capture-ask-late.js", "/js/citation-peek.js", "/js/wiki-peek.js"],
-  askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/status-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
+  askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
