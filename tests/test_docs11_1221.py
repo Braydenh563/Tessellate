@@ -39,3 +39,10 @@ def test_pictures_snap_select_and_wrap_1355_1543():
     em = _t("js/documents-embeds.js")
     assert "frame.tabIndex = 0" in em and '"ArrowDown"' in em
     assert ".cm-md-image-frame:focus" in _t("css/library-lazy.css")
+
+
+def test_find_in_selection_and_format_painter_1544():
+    cm = _t("js/documents-cm-load.js")
+    assert 'name="in-selection"' in cm or '"in-selection"' in cm and "scope?.from" in cm
+    cmds = _t("js/documents-commands.js")
+    assert 'id: "format-copy"' in cmds and 'id: "format-paste"' in cmds

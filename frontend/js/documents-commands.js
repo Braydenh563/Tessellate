@@ -5,6 +5,55 @@
   //: the action has no chord: the shortcut sheet draws the rows that have one
   //: and the palette draws all of them, which is the division the plan asks for
   //: ("every editor action with its shortcut").
+  //: **Format painter** (L-documents-1544): "Copy format" reads the marks around the selection (or the word at the caret) and the line's
+  //: heading level; "Paste format" wraps the selection in the same marks and gives its line the same heading. Kept here, not on window.
+  let docPainted = null;
+  const docPainterRange = (box) => {
+    const text = String(box.value);
+    let from = box.selectionStart;
+    let to = box.selectionEnd;
+    if (from === to) {
+      while (from > 0 && /[\w'-]/.test(text[from - 1])) from -= 1;
+      while (to < text.length && /[\w'-]/.test(text[to])) to += 1;
+    }
+    return { text, from, to };
+  };
+  const docFormatCopy = () => {
+    const box = docSurface();
+    if (!box) return;
+    const { text, from, to } = docPainterRange(box);
+    const marks = [];
+    let a = from;
+    let b = to;
+    for (let again = true; again;) {
+      again = false;
+      for (const m of ["**", "~~", "==", "`", "*", "_"]) {
+        if (a >= m.length && text.slice(a - m.length, a) === m && text.slice(b, b + m.length) === m) {
+          marks.push(m);
+          a -= m.length;
+          b += m.length;
+          again = true;
+          break;
+        }
+      }
+    }
+    const lineStart = text.lastIndexOf("\n", from - 1) + 1;
+    const heading = /^(#{1,6})\s/.exec(text.slice(lineStart, lineStart + 8));
+    docPainted = { marks: marks.reverse(), heading: heading ? heading[1].length : 0 };
+    toast(docPainted.marks.length || docPainted.heading ? "Format copied. Select text and choose Paste format." : "Nothing to copy: that text is plain.", "info");
+  };
+  const docFormatPaste = () => {
+    const box = docSurface();
+    if (!box || !docPainted) return void toast("Copy a format first.", "info");
+    docUndoBreak();
+    const { text, from, to } = docPainterRange(box);
+    if (from === to) return;
+    box.setRangeText(docPainted.marks.reduce((t, m) => m + t + m, text.slice(from, to)), from, to, "select");
+    const lineStart = String(box.value).lastIndexOf("\n", from - 1) + 1;
+    const head = /^#{1,6}[ \t]*/.exec(String(box.value).slice(lineStart));
+    if (docPainted.heading) box.setRangeText(`${"#".repeat(docPainted.heading)} `, lineStart, lineStart + (head ? head[0].length : 0), "preserve");
+    box.focus?.();
+  };
   // DOC-COMMANDS-BEGIN
   const DOC_COMMANDS = [
     { id: "save", icon: "ph:floppy-disk", label: "Save this document", keys: "Ctrl+S",
@@ -69,6 +118,10 @@
     //: L-documents-254. Ctrl+Enter is a table's exit and a code file's run-cell, so the page break has no chord.
     { id: "columns", icon: "ph:columns", label: "Columns: wrap the selected lines, or change the block the caret is in", keys: "none", prose: true,
       run: () => applyMarkdown("columnsel") },
+    { id: "format-copy", icon: "ph:paint-brush", label: "Format painter: copy the format of the selection or word", keys: "none", prose: true,
+      run: () => docFormatCopy() },
+    { id: "format-paste", icon: "ph:paint-brush-broad", label: "Format painter: apply the copied format to the selection", keys: "none", prose: true,
+      run: () => docFormatPaste() },
     { id: "page-break", icon: "ph:file-dashed", label: "Page break: what follows starts a new page when printed", keys: "none", prose: true,
       run: () => applyMarkdown("pagebreak") },
     { id: "insert-footnote", icon: "ph:push-pin", label: "Insert a footnote", keys: "Ctrl+Alt+E", prose: true,

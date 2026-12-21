@@ -437,16 +437,29 @@
     const keep = docFindButton("keep-case", "Keep the case of what is replaced", [document.createTextNode("Keep case")], "cm-button cm-search-toggle cm-search-keep");
     keep.setAttribute("aria-pressed", "false");
     keep.addEventListener("click", () => keep.setAttribute("aria-pressed", String(keep.getAttribute("aria-pressed") !== "true")));
+    //: **In selection** (L-documents-1544): Replace and Replace all work inside the text that was selected when this was pressed, as Word's
+    //: "Selection" scope does. The range follows edits (`update`), so replacing does not leave it behind.
+    const within = docFindButton("in-selection", "Replace only inside the text selected now", [document.createTextNode("In selection")], "cm-button cm-search-toggle cm-search-keep");
+    within.setAttribute("aria-pressed", "false");
+    let scope = null;
+    within.addEventListener("click", () => {
+      const { from, to } = view.state.selection.main;
+      const was = scope;
+      scope = was || from === to ? null : { from, to };
+      within.setAttribute("aria-pressed", String(!!scope));
+      if (!was && !scope) count.textContent = "Select text first";
+    });
     const adapt = (found, text) => (found.length > 1 && found === found.toUpperCase() && found !== found.toLowerCase() ? text.toUpperCase()
       : /^\p{Lu}/u.test(found) && found.slice(1) === found.slice(1).toLowerCase() ? text.charAt(0).toUpperCase() + text.slice(1) : text);
     const replaceVia = (everything) => {
-      if (keep.getAttribute("aria-pressed") !== "true" || query.caseSensitive || query.regexp || !query.valid || !query.search) return (everything ? CM.search.replaceAll : CM.search.replaceNext)(view);
+      const keepCase = keep.getAttribute("aria-pressed") === "true" && !query.caseSensitive && !query.regexp;
+      if (!(keepCase || scope) || !query.valid || !query.search) return (everything ? CM.search.replaceAll : CM.search.replaceNext)(view);
       const { from, to } = view.state.selection.main;
       const changes = [];
-      for (const cursor = query.getCursor(view.state); !cursor.next().done;) {
+      for (const cursor = query.getCursor(view.state, scope?.from, scope?.to); !cursor.next().done;) {
         const hit = cursor.value;
         if (!everything && !(hit.from === from && hit.to === to)) continue;
-        changes.push({ from: hit.from, to: hit.to, insert: adapt(view.state.sliceDoc(hit.from, hit.to), query.replace) });
+        changes.push({ from: hit.from, to: hit.to, insert: keepCase ? adapt(view.state.sliceDoc(hit.from, hit.to), query.replace) : query.create().getReplacement(hit) });
         if (!everything) break;
       }
       if (changes.length) view.dispatch({ changes, userEvent: everything ? "input.replace.all" : "input.replace" });
@@ -455,7 +468,7 @@
     one.addEventListener("click", () => replaceVia(false));
     const all = docFindButton("replace-all", "Replace all", [document.createTextNode("Replace all")]);
     all.addEventListener("click", () => replaceVia(true));
-    const acts = docFindEl("span", { className: "cm-search-acts", id: "cm-search-replace-row" }, [one, all, keep]);
+    const acts = docFindEl("span", { className: "cm-search-acts", id: "cm-search-replace-row" }, [one, all, keep, within]);
     //: The Replace row is hidden, not removed, so the chevron can open it and the field keeps what was typed.
     //: The text starts below the floating panel: its height, read when it opens, when Replace opens or closes and on each update.
     const clear = () => {
@@ -498,6 +511,7 @@
       },
       destroy: () => view.dom.style.removeProperty("--doc-find-clear"),
       update(update) {
+        if (scope && update.docChanged) scope = { from: update.changes.mapPos(scope.from, -1), to: update.changes.mapPos(scope.to, 1) };
         let changed = false;
         let asked = false;
         for (const tr of update.transactions) {

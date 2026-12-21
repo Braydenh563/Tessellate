@@ -663,8 +663,8 @@ function markTabBarRecede(region) {
   else if (delta < -PHONE_BAR_RECEDE_PX) dock.removeAttribute("data-receded");
 }
 
-let scrollEdgeFrame = 0;
-const scrollEdgePending = new Set();
+//: One const (the frame and the regions that scrolled in it) keeps the shared scope's name count down.
+const scrollEdgeQueue = { frame: 0, pending: new Set() };
 function onScrollEdge(event) {
   const region = event.target === document ? document.scrollingElement : event.target;
   if (!region || region.nodeType !== 1 || (scrollEdgeLastState.get(region) === true && performance.now() - (Number(region.dataset?.appScrollAt) || -1e9) < 250)) return;
@@ -675,16 +675,16 @@ function onScrollEdge(event) {
   //: Every region that scrolled in the frame, not the first: a note editor
   //: typing past its cap scrolls itself and the page together, and the page's
   //: turn was dropped, so the sub-tab strip stayed see-through over the card.
-  scrollEdgePending.add(region);
-  if (scrollEdgeFrame) return;
+  scrollEdgeQueue.pending.add(region);
+  if (scrollEdgeQueue.frame) return;
   // Coalesced to one measurement per frame: a scroll event fires far more
   // often than the screen repaints, and this one reads layout.
   //: After the frame's layout, a timer past it (see `scheduleUpdate`,
   //: navigation.js): in the frame, its scrollTop read was the forced layout.
-  scrollEdgeFrame = requestAnimationFrame(() => setTimeout(() => {
-    scrollEdgeFrame = 0;
-    const regions = [...scrollEdgePending];
-    scrollEdgePending.clear();
+  scrollEdgeQueue.frame = requestAnimationFrame(() => setTimeout(() => {
+    scrollEdgeQueue.frame = 0;
+    const regions = [...scrollEdgeQueue.pending];
+    scrollEdgeQueue.pending.clear();
     for (const r of regions) {
       markScrollEdge(r);
       markTabBarRecede(r);

@@ -21,7 +21,9 @@ TAIL_LATE_TOPICS.extend(
                 "corner; a picture set in one place looks the same in all, and the size is kept in the Markdown. Dragging "
                 "snaps to a quarter, half, three quarters or the whole column (hold Alt for any size). Click a picture to "
                 "select it: Enter or Down opens a line below it, Up a line above, Delete removes it. Wrap, picture left "
-                "or right lets the text flow beside it."
+                "or right lets the text flow beside it. The command palette has Format painter: Copy format reads the bold, "
+                "italic, strike, highlight, code marks and heading level of the selected text or word, and Paste format "
+                "gives them to the text you select next."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
