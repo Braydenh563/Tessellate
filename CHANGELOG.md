@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Style cost is not in the :has rules: deleting all 502 loaded :has rules left a tab switch at 119ms median style at 4x (103 with them, sum 1757 to 1916ms), so the per-selector profile is not needed; the picture re-read after a restart is its own row (L-general-1009, L-general-1900).
 - First Library open at 4x measured: 600ms script, 418ms style, 10 long tasks of 56 to 186ms over 22 list-bundle files; the cost is the bundle's size, split to deferring the 240 KB of library-ocr files (L-ui-modernisation-1421, L-ui-modernisation-2046).
 - Loading holds: connections, the boards gallery and the update releases line show their placeholder at 60, 600 and 1200ms of a 1.5s hold (Loading connections, 4 skeletons, Loading releases) (L-ui-modernisation-1904).
 - Settings close: the panel-movable observer's forced restyle is a relocation, not a cost: close styleMs 61 to 101 at 4x with it, 72 to 75 with all 18 loaded :has rules removed, so neither the reader nor :has is the cause (L-general-1898).
