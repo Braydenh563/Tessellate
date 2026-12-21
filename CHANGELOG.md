@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: the image-bundle export is offered for markdown only and the slide deck is not offered for plain text or CSV, instead of a row that always failed (L-documents-2128).
 - Mermaid: a diagram label holding markup (`<img onerror>`, a script, a `javascript:` link) is stripped before the picture is kept, so a saved or exported .svg is clean (L-documents-2123).
 - Documents: opening a document waits for a save of it that is under way, so the old text no longer shows and the next save no longer meets a false conflict (L-documents-2121).
 - Frontend: a pytest gate (acorn in node, no npm package) fails on a call to a function the calling script cannot see; the entry-edit selection now names its note, as its guard on the removed `editingId` global was always false (L-documents-2120).

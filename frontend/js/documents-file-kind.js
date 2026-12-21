@@ -224,7 +224,10 @@
     //: (`docCodeExportRefused`) and the heading map, which reads `#` lines. Print
     //: stays: a code file prints its own listing (`docCodePrintFill`).
     for (const id of ["doc-export-zip", "doc-export-docx", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
-    $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile());
+    //: A slide deck is made from headings, so plain text and CSV have none; the image bundle is markdown's alone (the server
+    //: answers 400 to any other type, and the sentence only reached the status line; L-documents-2128).
+    $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
+    $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
     //: Grid is the csv and tsv document's (documents-csvgrid.js); a grid still showing another file closes.
     for (const grid of document.querySelectorAll("#doc-csv-grid, [data-click-proxy=doc-csv-grid]")) grid.classList.toggle("hidden", type.ext !== "csv");
     if (docViewState.csvGrid?.isOpen() && (type.ext !== "csv" || docViewState.csvGrid.forDoc() !== (currentDoc?.id ?? null))) docViewState.csvGrid.close();

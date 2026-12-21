@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 0 | 0 | 9 | 5 |
 | chat | 0 | 14 | 0 | 0 | 51 | 14 |
 | whiteboard | 0 | 3 | 0 | 1 | 6 | 3 |
-| documents | 0 | 8 | 0 | 1 | 2 | 8 |
+| documents | 0 | 7 | 0 | 1 | 2 | 7 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
 | ui-modernisation | 0 | 2 | 1 | 0 | 26 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 6 | 2 | 5 | 56 | 8 |
-| all | 0 | 40 | 3 | 7 | 228 | 43 |
+| all | 0 | 39 | 3 | 7 | 228 | 42 |
 
 ## Dispatch
 
@@ -94,7 +94,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-2125** `documents` open, M: A CRLF or CR code file is rewritten to LF on first edit with no line-ending indicator; keep the detected EOL (EditorState.lineSeparator) and show it in the status bar. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F4; repro POST a py with \r\n, type, GET: LF
 - [ ] **L-documents-2126** `documents` open, M: A code-file search hit has no line: opens at Ln 1 (match at line 6,001 landed at 1) and the snippet is flattened. Add line to code_literal hits and open at it. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F6, search/code_literal.py:52, search.js:54
 - [ ] **L-documents-2127** `documents` open, M: Format does nothing for Python, SQL, YAML, Bash, Go, Rust, C family and says tidy; ten offered types (lua, makefile, perl, powershell, proto, scala, graphql, vue, env, sass, styl) have no highlighting (legacy-modes has most). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F7, F8, documents-code-format.js:595, documents-cm-load.js:176-228
-- [ ] **L-documents-2128** `documents` open, S: CSV and txt documents offer zip, docx and slides rows; the zip row always 400s with the message only in #doc-status; hide or explain per file type. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F5, documents-export-ops.js:42, documents-file-kind.js:224
 - [ ] **L-documents-2129** `documents` open, M: Code editor lows: Run ignores breakpoints silently, no notice that checking is off above 200,000 chars, 2,000,000-char refusal offers a Try again that cannot succeed, Python shows only the innermost traceback line, References menu duplicate rows, Python-runner banner shifts layout 61 px, 10,000-line file keystroke 58 ms at 4x. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F9-F12, F14-F16
 
 ## mindmap

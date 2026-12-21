@@ -144,3 +144,11 @@ def test_the_recording_waveform_is_taller_than_a_touch_target_and_stays_on_token
     assert not re.search(r"height:\s*\d+px", rule)
     phone = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.recording-wave \{[^}]*\}", css)
     assert phone and "calc(var(--control-h-touch) * 1.2)" in phone.group(0)
+
+
+def test_zip_and_slides_rows_follow_the_file_type_l_documents_2128():
+    kind = (FRONTEND / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
+    assert '$("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");' in kind
+    assert '$("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));' in kind
+    ops = (FRONTEND / "js" / "documents-export-ops.js").read_text(encoding="utf-8")
+    assert 'docFileType().ext !== "md") return toast(' in ops
