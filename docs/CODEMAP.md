@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10249, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15830, test files 4892, tests 32266, plan headings 682, app scripts 44, boot scripts 59, script files 663.
+Counts: frontend functions 10250, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15830, test files 4893, tests 32269, plan headings 682, app scripts 44, boot scripts 59, script files 663.
 
-## Frontend functions (10249)
+## Frontend functions (10250)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1044,45 +1044,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeNotePageIfGone` | frontend/js/phone-shell.js:971 |
-| `dockChatAttachments` | frontend/js/phone-shell.js:1082 |
-| `dockChatTools` | frontend/js/phone-shell.js:1140 |
-| `dockPhoneStatus` | frontend/js/phone-shell.js:827 |
-| `dockTabBar` | frontend/js/phone-shell.js:665 |
+| `closeNotePageIfGone` | frontend/js/phone-shell.js:972 |
+| `dockChatAttachments` | frontend/js/phone-shell.js:1083 |
+| `dockChatTools` | frontend/js/phone-shell.js:1141 |
+| `dockPhoneStatus` | frontend/js/phone-shell.js:828 |
+| `dockTabBar` | frontend/js/phone-shell.js:666 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1684 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1685 |
 | `focusTabPage` | frontend/js/phone-shell.js:384 |
-| `initBottomTabBar` | frontend/js/phone-shell.js:696 |
-| `initHeaderHeightToken` | frontend/js/phone-shell.js:554 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1599 |
-| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:589 |
-| `initOcrPhonePage` | frontend/js/phone-shell.js:1040 |
-| `initPhoneChatRow` | frontend/js/phone-shell.js:1204 |
-| `initPhoneHeaderMore` | frontend/js/phone-shell.js:740 |
-| `initPhoneStatus` | frontend/js/phone-shell.js:863 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1710 |
-| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:897 |
-| `ocrPhonePage` | frontend/js/phone-shell.js:1004 |
-| `openSheet` | frontend/js/phone-shell.js:1264 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1552 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1517 |
-| `phoneSheetDialogs` | frontend/js/phone-shell.js:1061 |
+| `initBottomTabBar` | frontend/js/phone-shell.js:697 |
+| `initHeaderHeightToken` | frontend/js/phone-shell.js:555 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1600 |
+| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:590 |
+| `initOcrPhonePage` | frontend/js/phone-shell.js:1041 |
+| `initPhoneChatRow` | frontend/js/phone-shell.js:1205 |
+| `initPhoneHeaderMore` | frontend/js/phone-shell.js:741 |
+| `initPhoneStatus` | frontend/js/phone-shell.js:864 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1711 |
+| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:898 |
+| `ocrPhonePage` | frontend/js/phone-shell.js:1005 |
+| `openSheet` | frontend/js/phone-shell.js:1265 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1553 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1518 |
+| `phoneSheetDialogs` | frontend/js/phone-shell.js:1062 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
 | `renderBrandLogo` | frontend/js/phone-shell.js:212 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:249 |
-| `sheetOverOpener` | frontend/js/phone-shell.js:1216 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1217 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1561 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1526 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1562 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1527 |
 | `tabFromTop` | frontend/js/phone-shell.js:485 |
 | `tabPageScroller` | frontend/js/phone-shell.js:400 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
-| `watchStatusBarIdle` | frontend/js/phone-shell.js:809 |
+| `watchStatusBarIdle` | frontend/js/phone-shell.js:810 |
 
 ### frontend/js/wiring.js (33)
 
@@ -4782,20 +4782,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDocComplete` | frontend/js/documents-complete.js:313 |
+| `applyDocComplete` | frontend/js/documents-complete.js:310 |
 | `docBuildVocabulary` | frontend/js/documents-complete.js:15 |
-| `docCompleteAria` | frontend/js/documents-complete.js:69 |
+| `docCompleteAria` | frontend/js/documents-complete.js:66 |
 | `docCompleteEnabled` | frontend/js/documents-complete.js:9 |
-| `docCompleteGhostAt` | frontend/js/documents-complete.js:179 |
-| `docCompleteIndexOf` | frontend/js/documents-complete.js:140 |
-| `docCompleteKeydown` | frontend/js/documents-complete.js:344 |
-| `docCompleteMatchWords` | frontend/js/documents-complete.js:150 |
-| `docCompletePlace` | frontend/js/documents-complete.js:295 |
-| `docCompleteRowsAt` | frontend/js/documents-complete.js:165 |
-| `docFillAt` | frontend/js/documents-complete.js:115 |
-| `docWordFragment` | frontend/js/documents-complete.js:48 |
-| `hideDocComplete` | frontend/js/documents-complete.js:94 |
-| `renderDocComplete` | frontend/js/documents-complete.js:188 |
+| `docCompleteGhostAt` | frontend/js/documents-complete.js:176 |
+| `docCompleteIndexOf` | frontend/js/documents-complete.js:137 |
+| `docCompleteKeydown` | frontend/js/documents-complete.js:341 |
+| `docCompleteMatchWords` | frontend/js/documents-complete.js:147 |
+| `docCompletePlace` | frontend/js/documents-complete.js:292 |
+| `docCompleteRowsAt` | frontend/js/documents-complete.js:162 |
+| `docFillAt` | frontend/js/documents-complete.js:112 |
+| `docWordFragment` | frontend/js/documents-complete.js:45 |
+| `hideDocComplete` | frontend/js/documents-complete.js:91 |
+| `renderDocComplete` | frontend/js/documents-complete.js:185 |
 
 ### frontend/js/documents-csvgrid.js (44)
 
@@ -11071,20 +11071,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbUpdateSelectionBar` | frontend/js/whiteboard-bar.js:642 |
 | `wbWalkItems` | frontend/js/whiteboard-bar.js:223 |
 
-### frontend/js/whiteboard-boards.js (11)
+### frontend/js/whiteboard-boards.js (12)
 
 | Name | File:line |
 |---|---|
-| `createNewBoard` | frontend/js/whiteboard-boards.js:453 |
+| `createNewBoard` | frontend/js/whiteboard-boards.js:459 |
 | `fetchWhiteboardState` | frontend/js/whiteboard-boards.js:151 |
 | `refreshBoardList` | frontend/js/whiteboard-boards.js:213 |
 | `renameCurrentBoard` | frontend/js/whiteboard-boards.js:332 |
 | `renderWbLibrary` | frontend/js/whiteboard-boards.js:56 |
 | `wbBoardCountWords` | frontend/js/whiteboard-boards.js:302 |
-| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:526 |
+| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:532 |
+| `wbMakeBoard` | frontend/js/whiteboard-boards.js:407 |
 | `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:401 |
 | `wbPlaceNote` | frontend/js/whiteboard-boards.js:8 |
-| `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:435 |
+| `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:441 |
 | `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:309 |
 
 ### frontend/js/whiteboard-caps.js (15)
@@ -16975,7 +16976,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:908 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5637 |
 | the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:696 |
-| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20285 |
+| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20293 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1647 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1351 |
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2574 |
@@ -17194,7 +17195,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 431 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 149 |
-| frontend/css/library-lazy.css | 20524 |
+| frontend/css/library-lazy.css | 20532 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/locked-picture-lazy.css | 50 |
 | frontend/css/manual-lazy.css | 178 |
@@ -39377,7 +39378,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32266)
+## Tests (32269)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39653,6 +39654,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_audit_1030_ai_routes.py | 5 |
 | tests/test_audit_1030_ai_ui.py | 12 |
 | tests/test_audit_1030_ai_web.py | 17 |
+| tests/test_audit_1221_source.py | 3 |
 | tests/test_audit_card_148.py | 1 |
 | tests/test_audit_export.py | 9 |
 | tests/test_audit_lane_h.py | 13 |
@@ -44681,12 +44683,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:203 |
+| Needs hardware | docs/roadmap/LEDGER.md:221 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:194 |
+| Owner calls | docs/roadmap/LEDGER.md:212 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -44869,7 +44871,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:422 |
+| Plan session briefs | docs/roadmap/LEDGER.md:440 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44926,28 +44928,28 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:535 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:60 |
-| chat | docs/roadmap/LEDGER.md:438 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:522 |
-| documents | docs/roadmap/LEDGER.md:102 |
-| documents | docs/roadmap/LEDGER.md:127 |
-| documents | docs/roadmap/LEDGER.md:462 |
-| general | docs/roadmap/LEDGER.md:151 |
+| chat | docs/roadmap/LEDGER.md:65 |
+| chat | docs/roadmap/LEDGER.md:456 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:540 |
+| documents | docs/roadmap/LEDGER.md:109 |
+| documents | docs/roadmap/LEDGER.md:145 |
+| documents | docs/roadmap/LEDGER.md:480 |
+| general | docs/roadmap/LEDGER.md:170 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:426 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:534 |
+| graph | docs/roadmap/LEDGER.md:444 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:552 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:120 |
-| mindmap | docs/roadmap/LEDGER.md:129 |
-| mindmap | docs/roadmap/LEDGER.md:474 |
-| timeline | docs/roadmap/LEDGER.md:144 |
-| timeline | docs/roadmap/LEDGER.md:498 |
-| ui-modernisation | docs/roadmap/LEDGER.md:133 |
-| ui-modernisation | docs/roadmap/LEDGER.md:486 |
-| whiteboard | docs/roadmap/LEDGER.md:96 |
-| whiteboard | docs/roadmap/LEDGER.md:450 |
-| world-class | docs/roadmap/LEDGER.md:146 |
-| world-class | docs/roadmap/LEDGER.md:510 |
+| mindmap | docs/roadmap/LEDGER.md:137 |
+| mindmap | docs/roadmap/LEDGER.md:147 |
+| mindmap | docs/roadmap/LEDGER.md:492 |
+| timeline | docs/roadmap/LEDGER.md:163 |
+| timeline | docs/roadmap/LEDGER.md:516 |
+| ui-modernisation | docs/roadmap/LEDGER.md:151 |
+| ui-modernisation | docs/roadmap/LEDGER.md:504 |
+| whiteboard | docs/roadmap/LEDGER.md:101 |
+| whiteboard | docs/roadmap/LEDGER.md:468 |
+| world-class | docs/roadmap/LEDGER.md:165 |
+| world-class | docs/roadmap/LEDGER.md:528 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

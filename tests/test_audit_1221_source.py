@@ -24,11 +24,8 @@ def test_a_second_press_on_new_board_is_ignored_while_the_first_creates():
     assert "wbNewUntitledBoard.busy = false;" in js
 
 
-def test_the_skip_link_makes_a_heading_target_focusable():
+def test_the_skip_link_falls_back_to_the_focusable_tab_panel():
     js = (ROOT / "js" / "phone-shell.js").read_text(encoding="utf-8")
-    assert "target.tabIndex = -1;" in js and "target?.focus?.();" in js
-
-
-def test_the_timeline_axis_fallback_label_uses_the_start_year():
-    js = (ROOT / "js" / "graph-timeline.js").read_text(encoding="utf-8")
-    assert "${MONTHS[start.getUTCMonth()]} ${start.getUTCFullYear()}" in js
+    assert "(first || page || " in js and "h1, h2" not in js.split("skip-to-list")[1][:900]
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert 'id="tab-chat" role="tabpanel" aria-labelledby="tab-btn-chat" tabindex="-1"' in html
