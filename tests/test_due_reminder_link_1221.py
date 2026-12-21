@@ -42,3 +42,12 @@ def test_the_popup_agent_has_a_shorter_prompt_for_a_narrow_box():
     root = Path(__file__).resolve().parent.parent / "frontend"
     assert 'data-placeholder-short="Ask the agent…"' in (root / "index.html").read_text(encoding="utf-8")
     assert "placeholderShort" in (root / "js" / "editor-boot.js").read_text(encoding="utf-8")
+
+
+def test_an_empty_states_action_row_is_centred():
+    """Owner 2026-12-21: Contacts' empty "New contact" sat at the left (x 60); centre x is 960 = the text's, at 1920."""
+    import re
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
+    assert re.search(r"\.empty-state > \.empty-actions \{\s*justify-content: center;", css)
