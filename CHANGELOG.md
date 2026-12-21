@@ -13,6 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings: every pane's jump row names every section on it, in order, in the section's own words (no cap of eight; the row wraps); `syncPaneTabs` adds a tab for a fold a script draws (Account's Windows Hello), the lint reads titles and targets one to one (L-general-569).
 - Menus: opening a kebab at 4x CPU with 2,000 notes takes 21 to 51 ms and closing 12 to 28 ms (was 240 to 344 ms in the click); nothing left to fix (L-general-554).
 - Tests: Hypothesis joins the test requirements; property tests for `link_strength` (bounds, monotone in confidence) and `rewrite_media_links` (idempotent, no-op without files), fixed seed (L-general-558, partly).
+- Settings, trusted networks: a row's Stop trusting and Forget sit at the right edge, name and address left, Forget in the danger ink (L-general-1774); L-general-1569 already green at head.
 - Menus: `openActionMenu` reads the opener and its scroll parent before it writes, so the open no longer restyles for them (L-general-554, partly: the focus and placement reads after the writes remain).
 - Live captions: Start answers at once while the app's own helper loads its model (it waited 4.9 s); audio chunks are kept and answered `warming` until the helper is up, and a failed start shows on the next chunk (L-general-579).
 - Dashboard constellation: p5's fetch starts within 300 ms (an idle callback with a deadline) instead of 2 to 3 s late on a busy dashboard (L-general-583).
@@ -66,6 +67,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: the Suggestions count in the status strip shows a short form (a number, None, Hidden) under 600px; at 360 it was cut to 58 of 89px, now 30 of 30.
 - Atlas: the rest's held-animation list drops loops that ended, so mood changes no longer grow it (L-world-class-1561)
 - Boards and maps: fit to screen no longer treats the short left rail as a band across the top (free top 282 to 50 at 1440x900; content fill 0.37 to 0.64 of the width, 0.73 to 0.82 of the height, centred to 0 px at 1440 and 1024), and the collapsed sidebar rail hugs its tabs (224 to 150 px) (L-whiteboard-1574, L-whiteboard-1573)
+- A calendar import reads an event's description, place and attendees into the reminder; a private note is still found by its tag while unlocked, now tested (L-general-1566, 1567).
+- The unsaved capture draft leaves localStorage when the app locks and comes back from memory after unlock; quick-add and palette reads clip text to the route's 2000-character limit instead of a silent 422 (L-general-1119, 1123).
+- A category merge with a bad target says "category to merge into" (not a tag name), and a NUL in a category name or an imported markdown file is refused (L-general-1120, 1121).
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
 - Ask, no model: a quoted note that says "on Monday" now says the day it meant ("on Monday 2 November", as the Mentions chip shows), and the next chips no longer offer a reminder or the week for a day already past (the day label "Monday 2 November" was read as the coming Monday).
 - First run: the first-steps menu offers Connect a model, and saving the name on the welcome ticks "Your name" at once (L-chat-1440; `tests/test_first_run_472.py`).
