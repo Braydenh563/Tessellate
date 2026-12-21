@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 165 | 0 | 0 | 54 | 165 |
+| chat | 0 | 165 | 0 | 0 | 53 | 165 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 72 | 5 |
 | general | 0 | 84 | 2 | 4 | 51 | 86 |
-| all | 0 | 359 | 2 | 8 | 231 | 361 |
+| all | 0 | 359 | 2 | 8 | 230 | 361 |
 
 ## Dispatch
 
@@ -566,7 +566,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-world-class-1027** `world-class` blocked-hardware, S: Subscribe a real calendar app on a second LAN device to the reminders feed and check updates. From BACKLOG audit 2026-12-19, BL-world-class-plan-71, area sync-lan, impact 2. Evidence: Needs a second device and a calendar app; L567
 - [ ] **L-world-class-1028** `world-class` blocked-hardware, M: Run the filing paths with a real chat model and add a verb-sense guard that needs a tagger. From BACKLOG audit 2026-12-19, BL-world-class-plan-72, area filing, impact 2. Evidence: Needs a real model (llama-dev.sh serve, pytest -m evals) and a part-of-speech tagger; L-world-class-23
 - [ ] **L-chat-874** `chat` blocked-hardware, S: Re-capture the composer showcase_725 retrieval with a real embedder and read the 25 answers. From BACKLOG audit 2026-12-19, BL-world-class-plan-74, area chat-ai, impact 2. Evidence: Needs a real embedding model; keyword capture already passes (CHAT_PLAN Phase 5 e)
-- [ ] **L-chat-875** `chat` blocked-hardware, S: Judge Improve writing and Generate title against a real model's output. From BACKLOG audit 2026-12-19, BL-world-class-plan-75, area chat-ai, impact 3. Evidence: tests/test_composer_ai_actions.py covers the no-model path only; needs a real model; O7, L220
 - [ ] **L-chat-876** `chat` blocked-hardware, M: Check the chat plan card, edit diff, next-question chips and touch menus with a real model and a tablet. From BACKLOG audit 2026-12-19, BL-world-class-plan-76, area chat-ai, impact 3. Evidence: Needs a model that writes tool calls and the owner's phone or tablet; L224, L76
 - [ ] **L-chat-877** `chat` blocked-hardware, M: Have a fluent reader write the professional chip and citation variants in other languages. From BACKLOG audit 2026-12-19, BL-world-class-plan-77, area chat-ai, impact 2. Evidence: tests/test_voice_variants_l97.py covers English only; L97 wording must not be guessed
 - [ ] **L-general-752** `general` blocked-hardware, S: Check that 'ai is cool' is not filed under Sketches with a real model. From BACKLOG audit 2026-12-19, BL-device-and-model-1, area filing, impact 2. Evidence: tests/test_short_note_filing_l_general_43.py pins the no-model path; needs llama-dev.sh serve; L-ui-modernisation-71 Measured 2026-12-20 (Qwen2.5-1.5B Q4_K_M, CPU; tests/test_short_note_filing_evals.py): with an AI category, 3 of 3 to AI; with none fitting, 'i like ai' went to Sketches at 84% (and the others to Travel and Work). Left: the guard in L-general-1541, then rerun.

@@ -85,6 +85,19 @@ def test_generate_title_replaces_an_existing_one(ai_client, fake_ollama):
     assert body["content"].count("#") == 1
 
 
+def test_a_generated_title_keeps_no_trailing_stop_and_starts_with_a_capital(ai_client, fake_ollama):
+    """L-chat-875, measured on a real 1.5B model: told "no trailing
+    punctuation", it answered "Plumber Sam coming on Tuesday." and another
+    title began "book snowdon walk". A title asked as a question keeps its mark."""
+    note = _save(ai_client, "The plumber Sam comes on Tuesday for the boiler.")
+    for reply, title in (("Plumber Sam coming on Tuesday.", "Plumber Sam coming on Tuesday"),
+                         ("book snowdon walk early;", "Book snowdon walk early"),
+                         ("Should we fix the boiler?", "Should we fix the boiler?")):
+        fake_ollama.librarian_reply = reply
+        body = ai_client.post(f"/entries/{note['id']}/generate-title").json()
+        assert body["title"] == title
+
+
 def test_generate_title_offline_takes_one_from_the_note(client):
     """O7: with no model the title is the note's own words; a note with no
     sentence to take one from says so."""
