@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 9 | 2 |
-| chat | 0 | 23 | 0 | 0 | 56 | 23 |
+| chat | 0 | 22 | 1 | 0 | 56 | 23 |
 | whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
 | documents | 0 | 4 | 0 | 2 | 2 | 4 |
 | mindmap | 0 | 5 | 0 | 0 | 8 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 22 | 2 | 5 | 56 | 24 |
-| all | 0 | 62 | 4 | 9 | 232 | 66 |
+| all | 0 | 61 | 5 | 9 | 232 | 66 |
 
 ## Dispatch
 
@@ -509,7 +509,7 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 7. To the owner: one short message only when something changed (a PR ready to merge, a question, a blocker, a session done), five lines at most.
 ```
 - [ ] **L-chat-1905** `chat` open, M: Working set rows carry kind, id and number columns: superlatives over a documents table, sums by column, filters by kind. From w-composer-1221. Evidence: composer_working_set.py reads the answer's text lines only; no kind/id/number columns: 'documents table then which is the longest' -> 'I do not see two numbers' (composer_chat.py:207)
-- [ ] **L-chat-1906** `chat` open, L: L-chat-936 next slices: the 21 questions the 200-question set still misses (none-answers, who and what reads, two follow-ups). From L-chat-980 rest, 2026-12-21. Evidence: 21 misses of 200 in tests/_ask_set.py (list in the L-chat-980 commit): none-answers that quote the topic (umbrella, electricity bill, receptionist, plumber, gym door code), who is milo, which airline, mid sem cover, mum's present, karen's ask, faster run, follow-ups how much will it cost and for how long
+- [ ] **L-chat-1906** `chat` partly, L: L-chat-936 next slices: the 21 questions the 200-question set still misses (none-answers, who and what reads, two follow-ups). From L-chat-980 rest, 2026-12-21. Evidence: 21 misses of 200 in tests/_ask_set.py (list in the L-chat-980 commit): none-answers that quote the topic (umbrella, electricity bill, receptionist, plumber, gym door code), who is milo, which airline, mid sem cover, mum's present, karen's ask, faster run, follow-ups how much will it cost and for how long Partly done 2026-12-21 (36983068): 179 to 185 of 200 (umbrella, electricity bill, receptionist, plumber, tom's birthday, priya live). Left, 15: karen earn and stat1070 final (digest answers first, and a verb the note words differently, "when does uni start", cannot yet be told from a missing subject; needs a gate on the digest with the subject named), gym door code ("what" asks regress "what should I bring"), group meet (B12), who is milo, which airline, mid sem cover, mum's present, karen's ask, inspection (what/who reads wanting another sentence of the lead note). Not mine, owned elsewhere: faster run (L-chat-2230/2232), exam in june (2230), internship (tool-name hijack, 2233), how much will it cost and for how long (follow-ons, 2234).
 - [ ] **L-chat-1907** `chat` open, L: L-chat-1107 next slices: scripted multi-turn conversations for each act and in-app feature, vague asks, and the same scripts with the model on. From L-chat-1107 rest, 2026-12-21. Evidence: slice 1 covers 5 scripts, model off only; no model-on run, no vague asks beyond 'and the X', no per-act or in-app-feature scripts
 - [ ] **L-chat-1908** `chat` open, M: L-chat-869 next slice: composer and AI add and log contacts with consent, model on and off. From L-chat-869 rest, 2026-12-21. Evidence: no contacts store: add, log and edit with consent (decision 75) are not built
 - [ ] **L-chat-2054** `chat` open, S: Review queue leftovers: an Add to review item in a note's menu and a due-count card on the dashboard. From L-chat-828 slice. Evidence: queue, grade, undo built; no per-note Add to review menu item, no dashboard due count
