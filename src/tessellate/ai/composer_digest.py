@@ -68,7 +68,7 @@ from tessellate.ai.composer_digest_members import (
     _subject,
     only_one_line,
 )
-from tessellate.ai.composer_digest_cues import WhenCue as _WhenCue, _week_written
+from tessellate.ai.composer_digest_cues import IMPERATIVE_LEAD as _IMPERATIVE_LEAD, WhenCue as _WhenCue, _week_written
 from tessellate.ai.composer_digest_gist import a_list, asks_its_items
 from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
 from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views, then_said
@@ -729,10 +729,6 @@ def _who_found(name: str, views) -> list:  # noqa: ANN001
 
 
 _PRONOUN_LEAD = lazy_compile(r"(?:mine|yours|it|he|she|they|his|hers|its|this|that)\b", re.I)
-
-
-#: A to-do worded as a bare command ("Call her on Sundays."): said alone it has no subject or verb of its own (audit 1221 C-10), so it is quoted under its note.
-_IMPERATIVE_LEAD = lazy_compile(r"^(?:call|ring|text|email|ask|tell|buy|book|pay|send|bring|pick|get|take|check|remind|remember|finish|write|read|visit|meet|collect|cancel|order|renew|return|water|clean|fix)\s+\w+", re.I)
 
 
 def _who_fact(view, s) -> str:  # noqa: ANN001

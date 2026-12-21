@@ -165,20 +165,14 @@ def _read(text: str, dimension: str = "money") -> list:
     return found or (_bare_amounts(text) if dimension == "money" else [])
 
 
-#: A figure written without a currency sign: "Paid electricity 84.20", "Netflix 10.99", "Rent 950 due".
+#: A figure written without a currency sign: "Paid electricity 84.20", "Netflix 10.99". A whole number with no sign is left alone.
 _BARE = lazy_compile(r"(?<![\w$£€¥.,:/-])(\d{1,3}(?:,\d{3})*|\d+)(\.\d{2})?(?![\w.,:/%-]*\d)(?!\s?(?:st|nd|rd|th|am|pm|%|km|kg|mins?|hours?|days?|weeks?|months?|years?)\b)", re.I)
-#: What makes a bare whole number money: the clause is about paying or a price.
-_PRICE_WORD = lazy_compile(r"\b(?:rent|paid|pay|cost|costs|bill|price|fee|fees|subscription|premium|insurance|mortgage|spent|bought)\b", re.I)
 
 
 def _bare_amounts(text: str) -> list:
-    """Money written with no sign (audit 1221 C-07): two decimals ("84.20") is a price anywhere; a whole
-    number only in a clause that says paying or price. Read only when the clause holds no signed amount."""
-    out = []
-    for m in _BARE.finditer(text):
-        if m.group(2):
-            out.append(recognise.Measure("money", float(m.group(1).replace(",", "") + (m.group(2) or "")), "", m.start(), m.end()))
-    return out
+    """Money written with no sign (audit 1221 C-07): a figure with two decimals ("84.20") is a price.
+    Read only when the clause holds no signed amount; a bare whole number is left alone (it may be a count)."""
+    return [recognise.Measure("money", float(m.group(1).replace(",", "") + m.group(2)), "", m.start(), m.end()) for m in _BARE.finditer(text) if m.group(2)]
 
 
 def _clause_items(view, sentence, refunds: bool, dimension: str = "money") -> list[Item]:  # noqa: ANN001

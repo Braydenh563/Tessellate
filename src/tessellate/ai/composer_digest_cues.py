@@ -51,6 +51,10 @@ def names(question: str, inside: set[str], written: set[str]) -> set[str]:
 HABIT_WHEN = lazy_compile(r"\s*(?:when|what time|what days?|which days?)\s+(?:do|does)\s(?!.*\b(?:end|ends|expire|expires|finish|finishes|renew|renews|run out|runs out|lapse|lapses|start|starts|begin|begins|arrive|arrives|depart|departs|launch|launches)\W*$)", re.I)
 
 
+#: A to-do worded as a bare command ("Call her on Sundays."): said alone it has no subject or verb of its own (audit 1221 C-10), so it is quoted under its note.
+IMPERATIVE_LEAD = lazy_compile(r"^(?:call|ring|text|email|ask|tell|buy|book|pay|send|bring|pick|get|take|check|remind|remember|finish|write|read|visit|meet|collect|cancel|order|renew|return|water|clean|fix)\s+\w+", re.I)
+
+
 class WhenCue:
     """What a "when" answer leads with: a habit's weekdays, or a sentence that
     holds a day as the recogniser reads one ("Exam on 12 November", where the
