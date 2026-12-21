@@ -12,6 +12,11 @@
 // companion settle after each scroll and measures its drawn box the same
 // way, and whether it overlaps the status bar.
 // Env: VW, VH (1093 x 614), TABS, STEPS (6), KIND (atlas).
+// A perch over words counts bad only when a cleaner one existed (L-ui-modernisation-1360,
+// the owner's rule: with no clean perch it takes the one over the fewest words, it does not
+// hide): every candidate the chooser sees (all perches, hit-free, at the full size and at the
+// small one) is measured the same way, and a row whose area is within 25% + 20 square px of
+// the least is `forced`, printed but not counted.
 // Exits 1 on any chosen or settled perch over more than 20 square px of
 // words, inside a card, hanging from a panel, or over the status bar.
 const { boot } = require('./lib.js');
@@ -59,8 +64,8 @@ const STEPS = Number(process.env.STEPS || 6);
         const tabEl = document.getElementById(`tab-${t}`);
         const walker = document.createTreeWalker(tabEl, NodeFilter.SHOW_TEXT);
         const range = document.createRange();
-        let area = 0;
-        const words = [];
+        const lines = [];
+        const names = [];
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           if (!n.textContent.trim() || n.parentElement.closest('#nm-buddy')) continue;
           if (typeof n.parentElement.checkVisibility === 'function' && !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
@@ -75,13 +80,41 @@ const STEPS = Number(process.env.STEPS || 6);
           for (const raw of range.getClientRects()) {
             const r = { left: Math.max(raw.left, clip.left, 0), right: Math.min(raw.right, clip.right, innerWidth), top: Math.max(raw.top, clip.top, 0), bottom: Math.min(raw.bottom, clip.bottom, innerHeight) };
             if (r.right <= r.left || r.bottom <= r.top) continue;
-            for (const p of shape) {
-              const w = Math.min(r.right, p.right) - Math.max(r.left, p.left);
-              const h = Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top);
-              if (w > 0 && h > 0) { area += w * h; if (words.length < 2) words.push(n.textContent.trim().slice(0, 30)); }
-            }
+            lines.push(r);
+            names.push(n.textContent.trim().slice(0, 30));
           }
         }
+        const areaOf = (sh, collect) => {
+          let a = 0;
+          lines.forEach((r, i) => {
+            for (const p of sh) {
+              const w = Math.min(r.right, p.right) - Math.max(r.left, p.left);
+              const h = Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top);
+              if (w > 0 && h > 0) { a += w * h; if (collect && words.length < 2) words.push(names[i]); }
+            }
+          });
+          return a;
+        };
+        const words = [];
+        let area = areaOf(shape, true);
+        //: The least over words any candidate perch had (full size and the small one).
+        let least = area;
+        if (area > 20) {
+          const obs = nmb.sweep.nameMarkBuddyObstacles(t);
+          for (const sc of [own, 0.75]) {
+            nmb.scale = sc;
+            let k = 0;
+            for (const c of nmb.sweep.nameMarkBuddyPerches(t, null, true)) {
+              if (k > 400) break;
+              if (c.x < 0 || c.y < 0 || c.y + 80 > innerHeight + 2) continue;
+              if (nmb.sweep.nameMarkBuddyHits(c.x, c.y, c.pose, obs, c.legs)) continue;
+              k += 1;
+              least = Math.min(least, areaOf(nmb.sweep.nameMarkBuddyShape(c.x, c.y, c.pose, c.legs)));
+            }
+          }
+          nmb.scale = own;
+        }
+        const forced = area > 20 && area <= least * 1.25 + 20;
         const el = spot.anchor || spot.edge?.el || null;
         //: A content card: one no taller than 60% of the window (a whole
         //: tab's panel is a page, not a card).
@@ -95,7 +128,7 @@ const STEPS = Number(process.env.STEPS || 6);
         //: Out of sight with its panel (clipped away, waiting to move) is
         //: not over anything.
         if (live && (nmb.outOfSight || nmb.away)) area = 0;
-        return { fit: spot.fit || 0, kind: spot.kind, pose: spot.pose, legs: spot.legs, x: Math.round(spot.x), y: Math.round(spot.y), area: Math.round(area), words, inside, hangsPanel, overStatus, el: el ? `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join('.')}` : '' };
+        return { forced, least: Math.round(least), fit: spot.fit || 0, kind: spot.kind, pose: spot.pose, legs: spot.legs, x: Math.round(spot.x), y: Math.round(spot.y), area: Math.round(area), words, inside, hangsPanel, overStatus, el: el ? `${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join('.')}` : '' };
       }, [tab, live]);
       const chosen = await measure(false);
       //: Settled: out of sight it waits for the scroll to be still 1.5s
@@ -104,9 +137,9 @@ const STEPS = Number(process.env.STEPS || 6);
       for (let i = 0; i < 6 && (await page.evaluate(() => nmb.outOfSight || (nmb.anim && nmb.anim.playState === 'running'))); i += 1) await page.waitForTimeout(500);
       const settled = await measure(true);
       for (const [what, m] of [['chosen', chosen], ['settled', settled]]) {
-        const fail = m.area > 20 || m.inside || m.hangsPanel || m.overStatus;
+        const fail = (m.area > 20 && !m.forced) || m.inside || m.hangsPanel || m.overStatus;
         if (fail) bad += 1;
-        rows.push(`${fail ? 'BAD ' : 'ok  '}${tab} scroll ${r.top}/${r.max} ${what}: ${m.fit ? 'x' + m.fit + ' ' : ''}${m.kind} ${m.pose}${m.legs ? '/' + m.legs : ''} @${m.x},${m.y} on ${m.el} words ${m.area}px${m.words.length ? ' "' + m.words.join('", "') + '"' : ''}${m.inside ? ' INSIDE A CARD' : ''}${m.hangsPanel ? ' HANGS FROM A PANEL' : ''}${m.overStatus ? ' OVER THE STATUS BAR' : ''}`);
+        rows.push(`${fail ? 'BAD ' : 'ok  '}${tab} scroll ${r.top}/${r.max} ${what}: ${m.fit ? 'x' + m.fit + ' ' : ''}${m.kind} ${m.pose}${m.legs ? '/' + m.legs : ''} @${m.x},${m.y} on ${m.el} words ${m.area}px${m.area > 20 ? (m.forced ? ' (forced, least ' : ' (least ') + m.least + ')' : ''}${m.words.length ? ' "' + m.words.join('", "') + '"' : ''}${m.inside ? ' INSIDE A CARD' : ''}${m.hangsPanel ? ' HANGS FROM A PANEL' : ''}${m.overStatus ? ' OVER THE STATUS BAR' : ''}`);
       }
       if (r.max <= 0) break;
     }

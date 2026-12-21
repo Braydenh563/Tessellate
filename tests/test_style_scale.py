@@ -1380,3 +1380,41 @@ def test_a_shell_paragraph_takes_a_scale_step_not_the_browsers_em():
     assert rule, "the shell paragraph rule is gone"
     for pane in ("#settings-modal", "#tab-library", "#tab-dashboard", "#lock-overlay", "#onboarding-overlay"):
         assert pane in rule.group(1), pane
+
+
+#: The rem values under the first --space-* step (0.25rem): sub-step nudges
+#: (a chip's 0.1rem lift, a 0.15rem inner pad) that are drawing geometry, so
+#: the density setting does not move them.
+SUB_STEP = {0.05, 0.1, 0.15}
+
+
+def test_an_on_scale_gap_is_a_token_not_a_literal():
+    """L-ui-modernisation-484: 458 on-scale rem literals (0.4rem x105, 0.25rem
+    x103, ...) sat in margin, padding and gap, so the density setting never
+    moved them; the scale test above accepted them because they were on the
+    scale. A gap on the scale is `var(--space-N)`; calc/min/max/clamp mix a
+    length with a measurement and are read by the scale test only."""
+    found: Counter = Counter()
+    for declaration in SPACING.findall(_stylesheet()):
+        if re.search(r"\b(?:calc|min|max|clamp)\(", declaration):
+            continue
+        for raw in VALUE.findall(declaration):
+            size = abs(float(raw))
+            if size and size not in SUB_STEP and size not in ALLOWED:
+                found[size] += 1
+    assert not found, (
+        "These margin/padding/gap values are rem literals, not --space-* steps:\n  "
+        + "\n  ".join(f"{size}rem: used {n}x" for size, n in sorted(found.items()))
+    )
+
+
+def test_every_tab_column_takes_the_one_page_width():
+    """L-ui-modernisation-479: at 2560 the dashboard's hero ran 8 to 2552 (its
+    `.dash-head` is `display: contents`, so `.tab-page > *` missed it) and the
+    Timeline's table gave Title about 2,000px. The page's one cap holds
+    both; the Graph and the Timeline's feed stay canvases."""
+    text = _stylesheet()
+    assert re.search(r"\.tab-page > \*,\s*\.tab-page > \.dash-head > \* \{\s*max-width: var\(--content-max\);", text)
+    assert re.search(r"#tab-graph,\s*#tab-timeline:not\(\.is-table\) \{\s*--content-max: none;", text)
+    timeline = (FRONTEND_DIR / "js" / "timeline.js").read_text(encoding="utf-8")
+    assert '$("tab-timeline").classList.toggle("is-table", table);' in timeline

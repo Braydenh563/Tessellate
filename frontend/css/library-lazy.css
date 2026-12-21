@@ -15496,7 +15496,7 @@ sheet-host.doc-history-dialog {
     flex-wrap: wrap;
     width: max-content;
   }
-  .wb-search-bar input[type="search"] {
+  .wb-search-field {
     flex: 1 1 10rem;
   }
 }
@@ -16491,10 +16491,6 @@ input[type="color"].wb-mixed {
   gap: var(--space-4);
   width: 100%;
   min-width: 0;
-}
-.ocr-find-icon {
-  flex: none;
-  color: var(--muted);
 }
 .ocr-find-count {
   flex: none;

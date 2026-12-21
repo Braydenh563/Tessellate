@@ -934,8 +934,9 @@
   //: Every waker, now: input, or the desk window leaving its rest (desk-companion.js `show`).
   atlasTailCalm.rest.stir = () => [...atlasTailCalm.rest.wake].forEach((fn) => fn());
   //: On the function, not the shared scope (test_global_scope_ratchet): only it reads them.
-  //: A float is the idle of a figure in open air (L-general-1778: out of this set it drew every frame at rest, 59 calls a second at 4x).
-  atlasTailCalm.states = new Set(["idle", "float", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy"]);
+  //: A float is the idle of a figure in open air (L-general-1778: out of this set it drew every frame at rest, 59 calls a second at 4x);
+  //: the glad states' wag sways on the compositor too (L-world-class-1560: drawn at 30 Hz, 60 paints a second).
+  atlasTailCalm.states = new Set(["idle", "float", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy", "flutter", "happy", "hem_kick"]);
   //: **A wake waits `wakeMs`, and none plays what a board gesture holds.** The pointer arriving on a board just before
   //: its wheel woke the rest: about 103 loops played, then the zoom's start paused them, each a restyle of the figure
   //: in the zoom's first step (mapperf, 500 topics: 41 to 60ms with Atlas, 22 to 25 without). The gesture's start
@@ -947,17 +948,13 @@
       if (!globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) atlasTailCalm.rest.stir();
     }, atlasTailCalm.rest.wakeMs);
   };
-  //: **At rest the tail goes to the compositor** (Brief 34 continues, step 2;
-  //: decision 7, under 1ms a minute beyond the face): fifteen path draws a
-  //: second were about 770 layouts and 2s of script a minute at rest in the
-  //: corner. A calm act now draws for `ATLAS_TAIL_SETTLE_MS` while its springs
-  //: ease into it (no snap), then holds that drawn shape and sways the tail's
-  //: own layer root about its root, a Web Animation of `transform` only (the
-  //: companion's pacer leaves layer roots alone), the act's swing and period
-  //: from its table, so a curl sways slow and small and a sway wide. Calm acts
-  //: hold 5 to 9s (9 to 18 read as never changing, INBOX 1659), the sway 4 to 10 degrees; a new act, a new
-  //: state, the large view or a walk takes the live loop back, the layer
-  //: easing home from wherever its sway was. `data-atl-tail` says which.
+  //: **At rest the tail goes to the compositor** (Brief 34 continues, step 2; decision 7, under 1ms a minute beyond the face): fifteen path
+  //: draws a second were about 770 layouts and 2s of script a minute at rest in the corner. A calm act now draws for `ATLAS_TAIL_SETTLE_MS`
+  //: while its springs ease into it (no snap), then holds that drawn shape and sways the tail's own layer root about its root, a Web
+  //: Animation of `transform` only (the companion's pacer leaves layer roots alone), the act's swing and period from its table, so a curl
+  //: sways slow and small and a sway wide. Calm acts hold 5 to 9s (9 to 18 read as never changing, INBOX 1659), the sway 4 to 10 degrees; a
+  //: new act, a new state, the large view or a walk takes the live loop back, the layer easing home from wherever its sway was.
+  //: `data-atl-tail` says which.
   const ATLAS_TAIL_SETTLE_MS = 1600;
   //: The resting beat still carries the motion gates for the chest (`atlasBreathFrame`),
   //: which is a compositor animation now and writes nothing per beat.
@@ -970,11 +967,13 @@
     const vb = svg.viewBox?.baseVal;
     const [rx, ry] = tail.rest[0];
     if (vb?.width) svg.style.transformOrigin = `${atlasFix(((rx - vb.x) / vb.width) * 100)}% ${atlasFix(((ry - vb.y) / vb.height) * 100)}%`;
-    const deg = atlasFix(Math.min(10, Math.max(4, (p.amp * 180) / Math.PI * 0.6)));
+    //: **A glad wag keeps its quick beat and its tip's arc** (L-world-class-1560): a fifth of the swing, 11 degrees a beat.
+    const wag = tail.act === "wag";
+    const deg = atlasFix(Math.min(10, Math.max(4, (p.amp * 180) / Math.PI * (wag ? 0.2 : 0.6))));
     const at = ([d, k]) => ({ transform: `rotate(${d}deg) scale(${k})` });
     tail.swayKeys = [[0, 1], [deg, 1.015], [0, 1], [-deg, 0.99], [0, 1]];
     tail.sway = svg.animate(tail.swayKeys.map(at), {
-      duration: Math.round(Math.max(2.4, p.period) * 1000), iterations: Infinity, easing: NMB_CURVE.inOut,
+      duration: Math.round((wag ? p.period : Math.max(2.4, p.period)) * 1000), iterations: Infinity, easing: NMB_CURVE.inOut,
     });
     //: Settled after the rest began, it starts held with the rest's other loops (L744).
     //: Through `globalThis`: the function is also run on its own, without the rest's table (test_atlas_cover_1587).
