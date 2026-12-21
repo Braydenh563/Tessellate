@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Graph: `gcDrawComposed` splits its two frame checks into `gcShownAsIs` and `gcWarmLeftToBands` (complexity 84 to 78); the October UX audit notes (scratchpad/audit1005/ux.md, unreferenced, its findings in the plans) retire for the scratchpad cap.
 - Library, graph and boards: a phone's Library tick stays empty until pressed (it drew a grey check on every row), the phone legend's scroll fade reaches its second row's words (14 to 33px), and a board with no frames names Insert, Frame (L-ui-modernisation-1369).
 - Boards: starting a presentation drops a tool hint still up (it sat 90px over the first slide), and the phone template offer shows four tiles, not two (L-ui-modernisation-1369).
