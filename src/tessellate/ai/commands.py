@@ -780,7 +780,7 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
         parsed = anchor_acts.settle(session, parsed, user_now(deps.get_config()).replace(tzinfo=None))
     due = parsed["due_at"]
     if due is None:
-        return {"line": parsed.get("ask", _ASK_WHAT_AND_WHEN)}
+        return {"line": parsed.get("ask") or ask_when_for(parsed)}
     when_said = reminder_when(due, user_now(deps.get_config()).replace(tzinfo=None), bool(parsed.get("clock_unsaid")))
     if parsed.get("no_subject"):
         #: Only a time was said: the words are asked, not stored as "5pm".

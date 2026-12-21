@@ -104,8 +104,6 @@ def _settle_day(session: Session, parsed: dict, anchor: dict, now: datetime) -> 
             if due > now and all(n.search(low) for n in named):
                 ahead.append(due)
     if not ahead:
-        from tessellate.ai import commands
-
-        return {**parsed, "anchor": None, "time_given": False, "ask": commands.ask_when_for(parsed)}
+        return {**parsed, "anchor": None, "time_given": False}  # no "ask": the caller (`commands`) words the question
     due = min(ahead)
     return {**parsed, "anchor": None, "due_at": due, "time_given": True, "said": f"{parsed['said']} ({anchor['phrase']}, {due:%A} {due.day} {due:%B})"}
