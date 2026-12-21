@@ -27,6 +27,7 @@ from tessellate.ai.composer_decks import (
     _flashcards,
     _last_header,
     _retry_quiz,
+    resumes,
     _save_quiz,
     _start_quiz,
     saving,
@@ -60,7 +61,7 @@ def owns(question: str, history: list[dict]) -> bool:
     last = str((history or [{}])[-1].get("answer") or "") if history else ""
     if "Quiz finished" in last:
         return bool(_RETRY.match(question.strip())) or saving(question, last)
-    return _last_header(last) is not None
+    return _last_header(last) is not None or resumes(question, history or [])
 
 
 def answer(ctx: Ctx) -> Reply | None:

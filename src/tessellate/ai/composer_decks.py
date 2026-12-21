@@ -7,7 +7,9 @@ flashcard run. `_flashcards` is the deck builder composer_cards steps through.
 
 from __future__ import annotations
 
+import hashlib
 import re
+from dataclasses import replace
 from itertools import zip_longest
 
 from tessellate.ai import composer_compose as compose
@@ -341,7 +343,23 @@ def _quiz_command(ctx: Ctx, reply: str, place: tuple) -> Reply | None:
         return Reply(f"Hint: {study.hint(card)}\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
     if _STOP.match(reply):
         return _finish(ctx, topic, (rounds, retry), score, done)
-    return None
+    mid = _MID.match(reply)
+    if mid is None:
+        return None
+    if mid.group("next"):
+        return _continue_quiz(replace(ctx, question="skip", asked="skip"))
+    if mid.group("score"):
+        so_far = f"So far you have {_points(score)} of {done}, with {total - n + 1} to go." if done else f"No answers yet; {total} questions to go."
+        return Reply(f"{so_far}\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
+    if mid.group("save"):
+        return Reply(f"{head}\n\n{card.q}", asks=QUIZ_CHIPS, study=_kept("quiz", topic, f"Quiz me on {topic}", deck))
+    if mid.group("choice"):
+        options = _options(card, deck)
+        if len(options) < 2:
+            return Reply(f"This question has no other answers to choose from, so answer in your own words.\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
+        listed = "\n".join(f"{i}. {a}" for i, a in enumerate(options, 1))
+        return Reply(f"{head}\n\n{card.q}\n\nPick one, by its number or its words:\n\n{listed}", asks=QUIZ_CHIPS)
+    return Reply(f"Back to the quiz.\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
 
 
 _REQUESTISH = lazy_compile(
@@ -373,15 +391,14 @@ def _grade(ctx: Ctx, reply: str, card: study.Card) -> tuple[str, str]:
 
 
 def _continue_quiz(ctx: Ctx) -> Reply | None:
-    header = _last_header(ctx.last_answer)
     reply = " ".join((ctx.asked or ctx.question).split())
+    ctx = _resumed(ctx, reply)
+    header = _last_header(ctx.last_answer)
     if header is None or not ctx.history or not reply:
         return None
-    if reply.endswith("?") and len(reply.split()) >= 4 and not _AGAIN.match(reply):
-        return None
     place = _quiz_place(ctx, header)
-    if place is not None and _off_topic(reply, place[-1]):
-        return None  # not an answer: the quiz ends and the older readers take the message
+    if _aside(reply, place):
+        return None
     if place is None:
         return Reply(pick(ctx.seed, "changed", (
             "Your notes changed since that question, so I have lost my place. Ask me to quiz you again and I will start fresh.",
@@ -391,13 +408,73 @@ def _continue_quiz(ctx: Ctx) -> Reply | None:
     if command:
         return command
     topic, n, total, score, done, (rounds, retry, missed), note, deck, card = place
-    verdict, feedback = _grade(ctx, reply, card)
+    verdict, feedback = _grade(ctx, _chosen(reply, ctx.last_answer), card)
     score += {"right": 1, "close": 0.5}.get(verdict, 0)
     missed = missed + ([] if verdict in ("right", "close") else [n])
     done += 1
     if n >= len(deck):
         return _finish(ctx, topic, (rounds, retry), score, done, lead=feedback)
     return Reply(f"{feedback}\n\n{_header(topic, n + 1, total, score, done, rounds, retry, missed)}\n\n{deck[n].q}", asks=QUIZ_CHIPS)
+
+
+def _aside(reply: str, place) -> bool:
+    """A question or an off-topic line mid-quiz: the older readers answer it, and the quiz waits for "back to
+    the quiz" (L-chat-757). A mid-run command ("how did I do?") is never an aside."""
+    if _MID.match(reply):
+        return False
+    if reply.endswith("?") and len(reply.split()) >= 4 and not _AGAIN.match(reply):
+        return True
+    return place is not None and _off_topic(reply, place[-1])
+
+
+#: What a running quiz is told mid-run, never an answer (L-chat-757): its score so far, the next card, a save,
+#: the question as a choice of answers, and the way back after an aside.
+_SCORE_ASK = r"(?:so[, ]+|and[, ]+)?(?:how (?:did|am|have) i (?:do|doing|done|did)(?: so far)?|what'?s my score(?: so far)?|what is my score(?: so far)?|my score|score so far)"
+_NEXT_ASK = r"(?:(?:show|give) me |go to |on to |ask me )?(?:the )?next (?:one|card|question)(?: please)?"
+_SAVE_ASK = r"(?:ok(?:ay)?[, ]+|please[, ]+)*(?:save|keep|store) (?:them|these|it|this|the questions|these questions|this quiz|the quiz)(?: please)?"
+_CHOICE_ASK = r"(?:can you |could you |please )?(?:make it|make this|give me|as|switch to|do|turn it into)? ?(?:a )?multiple[- ]choice(?: please)?|(?:give me |show me )?(?:some |the )?(?:options|choices)(?: please)?"
+_RESUME_ASK = r"(?:ok(?:ay)?[, ]+)?(?:back to|continue|resume|carry on with|go on with|return to)(?: the| my| our)? quiz(?: please)?"
+_MID = lazy_compile(rf"^(?:(?P<score>{_SCORE_ASK})|(?P<next>{_NEXT_ASK})|(?P<save>{_SAVE_ASK})|(?P<choice>{_CHOICE_ASK})|(?P<resume>{_RESUME_ASK}))\W*$", re.I)
+
+
+def _resumed(ctx: Ctx, reply: str) -> Ctx:
+    """The quiz an aside interrupted ("what is on friday?" mid-quiz), when this turn speaks to it: the dialogue
+    less the aside, so the question it was on is asked from (L-chat-757: the quiz is kept until "stop")."""
+    if _last_header(ctx.last_answer) is not None or len(ctx.history) < 2:
+        return ctx
+    if not (_MID.match(reply) or _STOP.match(reply) or _HINT.match(reply) or _AGAIN.match(reply)):
+        return ctx
+    before = str(ctx.history[-2].get("answer") or "")
+    return replace(ctx, history=ctx.history[:-1]) if _last_header(before) is not None and "Quiz finished" not in before else ctx
+
+
+def resumes(question: str, history: list[dict]) -> bool:
+    """Whether this turn speaks to a quiz the turn before interrupted (`composer_study.owns`)."""
+    if len(history or []) < 2 or _last_header(str(history[-1].get("answer") or "")) is not None:
+        return False
+    reply = " ".join((question or "").split())
+    return bool(_MID.match(reply) or _STOP.match(reply)) and _last_header(str(history[-2].get("answer") or "")) is not None
+
+
+def _options(card: study.Card, deck: list[study.Card]) -> list[str]:
+    """The answer and up to three others of its sort from the same quiz (a term among terms, an explanation
+    among explanations), in a fixed order per question."""
+    sort = _WORDY.get(card.kind, card.kind)
+    others = list(dict.fromkeys(c.a for c in deck if c.a.lower() != card.a.lower() and _WORDY.get(c.kind, c.kind) == sort))
+    return sorted([card.a, *others[:3]], key=lambda a: hashlib.sha1(f"{card.q}|{a}".encode()).hexdigest())
+
+
+_WORDY = {"term": "word", "gap": "word", "define": "explain", "about": "explain", "pair": "explain"}
+
+
+_OPTION = lazy_compile(r"^(\d)\. (.+)$", re.M)
+
+
+def _chosen(reply: str, last: str) -> str:
+    """A choice given by its number ("2") read as that option's words, when the question was put as options."""
+    found = re.fullmatch(r"\s*(?:option |number )?(\d)[.)]?\s*", reply)
+    options = dict(_OPTION.findall(last)) if found and "Pick one" in last else {}
+    return options.get(found.group(1), reply) if found else reply
 
 
 def _finish(ctx: Ctx, topic: str, run: tuple, score: float, answered: int, *, lead: str = "") -> Reply:
@@ -482,7 +559,7 @@ def _retry_quiz(ctx: Ctx) -> Reply:
 
 
 SAVE_CHIP = "Save this quiz"
-_SAVE = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+|yes[, ]+)*(?:save|keep|store)\s+(?:this|the|that|my)\s+quiz\W*$", re.I)
+_SAVE = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+|yes[, ]+)*(?:save|keep|store)\s+(?:(?:this|the|that|my)\s+quiz|them|these|it)(?:\s+please)?\W*$", re.I)
 _SCORED = lazy_compile(r"you got (\d+(?:\.5)?) of (\d+)")
 
 
