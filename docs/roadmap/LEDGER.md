@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
-| world-class | 0 | 4 | 0 | 0 | 73 | 4 |
+| world-class | 0 | 3 | 0 | 0 | 73 | 3 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 285 | 5 | 10 | 236 | 290 |
+| all | 0 | 284 | 5 | 10 | 236 | 289 |
 
 ## Dispatch
 
@@ -262,7 +262,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-world-class-1024** `world-class` blocked-hardware, M: Evaluate Kokoro-82M via kokoro-onnx as a second natural read-aloud voice. From BACKLOG audit 2026-12-19, BL-world-class-plan-68, area chat-ai, impact 2. Evidence: docs/ARCHITECTURE.md:1842 says no code yet; grep of src for kokoro finds nothing; not in LEDGER Blocked (worker g2bleft 2026-12-20): needs the kokoro-onnx model download and a listening comparison with Piper on real hardware; not available to a worker.
 - [ ] **L-world-class-1030** `world-class` open, M: Cut the remaining 4x boot long tasks: phone-shell timer 130 ms, app.js fetch.then 93 ms, atlasWarmLook 66 ms. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-4, area performance, impact 2. Evidence: Median per-run longest 179 ms at 4x; three attempts done; owner-browser trace also left; L-world-class-354
 - [ ] **L-world-class-1034** `world-class` open, M: Cut Atlas mood effects to under 1.5 paints and 2 layouts a second (atlasmoodfx sweep). From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-2, area companions, impact 2. Evidence: Measured 81 paints a second and 23 layouts a second; relates to L-world-class-390. Attempt 2026-12-20 (not closed): the sweep never left its first mood (expression only applies from calm), so it now resets to calm per mood; corrected baseline median 8 paints and 4 layouts a second (confused 8/4, delighted and proud 60/30, thinking and sad 1.5/1). Fixed: loops a mood draws after the rest began are held at once (animationstart), the confused ? wobbles on a layer root (compositor); confused 8/4 to 0/0, median 1.5 to 4 paints in 3 runs, 0 in the other 4. Ruled out: a mood key or polling in rest.sync (racy, breaks test_lag_spell_rests_438). Left: the delighted and proud flutter wag, see the new row
-- [ ] **L-world-class-1038** `world-class` open, M: Fix the board sweeps still failing: mapmorezoom (42 px off), toolgrid (448.72 px), connlabel (no button). From BACKLOG audit 2026-12-19, BL-sweeps-still-fai-1.a, area whiteboard, impact 1. Evidence: Failed both runs 2026-11-22; BACKLOG-only; L-world-class-413
 
 ## general
 - [ ] **L-general-553** `general` owner-call, S: Dashboard and Notes tab press forced layout (65 to 102ms in the owner's log) not reproduced at 1280x752; needs the owner's trace stack. From owner lag log 2026-12-13, item 2. Evidence: scratchpad probe tabclick.js at 1280x752 and 1000x752, 4x: #tab-btn-dashboard and #tab-btn-notes onclick forced 0ms (graph tab fixed in 1b3ddee72)
