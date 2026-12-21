@@ -1,4 +1,4 @@
-"""startApp must not build a lazy surface inside the boot's first layout.
+"""Source text: the boot's layout cost cannot be asserted without a browser; startApp must not build a lazy surface inside the boot's first layout.
 
 `$()` builds the surface that owns an id; `startApp` only peeks at the
 draft box, so a `$("entry-content")` there built the Notes page (729
