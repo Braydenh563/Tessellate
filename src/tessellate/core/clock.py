@@ -48,6 +48,7 @@ def on_users_zone(now: datetime) -> datetime:
     the server's zone and put every other city out by the difference (audit 2026-12-21, AI-1)."""
     if now.tzinfo is not None:
         return now
-    from tessellate.core.config import loaded_user_now
-
-    return now.replace(tzinfo=loaded_user_now().tzinfo)
+    #: Through `sys.modules`, as `_now` does: an import here closes the clock -> config cycle.
+    config = sys.modules.get("tessellate.core.config")
+    zone = (config.loaded_user_now() if config is not None else datetime.now().astimezone()).tzinfo
+    return now.replace(tzinfo=zone)
