@@ -9,8 +9,6 @@ import logging
 import sys
 import types
 
-import pytest
-
 from tessellate.core import desk_companion as dc
 from tests.test_desk_companion import FakeWebview, FakeWindow, prefs  # noqa: F401
 

@@ -80,6 +80,8 @@ def test_the_lists_render_time_pieces_live_in_reads():
 
 def test_library_list_boot_bytes_dropped():
     lazy = bundles._lazy_files()
-    size = lambda n: (JS / n).stat().st_size
+    def size(n):
+        return (JS / n).stat().st_size
+
     kept = sum(size(f) for f in lazy["libraryList"] if f.endswith(".js"))
     assert kept <= 756024 - 190_000, kept  # measured before: 756,024 bytes of JS
