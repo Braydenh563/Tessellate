@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings import: a settings file can no longer turn off the Offline lock, switch web search on or set a search address; it may still tighten them (audit H3).
 - Requests: a lone surrogate in a JSON string, a NUL in a property name and a NUL in a backup name answer 422 or 404 instead of 500 (audit B2 to B4).
 - Private notes: making a note private clears its filing offer and drops the links to it from every other note's offer, which kept its first line in the database and backups (audit B1).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
