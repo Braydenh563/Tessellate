@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10047, frontend ids 3043, CSS sections 559, backend routes 822, backend modules 15340, test files 4637, tests 31309, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10047, frontend ids 3043, CSS sections 559, backend routes 822, backend modules 15341, test files 4637, tests 31309, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
 ## Frontend functions (10047)
 
@@ -41,38 +41,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `apiJson` | frontend/js/app.js:479 |
 | `apiPagedList` | frontend/js/app.js:435 |
 | `authToken` | frontend/js/app.js:166 |
-| `chip` | frontend/js/app.js:1082 |
-| `chipWords` | frontend/js/app.js:1077 |
+| `chip` | frontend/js/app.js:1076 |
+| `chipWords` | frontend/js/app.js:1071 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1418 |
+| `ensureModule` | frontend/js/app.js:1412 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
-| `hideBootSplash` | frontend/js/app.js:750 |
-| `initAuth` | frontend/js/app.js:763 |
-| `installStandIns` | frontend/js/app.js:1604 |
-| `lazyAssetStamp` | frontend/js/app.js:1375 |
-| `lazyScript` | frontend/js/app.js:1393 |
+| `hideBootSplash` | frontend/js/app.js:748 |
+| `initAuth` | frontend/js/app.js:761 |
+| `installStandIns` | frontend/js/app.js:1598 |
+| `lazyAssetStamp` | frontend/js/app.js:1369 |
+| `lazyScript` | frontend/js/app.js:1387 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
-| `lockNow` | frontend/js/app.js:722 |
+| `lockNow` | frontend/js/app.js:720 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1450 |
-| `purgeLockedContent` | frontend/js/app.js:687 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1444 |
+| `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
-| `refreshActiveTab` | frontend/js/app.js:966 |
+| `refreshActiveTab` | frontend/js/app.js:960 |
 | `refuseStagedUrls` | frontend/js/app.js:219 |
 | `resumeWithoutPassword` | frontend/js/app.js:563 |
-| `setBusy` | frontend/js/app.js:1113 |
-| `setLabel` | frontend/js/app.js:1027 |
-| `settingsModalOpen` | frontend/js/app.js:1071 |
+| `setBusy` | frontend/js/app.js:1107 |
+| `setLabel` | frontend/js/app.js:1021 |
+| `settingsModalOpen` | frontend/js/app.js:1065 |
 | `settleLockPrompt` | frontend/js/app.js:574 |
 | `show` | frontend/js/app.js:161 |
 | `showLockScreen` | frontend/js/app.js:590 |
-| `smallButton` | frontend/js/app.js:1139 |
-| `spinnerEl` | frontend/js/app.js:1105 |
+| `smallButton` | frontend/js/app.js:1133 |
+| `spinnerEl` | frontend/js/app.js:1099 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
-| `startApp` | frontend/js/app.js:812 |
+| `startApp` | frontend/js/app.js:810 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1356 |
+| `whenScriptsLoaded` | frontend/js/app.js:1350 |
 
 ### frontend/js/prefs.js (9)
 
@@ -165,43 +165,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterMenuExit` | frontend/js/menus.js:594 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1299 |
-| `buildMenuItemButton` | frontend/js/menus.js:1205 |
+| `afterMenuExit` | frontend/js/menus.js:593 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1298 |
+| `buildMenuItemButton` | frontend/js/menus.js:1204 |
 | `cardOpener` | frontend/js/menus.js:211 |
 | `closeActionMenus` | frontend/js/menus.js:131 |
 | `closeActionMenusAfterScroll` | frontend/js/menus.js:70 |
 | `closeActionMenusOnScroll` | frontend/js/menus.js:60 |
-| `docBacklinkContext` | frontend/js/menus.js:1054 |
+| `docBacklinkContext` | frontend/js/menus.js:1053 |
 | `dragFlag` | frontend/js/menus.js:33 |
-| `dropMenuFromTopLayer` | frontend/js/menus.js:755 |
-| `escapeAndCapMenu` | frontend/js/menus.js:643 |
-| `escapeMenuIfClipped` | frontend/js/menus.js:542 |
-| `escapeMenuInto` | frontend/js/menus.js:740 |
-| `escapeMenuToBody` | frontend/js/menus.js:564 |
+| `dropMenuFromTopLayer` | frontend/js/menus.js:754 |
+| `escapeAndCapMenu` | frontend/js/menus.js:642 |
+| `escapeMenuIfClipped` | frontend/js/menus.js:541 |
+| `escapeMenuInto` | frontend/js/menus.js:739 |
+| `escapeMenuToBody` | frontend/js/menus.js:563 |
 | `fitActionMenuInWindow` | frontend/js/menus.js:264 |
-| `focusMenuItem` | frontend/js/menus.js:410 |
-| `historyActorLabel` | frontend/js/menus.js:1469 |
-| `isEditConflict` | frontend/js/menus.js:1464 |
-| `liftMenuToTopLayer` | frontend/js/menus.js:745 |
-| `menuClippingAncestor` | frontend/js/menus.js:424 |
-| `menuExitMs` | frontend/js/menus.js:601 |
-| `menuFocusAnchor` | frontend/js/menus.js:1236 |
-| `menuFocusSettle` | frontend/js/menus.js:1243 |
+| `focusMenuItem` | frontend/js/menus.js:409 |
+| `historyActorLabel` | frontend/js/menus.js:1468 |
+| `isEditConflict` | frontend/js/menus.js:1463 |
+| `liftMenuToTopLayer` | frontend/js/menus.js:744 |
+| `menuClippingAncestor` | frontend/js/menus.js:423 |
+| `menuExitMs` | frontend/js/menus.js:600 |
+| `menuFocusAnchor` | frontend/js/menus.js:1235 |
+| `menuFocusSettle` | frontend/js/menus.js:1242 |
 | `menuFoot` | frontend/js/menus.js:230 |
-| `menuLeftFor` | frontend/js/menus.js:440 |
+| `menuLeftFor` | frontend/js/menus.js:439 |
 | `menuSidePlan` | frontend/js/menus.js:243 |
 | `nearestScrollParent` | frontend/js/menus.js:187 |
 | `openActionMenu` | frontend/js/menus.js:294 |
-| `placeEscapedMenu` | frontend/js/menus.js:473 |
-| `promptSegmentField` | frontend/js/menus.js:1524 |
+| `placeEscapedMenu` | frontend/js/menus.js:472 |
+| `promptSegmentField` | frontend/js/menus.js:1523 |
 | `refitOpenMenu` | frontend/js/menus.js:286 |
-| `restoreEscapedMenu` | frontend/js/menus.js:608 |
-| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:589 |
-| `sizeEscapedSelect` | frontend/js/menus.js:703 |
-| `wireEscapedActionMenu` | frontend/js/menus.js:763 |
-| `wireEscapedMenuResize` | frontend/js/menus.js:1039 |
-| `wireMenuKeyboard` | frontend/js/menus.js:1112 |
+| `restoreEscapedMenu` | frontend/js/menus.js:607 |
+| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:588 |
+| `sizeEscapedSelect` | frontend/js/menus.js:702 |
+| `wireEscapedActionMenu` | frontend/js/menus.js:762 |
+| `wireEscapedMenuResize` | frontend/js/menus.js:1038 |
+| `wireMenuKeyboard` | frontend/js/menus.js:1111 |
 
 ### frontend/js/menus-help.js (3)
 
@@ -3435,9 +3435,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nightKindLine` | frontend/js/dash-night.js:142 |
 | `nightKindWords` | frontend/js/dash-night.js:4 |
 | `nightRunSummary` | frontend/js/dash-night.js:9 |
-| `renderForgottenConnection` | frontend/js/dash-night.js:199 |
-| `renderNightCard` | frontend/js/dash-night.js:272 |
-| `renderNightWidget` | frontend/js/dash-night.js:233 |
+| `renderForgottenConnection` | frontend/js/dash-night.js:198 |
+| `renderNightCard` | frontend/js/dash-night.js:265 |
+| `renderNightWidget` | frontend/js/dash-night.js:226 |
 
 ### frontend/js/dash-orphans.js (1)
 
@@ -17158,7 +17158,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/export.ics` | GET | `export_ics` | src/tessellate/api/routes_reminders.py:423 |
 | `/export/backup` | GET | `export_backup` | src/tessellate/api/routes_settings_transfer.py:56 |
 | `/export/board-folder` | POST | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:343 |
-| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:855 |
+| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:845 |
 | `/export/folder` | GET | `export_notebook_folder` | src/tessellate/api/routes_import.py:312 |
 | `/export/json` | GET | `export_json` | src/tessellate/api/routes_settings_transfer.py:80 |
 | `/export/markdown` | GET | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:224 |
@@ -17258,7 +17258,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/import/app/batches/{batch_id}` | DELETE | `drop_batch` | src/tessellate/api/routes_import.py:148 |
 | `/import/app/batches/{batch_id}` | POST | `add_to_batch` | src/tessellate/api/routes_import.py:126 |
 | `/import/directory` | POST | `import_directory` | src/tessellate/api/routes_settings_transfer.py:618 |
-| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:749 |
+| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:739 |
 | `/import/markdown` | POST | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:638 |
 | `/import/reports/{report_id}` | GET | `import_report_page` | src/tessellate/api/routes_import.py:303 |
 | `/improve` | POST | `improve_writing` | src/tessellate/api/routes_entries.py:367 |
@@ -17769,7 +17769,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15340)
+## Backend modules (15341)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31517,7 +31517,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ImportDirectoryRequest` | src/tessellate/api/routes_settings_transfer.py:447 |
 | `_check_upload` | src/tessellate/api/routes_settings_transfer.py:265 |
 | `_copy_into` | src/tessellate/api/routes_settings_transfer.py:295 |
-| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:831 |
+| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:821 |
 | `_export_rows` | src/tessellate/api/routes_settings_transfer.py:45 |
 | `_exported_created` | src/tessellate/api/routes_settings_transfer.py:390 |
 | `_finish_directory_import` | src/tessellate/api/routes_settings_transfer.py:546 |
@@ -31538,11 +31538,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `build_markdown_export` | src/tessellate/api/routes_settings_transfer.py:155 |
 | `export_backup` | src/tessellate/api/routes_settings_transfer.py:57 |
 | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:344 |
-| `export_csv` | src/tessellate/api/routes_settings_transfer.py:856 |
+| `export_csv` | src/tessellate/api/routes_settings_transfer.py:846 |
 | `export_json` | src/tessellate/api/routes_settings_transfer.py:82 |
 | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:225 |
 | `import_directory` | src/tessellate/api/routes_settings_transfer.py:619 |
-| `import_document` | src/tessellate/api/routes_settings_transfer.py:750 |
+| `import_document` | src/tessellate/api/routes_settings_transfer.py:740 |
 | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:640 |
 | `write_markdown_notes` | src/tessellate/api/routes_settings_transfer.py:175 |
 
@@ -35947,7 +35947,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ReadResult` | src/tessellate/entry/import_types.py:29 |
 | `_text` | src/tessellate/entry/import_types.py:37 |
 
-### src/tessellate/entry/importer.py (5)
+### src/tessellate/entry/importer.py (6)
 
 | Name | File:line |
 |---|---|
@@ -35955,6 +35955,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `convert_to_markdown` | src/tessellate/entry/importer.py:48 |
 | `is_plain_text` | src/tessellate/entry/importer.py:43 |
 | `markitdown_available` | src/tessellate/entry/importer.py:29 |
+| `read_markdown_upload` | src/tessellate/entry/importer.py:83 |
 | `split_into_sections` | src/tessellate/entry/importer.py:63 |
 
 ### src/tessellate/entry/link_facts.py (7)
@@ -43373,12 +43374,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:357 |
+| Needs hardware | docs/roadmap/LEDGER.md:358 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:348 |
+| Owner calls | docs/roadmap/LEDGER.md:349 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43561,7 +43562,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:606 |
+| Plan session briefs | docs/roadmap/LEDGER.md:607 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43619,25 +43620,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:73 |
-| chat | docs/roadmap/LEDGER.md:622 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:706 |
+| chat | docs/roadmap/LEDGER.md:623 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:707 |
 | documents | docs/roadmap/LEDGER.md:200 |
-| documents | docs/roadmap/LEDGER.md:646 |
+| documents | docs/roadmap/LEDGER.md:647 |
 | general | docs/roadmap/LEDGER.md:270 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:610 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:718 |
+| graph | docs/roadmap/LEDGER.md:611 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:719 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:227 |
-| mindmap | docs/roadmap/LEDGER.md:658 |
+| mindmap | docs/roadmap/LEDGER.md:659 |
 | timeline | docs/roadmap/LEDGER.md:258 |
-| timeline | docs/roadmap/LEDGER.md:682 |
+| timeline | docs/roadmap/LEDGER.md:683 |
 | ui-modernisation | docs/roadmap/LEDGER.md:232 |
-| ui-modernisation | docs/roadmap/LEDGER.md:670 |
+| ui-modernisation | docs/roadmap/LEDGER.md:671 |
 | whiteboard | docs/roadmap/LEDGER.md:191 |
-| whiteboard | docs/roadmap/LEDGER.md:634 |
+| whiteboard | docs/roadmap/LEDGER.md:635 |
 | world-class | docs/roadmap/LEDGER.md:263 |
-| world-class | docs/roadmap/LEDGER.md:694 |
+| world-class | docs/roadmap/LEDGER.md:695 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
