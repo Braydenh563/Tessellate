@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: a picture's Size and alignment button makes it small, medium, full width or its original size, and removes it (Undo brings it back), beside Left, Centre, Right and Inline (measured on 8791: Medium wrote ![logo|344] in a 736 px column; Remove then Ctrl+Z restored the line); the Guide's documents topic moves pictures to its own topic, under the reply budget (L-documents-253).
 - Writing desk: Carry on writing keeps the draft word for word; the model writes only what comes next and the app adds it after the draft (Qwen2.5-1.5B reworded the draft in 2 of 3 runs when asked for the whole piece); a reply that repeats the draft is not written twice. Fake transport; real inference unverified (L-documents-1542).
 - Documents: the whole-document columns select stays with the properties strip (the / menu's Properties adds it), as recommended in the owner call; no change to the app (L-documents-1104).
 - Code files: the status bar shows the indent in use (Spaces: 4 or Tabs, read from the file); pressing it indents that document with tabs, 2, 4 or 8 spaces, or detects it again (measured on 8791: a 4-space .py shows Spaces: 4, Indent with tabs makes Enter insert a tab, a markdown document hides it) (L-documents-1103).
