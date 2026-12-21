@@ -202,6 +202,8 @@
     try {
       const form = new FormData();
       form.append("file", file);
+      //: Private to the document until "Add to library", unless Settings files pasted pictures (L-documents-256).
+      form.append("pasted", "true");
       const uploaded = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
       if (!uploaded || !uploaded.url) throw new Error("no address");
       docUndoBreak();
@@ -566,6 +568,21 @@
       box.focus();
       finishMarkdownEdit(box, boxId);
       return;
+    }
+
+    //: Step out (L-documents-1348): a caret right before a closing marker, with an odd count of that
+    //: marker before it on the line, ends the run: Ctrl+B, type, Ctrl+B, type writes "**bold** end",
+    //: not a second empty pair. Only the caret moves, so there is no edit to finish.
+    const c = marker[0];
+    if (marker && start === end && marker === c.repeat(marker.length) && value.startsWith(marker, start) && value[start + marker.length] !== c && value[start - 1] !== c) {
+      const e = c.replace(/[*^$`]/g, "\\$&");
+      const line = value.slice(value.lastIndexOf("\n", start - 1) + 1, start);
+      const opened = (line.match(new RegExp(`(?<!${e})${e}{${marker.length}}(?!${e})`, "g")) || []).length % 2 === 1;
+      if (opened && !/\s$/.test(line)) {
+        box.selectionStart = box.selectionEnd = start + marker.length;
+        box.focus();
+        return;
+      }
     }
 
     // With nothing selected, insert the placeholder and select it, so the next

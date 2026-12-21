@@ -152,6 +152,7 @@ TOPIC_LEADS: dict[str, str] = {
     "documents-agent-edit": "Accept or reject each change Atlas suggests in the document you have open.",
     "documents-turn-into": "Reshape the lines you selected without retyping their markers.",
     "documents-align": "Left, centre, right or justify the paragraphs you select, and add a video player.",
+    "documents-pictures": "Make a picture small, medium, full width or its own size, place it, or take it out.",
     "documents-to-note": "Turn selected text into a new note, or add it to one, with a link back.",
     "callouts": "Set off a note, tip or warning in a tinted box that can fold.",
     "equation-editor": "Write an equation and put it in a note, a document, a board or a chat.",

@@ -65,6 +65,7 @@
     { key: "filing_wait_seconds", id: "pref-filing-wait", ui: 15 },
     { key: "auto_caption_images", id: "pref-auto-caption-images" },
     { key: "auto_read_image_text", id: "pref-auto-read-image-text" },
+    { key: "file_pasted_pictures", id: "pref-file-pasted-pictures" },
     { key: "autonomous_tasks_enabled", id: "pref-autonomous-tasks" },
     { key: "auto_tag_enabled", id: "pref-auto-tag" },
     { key: "auto_link_enabled", id: "pref-auto-link" },

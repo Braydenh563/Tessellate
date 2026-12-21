@@ -189,6 +189,12 @@
   #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + p {
     padding-inline-end: var(--target-min);
   }
+  /* The jump row follows the collapsed dock on a pane with worded actions (Models: "Expand all", 99px at
+     390, wider in a wide font), and its first line sat under them: the "Suggested downloads" tab was
+     covered by them (touch sweep, CI). Three targets of room is the word, its icon and the ring. */
+  #settings-modal .settings-section > .dock:has(> .dock-identity > h3.jump-echo:only-child):has(> .dock-actions) + .pane-tabs {
+    padding-inline-end: calc(var(--target-min) * 3);
+  }
 }
 
 /* Hover tints the chip's border, not a second box (K28); lazy with Settings for the boot CSS cap. */

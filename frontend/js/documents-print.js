@@ -179,7 +179,7 @@
       //: the foot always had, "Page 1 of 3" being "1 / 3" spelled out.
       firstPage: saved.firstPage === true,
       mirror: saved.mirror === true,
-      format: DOC_PRINT_FORMATS[saved.format] ? saved.format : "of",
+      numberFormat: DOC_PRINT_FORMATS[saved.numberFormat] ? saved.numberFormat : "of",
     };
   }
 
@@ -212,7 +212,7 @@
   //: where a bound copy shows it; the title stays centred at the head.
   function docPrintPageCss(setup, title, boxes) {
     const face = "font: 9pt system-ui, sans-serif; color: #555;";
-    const number = (DOC_PRINT_FORMATS[setup.format] || DOC_PRINT_FORMATS.of).content;
+    const number = (DOC_PRINT_FORMATS[setup.numberFormat] || DOC_PRINT_FORMATS.of).content;
     const heading = docPrintCssString(title);
     const draw = setup.numbers && boxes;
     let page = "";
@@ -266,8 +266,8 @@
     select.id = "doc-print-format";
     name.htmlFor = select.id;
     for (const [value, format] of Object.entries(DOC_PRINT_FORMATS)) select.add(new Option(format.label, value));
-    select.value = setup.format;
-    select.addEventListener("change", () => { setup.format = select.value; change(); });
+    select.value = setup.numberFormat;
+    select.addEventListener("change", () => { setup.numberFormat = select.value; change(); });
     row.append(name, select);
     const refresh = () => {
       for (const control of [first.box, mirror.box, select]) control.disabled = !live();

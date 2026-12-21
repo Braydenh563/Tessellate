@@ -17899,6 +17899,11 @@ input[type="color"].wb-mixed {
   color: var(--muted);
 }
 
+:is(.doc-editor, .note-surface) .cm-search :is(button, .kebab-opener):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 :is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover,
 :is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg-hover);
@@ -17908,7 +17913,8 @@ input[type="color"].wb-mixed {
 :is(.doc-editor, .note-surface) .cm-search .cm-search-toggle[aria-pressed="true"] {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--text);
+  color: var(--accent-text);
+  font-weight: 700;
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-search-glyph {
@@ -17942,6 +17948,11 @@ input[type="color"].wb-mixed {
   position: static;
 }
 
+/* The folded options menu is for a phone; the three toggles and the scope menu are for the rest (L-documents-1346). */
+:is(.doc-editor, .note-surface) .cm-search .cm-search-tools .cm-search-fold {
+  display: none;
+}
+
 /* A phone's panel is the width of the editor, and its 44px targets do not fit one line: the tools wrap under the field as a unit. */
 @media (max-width: 599.98px) {
   :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
@@ -17949,14 +17960,30 @@ input[type="color"].wb-mixed {
     inline-size: auto;
   }
 
+  /* Close sits in the field row's corner, so the tools are one row under the field: 159 to 108px at 390 (L-documents-1347). */
   :is(.doc-editor, .note-surface) .cm-search {
-    grid-template-columns: var(--target-min) minmax(0, 1fr);
+    position: relative;
+    grid-template-columns: var(--target-min) minmax(0, 1fr) var(--target-min);
+  }
+
+  :is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search button[name="close"] {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
   }
 
   :is(.doc-editor, .note-surface) .cm-search .cm-search-tools {
     grid-column: 1 / -1;
     flex-wrap: wrap;
     justify-content: flex-end;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools .cm-search-fold {
+    display: inline-block;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools :is(.cm-search-toggle, .menu-wrap:not(.cm-search-fold)) {
+    display: none;
   }
 
   :is(.doc-editor, .note-surface) .cm-search .cm-search-acts {

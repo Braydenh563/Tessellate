@@ -380,6 +380,17 @@ main { max-width: none; margin: 0; }
     for (let tries = 0; tries < 30 && waiting(); tries++) await new Promise((resolve) => setTimeout(resolve, 100));
   };
 
+  //: `columns: 2` or 3 in the properties (L-documents-1104): the saved page sets the body in that many columns, the same rules
+  //: as Read (headings stay with their lines, the wide blocks take the full width). One column, or none, adds nothing.
+  function docExportColumnsCss(text) {
+    const count = docColumnsApply.ofText(text);
+    if (count < 2) return "";
+    return "main { column-count: " + count + "; column-gap: 2em; }\n" +
+      "main :is(h1, h2, h3, h4, h5, h6) { break-inside: avoid; break-after: avoid; }\n" +
+      "main > :is(.doc-preview-title, .doc-export-meta, .doc-props-read, table, pre, .doc-cols, .md-toc, .md-footnotes, .md-page-break) { column-span: all; }\n" +
+      "@media (max-width: 600px) { main { column-count: 1; } }\n";
+  }
+
   async function docExportHtmlRun(slides = false, setup = null) {
     if (!currentDoc || (slides && !docFileType().previewable)) return;
     const status = $("doc-status");
@@ -419,7 +430,7 @@ main { max-width: none; margin: 0; }
         const savedOn = `${currentDoc.title || "Untitled"} · exported ${new Date().toLocaleDateString()}`;
         const html = slides
           ? docExportHtmlDocument.deck(currentDoc.title, clone, iconCss)
-          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + docPrintSetupRead.styleCss(setup?.style, "main"));
+          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + docPrintSetupRead.styleCss(setup?.style, "main") + docExportColumnsCss(docText()));
         await saveFile(docExportName(slides ? `${currentDoc.title || "Untitled"} slides` : currentDoc.title, "html"), new Blob([html], { type: "text/html" }));
         if (images.dropped) {
           toast(voiceLine("done", `Saved. ${images.dropped} image(s) could not be embedded and are named in the text`));
@@ -523,7 +534,7 @@ main { max-width: none; margin: 0; }
         const marks = setup.numbers && docPrintMarginBoxes() && !setup.firstPage;
         sheet.dataset.mirror = String(setup.mirror);
         sheet.querySelector(".doc-print-page-head").textContent = marks ? (currentDoc?.title || "Title") : "";
-        sheet.querySelector(".doc-print-page-foot").textContent = marks ? docPrintExtraControls.formats[setup.format].sample : "";
+        sheet.querySelector(".doc-print-page-foot").textContent = marks ? docPrintExtraControls.formats[setup.numberFormat].sample : "";
       }
       const extra = docPrintExtraControls(setup, () => paintSheet());
       const numbers = document.createElement("label");

@@ -292,7 +292,8 @@ HELP_TOPICS: list[dict] = [
             "views: Live (renders as you write), Source, Split and Read. Enter "
             "in the title moves to the body. The Library list's ... menu has Suggest a name. Code "
             "files get line numbers, Tab/Shift+Tab indenting and Ctrl+/ "
-            "commenting, in a monospace face. Insert opens the / menu (Image opens a "
+            "commenting, in a monospace face; the status bar shows the indent (Spaces: 4 or Tabs), and "
+            "pressing it changes it for that document or detects it from the file. Insert opens the / menu (Image opens a "
             'file picker; it takes MP4 or WebM video as a player). Unsaved words are kept per document for two weeks. "Check with AI" reviews a document for wording issues '
             "a spellchecker can't catch. The menu's Map the headings turns its "
             'headings into a new mind map. A mermaid code block (the "/" menu\'s '
@@ -302,11 +303,7 @@ HELP_TOPICS: list[dict] = [
             "it in Live to edit its text, and a block Mermaid cannot read stays as code with the reason under it. Download "
             "as and Print open one dialog (PDF, Word, HTML, Markdown, plain text) with the page and style beside a "
             "preview; Ctrl+P reuses it; a code file prints "
-            "as monospaced code with line numbers. In Live, in a note's edit box "
-            "and in the graph popup, drag the corner of a picture to resize it (or "
-            "Tab to the corner and use the arrow keys), and its align button puts it "
-            "left, centre or right. A note card and the timeline's note view have "
-            "the same align button and corner; a picture set in one place looks the same in all. "
+            "as monospaced code with line numbers. Pictures: see document pictures. "
             "The status bar counts characters, words, lines and reading time as "
             "the note composer does (an emoji is one character); a code file "
             "shows lines, characters and the language instead; past 200 lines the "
