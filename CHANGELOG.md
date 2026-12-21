@@ -4,6 +4,10 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- New contact: each add button sits under its own section and the private switch has a gap above it (8px, was 0).
+- Ask: a printable key with nothing editable focused types into the Ask bar, as on Chat.
+- Chat folders: the new-folder name field stops short of the ⋯ and count (input right 242, ⋯ left 257; was 274 over it) and draws one ring.
+- Desktop companion: a cold start that outlasts the 10 s wait is adopted, not closed, so the first minimise no longer shows the white card.
 - Agent popup: a shorter prompt ("Ask the agent…") when the field is too narrow; at 360 the prompt was 231px in a 203px field, 118px after.
 - Empty states: the action row is centred under the words (Contacts' New contact centre x 960 = the text's at 1920).
 - Contacts: a detail or field row just added keeps one row of room inside the dialog's scroll area (0.4px before, 37px after at 1280x600).
