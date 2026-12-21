@@ -4915,9 +4915,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDocProseDock` | frontend/js/documents-findings.js:685 |
+| `applyDocProseDock` | frontend/js/documents-findings.js:681 |
 | `docClipboardMenuItems` | frontend/js/documents-findings.js:430 |
-| `docCodeSideGrip` | frontend/js/documents-findings.js:658 |
+| `docCodeSideGrip` | frontend/js/documents-findings.js:654 |
 | `docEditorMenuAtPoint` | frontend/js/documents-findings.js:363 |
 | `docFindingAnchor` | frontend/js/documents-findings.js:191 |
 | `docFindingAtOffset` | frontend/js/documents-findings.js:91 |
@@ -4937,16 +4937,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docProseApplyWidth` | frontend/js/documents-findings.js:600 |
 | `docProseDockChoice` | frontend/js/documents-findings.js:585 |
 | `docProseDockSide` | frontend/js/documents-findings.js:594 |
-| `docProseResizeHandle` | frontend/js/documents-findings.js:675 |
+| `docProseResizeHandle` | frontend/js/documents-findings.js:671 |
 | `docProseSavedWidth` | frontend/js/documents-findings.js:620 |
 | `docRectHolds` | frontend/js/documents-findings.js:159 |
 | `docRectUsable` | frontend/js/documents-findings.js:186 |
 | `docRevealForSuggest` | frontend/js/documents-findings.js:269 |
-| `docSideGrip` | frontend/js/documents-findings.js:635 |
+| `docSideGrip` | frontend/js/documents-findings.js:633 |
 | `docTableGripMenu` | frontend/js/documents-findings.js:477 |
 | `docTableMenuAtPoint` | frontend/js/documents-findings.js:387 |
 | `docTableTab` | frontend/js/documents-findings.js:66 |
-| `toggleDocProseDock` | frontend/js/documents-findings.js:717 |
+| `toggleDocProseDock` | frontend/js/documents-findings.js:713 |
 
 ### frontend/js/documents-focus.js (32)
 
