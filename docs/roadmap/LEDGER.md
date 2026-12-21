@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 6 | 3 |
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
+| ui-modernisation | 0 | 2 | 0 | 0 | 26 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
-| general | 0 | 10 | 1 | 5 | 59 | 11 |
-| all | 0 | 35 | 2 | 6 | 231 | 37 |
+| general | 0 | 11 | 1 | 5 | 59 | 12 |
+| all | 0 | 37 | 2 | 6 | 231 | 39 |
 
 ## Dispatch
 
@@ -108,6 +108,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2321** `general` open, M: Adaptive 2: suggestion pacing per kind learned from accept and dismiss (decayed), a Less of this and More of this control on every suggestion card, and quiet hours learned from when suggestions are ignored; shown and editable on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: learning.dismissal_counts and decayed exist; notes-lazy.js and entry-card.js have a less-of-this seed
 - [ ] **L-general-2322** `general` open, M: Adaptive 3: capture defaults, a new note's category and tags pre-guessed from recent work, time of day and past corrections, shown as removable chips with a why, model off. From owner-2026-12-21-adaptive. Evidence: learning.signal_weights, excluded_categories, filing_evidence
 - [ ] **L-general-2323** `general` open, M: Adaptive 4: home adapts, dashboard widget order and the default tab follow use (decayed), a pinned or moved widget locks its place, reset on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: entry_opens table; dashboard widgets; tab buttons
+- [ ] **L-general-2324** `general` open, S: Preload the overlay's frames at app start so the first minimise is not a cold start. From owner 2026-12-21 (hub 12), bug 9. Evidence: host.py _ready runs frames load on the window thread; cold start 10.7 s; a preload at app start (SpriteSet for the saved look) would take the cold cost off the first minimise
 
 ## Owner calls
 
@@ -480,3 +481,4 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-2781** `general` open, S: Tasks: priority needs !high on a line; a priority picker on the quick-add row and an Atlas and MCP tool for rename, delete and priority. From owner 2026-12-21, tasks redesign.
 - [ ] **L-documents-2580** `documents` open, S: Re-measure the layout shift when a Python file opens without the Python package. From w-code2-1221 from L-documents-2129. Evidence: findings-code F15: a Python-runner banner shifted layout 61 px when it showed; the notice is now a status-bar chip (L-documents-1545), re-measure: editor top 103 to 137 px on opening a py file with the package missing (w-code2-1221, unexplained)
 - [ ] **L-documents-2581** `documents` open, M: Cut the keystroke cost in a 10,000-line code file. From w-code2-1221 from L-documents-2129. Evidence: findings-code F16: 10,000-line file keystroke 58 ms at 4x CPU
+- [ ] **L-ui-modernisation-2322** `ui-modernisation` open, S: Reveal a newly added row in every add-row list (properties, checklist, table rows) as focusAddedRow does, one helper. From owner 2026-12-21 (hub 12), bug 10. Evidence: contacts.js focusAddedRow:484 does focus plus nearestScrollParent.reveal; note-properties.js:116 addRow, checklist and table-row adders do not reveal the new row

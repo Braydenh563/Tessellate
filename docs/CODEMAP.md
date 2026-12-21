@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10322, frontend ids 3101, CSS sections 559, backend routes 870, backend modules 16099, test files 4952, tests 32553, plan headings 683, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10323, frontend ids 3101, CSS sections 559, backend routes 870, backend modules 16099, test files 4953, tests 32560, plan headings 683, app scripts 44, boot scripts 59, script files 665.
 
-## Frontend functions (10322)
+## Frontend functions (10323)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -510,7 +510,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `updateDraftCount` | frontend/js/chat-agent.js:866 |
 | `userMarkSeed` | frontend/js/chat-agent.js:259 |
 
-### frontend/js/chat-attach.js (48)
+### frontend/js/chat-attach.js (49)
 
 | Name | File:line |
 |---|---|
@@ -525,6 +525,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatDockMoreOpen` | frontend/js/chat-attach.js:873 |
 | `chatLeaveHeld` | frontend/js/chat-attach.js:1024 |
 | `chatTidyTyped` | frontend/js/chat-attach.js:925 |
+| `chatTypeTarget` | frontend/js/chat-attach.js:1168 |
 | `chatWriteRecord` | frontend/js/chat-attach.js:1147 |
 | `clearSelectionAttachment` | frontend/js/chat-attach.js:380 |
 | `closeChatDockMore` | frontend/js/chat-attach.js:913 |
@@ -3440,12 +3441,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `contactSection` | frontend/js/contacts.js:121 |
 | `contactWhen` | frontend/js/contacts.js:28 |
 | `contactsEmpty` | frontend/js/contacts.js:34 |
-| `dayValue` | frontend/js/contacts.js:583 |
+| `dayValue` | frontend/js/contacts.js:584 |
 | `deleteContact` | frontend/js/contacts.js:299 |
 | `focusAddedRow` | frontend/js/contacts.js:484 |
 | `openContact` | frontend/js/contacts.js:332 |
 | `openContactEditor` | frontend/js/contacts.js:490 |
-| `openInteractionEditor` | frontend/js/contacts.js:590 |
+| `openInteractionEditor` | frontend/js/contacts.js:591 |
 | `renderContacts` | frontend/js/contacts.js:106 |
 
 ### frontend/js/dash-art.js (22)
@@ -17273,7 +17274,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 209 |
 | frontend/css/characters-lazy.css | 4703 |
-| frontend/css/chat-folders-lazy.css | 80 |
+| frontend/css/chat-folders-lazy.css | 85 |
 | frontend/css/chat-forks-lazy.css | 75 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -17301,7 +17302,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 171 |
 | frontend/css/improve-lazy.css | 110 |
-| frontend/css/inbox-lazy.css | 431 |
+| frontend/css/inbox-lazy.css | 435 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 149 |
 | frontend/css/library-lazy.css | 20594 |
@@ -39969,7 +39970,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32553)
+## Tests (32560)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40852,7 +40853,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_stacking.py | 8 |
 | tests/test_companion_state_1463.py | 8 |
 | tests/test_companion_still_on_canvas_move.py | 9 |
-| tests/test_companion_tab_cut_chat_typing.py | 6 |
+| tests/test_companion_tab_cut_chat_typing.py | 7 |
 | tests/test_companion_taskbar_1107.py | 7 |
 | tests/test_companion_throw.py | 9 |
 | tests/test_companion_throw_fates.py | 17 |
@@ -43322,7 +43323,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overlay_interval_log_1111.py | 8 |
 | tests/test_overlay_land_1683.py | 4 |
 | tests/test_overlay_landing_1683k.py | 12 |
-| tests/test_overlay_late_start_114.py | 3 |
+| tests/test_overlay_late_start_114.py | 6 |
 | tests/test_overlay_life2_1109.py | 11 |
 | tests/test_overlay_life_1670.py | 27 |
 | tests/test_overlay_lower_layer_1108.py | 8 |
@@ -43395,6 +43396,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_own_file_links_544.py | 2 |
 | tests/test_own_vocabulary_l181.py | 6 |
 | tests/test_owner_asks_1104.py | 5 |
+| tests/test_owner_bugs_1221.py | 3 |
 | tests/test_owner_typos.py | 23 |
 | tests/test_owner_ui_1221.py | 4 |
 | tests/test_p5_only_with_art_1530.py | 7 |
@@ -45334,12 +45336,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:119 |
+| Needs hardware | docs/roadmap/LEDGER.md:120 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:112 |
+| Owner calls | docs/roadmap/LEDGER.md:113 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45522,7 +45524,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:338 |
+| Plan session briefs | docs/roadmap/LEDGER.md:339 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45580,27 +45582,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:354 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:438 |
+| chat | docs/roadmap/LEDGER.md:355 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:439 |
 | documents | docs/roadmap/LEDGER.md:71 |
 | documents | docs/roadmap/LEDGER.md:79 |
-| documents | docs/roadmap/LEDGER.md:378 |
+| documents | docs/roadmap/LEDGER.md:379 |
 | general | docs/roadmap/LEDGER.md:93 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:342 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:450 |
+| graph | docs/roadmap/LEDGER.md:343 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:451 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:75 |
 | mindmap | docs/roadmap/LEDGER.md:81 |
-| mindmap | docs/roadmap/LEDGER.md:390 |
+| mindmap | docs/roadmap/LEDGER.md:391 |
 | timeline | docs/roadmap/LEDGER.md:85 |
-| timeline | docs/roadmap/LEDGER.md:414 |
+| timeline | docs/roadmap/LEDGER.md:415 |
 | ui-modernisation | docs/roadmap/LEDGER.md:83 |
-| ui-modernisation | docs/roadmap/LEDGER.md:402 |
+| ui-modernisation | docs/roadmap/LEDGER.md:403 |
 | whiteboard | docs/roadmap/LEDGER.md:67 |
-| whiteboard | docs/roadmap/LEDGER.md:366 |
+| whiteboard | docs/roadmap/LEDGER.md:367 |
 | world-class | docs/roadmap/LEDGER.md:87 |
-| world-class | docs/roadmap/LEDGER.md:426 |
+| world-class | docs/roadmap/LEDGER.md:427 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
