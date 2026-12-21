@@ -254,7 +254,7 @@ function gcKeepStraight(s, nodes) {
     //: rectangle in a corner.
     graphMinimapShown(data.nodes.length > 0);
 
-    const colour = graphCategoryScale(data.categories);
+    const colour = categoryDotColour;
     const clusterColour = d3.scaleOrdinal(graphCalmScheme());
     const colourMode = graphColourMode();
     graphStructure = colourMode === "cluster" || colourMode === "topic"

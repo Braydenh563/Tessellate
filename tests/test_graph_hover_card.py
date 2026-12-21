@@ -127,6 +127,8 @@ def test_the_card_closes_with_its_x_or_escape_and_stays_while_the_x_is_reached()
     # card, which `gcCardHold` reads), or just off the note, keeps the card.
     assert "s._cardOff == null" in frame and "gcCardHold(s, shown, now)" in frame and "GC_CARD_LINGER_MS" in frame
     assert "card._over" in _function(CANVAS, "gcCardHold")
+    # L-graph-132: only another note (an id, not empty map) brings a closed card back.
+    assert "s._cardOff != null && id != null && s._cardOff !== id" in frame
     # Escape on the map hides a shown card first and does nothing else then.
     assert 'event.key !== "Escape" || !gcHoverCardDismiss(s)' in _function(CANVAS, "gcHoverCardEl")
     # The whole card takes the pointer now (2026-12-13), not the X alone.

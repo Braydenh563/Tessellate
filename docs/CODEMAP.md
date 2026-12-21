@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10114, frontend ids 3044, CSS sections 559, backend routes 822, backend modules 15379, test files 4692, tests 31485, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10113, frontend ids 3044, CSS sections 559, backend routes 822, backend modules 15379, test files 4692, tests 31486, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
-## Frontend functions (10114)
+## Frontend functions (10113)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -339,11 +339,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `applyNotesViewMode` | frontend/js/notes-list-view.js:42 |
 | `captureBar` | frontend/js/notes-list-view.js:172 |
 | `captureBarPick` | frontend/js/notes-list-view.js:153 |
-| `categoryAutoDot` | frontend/js/notes-list-view.js:538 |
-| `categoryColour` | frontend/js/notes-list-view.js:533 |
+| `categoryAutoDot` | frontend/js/notes-list-view.js:536 |
+| `categoryColour` | frontend/js/notes-list-view.js:538 |
 | `categoryColoursChanged` | frontend/js/notes-list-view.js:550 |
 | `categoryDotColour` | frontend/js/notes-list-view.js:543 |
-| `compareCategoryNames` | frontend/js/notes-list-view.js:603 |
+| `compareCategoryNames` | frontend/js/notes-list-view.js:604 |
 | `entryListItems` | frontend/js/notes-list-view.js:491 |
 | `filterNotesBy` | frontend/js/notes-list-view.js:214 |
 | `filterNotesByTag` | frontend/js/notes-list-view.js:209 |
@@ -353,19 +353,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:199 |
 | `noteListGrownBy` | frontend/js/notes-list-view.js:260 |
 | `noteListed` | frontend/js/notes-list-view.js:195 |
-| `openDrafts` | frontend/js/notes-list-view.js:576 |
+| `openDrafts` | frontend/js/notes-list-view.js:577 |
 | `paintCategoryDot` | frontend/js/notes-list-view.js:546 |
 | `rememberNoteFilter` | frontend/js/notes-list-view.js:296 |
 | `renderEntries` | frontend/js/notes-list-view.js:329 |
-| `renderSidebar` | frontend/js/notes-list-view.js:585 |
+| `renderSidebar` | frontend/js/notes-list-view.js:586 |
 | `resetNoteList` | frontend/js/notes-list-view.js:270 |
 | `resolveNotePage` | frontend/js/notes-list-view.js:10 |
 | `setNotesViewMode` | frontend/js/notes-list-view.js:99 |
-| `showEntrySkeletons` | frontend/js/notes-list-view.js:669 |
-| `showSkeletons` | frontend/js/notes-list-view.js:691 |
+| `showEntrySkeletons` | frontend/js/notes-list-view.js:670 |
+| `showSkeletons` | frontend/js/notes-list-view.js:692 |
 | `toggleExpandAllRows` | frontend/js/notes-list-view.js:88 |
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:68 |
-| `wireSidebarRowKeys` | frontend/js/notes-list-view.js:611 |
+| `wireSidebarRowKeys` | frontend/js/notes-list-view.js:612 |
 
 ### frontend/js/notes-list-load.js (30)
 
@@ -6300,19 +6300,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcCardRested` | frontend/js/graph-canvas-card.js:234 |
 | `gcCardTagChip` | frontend/js/graph-canvas-card.js:122 |
 | `gcCardWedge` | frontend/js/graph-canvas-card.js:79 |
-| `gcClickNode` | frontend/js/graph-canvas-card.js:472 |
-| `gcCompleteClickLink` | frontend/js/graph-canvas-card.js:532 |
-| `gcDropTargetFor` | frontend/js/graph-canvas-card.js:467 |
+| `gcClickNode` | frontend/js/graph-canvas-card.js:473 |
+| `gcCompleteClickLink` | frontend/js/graph-canvas-card.js:533 |
+| `gcDropTargetFor` | frontend/js/graph-canvas-card.js:468 |
 | `gcHoverCardDismiss` | frontend/js/graph-canvas-card.js:156 |
 | `gcHoverCardEl` | frontend/js/graph-canvas-card.js:169 |
 | `gcHoverCardFacts` | frontend/js/graph-canvas-card.js:24 |
 | `gcHoverCardFill` | frontend/js/graph-canvas-card.js:247 |
 | `gcHoverCardFrame` | frontend/js/graph-canvas-card.js:311 |
 | `gcHoverCardOn` | frontend/js/graph-canvas-card.js:59 |
-| `gcOpenNodeTarget` | frontend/js/graph-canvas-card.js:548 |
-| `gcTooltip` | frontend/js/graph-canvas-card.js:418 |
-| `gcTooltipMatches` | frontend/js/graph-canvas-card.js:444 |
-| `gcWriteUnresolved` | frontend/js/graph-canvas-card.js:563 |
+| `gcOpenNodeTarget` | frontend/js/graph-canvas-card.js:549 |
+| `gcTooltip` | frontend/js/graph-canvas-card.js:419 |
+| `gcTooltipMatches` | frontend/js/graph-canvas-card.js:445 |
+| `gcWriteUnresolved` | frontend/js/graph-canvas-card.js:564 |
 
 ### frontend/js/graph-canvas-frame-more.js (21)
 
@@ -6855,32 +6855,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncGraphPopupSave` | frontend/js/graph-popup.js:199 |
 | `watchGraphPopupSize` | frontend/js/graph-popup.js:696 |
 
-### frontend/js/graph-render.js (22)
+### frontend/js/graph-render.js (21)
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:623 |
-| `focusGraphNode` | frontend/js/graph-render.js:285 |
+| `fitGraphToView` | frontend/js/graph-render.js:618 |
+| `focusGraphNode` | frontend/js/graph-render.js:280 |
 | `graphCalmScheme` | frontend/js/graph-render.js:149 |
-| `graphCategoryScale` | frontend/js/graph-render.js:160 |
-| `graphDensestBox` | frontend/js/graph-render.js:608 |
-| `graphEndpoint` | frontend/js/graph-render.js:203 |
+| `graphDensestBox` | frontend/js/graph-render.js:603 |
+| `graphEndpoint` | frontend/js/graph-render.js:198 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
-| `graphFill` | frontend/js/graph-render.js:229 |
-| `graphFitClear` | frontend/js/graph-render.js:581 |
-| `graphFitFrame` | frontend/js/graph-render.js:555 |
+| `graphFill` | frontend/js/graph-render.js:224 |
+| `graphFitClear` | frontend/js/graph-render.js:576 |
+| `graphFitFrame` | frontend/js/graph-render.js:550 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
-| `graphKeyboardZoomPan` | frontend/js/graph-render.js:336 |
-| `graphLocalQuery` | frontend/js/graph-render.js:194 |
-| `graphNeighbourInDirection` | frontend/js/graph-render.js:264 |
-| `graphNodeById` | frontend/js/graph-render.js:257 |
-| `graphNodeScreenPoint` | frontend/js/graph-render.js:317 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:331 |
+| `graphLocalQuery` | frontend/js/graph-render.js:189 |
+| `graphNeighbourInDirection` | frontend/js/graph-render.js:259 |
+| `graphNodeById` | frontend/js/graph-render.js:252 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:312 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:371 |
-| `renderGraph` | frontend/js/graph-render.js:165 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:366 |
+| `renderGraph` | frontend/js/graph-render.js:160 |
 
 ### frontend/js/graph-search.js (9)
 
@@ -7099,28 +7098,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `graphApplySettings` | frontend/js/graph.js:1172 |
-| `graphApplyView` | frontend/js/graph.js:650 |
-| `graphAutoFitOn` | frontend/js/graph.js:793 |
-| `graphCaptureSettings` | frontend/js/graph.js:1138 |
-| `graphCaptureView` | frontend/js/graph.js:621 |
-| `graphCloseOtherMenus` | frontend/js/graph.js:854 |
-| `graphControlsSheetParts` | frontend/js/graph.js:1302 |
-| `graphResetToDefaults` | frontend/js/graph.js:1218 |
-| `graphRestoreSwitches` | frontend/js/graph.js:777 |
-| `graphSaveCurrentView` | frontend/js/graph.js:640 |
-| `graphSavedViews` | frontend/js/graph.js:605 |
-| `graphSettingsEqual` | frontend/js/graph.js:1160 |
-| `graphSyncSimilarityRow` | frontend/js/graph.js:1035 |
-| `graphZoomBy` | frontend/js/graph.js:868 |
-| `graphZoomRoving` | frontend/js/graph.js:880 |
-| `initGraphMinimap` | frontend/js/graph.js:407 |
-| `initGraphViews` | frontend/js/graph.js:724 |
-| `openGraphControlsSheet` | frontend/js/graph.js:1318 |
-| `placeGraphFoldHelp` | frontend/js/graph.js:1364 |
-| `renderGraphViews` | frontend/js/graph.js:694 |
-| `toggleGraphFullscreen` | frontend/js/graph.js:919 |
-| `wireMinimapFold` | frontend/js/graph.js:574 |
+| `graphApplySettings` | frontend/js/graph.js:1162 |
+| `graphApplyView` | frontend/js/graph.js:640 |
+| `graphAutoFitOn` | frontend/js/graph.js:783 |
+| `graphCaptureSettings` | frontend/js/graph.js:1128 |
+| `graphCaptureView` | frontend/js/graph.js:611 |
+| `graphCloseOtherMenus` | frontend/js/graph.js:844 |
+| `graphControlsSheetParts` | frontend/js/graph.js:1292 |
+| `graphResetToDefaults` | frontend/js/graph.js:1208 |
+| `graphRestoreSwitches` | frontend/js/graph.js:767 |
+| `graphSaveCurrentView` | frontend/js/graph.js:630 |
+| `graphSavedViews` | frontend/js/graph.js:595 |
+| `graphSettingsEqual` | frontend/js/graph.js:1150 |
+| `graphSyncSimilarityRow` | frontend/js/graph.js:1025 |
+| `graphZoomBy` | frontend/js/graph.js:858 |
+| `graphZoomRoving` | frontend/js/graph.js:870 |
+| `initGraphMinimap` | frontend/js/graph.js:397 |
+| `initGraphViews` | frontend/js/graph.js:714 |
+| `openGraphControlsSheet` | frontend/js/graph.js:1308 |
+| `placeGraphFoldHelp` | frontend/js/graph.js:1354 |
+| `renderGraphViews` | frontend/js/graph.js:684 |
+| `toggleGraphFullscreen` | frontend/js/graph.js:909 |
+| `wireMinimapFold` | frontend/js/graph.js:564 |
 
 ### frontend/js/harper-worker.js (5)
 
@@ -38470,7 +38469,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31485)
+## Tests (31486)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38942,7 +38941,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_categories_api.py | 9 |
 | tests/test_categories_once_874.py | 1 |
 | tests/test_category_broken_bar_l803.py | 3 |
-| tests/test_category_colour.py | 16 |
+| tests/test_category_colour.py | 17 |
 | tests/test_category_colours_1516.py | 3 |
 | tests/test_category_label_1031.py | 6 |
 | tests/test_category_manage.py | 9 |
@@ -43571,12 +43570,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:300 |
+| Needs hardware | docs/roadmap/LEDGER.md:298 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:291 |
+| Owner calls | docs/roadmap/LEDGER.md:289 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43759,7 +43758,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:555 |
+| Plan session briefs | docs/roadmap/LEDGER.md:553 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43816,26 +43815,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:533 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:67 |
-| chat | docs/roadmap/LEDGER.md:571 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:655 |
-| documents | docs/roadmap/LEDGER.md:168 |
-| documents | docs/roadmap/LEDGER.md:595 |
-| general | docs/roadmap/LEDGER.md:231 |
+| chat | docs/roadmap/LEDGER.md:66 |
+| chat | docs/roadmap/LEDGER.md:569 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:653 |
+| documents | docs/roadmap/LEDGER.md:167 |
+| documents | docs/roadmap/LEDGER.md:593 |
+| general | docs/roadmap/LEDGER.md:229 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:559 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:667 |
+| graph | docs/roadmap/LEDGER.md:557 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:665 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:193 |
-| mindmap | docs/roadmap/LEDGER.md:607 |
-| timeline | docs/roadmap/LEDGER.md:220 |
-| timeline | docs/roadmap/LEDGER.md:631 |
-| ui-modernisation | docs/roadmap/LEDGER.md:198 |
-| ui-modernisation | docs/roadmap/LEDGER.md:619 |
-| whiteboard | docs/roadmap/LEDGER.md:158 |
-| whiteboard | docs/roadmap/LEDGER.md:583 |
-| world-class | docs/roadmap/LEDGER.md:224 |
-| world-class | docs/roadmap/LEDGER.md:643 |
+| mindmap | docs/roadmap/LEDGER.md:192 |
+| mindmap | docs/roadmap/LEDGER.md:605 |
+| timeline | docs/roadmap/LEDGER.md:218 |
+| timeline | docs/roadmap/LEDGER.md:629 |
+| ui-modernisation | docs/roadmap/LEDGER.md:196 |
+| ui-modernisation | docs/roadmap/LEDGER.md:617 |
+| whiteboard | docs/roadmap/LEDGER.md:157 |
+| whiteboard | docs/roadmap/LEDGER.md:581 |
+| world-class | docs/roadmap/LEDGER.md:222 |
+| world-class | docs/roadmap/LEDGER.md:641 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
