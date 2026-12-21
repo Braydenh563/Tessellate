@@ -328,6 +328,7 @@ GAPS_TOPICS.append({
         "With the caret inside a block, Columns offers Two columns, Three columns and Remove columns, which takes the block apart and keeps the text in order. "
         "To set the whole document in columns, open its properties (Insert, Properties) and choose Two columns or Three columns in the columns row; that writes columns: 2 or columns: 3 in the front matter, and One column removes it. "
         "The whole-document columns show in Read view and in print or PDF, with headings kept whole, and tables, code blocks and the title across every column. Editing stays one column. "
+        "The headings row in the same properties sets one font, size and colour for every heading of the document, written as heading-font, heading-size and heading-color in the front matter; it shows in Read view, print, the HTML export and Word. "
         "Page break writes \\newpage on a paragraph of its own: Live view draws it as a Page break rule while the caret is elsewhere, Read view shows a thin dashed rule, and a print or PDF starts a new page there with no rule. "
         "Page break has no key of its own: Ctrl+Enter already leaves a table and runs a cell in a code file."
     ),

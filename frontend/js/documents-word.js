@@ -245,7 +245,7 @@
       creator: "Tessellate",
       title: title || "Document",
       styles: {
-        default: docWordStyle(D, setup?.style),
+        default: docColumnsField.headings.word(text, docWordStyle(D, setup?.style)),
         paragraphStyles: [
           { id: DOC_WORD_CODE_STYLE, name: DOC_WORD_CODE_STYLE, basedOn: "Normal", run: { font: "Consolas" }, paragraph: { spacing: { before: 0, after: 0 } } },
           ...[...ctx.langs].map((lang) => ({ id: `${DOC_WORD_CODE_STYLE}-${lang}`, name: `${DOC_WORD_CODE_STYLE} ${lang}`, basedOn: DOC_WORD_CODE_STYLE })),

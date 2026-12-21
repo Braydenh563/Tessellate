@@ -430,7 +430,7 @@ main { max-width: none; margin: 0; }
         const savedOn = `${currentDoc.title || "Untitled"} · exported ${new Date().toLocaleDateString()}`;
         const html = slides
           ? docExportHtmlDocument.deck(currentDoc.title, clone, iconCss)
-          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + docPrintSetupRead.styleCss(setup?.style, "main") + docExportColumnsCss(docText()));
+          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + docPrintSetupRead.styleCss(setup?.style, "main") + docExportColumnsCss(docText()) + docColumnsField.headings.css(docText()));
         await saveFile(docExportName(slides ? `${currentDoc.title || "Untitled"} slides` : currentDoc.title, "html"), new Blob([html], { type: "text/html" }));
         if (images.dropped) {
           toast(voiceLine("done", `Saved. ${images.dropped} image(s) could not be embedded and are named in the text`));
