@@ -24,7 +24,7 @@ def test_shift_slash_is_the_question_mark_not_the_search():
 
 
 def test_a_past_reminder_is_refused_before_the_request():
-    body = _js("shell-reminders.js").split("async function addReminder(", 1)[1].split("\n}\n", 1)[0]
+    body = _js("shell-reminders-late.js").split("async function addReminder(", 1)[1].split("\n}\n", 1)[0]
     check = body.index("Date.now() - 60000")
     assert check < body.index('apiJson("/reminders"')
     assert "throw new Error(" in body[check:]

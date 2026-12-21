@@ -508,10 +508,10 @@
     //: folded, the paragraphs run on one line each; opened, the note as written.
     //: `body` is set again when a clipped row's card is filled with the whole note (INBOX 1525).
     const bodyOf = (note) => (note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
-    let body = bodyOf(entry);
+    let body = bodyOf(entry); const foldBlankLines = (text) => text.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n");
     const fillContent = () => { renderNoteText(
       content,
-      content.classList.contains("entry-clamped") ? body.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n") : body,
+      content.classList.contains("entry-clamped") ? foldBlankLines(body) : body,
       searchHighlightTerms(entry.id),
       //: Heading hashes are source, not words (dogfood item 18). Run on the
       //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
@@ -641,8 +641,8 @@
       content.unclip = () => {
         noteClampFit.unobserve(content);
         content.classList.remove("entry-clamped", "entry-long");
-        fillContent();
-        toggle.remove();
+        //: Hidden, not removed: a removal restyled later siblings (L-general-1114).
+        if (foldBlankLines(body) !== body) fillContent(); toggle.hidden = true;
       };
       content.wholeWords = entry.content_truncated ? entry.word_count : 0; noteClampFit.observe(content);
     }

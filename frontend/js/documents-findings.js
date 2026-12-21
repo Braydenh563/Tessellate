@@ -630,8 +630,8 @@
   let docProseGrip = null;
 
   //: One grip for a panel on the editor's right (L-documents-1343): drag left widens; `apply(px)` clamps, stores, returns the width.
-  function docSideGrip({ panel, apply, def, min, label, handle = document.createElement("div") }) {
-    handle.classList.add("sidebar-resize");
+  function docSideGrip({ panel, apply, def, min, label, cls = [], handle = document.createElement("div") }) {
+    handle.classList.add("sidebar-resize", ...cls);
     for (const [name, value] of Object.entries({ role: "separator", "aria-orientation": "vertical", tabindex: "0", "aria-label": label })) handle.setAttribute(name, value);
     handle.title = "Drag to resize, double-click to reset";
     if (panel()) trackSeparatorValue(handle, panel(), min, Math.max(min, Math.round(window.innerWidth / 2)));
@@ -669,10 +669,7 @@
   trackSeparatorValue.codeSide = docCodeSideGrip;
 
   function docProseResizeHandle() {
-    if (docProseGrip) return docProseGrip;
-    docProseGrip = docSideGrip({ panel: () => $("doc-prose-panel"), apply: docProseApplyWidth, def: DOC_PROSE_WIDTH_DEFAULT, min: DOC_PROSE_WIDTH_MIN, label: "Resize the suggestions: arrow keys, or drag" });
-    docProseGrip.classList.add("doc-prose-resize");
-    return docProseGrip;
+    return (docProseGrip ||= docSideGrip({ panel: () => $("doc-prose-panel"), apply: docProseApplyWidth, def: DOC_PROSE_WIDTH_DEFAULT, min: DOC_PROSE_WIDTH_MIN, cls: ["doc-prose-resize"], label: "Resize the suggestions: arrow keys, or drag" }));
   }
 
   //: Put the panel where the side in effect says, and say so on the head's

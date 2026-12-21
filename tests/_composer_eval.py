@@ -95,7 +95,15 @@ def _in_note(text: str, content: str) -> bool:
     return body[1:] in flat and (body in flat or body[0].lower() + body[1:] in flat or body[0].upper() + body[1:] in flat)
 
 
-def shifted_failure(part: tuple, content: str, on: date) -> str | None:
+def _written(note: dict) -> date | None:
+    """The day a note was written, as the composer reads it (`created_at`)."""
+    try:
+        return date.fromisoformat(str(note.get("created_at") or "")[:10])
+    except ValueError:
+        return None
+
+
+def shifted_failure(part: tuple, content: str, on: date, written: date | None = None) -> str | None:
     """A sentence said back in the second person (CHAT_PLAN decision 33):
     its original is in the note, and the realiser's rules, run again on it,
     give exactly what was said. None when both hold."""
@@ -107,6 +115,12 @@ def shifted_failure(part: tuple, content: str, on: date) -> str | None:
     #: "You merged behind a flag."); the check still re-runs the rules, now all of them.
     given = composer_subject.give_subject(again)
     forms = {f[:1].lower() + f[1:] for f in (again, realise.past_plan(again, date.min, on), given, realise.past_plan(given, date.min, on))}
+    if written:
+        #: 2026-12-21 (owner): a quoted bare weekday says its day ("until Friday 11 September"), by the one
+        #: resolver the Mentions chip uses; the rules run again include that pin.
+        from tessellate.ai.composer_digest_sentences import _pin_weekdays
+
+        forms |= {f[:1].lower() + f[1:] for f in [_pin_weekdays(x, written, on, []) for x in list(forms)]}
     if not _in_note(original, content):
         return f"shifted: its original is not in note {part[2]}: {original!r}"
     if text[:1].lower() + text[1:] not in forms:
@@ -159,7 +173,7 @@ def trace_failures(result: dict, question: str, notes: list[dict], on: date, ask
             if text.rstrip(".;,: ") not in body:
                 failures.append(f"not in Help topic {part[2]}: {text!r}")
         elif kind == "shifted":
-            problem = shifted_failure(part, by_id[part[2]]["content"], on)
+            problem = shifted_failure(part, by_id[part[2]]["content"], on, _written(by_id[part[2]]))
             if problem:
                 failures.append(problem)
         elif kind == "title":

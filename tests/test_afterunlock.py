@@ -69,7 +69,7 @@ def test_every_token_issue_releases_the_work_and_the_launch_holds_it():
     issue = auth[start : auth.index("\n@router", start)]
     assert "afterunlock.fire()" in issue
     app = (root / "api" / "app.py").read_text(encoding="utf-8")
-    for held in ('afterunlock.defer("search-warmup"', 'afterunlock.defer("resume-jobs"', 'afterunlock.defer("maintenance"'):
+    for held in ('afterunlock.defer("search-warmup"', 'afterunlock.defer("resume-jobs"', 'afterunlock.defer("maintenance"', 'afterunlock.defer("tidy-warmup"'):
         assert held in app, held
     assert "afterunlock.arm(_has_password())" in app
 

@@ -21,6 +21,10 @@ from tessellate.ai.composer_read import NoteView, Sentence
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 
+#: The digest's weekday pin, put here by `composer_digest_sentences` when it loads: the digest reads the composer, so an
+#: import from here would close a cycle (tests/test_no_import_cycles.py, test_import_module_cycles.py).
+PIN_WEEKDAYS: list = []
+
 
 # --- composition ------------------------------------------------------------------
 
@@ -302,12 +306,10 @@ class _Answer:
         """"on Monday" in a note written Wednesday 4 November is "on Monday 2 November" said now:
         the day the Mentions chip shows, by the one resolver (owner, 2026-12-21). None when
         nothing changed."""
-        from tessellate.ai.composer_digest_sentences import _pin_weekdays  # noqa: PLC0415 (a cycle at load)
-
         note_day = self.views[s.note_id].written
         if not (note_day and self.today):
             return None
-        pinned = _pin_weekdays(said, note_day, self.today, [])
+        pinned = PIN_WEEKDAYS[0](said, note_day, self.today, []) if PIN_WEEKDAYS else said
         return pinned if pinned != said else None
 
     def q(self, s: Sentence, terms: list[str], shown: str | None = None) -> _Answer:

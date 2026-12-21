@@ -89,7 +89,7 @@ def _register_client_error_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(RequestValidationError)
-    async def _validation_handler(_request, exc: RequestValidationError) -> JSONResponse:
+    async def _validation_handler(request, exc: RequestValidationError) -> JSONResponse:
         """**One error shape for a request that did not validate** (audit
         2026-10-05, ARCH-12). FastAPI's own answer was `{"detail": [{type,
         loc, msg, input}]}`: no `code`, a list where every other error has a
@@ -98,7 +98,7 @@ def _register_client_error_handlers(app: FastAPI) -> None:
         Now the sentence the frontend already built from that list
         (`plainHttpError`), `code: "invalid"`, and the fields, never the input.
         """
-        detail, fields = validation_copy.describe(exc.errors())
+        detail, fields = validation_copy.describe(exc.errors(), request.url.path)
         return JSONResponse(
             status_code=422,
             content={"detail": detail, "code": "invalid", "hint": None, "fields": fields},

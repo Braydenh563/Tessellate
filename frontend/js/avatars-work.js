@@ -298,7 +298,7 @@
   const NMB_BLEND_PARTS = ".nm-buddy-char, .nm-buddy-head, .nm-figure, .nmb-leg-l, .nmb-leg-r, :is(.nmb-arm-l, .nmb-arm-r):not(.atl-rigged, .atl-arm-probe)";
   function nameMarkBuddyBlend(buddy, change, ms = NMB_BLEND_MS) {
     const roots = (Array.isArray(buddy) ? buddy : [buddy]).filter((el) => el && typeof el.getAnimations === "function");
-    if (!roots.length || nameMarkMotionStill() || nmb.written()) {
+    if (!roots.length || nameMarkMotionStill() || nmb.written() || nmb.goWrote) {
       change();
       return;
     }

@@ -25,3 +25,10 @@ def test_edit_and_read_are_44px_across_under_a_finger():
     css = (CSS_DIR / "library-lazy.css").read_text(encoding="utf-8")
     block = re.search(r"@media \(pointer: coarse\) \{\s*#tab-documents :is\(#doc-view-seg, #doc-diagram-seg\) > button \{(.*?)\}", css, re.S)
     assert block and "min-width: var(--target-min)" in block.group(1)
+
+
+def test_edit_and_read_are_44px_tall_on_a_wide_touch_screen():
+    """L-ui-modernisation-1364: w34-sweeps coarse-targets at 1440 measured 36px."""
+    css = (CSS_DIR / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    block = re.search(r"@media \(pointer: coarse\) and \(min-width: 820px\) \{\s*#tab-documents :is\(#doc-view-seg, #doc-diagram-seg\) \{\s*padding: 0;\s*\}\s*#tab-documents :is\(#doc-view-seg, #doc-diagram-seg\) > button \{(.*?)\}", css, re.S)
+    assert block and "min-height: var(--target-min)" in block.group(1)

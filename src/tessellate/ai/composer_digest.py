@@ -36,7 +36,7 @@ from datetime import date, datetime, timedelta
 
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
-from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
+from tessellate.ai import composer_ages, composer_answer, composer_firstline, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
@@ -1496,7 +1496,7 @@ def _routed_away(question: str, notes: list[dict], today: date) -> tuple:
     if one := composer_oneword.named(question, notes):
         return _one_word_result(one), question, None
     #: "The first note I wrote about Sara" ranks that subject's notes by day (R3-4).
-    if ranked := composer_small.ordinal_about(question, notes, today=today):
+    if ranked := composer_small.ordinal_about(question, notes, today=today) or composer_firstline.first_line_of(question, notes, today=today):
         return ranked, question, None
     #: "When did I write about Harbor pricing" leads with the day that note was written (L-chat-375).
     if dated := composer_small.when_written_about(question, notes, today=today):

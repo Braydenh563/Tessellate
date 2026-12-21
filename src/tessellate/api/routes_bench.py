@@ -257,6 +257,12 @@ def state() -> dict:
         snapshot = dict(_state)
     snapshot["report"] = _last_report()
     snapshot["enabled"] = facts.enabled(deps.get_config(), "model_bench")
+    #: Why a test cannot start yet, so a box with no report can say the next step (L-chat-1466).
+    session = deps.get_db().session()
+    try:
+        snapshot["short"] = bench.too_few(session)
+    finally:
+        session.close()
     return snapshot
 
 

@@ -41,7 +41,8 @@
     const server = s.provider && s.provider !== "ollama" ? "The model server" : "Ollama";
     //: A fresh install chose no provider: say what Ask does, not that Ollama failed (deep audit 1212 AI row 15).
     if (s.chat_model_chosen === false && s.ollama_running === false) return "No model is set up, so Ask answers from your notes alone.";
-    if (s.ollama_running === false) return `${server} is not answering${s.base_url ? ` at ${s.base_url}` : ""}.`;
+    //: Settings, Models' own words (routes_models.py), so the cause reads the same in both places (L-ui-modernisation-492).
+    if (s.ollama_running === false) return s.base_url ? `Nothing answered at ${s.base_url}.` : `${server} is not answering.`;
     if (!(s.installed_models || []).length) return `${server} is answering but has no models pulled.`;
     return `The chat model "${s.chat_model || "none chosen"}" is not installed.`;
   }

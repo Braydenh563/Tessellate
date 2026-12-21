@@ -1423,7 +1423,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
       if (!card.hasAttribute("tabindex")) card.tabIndex = -1;
       for (const target of [
         field,
-        card.querySelector('.sheet-row[aria-current="true"]'), card.querySelector(".sheet-row"),
+        card.querySelector('.sheet-row[aria-current="true"]'), card.querySelector(".sheet-row"), card.querySelector('[role="treeitem"][tabindex="0"]'), // a tree's roving stop (L-chat-1654)
         //: An action menu in a sheet lands on its chosen row, else its first: not the header's Close (L-chat-787).
         card.querySelector('.menu-item[aria-checked="true"]'), card.querySelector(".menu-item"),
         card.querySelector("button, [href]"),

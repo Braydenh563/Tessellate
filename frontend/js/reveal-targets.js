@@ -712,7 +712,7 @@
     const body = await revealWait(() => noteRowFor(id)?.querySelector(".entry-content"), 2000);
     let range = body && passageRange(body, passage);
     //: A passage past a clipped card's first lines: open the card, which fills in the whole note, and look again.
-    const more = !range && !expandedNotes.has(id) && body?.parentNode.querySelector(":scope > .entry-more");
+    const more = !range && !expandedNotes.has(id) && body?.parentNode.querySelector(":scope > .entry-more:not([hidden])");
     if (more) {
       more.click();
       await body.fillWhole?.();

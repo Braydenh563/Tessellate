@@ -1345,7 +1345,7 @@ _KEYWORDS_ADD: dict[str, tuple[str, ...]] = {
         "connect a model",
         "turn off the ai",
         "without the ai",
-        "no ai",
+        "no ai", "need a model", "without a model",
         "local model",
         "which model",
     ),

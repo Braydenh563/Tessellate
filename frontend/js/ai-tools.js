@@ -237,7 +237,7 @@ let featureModelNames = [];
 let featureModelFollow = { chat: "", utility: "" };
 
 function featureModelRow(key) {
-  return featureModelRows.find((row) => row.key === key) || null;
+  return featureModelRows.find((row) => row.key === key);
 }
 
 //: The toast names what was actually chosen, never the raw sentinel: "now
@@ -772,7 +772,7 @@ const OVERRIDABLE_KEYS = [
   "theme", "palette", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
   "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
   "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "zoom",
-  "read-leading", "read-measure",
+  "read-leading", "read-measure", "note-font", "code-font",
 ];
 
 // LOOK_KEYS stays here, not in settings.js with the rest of "your own saved

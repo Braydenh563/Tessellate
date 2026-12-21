@@ -21,6 +21,7 @@ importing it back would be the cycle CodeQL has flagged twice in this codebase.
 from __future__ import annotations
 
 import logging
+import re
 
 from sqlalchemy.orm import Session
 
@@ -52,6 +53,8 @@ MAX_PREFERENCE_CHARS = 200
 RECALL_BUDGET_CHARS = 450
 RECALL_MAX_FACTS = 3
 TIERS = ("core", "recall", "archive")
+#: A question that asks for the archive tier by name reads it (L-chat-1463); no other turn does.
+_ASKS_ARCHIVE = re.compile(r"\b(archive[ds]?|archiving)\b", re.I)
 
 
 def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
@@ -108,7 +111,7 @@ def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
 def recalled_for(session: Session, question: str) -> str:
     """The recall-tier facts that share a word with the question, best first, inside `RECALL_BUDGET_CHARS` ("" for none).
 
-    Active, answered facts only: an archived one is never sent and a proposal is not yet a fact. A private chat reads
+    Active, answered facts only: an archived one is sent only when the question asks for the archive and a proposal is not yet a fact. A private chat reads
     nothing it was taught, as the persona's memory stream does not (INBOX 1481)."""
     if private_turn.active() or not (question or "").strip():
         return ""
@@ -117,9 +120,10 @@ def recalled_for(session: Session, question: str) -> str:
 
         from tessellate.core.database import UserPreference
 
+        tiers = ("recall", "archive") if _ASKS_ARCHIVE.search(question) else ("recall",)
         rows = session.scalars(
             select(UserPreference).where(
-                UserPreference.active == True, UserPreference.proposed == False, UserPreference.tier == "recall"  # noqa: E712
+                UserPreference.active == True, UserPreference.proposed == False, UserPreference.tier.in_(tiers)  # noqa: E712
             )
         ).all()
     except Exception:  # noqa: BLE001  # never fail the turn over memory

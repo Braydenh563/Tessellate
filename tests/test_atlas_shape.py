@@ -358,9 +358,11 @@ def test_drowsy_droops_softly_rather_than_staring():
     # stare too; drowsy now keeps the lid up and squints from below, the
     # pupils are small and look down, the mouth relaxes whatever the mood,
     # and a blink lingers closed (tests/test_atlas_lids_1301.py measures).
+    # 2026-12-21 (the owner, "half lidded"): the rest is the open lid too (--atl-lid 0,
+    # --atl-low 0.06, what an awake face wears); the squint is from below by the pupils.
     start = CSS.index("#nm-buddy.nmb-drowsy .nm-atlas {")
     drowsy = CSS[start : CSS.index("}", start)]
-    assert "--atl-lid: 0.08" in drowsy and "--atl-low: 0.14" in drowsy
+    assert "--atl-lid: 0;" in drowsy and "--atl-low: 0.06" in drowsy
     assert "--atl-m-rest: 1" in drowsy and "--atl-m-grin: 0" in drowsy
     assert "--atl-ps: 0.8" in drowsy and "--atl-py: 1.6px" in drowsy
     # INBOX 540: the slow blink is the lid's own sweep, driven with the rest.
@@ -1150,7 +1152,10 @@ def test_a_slender_figure_and_a_smaller_oval_head():
     xs, ys = nums[0::2], nums[1::2]
     assert (max(ys) - min(ys)) / (max(xs) - min(xs)) >= 1.2
     assert ".nm-atlas:not(.atl-head, .atl-tiny) { --atl-head-k: 0.76; }" in CSS
-    assert CSS.count("scale(calc(var(--atl-tune-head) * var(--atl-head-k)))") == 2, "the head and the lids' layer scale together"
+    # 2026-12-21: the lids' layer wears the head's transform on its own `.atl-head`, the same rule as the head's (it was
+    # a second copy on the layer root, outside the pose), so one rule scales both.
+    assert CSS.count("scale(calc(var(--atl-tune-head) * var(--atl-head-k)))") == 1, "the head and the lids' layer scale by one rule"
+    assert ".nm-atlas.atl-layer-lids { transform-origin: 31px 37px; opacity: 0; will-change: opacity; scale: var(--atl-open); }" in CSS
 
 
 def test_both_looks_hang_their_arms_at_rest_with_a_soft_elbow():

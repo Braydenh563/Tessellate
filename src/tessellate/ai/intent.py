@@ -52,7 +52,7 @@ _SMALLTALK_PATTERNS = (
     r"(?:good ?)?(?:bye|night)|see (?:ya|you)|later|cya|catch ya|peace|farewell",
     r"you'?re welcome|no worries|np|not at all|anytime|my pleasure",
     r"sorry|my bad|apologies|excuse me|whoops",
-    r"who are you|what(?:'?s| is) your name|tell me about yourself",
+    r"who are you|introduce yourself|what(?:'?s| is) your name|tell me about yourself",
     r"are you (?:there|awake|ok|okay|alive|real|human|(?:an )?ai|a (?:robot|bot|person|real person))",
     r"nice to meet you|glad to meet you",
     r"(?:tell|say) (?:me )?(?:a joke|something funny)(?: (?:about|on|regarding) [a-z][a-z '-]{0,30})?|make me laugh|know any jokes",

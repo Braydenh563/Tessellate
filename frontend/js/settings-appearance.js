@@ -222,6 +222,8 @@
     $("font-seg").value = appearancePref("font");
     $("density-seg").value = prefs.get("density", null) || "auto";
     $("read-leading").value = appearancePref("read-leading");
+    $("note-font").value = appearancePref("note-font");
+    $("code-font").value = appearancePref("code-font");
     $("read-measure").value = appearancePref("read-measure");
     settingsReadouts.auto?.();
   }

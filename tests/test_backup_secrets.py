@@ -61,6 +61,11 @@ def test_a_snapshot_backup_folder_holds_only_the_database_and_its_record(client)
     path = backup.backup_now(config.db_path, config.data_dir, origin="manual")
     folder = backup.backups_dir(config.data_dir)
     for file in folder.iterdir():
-        assert CANARY not in file.read_bytes(), file.name
+        #: Read through `readable`: a compressed backup would hide a planted value from a byte search.
+        if file.suffix == ".gz":
+            with backup.readable(file) as plain:
+                assert CANARY not in plain.read_bytes(), file.name
+        else:
+            assert CANARY not in file.read_bytes(), file.name
     #: Only the backup and its record: no SQLite sidecar files.
-    assert path.suffix == ".db" and {p.name.removeprefix(path.stem) for p in folder.iterdir()} <= {".db", ".db.json"}
+    assert path.name.endswith(".db.gz") and {p.name.removeprefix(path.name.removesuffix(".db.gz")) for p in folder.iterdir()} <= {".db.gz", ".db.gz.json"}

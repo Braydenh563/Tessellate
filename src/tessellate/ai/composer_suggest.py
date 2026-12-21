@@ -334,6 +334,12 @@ _VAGUE_TEXT = (
 )
 
 
+def _the_note(verb: str, title: str) -> str:
+    """"Open the note about Dentist", but a title that says "note" already is named bare, so the chip does not
+    read "the note about Test table note" (L-chat-1649)."""
+    return f"{verb} {title}" if re.search(r"\bnotes?\b", title, re.I) else f"{verb} the note about {title}"
+
+
 def _which_reply(kind: str, question: str, shown: list[str], seed: str) -> dict:
     """The question for a request that names its verb but not which note ("open it")."""
     if not shown and kind in ("open", "delete", "pin", "unpin", "summarise"):
@@ -341,11 +347,11 @@ def _which_reply(kind: str, question: str, shown: list[str], seed: str) -> dict:
                 "asks": ["Make a new note", "What can you do?"]}
     text = _pick(list(_WHICH[kind]), question, seed)
     if kind == "find":
-        return {"text": text, "asks": [f"Open the note about {t}" for t in shown] or ["What have I saved recently?"]}
+        return {"text": text, "asks": [_the_note("Open", t) for t in shown] or ["What have I saved recently?"]}
     verb = _VERB_FOR[kind]
     if kind == "summarise":
         return {"text": text, "asks": ["Summarise my newest notes"] + [f"Summarise the note about {t}" for t in shown[:3]]}
-    return {"text": text, "asks": [f"{verb} the note about {t}" for t in shown]}
+    return {"text": text, "asks": [_the_note(verb, t) for t in shown]}
 
 
 def reply(question: str, titles: list[str], *, seed: str = "") -> dict:
@@ -363,7 +369,7 @@ def reply(question: str, titles: list[str], *, seed: str = "") -> dict:
     start = int(hashlib.sha1(f"ideas|{seed}|{question.lower()}".encode()).hexdigest(), 16) % len(ideas)
     asks = [ideas[(start + i * 2) % len(ideas)] for i in range(3)]
     if shown:
-        asks.append(f"Open the note about {shown[int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(shown)]}")
+        asks.append(_the_note("Open", shown[int(hashlib.sha1(seed.encode()).hexdigest(), 16) % len(shown)]))
     #: A feeling is answered as one first ("I'm bored" is not "Cool how?", INBOX 1749).
     feeling = _FEELING_TEXT if _FEELS.search(question or "") else _VAGUE_TEXT
     return {"text": _pick(list(feeling), question, seed), "asks": list(dict.fromkeys(asks))}

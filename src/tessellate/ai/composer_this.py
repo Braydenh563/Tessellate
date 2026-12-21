@@ -25,7 +25,7 @@ _KINDS: tuple[tuple[str, re.Pattern], ...] = (
         rf"^when (?:did i|was|have i|has) (?:last )?(?:{_THIS} )?(?:last )?(?:edit|edited|change|changed|update|updated|modified|modify)\b"
         rf"(?: {_THIS})?(?: last)?$", re.I)),
     ("made", re.compile(
-        rf"^when (?:did i|was|have i) (?:{_THIS} )?(?:make|made|write|written|wrote|create|created|start|started|save|saved|add|added)\b"
+        rf"^when(?:'s| is) {_THIS}$|^when (?:did i|was|have i) (?:{_THIS} )?(?:make|made|write|written|wrote|create|created|start|started|save|saved|add|added)\b"
         rf"(?: {_THIS})?$|^what (?:day|date) (?:did i|was) (?:{_THIS} )?(?:write|written|make|made)(?: {_THIS})?$|^how old is {_THIS}$", re.I)),
     ("length", re.compile(
         rf"^how (?:long|big) is {_THIS}$|^how many words (?:is|are in|does) {_THIS}(?: have)?$|^what(?:'s| is) the word count(?: of {_THIS})?$", re.I)),

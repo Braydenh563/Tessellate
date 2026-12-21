@@ -78,6 +78,8 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("copy-answer", r"\b(?:copy|save|keep|store|turn)\b.{0,25}\b(?:an |the |this |that )?(?:answer|reply|response|chat|conversation)\b.{0,25}\b(?:note|clipboard|text|markdown|file)?\b", ("chat-controls", "ask-chat")),
     ("export-chat", r"\b(?:export|download|save|back ?up)\b.{0,20}\b(?:my |the |this )?(?:chat|chats|conversation|conversations|chat history)\b", ("chat-controls", "import-export")),
     ("clear-chat", r"\b(?:clear|delete|remove|erase|reset|wipe|start (?:a )?new|new)\b.{0,15}\b(?:the |my |this |a )?(?:chat|chats|conversation|conversations|chat history|thread)\b", ("chat-controls", "ask-chat")),
+    #: The tree of a chat's forks and the branch mark on a sidebar row (L-chat-1654) live in the chat list's topic.
+    ("fork-tree", r"\bforks?\b.{0,25}\b(?:tree|of (?:a|the|this|my|one) (?:chat|conversation))\b|\b(?:fork|forks|branch) (?:tree|icon|mark)\b|\b(?:forked|copied) (?:from|chats?)\b", ("chat-list", "chat-controls")),
     ("fork-chat", r"\b(?:branch|fork|split|copy)\b.{0,15}\b(?:chat|conversation|thread)\b", ("chat-controls",)),
     ("backup", r"\b(?:back ?up|backup|backing up|save a copy|copy (?:everything|all)|keep a copy)\b", ("import-export", "storage")),
     ("restore", r"\b(?:restore|recover|get back|bring back|undelete|retrieve|undo)\b.{0,25}\b(?:backup|deleted|lost|note|notes|everything|data|file|files)\b|\b(?:deleted|lost|disappeared|vanished|missing)\b.{0,20}\b(?:note|notes|my stuff|file|files)\b|\b(?:notes?|my stuff|files?|everything|my (?:work|writing))\b.{0,25}\b(?:gone|missing|lost|disappeared|vanished|erased|wiped|deleted)\b|\bwhere (?:did|have) (?:my|all my) (?:notes?|stuff|files?)\b", ("undo-bin", "import-export", "archive")),
@@ -142,7 +144,7 @@ _ROWS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 HARD = frozenset(
     {
         "checklist", "ai-edits-tags", "nothing-happens", "pdf-out", "edit-question", "regenerate", "attach-chat", "stop-ai", "delete-all", "model-for-laptop",
-        "ram-need", "ai-slow", "app-slow", "use-chatgpt", "no-answer", "export-chat", "clear-chat", "fork-chat",
+        "ram-need", "ai-slow", "app-slow", "use-chatgpt", "no-answer", "export-chat", "clear-chat", "fork-tree", "fork-chat",
         "delete-account", "delete-note", "connect-model", "switch-model", "desktop-companion",
         "spell-how", "find-a-note", "empty-bin", "cant-undo", "bin-restore", "own-order", "move-note", "retitle-note", "rename-board",
         "composer", "plan-mode", "confirm-act", "undo-act", "rename-chat", "find-old-chat", "delete-message", "delete-chat", "compress-chat", "cited-note", "why-answer", "meaning-search", "companion-quiet", "rename-atlas", "thinking-words", "sort-notes", "file-to-note",

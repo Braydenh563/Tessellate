@@ -548,7 +548,7 @@
   //: Under the meeting's Notes, with Undo putting the note back as it was.
   async function meetingAppendUndoable(target, content) {
     const before = await apiJson(`/entries/${target}`);
-    const append = () => apiJson(`/entries/${target}/meeting/append`, { method: "POST", body: JSON.stringify({ section: "Notes", lines: [content] }) });
+    const append = () => apiJson(`/entries/${target}/meeting/append`, { method: "POST", body: JSON.stringify({ section: "Notes", lines: [content], transcript: true }) });
     const saved = await append();
     pushUndo(
       "Added a transcript to the meeting",

@@ -235,7 +235,7 @@ def test_swatches_are_distinct_hues():
 def test_every_surface_asks_the_one_function():
     """A dot, chip, node or legend swatch that computes its own colour would
     ignore the person's choice. Dots go through `paintCategoryDot`, the graph
-    through `graphCategoryScale`, the dashboard through `categoryColour`."""
+    through `categoryDotColour`, the dashboard through `categoryColour`."""
     for name in ("categories-panel.js", "library.js", "note-cards.js", "timeline.js"):
         text = (FRONTEND / "js" / name).read_text(encoding="utf-8")
         assert "categoryDotColour(" not in text, name
@@ -252,7 +252,7 @@ def test_every_surface_asks_the_one_function():
     #: L-ui-modernisation-487: the three automatic palettes are one, `categoryAutoDot`.
     art = frontend_text("dash-art.js")
     assert "categoryDotColour(name)" in art and "categoryDotColour(cat.name)" in art
-    assert "categoryDotColour(name)" in frontend_text("graph-render.js")
+    assert "categoryDotColour" in frontend_text("graph-canvas-render.js")
 
 
 def _alembic_head() -> str:
@@ -265,3 +265,22 @@ def _alembic_head() -> str:
     config = Config(str(root / "alembic.ini"))
     config.set_main_option("script_location", str(root / "migrations"))
     return ScriptDirectory.from_config(config).get_current_head()
+
+
+def _auto_colours() -> list[str]:
+    block = re.search(r"const CATEGORY_AUTO_COLOURS = \[(.*?)\];", frontend_text("notes-list.js"), re.S)
+    assert block, "notes-list.js has no CATEGORY_AUTO_COLOURS"
+    return re.findall(r"#[0-9a-f]{6}", block.group(1))
+
+
+def test_automatic_colours_are_distinct_and_read_in_both_themes():
+    """L-graph-133: fifteen categories drew on about four hues. Now the first twelve (in the order
+    the categories were made) are the picker's twelve swatches, all different, and they repeat
+    after that; each clears 3:1 on every ground."""
+    colours = _auto_colours()
+    assert len(colours) == 12 and set(colours) == set(_palette().values())
+    for hex_colour in colours:
+        for ground in LIGHT_GROUNDS + DARK_GROUNDS:
+            assert _contrast(hex_colour, ground) >= 3.0, f"{hex_colour} on {ground}"
+    text = frontend_text("notes-list.js")
+    assert "categoryMeta.get(name)?.rank" in text and "r.rank = i" in text

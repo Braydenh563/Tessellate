@@ -30,7 +30,7 @@ _SPANS = ("today", "yesterday", "this week", "last week")
 _EXAMPLES = {
     "made": [f"/made {span}" for span in _SPANS],
     "edited": [f"/edited {span}" for span in _SPANS],
-    "list": [f"/list {kind}" for kind in dict.fromkeys(slash_extra.LIST_KINDS.values())],
+    "list": [f"/list {kind}" for kind in dict.fromkeys(slash_extra.LIST_KINDS.values()) if kind != "meetings"],
     "calc": ["/calc 15 * 80 / 100"],
 }
 

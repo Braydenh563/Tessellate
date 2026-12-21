@@ -168,6 +168,8 @@ class AppendBody(BaseModel):
     #: The text this addition was made against, so a meeting edited in
     #: another window since is not written over (`update_entry`'s guard).
     base_hash: str | None = Field(default=None, max_length=64)
+    #: The lines are a recording's transcript: merged with the bullets typed under Notes (L-general-710).
+    transcript: bool = False
 
 
 @router.post("/entries/{entry_id}/meeting/append", response_model=EntryOut)
@@ -182,6 +184,8 @@ def append_to_meeting(
     if not shape.is_meeting(content, manager.entry_tags(entry)):
         raise HTTPException(status_code=422, detail="That note isn't a meeting, so nothing was added to it.")
     lines = [str(line)[:20_000] for line in body.lines]
+    if body.transcript and body.section == shape.NOTES:
+        lines = shape.merge_transcript(content, lines)
     updated = shape.append_to_section(content, body.section, lines)
     return routes_entries.update_entry(
         entry.id, EntryUpdate(content=updated, base_hash=body.base_hash), response, session, None

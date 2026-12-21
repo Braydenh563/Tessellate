@@ -993,6 +993,7 @@ def _start_services() -> Path:
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
+    afterunlock.defer("tidy-warmup", _warm_tidy_at_launch)
     # The filing model's warm-up and the retry of stand-ins are *not* started
     # here: `create_app` runs for every test app too, and a model call at
     # construction was an extra round on every fake model in the suite. The
@@ -1021,6 +1022,17 @@ def _warm_extras_footprints() -> None:
     from tessellate.core import extras
 
     jobs.thread("extras-footprints", extras.warm_footprints)
+
+
+def _warm_tidy_at_launch() -> None:
+    """The Notes badge's first `GET /tidy`, paid after the boot reads settle
+    rather than queued behind them (L-general-1112)."""
+    from tessellate.core import power
+
+    if power.allowed("warmup"):
+        from tessellate.api import routes_tidy
+
+        routes_tidy.warm_summary()
 
 
 def _warm_search_at_launch() -> None:

@@ -399,6 +399,8 @@ async function remindAbout({ title, entryId = null, documentId = null }) {
   });
   const text = answer && typeof answer.text === "string" ? answer.text.trim() : "";
   if (!text) return false;
+  //: Loaded here, not in the list's pack: the one library caller (boards carry the pack too).
+  await lazyScript("/js/shell-reminders-late.js");
   return addReminder(text, presetDate(answer.choice || "tomorrow"), entryId, { documentId }).catch((error) => {
     toast(error.message, true);
     return false;

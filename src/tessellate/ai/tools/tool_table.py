@@ -40,6 +40,7 @@ from tessellate.ai.tools.tool_goals import EDIT_GOALS, LIST_GOALS
 from tessellate.ai.tools.tool_tasks import EDIT_TASKS_SPEC, LIST_TASKS_SPEC
 from tessellate.ai.tools.tool_skills import _delete_skill, _verify_block
 from tessellate.ai.tools.tool_browser import BROWSER_SPECS
+from tessellate.ai.tools.tool_entities import ENTITY_SPECS
 from tessellate.ai.tools.tool_events import EVENT_SPECS
 from tessellate.ai.tools.screen_tool import SCREEN_SPECS
 from tessellate.ai.tools.tool_web import _read_url, _web_search
@@ -243,6 +244,7 @@ TOOLS: dict[str, ToolSpec] = {
                 "type": "object",
                 "properties": {
                     "preference": {"type": "string", "description": "A clear, concise rule or fact to remember."},
+                    "tier": {"type": "string", "enum": ["core", "recall", "archive"], "description": "core: always in mind (default). recall: only when it bears on a question. archive: kept, read only when asked."},
                 },
                 "required": ["preference"],
             },
@@ -1369,6 +1371,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         *BROWSER_SPECS,
         *EVENT_SPECS,
+        *ENTITY_SPECS,
         ToolSpec(
             "delete_tag",
             "Remove a tag from every note. The app asks the user to confirm "

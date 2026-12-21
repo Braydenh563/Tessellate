@@ -53,9 +53,14 @@ def _note(req, note_id: int):  # noqa: ANN001, ANN202
     return found[0] if found else None
 
 
+#: A bullet or numbered line that is no checkbox, ticked or not: the items of a plain list (L-chat-1603).
+_PLAIN = re.compile(r"^(?P<lead>[ \t]*(?:[-*+]|\d+[.)])[ \t]+)(?!\[[ xX]\])(?P<item>\S(?:[^\n]*[^ \t\n])?)[ \t]*$", re.MULTILINE)
+
+
 def open_items(content: str) -> list[re.Match]:
-    """The unticked checklist lines of a note, in order."""
-    return list(task_acts._BOX.finditer(content or ""))
+    """The unticked checklist lines of a note, in order; a note with no unticked box walks its plain list lines."""
+    boxes = list(task_acts._BOX.finditer(content or ""))
+    return boxes or list(_PLAIN.finditer(content or ""))
 
 
 def _titled(req, name: str):  # noqa: ANN001, ANN202

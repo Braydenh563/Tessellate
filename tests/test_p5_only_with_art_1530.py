@@ -75,3 +75,12 @@ def test_switching_the_art_on_starts_it_once():
     assert "if (bgArtOn()) startBgArt();" in palette[: palette.index("\n}\n")]
     applied = settings[settings.index("function applyAppearance() {") :]
     assert "applyPalette(activePalette(), false);" in applied[: applied.index("\n}\n")]
+
+
+def test_p5_idle_start_has_a_deadline_l583():
+    """L-general-583: a busy dashboard never went idle for 2 to 3 s, so p5's request
+    started that late and the constellation sat as a skeleton; the idle callback now
+    carries a deadline."""
+    src = (JS_DIR / "dash-art.js").read_text(encoding="utf-8")
+    assert "later(() => {" in src and "{ timeout: 300 }" in src
+    assert "window.requestIdleCallback(fn, { timeout: 300 })" in src

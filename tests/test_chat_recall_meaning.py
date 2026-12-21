@@ -87,3 +87,19 @@ def test_no_ready_model_leaves_the_keyword_answer(session, monkeypatch):
     _chats(session)
     monkeypatch.setattr(deps, "get_embeddings", lambda: FakeEmbeddings(ready=False))
     assert agent_tools.execute_tool(session, "search_chat_history", {"query": "holiday plans"})["found"] == 0
+
+
+def test_every_recent_chat_is_read_by_meaning_not_only_the_newest_few(session, monkeypatch):
+    """L-chat-1461: the per-question embedding budget cut whole chats (12 exchanges each, so about 17 of the 40 newest were read);
+    a chat's opening exchanges now come first across all of them, and only later exchanges are dropped."""
+    from tessellate.ai import board_meaning
+
+    _chats(session)  # Trip is the oldest chat, 30 newer ones follow
+    for n in range(30):
+        messages = [m for i in range(12) for m in ({"role": "user", "content": f"Dinner {n} {i}?"}, {"role": "assistant", "content": "A stew."})]
+        session.add(Conversation(title=f"Filler {n}", messages=json.dumps(messages)))
+    session.commit()
+    assert 31 * chat_recall.EXCHANGES_PER_CHAT > board_meaning.EMBED_PER_QUERY
+    monkeypatch.setattr(deps, "get_embeddings", FakeEmbeddings)
+    got = chat_recall.recall(session, "holiday plans", limit=3)
+    assert "Trip" in [c["title"] for c in got]

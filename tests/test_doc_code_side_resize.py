@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[1] / "frontend"
 
 def test_the_code_panel_has_a_grip_with_keys_and_a_remembered_width():
     js = (ROOT / "js" / "documents-findings.js").read_text(encoding="utf-8")
-    assert 'handle.classList.add("sidebar-resize")' in js
+    # one `docSideGrip` builds both right-hand panels' grips (merge 187c1545), so the class call also carries `cls`
+    assert 'handle.classList.add("sidebar-resize", ...cls)' in js
     assert "trackSeparatorValue(handle, panel()" in js and "trackSeparatorValue.drag(" in js
     for key in ("ArrowLeft", "ArrowRight", "Home", "dblclick"):
         assert key in js

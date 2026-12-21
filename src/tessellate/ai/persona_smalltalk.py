@@ -19,7 +19,7 @@ from tessellate.ai import address
 from tessellate.ai import greeting_compose as gc
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_build as pb
-from tessellate.ai import persona_clock
+
 from tessellate.ai import persona_voices as pv
 from tessellate.ai import phrasing
 
@@ -109,11 +109,11 @@ def line(kind: str, names, key: str, recent=(), seed: str = "", hour: int | None
     """One line for a `kind` of small talk in this voice, unlike the last
     replies in `recent`; "" for a kind it has none for, or no persona. The
     chat (`seed`) fixes the one address it uses and `hour` which sign-offs are
-    true now (`persona_clock`, L-chat-768)."""
+    true now (`phrasing.keep`, L-chat-768)."""
     if kind not in KINDS:
         return ""
     pick = sum(map(ord, seed or ""))
-    pool = persona_clock.keep(lines(kind, tuple(names), pick), hour)
+    pool = phrasing.keep(lines(kind, tuple(names), pick), hour)
     return "" if not pool else phrasing.choose(pool, f"persona-talk:{kind}:{key}", list(recent), seed)
 
 
