@@ -389,8 +389,11 @@ function docCmExtensions(CM) {
     //: fallback. Its chrome is restyled in 09-editor.css onto this app's
     //: field and button recipe.
     docCmSearch(CM, { scopes: true }),
-    CM.view.rectangularSelection(),
-    CM.view.crosshairCursor(),
+    //: Alt+click adds a cursor, as VS Code's does (L-documents-2043); a column of them is Shift+Alt and a drag, so the crosshair
+    //: shows while both are held. Ctrl or Cmd+click adds one too, the library's own.
+    CM.view.EditorView.clickAddsSelectionRange.of((event) => event.altKey || event.ctrlKey || event.metaKey),
+    CM.view.rectangularSelection({ eventFilter: (event) => event.altKey && event.shiftKey && event.button === 0 }),
+    CM.view.crosshairCursor({ key: "Shift" }),
     docCmParts.wrap.of(docCmDrawFor(CM, type)),
     docCmParts.language.of(docCmViewLanguage(CM)),
     docCmParts.theme.of(docCmThemeKept(CM)),

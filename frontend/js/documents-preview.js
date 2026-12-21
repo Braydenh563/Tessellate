@@ -287,6 +287,7 @@
     docPreviewLineShift =
       (lead ? 2 : 0) - (text.split("\n").length - stripped.split("\n").length);
     docRenderBody(preview, lead ? `# ${title}\n\n${body}` : body);
+    docColumnsField.headings(preview, fm);
     //: Named, so a phone can leave it to the head row that already shows it
     //: (10-responsive.css, "The first line under the chrome").
     if (lead) {

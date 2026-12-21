@@ -1513,4 +1513,4 @@ Driven on a JavaScript document in Chromium at 1440 (`node` probe, port 8797): "
 | Minimap, merge view | grep | `documents-ide.js`, Ctrl+Shift+M; not on by default |
 | Show whitespace | grep | `documents-view.js:803` (a tool preference) |
 | Indent guides | missing | no extension loaded (L-documents-2042) |
-| Multiple cursors by Alt+click, rename symbol, colour picker | not found by grep | L-documents-2043 |
+| Multiple cursors by Alt+click, rename symbol, colour picker | built | Alt+click (documents-view.js), F2 `docRenameSymbol`, `.cm-color-swatch` in CSS (L-documents-2043) |

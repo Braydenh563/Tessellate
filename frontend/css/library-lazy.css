@@ -20465,6 +20465,10 @@ input[type="color"].wb-mixed {
   column-span: all;
 }
 
+/* L-documents-1556: the headings row of the properties (the styles themselves are written on the headings by documents-columns.js). */
+.doc-prop-headings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.doc-prop-headings .doc-prop-colour { width: var(--space-8); height: var(--space-6); padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; }
+
 /* The page break in Live: a labelled dashed rule where `\newpage` is, while the caret is elsewhere. */
 .cm-page-break-rule {
   display: flex;

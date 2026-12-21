@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10263, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15977, test files 4909, tests 32358, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10267, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15977, test files 4911, tests 32365, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10263)
+## Frontend functions (10267)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4709,24 +4709,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docSnippetsRender` | frontend/js/documents-codekit.js:363 |
 | `docSnippetsShow` | frontend/js/documents-codekit.js:358 |
 
-### frontend/js/documents-columns.js (14)
+### frontend/js/documents-columns.js (18)
 
 | Name | File:line |
 |---|---|
-| `docColumnsApply` | frontend/js/documents-columns.js:414 |
-| `docColumnsArrowKeymap` | frontend/js/documents-columns.js:322 |
+| `docColumnsApply` | frontend/js/documents-columns.js:440 |
+| `docColumnsArrowKeymap` | frontend/js/documents-columns.js:348 |
 | `docColumnsAt` | frontend/js/documents-columns.js:126 |
 | `docColumnsBlocks` | frontend/js/documents-columns.js:63 |
 | `docColumnsCount` | frontend/js/documents-columns.js:196 |
-| `docColumnsField` | frontend/js/documents-columns.js:236 |
+| `docColumnsField` | frontend/js/documents-columns.js:262 |
 | `docColumnsJoin` | frontend/js/documents-columns.js:154 |
-| `docColumnsPropsRow` | frontend/js/documents-columns.js:380 |
-| `docColumnsRun` | frontend/js/documents-columns.js:349 |
+| `docColumnsPropsRow` | frontend/js/documents-columns.js:406 |
+| `docColumnsRun` | frontend/js/documents-columns.js:375 |
 | `docColumnsSet` | frontend/js/documents-columns.js:176 |
 | `docColumnsSplit` | frontend/js/documents-columns.js:133 |
 | `docColumnsWrap` | frontend/js/documents-columns.js:160 |
-| `docPageBreakEdit` | frontend/js/documents-columns.js:203 |
-| `docPageBreakPlugin` | frontend/js/documents-columns.js:433 |
+| `docHeadingStyleOf` | frontend/js/documents-columns.js:214 |
+| `docHeadingsApply` | frontend/js/documents-columns.js:526 |
+| `docHeadingsPropsRow` | frontend/js/documents-columns.js:454 |
+| `docKeepOf` | frontend/js/documents-columns.js:209 |
+| `docPageBreakEdit` | frontend/js/documents-columns.js:229 |
+| `docPageBreakPlugin` | frontend/js/documents-columns.js:577 |
 
 ### frontend/js/documents-commands.js (15)
 
@@ -5372,28 +5376,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docAppendRendered` | frontend/js/documents-preview.js:513 |
+| `docAppendRendered` | frontend/js/documents-preview.js:514 |
 | `docCaretVisibleLine` | frontend/js/documents-preview.js:47 |
-| `docGutters` | frontend/js/documents-preview.js:641 |
-| `docPropsReadNode` | frontend/js/documents-preview.js:526 |
-| `docRenderBody` | frontend/js/documents-preview.js:403 |
-| `docRenderFlow` | frontend/js/documents-preview.js:484 |
-| `docTaskLines` | frontend/js/documents-preview.js:322 |
+| `docGutters` | frontend/js/documents-preview.js:642 |
+| `docPropsReadNode` | frontend/js/documents-preview.js:527 |
+| `docRenderBody` | frontend/js/documents-preview.js:404 |
+| `docRenderFlow` | frontend/js/documents-preview.js:485 |
+| `docTaskLines` | frontend/js/documents-preview.js:323 |
 | `docWhereLine` | frontend/js/documents-preview.js:79 |
-| `docWireReadTasks` | frontend/js/documents-preview.js:350 |
+| `docWireReadTasks` | frontend/js/documents-preview.js:351 |
 | `jumpToDocLine` | frontend/js/documents-preview.js:178 |
 | `keepOutlineRowInView` | frontend/js/documents-preview.js:89 |
-| `layerDocWikiLinks` | frontend/js/documents-preview.js:561 |
+| `layerDocWikiLinks` | frontend/js/documents-preview.js:562 |
 | `markDocOutline` | frontend/js/documents-preview.js:105 |
-| `mountGutterFor` | frontend/js/documents-preview.js:784 |
-| `renderDocGutter` | frontend/js/documents-preview.js:748 |
+| `mountGutterFor` | frontend/js/documents-preview.js:785 |
+| `renderDocGutter` | frontend/js/documents-preview.js:749 |
 | `renderDocPreview` | frontend/js/documents-preview.js:223 |
 | `renderDocStorage` | frontend/js/documents-preview.js:192 |
 | `scheduleDocOutlineSpy` | frontend/js/documents-preview.js:160 |
 | `scheduleDocPreview` | frontend/js/documents-preview.js:210 |
-| `syncDocGutterMetrics` | frontend/js/documents-preview.js:688 |
-| `watchDocGutter` | frontend/js/documents-preview.js:727 |
-| `withDocPreviewShown` | frontend/js/documents-preview.js:626 |
+| `syncDocGutterMetrics` | frontend/js/documents-preview.js:689 |
+| `watchDocGutter` | frontend/js/documents-preview.js:728 |
+| `withDocPreviewShown` | frontend/js/documents-preview.js:627 |
 
 ### frontend/js/documents-print.js (12)
 
@@ -5432,7 +5436,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docFrontmatterSetListEdits` | frontend/js/documents-props.js:256 |
 | `docFrontmatterStrip` | frontend/js/documents-props.js:332 |
 | `docFrontmatterTypeFields` | frontend/js/documents-props.js:345 |
-| `docInsertProperties` | frontend/js/documents-props.js:813 |
+| `docInsertProperties` | frontend/js/documents-props.js:814 |
 | `docLoadNoteTypes` | frontend/js/documents-props.js:551 |
 | `docPropsAddRow` | frontend/js/documents-props.js:627 |
 | `docPropsAdder` | frontend/js/documents-props.js:500 |
@@ -6015,34 +6019,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmApplySpellcheck` | frontend/js/documents-view.js:482 |
-| `docCmChanged` | frontend/js/documents-view.js:892 |
-| `docCmDrawFor` | frontend/js/documents-view.js:800 |
-| `docCmEditorName` | frontend/js/documents-view.js:465 |
+| `docCmApplySpellcheck` | frontend/js/documents-view.js:485 |
+| `docCmChanged` | frontend/js/documents-view.js:895 |
+| `docCmDrawFor` | frontend/js/documents-view.js:803 |
+| `docCmEditorName` | frontend/js/documents-view.js:468 |
 | `docCmExtensions` | frontend/js/documents-view.js:336 |
-| `docCmGutter` | frontend/js/documents-view.js:935 |
+| `docCmGutter` | frontend/js/documents-view.js:938 |
 | `docCmKeymap` | frontend/js/documents-view.js:166 |
-| `docCmLanguageEffects` | frontend/js/documents-view.js:906 |
-| `docCmLanguageKey` | frontend/js/documents-view.js:900 |
-| `docCmRepaintFindings` | frontend/js/documents-view.js:671 |
-| `docCmSpellcheck` | frontend/js/documents-view.js:470 |
-| `docCmSyncFileType` | frontend/js/documents-view.js:833 |
-| `docCmSyncGutter` | frontend/js/documents-view.js:921 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:872 |
-| `docCmUpdate` | frontend/js/documents-view.js:494 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:862 |
-| `docFenceGutterOn` | frontend/js/documents-view.js:917 |
-| `docFindingsPlugin` | frontend/js/documents-view.js:612 |
-| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:766 |
+| `docCmLanguageEffects` | frontend/js/documents-view.js:909 |
+| `docCmLanguageKey` | frontend/js/documents-view.js:903 |
+| `docCmRepaintFindings` | frontend/js/documents-view.js:674 |
+| `docCmSpellcheck` | frontend/js/documents-view.js:473 |
+| `docCmSyncFileType` | frontend/js/documents-view.js:836 |
+| `docCmSyncGutter` | frontend/js/documents-view.js:924 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:875 |
+| `docCmUpdate` | frontend/js/documents-view.js:497 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:865 |
+| `docFenceGutterOn` | frontend/js/documents-view.js:920 |
+| `docFindingsPlugin` | frontend/js/documents-view.js:615 |
+| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:769 |
 | `docIdeCall` | frontend/js/documents-view.js:319 |
 | `docProseChord` | frontend/js/documents-view.js:148 |
 | `docRedoChord` | frontend/js/documents-view.js:109 |
 | `docTableCellClick` | frontend/js/documents-view.js:281 |
-| `docToggleCodeDraw` | frontend/js/documents-view.js:809 |
-| `docWatchAppearance` | frontend/js/documents-view.js:784 |
-| `ensureDocEditor` | frontend/js/documents-view.js:725 |
-| `mountDocEditor` | frontend/js/documents-view.js:694 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:972 |
+| `docToggleCodeDraw` | frontend/js/documents-view.js:812 |
+| `docWatchAppearance` | frontend/js/documents-view.js:787 |
+| `ensureDocEditor` | frontend/js/documents-view.js:728 |
+| `mountDocEditor` | frontend/js/documents-view.js:697 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:975 |
 
 ### frontend/js/documents-warm.js (2)
 
@@ -17232,7 +17236,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 431 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 149 |
-| frontend/css/library-lazy.css | 20541 |
+| frontend/css/library-lazy.css | 20545 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/locked-picture-lazy.css | 50 |
 | frontend/css/manual-lazy.css | 178 |
@@ -39707,7 +39711,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32358)
+## Tests (32365)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40435,6 +40439,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_cm_measure_loop_1031.py | 8 |
 | tests/test_cm_placeholder_layer_281.py | 2 |
 | tests/test_cm_theme_once_890.py | 1 |
+| tests/test_code_alt_click_cursors_l2043.py | 2 |
 | tests/test_code_audit_1206.py | 18 |
 | tests/test_code_audit_editor.py | 7 |
 | tests/test_code_audit_filenames.py | 8 |
@@ -41355,6 +41360,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_grammar_bare_kinds.py | 3 |
 | tests/test_doc_graph.py | 9 |
 | tests/test_doc_head_one_row_1111.py | 6 |
+| tests/test_doc_heading_styles_l1556.py | 5 |
 | tests/test_doc_icons_1545.py | 6 |
 | tests/test_doc_image_options.py | 1 |
 | tests/test_doc_image_paste_alt.py | 3 |
@@ -45028,12 +45034,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:170 |
+| Needs hardware | docs/roadmap/LEDGER.md:166 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:161 |
+| Owner calls | docs/roadmap/LEDGER.md:157 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45216,7 +45222,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:390 |
+| Plan session briefs | docs/roadmap/LEDGER.md:386 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45274,27 +45280,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:60 |
-| chat | docs/roadmap/LEDGER.md:406 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:490 |
+| chat | docs/roadmap/LEDGER.md:402 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:486 |
 | documents | docs/roadmap/LEDGER.md:89 |
-| documents | docs/roadmap/LEDGER.md:107 |
-| documents | docs/roadmap/LEDGER.md:430 |
-| general | docs/roadmap/LEDGER.md:127 |
+| documents | docs/roadmap/LEDGER.md:103 |
+| documents | docs/roadmap/LEDGER.md:426 |
+| general | docs/roadmap/LEDGER.md:123 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:394 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:502 |
+| graph | docs/roadmap/LEDGER.md:390 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:498 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:100 |
-| mindmap | docs/roadmap/LEDGER.md:109 |
-| mindmap | docs/roadmap/LEDGER.md:442 |
-| timeline | docs/roadmap/LEDGER.md:120 |
-| timeline | docs/roadmap/LEDGER.md:466 |
-| ui-modernisation | docs/roadmap/LEDGER.md:113 |
-| ui-modernisation | docs/roadmap/LEDGER.md:454 |
+| mindmap | docs/roadmap/LEDGER.md:96 |
+| mindmap | docs/roadmap/LEDGER.md:105 |
+| mindmap | docs/roadmap/LEDGER.md:438 |
+| timeline | docs/roadmap/LEDGER.md:116 |
+| timeline | docs/roadmap/LEDGER.md:462 |
+| ui-modernisation | docs/roadmap/LEDGER.md:109 |
+| ui-modernisation | docs/roadmap/LEDGER.md:450 |
 | whiteboard | docs/roadmap/LEDGER.md:83 |
-| whiteboard | docs/roadmap/LEDGER.md:418 |
-| world-class | docs/roadmap/LEDGER.md:122 |
-| world-class | docs/roadmap/LEDGER.md:478 |
+| whiteboard | docs/roadmap/LEDGER.md:414 |
+| world-class | docs/roadmap/LEDGER.md:118 |
+| world-class | docs/roadmap/LEDGER.md:474 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

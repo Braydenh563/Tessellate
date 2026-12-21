@@ -1069,7 +1069,7 @@ def test_notes_commands_and_print_controls_are_in_the_guide_and_the_app() -> Non
 def test_columns_and_page_break_are_in_the_guide_and_the_app() -> None:
     """L-documents-254: the Columns and Page break commands, the columns property and the no-key note are in the Guide."""
     text = (FRONTEND.parent / "src" / "tessellate" / "ai" / "help_topics_more_gaps.py").read_text(encoding="utf-8")
-    for words in ("Two columns", "Remove columns", "columns: 2", "Editing stays one column", "Page break has no key"):
+    for words in ("Two columns", "Remove columns", "columns: 2", "Editing stays one column", "Page break has no key", "heading-font, heading-size and heading-color", "keep-with-next: lead-ins or off"):
         assert words in text, words
     commands = with_pieces("documents-commands.js")
     assert 'id: "columns"' in commands and 'id: "page-break"' in commands
