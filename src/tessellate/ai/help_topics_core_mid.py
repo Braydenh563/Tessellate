@@ -435,7 +435,7 @@ MID_TOPICS: list[dict] = [
             "or Saved searches folds that section (it stays folded), and "
             "Show empty reveals categories with no notes. Settings, Skills has Reorganise my "
             "categories and Clean up my tags for a bigger tidy. On a card, "
-            "press a category chip for its options, or drag it onto a category "
+            "press a category chip for its options (its first row says why the note is there and offers to move it), or drag it onto a category "
             "in the sidebar; press a tag chip to show the notes with that tag, "
             "and right-click it (or press the menu key) to rename or remove it. "
             "The calendar chip lists the dates a note mentions, which is not a "
