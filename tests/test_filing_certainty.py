@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from tessellate.ai import filing_certainty
+from tessellate.ai import filing_certainty, lexical_hold
 from tessellate.ai.filing_certainty import CAP, calibrate
 from tessellate.api.app import create_app
 from tessellate.core import deps
@@ -49,6 +49,15 @@ def test_disagreeing_evidence_lowers_it_below_the_review_line():
 
 def test_no_opinion_from_the_words_is_not_disagreement():
     assert calibrate(80, "llm", support=None, category_notes=30) == 80
+
+
+def test_a_short_note_the_words_know_nothing_about_is_held_unsure():
+    # L-general-1541: 'i like ai' went to Sketches at 84 with a real model.
+    held = calibrate(84, "llm", support=None, category_notes=30, words=3)
+    assert held < lexical_hold.UNSURE_LINE
+    assert calibrate(84, "llm", support=None, category_notes=30, words=12) == 84
+    assert calibrate(84, "llm", support=0.9, category_notes=30, words=3) == 84
+    assert calibrate(84, "words", support=None, category_notes=30, words=3) == 84
 
 
 def test_a_category_with_few_notes_is_trusted_less():

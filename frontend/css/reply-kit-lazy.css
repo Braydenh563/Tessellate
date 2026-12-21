@@ -745,6 +745,8 @@ button.reply-by {
 :is(#raw-results, .records-cards) > li.record-card > .record-links-toggle {
   min-height: 0;
   margin-top: var(--space-1);
+  /* The box steps out by its own padding so the words sit on the card's text edge (L-chat-714, measured 7.4px in). */
+  margin-inline-start: calc(-1 * var(--space-2) - 1px); /* 1px: the button's border */
   padding: var(--space-1) var(--space-2);
   justify-content: flex-start;
   color: var(--muted);

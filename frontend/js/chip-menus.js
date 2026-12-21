@@ -53,11 +53,21 @@
 
   //: The category chip (INBOX 447 (5)): look at the category, move this note,
   //: or manage categories. A click used to jump straight to Move.
+  //: Why a note sits where it does, for the menu's first row (L-general-615): the toast named it once and the card kept a
+  //: hover title that touch and keyboard cannot reach.
+  function categoryWhyHere(entry) {
+    const sure = entry.ai_confidence > 0 && !entry.user_filed ? `, ${entry.ai_confidence}% sure` : "";
+    if (entry.user_filed) return "You filed it here";
+    if (sure) return entry.filing_state === "words" ? `Filed from your words${sure}` : `Filed by Atlas${sure}`;
+    return entry.category === "Uncategorised" ? "Waiting for a category" : "Filed without a score";
+  }
+
   function openCategoryChipMenu(chipEl, entry) {
     const name = entry.category;
     openChipMenu(
       chipEl,
       [
+        { label: `ph:info ${categoryWhyHere(entry)}`, title: "Not right? Move it", description: "Not right? Move it", run: () => chooseNoteCategory([entry.id], name) },
         { label: `ph:eye Show notes in ${name}`, title: `Show only the notes in ${name}`, run: () => showCategoryNotes(name, { clearSearch: true }) },
         { label: "ph:folder-open Move to another category…", title: "Move this note to a different category", run: () => chooseNoteCategory([entry.id], name) },
         { label: "ph:copy-simple Also file under…", title: "Also show it in more categories", description: "Show this note in more categories too; the sorting leaves them alone", run: () => openNoteGroupsSheet(entry, "also") },
