@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 115 | 0 | 2 | 57 | 115 |
+| chat | 0 | 114 | 0 | 2 | 57 | 114 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 288 | 5 | 10 | 236 | 293 |
+| all | 0 | 287 | 5 | 10 | 236 | 292 |
 
 ## Dispatch
 
@@ -185,7 +185,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1651** `chat` open, M: Cited notes list: each card is one truncated line; give it the note's title or first line on two lines, category and date meta, and the cited sentence, like the Matching records card (owner: can the cards be structured better). From owner 2026-12-21 screenshot.
 - [ ] **L-chat-1652** `chat` open, M: Drop or keep the hobby hedge (owner call), and re-check the miss naming a verb. From L-chat-754 remainder, worker chat1 2026-12-21. Evidence: insights.py:353 and composer_insight_tables.py:21 say 'that may be a hobby forming' (tests/test_insight_verdicts.py:153, test_patterns_g12_1110.py:50, test_composer_timing_1461.py:254 assert it); the 'These notes say nothing about “teaches”' miss did not reproduce on a small notebook
 - [ ] **L-chat-1653** `chat` open, M: Route 'do I need a model' to the Models Guide topic. From L-chat-743 remainder, worker chat1 2026-12-21. Evidence: 'do I need a model?' -> 'I found no mention of “model”. Which note might it be in?' (a subject-miss reader answers before the help register; help_chat.names_app needs a second keyword hit)
-- [ ] **L-chat-1654** `chat` open, M: Forked chats: the fork icon and a tree of the forks (migration, route, UI, help). From hub brief w-fork-1221, the owner. Evidence: routes_conversations.py fork_conversation: a fork kept no parent, the sidebar could not say which copy came from which
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
