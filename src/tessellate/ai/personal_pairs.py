@@ -64,6 +64,11 @@ def _amount_elsewhere(what: str, notes: Iterable[dict], own: dict) -> bool:
     )
 
 
+def _several_amounts(note: dict) -> bool:
+    """Whether the note holds more than one figure (spent, planned, a budget): the money reader says which is which."""
+    return len(set(re.findall(r"\d[\d,.]*", str(note.get("content") or "")))) > 1
+
+
 def match(question: str, notes: Iterable[dict]) -> tuple[str, dict] | None:
     """(the statement's sentence, its note) for the newest note holding it, or None."""
     notes = list(notes)
@@ -93,7 +98,7 @@ def match(question: str, notes: Iterable[dict]) -> tuple[str, dict] | None:
                 break
         #: "how much have I spent on coffee" is the money reader's (a total, or spent beside budgeted) when
         #: any other note puts an amount on the subject: one note's sentence is the answer only when it stands alone.
-        if hits and pair.total and what and _amount_elsewhere(what, notes, hits[0][1]):
+        if hits and pair.total and what and (_amount_elsewhere(what, notes, hits[0][1]) or _several_amounts(hits[0][1])):
             return None
         if hits:
             return hits[0]
