@@ -100,7 +100,7 @@
   //: of 32 board units (or the frame's own Padding). What a frame holds includes the links between two held
   //: items, by the curve they are drawn on rather than the straight line
   //: between their ends. A frame holding nothing stays where it is. One Undo
-  //: step, and the move eases over 150ms (not at all under reduced motion).
+  //: step, and the move eases over the fast motion token (not at all under reduced motion).
   const WB_FRAME_FIT_MARGIN = 32;
 
   async function wbFrameFit(frame, edges = "nesw") {
