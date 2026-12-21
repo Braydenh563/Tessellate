@@ -6024,9 +6024,12 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   overflow: hidden;
 }
 /* The words keep the widest page's caption as a hidden sizer, so the centred bar and its
-   arrows do not move between pages (L-whiteboard-141, `wbPresentSteady`). */
+   arrows do not move between pages (L-whiteboard-141, `wbPresentSteady`).
+   Read from the start, not centred: centred, the page number sat 58px from
+   its "of 6 · Plan" at 1440, two pieces instead of one phrase; the slack now
+   sits before the caret (L-ui-modernisation-1369). */
 .wb-present-pick-title {
-  text-align: center;
+  text-align: start;
 }
 .wb-present-pick-title::after {
   content: attr(data-widest);
@@ -19984,9 +19987,12 @@ input[type="color"].wb-mixed {
 }
 
 /* Presenting the frames (WHITEBOARD_PLAN decision 16): every control but
-   the presentation's own bar steps aside, and the board is a view. A
+   the presentation's own bar steps aside, and the board is a view. The
+   sidebar's rail of tabs came after this list and stayed on every slide
+   (L-ui-modernisation-1369, 1440). A
    board's History (decision 33) is this mode with its own `.wb-present-bar`. */
 #library-view-whiteboard.wb-presenting .wb-topbar,
+#library-view-whiteboard.wb-presenting #wb-sidebar,
 #library-view-whiteboard.wb-presenting .whiteboard-floating-panel:not(.wb-present-bar),
 #library-view-whiteboard.wb-presenting .wb-context,
 #library-view-whiteboard.wb-presenting .wb-map-strip,

@@ -69,3 +69,10 @@ def test_the_phone_board_bar_is_one_row_with_present_in_more() -> None:
     assert "display: none" in lazy[start : lazy.index("}", start)]
     commands = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
     assert 'id: "present", group: "View"' in commands and "run: () => wbStartPresenting()" in commands
+
+
+def test_a_slide_hides_the_sidebar_rail_and_reads_its_page_as_one_phrase() -> None:
+    """The rail stayed on every slide; the page number sat 58px from "of 6 · Plan" (presq.js, 1440)."""
+    lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert "#library-view-whiteboard.wb-presenting #wb-sidebar," in lazy
+    assert ".wb-present-pick-title {\n  text-align: start;\n}" in lazy
