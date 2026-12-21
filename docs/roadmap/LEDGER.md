@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 7 | 1 | 0 | 25 | 8 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 31 | 1 | 5 | 56 | 32 |
-| all | 0 | 82 | 3 | 10 | 231 | 85 |
+| general | 0 | 30 | 1 | 5 | 56 | 31 |
+| all | 0 | 81 | 3 | 10 | 231 | 84 |
 
 ## Dispatch
 
@@ -531,4 +531,3 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-chat-1907** `chat` open, L: L-chat-1107 next slices: scripted multi-turn conversations for each act and in-app feature, vague asks, and the same scripts with the model on. From L-chat-1107 rest, 2026-12-21. Evidence: slice 1 covers 5 scripts, model off only; no model-on run, no vague asks beyond 'and the X', no per-act or in-app-feature scripts
 - [ ] **L-chat-1908** `chat` open, M: L-chat-869 next slice: composer and AI add and log contacts with consent, model on and off. From L-chat-869 rest, 2026-12-21. Evidence: no contacts store: add, log and edit with consent (decision 75) are not built
 - [ ] **L-chat-2054** `chat` open, S: Review queue leftovers: an Add to review item in a note's menu and a due-count card on the dashboard. From L-chat-828 slice. Evidence: queue, grade, undo built; no per-note Add to review menu item, no dashboard due count
-- [ ] **L-general-2083** `general` open, M: More fast-check properties: graph layout invariants, search highlight. From w-leftovers-1221, L-general-2041 remainder. Evidence: built: undo diff range and graph cooling-rate properties (tests/js_props/props.test.js); left: graph worker layout invariants (no dot overlap, centred; needs quadCollide cut out of graph-worker.js:526), search highlight (highlightInto notes-list.js:1768 needs a DOM), optional TLA+ model of the event bus
