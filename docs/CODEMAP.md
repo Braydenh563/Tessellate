@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4634, tests 31292, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10047, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4635, tests 31294, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
-## Frontend functions (10046)
+## Frontend functions (10047)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2941,40 +2941,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stored` | frontend/js/capture.js:16 |
 | `token` | frontend/js/capture.js:23 |
 
-### frontend/js/categories-panel.js (30)
+### frontend/js/categories-panel.js (31)
 
 | Name | File:line |
 |---|---|
-| `categoryColourName` | frontend/js/categories-panel.js:942 |
-| `chooseCategorySheet` | frontend/js/categories-panel.js:579 |
-| `chooseNoteCategory` | frontend/js/categories-panel.js:853 |
-| `colourCategoriesFromPanel` | frontend/js/categories-panel.js:469 |
-| `createCategoryFromPanel` | frontend/js/categories-panel.js:552 |
-| `deleteCategoriesFromPanel` | frontend/js/categories-panel.js:430 |
-| `deleteCategoryFromPanel` | frontend/js/categories-panel.js:630 |
-| `drawCategoryTidy` | frontend/js/categories-panel.js:278 |
-| `drawManageCategoryFooter` | frontend/js/categories-panel.js:399 |
-| `drawManageCategoryRows` | frontend/js/categories-panel.js:174 |
-| `dropEmptyCategory` | frontend/js/categories-panel.js:925 |
-| `foldSide` | frontend/js/categories-panel.js:1151 |
-| `manageCatHead` | frontend/js/categories-panel.js:148 |
-| `mergeCategoriesFromPanel` | frontend/js/categories-panel.js:517 |
-| `mergeCategoryFromPanel` | frontend/js/categories-panel.js:612 |
-| `moveNotesToCategory` | frontend/js/categories-panel.js:894 |
-| `offerCategoryUndo` | frontend/js/categories-panel.js:1039 |
+| `categoryColourName` | frontend/js/categories-panel.js:962 |
+| `chooseCategorySheet` | frontend/js/categories-panel.js:599 |
+| `chooseNoteCategory` | frontend/js/categories-panel.js:873 |
+| `colourCategoriesFromPanel` | frontend/js/categories-panel.js:489 |
+| `createCategoryFromPanel` | frontend/js/categories-panel.js:572 |
+| `deleteCategoriesFromPanel` | frontend/js/categories-panel.js:450 |
+| `deleteCategoryFromPanel` | frontend/js/categories-panel.js:650 |
+| `drawCategoryTidy` | frontend/js/categories-panel.js:295 |
+| `drawManageCategoryFooter` | frontend/js/categories-panel.js:416 |
+| `drawManageCategoryRows` | frontend/js/categories-panel.js:183 |
+| `dropEmptyCategory` | frontend/js/categories-panel.js:945 |
+| `foldSide` | frontend/js/categories-panel.js:1171 |
+| `manageCatHead` | frontend/js/categories-panel.js:157 |
+| `mergeCategoriesFromPanel` | frontend/js/categories-panel.js:537 |
+| `mergeCategoryFromPanel` | frontend/js/categories-panel.js:632 |
+| `moveNotesToCategory` | frontend/js/categories-panel.js:914 |
+| `offerCategoryUndo` | frontend/js/categories-panel.js:1059 |
 | `openManageCategories` | frontend/js/categories-panel.js:22 |
-| `pickCategoryColour` | frontend/js/categories-panel.js:999 |
-| `refreshAfterCategoryChange` | frontend/js/categories-panel.js:1049 |
-| `renameCategory` | frontend/js/categories-panel.js:782 |
-| `restoreCategoryMoves` | frontend/js/categories-panel.js:830 |
-| `saveCategoryColour` | frontend/js/categories-panel.js:991 |
-| `showCategoryNotes` | frontend/js/categories-panel.js:340 |
-| `sidebarEmptyRows` | frontend/js/categories-panel.js:1109 |
-| `sidebarFoldSet` | frontend/js/categories-panel.js:1074 |
-| `sidebarFoldsWire` | frontend/js/categories-panel.js:1087 |
-| `splitCategoryFromPanel` | frontend/js/categories-panel.js:658 |
-| `swatchPicker` | frontend/js/categories-panel.js:944 |
-| `wireManageCategoryKeys` | frontend/js/categories-panel.js:361 |
+| `pickCategoryColour` | frontend/js/categories-panel.js:1019 |
+| `refreshAfterCategoryChange` | frontend/js/categories-panel.js:1069 |
+| `renameCategory` | frontend/js/categories-panel.js:802 |
+| `restoreCategoryMoves` | frontend/js/categories-panel.js:850 |
+| `saveCategoryColour` | frontend/js/categories-panel.js:1011 |
+| `showCategoryNotes` | frontend/js/categories-panel.js:357 |
+| `sidebarEmptyRows` | frontend/js/categories-panel.js:1129 |
+| `sidebarFoldSet` | frontend/js/categories-panel.js:1094 |
+| `sidebarFoldsWire` | frontend/js/categories-panel.js:1107 |
+| `splitCategoryFromPanel` | frontend/js/categories-panel.js:678 |
+| `swatchPicker` | frontend/js/categories-panel.js:964 |
+| `syncManageSelection` | frontend/js/categories-panel.js:278 |
+| `wireManageCategoryKeys` | frontend/js/categories-panel.js:378 |
 
 ### frontend/js/chat-agent-late.js (5)
 
@@ -38313,7 +38314,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31292)
+## Tests (31294)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40932,6 +40933,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_make_plan.py | 21 |
 | tests/test_malformed_vectors.py | 5 |
 | tests/test_malloc_arena_cap.py | 2 |
+| tests/test_manage_categories_select_1768.py | 2 |
 | tests/test_manage_lists_504.py | 5 |
 | tests/test_manual_entry_points.py | 3 |
 | tests/test_manual_parity.py | 57 |
@@ -43355,12 +43357,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:363 |
+| Needs hardware | docs/roadmap/LEDGER.md:362 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:354 |
+| Owner calls | docs/roadmap/LEDGER.md:353 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43543,7 +43545,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:619 |
+| Plan session briefs | docs/roadmap/LEDGER.md:618 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43601,25 +43603,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:73 |
-| chat | docs/roadmap/LEDGER.md:635 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:719 |
+| chat | docs/roadmap/LEDGER.md:634 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:718 |
 | documents | docs/roadmap/LEDGER.md:200 |
-| documents | docs/roadmap/LEDGER.md:659 |
+| documents | docs/roadmap/LEDGER.md:658 |
 | general | docs/roadmap/LEDGER.md:270 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:623 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:731 |
+| graph | docs/roadmap/LEDGER.md:622 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:730 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:227 |
-| mindmap | docs/roadmap/LEDGER.md:671 |
+| mindmap | docs/roadmap/LEDGER.md:670 |
 | timeline | docs/roadmap/LEDGER.md:258 |
-| timeline | docs/roadmap/LEDGER.md:695 |
+| timeline | docs/roadmap/LEDGER.md:694 |
 | ui-modernisation | docs/roadmap/LEDGER.md:232 |
-| ui-modernisation | docs/roadmap/LEDGER.md:683 |
+| ui-modernisation | docs/roadmap/LEDGER.md:682 |
 | whiteboard | docs/roadmap/LEDGER.md:191 |
-| whiteboard | docs/roadmap/LEDGER.md:647 |
+| whiteboard | docs/roadmap/LEDGER.md:646 |
 | world-class | docs/roadmap/LEDGER.md:263 |
-| world-class | docs/roadmap/LEDGER.md:707 |
+| world-class | docs/roadmap/LEDGER.md:706 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
