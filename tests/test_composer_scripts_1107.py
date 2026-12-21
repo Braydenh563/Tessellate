@@ -6,7 +6,6 @@ Each script is a list of (ask, spans): every span must appear in the answer's fi
 
 from __future__ import annotations
 
-import json
 
 import pytest
 
