@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Notes: the Connections rail's resize handle is a 24px box (was 11.2px) with its 2px line centred on the rail's edge (L-ui-modernisation-2101).
 - Notes: a 450k-character note creates in 3.4 s (was 7.8: word counts in one pass), saves in 0.5 s (was 1.0: each distinct word folded once per tag) and lists in 0.05 s (was 0.36: tag reasons remembered at any length); the day digest names a note from its first 4,000 characters (L-general-2100).
+- The W34 browser sweeps are all measured at 390 and 1440, light and dark: the code editor's Escape then Tab, the Settings head, the failed-save retry notice, Put it back after a reload and the recording-recovered notice all hold; nothing needed fixing (L-ui-modernisation-643).
 - Screensaver: the companion's home gains a room, a window whose sky follows the hour, a rug and a lamp that lights at dusk and night, all on the page's tokens with no loop (L-documents-312, L-general-562).
 - Long-title ratchet now reads the whole expression a title is given (ternary branches, template literals, continued lines); 167 found, 5 shortened, 163 frozen in the baseline (L-ui-modernisation-2082, remainder L-ui-modernisation-2260).
 - Property tests for the graph collision force (nothing moves unless dots touch; radius-weighted momentum is conserved) and the search highlight (every character kept, only searched words marked) (L-general-2083).
