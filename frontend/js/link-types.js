@@ -179,11 +179,11 @@
                 const next = await promptDialog("Rename", t.name, { confirmLabel: "Rename", required: true });
                 if (next && next.trim()) edit({ name: next.trim() }, "Renamed.");
               } },
-              { label: "ph:arrows-left-right Name from the other end", title: "What it is called from the note linked to", run: async () => {
+              { label: "ph:arrows-left-right Name from the other end", title: "Name seen from the other end", description: "What it is called from the note linked to", run: async () => {
                 const next = await promptDialog("Name from the other end (empty for the same)", t.inverse || "");
                 if (next !== null && next !== undefined) edit({ inverse: next.trim() || null }, "Saved.");
               } },
-              { label: "ph:trash Delete", title: "Delete this kind; its links stay, with no kind", group: "delete", run: async () => {
+              { label: "ph:trash Delete", title: "Delete this kind", description: "Delete this kind; its links stay, with no kind", group: "delete", run: async () => {
                 if (!(await confirmDialog(`Delete “${t.name}”?\n\nIts links stay; they just lose their kind.`))) return;
                 const gone = await apiJson(`/relation-types/${t.key}`, { method: "DELETE" }).catch((e) => {
                   toast(e.message, true);

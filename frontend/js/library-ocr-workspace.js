@@ -38,7 +38,7 @@ function ocrRenderRailSwitch(current) {
       id: "pages",
       label: "Pages",
       count: ocrWorkspacePages,
-      title: "The pages of the document you are reading",
+      title: "The document's pages", description: "The pages of the document you are reading",
     });
   }
   const outline = viewing ? ocrUi.outlines.get(ocrRailKey(viewing)) || [] : [];
@@ -76,6 +76,7 @@ function ocrRenderRailSwitch(current) {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-selected", String(active));
     button.title = segment.title;
+    if (segment.description) button.setAttribute("aria-description", segment.description);
     const name = document.createElement("span");
     name.textContent = segment.label;
     const count = document.createElement("span");

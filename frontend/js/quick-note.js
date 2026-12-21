@@ -261,7 +261,8 @@
       const meta = document.createElement("div");
       meta.className = "entry-meta note-meta";
       const waiting = chip("ph:cloud-slash Waiting to save", "item-label");
-      waiting.title = "Kept on this device until the server answers. It is sent on its own.";
+      waiting.title = "Kept here until the server answers";
+      waiting.setAttribute("aria-description", "Kept on this device until the server answers. It is sent on its own.");
       meta.appendChild(waiting);
       if (item.blobs) meta.appendChild(chip("ph:paperclip Files kept with it", "item-label"));
       for (const tag of item.tags || []) meta.appendChild(chip(tag, "tag hashtag"));

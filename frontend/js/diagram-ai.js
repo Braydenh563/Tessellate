@@ -525,7 +525,7 @@
           });
           row.tick = tick;
           label.append(tick, el("span", "dgm-versions-name", row.name || "Saved"), el("span", "muted text-sm", whenText(row.created_at)));
-          li.append(label, rowActions([{ label: "Restore", title: "Put the diagram back to this version (Undo takes it back)", run: () => (close(), restoreDocVersionWithUndo(row)) }], "Version"));
+          li.append(label, rowActions([{ label: "Restore", title: "Restore this version", description: "Put the diagram back to this version (Undo takes it back)", run: () => (close(), restoreDocVersionWithUndo(row)) }], "Version"));
           list.append(li);
         }
         //: Named only (L321, as the document history has): shown only when the list holds both kinds. A save that was ticked and is now hidden is unticked, so Compare never uses a row that is not shown.

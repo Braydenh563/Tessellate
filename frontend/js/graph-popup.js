@@ -736,7 +736,7 @@ graphLate.wireSelectionMore = function () {
       [
         {
           label: "ph:file-text Compose into a draft",
-          title: "Make one document from the selected notes, a section each; the notes stay as they are",
+          title: "Make one document from the notes", description: "Make one document from the selected notes, a section each; the notes stay as they are",
           run: () => {
             const ids = [...gcSelected].filter((id) => Number.isInteger(id));
             if (!ids.length) return toast("Select some notes first.");

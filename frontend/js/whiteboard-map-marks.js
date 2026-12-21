@@ -43,7 +43,8 @@
     remind.type = "button";
     remind.className = "ghost small";
     remind.textContent = "Remind me";
-    remind.title = "A reminder at the due time (9:00 with none), in Reminders";
+    remind.title = "A reminder at the due time";
+    remind.setAttribute("aria-description", "A reminder at the due time (9:00 with none), in Reminders");
     remind.addEventListener("click", async () => {
       const [y, m, d] = parts.due.split("-").map(Number);
       const [h, min] = (parts.dueTime || "09:00").split(":").map(Number);

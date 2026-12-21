@@ -58,7 +58,7 @@ function ocrSyncToolsMenu() {
   }
   items.push({
     label: "ph:gear Manage readers in Settings",
-    title: "Install, reinstall or remove Tesseract, and choose the reading models, in Settings",
+    title: "Manage readers and models", description: "Install, reinstall or remove Tesseract, and choose the reading models, in Settings",
     group: "manage",
     run: () => ocrOpenReaderSettings(),
   });
@@ -97,7 +97,7 @@ function ocrReadMenuItems() {
     },
     {
       label: pages > 1 ? `ph:files Read all ${pages} pages` : "ph:files Read every page",
-      title: "Read every page of the document, one after another",
+      title: "Read every page, one by one", description: "Read every page of the document, one after another",
       run: () => ocrReadRange("all"),
     },
     {
@@ -409,7 +409,8 @@ ocrStageRead.tile = {
     // plain `shutil.which` check) is what makes that distinguishable.
     if (modelStatus && modelStatus.tesseract_available === false) {
       ocrBtn.disabled = true;
-      ocrBtn.title = "Unavailable: no OCR reader is installed. Install Tesseract or RapidOCR in Settings, Packages.";
+      ocrBtn.title = "Unavailable: no reader installed";
+      ocrBtn.setAttribute("aria-description", "Unavailable: no OCR reader is installed. Install Tesseract or RapidOCR in Settings, Packages.");
       ocrBtn.setAttribute("aria-label", ocrBtn.title);
     }
     ocrBtn.addEventListener("click", async (event) => {

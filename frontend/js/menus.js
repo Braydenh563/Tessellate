@@ -1559,6 +1559,7 @@
       setLabel(button, option.label);
       button.dataset.value = option.value;
       button.title = option.title || "";
+      if (option.description) button.setAttribute("aria-description", option.description);
       button.addEventListener("click", () => {
         chosen = option.value;
         paint();

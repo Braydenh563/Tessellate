@@ -246,7 +246,8 @@
         recordButton.type = "button";
         recordButton.className = "ghost small";
         recordButton.id = "meeting-new-record";
-        recordButton.title = "Start the meeting and open the recorder, writing into its Notes";
+        recordButton.title = "Start the meeting and the recorder";
+        recordButton.setAttribute("aria-description", "Start the meeting and open the recorder, writing into its Notes");
         setLabel(recordButton, "ph:microphone Start and open recorder");
         recordButton.addEventListener("click", () => make(true));
         create.addEventListener("click", () => make());

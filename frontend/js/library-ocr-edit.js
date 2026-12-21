@@ -735,13 +735,15 @@ function mediaReadingBadge(row) {
   if (!reading) {
     badge.className = "chip item-label library-read-badge is-unread";
     chipWords(badge, "Not read");
-    badge.title = "Nothing has been transcribed from this yet";
+    badge.title = "Nothing transcribed yet";
+    badge.setAttribute("aria-description", "Nothing has been transcribed from this yet");
     return badge;
   }
   const words = wordCount(reading);
   badge.className = "chip item-label library-read-badge is-read is-ok";
   chipWords(badge, `Read · ${words.toLocaleString()} words`);
-  badge.title = "Open the reader to see it beside the page";
+  badge.title = "Open the reader";
+  badge.setAttribute("aria-description", "Open the reader to see it beside the page");
   return badge;
 }
 

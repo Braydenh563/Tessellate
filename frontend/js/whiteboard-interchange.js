@@ -1420,14 +1420,14 @@
     const CHOICES = {
       size: [{ value: "a4", label: "A4" }, { value: "a3", label: "A3" }, { value: "letter", label: "Letter" }, { value: "legal", label: "Legal" }],
       orientation: [
-        { value: "auto", label: "Auto", title: "Landscape for a wide board, portrait for a tall one" },
+        { value: "auto", label: "Auto", title: "Landscape or portrait to fit", description: "Landscape for a wide board, portrait for a tall one" },
         { value: "portrait", label: "Portrait" },
         { value: "landscape", label: "Landscape" },
       ],
       layout: [
         { value: "fit", label: "One page", title: "The whole export scaled onto one page" },
-        { value: "frames", label: "Per frame", title: "One page for each frame, in reading order" },
-        { value: "tiles", label: "Tiled", title: "Full-size pages side by side across the board" },
+        { value: "frames", label: "Per frame", title: "One page per frame", description: "One page for each frame, in reading order" },
+        { value: "tiles", label: "Tiled", title: "Full-size tiled pages", description: "Full-size pages side by side across the board" },
       ],
     };
     function savedChoice() {
