@@ -55,6 +55,7 @@
 
   function exportDocumentBundle() {
     if (docCodeExportRefused("The image bundle")) return;
+    if (docFileType().ext !== "md") return toast(`The image bundle is for markdown documents. Use Download as .${docFileType().ext}.`, "info");
     return downloadDocumentExport("export.zip", "document.zip");
   }
 

@@ -577,7 +577,7 @@ function editorBlockRows(context) {
   add({ id: "break-strong", group: "Structure", icon: "ph:equals", label: "Strong divider", about: "A heavy rule: one part ends here", keys: "___", keywords: ["divider", "rule", "thick", "strong", "heavy", "end"], sample: "Part one.\n\n___\n\nPart two.", run: (t) => editorBlock(t, "___") });
   if (inDocument) {
     add({ id: "page-break", group: "Structure", icon: "ph:file-dashed", label: "Page break", about: "What follows starts on a new page when printed", keys: "\\newpage", keywords: ["page", "break", "new page", "print", "pdf", "pagebreak"], sample: "End of chapter one.\n\n\\newpage\n\nChapter two.", run: (t) => editorApplyNamed(t, "pagebreak") });
-    add({ id: "columns-selection", group: "Structure", icon: "ph:columns-plus-right", label: "Columns", about: "Wrap the selected lines in two columns, or change a block", keys: ":::columns", keywords: ["columns", "column", "wrap", "selection", "layout", "split", "newspaper"], run: (t) => editorApplyNamed(t, "columnsel") });
+    add({ id: "columns-selection", group: "Structure", icon: "ph:columns-plus-right", label: "Wrap in columns", about: "Wrap the selected lines in two columns, or change a block", keys: ":::columns", keywords: ["columns", "column", "wrap", "selection", "layout", "split", "newspaper"], run: (t) => editorApplyNamed(t, "columnsel") });
     add({ id: "properties", group: "Structure", icon: "ph:tag", label: "Properties", about: "Tags, status and dates at the top of the document", keys: "---", keywords: ["properties", "frontmatter", "metadata", "tags", "yaml", "status", "aliases"], run: (t) => editorApplyNamed(t, "properties") });
   }
 
@@ -589,7 +589,8 @@ function editorBlockRows(context) {
       group: "Callouts",
       icon: meta.icon,
       tint: kind,
-      label: meta.label,
+      //: "Quote" is also the Basic row; the callout's own title stays `meta.label` (L-documents-2124).
+      label: kind === "quote" ? "Quote callout" : meta.label,
       about: meta.about,
       keys: `> [!${kind}]`,
       keywords: ["callout", "box", "frame", "admonition", "panel", kind, meta.label, ...(meta.aliases || [])],
@@ -804,7 +805,6 @@ function editorCommands(context) {
 // ---------------------------------------------------------------------------
 // The popup itself
 // ---------------------------------------------------------------------------
-
 
 // Where the caret is, in page coordinates.
 //

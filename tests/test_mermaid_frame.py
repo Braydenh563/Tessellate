@@ -212,3 +212,13 @@ def test_an_unknown_diagram_type_fails_before_the_layout() -> None:
     assert "mermaid.detectType(source)" in body
     assert body.index("mermaid.detectType(source)") < body.index("mermaid.render(")
     assert body.index("try {") < body.index("mermaid.detectType(source)"), "its throw is the reason line"
+
+
+def test_the_frame_strips_active_markup_from_the_drawn_svg() -> None:
+    """L-documents-2123: a label's `<img onerror>` must not reach the saved .svg or the export.
+    Measured in Chromium: img, script, on* attributes and javascript: hrefs gone, text kept."""
+    text = FRAME_JS.read_text(encoding="utf-8")
+    assert "mermaidFrameSized.clean(root);" in text
+    body = text.split("mermaidFrameSized.clean = (root) => {", 1)[1].split("\n  };", 1)[0]
+    for needle in ("script", "iframe", "img", 'startsWith("on")', "javascript"):
+        assert needle in body, needle

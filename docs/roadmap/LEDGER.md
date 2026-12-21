@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 0 | 0 | 9 | 5 |
 | chat | 0 | 11 | 1 | 0 | 51 | 12 |
 | whiteboard | 0 | 3 | 0 | 1 | 6 | 3 |
-| documents | 0 | 11 | 0 | 0 | 2 | 11 |
+| documents | 0 | 7 | 0 | 0 | 2 | 7 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
 | ui-modernisation | 0 | 1 | 1 | 0 | 26 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
 | general | 0 | 8 | 2 | 5 | 57 | 10 |
-| all | 0 | 42 | 4 | 6 | 229 | 46 |
+| all | 0 | 38 | 4 | 6 | 229 | 42 |
 
 ## Dispatch
 
@@ -475,15 +475,11 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-graph-2138** `graph` open, M: Graph first 10 s at 2,000 notes at 4x CPU: 35 long tasks (sum 3.76 s, max 414 ms); 500 notes 12 (1.12 s); first frame 1.73 s; hover p95 67 ms; /graph 1.62 MB; /graph/projection 0.43 s. Remaining graph audit lows and unreached ids (drag, lasso, legend filters, groups, saved views, export, dark theme). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2 summary
 - [ ] **L-whiteboard-2131** `whiteboard` open, M: At 4x CPU a 250-topic map opens in one 966 ms task, a 300-item board in 306 ms, wheel pan up to 249 ms; render visible set first and chunk the rest. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-board B3
 - [ ] **L-whiteboard-2132** `whiteboard` open, M: Board sweeps stale on this head: wbpresent 9 fails, wbframes 1, wbink3 crashes (wbCommandNeeds private), mapstrip 3, wbhistory, wbpdf; Present live region #wb-present-count also holds the picker list; phone new board autofocuses the title; pen-hint toast over Export dialog. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-board B5, B7, B8, index.html:7596
-- [ ] **L-documents-2120** `documents` open, M: A frontend gate: eslint no-undef (or a realm test) over frontend/js so a cross-file call to an unexported name of a wrapped file fails CI; also the dead typeof guard on editingId (editor-selection-bar.js:482). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F4, findings-code F13; three such calls threw today (fixed f6172b26); my regex ratchet had hundreds of false hits because exports also come by other forms
-- [ ] **L-documents-2121** `documents` open, M: Reopening a document while its first autosave is in flight shows stale text then a false 409 (double open of one id). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F5, repro t6.js; unverified on a natural path
 - [ ] **L-documents-2122** `documents` open, M: 230,000-char document at 4x CPU: keystroke median 90 ms max 173 ms, 8 long tasks 52-102 ms, Ctrl+F 1,000+ matches 880 ms; make findings repaint and match highlight incremental. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F6, t15.js
-- [ ] **L-documents-2123** `documents` open, S: Mermaid label with <img onerror> reaches the SVG intact; only the CSP stops it. Strip tags with the Markdown sanitizer before the SVG and mermaidInlineForExport. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F7
-- [ ] **L-documents-2124** `documents` open, S: Docs polish: phone dock chip #doc-prose 40x44 and unlabelled Edit/Read buttons; slash menu repeated names (Quote x2, Columns, /calc hint) and no recent group; grammar findings explain only by native title (no keyboard route). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F8, F9, F12
 - [ ] **L-documents-2125** `documents` open, M: A CRLF or CR code file is rewritten to LF on first edit with no line-ending indicator; keep the detected EOL (EditorState.lineSeparator) and show it in the status bar. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F4; repro POST a py with \r\n, type, GET: LF
 - [ ] **L-documents-2126** `documents` open, M: A code-file search hit has no line: opens at Ln 1 (match at line 6,001 landed at 1) and the snippet is flattened. Add line to code_literal hits and open at it. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F6, search/code_literal.py:52, search.js:54
 - [ ] **L-documents-2127** `documents` open, M: Format does nothing for Python, SQL, YAML, Bash, Go, Rust, C family and says tidy; ten offered types (lua, makefile, perl, powershell, proto, scala, graphql, vue, env, sass, styl) have no highlighting (legacy-modes has most). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F7, F8, documents-code-format.js:595, documents-cm-load.js:176-228
-- [ ] **L-documents-2128** `documents` open, S: CSV and txt documents offer zip, docx and slides rows; the zip row always 400s with the message only in #doc-status; hide or explain per file type. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F5, documents-export-ops.js:42, documents-file-kind.js:224
 - [ ] **L-documents-2129** `documents` open, M: Code editor lows: Run ignores breakpoints silently, no notice that checking is off above 200,000 chars, 2,000,000-char refusal offers a Try again that cannot succeed, Python shows only the innermost traceback line, References menu duplicate rows, Python-runner banner shifts layout 61 px, 10,000-line file keystroke 58 ms at 4x. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F9-F12, F14-F16
 - [ ] **L-mindmap-2130** `mindmap` open, M: Typing on a selected map topic fires tool shortcuts (sets pan) and loses the text; a printable key should open the topic in edit. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-board B2, repro new map Root, Enter, Tab, type Child A, Enter, type Child B
 - [ ] **L-ui-modernisation-2133** `ui-modernisation` open, M: Phone targets: notes meta chips 44x24 (about 50) and card More actions 44x32 (13); dashboard digest span[role=link] 15 px tall at all widths; skip link fixed in this session. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-ux F2, F3, F4 (sidebar-resize already L-general-2071)
+- [ ] **L-documents-2560** `documents` open, S: Slash menu: add a Recent group (last used rows first) and check the /calc row's hint text. From L-documents-2124 remainder (w-docs4-1221). Evidence: slash menu has no Recent group; the /calc row hint was not located

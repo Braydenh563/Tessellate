@@ -498,10 +498,9 @@ function selectionContextSource(surfaceId) {
     return { title: doc?.title || "this document", entityKind: "document", entityId: doc?.id ?? null };
   }
   if (surfaceId === "entry-edit-content") {
-    const entry =
-      typeof allEntries !== "undefined" && typeof editingId !== "undefined"
-        ? allEntries.find((e) => e.id === editingId)
-        : null;
+    //: The note slice replaced the `editingId` global (store.js); the old guard was always false.
+    const editing = appState.get("note");
+    const entry = typeof allEntries !== "undefined" ? allEntries.find((e) => e.id === editing) : null;
     return {
       title: entry ? noteLabel(entry, 40) : "this note",
       entityKind: "note",
