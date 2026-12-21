@@ -13,6 +13,7 @@ from collections.abc import Iterator
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
 from tessellate.ai import composer_dialogue, composer_study, composer_talk, setting_asks
+from tessellate.ai import briefing
 from tessellate.ai import (
     acts,
     intent,
@@ -396,7 +397,10 @@ def _focus_events(req: _StreamRequest) -> list[dict] | None:
 
 
 def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
-    """A quiz, or the graph's topics: exact data, said the same with a model or none (lane Q, decision 75)."""
+    """A quiz, or the graph's topics: exact data, said the same with a model or none (lane Q, decision 75).
+    "Brief me" writes the briefing here, in the chat, where it is stored with the conversation (L-chat-870)."""
+    if briefing.asked(req.question or "") and not follow:
+        return [{"type": "answer", "delta": briefing.on_request(req.session, user_now(deps.get_config()))}]
     quiz = _quiz_events(req, follow, ollama_running)
     if quiz is not None or req.skill:
         return quiz
