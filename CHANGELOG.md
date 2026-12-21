@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: Radial opens and fits the whole map (all 2,011 of 2,011 notes in view at 2,000, was 11 at the 0.25 floor).
 - Graph: the Matrix caption moves under the grid and group names keep their counts whole instead of running under the caption.
 - Graph: on a phone the legend is one row that scrolls sideways with an edge fade, and covers half the height it did.
+- Graph: first 10 s at 2,000 notes measured and profiled (no single cause; split to L-graph-2601 and 2602).
 - Documents: on a phone (a dock under 600px) Back and the full title are row 1 and the actions row 2; the title is 296px wide at 390 (was 92.8px beside the actions), 226px at 320 (L-documents-1557).
 - Password reset: with no terminal the code is saved to its own owner-only file `reset-code.txt` in the data folder (0600), deleted once used, expired or dead, and never written to server.log; the lock card names the file and opens the data folder (L-general-2215).
 - Notes: the Connections rail's resize handle is a 24px box (was 11.2px) with its 2px line centred on the rail's edge (L-ui-modernisation-2101).
