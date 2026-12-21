@@ -127,3 +127,76 @@ def test_apply_on_x11_registers_a_clash_and_stops_the_old_grab(monkeypatch):
 
 def test_x_modifier_masks():
     assert hotkey_x11.x_modifiers(0x1 | 0x2 | 0x4 | 0x8) == 8 | 4 | 1 | 0x40
+
+
+def test_real_libx11_under_xvfb_grabs_fires_clashes_and_releases(monkeypatch):
+    """L-general-1100: the fake library hid a TypeError in the handler restore; this runs the real one."""
+    import shutil
+    import subprocess
+    import time
+
+    import pytest
+
+    if not (shutil.which("Xvfb") and sys.platform.startswith("linux")):
+        pytest.skip("needs Xvfb")
+    try:
+        xt = ctypes.CDLL("libXtst.so.6")
+        xl = ctypes.CDLL("libX11.so.6")
+    except OSError:
+        pytest.skip("needs libX11 and libXtst")
+    disp = ":" + str(90 + (id(monkeypatch) % 9))
+    srv = subprocess.Popen(["Xvfb", disp, "-screen", "0", "400x300x24"], stderr=subprocess.DEVNULL)
+    try:
+        time.sleep(1.0)
+        monkeypatch.setenv("DISPLAY", disp)
+        xl.XOpenDisplay.restype = ctypes.c_void_p
+        xl.XOpenDisplay.argtypes = [ctypes.c_char_p]
+        xl.XKeysymToKeycode.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+        xl.XStringToKeysym.restype = ctypes.c_ulong
+        xl.XFlush.argtypes = [ctypes.c_void_p]
+        xt.XTestFakeKeyEvent.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
+        d = xl.XOpenDisplay(disp.encode())
+        assert d
+
+        def key(name, down):
+            xt.XTestFakeKeyEvent(d, xl.XKeysymToKeycode(d, xl.XStringToKeysym(name.encode())), down, 0)
+
+        def combo():
+            for k in ("Control_L", "Alt_L", "N"):
+                key(k, 1)
+            for k in ("N", "Alt_L", "Control_L"):
+                key(k, 0)
+            xl.XFlush(d)
+
+        def start(action):
+            done, ready, stop = {}, threading.Event(), threading.Event()
+            th = threading.Thread(target=hotkey_x11.listen, args=(0x3, "N", done, ready, action, stop))
+            th.start()
+            assert ready.wait(5)
+            return done, stop, th
+
+        def wait_for(pred):
+            for _ in range(40):
+                if pred():
+                    return True
+                time.sleep(0.1)
+            return False
+
+        hits: list[int] = []
+        done, stop, th = start(lambda: hits.append(1))
+        assert "error" not in done
+        combo()
+        assert wait_for(lambda: hits)
+        done2, stop2, th2 = start(None)
+        assert done2["error"] == hotkey_x11.BAD_ACCESS
+        th2.join(3)
+        stop.set()
+        th.join(3)
+        done3, stop3, th3 = start(lambda: hits.append(2))
+        assert "error" not in done3
+        combo()
+        assert wait_for(lambda: 2 in hits)
+        stop3.set()
+        th3.join(3)
+    finally:
+        srv.terminate()
