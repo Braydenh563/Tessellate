@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
 | documents | 0 | 13 | 0 | 2 | 2 | 13 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
-| ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
+| ui-modernisation | 0 | 12 | 1 | 0 | 25 | 13 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
-| general | 0 | 22 | 2 | 4 | 54 | 24 |
-| all | 0 | 92 | 3 | 8 | 235 | 95 |
+| general | 0 | 23 | 2 | 4 | 54 | 25 |
+| all | 0 | 97 | 3 | 8 | 235 | 100 |
 
 ## Dispatch
 
@@ -141,6 +141,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2028** `ui-modernisation` open, S: Titles built dynamically stay over 40 characters outside the ratchet: status-back, status bar items, privacy-chip, library-ocr-regions.js:177, library-ocr-pages.js:440, entry-card.js:700. Shorten each and extend the ratchet's patterns. From w-uimod6-1221 620 remainder.
 - [ ] **L-ui-modernisation-2029** `ui-modernisation` open, M: Five perches still stand over words at 1093x614 with 52 notes where no clean place exists: dashboard bar sit/peek 87px (scroll 166) and 471px (497), notes bar sit/peek 101px (scroll 0), Library bar stand 536px chosen and 1446px settled (scroll 313). Take the place with the fewest words, or the tuck, and measure with scratchpad/ui-sweeps/perchwords.js (seed 52 notes). From w-uimod6-1221 1360 remainder.
 - [ ] **L-ui-modernisation-2030** `ui-modernisation` open, M: Header width rules as container queries: measured blockers. A container query reads the content box, and the bar's inline padding is 16px at 1100-1279 and 8px from 1280 (iw 1280: 8px/8px; 1100: 16px/16px), so each threshold shifts by 16-32px per band and no single number replaces 1439.98 or 1499; container-type also makes the bar a containing block for position: fixed, which the phone band's #tab-bar uses (so only from 820 up). Needs the padding made one value across 1100-1500 first. From w-uimod6-1221 542.
+- [ ] **L-ui-modernisation-2031** `ui-modernisation` open, S: Notes tab: Connections rail stays open on a stale note while the list shows 0 of 60 for a no-match filter. Fix: clear or collapse the rail when its note leaves the filtered list. From w-audit-ui-1221. Evidence: type zzzqqq at 1440: rail 'Note 56 about book / Nothing is joined' at x 1130..1430 (audit H-1)
+- [ ] **L-ui-modernisation-2032** `ui-modernisation` open, S: Tidy badge covers 24% of the broom icon on #notes-tidy. From w-audit-ui-1221. Evidence: button 28x28, badge 24x12, overlap 185 of 784 px2, badge 3px above top (audit H-2)
+- [ ] **L-ui-modernisation-2033** `ui-modernisation` open, S: Phone Settings: #mic-settings-controls row wider than its box (scrollWidth 329 > clientWidth 320). Fix: flex-wrap. From w-audit-ui-1221. Evidence: 390 touch (audit H-3)
+- [ ] **L-ui-modernisation-2034** `ui-modernisation` open, S: Wrong-password message gives no next step: 'That password is wrong.' Fix: 'That password is wrong. Try again, or use Forgot your password.' and select the field text. From w-audit-ui-1221. Evidence: #lock-error, value kept length 14, forgot link 143x32 (audit H-6)
 
 ## timeline
 
@@ -180,6 +184,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1905** `general` open, S: PUT /entries/{id} with properties returns 200 and changes nothing. Fix: refuse unknown body fields or write front matter. From w-audit-ui-1221. Evidence: PUT {properties:{Mood:[fine]}} 200, properties still {} (audit N-16)
 - [ ] **L-general-1906** `general` open, S: Favouriting a row moves it to the top with no announcement or flash; the note leaves under the pointer. From w-audit-ui-1221. Evidence: row 8 clicked, toast list only 'All notes: 207 notes' (audit N-14)
 - [ ] **L-general-1907** `general` open, S: Sidebar resize handle is 11.2x801 px; a pointer target needs 24 px. From w-audit-ui-1221. Evidence: a11ysurfaces 1358: div.sidebar-resize 11.2x801.2 (audit N-15)
+- [ ] **L-general-1908** `general` open, M: Deep audit ux, docs, code, board, graph agents not run this session (context limit); run them next. Shell H-4 (chat tab switch 334 ms at 4x, worst) belongs on L-general-1107/1778. From w-audit-ui-1221. Evidence: findings-notes.md and findings-shell.md in the worker scratchpad only; ux agent was cancelled mid-run
 
 ## Owner calls
 
