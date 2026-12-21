@@ -287,7 +287,9 @@ def _saved(session) -> list[tuple[object, list[str]]]:  # noqa: ANN001
     from tessellate.core import private_turn
     from tessellate.repo import preferences
 
-    if session is None or private_turn.active():
+    from tessellate.ai import adapt
+
+    if session is None or private_turn.active() or adapt.ignoring():
         return []
     try:
         rows = preferences.active(session)

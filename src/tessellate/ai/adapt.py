@@ -1,0 +1,173 @@
+"""Adapt to me: one registry of everything the notebook learned, so a person can see, edit, remove and reset it (L-world-class-2074).
+
+Owner, 2026-12-21: "I want a smart and adapting notebook"; the user must be able to see, edit, add, remove and adjust
+everything it learned. Settings, Adapt to me renders whatever is registered here and nothing else, so a new learned
+thing appears on that page by registering, with no page code.
+
+**Register a source in one call** (at import, from the module that owns the learning; `ai/adapt_sources.py` is the
+worked example)::
+
+    from tessellate.ai import adapt
+
+    adapt.register(
+        "word_ranker",                       # id: the route's {source}, stable, lower-case
+        "Word ranking",                      # label: the section's title, sentence case
+        why="Tuned from the words you picked in search.",   # the default why for each item
+        list=lambda session: [{"id": "7", "text": "meeting before standup"}],   # required: dicts id, text, optional why
+        edit=lambda session, item_id, text: ...,     # optional: change one item (text is the new words)
+        remove=lambda session, item_id: ...,         # optional: forget one item
+        reset=lambda session: 3,                     # optional: forget the lot, return how many changed
+    )
+
+Every callback gets a SQLAlchemy session and does not commit: the route commits once. A source gives only the
+callbacks it can honour; the page shows Edit, Remove and Reset only where one is given. `list` must leave out anything
+read from a private note (`learning.unsealed_rows`): private notes never feed learning, so they never show here.
+
+**The switch.** `on()` is the one "Adapt to me" setting (default on). Off, `ignoring()` is true: `learning.record`
+writes nothing, and the readers (`learning.corrections`, `boosts`, the dismissals, `memory.persona_with_memory`,
+`memory.recalled_for`, held styles) answer as if nothing were learned. What was learned is kept, so switching on again
+brings it back. A source that changes behaviour should ask `adapt.ignoring()` at its reader, the same way.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+log = logging.getLogger("tessellate.adapt")
+
+#: The preference holding the switch; absent means on.
+SWITCH_KEY = "adapt_to_me"
+
+
+class Unknown(LookupError):
+    """No source or item by that id."""
+
+
+class Unsupported(ValueError):
+    """The source does not offer that action."""
+
+
+@dataclass(frozen=True)
+class Source:
+    id: str
+    label: str
+    why: str
+    list: Callable[[Session], list[dict[str, Any]]]
+    edit: Callable[[Session, str, str], None] | None = None
+    remove: Callable[[Session, str], None] | None = None
+    reset: Callable[[Session], int | None] | None = None
+    order: int = 100
+
+
+#: id -> source, in registration order (then `order`).
+SOURCES: dict[str, Source] = {}
+
+
+def register(
+    id: str,  # noqa: A002
+    label: str,
+    *,
+    why: str,
+    list: Callable[[Session], list[dict[str, Any]]],  # noqa: A002
+    edit: Callable[[Session, str, str], None] | None = None,
+    remove: Callable[[Session, str], None] | None = None,
+    reset: Callable[[Session], int | None] | None = None,
+    order: int = 100,
+) -> Source:
+    """Add (or replace) a learned source; see the module docstring."""
+    SOURCES[id] = Source(id, label, why, list, edit, remove, reset, order)
+    return SOURCES[id]
+
+
+def on() -> bool:
+    """Is Adapt to me switched on? On when nothing has been set or there is no app state."""
+    try:
+        from tessellate.core import deps
+
+        return bool(deps.get_config().get_preference(SWITCH_KEY, True))
+    except Exception:  # noqa: BLE001  # no app state: nothing has been switched off
+        log.debug("adapt.on: no app state: on", exc_info=True)
+        return True
+
+
+def ignoring() -> bool:
+    """True while learning is off: readers answer as if nothing were learned, writers write nothing."""
+    return not on()
+
+
+def set_on(value: bool) -> bool:
+    from tessellate.core import deps
+
+    deps.get_config().set_preference(SWITCH_KEY, bool(value))
+    return on()
+
+
+def _source(source_id: str) -> Source:
+    found = SOURCES.get(source_id)
+    if found is None:
+        raise Unknown("That isn't something it learns.")
+    return found
+
+
+def _items(session: Session, src: Source) -> list[dict[str, Any]]:
+    try:
+        rows = src.list(session)
+    except Exception:  # noqa: BLE001  # one broken source never hides the others
+        log.warning("adapt source %s could not be listed", src.id, exc_info=True)
+        return []
+    return [{"id": str(r["id"]), "text": str(r.get("text") or ""), "why": str(r.get("why") or src.why)} for r in rows]
+
+
+def overview(session: Session) -> dict[str, Any]:
+    """The whole page: the switch and every source with its items."""
+    from tessellate.ai import adapt_sources  # noqa: F401  # registers the built-in sources
+
+    ordered = sorted(SOURCES.values(), key=lambda s: s.order)
+    return {
+        "on": on(),
+        "sources": [
+            {
+                "id": s.id,
+                "label": s.label,
+                "why": s.why,
+                "items": _items(session, s),
+                "can_edit": s.edit is not None,
+                "can_remove": s.remove is not None,
+                "can_reset": s.reset is not None,
+            }
+            for s in ordered
+        ],
+    }
+
+
+def _load() -> None:
+    from tessellate.ai import adapt_sources  # noqa: F401
+
+
+def edit(session: Session, source_id: str, item_id: str, text: str) -> None:
+    _load()
+    src = _source(source_id)
+    if src.edit is None:
+        raise Unsupported("That can't be edited, only removed.")
+    src.edit(session, item_id, text)
+
+
+def remove(session: Session, source_id: str, item_id: str) -> None:
+    _load()
+    src = _source(source_id)
+    if src.remove is None:
+        raise Unsupported("That can't be removed one at a time.")
+    src.remove(session, item_id)
+
+
+def reset(session: Session, source_id: str) -> int:
+    _load()
+    src = _source(source_id)
+    if src.reset is None:
+        raise Unsupported("That can't be reset.")
+    return int(src.reset(session) or 0)
