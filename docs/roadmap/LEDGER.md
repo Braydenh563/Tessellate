@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 6 | 0 | 0 | 7 | 6 |
-| chat | 0 | 53 | 0 | 0 | 53 | 53 |
+| chat | 0 | 52 | 0 | 0 | 53 | 52 |
 | whiteboard | 0 | 4 | 0 | 0 | 6 | 4 |
 | documents | 0 | 13 | 0 | 1 | 2 | 13 |
 | mindmap | 0 | 1 | 1 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 6 | 1 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 47 | 4 | 3 | 52 | 51 |
-| all | 0 | 149 | 6 | 4 | 229 | 155 |
+| all | 0 | 148 | 6 | 4 | 229 | 154 |
 
 ## Dispatch
 
@@ -110,7 +110,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1666** `chat` open, S: Composer: a title-less note cannot be asked for by its opening words. From composer battery 2026-12-21 (L-chat-1105). Evidence: 'what is the note that starts Karen asked me' answers from the Karen note, not the title-less note opening with those words
 - [ ] **L-chat-1667** `chat` open, S: Composer: 'what do I owe' leads with money owed to you. From composer battery 2026-12-21 (L-chat-1105). Evidence: 'what do I owe' leads with 'Tom owes you 50' (owed to you, the opposite direction); composer_money*.py
 - [ ] **L-chat-1668** `chat` open, S: Composer: reading list ask leads with the wrong note; a why ask returns the fact, not the reason. From composer battery 2026-12-21 (L-chat-1105). Evidence: 'tell me about my reading list' leads with 'Reading Dune now', not the Reading list note, with four unrelated records; 'why did I book the car service' gives the booking line, no reason
-- [ ] **L-chat-1892** `chat` open, S: [high] A starter chip the app offers is answered with the not-found line. From L-chat-1104 corpus 2026-12-21. Evidence: tests/_owner_asks.py: the starter chip 'What are my most common topics?' (routes_chat_meta.py:104) answers "I couldn't find anything on 'common topics'" on the 46-note notebook, model off
 - [ ] **L-chat-1893** `chat` open, M: Owner asks the corpus misses outside L-chat-738, 741 and 949: who-lead, pay follow-up, greeting quoting a note. From L-chat-1104 corpus 2026-12-21. Evidence: tests/_owner_asks.py, model off: 'who is Tom?' leads 'Tom comes up in three notes.' (no who); 'where do I work' then 'and the pay?' -> 'None of your notes give a price.' (Cafe roster says 29.50 an hour); 'hey! whatcha doing??' quotes the newest note in a greeting
 - [ ] **L-chat-1894** `chat` open, M: [high] Seven owner asks the corpus measures wrong: a best score answered with spending, follow-ups, study-for, an exams question read as a journal entry, never mind, and two list follow-ons. From w-chat12-1221. Evidence: tests/test_owner_asks_1104.py strict-xfail per miss, measured 2026-12-21 at 20 of 31: 'what's my best golf score' answers with golf spending; 'do I need to follow up on anything?' says All clear over the Follow ups note; 'what do I need to study for accounting' gives the checklist line; F-14 'what exams are coming up?' is read as a journal entry; 'actually never mind' gets the clarify line; 'and the second one?' and 'which is newest?' lose the list they follow
 - [ ] **L-chat-1895** `chat` open, S: Three tests red on the hub base: a z53 follow-on, the web search pane copy, the clamped card lines. From w-chat12-1221. Evidence: Fail on the claude/hub-1219-ledger base with w-chat12's composer files reverted, 2026-12-21: test_composer_z_follow_1030 z53 (two cases: 'when is it' after a date answer gets 'Which note do you mean?'), test_websearch_diagnosis::test_the_settings_copy_no_longer_calls_searxng_optional (no 'recommended' in the pane copy), test_note_preview_lines (entry-clamped replace not in app js)
