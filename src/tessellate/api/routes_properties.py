@@ -101,7 +101,7 @@ class FieldIn(BaseModel):
 
 class NoteTypeIn(BaseModel):
     name: str = Field(max_length=60)
-    #: An emoji, or `ph:` and a Phosphor name (the longest is 30 characters).
+    #: An emoji, or `ph-` and a Phosphor name (the longest is 30 characters).
     icon: str | None = Field(default=None, max_length=40)
     colour: str | None = Field(default=None, max_length=16)
     fields: list[FieldIn] = Field(default_factory=list, max_length=30)
@@ -113,7 +113,7 @@ class NoteTypeIn(BaseModel):
 
 class NoteTypePatch(BaseModel):
     name: bounds.name_of(60) | None = None
-    #: An emoji, or `ph:` and a Phosphor name (the longest is 30 characters).
+    #: An emoji, or `ph-` and a Phosphor name (the longest is 30 characters).
     icon: str | None = Field(default=None, max_length=40)
     colour: str | None = Field(default=None, max_length=16)
     fields: list[FieldIn] | None = Field(default=None, max_length=30)

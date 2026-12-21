@@ -71,7 +71,7 @@
         const typeSelect = document.createElement("select");
         typeSelect.className = "prop-value";
         typeSelect.setAttribute("aria-label", "Note type");
-        for (const [value, label] of [["", "No type"], ...types.map((t) => [t.name, t.icon && !t.icon.startsWith("ph:") ? `${t.icon} ${t.name}` : t.name])]) {
+        for (const [value, label] of [["", "No type"], ...types.map((t) => [t.name, t.icon && !/^ph-/.test(t.icon) ? `${t.icon} ${t.name}` : t.name])]) {
           const opt = document.createElement("option");
           opt.value = value;
           opt.textContent = label;
@@ -278,14 +278,14 @@
     });
   }
 
-  //: **A type's icon** (L-ui-modernisation-1378): an emoji as text, or `ph:` and
-  //: a name (the document icon's shape) as a Phosphor glyph. The shape is checked
-  //: here because the name becomes a class.
+  //: **A type's icon** (L-ui-modernisation-1378): an emoji as text, or `ph-` and
+  //: a name (the built-in types' and spaces' shape) as a Phosphor glyph. The
+  //: shape is checked here because the name becomes a class.
   function noteTypeIconEl(icon) {
     const mark = document.createElement("span");
     mark.className = "note-type-icon";
     mark.setAttribute("aria-hidden", "true");
-    const ph = /^ph:([a-z0-9-]+)$/.exec(icon);
+    const ph = /^ph-([a-z0-9-]+)$/.exec(icon);
     if (ph) {
       const glyph = document.createElement("i");
       glyph.className = `ph ph-${ph[1]}`;
@@ -299,7 +299,7 @@
     pickIconOrEmoji({
       title: `Icon for ${t.name}`,
       modes: ["emoji", "icon"],
-      onPick: ({ kind, value }) => noteTypeSaveIcon(t, kind === "icon" ? `ph:${value}` : value),
+      onPick: ({ kind, value }) => noteTypeSaveIcon(t, kind === "icon" ? `ph-${value}` : value),
     });
   }
 
