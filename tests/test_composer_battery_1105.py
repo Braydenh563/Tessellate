@@ -59,3 +59,16 @@ def test_a_savings_goal_and_a_pace_ask_read_the_figures_in_the_note_l1659(client
     assert goal.startswith("You are 3,800 short of your 10,000 savings goal, with 6,200 saved."), goal
     assert pace.startswith("Yes, your latest run was faster: 26 minutes for 5 km on 17 December, against 27 minutes"), pace
     assert slow.startswith("No, "), slow
+
+
+def test_what_is_due_also_names_the_due_days_past_the_window_l1663(client, session, monkeypatch):
+    due, wider = _ask(client, session, monkeypatch, "what is due", "what is due or dated")
+    assert "**Due later**" in due and "Milo's vaccination is due on 20 February" in due and "Group assignment for ACC2100 is due 2 May" in due, due
+    assert "Due later" not in wider, wider
+
+
+def test_what_do_i_owe_leads_with_what_you_owe_l1667(client, session, monkeypatch):
+    first = _ask(client, session, monkeypatch, "what do I owe")[-1]
+    assert first.lstrip().lower().startswith("you owe priya 20"), first
+    who = _ask(client, session, monkeypatch, "who owes me")[-1]
+    assert who.lstrip().lower().startswith("tom owes you 50"), who

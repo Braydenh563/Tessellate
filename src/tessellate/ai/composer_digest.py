@@ -96,6 +96,7 @@ def insight_level(value: str) -> str:
 
 
 def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fact | None:
+    facts = composer_digest_cues.owed_mine(question, facts)  # "what do I owe": what you owe leads (L-chat-1667)
     #: Without the asking words: "what day did I run 8 km" is not about a "day".
     stems = set(_subject(question))
     picked = composer_jokes.pick(facts, stems)
@@ -110,7 +111,6 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     weight = composer_select._term_weights(sorted(stems))  # noqa: SLF001
     #: A note a newer one corrects says the old value: "when's the dentist now" is the moved slot, not the first booking (stress run 2026-10-30).
     old = composer_select.superseded(composer.subject_terms(clean(question)), list({id(f.view): f.view for f in facts}.values()))
-
     #: "is the dentist tomorrow" is about the note titled Dentist, though a to-do line is the one to say "dentist" (bt-compcomp-1109 item 3).
     yes_no = _yes_no(question)
     figures = composer_answer.figures_of(question)

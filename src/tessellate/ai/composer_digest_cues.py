@@ -53,3 +53,13 @@ def said_before(body: str, words: frozenset, said: set, seen: list[frozenset]) -
     said.add(body)
     seen.append(words)
     return again
+
+
+_OWE_ASKED = lazy_compile(r"\b(?:do|did|will|would|should|must) (?:i|we) owe\b|\bwhat (?:i|we) owe\b|\bowe (?:i|we)\b", re.I)
+_I_OWE = lazy_compile(r"\b(?:you|i|we) owe\b", re.I)
+
+
+def owed_mine(asked: str, facts: list) -> list:
+    """"what do I owe": the facts that say you owe, when any do; any other ask, or none that do, keeps them all (L-chat-1667)."""
+    mine = [f for f in facts if _I_OWE.search(f.body)] if _OWE_ASKED.search(asked or "") else []
+    return mine or facts
