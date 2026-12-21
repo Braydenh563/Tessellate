@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10275, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4927, tests 32438, plan headings 683, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10275, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16020, test files 4927, tests 32438, plan headings 683, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10275)
 
@@ -18166,7 +18166,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16019)
+## Backend modules (16020)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -39603,29 +39603,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `docker_installed` | src/tessellate/search/searxng_docker.py:60 |
 | `forget_docker_daemon_state` | src/tessellate/search/searxng_docker.py:119 |
 
-### src/tessellate/search/searxng_install.py (19)
+### src/tessellate/search/searxng_install.py (20)
 
 | Name | File:line |
 |---|---|
 | `_check_tree` | src/tessellate/search/searxng_install.py:309 |
 | `_download` | src/tessellate/search/searxng_install.py:230 |
-| `_drop_readonly` | src/tessellate/search/searxng_install.py:558 |
+| `_drop_readonly` | src/tessellate/search/searxng_install.py:563 |
+| `_ensure_venv` | src/tessellate/search/searxng_install.py:410 |
 | `_fetch_source` | src/tessellate/search/searxng_install.py:318 |
 | `_forget_old_report` | src/tessellate/search/searxng_install.py:402 |
 | `_install_log` | src/tessellate/search/searxng_install.py:134 |
 | `_install_progress` | src/tessellate/search/searxng_install.py:153 |
 | `_install_stage` | src/tessellate/search/searxng_install.py:144 |
 | `_install_steps` | src/tessellate/search/searxng_install.py:365 |
-| `_remove_tree` | src/tessellate/search/searxng_install.py:574 |
+| `_remove_tree` | src/tessellate/search/searxng_install.py:579 |
 | `_tree_digest` | src/tessellate/search/searxng_install.py:298 |
 | `_unpack` | src/tessellate/search/searxng_install.py:259 |
 | `_unsafe_member` | src/tessellate/search/searxng_install.py:212 |
-| `install_source` | src/tessellate/search/searxng_install.py:410 |
+| `install_source` | src/tessellate/search/searxng_install.py:442 |
 | `is_checkout` | src/tessellate/search/searxng_install.py:159 |
-| `reinstall_source` | src/tessellate/search/searxng_install.py:656 |
+| `reinstall_source` | src/tessellate/search/searxng_install.py:661 |
 | `source_available` | src/tessellate/search/searxng_install.py:86 |
 | `source_installed` | src/tessellate/search/searxng_install.py:178 |
-| `uninstall_source` | src/tessellate/search/searxng_install.py:611 |
+| `uninstall_source` | src/tessellate/search/searxng_install.py:616 |
 
 ### src/tessellate/search/searxng_manager.py (31)
 
@@ -45129,12 +45130,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:124 |
+| Needs hardware | docs/roadmap/LEDGER.md:130 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:116 |
+| Owner calls | docs/roadmap/LEDGER.md:122 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45317,7 +45318,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:340 |
+| Plan session briefs | docs/roadmap/LEDGER.md:346 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45375,27 +45376,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:356 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:440 |
-| documents | docs/roadmap/LEDGER.md:76 |
-| documents | docs/roadmap/LEDGER.md:84 |
-| documents | docs/roadmap/LEDGER.md:380 |
-| general | docs/roadmap/LEDGER.md:99 |
+| chat | docs/roadmap/LEDGER.md:362 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:446 |
+| documents | docs/roadmap/LEDGER.md:77 |
+| documents | docs/roadmap/LEDGER.md:86 |
+| documents | docs/roadmap/LEDGER.md:386 |
+| general | docs/roadmap/LEDGER.md:102 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:344 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:452 |
+| graph | docs/roadmap/LEDGER.md:350 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:458 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:80 |
-| mindmap | docs/roadmap/LEDGER.md:86 |
-| mindmap | docs/roadmap/LEDGER.md:392 |
-| timeline | docs/roadmap/LEDGER.md:92 |
-| timeline | docs/roadmap/LEDGER.md:416 |
-| ui-modernisation | docs/roadmap/LEDGER.md:88 |
-| ui-modernisation | docs/roadmap/LEDGER.md:404 |
-| whiteboard | docs/roadmap/LEDGER.md:72 |
-| whiteboard | docs/roadmap/LEDGER.md:368 |
-| world-class | docs/roadmap/LEDGER.md:94 |
-| world-class | docs/roadmap/LEDGER.md:428 |
+| mindmap | docs/roadmap/LEDGER.md:82 |
+| mindmap | docs/roadmap/LEDGER.md:88 |
+| mindmap | docs/roadmap/LEDGER.md:398 |
+| timeline | docs/roadmap/LEDGER.md:94 |
+| timeline | docs/roadmap/LEDGER.md:422 |
+| ui-modernisation | docs/roadmap/LEDGER.md:90 |
+| ui-modernisation | docs/roadmap/LEDGER.md:410 |
+| whiteboard | docs/roadmap/LEDGER.md:73 |
+| whiteboard | docs/roadmap/LEDGER.md:374 |
+| world-class | docs/roadmap/LEDGER.md:96 |
+| world-class | docs/roadmap/LEDGER.md:434 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
