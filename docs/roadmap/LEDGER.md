@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 6 | 0 | 0 | 7 | 6 |
-| chat | 0 | 52 | 0 | 1 | 53 | 52 |
+| chat | 0 | 53 | 0 | 0 | 53 | 53 |
 | whiteboard | 0 | 4 | 0 | 0 | 6 | 4 |
 | documents | 0 | 13 | 0 | 1 | 2 | 13 |
 | mindmap | 0 | 1 | 1 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 6 | 1 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 47 | 4 | 3 | 52 | 51 |
-| all | 0 | 148 | 6 | 5 | 229 | 154 |
+| all | 0 | 149 | 6 | 4 | 229 | 155 |
 
 ## Dispatch
 
@@ -227,7 +227,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
 - [ ] **L-general-1125** `general` open, S: Add a blocking Radon D ratchet step to complexity.yml: CI definitions are the owner's to edit. Recommendation: add it as written. From L-general-1104 merge, hub 9. Evidence: step text on agent/g2c-1220 commit 58856b74, .github/workflows/complexity.yml line 39; radon finds 0 D-grade functions today Owner decided 2026-12-21: add the blocking Radon D step.
 - [ ] **L-general-1647** `general` open, S: Owner call: the fidget gate holds six table acts (bounce, wiggle, sway, little_dance, wave_idle, shake_off) 4 or more hours under the table. From L-general-685. Evidence: Measured 2026-12-20 (twelve seeded hours): the table picks these six 17 an hour all told; FIDGET_GAP lets the Mind start at most two an hour of all seven fidgets (tests/test_overlay_rest_1670.py test_fidgets_are_at_most_two_an_hour, owner INBOX 1670), so each is seen in 0 to 5 of 12 hours against the table's 8 to 11. L-general-685 keeps the gate (decision: engine behaviour stays) and exempts them by class in tests/test_companion_weights_1108.py (_not_the_mind_s_to_place, with the two presence spells). Decide: lower the table's w for the six, or let the gate follow the catalogue. Owner decided 2026-12-21: loosen the gap so the six fidgets show through the day.
-- [ ] **L-chat-1896** `chat` owner-call, L: MCP consume half: call an outside MCP server's tools from the agent. From L-chat-847 split 2026-12-21. Evidence: Consuming an outside MCP server means the app spawning or dialling a program the person names and passing its tool results to the model (taint, consent cards, per-tool allow list, network egress). mcp_server.py's header records that this needs a trust model the owner has not decided; no code can pick it. Recommendation: stdio only, each server listed in Settings with its tools off by default, every call a confirm card, results tainted like web reads.
+- [ ] **L-chat-1896** `chat` open, L: MCP consume half: call an outside MCP server's tools from the agent. From L-chat-847 split 2026-12-21. Evidence: Consuming an outside MCP server means the app spawning or dialling a program the person names and passing its tool results to the model (taint, consent cards, per-tool allow list, network egress). mcp_server.py's header records that this needs a trust model the owner has not decided; no code can pick it. Recommendation: stdio only, each server listed in Settings with its tools off by default, every call a confirm card, results tainted like web reads. Hub 10 2026-12-21, owner gave full permission to decide: recommendation taken (stdio only, each server listed in Settings with its tools off by default, every call a confirm card, results tainted like web reads).
 
 ## Needs hardware
 
