@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: the word helpers `_says`, `_act_verb`, `_content_words` and `_VALUE_NOUNS` moved into `composer_empty_gap.py`, which `composer_empty.py` imports, so the lazy import cycle between the two is gone.
+- Chat: the money window helpers (`_Win`, `_window_asked`, `_in_window` and the month readers) moved from `composer_money.py` (1391 lines) to `composer_money_window.py`; the line cap holds again.
 - Tests: the six routes no test named (`DELETE /mcp-servers/{name}`, `POST /mcp-servers/{name}/refresh`, `PUT /mcp-servers/{name}/tools`, the blind vote, `POST /models/llama-server/start`, `POST /review/{card_id}/restore`) are each called with a success and a refusal; none was dead (each has a frontend caller).
 - Scratchpad: six one-off sweeps (docfocus, docoutline, doctaskbox, gate13, guidepanel, idecreate) are deleted, their findings being in this file and HISTORY; none is in stable.txt, gate.sh or a workflow.
 - Chat: the due answer's Next chips moved from `composer_plan.py` to `composer_due_lines.py`, and `_due` is split by step (`_empty_window`, `_due_listing`) so it is under the complexity bar.

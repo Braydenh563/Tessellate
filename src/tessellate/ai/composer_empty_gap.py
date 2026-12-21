@@ -12,9 +12,44 @@ import re
 
 from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _holds, _stem
-from tessellate.ai.composer_empty import _VALUE_NOUNS, _content_words, _says
 from tessellate.ai.composer_read import NoteView
-from tessellate.ai.composer_unfound import _is_unfound
+from tessellate.ai.composer_intent import _ACT_VERBS, _RECALL_VERBS
+from tessellate.ai.composer_unfound import _is_unfound, _seen, topic_word
+
+
+def _act_verb(word: str) -> bool:
+    """An act's verb in any ending: "added", "removing", "pinned"."""
+    word = word.lower()
+    bases = {word} | {word[: -len(end)] for end in ("ed", "d", "ing", "s", "es") if word.endswith(end)}
+    bases |= {b[:-1] for b in bases if len(b) > 2 and b[-1] == b[-2]} | {b + "e" for b in bases}
+    return bool(bases & _ACT_VERBS.keys())
+
+
+def _says(stem: str, term: str, words: set[str]) -> bool:
+    """The word as the person wrote it, in any ending ("agreed" for "agree"), not by a synonym."""
+    return stem in words or _seen(term, words)
+
+
+#: What kind of answer is asked for, not a thing the notes must hold: "has the launch date changed" is answered by "14 December".
+_VALUE_NOUNS = frozenset("date dates day days time times year week month number amount price cost name place".split())
+
+
+def _content_words(question: str, terms: list[str]) -> list[tuple[str, str]]:
+    """(stem, word) of the terms retrieval kept, then the question's other content
+    words ("board" is dropped from the terms as a whiteboard word), typos repaired
+    and greetings and filler left out."""
+    from tessellate.ai.composer_compose import _STOP as compose_stop
+    from tessellate.ai.composer_frame import _STOP as frame_stop
+
+    from tessellate.ai import question_noise as noise
+
+    #: Read as meant, not as typed: "hey wat did i write abt the garden" asks only about the garden.
+    typed = noise.repair(noise.tidy(question or "")).lower()
+    #: A stop word's contraction is a stop word: "who's doing the press release" was said to lack "Who's" (owner, 2026-12-07).
+    said = [w for w in re.findall(r"[a-z][a-z'-]*", typed) if w.split("'")[0] not in frame_stop and w.split("'")[0] not in compose_stop and not noise.filler_subject(w) and w not in noise.SOCIAL]
+    words = [w for w in dict.fromkeys([t.lower() for t in terms] + said) if topic_word(w) and w not in _RECALL_VERBS and not _act_verb(w)]
+    return [(_stem(w), w) for w in words]
+
 
 #: The asks one note's sentence answers: a fact, not a list or a reason.
 _ONE_FACT = frozenset({"when", "where", "who", "count", "status"})
