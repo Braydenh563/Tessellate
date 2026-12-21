@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: Edit and Read take presses out to the 28px dock (buttons 24 tall, overlay 28) (L-documents-1547).
 - Documents: the help popover is one line per section with the rest folded behind "More on this" (a 416x512 popover that scrolled 872px now fits at 486 for prose and 508 for code), and it leads with what the open file has: a Python file no longer opens on the markdown view text (L-documents-1546, L-documents-1553 part).
 - Notes: a note opened from the graph, a link or search keeps a 3px accent edge after the flash fades, so it reads as the open note on a phone (L-graph-1813).
 - Graph: the node popup's topic chip reads "Topic personal", not "#personal" (it looked like one more tag) (L-graph-1812).

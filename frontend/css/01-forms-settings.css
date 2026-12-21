@@ -1972,6 +1972,7 @@ input.md-task-inline:disabled,
    transparent overlay out to it, so the box stays as drawn. One selector per kind, not a list `:is()` (universal bucket,
    tests/test_css_rule_buckets.py); no other rule sets `position` on these, so splitting loses no specificity that matters. */
 button.chip,
+#doc-view-seg > button,
 .chip-interactive,
 .chip.tag,
 .chip.hashtag,
@@ -1981,6 +1982,7 @@ button.chip,
   position: relative;
 }
 button.chip::after,
+#doc-view-seg > button::after,
 .chip.tag::after,
 .chip.hashtag::after,
 .suggested-tag-take::after,

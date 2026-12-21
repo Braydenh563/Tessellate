@@ -29,3 +29,9 @@ def test_the_help_carries_the_file_kind_and_hides_the_other_kinds_sections() -> 
     assert "#doc-dock-help.doc-is-code .doc-help-view" in CSS
     assert "#doc-dock-help:not(.doc-is-code) .doc-help-code" in CSS
     assert "#doc-dock-help.doc-is-code .doc-hint-prose" in CSS
+
+
+def test_the_edit_read_segment_takes_presses_out_to_the_28px_dock() -> None:
+    """L-documents-1547: the buttons are 24 tall inside the 28px well; a transparent overlay is the rest of the hit area."""
+    forms = Path("frontend/css/01-forms-settings.css").read_text()
+    assert "#doc-view-seg > button,\n" in forms and "#doc-view-seg > button::after," in forms
