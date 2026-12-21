@@ -77,10 +77,35 @@ _SECTION_ALIASES = {
 _HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$")
 #: A markdown task: `- [ ]`, `* [x]`, `1. [ ]`, the shape the editor writes
 #: and the Dashboard's Outstanding widget reads (`dashboard.js`).
-#: The words start at a non-space (`\S.*|`), so a run of tabs has one way
-#: to match and a long one stays linear (CodeQL polynomial regex).
-_TASK = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\][ \t]*(\S.*|)$")
-_BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(\S.*|)$")
+#: Only the marker is a regex; the words after it are read by hand
+#: (`_rest`), so no pattern ends in a space run that a long line of
+#: tabs and no-break spaces can backtrack through (CodeQL polynomial regex).
+_TASK_HEAD = re.compile(r"[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]")
+_BULLET_HEAD = re.compile(r"[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+")
+
+
+def _rest(head: re.Pattern, line: str) -> str | None:
+    """The words after a list marker, or None when `line` is not one: they
+    start at a non-space and run to the end of the line (a final newline
+    is left off, as `$` would)."""
+    found = head.match(line)
+    if not found:
+        return None
+    rest = line[found.end() :].lstrip(" \t")
+    body = rest.removesuffix("\n")
+    if "\n" in body or (body and body[0].isspace()):
+        return None
+    return body
+
+
+def _task_words(line: str) -> str | None:
+    return _rest(_TASK_HEAD, line)
+
+
+def _bullet_words(line: str) -> str | None:
+    return _rest(_BULLET_HEAD, line)
+
+
 #: The owner: the first `@Name` in the line. A word, as a mention is
 #: everywhere else in the app; "Sam Lee" is written `@Sam`.
 _OWNER = re.compile(r"(?<![\w@])@([A-Za-z][\w.'-]{0,39})")
@@ -196,10 +221,10 @@ def action_items(content: str) -> list[dict]:
     start, lines = _body_offset(content)
     items = []
     for index in range(start, len(lines)):
-        match = _TASK.match(lines[index])
-        if not match:
+        words = _task_words(lines[index])
+        if words is None:
             continue
-        raw = match.group(2).strip()
+        raw = words.strip()
         task = strip_cite(raw)
         if not task:
             continue
@@ -208,7 +233,7 @@ def action_items(content: str) -> list[dict]:
             {
                 "line": index,
                 "text": task,
-                "done": match.group(1) in "xX",
+                "done": _TASK_HEAD.match(lines[index]).group(1) in "xX",
                 "owner": owner.group(1) if owner else None,
                 "cited": task != raw,
             }
@@ -249,12 +274,11 @@ def section_items(content: str, section: str) -> list[str]:
     lines = str(content or "").split("\n")
     out = []
     for line in lines[span[0] : span[1]]:
-        match = _BULLET.match(line)
-        if match:
-            text = match.group(1)
-            task = _TASK.match(line)
-            if task:
-                text = task.group(2)
+        text = _bullet_words(line)
+        if text is not None:
+            task = _task_words(line)
+            if task is not None:
+                text = task
             text = text.strip()
             if text:
                 out.append(text)
@@ -274,9 +298,9 @@ _EMPTY_BULLET = re.compile(r"[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]*")
 def _is_placeholder(line: str) -> bool:
     """`- `, `1. ` or `- [ ] ` with nothing after: the empty row a new
     meeting starts each list with, replaced by the first real line."""
-    task = _TASK.match(line)
-    if task:
-        return not task.group(2).strip()
+    task = _task_words(line)
+    if task is not None:
+        return not task.strip()
     return bool(_EMPTY_BULLET.fullmatch(line))
 
 
@@ -409,9 +433,11 @@ def _sentences(source: str) -> list[str]:
     for raw in _split_sentences(str(source or "")):
         #: A checkbox is an action item already, wherever it was written
         #: (`action_items`); offered again it would be a second checkbox.
-        if _TASK.match(raw):
+        if _task_words(raw) is not None:
             continue
-        line = _BULLET.sub(r"\1", raw.strip()).strip()
+        bare = raw.strip()
+        words = _bullet_words(bare)
+        line = (bare if words is None else words).strip()
         if len(line) >= 8:
             out.append(line)
     return out
