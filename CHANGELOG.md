@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: the Format panel switches sit in a label held to the target floor (switch 32x18, hit area 32x28) (L-whiteboard-1585).
 - Boards: library tiles show their thumbnail and name again (Templates and General were 87x10 boxes named ", Templates"; now 87x72 with a 44 px thumbnail) (L-whiteboard-1584).
 - Boards: the Format panel moves, resizes and docks like every other panel (head drag, edge or corner grip, screen-edge dock; measured 296x685 to 416x535 and moved 200 px left) (L-whiteboard-1583).
 - Boards: N, T, F and a shape tool's Enter place at the view centre or the next free slot, stepping down and right while an item covers it (three stickies at one point to three 72 px apart) (L-whiteboard-1582).

@@ -2758,6 +2758,9 @@
 .wb-snap-label {
   display: inline-flex;
   align-items: center;
+  /* The switch inside is 32x18 by design; the label is the hit area, held to
+     the 24 px target (WCAG 2.5.8, L-whiteboard-1585). */
+  min-height: var(--target-min);
   gap: var(--space-2);
   font-size: var(--text-sm);
   color: var(--muted);
