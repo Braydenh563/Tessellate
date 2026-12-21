@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor: Alt+click adds a cursor (it started a column select, so the help line was false); Shift+Alt and a drag makes the column; rename symbol and colour swatches were already built (L-documents-2043).
 - Code editor: first edit on a quick leave and status counts after Alt+Down do not reproduce at 390 touch (typed then openDocument, tab switch, visibility hidden and reload all kept the text; caret readout updates in 100 ms) (L-documents-2080).
 - Documents: the Word and HTML exports threw "docColumnsApply is not defined" (the columns reader is private to its file); both now go through docColumnsField (L-documents-2035).
 - Documents: keep with next as a setting (headings, headings and colon lines, off) honoured by Read with columns, print, HTML and Word (L-documents-2035).
