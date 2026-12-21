@@ -8134,7 +8134,7 @@ def test_a_menu_that_belongs_to_a_row_is_a_kebab_menu_with_an_anchor_and_a_choic
     marks the chosen row. A surface draws neither a ⋯ nor a placement of its own."""
     js = ROOT / "frontend" / "js"
     selects = frontend_text("sheets-selects.js")
-    assert "{ vertical = false, anchor = null, stub = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
+    assert "{ vertical = false, anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
     #: A radio row (`radio`, the chat's persona and length pill) says it as `aria-checked` instead.
     assert 'if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true")' in selects
     css = sheets("07-whiteboard-misc.css")

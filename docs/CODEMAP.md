@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4788, tests 31842, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4788, tests 31841, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
 ## Frontend functions (10151)
 
@@ -597,35 +597,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:1230 |
+| `aiNameNow` | frontend/js/sheets-selects.js:1245 |
 | `annotateSliders` | frontend/js/sheets-selects.js:395 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:1329 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:1279 |
-| `clampToolbarMenu` | frontend/js/sheets-selects.js:868 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:1344 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:1294 |
+| `clampToolbarMenu` | frontend/js/sheets-selects.js:883 |
 | `dateFieldFace` | frontend/js/sheets-selects.js:425 |
-| `editedMarker` | frontend/js/sheets-selects.js:1148 |
+| `editedMarker` | frontend/js/sheets-selects.js:1163 |
 | `enhanceAllSelects` | frontend/js/sheets-selects.js:406 |
 | `enhanceDateField` | frontend/js/sheets-selects.js:436 |
 | `enhanceSelect` | frontend/js/sheets-selects.js:57 |
-| `focusBackTo` | frontend/js/sheets-selects.js:1377 |
+| `focusBackTo` | frontend/js/sheets-selects.js:1392 |
 | `focusSelect` | frontend/js/sheets-selects.js:499 |
-| `formatTokens` | frontend/js/sheets-selects.js:1096 |
-| `kebabMenu` | frontend/js/sheets-selects.js:782 |
-| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1067 |
+| `formatTokens` | frontend/js/sheets-selects.js:1111 |
+| `kebabMenu` | frontend/js/sheets-selects.js:780 |
+| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1082 |
 | `listFilter` | frontend/js/sheets-selects.js:598 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:1157 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:1172 |
 | `makeMenuItem` | frontend/js/sheets-selects.js:11 |
 | `menuRowFits` | frontend/js/sheets-selects.js:665 |
-| `parseServerTime` | frontend/js/sheets-selects.js:1105 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:1236 |
-| `relativeTime` | frontend/js/sheets-selects.js:1115 |
-| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:976 |
+| `parseServerTime` | frontend/js/sheets-selects.js:1120 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:1251 |
+| `relativeTime` | frontend/js/sheets-selects.js:1130 |
+| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:991 |
 | `rowActions` | frontend/js/sheets-selects.js:572 |
 | `selectFaceText` | frontend/js/sheets-selects.js:46 |
-| `shortModelName` | frontend/js/sheets-selects.js:1022 |
-| `stagePrimary` | frontend/js/sheets-selects.js:1350 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:1295 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:1316 |
+| `shortModelName` | frontend/js/sheets-selects.js:1037 |
+| `stagePrimary` | frontend/js/sheets-selects.js:1365 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:1310 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:1331 |
 | `watchForSelects` | frontend/js/sheets-selects.js:511 |
 
 ### frontend/js/skills-boot.js (11)
@@ -6137,21 +6137,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/entry-card.js:30 |
 | `entryItem` | frontend/js/entry-card.js:311 |
 | `entryMentionedDatesChip` | frontend/js/entry-card.js:260 |
-| `entryOverflowMenu` | frontend/js/entry-card.js:1500 |
-| `favouriteButton` | frontend/js/entry-card.js:1380 |
+| `entryOverflowMenu` | frontend/js/entry-card.js:1501 |
+| `favouriteButton` | frontend/js/entry-card.js:1381 |
 | `linkKebab` | frontend/js/entry-card.js:1334 |
 | `meetingGlance` | frontend/js/entry-card.js:74 |
-| `noteMetaMore` | frontend/js/entry-card.js:1455 |
-| `noteReviewActions` | frontend/js/entry-card.js:1346 |
-| `notesSpanSpaces` | frontend/js/entry-card.js:1473 |
-| `publishDraft` | frontend/js/entry-card.js:1541 |
-| `renderAttachmentCards` | frontend/js/entry-card.js:1429 |
+| `noteMetaMore` | frontend/js/entry-card.js:1456 |
+| `noteReviewActions` | frontend/js/entry-card.js:1347 |
+| `notesSpanSpaces` | frontend/js/entry-card.js:1474 |
+| `publishDraft` | frontend/js/entry-card.js:1542 |
+| `renderAttachmentCards` | frontend/js/entry-card.js:1430 |
 | `renderInlineAction` | frontend/js/entry-card.js:139 |
 | `rowHost` | frontend/js/entry-card.js:23 |
 | `rowOn` | frontend/js/entry-card.js:16 |
 | `rowRun` | frontend/js/entry-card.js:17 |
-| `searchHighlightTerms` | frontend/js/entry-card.js:1493 |
-| `searchLines` | frontend/js/entry-card.js:1484 |
+| `searchHighlightTerms` | frontend/js/entry-card.js:1494 |
+| `searchLines` | frontend/js/entry-card.js:1485 |
 | `smallButton` | frontend/js/entry-card.js:32 |
 | `sourceProvenanceChip` | frontend/js/entry-card.js:301 |
 | `tagAddChipKind` | frontend/js/entry-card.js:40 |
@@ -7334,18 +7334,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `activityDetailText` | frontend/js/library-cards.js:81 |
 | `activitySettingValue` | frontend/js/library-cards.js:65 |
-| `closeBinnedReader` | frontend/js/library-cards.js:513 |
+| `closeBinnedReader` | frontend/js/library-cards.js:515 |
 | `ensureLibraryGridStop` | frontend/js/library-cards.js:329 |
-| `flashLibraryItem` | frontend/js/library-cards.js:565 |
+| `flashLibraryItem` | frontend/js/library-cards.js:567 |
 | `libraryCard` | frontend/js/library-cards.js:100 |
 | `libraryTitleAndPreview` | frontend/js/library-cards.js:17 |
-| `openBinnedNote` | frontend/js/library-cards.js:484 |
-| `openLibraryItem` | frontend/js/library-cards.js:386 |
-| `refreshLibraryPhrase` | frontend/js/library-cards.js:646 |
-| `refreshLibraryServerSearch` | frontend/js/library-cards.js:617 |
-| `runLibrarySearch` | frontend/js/library-cards.js:661 |
+| `openBinnedNote` | frontend/js/library-cards.js:486 |
+| `openLibraryItem` | frontend/js/library-cards.js:388 |
+| `refreshLibraryPhrase` | frontend/js/library-cards.js:648 |
+| `refreshLibraryServerSearch` | frontend/js/library-cards.js:619 |
+| `runLibrarySearch` | frontend/js/library-cards.js:663 |
 | `setLibraryCardStop` | frontend/js/library-cards.js:325 |
-| `syncLibraryFilterButton` | frontend/js/library-cards.js:703 |
+| `syncLibraryFilterButton` | frontend/js/library-cards.js:705 |
 
 ### frontend/js/library-contents-more.js (10)
 
@@ -38783,7 +38783,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31842)
+## Tests (31841)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41476,7 +41476,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_log_rows_phone_hr23.py | 1 |
 | tests/test_log_token_scrub.py | 2 |
 | tests/test_logs_first_draw_l651.py | 3 |
-| tests/test_long_list_scroll.py | 9 |
+| tests/test_long_list_scroll.py | 8 |
 | tests/test_long_lived_threads_name_a_stop.py | 1 |
 | tests/test_long_question_1528.py | 5 |
 | tests/test_long_question_bubble_warm12.py | 3 |
@@ -43980,12 +43980,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:231 |
+| Needs hardware | docs/roadmap/LEDGER.md:232 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:221 |
+| Owner calls | docs/roadmap/LEDGER.md:222 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44168,7 +44168,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:467 |
+| Plan session briefs | docs/roadmap/LEDGER.md:468 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44226,25 +44226,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:62 |
-| chat | docs/roadmap/LEDGER.md:483 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:567 |
+| chat | docs/roadmap/LEDGER.md:484 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:568 |
 | documents | docs/roadmap/LEDGER.md:124 |
-| documents | docs/roadmap/LEDGER.md:507 |
-| general | docs/roadmap/LEDGER.md:175 |
+| documents | docs/roadmap/LEDGER.md:508 |
+| general | docs/roadmap/LEDGER.md:176 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:471 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:579 |
+| graph | docs/roadmap/LEDGER.md:472 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:580 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:139 |
-| mindmap | docs/roadmap/LEDGER.md:519 |
-| timeline | docs/roadmap/LEDGER.md:166 |
-| timeline | docs/roadmap/LEDGER.md:543 |
+| mindmap | docs/roadmap/LEDGER.md:520 |
+| timeline | docs/roadmap/LEDGER.md:167 |
+| timeline | docs/roadmap/LEDGER.md:544 |
 | ui-modernisation | docs/roadmap/LEDGER.md:143 |
-| ui-modernisation | docs/roadmap/LEDGER.md:531 |
+| ui-modernisation | docs/roadmap/LEDGER.md:532 |
 | whiteboard | docs/roadmap/LEDGER.md:118 |
-| whiteboard | docs/roadmap/LEDGER.md:495 |
-| world-class | docs/roadmap/LEDGER.md:169 |
-| world-class | docs/roadmap/LEDGER.md:555 |
+| whiteboard | docs/roadmap/LEDGER.md:496 |
+| world-class | docs/roadmap/LEDGER.md:170 |
+| world-class | docs/roadmap/LEDGER.md:556 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

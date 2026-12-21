@@ -29,7 +29,7 @@ def _body(source: str, head: str) -> str:
 def test_the_connector_menu_is_placed_off_its_row_not_over_it():
     # Intent kept, mechanism moved (the hub's review of 1771): the row's ⋯ is a `kebabMenu` with `anchor`, so the recipe places it.
     selects = _read("sheets-selects.js")
-    opener = _body(selects, "function kebabMenu(items, ariaLabel, { vertical = false, anchor = null, stub = null } = {}) {")
+    opener = _body(selects, "function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {")
     # Opening the menu focuses its first item, which scrolls the pane (the row moved 28px at 820x900, 676 to 648, under a menu placed
     # for the 676): the anchor is measured after the menu is open, and that box is the one the menu is placed against.
     assert opener.index("openActionMenu(menu, opener)") < opener.index("kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)")
