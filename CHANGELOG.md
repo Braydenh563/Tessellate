@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings, Models: the model test box with no report says "Not tested yet" and what Test my models does, or why it cannot start (the filed-note count), instead of staying blank (L-chat-1466).
 - Chat recall by meaning reads the opening exchanges of every one of the 40 newest chats (the per-question embedding budget cut the older chats whole, so about 17 were read); the vectors stay cached by text, so no stored index is needed (L-chat-1461).
 - Slash /list takes several kinds and a filter: /list notes and documents edited last week with invoice answers one section per kind (notes, documents, boards, mind maps, reminders, files, meetings); a single plain kind is still the sentence (L-chat-1573).
 - Reminders: the "Notifications are blocked" line has a close x (the closable notice recipe) that hides it on this device; Settings, Notifications keeps its line, and the help says a site cannot get past a browser or system block.

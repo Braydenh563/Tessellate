@@ -92,7 +92,8 @@
       return p ? `ph:spin Testing ${p.model}, task ${p.done + 1} of ${p.total}…` : "ph:spin Starting…";
     }
     const report = state.report;
-    if (!report) return "";
+    //: No report yet (a fresh notebook): the next step, so the box is not blank (L-chat-1466).
+    if (!report) return state.short || "Not tested yet. Test my models runs the ticked ones on your filed notes, then suggests one.";
     if (report.stopped === "budget") return `Stopped at the time limit after ${report.seconds} s, so no recommendation.`;
     if (report.stopped) return "Stopped, so no recommendation.";
     const tested = `Tested on ${report.items} of your notes in ${Math.round(report.seconds)} s.`;
