@@ -62,3 +62,11 @@ def test_2051_code_gutter_is_opaque_and_ctrl_h_in_find_opens_replace():
 def test_2048_phone_key_strip_fades_while_more_keys_lie_past_the_edge():
     css = _strip(_read("css/library-lazy.css"))
     assert "@property --doc-bar-fade" in css and "animation-timeline: scroll(self inline)" in css
+
+
+def test_2032_status_bar_shortcut_titles_are_short_names():
+    """The ratchet in test_ui_recipes misses `shortcutTitle("...")` and template literals; the status bar's own are held here."""
+    js = _read("js/status-bar.js")
+    for lit in re.findall(r'shortcutTitle\(\s*[`"]([^`"]+)[`"]', js):
+        assert len(lit.replace("${guideName}", "Atlas")) <= 40, lit
+    assert "Click to open Activity, where" not in js
