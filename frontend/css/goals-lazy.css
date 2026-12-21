@@ -48,34 +48,6 @@
   list-style: none;
 }
 
-.goal-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.goal-item label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.goal-item input:checked + .goal-item-text {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
-.goal-item-text {
-  overflow-wrap: anywhere;
-}
-
-.goal-add input {
-  width: 100%;
-}
-
 .goal-history {
   display: grid;
   gap: var(--space-1);
@@ -302,8 +274,24 @@
   }
 }
 
-/* The quiet add row: a plus and a bare field, a hairline under it only while it has the focus. */
-.task-add {
+/* The add line rests as one quiet button; it opens into a plus and a bare field, a hairline under it only while it has the focus. */
+.list-add-open {
+  justify-content: flex-start;
+  min-height: var(--control-h-touch);
+  margin: 0 var(--space-2);
+  padding: 0 var(--space-2);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+.list-add-open:hover,
+.list-add-open:focus-visible {
+  color: var(--accent);
+}
+
+.list-add-form {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -311,7 +299,7 @@
   color: var(--muted);
 }
 
-.task-add input {
+.list-add-form input {
   flex: 1 1 auto;
   min-width: 0;
   height: var(--control-h-touch);
@@ -323,12 +311,12 @@
   box-shadow: none;
 }
 
-.task-add input:focus {
+.list-add-form input:focus {
   border-bottom-color: var(--accent);
   outline: none;
 }
 
-.task-add:focus-within {
+.list-add-form:focus-within {
   color: var(--accent);
 }
 

@@ -1,0 +1,114 @@
+// list-kit.js: the parts a checklist shares, Goals steps and Tasks alike
+// (L-general-2782, the owner 2026-12-21): the drawn check, the thin bar, the
+// empty state and the collapsed add line. Lazy, loaded by both views
+// (app.js `LAZY_MODULES.goalsView` and `tasksView`, with goals-lazy.css).
+//
+// The add line rests as one quiet "+ Add a step" button; pressing it (or
+// Enter on it, or `listAddOpen`) opens the field in place. Escape, or leaving
+// the field empty, puts the button back.
+
+(() => {
+  const el = (tag, className, text = "") => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const glyph = (name) => {
+    const icon = el("i", `ph ph-${name}`);
+    icon.setAttribute("aria-hidden", "true");
+    return icon;
+  };
+
+  //: The drawn check (the picker's recipe): the real box stays, visually hidden, so Space ticks it.
+  function listCheck(checked, label, onChange, id = "") {
+    const wrap = el("label", "task-check");
+    const box = el("input", "task-check-input");
+    box.type = "checkbox";
+    box.checked = checked;
+    if (id) box.id = id;
+    box.setAttribute("aria-label", label);
+    box.addEventListener("change", () => onChange(box));
+    const mark = el("span", "task-check-box");
+    mark.setAttribute("aria-hidden", "true");
+    mark.append(glyph("check"));
+    wrap.append(box, mark);
+    return wrap;
+  }
+
+  //: The thin bar, sized to the line it sits in.
+  function listBar(max, value, label) {
+    const bar = el("progress", "task-bar");
+    bar.max = max;
+    bar.value = value;
+    bar.setAttribute("aria-label", label);
+    return bar;
+  }
+
+  //: The `.empty-state` recipe's block: glyph, heading, one sentence; the caller appends the action.
+  function listEmpty(name, heading, sentence) {
+    const li = el("li", "empty-state goals-empty");
+    const icon = el("span", "empty-icon");
+    icon.setAttribute("aria-hidden", "true");
+    icon.append(el("i", `ph ${name} ph-lead`));
+    li.append(icon, el("p", "empty-title", heading), el("p", "", sentence));
+    return li;
+  }
+
+  //: The add line. `onSubmit(field)` takes the words (and clears the field); `decorate(form, field)` runs once on the first open, for what the caller adds beside the field (chips, a preview).
+  function listAddLine({ label, ariaLabel, onSubmit, decorate, key = "" }) {
+    const root = el("div", "list-add");
+    if (key) root.dataset.addKey = key;
+    const open = el("button", "ghost small list-add-open");
+    open.type = "button";
+    open.append(glyph("plus"), el("span", "", label));
+    const form = el("form", "list-add-form hidden");
+    const field = el("input");
+    field.type = "text";
+    field.maxLength = 300;
+    field.placeholder = label;
+    field.setAttribute("aria-label", ariaLabel);
+    field.autocomplete = "off";
+    form.append(glyph("plus"), field);
+    root.append(open, form);
+    let decorated = false;
+    root.listAddOpen = () => {
+      open.classList.add("hidden");
+      form.classList.remove("hidden");
+      if (!decorated) {
+        decorated = true;
+        decorate?.(form, field);
+      }
+      field.focus();
+    };
+    const close = () => {
+      form.classList.add("hidden");
+      open.classList.remove("hidden");
+    };
+    open.addEventListener("click", root.listAddOpen);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      onSubmit(field);
+    });
+    form.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      field.value = "";
+      field.dispatchEvent(new Event("input"));
+      close();
+      open.focus();
+    });
+    //: Leaving the field empty, for anywhere but the chips under it, puts the button back.
+    root.addEventListener("focusout", (event) => {
+      if (field.value.trim() || root.contains(event.relatedTarget)) return;
+      close();
+    });
+    return root;
+  }
+
+  //: A rebuilt list finds the add line the person was in and opens it again.
+  const listAddOpen = (root) => root?.listAddOpen?.();
+
+  Object.assign(window, { listAddLine, listAddOpen, listBar, listCheck, listEmpty });
+})();

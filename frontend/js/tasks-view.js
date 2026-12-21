@@ -232,24 +232,11 @@
     li.className = `task-row${task.done ? " is-done" : ""}`;
     li.dataset.line = task.line;
     const line = part("div", "task-line");
-    const label = document.createElement("label");
-    label.className = "task-check";
-    const box = document.createElement("input");
-    box.type = "checkbox";
-    box.className = "task-check-input";
-    box.checked = task.done;
-    box.setAttribute("aria-label", `Done: ${task.text}`);
-    box.addEventListener("change", () => {
+    const label = listCheck(task.done, `Done: ${task.text}`, (box) => {
       if (box.checked) tasksView.kept.add(task.text);
       else tasksView.kept.delete(task.text);
       change(() => send(project, "/tick", { line: task.line, text: task.text, done: box.checked }, box.checked ? "Ticked a task" : "Unticked a task", box.checked), "tick that");
     });
-    const mark = part("span", "task-check-box");
-    mark.setAttribute("aria-hidden", "true");
-    const tick = document.createElement("i");
-    tick.className = "ph ph-check";
-    mark.append(tick);
-    label.append(box, mark);
     //: The title is the row's one door to the details: a button, so Enter and the arrow keys reach it.
     const title = document.createElement("button");
     title.type = "button";
@@ -294,7 +281,7 @@
     return { text, due, level };
   }
 
-  async function submitTask(project, field, card) {
+  async function submitTask(project, field) {
     if (!field.value.trim()) return;
     const { text, due, level } = await readTask(field);
     if (!text) return;
@@ -312,35 +299,25 @@
     }, "add that");
   }
 
-  //: The quiet add row: a plus and a bare field. Enter adds and keeps the focus for the next one.
+  //: The add line is the shared one (list-kit.js); the field's priority mark gets a preview and its words the app's quick-add chips (dates and times, read as the reminder box reads them).
   function addLine(project) {
-    const form = document.createElement("form");
-    form.className = "task-add";
-    const plus = document.createElement("i");
-    plus.className = "ph ph-plus";
-    plus.setAttribute("aria-hidden", "true");
-    const field = document.createElement("input");
-    field.type = "text";
-    field.maxLength = 300;
-    field.placeholder = "Add a task";
-    field.setAttribute("aria-label", `Add a task to ${project.title}`);
-    field.autocomplete = "off";
-    const preview = part("span", "task-chip task-priority hidden");
-    preview.setAttribute("aria-live", "polite");
-    field.addEventListener("input", () => {
-      const level = MARK.exec(field.value)?.[1]?.toLowerCase();
-      preview.classList.toggle("hidden", !level);
-      preview.className = `task-chip task-priority is-${level || "high"}${level ? "" : " hidden"}`;
-      preview.textContent = level === "low" ? "Low priority" : "High priority";
+    return listAddLine({
+      label: "Add a task",
+      ariaLabel: `Add a task to ${project.title}`,
+      key: String(project.entry_id),
+      onSubmit: (field) => submitTask(project, field),
+      decorate: (form, field) => {
+        const preview = part("span", "task-chip task-priority hidden");
+        preview.setAttribute("aria-live", "polite");
+        field.addEventListener("input", () => {
+          const level = MARK.exec(field.value)?.[1]?.toLowerCase();
+          preview.className = `task-chip task-priority is-${level || "high"}${level ? "" : " hidden"}`;
+          preview.textContent = level === "low" ? "Low priority" : "High priority";
+        });
+        form.append(preview);
+        quickAddAttach(field, "reminder", { after: form });
+      },
     });
-    form.append(plus, field, preview);
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      submitTask(project, field, form);
-    });
-    //: The app's quick-add chips (dates and times, read as the reminder box reads them) under the field.
-    quickAddAttach(field, "reminder", { after: form });
-    return form;
   }
 
   function projectCard(project) {
@@ -370,17 +347,12 @@
     const facts = [`${counts.done} of ${total} done`, counts.someday ? `${counts.someday} for someday` : "", project.someday ? "tagged someday" : ""].filter(Boolean).join(", ");
     head.append(fold, title);
     if (total) {
-      const bar = document.createElement("progress");
-      bar.className = "task-bar";
-      bar.max = total;
-      bar.value = counts.done;
-      bar.setAttribute("aria-label", `${project.title}: ${counts.done} of ${total} done`);
-      head.append(part("span", "goal-facts muted", facts), bar);
+      head.append(part("span", "goal-facts muted", facts), listBar(total, counts.done, `${project.title}: ${counts.done} of ${total} done`));
     }
     if (project.entry_id) {
       head.append(kebabMenu([
         { label: "ph:note Open the note", run: () => flashEntry(project.entry_id) },
-        { label: "ph:plus Add a task", run: () => document.querySelector(`[data-project="${project.entry_id}"] .task-add input`)?.focus() },
+        { label: "ph:plus Add a task", run: () => document.querySelector(`[data-project="${project.entry_id}"] .list-add-open`)?.click() },
       ], `Menu for ${project.title}`));
     }
     li.append(head);
@@ -396,14 +368,7 @@
 
   function emptyState() {
     const [glyph, heading, sentence] = EMPTY[tasksView.show];
-    const li = document.createElement("li");
-    li.className = "empty-state goals-empty";
-    const icon = evidenceSpan("empty-icon");
-    icon.setAttribute("aria-hidden", "true");
-    const mark = document.createElement("i");
-    mark.className = `ph ${glyph} ph-lead`;
-    icon.appendChild(mark);
-    li.append(icon, evidenceSpan("empty-title", heading, "p"), evidenceSpan("", sentence, "p"));
+    const li = listEmpty(glyph, heading, sentence);
     if (tasksView.show === "open") {
       const first = smallButton("ph:plus Add a task", "Write your first task", () => { tasksView.compose = true; loadTasks(); }, false);
       first.classList.add("accent");
@@ -416,7 +381,7 @@
   function focusSpot(list) {
     const held = document.activeElement;
     if (!held || !list.contains(held)) return null;
-    return { project: held.closest("[data-project]")?.dataset.project, line: held.closest("[data-line]")?.dataset.line, add: !!held.closest(".task-add"), title: held.classList.contains("task-title") };
+    return { project: held.closest("[data-project]")?.dataset.project, line: held.closest("[data-line]")?.dataset.line, add: !!held.closest(".list-add-form"), title: held.classList.contains("task-title") };
   }
 
   //: The cards to draw: those with a task in this view. The Inbox leads the open list, a real note when one is headed so, else a card that becomes the note with its first task.
@@ -432,11 +397,12 @@
     if (spot) {
       //: The Inbox card had no note until its first task, so it is found again as the first card.
       const card = list.querySelector(`[data-project="${spot.project}"]`) || (spot.project === "null" ? list.querySelector(".task-project") : null);
-      (spot.add ? card?.querySelector(".task-add input") : card?.querySelector(`[data-line="${spot.line}"] ${spot.title ? ".task-title" : "input"}`))?.focus();
+      if (spot.add) listAddOpen(card?.querySelector(".list-add"));
+      else card?.querySelector(`[data-line="${spot.line}"] ${spot.title ? ".task-title" : "input"}`)?.focus();
     }
     if (tasksView.compose) {
       tasksView.compose = false;
-      list.querySelector(".task-add input")?.focus();
+      listAddOpen(list.querySelector(".list-add"));
     }
     if (tasksView.added) {
       const { project, text } = tasksView.added;
@@ -482,7 +448,7 @@
       pushEntryCreateUndo(made, "Added a project");
       toast(`The project “${name.trim()}” is a new note.`);
     }, "add that project");
-    $("tasks-list").querySelector(".task-project .task-add input")?.focus();
+    listAddOpen($("tasks-list").querySelector(".task-project .list-add"));
   }
 
   function initTasksView() {

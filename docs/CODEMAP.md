@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10287, frontend ids 3096, CSS sections 559, backend routes 870, backend modules 16028, test files 4924, tests 32436, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10294, frontend ids 3096, CSS sections 559, backend routes 870, backend modules 16028, test files 4924, tests 32437, plan headings 682, app scripts 44, boot scripts 59, script files 665.
 
-## Frontend functions (10287)
+## Frontend functions (10294)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6366,18 +6366,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addLine` | frontend/js/goals-view.js:182 |
-| `addStepRow` | frontend/js/goals-view.js:299 |
+| `addLine` | frontend/js/goals-view.js:185 |
+| `addStepRow` | frontend/js/goals-view.js:288 |
 | `change` | frontend/js/goals-view.js:31 |
-| `emptyState` | frontend/js/goals-view.js:233 |
-| `goalCard` | frontend/js/goals-view.js:201 |
+| `emptyState` | frontend/js/goals-view.js:228 |
+| `goalCard` | frontend/js/goals-view.js:200 |
 | `goalMenu` | frontend/js/goals-view.js:79 |
 | `historyBlock` | frontend/js/goals-view.js:67 |
-| `initGoalsView` | frontend/js/goals-view.js:358 |
-| `itemRow` | frontend/js/goals-view.js:166 |
-| `loadGoals` | frontend/js/goals-view.js:260 |
-| `makeOne` | frontend/js/goals-view.js:290 |
-| `newGoalDialog` | frontend/js/goals-view.js:330 |
+| `initGoalsView` | frontend/js/goals-view.js:347 |
+| `itemRow` | frontend/js/goals-view.js:167 |
+| `loadGoals` | frontend/js/goals-view.js:248 |
+| `makeOne` | frontend/js/goals-view.js:279 |
+| `newGoalDialog` | frontend/js/goals-view.js:319 |
 | `removeGoal` | frontend/js/goals-view.js:146 |
 | `send` | frontend/js/goals-view.js:21 |
 | `setDone` | frontend/js/goals-view.js:107 |
@@ -7920,6 +7920,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openRelationTypesSheet` | frontend/js/link-types.js:145 |
 | `relationTypeDeleteUndo` | frontend/js/link-types.js:40 |
 | `relationTypesRepaint` | frontend/js/link-types.js:38 |
+
+### frontend/js/list-kit.js (7)
+
+| Name | File:line |
+|---|---|
+| `el` | frontend/js/list-kit.js:11 |
+| `glyph` | frontend/js/list-kit.js:17 |
+| `listAddLine` | frontend/js/list-kit.js:59 |
+| `listAddOpen` | frontend/js/list-kit.js:111 |
+| `listBar` | frontend/js/list-kit.js:40 |
+| `listCheck` | frontend/js/list-kit.js:24 |
+| `listEmpty` | frontend/js/list-kit.js:49 |
 
 ### frontend/js/load-failed.js (1)
 
@@ -10527,33 +10539,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addLine` | frontend/js/tasks-view.js:316 |
+| `addLine` | frontend/js/tasks-view.js:303 |
 | `addUnder` | frontend/js/tasks-view.js:106 |
-| `arrange` | frontend/js/tasks-view.js:423 |
+| `arrange` | frontend/js/tasks-view.js:388 |
 | `change` | frontend/js/tasks-view.js:36 |
 | `createDue` | frontend/js/tasks-view.js:83 |
 | `dueChip` | frontend/js/tasks-view.js:219 |
-| `emptyState` | frontend/js/tasks-view.js:397 |
+| `emptyState` | frontend/js/tasks-view.js:369 |
 | `ensureNote` | frontend/js/tasks-view.js:64 |
-| `focusSpot` | frontend/js/tasks-view.js:416 |
+| `focusSpot` | frontend/js/tasks-view.js:381 |
 | `inView` | frontend/js/tasks-view.js:45 |
-| `initTasksView` | frontend/js/tasks-view.js:488 |
+| `initTasksView` | frontend/js/tasks-view.js:454 |
 | `isInbox` | frontend/js/tasks-view.js:61 |
-| `loadTasks` | frontend/js/tasks-view.js:449 |
+| `loadTasks` | frontend/js/tasks-view.js:415 |
 | `moveDue` | frontend/js/tasks-view.js:97 |
 | `named` | frontend/js/tasks-view.js:119 |
-| `newProject` | frontend/js/tasks-view.js:475 |
+| `newProject` | frontend/js/tasks-view.js:441 |
 | `openDetails` | frontend/js/tasks-view.js:142 |
 | `part` | frontend/js/tasks-view.js:57 |
-| `projectCard` | frontend/js/tasks-view.js:346 |
-| `readTask` | frontend/js/tasks-view.js:283 |
-| `refocus` | frontend/js/tasks-view.js:431 |
+| `projectCard` | frontend/js/tasks-view.js:323 |
+| `readTask` | frontend/js/tasks-view.js:270 |
+| `refocus` | frontend/js/tasks-view.js:396 |
 | `remind` | frontend/js/tasks-view.js:75 |
 | `removeTask` | frontend/js/tasks-view.js:121 |
 | `send` | frontend/js/tasks-view.js:22 |
 | `setDue` | frontend/js/tasks-view.js:89 |
 | `shown` | frontend/js/tasks-view.js:53 |
-| `submitTask` | frontend/js/tasks-view.js:297 |
+| `submitTask` | frontend/js/tasks-view.js:284 |
 | `taskMenu` | frontend/js/tasks-view.js:125 |
 | `taskRow` | frontend/js/tasks-view.js:230 |
 
@@ -13796,14 +13808,14 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `backup-schedule` | frontend/surfaces/settings.html:4778 |
 | `backup-status` | frontend/surfaces/settings.html:4775 |
 | `backups-help` | frontend/surfaces/settings.html:4799 |
-| `batch-bar` | frontend/surfaces/notes.html:1200 |
-| `batch-cancel` | frontend/surfaces/notes.html:1213 |
-| `batch-category-host` | frontend/surfaces/notes.html:1208 |
-| `batch-count` | frontend/surfaces/notes.html:1201 |
-| `batch-delete` | frontend/surfaces/notes.html:1210 |
-| `batch-more-host` | frontend/surfaces/notes.html:1212 |
-| `batch-select-all` | frontend/surfaces/notes.html:1202 |
-| `batch-tag` | frontend/surfaces/notes.html:1209 |
+| `batch-bar` | frontend/surfaces/notes.html:1202 |
+| `batch-cancel` | frontend/surfaces/notes.html:1215 |
+| `batch-category-host` | frontend/surfaces/notes.html:1210 |
+| `batch-count` | frontend/surfaces/notes.html:1203 |
+| `batch-delete` | frontend/surfaces/notes.html:1212 |
+| `batch-more-host` | frontend/surfaces/notes.html:1214 |
+| `batch-select-all` | frontend/surfaces/notes.html:1204 |
+| `batch-tag` | frontend/surfaces/notes.html:1211 |
 | `battery-mode-help` | frontend/surfaces/settings.html:4155 |
 | `bench-box` | frontend/surfaces/settings.html:427 |
 | `bench-help` | frontend/surfaces/settings.html:433 |
@@ -13863,7 +13875,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `brand-logo` | frontend/index.html:114 |
 | `briefing-help` | frontend/surfaces/settings.html:3422 |
 | `briefing-row` | frontend/surfaces/settings.html:3406 |
-| `browse` | frontend/surfaces/notes.html:1077 |
+| `browse` | frontend/surfaces/notes.html:1079 |
 | `builtin-embed-note` | frontend/surfaces/settings.html:642 |
 | `builtin-model-name` | frontend/surfaces/settings.html:637 |
 | `captions-copy` | frontend/index.html:1653 |
@@ -13879,11 +13891,11 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `capture` | frontend/surfaces/notes.html:112 |
 | `capture-anywhere-box` | frontend/surfaces/settings.html:3175 |
 | `capture-anywhere-help` | frontend/surfaces/settings.html:3181 |
-| `capture-bar` | frontend/surfaces/notes.html:1243 |
-| `capture-bar-input` | frontend/surfaces/notes.html:1245 |
-| `capture-bar-list` | frontend/surfaces/notes.html:1249 |
-| `capture-bar-picture` | frontend/surfaces/notes.html:1250 |
-| `capture-bar-row` | frontend/surfaces/notes.html:1244 |
+| `capture-bar` | frontend/surfaces/notes.html:1245 |
+| `capture-bar-input` | frontend/surfaces/notes.html:1247 |
+| `capture-bar-list` | frontend/surfaces/notes.html:1251 |
+| `capture-bar-picture` | frontend/surfaces/notes.html:1252 |
+| `capture-bar-row` | frontend/surfaces/notes.html:1246 |
 | `capture-clear` | frontend/surfaces/notes.html:273 |
 | `capture-command` | frontend/surfaces/settings.html:3204 |
 | `capture-command-copy` | frontend/surfaces/settings.html:3205 |
@@ -14404,9 +14416,9 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `embedding-offline-note` | frontend/surfaces/settings.html:721 |
 | `embedding-ollama-note` | frontend/surfaces/settings.html:717 |
 | `emblem-template` | frontend/index.html:300 |
-| `empty-message` | frontend/surfaces/notes.html:1259 |
-| `entries-heading` | frontend/surfaces/notes.html:1092 |
-| `entries-heading-label` | frontend/surfaces/notes.html:1092 |
+| `empty-message` | frontend/surfaces/notes.html:1261 |
+| `entries-heading` | frontend/surfaces/notes.html:1094 |
+| `entries-heading-label` | frontend/surfaces/notes.html:1094 |
 | `entry-attach-existing` | frontend/surfaces/notes.html:331 |
 | `entry-attach-file` | frontend/surfaces/notes.html:321 |
 | `entry-attach-file-input` | frontend/surfaces/notes.html:323 |
@@ -14416,7 +14428,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `entry-count` | frontend/surfaces/notes.html:274 |
 | `entry-document-adder` | frontend/surfaces/notes.html:361 |
 | `entry-document-chips` | frontend/surfaces/notes.html:362 |
-| `entry-list` | frontend/surfaces/notes.html:1253 |
+| `entry-list` | frontend/surfaces/notes.html:1255 |
 | `entry-preview-toggle` | frontend/surfaces/notes.html:262 |
 | `entry-private` | frontend/surfaces/notes.html:380 |
 | `entry-read` | frontend/surfaces/notes.html:209 |
@@ -14530,7 +14542,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `goals-heading` | frontend/surfaces/notes.html:981 |
 | `goals-help-body` | frontend/surfaces/notes.html:1011 |
 | `goals-help-toggle` | frontend/surfaces/notes.html:982 |
-| `goals-list` | frontend/surfaces/notes.html:1024 |
+| `goals-list` | frontend/surfaces/notes.html:1025 |
 | `goals-new-goal` | frontend/surfaces/notes.html:1005 |
 | `goals-new-list` | frontend/surfaces/notes.html:1007 |
 | `goals-show` | frontend/surfaces/notes.html:989 |
@@ -15177,7 +15189,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `nav-group-you` | frontend/index.html:2194 |
 | `new-chat-btn` | frontend/surfaces/notes.html:686 |
 | `new-notes-private-row` | frontend/surfaces/settings.html:5524 |
-| `no-match-message` | frontend/surfaces/notes.html:1265 |
+| `no-match-message` | frontend/surfaces/notes.html:1267 |
 | `note-font` | frontend/surfaces/settings.html:2159 |
 | `note-font-row` | frontend/surfaces/settings.html:2154 |
 | `note-outbox-notice` | frontend/surfaces/notes.html:191 |
@@ -15191,8 +15203,8 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `note-picker-panel` | frontend/surfaces/chat.html:361 |
 | `note-picker-search` | frontend/surfaces/chat.html:415 |
 | `note-picker-sources` | frontend/surfaces/chat.html:394 |
-| `note-search` | frontend/surfaces/notes.html:1102 |
-| `note-sort` | frontend/surfaces/notes.html:1119 |
+| `note-search` | frontend/surfaces/notes.html:1104 |
+| `note-sort` | frontend/surfaces/notes.html:1121 |
 | `note-template-dialog` | frontend/index.html:1061 |
 | `note-template-list` | frontend/index.html:1071 |
 | `note-template-manage` | frontend/index.html:1075 |
@@ -15200,33 +15212,33 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `note-template-title` | frontend/index.html:1064 |
 | `note-template-use` | frontend/index.html:1077 |
 | `note-toolbar` | frontend/surfaces/notes.html:212 |
-| `notes-expand-all` | frontend/surfaces/notes.html:1167 |
-| `notes-filter-menu` | frontend/surfaces/notes.html:1107 |
-| `notes-manage-tags` | frontend/surfaces/notes.html:1161 |
-| `notes-more-menu` | frontend/surfaces/notes.html:1152 |
-| `notes-new-note` | frontend/surfaces/notes.html:1195 |
-| `notes-open-archived` | frontend/surfaces/notes.html:1163 |
-| `notes-open-bin` | frontend/surfaces/notes.html:1165 |
-| `notes-page-next` | frontend/surfaces/notes.html:1257 |
-| `notes-page-prev` | frontend/surfaces/notes.html:1255 |
-| `notes-page-size` | frontend/surfaces/notes.html:1178 |
-| `notes-page-status` | frontend/surfaces/notes.html:1256 |
-| `notes-pagination` | frontend/surfaces/notes.html:1254 |
-| `notes-rail` | frontend/surfaces/notes.html:1282 |
-| `notes-rail-body` | frontend/surfaces/notes.html:1315 |
-| `notes-rail-close` | frontend/surfaces/notes.html:1291 |
-| `notes-rail-count` | frontend/surfaces/notes.html:1285 |
-| `notes-rail-help` | frontend/surfaces/notes.html:1296 |
-| `notes-rail-subject` | frontend/surfaces/notes.html:1314 |
-| `notes-rail-title` | frontend/surfaces/notes.html:1284 |
-| `notes-rail-toggle` | frontend/surfaces/notes.html:1174 |
-| `notes-refresh` | frontend/surfaces/notes.html:1159 |
+| `notes-expand-all` | frontend/surfaces/notes.html:1169 |
+| `notes-filter-menu` | frontend/surfaces/notes.html:1109 |
+| `notes-manage-tags` | frontend/surfaces/notes.html:1163 |
+| `notes-more-menu` | frontend/surfaces/notes.html:1154 |
+| `notes-new-note` | frontend/surfaces/notes.html:1197 |
+| `notes-open-archived` | frontend/surfaces/notes.html:1165 |
+| `notes-open-bin` | frontend/surfaces/notes.html:1167 |
+| `notes-page-next` | frontend/surfaces/notes.html:1259 |
+| `notes-page-prev` | frontend/surfaces/notes.html:1257 |
+| `notes-page-size` | frontend/surfaces/notes.html:1180 |
+| `notes-page-status` | frontend/surfaces/notes.html:1258 |
+| `notes-pagination` | frontend/surfaces/notes.html:1256 |
+| `notes-rail` | frontend/surfaces/notes.html:1284 |
+| `notes-rail-body` | frontend/surfaces/notes.html:1317 |
+| `notes-rail-close` | frontend/surfaces/notes.html:1293 |
+| `notes-rail-count` | frontend/surfaces/notes.html:1287 |
+| `notes-rail-help` | frontend/surfaces/notes.html:1298 |
+| `notes-rail-subject` | frontend/surfaces/notes.html:1316 |
+| `notes-rail-title` | frontend/surfaces/notes.html:1286 |
+| `notes-rail-toggle` | frontend/surfaces/notes.html:1176 |
+| `notes-refresh` | frontend/surfaces/notes.html:1161 |
 | `notes-subtabs` | frontend/surfaces/notes.html:93 |
-| `notes-tidy` | frontend/surfaces/notes.html:1150 |
-| `notes-tidy-count` | frontend/surfaces/notes.html:1151 |
-| `notes-view-cards` | frontend/surfaces/notes.html:1136 |
-| `notes-view-gallery` | frontend/surfaces/notes.html:1138 |
-| `notes-view-rows` | frontend/surfaces/notes.html:1134 |
+| `notes-tidy` | frontend/surfaces/notes.html:1152 |
+| `notes-tidy-count` | frontend/surfaces/notes.html:1153 |
+| `notes-view-cards` | frontend/surfaces/notes.html:1138 |
+| `notes-view-gallery` | frontend/surfaces/notes.html:1140 |
+| `notes-view-rows` | frontend/surfaces/notes.html:1136 |
 | `notif-activity-mode` | frontend/index.html:249 |
 | `notif-btn` | frontend/index.html:199 |
 | `notif-clear` | frontend/index.html:262 |
@@ -15649,17 +15661,17 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `sampling-rows` | frontend/surfaces/settings.html:403 |
 | `save-btn` | frontend/surfaces/notes.html:384 |
 | `save-draft-btn` | frontend/surfaces/notes.html:381 |
-| `save-search` | frontend/surfaces/notes.html:1113 |
+| `save-search` | frontend/surfaces/notes.html:1115 |
 | `save-status` | frontend/surfaces/notes.html:386 |
 | `saved-finds` | frontend/surfaces/notes.html:30 |
 | `saved-finds-box` | frontend/surfaces/notes.html:28 |
-| `saved-searches` | frontend/surfaces/notes.html:1217 |
+| `saved-searches` | frontend/surfaces/notes.html:1219 |
 | `screensaver-kind` | frontend/surfaces/settings.html:5517 |
 | `search-engine-config` | frontend/surfaces/settings.html:589 |
 | `search-engine-health` | frontend/surfaces/settings.html:559 |
 | `search-engine-help` | frontend/surfaces/settings.html:594 |
-| `search-help` | frontend/surfaces/notes.html:1093 |
-| `search-help-hint` | frontend/surfaces/notes.html:1220 |
+| `search-help` | frontend/surfaces/notes.html:1095 |
+| `search-help-hint` | frontend/surfaces/notes.html:1222 |
 | `search-mode` | frontend/surfaces/notes.html:909 |
 | `search-provider-picker` | frontend/surfaces/settings.html:3720 |
 | `search-provider-status` | frontend/surfaces/settings.html:3722 |
@@ -15686,11 +15698,11 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `searxng-start` | frontend/surfaces/settings.html:3795 |
 | `searxng-status` | frontend/surfaces/settings.html:3743 |
 | `searxng-stop` | frontend/surfaces/settings.html:3796 |
-| `select-btn` | frontend/surfaces/notes.html:1143 |
+| `select-btn` | frontend/surfaces/notes.html:1145 |
 | `semantic-auto-install-help` | frontend/surfaces/settings.html:659 |
 | `semantic-auto-install-hint` | frontend/surfaces/settings.html:658 |
 | `semantic-auto-install-label` | frontend/surfaces/settings.html:650 |
-| `semantic-search-toggle` | frontend/surfaces/notes.html:1111 |
+| `semantic-search-toggle` | frontend/surfaces/notes.html:1113 |
 | `sessions-help` | frontend/surfaces/settings.html:5482 |
 | `settings-about` | frontend/surfaces/settings.html:5988 |
 | `settings-account` | frontend/surfaces/settings.html:5009 |
@@ -15924,19 +15936,19 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `task-history-box` | frontend/surfaces/settings.html:3895 |
 | `task-history-clear` | frontend/surfaces/settings.html:3902 |
 | `task-list` | frontend/surfaces/settings.html:3889 |
-| `tasks` | frontend/surfaces/notes.html:1032 |
+| `tasks` | frontend/surfaces/notes.html:1033 |
 | `tasks-ai-group` | frontend/surfaces/settings.html:3948 |
 | `tasks-count` | frontend/surfaces/settings.html:3853 |
 | `tasks-empty` | frontend/surfaces/settings.html:3890 |
-| `tasks-heading` | frontend/surfaces/notes.html:1035 |
-| `tasks-help-body` | frontend/surfaces/notes.html:1056 |
-| `tasks-help-toggle` | frontend/surfaces/notes.html:1036 |
-| `tasks-list` | frontend/surfaces/notes.html:1072 |
+| `tasks-heading` | frontend/surfaces/notes.html:1036 |
+| `tasks-help-body` | frontend/surfaces/notes.html:1057 |
+| `tasks-help-toggle` | frontend/surfaces/notes.html:1037 |
+| `tasks-list` | frontend/surfaces/notes.html:1074 |
 | `tasks-live-group` | frontend/surfaces/settings.html:3871 |
 | `tasks-live-help` | frontend/surfaces/settings.html:3877 |
-| `tasks-new-project` | frontend/surfaces/notes.html:1050 |
-| `tasks-new-task` | frontend/surfaces/notes.html:1052 |
-| `tasks-show` | frontend/surfaces/notes.html:1043 |
+| `tasks-new-project` | frontend/surfaces/notes.html:1051 |
+| `tasks-new-task` | frontend/surfaces/notes.html:1053 |
+| `tasks-show` | frontend/surfaces/notes.html:1044 |
 | `tasks-tabs` | frontend/surfaces/settings.html:3852 |
 | `template-add` | frontend/surfaces/settings.html:1347 |
 | `template-body` | frontend/surfaces/settings.html:1339 |
@@ -17251,7 +17263,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/first-run-lazy.css | 205 |
 | frontend/css/forced-colors-lazy.css | 53 |
 | frontend/css/glass-controls-lazy.css | 23 |
-| frontend/css/goals-lazy.css | 379 |
+| frontend/css/goals-lazy.css | 367 |
 | frontend/css/graph-lazy.css | 694 |
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 171 |
@@ -39813,7 +39825,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32436)
+## Tests (32437)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44296,7 +44308,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 12 |
-| tests/test_ui_recipes.py | 378 |
+| tests/test_ui_recipes.py | 379 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
