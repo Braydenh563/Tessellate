@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4633, tests 31291, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10047, frontend ids 3043, CSS sections 559, backend routes 822, backend modules 15337, test files 4634, tests 31294, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
-## Frontend functions (10046)
+## Frontend functions (10047)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3427,7 +3427,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderBackupsWidget` | frontend/js/dash-day.js:218 |
 | `renderDayDigest` | frontend/js/dash-day.js:9 |
 
-### frontend/js/dash-night.js (6)
+### frontend/js/dash-night.js (7)
 
 | Name | File:line |
 |---|---|
@@ -3435,8 +3435,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nightKindLine` | frontend/js/dash-night.js:142 |
 | `nightKindWords` | frontend/js/dash-night.js:4 |
 | `nightRunSummary` | frontend/js/dash-night.js:9 |
-| `renderNightCard` | frontend/js/dash-night.js:235 |
-| `renderNightWidget` | frontend/js/dash-night.js:197 |
+| `renderForgottenConnection` | frontend/js/dash-night.js:199 |
+| `renderNightCard` | frontend/js/dash-night.js:272 |
+| `renderNightWidget` | frontend/js/dash-night.js:233 |
 
 ### frontend/js/dash-orphans.js (1)
 
@@ -16939,7 +16940,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (821)
+## Backend routes (822)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -17093,6 +17094,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/confirmed/{fact_id}/merge` | POST | `merge_confirmed` | src/tessellate/api/routes_insights_merge.py:22 |
 | `/confirmed/{fact_id}/restore` | POST | `restore_confirmed` | src/tessellate/api/routes_insights.py:666 |
 | `/confirmed/{fact_id}/unmerge` | POST | `unmerge_confirmed` | src/tessellate/api/routes_insights_merge.py:37 |
+| `/connection` | GET | `connection` | src/tessellate/api/routes_resurface.py:155 |
 | `/contents` | GET | `read_contents` | src/tessellate/api/routes_documents.py:606 |
 | `/contents` | POST | `write_contents` | src/tessellate/api/routes_documents.py:630 |
 | `/convert` | POST | `convert_board_file` | src/tessellate/api/routes_board_convert.py:32 |
@@ -17367,7 +17369,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/most-accessed` | GET | `most_accessed` | src/tessellate/api/routes_entries.py:499 |
 | `/most-opened` | GET | `most_opened` | src/tessellate/api/routes_vision.py:116 |
 | `/move` | POST | `move_notes` | src/tessellate/api/routes_categories.py:165 |
-| `/near/{entry_id}` | GET | `near` | src/tessellate/api/routes_resurface.py:155 |
+| `/near/{entry_id}` | GET | `near` | src/tessellate/api/routes_resurface.py:168 |
 | `/nodes` | POST | `create_node` | src/tessellate/api/wb_items.py:54 |
 | `/nodes/{node_id}` | DELETE | `delete_node` | src/tessellate/api/wb_items.py:141 |
 | `/nodes/{node_id}` | PUT | `update_node` | src/tessellate/api/wb_items.py:103 |
@@ -17767,7 +17769,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15332)
+## Backend modules (15337)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23610,6 +23612,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_clean` | src/tessellate/ai/followups.py:101 |
 | `parse_followups` | src/tessellate/ai/followups.py:124 |
 | `suggest_followups` | src/tessellate/ai/followups.py:155 |
+
+### src/tessellate/ai/forgotten_connection.py (4)
+
+| Name | File:line |
+|---|---|
+| `_candidates` | src/tessellate/ai/forgotten_connection.py:36 |
+| `_naive` | src/tessellate/ai/forgotten_connection.py:31 |
+| `_pairs` | src/tessellate/ai/forgotten_connection.py:54 |
+| `pick` | src/tessellate/ai/forgotten_connection.py:80 |
 
 ### src/tessellate/ai/frame_refs.py (14)
 
@@ -31345,7 +31356,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `suggest_reminder` | src/tessellate/api/routes_reminders.py:624 |
 | `update_reminder` | src/tessellate/api/routes_reminders.py:752 |
 
-### src/tessellate/api/routes_resurface.py (7)
+### src/tessellate/api/routes_resurface.py (8)
 
 | Name | File:line |
 |---|---|
@@ -31353,7 +31364,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_name` | src/tessellate/api/routes_resurface.py:60 |
 | `_reason` | src/tessellate/api/routes_resurface.py:71 |
 | `compute` | src/tessellate/api/routes_resurface.py:96 |
-| `near` | src/tessellate/api/routes_resurface.py:156 |
+| `connection` | src/tessellate/api/routes_resurface.py:156 |
+| `near` | src/tessellate/api/routes_resurface.py:169 |
 | `ranked` | src/tessellate/api/routes_resurface.py:130 |
 | `today` | src/tessellate/api/routes_resurface.py:107 |
 
@@ -38313,7 +38325,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31291)
+## Tests (31294)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40289,6 +40301,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_foreign_keys_indexed.py | 1 |
 | tests/test_forgot_password.py | 29 |
 | tests/test_forgot_password_ui.py | 10 |
+| tests/test_forgotten_connection_697.py | 3 |
 | tests/test_formatting_bar_order_l34.py | 2 |
 | tests/test_frame_acts_l933.py | 14 |
 | tests/test_frame_ids_carry_kind_l734.py | 3 |
@@ -43354,12 +43367,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:363 |
+| Needs hardware | docs/roadmap/LEDGER.md:361 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:354 |
+| Owner calls | docs/roadmap/LEDGER.md:352 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43542,7 +43555,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:619 |
+| Plan session briefs | docs/roadmap/LEDGER.md:617 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43600,25 +43613,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:73 |
-| chat | docs/roadmap/LEDGER.md:635 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:719 |
+| chat | docs/roadmap/LEDGER.md:633 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:717 |
 | documents | docs/roadmap/LEDGER.md:200 |
-| documents | docs/roadmap/LEDGER.md:659 |
+| documents | docs/roadmap/LEDGER.md:657 |
 | general | docs/roadmap/LEDGER.md:270 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:623 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:731 |
+| graph | docs/roadmap/LEDGER.md:621 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:729 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:227 |
-| mindmap | docs/roadmap/LEDGER.md:671 |
+| mindmap | docs/roadmap/LEDGER.md:669 |
 | timeline | docs/roadmap/LEDGER.md:258 |
-| timeline | docs/roadmap/LEDGER.md:695 |
+| timeline | docs/roadmap/LEDGER.md:693 |
 | ui-modernisation | docs/roadmap/LEDGER.md:232 |
-| ui-modernisation | docs/roadmap/LEDGER.md:683 |
+| ui-modernisation | docs/roadmap/LEDGER.md:681 |
 | whiteboard | docs/roadmap/LEDGER.md:191 |
-| whiteboard | docs/roadmap/LEDGER.md:647 |
+| whiteboard | docs/roadmap/LEDGER.md:645 |
 | world-class | docs/roadmap/LEDGER.md:263 |
-| world-class | docs/roadmap/LEDGER.md:707 |
+| world-class | docs/roadmap/LEDGER.md:705 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

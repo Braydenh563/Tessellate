@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Dashboard: the While you were away widget shows one forgotten connection a day, two old unlinked notes whose stored vectors are close (L-general-697).
 - Theme toggle: L-general-677 measured (23 to 35 ms at 1x, 31 to 59 ms at 4x on a 3,000-node page), no change needed; closed.
 - Dashboard: L-general-592 verified already built (hero and the search, First steps and Customise dock each a full-width row), closed with measurements.
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).

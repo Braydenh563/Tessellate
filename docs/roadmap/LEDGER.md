@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 89 | 4 | 5 | 52 | 93 |
-| all | 0 | 287 | 5 | 10 | 236 | 292 |
+| general | 0 | 88 | 4 | 5 | 52 | 92 |
+| all | 0 | 286 | 5 | 10 | 236 | 291 |
 
 ## Dispatch
 
@@ -306,7 +306,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-685** `general` open, M: Hold the desk Mind's rare acts to within 4 hours of the table in the seeded twelve hours. From BACKLOG audit 2026-12-19, BL-15-9, area companions, impact 1. Evidence: tests/test_companion_weights_1108.py has no per-act count check (grep facepalm empty) Measured (worker 2026-12-20, twelve seeded hours, floor Mind against `seeded_hour` desk): 6 of 87 acts sit 5 hours over the table (sniff, shrug, self_hug, meditate, lift_weights, beanbag; facepalm 12 against 8) and 14 sit 5 or more under (five perch-only acts the floor Mind cannot pick, six fidgets held by FIDGET_GAP, L178 acts at 0.15, water_plant at weight 0). Not the cause, each tried alone and together: NO_REPEAT at 120, 90, 60, 30; the likes and hour terms made neutral for catalogued acts; the props at the table's weights; L178 at 0.5 and 1 (the distinct gap is 0.83 at 1 now, not 5.0); micros held three acts; tail_flick off. The Mind makes 364 picks an hour against the table's 190 and gives shrug 84 picks in twelve hours against 14, so every act with a share over about 0.6% saturates at 12 hours. Not S: the fix is the Mind's pick rate and shares (a model change, with the wake budget of tests/test_overlay_rest_1670.py), then the per-act check both ways with perch acts simulated on a perch
 - [ ] **L-general-695** `general` partly, L: (design brief written in WORLD_CLASS_PLAN.md, "Brief, L-general-695", 2026-12-20; build next) Multi-category notes: entry_categories join table and janitor rule for two matching centroids. From BACKLOG audit 2026-12-19, BL-23-1, area filing, impact 3. Evidence: the join table and the by-hand second categories are built (EntryCategory, L-world-class-173; entry/memberships.py); left: the janitor rule that adds a second category when two centroids match (CentroidMatch carries only the best; ai/janitor.py _best_centroid_match, the filing caller), with a margin, the excluded set, an Undo and tests
 - [ ] **L-general-696** `general` open, M: Collections: hand-made groups with a join table and no AI. From BACKLOG audit 2026-12-19, BL-23-2, area notes, impact 2. Evidence: No collections table in core/database.py
-- [ ] **L-general-697** `general` open, M: Forgotten connections widget: one background suggestion of two distant related notes. From BACKLOG audit 2026-12-19, BL-24-4, area dashboard, impact 2. Evidence: ai/facts.py:112 JUDGED_KINDS has no connection kind; renderNightWidget dash-night.js:197 shows other findings
 - [ ] **L-general-704** `general` open, S: Add a paste-a-highlight box with source URL and title. From BACKLOG audit 2026-12-19, BL-65-1, area notes, impact 2. Evidence: source_url only in clip.js selection.js entry-card.js
 - [ ] **L-general-708** `general` open, M: Add a one-tap record-a-thought tile that transcribes and files. From BACKLOG audit 2026-12-19, BL-95-8, area notes, impact 3. Evidence: no tile found
 - [ ] **L-general-710** `general` open, M: Merge bullets typed during a recording with the transcript. From BACKLOG audit 2026-12-19, BL-102-3, area notes, impact 3. Evidence: entry/meetings.py has no merge
