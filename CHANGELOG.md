@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tidy: the Notes badge's first `GET /tidy` is built after the unlock once the boot reads settle, and a request during it waits instead of building twice; at 2,000 notes the first ask 8 s after unlock answers in 0.36 s (was 1.66 s cold) (L-general-1112).
 - Chat typing: `autoGrow` reads `scrollHeight` and the box inputs once at height auto instead of again after the write (one forced layout fewer per keystroke); the desktop companion's top-edge hang reach and facing frame have tests (L-general-1116, L-general-1009)
 - Settings: every pane's jump row names every section on it, in order, in the section's own words (no cap of eight; the row wraps); `syncPaneTabs` adds a tab for a fold a script draws (Account's Windows Hello), the lint reads titles and targets one to one (L-general-569).
 - Menus: opening a kebab at 4x CPU with 2,000 notes takes 21 to 51 ms and closing 12 to 28 ms (was 240 to 344 ms in the click); nothing left to fix (L-general-554).
