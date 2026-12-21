@@ -416,8 +416,24 @@
     docCmChanged("language", docCmLanguageKey());
   }
 
+  //: **A file keeps its line ending** (L-documents-2125). The editor's text is LF whatever the file held, so a CRLF or CR file was saved back as LF on the first edit with nothing said. The ending found when the text opens (the commoner of CRLF, lone LF and lone CR; a tie goes to LF) is kept here and written again by `docEolApply` on save and download; the status bar names it when it is not LF.
+  let docEol = "\n";
+  function docEolOf(text) {
+    let crlf = 0, lf = 0, cr = 0;
+    for (const m of String(text).matchAll(/\r\n|\n|\r/g)) m[0] === "\r\n" ? crlf++ : m[0] === "\n" ? lf++ : cr++;
+    return crlf > lf && crlf >= cr ? "\r\n" : cr > lf && cr > crlf ? "\r" : "\n";
+  }
+  function docEolApply(text) {
+    return docEol === "\n" ? text : String(text).replace(/\r\n|\r|\n/g, docEol);
+  }
+  function docEolName() {
+    return docEol === "\r\n" ? "CRLF" : docEol === "\r" ? "CR" : "";
+  }
+
   function docResetDocument(text, id = null, { repaint = true } = {}) {
     const CM = window.CM6;
+    docEol = docEolOf(text);
+    if (docEol !== "\n" || /\r/.test(text)) text = String(text).replace(/\r\n?/g, "\n");
     if (!docCmView || !CM) {
       const surface = docSurface();
       if (surface) surface.text = text;
@@ -569,7 +585,7 @@
   document.addEventListener("typed-words-back", docReopenAfterLock);
 
   //: The file's surface: what other files call (L335).
-  Object.assign(window, { docRedo, warmDocumentEngine, loadCodeMirror, docCmParts, docCmLanguageFor, docTableGridRules, docListGuides, docCmHighlight, docHistories, docResetDocument, docHistoryPersist, docCmViewShown });
+  Object.assign(window, { docRedo, warmDocumentEngine, loadCodeMirror, docCmParts, docCmLanguageFor, docTableGridRules, docListGuides, docCmHighlight, docHistories, docResetDocument, docEolApply, docEolName, docHistoryPersist, docCmViewShown });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [

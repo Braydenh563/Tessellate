@@ -307,7 +307,7 @@
           } selected (${stats.selected.toLocaleString()} char${stats.selected === 1 ? "" : "s"})`
         : ` · ${stats.selected.toLocaleString()} char${stats.selected === 1 ? "" : "s"} selected`;
     const through = stats.through >= 0 ? ` · ${stats.through}%` : "";
-    docSetStatusText(caret, `Ln ${stats.line}, Col ${stats.column}${through}${selection}`);
+    docSetStatusText(caret, `Ln ${stats.line}, Col ${stats.column}${through}${selection}${docEolName() ? ` · ${docEolName()}` : ""}`);
     //: The breadcrumb follows the caret, so it is drawn from the same stats
     //: rather than from a listener of its own: two things that answer "where am
     //: I" and update on different events are two things that disagree.

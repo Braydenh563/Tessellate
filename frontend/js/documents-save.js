@@ -93,7 +93,7 @@
     //: stored one, and leaving the field (or saving by hand) names it (D17).
     if (!silent) docFillBlankTitle();
     const title = $("doc-title").value.trim() || currentDoc.title || docNextName();
-    const content = docText();
+    const content = docEolApply(docText());
     try {
       //: Over the type's own limit (docMaxChars) is said here, with the same sentence the server gives, rather than sent (L-documents-291).
       if (content.length > docMaxChars()) throw Object.assign(new Error(`The text can be at most ${docMaxChars().toLocaleString("en-US")} characters.`), { status: 422 });
