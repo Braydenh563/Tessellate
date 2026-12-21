@@ -17,7 +17,8 @@ def test_refresh_lists_the_tools_and_refuses_an_unknown_name_or_the_offline_lock
     got = ai_client.post(f"/mcp-servers/{name}/refresh")
     assert got.status_code == 200 and [t["name"] for t in got.json()["tools"]] == ["echo", "other"]
     assert got.json()["enabled"] == []
-    assert ai_client.post("/mcp-servers/nope/refresh").status_code == 400
+    reply = ai_client.post("/mcp-servers/nope/refresh")
+    assert reply.status_code == 400
     monkeypatch.setattr(egress, "offline_lock", lambda: True)
     locked = ai_client.post(f"/mcp-servers/{name}/refresh")
     assert locked.status_code == 400 and "Offline lock" in locked.json()["detail"]
@@ -31,7 +32,8 @@ def test_switching_tools_keeps_only_listed_ones_and_refuses_an_unknown_name(ai_c
     assert on.status_code == 200 and on.json()["enabled"] == ["echo"]
     listed = ai_client.get("/mcp-servers").json()["servers"]
     assert listed[0]["enabled"] == ["echo"]
-    assert ai_client.put("/mcp-servers/nope/tools", json={"tools": []}).status_code == 400
+    reply = ai_client.put("/mcp-servers/nope/tools", json={"tools": []})
+    assert reply.status_code == 400
 
 
 def test_removing_a_server_drops_it_and_an_unknown_name_is_refused(ai_client, fake):  # noqa: F811
@@ -40,4 +42,5 @@ def test_removing_a_server_drops_it_and_an_unknown_name_is_refused(ai_client, fa
     gone = ai_client.delete(f"/mcp-servers/{name}")
     assert gone.status_code == 200 and gone.json() == {"ok": True}
     assert ai_client.get("/mcp-servers").json()["servers"] == []
-    assert ai_client.delete(f"/mcp-servers/{name}").status_code == 400
+    reply = ai_client.delete(f"/mcp-servers/{name}")
+    assert reply.status_code == 400

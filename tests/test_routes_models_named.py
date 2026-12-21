@@ -13,7 +13,8 @@ def test_a_vote_reveals_the_models_and_a_bad_token_is_refused(ai_client, fake_ol
     voted = ai_client.post(f"/models/blind/round/{token}/vote", json={"choice": "tie"})
     assert voted.status_code == 200 and {voted.json()["a_model"], voted.json()["b_model"]} == {"alpha", "beta"}
     stale = "not-a-round"
-    assert ai_client.post(f"/models/blind/round/{stale}/vote", json={"choice": "a"}).status_code == 404
+    reply = ai_client.post(f"/models/blind/round/{stale}/vote", json={"choice": "a"})
+    assert reply.status_code == 404
 
 
 def test_start_refuses_until_downloaded_then_runs_a_model_file(ai_client, served, tmp_path):  # noqa: F811
@@ -21,7 +22,8 @@ def test_start_refuses_until_downloaded_then_runs_a_model_file(ai_client, served
     early = ai_client.post("/models/llama-server/start", json={"model_path": str(tmp_path / "m.gguf")})
     assert early.status_code == 409 and "not downloaded" in early.json()["detail"]
     _pin(url, blob)
-    assert ai_client.post("/models/llama-server/download").json()["downloaded"] is True
+    reply = ai_client.post("/models/llama-server/download")
+    assert reply.json()["downloaded"] is True
     relative = ai_client.post("/models/llama-server/start", json={"model_path": "m.gguf"})
     assert relative.status_code == 409 and ".gguf" in relative.json()["detail"]
     model = tmp_path / "m.gguf"
@@ -44,4 +46,5 @@ def test_restore_puts_a_graded_card_back_and_an_unknown_card_is_refused(client):
     back = client.post(f"/review/{card}/restore", json=done["before"])
     assert back.status_code == 200 and back.json()["due"].startswith(done["before"]["due"][:19])
     assert {c["id"] for c in client.get("/review/queue").json()["cards"]} == cards
-    assert client.post("/review/999999/restore", json=done["before"]).status_code == 404
+    reply = client.post("/review/999999/restore", json=done["before"])
+    assert reply.status_code == 404
