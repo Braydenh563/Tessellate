@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10134, frontend ids 3051, CSS sections 559, backend routes 823, backend modules 15447, test files 4752, tests 31689, plan headings 677, app scripts 44, boot scripts 59, script files 660.
+Counts: frontend functions 10153, frontend ids 3051, CSS sections 559, backend routes 823, backend modules 15447, test files 4753, tests 31694, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
-## Frontend functions (10134)
+## Frontend functions (10153)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4955,6 +4955,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTableTab` | frontend/js/documents-findings.js:66 |
 | `toggleDocProseDock` | frontend/js/documents-findings.js:710 |
 
+### frontend/js/documents-flow-layout.js (18)
+
+| Name | File:line |
+|---|---|
+| `arrange` | frontend/js/documents-flow-layout.js:164 |
+| `arrows` | frontend/js/documents-flow-layout.js:242 |
+| `blockSize` | frontend/js/documents-flow-layout.js:53 |
+| `centre` | frontend/js/documents-flow-layout.js:161 |
+| `draw` | frontend/js/documents-flow-layout.js:341 |
+| `esc` | frontend/js/documents-flow-layout.js:217 |
+| `layers` | frontend/js/documents-flow-layout.js:110 |
+| `lines` | frontend/js/documents-flow-layout.js:37 |
+| `measure` | frontend/js/documents-flow-layout.js:28 |
+| `n1` | frontend/js/documents-flow-layout.js:218 |
+| `outline` | frontend/js/documents-flow-layout.js:222 |
+| `place` | frontend/js/documents-flow-layout.js:150 |
+| `plain` | frontend/js/documents-flow-layout.js:73 |
+| `ranks` | frontend/js/documents-flow-layout.js:89 |
+| `sheet` | frontend/js/documents-flow-layout.js:315 |
+| `sortBy` | frontend/js/documents-flow-layout.js:140 |
+| `tint` | frontend/js/documents-flow-layout.js:219 |
+| `words` | frontend/js/documents-flow-layout.js:239 |
+
 ### frontend/js/documents-focus.js (32)
 
 | Name | File:line |
@@ -8086,39 +8109,40 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleMeetingPause` | frontend/js/meetings.js:1407 |
 | `toggleMeetingRecording` | frontend/js/meetings.js:1054 |
 
-### frontend/js/mermaid-draw.js (32)
+### frontend/js/mermaid-draw.js (33)
 
 | Name | File:line |
 |---|---|
 | `mermaidAltFor` | frontend/js/mermaid-draw.js:43 |
 | `mermaidCacheKey` | frontend/js/mermaid-draw.js:342 |
 | `mermaidDiskPrune` | frontend/js/mermaid-draw.js:354 |
-| `mermaidDrawBlock` | frontend/js/mermaid-draw.js:658 |
-| `mermaidDrawIn` | frontend/js/mermaid-draw.js:678 |
-| `mermaidDrawn` | frontend/js/mermaid-draw.js:495 |
+| `mermaidDrawBlock` | frontend/js/mermaid-draw.js:656 |
+| `mermaidDrawIn` | frontend/js/mermaid-draw.js:676 |
+| `mermaidDrawn` | frontend/js/mermaid-draw.js:494 |
 | `mermaidDropFrame` | frontend/js/mermaid-draw.js:139 |
 | `mermaidEnsureFrame` | frontend/js/mermaid-draw.js:106 |
 | `mermaidFaded` | frontend/js/mermaid-draw.js:196 |
 | `mermaidFailure` | frontend/js/mermaid-draw.js:423 |
-| `mermaidFill` | frontend/js/mermaid-draw.js:624 |
+| `mermaidFill` | frontend/js/mermaid-draw.js:622 |
 | `mermaidFillShare` | frontend/js/mermaid-draw.js:175 |
 | `mermaidFills` | frontend/js/mermaid-draw.js:186 |
 | `mermaidHex` | frontend/js/mermaid-draw.js:165 |
 | `mermaidHue` | frontend/js/mermaid-draw.js:212 |
 | `mermaidInkOn` | frontend/js/mermaid-draw.js:206 |
-| `mermaidInlineForExport` | frontend/js/mermaid-draw.js:765 |
+| `mermaidInlineForExport` | frontend/js/mermaid-draw.js:763 |
+| `mermaidKeep` | frontend/js/mermaid-draw.js:491 |
 | `mermaidKnown` | frontend/js/mermaid-draw.js:416 |
 | `mermaidLook` | frontend/js/mermaid-draw.js:319 |
 | `mermaidLuma` | frontend/js/mermaid-draw.js:199 |
 | `mermaidMix` | frontend/js/mermaid-draw.js:170 |
 | `mermaidOnMessage` | frontend/js/mermaid-draw.js:84 |
 | `mermaidOnResult` | frontend/js/mermaid-draw.js:94 |
-| `mermaidRedrawAll` | frontend/js/mermaid-draw.js:779 |
+| `mermaidRedrawAll` | frontend/js/mermaid-draw.js:777 |
 | `mermaidRequest` | frontend/js/mermaid-draw.js:480 |
 | `mermaidResultAccepts` | frontend/js/mermaid-draw.js:13 |
 | `mermaidRgba` | frontend/js/mermaid-draw.js:151 |
-| `mermaidSettled` | frontend/js/mermaid-draw.js:651 |
-| `mermaidShow` | frontend/js/mermaid-draw.js:531 |
+| `mermaidSettled` | frontend/js/mermaid-draw.js:649 |
+| `mermaidShow` | frontend/js/mermaid-draw.js:529 |
 | `mermaidTheme` | frontend/js/mermaid-draw.js:229 |
 | `mermaidThemeNow` | frontend/js/mermaid-draw.js:330 |
 | `mermaidTokenColour` | frontend/js/mermaid-draw.js:222 |
@@ -38627,7 +38651,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31689)
+## Tests (31694)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40620,6 +40644,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_floating_panel_room_1122.py | 2 |
 | tests/test_flow_1683.py | 17 |
 | tests/test_flow_baked_shear_l_ui_150.py | 4 |
+| tests/test_flow_layout_311.py | 5 |
 | tests/test_flow_lean_l_ui_103.py | 3 |
 | tests/test_flow_pose_1683b.py | 7 |
 | tests/test_flow_reach_l_ui_100.py | 3 |
@@ -43788,12 +43813,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:270 |
+| Needs hardware | docs/roadmap/LEDGER.md:271 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:261 |
+| Owner calls | docs/roadmap/LEDGER.md:262 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43976,7 +44001,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:512 |
+| Plan session briefs | docs/roadmap/LEDGER.md:513 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44034,25 +44059,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:64 |
-| chat | docs/roadmap/LEDGER.md:528 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:612 |
+| chat | docs/roadmap/LEDGER.md:529 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:613 |
 | documents | docs/roadmap/LEDGER.md:156 |
-| documents | docs/roadmap/LEDGER.md:552 |
+| documents | docs/roadmap/LEDGER.md:553 |
 | general | docs/roadmap/LEDGER.md:204 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:516 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:624 |
+| graph | docs/roadmap/LEDGER.md:517 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:625 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:171 |
-| mindmap | docs/roadmap/LEDGER.md:564 |
+| mindmap | docs/roadmap/LEDGER.md:565 |
 | timeline | docs/roadmap/LEDGER.md:194 |
-| timeline | docs/roadmap/LEDGER.md:588 |
+| timeline | docs/roadmap/LEDGER.md:589 |
 | ui-modernisation | docs/roadmap/LEDGER.md:175 |
-| ui-modernisation | docs/roadmap/LEDGER.md:576 |
+| ui-modernisation | docs/roadmap/LEDGER.md:577 |
 | whiteboard | docs/roadmap/LEDGER.md:149 |
-| whiteboard | docs/roadmap/LEDGER.md:540 |
+| whiteboard | docs/roadmap/LEDGER.md:541 |
 | world-class | docs/roadmap/LEDGER.md:198 |
-| world-class | docs/roadmap/LEDGER.md:600 |
+| world-class | docs/roadmap/LEDGER.md:601 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
