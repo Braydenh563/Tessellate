@@ -215,7 +215,7 @@ def looks_like_a_question_about_the_notebook(message: str) -> bool:
         or re.search(r"\bwords?\b|word ?count|writ(?:ten|ing)|\bwr(?:ite|ote)\b", text)
         or re.search(r"stale|forgotten|untouched|abandoned", text)
         or re.search(r"\b(?:compare|versus|vs\.?)\b.*\b(?:this|last|previous)\s+(?:week|month|year)\b", text)
-        or re.search(r"^what (?:are|were) (?:my |the )?(?:main |biggest |top |common |recurring )?(?:themes|topics|subjects|areas)\b", text)
+        or re.search(r"^what (?:are|were) (?:my |the )?(?:most )?(?:main |biggest |top |common |frequent |recurring )?(?:themes|topics|subjects|areas)\b", text)
         or stats_is_subject(text)
         #: The ask the composer itself offers ("which was my busiest month") names no note (L-chat-337).
         or re.search(r"\b(?:busiest|most active)\s+(?:month|week|year)\b|\bwhich\s+(?:month|week|year)\b.*\b(?:most|busiest)\b", text)
@@ -377,6 +377,17 @@ _SUBJECT_AFTER = re.compile(r"\bnotes?\b.*\b(?:about|mention(?:s|ing)?|tagged|on
 #: Words that say nothing about what a note is about, left out of the most
 #: written-about words: function words and the ones every note shares.
 _PLAIN = plain_words.PLAIN
+#: A topic is a subject, not when it falls: "december (7)" led "what are my most common topics" (L-chat-1892).
+_WHEN_WORDS = frozenset(
+    "january february march april may june july august september october november december "
+    "monday tuesday wednesday thursday friday saturday sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays "
+    "today tomorrow yesterday week weeks month months year years due".split()
+)
+
+
+def _topic_words(content) -> set[str]:
+    """The subject words of one note: whole words only ("acc" is not a word of "ACC2100")."""
+    return {w for w in re.findall(r"\b[a-z][a-z'-]{2,}\b", str(content or "").lower()) if w not in _PLAIN and w not in _WHEN_WORDS}
 
 
 def _no_repeats(notes: int) -> str:
@@ -398,7 +409,7 @@ def _tag_subjects(rows: list) -> StatAnswer | None:
 def _word_subjects(rows: list) -> StatAnswer:
     words: Counter[str] = Counter()
     for _raw, content in rows:
-        words.update({w for w in re.findall(r"[a-z][a-z'-]{2,}", str(content or "").lower()) if w not in _PLAIN})
+        words.update(_topic_words(content))
     top = [(w, n) for w, n in words.most_common(5) if n >= 2]
     if not top:
         return StatAnswer("subjects", _no_repeats(len(rows)))
@@ -1032,7 +1043,7 @@ _COVERAGE = re.compile(
     #: 1030 Z17: "summarise my notebook" said no note mentions "notebook").
     rf"|^(?:summari[sz]e|describe|sum up) (?:my |the )?(?:whole |entire )?(?:notes|notebook|everything){_SOFAR}$"
     rf"|^what(?:'s| is) (?:my |the )?(?:notes|notebook) about{_SOFAR}$"
-    rf"|^what (?:are|were) (?:my |the )?(?:main |biggest |top |common |recurring )?(?:themes|topics|subjects|areas){_SOFAR}$"
+    rf"|^what (?:are|were) (?:my |the )?(?:most )?(?:main |biggest |top |common |frequent |recurring )?(?:themes|topics|subjects|areas){_SOFAR}$"
 )
 
 
@@ -1040,7 +1051,7 @@ def _common_words(session: Session) -> list[tuple[str, int]]:
     """The words the most notes use, for a notebook with nothing filed or tagged."""
     counted: Counter[str] = Counter()
     for content in session.scalars(_visible(select(Entry.content))).all():
-        counted.update({w for w in re.findall(r"[a-z][a-z'-]{2,}", str(content or "").lower()) if w not in _PLAIN})
+        counted.update(_topic_words(content))
     return [(w, n) for w, n in counted.most_common(6) if n >= 2]
 
 

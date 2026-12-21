@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: the starter chip "What are my most common topics?" is answered (it said "I couldn't find anything on common topics"), and the topic words drop dates and fragments: "december (7)", "january (6)" and "acc (5)" no longer lead, "room", "group", "exam" do (L-chat-1892; corpus 22 of 31).
 - Chat: "and the second one?" after an answer that linked no note picks the second name it said, and a bold label such as "Also:" is no longer taken for a note (L-chat-738, slice 1).
 - Chat: a test pins that the router fallback asks back, quotes no note by a word match and offers "What can you do?" (whose answer lists what can be asked), and each of the 11 asks the 46-note corpus measures wrong has a strict test naming its LEDGER row (L-chat-1105).
 - Chat: a graded owner-ask corpus, every ask quoted from INBOX 1908 to 1920 and the composer audits plus every starter chip, over a 46-note notebook, model off; `python -m tests._owner_asks` prints the share: 20 of 31 right (65%), held as a floor (L-chat-1104; misses filed as L-chat-1892, 1893 beside 738, 741, 949).

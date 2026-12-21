@@ -12,8 +12,8 @@ from tests import _owner_asks
 from tests._clock import pin_clock
 
 #: Measured 2026-12-21 when the corpus landed: 20 of 31 (28 owner asks, 3 starter chips); 21 with
-#: L-chat-738's ordinal over the items an answer said.
-FLOOR = 21
+#: L-chat-738's ordinal over the items an answer said; 22 with the most common topics starter (L-chat-1892).
+FLOOR = 22
 
 #: Each ask measured wrong when the corpus landed, with the LEDGER row that fixes it (L-chat-1105). A
 #: fix removes its line here and raises FLOOR in the same commit; strict, so a fix cannot go unnoticed.
@@ -67,7 +67,6 @@ def test_the_router_fallback_says_what_it_can_answer(client, session):
     assert "**Ask:**" in said, said
 
 
-@pytest.mark.xfail(strict=True, reason="L-chat-1892: measured as the not-found line when the corpus landed")
 def test_the_most_common_topics_starter_is_answered(client, session, monkeypatch):
     from tessellate.entry import manager
     from tests import _ask_set
