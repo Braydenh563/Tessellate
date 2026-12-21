@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 1 | 0 | 26 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
-| general | 0 | 8 | 2 | 5 | 57 | 10 |
-| all | 0 | 35 | 4 | 6 | 229 | 39 |
+| general | 0 | 11 | 2 | 5 | 57 | 13 |
+| all | 0 | 38 | 4 | 6 | 229 | 42 |
 
 ## Dispatch
 
@@ -480,3 +480,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-ui-modernisation-2133** `ui-modernisation` open, M: Phone targets: notes meta chips 44x24 (about 50) and card More actions 44x32 (13); dashboard digest span[role=link] 15 px tall at all widths; skip link fixed in this session. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-ux F2, F3, F4 (sidebar-resize already L-general-2071)
 - [ ] **L-documents-2560** `documents` open, S: Slash menu: add a Recent group (last used rows first) and check the /calc row's hint text. From L-documents-2124 remainder (w-docs4-1221). Evidence: slash menu has no Recent group; the /calc row hint was not located
 - [ ] **L-chat-2400** `chat` open, S: Composer slot readers: rent and meeting-time answers from the wrong note not reproduced. From worker w-chat3x-1221. Evidence: L-chat-2228 rent and meeting-time cases gave the right note and slot in 8 synthetic notebooks (tests/test_composer_audit1221.py pass); needs the audit's own notes
+- [ ] **L-general-2780** `general` open, M: Tasks: drag handle to reorder tasks (a note line move) and a free-text notes field in the details sheet. From owner 2026-12-21, tasks redesign.
+- [ ] **L-general-2781** `general` open, S: Tasks: priority needs !high on a line; a priority picker on the quick-add row and an Atlas and MCP tool for rename, delete and priority. From owner 2026-12-21, tasks redesign.
+- [ ] **L-general-2782** `general` open, M: Goals steps: share the tasks list component (drawn check, row, thin bar, empty state) and collapse the add input behind a quiet + Add a step button (n or Enter expands, Escape or blur-empty collapses). From owner 2026-12-21 via hub 11. Evidence: frontend/js/tasks-view.js taskRow/addLine/projectCard; goals steps list

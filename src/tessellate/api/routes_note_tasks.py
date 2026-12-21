@@ -125,6 +125,14 @@ class SomedayIn(_Line):
     someday: bool
 
 
+class RenameIn(_Line):
+    new_text: str = Field(min_length=1, max_length=task_lines.MAX_TASK)
+
+
+class PriorityIn(_Line):
+    priority: str = Field(pattern="^(high|low|normal)$")
+
+
 class AddIn(BaseModel):
     text: str = Field(min_length=1, max_length=task_lines.MAX_TASK)
     under_line: int | None = Field(default=None, ge=0, le=200_000)
@@ -154,6 +162,25 @@ def someday(entry_id: int, body: SomedayIn, session: Session = Depends(get_sessi
 def add(entry_id: int, body: AddIn, session: Session = Depends(get_session)) -> dict:
     under = (body.under_line, body.under_text) if body.under_line is not None and body.under_text else None
     entry, texts = _rewrite(session, entry_id, lambda text: task_lines.add(text, body.text, under))
+    return {**_one(session, entry), **texts}
+
+
+@router.post("/{entry_id}/rename")
+def rename(entry_id: int, body: RenameIn, session: Session = Depends(get_session)) -> dict:
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.rename(text, body.line, body.text, body.new_text))
+    return {**_one(session, entry), **texts}
+
+
+@router.post("/{entry_id}/priority")
+def priority(entry_id: int, body: PriorityIn, session: Session = Depends(get_session)) -> dict:
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.prioritise(text, body.line, body.text, body.priority))
+    return {**_one(session, entry), **texts}
+
+
+@router.post("/{entry_id}/delete")
+def delete(entry_id: int, body: _Line, session: Session = Depends(get_session)) -> dict:
+    """The task's line and its sub-tasks leave the note; the Undo puts the note back."""
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.remove(text, body.line, body.text))
     return {**_one(session, entry), **texts}
 
 

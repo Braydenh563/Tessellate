@@ -188,3 +188,56 @@ def test_the_list_reads_at_most_its_limit_of_notes(client):
     capped = client.get("/note-tasks?limit=1").json()
     assert [p["title"] for p in capped["projects"]] == ["Second"] and capped["more"] is True
     assert client.get("/note-tasks").json()["more"] is False
+
+
+def test_rename_changes_the_words_and_keeps_the_box_and_its_tag():
+    out = task_lines.rename(NOTE, 6, "Ring the yard", "  Ring   the yard  today ")
+    assert out.split("\n")[6] == "  - [ ] Ring the yard today"
+    parked = task_lines.rename(NOTE, 8, "Paint it green", "Paint it blue")
+    assert parked.split("\n")[8] == "- [ ] Paint it blue #someday"
+    with pytest.raises(ValueError):
+        task_lines.rename(NOTE, 6, "Ring the yard", "   ")
+
+
+def test_remove_takes_the_line_and_its_sub_tasks_and_nothing_else():
+    out = task_lines.remove(NOTE, 4, "Order timber").split("\n")
+    assert "Order timber" not in "\n".join(out) and "Measure the walls" not in "\n".join(out)
+    assert "- [x] Clear the site" in out and out[2] == "Some words first." or "Some words first." in out
+    leaf = task_lines.remove(NOTE, 6, "Ring the yard").split("\n")
+    assert len(leaf) == len(NOTE.split("\n")) - 1 and "  - [x] Measure the walls" in leaf
+    with pytest.raises(LookupError):
+        task_lines.remove(NOTE, 6, "Something else")
+
+
+def test_rename_and_delete_through_the_route_with_the_undo_bodies(client):
+    shed = _note(client, NOTE)
+    eid = shed["id"]  # a plain hole, so tests/test_routes_named.py reads the path
+    named = client.post(f"/note-tasks/{eid}/rename", json={"line": 6, "text": "Ring the yard", "new_text": "Phone the yard"})
+    assert named.status_code == 200, named.text
+    assert named.json()["before"] == NOTE and "  - [ ] Phone the yard" in named.json()["content"]
+    gone = client.post(f"/note-tasks/{eid}/delete", json={"line": 4, "text": "Order timber"})
+    assert gone.status_code == 200, gone.text
+    assert gone.json()["before"] != gone.json()["content"] and "Order timber" not in gone.json()["content"]
+    again = client.post(f"/note-tasks/{eid}/delete", json={"line": 4, "text": "Order timber"})
+    assert again.status_code == 409
+
+
+def test_priority_is_a_mark_on_the_line_and_never_in_the_words(client):
+    shed = _note(client, "# Shed\n\n- [ ] Order timber !high\n- [ ] Sweep up !low #someday\n- [ ] Plain")
+    eid = shed["id"]  # a plain hole, so tests/test_routes_named.py reads the path
+    tasks = client.get("/note-tasks").json()["projects"][0]["tasks"]
+    assert [(t["text"], t["priority"], t["someday"]) for t in tasks] == [("Order timber", "high", False), ("Sweep up", "low", True), ("Plain", "normal", False)]
+    ticked = client.post(f"/note-tasks/{eid}/tick", json={"line": 2, "text": "Order timber", "done": True})
+    assert "- [x] Order timber !high" in ticked.json()["content"]
+    set_ = client.post(f"/note-tasks/{eid}/priority", json={"line": 4, "text": "Plain", "priority": "high"})
+    assert "- [ ] Plain !high" in set_.json()["content"]
+    cleared = client.post(f"/note-tasks/{eid}/priority", json={"line": 2, "text": "Order timber", "priority": "normal"})
+    assert "Order timber !high" not in cleared.json()["content"]
+
+
+def test_park_and_rename_keep_the_priority_mark():
+    note = "- [ ] Pay rent !high"
+    assert task_lines.park(note, 0, "Pay rent", True) == "- [ ] Pay rent !high #someday"
+    assert task_lines.rename(note, 0, "Pay rent", "Pay the rent") == "- [ ] Pay the rent !high"
+    assert task_lines.prioritise(note, 0, "Pay rent", "low") == "- [ ] Pay rent !low"
+    assert task_lines.prioritise(note, 0, "Pay rent", "normal") == "- [ ] Pay rent"
