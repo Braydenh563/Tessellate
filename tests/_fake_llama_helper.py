@@ -1,7 +1,7 @@
 """A stand-in for `ai/llama_helper.py` in tests (L-chat-873): the real helper's
 HTTP dialect (`llama_helper.serve`) with a canned engine instead of llama.cpp.
 
-    python scratchpad/fake_llama_helper.py --port N [--exit-now]
+    python tests/_fake_llama_helper.py --port N [--exit-now]
 
 Prints its port first, like the helper; `--exit-now` exits before that, a
 helper that crashes on start.

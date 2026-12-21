@@ -2,7 +2,7 @@
 disabled address field is drawn by the browser. The rest drive the built-in
 model runner (L-chat-873): helper dialect, supervisor, client, wiring, rows.
 
-The child is `scratchpad/fake_llama_helper.py` (the real helper's HTTP dialect,
+The child is `tests/_fake_llama_helper.py` (the real helper's HTTP dialect,
 a canned engine, a real loopback port), so llama.cpp is never imported here.
 """
 
@@ -21,7 +21,7 @@ from tessellate.ai import llama_client, llama_helper, llama_process
 from tessellate.core import extras, extras_model
 
 ROOT = Path(__file__).resolve().parents[1]
-FAKE = str(ROOT / "scratchpad" / "fake_llama_helper.py")
+FAKE = str(ROOT / "tests" / "_fake_llama_helper.py")
 
 
 def _echo(arguments: dict, stream: bool):  # noqa: ANN202
