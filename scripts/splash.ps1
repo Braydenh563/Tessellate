@@ -85,18 +85,21 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   [System.Windows.Forms.Application]::EnableVisualStyles()
   [System.Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 
-  # The splash's own blue-grey, not the default look's: the owner prefers it
-  # (2026-12-13, "the older slightly lighter grey colour of the splash").
-  $bg     = [System.Drawing.Color]::FromArgb(18, 20, 28)
-  $ink    = [System.Drawing.Color]::FromArgb(231, 233, 238)
-  $muted  = [System.Drawing.Color]::FromArgb(154, 161, 173)
-  $dim    = [System.Drawing.Color]::FromArgb(93, 100, 114)
-  $accent = [System.Drawing.Color]::FromArgb(79, 109, 245)
+  # The default look's (Quiet utilitarian, dark) neutrals and accent, so the
+  # splash reads as the app it opens (owner, 2026-12-21: "make the launcher
+  # splash colour more in line with the default aesthetic"). The ground is the
+  # look's card grey, a shade above its page, which keeps the "slightly
+  # lighter grey" the owner chose on 2026-12-13.
+  $bg     = [System.Drawing.Color]::FromArgb(30, 30, 28)
+  $ink    = [System.Drawing.Color]::FromArgb(236, 235, 232)
+  $muted  = [System.Drawing.Color]::FromArgb(181, 179, 173)
+  $dim    = [System.Drawing.Color]::FromArgb(117, 115, 110)
+  $accent = [System.Drawing.Color]::FromArgb(120, 168, 255)
   $good   = [System.Drawing.Color]::FromArgb(74, 157, 122)
   $warn   = [System.Drawing.Color]::FromArgb(229, 161, 58)
   $bad    = [System.Drawing.Color]::FromArgb(229, 143, 143)
-  $panel  = [System.Drawing.Color]::FromArgb(28, 31, 42)
-  $track  = [System.Drawing.Color]::FromArgb(38, 43, 58)
+  $panel  = [System.Drawing.Color]::FromArgb(36, 36, 34)
+  $track  = [System.Drawing.Color]::FromArgb(47, 47, 44)
 
   # One size from the first frame to the last (INBOX 1301 D2, the owner: the
   # splash "is still pushing down to the bottom of the screen every step

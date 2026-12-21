@@ -49,6 +49,14 @@ def test_an_end_before_the_start_is_refused(client):
 def test_an_end_on_a_reminder_is_refused(client):
     refused = client.post("/reminders", json={"text": "call", "due_at": "2026-12-22T12:00:00Z", "end_at": "2026-12-22T13:00:00Z"})
     assert refused.status_code == 422
+    kept = client.post("/reminders", json={"text": "call", "due_at": "2026-12-22T12:00:00Z", "location": "home"})
+    assert kept.status_code == 201 and kept.json()["location"] == "home"
+
+
+def test_an_event_made_a_reminder_again_loses_its_end_and_keeps_its_place(client):
+    made = _event(client).json()
+    out = client.put(f"/reminders/{made['id']}", json={"kind": "reminder"}).json()
+    assert (out["kind"], out["end_at"], out["location"], out["people"]) == ("reminder", None, "The Corner Cafe", ["Sam", "Priya"])
 
 
 def test_a_place_and_people_on_a_plain_reminder_are_kept(client):

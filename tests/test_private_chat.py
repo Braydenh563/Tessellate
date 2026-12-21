@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-from tessellate.core import deps
+from tessellate.core import deps, read_counts
 from tessellate.core.database import AskTurn, Conversation, Entry, UserPreference
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
@@ -35,6 +35,7 @@ def _answer(events):
 
 def _footprint(session):
     """Everything a turn could leave in the notebook, as numbers."""
+    read_counts.settle()
     session.expire_all()
     return {
         "audit": session.query(AuditLog).count(),

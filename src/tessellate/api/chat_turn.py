@@ -32,10 +32,9 @@ from tessellate.api.chat_turn_change import _asks_change
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full, _meta_event
 from tessellate.api.chat_cited import _cited_titles, _first_cited_has_list
 from tessellate.api.chat_said import _app_answers, _asks_capability, _in_notes
-from tessellate.core import deps, private_turn
+from tessellate.core import deps, private_turn, read_counts
 from tessellate.core.config import user_now
 from tessellate.entry import manager
-from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.search import chunks as search_chunks
 
 
@@ -66,13 +65,13 @@ def _log_question(session: Session, found: "_Found", question: str, surface: str
         #: again; the log line carries no words of it either.
         logging.getLogger("tessellate.chat").info("chat: %d note(s) via %s search (private)", len(found.entries), found.mode)
         return
-    # Every entry this question surfaced counts as "used": one UPDATE that names
-    # `updated_at`, which stops its `onupdate` moving the note's edit time. Reading a
-    # note is not editing it, and everything keyed on the newest edit (the abbreviation
-    # glossary: every note re-read per question, 40 to 130 ms) was dropped by the bump.
+    # Every entry this question surfaced counts as "used", written off the request
+    # (`core/read_counts.py`, L-general-676) by one UPDATE that names `updated_at`, which stops
+    # its `onupdate` moving the note's edit time. Reading a note is not editing it, and everything
+    # keyed on the newest edit (the abbreviation glossary: every note re-read per question,
+    # 40 to 130 ms) was dropped by the bump.
     used = list(dict.fromkeys(entry.id for entry in found.entries if getattr(entry, "id", None) is not None))
-    if used:
-        chat_pool_repo.count_reads(session, used)
+    read_counts.bump(used)
     manager.log_action(session, "queried", surface, detail=question)
     session.commit()
     #: The question is the person's own words, sealed in the log row; the

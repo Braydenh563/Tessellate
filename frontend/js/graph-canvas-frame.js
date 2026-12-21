@@ -108,6 +108,7 @@
     if (scene) {
       gcDrawNebulae(ctx, s, inView);
       gcDrawTreemap(ctx, s, k);
+      if (s.tree?.paint) s.tree.paint(ctx, s, k);
       gcDrawTopicHulls(ctx, s, k);
       gcDrawMeaningNames(ctx, s, k);
     }
@@ -205,7 +206,8 @@
     const hl = gcHighlight(s);
     //: The labels switch is the Graph tab's. A pane is small enough that its
     //: handful of labels are the point of it, so they are always on there.
-    const labelsOn = s.size !== "full" || (gcEl("graph-labels")?.checked ?? true);
+    //: Matrix names its own rows and columns (`tree.ownNames`).
+    const labelsOn = !s.tree?.ownNames && (s.size !== "full" || (gcEl("graph-labels")?.checked ?? true));
 
     //: Read from the switch itself, like the labels above, so what the menu
     //: shows and what is drawn cannot disagree (the owner: "it is showing
@@ -234,6 +236,7 @@
       if (tess) gcInkFloor(s), gcTess.paint(f, haloByColour);
       else GC.gcPaintNodes(f, haloByColour, hotHalos);
       GC.gcDrawRings(f, ringed);
+      if (!tess) GC.gcDrawRefMarks(f, drawn);
     }
     const labelled = tess ? gcTess.loose(f, wanted) : wanted;
     //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.
@@ -571,7 +574,7 @@
     const at = edge._pathAt;
     //: And against an arc's flattening (`arcFrame` sets `riseBy` at each fit, a resize included).
     if (!edge._path2d || !at || at[0] !== a.x || at[1] !== a.y || at[2] !== b.x || at[3] !== b.y || at[4] !== edge.riseBy) {
-      edge._path2d = new Path2D(s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
+      edge._path2d = new Path2D(s.tree.path ? s.tree.path(edge) : s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
       edge._pathAt = [a.x, a.y, b.x, b.y, edge.riseBy];
     }
     return edge._path2d;
@@ -584,5 +587,63 @@
     return line === undefined ? [] : [{ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k }];
   }
 
-  Object.assign(GC, { gcArcSky, gcDraw, gcLodInk, gcTreePath });
+  //: **A treemap's cells are centred on the canvas, not on what the minimap band leaves** (L-graph-130:
+  //: 259 px left against 69 right at 1280x800, the cells' height setting the scale with the width to
+  //: spare). The cells sit in the middle of the width the other overlays leave; only a box that meets the
+  //: minimap's corner moves right, as far as the corner's edge. Returns the x shift from where the band's
+  //: own centring put them, 0 when the corner does not take part or the shift would run off the right.
+  function gcWholeShift(active, box, ins, fullW) {
+    if (!active || !ins) return 0;
+    const free = gcFitInsets(gcTab, false);
+    const w = box.right - box.left;
+    let target = (free.left || 0) + (fullW - (free.left || 0) - (free.right || 0) - w) / 2;
+    const c = free.corner;
+    if (c && box.top < c.bottom && box.bottom > c.top) target = Math.max(target, c.right);
+    if (target + w > fullW - (free.right || 0) + 0.5) return 0;
+    return target - box.left;
+  }
+
+  //: **The cells are sized to the width the minimap's corner leaves** (L-graph-1501: Tessellation sat 2.2 to
+  //: 2.7% right of centre where its box met the corner, `gcWholeShift`). The box fills the height of the free
+  //: map; when the corner reaches into that height, the layout's width is cut so the centred box clears the
+  //: corner's far edge on both sides, and nothing has to move off centre. Returns the layout's width (the
+  //: given one when the corner is clear or the cut would leave under half of it).
+  function gcTreemapWidth(width, height, ins) {
+    const c = ins && ins.corner;
+    if (!c) return width;
+    const [l, r, t, b] = [ins.left || 0, ins.right || 0, ins.top || 0, ins.bottom || 0];
+    const fw = width - l - r, fh = height - t - b;
+    const k = (fh - 20) / height;
+    const [top, bottom] = [t + (fh - height * k) / 2, t + (fh + height * k) / 2];
+    if (!(k > 0) || c.top >= bottom || c.bottom <= top) return width;
+    const reach = c.left - l < width - r - c.right ? c.right - l : width - r - c.left;
+    const room = fw - 2 * Math.max(0, reach);
+    return room / k >= width * 0.5 ? Math.min(width, room / k) : width;
+  }
+
+  //: **A treemap name stays in its own group** (L-graph-99: 8 of 10 names crossed their group's right border,
+  //: worst 154 px, so a note looked filed in the neighbour). A name is set beside its dot; when the group's
+  //: right edge cannot hold it, it flips to the dot's left, else it is cut to the wider side, else it is left
+  //: to hover (`false`). Sets the node's text and width; returns where to seat it, or null off a treemap.
+  function gcTreemapSeat(s, node, size, padX) {
+    const group = s.tree.treemap.find((g) => g.category === (node.category || "Unfiled"));
+    if (!group) return null;
+    const r = GC.gcDotR(node, s);
+    const rightX = node.x + r + 7, leftX = node.x - r - 7, pad = padX * 2;
+    const right = group.x1 - rightX - pad, left = leftX - group.x0 - pad;
+    const flip = node._labelWidth > right && left > right;
+    const room = flip ? left : right;
+    if (node._labelWidth > room) {
+      let text = node._labelText.replace(/…$/, "");
+      while (text.length > 3 && GC.gcLabelWidth(`${text}…`, size) > room) text = text.slice(0, -1).trimEnd();
+      if (text.length <= 3 || GC.gcLabelWidth(`${text}…`, size) > room) return false;
+      node._labelText = `${text}…`;
+      node._labelWidth = GC.gcLabelWidth(node._labelText, size);
+    }
+    //: Both sides are left-anchored: the seating treats a name aligned any other way as one with other places to go.
+    const x = flip ? leftX - node._labelWidth : rightX;
+    return { x, left: x - padX, align: "left" };
+  }
+
+  Object.assign(GC, { gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
 })();

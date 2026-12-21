@@ -173,6 +173,11 @@ function gcKeepStraight(s, nodes) {
   s.straightAll = nodes.some((node) => node._straight);
 }
 
+  //: The width the cells are laid out in: Tessellation and Treemap leave the minimap's corner free (L-graph-1501).
+  function gcCellsWidth(s, width, height) {
+    return s.layoutKind === "treemap" || s.layoutKind === "tessellation" ? GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)) : width;
+  }
+
   async function renderGraphCanvas(s = gcTab) {
     const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render
     renderGraphCanvas.visit = false;
@@ -328,15 +333,15 @@ function gcKeepStraight(s, nodes) {
       return;
     }
 
-    const width = s.dims.w;
-    const height = s.dims.h;
+    const [width, height] = [s.dims.w, s.dims.h];
     s.layoutKind = graphLayout();
+    const cells = gcCellsWidth(s, width, height);
     s.tree =
       s.layoutKind === "force"
         ? null
-        : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, width, height, gcTess.info(visibleEdges), gcWorkerParams(s));
-    //: The Map of meaning draws its links faintly, with each note's nearest by meaning under them.
-    if (s.tree?.map) s.tree.links = graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
+        : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, cells, height, gcTess.info(visibleEdges), gcWorkerParams(s));
+    //: The Map of meaning draws its links faintly, nearest by meaning under them; Matrix, Timeline and Subway (`useLinks`) the notebook's own, in their own shape.
+    if (s.tree?.map || s.tree?.useLinks) s.tree.links = s.tree.useLinks ? visibleEdges.map((e) => ({ ...e })) : graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
 
     // A note already on screen keeps the spot it had settled into, so a legend
     // toggle or a slider change does not replay the whole "explode outward"

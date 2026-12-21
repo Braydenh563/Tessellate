@@ -27,7 +27,7 @@ def test_lids_ease_transform_with_the_head():
         r"#nm-buddy \.nm-atlas \.atl-head,[^{]*\{\s*transition:\s*([^;]*);", CSS
     )
     assert head, "the companion's head transition moved"
-    lids = _rule("#nm-buddy .nm-atlas.atl-layer-lids")
+    lids = _rule("#nm-buddy .nm-atlas.atl-layer-lids .atl-head")
     assert re.search(r"transform\s+" + re.escape(head.group(1).split("transform", 1)[1].strip()), lids), (
         "the lids' root must ease `transform` on the head's own timing, or a lean during a blink drifts them off the eyes"
     )

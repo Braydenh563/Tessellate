@@ -4,7 +4,7 @@ The owner, 2026-10-10, two screenshots: "this is my graph's fitted view and it
 is a bit off" and "thats more fitted". `fitGraphToView` pads every dot by one
 guess at a label, under or not; on 60 notes at 1440x900 the fitted drawing's
 margins were left 318, right 351, top 96, bottom 80
-(scratchpad/ui-sweeps/graphfitmargins.js). `gcBalanceFit` measures the drawn
+(scratchpad/ui-sweeps/graphfitlayouts.js). `gcBalanceFit` measures the drawn
 dots, names and topic plates after a fit and sets the camera once so the
 drawing is centred, at the fit's own margin on the axis that limits it:
 after, 329 / 326 / 69 / 69 with a 69px target.

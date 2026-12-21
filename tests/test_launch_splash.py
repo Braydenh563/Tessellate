@@ -206,9 +206,8 @@ def test_the_bar_is_one_accent_panel_not_a_themed_progressbar():
     ps1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
     assert "System.Windows.Forms.ProgressBar" not in ps1
     assert "$barFill.BackColor = $accent" in ps1
-    #: the owner chose the splash's own blue-grey back (2026-12-13), so its
-    #: accent is the old blue again, not the default look's.
-    assert "$accent = [System.Drawing.Color]::FromArgb(79, 109, 245)" in ps1  # #4f6df5
+    #: the default look's dark accent (owner, 2026-12-21).
+    assert "$accent = [System.Drawing.Color]::FromArgb(120, 168, 255)" in ps1  # #78a8ff
 
 
 # --- the handoff window's own last step ----------------------------------------
@@ -371,16 +370,20 @@ def test_the_loading_page_follows_the_saved_motion_choice(tmp_path):
     assert "prefers-reduced-motion" not in on and "prefers-reduced-motion" not in off
 
 
-def test_the_splash_keeps_its_own_blue_grey():
-    """Owner, 2026-12-13: "I prefer the older slightly lighter grey colour of
-    the splash". The splash keeps its blue-grey ground and blue bar; the flash
-    in other colours was the app's own boot splash, emptied
-    after the loading window (test_the_handoff_holds_the_boot_splash_plain)."""
+def test_the_splash_wears_the_default_looks_greys():
+    """Owner, 2026-12-21: "make the launcher splash colour more in line with the
+    default aesthetic". The splash takes Quiet utilitarian's dark tokens
+    (05-sidebars-themes.css): ground is the card grey, a shade above the page,
+    which keeps the lighter ground the owner chose on 2026-12-13; no blue-grey."""
     ps1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
-    for name, rgb in (("bg", "18, 20, 28"), ("ink", "231, 233, 238"), ("muted", "154, 161, 173"),
-                      ("dim", "93, 100, 114"), ("panel", "28, 31, 42"), ("track", "38, 43, 58")):
+    css = (REPO / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    for name, hexv in (("bg", "#1e1e1c"), ("ink", "#ecebe8"), ("muted", "#b5b3ad"),
+                       ("accent", "#78a8ff"), ("panel", "#242422"), ("track", "#2f2f2c")):
+        assert hexv in css, hexv
+        rgb = ", ".join(str(int(hexv[i : i + 2], 16)) for i in (1, 3, 5))
         assert f"${name}" in ps1 and f"FromArgb({rgb})" in ps1, name
-    assert "FromArgb(22, 22, 21)" not in ps1
+    for blue_grey in ("18, 20, 28", "28, 31, 42", "38, 43, 58"):
+        assert f"FromArgb({blue_grey})" not in ps1
 
 
 def test_the_handoff_holds_the_boot_splash_plain():

@@ -411,6 +411,8 @@
     //: Moved on its own layer (`will-change`, graph-lazy.css): a move is a
     //: composite, not a repaint of the card and its shadow every hover.
     card.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    //: It grows from its dot (graph-lazy.css, the hover card's motion).
+    card.style.transformOrigin = `${Math.round(sx - left)}px ${Math.round(sy - top)}px`;
   }
 
   function gcTooltip(node, s = gcTab) {

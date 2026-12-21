@@ -123,9 +123,9 @@ def test_commands_menu_and_keys_are_wired():
 
 def test_the_properties_panel_has_a_columns_control_and_read_view_applies_it():
     props = (JS / "documents-props.js").read_text(encoding="utf-8")
-    assert "docColumnsPropsRow" in props
+    assert "docColumnsField.propsRow" in props
     prev = (JS / "documents-preview.js").read_text(encoding="utf-8")
-    assert "docColumnsApply(preview, fm)" in prev
+    assert "docColumnsField.apply(preview, fm)" in prev
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert "column-count: 2" in css and "column-count: 3" in css
     assert "break-inside: avoid" in css and "column-span: all" in css
@@ -136,4 +136,4 @@ def test_live_draws_the_page_break_as_a_decoration():
     src = COLUMNS_JS.read_text(encoding="utf-8")
     assert "docPageBreakPlugin" in src and "cm-page-break" in src
     live = (JS / "documents-live-table.js").read_text(encoding="utf-8")
-    assert "docPageBreakPlugin(CM)" in live
+    assert "docColumnsField.pageBreak(CM)" in live

@@ -26,9 +26,11 @@ SCRIPT = r"""
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = process.argv[1], treePath = process.argv[2];
 class Path2D { constructor(d) { this.d = d; } }
-const sb = { console, Math, Map, Set, Array, Object, Number, JSON, window: {}, Path2D };
+const sb = { console, Math, Map, Set, Array, Object, Number, JSON, Path2D, gcLayouts: {} };
+sb.window = sb;
 vm.createContext(sb);
 vm.runInContext(fs.readFileSync(path.join(root, "vendor", "d3.v7.min.js"), "utf8"), sb);
+vm.runInContext(fs.readFileSync(path.join(root, "js", "graph-tree-wrap.js"), "utf8"), sb);
 vm.runInContext(fs.readFileSync(path.join(root, "js", "graph-layout.js"), "utf8"), sb);
 vm.runInContext(treePath, sb);
 const sizes = [8, 6, 8, 6, 2, 11];

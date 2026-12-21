@@ -1474,10 +1474,10 @@ TAIL_TOPICS.extend(
                 "and the selection bar can Pin, Unpin, Tag, Link together, Link to one, Unlink (all undoable) or make"
                 " a Mind map of them, built from their links, "
                 "with Open on the notice that follows. Options (the gear) opens with View: Layout"
-                " (Force, Tree, Radial, Arc, Treemap or Tessellation, in Cells or Hexes), "
-                "Shape (Organic, Clusters or Galaxy; the Force layout's own, dimmed under the others), Colour, Size, Match "
+                " (Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway), "
+                "Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Colour, Size, Match "
                 "strength (with Similarity on: higher is closer), Trace (click a start, then an end; click "
-                "one again to unpick it), and Legend, which hides the key. Then Physics (Unpin all, "
+                "again to unpick it), and Legend, which hides the key. Then Physics (Unpin all, "
                 "Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls has the rest),"
                 " the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
                 "Unwritten links, Hide unlinked), Display (Labels, Label backgrounds, Curved links, "
@@ -1882,7 +1882,7 @@ TAIL_TOPICS.extend(
                 "to select it: the bar that appears has Select all, Open, Restore "
                 "(for binned items), More (tags, category or a property for the notes ticked), Delete and Done, and Documents and the gallery "
                 "have bars of their own, each with a More menu for tags, a category or a property on what is ticked (one Undo). New (a whiteboard or a mind map), Map from "
-                "notes and Import outline sit on Boards & maps; Images takes uploads of pictures and PDFs."
+                "notes and Import outline sit on Boards & maps; Images takes uploads of pictures and PDFs. Create's picker saves a note typed in its top field on Enter, and Undo takes it back."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1910,7 +1910,7 @@ TAIL_TOPICS.extend(
                 "press Alt and an arrow on it (Undo puts it back); the arrows walk the days, Page Up and "
                 "Page Down the months, T is today, Enter or Space opens the day (from a Day view, in the "
                 "feed); double-click a day or an hour, or press Add or N, to add a reminder or an event (a "
-                "meeting note) there. Below a tablet's width the calendar is the month's "
+                "reminder with an end) there. Below a tablet's width the calendar is the month's "
                 "rows as a list. Pick the time bucket (Auto, Day, Week, Month or Year; Auto takes the "
                 "finest one that keeps the headers few and filled: days for a few weeks of notes, weeks "
                 "for a year, months for several years), what rows are grouped by (Category, Tag, Thread, "

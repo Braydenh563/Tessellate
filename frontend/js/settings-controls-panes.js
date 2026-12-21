@@ -53,6 +53,7 @@
   }
   settingsReadouts.auto = renderAutoChoices;
   settingsReadouts.smallModel = renderSmallModelAuto;
+  settingsReadouts.featureRows = renderFeatureModelRows;
 
   //: **Expand all / Collapse all in a pane's dock** (INBOX 904 B14: "each settings
   //: page should have an expand and collapse all sections button at the top").
@@ -692,5 +693,5 @@
     return Boolean(row);
   }
 
-  Object.assign(window, { toolGroupOpen, ensureSettingsFoldAll, renderAccount, renderAutonomousReview, renderFeatureModelRows, renderToolSettings });
+  Object.assign(window, { toolGroupOpen, ensureSettingsFoldAll, renderAccount, renderAutonomousReview, renderToolSettings });
 })();

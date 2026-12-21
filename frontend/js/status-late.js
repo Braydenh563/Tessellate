@@ -62,12 +62,3 @@ function insightVerdicts(insight, onDone, send = insightSend) {
   }
   return group;
 }
-
-//: "Finished: X, took 4 s", "Failed: X" with the reason, "Stopped: X".
-function taskEndingWords(ended, label) {
-  const took = ended ? jobDurationWords(ended.duration_ms) : "";
-  const name = ended?.label || label;
-  if (ended?.outcome === "failed") return { kind: "error", title: `Failed: ${name}`, detail: ended.detail || "" };
-  if (ended?.outcome === "cancelled") return { kind: "task", title: `Stopped: ${name}`, detail: ended.detail || "" };
-  return { kind: "task", title: `Finished: ${name}${took ? `, took ${took}` : ""}`, detail: ended?.detail || "" };
-}

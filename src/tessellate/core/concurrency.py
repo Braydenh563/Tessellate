@@ -14,6 +14,11 @@ that is still exhausted after `POOL_TIMEOUT` is a busy notebook, 503 with
 
 from __future__ import annotations
 
+import threading
+from collections.abc import AsyncIterator
+
+from fastapi import HTTPException
+
 #: anyio's worker-thread limit for sync routes (its own default, now stated).
 WORKER_THREADS = 40
 #: Connections kept open, and more allowed for a burst (background jobs and the
@@ -24,6 +29,50 @@ POOL_OVERFLOW = 20
 POOL_TIMEOUT = 5
 #: `Retry-After` on that 503.
 RETRY_AFTER_SECONDS = 2
+#: Model turns (chat answers) that may run at once. Each holds a worker thread for
+#: the model's whole time, so past about 40 unrelated reads waited that long too
+#: (L-general-676: 45 slow turns made `GET /entries` take 23 s). Under half the
+#: threads keeps the rest for reads; over it a turn is told to wait (429).
+MODEL_TURNS = 16
+
+
+def _new_turns(count: int) -> threading.BoundedSemaphore:
+    return threading.BoundedSemaphore(count)
+
+
+_turns = _new_turns(MODEL_TURNS)
+
+
+class TurnSlot:
+    """One held model-turn slot; `release` is safe to call twice."""
+
+    def __init__(self, turns: threading.BoundedSemaphore) -> None:
+        self._turns, self._open, self._lock = turns, True, threading.Lock()
+
+    def release(self) -> None:
+        with self._lock:
+            if not self._open:
+                return
+            self._open = False
+        self._turns.release()
+
+
+def take_turn() -> TurnSlot:
+    """A slot for one model turn, or a 429 in plain words when all are in use."""
+    if not _turns.acquire(blocking=False):
+        raise HTTPException(
+            status_code=429, detail="Still working on the last one.", headers={"Retry-After": str(RETRY_AFTER_SECONDS)}
+        )
+    return TurnSlot(_turns)
+
+
+async def holding(slot: TurnSlot, lines: AsyncIterator[str]) -> AsyncIterator[str]:
+    """`lines`, with `slot` given back when the stream ends, fails or is closed."""
+    try:
+        async for line in lines:
+            yield line
+    finally:
+        slot.release()
 
 
 def apply_worker_limit() -> None:

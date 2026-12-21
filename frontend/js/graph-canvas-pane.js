@@ -481,16 +481,29 @@
       cMinY = Math.min(cMinY, ny - r); cMaxY = Math.max(cMaxY, ny + r);
     }
     const down = Boolean(s.tree.vertical);
+    const apex = (l) => Math.max(down ? Math.abs(l.target.y - l.source.y) / 2 : (l.target.x - l.source.x) / 2, 1) * ARC_FIT.rise;
     for (const l of s.tree.links || []) {
-      const a = l.source, b = l.target;
-      const half = Math.max(down ? Math.abs(b.y - a.y) / 2 : (b.x - a.x) / 2, 1);
-      const rise = half * ARC_FIT.rise * (l.riseBy ?? 1);
-      if (down) cMinX = Math.min(cMinX, a.x - rise);
-      else cMinY = Math.min(cMinY, a.y - rise);
+      const rise = apex(l) * (l.riseBy ?? 1);
+      if (down) cMinX = Math.min(cMinX, l.source.x - rise);
+      else cMinY = Math.min(cMinY, l.source.y - rise);
     }
     const free = gcFitInsets(s, Boolean(s.arcBand));
+    //: A cleared arc (`gcFrameArc`) is centred in what the corner's room leaves, not in the whole free map.
+    for (const k of Object.keys(s.arcClear || {})) free[k] = Math.max(free[k] || 0, s.arcClear[k]);
     const left = free.left || 0, top = free.top || 0;
     const fw = W - left - (free.right || 0), fh = H - top - (free.bottom || 0);
+    //: The names hang deeper than the frame's allowance, so the cleared row is squashed again once they are
+    //: seated: the tallest arc gives up what the names and arcs overshoot the room by, to `ARC_CLEAR_RISE`.
+    const over = s.arcClear && !down ? ((cMaxY - cMinY) * t.k - fh) / t.k : 0;
+    const tall = Math.max(0, ...(s.tree.links || []).map((l) => apex(l) * (l.riseBy ?? 1)));
+    if (over > 0.5 && tall > over) {
+      const cut = (tall - over) / tall;
+      if (Math.min(...s.tree.links.map((l) => (l.riseBy ?? 1) * cut)) >= ARC_CLEAR_RISE) {
+        for (const l of s.tree.links) l.riseBy = (l.riseBy ?? 1) * cut;
+        cMinY += over;
+        gcRequestDraw(s);
+      }
+    }
     const sx = left + (fw - (cMaxX - cMinX) * t.k) / 2 - cMinX * t.k;
     const sy = top + (fh - (cMaxY - cMinY) * t.k) / 2 - cMinY * t.k;
     const dx = Math.abs(t.x - sx) < 1.5 ? 0 : sx - t.x;
@@ -501,6 +514,22 @@
     if (!graphMinimapFinite(moved.x, moved.y, moved.k)) return;
     s.svg.interrupt().call(s.zoom.transform, moved);
     return;
+  }
+
+  //: **The room an arc gives a corner overlay on its cross axis** (L-graph-1500): the corner's depth past the
+  //: nearer side's inset, added to both sides so the drawing stays centred on the free canvas. A band side
+  //: (`gcFitInsets(s, true)`) took the whole length of the row for it: k 0.252, centre 7.5% right at 1280x800.
+  //: The least share of its rise an arc may keep to clear the corner this way; below it the band is used.
+  const ARC_CLEAR_RISE = 0.4;
+
+  function gcArcClear(corner, W, H, vertical, ins) {
+    const [lo, hi, size, a, z] = vertical ? [corner.left, corner.right, W, "left", "right"] : [corner.top, corner.bottom, H, "top", "bottom"];
+    const near = lo < size - hi;
+    const extra = Math.max(0, near ? hi - ins[a] : size - lo - ins[z]);
+    const out = { top: ins.top, bottom: ins.bottom, left: ins.left, right: ins.right };
+    out[a] += extra;
+    out[z] += extra;
+    return out;
   }
 
   //: **An arc is framed as if the minimap were not there, until the drawing would meet it** (L-graph-92:
@@ -524,8 +553,20 @@
     let a = arcFrame(nodes, tree?.links, width, height, vertical);
     const at = (box) => ({ left: box.left + offX, right: box.right + offX, top: box.top + offY, bottom: box.bottom + offY });
     const meets = (box) => corner && at(box).right > corner.left && at(box).left < corner.right && at(box).bottom > corner.top && at(box).top < corner.bottom;
-    if (own) gcTab.arcBand = false;
+    if (own) [gcTab.arcBand, gcTab.arcClear] = [false, null];
+    let cleared = false;
     if (meets(a.box)) {
+      const room = gcArcClear(corner, fullSize.width, fullSize.height, vertical, ins);
+      const side = (k) => room[k];
+      const f = inside(fullSize.width, fullSize.height, room);
+      const b = arcFrame(nodes, tree?.links, f.w, f.h, vertical);
+      const [bx, by] = [side("left"), side("top")];
+      const hit = b.box.right + bx > corner.left && b.box.left + bx < corner.right && b.box.bottom + by > corner.top && b.box.top + by < corner.bottom;
+      cleared = !hit && b.riseBy >= ARC_CLEAR_RISE && b.scale >= a.scale * 0.98;
+      if (cleared) [a, offX, offY] = [b, bx, by];
+      if (cleared && own) gcTab.arcClear = room;
+    }
+    if (!cleared && meets(a.box)) {
       if (own) gcTab.arcBand = true;
       ins = gcFitInsets(gcTab, true);
       const f = inside(fullSize.width, fullSize.height, ins);

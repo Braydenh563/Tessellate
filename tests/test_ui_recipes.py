@@ -5864,7 +5864,7 @@ def test_an_insights_verdicts_are_one_compact_pair_on_the_sentences_row() -> Non
     other file words the pair, and the pair is quiet (no edge, no fill at
     rest), not two full-size bordered buttons under the sentence."""
     status = with_pieces("status.js")
-    assert "function insightLine(" in status and "function insightVerdicts(" in status
+    assert "function insightLine(" in status and "function insightVerdicts(" in with_pieces("status-late.js")
     assert "const INSIGHT_VERDICT_ITEMS" in status
     copies = []
     for path in JS:

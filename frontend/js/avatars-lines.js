@@ -100,6 +100,19 @@
 
   //: A speech bubble beside a face, for a moment.
   function nameMarkSay(anchor, text, ms = 2600) {
+    //: In the enlarged view the card clips what leaves it (L-chat-1655: a bubble with a "Set a reminder" button ran
+    //: 35px past the card's right edge), so the bubble is kept inside the card, not just the window. It hangs from the
+    //: figure's corner (left auto), so it is moved by `translate`, which the card's rule leaves free; the last shift
+    //: is taken off before it is measured, so a second call re-fits rather than stacks.
+    const fitInCard = (bubble, card) => {
+      bubble.style.translate = "none";
+      const box = bubble.getBoundingClientRect();
+      const edge = card.getBoundingClientRect();
+      const gap = 8;
+      const over = Math.max(0, box.right - (edge.right - gap)) || -Math.max(0, edge.left + gap - box.left);
+      if (over) bubble.style.translate = `${-Math.ceil(over)}px 0`;
+      else bubble.style.removeProperty("translate");
+    };
     if (!anchor) return;
     anchor.querySelector(".nm-say")?.remove();
     const bubble = document.createElement("span");
@@ -114,6 +127,14 @@
     afterFrames(() => {
       if (!bubble.isConnected) return;
       nameMarkSayPlace(bubble);
+      const card = bubble.closest(".nm-viewer-card");
+      if (card) {
+        fitInCard(bubble, card);
+        //: The figure's own fit runs over its first frames and moves the face under the bubble, so it is kept in
+        //: again once that has settled (measured: the corner moved 33px between the first frame and 500ms).
+        setTimeout(() => bubble.isConnected && fitInCard(bubble, card), 800);
+        return;
+      }
       const box = bubble.getBoundingClientRect();
       const shift = Math.max(0, box.right - (innerWidth - 8)) || -Math.max(0, 8 - box.left);
       if (shift && !bubble.dataset.side) bubble.style.left = `calc(50% - ${Math.ceil(shift)}px)`;

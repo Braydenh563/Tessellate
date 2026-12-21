@@ -214,7 +214,7 @@
   function placeFoldHelp(wrap) {
     const help = wrap.querySelector(":scope > .fold-help");
     const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
-    if (!help || !slot || !slot.offsetParent) return;
+    if (!help || !slot || !slot.offsetParent) return null;
     const box = wrap.getBoundingClientRect();
     const at = slot.getBoundingClientRect();
     const layoutWidth = parseFloat(getComputedStyle(wrap).width);
