@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
+- Map fold chevron names its key (C) in its tooltip; Tab and Enter were already on the add buttons (L-mindmap-55).
 - Map style bar: it opens below the edited topic when above would lie on the topic above it (measured zoom 0.35: overlap with Child 1 gone, bar 228 to 266 under Child 2) (L-mindmap-53).
 - New map: keyboard focus lands on the canvas, so the first Tab adds a branch (was a header button; measured: active element whiteboard-container, nodes 1 to 2 after Tab) (L-mindmap-1909).
 - Map on a phone: a map that reads fitted (fit scale 0.5 or more) now opens fitted and centred; a wide template keeps the 1:1 frame on its root (L-mindmap-52; measured 390x844: 3-topic map content 77 to 277 of 372 px, Project plan unchanged at 1:1).

@@ -121,3 +121,11 @@ def test_the_board_selection_bar_goes_below_when_above_would_lie_on_another_topi
     # at 164 to 202 over Child 1 (150 to 170); below it is 228 to 266, overlap 0.
     bar = frontend_text("editor-selection-bar.js")
     assert "if (y < margin || covers(y)) y = range.bottom + gap;" in bar
+
+
+def test_the_fold_chevron_names_its_key_beside_tab_and_enter_on_the_strip():
+    # L-mindmap-55: C folds, found only in the Keys dialog; Tab and Enter are named on the strip.
+    node = frontend_text("whiteboard-map-node.js")
+    assert '"Expand this branch (C)" : "Collapse this branch (C)"' in node
+    strip = frontend_text("whiteboard-map-strip.js")
+    assert "(Tab)" in strip and "(Enter)" in strip

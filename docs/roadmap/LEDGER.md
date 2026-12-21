@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 31 | 0 | 0 | 55 | 31 |
 | whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
 | documents | 0 | 14 | 1 | 2 | 2 | 15 |
-| mindmap | 0 | 2 | 0 | 0 | 8 | 2 |
+| mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 32 | 1 | 5 | 56 | 33 |
-| all | 0 | 93 | 3 | 9 | 230 | 96 |
+| all | 0 | 92 | 3 | 9 | 230 | 95 |
 
 ## Dispatch
 
@@ -125,7 +125,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## documents
 
 ## mindmap
-- [ ] **L-mindmap-55** `mindmap` open, S: Map keys for sibling and fold are hard to discover. From L-whiteboard-128. Evidence: blind test 2026-12-21: Enter commits then adds a sibling, learnt only from a toast; C folds, found only in the Keys dialog
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-643** `ui-modernisation` partly, M: Run the browser sweeps the W34 list left unconfirmed, each at 390 and 1440: Chat Sources rows, template map at 390, consent open and 30 minute cards, diagram offer at 79 percent zoom, Library d3 mousemove layout, desk popups, Add tags popover from a search card, composed answer node count, graph open forced layout, coarse-pointer targets, whiteboard placement tooltip, code editor Esc then Tab hint, Settings head jump between sections, Put it back button, retry countdown, recording-finished notice after a reload. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: see HISTORY 'A named test or sweep' list; BROWSER and UNSURE verdicts in the triage Worker w-ui642 2026-12-20 (92354a71, 17d3a2e0; `node scratchpad/ui-sweeps/w34-sweeps.js <slug>`): 11 of 16 measured at 390 and 1440: Chat Sources (a 42px overshoot at 390 fixed), template map, consent, diagram offer (Keep 19px out of its row at 1440 fixed), board mousemove at 4x CPU (the 757ms layout did not reproduce: 45 to 91ms), desk popups, Add tags popover (L-ui-modernisation-1363), composed answer nodes, graph open, coarse targets (L-ui-modernisation-1364), keyboard placement (every new board sticky was a 422: wb_model.py declared `sticky` twice, fixed with tests/test_wb_sticky_field.py). Left: code editor Esc then Tab hint, Settings head jump, Put it back, retry countdown, recording notice after reload; dark theme and real touch not run

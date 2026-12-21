@@ -384,7 +384,7 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   const chevron = wbMapCache.part(node, "collapse", children.length > 0);
   if (chevron) {
     chevron.hidden = children.length === 0;
-    chevron.title = collapsed ? "Expand this branch" : "Collapse this branch";
+    chevron.title = collapsed ? "Expand this branch (C)" : "Collapse this branch (C)";
     chevron.setAttribute("aria-label", chevron.title);
     chevron.setAttribute("aria-expanded", collapsed ? "false" : "true");
     const icon = chevron.querySelector("i");
