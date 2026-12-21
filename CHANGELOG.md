@@ -56,6 +56,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings import: a settings file can no longer turn off the Offline lock, switch web search on or set a search address; it may still tighten them (audit H3).
 - Requests: a lone surrogate in a JSON string, a NUL in a property name and a NUL in a backup name answer 422 or 404 instead of 500 (audit B2 to B4).
 - Private notes: making a note private clears its filing offer and drops the links to it from every other note's offer, which kept its first line in the database and backups (audit B1).
+- Menus: an open pointer menu, such as a topic's right-click or Shift+F10 menu, takes ArrowDown, ArrowUp, Home and End (Copy, Cut, Add, Delete, Copy in the probe, 0 of 5 keys before) (L-mindmap-1908).
+- Mind map: the Edit menu has Cut, Copy and Paste (Copy then Paste from the menu took a map from 1 to 2 topics) (L-mindmap-54).
+- Boards: the template dialog opens on the Mind map tab from a map (and on the last kind used from the list), and a press on a tab leaves the name field selected (probe: tab map, focus wb-template-name) (L-mindmap-51).
+- Mind map: a topic keeps its words and number runs whole when its box is sized to its text (min-content "Q4 2026 plan" 12 letter fragments to 3 words) (L-mindmap-50).
+- Toasts step aside (fade, clicks pass through) for an open modal overlay dialog such as How this map looks, measured opacity 1 to 0.12 over its Thickness and Arrowhead rows (L-whiteboard-1587).
+- Boards: the first press on the Shapes button opens the list of shapes instead of the line-style bar; later presses pick the last shape (measured: menu open, tool still select) (L-whiteboard-1586).
+- Boards: the Format panel switches sit in a label held to the target floor (switch 32x18, hit area 32x28) (L-whiteboard-1585).
+- Boards: library tiles show their thumbnail and name again (Templates and General were 87x10 boxes named ", Templates"; now 87x72 with a 44 px thumbnail) (L-whiteboard-1584).
+- Boards: the Format panel moves, resizes and docks like every other panel (head drag, edge or corner grip, screen-edge dock; measured 296x685 to 416x535 and moved 200 px left) (L-whiteboard-1583).
+- Boards: N, T, F and a shape tool's Enter place at the view centre or the next free slot, stepping down and right while an item covers it (three stickies at one point to three 72 px apart) (L-whiteboard-1582).
+- Boards: the Export dialog is capped to the window and wider, so its formats take three rows, not four (card 932 to 871 px high at 900, Export button bottom 901 to 885); it already opened on Whole board with nothing selected (L-whiteboard-1581).
+- Boards: choosing a tool from the rail drops the selection, as its key does, so a link drawn after a click on Connector leaves no unrelated shape selected (1 selected to 0) (L-whiteboard-1580).
+- Boards: a link to a drawn circle or curved shape ends on its outline, not at its centre (the edge finder followed only a curve's end, so a circle of two arcs was its own diameter; target 70 px inside the edge to 0) (L-whiteboard-1906).
+- Boards: a selection's corner and edge grips reach outward only, so a press 10 px inside a group's corner moves it instead of resizing it (inward hit reach 12 to 5 px) (L-whiteboard-1905).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
 - Graph: `gcDrawComposed` splits its two frame checks into `gcShownAsIs` and `gcWarmLeftToBands` (complexity 84 to 78); the October UX audit notes (scratchpad/audit1005/ux.md, unreferenced, its findings in the plans) retire for the scratchpad cap.

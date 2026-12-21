@@ -10,6 +10,14 @@
    it came to run off the bottom of the window (INBOX 12). Its rules are gone;
    the name still appears in some grouped selectors in 08-consistency.css that
    cover every menu in the app, which cost nothing to leave. */
+/* Never taller than the window (L-whiteboard-1581): at 900 px high the card
+   was 932 and its Export button sat at y 901. Wider, so the seven formats
+   take two rows, not four; and a scroll for a short window. */
+.wb-export-card {
+  width: min(40rem, 94vw);
+  max-height: calc(100dvh - var(--space-8));
+  overflow-y: auto;
+}
 .wb-export-card .wb-export-label {
   font-size: var(--text-xs);
   font-weight: 600;

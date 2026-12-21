@@ -444,6 +444,12 @@
     tile.id = `wb-lib-${entry.ref.replace(/[^a-z0-9]+/gi, "-")}`;
     const kindWord = { element: "", shape: "shape", style: "style", palette: "palette", preset: "preset", branch: "branch", template: "template" }[entry.kind] || "";
     //: Named from content, not an aria-label (axe label-content-name-mismatch, L-whiteboard-182); the rest follows hidden.
+    //: The thumbnail and the visible name come first: a tile that held only the hidden words was an
+    //: 87x10 box named ", Templates" (L-whiteboard-1584).
+    const name = document.createElement("span");
+    name.className = "wb-lib-name";
+    name.textContent = entry.name;
+    tile.append(wbLibThumb(entry), name);
     const rest = [kindWord, entry.set, entry.favourite ? "favourite" : ""].filter(Boolean).join(", "); if (rest) tile.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: `, ${rest}` }));
     if (entry.favourite) {
       const star = document.createElement("i");

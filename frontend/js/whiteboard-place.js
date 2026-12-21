@@ -97,10 +97,17 @@
     return Number.isFinite(n) ? n : fallback;
   }
 
-  //: The middle of what the canvas shows, in board units.
-  function wbViewCentre() {
+  //: The middle of what the canvas shows, in board units. With `free` (L-whiteboard-1582) it steps down and right
+  //: by a grid gap while an item covers the point, at most ten times: N then Enter three times no longer stack.
+  function wbViewCentre(free) {
     const r = wbVisibleCanvasRect();
-    return wbClientToBoard((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    let [x, y] = wbClientToBoard((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    const items = free ? wbSelectableItems().filter(([kind, item]) => !(kind === "sketch" && wbIsLinkSketch(item))) : [];
+    for (let step = 0; step < 10 && items.some(([kind, item]) => { const b = wbItemBBox(kind, item); return b && x >= b.minX && x <= b.maxX && y >= b.minY && y <= b.maxY; }); step++) {
+      x += WB_GRID_SPACING;
+      y += WB_GRID_SPACING;
+    }
+    return [x, y];
   }
 
   // --- Where a placed thing lands (INBOX 664) ---------------------------------

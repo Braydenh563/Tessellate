@@ -7803,7 +7803,12 @@ input[type="file"] {
   flex: 1 1 auto;
   outline: none;
   white-space: pre-wrap;
-  word-break: break-word;
+  /* `overflow-wrap: break-word`, not `word-break: break-word` (which is `anywhere`): the
+     latter counts every letter as a break when the box is sized to its content, so a root
+     topic in a narrow window broke inside "2026"; a word now breaks only when it alone is
+     wider than the box (L-mindmap-50). */
+  overflow-wrap: break-word;
+  word-break: normal;
   /* Matches `.wb-text-content` above, and for the same reason: a box you are
      not editing is a box, not a text field, so the I-beam and the live text
      selection only arrive with `.wb-text-editing`. */

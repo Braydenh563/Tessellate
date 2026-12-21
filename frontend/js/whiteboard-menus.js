@@ -257,7 +257,7 @@
       //: next, so a sticky note, text box or frame is placed where the view is
       //: centred (audit U3), not left as an armed tool on a dropped focus.
       const byKey = e.detail === 0 && { sticky: wbCreateSticky, text: wbCreateTextBox, frame: wbCreateFrame }[what];
-      if (byKey) byKey(...wbViewCentre());
+      if (byKey) byKey(...wbViewCentre(true));
       else if (what === "image") document.getElementById("wb-add-image")?.click();
       else if (what === "note") document.getElementById("wb-add-note")?.click();
       else document.querySelector(`#wb-tool-group [data-tool="${what}"]`)?.click();

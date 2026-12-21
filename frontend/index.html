@@ -7000,9 +7000,9 @@ Link to another note with [[its first few words]]."></textarea>
               <button type="button" class="wb-menu-item" data-wb-cmd="redo"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i><span>Redo</span><kbd>Ctrl+Y</kbd></button>
             </div>
             <div class="wb-menu-section" role="group" aria-label="Clipboard">
-              <button type="button" class="wb-menu-item" data-wb-cmd="cut" data-wb-surface="board"><i class="ph ph-scissors ph-lead" aria-hidden="true"></i><span>Cut</span><kbd>Ctrl+X</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="copy" data-wb-surface="board"><i class="ph ph-copy-simple ph-lead" aria-hidden="true"></i><span>Copy</span><kbd>Ctrl+C</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-cmd="paste" data-wb-surface="board"><i class="ph ph-clipboard ph-lead" aria-hidden="true"></i><span>Paste</span><kbd>Ctrl+V</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="cut"><i class="ph ph-scissors ph-lead" aria-hidden="true"></i><span>Cut</span><kbd>Ctrl+X</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="copy"><i class="ph ph-copy-simple ph-lead" aria-hidden="true"></i><span>Copy</span><kbd>Ctrl+C</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="paste"><i class="ph ph-clipboard ph-lead" aria-hidden="true"></i><span>Paste</span><kbd>Ctrl+V</kbd></button>
               <div class="wb-menu-section" data-wb-submenu="ph:clipboard-text Paste in other ways" data-wb-submenu-title="Paste options" aria-description="Paste special, into the shape's text, or without comments">
                 <button type="button" class="wb-menu-item" data-wb-cmd="paste-special"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i><span>Paste special</span></button>
                 <button type="button" class="wb-menu-item" data-wb-cmd="paste-into-shape" data-wb-surface="board"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i><span>Paste into the shape's text</span></button>
@@ -8290,8 +8290,8 @@ Link to another note with [[its first few words]]."></textarea>
   the long tail of a selection's look, kept off the seven-control bar,
   in three tabs on the board's right edge. Hidden until asked for:
   Ctrl+Shift+P, the bar's More menu, View, or the palette. -->
-    <aside id="wb-format" class="wb-format card glass hidden" aria-labelledby="wb-format-title">
-      <div class="wb-sidebar-head">
+    <aside id="wb-format" class="wb-format card glass hidden" role="dialog" aria-labelledby="wb-format-title">
+      <div class="wb-sidebar-head dialog-head">
         <h3 id="wb-format-title" class="wb-sidebar-title">Format</h3>
         <button type="button" id="wb-format-close" class="ghost small icon-only dialog-head-btn" title="Close the format panel (Ctrl+Shift+P)" aria-label="Close the format panel"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>

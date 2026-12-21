@@ -1717,7 +1717,7 @@ document.addEventListener("keydown", (event) => {
   if (list.matches(".doc-dock-menu-list")) {
     const details = list.closest("details") || list._escapedHome?.parent;
     if (!details?.open) return;
-  } else if (!list.id || !document.querySelector(`[aria-controls="${list.id}"][aria-expanded="true"]`)) {
+  } else if (!(list.matches(".action-menu:not(.hidden)") || document.querySelector(`[aria-controls="${list.id}"]:not([aria-controls=""])[aria-expanded="true"]`))) {
     return;
   }
   const rows = menuRowsOf(list);

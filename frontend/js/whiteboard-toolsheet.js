@@ -225,7 +225,7 @@
       const picker = toggle.parentElement; // #wb-shape-picker / #wb-select-picker
       toggle.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (wbToggleCaretHit(toggle, e)) {
+        if (wbToggleCaretHit(toggle, e) || !getLastTool()) { // no tool picked yet: the first click opens the list (L-whiteboard-1586)
           if (menu.classList.contains("hidden")) wbOpenDockedMenu(menu, toggle);
           else wbCloseDockedMenu(menu, toggle);
         } else {

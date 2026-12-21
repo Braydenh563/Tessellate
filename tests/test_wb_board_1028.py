@@ -158,7 +158,7 @@ def test_insert_sticky_from_the_keyboard_places_one_in_view():
     #: works from the keyboard (Enter is detail 0, no pointer to click the board).
     assert "e.detail === 0" in body
     assert "{ sticky: wbCreateSticky, text: wbCreateTextBox, frame: wbCreateFrame }[what]" in body
-    assert "byKey(...wbViewCentre())" in body
+    assert "byKey(...wbViewCentre(true))" in body
 
 
 # U5 -------------------------------------------------------------------------
