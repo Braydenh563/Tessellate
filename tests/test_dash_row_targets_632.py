@@ -12,7 +12,8 @@ CSS = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "01-forms-sett
 
 
 def _rule(selector: str) -> str:
-    return re.search(r"^" + re.escape(selector) + r" \{(.*?)^\}", CSS, re.S | re.M).group(1)
+    # A rule may list the selector first in a comma group (L-ui-modernisation-2133 joined the digest's link).
+    return re.search(r"^" + re.escape(selector) + r"(?:,\n[^{\n]+)* \{(.*?)^\}", CSS, re.S | re.M).group(1)
 
 
 def test_a_list_row_is_never_shorter_than_a_target():
