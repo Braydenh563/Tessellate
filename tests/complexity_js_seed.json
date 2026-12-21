@@ -64,7 +64,7 @@
  "boards-gallery.js::drawLibraryBoardsGallery#0": 29,
  "captions.js::startLiveCaptions#0": 26,
  "chat-agent.js::syncChatJumpLatest#0": 29,
- "chat-attach.js::chatTypeTarget#0": 35,
+ "type-focus.js::chatTypeTarget#0": 35,
  "chat-attach.js::notePickerKeydown#0": 29,
  "chat-list.js::loadConversationList#0": 30,
  "chat-list.js::replaySavedAssistantMessage#0": 46,

@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Documents: the run notice is a property of `docDebugBreaks`, not a shared global, so the shared-scope count is back at its cap.
+- Tests: the clock pin lists routes_review and revision_sitting, `core/clock.on_users_zone` reads the machine zone through `_now`, the long-run prose bound counts CPU time, and the moved `chatTypeTarget` keeps its complexity seed under its new file.
 - Boot JS: the tag fold and the notification count name their plural again (`nounCount(n, "more tag", "more tags")`), as `tests/test_plural_helper.py` reads them.
 - Boot JS: typing on Chat or Ask goes to the message box from a lazy `type-focus.js` (fetched when either page is first built), taking `chatTypeTarget` and its two listeners out of `chat-attach.js`; the boot scripts are under their gzip cap again.
 - Tests: six route tests that made a request inside an `assert` (`test_routes_mcp_servers_named.py`, `test_routes_models_named.py`) assign the response first, so the CodeQL shape count is back at its cap.

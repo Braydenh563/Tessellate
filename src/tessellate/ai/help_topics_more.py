@@ -1336,7 +1336,6 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
 ]
 
-
 MORE_TOPICS.extend(GAPS_TOPICS)
 TOPIC_META.update(GAPS_META)
 

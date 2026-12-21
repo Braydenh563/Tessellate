@@ -36,6 +36,8 @@ SUITE_LOCAL = SUITE_NOW.astimezone().replace(tzinfo=None)
 HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.ai.briefing", "utcnow"),
     ("tessellate.api.chat_greeting", "user_now"),
+    ("tessellate.api.routes_review", "utcnow"),
+    ("tessellate.entry.revision_sitting", "utcnow"),
     ("tests.test_agent_tools_827", "utcnow"),
     ("tessellate.ai.autonomous", "utcnow"),
     ("tessellate.ai.composer", "user_now"),

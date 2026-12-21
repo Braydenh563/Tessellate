@@ -50,5 +50,5 @@ def on_users_zone(now: datetime) -> datetime:
         return now
     #: Through `sys.modules`, as `_now` does: an import here closes the clock -> config cycle.
     config = sys.modules.get("tessellate.core.config")
-    zone = (config.loaded_user_now() if config is not None else datetime.now().astimezone()).tzinfo
+    zone = (config.loaded_user_now() if config is not None else _now().astimezone()).tzinfo
     return now.replace(tzinfo=zone)
