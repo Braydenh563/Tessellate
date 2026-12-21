@@ -7251,7 +7251,16 @@ body.library-media-selecting
    the common 1366/1440 laptop widths that were reported. */
 /* Clipped, not `display: none`: the wordmark is the page's one h1, and a hidden one
    leaves the page with no heading level one for a screen reader (L-ui-modernisation-376). */
-@media (max-width: 1499px) {
+@media (max-width: 819.98px) {
+  header#top-bar > h1 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@container topbar (max-width: 1483px) {
   header#top-bar > h1 {
     position: absolute;
     inline-size: 1px;

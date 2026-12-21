@@ -38,3 +38,4 @@ scratchpad/ui-sweeps/out/
 .claude/work-order.count
 .claude/work-order.last
 .claude/inputs/
+tests/js_props/node_modules/

@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import backend_hint
-from tessellate.core import deps
+from tessellate.core import deps, egress
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.search import web_expand, websearch
@@ -36,6 +36,11 @@ def _require_web_search() -> str:
     """403 while the preference is off so nothing can quietly go online.
     Returns the configured SearXNG URL ('' = use DuckDuckGo)."""
     config = deps.get_config()
+    if egress.offline_lock():
+        raise HTTPException(
+            status_code=403,
+            detail={"detail": "Offline lock is on, so web search is paused. Turn it off in Settings, Privacy.", "code": "offline_lock"},
+        )
     if not config.get_preference("web_search_enabled", False):
         raise HTTPException(
             status_code=403,

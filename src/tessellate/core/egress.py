@@ -40,6 +40,7 @@ import functools
 import ipaddress
 import json
 import logging
+import os
 import socket
 import sys
 import threading
@@ -371,6 +372,30 @@ def set_offline_lock(on: bool) -> None:
     any module and any library; the refusal is the one deliberate raise in
     this file (a lock that only logged would be a courtesy)."""
     _lock_state["on"] = bool(on)
+    _bypass_proxies(bool(on))
+
+
+#: What NO_PROXY held before the lock took it over (None = unset).
+_saved_no_proxy: dict[str, str | None] = {}
+
+
+def _bypass_proxies(on: bool) -> None:
+    """A system proxy hides the real destination: the interpreter's connect
+    sees only the proxy's address (loopback for a local tunnel), so the lock
+    would wave an internet request through. While locked, every client reads
+    NO_PROXY='*' and connects directly, where the hook sees the real name."""
+    if on and not _saved_no_proxy:
+        _saved_no_proxy["v"] = os.environ.get("NO_PROXY")
+        _saved_no_proxy["l"] = os.environ.get("no_proxy")
+        os.environ["NO_PROXY"] = os.environ["no_proxy"] = "*"
+    elif not on and _saved_no_proxy:
+        for key, name in (("v", "NO_PROXY"), ("l", "no_proxy")):
+            old = _saved_no_proxy[key]
+            if old is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = old
+        _saved_no_proxy.clear()
 
 
 def offline_lock() -> bool:

@@ -61,3 +61,30 @@ def test_the_preference_turns_the_lock_on_and_back_off(client):
 def test_the_receipt_lists_what_runs_only_on_a_press(client):
     rows = client.get("/privacy/receipt").json()["on_request"]
     assert len(rows) >= 4 and all(r["label"] and r["reaches"] for r in rows)
+
+
+def test_a_locked_web_search_says_so_instead_of_a_500(client):
+    client.put("/preferences", json={"web_search_enabled": True, "offline_lock": True})
+    res = client.get("/websearch", params={"q": "tessellate"})
+    assert res.status_code == 403
+    body = res.json()
+    assert body["code"] == "offline_lock"
+    assert "Offline lock" in body["detail"]
+    assert "Settings, Privacy" in body["detail"]
+
+
+def test_a_system_proxy_cannot_hide_an_internet_address_from_the_lock(monkeypatch):
+    import requests
+
+    monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:9")
+    monkeypatch.setenv("https_proxy", "http://127.0.0.1:9")
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    monkeypatch.delenv("no_proxy", raising=False)
+    egress.set_offline_lock(True)
+    with pytest.raises(requests.exceptions.ConnectionError) as caught:
+        requests.get("https://example.com/", timeout=2)
+    assert "Offline lock" in str(caught.value)
+    egress.set_offline_lock(False)
+    import os
+
+    assert "NO_PROXY" not in os.environ

@@ -1384,12 +1384,8 @@ header#top-bar h1 {
 @media (max-width: 1200px) {
   header#top-bar {
     gap: var(--space-6);
-    /* The token, not `padding-inline`, the safe-area rule in
-       07-whiteboard-misc.css adds the notch inset with a `padding-left`
-       longhand, and a longhand in a later file beats a shorthand here
-       whatever the media query says. Set the value the one rule reads and
-       both bands stay in agreement. */
-    --header-pad-x: var(--space-6);
+    /* The side padding stays `--page-gutter` here: the bar's container queries read
+       the content box, so one padding across 820 to 1500 keeps them one number each. */
   }
 }
 /* The wordmark stays until the layout stacks. 1390 was tried, then 1080; both
@@ -1439,12 +1435,24 @@ header#top-bar h1 {
    at the bar's one 44px height the strip wrapped to a second row at 1280.
    The logo stays, so the bar still says whose it is; the name is in the
    window title and the logo's own label. */
-@media (max-width: 1439.98px) and (min-width: 1100px) {
-  /* (The wordmark's clip below 1500 is in 07-whiteboard-misc.css; this block
-     used to repeat it.) And the tabs' sides close in by a step (16px to 12px a side, the 36px
-     height and 16px labels kept): 1280 was still 56px short of one row. */
-  header#top-bar #tab-bar button {
-    padding-inline: var(--space-5);
+/* **The bar's own width, not the window's** (L-ui-modernisation-2030). The bar is a
+   container from 820 up (below that its phone band fixes `#tab-bar` to the window,
+   and a container is a containing block for fixed boxes). Its inline padding is one
+   value at every width the container answers (8px, `--page-gutter`), so a threshold
+   here is the window minus 16px: 1424 for the old 1440 (the 1100 floor stays a window width, a Phase 9 breakpoint). */
+@media (min-width: 820px) {
+  header#top-bar {
+    container: topbar / inline-size;
+  }
+}
+@media (min-width: 1100px) {
+  @container topbar (max-width: 1423.98px) {
+    /* (The wordmark's clip below 1500 is in 07-whiteboard-misc.css; this block
+       used to repeat it.) And the tabs' sides close in by a step (16px to 12px a side, the 36px
+       height and 16px labels kept): 1280 was still 56px short of one row. */
+    header#top-bar #tab-bar button {
+      padding-inline: var(--space-5);
+    }
   }
 }
 /* When the tabs really do scroll, say so with a fade at the edge instead of
