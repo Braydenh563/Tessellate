@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Board sync: a public board's card on a private note ships its comment thread sealed, as stored, and the other computer opens it with both keys (the board waits without them); it no longer goes in plain text (L-whiteboard-1577)
 - Mind map: the Library's document warm waits until the hands have been still for 0.8 s (no button held, no press, wheel or key), so its 180 ms step no longer lands in a map pan or drag (L-mindmap-48).
 - Board privacy: a card's comment thread is sealed in place when its note or its board turns private, in the table, the board's log and a folder sync, re-keyed by a key rotation and read back by every reader while the vault is open; opened again when both are ordinary (L-whiteboard-204).
 - Graph: the force fit at 1280x800 under the minimap re-measured on 51 notes, 5 of 5 runs clear of #graph-minimap and centred (fill 0.97 to 1.01); closed as not reproduced (L-graph-1804).

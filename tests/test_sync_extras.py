@@ -419,3 +419,30 @@ def test_a_public_sub_page_names_its_private_parent_by_sid_only(pair):
     a.session.commit()
     sent = json.dumps(Link(a).items("document", [f"{a.device}:{child.id}"], a.device))
     assert f"{a.device}:{parent.id}" in sent and "Divorce lawyer" not in sent and "Meeting on the 3rd" not in sent
+
+
+def test_a_public_boards_card_on_a_private_note_ships_its_thread_sealed(pair, monkeypatch):
+    """L-whiteboard-1577: the board is ordinary, the card's note is private: its thread never goes in plain text."""
+    a, b, pull = pair
+    vault.close()
+    a_key, b_key = crypto.new_dek(), crypto.new_dek()
+    vault.set_key(a_key)
+    note = a.write("Locker", 1)
+    board = _board(a, note, 2)
+    note.is_private = True
+    a.session.commit()
+    [card] = a.session.scalars(select(WhiteboardNode)).all()
+    card.comments = [{"text": "The code is 4412"}]
+    a.session.commit()
+    assert crypto.is_encrypted(sync_extras.raw(a.session, WhiteboardNode, card.id)["comments"])
+    shipped = json.dumps(Link(a).items("board", [sync_extras.note_sid(board, a.device)], b.device))
+    assert "4412" not in shipped
+    vault.set_key(b_key)
+    monkeypatch.setattr(sync_keys, "keys", lambda data_dir: None)
+    pull(b)
+    assert b.session.scalars(select(WhiteboardNode)).all() == []  # no keys: the board waits
+    monkeypatch.setattr(sync_keys, "keys", lambda data_dir: (a_key, b_key))
+    assert pull(b)["error"] == ""
+    copy, nodes, _, _ = _canvas(b)
+    assert not copy.is_private and nodes[0].comments == [{"text": "The code is 4412"}]
+    assert crypto.decrypt(b_key, sync_extras.raw(b.session, WhiteboardNode, nodes[0].id)["comments"])
