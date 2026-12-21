@@ -79,7 +79,7 @@ numpy==2.4.6 ; python_full_version < '3.12' \
     --hash=sha256:f407cb6b8e9d6d8c626bc73c945db1706035af8fd632295547bf1c9e46d092d6 \
     --hash=sha256:f74a575920ab21fe304421a3fc28793d82e299cae9eccb37084e9fc7f3617c20
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   onnxruntime
     #   opencv-python
     #   rapidocr-onnxruntime
@@ -152,7 +152,7 @@ numpy==2.5.5 ; python_full_version >= '3.12' \
     --hash=sha256:fd47c92e0d1e53f9498b1a30305072434fbae6b5a305cbcab514f959e9ce0fab \
     --hash=sha256:ff5c1ab54a637c0adcdbb69ad10e5c4f1c4dedba69c0d1de383249b70c36908f
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   onnxruntime
     #   opencv-python
     #   rapidocr-onnxruntime
@@ -183,7 +183,7 @@ onnxruntime==1.32.0 \
     --hash=sha256:e36c187006e7a7c8b8d6d57f1a209dd63f52430dca6c282b177718ad6b841054 \
     --hash=sha256:efe7456952c243a05a53d5b8732953625144642c2f3989094277f6217f0c0c40
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   rapidocr-onnxruntime
 opencv-python==5.1.0.95 \
     --hash=sha256:0b62fb3c71086ea96369e0f47e3b11949345b2f301b88dff97c92c5118176d7b \
@@ -286,7 +286,7 @@ pillow==13.0.0 \
     --hash=sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b \
     --hash=sha256:ffea6b2986a797c84b6d1d27d4f43e0b83c73fc16281a930891cd237cf0d08fe
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   rapidocr-onnxruntime
 protobuf==7.36.2 \
     --hash=sha256:497d0463ff3316681da6c0b9e8d06cb465d61abce00b613ab42226175644d1bb \
@@ -416,8 +416,8 @@ pyyaml==6.0.4 \
 rapidocr-onnxruntime==1.4.4 \
     --hash=sha256:971d7d5f223a7a808662229df1ef69893809d8457d834e6373d3854bc1782cbf
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
-    #   -r /tmp/tmpm7pnigfx/rapidocr.in
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -r /tmp/tmprsv_t1no/rapidocr.in
 shapely==2.2.0 \
     --hash=sha256:000c0ce2a3ba49427e6288b7add9de5d8525d4e65d6ebc8840103040d4d57b86 \
     --hash=sha256:0a63e6b68ec785ef3aae3935c4aa9fb8edccced94e23c79d5d85276442c60859 \

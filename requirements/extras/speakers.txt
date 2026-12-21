@@ -74,8 +74,8 @@ sherpa-onnx==2.0.3 \
     --hash=sha256:faff2dde113874c985654ebf8ac7f2542dc697a4591c26804c23a6eaabb9dc45 \
     --hash=sha256:fd9ae354b544781399efb3302d5a822627b8be3971ea7671198af490dbb38408
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
-    #   -r /tmp/tmpm7pnigfx/speakers.in
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -r /tmp/tmprsv_t1no/speakers.in
 sherpa-onnx-core==2.0.3 \
     --hash=sha256:03efdd29b733c11dadb4764f009e6aecc78a865bdeae16ab2d1d7ecc3e54272f \
     --hash=sha256:14f4a6674256d44fcb5c937ede7eb5c18a07eb6f75fd9169fafbea606e923e24 \

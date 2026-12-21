@@ -109,6 +109,7 @@
 .reply-rank {
   width: 100%;
   border: 0;
+  border-radius: var(--radius-md);
   text-align: left;
   font: inherit;
   cursor: pointer;
