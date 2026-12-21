@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Template picker measured after the glyph moved inside the name: 12 rows, glyph centred on the name (0px off), no row overflows, at 1280 (list 272px) and 360 (list 332px, page 360 wide); no change needed (L-chat-1606).
 - Find anything: a kind's chip counts every hit the search reaches (35 notes read 35, not 30) when there is a next page; the route's found counts come from the whole ranking (L-chat-1605).
 - Chat: "list my documents by number of words, highest to lowest" and "my documents from most words to fewest" sort the documents instead of answering from nothing; L-chat-1648's four composer failures already pass at head (L-chat-1604).
 - Chat: "show me smth cool" (and something fun, interesting, ...) shows one thing from the notebook by the clock: a note written on this day in an earlier year, the oldest note, or two linked notes; an open-it chip for a title that says note no longer reads "the note about Test table note" (L-chat-1649).
