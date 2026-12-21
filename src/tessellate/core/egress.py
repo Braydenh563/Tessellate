@@ -356,9 +356,45 @@ def _on_lookup(args: tuple) -> None:
     _record("lookup", host, port)
 
 
+#: The offline lock (L-general-1892). A one-key dict, as `_flush` is: set
+#: from Settings and read on every watched event, from any thread.
+_lock_state = {"on": False}
+
+
+class OfflineLockError(PermissionError):
+    """Raised inside the interpreter's own connect or lookup: the lock is on."""
+
+
+def set_offline_lock(on: bool) -> None:
+    """Turn the master lock on or off. With it on, `_hook` refuses any
+    connect or name lookup that is not this computer or this network, from
+    any module and any library; the refusal is the one deliberate raise in
+    this file (a lock that only logged would be a courtesy)."""
+    _lock_state["on"] = bool(on)
+
+
+def offline_lock() -> bool:
+    return _lock_state["on"]
+
+
+def _refuse_if_locked(event: str, args: tuple) -> None:
+    host = None
+    if event == "socket.connect":
+        address = args[1] if len(args) > 1 else None
+        host = address[0] if isinstance(address, tuple) and address else None
+    elif args:
+        host = args[0]
+    if isinstance(host, bytes):
+        host = host.decode("ascii", "replace")
+    if isinstance(host, str) and host and scope_of(host) == "internet":
+        raise OfflineLockError(f"Offline lock is on: not connecting to {host}. Turn it off in Settings, Privacy.")
+
+
 def _hook(event: str, args: tuple) -> None:
     if event not in _WATCHED:
         return
+    if _lock_state["on"]:
+        _refuse_if_locked(event, args)
     try:
         if event == "socket.connect":
             _on_connect(args)

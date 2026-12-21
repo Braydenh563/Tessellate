@@ -356,6 +356,7 @@ DIAGNOSTIC_PREFERENCES = frozenset(
         "llm_provider",
         "llm_base_url",
         "local_only_ai",
+        "offline_lock",
         # How long answers were asked to be, which is the first thing to check
         # in a "the AI is slow" or "the AI is too terse" report (§11).
         "response_mode",

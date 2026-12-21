@@ -2,19 +2,21 @@
 
 For a server or a NAS. Tessellate is designed to pair with a local AI model (Ollama, LM Studio or llama.cpp recommended) but works without one: capture, search by keyword, documents and boards need no model.
 
-The files are `docker/Dockerfile` and `docker/compose.yaml`. The image was built and run on 2026-11-14 (L924): the default image is 560 MB, runs as `mm`, answers `/` and `/health` on port 8000 and writes the notebook to `/data`.
+The files are `docker/Dockerfile` and `compose.yaml` at the repository root, so one command starts it. The image was built and run on 2026-11-14 (L924): the default image is 560 MB, runs as `mm`, answers `/` and `/health` on port 8000 and writes the notebook to `/data`.
 
 ## Quick start
 
 From the repository root:
 
 ```
-TESSELLATE_FIRST_PASSWORD=choose-a-long-one docker compose -f docker/compose.yaml up -d --build
+docker compose up -d --build
 ```
 
-Open `http://localhost:8000` and sign in with that password. `TESSELLATE_FIRST_PASSWORD` is used only while the notebook has no password, is never logged, and is dropped from the process once read. After the first start, stop passing it: the password lives in the notebook.
+Open `http://localhost:8000` and set a password on the first screen. To seed one instead, start with `TESSELLATE_FIRST_PASSWORD=choose-a-long-one docker compose up -d --build`: it is used only while the notebook has no password, is never logged, and is dropped from the process once read. After the first start, stop passing it: the password lives in the notebook.
 
-Logs: `docker compose -f docker/compose.yaml logs -f`. Stop: `docker compose -f docker/compose.yaml down` (volumes are kept).
+The container needs no internet at run time. The port is published on this computer only, the model server is the one on your host, and every download (search model, OCR, updates, web search) is off until you switch it on in Settings. The Settings, Privacy pane shows what the container has contacted. The health check is in the image and in `compose.yaml` (`docker compose ps` shows `healthy`).
+
+Logs: `docker compose logs -f`. Stop: `docker compose down` (volumes are kept).
 
 ## Where the data lives
 
@@ -25,7 +27,7 @@ Two named volumes, set in `compose.yaml`:
 | `memorymap-data` | `/data` | Database, uploads, the LAN certificate, backups |
 | `memorymap-models` | `/models` | Downloaded embedding and OCR models (`HF_HOME`) |
 
-Compose prefixes the volume names with the project name (the folder, `docker` here), so list them with `docker volume ls`.
+The volumes keep the fixed names `docker_memorymap-data` and `docker_memorymap-models` whichever folder the file is in (list them with `docker volume ls`), so a notebook from an earlier copy of this file is found again.
 
 **Back up** the notebook by either route:
 
@@ -33,10 +35,10 @@ Compose prefixes the volume names with the project name (the folder, `docker` he
 - From the host, a copy of the volume (stop the container first so the database is quiet):
 
 ```
-docker compose -f docker/compose.yaml stop
+docker compose stop
 docker run --rm -v docker_memorymap-data:/data -v "$PWD":/backup alpine \
   tar czf /backup/tessellate-data.tgz -C /data .
-docker compose -f docker/compose.yaml start
+docker compose start
 ```
 
 Check the volume name with `docker volume ls` first. To restore, extract the archive into an empty volume the same way.
@@ -96,7 +98,7 @@ Revoke ends a link or a sign-in at once. A remote client such as claude.ai has t
 
 The agents' container has no Docker daemon, so this runs on a machine that has one. About ten minutes; paste the outputs into the row or a session.
 
-1. Build and start: `TESSELLATE_FIRST_PASSWORD=choose-a-long-one docker compose -f docker/compose.yaml up -d --build`, then `curl -s localhost:8000/health` answers.
+1. Build and start: `TESSELLATE_FIRST_PASSWORD=choose-a-long-one docker compose up -d --build`, then `curl -s localhost:8000/health` answers.
 2. Offline: `docker run -d --name tess-offline --network none -e TESSELLATE_FIRST_PASSWORD=x docker-memorymap` (the image name is in `docker image ls`), wait ten seconds, then `docker exec tess-offline python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8000/health').status)"` prints `200`. Remove it: `docker rm -f tess-offline`.
 3. The tool server through the published port: `curl -si localhost:8000/mcp -X POST` is a `401` whose `WWW-Authenticate` names `http://localhost:8000/.well-known/oauth-protected-resource`.
 4. The metadata: `curl -s localhost:8000/.well-known/oauth-protected-resource` has `"resource": "http://localhost:8000/mcp"`, and `curl -s localhost:8000/.well-known/oauth-authorization-server` has `"issuer": "http://localhost:8000"`.
@@ -107,7 +109,7 @@ The agents' container has no Docker daemon, so this runs on a machine that has o
 
 ```
 git pull
-docker compose -f docker/compose.yaml up -d --build
+docker compose up -d --build
 ```
 
 The volumes are reused, so the notebook and downloaded models stay. Take a backup first; the app migrates the database on start.
@@ -118,7 +120,7 @@ The volumes are reused, so the notebook and downloaded models stay. Take a backu
 - **Cannot reach it from another device:** by design, the port is loopback only. See the network section.
 - **Model not found or Connect fails:** from inside the container, `localhost` is the container. Use `host.docker.internal`, and check the server listens beyond loopback.
 - **On Linux, `host.docker.internal` does not resolve:** keep the `extra_hosts` line in `compose.yaml`.
-- **Locked out:** `docker compose -f docker/compose.yaml exec memorymap python -m tessellate --reset-password` clears the password (private notes stay sealed), then set a new one with `TESSELLATE_FIRST_PASSWORD` on the next start.
+- **Locked out:** `docker compose exec memorymap python -m tessellate --reset-password` clears the password (private notes stay sealed), then set a new one with `TESSELLATE_FIRST_PASSWORD` on the next start.
 - **Permission error on `/data`:** the container runs as uid 1000 (`mm`). If you swap the volume for a bind mount, `chown 1000:1000` the folder.
 - **Not available in a container:** the desktop window and tray, native file dialogs, and shortcuts.
 

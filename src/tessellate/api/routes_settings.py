@@ -440,6 +440,8 @@ class PreferencesBody(BaseModel):
     tools_enabled: bool | None = None
     # The local-AI lock (§33). On by default; see core.config.
     local_only_ai: bool | None = None
+    # The master offline lock (core/egress.py): refuses every connection past this network.
+    offline_lock: bool | None = None
     # Which tools each turn is offered: "auto" reads the question and sends
     # what it plausibly needs (§11a: the schemas are most of the per-round
     # cost); "all" sends the whole registry, as it always did.
@@ -890,6 +892,7 @@ def _prefs_profile_and_ai(config) -> dict:
         "skills": config.get_preference("skills", []),
         "tools_enabled": config.get_preference("tools_enabled", True),
         "local_only_ai": config.get_preference("local_only_ai", True),
+        "offline_lock": config.get_preference("offline_lock", False),
         "tool_focus": config.get_preference("tool_focus", "auto"),
         "small_model_mode": config.get_preference("small_model_mode", "auto"),
         "run_budget_tokens": config.get_preference(
@@ -1055,6 +1058,7 @@ _THIS_COMPUTER_PREFERENCES: dict[str, object] = {
     "update_check_enabled": False,
     "web_search_enabled": False,
     "local_only_ai": True,
+    "offline_lock": True,
     "session_idle_ttl_minutes": "shorter",
     "private_space_idle_minutes": "shorter",
     #: Both act on this computer (backup_bundle.KEPT_ON_RESTORE keeps them

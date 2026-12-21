@@ -294,6 +294,10 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
         from tessellate.ai import embeddings
 
         embeddings.start_warmup(deps.get_embeddings(), deps.get_db().session)
+    if key == "offline_lock":
+        from tessellate.core import egress
+
+        egress.set_offline_lock(bool(value))
     if key in _QUIET_PREFERENCE_KEYS:
         return
     manager.log_action(session, "edited", "preferences", detail=_preference_detail(key, value))

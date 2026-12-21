@@ -84,6 +84,7 @@ KEPT_ON_RESTORE = frozenset(
     {
         "llm_base_url",
         "local_only_ai",
+        "offline_lock",
         "searxng_url",
         "web_search_enabled",
         "update_check_enabled",

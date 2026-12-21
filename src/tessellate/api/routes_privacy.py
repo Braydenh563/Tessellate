@@ -34,6 +34,16 @@ _SWITCHES = (
     ("searxng_autostart", "Start SearXNG with the app", "Only this computer, until a search is made."),
 )
 
+#: What reaches out only when you press a button for it: no switch, because the
+#: press is the permission, and the lock below refuses all of them.
+_ON_REQUEST = (
+    ("Install a search model, an OCR or voice model, or a Hugging Face model", "huggingface.co or the model's own pinned download address."),
+    ("Install SearXNG", "github.com and pypi.org, to fetch and install it."),
+    ("Check for updates or Install now (the buttons)", "GitHub's releases page."),
+    ("Pair another computer", "The address you typed, on your own network."),
+    ("Pull a model", "Your model server, which may fetch it from the internet."),
+)
+
 _COVERS = (
     "Every connection and name lookup this app's own process made since it "
     "started, recorded by the interpreter itself, so no code path can skip it. "
@@ -125,6 +135,8 @@ def receipt(config: ConfigManager = Depends(get_config)) -> dict:
             {"key": key, "label": label, "on": bool(config.get_preference(key, False)), "reaches": reaches}
             for key, label, reaches in _SWITCHES
         ],
+        "offline_lock": bool(config.get_preference("offline_lock", False)),
+        "on_request": [{"label": label, "reaches": reaches} for label, reaches in _ON_REQUEST],
         "covers": _COVERS,
     }
 

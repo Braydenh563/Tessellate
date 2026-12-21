@@ -365,7 +365,7 @@ def _apply_console_visibility(targets: dict[int, str], hidden: bool) -> None:
             )
 
 
-def _run_mcp() -> int:
+def _run_mcp(print_config: bool = False) -> int:
     """The stdio MCP server (`mcp_server.serve`) for the packaged app, which
     cannot run `python -m tessellate.mcp_server` (its exe is the interpreter).
 
@@ -378,6 +378,12 @@ def _run_mcp() -> int:
     try:
         stdin = open(0, encoding="utf-8", closefd=False)  # noqa: SIM115
         stdout = open(1, "w", encoding="utf-8", newline="\n", closefd=False)  # noqa: SIM115
+        if print_config:  # `--mcp --print-config`: the client's JSON, then exit (no stdin needed)
+            from tessellate import mcp_server
+
+            code = mcp_server.print_config(stdout)
+            stdout.flush()
+            return code
     except OSError:
         print("Tessellate --mcp needs standard input and output from an MCP client.", file=sys.stderr)
         return 2

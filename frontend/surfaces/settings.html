@@ -1735,7 +1735,9 @@
                   It also offers your notes to read and your skills as ready
                   prompts. Risky changes such as deleting are never offered to
                   another app, and private notes are never shown. The packaged
-                  app starts the same server with its --mcp option.
+                  app starts the same server with its --mcp option. Without a
+                  window, "python -m tessellate.mcp_server --print-config"
+                  prints this same snippet.
                 </p>
                 <p>
                   An agent that has a shell but no MCP client can run the same
@@ -5618,6 +5620,31 @@
               <summary><h3 class="inline-h3">What can reach out</h3></summary>
               <p class="muted">The only switches that let the app itself connect past this computer.</p>
               <ul id="privacy-switches" class="entry-list account-facts privacy-switches"></ul>
+              <p class="muted">These reach out only when you press the button for them.</p>
+              <ul id="privacy-on-request" class="entry-list account-facts privacy-switches"></ul>
+              <label class="setting-check" id="privacy-offline-lock-wrap" data-this-computer>
+                <input type="checkbox" id="privacy-offline-lock">
+                <span>
+                  Offline lock
+                  <small class="muted">
+                    Refuses every connection past this computer and your own
+                    network, whatever else is switched on.
+                    <button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="privacy-offline-lock-help" aria-controls="privacy-offline-lock-help" aria-expanded="false" aria-label="What the offline lock does"><i class="ph ph-question" aria-hidden="true"></i></button>
+                  </small>
+                </span>
+              </label>
+              <div class="help-body hidden" id="privacy-offline-lock-help" role="dialog" aria-label="What the offline lock does">
+                <p>
+                  With the lock on, web search, updates, downloads and any
+                  other feature that would reach the internet are refused with
+                  a note saying why, even if their own switch is on. Your model
+                  server on this computer or your network keeps working. A
+                  server reached by a short name with no dot (rather than an
+                  address or a .local name) counts as the internet, so use its
+                  address. Turn the lock off to download a model or check for
+                  updates.
+                </p>
+              </div>
             </details>
 
             <div class="row">

@@ -953,6 +953,7 @@ def _start_services() -> Path:
     # read and at a clean shutdown, so a killed process loses at most
     # `egress.FLUSH_DELAY` of what it saw.
     egress.configure(ledger_path)
+    egress.set_offline_lock(bool(deps.get_config().get_preference("offline_lock", False)))
     # The bin purge, the event-log compaction and the daily backup used to
     # run here, before the port opened: measured 4.45 s from launch to first
     # byte at 5,000 notes, the day's first launch copying the whole database

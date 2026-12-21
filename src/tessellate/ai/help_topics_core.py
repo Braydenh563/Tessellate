@@ -760,7 +760,9 @@ HELP_TOPICS: list[dict] = [
             'Addresses. "Nothing left this computer." means none. The '
             "Local chip in the top bar says the same for this launch (Local, "
             "Local network or Online) and opens that record; on a phone it "
-            "is a row in the top bar's More menu."
+            "is a row in the top bar's More menu. The Offline lock in the same "
+            "pane refuses every connection past this computer and your network, "
+            "whatever else is switched on."
         ),
         "badge": {"label": "Privacy", "section": "privacy"},
     },
