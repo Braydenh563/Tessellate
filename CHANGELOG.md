@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Property tests for the undo diff range and graph cooling rate (graph layout and search highlight left as L-general-2083) (L-general-2041).
 - OCR: a picture Tesseract read and found nothing in is stored as empty, so a restart does not read it again (L-general-2054).
 - Import report: the sheet opens at once with a Loading line instead of nothing for a slow read (L-ui-modernisation-2052).
 - Status bar: Find, Guide and Activity titles are short names (remainder is a new row) (L-ui-modernisation-2032).
