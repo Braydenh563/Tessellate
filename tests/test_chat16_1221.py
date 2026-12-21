@@ -73,3 +73,11 @@ def test_a_noun_phrase_with_a_participle_is_not_a_diary_line():
     assert digest._second_person("Accrued expenses are liabilities") == "Accrued expenses are liabilities"
     assert digest._second_person("Went to the range") == "you went to the range"
     assert digest._second_person("Slept 5 hours, felt awful all day") == "you slept 5 hours and felt awful all day"
+
+
+def test_a_past_distance_is_said_without_a_minus_sign():
+    """L-chat-941: 'comes first, on 9 November, -41 days ago'."""
+    from tessellate.ai import composer_figures
+
+    assert composer_figures._ahead(date(2026, 11, 9), date(2026, 12, 20)) == "41 days ago"
+    assert composer_figures._ahead(date(2026, 12, 21), TODAY) == "1 day away"
