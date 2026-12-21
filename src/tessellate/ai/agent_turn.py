@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import context, fence, followup_context, librarian, memory, tools
+from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
     TURN_ROW_WRAP_UP,
@@ -100,6 +100,13 @@ def _now_hint() -> str:
         f" ({local.tzname() or 'local time'})."
     )
     return now_hint
+
+
+def _attached_ask(question: str, notes: list[dict]) -> tuple[str, set[str]]:
+    """The note attached by hand is the one asked about: a 1.5B summarised the last 7 days, or restated the note whole (L-world-class-993)."""
+    if not (any(n.get("attached") for n in notes) and re.search(r"\b(?:this|these|that|the attached) notes?\b", question, re.I)):
+        return "", set()
+    return ("\n\n(Shorter than the note: two or three sentences.)" if re.search(r"\bsummar", question, re.I) else ""), {"summarize_notes"}
 
 
 def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", named: set | None = None) -> str:
@@ -665,7 +672,8 @@ def _prepare_turn(
     # caption of an attached image, for when agent_model above can't see the
     # image itself: folded into the question text here rather than mutating
     # `question` in place, since later rounds of this same loop reuse it.
-    full_question = f"{question}\n\n{image_context}" if image_context else question
+    ask_tail, attached_bar = _attached_ask(question, notes)
+    full_question = (f"{question}\n\n{image_context}" if image_context else question) + ask_tail
     messages = build_agent_messages(
         full_question,
         notes,
@@ -679,7 +687,7 @@ def _prepare_turn(
     )
     memory.with_recalled(messages, memory.recalled_for(session, question))
     focus_names = _focus_names(question, history, notes, allowed_tools, tier)
-    barred = set(blocked_tools or ())
+    barred = set(blocked_tools or ()) | attached_bar
     offered, unoffered = _first_toolbox(session, question, focus_names, tier, budget, barred)
     # Then fit what is left to the window the model actually has, rather than
     # to a constant. See tools.within_budget: 4096 is Ollama's fallback, not a
@@ -692,14 +700,12 @@ def _prepare_turn(
     # worth the room. It is deterministic and testable, and it is still a guess:
     # a request can want a tool whose name shares no word with it. So the guess
     # is never allowed to be final.
-    #
     # Two mechanisms, and they are different things. The escape hatch already
     # existed: `permitted` is None on an ordinary turn, so a tool the model
     # calls anyway still runs even if it was never offered. What is added here
     # is the correction: a call for something unoffered is *evidence the focus
     # was wrong*, so the next round of this same turn gets the full toolbox
     # rather than the same narrow guess that already failed the model once.
-    #
     # This is why the focus can afford to be narrow. A wrong guess costs one
     # round, not the request.
     focused_only = allowed_tools is None
@@ -930,9 +936,12 @@ def _requires_a_call(question: str, plan: "_TurnPlan") -> bool:
     skill's turn, and only the first round: what follows is the model's call.
     """
     text = (question or "").strip()
-    if plan.permitted is not None or not text or text.endswith("?"):
+    if plan.permitted is not None or not text:
         return False
-    if not _IMPERATIVE.match(text):
+    #: Asked for the web outright, even as a question: the same 1.5B answered from memory (L-chat-826).
+    if toolwords.asks_web(text) and any(t["function"]["name"] == "web_search" for t in plan.offered):
+        return True
+    if text.endswith("?") or not _IMPERATIVE.match(text):
         return False
     offered = {t["function"]["name"] for t in plan.offered}
     return bool(offered & _WRITE_TOOLS)
@@ -991,6 +1000,8 @@ def _names_an_existing_category(session: Session, question: str) -> bool:
 
 def _forced_round_keep(question: str, session: Session | None) -> set[str]:
     """The tool names a forced first round keeps: the writes and the finders, less what the request makes wrong."""
+    if toolwords.asks_web(question):  # a web ask's forced round is the search, nothing else to reach for
+        return {"web_search", "read_url"}
     keep = _WRITE_TOOLS | _LOCATING_TOOLS
     #: "Put 'buy stamps' in my shopping note" names a note that exists:
     #: forced, the 3B made a new one instead (2 of 2). The edit and the

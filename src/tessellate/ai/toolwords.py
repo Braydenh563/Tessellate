@@ -262,13 +262,15 @@ def looks_like_a_question_about(text: str) -> bool:
 #: search the web for ..." was answered from two unrelated notes (owner,
 #: 2026-10-12), because a note matched and the web was only the fallback.
 _ASKS_WEB = re.compile(
-    r"\b(?:search|look(?: it)? up|google|check)\b.{0,12}?\b(?:the )?(?:web|internet|online)\b|\bsearch up\b|\bweb search\b|\bon the (?:web|internet)\b",
+    r"\b(?:search|look(?: it)? up|google|check)\b.{0,12}?\b(?:the )?(?:web|internet|online)\b|\bsearch up\b|\bweb search\b|\bon the (?:web|internet)\b"
+    # "google" as a verb, never the company a note names: followed by "it" or a question word (L-chat-826).
+    r"|\bgoogle (?:it|that|this|for|who|what|when|where|why|how|which|whether|if)\b",
     re.I,
 )
 
 
 #: The rest of the browser tools earn their schema only when the turn is about a page.
-_BROWSING = re.compile(r"\b(?:browse|browser|web ?page|website|this page|the page|that page|follow (?:the|that|a) link|go back|find .{1,30} on (?:the|that|this) page)\b|https?://", re.I)
+_BROWSING = re.compile(r"\b(?:browse|browser|web ?page|website|this page|the page|that page|follow (?:the|that|a) [\w' -]{0,40}?link|open page|go back|find .{1,30} on (?:the|that|this) page)\b|https?://", re.I)
 
 
 def web_tools_for(question: str) -> list[str]:
