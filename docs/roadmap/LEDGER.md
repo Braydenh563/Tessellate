@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 288 | 5 | 10 | 236 | 293 |
+| general | 0 | 93 | 4 | 5 | 52 | 97 |
+| all | 0 | 290 | 5 | 10 | 236 | 295 |
 
 ## Dispatch
 
@@ -350,6 +350,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1774** `general` open, S: Settings, trusted networks: a row's Stop trusting and Forget sit against the name; align the actions right on the row (name and address left), Forget in the danger ghost style, both on the button recipe. From owner 2026-12-20.
 - [ ] **L-general-1775** `general` open, M: Notes formatting: capture and edit bars lack what notes can render (headings, numbered list, quote, equation, symbol); one shared bar component, the note bars showing the markdown subset with the rest under More, document-only tools (align, annotate, underline) left to Documents. From owner 2026-12-20. Evidence: index.html data-md: capture and edit bars have bold, italic, link, list, task (strike, highlight, emoji, code, clear on one); only Documents has headings, numbered list, underline, align, sub/sup, equation, symbol, annotate
 - [ ] **L-general-1776** `general` open, S: Global-name ratchet red at the hub head (5837 over 5834); phone dock-fab (z 44) over open-menu cards, and the back-to-top button at 390 in the document editor was not reproduced (button never offered in the sweep). From totop agent 2026-12-20. Evidence: tests/test_global_scope_ratchet.py: 5837 names vs cap 5834 at the hub head without this commit; frontend/js/dock-fab z 44 sits over cards at dock-1 on phone
+- [ ] **L-general-1777** `general` open, M: Blink lids still offset 2 to 9px mid-act in pushups, dance, sneeze, skyfloat (pose easing). From atlas lid fix 2026-12-21. Evidence: scratchpad probe18: skyfloat 2.19, pushups -4.64/4.24, dance 5.46, sneeze 8.79/4.24 px; the head's .atl-pose eases a transform the hidden lids' pose takes at once
+- [ ] **L-general-1778** `general` open, M: Rest hold keeps CSS transitions paused after board-moving ends, can freeze a mid-crossfade eye. From atlas lid fix 2026-12-21. Evidence: atlas-life.js rest.sync: 8 transitions stay paused after data-board-moving clears until stir()
 
 ## Owner calls
 
