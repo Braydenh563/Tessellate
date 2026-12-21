@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Composer: a verb the question itself asks about ("who teaches piano", "what does Ana teach") is no longer named as a missing topic after a found answer (L-chat-1657; the hobby hedge stays by owner decision).
 - Filing: a meeting note that names a study setting (a study group, uni, a tutorial, a group at the library) files with study, not Work; the 30-note score is 28 of 30, the 2 left are held as sensitive (L-general-1000, tests/test_filing30.py).
 - Dashboard: a layout nobody has arranged shows four widgets, the constellation (wide), digest, Recently added and Reminders, not eleven; saved layouts are untouched (L-ui-modernisation-511).
 - Companion: the six fidget acts (bounce, wiggle, sway, little dance, wave, shake off) now show through the day: the gate is 120 s, not 1800 (first at 300 s); over twelve seeded hours each shows in 5 to 9 hours, the table's 8 to 11, was 0 to 5 (L-general-1647, tests/test_companion_weights_1108.py).

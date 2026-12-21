@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 9 | 0 | 0 | 7 | 9 |
-| chat | 0 | 72 | 0 | 1 | 53 | 72 |
+| chat | 0 | 71 | 0 | 1 | 53 | 71 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 3 | 52 | 62 |
-| all | 0 | 184 | 5 | 5 | 229 | 189 |
+| all | 0 | 183 | 5 | 5 | 229 | 188 |
 
 ## Dispatch
 
@@ -133,7 +133,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1386** `chat` open, S: [low] Chat act 'add example notes' (adds the sample notebook) so the empty-chat starter can offer it. From greet worker, L-chat-792. Evidence: EMPTY_STARTERS offers 'Write my first note', 'What can you do?', 'How do I get started?'; the ledger's 'Add example notes' chip is not offered because chat answers 'You have no notes yet' to it: chat has no act that adds the sample notebook (routes_entries example-notes offer exists).
 - [ ] **L-chat-1653** `chat` open, M: Route 'do I need a model' to the Models Guide topic. From L-chat-743 remainder, worker chat1 2026-12-21. Evidence: 'do I need a model?' -> 'I found no mention of “model”. Which note might it be in?' (a subject-miss reader answers before the help register; help_chat.names_app needs a second keyword hit)
 - [ ] **L-chat-1671** `chat` open, M: Chat: pick-up offer with a model running, and its chips measured in the browser. From worker chat5, L-chat-1603, 2026-12-21. Evidence: plain bullets now walk (chat_service_walk.open_items); still open: a model-on greeting carries no pick-up tip (greeting_events runs only on the composed path, chat_service_offline.py:393), and the Open it, Go through it, Not now chips are tested over the stream, not measured in the browser
-- [ ] **L-chat-1657** `chat` open, M: Drop or keep the hobby hedge (owner call), and re-check the miss naming a verb. From L-chat-754 remainder, worker chat1 2026-12-21. Evidence: insights.py:353 and composer_insight_tables.py:21 say 'that may be a hobby forming' (tests/test_insight_verdicts.py:153, test_patterns_g12_1110.py:50, test_composer_timing_1461.py:254 assert it); the 'These notes say nothing about “teaches”' miss did not reproduce on a small notebook
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134. Worker graph9 2026-12-21: judge-rung matrix and audit passes not run (settled build still pending). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change.
