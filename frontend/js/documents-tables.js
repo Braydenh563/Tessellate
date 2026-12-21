@@ -789,6 +789,8 @@
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
   Object.assign(window, { DOC_TABLE_GRID_MAX, docTableRowLike, docTableParse, docTableCellSpan, docTableAddRowEdits, docTableRemoveRowEdits, docTableAddColumnEdits, docTableRemoveColumnEdits, docTableFillRowEdits, docTableAlignEdits, docTableMoveRowEdits, docTableMoveColumnEdits, docTableSortEdits, docTableSelectRanges, docTableApplyEdits, docTableCellAt, docTableStepCell, docTableStepRow, docTableExitEdit, docTableEscapeCell, docTableGridFromText, docTableFromGrid, docTablePasteEdits });
+  //: Reached through its exported neighbour, not a name of its own (the shared-scope cap): documents-tablemenu.js sums a column with it.
+  docTableApplyEdits.setCellEdits = docTableSetCellEdits;
   //: The formula and filter half hangs off the parse, as `.at` does: the shared scope has no room for four more names.
   docTableParse.calc = { values: docTableValues, formula: docTableFormula, hidden: docTableFilterHidden };
   docTableParse.cell = docTableCell;

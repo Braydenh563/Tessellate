@@ -10,7 +10,19 @@ import re
 from typing import Annotated
 
 from fastapi import HTTPException
-from pydantic import Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
+
+class NulFree(BaseModel):
+    """A body whose `title` and `content` hold no NUL: one stored there truncates exports and search at that
+    byte (audit 2026-12-21)."""
+
+    @field_validator("title", "content", check_fields=False)
+    @classmethod
+    def _no_nul(cls, value):
+        if isinstance(value, str) and "\x00" in value:
+            raise ValueError("a NUL character cannot be stored; remove it")
+        return value
+
 
 #: A stored display name (an attachment, a media upload): long enough for any
 #: real filename, short enough to be a readable row and an aria-label.
