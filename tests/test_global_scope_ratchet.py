@@ -136,7 +136,8 @@ TOP_LEVEL_LETS_CAP = 699
 #: note-templates.js wrapped whole (L-world-class-921). Measured 6,002.
 #: Eight exports only an HTML comment named were dropped from four feet, and the tests re-pointed at the wrapped scripts (L-world-class-921). Measured 5,994.
 #: graph-canvas.js, lightbox-view.js, avatars.js and settings-controls.js carved into wrapped kits; menus.js, status-privacy.js, note-edit-panels.js and documents-prose.js wrapped whole; tour, meetings, bg-art and three board files carved; the navigation.js wrap undone, its indent put the boot scripts 144 gzip bytes over TOTAL_CAP; settings.js carved into four wrapped pieces (L-world-class-914). Measured 5,834.
-GLOBAL_NAMES_CAP = 5834
+#: w-graph5-1220: the merge of the graph layouts took it to 5,837 (`gcLayouts` set in three files); graph-matrix.js alone makes it now, and status-settings.js wrapped whole, two exports. Measured 5,828.
+GLOBAL_NAMES_CAP = 5828
 
 
 @functools.lru_cache(maxsize=None)

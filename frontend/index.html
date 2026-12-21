@@ -278,7 +278,7 @@
            Settings already went. The header keeps the three that act on the
            window itself: notifications, theme, Settings. -->
       <button id="theme-btn" data-shortcut="toggleTheme" class="ghost small icon-only" title="Toggle light/dark" aria-label="Toggle light or dark theme"><i class="ph ph-circle-half" aria-hidden="true"></i></button>
-      <!-- App-wide full screen (L-documents-319): the browser's, or the desktop window's. Shown once one of them can (`appFullscreenSync`, wiring.js); the editor's own button is `#doc-focus-fullscreen` and shares only the state. -->
+      <!-- App-wide full screen (L-documents-319): the browser's, or the desktop window's. Shown once one of them can (`appFsState.sync`, app-fullscreen.js); the editor's own button is `#doc-focus-fullscreen` and shares only the state. -->
       <button id="fullscreen-btn" class="ghost small icon-only hidden" type="button" title="Full screen (F11)" aria-label="Full screen" aria-pressed="false"><i class="ph ph-arrows-out" aria-hidden="true"></i></button>
       <button id="settings-btn" data-shortcut="settings" class="ghost small icon-only" title="Settings" aria-label="Settings"><i class="ph ph-gear" aria-hidden="true"></i></button>
       </span>
@@ -3736,7 +3736,7 @@ Link to another note with [[its first few words]]."></textarea>
         arrow on it (Undo puts it back).
         Arrows walk the days, Page Up and Page Down the months, T is today,
         Enter or Space opens the day (from a Day view, in the feed). Your country's public holidays, read from your browser's region, are named in each day's head and listed above the agenda. Double-click a day or an hour,
-        or press Add or N, to add a reminder or an event there (an event is a meeting note, with a reminder at its start).
+        or press Add or N, to add a reminder or an event there (an event is a reminder with an end, a place and people).
   </p>
   <p>Kinds chooses which kinds of thing the journal shows. Options sets the bucket size, the bands and how far back to show.</p>
 </div>
@@ -4057,23 +4057,22 @@ Link to another note with [[its first few words]]."></textarea>
  scrolled inside the panel). The Options sections carry their own
  '?' for the rest. -->
           <p class="muted">
-            <strong>Drag a note to move it.</strong> Double-click to pin it in
-            place, and again to let it go.
+            <strong>Drag a note to move it.</strong> Double-click to pin it; again
+            to let it go.
           </p>
           <ul class="muted">
-            <li><strong>Hover a note</strong> to see its dates, links and tags
+            <li><strong>Hover a note</strong> for its dates, links and tags
               (move onto the card to use it); click it to edit.</li>
             <li><strong>Hold Alt and drop one note onto another</strong> to link them.
               Double-click empty space to add a note; Private seals it.</li>
             <li><strong>Select several</strong>: Shift-click, or Shift-drag a box (on touch, hold, then drag).</li>
             <li><strong>Trace</strong> shows how any two notes connect.</li>
             <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
-            <li>Solid lines are links you made, dashed trains of thought, dotted similar notes.</li>
-            <li>A bigger dot has more links. Click a legend colour to hide it.</li>
-            <li>Layouts other than Organic stay still; the ? by Options, Layout says what each shows.</li>
+            <li>Solid lines are your links, dashed trains of thought, dotted similar notes.</li>
+            <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it.</li>
+            <li>Layouts other than Organic stay still; Layout's ? says what each is.</li>
             <li>In Treemap and Tessellation a category's name bar selects its notes (double-click zooms, right-click for more; C steps).</li>
-            <li>To draw a map yourself, use <strong>mind map</strong>
-              in the toolbar.</li>
+            <li>Draw your own with <strong>mind map</strong> in the toolbar.</li>
           </ul>
         </div>
         <!-- The display options, on the dock-menu recipe (INBOX 41: "the
@@ -4147,6 +4146,13 @@ Link to another note with [[its first few words]]."></textarea>
                 <option value="map">Map of meaning</option>
                 <option value="treemap">Treemap</option>
                 <option value="tessellation">Tessellation</option>
+                <option value="matrix">Matrix</option>
+                <option value="timeline">Timeline</option>
+                <!-- L-graph-1510: Subway is clear at 40 notes and crowded at 500, so it sits under More until
+ it reads well at that size (decision on the LEDGER row). -->
+                <optgroup label="More">
+                  <option value="subway">Subway</option>
+                </optgroup>
               </select>
             </div>
             <div class="help-body hidden" id="graph-layout-help" role="dialog"
@@ -4154,6 +4160,9 @@ Link to another note with [[its first few words]]."></textarea>
               <p>Map of meaning: the closer two notes sit, the more alike they are in meaning, and a name over a group says what its notes share. Faint lines join each note to its nearest by meaning.</p>
               <p>With no search model installed it places notes by the words they share instead; Settings, Search and index installs one for the real map.</p>
               <p>Treemap sizes categories by their links; Tessellation makes each note a cell, named when the name fits.</p>
+              <p>Matrix lists the notes down and across by category, a filled square where two are linked; past 300 notes it groups by category.</p>
+              <p>Timeline puts the notes left to right by when they were made, with links as arcs above.</p>
+              <p>Subway draws each category as a coloured line, each note a station, links at straight or 45 degree angles around the stations and names. It is under More: clear on a small notebook, crowded past a few hundred notes.</p>
             </div>
             <!-- Q31: the Tessellation view's two looks; shown under that layout only
  (`setGraphPhysicsEnabled`). -->

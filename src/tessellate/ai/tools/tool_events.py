@@ -7,17 +7,15 @@ already have happened (logging a call you had), and is then stored done.
 
 from __future__ import annotations
 
-import json
-
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import reminder_detail
 from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.ai.tools.reminder_rules import held_reminder
 from tessellate.core import deps
 from tessellate.core.database import Reminder
 from tessellate.entry import manager
-from tessellate.ai import reminder_detail
 
 _NAMES = {"type": "array", "items": {"type": "string"}}
 
@@ -54,11 +52,10 @@ def _add_event(session: Session, args: dict) -> dict:
     held = held_reminder(session, text, start)
     if held:
         return held
-    place = str(args.get("location") or args.get("place") or "").strip()[:200]
-    people = reminder_detail.as_list(args.get("people"))
+    detail = reminder_detail.stored({"location": args.get("location") or args.get("place"), "people": args.get("people") if isinstance(args.get("people"), list) else None})
     over = (end or start).replace(tzinfo=None) < now.replace(tzinfo=None)
     event = Reminder(
-        text=text[:500], due_at=start, end_at=end, kind="event", location=place, people=json.dumps(people), done=over,
+        text=text[:500], due_at=start, end_at=end, kind="event", done=over, **detail,
     )
     session.add(event)
     session.flush()
@@ -66,7 +63,7 @@ def _add_event(session: Session, args: dict) -> dict:
     session.commit()
     return {
         "id": event.id, "text": text, "start": start.isoformat(), "end": end.isoformat() if end else None,
-        "location": place or None, "people": people,
+        "location": event.location or None, "people": reminder_detail.people_out(event.people),
         "label": f"📅 Added an event for {start.strftime('%a %d %b %Y %H:%M')}",
     }
 
@@ -77,11 +74,13 @@ def _list_events(session: Session, args: dict) -> dict:
     filters = [Reminder.kind == "event"]
     if not args.get("include_past"):
         filters.append(Reminder.done.is_(False))
-    person = str(args.get("person") or "").strip()
+    rows = session.scalars(select(Reminder).where(*filters).order_by(Reminder.due_at, Reminder.id)).all()
+    #: People are a JSON list (sealed in a private space), so the name is matched on the read value, not in SQL.
+    person = str(args.get("person") or "").strip().casefold()
     if person:
-        filters.append(func.lower(Reminder.people).contains(json.dumps(person.lower())[1:-1]))
-    total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
-    rows = session.scalars(select(Reminder).where(*filters).order_by(Reminder.due_at, Reminder.id).limit(limit).offset(offset)).all()
+        rows = [r for r in rows if any(person in name.casefold() for name in reminder_detail.people_out(r.people))]
+    total = len(rows)
+    rows = rows[offset:offset + limit]
     events = [
         {"id": r.id, "text": r.text, "start": r.due_at.isoformat(), "end": r.end_at.isoformat() if r.end_at else None,
          "location": r.location or None, "people": reminder_detail.people_out(r.people)}
