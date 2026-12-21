@@ -174,7 +174,8 @@ def block_end(text: str) -> int:
 _PATHLIKE = lazy_compile(r"\\|[A-Za-z]:|\*|\w_\w|[A-Za-z]\.[A-Za-z]|/[^/\s]*/|\w/[^/\s]*\.\w")
 _SPAN = lazy_compile(r"`([^`\n]*)`")
 #: A bare path outside a span ("C:\Users\me", "src/app/main.py"): stricter, since a bare "e.g." or "github.com" is a word.
-_TOKEN = lazy_compile(r"\S*\\\S*|\S+/\S+/\S+")
+#: Anchored at a token start: unanchored, a long run with no spaces (base64) was quadratic (deep audit N-1).
+_TOKEN = lazy_compile(r"(?<!\S)(?:[^\s\\]*\\\S*|[^\s/]+/[^\s/]+/\S+)")
 
 
 def prose(text: str) -> str:
