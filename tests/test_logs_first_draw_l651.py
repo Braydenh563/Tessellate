@@ -26,3 +26,13 @@ def test_the_response_callback_marks_the_next_draw_as_the_opening():
     opening = LOG[LOG.index("async function renderLogs"):]
     opening = opening[: opening.index("startLogStream();")]
     assert opening.index("logOpening = true;") < opening.index("renderActiveLogView();")
+
+
+def test_a_live_record_appends_to_the_drawn_rows_instead_of_rebuilding_them():
+    # L-general-1626: replaceChildren relaid every row per record; at 4x with 200 rows the draw
+    # went from a 71 ms median to 8 ms (scratchpad sweep logappend, 30 appends).
+    draw = LOG[LOG.index("function renderLogList"):LOG.index("function widenLogList")]
+    assert draw.index("appendLogRows(") < draw.index("list.replaceChildren()")
+    fast = LOG[LOG.index("function appendLogRows"):LOG.index("function renderLogList")]
+    assert "cur[i] !== nodes[i - dropped]" in fast and "cur[i].remove()" in fast
+    assert "replaceWith(earlierLogRow(" in fast
