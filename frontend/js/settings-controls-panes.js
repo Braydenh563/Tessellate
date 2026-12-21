@@ -104,18 +104,57 @@
   //: `data-target`. A press opens the section's fold and goes to it (the pane is
   //: one scroll, so nothing is hidden and Find, "On this page" and Expand all
   //: still reach everything); a fold opened by anything else marks its tab.
+  //: **The row names every group, in the group's own words** (L-general-569, the owner, 2026-12-16: the quick nav
+  //: "dont always match or cover all the titles"). The markup keeps its glyph and target for up to eight groups;
+  //: this sets each tab's word to its group's heading, adds a tab for a group the markup left out (Your data has
+  //: 13, Account 11) and puts the row in the page's order. The row scrolls sideways (settings-controls-lazy.css).
+  function syncPaneTabs(box, nav) {
+    const wordOf = (head) => {
+      const copy = head.cloneNode(true);
+      copy.querySelectorAll(".ph, .pop-count, .fold-help-wrap, button").forEach((node) => node.remove());
+      return copy.textContent.replace(/\s+/g, " ").trim();
+    };
+    const made = new Map([...nav.querySelectorAll("button[data-target]")].map((tab) => [box.querySelector(tab.dataset.target), tab]));
+    const ordered = [];
+    let count = 0;
+    //: A group is `.settings-group` (the Help pane's topics are folds of their own inside one group, and stay out).
+    for (const fold of box.querySelectorAll("details.settings-group.settings-fold")) {
+      const head = fold.parentElement.closest("details") ? null : fold.querySelector(":scope > summary");
+      const word = head && wordOf(head);
+      if (!word) continue;
+      let tab = made.get(fold);
+      if (!tab) {
+        fold.id ||= `${box.id}-fold-${++count}`;
+        tab = document.createElement("button");
+        tab.type = "button";
+        tab.dataset.target = `#${fold.id}`;
+        const glyph = document.createElement("i");
+        glyph.className = `ph ${head.querySelector("i.ph")?.className.match(/\bph-(?!lead)[a-z0-9-]+/)?.[0] || "ph-caret-right"} pop-tab-glyph ph-lead`;
+        glyph.setAttribute("aria-hidden", "true");
+        tab.append(glyph);
+      }
+      const label = [...tab.childNodes].reverse().find((node) => node.nodeType === 3);
+      if (label) label.textContent = word;
+      else tab.append(word);
+      tab.title = word;
+      ordered.push(tab);
+    }
+    nav.append(...ordered);
+  }
+
   function ensurePaneTabs(box) {
     const nav = box?.querySelector(":scope > .pane-tabs");
     if (!nav || nav.dataset.wired) return;
     nav.dataset.wired = "1";
     ensureModule("popupAnatomy");
+    syncPaneTabs(box, nav);
     const tabs = [...nav.querySelectorAll("button[data-target]")];
     const aim = (tab) => box.querySelector(tab.dataset.target);
     const mark = (on) => tabs.forEach((tab) => {
       tab.classList.toggle("active", tab === on);
       tab.setAttribute("aria-current", String(tab === on));
     });
-    for (const tab of tabs) {
+    const wire = (tab) => {
       //: A phone shows the glyph alone (01-forms-settings.css), so the word is the hover and long-press name too.
       tab.title ||= tab.textContent.trim();
       tab.addEventListener("click", () => {
@@ -126,7 +165,8 @@
         el.scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
         if (tab.dataset.focus) $(tab.dataset.focus)?.focus({ preventScroll: true });
       });
-    }
+    };
+    tabs.forEach(wire);
     box.addEventListener("toggle", (event) => {
       const hit = tabs.find((tab) => aim(tab) === event.target);
       if (hit && event.target.open) mark(hit);
@@ -159,6 +199,18 @@
     for (const tab of tabs) observeSize(aim(tab), stick);
     //: **No read here** (L-general-1108: the first measure and write in the Settings press laid the opening pane out, 71ms of
     //: forced style at 4x): `observeSize` reports a box it is newly given on the next frame's resize phase, before paint.
+    //: A group a script mounts after the row was wired (Account's Windows Hello) says so, and gets its tab.
+    box.addEventListener("groupsadded", () => {
+      const known = new Set(tabs);
+      syncPaneTabs(box, nav);
+      for (const tab of nav.querySelectorAll("button[data-target]")) {
+        if (known.has(tab)) continue;
+        tabs.push(tab);
+        wire(tab);
+        observeSize(aim(tab), stick);
+      }
+      stick.write(stick.read());
+    });
   }
 
   //: The Pop out button at the top of Settings, Appearance: the same controls in

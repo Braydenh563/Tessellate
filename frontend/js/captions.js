@@ -217,8 +217,8 @@
         return false;
       }
     }
-    //: The installed helper starts on this first use and the start answers when
-    //: it does (a second or two; up to 15 s on a slow disk), so say so.
+    //: The installed helper starts on this first use, in the background: the start
+    //: answers at once and the audio replies say `starting` until it is up (L-general-579).
     if (info.starts_on_first_use && !opts.quiet) toast("Starting captions…", "info");
     let started;
     try {

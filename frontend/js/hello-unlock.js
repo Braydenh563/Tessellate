@@ -202,6 +202,7 @@
     initHelpToggles(wrap);
     window.settingsFolds?.restore();
     window.settingsFolds?.place();
+    $("settings-account")?.dispatchEvent(new Event("groupsadded"));
     input.addEventListener("change", () => (input.checked ? enrol(input) : forget(input)));
   }
 
