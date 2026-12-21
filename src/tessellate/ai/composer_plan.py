@@ -521,6 +521,16 @@ def _habit_events(ctx: Ctx, day: date) -> list[Event]:
     return out
 
 
+def usually_on(ctx: Ctx, day: date, found: list[Event]) -> list[Event]:
+    """The routines of the notes that fall on `day` and are not already one of its dated items."""
+    return [h for h in _habit_events(ctx, day) if h.text not in {e.text for e in found}]
+
+
+def _usually_lines(habits: list[Event]) -> list[str]:
+    """A day's routines under their own heading: a habit is what usually happens, never that date's item (L-chat-942)."""
+    return ["", "Usually:", *(h.line() for h in habits)] if habits else []
+
+
 def _ahead(said: str) -> bool:
     """Whether the window is one the reminders path says: a weekend "this week" is said as the next seven days
     (L-chat-484) and is still that path's window (tests/test_due_in_ask_1018.py)."""
@@ -531,9 +541,11 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply |
     start, end, said = win
     today = ctx.now.date()
     found, overdue, late = _events_now(ctx, start, end)
-    if start == end:
-        found = [*found, *(h for h in _habit_events(ctx, start) if h.text not in {e.text for e in found})]
+    usually = usually_on(ctx, start, found) if start == end else []
     span = _range_words(start, end, said, today)
+    if usually and not found and not overdue:
+        #: Only routines fall on the day: nothing is dated, and the routine is said as what usually happens (L-chat-942).
+        return Reply("\n".join([f"Nothing is dated {span}.", *_usually_lines(usually)]), asks=[])
     if not found and not overdue:
         # The reminders path answers an empty window: it names a waiting
         # reminder outside it, or the next day the notes give
@@ -549,6 +561,7 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply |
     lines = [head, *_grouped(found, today, headed=start != end)]
     if overdue:
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
+    lines += _usually_lines(usually)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
     return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])])
