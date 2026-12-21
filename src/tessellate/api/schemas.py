@@ -193,7 +193,13 @@ class EntryCreate(BaseModel):
 
 
 class EntryUpdate(BaseModel):
-    """Manual override: only provided fields change."""
+    """Manual override: only provided fields change.
+
+    A field the note cannot take is refused (422), not dropped: `{"properties": ...}` answered 200 and wrote nothing
+    (L-general-2069, audit N-16). Properties are written at `PUT /entries/{id}/properties`.
+    """
+
+    model_config = ConfigDict(extra="forbid")
 
     #: The same two limits `EntryCreate` carries, for the same reason. A cap
     #: that only guards the create path is not a cap: every note in the

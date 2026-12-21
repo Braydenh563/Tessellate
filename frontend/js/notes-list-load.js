@@ -701,9 +701,8 @@ function scheduleNotesRail(browse) {
 function notesRailWanted() {
   if (!notesRailWide.matches || notesRailHiddenByChoice()) return null;
   if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return null;
-  if ($("browse")?.classList.contains("hidden")) return null;
-  if (notesRailId == null) return null;
-  return allEntries.find((entry) => entry.id === notesRailId && !entry.is_draft) || null;
+  if ($("browse")?.classList.contains("hidden") || notesRailId == null) return null;
+  return noteEngine.shown?.find((entry) => entry.id === notesRailId && !entry.is_draft);
 }
 
 function syncNotesRailToggle() {

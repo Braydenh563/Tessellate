@@ -61,7 +61,7 @@ from tessellate.core.database import LIKE_ESCAPE, Attachment, EmbeddingRecord, E
 from tessellate.entry.highlights import has_highlight
 from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
-from tessellate.search import chunks as search_chunks
+from tessellate.search import chunks as search_chunks, derived_is
 from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
@@ -944,7 +944,7 @@ def _keyword_pass(
     phrases = [phrase for phrase in asked.phrases if not cjk.has(phrase)]
     substrings = [term for term in terms if cjk.has(term)] + [p.strip() for p in asked.phrases if cjk.has(p)]
     wanted_is, _has = _flag_filters(asked)
-    for mode in modes:
+    for mode in (("any",) if getattr(asked, "any_word", False) else modes):  # `a OR b` is any word, not a fallback
         expression = _match_expression(plain, phrases, asked.excluded, mode, _title_terms(asked))
         if not expression:
             return _substring_rows(session, asked, substrings, kinds, space, depth, wanted_is) if substrings else []
@@ -1072,7 +1072,7 @@ def _snippet(body: str, terms: list[str], width: int = 160) -> str:
 
 def _flag_filters(asked) -> tuple[list[str], list[str]]:
     """`is:` and `has:` as the flag words the index row carries."""
-    wanted_is = [value.lower() for value in asked.filters.get("is", [])]
+    wanted_is = [value.lower() for value in asked.filters.get("is", []) if value.lower() not in query_understanding.IS_DERIVED]
     wanted_has = [value.lower() for value in asked.filters.get("has", [])]
     return wanted_is, wanted_has
 
@@ -1323,7 +1323,7 @@ def _filter_rows(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     """The rows that also carry the `is:`, `has:` and `tag:` the query named,
     less those carrying a `-tag:`, `-kind:`, `-is:` or `-title:` it ruled out."""
     wanted_is, wanted_has = _flag_filters(asked)
-    rows = _by_flags_and_title(rows, asked, wanted_is)
+    rows = derived_is.apply(session, _by_flags_and_title(rows, asked, wanted_is), asked, _has_ids)
     if wanted_has:
         rows = _having(session, rows, wanted_has)
     rows = _without_categories(session, _by_tag_count(_by_group(session, _by_category(session, rows, asked), asked), asked), asked)

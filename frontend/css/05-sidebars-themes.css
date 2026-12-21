@@ -1713,7 +1713,9 @@ math .math-xcancel {
 
 .notes-tidy > .tab-badge {
   position: absolute;
-  top: calc(-1 * var(--space-1));
+  /* Above the glyph, not on it: at -space-1 the 12px badge reached 3px into the broom's 15.6px box
+     (45 of 293 px2 at 1440, audit H-2); lifted so its bottom edge is at or above the glyph's top. */
+  top: calc(-1 * var(--space-3));
   right: calc(-1 * var(--space-1));
   margin-left: 0;
   background: var(--accent);
@@ -2020,6 +2022,36 @@ math .math-xcancel {
   opacity: 0.5;
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+/* **The four sidebars' and the Web panel's handle is itself the 24px target** (L-general-2071): the 11.2px box with a
+   24px ::after was read as 11.2x801 by pointer-target audits. Its 2px line is a gradient, from the edge touching the
+   content it resizes (right for the three left sidebars, left for Skills and the Web panel); hover widens the line,
+   not the 24px box. Other `.sidebar-resize` users (diagram, code and prose splits) size themselves. */
+:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize,
+.web-panel-resize {
+  width: 1.5rem;
+  background: linear-gradient(to left, transparent 0.28rem, var(--border) 0.28rem, var(--border) 0.42rem, transparent 0.42rem);
+}
+:is(#skills-sidebar) > .sidebar-resize,
+.web-panel-resize {
+  background: linear-gradient(to right, transparent 0.28rem, var(--border) 0.28rem, var(--border) 0.42rem, transparent 0.42rem);
+}
+:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize:is(:hover, :focus-visible) {
+  background: linear-gradient(to left, transparent 0.28rem, var(--accent) 0.28rem, var(--accent) 0.58rem, transparent 0.58rem);
+  outline: none;
+}
+:is(#skills-sidebar) > .sidebar-resize:is(:hover, :focus-visible),
+.web-panel-resize:is(:hover, :focus-visible) {
+  background: linear-gradient(to right, transparent 0.28rem, var(--accent) 0.28rem, var(--accent) 0.58rem, transparent 0.58rem);
+  outline: none;
+}
+:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize:focus-visible,
+.web-panel-resize:focus-visible {
+  outline: 2px solid var(--accent);
+}
+:is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize::after,
+.web-panel-resize::after {
+  content: none;
 }
 /* While dragging, stop the pointer selecting text across the whole page. */
 body.resizing-sidebar {

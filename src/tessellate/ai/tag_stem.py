@@ -3,6 +3,8 @@ category names without importing `tagging` (which imports it: test_no_import_cyc
 
 from __future__ import annotations
 
+import functools
+
 #: The abbreviations a student's notes use for a subject, folded as `tokens`
 #: folds them ("stats" is "stat"). A spelling map, not a classifier: it only
 #: lets a tag the person already uses be found under its short name.
@@ -18,6 +20,7 @@ ABBREVIATIONS = {
 }
 
 
+@functools.lru_cache(maxsize=65536)  # pure, and a long note repeats its words (L-general-2066)
 def stem(word: str) -> str:
     """A word's matching key: `tokens`' plural fold, then a light ending fold
     ("running" and "run", "gaming" and "game"), then the abbreviations."""
