@@ -75,7 +75,7 @@ def test_the_switch_defaults_on_and_turns_off(app_state):
     assert adapt.on() is False and adapt.ignoring() is True
 
 
-def test_off_stops_learning_and_ignores_what_was_learned(session):
+def test_off_stops_learning_and_ignores_what_was_learned(session, fresh_registry):
     learning.record(session, kind="refile", subject={"entry_id": None}, from_value="a", to_value="b")
     session.commit()
     assert learning.corrections(session)
@@ -88,7 +88,7 @@ def test_off_stops_learning_and_ignores_what_was_learned(session):
     assert [c.from_value for c in learning.corrections(session)] == ["a"]
 
 
-def test_off_ignores_the_memory_stream(session):
+def test_off_ignores_the_memory_stream(session, fresh_registry):
     session.add(UserPreference(content="Always answer in British English", active=True, proposed=False, tier="core"))
     session.commit()
     assert "British" in memory.persona_with_memory(session, "P.")
@@ -96,7 +96,7 @@ def test_off_ignores_the_memory_stream(session):
     assert "British" not in memory.persona_with_memory(session, "P.")
 
 
-def test_filing_items_say_why_and_edit_changes_the_destination(session):
+def test_filing_items_say_why_and_edit_changes_the_destination(session, fresh_registry):
     learning.record(session, kind="refile", subject={"entry_id": None}, from_value="Ideas", to_value="Projects")
     session.commit()
     items = next(s for s in adapt.overview(session)["sources"] if s["id"] == "filing")["items"]
@@ -106,7 +106,7 @@ def test_filing_items_say_why_and_edit_changes_the_destination(session):
     assert next(s for s in adapt.overview(session)["sources"] if s["id"] == "filing")["items"] == []
 
 
-def test_dismissals_remove_puts_the_suggestion_back(session):
+def test_dismissals_remove_puts_the_suggestion_back(session, fresh_registry):
     learning.record(session, kind="dismiss_link", subject={"a": 1, "b": 2})
     session.commit()
     items = next(s for s in adapt.overview(session)["sources"] if s["id"] == "dismissals")["items"]
@@ -115,7 +115,7 @@ def test_dismissals_remove_puts_the_suggestion_back(session):
     assert learning.live_dismissals(session) == []
 
 
-def test_memory_edit_and_remove_and_style_split(session):
+def test_memory_edit_and_remove_and_style_split(session, fresh_registry):
     session.add_all([
         UserPreference(content="My dentist is Dr Lee", active=True, proposed=False, tier="recall"),
         UserPreference(content="Give detailed answers.", active=True, proposed=False, tier="core"),
@@ -157,7 +157,7 @@ def test_the_route_lists_edits_removes_resets_and_switches(client):
     assert overview.json()["on"] is False
 
 
-def test_remove_and_reset_can_be_undone(session):
+def test_remove_and_reset_can_be_undone(session, fresh_registry):
     session.add(UserPreference(content="My dentist is Dr Lee", active=True, proposed=False, tier="recall"))
     session.commit()
     pid = str(session.query(UserPreference).one().id)
@@ -177,7 +177,7 @@ def test_remove_and_reset_can_be_undone(session):
         adapt.undo(session, token)
 
 
-def test_an_edit_can_be_undone(session):
+def test_an_edit_can_be_undone(session, fresh_registry):
     session.add(UserPreference(content="old words", active=True, proposed=False, tier="recall"))
     session.commit()
     pid = str(session.query(UserPreference).one().id)
