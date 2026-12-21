@@ -35,3 +35,9 @@ def test_the_edit_read_segment_takes_presses_out_to_the_28px_dock() -> None:
     """L-documents-1547: the buttons are 24 tall inside the 28px well; a transparent overlay is the rest of the hit area."""
     forms = Path("frontend/css/01-forms-settings.css").read_text()
     assert "#doc-view-seg > button,\n" in forms and "#doc-view-seg > button::after," in forms
+
+
+def test_help_names_f1_as_the_command_list_with_keys() -> None:
+    """L-documents-1553: F1 already opens the editor's command list (documents-ide.js); the code help line now says so."""
+    assert "F1 opens the command list, each with its key." in _popover()
+    assert 'keys: "F1", run: () => docIdeOpenPalette()' in Path("frontend/js/documents-ide.js").read_text()
