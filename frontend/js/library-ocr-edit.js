@@ -314,7 +314,7 @@ onSurface("ocr", () => {
   $("ocr-regions")?.addEventListener("click", (event) => {
     const button = event.currentTarget;
     if (button.getAttribute("aria-disabled") === "true") {
-      return toast(button.title, "info");
+      return toast(button.dataset.why || button.title, "info");
     }
     const on = button.getAttribute("aria-pressed") !== "true";
     button.setAttribute("aria-pressed", String(on));

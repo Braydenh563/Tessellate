@@ -5,6 +5,11 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Capture hotkey: the X11 grab raised a TypeError restoring Xlib's error handler on the real libX11 (the fake hid it); it is typed as a pointer now, and a test runs the real grab, key press, clash and release against Xvfb (L-general-1100).
+- Titles: the OCR box toggle, Describe button and the filing menu's keep row are names now; the toggle's reason is shown on a press, the category sits in the row's description (L-ui-modernisation-2028).
+- Notes list and phone bar touch targets re-measured at 390 touch: chips and card kebab draw 24 and 32px but hit 44px (elementFromPoint, the FE-14 overhang), phone-more 78x56, chat tab bottom 844 of 844; no change needed, guarded by tests/test_chip_target.py and test_entry_menu_target_phone.py (L-ui-modernisation-1893).
+- Money change: a single figure whose month is still to come reads "due in January", not "stayed at £45 since January 2027" (L-chat-1901).
+- Ask: "is X due by <date>" is judged as a deadline claim (Yes or No lead; "due" is no longer a stem the note must hold) (L-chat-1900).
+- Chat phone strip: the attach buttons take the mode group's order, so they draw after it as they are tabbed (they were drawn first and tabbed last; mode and attach order 2 and 2, was 2 and -1) (L-chat-1897).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
 - Graph: `gcDrawComposed` splits its two frame checks into `gcShownAsIs` and `gcWarmLeftToBands` (complexity 84 to 78); the October UX audit notes (scratchpad/audit1005/ux.md, unreferenced, its findings in the plans) retire for the scratchpad cap.

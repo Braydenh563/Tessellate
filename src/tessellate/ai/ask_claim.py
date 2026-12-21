@@ -33,9 +33,11 @@ _ASKS = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<aux>is|are|w
 _OTHERS = re.compile(
     r"\b(?:it|that|this|they|them|those|these|he|she|there|you|your|than|before|after|or|free|busy|any|anything|anyone|something|"
     r"today|tomorrow|tonight|yesterday|soon|still|yet|already|now|next|last|this week|notes?|many|much|enough|left|due|overdue)\b", re.I)
+#: "is the Q4 report due by 20 November" claims a deadline (a date is asked), unlike "is it due", the due reader's.
+_DUE_ON = re.compile(r"\bdue(?=\s+(?:by|on)\b)", re.I)
 _SPLIT = re.compile(r"\s+(?P<mark>in|on|at|with|for|from|by|to|a|an)\s+(?=\S)", re.I)
 #: Words a yes or no question carries that the note need not: "do I need a calculator" meets "Bring a calculator".
-_WEAK = frozenset({"need", "have", "got", "get", "go", "going", "money", "really", "actually", "supposed", "meant", "bring", "take", "happen", "happening"})
+_WEAK = frozenset({"need", "have", "got", "get", "go", "going", "money", "really", "actually", "supposed", "meant", "bring", "take", "happen", "happening", "due"})
 _NOT = re.compile(r"\b(?:not|never|no longer|isn't|aren't|wasn't|don't|doesn't|won't|cancelled|canceled)\b|n't\b", re.I)
 #: The composer's stems of a text, handed in by the chat route: this module stays outside the composer's
 #: boundary (`tests/test_composer_boundary.py`), so it never imports it.
@@ -104,10 +106,12 @@ def _doer(aux: str, rest: str, words: Words) -> tuple[str, str]:
 def read(question: str, now: datetime, words: Words) -> Claim | None:
     """The claim a yes or no question makes; None for any other sentence, and for the ones other readers own."""
     found = _ASKS.match(" ".join((question or "").split()))
-    if not found or _OTHERS.search(found["rest"]):
+    if not found:
         return None
     aux, rest = found["aux"].lower(), found["rest"]
     days = _days(rest, now)
+    if _OTHERS.search(_DUE_ON.sub("", rest) if days else rest):
+        return None
     head, mark, tail = _parts(aux, rest)
     about, slot = _stems(words, head, bool(days)), _stems(words, tail, bool(days))
     if not about and not slot:
