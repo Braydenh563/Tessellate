@@ -143,11 +143,16 @@ def test_the_route_lists_edits_removes_resets_and_switches(client):
     assert body["on"] is True and {s["id"] for s in body["sources"]} >= {"memory", "filing"}
     r = client.post("/memory", json={"content": "I like tea"})
     pid = r.json()["id"]
-    assert client.patch(f"/adapt/memory/{pid}", json={"text": "I like coffee"}).status_code == 200
-    assert client.post("/adapt/memory/reset").json()["changed"] >= 1
-    assert client.delete("/adapt/nope/1").status_code == 404
-    assert client.put("/adapt/switch", json={"on": False}).json()["on"] is False
-    assert client.get("/adapt").json()["on"] is False
+    edited = client.patch(f"/adapt/memory/{pid}", json={"text": "I like coffee"})
+    assert edited.status_code == 200
+    reset = client.post("/adapt/memory/reset")
+    assert reset.json()["changed"] >= 1
+    missing = client.delete("/adapt/nope/1")
+    assert missing.status_code == 404
+    switched = client.put("/adapt/switch", json={"on": False})
+    assert switched.json()["on"] is False
+    overview = client.get("/adapt")
+    assert overview.json()["on"] is False
 
 
 def test_remove_and_reset_can_be_undone(session):
@@ -182,4 +187,5 @@ def test_an_edit_can_be_undone(session):
 
 
 def test_the_undo_route_refuses_an_unknown_token(client):
-    assert client.post("/adapt/undo/nothing").status_code == 404
+    gone = client.post("/adapt/undo/nothing")
+    assert gone.status_code == 404

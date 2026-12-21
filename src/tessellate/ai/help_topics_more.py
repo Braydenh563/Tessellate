@@ -1100,7 +1100,6 @@ TOPIC_META: dict[str, dict] = {
     "profile": {"title": "Your profile", "path": "Settings, Profile"},
     "tools-setting": {"title": "Tools it can use", "path": "Settings, Tools it can use"},
     "learned": {"title": "What it learned", "path": "Settings, What it learned"},
-    "adapt": {"title": "Adapt to me", "path": "Settings, Adapt to me"},
     "general-settings": {"title": "General settings", "path": "Settings, General"},
     "briefing": {"title": "Scheduled briefing", "path": "Settings, General, Briefing"},
     "currency-rates": {"title": "Currency rates", "path": "Settings, Search and index, Currency rates"},

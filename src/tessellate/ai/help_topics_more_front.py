@@ -406,22 +406,6 @@ FRONT_TOPICS: list[dict] = [
         "badge": {"label": "What it learned", "section": "learned"},
     },
     {
-        "id": "adapt",
-        "keywords": (
-            "adapt to me", "adapting to me", "adapts to you", "learned about me", "what it learned about me",
-            "stop learning", "ignore what it learned", "forget what it learned", "reset what it learned",
-        ),
-        "body": (
-            "Settings, Adapt to me lists everything the notebook learned from you, one group each: Filing corrections "
-            "(notes you moved), Dismissed suggestions, Search lessons (notes you opened after a question), What it "
-            "remembers and Answer style (how you asked it to answer). Every row says why it is there. The menu on a row "
-            "edits it (where the group allows) or removes it; Reset on a group forgets the lot, and each change has an "
-            "Undo. The Adapt to me switch at the top stops all learning and makes the app ignore what it learned; it "
-            "keeps it, so switching on again brings it back. Private notes never feed any of it."
-        ),
-        "badge": {"label": "Adapt to me", "section": "adapt"},
-    },
-    {
         "id": "make-a-diagram",
         "keywords": (
             "make a diagram", "draw a diagram", "diagram of", "a diagram", "create a diagram",

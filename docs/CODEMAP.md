@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10277, frontend ids 3101, CSS sections 559, backend routes 873, backend modules 16063, test files 4925, tests 32446, plan headings 682, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10278, frontend ids 3101, CSS sections 559, backend routes 873, backend modules 16063, test files 4925, tests 32446, plan headings 682, app scripts 44, boot scripts 59, script files 665.
 
-## Frontend functions (10277)
+## Frontend functions (10278)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9993,19 +9993,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncUnpair` | frontend/js/settings-rows.js:635 |
 | `wireSettingsFile` | frontend/js/settings-rows.js:569 |
 
-### frontend/js/settings-sections.js (9)
+### frontend/js/settings-sections.js (10)
 
 | Name | File:line |
 |---|---|
 | `ensureSettingsPaneTitle` | frontend/js/settings-sections.js:6 |
-| `fillSettingsSection` | frontend/js/settings-sections.js:41 |
-| `onSettingsPanes` | frontend/js/settings-sections.js:383 |
-| `placeFoldHelp` | frontend/js/settings-sections.js:215 |
-| `renderJobOverview` | frontend/js/settings-sections.js:259 |
-| `restoreSettingsFolds` | frontend/js/settings-sections.js:160 |
-| `settingsFoldState` | frontend/js/settings-sections.js:151 |
-| `wireFoldHelps` | frontend/js/settings-sections.js:238 |
-| `wireSettingsFolds` | frontend/js/settings-sections.js:168 |
+| `fillAdaptPane` | frontend/js/settings-sections.js:42 |
+| `fillSettingsSection` | frontend/js/settings-sections.js:45 |
+| `onSettingsPanes` | frontend/js/settings-sections.js:387 |
+| `placeFoldHelp` | frontend/js/settings-sections.js:219 |
+| `renderJobOverview` | frontend/js/settings-sections.js:263 |
+| `restoreSettingsFolds` | frontend/js/settings-sections.js:164 |
+| `settingsFoldState` | frontend/js/settings-sections.js:155 |
+| `wireFoldHelps` | frontend/js/settings-sections.js:242 |
+| `wireSettingsFolds` | frontend/js/settings-sections.js:172 |
 
 ### frontend/js/settings-wiring-late.js (2)
 
@@ -24774,8 +24775,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1353 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1347 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1352 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1346 |
 
 ### src/tessellate/ai/help_words.py (6)
 
