@@ -788,7 +788,7 @@
         : win
           ? "No suggestions in view"
           : "No suggestions";
-    //: The words give way to a short form on a phone (`.doc-prose-short`), where the strip had 58 of the 89px the long one needs (L-documents-1344).
+    //: A phone shows the short form (L-documents-1344).
     const brief = docProse.hidden ? "Hidden" : found ? found.toLocaleString("en") : "None";
     count.replaceChildren(
       Object.assign(document.createElement("span"), { className: "doc-prose-long", textContent: full }),

@@ -15661,6 +15661,18 @@ sheet-host.doc-history-dialog {
   border-left: 1px solid var(--divider);
 }
 
+/* The grip is a flex item before the panel (as .doc-prose-resize is) and goes with it. */
+.doc-code-side-resize.sidebar-resize {
+  position: relative;
+  flex: 0 0 var(--space-3);
+  height: auto;
+  align-self: stretch;
+}
+.doc-code-side-resize:has(+ .doc-code-side.hidden),
+.doc-source-wrap:not(.has-code-side) > .doc-code-side-resize {
+  display: none;
+}
+
 .doc-code-side.hidden,
 .doc-code-side-section.hidden {
   display: none;
