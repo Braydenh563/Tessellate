@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Composer: "when does the trip start" reads the date, not a weekday habit; a note's bare amounts ("Paid electricity 84.20", a subscriptions list) count as money (L-chat-2228, L-chat-2229).
+- Composer: a compare of two prices says which is cheaper; a note with no title is named by its words; a bare command is quoted, not stranded; "Spanish" against "Spanish verbs" share their subject (L-chat-2230, L-chat-2231).
 - Screensaver: the companion's home gains a room, a window whose sky follows the hour, a rug and a lamp that lights at dusk and night, all on the page's tokens with no loop (L-documents-312, L-general-562).
 - Long-title ratchet now reads the whole expression a title is given (ternary branches, template literals, continued lines); 167 found, 5 shortened, 163 frozen in the baseline (L-ui-modernisation-2082, remainder L-ui-modernisation-2260).
 - Property tests for the graph collision force (nothing moves unless dots touch; radius-weighted momentum is conserved) and the search highlight (every character kept, only searched words marked) (L-general-2083).
