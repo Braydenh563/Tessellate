@@ -10,7 +10,8 @@ from tessellate.core.database import Entry, UserPreference
 
 @pytest.fixture()
 def fresh_registry():
-    adapt._load()
+    from tessellate.ai import adapt_sources  # noqa: F401, PLC0415  # registers the built-in sources
+
     saved = dict(adapt.SOURCES)
     yield
     adapt.SOURCES.clear()
@@ -63,7 +64,8 @@ def test_a_failing_source_does_not_hide_the_rest(session, fresh_registry):
 
 
 def test_built_in_sources_are_registered():
-    adapt._load()
+    from tessellate.ai import adapt_sources  # noqa: F401, PLC0415  # registers the built-in sources
+
     assert {"filing", "dismissals", "boosts", "memory", "style"} <= set(adapt.SOURCES)
 
 
