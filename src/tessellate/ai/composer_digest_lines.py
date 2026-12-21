@@ -32,6 +32,7 @@ from tessellate.ai.composer_digest_sentences import (
     _unlinked, _vary, _your_note,
 )
 from tessellate.ai.composer_digest_members import _subject
+from tessellate.ai.composer_digest_entries import _one_item
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,
@@ -70,9 +71,8 @@ _DID = lazy_compile(r"\b(lab|practical|session|workout|training|game|match|meeti
 _PLANNED = lazy_compile(r"\b(plan|routine|schedule|goals?|budget|timetable|system)\b", re.I)
 #: A note-to-self ("Read chapters 1 to 3 before next week"), said as the
 #: task the person set: what to do, and to what.
-_TASK = lazy_compile(r"^(read|watch|finish|review|revise|redo|practise|practice|learn|write|do|study|listen to)\s+(.+?)(\s+(?:before|by|until|for|on)\s+.+)?$", re.I)
-_PARTICLE_OBJ = lazy_compile(r"^(?:about|for|up|out|on|to|with|at|in|of|over|through|into|down|off|from)\b", re.I)
-_DOING = lazy_compile(r"^(?:ask|call|email|text|book|buy|order|check|remember to|pay|send|bring|look up|try|go|get|sort|plan|start)\b", re.I)
+_TASK = lazy_compile(r"^(read|watch|finish|review|revise|redo|practise|practice|learn|write|do|study|listen to)\s+(?!(?:about|for|up|out|on|to|with|at|in|of|over|through|into|down|off|from)\b)(.+?)(\s+(?:before|by|until|for|on)\s+.+)?$", re.I)
+_DOING = lazy_compile(r"^(?:write|study|learn|read|ask|call|email|text|book|buy|order|check|remember to|pay|send|bring|look up|try|go|get|sort|plan|start)\b", re.I)
 #: The note's own asides, dropped when its words are said back (the owner,
 #: 2026-10-11: "You just bought a new gaming mouse ... haha" is "you bought a
 #: gaming mouse"): laughter, emoji, and "just" or "literally" before a verb
@@ -336,30 +336,6 @@ def _subject_facts(members: list[composer.NoteView], names: set[str], subject: s
             held = said or held
         out += asked_part(_one_item(held, about, subject, kind), about, subject, asked)
     return out
-
-
-#: A list entry is a line of a few words, bulleted or not ("Netflix 12.99").
-_ENTRY_WORDS = 8
-
-
-def _one_item(held: list[Fact], about: set[str], subject: set[str], kind: str) -> list[Fact]:
-    """A list entry the question names ("how much is Netflix", "how much is the gym" over a bills list) is
-    answered by that entry, not by the list's first lines and "Also:" the rest (L-chat-2236). Only a fact asked
-    for, and only when the note is not itself about the subject: "what do I know about my bills" keeps its list."""
-    if kind == "overview" or not subject or any(composer._holds(st, about) for st in subject):
-        return held
-
-    def entry(f: Fact) -> bool:
-        return f.sentence.kind == "item" or len(f.sentence.words) <= _ENTRY_WORDS
-
-    def says(f: Fact) -> set[str]:
-        return set(f.sentence.words) | {composer._stem(w) for w in re.findall(r"[a-z0-9']+", (f.label or "").lower())}
-
-    named = [f for f in held if entry(f) and any(composer._holds(st, says(f)) for st in subject)]
-    entries = [f for f in held if entry(f)]
-    if not named or len(named) == len(entries):
-        return held
-    return [f for f in held if not entry(f) or f in named]
 
 
 #: How many lines the More fold holds past the short answer; the rest stay
@@ -801,10 +777,6 @@ def _clause(body: str, frame: str, i: int, first: bool) -> str:
         #: (audit 1029 C13): a need is a clause of its own, not an object.
         return f"you {body[0].lower() + body[1:]}"
     task = _TASK.match(body)
-    if task and _PARTICLE_OBJ.match(task.group(2)):
-        #: "Write about sourdough" is not a thing set ("you set yourself about
-        #: sourdough to write", L-chat-2237 C-01): the verb keeps its phrase.
-        return f"{_pick('meant', i)} {body[0].lower() + body[1:]}"
     if task:
         verb, obj, when = task.group(1).lower(), task.group(2), task.group(3) or ""
         return _pick("set_task", i).format(obj=obj, verb=verb) + when

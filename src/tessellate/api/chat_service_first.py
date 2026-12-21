@@ -20,7 +20,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_extra, chat_service_scope, chat_service_walk, study_sets
+from tessellate.api import chat_bare_language, chat_extra, chat_service_scope, chat_service_walk, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -450,9 +450,8 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
         return _link_events(req, link)
     #: "japanese note", "notes written in French" (INBOX 1490): notes found by
     #: their language, never a web search for the word.
-    if spoken := note_language.asked(question):
-        if (said := chat_extra.language_events(req.session, spoken, web_on=_web_pref_on(), bare=note_language.is_bare(question))) is not None:
-            return said
+    if (spoken := note_language.asked(question)) and not chat_bare_language.is_subject(req.session, question, spoken):
+        return chat_extra.language_events(req.session, spoken, web_on=_web_pref_on())
     if composer_suggest.open_ended(question):
         #: "do smth cool", "open a note": ask what was meant, with choices.
         return _suggest_events(composer_suggest.reply(req.question, _newest_titles(req.session), seed=_reply_seed(req)[1]))
