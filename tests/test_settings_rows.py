@@ -111,6 +111,7 @@ NO_ROW = {
     "writing_dictionary": "the dictionary editor (Documents)",
     "sensitive_filing": "a list of topic rules made from the sensitive hold, each with a button that stops it (L-general-599)",
     "link_offer_ignored": "the Ignore answer on a link offer, with its count and reset in Settings, Writing",
+    "word_tune": "the weights the word suggestions learn per user, with its reset in Settings, Writing",
     "model_context_windows": "one box per model in Models",
     "currency_rates": "the Currency rates editor in Search and index",
     "custom_templates": "the Templates pane's list",

@@ -397,6 +397,9 @@ class PreferencesBody(BaseModel):
     #: companion's remarks speak about the notes; off, they say a plain line.
     personal_wording: bool | None = None
     link_offer_ignored: list[Annotated[str, Field(max_length=200)]] | None = Field(default=None, max_length=500)
+    #: L-documents-314: the word-suggestion ranker's own weights (documents-complete.js), one small
+    #: number per lowercase word, learned on this device from suggestions taken, skipped and undone.
+    word_tune: dict[Annotated[str, Field(max_length=40)], Annotated[float, Field(ge=-4, le=4)]] | None = Field(default=None, max_length=300)
     #: Autocorrect in the note boxes, the chat and Ask composers and the
     #: titles (Brief 94, autocorrect.js). On by default, unlike the line above:
     #: it changes only strings that are not words, says so, and puts each back
@@ -858,6 +861,7 @@ def _prefs_notebook(config) -> dict:
         "personas_off": config.get_preference("personas_off", False),
         "personal_wording": config.get_preference("personal_wording", True),
         "link_offer_ignored": config.get_preference("link_offer_ignored", []),
+        "word_tune": config.get_preference("word_tune", {}),
         "autocorrect": config.get_preference("autocorrect", True),
         "display_name": config.get_preference("display_name", ""),
         #: Echoed so Settings can draw the boxes with what is in them rather

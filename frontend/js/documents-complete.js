@@ -144,16 +144,105 @@
     }
     return words.byPrefix;
   }
-  function docCompleteMatchWords(words, fragment, max) {
+  //: **Self-tuning (L-documents-314).** Each notebook learns its own writer, on the device: a small
+  //: weight per word, added to the word's log count when the rows are ranked. A suggestion taken
+  //: raises its word, one typed past (the top row, left behind) lowers it, one taken and put back
+  //: lowers it further. Every update decays all weights a little, drops the ones near zero, clamps
+  //: the rest and keeps at most TUNE_CAP, so the store stays small and old habits fade. Stored as
+  //: the `word_tune` preference (the data dir); Settings, Writing resets it. With no weights the
+  //: order is the vocabulary's own, as before.
+  const TUNE = { take: 0.8, skip: -0.3, undo: -1.2, decay: 0.985, max: 4, floor: 0.04, cap: 300 };
+  function docTuneUpdate(weights, kind, word) {
+    const out = {};
+    for (const [key, value] of Object.entries(weights || {})) {
+      const faded = value * TUNE.decay;
+      if (Math.abs(faded) >= TUNE.floor) out[key] = Math.round(faded * 1000) / 1000;
+    }
+    const key = String(word || "").toLowerCase();
+    if (key && TUNE[kind]) {
+      const next = Math.max(-TUNE.max, Math.min(TUNE.max, (out[key] || 0) + TUNE[kind]));
+      out[key] = Math.round(next * 1000) / 1000;
+    }
+    const keys = Object.keys(out);
+    if (keys.length > TUNE.cap) {
+      keys.sort((a, b) => Math.abs(out[b]) - Math.abs(out[a]));
+      for (const gone of keys.slice(TUNE.cap)) delete out[gone];
+    }
+    return out;
+  }
+  function docCompleteMatchWords(words, fragment, max, weights) {
     const needle = fragment.toLowerCase();
     const pool = needle.length >= DOC_COMPLETE_MIN ? docCompleteIndexOf(words).get(needle.slice(0, DOC_COMPLETE_MIN)) || [] : words;
+    const tuned = weights && Object.keys(weights).length ? weights : null;
     const out = [];
+    const seen = new Set();
+    //: Untuned: the first `max` in the vocabulary's order. Tuned: the first 40 in that order, plus any
+    //: word the writer has raised that fits, ranked by log count plus weight.
+    const room = tuned ? 40 : max;
     for (const entry of pool) {
       const low = entry[2] ?? (entry[2] = entry[0].toLowerCase());
       if (low === needle || !low.startsWith(needle)) continue;
-      if (out.push({ word: entry[0], typed: fragment.length }) >= max) break;
+      out.push(entry);
+      seen.add(low);
+      if (out.length >= room) break;
     }
-    return out;
+    if (!tuned) return out.map((entry) => ({ word: entry[0], typed: fragment.length }));
+    for (const entry of pool) {
+      if (seen.has(entry[2] ?? (entry[2] = entry[0].toLowerCase()))) continue;
+      const low = entry[2];
+      if ((tuned[low] || 0) > 0 && low !== needle && low.startsWith(needle)) out.push(entry);
+    }
+    const score = (entry) => Math.log(1 + entry[1]) + (tuned[entry[2]] || 0);
+    return out
+      .map((entry, index) => ({ entry, index, value: score(entry) }))
+      .sort((a, b) => b.value - a.value || a.index - b.index)
+      .slice(0, max)
+      .map(({ entry }) => ({ word: entry[0], typed: fragment.length }));
+  }
+  //: What the writer did with the rows, turned into weights. `pending` is the top row last shown for
+  //: the word being typed; the word ending without it being the word typed (or taken) is a skip. A
+  //: take is `settled` by its own input event, and the next change decides whether it was undone:
+  //: the word cut back to a prefix of itself (Backspace or Ctrl+Z).
+  const docTuneState = { pending: null, take: null, timer: null };
+  function docTuneLearn(kind, word) {
+    if (typeof prefsCache !== "object" || !prefsCache) return;
+    prefsCache.word_tune = docTuneUpdate(prefsCache.word_tune, kind, word);
+    clearTimeout(docTuneState.timer);
+    docTuneState.timer = setTimeout(docTuneSave, 4000);
+  }
+  function docTuneSave() {
+    if (typeof apiJson !== "function" || typeof prefsCache !== "object" || !prefsCache) return;
+    apiJson("/preferences", { method: "PUT", body: JSON.stringify({ word_tune: prefsCache.word_tune || {} }) }).catch(() => {});
+  }
+  function docTuneSeen(box, rows) {
+    const at = docCompleteEnabled() ? docWordFragment(box) : null;
+    const state = docTuneState;
+    if (state.take) {
+      const take = state.take;
+      if (!take.settled) take.settled = true;
+      else {
+        if (at && at.start === take.start && at.fragment.length < take.word.length && take.word.toLowerCase().startsWith(at.fragment.toLowerCase())) {
+          docTuneLearn("undo", take.word);
+        }
+        state.take = null;
+      }
+    }
+    if (state.pending && (!at || at.start !== state.pending.start)) {
+      if (state.pending.frag.toLowerCase() !== state.pending.top.toLowerCase()) docTuneLearn("skip", state.pending.top);
+      state.pending = null;
+    }
+    if (!at) return;
+    const top = rows.find((row) => !row.fill);
+    if (top) state.pending = { start: at.start, top: top.word, frag: at.fragment };
+    else if (state.pending) state.pending.frag = at.fragment;
+  }
+  //: A row chosen: its word is taken, and a lower row chosen over the top one skips the top.
+  function docTuneTaken(match, rows, start) {
+    const top = rows.find((row) => !row.fill);
+    if (top && top.word !== match.word) docTuneLearn("skip", top.word);
+    docTuneLearn("take", match.word);
+    docTuneState.pending = null;
+    docTuneState.take = { start, word: match.word, settled: false };
   }
   //: The rows for the caret. The expansions first, and whatever the word switch says: they answer
   //: a trigger the writer typed on purpose, where word suggestions are a guess. A row is
@@ -164,7 +253,7 @@
     let words = [];
     if (at) {
       if (!docCompleteWords) docBuildVocabulary();
-      words = docCompleteMatchWords(docCompleteWords, at.fragment, DOC_COMPLETE_MAX);
+      words = docCompleteMatchWords(docCompleteWords, at.fragment, DOC_COMPLETE_MAX, typeof prefsCache === "object" ? prefsCache?.word_tune : null);
     }
     return [...(fill ? fill.options.map((option) => ({ fill: option, start: fill.start })) : []), ...words];
   }
@@ -191,6 +280,7 @@
     //: group (INBOX 421 b's screenshot pass).
     if (typeof editorMenuState === "object" && editorMenuState?.open) return hideDocComplete();
     docCompleteMatches = docCompleteRowsAt(box, docFillAt(box));
+    docTuneSeen(box, docCompleteMatches);
     if (!docCompleteMatches.length) return hideDocComplete();
 
     docCompleteBox = box;
@@ -329,6 +419,7 @@
     } else {
       const at = docWordFragment(box);
       if (!at) return hideDocComplete();
+      docTuneTaken(match, docCompleteMatches, at.start);
       box.replaceRange(at.start, caret, match.word);
       box.setSelection(at.start + match.word.length);
     }
@@ -373,5 +464,5 @@
     }
     return false;
   }
-  Object.assign(window, { docBuildVocabulary, hideDocComplete, docCompleteKeydown, docCompleteGhostAt, renderDocComplete, docCompleteIndexOf });
+  Object.assign(window, { docBuildVocabulary, hideDocComplete, docCompleteKeydown, docCompleteGhostAt, renderDocComplete, docCompleteIndexOf, docCompleteMatchWords, docTuneUpdate });
 })();

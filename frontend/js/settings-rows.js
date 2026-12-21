@@ -377,8 +377,30 @@
     offerUndo("Link offers back on for every name", "Every name is offered as a link again.", () => put(before), () => put([]));
   });
 
+  //: What the word suggestions learned (documents-complete.js `word_tune`): how many words carry a
+  //: weight, and the way to forget them all, with Undo.
+  function renderWordTuneRow() {
+    const kept = Object.keys(prefsCache?.word_tune || {});
+    $("pref-word-tune-row").classList.toggle("hidden", !kept.length);
+    $("pref-word-tune-count").textContent =
+      kept.length === 1 ? "Word suggestions have learned 1 word." : `Word suggestions have learned ${kept.length} words.`;
+  }
+
+  SURFACES.wire("pref-word-tune-reset", "click", async () => {
+    const before = { ...(prefsCache?.word_tune || {}) };
+    const put = async (weights) => {
+      prefsCache = await apiJson("/preferences", {
+        method: "PUT",
+        body: JSON.stringify({ word_tune: weights }),
+      }).catch(() => prefsCache);
+      renderWordTuneRow();
+    };
+    await put({});
+    offerUndo("Word suggestions reset", "Word suggestions start fresh.", () => put(before), () => put({}));
+  });
+
   function paintSettingRows(name) {
-    if (name === "general") renderLinkIgnoredRow();
+    if (name === "general") { renderLinkIgnoredRow(); renderWordTuneRow(); }
     const pane = $(`settings-${name}`);
     if (!pane) return;
     const changed = settingRowsIn(pane).filter((row) => paintSettingRow(row, pane));
