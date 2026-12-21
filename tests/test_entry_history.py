@@ -16,6 +16,16 @@ from __future__ import annotations
 from tessellate.entry import manager
 
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _every_save_is_a_row(monkeypatch):
+    """These tests are about order and the cap, which need one row per save;
+    coalescing a sitting is tested in test_revision_coalesce_2067.py (L-general-2067)."""
+    monkeypatch.setattr(manager, "SITTING_SECONDS", 0)
+
+
 def _make(client, content, tags=None):
     return client.post("/entries", json={"content": content, "tags": tags or []}).json()
 

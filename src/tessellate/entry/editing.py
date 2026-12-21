@@ -184,7 +184,7 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
         # Snapshot BEFORE the change, so the newest revision is always the
         # version being replaced rather than the one replacing it.
         if content_changed or tags_changed:
-            manager.record_revision(session, entry)
+            manager.record_revision(session, entry, sitting_seconds=manager.SITTING_SECONDS)
         manager.update_entry(session, entry, content=new_content, category_name=body.category, tags=body.tags)
     if body.pinned is not None and body.pinned != entry.pinned:
         entry.pinned = body.pinned
