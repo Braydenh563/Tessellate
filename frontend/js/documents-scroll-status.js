@@ -423,14 +423,15 @@
   }
 
   const DOC_COUNTS_TITLE_PROSE = "Characters, words, lines and roughly how long this takes to read. Press for the full statistics";
-  const DOC_COUNTS_TITLE_CODE = "Lines, characters and the language. Press for the full statistics";
+  const DOC_COUNTS_TITLE_CODE = "Lines and characters. Press for the full statistics";
 
   //: A code file's counts, drawn. Decided the way `docProseChord` decides: by the
   //: file type's own `previewable`, through `docIsCodeFile`, so a `.txt` or a
   //: `.csv` keeps the prose line it is read as.
   function renderDocCodeCounts(counts) {
     const text = docText();
-    counts.textContent = docCodeCountsText(text, docFileType().label);
+    //: The file type has its own button beside the counts (`#doc-type-button`), so the counts do not name it a second time (L-documents-1555).
+    counts.textContent = docCodeCountsText(text, window.docTypeState?.opener?.isConnected ? "" : docFileType().label);
     counts.title = DOC_COUNTS_TITLE_CODE;
     if (docFocusOn()) {
       const lines = docLineCount(text);

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor on a phone: the symbol bar keys are one style (no solid blue beside ghost keys), and the footer no longer repeats the file type (L-documents-1555).
 - Code file on a phone: the ⋯ menu no longer lists Find twice ("Find in file" duplicated "Find and replace") (L-documents-1554).
 - Documents help: the code line now names F1 as the command list with its keys, and the markdown view text is out of a code file's help (L-documents-1553).
 - Find and replace: the first Replace press replaces the next match instead of only selecting it (L-documents-1552).
