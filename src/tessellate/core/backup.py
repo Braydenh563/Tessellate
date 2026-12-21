@@ -669,10 +669,7 @@ logger = logging.getLogger(__name__)
 #: What the person reads when a backup fails its integrity check; the check's
 #: own output goes to the log, where it can be of use to somebody who can act
 #: on it.
-DAMAGED_BACKUP = (
-    "That backup is damaged, so it was not restored. Your current notes "
-    "have not been touched."
-)
+DAMAGED_BACKUP = "That backup is damaged, so it was not restored. Your current notes have not been touched."
 
 
 def restore_backup(name: str, db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> None:
@@ -691,18 +688,14 @@ def _copy_source(source_path: Path, tmp_path: Path, name: str) -> None:
     """Copy a backup (plain or gzip) into the restore temp file; bytes that are
     not a database raise `ValueError(DAMAGED_BACKUP)` for a gzip; a plain file keeps raising `sqlite3.DatabaseError`."""
     try:
-        with readable(source_path) as plain:
-            #: Read-only, so a missing source is an error rather than a new
-            #: empty database created in the backups folder (L-general-446).
-            source = sqlite3.connect(f"file:{plain}?mode=ro", uri=True)
-            try:
-                target = sqlite3.connect(tmp_path)
-                try:
-                    source.backup(target)
-                finally:
-                    target.close()
-            finally:
-                source.close()
+        #: Read-only, so a missing source is an error rather than a new
+        #: empty database created in the backups folder (L-general-446).
+        with (
+            readable(source_path) as plain,
+            contextlib.closing(sqlite3.connect(f"file:{plain}?mode=ro", uri=True)) as source,
+            contextlib.closing(sqlite3.connect(tmp_path)) as target,
+        ):
+            source.backup(target)
     except sqlite3.DatabaseError as exc:
         #: An unpacked gzip that is not a database is a damaged backup; a
         #: plain file keeps raising as it always did.
