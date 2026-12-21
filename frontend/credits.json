@@ -89,6 +89,11 @@
      "source": "https://github.com/googlefonts/atkinson-hyperlegible"
     },
     {
+     "name": "Emoji data",
+     "licence": "MIT",
+     "source": "https://github.com/milesj/emojibase"
+    },
+    {
      "name": "Phosphor Icons",
      "licence": "MIT",
      "source": "https://phosphoricons.com"
