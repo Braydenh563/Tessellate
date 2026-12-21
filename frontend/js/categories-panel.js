@@ -34,9 +34,9 @@
       label: "Manage categories",
       name: "categories",
       onClose: () => { manageCategoriesRedraw = null; },
-      build: (card, close) => {
+      build: (card) => {
         card.classList.add("manage-cat-card");
-        manageCatHead(card, close);
+        manageCatHead(card);
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
         sub.textContent = "Rename, merge, split or delete categories. Your notes are always kept.";
@@ -46,7 +46,7 @@
         helpBody.setAttribute("role", "dialog");
         helpBody.setAttribute("aria-label", "About managing categories");
         for (const line of [
-          "Merge into folds one category into another: all its notes move across. Select several with Space to merge or delete them together.",
+          "Merge into folds one category into another: all its notes move across. Select several with Space, or Select all, to merge or delete them together.",
           `Split moves some of a category's notes into a new one. Pick them yourself, or have groups suggested, by their tags or by ${aiNameNow()}, and review them first.`,
           "Colour picks the dot a category wears on its notes, the graph and the timeline. Automatic goes back to a colour chosen from its name. Select several to colour them together.",
           "Sort by name, by how many notes a category holds, or by the one used most recently. Empty shows the categories with no notes. Categories that look like one (Recipe and recipes) are offered as one merge above the list, and the count after a name shows its notes.",
@@ -91,13 +91,18 @@
           hideSuggest: false,
           tidy: tidy || { merges: [], empty: [] },
         };
+        state.allButton = smallButton("Select all", "Select every category shown", () => {
+          const all = manageShown(list), every = all.every((n) => state.selected.has(n));
+          all.forEach((n) => state.selected[every ? "delete" : "add"](n));
+          syncManageSelection(list, footer, state);
+        });
         tools.append(search, ...manageListControls({
           sortKey: "manage-categories-sort",
           state,
           rareLabel: "Empty",
           rareTitle: "Show only the categories with no notes",
           redraw,
-        }), create);
+        }), state.allButton, create);
         const suggest = document.createElement("div");
         suggest.className = "manage-suggest hidden";
         suggest.setAttribute("role", "region");
@@ -116,7 +121,7 @@
         footer.className = "manage-cat-footer hidden";
         footer.setAttribute("role", "region");
         footer.setAttribute("aria-label", "Selected categories");
-        card.append(sub, helpBody, tools, manageScroll(suggest, list), footer);
+        card.append(sub, helpBody, tools, manageScroll(suggest, list), (state.footer = footer));
         initHelpToggles(card);
         function redraw() {
           drawManageCategoryRows(list, footer, state);
@@ -134,7 +139,7 @@
             list.querySelector(".manage-cat-main")?.focus();
           }
         });
-        wireManageCategoryKeys(list, state, redraw);
+        wireManageCategoryKeys(list, state);
         redraw();
         //: After the sheet's own first-button focus, which would land on the '?'.
         const start = focusName ? list.querySelector(`[data-category="${CSS.escape(focusName)}"] > .manage-cat-main`) : null;
@@ -145,7 +150,7 @@
 
   //: The doc-ai head built into the sheet's own head: the '?' goes beside the
   //: title, and the Close moves into the icon group as a ghost icon.
-  function manageCatHead(card, close) {
+  function manageCatHead(card) {
     const head = card.querySelector(".sheet-head");
     if (!head) return;
     head.classList.add("dialog-head");
@@ -168,7 +173,6 @@
     if (closeButton) actions.appendChild(closeButton);
     head.querySelector(".sheet-title")?.after(help);
     head.appendChild(actions);
-    void close;
   }
 
   function drawManageCategoryRows(list, footer, state) {
@@ -247,7 +251,6 @@
       //: A click selects (with Ctrl or Shift it adds to the selection); a
       //: double click shows the category's notes.
       li.addEventListener("click", (event) => {
-        if (meta.name === "Uncategorised") return showCategoryNotes(meta.name);
         if (!(event.ctrlKey || event.metaKey || event.shiftKey)) {
           const only = state.selected.size === 1 && state.selected.has(meta.name);
           state.selected.clear();
@@ -255,13 +258,21 @@
         } else if (state.selected.has(meta.name)) state.selected.delete(meta.name);
         else state.selected.add(meta.name);
         state.active = meta.name;
-        drawManageCategoryRows(list, footer, state);
-        list.querySelector(`[data-category="${CSS.escape(meta.name)}"] > .manage-cat-main`)?.focus();
+        syncManageSelection(list, footer, state);
+        li.querySelector(":scope > .manage-cat-main")?.focus();
       });
       li.addEventListener("dblclick", () => showCategoryNotes(meta.name));
       list.appendChild(li);
     }
     if (hadFocus) list.querySelector(`[data-category="${CSS.escape(hadFocus)}"] > .manage-cat-main`)?.focus();
+    syncManageSelection(list, footer, state);
+  }
+
+  const manageShown = (list) => [...list.querySelectorAll(".manage-cat-row")].map((r) => r.dataset.category);
+  function syncManageSelection(list, footer, state) {
+    for (const r of list.querySelectorAll(".manage-cat-row")) r.setAttribute("aria-selected", String(state.selected.has(r.dataset.category)));
+    const shown = manageShown(list);
+    setLabel(state.allButton, shown.length && shown.every((n) => state.selected.has(n)) ? "Deselect all" : "Select all");
     drawManageCategoryFooter(footer, state, () => drawManageCategoryRows(list, footer, state));
   }
 
@@ -358,7 +369,7 @@
   //: The grid's keys, on the list so they survive every redraw. They act from
   //: a row's first cell, `.manage-cat-main`, the one stop of the grid; the ⋯
   //: cell keeps its own keys (its menu stops them) bar Left, which comes back.
-  function wireManageCategoryKeys(list, state, redraw) {
+  function wireManageCategoryKeys(list, state) {
     list.addEventListener("keydown", (event) => {
       if (!event.target.matches?.(".manage-cat-main")) return;
       const row = event.target.closest("[data-category]");
@@ -380,10 +391,9 @@
       else if (event.key === "End") move(rows.length - 1);
       else if (event.key === "ArrowRight") row.querySelector(".manage-cat-menu > button")?.focus();
       else if (event.key === " ") {
-        if (meta && meta.name !== "Uncategorised") {
-          if (state.selected.has(meta.name)) state.selected.delete(meta.name);
-          else state.selected.add(meta.name);
-          redraw();
+        if (meta) {
+          state.selected[state.selected.has(meta.name) ? "delete" : "add"](meta.name);
+          syncManageSelection(list, state.footer, state);
         }
       } else if (event.key === "Enter") showCategoryNotes(row.dataset.category);
       else if (event.key === "F2" && meta && meta.name !== "Uncategorised") renameCategory(meta, meta.name);
@@ -398,12 +408,13 @@
   //: to them together.
   function drawManageCategoryFooter(footer, state, redraw) {
     footer.replaceChildren();
-    const names = [...state.selected].filter((name) => categoryMeta.has(name));
-    footer.classList.toggle("hidden", names.length === 0);
-    if (!names.length) return;
+    const picked = [...state.selected].filter((name) => categoryMeta.has(name));
+    const names = picked.filter((name) => name !== "Uncategorised");
+    footer.classList.toggle("hidden", picked.length === 0);
+    if (!picked.length) return;
     const label = document.createElement("span");
     label.className = "manage-cat-footer-label";
-    label.textContent = `${names.length} selected`;
+    label.textContent = `${picked.length} selected`;
     const clear = smallButton("Clear", "Clear the selection", () => { state.selected.clear(); redraw(); });
     const merge = smallButton("ph:arrows-merge Merge into…", "Move every note in the selected categories into one category", async () => {
       await mergeCategoriesFromPanel(names.map((name) => categoryMeta.get(name)));
@@ -421,7 +432,8 @@
       await colourCategoriesFromPanel(names.map((name) => categoryMeta.get(name)).filter(Boolean));
       redraw();
     });
-    footer.append(label, clear, remove, colour, merge);
+    footer.append(label, clear);
+    if (names.length) footer.append(remove, colour, merge);
   }
 
   //: **Several categories deleted with one question** (INBOX 504): where all

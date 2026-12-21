@@ -3061,6 +3061,10 @@ body.notebook-locked #toast-box {
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
+/* Hover or Alt reads it again (L-general-1767); clicks still pass through. */
+#toast-box.is-yielding.is-peek > .toast.toast {
+  opacity: 1;
+}
 .toast {
   /* Opaque, never the glass card (INBOX 1306): the map read through it. */
   background: var(--modal-bg-opaque);

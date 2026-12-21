@@ -62,3 +62,39 @@ function insightVerdicts(insight, onDone, send = insightSend) {
   }
   return group;
 }
+
+//: **An answer that finished while its panel was shut** (the owner,
+//: 2026-09-23: "if an AI response is started in the popup agent or the Atlas
+//: guide and the user closes the panel before it finishes, post a
+//: notification"). Closing either panel never stopped the run, the answer was
+//: still written into a transcript nobody could see, and nothing said it had
+//: arrived. Called by both panels at the end of a turn, only when that panel
+//: is closed at that moment: a panel that is open is its own notice.
+//:
+//: The action is plain data because notifications live in localStorage: the
+//: panel's name and the answer's id, which `reopenAnswerPanel` turns back
+//: into "open the panel on that answer". After a reload the transcript is
+//: gone and the id finds nothing, so it opens the panel and stops there.
+const ANSWER_PANEL_NAMES = { agent: "Popup agent", guide: "Atlas" };
+
+function reopenAnswerPanel({ panel, answer } = {}) {
+  let list = null;
+  if (panel === "agent") {
+    surfaceBuild("palette");
+    if (cmdPaletteOverlay.classList.contains("hidden")) toggleAgentPalette();
+    list = cmdPaletteResults;
+  } else if (panel === "guide") {
+    openHelpChat();
+    list = $("help-chat-messages");
+  }
+  if (!list || !answer) return;
+  const row = [...list.querySelectorAll("[data-answer-id]")].find((el) => el.dataset.answerId === answer);
+  if (!row) return;
+  //: The list's own scrollTop, never `scrollIntoView`, which walks every
+  //: scrolling ancestor and moves the page under the panel (DESIGN.md's
+  //: recipe for a list that says where you are). After a frame, because the
+  //: guide's sheet is built by the call above and has no size until then.
+  requestAnimationFrame(() => {
+    list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  });
+}
