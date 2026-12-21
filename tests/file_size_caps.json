@@ -55,7 +55,7 @@
  "frontend/js/reveal-targets.js": 937,
  "frontend/js/run-debug.js": 962,
  "frontend/js/search.js": 915,
- "frontend/js/selection.js": 942,
+ "frontend/js/selection.js": 578,
  "frontend/js/settings-controls.js": 1930,
  "frontend/js/settings-data.js": 1432,
  "frontend/js/settings-find.js": 1075,

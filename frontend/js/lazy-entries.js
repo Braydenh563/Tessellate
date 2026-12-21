@@ -133,7 +133,7 @@ Object.assign(LAZY_MODULES, {
   //: A non-image file chosen in the chat: imported as a document, or kept in the Library (chat-docs.js).
   chatDocs: ["/js/chat-docs.js"],
   //: What a keyboard shortcut does, and the shortcuts list's Reset and status line (shortcut-run.js, out of settings-wiring.js; L-world-class-914). Warmed after boot.
-  shortcutRun: ["/js/timeline-late.js", "/js/settings-wiring-late.js", "/js/shortcut-run.js"],
+  shortcutRun: ["/js/timeline-late.js", "/js/settings-wiring-late.js", "/js/selection-popup.js", "/js/shortcut-run.js"],
   //: Dropping, pasting and picking files into a note box, and uploading what the composer staged (capture-upload.js, out of settings-wiring.js; L-world-class-914).
   captureUpload: ["/js/capture-upload.js"],
   //: The offline studio's sheet and the natural voice's reading (studio.js's header; WORLD_CLASS_PLAN rows 35 and 37).
@@ -288,6 +288,10 @@ window.toggleWebPanel = function toggleWebPanelStandIn(show, ...rest) {
   });
 };
 setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(ensureModule), 3000);
+//: Saving or appending a selection (selection-popup.js): async, nobody reads the result.
+installStandIns({
+  selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote"],
+});
 installStandIns({
   //: Every caller ignores the value or awaits it; the synchronous readers are in palette-boot.js.
   //: Nobody reads its return value.
