@@ -2790,12 +2790,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopRecorderWords` | frontend/js/captions.js:325 |
 | `toggleLiveCaptions` | frontend/js/captions.js:333 |
 
-### frontend/js/capture-ask-late.js (2)
+### frontend/js/capture-ask-late.js (1)
 
 | Name | File:line |
 |---|---|
 | `evidenceSpan` | frontend/js/capture-ask-late.js:16 |
-| `noteTemplateText` | frontend/js/capture-ask-late.js:28 |
 
 ### frontend/js/capture-ask-more.js (24)
 
@@ -6019,7 +6018,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `editConflictPrompt` | frontend/js/edit-conflict.js:7 |
 
-### frontend/js/editor.js (42)
+### frontend/js/editor.js (43)
 
 | Name | File:line |
 |---|---|
@@ -6028,42 +6027,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatSlashRows` | frontend/js/editor.js:274 |
 | `editorApplyAction` | frontend/js/editor.js:148 |
 | `editorApplyNamed` | frontend/js/editor.js:206 |
-| `editorBareSlashRows` | frontend/js/editor.js:1440 |
+| `editorBareSlashRows` | frontend/js/editor.js:1459 |
 | `editorBlock` | frontend/js/editor.js:495 |
 | `editorBlockRows` | frontend/js/editor.js:570 |
-| `editorCaretPoint` | frontend/js/editor.js:829 |
-| `editorCloseMenu` | frontend/js/editor.js:891 |
+| `editorCaretPoint` | frontend/js/editor.js:848 |
+| `editorCloseMenu` | frontend/js/editor.js:910 |
 | `editorCodeLanguageRows` | frontend/js/editor.js:524 |
-| `editorCommands` | frontend/js/editor.js:702 |
-| `editorGroupStarts` | frontend/js/editor.js:1329 |
-| `editorHandleInput` | frontend/js/editor.js:1515 |
-| `editorHomeMenu` | frontend/js/editor.js:846 |
+| `editorCommands` | frontend/js/editor.js:721 |
+| `editorGroupStarts` | frontend/js/editor.js:1348 |
+| `editorHandleInput` | frontend/js/editor.js:1534 |
+| `editorHomeMenu` | frontend/js/editor.js:865 |
 | `editorInsertBlock` | frontend/js/editor.js:222 |
 | `editorInsertBoardObject` | frontend/js/editor.js:252 |
 | `editorInsertBookmarkLink` | frontend/js/editor.js:239 |
-| `editorLinkBox` | frontend/js/editor.js:881 |
-| `editorLinkMatches` | frontend/js/editor.js:974 |
-| `editorLoadFiles` | frontend/js/editor.js:1102 |
-| `editorMenuIcon` | frontend/js/editor.js:1141 |
-| `editorMenuList` | frontend/js/editor.js:1146 |
-| `editorNextGroupStart` | frontend/js/editor.js:1339 |
+| `editorLinkBox` | frontend/js/editor.js:900 |
+| `editorLinkMatches` | frontend/js/editor.js:993 |
+| `editorLoadFiles` | frontend/js/editor.js:1121 |
+| `editorMenuIcon` | frontend/js/editor.js:1160 |
+| `editorMenuList` | frontend/js/editor.js:1165 |
+| `editorNextGroupStart` | frontend/js/editor.js:1358 |
 | `editorNoModelEdit` | frontend/js/editor.js:540 |
 | `editorNotifyHost` | frontend/js/editor.js:55 |
-| `editorOpenMenu` | frontend/js/editor.js:1399 |
+| `editorOpenMenu` | frontend/js/editor.js:1418 |
 | `editorPickGlyph` | frontend/js/editor.js:125 |
-| `editorPositionMenu` | frontend/js/editor.js:851 |
-| `editorRankCommands` | frontend/js/editor.js:967 |
+| `editorPositionMenu` | frontend/js/editor.js:870 |
+| `editorRankCommands` | frontend/js/editor.js:986 |
 | `editorRecentIds` | frontend/js/editor.js:468 |
-| `editorRefreshMenu` | frontend/js/editor.js:1445 |
+| `editorRefreshMenu` | frontend/js/editor.js:1464 |
 | `editorRememberBlock` | frontend/js/editor.js:477 |
-| `editorRenderMenu` | frontend/js/editor.js:1150 |
-| `editorRenderPreview` | frontend/js/editor.js:1243 |
-| `editorRevealRow` | frontend/js/editor.js:1306 |
-| `editorRunItem` | frontend/js/editor.js:1351 |
-| `editorSetActive` | frontend/js/editor.js:1285 |
+| `editorRenderMenu` | frontend/js/editor.js:1169 |
+| `editorRenderPreview` | frontend/js/editor.js:1262 |
+| `editorRevealRow` | frontend/js/editor.js:1325 |
+| `editorRunItem` | frontend/js/editor.js:1370 |
+| `editorSetActive` | frontend/js/editor.js:1304 |
 | `editorSplice` | frontend/js/editor.js:97 |
-| `editorTokenAt` | frontend/js/editor.js:918 |
+| `editorTokenAt` | frontend/js/editor.js:937 |
 | `editorWebLink` | frontend/js/editor.js:80 |
+| `noteTemplateText` | frontend/js/editor.js:707 |
 | `skillCommands` | frontend/js/editor.js:380 |
 
 ### frontend/js/embed-choices.js (14)
@@ -7327,9 +7327,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `contentsSetAll` | frontend/js/library-contents-more.js:245 |
 | `contentsTreeKeys` | frontend/js/library-contents-more.js:260 |
 | `contentsWireTopicHeading` | frontend/js/library-contents-more.js:9 |
-| `libraryWarmDocEngine` | frontend/js/library-contents-more.js:446 |
-| `noteAnyImage` | frontend/js/library-contents-more.js:431 |
-| `noteFirstImage` | frontend/js/library-contents-more.js:421 |
+| `libraryWarmDocEngine` | frontend/js/library-contents-more.js:448 |
+| `noteAnyImage` | frontend/js/library-contents-more.js:433 |
+| `noteFirstImage` | frontend/js/library-contents-more.js:423 |
 | `remindAbout` | frontend/js/library-contents-more.js:386 |
 | `renderContents` | frontend/js/library-contents-more.js:89 |
 | `showDetailDialog` | frontend/js/library-contents-more.js:337 |
