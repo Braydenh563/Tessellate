@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.api import paging
 from tessellate.core.deps import get_session
 from tessellate.repo import contacts
 
@@ -70,12 +71,15 @@ def list_contacts(
     q: str = Query(default="", max_length=200),
     limit: int = Query(default=CONTACTS_PAGE_SIZE, ge=1, le=CONTACTS_PAGE_SIZE),
     offset: int = Query(default=0, ge=0),
+    cursor: str | None = paging.cursor_param(),
     session: Session = Depends(get_session),
 ) -> dict:
     """`{contacts, total}`: the contacts in the space by name, one page of them; `q` keeps those whose words hold it.
     `X-Total-Count` is how many match, so a caller that wants all of them pages until it has them."""
+    offset = paging.start(cursor, offset)
     rows = contacts.listing(session, q)
     response.headers["X-Total-Count"] = str(len(rows))
+    paging.finish(response, offset, limit, len(rows))
     return {"contacts": rows[offset : offset + limit], "total": contacts.count(session)}
 
 
