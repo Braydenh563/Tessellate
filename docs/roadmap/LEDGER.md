@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 8 | 0 | 0 | 7 | 8 |
-| chat | 0 | 79 | 0 | 2 | 53 | 79 |
+| chat | 0 | 78 | 0 | 2 | 53 | 78 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 194 | 5 | 11 | 229 | 199 |
+| all | 0 | 193 | 5 | 11 | 229 | 198 |
 
 ## Dispatch
 
@@ -139,7 +139,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1113** `chat` open, M: Activity runs kept on the server (activity_runs table). From L-chat-860 remainder. Evidence: frontend/js/agent-activity.js:agentRuns is in memory only; a reload loses every run
 - [ ] **L-chat-1386** `chat` open, S: [low] Chat act 'add example notes' (adds the sample notebook) so the empty-chat starter can offer it. From greet worker, L-chat-792. Evidence: EMPTY_STARTERS offers 'Write my first note', 'What can you do?', 'How do I get started?'; the ledger's 'Add example notes' chip is not offered because chat answers 'You have no notes yet' to it: chat has no act that adds the sample notebook (routes_entries example-notes offer exists).
 - [ ] **L-chat-1646** `chat` owner-call, S: Default speaking voice: L-chat-862 names Atlas, L-chat-769 and 790 say otherwise; owner call. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_capability speaker change 607a7487 on agent/ci-1220
-- [ ] **L-chat-1653** `chat` open, M: Route 'do I need a model' to the Models Guide topic. From L-chat-743 remainder, worker chat1 2026-12-21. Evidence: 'do I need a model?' -> 'I found no mention of “model”. Which note might it be in?' (a subject-miss reader answers before the help register; help_chat.names_app needs a second keyword hit)
 - [ ] **L-chat-1671** `chat` open, M: Chat: pick-up offer with a model running, and its chips measured in the browser. From worker chat5, L-chat-1603, 2026-12-21. Evidence: plain bullets now walk (chat_service_walk.open_items); still open: a model-on greeting carries no pick-up tip (greeting_events runs only on the composed path, chat_service_offline.py:393), and the Open it, Go through it, Not now chips are tested over the stream, not measured in the browser
 
 ## whiteboard
