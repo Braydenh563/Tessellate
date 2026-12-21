@@ -3,7 +3,8 @@
 A contact is the stored form of a person the notes already name: `entity_id` points at the person entity, so
 the entity page and a mention open the same record, and extraction finding the name again lands on the same
 entity. Its words are sealed like a private note's (`SealedText`) when the contact is private or its space is.
-Imported by `database` at its end, like `database_models_more`, and by nothing else.
+Imported by `database` at its end, like `database_models_more`, and by nothing else. It also holds the sealing
+registrations of `database_models_more`'s models (that file is at its size cap).
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from datetime import datetime
 from sqlalchemy import Boolean, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
+from tessellate.core.database_models_more import Document, DocumentAiEdit, DocumentAskTurn, DocumentRevision, MediaUpload
 from tessellate.core.database_base import _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED, Base, DateTime, PermanentIds, SealedText, SealedTitle, WorkspaceMixin, stamp
 
 
@@ -65,3 +67,8 @@ _SEALED_COLUMNS.update({Contact: ("name", "description", "details", "fields"), C
 _SPACE_SEALED.append(Contact)
 _OWN_PRIVATE[Contact] = "is_private"
 _SEALED_BY_OWNER[ContactInteraction] = (Contact, "contact_id")
+
+# How `database._sealed_owner_private` finds a row's owner: a picture is private while a private note embeds it,
+# a document's revision, AI edit and ask turn are sealed as their document is.
+_OWN_PRIVATE[MediaUpload] = "in_private_note"
+_SEALED_BY_OWNER.update({cls: (Document, "document_id") for cls in (DocumentRevision, DocumentAiEdit, DocumentAskTurn)})
