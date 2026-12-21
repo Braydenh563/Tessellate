@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Menus: an open pointer menu, such as a topic's right-click or Shift+F10 menu, takes ArrowDown, ArrowUp, Home and End (Copy, Cut, Add, Delete, Copy in the probe, 0 of 5 keys before) (L-mindmap-1908).
 - Mind map: the Edit menu has Cut, Copy and Paste (Copy then Paste from the menu took a map from 1 to 2 topics) (L-mindmap-54).
 - Boards: the template dialog opens on the Mind map tab from a map (and on the last kind used from the list), and a press on a tab leaves the name field selected (probe: tab map, focus wb-template-name) (L-mindmap-51).
 - Mind map: a topic keeps its words and number runs whole when its box is sized to its text (min-content "Q4 2026 plan" 12 letter fragments to 3 words) (L-mindmap-50).
