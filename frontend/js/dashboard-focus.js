@@ -557,13 +557,24 @@
       //: the menu it came from rather than to the page's body, once the render
       //: has rebuilt that menu (it replaces the opener).
       await renderDashboard();
-      if (leaving) $("dash-more")?.querySelector("button")?.focus();
+      //: **Focus once the new grid has drawn** (L-general-1787): a focus asks whether its target is rendered, so
+      //: right after the render it styled and laid out the whole rebuilt dashboard, forced (2560x1504 dpr 2 at 4x:
+      //: entering 27 to 52ms, Done 14 to 29ms). In a task after the next frame the page is clean. Not if the
+      //: person has moved focus meanwhile.
+      const was = document.activeElement;
+      const refocus = (go) => afterFrames(() => setTimeout(() => {
+        const at = document.activeElement;
+        if (!at || at === was || at === document.body) go();
+      }), 1);
+      if (leaving) refocus(() => $("dash-more")?.querySelector("button")?.focus());
       //: The edit line is plain text (audit 1031 N28: a hidden `role=status` is read
       //: out when it later shows, and 25 such regions exist at once); the one
       //: status region says what began.
       else {
         //: Entering: the menu row that was pressed is gone with its menu, so focus goes to Done, the mode's first control (L-ui-modernisation-359).
-        $("dash-edit")?.focus({ preventScroll: true });
+        refocus(() => {
+          $("dash-edit")?.focus({ preventScroll: true });
+        });
         announce("Editing layout. Drag a card to move it, make it wide or narrow, or remove it. Done ends it.");
       }
     });
