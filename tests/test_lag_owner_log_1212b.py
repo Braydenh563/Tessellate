@@ -68,10 +68,16 @@ def test_glide_strip_animates_before_it_writes_the_glide_properties() -> None:
     # inherits the properties (3.4 to 10.3 ms UpdateLayoutTree at 4x, L-world-class-952). Started
     # before the writes it finds style clean; the frame paints both together.
     source = (JS / "shell-reminders.js").read_text(encoding="utf-8")
-    start = source.index("const draw = (seen) =>")
-    draw = source[start : source.index("const place = (move)", start)]
-    assert draw.index("strip.animate(") < draw.index('strip.style.setProperty(`--glide-${k}`')
-    assert draw.index("strip.animate(") < draw.index('strip.classList.add("has-glide")')
+    # L-general-568 moved the animate into `measure` (the observer's read phase), still before every
+    # write `draw` makes; the intent (animate first, then the `--glide-*` writes) is unchanged.
+    measure = source.index("const measure = ")
+    draw = source.index("const draw = (seen) =>")
+    place = source.index("const place = (move)", draw)
+    animate = source.index("strip.animate(", measure)
+    assert animate < draw
+    assert "strip.animate(" not in source[draw:place]
+    assert source.index('strip.style.setProperty(`--glide-${k}`', draw) > animate
+    assert source.index('strip.classList.add("has-glide")', draw) > animate
 def _avatars() -> str:
     return "".join(p.read_text(encoding="utf-8") for p in sorted(JS.glob("avatars*.js")))
 
