@@ -237,7 +237,7 @@ MID_TOPICS.extend(
                 "filing style", "review queue", "is:review", "accept the filing",
                 "what is filing", "how does filing work", "how filing works",
                 "why was it filed", "why this category", "new category", "sensitive notes",
-                "file health notes", "health notes", "money notes",
+                "file health notes", "health notes", "money notes", "suggested title",
             ),
             "body": (
                 "Each new note is filed into a category in the background. Its "
@@ -265,7 +265,7 @@ MID_TOPICS.extend(
                 "yourself is never moved by a late answer, and moving notes by "
                 "hand teaches the filing where things go. Filings Atlas was "
                 "unsure of wait in is:review, with Accept the filing on the "
-                "note's menu. More switches: Filing settings."
+                "note's menu. Filed, it may offer a title, links and a long note's gist. More switches: Filing settings."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

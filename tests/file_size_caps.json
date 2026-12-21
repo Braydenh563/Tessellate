@@ -144,7 +144,7 @@
  "src/tessellate/api/routes_board_library.py": 1445,
  "src/tessellate/api/routes_conversations.py": 1344,
  "src/tessellate/api/routes_documents.py": 1580,
- "src/tessellate/api/routes_entries.py": 1123,
+ "src/tessellate/api/routes_entries.py": 1122,
  "src/tessellate/api/routes_files.py": 1969,
  "src/tessellate/api/routes_files_ocr.py": 1370,
  "src/tessellate/api/routes_graph.py": 1778,

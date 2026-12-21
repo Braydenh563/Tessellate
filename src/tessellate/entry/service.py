@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hold, model_category, sensitive_rules
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
-from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki
+from tessellate.entry import app_import, filing_offer, manager, manager_links, manager_private, manager_text, manager_wiki
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types
 
@@ -628,9 +628,8 @@ def accept_filing(session: Session, entry, accepted: bool) -> None:  # noqa: ANN
 
 
 def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
-    """Where a note filed in the background ended up, and what to offer when
-    nothing (or an unsure pick) filed it: the whole of what the "Filed under
-    X" notification reads."""
+    """Where a note filed in the background ended up, and what to offer beside it (or instead,
+    when nothing or an unsure pick filed it): the whole of what the "Filed under X" notice reads."""
     similar = _filing_similar(session, entry)
     state = getattr(entry, "filing_state", "done") or "done"
     category = manager.category_name_for(session, entry)
@@ -670,6 +669,7 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
         #: Why the words left it waiting ("A close call between Hobbies and
         #: Study, so it waits for you to choose."), said by the saved line.
         "waits_why": waits if decided_by == "none" else "",
+        "offer": filing_offer.offer(session, entry) if state not in ("pending", manager.STAND_IN) else None,  # L-general-604
     }
 
 

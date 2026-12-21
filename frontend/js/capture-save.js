@@ -57,11 +57,40 @@ async function watchFiling(entry, { quiet = false } = {}) {
   //: the watch used to stop at the stand-in, so the line said "Health" and
   //: nothing said the model then moved it to Work.
   let standIn = null;
+  //: The rest of the filing record (L-general-604): a title for a note with no heading and the notes it reads
+  //: close to, each one tap and undoable (bar, Ctrl+Z); a long note's gist is the line. Nothing is written untaken.
+  const offerRecord = (offer) => {
+    const url = `/entries/${entry.id}`;
+    const put = (content) => apiJson(url, { method: "PUT", body: JSON.stringify({ content }) }).then(() => refreshEntries([entry.id]));
+    const takeTitle = async () => {
+      const before = (await apiJson(url)).content;
+      const after = (await apiJson(`${url}/filing/title`, { method: "POST" })).content;
+      await refreshEntries([entry.id]);
+      pushUndo("Titled a note", () => put(before), () => put(after));
+    };
+    const link = async (other, body) => {
+      const both = () => refreshEntries([entry.id, other.id]);
+      const make = async () => { made = await apiJson(`${url}/links`, { method: "POST", body }); await both(); };
+      let made = null;
+      await make();
+      pushUndo("Linked two notes", () => api(`${url}/links/${made.links.find((l) => l.entry_id === other.id)?.link_id}`, { method: "DELETE" }).then(both), make);
+    };
+    const choices = offer.title ? [{ label: `Title it “${offer.title}”`, title: "Add this as the note's heading", run: takeTitle }] : [];
+    for (const other of offer.related || []) {
+      const body = JSON.stringify({ target_id: other.id, link_type: other.link_type, reason: other.reason });
+      choices.push({ label: `Link “${other.preview}”`, title: `${other.type_label}: ${other.reason}`, run: () => link(other, body) });
+    }
+    //: A toast closes on a tap, so what is left is offered again: the record can be taken whole.
+    const show = (left, words) => {
+      if (!left.length) return;
+      const [first, ...rest] = left.map((c) => ({ ...c, run: () => c.run().then(() => show(left.filter((x) => x !== c), "The rest filing found for it.")) }));
+      toastAction(words, first.label, first.run, { also: rest });
+    };
+    show(choices, offer.gist ? `In short: ${offer.gist}` : "Filing also found these for it.");
+  };
   try {
     while (Date.now() - started < FILING_WATCH_LIMIT_MS) {
-      const wait = FILING_POLL_STEPS[Math.min(step, FILING_POLL_STEPS.length - 1)];
-      step += 1;
-      await new Promise((r) => setTimeout(r, wait));
+      await new Promise((r) => setTimeout(r, FILING_POLL_STEPS[Math.min(step++, FILING_POLL_STEPS.length - 1)]));
       let status;
       try {
         status = await apiJson(`/entries/${entry.id}/filing`, { silent: true });
@@ -77,16 +106,10 @@ async function watchFiling(entry, { quiet = false } = {}) {
         continue;
       }
       if (standIn) {
-        const before = filingOutcomeText(standIn);
-        const changed = status.category !== standIn.category;
-        settleCaptureStatus(status, before);
-        if (changed && !quiet) {
-          const from = standIn.category;
-          toastAction(
-            `${aiNameNow()} read it and moved it from “${from}” to “${status.category}”.`,
-            `Put it back in ${from}`,
-            () => moveNotesToCategory([entry.id], from),
-          );
+        const from = standIn.category;
+        settleCaptureStatus(status, filingOutcomeText(standIn));
+        if (status.category !== from && !quiet) {
+          toastAction(`${aiNameNow()} read it and moved it from “${from}” to “${status.category}”.`, `Put it back in ${from}`, () => moveNotesToCategory([entry.id], from));
         }
         return;
       }
@@ -109,6 +132,7 @@ async function watchFiling(entry, { quiet = false } = {}) {
       if (status.similar) {
         toastAction(`This is close to an existing note, “${status.similar.preview}”.`, "Open it", () => flashEntry(status.similar.id), { go: { open: "entry", id: status.similar.id } });
       }
+      if (status.offer) offerRecord(status.offer);
       return;
     }
   } finally {
