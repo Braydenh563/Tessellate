@@ -71,7 +71,7 @@ def test_an_entry_says_which_kind_of_board_it_is(client, session):
     row.is_board = True
     row.board_settings = json.dumps({"type": "map"})
     session.commit()
-    kinds = {e["id"]: e["board_kind"] for e in client.get("/entries", params={"include_boards": True}).json()}
+    kinds = {e["id"]: e["board_kind"] for e in client.get("/entries", params={"boards": "include"}).json()}
     got = {
         "note": client.get(f"/entries/{note['id']}").json()["board_kind"],
         "board": client.get(f"/entries/{board['id']}").json()["board_kind"],

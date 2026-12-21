@@ -45,6 +45,9 @@ def find(name: str) -> dict:
     raise ToolError(f"There is no outside server called {name[:40]}.")
 
 
+MAX_SERVERS = 20
+
+
 def add(name: str, command: str) -> dict:
     name = (name or "").strip().lower()
     if not _NAME.match(name):
@@ -58,6 +61,8 @@ def add(name: str, command: str) -> dict:
     rows = load()
     if any(row["name"] == name for row in rows):
         raise ToolError(f"{name} is already in the list.")
+    if len(rows) >= MAX_SERVERS:
+        raise ToolError(f"The list holds at most {MAX_SERVERS} outside servers. Remove one first.")
     row = {"name": name, "command": " ".join(shlex.quote(part) for part in argv), "tools": [], "enabled": []}
     _save([*rows, row])
     return row

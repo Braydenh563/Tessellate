@@ -123,6 +123,9 @@ def test_the_format_bar_follows_a_boards_edited_text_and_the_topic_buttons_step_
     editor = frontend_text("editor.js")
     show = editor[editor.index("function selectionBarShow("):]
     show = show[: show.index("\n}\n")]
+    # The gap maths moved into `selectionBarShow.besideRange` (L-mindmap-53), called from the function.
+    beside = editor[editor.index("selectionBarShow.besideRange = "):]
+    show += beside[: beside.index("\n};\n")]
     assert "getSelection()" in show and "range.bottom + gap" in show
     work = _body("whiteboard.js", "wbZoomFrameWork")
     assert "selectionBarSync()" in work

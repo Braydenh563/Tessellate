@@ -921,7 +921,7 @@ def pypkg_reports() -> list[Report]:
 
 #: The emoji table (L-ui-modernisation-1375): what of it the app reads.
 EMOJI_CAPABILITIES = (
-    ("every emoji by group in the picker", ("frontend/js/icon-picker.js",), r'fetch\("/vendor/emoji/emoji\.json"\)'),
+    ("every emoji by group in the picker", ("frontend/js/icon-picker.js",), r'(?:fetch|api)\("/vendor/emoji/emoji\.json"'),
     ("names and keywords searched", ("frontend/js/icon-picker.js",), r"\[value, name, words, codes, tones\]"),
     ("skin tones", ("frontend/js/icon-picker.js",), r"iconPickerState\.toned\("),
     ("shortcode completion in documents", ("frontend/js/documents-prose-fill.js",), r"window\.iconShortcodes\?\.\(\)"),
