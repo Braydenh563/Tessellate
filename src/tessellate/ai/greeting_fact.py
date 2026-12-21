@@ -32,7 +32,7 @@ class Fact:
 
 
 def _reminder_words(text: str) -> str:
-    """A reminder's own words cut to a name's length; a note's name comes from `composer_frame.note_title` (F13)."""
+    """A reminder's own words cut to a name's length; a note's name comes from `study.note_title` (F13; outside the composer boundary)."""
     flat = realise.cut_title(str(text or "").strip().rstrip(".!?"), 60)
     return flat[:1].upper() + flat[1:]
 
@@ -83,7 +83,7 @@ def _reminder_fact(rows, now: datetime) -> Fact | None:  # noqa: ANN001
 def _thread_fact(session, now: datetime) -> Fact | None:  # noqa: ANN001
     from sqlalchemy import select
 
-    from tessellate.ai import composer_frame
+    from tessellate.ai import study
     from tessellate.core.database import Entry
     from tessellate.repo import voice
 
@@ -96,7 +96,7 @@ def _thread_fact(session, now: datetime) -> Fact | None:  # noqa: ANN001
         content = entry.content or ""
         left = sum(1 for line in content.splitlines() if line.strip().lower().startswith(("- [ ]", "* [ ]")))
         if left:
-            title = composer_frame.note_title(content, size=60) or "A note"
+            title = study.note_title(content, size=60) or "A note"
             return Fact("thread", f"{title} still has {realise.count_noun(left, 'open item')}.")
     return None
 
