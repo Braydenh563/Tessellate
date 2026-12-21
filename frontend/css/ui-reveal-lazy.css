@@ -74,6 +74,29 @@
     display var(--ui-exit) linear allow-discrete;
 }
 
+/* A `<details>` menu has no `.hidden` to hang the exit on (Reminders' Quick set, the documents
+   dock's lists): closing hid the list between two frames. `navigation.js` puts `.is-leaving` on it for
+   the close (its `toggle` handler), which keeps the box and the list drawn while the entry's two steps run out over
+   `--ui-exit`, the action menu's leave (new names, or the finished entry animations are reused); no press lands on it as it goes. */
+.doc-dock-menu.is-leaving:not([open])::details-content {
+  content-visibility: visible;
+}
+.doc-dock-menu.is-leaving:not([open]) > .doc-dock-menu-list {
+  display: flex;
+  pointer-events: none;
+  animation: ui-fade-out var(--ui-exit) var(--ease-out) forwards, ui-shrink var(--ui-exit) var(--ease-out) forwards;
+}
+@keyframes ui-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ui-shrink {
+  to {
+    scale: 0.94;
+  }
+}
+
 /* The board's sidebar panel fades out by opacity alone: it is a column, not a
    thing that grows from a button. */
 .wb-sidebar-panel.hidden {

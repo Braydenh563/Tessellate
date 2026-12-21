@@ -5799,29 +5799,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   color: inherit;
 }
 
-/* The autocorrect underline (autocorrect.js, Brief 94): a button over the
-   corrected word for five seconds, a click puts the word back. It sits in the
-   window's coordinates, a layer above its box set in script. */
-.autocorrect-mark {
-  position: fixed;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding-right: 0;
-  padding-left: 0;
-  border: 0;
-  border-bottom: 2px solid var(--accent);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.autocorrect-mark:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
 /* The word, and why it is flagged. Both, because "recieve" with no reason is a
    scold and a reason with no word makes you go and look. The two are drawn by
    `docFindingLine`, the same function the panel row uses, so this rule only has
@@ -9035,10 +9012,6 @@ input.doc-title-input::placeholder {
 
 .doc-prose-row[aria-current] .doc-finding-words {
   font-weight: 600;
-}
-
-.autocorrect-mark:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 /* A candidate in a row of candidates is the width of its word, not the width of

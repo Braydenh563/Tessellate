@@ -6679,3 +6679,30 @@ select {
 .log-none {
   display: none;
 }
+
+/* The underline over a corrected word (Brief 94): a button over the word for five seconds; a click puts
+   the word back. In an eager sheet because autocorrect runs on every page (it sat in library-lazy.css,
+   which Reminders never loads, and fell unstyled into the page's flow). */
+.autocorrect-mark {
+  position: fixed;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding-right: 0;
+  padding-left: 0;
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.autocorrect-mark:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.autocorrect-mark:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
