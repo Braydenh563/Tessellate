@@ -308,6 +308,15 @@
     meta.insertBefore(provenance, before);
   }
 
+  //: L-general-615: a held note (nothing could file it) read only "Uncategorised"; the warn mark says it waits on you and opens the same menu.
+  function heldCategoryMark(entry, categoryChip, options) {
+    if (!(entry.category === "Uncategorised" && entry.filing_state !== "pending" && !entry.user_filed && categoryChip)) return;
+    const open = options.actions && entry.id && !entry.deleted_at ? () => openCategoryChipMenu(categoryChip, entry) : null;
+    const held = chip("ph:tray Needs a category", "review held-mark", open);
+    held.title = "Nothing could file it yet";
+    categoryChip.after(held);
+  }
+
   function entryItem(entry, options = {}) {
     if (entryItem.live?.dataset.id == entry.id) {
       if (appState.get("note") !== entry.id) entryItem.live = null;
@@ -718,11 +727,8 @@
       //: owner: "a whitebaord showed as a note"); it has none of its own.
       meta.appendChild(chip(entry.board_kind === "map" ? "ph:tree-structure Mind map" : "ph:pencil-circle Board", "category"));
     } else {
-      //: `category` names the chip for the meta line's own styles (08-
-      //: consistency.css, "one line of facts"): before it had a class, the
-      //: category rule was "a chip with none of these variants", which caught
-      //: every variant added after it and drew "No tags yet" and "Linked by 5
-      //: notes" as accent pills too.
+      //: `category` names the chip for the meta line's styles (08-consistency.css): the old rule, "a chip with none of these
+      //: variants", caught every later variant ("No tags yet", "Linked by 5 notes") as accent pills too.
       //: The name in a `.ph-text` span, so a narrow line can ellipsise it.
       const categoryEl = chip("", "category");
       categoryEl.append(Object.assign(document.createElement("span"), { className: "ph-text", textContent: entry.category }));
@@ -907,13 +913,9 @@
     const alarms = reminderCountChip(entry, options);
     if (alarms) meta.appendChild(alarms);
 
-    // "AI 0%: check this" is a warning about the AI's filing, and it only makes
-    // sense when the AI actually did some. On a note you filed yourself, or one
-    // saved while no AI was running, it accused a perfectly good note of being
-    // suspect: which is most notes if you don't run Ollama.
+    // "AI 0%: check this" warns about the AI's filing, so only where the AI filed: on a note you filed, or one saved with no AI, it accused a good note.
     const aiDidFile = entry.ai_confidence > 0 && !entry.user_filed;
-    // Plain-language explanation on hover, "confidence" is jargon otherwise,
-    // and the number alone doesn't say what it's confident *about*.
+    // Plain words on hover: "confidence" is jargon, and the number alone does not say what it is about.
     const confidenceHint = "Atlas's estimate that it picked the right category. Low, so worth a look.";
     //: A confident score is quiet text beside the category (INBOX 440); a low
     //: one is the warn mark, because that one is a request to check.
@@ -934,10 +936,7 @@
         chip(`ph:warning ${entry.filing_state === "words" ? "Words" : "AI"} ${entry.ai_confidence}%: check this`, "review")
       : null;
     if (confidenceChip) confidenceChip.title = entry.filing_state === "words" ? "The words this note was filed on have changed, so the category is worth a look." : confidenceHint;
-    // Flash the badge once when this note's confidence just changed, so the
-    // update after a re-evaluation is actually noticeable (user request).
-    //: The category flashes when the score went to its tooltip, since the
-    //: category is what a re-evaluation actually answered.
+    // Flash the badge once when this note's confidence just changed (user request); the category when the score is in its tooltip.
     const flashed = confidenceChip || categoryChip;
     if (flashed && entry.id === flashConfidenceId) {
       flashed.classList.add("badge-flash");
@@ -945,9 +944,9 @@
     }
     //: Beside the category, as the high score is: how sure leads the line.
     if (confidenceChip) categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip);
+    heldCategoryMark(entry, categoryChip, options);
 
-    // The documents this note feeds. Notes and documents are separate things
-    // on purpose; this is the one place that says they are about the same one.
+    // The documents this note feeds: notes and documents are separate on purpose; this says they are about the same one.
     for (const doc of entry.documents || []) {
       const mark = chip(`ph:file-text ${doc.title}`, "tag", () => openDocumentFromNote(doc.id));
       mark.title = `Open “${doc.title}”`;

@@ -433,3 +433,16 @@ process.stdout.write(JSON.stringify([t({ user_filed: true, ai_confidence: 80 }),
     assert out.returncode == 0, out.stderr[-800:]
     assert json.loads(out.stdout) == ["You filed it here", "Filed from your words, 59% sure", "Filed by Atlas, 70% sure", "Waiting for a category", "Filed without a score"]
     assert re.search(r"\[\n\s+\{ label: `ph:info \$\{categoryWhyHere\(entry\)\}`", src), "the why row leads the menu"
+
+
+def test_a_held_note_card_says_it_needs_a_category() -> None:
+    """L-general-615 remainder: a held note's card showed only "Uncategorised"; a review mark now says it waits on a pick."""
+    from tests._app_js import app_js_text
+
+    src = app_js_text()
+    assert 'chip("ph:tray Needs a category", "review held-mark"' in src
+    i = src.index('chip("ph:tray Needs a category"')
+    guard = src[src.rindex("if (", 0, i) : i]
+    for need in ('entry.category === "Uncategorised"', 'entry.filing_state !== "pending"', "!entry.user_filed", "categoryChip"):
+        assert need in guard, need
+    assert "openCategoryChipMenu(categoryChip, entry)" in src[i - 300 : i]

@@ -254,7 +254,7 @@ MID_TOPICS.extend(
                 "only into a category you have, never on a shared everyday word "
                 "alone such as ask or booked (it needs a telling word or a topic), and says "
                 "why (It mentions squat (Fitness), like the 9 notes in Gym). Unsure, "
-                "it stays in Uncategorised with the closest two or three, and New: "
+                "it stays in Uncategorised, marked Needs a category, with the closest two or three, and New: "
                 "Fitness when none fits. Health, money and family notes wait unless File "
                 "health, money and family notes by their words too is on in "
                 "Settings, Background tasks. File two by hand into one category and the saved line offers that as a rule (Stop is under the switch). While a "
