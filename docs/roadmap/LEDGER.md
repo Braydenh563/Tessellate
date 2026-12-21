@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 8 | 0 | 0 | 7 | 8 |
 | chat | 0 | 72 | 0 | 2 | 53 | 72 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
-| documents | 0 | 20 | 0 | 1 | 2 | 20 |
+| documents | 0 | 24 | 0 | 2 | 2 | 24 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
-| ui-modernisation | 0 | 14 | 1 | 2 | 25 | 15 |
+| ui-modernisation | 0 | 15 | 1 | 2 | 25 | 16 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 184 | 5 | 11 | 229 | 189 |
+| all | 0 | 189 | 5 | 12 | 229 | 194 |
 
 ## Dispatch
 
@@ -163,6 +163,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1346** `documents` open, S: Phone find panel is tall: tools wrap to two rows under 44px targets; try a one-row tools strip with the scope menu folded. From owner find bar, agent/findbar-1220. Evidence: scratchpad/ui-sweeps/docfindbar.js at 390: collapsed 164px, expanded 271px
 - [ ] **L-documents-1347** `documents` open, S: Run ux-auditor on the compact find panel at the served head (not run by the builder). From agent/findbar-1220. Evidence: no Agent tool in this worker
 - [ ] **L-documents-1543** `documents` open, S: Code editor on a phone: the breakpoint gutter takes 44px of a 338px editor; show it only while debugging or move breakpoints to a long-press on the line number. From w-uipass-docs, L-ui-modernisation-1369. Evidence: 390x844 .py: gutters 96 of 338px (28%): debug 44 (touch target), lint 15, numbers 25, fold 13; 1440 is 87 of 1130
+- [ ] **L-documents-1545** `documents` open, M: Documents: fold the crumbs row into the tab row and the Python runner banner into a status-bar chip. From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: 1440 prose: dock 35, tabs 28, crumbs 22 plus gaps = 114px above the text; editor 1130x644 (56%). Python runner banner adds 59px above a code file (2 lines at 390)
+- [ ] **L-documents-1546** `documents` open, S: Documents help popover: one line per section, the rest behind data-help-for; rename graph-help-toggle on the documents button. From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: #doc-dock-help 416x512, about 1,800 characters in four paragraphs, scrolls and cuts mid-sentence; its toggle carries the class graph-help-toggle
+- [ ] **L-documents-1547** `documents` open, S: Documents dock: Edit/Read segments at 28 (hit area), one order for prose and code docks. From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: #doc-view-seg Edit/Read 72x24 and 80x24 in a 28px dock; prose dock order Edit/Read, Formatting, AI edit, Sections against code Format, Assistant, Snippets, Run
+- [ ] **L-documents-1548** `documents` open, S: Documents sidebar: the hover flyout opens on the collapse button itself and covers the title. From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: 1440: after collapsing the doc sidebar, a 260px flyout stays at x=8 over the title and first tab while the pointer rests on the toggle (32x32)
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open Traced 2026-12-20: first pan step median 112 ms on vs 67 off; JS task equal (29 vs 34 ms); the cost is the companion in layerize (16.4 vs 3.0 ms), hit tests (19.5 vs 4.7) and paint lifecycle (25 vs 9) over the first 150 ms; next: contain or content-visibility on its figure, pointer-events none during the gesture, or fewer layers. Tried 2026-12-21 (mapperf.js, 200 topics, 4x, BUDDY=atlas, INJECT_CSS): pan median 61 to 76 ms with the companion vs 43 off; `#nm-buddy{contain:layout style}`, `{contain:layout style paint}` and `{visibility:hidden}` all stayed at 60 to 62, `content-visibility:auto` worse (140), so the cost is not the `#nm-buddy` box or its style scope; run-to-run noise at 4x is about 15 ms, trace the layerize of the atlas figure's children next. Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change.
@@ -186,6 +190,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1366** `ui-modernisation` open, M: A Settings pane switch is 118 to 143 ms median at 4x CPU: native restyle of the shown pane and pushState. From L-ui-modernisation-505, w-uimod4 2026-12-21. Evidence: setswitch sweep at 4x CPU, 21 panes: median 118 to 143 ms, style 1.6 to 2.0 s over 21 switches (native restyle of the shown pane), history.pushState 15 ms each (router.js routerOnVisit); 1x median 28 ms
 - [ ] **L-ui-modernisation-1367** `ui-modernisation` open, S: Library card redraws on menu close; notekeys chip steps stale. From L-ui-modernisation-513 sweep, worker w-uimod4-1221 2026-12-21. Evidence: surfaceconventions.js at 1440: the Library card's kebab opener is a new element after Escape closes its menu (redrawn true; Notes, Documents and Chat keep theirs); the focus lands on the redrawn card's opener with the same label, so the user sees no loss, but a screen reader re-announces and any state on the old node is dropped. Also notekeys.js step 'Tab to category chip' matches the old label ': change'; the chip now reads 'Category X: show notes, move or manage' and opens a menu, not the chooser sheet: the sweep needs its two steps rewritten
 - [ ] **L-ui-modernisation-1370** `ui-modernisation` open, S: Sub-tab strips outside Documents are 36px tall; the height table says 28. From w-uipass-docs, L-ui-modernisation-1369. Evidence: global .tabs-line > button height 36px against DESIGN.md's 28px sub-tab strip; the doc tabs override to 28 (library-lazy.css .doc-tabs-row .doc-tab)
+- [ ] **L-ui-modernisation-1371** `ui-modernisation` open, S: Note edit toolbar: dense 28px controls on desktop and one editor font size. From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: note edit toolbar icon buttons 32x32 (select openers 46x32) against 28 in docks; note textarea 16px against cm-content 14.72px
 
 ## timeline
 - [ ] **L-timeline-1720** `timeline` open, S: ICS import reads DTEND and LOCATION back (end_at makes an event, location), telling a real end from the 15 minute stand-in. From L-timeline-1526 import half. Evidence: src/tessellate/core/ics_import.py:159 _apply reads no DTEND or LOCATION; own exports write a 15 minute stand-in DTEND, so reading DTEND naively would turn every reminder into an event
@@ -262,6 +267,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
 - [ ] **L-general-1125** `general` owner-call, S: Add a blocking Radon D ratchet step to complexity.yml: CI definitions are the owner's to edit. Recommendation: add it as written. From L-general-1104 merge, hub 9. Evidence: step text on agent/g2c-1220 commit 58856b74, .github/workflows/complexity.yml line 39; radon finds 0 D-grade functions today
 - [ ] **L-general-1647** `general` owner-call, S: Owner call: the fidget gate holds six table acts (bounce, wiggle, sway, little_dance, wave_idle, shake_off) 4 or more hours under the table. From L-general-685. Evidence: Measured 2026-12-20 (twelve seeded hours): the table picks these six 17 an hour all told; FIDGET_GAP lets the Mind start at most two an hour of all seven fidgets (tests/test_overlay_rest_1670.py test_fidgets_are_at_most_two_an_hour, owner INBOX 1670), so each is seen in 0 to 5 of 12 hours against the table's 8 to 11. L-general-685 keeps the gate (decision: engine behaviour stays) and exempts them by class in tests/test_companion_weights_1108.py (_not_the_mind_s_to_place, with the two presence spells). Decide: lower the table's w for the six, or let the gate follow the catalogue.
+- [ ] **L-documents-1544** `documents` owner-call, S: Phone document dock: two decisions disagree on the title's row (INBOX 1717 one row, L-world-class-132 its own row). From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: 390: #doc-title 77px ('Audit pr') beside the actions; INBOX 1717 pins an 8rem name basis under 600 of dock (test_zoom_wrap_1717), L-world-class-132 wanted Back and the title on their own row; the active tab already names the doc
 
 ## Needs hardware
 

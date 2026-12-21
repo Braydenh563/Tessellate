@@ -8724,11 +8724,15 @@ input.doc-title-input::placeholder {
   box-shadow: none;
 }
 
+/* `:not(#doc-sidebar)`, the belt's own selector (04-chat-dock-appearance.css): as
+   `:not(.sidebar-panel)` it lost on specificity, the card sat in an implicit second
+   track behind a 0px one and its 16px gap, and the page's gutters at 390 were 29px
+   left and 13px right (L-ui-modernisation-1369, the ux audit). */
 @media (max-width: 819.98px) {
 .doc-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-.doc-layout > :not(.sidebar-panel) {
+.doc-layout > :not(#doc-sidebar) {
     grid-column: 1;
   }
 }
