@@ -929,26 +929,28 @@ onSurface("library", mountPhoneSidebarOpeners);
 //: Choosing a category or a chat on a phone closes the drawer, so what it chose is what shows; a row's ⋯ stops
 //: its own click before this. Chat's + too: it left Conversations over the new chat (chatpass blind test, 390).
 //: `pick` says whether a click chose something (a chat row's ⋯, fork mark or folder head does not).
-function closePhoneSheetOnChoose(asideId, ids, pick = () => true) {
-  for (const id of ids) {
-    $(id)?.addEventListener("click", (event) => {
-      if (!pick(event.target)) return;
-      const aside = $(asideId);
-      if (!window.matchMedia(PHONE_TABS).matches || !aside?.classList.contains("sidebar-sheet-open")) return;
-      setSidebarSheet(aside, false);
-      aside.querySelector(".sidebar-collapse-toggle")?.setAttribute("aria-expanded", "false");
-      const opener = document.querySelector(`.phone-sidebar-opener[aria-controls="${asideId}"]`);
-      opener?.setAttribute("aria-expanded", "false");
-      if (asideId === "sidebar") opener?.focus();
-    });
+(() => {
+  function closePhoneSheetOnChoose(asideId, ids, pick = () => true) {
+    for (const id of ids) {
+      $(id)?.addEventListener("click", (event) => {
+        if (!pick(event.target)) return;
+        const aside = $(asideId);
+        if (!window.matchMedia(PHONE_TABS).matches || !aside?.classList.contains("sidebar-sheet-open")) return;
+        setSidebarSheet(aside, false);
+        aside.querySelector(".sidebar-collapse-toggle")?.setAttribute("aria-expanded", "false");
+        const opener = document.querySelector(`.phone-sidebar-opener[aria-controls="${asideId}"]`);
+        opener?.setAttribute("aria-expanded", "false");
+        if (asideId === "sidebar") opener?.focus();
+      });
+    }
   }
-}
-onSurface("notes", () => closePhoneSheetOnChoose("sidebar", ["category-list"]));
-onSurface("chat", () =>
-  closePhoneSheetOnChoose("chat-sidebar", ["conversation-list", "chat-new"], (el) =>
-    el instanceof Element && (el.closest("#chat-new") || (el.closest("li[data-conv-id]") && !el.closest(".entry-actions, .conv-fork-mark"))),
-  ),
-);
+  onSurface("notes", () => closePhoneSheetOnChoose("sidebar", ["category-list"]));
+  onSurface("chat", () =>
+    closePhoneSheetOnChoose("chat-sidebar", ["conversation-list", "chat-new"], (el) =>
+      el instanceof Element && (el.closest("#chat-new") || (el.closest("li[data-conv-id]") && !el.closest(".entry-actions, .conv-fork-mark"))),
+    ),
+  );
+})();
 
 // --- the note page: a note opened on a phone is a page, not a longer card ----
 // UI_MODERNISATION_PLAN Phase 11 item 2: "the note view as a page with a

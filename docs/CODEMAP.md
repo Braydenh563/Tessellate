@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10153, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15535, test files 4788, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15535, test files 4788, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
-## Frontend functions (10153)
+## Frontend functions (10151)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1045,46 +1045,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initDockFolding` | frontend/js/phone-dock-folding.js:348 |
 | `nameFoldedButton` | frontend/js/phone-dock-folding.js:76 |
 
-### frontend/js/phone-shell.js (40)
+### frontend/js/phone-shell.js (39)
 
 | Name | File:line |
 |---|---|
-| `closeNotePageIfGone` | frontend/js/phone-shell.js:968 |
-| `closePhoneSheetOnChoose` | frontend/js/phone-shell.js:932 |
-| `dockChatAttachments` | frontend/js/phone-shell.js:1079 |
-| `dockChatTools` | frontend/js/phone-shell.js:1137 |
+| `closeNotePageIfGone` | frontend/js/phone-shell.js:970 |
+| `dockChatAttachments` | frontend/js/phone-shell.js:1081 |
+| `dockChatTools` | frontend/js/phone-shell.js:1139 |
 | `dockPhoneStatus` | frontend/js/phone-shell.js:825 |
 | `dockTabBar` | frontend/js/phone-shell.js:664 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1681 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1683 |
 | `focusTabPage` | frontend/js/phone-shell.js:384 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:695 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:553 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1596 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1598 |
 | `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:588 |
-| `initOcrPhonePage` | frontend/js/phone-shell.js:1037 |
-| `initPhoneChatRow` | frontend/js/phone-shell.js:1201 |
+| `initOcrPhonePage` | frontend/js/phone-shell.js:1039 |
+| `initPhoneChatRow` | frontend/js/phone-shell.js:1203 |
 | `initPhoneHeaderMore` | frontend/js/phone-shell.js:739 |
 | `initPhoneStatus` | frontend/js/phone-shell.js:861 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1707 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1709 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:895 |
-| `ocrPhonePage` | frontend/js/phone-shell.js:1001 |
-| `openSheet` | frontend/js/phone-shell.js:1261 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1549 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1514 |
-| `phoneSheetDialogs` | frontend/js/phone-shell.js:1058 |
+| `ocrPhonePage` | frontend/js/phone-shell.js:1003 |
+| `openSheet` | frontend/js/phone-shell.js:1263 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1551 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1516 |
+| `phoneSheetDialogs` | frontend/js/phone-shell.js:1060 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
 | `renderBrandLogo` | frontend/js/phone-shell.js:212 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:249 |
-| `sheetOverOpener` | frontend/js/phone-shell.js:1213 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1215 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1558 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1523 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1560 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1525 |
 | `tabFromTop` | frontend/js/phone-shell.js:485 |
 | `tabPageScroller` | frontend/js/phone-shell.js:400 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
@@ -1911,17 +1910,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `drawAskChart` | frontend/js/ask-chart.js:414 |
 | `renderAskChart` | frontend/js/ask-chart.js:398 |
 
-### frontend/js/ask-compose.js (37)
+### frontend/js/ask-compose.js (36)
 
 | Name | File:line |
 |---|---|
 | `actItemList` | frontend/js/ask-compose.js:145 |
-| `announceAskFoot` | frontend/js/ask-compose.js:1538 |
+| `announceAskFoot` | frontend/js/ask-compose.js:1537 |
 | `applyThemeSteps` | frontend/js/ask-compose.js:170 |
 | `askAiOffCause` | frontend/js/ask-compose.js:39 |
 | `askAnswerFrom` | frontend/js/ask-compose.js:50 |
 | `askAnswerMenu` | frontend/js/ask-compose.js:626 |
-| `askAsOf` | frontend/js/ask-compose.js:1551 |
+| `askAsOf` | frontend/js/ask-compose.js:1550 |
 | `askBeginChart` | frontend/js/ask-compose.js:975 |
 | `askFromNotesFold` | frontend/js/ask-compose.js:930 |
 | `askKeepAsDocument` | frontend/js/ask-compose.js:735 |
@@ -1929,11 +1928,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `askKeptTitle` | frontend/js/ask-compose.js:730 |
 | `askNextInHand` | frontend/js/ask-compose.js:857 |
 | `askPreAnswerCard` | frontend/js/ask-compose.js:920 |
-| `askQuestion` | frontend/js/ask-compose.js:1004 |
-| `askRevealResults` | frontend/js/ask-compose.js:1002 |
+| `askQuestion` | frontend/js/ask-compose.js:1003 |
 | `askShowSearching` | frontend/js/ask-compose.js:988 |
-| `askStatusBusy` | frontend/js/ask-compose.js:1476 |
-| `askStatusText` | frontend/js/ask-compose.js:1606 |
+| `askStatusBusy` | frontend/js/ask-compose.js:1475 |
+| `askStatusText` | frontend/js/ask-compose.js:1605 |
 | `citationVerdictRow` | frontend/js/ask-compose.js:597 |
 | `digestOffer` | frontend/js/ask-compose.js:468 |
 | `drawWhyTrail` | frontend/js/ask-compose.js:838 |
@@ -1943,14 +1941,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderActCard` | frontend/js/ask-compose.js:190 |
 | `renderAskBoth` | frontend/js/ask-compose.js:909 |
 | `renderAskFollowups` | frontend/js/ask-compose.js:861 |
-| `renderAskHint` | frontend/js/ask-compose.js:1513 |
+| `renderAskHint` | frontend/js/ask-compose.js:1512 |
 | `renderAskInsights` | frontend/js/ask-compose.js:784 |
-| `renderAskTrail` | frontend/js/ask-compose.js:1632 |
+| `renderAskTrail` | frontend/js/ask-compose.js:1631 |
 | `renderAskUseAi` | frontend/js/ask-compose.js:55 |
 | `renderAskWhy` | frontend/js/ask-compose.js:808 |
-| `renderChatMeta` | frontend/js/ask-compose.js:1373 |
+| `renderChatMeta` | frontend/js/ask-compose.js:1372 |
 | `renderWebSources` | frontend/js/ask-compose.js:323 |
-| `setAsking` | frontend/js/ask-compose.js:1615 |
+| `setAsking` | frontend/js/ask-compose.js:1614 |
 | `wireAskUseAi` | frontend/js/ask-compose.js:73 |
 
 ### frontend/js/ask-digest.js (2)
