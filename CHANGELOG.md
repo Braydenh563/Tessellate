@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Dashboard first-steps tiles top-align with the icon in a fixed box: the three titles stand at one y and one x (spread 14px and 5px before).
 - Disclosures: the caret turns down when a disclosure row is open, for every one (the recipe's rule); the welcome's "Where is it kept?" gets its caret (it was a bare bar).
 - Command palette: "settings" puts Open settings first, not Settings, Models (an "Open X" row names its place, as a "Go to X" row does).
 - Empty states (Library, Timeline, Reminders, Notes): the description and the Ask Atlas line are centred under the title at 1440 (their boxes sat at the start of the state, centre 372 and 310 under a title at 720).

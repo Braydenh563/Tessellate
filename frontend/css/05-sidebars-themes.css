@@ -3782,9 +3782,14 @@ button.is-on {
   text-align: left;
   min-width: 0;
 }
+/* Top-aligned, the icon in a fixed box: centred, the three titles stood at
+   y 433, 419 and 430 in tiles of one height, and a wider glyph pushed one
+   title 6px right; a button tile also took the button's centred justify,
+   so a shorter text block stood 5px in at 390 (UI pass 2026-12-21). */
 .start-step {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: flex-start;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   /* A grid item's automatic minimum is its content, so a long step label
@@ -3807,6 +3812,9 @@ button.is-on {
   background: var(--surface-3);
 }
 .start-step-icon {
+  flex: none;
+  inline-size: 1.25em;
+  text-align: center;
   font-size: var(--text-h3);
   line-height: 1.2;
 }
