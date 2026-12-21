@@ -8,26 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 9 | 0 |
+| graph | 0 | 7 | 0 | 0 | 9 | 7 |
 | chat | 0 | 14 | 0 | 0 | 51 | 14 |
-| whiteboard | 0 | 1 | 0 | 1 | 6 | 1 |
-| documents | 0 | 1 | 0 | 1 | 2 | 1 |
-| mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 1 | 1 | 0 | 26 | 2 |
+| whiteboard | 0 | 5 | 0 | 1 | 6 | 5 |
+| documents | 0 | 25 | 1 | 1 | 3 | 26 |
+| mindmap | 0 | 3 | 0 | 0 | 8 | 3 |
+| ui-modernisation | 0 | 10 | 2 | 0 | 26 | 12 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 6 | 2 | 5 | 56 | 8 |
-| all | 0 | 24 | 3 | 7 | 228 | 27 |
-| graph | 0 | 8 | 0 | 0 | 8 | 8 |
-| chat | 0 | 31 | 0 | 0 | 55 | 31 |
-| whiteboard | 0 | 4 | 0 | 2 | 6 | 4 |
-| documents | 0 | 24 | 1 | 2 | 2 | 25 |
-| mindmap | 0 | 6 | 0 | 0 | 8 | 6 |
-| ui-modernisation | 0 | 9 | 1 | 0 | 25 | 10 |
-| timeline | 0 | 0 | 0 | 0 | 6 | 0 |
-| world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 31 | 1 | 5 | 56 | 32 |
-| all | 0 | 114 | 3 | 9 | 230 | 117 |
+| general | 0 | 22 | 2 | 5 | 56 | 24 |
+| all | 0 | 87 | 5 | 7 | 229 | 92 |
 
 ## Dispatch
 
@@ -132,7 +122,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-1909** `mindmap` open, S: New map does not always hold focus on its centre topic. From L-whiteboard-128. Evidence: ux-auditor 2026-12-21: on a new map the first Tab went to the Library tab button (activeElement a header button), though the toast says Tab adds a branch; the blind tester's create path opened the centre in edit mode and worked
 - [ ] **L-mindmap-52** `mindmap` open, S: New map on a phone opens off-centre at 65% with a branch cut off; fit it on open. From w-uipass-canvas, L-ui-modernisation-1369 (blind test). Evidence: 390: a new Project plan map opens at 65%, off-centre, Plan branch cut at the left; a toast covers the bottom toolbar
 - [ ] **L-mindmap-1910** `mindmap` open, S: Map PNG export does not match the screen (folded topics, text placement). From L-whiteboard-128. Evidence: blind test 2026-12-21: the PNG export of a map with Grand 1 folded drew Grand 1 with no line to its parent, and topic text sat at the top of each box, not centred
-- [ ] **L-mindmap-2130** `mindmap` open, M: Typing on a selected map topic fires tool shortcuts (sets pan) and loses the text; a printable key should open the topic in edit. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-board B2, repro new map Root, Enter, Tab, type Child A, Enter, type Child B
 
 ## documents
 

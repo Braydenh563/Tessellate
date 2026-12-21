@@ -693,6 +693,20 @@
         //: branch runs only with a map node selected and returns: with a topic
         //: in hand C folds it, with nothing selected C reaches for the
         //: cross-link, which is the only thing C could usefully mean there.
+        //: **A printable key no map key claimed opens the topic with that key typed** (L-mindmap-2130: Enter, then
+        //: "Child B" on a selected topic fell through to the tool letters, set pan and lost the text). It goes
+        //: through the same typeahead a new topic uses, so the editor opens with the key as its text. The map's
+        //: own bare letters stay as documented: c folds, f focuses, m moves under; a capital (Shift+letter,
+        //: Shift+C included) is text, and the cross-link is the tool bar's, the topic menu's or the palette's.
+        if (
+          e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing
+          && mapNode.kind === "topic" && (e.shiftKey || !["c", "f", "m"].includes(e.key))
+        ) {
+          e.preventDefault();
+          wbMapTypeahead = { text: e.key, at: performance.now() };
+          wbMapEditNode(mapNode.id);
+          return null;
+        }
         if ((e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
           e.preventDefault();
           wbMapMoveUnder(mapNode.id);

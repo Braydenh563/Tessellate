@@ -254,7 +254,7 @@
 
       subItem("Lines", sub => {
         for (const [label, title, run] of wbMapLineRows(mapNode, rooted)) sub(label, title, run);
-        sub("Connect this topic to another", "Shift+C, then drag to the other topic", () => {
+        sub("Connect this topic to another", "Then drag to the other topic", () => {
           //: Through the module's handle: `selectWbTool` lives inside
           //: `initWhiteboard`, so a bare call from this top-level builder threw
           //: and the row did nothing (found by `maplinkcue.js`, 2026-10-04).
