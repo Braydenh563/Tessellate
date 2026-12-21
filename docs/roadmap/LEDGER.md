@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
-| general | 0 | 19 | 2 | 4 | 54 | 21 |
-| all | 0 | 107 | 3 | 8 | 235 | 110 |
+| general | 0 | 25 | 2 | 4 | 54 | 27 |
+| all | 0 | 113 | 3 | 8 | 235 | 116 |
 
 ## Dispatch
 
@@ -195,6 +195,12 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1902** `general` open, S: OAuth client registration has no rate limit and the consent page shows no redirect host. From audit-1221-core. Evidence: api/routes_mcp_oauth.py:88, core/mcp_oauth.py:101-120: 300 POST /oauth/register in 0.96 s all 201 from one client, each rewrites preferences.json; any redirect_uri accepted
 - [ ] **L-general-1903** `general` open, S: A failed Alembic upgrade at start is only logged; show a notice that the notebook did not finish updating. From audit-1221-core. Evidence: core/database_manager.py:146-243 _ensure_alembic_baseline swallows every failure with a log warning
 - [ ] **L-general-1904** `general` open, M: Park read_url and browser_open when the address carries a query string the person did not type. From audit-1221-core. Evidence: agent_guards.py:194 _unasked_web guards only web_search; read_url/browser_open run with no card on an untainted turn (w-audit H4)
+- [ ] **L-general-1905** `general` open, M: Chat turn with 'budget' spends most time in the date recogniser. From audit-1221-perf. Evidence: composer_money_records.py:188 _said_month runs recognise per sentence: 0.87 s of a 1.49 s /chat turn at 1,200 notes (P-1, P-3: recognise_windows.find 0.30 s)
+- [ ] **L-general-1906** `general` open, M: Concurrent chat retrieval starves other requests. From audit-1221-perf. Evidence: 4 concurrent chats make GET /statistics 3.5 s and /search 400 ms; 8 chats 8.4 s (idle 80 ms) (P-4); fix P-1/P-3 then cap turn prep
+- [ ] **L-general-1907** `general` open, M: Statistics recounts words in every note on every call. From audit-1221-perf. Evidence: notebook_stats.py:804,1163 note_words: GET /statistics 75-125 ms every call at 1,200 notes, 290k regex calls (P-5)
+- [ ] **L-general-1908** `general` open, M: Opening a long conversation forces layout per bubble. From audit-1221-perf. Evidence: chat-turn.js:1163 addBubble: 15 rAF callbacks each force layout, 543 ms long frame opening a 30-message conversation (P-6)
+- [ ] **L-general-1909** `general` open, M: Boot list payload carries 48 fields per note. From audit-1221-perf. Evidence: Boot fetches /entries?limit=1000 = 2.19 MB raw (121 KB gz) at 1,200 notes; JSON parse 38-116 ms (P-7)
+- [ ] **L-general-1910** `general` open, L: First dashboard or graph visit after a save pays a recompute; duplicates group uncapped. From audit-1221-perf. Evidence: Cold after a write at 1,200 notes: /graph/projection 924 ms, /insights/remarks 400 ms, /tidy 250 ms, /duplicates 430 ms (P-8); /duplicates one group of 1,200 full entries 1.1 MB gz (P-9)
 
 ## Owner calls
 

@@ -867,7 +867,7 @@ def _jsonable(kind: str, value: object) -> object:
 
 def _lower(text: str) -> str:
     """Lower case that keeps every offset ("İ" lowers to two characters)."""
-    return "".join(c if len(c.lower()) != 1 else c.lower() for c in text)
+    return text.lower() if text.isascii() else "".join(c if len(c.lower()) != 1 else c.lower() for c in text)
 
 
 def _day_words(day: date) -> str:
