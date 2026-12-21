@@ -228,3 +228,52 @@ def test_a_note_exported_as_markdown_imports_as_itself(content, category, tags, 
     assert meta.get("category") == category
     assert meta.get("tags", []) == tags
     assert bool(meta.get("pinned")) == pinned
+
+
+# Search ranking (the defining note leads) and snippet clipping (L-general-558, w-general11).
+from tessellate.search import snippet, title_rank  # noqa: E402
+
+TITLE = st.text(alphabet=st.characters(whitelist_categories=("L", "N", "Zs")), max_size=20)
+
+
+@FIXED
+@given(TITLE)
+def test_a_title_is_always_an_exact_match_for_its_own_words(title):
+    if title_rank.plain(title):
+        assert title_rank.tier(title, title) == title_rank.EXACT
+        assert title_rank.tier(title, title.lower()) == title_rank.EXACT
+
+
+@FIXED
+@given(TITLE, TITLE)
+def test_an_exact_title_never_ranks_below_a_prefix_title(typed, other):
+    items = [("prefix", f"{typed} {other}x"), ("none", "zzzqqq"), ("exact", typed)]
+    if not title_rank.plain(typed):
+        return
+    out = title_rank.title_first(items, typed, lambda item: item[1])
+    tiers = [title_rank.tier(item[1], typed) for item in out]
+    assert tiers == sorted(tiers, reverse=True)
+    assert out[0][1] == typed or title_rank.tier(out[0][1], typed) == title_rank.EXACT
+
+
+@FIXED
+@given(st.floats(-50, -0.001), st.floats(-50, -0.001), st.sampled_from([title_rank.NONE, title_rank.PREFIX, title_rank.EXACT]))
+def test_a_title_lift_never_makes_a_score_worse(raw, best, level):
+    best = min(best, raw)
+    assert title_rank.lifted(raw, best, level) <= raw
+
+
+@FIXED
+@given(st.text(max_size=80), st.integers(1, 40))
+def test_clip_words_fits_the_limit_on_one_line_and_is_never_empty_for_text(text, limit):
+    out = snippet.clip_words(text, limit)
+    assert "\n" not in out and len(out) <= limit
+    if text.strip():
+        assert out
+
+
+@FIXED
+@given(st.text(max_size=80), st.integers(0, 100), st.integers(1, 40))
+def test_window_words_is_a_slice_of_the_flattened_text(text, start, width):
+    out = snippet.window_words(text, start, width).replace(snippet.ELLIPSIS, "").strip()
+    assert out in " ".join(text.split())

@@ -25,6 +25,7 @@ _MODULE_CALLS = {
     "urllib.request": {"urlopen"},
     "socket": {"create_connection"},
     "http.client": {"HTTPConnection", "HTTPSConnection"},
+    "httpx2": {"get", "post", "put", "delete", "head", "request", "Client", "AsyncClient", "stream"},
     "httpx": {"get", "post", "put", "delete", "head", "request", "Client", "AsyncClient", "stream"},
 }
 _BARE_CALLS = {"urlopen", "hf_hub_download", "snapshot_download", "create_connection"}
