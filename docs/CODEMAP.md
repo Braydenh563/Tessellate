@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10110, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15356, test files 4663, tests 31405, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10110, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15356, test files 4664, tests 31408, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
 ## Frontend functions (10110)
 
@@ -6115,21 +6115,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/entry-card.js:30 |
 | `entryItem` | frontend/js/entry-card.js:311 |
 | `entryMentionedDatesChip` | frontend/js/entry-card.js:260 |
-| `entryOverflowMenu` | frontend/js/entry-card.js:1501 |
-| `favouriteButton` | frontend/js/entry-card.js:1381 |
-| `linkKebab` | frontend/js/entry-card.js:1334 |
+| `entryOverflowMenu` | frontend/js/entry-card.js:1505 |
+| `favouriteButton` | frontend/js/entry-card.js:1385 |
+| `linkKebab` | frontend/js/entry-card.js:1338 |
 | `meetingGlance` | frontend/js/entry-card.js:74 |
-| `noteMetaMore` | frontend/js/entry-card.js:1456 |
-| `noteReviewActions` | frontend/js/entry-card.js:1347 |
-| `notesSpanSpaces` | frontend/js/entry-card.js:1474 |
-| `publishDraft` | frontend/js/entry-card.js:1542 |
-| `renderAttachmentCards` | frontend/js/entry-card.js:1430 |
+| `noteMetaMore` | frontend/js/entry-card.js:1460 |
+| `noteReviewActions` | frontend/js/entry-card.js:1351 |
+| `notesSpanSpaces` | frontend/js/entry-card.js:1478 |
+| `publishDraft` | frontend/js/entry-card.js:1546 |
+| `renderAttachmentCards` | frontend/js/entry-card.js:1434 |
 | `renderInlineAction` | frontend/js/entry-card.js:139 |
 | `rowHost` | frontend/js/entry-card.js:23 |
 | `rowOn` | frontend/js/entry-card.js:16 |
 | `rowRun` | frontend/js/entry-card.js:17 |
-| `searchHighlightTerms` | frontend/js/entry-card.js:1494 |
-| `searchLines` | frontend/js/entry-card.js:1485 |
+| `searchHighlightTerms` | frontend/js/entry-card.js:1498 |
+| `searchLines` | frontend/js/entry-card.js:1489 |
 | `smallButton` | frontend/js/entry-card.js:32 |
 | `sourceProvenanceChip` | frontend/js/entry-card.js:301 |
 | `tagAddChipKind` | frontend/js/entry-card.js:40 |
@@ -38432,7 +38432,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31405)
+## Tests (31408)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42672,6 +42672,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
 | tests/test_ui_targets_1029b.py | 9 |
+| tests/test_unclip_hides_toggle_1114.py | 3 |
 | tests/test_undo_bin.py | 24 |
 | tests/test_undo_bin_sealed_l785.py | 1 |
 | tests/test_undo_contract.py | 3 |
