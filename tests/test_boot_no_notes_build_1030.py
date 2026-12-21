@@ -1,4 +1,5 @@
-"""startApp must not build a lazy surface inside the boot's first layout.
+"""Source text: a boot-time layout size is a timing trace, too noisy to assert;
+the cause is one call. startApp must not build a lazy surface in the first layout.
 
 `$()` builds the surface that owns an id; `startApp` only peeks at the
 draft box, so a `$("entry-content")` there built the Notes page (729
