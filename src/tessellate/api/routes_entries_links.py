@@ -86,6 +86,9 @@ def create_link(
     # the reverse), so while the vault is locked either end refuses it (W3 A11).
     _refuse_while_sealed(source)
     _refuse_while_sealed(target)
+    if body.link_type and not manager_links.is_link_type(session, body.link_type):
+        # "SUPPORTS " is the kind "supports"; a real typo still costs the label, not the link (test_link_types).
+        body.link_type = body.link_type.strip().lower()
     link = manager_links.create_link(
         session, source, target, reason=body.reason, link_type=body.link_type,
         reason_confidence=body.reason_confidence, props=body.props,
