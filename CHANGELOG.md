@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Companion: a tab switch no longer redraws the scroll picture of all 926 parts (`data-nmb-hush` is quiet: part reads 3257 to 1642 over 14 switches at 4x), and a faded companion leaves the tab order by tabindex and aria-hidden instead of `inert`, which restyled all 930 parts each time (12-17.6ms to 0.9ms a flip) (L-general-1786)
 - Companion: a tab's chosen perch is kept for the tab and taken again while it is still clear, so coming back to a tab tests one spot instead of searching (L-general-1785: beat time over 14 switches at 4x CPU 1788 to 1129ms)
 - Ledger: L-general-1778 leftovers filed as L-general-1785 to 1788 (the tab-switch companion look, the companion's threefold switch cost, renderLogs and the focus button, the desktop-size dashboard frames)
 - Panels: a sized or docked panel is marked by a class, not matched by its inline width or height (L-general-1778: no stylesheet reads the `style` attribute, so inline style writes, hundreds a second from the companion, skip that check)

@@ -1611,7 +1611,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   50% { transform: rotate(1.6deg); }
 }
 
-#nm-buddy.nmb-dodge .nm-buddy-face { pointer-events: none; }
+#nm-buddy.nmb-dodge .nm-buddy-face,
+#nm-buddy.nmb-dodge .nmb-size-grip,
+#nm-buddy.nmb-dodge .nm-say { pointer-events: none; }
 
 /* **Riding, it is in its area's content** (avatars-ride.js, `nameMarkBuddyLodge`,
    L-general-173): at the area's corner, as wide as it and as tall as its

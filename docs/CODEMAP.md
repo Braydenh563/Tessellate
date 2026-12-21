@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10113, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15356, test files 4663, tests 31404, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10113, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15356, test files 4664, tests 31407, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
 ## Frontend functions (10113)
 
@@ -2641,7 +2641,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyControlBoxes` | frontend/js/avatars-world.js:97 |
 | `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:137 |
 | `nameMarkBuddyDodge` | frontend/js/avatars-world.js:311 |
-| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:382 |
+| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:400 |
 | `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:154 |
 | `nameMarkBuddyLedges` | frontend/js/avatars-world.js:37 |
 | `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:229 |
@@ -2653,8 +2653,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyShown` | frontend/js/avatars-world.js:15 |
 | `nameMarkBuddyTab` | frontend/js/avatars-world.js:7 |
 | `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:248 |
-| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:376 |
-| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:372 |
+| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:394 |
+| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:390 |
 | `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:208 |
 
 ### frontend/js/avatars.js (14)
@@ -16388,7 +16388,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:16426 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:16248 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2825 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4257 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4259 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:13859 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5598 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/board-lazy.css:437 |
@@ -16946,7 +16946,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 1016 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
-| frontend/css/characters-lazy.css | 4690 |
+| frontend/css/characters-lazy.css | 4692 |
 | frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -38435,7 +38435,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31404)
+## Tests (31407)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39185,6 +39185,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_curve_table_l183.py | 3 |
 | tests/test_companion_cut_head_1598.py | 2 |
 | tests/test_companion_d5_1109.py | 10 |
+| tests/test_companion_dodge_ghost_1786.py | 3 |
 | tests/test_companion_dynamics_1107.py | 5 |
 | tests/test_companion_e5_1111.py | 24 |
 | tests/test_companion_edges_kept_1696.py | 2 |

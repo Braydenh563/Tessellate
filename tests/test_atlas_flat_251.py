@@ -168,7 +168,7 @@ const el = { getAttribute: () => "atl-x" };
 const m = (attributeName, extra = {}) => ({ type: "attributes", attributeName, target: el, oldValue: null, ...extra });
 const out = {};
 f.styles = new Map(); f.dirty = new Set();
-out.far = f.quiet(m("data-nmb-far")); out.tail = f.quiet(m("data-atl-tail")); out.cls = f.quiet(m("class"));
+out.far = f.quiet(m("data-nmb-far")); out.hush = f.quiet(m("data-nmb-hush")); out.tail = f.quiet(m("data-atl-tail")); out.cls = f.quiet(m("class"));
 out.rootFar = f.quiet(m("data-nmb-far", { target: document.documentElement }));
 f.mark(m("d")); out.d = f.dirty.size;
 f.mark(m("data-nmb-far")); out.farDirty = f.dirty.size;
@@ -180,7 +180,8 @@ f.styles = new Map(); f.mark(m("data-theme", { target: document.documentElement 
 process.stdout.write(JSON.stringify(out));
 """
     )
-    assert got["far"] and got["tail"] and not got["rootFar"]
+    # `data-nmb-hush` is set and lifted on every tab switch (L-general-1786): a new pose each time re-read all 926 parts.
+    assert got["far"] and got["hush"] and got["tail"] and not got["rootFar"]
     # A path's `d` is carried by the copy; the flags are quiet; a class marks its element.
     assert got["d"] == 0 and got["farDirty"] == 0 and got["cls"] is True
     assert got["blink"] is True
