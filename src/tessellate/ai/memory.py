@@ -142,8 +142,6 @@ def recalled_for(session: Session, question: str) -> str:
 
 def _words(text: str) -> set:
     """Lower-case words of four letters or more, with a plural s folded: "dentist" meets "dentists"."""
-    import re
-
     return {w[:-1] if w.endswith("s") and len(w) > 4 else w for w in re.findall(r"[a-z]{4,}", (text or "").lower())}
 
 

@@ -41,9 +41,18 @@ ESTABLISHED_NOTES = 5
 #: rising by `SMALL_STEP` per note up to `ESTABLISHED_NOTES`.
 EMPTY_CATEGORY = 0.7
 SMALL_STEP = 0.06
+#: A note this short (words) that the notebook's words say nothing about is
+#: too little to trust a small model on: its pick is held under the unsure
+#: line (`lexical_hold.UNSURE_LINE`, 70) so "ask when unsure" lets the person
+#: choose, as the no-model path abstains. Measured L-general-1541: Qwen2.5-1.5B
+#: filed 'i like ai' to Sketches at 84.
+SHORT_NOTE_WORDS = 4
+SHORT_NOTE_CAP = 60
 
 
-def calibrate(raw: int, method: str, *, support: float | None, category_notes: int) -> int:
+def calibrate(
+    raw: int, method: str, *, support: float | None, category_notes: int, words: int | None = None
+) -> int:
     """The number to store and show. `support` and `category_notes` are
     `lexical_filing.category_support`; only a model's pick is lowered by
     them, since the other methods already rest on that same evidence."""
@@ -55,6 +64,8 @@ def calibrate(raw: int, method: str, *, support: float | None, category_notes: i
             value *= DISAGREE_FLOOR + (1.0 - DISAGREE_FLOOR) * (support / AGREE_SHARE)
         if category_notes < ESTABLISHED_NOTES:
             value *= EMPTY_CATEGORY + SMALL_STEP * max(0, category_notes)
+        if support is None and words is not None and 0 < words <= SHORT_NOTE_WORDS:
+            value = min(value, SHORT_NOTE_CAP)
     return max(1, round(value))
 
 
@@ -75,7 +86,7 @@ def calibrated(
         )
     except Exception:  # noqa: BLE001 - a calibration never fails a filing
         return calibrate(raw, method, support=None, category_notes=ESTABLISHED_NOTES)
-    return calibrate(raw, method, support=support, category_notes=notes)
+    return calibrate(raw, method, support=support, category_notes=notes, words=len((content or "").split()))
 
 
 def shown(stored: int | None, *, user_filed: bool) -> int:

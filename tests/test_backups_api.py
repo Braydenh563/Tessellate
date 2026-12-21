@@ -146,7 +146,9 @@ def test_restore_leaves_live_db_untouched_when_backup_is_corrupt(app_state):
     bogus = backup.backups_dir(config.data_dir) / "memorymap-bogus.db"
     bogus.write_bytes(b"not a sqlite database")
 
-    with pytest.raises(sqlite3.DatabaseError):
+    #: Intent unchanged (live db and temp file untouched); a plain non-database
+    #: now raises the sentence, not a raw DatabaseError (L-general-1891).
+    with pytest.raises(ValueError, match="damaged"):
         backup.restore_backup(bogus.name, config.db_path, config.data_dir)
 
     assert config.db_path.read_bytes() == before
@@ -350,3 +352,13 @@ def test_an_abandoned_partial_copy_is_swept_up(app_state):
     assert not abandoned.exists()
     assert fresh.exists(), "a partial written seconds ago is not abandoned"
 
+
+
+def test_the_restore_route_says_a_plain_non_database_file_is_damaged(client):
+    """L-general-1891: a plain file that is not a database was a raw 500."""
+    config = deps.get_config()
+    bogus = backup.backups_dir(config.data_dir) / "memorymap-29990102-000000.db"
+    bogus.write_bytes(b"not a sqlite database")
+    response = client.post("/backups/restore", json={"name": bogus.name})
+    assert response.status_code == 422
+    assert response.json()["detail"] == backup.DAMAGED_BACKUP

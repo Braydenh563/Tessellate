@@ -216,6 +216,42 @@
     renderCopyLogsLabel();
   }
 
+  function earlierLogRow(list, cap, more) {
+    const li = document.createElement("li");
+    li.className = "log-earlier";
+    li.appendChild(smallButton(`Show ${more} earlier records`, "Draw older records above these", () => {
+      list.dataset.window = cap + more;
+      logFollowPinned = false;
+      const top = list.scrollHeight;
+      renderLogList();
+      list.scrollTop += list.scrollHeight - top;
+    }));
+    return li;
+  }
+
+  //: A new record appends to the rows already drawn instead of rebuilding the list (L-general-1626:
+  //: replaceChildren relaid every row on each live record, 70 to 190 ms forced layout at 4x, 200 rows).
+  //: Only when the drawn rows are the wanted ones in order, less any that fell off the top, and the
+  //: "earlier" line is unchanged; anything else (a filter, the clock format, a wider window) returns
+  //: false and the caller redraws everything.
+  function appendLogRows(list, wanted, sig, earlierCount, cap) {
+    const head = list.firstElementChild;
+    const hasEarlier = !!head?.classList.contains("log-earlier");
+    if (hasEarlier !== (earlierCount > 0)) return false;
+    const cur = Array.from(list.children).filter((el) => !el.classList.contains("log-earlier"));
+    const nodes = wanted.map((record) => cachedLogNode(record, "row", sig, logRow));
+    if (!cur.length || !nodes.length) return false;
+    const dropped = cur.indexOf(nodes[0]);
+    if (dropped < 0 || cur.length - dropped > nodes.length) return false;
+    for (let i = dropped; i < cur.length; i++) if (cur[i] !== nodes[i - dropped]) return false;
+    for (let i = 0; i < dropped; i++) cur[i].remove();
+    const fresh = nodes.slice(cur.length - dropped);
+    if (fresh.length) list.append(...fresh);
+    //: The count on the "earlier" line grows with each record, and its click reads the cap it was drawn with.
+    if (hasEarlier && head.textContent !== `Show ${earlierCount} earlier records`) head.replaceWith(earlierLogRow(list, cap, earlierCount));
+    return true;
+  }
+
   function renderLogList() {
     const list = $("log-list");
     const shouldStick = $("log-follow").checked && logFollowPinned;
@@ -230,20 +266,15 @@
     logOpening = false;
     //: A redraw while the window is still filling (the stream's first record) keeps the rows drawn so far, not the whole window.
     const drawn = logWidening ? list.querySelectorAll(":scope > li:not(.log-earlier)").length : 0;
-    list.replaceChildren();
-    if (visible.length > cap) {
-      const more = Math.min(LOG_WINDOW, visible.length - cap);
-      const li = document.createElement("li");
-      li.className = "log-earlier";
-      li.appendChild(smallButton(`Show ${more} earlier records`, "Draw older records above these", () => {
-        list.dataset.window = cap + more;
-        logFollowPinned = false;
-        const top = list.scrollHeight;
-        renderLogList();
-        list.scrollTop += list.scrollHeight - top;
-      }));
-      list.appendChild(li);
+    const sig = logRowSignature();
+    if (!opening && !logWidening && appendLogRows(list, windowRows, sig, visible.length > cap ? Math.min(LOG_WINDOW, visible.length - cap) : 0, cap)) {
+      ++logWidenToken;
+      renderLogSharedUI(visible.length);
+      if (shouldStick) scrollLogToBottom();
+      return;
     }
+    list.replaceChildren();
+    if (visible.length > cap) list.appendChild(earlierLogRow(list, cap, Math.min(LOG_WINDOW, visible.length - cap)));
     // **Deliberately not `renderIncrementally`, unlike every other list here.**
     // Two reasons, and the second is the disqualifying one. This list is already
     // bounded, `MAX_LOG_ROWS` (1000) is a real cap, not an unbounded notebook , 
@@ -255,7 +286,6 @@
     // this incremental would mean inverting the window, which is a different
     // mechanism built to fix a cost that is already capped. (What `widenLogList` does is that inversion, on the
     // first draw only: the newest rows first, the older ones above in idle chunks.)
-    const sig = logRowSignature();
     const token = ++logWidenToken;
     const partial = opening && !list.dataset.window ? LOG_FIRST_ROWS : logWidening ? drawn : windowRows.length;
     const first = Math.min(Math.max(partial, LOG_FIRST_ROWS), windowRows.length);

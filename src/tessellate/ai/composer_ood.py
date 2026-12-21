@@ -93,7 +93,13 @@ def _verb_unsaid(result: dict, question: str, shown: str) -> bool:
     "three people asked for one" is an answer)."""
     found = _WHO_DID.match(question)
     verb = found.group(0).split()[1].lower() if found else ""
-    return bool(verb) and bool(result.get("grounding")) and not re.search(rf"\b{re.escape(verb)}", shown)
+    if not verb or not result.get("grounding") or re.search(rf"\b{re.escape(verb)}", shown):
+        return False
+    #: A shown sentence that holds every other word of the question and names a person beside it ("with Dr Patel")
+    #: is the answer in other words ("who teaches database systems"), not a miss (L-chat-751).
+    rest = [w for w in re.findall(r"[a-z]{3,}", question[found.end():].lower()) if w not in _SMALL_WORDS]
+    named = re.search(r"\b(?:dr|mr|mrs|ms|prof|professor)\.? [a-z]+|\b(?:with|by|taught by) [a-z]+", shown)  # `shown` is lower case
+    return not (rest and all(re.search(rf"\b{w}", shown.lower()) for w in rest) and named)
 
 
 def _titled_for(thing: str, result: dict, notes: list[dict]) -> bool:
