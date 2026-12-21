@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10270, frontend ids 3095, CSS sections 559, backend routes 867, backend modules 16014, test files 4922, tests 32423, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10270, frontend ids 3095, CSS sections 559, backend routes 867, backend modules 16015, test files 4922, tests 32425, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10270)
 
@@ -17755,7 +17755,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/outline` | GET | `documents_outline` | src/tessellate/api/routes_documents.py:537 |
 | `/overview` | POST | `make_overview` | src/tessellate/api/routes_studio.py:95 |
 | `/parse` | POST | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:654 |
-| `/password-check` | POST | `password_check` | src/tessellate/api/routes_auth_recovery.py:510 |
+| `/password-check` | POST | `password_check` | src/tessellate/api/routes_auth_recovery.py:489 |
 | `/password-on-open` | POST | `set_password_on_open` | src/tessellate/api/routes_auth.py:1230 |
 | `/patterns` | GET | `patterns` | src/tessellate/api/routes_insights.py:462 |
 | `/personas/suggest-thinking-words` | POST | `suggest_persona_thinking_words` | src/tessellate/api/routes_settings.py:181 |
@@ -17823,9 +17823,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/recordings/{recording_id}/transcript.srt` | GET | `transcript_srt` | src/tessellate/api/routes_recordings.py:727 |
 | `/recordings/{recording_id}/transcript.vtt` | GET | `transcript_vtt` | src/tessellate/api/routes_recordings.py:732 |
 | `/recordings/{recording_id}/trim` | POST | `trim_recording` | src/tessellate/api/routes_recordings.py:264 |
-| `/recover` | POST | `recover` | src/tessellate/api/routes_auth_recovery.py:349 |
-| `/recovery-key` | POST | `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:272 |
-| `/recovery-key/save` | POST | `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:319 |
+| `/recover` | POST | `recover` | src/tessellate/api/routes_auth_recovery.py:348 |
+| `/recovery-key` | POST | `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:271 |
+| `/recovery-key/save` | POST | `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:318 |
 | `/recycle-bin/empty` | POST | `empty_recycle_bin` | src/tessellate/api/routes_settings_audit.py:315 |
 | `/redo` | POST | `redo` | src/tessellate/api/routes_learned_audit.py:82 |
 | `/reference-counts` | GET | `entry_reference_counts` | src/tessellate/api/routes_entries.py:536 |
@@ -17834,9 +17834,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/remarks` | GET | `remarks` | src/tessellate/api/routes_insights.py:474 |
 | `/rename` | POST | `rename_folder` | src/tessellate/api/routes_chat_folders.py:85 |
 | `/rename` | POST | `rename_tag` | src/tessellate/api/routes_tags.py:73 |
-| `/reset` | POST | `reset` | src/tessellate/api/routes_auth_recovery.py:472 |
-| `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:404 |
-| `/reset-code/open-logs` | POST | `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:447 |
+| `/reset` | POST | `reset` | src/tessellate/api/routes_auth_recovery.py:451 |
+| `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:403 |
+| `/reset-code/open-logs` | POST | `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:428 |
 | `/restore` | POST | `restore` | src/tessellate/api/routes_library_meta.py:61 |
 | `/restore` | POST | `restore` | src/tessellate/api/routes_usage.py:44 |
 | `/restore` | POST | `restore_ask_turns` | src/tessellate/api/routes_ask_history.py:220 |
@@ -17844,7 +17844,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/restore` | POST | `restore_tags` | src/tessellate/api/routes_tags.py:115 |
 | `/review-queue` | GET | `review_queue` | src/tessellate/api/routes_vision.py:89 |
 | `/review-queue/{entry_id}/accept` | POST | `accept_filing` | src/tessellate/api/routes_vision.py:98 |
-| `/rotate-vault-key` | POST | `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:87 |
+| `/rotate-vault-key` | POST | `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:86 |
 | `/round` | GET | `start` | src/tessellate/api/routes_blind.py:59 |
 | `/round/{token}/vote` | POST | `vote` | src/tessellate/api/routes_blind.py:90 |
 | `/run` | POST | `run_check` | src/tessellate/api/routes_learned_audit.py:23 |
@@ -18160,7 +18160,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16014)
+## Backend modules (16015)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -30520,27 +30520,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `trust_network` | src/tessellate/api/routes_auth_lan.py:210 |
 | `untrust_network` | src/tessellate/api/routes_auth_lan.py:229 |
 
-### src/tessellate/api/routes_auth_recovery.py (17)
+### src/tessellate/api/routes_auth_recovery.py (16)
 
 | Name | File:line |
 |---|---|
-| `RecoverBody` | src/tessellate/api/routes_auth_recovery.py:241 |
-| `RecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:237 |
-| `ResetBody` | src/tessellate/api/routes_auth_recovery.py:246 |
-| `RotateVaultKeyBody` | src/tessellate/api/routes_auth_recovery.py:59 |
-| `SaveRecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:310 |
-| `_end_sessions_and_issue` | src/tessellate/api/routes_auth_recovery.py:260 |
-| `_reencrypted` | src/tessellate/api/routes_auth_recovery.py:63 |
-| `_refuse_unless_this_computer` | src/tessellate/api/routes_auth_recovery.py:252 |
-| `_stderr_log_name` | src/tessellate/api/routes_auth_recovery.py:429 |
-| `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:273 |
-| `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:448 |
-| `password_check` | src/tessellate/api/routes_auth_recovery.py:511 |
-| `recover` | src/tessellate/api/routes_auth_recovery.py:350 |
-| `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:405 |
-| `reset` | src/tessellate/api/routes_auth_recovery.py:473 |
-| `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:88 |
-| `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:320 |
+| `RecoverBody` | src/tessellate/api/routes_auth_recovery.py:240 |
+| `RecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:236 |
+| `ResetBody` | src/tessellate/api/routes_auth_recovery.py:245 |
+| `RotateVaultKeyBody` | src/tessellate/api/routes_auth_recovery.py:58 |
+| `SaveRecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:309 |
+| `_end_sessions_and_issue` | src/tessellate/api/routes_auth_recovery.py:259 |
+| `_reencrypted` | src/tessellate/api/routes_auth_recovery.py:62 |
+| `_refuse_unless_this_computer` | src/tessellate/api/routes_auth_recovery.py:251 |
+| `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:272 |
+| `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:429 |
+| `password_check` | src/tessellate/api/routes_auth_recovery.py:490 |
+| `recover` | src/tessellate/api/routes_auth_recovery.py:349 |
+| `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:404 |
+| `reset` | src/tessellate/api/routes_auth_recovery.py:452 |
+| `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:87 |
+| `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:319 |
 
 ### src/tessellate/api/routes_auth_sessions.py (4)
 
@@ -36383,17 +36382,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `rotate` | src/tessellate/core/reminder_token.py:86 |
 | `verify` | src/tessellate/core/reminder_token.py:118 |
 
-### src/tessellate/core/reset_code.py (7)
+### src/tessellate/core/reset_code.py (9)
 
 | Name | File:line |
 |---|---|
-| `TooSoon` | src/tessellate/core/reset_code.py:52 |
-| `_Live` | src/tessellate/core/reset_code.py:45 |
-| `_forget` | src/tessellate/core/reset_code.py:69 |
-| `_hash` | src/tessellate/core/reset_code.py:65 |
-| `check` | src/tessellate/core/reset_code.py:111 |
-| `issue` | src/tessellate/core/reset_code.py:85 |
-| `stderr_is_terminal` | src/tessellate/core/reset_code.py:77 |
+| `TooSoon` | src/tessellate/core/reset_code.py:59 |
+| `_Live` | src/tessellate/core/reset_code.py:52 |
+| `_drop_file` | src/tessellate/core/reset_code.py:82 |
+| `_forget` | src/tessellate/core/reset_code.py:76 |
+| `_hash` | src/tessellate/core/reset_code.py:72 |
+| `_write_file` | src/tessellate/core/reset_code.py:92 |
+| `check` | src/tessellate/core/reset_code.py:149 |
+| `issue` | src/tessellate/core/reset_code.py:113 |
+| `stderr_is_terminal` | src/tessellate/core/reset_code.py:105 |
 
 ### src/tessellate/core/run_records.py (6)
 
@@ -39778,7 +39779,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32423)
+## Tests (32425)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43596,7 +43597,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_repo_spaces.py | 4 |
 | tests/test_repo_tags.py | 8 |
 | tests/test_reset_appearance_sync_l267.py | 2 |
-| tests/test_reset_code.py | 17 |
+| tests/test_reset_code.py | 19 |
 | tests/test_resize_phase_396.py | 8 |
 | tests/test_restart_everywhere.py | 7 |
 | tests/test_restart_via_launcher_968.py | 5 |
@@ -45112,12 +45113,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:131 |
+| Needs hardware | docs/roadmap/LEDGER.md:128 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:122 |
+| Owner calls | docs/roadmap/LEDGER.md:119 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45300,7 +45301,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:348 |
+| Plan session briefs | docs/roadmap/LEDGER.md:345 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45358,27 +45359,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:364 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:448 |
+| chat | docs/roadmap/LEDGER.md:361 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:445 |
 | documents | docs/roadmap/LEDGER.md:76 |
 | documents | docs/roadmap/LEDGER.md:85 |
-| documents | docs/roadmap/LEDGER.md:388 |
+| documents | docs/roadmap/LEDGER.md:385 |
 | general | docs/roadmap/LEDGER.md:101 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:352 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:460 |
+| graph | docs/roadmap/LEDGER.md:349 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:457 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:80 |
 | mindmap | docs/roadmap/LEDGER.md:87 |
-| mindmap | docs/roadmap/LEDGER.md:400 |
+| mindmap | docs/roadmap/LEDGER.md:397 |
 | timeline | docs/roadmap/LEDGER.md:94 |
-| timeline | docs/roadmap/LEDGER.md:424 |
+| timeline | docs/roadmap/LEDGER.md:421 |
 | ui-modernisation | docs/roadmap/LEDGER.md:89 |
-| ui-modernisation | docs/roadmap/LEDGER.md:412 |
+| ui-modernisation | docs/roadmap/LEDGER.md:409 |
 | whiteboard | docs/roadmap/LEDGER.md:72 |
-| whiteboard | docs/roadmap/LEDGER.md:376 |
+| whiteboard | docs/roadmap/LEDGER.md:373 |
 | world-class | docs/roadmap/LEDGER.md:96 |
-| world-class | docs/roadmap/LEDGER.md:436 |
+| world-class | docs/roadmap/LEDGER.md:433 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

@@ -172,8 +172,8 @@
   }
 
   //: Asks the server to print a code on its stderr (INBOX 1424). The answer
-  //: never carries the code, only where it went: a terminal, or a log file
-  //: (a desktop launch has no terminal), named without its folder.
+  //: never carries the code, only where it went: a terminal, or a file in the data
+  //: folder (a desktop launch has no terminal), named without its path.
   async function requestResetCode() {
     forgotError("");
     const button = $("lock-reset-send");
@@ -187,12 +187,12 @@
     } finally {
       setBusy(button, false);
     }
-    const inLog = answer.where === "log";
-    $("lock-reset-where").textContent = inLog
-      ? `A code is printed in the log file ${answer.log_file || "desktop-stdio.log"}, in the logs folder. It works for 10 minutes.`
+    const inFile = answer.where === "file";
+    $("lock-reset-where").textContent = inFile
+      ? `A code is saved in the file ${answer.file || "reset-code.txt"}, in your data folder. It works for 10 minutes.`
       : "A code is printed in the terminal. It works for 10 minutes.";
     $("lock-reset-where").classList.remove("hidden");
-    $("lock-reset-open-logs").classList.toggle("hidden", !inLog);
+    $("lock-reset-open-logs").classList.toggle("hidden", !inFile);
     $("lock-reset-code").value = "";
     $("lock-reset-code").focus();
   }
