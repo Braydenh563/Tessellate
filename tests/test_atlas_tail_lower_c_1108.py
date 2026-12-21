@@ -107,7 +107,9 @@ def test_the_tip_twitch_moves_only_the_tip_and_the_hook_bends_the_tip_back(got: 
 def test_the_resting_states_re_read_on_their_timer_and_the_calm_ones_rest_on_the_compositor(got: dict) -> None:
     assert set(LOWERS) <= set(got["rests"]), "else a spell never ends: the rig re-reads the state only on this timer"
     assert {"coil", "ripple_calm", "pool", "heavy"} <= set(got["calm"])
-    assert not {"billow", "flutter", "hem_kick", "spiral"} & set(got["calm"]), "the lively ones keep the frame loop"
+    assert not {"billow", "spiral"} & set(got["calm"]), "the lively ones keep the frame loop"
+    # L-world-class-1560 (decision taken): the glad wag moved to the compositor, so its states rest as the calm ones do.
+    assert {"flutter", "hem_kick", "happy"} <= set(got["calm"])
     # L-general-1778: a resting state outside the calm set runs the tail every frame at rest ("float": 59 calls a
     # second at 4x). Only the lively ones may keep the frame loop; "curl" is spelled "lie" before it gets here.
     assert set(got["rests"]) - set(got["calm"]) <= {"happy", "billow", "flutter", "hem_kick", "spiral", "curl"}
