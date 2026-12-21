@@ -112,6 +112,13 @@
       : /^\p{Lu}/u.test(found) && found.slice(1) === found.slice(1).toLowerCase() ? text.charAt(0).toUpperCase() + text.slice(1) : text);
     const replaceVia = (everything) => {
       const keepCase = keep.getAttribute("aria-pressed") === "true" && !query().caseSensitive && !query().regexp;
+      if (!everything && query().valid && query().search) {
+        //: The caret is not on a match yet: Replace used to only select the next one and say nothing (L-documents-1552), so it is selected and replaced in one press.
+        const at = view.state.selection.main;
+        let onMatch = false;
+        for (const cursor = query().getCursor(view.state, at.from, at.to); !cursor.next().done;) onMatch = cursor.value.from === at.from && cursor.value.to === at.to;
+        if (!onMatch) CM.search.findNext(view);
+      }
       if (!(keepCase || scope) || !query().valid || !query().search) return (everything ? CM.search.replaceAll : CM.search.replaceNext)(view);
       const { from, to } = view.state.selection.main;
       const changes = [];

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Find and replace: the first Replace press replaces the next match instead of only selecting it (L-documents-1552).
 - Code editor: typing a closing triple quote in Python steps over the three the opener inserted (L-documents-1550).
 - Documents and every collapsible sidebar: folding with the pointer no longer peeks the sidebar open again under it (a 260px flyout over the title; it rests at 48px now) (L-documents-1548).
 - Documents: Edit and Read take presses out to the 28px dock (buttons 24 tall, overlay 28) (L-documents-1547).
