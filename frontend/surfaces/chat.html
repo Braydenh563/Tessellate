@@ -1,0 +1,757 @@
+    <div class="layout">
+      <!-- **Recent chats, not every chat (§36F).** Browsing what you have ever
+  asked is the Library's job now, and two lists of the same thing is
+  what the Library was built to stop. What stays here is switching,
+  because that is a different job from finding: mid-conversation you
+  want the one you were in ten minutes ago, in one click, without
+  leaving the tab you are typing in.
+  So the search box moved to the Library and the list is capped, and
+  the link at the foot says where the rest went, because a list that
+  silently stops at eight is a list that has lost your chats. -->
+      <!-- The collapse toggle is positioned absolutely by JS, so this needs to
+  be its containing block. It was an inline position:relative attribute, which
+  the CSP refuses: so the toggle was positioning against the page
+  instead, which is the reported "the elements at the top of the
+  sidebars are misaligned". The class does the same thing and is not
+  silently dropped. -->
+      <aside class="card sidebar-panel" id="chat-sidebar">
+        <!-- INBOX 578 ("this section in the chat sidebar looks awkward"): one
+  head row, the shape the Notes sidebar's already has. The title,
+  then quiet icon controls: the sort as an icon-and-caret picker
+  (`data-select-icon`, DESIGN.md's recipe index) and New chat as a
+  ghost icon button, so the row's one filled action stays Send in
+  the composer. It was a filled 81px "New" and a 144px "Recent"
+  field alone on a row of its own under the head.
+  The sort is the live list item 11 control: a quick in-place
+  choice, the full sort and search being the Library's
+  (`#conv-browse-all`, below). -->
+        <div class="row space-between sidebar-head">
+          <h2>Chats</h2>
+          <span class="row sidebar-head-actions">
+            <span id="chat-sidebar-view" class="chat-sidebar-view"></span>
+            <button id="chat-new" data-shortcut="newChat" class="ghost small icon-only" type="button" title="New chat"
+              aria-label="New chat"><i class="ph ph-plus" aria-hidden="true"></i></button>
+          </span>
+        </div>
+        <!-- The empty line above the list, not under it (the owner,
+  2026-10-10: "should that no chats text be at the top not the
+  bottom??"). The list takes the sidebar's free height, so a line
+  after it sat at the foot, beside All in Library, a panel's
+  height away from the heading it answers. -->
+        <!-- E47 (audit 1028): the search-field recipe, above the list. It asks the
+  server (`GET /conversations?q=`), which reads titles and what was said,
+  because the list below holds only the last few chats. -->
+        <div class="search-field chat-sidebar-search">
+          <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+          <input id="chat-sidebar-search" type="search" class="search-field-input" autocomplete="off"
+            placeholder="Search chats" aria-label="Search your saved chats" aria-controls="conversation-list">
+        </div>
+        <div id="conv-empty" class="empty-state hidden"></div>
+        <ul id="conversation-list"></ul>
+        <button id="conv-browse-all" class="ghost small conv-browse-all" type="button"
+          title="Browse every question" aria-description="Search and sort everything you have ever asked"><i class="ph ph-books ph-lead" aria-hidden="true"></i> All in Library <i class="ph ph-arrow-right ph-trail" aria-hidden="true"></i></button>
+      </aside>
+      <div class="tab-main">
+        <section class="card" id="chat-main">
+          <!-- The header is now *only* about this conversation: its name, what
+  it has cost, and how to take it away. Everything that decides
+  what happens to the NEXT message moved down to the composer dock
+  below (asked for directly: "moving the majority of the ui
+  controls like the chat/agent pull, web search and stuff to the
+  bottom bar with the chat input").
+
+  That split is the same one §36B argued for, taken one step
+  further. Grouping the controls made the row readable; moving the
+  per-message half to where you type puts each control beside the
+  thing it acts on, you set them as you write, not by looking
+  back up to the top of a scrolled conversation.
+
+  Ids are unchanged throughout, so nothing in app.js has to know
+  any of this happened. -->
+          <!-- The conversation's own header: what this thread is, what it has
+  cost, and the two things you can do to it as a whole.
+
+  Two levels, not one row of equals. The title is the heading
+  (DESIGN.md's `.card h2`); the token count sits under it as
+  metadata, in --text-sm and muted, because it is a fact about the
+  thread rather than a control. Previously it was a chip wedged
+  between the title and the buttons, which read as a third button
+  and pushed the actions around whenever the number grew a digit. -->
+          <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** This row had the grammar's shape (identity left, one group of actions at the far end) but not its size:
+  Fork, Compress and the kebab were 28px beside the Chats head's 36px "New". `.dock` sits alongside `.chat-toolbar`: the hairline, sticky position and recessed ground are this row's,
+  the height, gaps and zones are every dock's. Ids are unchanged. The title and subline stay in identity; `.dock > * > button` is deliberately shallow so the subline's chips keep their small size. -->
+          <div class="chat-toolbar dock" data-dock-name="chat" role="toolbar"
+            aria-label="Conversation controls">
+            <div class="dock-identity">
+            <!-- **The thread has a face.** Reported: the header "feels fake,
+  with features and ui elements like buttons just slapped on
+  there with no design thought". Half of that is this: a bare
+  string of text with four ghost buttons floating opposite it
+  is not a header, it is a row of leftovers. Every chat client
+  the user has open marks the conversation with something, 
+  Gemini, Perplexity, Odysseus all do, because it is what turns
+  a line of text into an object you are inside of. -->
+            <span class="chat-thread-mark" aria-hidden="true"><i class="ph ph-chats-circle"></i></span>
+            <div class="chat-headline">
+              <!-- **Editable in place.** Renaming a conversation used to mean
+  leaving the tab, finding it in the Library and using its ⋯
+  menu: for a property whose only purpose is to help you
+  recognise this thread, while you are looking at it. Still a
+  heading (a heading may not take `role="button"`), focusable
+  so the keyboard can rename it; its title says what a press
+  does. -->
+              <h2 id="chat-title" class="chat-title" tabindex="0"
+                title="Click to rename this conversation">New chat</h2>
+              <span class="chat-subline">
+                <!-- A button, not a `<span>`. Its own tooltip already read
+  "change it in Settings -> Models", so the app knew this is
+  the thing you want to change while looking at it, and then
+  made you go and find the control yourself. Asked for
+  directly as a model picker you can reach from the chat.
+  It opens the picker that already exists (Settings ->
+  Models, `#chat-model-select`) rather than adding a second
+  one: two controls for one setting is how they drift. -->
+                <button type="button" id="chat-active-model" class="chat-usage chat-model-button" hidden
+                  title="Model answering here" aria-description="The model currently answering in this chat, click to change it"></button>
+                <!-- How long this thread is, beside what it has cost. Asked
+  for: "upgrade and expand the top, the metadata, model
+  used, chat functions, token usage data and more". Turns
+  are the fact people actually reason about when deciding
+  whether to compress or fork; the token count says how
+  heavy it has become, and neither means much alone. -->
+                <!-- A private chat (INBOX 1481): a quiet mark while it is on. -->
+                <span id="chat-private-mark" class="chat-usage chat-private-mark" hidden
+                  title="Private chat" aria-description="Private chat: nothing here is saved or remembered"><i class="ph ph-ghost" aria-hidden="true"></i> Private</span>
+                <span id="chat-turns" class="chat-usage" hidden
+                  title="Exchanges in this chat" aria-description="How many exchanges are in this conversation"></span>
+                <!-- **How full the model's window is, for the thread rather
+  than for one message.** Odysseus keeps this in its chat
+  header for the reason that matters on a local model: the
+  per-message meter tells you what one turn cost, and by the
+  time you read it the *next* turn is the one about to drop
+  the top of its own prompt. Clicking it opens Compress,
+  which is the actual remedy. -->
+                <!-- **A popover, not a Compress button** (the owner,
+  2026-10-10: "when I click the token window button pill, i
+  expect to see a dropdown to see my token distribution
+  stats, not it to be a button to compact the
+  conversation"). The pill opens what fills the window, by
+  part, with Compact as the popover's one action. The help
+  popover's shell (`wireHelpPopover`), as the Timeline's
+  month picker is. -->
+                <button type="button" id="chat-context" class="chat-usage chat-context-pill" hidden
+                  aria-haspopup="dialog" aria-expanded="false" aria-controls="chat-context-pop"
+                  title="Context window use" aria-description="How full the model's context window is: open for what fills it"></button>
+                <div id="chat-context-pop" class="chat-context-pop hidden" role="dialog" aria-label="What fills the context window">
+                  <p id="chat-context-pop-total" class="chat-context-pop-total"></p>
+                  <div class="chat-context-pop-bar" aria-hidden="true"><span id="chat-context-pop-fill"></span></div>
+                  <p id="chat-context-pop-rows" class="chat-context-pop-rows"></p>
+                  <p class="muted chat-context-pop-note">Past about 85%, the next turn drops the oldest part. Compacting summarises earlier messages so their gist stays.</p>
+                  <!-- "why is the token window limit for this model soooo low :(" (the
+  owner, 2026-10-10): the size is the model file's, kept to
+  what this computer can hold, unless set by hand; said here,
+  with the door to the setting. -->
+                  <p id="chat-context-pop-why" class="muted chat-context-pop-note">The window is the model's own size, kept to what this computer can hold, or the one set for it in Settings, Models.</p>
+                  <div class="row">
+                    <button type="button" id="chat-context-compact" class="ghost small">
+                      <i class="ph ph-arrows-in ph-lead" aria-hidden="true"></i> Compact earlier messages</button>
+                    <button type="button" id="chat-context-window" class="ghost small">
+                      <i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i> Change the window</button>
+                  </div>
+                </div>
+                <!-- What the turns in this chat hold now: deleting a turn
+  takes its tokens off (the owner, 2026-10-10: "I deleted
+  it, and now somehow the token usage I was at for that
+  chat has lowered??"). Decided: this counts what the chat
+  carries into its next turn, which is the number that
+  matters for the window, and it says so. -->
+                <span id="chat-usage" class="chat-usage" hidden
+                  title="Tokens in this chat" aria-description="The tokens in this chat's turns now. Deleting a turn takes its tokens off, because the next turn no longer carries them."></span>
+                <!-- Shown only once a summary is in use, because a compression
+  the user cannot see is a conversation quietly answering
+  from something they never read. Carries its own undo. -->
+                <span id="chat-compressed" class="chat-compressed hidden">
+                  <span></span>
+                  <button id="chat-uncompress" class="link-button"
+                    title="Go back to sending the real messages">Undo</button>
+                </span>
+              </span>
+            </div>
+            </div>
+            <!-- **One primary action and one menu, not three buttons and a
+  red one.** Asked for: "upgrade and expand the top, the
+  metadata, model used, chat functions, token usage data and
+  more, ability to fork conversations… reorder and align
+  elements."
+
+  The old row put Compress, Export and a red Delete at the same
+  weight, top right, over every conversation, three things you
+  do rarely and one you do once, all shouting. Delete being the
+  most visually prominent control on the screen is the exact
+  inversion of how often it is wanted.
+
+  What is left on the row is the one thing you press often
+  (start a new chat) and a ⋯ that holds the rest, which is the
+  shape this app already uses everywhere else it has more than
+  two actions for one object. -->
+            <!-- Fork and Compress stay on the row: they answer a question asked while
+  reading (try another direction; it is getting long). Rename, export, copy
+  and delete sit behind the ⋯ menu, whose rows call their handlers directly
+  (Brief 88). -->
+            <div class="dock-actions chat-tool-group chat-tool-group-end"
+              role="group" aria-label="This conversation">
+              <button id="chat-fork" class="ghost small icon-only"
+                aria-label="Fork this conversation"
+                title="Fork this chat" aria-description="Fork: copy this conversation so you can try a different direction without losing this one"><i class="ph ph-git-branch" aria-hidden="true"></i></button>
+              <button id="chat-compress" class="ghost small icon-only"
+                aria-label="Compress the earlier messages"
+                title="Compress earlier messages" aria-description="Compress: summarise the earlier messages, so the model keeps the gist instead of losing the start of a long chat"><i class="ph ph-arrows-in" aria-hidden="true"></i></button>
+              <!-- **Help in the dock** (INBOX 479): it lived in the empty
+  conversation's corner and went the moment a chat had a
+  message. It explains the chat, not the conversation's name
+  in the title, so it stays in the action run (DESIGN.md "A
+  help '?'"). The words name the persona: `renderChatEmptyState`. -->
+              <button type="button" id="chat-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="chat-help" aria-controls="chat-help" aria-expanded="false"
+                title="About this chat" aria-label="About this chat"><i class="ph ph-question" aria-hidden="true"></i></button>
+              <div class="help-body hidden" id="chat-help" role="dialog" aria-label="About this chat">
+                <p id="chat-help-text">Atlas answers from your saved notes and shows the notes behind each answer; an empty chat greets you with what is due today or your newest note. In Agent mode it can also create, tag, link and organise notes for you, and asks before changing a note.</p>
+              </div>
+              <span id="chat-actions-menu" class="chat-actions-menu dock-more"></span>
+            </div>
+          </div>
+          <!-- The summary, before it is used. Editable on purpose: this is
+  about to be the model's only memory of the first half of the
+  conversation, and a summary you cannot correct is one you have
+  to trust blindly. -->
+          <div id="chat-compress-panel" class="compress-panel hidden">
+            <strong>Summary of the earlier messages</strong>
+            <p id="chat-compress-stats" class="muted"></p>
+            <textarea id="chat-compress-text" rows="6"
+              aria-label="Summary to send in place of the earlier messages"></textarea>
+            <div class="row">
+              <button id="chat-compress-apply" class="small">Use this summary</button>
+              <button id="chat-compress-cancel" class="ghost small">Cancel</button>
+            </div>
+          </div>
+          <!-- **A wrapper so the pill can float without taking a row.** `#chat-jump-latest` was a sibling flex item after `#chat-messages`, and even `position: sticky`
+  reserves its own box, so showing the pill pushed the chips and composer down on every stream. This wrapper (`.chat-transcript` in 02-chat-graph.css) is the positioning root:
+  `#chat-messages` fills it, and the pill is `position: absolute` inside it, so it only overlaps the messages. -->
+          <div class="chat-transcript">
+            <div id="chat-messages"></div>
+            <!-- **"Still writing" has to be sayable when the writing is
+  off-screen.** Reported: "I also scrolled up while still
+  streaming the response and the generating and animation
+  disappeared." Nothing had gone wrong, the indicator lives at
+  the end of the transcript, and reading back through a long
+  answer puts the end of the transcript below the fold. But an
+  app whose only "I am working" signal can be scrolled out of
+  view has no working signal at all for exactly the minute you
+  most want one.
+
+  It appears only once the reader has actually scrolled away
+  (`#chat-messages`'s own `data-stuck="0"`, which the follow
+  logic already tracks), so it costs nothing in the normal case
+  where the pane is following the stream. It doubles as the
+  jump-to-latest control every long transcript wants and this
+  one did not have. -->
+            <button type="button" id="chat-jump-latest" class="chat-jump-latest hidden"
+              title="Back to the end of the conversation"
+              aria-label="Jump to latest: back to the end of the conversation">
+              <span id="chat-jump-latest-dots" class="chat-jump-latest-dots" aria-hidden="true"></span>
+              <span id="chat-jump-latest-label">Jump to latest</span>
+              <i class="ph ph-arrow-down ph-lead" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div id="chat-suggest" class="recent hidden"></div>
+          <!-- The dock: everything about the message you are about to send,
+  in one block fixed to the bottom of the chat.
+
+  Two rows, and the order is deliberate, the controls sit above
+  the input rather than below it, so the box you type in is the
+  last thing before the send button and nothing moves between
+  reading the controls and typing.
+
+  The web and persona panels came down with the buttons that open
+  them. A toggle at the bottom of the page that opens a panel at
+  the top is worse than either arrangement on its own, you press
+  it and nothing appears to happen. -->
+          <div class="chat-dock">
+            <!-- **Why the box is grey, in the place you are looking** (INBOX
+  266 part 1). With no model the composer and Send are disabled
+  (`data-needs-model`) and the only thing that said why was a
+  tooltip on a control that cannot be pressed; the three other
+  surfaces that are nothing but the model (Ask, the popup agent,
+  the writing desk) each carry this line. Filled and hidden by
+  `renderAiOfflineNotice`, the same one line and one button. -->
+            <div id="chat-offline" class="ai-offline-note notice hidden"></div>
+            <!-- Attached notes are per-message too. They are their own line
+  because they are *content*, a variable number of note chips , 
+  and putting them in the control strip would make its height
+  depend on how many notes you had clipped. -->
+            <div id="chat-attachments" class="chat-attachments hidden"
+              role="group" aria-label="Notes attached to your next message"></div>
+            <!-- Vision-capable models (ROADMAP.md's largest open item). Its
+  own line for the same reason chat-attachments is: a variable
+  number of thumbnails, not a fixed-height control. -->
+            <div id="chat-image-attachments" class="chat-attachments hidden"
+              role="group" aria-label="Images attached to your next message"></div>
+            <!-- Its own row rather than sharing the image one: a document has
+  no thumbnail, so a chip with a filename in a row of pictures
+  sizes badly next to them. Same lifecycle either way, staged
+  here, sent with the message, then drawn under it. -->
+            <div id="chat-doc-attachments" class="chat-attachments hidden"
+              role="group" aria-label="Documents attached to your next message"></div>
+            <!-- Writing guides (L-chat-842): attached ones stay until removed, and an
+  offer for what is being typed sits beside them; never attached by itself. -->
+            <div id="chat-guide-attachments" class="chat-attachments hidden"
+              role="group" aria-label="Writing guides for your messages"></div>
+            <!-- Library files, staged the same way. A separate row from the
+  documents one for the same reason that one is separate from
+  the images: a Library file is an Attachment row and a document
+  is a Document row, and the chat request carries `file_ids` and
+  `document_ids` as two fields (routes_chat.py). -->
+            <div id="chat-file-attachments" class="chat-attachments hidden"
+              role="group" aria-label="Files attached to your next message"></div>
+            <!-- Mind maps (MINDMAP_PLAN.md §5 item 11), and a fourth row for
+  the same reason again: the chat request carries `board_ids` as
+  its own field because what reaches the model is the map's
+  *outline*, not a note's text. A map is a board, which is an
+  Entry: attaching one as a note would send the model the
+  single line `# My map` and call it a map. -->
+            <div id="chat-board-attachments" class="chat-attachments hidden"
+              role="group" aria-label="Mind maps attached to your next message"></div>
+            <!-- The passage the user highlighted in a note or a document
+  (REDESIGN.md §R7.1 item 1). Its own line, and only ever one
+  chip on it: a selection is where you are, not a thing you
+  collect. -->
+            <div id="chat-selection-attachment" class="chat-attachments hidden"
+              role="group" aria-label="The selection attached to your next message"></div>
+            <!-- A web page cited from the Web panel's reader (Cite in chat):
+  one chip, for the same reason as the selection above. -->
+            <div id="chat-web-attachment" class="chat-attachments hidden"
+              role="group" aria-label="The web page attached to your next message"></div>
+            <!-- Two capabilities that only ever helped the people who already
+  knew they were there. Agent mode is the mode that can
+  actually *do* the thing you just typed, and a saved skill
+  is a job someone already wrote down, but both live behind
+  controls you have to think to reach, so asking the notebook to
+  "tag my untagged notes" in Ask mode got a polite description of
+  how one might do that instead of it being done. This offers the
+  switch at the moment the typed text implies it, and never acts
+  on its own: every nudge is a button you press, plus a dismiss
+  that stays dismissed for the rest of the draft. -->
+            <div id="chat-nudge" class="chat-nudge hidden" role="status" aria-live="polite"></div>
+            <!-- **The box you type in is the top edge of the composer.**
+  It used to sit *below* the controls, and the comment that put
+  it there argued you should read the controls on the way to the
+  box. That was right about the reading order and wrong about
+  the object: the dock is one surface now, not a toolbar with a
+  field under it, and every composer the user has open, Gemini,
+  Perplexity, Claude: puts the text first with its controls
+  tucked underneath. Nothing moves between reading and typing
+  either way, because the whole thing is one card that grows
+  downward. -->
+            <div class="row chat-composer">
+            <div class="note-picker">
+              <button id="attach-note" data-shortcut="attachNote" class="ghost icon-only" type="button"
+                aria-haspopup="dialog" aria-expanded="false"
+                title="Attach a note or file"
+                aria-label="Attach existing notes, documents, files or images"><i class="ph ph-note" aria-hidden="true"></i></button>
+              <div id="note-picker-panel" class="note-picker-panel hidden"
+                role="dialog" aria-label="Choose what to reference">
+                <!-- The dialog-head recipe (DESIGN.md, the doc-ai reference):
+  title, then icon actions, Close last. This panel had
+  neither a name nor a way out of its own, only Escape,
+  click-away, or Done three controls later. -->
+                <div class="dialog-head">
+                  <h2 class="dialog-head-title"><i class="ph ph-note pop-glyph" aria-hidden="true"></i> Attach</h2>
+                  <button type="button" class="icon-only ghost small dialog-head-btn"
+                    data-help-for="note-picker-help" aria-controls="note-picker-help"
+                    aria-expanded="false" title="About attaching" aria-label="About attaching">
+                    <i class="ph ph-question" aria-hidden="true"></i>
+                  </button>
+                  <span class="dialog-head-actions">
+                    <button id="note-picker-close" class="icon-only ghost small dialog-head-btn" type="button"
+                      title="Close" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
+                  </span>
+                </div>
+                <div class="help-body hidden" id="note-picker-help" role="dialog" aria-label="About attaching">
+                  <p>Tick what the next message should read: notes, documents, files,
+                    pictures or mind maps you already have. The paperclip beside this
+                    button uploads something new instead.</p>
+                  <p>Keys: the arrows move, Space or Enter ticks, Enter in the search box is Done and Escape closes.
+                    Each tab's count says how many of its kind are attached.</p>
+                  <p>What you tick shows as a card above the box, with an x to take it off. Press a card for a preview with Open.
+                    Once sent, the cards sit above your message.</p>
+                </div>
+                <!-- Asked for directly: "I want to be able to attach not just
+  existing notes to a chat for context, but also already
+  uploaded files, documents, and images." The paperclip
+  beside this one uploads something new; this picker is for
+  what the notebook already holds, so it needs to reach all
+  four stores rather than only the notes table. -->
+                <div class="tabs-line popup-kinds note-picker-sources" id="note-picker-sources" role="tablist"
+                  aria-label="What to attach">
+                  <button type="button" role="tab" data-picker-source="notes" class="active" aria-selected="true">Notes</button>
+                  <button type="button" role="tab" data-picker-source="documents" aria-selected="false" tabindex="-1">Documents</button>
+                  <button type="button" role="tab" data-picker-source="files" aria-selected="false" tabindex="-1">Files</button>
+                  <button type="button" role="tab" data-picker-source="images" aria-selected="false" tabindex="-1">Images</button>
+                  <!-- MINDMAP_PLAN.md §5 item 11. A fifth store, and the only
+  one whose rows do not come from a table of their own:
+  `/whiteboard/boards?type=map` is what carries a map's
+  node count, which is the fact the row adds over its
+  title. -->
+                  <button type="button" role="tab" data-picker-source="maps" aria-selected="false" tabindex="-1">Maps</button>
+                </div>
+                <!-- The Web panel's "the bar is the field" well (DESIGN.md,
+  `.web-search-field`), generalised to a plain class
+  rather than that panel's own ids, so this picker's
+  search gets the same leading glyph and one-box field
+  instead of a bare `<input type="search">` with nothing
+  to say it searches. -->
+                <div class="search-field">
+                  <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+                  <input id="note-picker-search" type="search" class="search-field-input"
+                    placeholder="Search your notes" aria-label="Search what to attach">
+                </div>
+                <ul id="note-picker-list" class="note-picker-list"></ul>
+                <!-- The dialog footer recipe (`.space-dialog-actions`): what is
+  held on the left in quiet text, the actions at the right
+  edge, a ghost then the one filled one. -->
+                <div class="row space-dialog-actions note-picker-foot">
+                  <span id="note-picker-count" class="muted"></span>
+                  <button id="note-picker-clear" class="ghost" type="button">Clear</button>
+                  <button id="note-picker-done" class="accent" type="button">Done</button>
+                </div>
+              </div>
+            </div>
+            <!-- Vision-capable models: attach a photo for a model that
+  declares the "vision" capability (Settings, Models shows
+  which do). A hidden file input behind a button, same shape
+  as the note picker beside it. -->
+            <!-- Any file, not just an image. Asked for directly: images land
+  in the image gallery, anything else becomes a document in the
+  Documents sub-tab. The id keeps its original name so the CSS
+  and the layout tests that reference it still resolve, what it
+  does is what changed, not where it sits. -->
+            <button id="attach-image" class="ghost icon-only" type="button"
+              title="Attach a file or image"
+              aria-label="Attach a file"><i class="ph ph-paperclip" aria-hidden="true"></i></button>
+            <!-- Images: every format the gallery stores, `image/*` rather
+  than a list, so "any image format" really is any. Documents:
+  the set core/docview.py can extract text from, a file this
+  does not name is refused by the picker instead of by an error
+  after the upload. Kept as an exact mirror of docview.py's
+  VIEWABLE_SUFFIXES (PLAIN_TEXT/MARKDOWN/CODE/CONVERTED): 
+  The list is `ATTACH_ACCEPT` (att-chip.js), set on this input by
+  wiring.js and read by the Quick capture card too;
+  test_the_chat_composers_file_picker_matches_what_import_actually_reads
+  (test_docview.py) pins it to stay equal. `.cs` was
+  briefly removed from here (it wasn't in CODE_SUFFIXES) and
+  restored once CODE_SUFFIXES gained it, every other
+  mainstream language already here could be attached to a
+  note, viewed and read by the AI; C# alone could only be
+  attached. -->
+            <input id="chat-image-input" type="file" class="visually-hidden"
+              multiple
+              aria-label="Choose an image to attach" tabindex="-1">
+            <!-- A textarea, not an input: a three-sentence question used to
+  scroll sideways inside one line. Enter still sends; Shift+Enter
+  is a newline, which an <input> could not offer at all. -->
+            <textarea id="chat-input" data-holds-notebook data-autocorrect rows="1" class="autogrow chat-input"
+              aria-label="Message" placeholder="Ask your notes anything"></textarea>
+            <button type="button" id="chat-clear" class="ghost icon-only small field-clear hidden" title="Clear" aria-label="Clear"><i class="ph ph-eraser" aria-hidden="true"></i></button>
+            <button id="chat-emoji" class="ghost icon-only" type="button" title="Emoji or symbol (Ctrl+;)" aria-label="Insert an emoji or symbol"><i class="ph ph-smiley" aria-hidden="true"></i></button>
+            <button id="mic-chat" class="ghost icon-only" title="Dictate your question (local Whisper)" aria-label="Dictate your question"><i class="ph ph-microphone" aria-hidden="true"></i></button>
+            <button id="chat-send">Send</button>
+            <button id="chat-stop" data-shortcut="stopAI" class="ghost danger hidden" title="Stop the answer"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
+            </div>
+            <!-- Agent with no model (INBOX 840): one muted line, shown the first
+  time Agent is chosen while no model answers; `setChatMode`
+  in status.js. -->
+            <p id="chat-agent-hint" class="muted chat-agent-hint hidden" role="status">
+              <i class="ph ph-info ph-lead" aria-hidden="true"></i>
+              Agent, app tools only, until a model is connected.
+            </p>
+            <!-- One strip, four groups, hairlines between them.
+  It was three stacked rows, skills, then controls, then the
+  composer: which is most of the height of a short
+  conversation. Each group answers one question (what the AI may
+  use · how it answers · what job to run) and each is only as
+  wide as its controls, so they fit on one line at any width the
+  chat is usable at and wrap in whole groups when they don't. -->
+            <div class="chat-dock-controls">
+              <div id="chat-skills" class="chat-tool-group chat-tool-group-skills hidden"
+                role="group" aria-label="Run a skill"></div>
+              <!-- "Agent mode" rather than "AI can make changes": the switch
+  turns on tool use generally, reading notes, searching the
+  web, opening a page, not only writes. The old label
+  undersold what it enabled and overstated the risk. -->
+              <!-- Two modes, shown as two options rather than as one checkbox.
+  A tickbox states one of them and leaves the other implied, so
+  "not Agent mode" had no name and no description; a pair makes
+  both readable at a glance and says which you are in without
+  having to work out what the absence of a tick means. The
+  checkbox itself stays, hidden, because it is the thing the
+  rest of the app reads and stores. -->
+              <div class="chat-tool-group" role="group" aria-label="What Atlas may use">
+                
+                <label class="muted tools-toggle checkbox-label agent-toggle hidden"
+                  data-shortcut="agentMode"
+                  title="Agent mode" aria-description="Agent mode: Atlas can use tools, search and read your notes, open web pages, create, tag, link and organise. Destructive actions always ask you first.">
+                  <input type="checkbox" id="tools-toggle">
+                  <span class="agent-toggle-label"><i class="ph ph-strategy ph-lead" aria-hidden="true"></i> Agent mode</span>
+                </label>
+                <button id="web-search-toggle" class="ghost small" aria-pressed="false"
+                  title="Search the web" aria-description="Search the web here, and let Atlas search when you ask it to. With web on and the panel shut, a click opens the panel."><i class="ph ph-globe ph-lead" aria-hidden="true"></i> Web</button>
+                <!-- Plan first (§35K). The `make_plan` tool has existed since
+  §35K and the only way to reach it was to hope the model
+  chose it: a capability with no control is a capability
+  most people never meet. This is that control: it sends
+  what you have typed as a *planned* request, so the steps
+  are drawn and shown before anything touches your notes.
+
+  An action, not a toggle. "Plan this one" is a decision
+  about the message in the box; a sticky setting would put
+  every later question through a planning round it did not
+  need, and planning costs a model round-trip. -->
+                <button id="chat-plan" class="ghost small" type="button" data-needs-model="A plan needs a model to reason"
+                  data-model-offer="Asking in the chat works without one: the answer is composed from your notes."
+                  title="Plan the request first" aria-description="Plan this request first, the Librarian draws the steps and shows them before it starts"><i class="ph ph-compass ph-lead" aria-hidden="true"></i> Plan</button>
+              </div>
+
+              <!-- Owner: "im wondering if the elements in the bottom row of
+  the chat dock should be rearranged better", and then, of
+  the capped answer that followed, "the ask/agent toggle and
+  settings button are not aligned to the right anymore??"
+  The groups were right both times; where the right-hand
+  pair ends was the question. It ends at the strip's right
+  edge, like every other dock's actions zone: this spacer
+  takes all of the row's free space to put it there (see
+  `.chat-dock-controls-spacer` in
+  04-chat-dock-appearance.css for why a spacer and not a
+  `margin-left: auto`). -->
+              <div class="chat-dock-controls-spacer" aria-hidden="true"></div>
+
+              <!-- **Right-hand group: what kind of answer, and how it answers.**
+  Asked for: "in the bottom dock, maybe have skills, plan and
+  web on the left, with the mode select and settings on the
+  right."
+
+  It is also the better split on its own terms. The left-hand
+  group is *capabilities*: things the assistant may reach for
+  on this message. The right-hand pair is *mode*: which of two
+  assistants you are talking to, and the settings for how it
+  replies. Capabilities are per-message and change often;
+  mode is a stance and changes rarely, which is why it sits
+  opposite rather than mixed in with them. -->
+              <div class="chat-tool-group chat-tool-group-mode" role="group" aria-label="How it answers">
+                <!-- The model this tab answers on, beside the mode it answers
+  in: the Chat tab row of Settings, Models, the same
+  preference read and written through the same call, so the
+  two cannot disagree. Filled by `syncFeatureModelSelects`. -->
+                <!-- Who answers and how long (the owner, 2026-12-13: "quick
+  button dropdown to select a persona or response style??"):
+  one pill, the persona's mark, its name and the length,
+  opening a menu of both. Drawn by `chatVoicePill`. -->
+                <span id="chat-voice-slot" class="chat-voice-slot"></span>
+                <select id="chat-feature-model" class="small-select feature-model-select"
+                  aria-label="Model for the Chat tab"
+                  title="Model that answers here" aria-description="The model that answers here, the same choice as the Chat tab row in Settings, Models"><option value="">Inherited</option></select>
+                <div class="seg seg-compact" id="chat-mode-seg" role="group" aria-label="Chat mode">
+                  <!-- Named for the difference: one reads your notes and answers, the other does something to them. "Ask the Librarian" reads as one idea with the Librarian persona.
+  The second button was "Request the Librarian" and is now "Agent mode" (INBOX 39, the owner's decision, for learnability). Only the words move;
+  `tools-enabled` and the `use_tools` field are untouched, so a saved preference means what it did. -->
+                  <button data-chat-mode="chat" type="button"
+                    title="Librarian: reads and answers only"
+                    aria-label="Ask the Librarian"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Ask<span class="chat-mode-long"> the Librarian</span></button>
+                  <button data-chat-mode="agent" type="button"
+                    data-needs-model="Agent mode needs a model, or the Needle extra, to call tools"
+                    data-model-offer="Ask the Librarian answers from your notes without one."
+                    title="Agent mode: ask the Librarian" aria-description="Agent mode. Ask the Librarian to do something: it can use tools, search and read your notes, open web pages, create, tag, link and organise. Destructive actions always ask you first."
+                    aria-label="Agent mode"><i class="ph ph-strategy ph-lead" aria-hidden="true"></i> Agent<span class="chat-mode-long"> mode</span></button>
+                </div>
+
+              <!-- The state the persona and length pill writes, and the rest of
+  the app reads (the request, the greeting, Regenerate as):
+  out of sight, filled from /chat/modes and the personas. -->
+              <div id="chat-voice-state" hidden>
+                <select id="response-mode-select" class="small-select" aria-label="Answer length"></select>
+                <select id="persona-select" class="small-select" aria-label="Persona"></select>
+              </div>
+              <!-- What is left of how it answers, changed far less often:
+  a private chat, the persona's instructions, search tuning. -->
+              <div class="chat-dock-more">
+                <button id="chat-dock-more-btn" class="ghost small icon-only" type="button"
+                  aria-haspopup="dialog" aria-expanded="false"
+                  aria-controls="chat-dock-more-panel"
+                  aria-label="More chat settings"
+                  title="Chat options"><i class="ph ph-gear" aria-hidden="true"></i></button>
+                <div id="chat-dock-more-panel" class="chat-dock-more-panel hidden"
+                  role="dialog" aria-label="How it answers">
+                  <!-- A chat that is not kept (INBOX 1481): chat-private.js. -->
+                  <button id="chat-private-toggle" class="ghost small" type="button" aria-pressed="false"
+                    title="Private chat" aria-description="A private chat is not saved, and nothing in it is remembered or learned. The answers still come from your notes."><i class="ph ph-ghost ph-lead" aria-hidden="true"></i> Private chat</button>
+                  <!-- You could pick a persona but never see what it actually
+  told the model to do. -->
+                  <button id="persona-peek" class="ghost small" type="button"
+                    aria-expanded="false"
+                    title="Show this persona's instructions" aria-description="Show the instructions this persona gives Atlas"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> What this persona tells Atlas</button>
+                  <!-- id is persona-peek-panel, NOT persona-prompt: the Settings
+  screen has a <textarea id="persona-prompt" aria-label="Persona instructions"> for writing a new
+  persona, and two elements sharing an id is not a duplicate
+  that browsers complain about, getElementById simply returns
+  the first, which is this div. That made "Add persona" read
+  `.value` off a <div>, throw, and do nothing at all.
+
+  Lives inside this already-floating popup rather than inline
+  in the main dock now, reported live: a long persona prompt
+  (up to 2000 chars) grew this panel unboundedly in the dock's
+  normal flow, pushing the whole strip down and overlapping
+  the still-open Length/Persona popup above it. Scrolls inside
+  its own max-height instead (see the CSS rule). -->
+                  <div id="persona-peek-panel" class="persona-prompt hidden">
+                    <strong>What this persona tells Atlas</strong>
+                    <p id="persona-prompt-text"></p>
+                  </div>
+                  <!-- Used to live as a repeated icon buried in every single
+  answer's own "N matching notes" disclosure - reported
+  directly ("needs to be...made an actual button in the
+  chat tab" rather than metadata on each message). Same
+  destination (openSettingsModal's search-relevance
+  group) as one persistent control here instead. -->
+                  <button id="chat-tune-search" class="ghost small" type="button"
+                    title="Tune note matching" aria-description="Adjust how strict or loose note matching is"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i> Tune search sensitivity</button>
+                  <!-- Manual (step-through) mode: a pause after every completed
+  step with a Continue button and a text box, rather than a
+  skill running straight through five steps unattended.
+  The control for it is the Auto|Manual pill in the skills
+  group, beside the skill it applies to, it lived here,
+  three controls away behind a disclosure, and nobody found
+  it. This checkbox stays as the stored state the rest of
+  the app reads (sendChatMessage reads .checked); the pill
+  writes to it and fires a change event so the two cannot
+  drift. Hidden, not deleted: deleting it would mean
+  teaching four call sites about a new state shape. -->
+                  <input type="checkbox" id="skill-manual-toggle" class="visually-hidden"
+                    tabindex="-1" aria-hidden="true">
+                </div>
+              </div>
+            </div>
+              </div>
+            <!-- Inside the dock, because it is about the message being sent, 
+  "Step 3: tag the untagged notes" belongs next to the box that
+  asked for it, not at the bottom of a card you have scrolled
+  away from. -->
+            <p id="chat-status" class="status" role="status"></p>
+            <!-- How long this answer has been coming. Asked for directly:
+  "can there be an active timer on responses in chatg messages
+  as well??" A local model on a long question can be quiet for
+  a minute, and "The model is writing…" says nothing about
+  whether that minute is normal. Its own element, not part of
+  #chat-status: the status text is rewritten a dozen times per
+  turn by the stream, and a timer folded into it would have to
+  be re-appended at every one of those call sites.
+  aria-hidden because a counter that changes every second is
+  noise to a screen reader, and #chat-status beside it is
+  already role="status". -->
+            <span id="chat-elapsed" class="status chat-elapsed hidden" aria-hidden="true"></span>
+          </div>
+        </section>
+
+        <!-- Web search and the page reader are a column beside the conversation, not a drawer in the dock: the dock is
+  one strip for the next message, and a reading surface capped at `min(38vh, 20rem)` was squashed (reported).
+  A sibling of #chat-main in .tab-main (a flex row), not a third `.layout` column, which the sidebar resizer writes. -->
+        <!-- **A reading pane, not a form** (INBOX, the owner 2026-09-24: "the
+  web browser sidebar needs a major improved modern and professional
+  redesign"). Measured before (`scratchpad/ui-sweeps/webpanel.js`):
+  four separately boxed controls in the rows above the results, in
+  two heights (28 and 42px) and two radii, an engine state drawn as
+  a box with its own boxed Stop, and the page text in a bordered
+  scroll box inside a scrolling column. Now: the `h3.panel-head`
+  recipe (identity, one quiet fact as a dot, an all-icon group),
+  one search field with the glyph inside it, and a reader that is
+  the pane's one scroller. -->
+        <aside id="web-panel" class="card web-panel hidden"
+          aria-label="Web search">
+          <h3 class="panel-head web-panel-head">
+            <span id="web-panel-title" class="web-panel-title"><i class="ph ph-globe ph-lead" aria-hidden="true"></i> Web</span>
+            <!-- The engine's state as a dot with its words on the title, not a
+  boxed "SearXNG: running" chip and a boxed Stop under the
+  search field. It is context for a search, never the reason
+  for opening the panel, so it takes the least room a fact can.
+  Starting and stopping moved to the kebab beside it. -->
+            <span id="web-engine-dot" class="web-engine-dot" role="img"
+              data-state="unknown" aria-label="Search engine: checking"
+              title="Search engine: checking"></span>
+            <span class="row web-panel-actions">
+              <span id="web-panel-menu" class="web-panel-menu"></span>
+              <button id="web-panel-close" class="ghost small icon-only" type="button"
+                aria-label="Close web panel" title="Close web panel"><i class="ph ph-x" aria-hidden="true"></i></button>
+            </span>
+          </h3>
+          <!-- One field: the glyph inside it, Enter searches (there is no
+  Search button to press), and the one control it grows is Stop,
+  only while a search or a page is on its way. -->
+          <div class="search-field web-search-field" role="search">
+            <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+            <input id="web-query" class="search-field-input" data-search-scope="web" type="search" enterkeyhint="search" autocomplete="off"
+              placeholder="Search the web" aria-label="Search the web"
+              aria-controls="web-results">
+            <button id="web-stop" class="ghost small icon-only hidden" type="button"
+              aria-label="Stop" title="Stop"><i class="ph ph-stop" aria-hidden="true"></i></button>
+          </div>
+          <p id="web-status" class="status web-status" role="status"></p>
+          <!-- Recent searches: a way back in, not a permanent fixture: shown
+  only while the field is empty and nothing is on screen. Rows,
+  not chips: a chip is a fact and these are actions. -->
+          <div id="web-search-history" class="web-search-history hidden"
+            role="group" aria-label="Recent web searches"></div>
+          <div id="web-results" class="web-results" aria-label="Web results"></div>
+          <div id="web-reader" class="web-reader hidden">
+            <!-- The page's address bar: the way back on the left, and the
+  three things you do with the *address* on the right. What you
+  do with the *content* is the action row under the title. -->
+            <div class="web-reader-bar">
+              <button id="web-reader-back" class="link-button web-reader-back" type="button"
+                title="Back to the results"><i class="ph ph-arrow-left ph-lead" aria-hidden="true"></i>Results</button>
+              <span class="row web-reader-tools">
+                <button id="web-reader-find" data-shortcut="find" class="ghost small icon-only" type="button"
+                  aria-label="Find in this page" title="Find in this page"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></button>
+                <button id="web-reader-copy" class="ghost small icon-only" type="button"
+                  aria-label="Copy link" title="Copy link"><i class="ph ph-link" aria-hidden="true"></i></button>
+                <button id="web-reader-open" class="ghost small icon-only" type="button"
+                  aria-label="Open in your browser" title="Open in your browser"><i class="ph ph-arrow-square-out" aria-hidden="true"></i></button>
+              </span>
+            </div>
+            <h4 id="web-reader-title" class="web-reader-title"></h4>
+            <p class="muted web-reader-source" id="web-reader-source"></p>
+            <div class="row web-reader-actions" role="toolbar" aria-label="Use this page">
+              <button id="web-reader-ask" class="small" type="button"
+                title="Ask Atlas about this page"><i class="ph ph-chat-circle ph-lead" aria-hidden="true"></i> Ask<span class="toolbar-word"> about this</span></button>
+              <!-- Cite: the page rides on your next message as a chip in the
+  composer, the way a selection or a note does, so you can
+  ask your own question about it rather than the canned one
+  Ask about this sends. -->
+              <button id="web-reader-cite" class="ghost small icon-only" type="button"
+                aria-label="Cite in chat" title="Cite in chat" aria-description="Cite in chat: attach this page to your next message"><i class="ph ph-quotes" aria-hidden="true"></i></button>
+              <button id="web-reader-save" class="ghost small icon-only" type="button"
+                aria-label="Save as note" title="Save as note"><i class="ph ph-note-pencil" aria-hidden="true"></i></button>
+              <!-- The third thing you can do with a page you have just read,
+  and the one the panel never offered: keep the link. The app
+  has bookmarks; a page worth reading twice belongs in them. -->
+              <button id="web-reader-bookmark" class="ghost small icon-only" type="button"
+                aria-label="Bookmark" title="Keep this link in your bookmarks"><i class="ph ph-bookmark-simple" aria-hidden="true"></i></button>
+              <button id="web-reader-analyse" class="ghost small" type="button" aria-pressed="false"
+                title="Analyse this page" aria-description="Key points, key terms and sections of this page, read on this device"><i class="ph ph-list-magnifying-glass ph-lead" aria-hidden="true"></i> Analyse<span class="toolbar-word"> this page</span></button>
+            </div>
+            <!-- The page's key points, terms and sections, filled by
+  analyseWebPage (web-clip.js) from POST /websearch/analyse. -->
+            <div id="web-reader-analysis" class="web-reader-analysis hidden" aria-live="polite"></div>
+            <div id="web-reader-text" class="web-reader-text"></div>
+          </div>
+        </aside>
+      </div><!-- .tab-main -->
+    </div>
+  

@@ -1,0 +1,951 @@
+    <section class="card" id="graph-card">
+      <!-- Two rows, split by *how often you touch them*, reported as "the ui
+ elements above the graph are messy and a lot to take in", and it was
+ twelve controls in one wrapping row.
+ 
+ Up here: the four things you change while reading the map, what you
+ are looking for, how it is arranged, what the colours mean, and
+ adding a note. Everything that is tuned once and left (physics,
+ three display toggles, the AI's link suggestions) is behind the gear button, which
+ remembers whether it was open. Nothing was removed. -->
+      <!-- The Graph dock (UI_MODERNISATION_PLAN.md Phase 8, the first surface
+ onto the dock grammar). Measured before: 28 controls at four heights
+ (1/24/25/32), two segmented controls, a select and eight buttons in
+ one strip, plus a filled New note and a Concept maps button pinned
+ absolutely at the right. Every feature the tab has, in a row.
+ 
+ Now four zones, the same four every dock will have:
+ identity: the title, and the link to the map's own counterpart
+ find: search, Trace, and the two "leave this state" buttons
+ that only appear while a state is on
+ arrange: none now: layout, colour, size, legend and Trace are the
+ gear panel's first section (WORLD_CLASS_PLAN 507)
+ actions: the one filled control, then refresh · help · more
+ Layout and Colour are *views* of the same map and change a few times
+ a session, so they live behind one menu; Save/Delete view and Export
+ are verbs used sometimes and live in the kebab. The phone-only
+ "more" toggle is gone: the menus are the overflow at every width.
+ Every id is unchanged, so graph.js and app.js need no wiring. -->
+      <!-- The floating control layer (GRAPH_PLAN.md Phase 2, "the space").
+ The map fills the card; the dock and every panel that used to push
+ it down sit over it in this column, on the app's popover shell.
+ `pointer-events` is off on the column and back on for its children,
+ so the gaps between the panels are still map: a drag that starts in
+ one pans the graph. Measured before: the map got 588px of the
+ card's 767px at 1440x900. -->
+      <div class="graph-overlay">
+        <div class="dock" data-dock-name="graph" role="toolbar" aria-label="Graph controls">
+          <div class="dock-identity">
+            <h2 class="visually-hidden">Graph</h2>
+            <!-- The stats line, which was a paragraph of its own between the
+ controls and the map (GRAPH_PLAN.md Phase 2: "the stats line
+ becomes a chip in the dock's identity zone"). It is context for
+ the title, which is what the identity zone is for, and it cost
+ a whole row of the map where it was. Still `role="status"`, so
+ a screen reader hears the counts change; still carries the
+ layout sentence as its title. -->
+            <span id="graph-stats" class="dock-chip graph-stats" role="status"></span>
+            <!-- Names the layout whenever it is not Force (a saved Tree, Radial
+ or Arc does not settle or drag, which looks broken to someone
+ who forgot choosing it); opens the Layout choice. Hidden
+ under Force. graph-canvas.js `graphSyncLayoutChip`. -->
+            <button id="graph-layout-chip" class="ghost small dock-link hidden" type="button"
+              title="Fixed layout" aria-description="This map is in a fixed layout. Choose a different one."></button>
+            <!-- The label is in a span so it can come off below 1200, where
+ this dock's three zones overflow their row by nine pixels and
+ the whole actions group wraps to a second line. See
+ `#graph-concept-maps .dock-link-label` in 07-whiteboard-misc.css.
+ `aria-label` is written out because a button whose only
+ remaining content is a decorative icon has no accessible name
+ otherwise, and `title` is a tooltip, not a name. -->
+            <button id="graph-concept-maps" class="ghost small dock-link" type="button"
+              aria-label="Mind maps"
+              title="Mind maps are drawn by you" aria-description="A mind map is one you draw yourself: your own topics, your own links, your own arrangement, where this map is built for you from what your notes already say."><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> <span class="dock-link-label">Mind maps</span></button>
+          </div>
+          <div class="dock-group dock-find">
+            <div class="search-field dock-search">
+              <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+              <input id="graph-search" data-search-scope="notes" class="search-field-input" type="search" placeholder="Highlight notes"
+                aria-label="Highlight matching notes in the graph">
+            </div>
+            <!-- Said in words and politely (audit 1029 G11); Enter and Shift+Enter walk the matches, Esc clears. -->
+            <span id="graph-search-count" class="graph-search-count muted text-xs" role="status" aria-live="polite"></span>
+            <!-- Matches the legend, a group, Hide unlinked or the time slider took off the map (L-graph-70). -->
+            <span id="graph-search-hidden" class="graph-search-count graph-search-hidden muted text-xs" role="status" aria-live="polite"></span>
+            <!-- The matches as a list for assistive tech (L-world-class-901): the map is a canvas, so the notes it lights are named here too. -->
+            <ul id="graph-search-list" class="visually-hidden" aria-label="Notes matching the search" hidden></ul>
+            <button id="graph-highlight-clear" class="ghost small hidden" title="Clear the similar-notes highlight"><i class="ph ph-x ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear highlight</span></button>
+          </div>
+          <!-- No arrange zone: the View menu is the first section of the gear's
+ panel now (WORLD_CLASS_PLAN 507, the dock audit: two doors to
+ one set of view settings on the desktop, and the phone had
+ already folded them into the gear's sheet). A zone a surface
+ does not have simply is not there. -->
+          <div class="dock-actions">
+            <button type="button" id="graph-options-toggle" class="ghost small"
+              title="Display options" aria-label="Display options"
+              aria-expanded="false" aria-controls="graph-options" aria-haspopup="dialog">
+              <i class="ph ph-gear ph-lead" aria-hidden="true"></i> Options
+            </button>
+            <button id="graph-refresh" class="ghost small icon-only" type="button" data-fold-narrow title="Reload the map from your notes" aria-label="Reload the map from your notes"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
+            <button type="button" id="graph-help-toggle" data-help-for="graph-help-panel" class="icon-only ghost small graph-help-toggle"
+              title="How to use this map" aria-label="How to use this map"
+            aria-controls="graph-help-panel" aria-expanded="false">
+              <i class="ph ph-question" aria-hidden="true"></i>
+            </button>
+            <!-- Display options, one click (INBOX item 21: "annoying to
+ access, be thoughtful"). It was a row inside the View menu,
+ which put physics, labels and the minimap two clicks and one
+ reading deep behind a menu whose other rows are what the map
+ *is*. The decision, already made and not remade here: View
+ keeps layout, colour, legend and Trace; everything you tune
+ once and leave moves behind this gear.
+ 
+ It sits in the utilities run and `tests/test_dock_grammar.py`
+ still passes: that lint recognises a utility by its id
+ (`*-refresh`, `*-help-toggle`) or the `dock-more` class, so a
+ gear is not part of the refresh -> help -> more order it
+ enforces, and `icon-only` keeps it out of the one-filled-
+ button count that `#graph-add-node` holds. The kebab stays
+ last, which is the grammar's own rule about the overflow.
+ INBOX 1400 (the owner: the tools "aren't really easy to
+ understand"): the gear wears its word, Options, so it is
+ worded and leads the actions, before the icon run. -->
+            <details class="doc-dock-menu dock-menu dock-more" id="graph-more-menu">
+              <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
+              <div class="doc-dock-menu-list dock-menu-list">
+                <!-- Moved out of dock-arrange for the seven-control ceiling
+ (graph.md section 3, docs/roadmap/archive/agent-remaining/: "the
+ saved-views select, which is a control most notebooks
+ never use"). A native `<select>` is auto-enhanced into a
+ shell-plus-opener pair (`watchForSelects`, app.js), so it
+ alone counted as three of the row's nine controls; moving
+ it here, beside the actions it feeds (Save/Delete act on
+ whichever view is selected), drops the count to six
+ without touching a single visible pixel elsewhere. The id
+ is unchanged, so graph.js's `$("graph-view-picker")`
+ reads and writes need no wiring. -->
+                <div class="dock-menu-section">
+                  <label class="muted dock-menu-label" for="graph-view-picker">Saved views</label>
+                  <select id="graph-view-picker" aria-label="Saved views"></select>
+                </div>
+                <button id="graph-view-save" class="doc-dock-menu-item" type="button"
+                  title="Save this view" aria-description="Save the current layout, filters and position as a named view"><i class="ph ph-bookmark-simple ph-lead" aria-hidden="true"></i> Save this view</button>
+                <button id="graph-view-delete" class="doc-dock-menu-item" type="button"
+                  title="Delete the selected saved view"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete saved view</button>
+                <button id="graph-unpin-all-menu" class="doc-dock-menu-item" type="button"
+                  title="Unpin all notes" aria-description="Release every note you have pinned in place, so the layout can move freely again (undoable)"><i class="ph ph-arrows-out-cardinal ph-lead" aria-hidden="true"></i> Unpin all</button>
+                <button id="graph-export-png" class="doc-dock-menu-item" type="button" title="Save the screen as PNG" aria-description="Save what's currently on screen as a PNG image"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Export as PNG</button>
+              </div>
+            </details>
+            <button id="graph-add-node" class="small" title="Add a new note straight onto the map"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
+          </div>
+        </div>
+        <!-- GRAPH_PLAN Phase 4: the selection dock. Hidden until a lasso
+ (Shift and drag on empty map) or a Shift-click selects notes; acts
+ on all of them at once. Not on the dock grammar's list: it is a
+ transient bar, not a tab's dock.
+ 
+ After the dock in the markup as well as under it on screen, so
+ the reading order and the tab order match what is drawn. It is
+ positioned out of the column's flow (see `.graph-selection-dock`
+ in 02-chat-graph.css): a bar that comes and goes several times a
+ minute may not move the controls around it, and above the dock
+ in this column it pushed the whole top bar down onto the
+ minimap. -->
+        <div class="dock graph-selection-dock hidden" id="graph-selection-dock" role="toolbar" aria-label="Selected notes">
+          <span class="dock-chip" id="graph-selection-count" role="status">0 selected</span>
+          <button id="graph-selection-pin" class="ghost small" type="button" title="Pin the selected notes" aria-description="Hold the selected notes where they are (undoable)"><i class="ph ph-push-pin ph-lead" aria-hidden="true"></i> <span class="dock-word">Pin</span></button>
+          <button id="graph-selection-unpin" class="ghost small" type="button" title="Unpin the selected notes" aria-description="Let the selected notes move freely again (undoable)"><i class="ph ph-push-pin-slash ph-lead" aria-hidden="true"></i> <span class="dock-word">Unpin</span></button>
+          <button id="graph-selection-tag" class="ghost small" type="button" title="Add one tag to every selected note"><i class="ph ph-tag ph-lead" aria-hidden="true"></i> <span class="dock-word">Tag</span></button>
+          <button id="graph-selection-link" class="ghost small" type="button" title="Link the selected notes to each other"><i class="ph ph-link ph-lead" aria-hidden="true"></i> <span class="dock-word">Link together</span></button>
+          <button id="graph-selection-link-one" class="ghost small" type="button" title="Link all to one note" aria-description="Link every selected note to one note you choose, and say how they connect"><i class="ph ph-link-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Link to one</span></button>
+          <button id="graph-selection-unlink" class="ghost small" type="button" title="Unlink the selected notes" aria-description="Remove every link between the selected notes (undoable)"><i class="ph ph-link-break ph-lead" aria-hidden="true"></i> <span class="dock-word">Unlink</span></button>
+          <button id="graph-selection-map" class="ghost small" type="button" title="Make a mind map" aria-description="Make a mind map of these notes, shaped by their links"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> <span class="dock-word">Mind map</span></button>
+          <span id="graph-selection-more"></span>
+          <button id="graph-selection-clear" class="ghost small icon-only" type="button" title="Clear the selection" aria-label="Clear the selection"><i class="ph ph-x" aria-hidden="true"></i></button>
+        </div>
+        <div id="graph-help-panel" class="help-body hidden" role="dialog" aria-label="How to use this map">
+          <!-- Short lines, not three paragraphs (audit 1029 G23: 1,296 characters
+ scrolled inside the panel). The Options sections carry their own
+ '?' for the rest. -->
+          <p class="muted">
+            <strong>Drag a note to move it.</strong> Double-click to pin it; again
+            to let it go.
+          </p>
+          <ul class="muted">
+            <li><strong>Hover a note</strong> for its dates, links and tags
+              (move onto the card to use it); click it to edit.</li>
+            <li><strong>Hold Alt and drop one note onto another</strong> to link them.
+              Double-click empty space adds a note; Private seals it.</li>
+            <li><strong>Select several</strong>: Shift-click, or Shift-drag a box (on touch, hold, then drag).</li>
+            <li><strong>Trace</strong> shows how any two notes connect.</li>
+            <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
+            <li>Solid lines are your links, dashed trains of thought, dotted similar.</li>
+            <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it.</li>
+            <li>Other layouts stay still; Layout's ? says each.</li>
+            <li>In Treemap and Tessellation a name bar selects its notes (double-click zooms, C steps).</li>
+            <li>The zoom buttons are one Tab stop; arrows move.</li>
+            <li>Draw your own: <strong>mind map</strong> in the toolbar.</li>
+          </ul>
+        </div>
+        <!-- The display options, on the dock-menu recipe (INBOX 41: "the
+ options panel needs a redesign"). It was one wrapping strip of
+ mixed controls: two bare sliders, a third slider with a read-out,
+ six pill switches, a select and two buttons, in whatever order
+ they had been added over the sessions, at three label sizes,
+ wrapping into two rows of unrelated things.
+ 
+ Now it is the same list a dock menu is: named sections in the
+ order you reach for them, one row per setting, the words on the
+ left and the control on the right, one control height down the
+ panel, and `.dock-menu-section`'s own padding and dividers. The
+ sections are what the settings are *about*, which is the part the
+ strip never said out loud: how the layout moves, what is drawn,
+ how far back in time, where the minimap sits, and the one action
+ that asks the AI for something. Every id is unchanged, so
+ graph.js, graph-canvas.js and app.js need no wiring. -->
+        <div class="graph-options hidden" id="graph-options" role="group"
+          aria-label="Map display options">
+          <!-- **The View, first** (WORLD_CLASS_PLAN 507). The menu that held
+ these was a second door to the same settings the gear opens
+ (layout, the colour rule, the size rule, the legend and Trace
+ are all "how the map reads"), and the dock sat at eight controls
+ against the grammar's seven. They are the panel's first section,
+ in the order the phone's sheet already gave them: what the map
+ is, then what it shows, then what is saved. Every id is
+ unchanged, so graph.js, wiring.js and navigation.js reach them
+ as before. Trace is a mode: pressing it closes the panel so the
+ strip it opens is not under it. -->
+          <div class="dock-menu-section graph-view-section" id="graph-view-section"
+            role="group" aria-labelledby="graph-view-label">
+            <!-- INBOX 1400, the owner: the tools and "different mechanisms"
+ are not easy to understand. The four pickers are the map's
+ main mechanisms and had no words beyond their names; this is
+ the Show section's `data-help-for` recipe, one line each. -->
+            <div class="dock-menu-section-head">
+              <span class="muted dock-menu-label" id="graph-view-label">View</span>
+              <button type="button" class="icon-only ghost small graph-help-toggle"
+                data-help-for="graph-view-help" aria-controls="graph-view-help"
+                aria-expanded="false" title="What Layout, Shape, Colour and Size do"
+                aria-label="What Layout, Shape, Colour and Size do">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="help-body hidden" id="graph-view-help" role="dialog"
+              aria-label="What Layout, Shape, Colour and Size do">
+              <p>Layout is how the notes are placed: Force lets links pull them together, Tree, Radial and Arc lay them out from one note, Treemap boxes them by category, and Tessellation gives every note a cell of a tiled plane (under Look, Cells size by links and Hexes are one size).</p>
+              <p>Shape is Force's own: Organic follows the links, Clusters gathers each category, Galaxy puts the best-connected notes in the middle.</p>
+              <p>Colour paints the dots by category, topic, note type, age, tag or another rule; Size makes a dot bigger for more connections, a longer note or a more recent one.</p>
+              <p>Match strength appears while Similarity (under Show) is on: raise it to keep only the closest matches.</p>
+            </div>
+            <div class="graph-option-row">
+              <span class="graph-option-lead">
+                <label for="graph-layout" id="graph-layout-label">Layout</label>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="graph-layout-help" aria-controls="graph-layout-help" aria-expanded="false"
+                  title="What each layout shows" aria-label="What each layout shows">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+              </span>
+              <!-- A list like Colour and Size beside it (INBOX 670): four
+ layouts were a well of four. The id and the `change` event
+ are what navigation.js and the saved views use. -->
+              <select id="graph-layout" class="ghost small" aria-labelledby="graph-layout-label"
+                title="How the map is laid out">
+                <option value="force">Force</option>
+                <option value="tree">Tree</option>
+                <option value="radial">Radial</option>
+                <option value="arc">Arc</option>
+                <option value="map">Map of meaning</option>
+                <option value="treemap">Treemap</option>
+                <option value="tessellation">Tessellation</option>
+                <option value="matrix">Matrix</option>
+                <option value="timeline">Timeline</option>
+                <!-- L-graph-1510: Subway is clear at 40 notes and crowded at 500, so it sits under More until
+ it reads well at that size (decision on the LEDGER row). -->
+                <optgroup label="More">
+                  <option value="subway">Subway</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="help-body hidden" id="graph-layout-help" role="dialog"
+              aria-label="What each layout shows">
+              <p>Map of meaning: the closer two notes sit, the more alike they are in meaning, and a name over a group says what its notes share. Faint lines join each note to its nearest by meaning.</p>
+              <p>With no search model installed it places notes by the words they share instead; Settings, Search and index installs one for the real map.</p>
+              <p>Treemap sizes categories by their links; Tessellation makes each note a cell, named when the name fits.</p>
+              <p>Matrix lists the notes down and across by category, a filled square where two are linked; past 300 notes it groups by category.</p>
+              <p>Timeline puts the notes left to right by when they were made, with links as arcs above.</p>
+              <p>Subway draws each category as a coloured line, each note a station, links at straight or 45 degree angles around the stations and names. It is under More: clear on a small notebook, crowded past a few hundred notes.</p>
+            </div>
+            <!-- Q31: the Tessellation view's two looks; shown under that layout only
+ (`setGraphPhysicsEnabled`). -->
+            <div class="graph-option-row" id="graph-tess-row" hidden>
+              <label for="graph-tess-look" id="graph-tess-look-label">Look</label>
+              <select id="graph-tess-look" class="ghost small" aria-labelledby="graph-tess-look-label"
+                title="Cells or hexes" aria-description="Cells follow each note's links; Hexes are one size, grouped by category">
+                <option value="cells">Cells</option>
+                <option value="hexes">Hexes</option>
+              </select>
+            </div>
+            <!-- INBOX 693: how the Force layout arranges itself; dimmed under other layouts (`setGraphPhysicsEnabled`). -->
+            <div class="graph-option-row graph-physics" id="graph-shape-row">
+              <label for="graph-shape" id="graph-shape-label">Shape</label>
+              <select id="graph-shape" class="ghost small" aria-labelledby="graph-shape-label"
+                title="How the force layout arranges itself">
+                <option value="organic">Organic</option>
+                <option value="clusters">Clusters</option>
+                <option value="galaxy">Galaxy</option>
+              </select>
+            </div>
+            <!-- GRAPH_PLAN Phase 3: "Colour by" is a rule, not a pair of radios.
+ The legend follows the rule and every legend entry toggles
+ the notes it names; groups (below) paint over whichever rule
+ is on. -->
+            <div class="graph-option-row">
+              <label for="graph-colour" id="graph-colour-label">Colour</label>
+              <select id="graph-colour" class="ghost small" aria-labelledby="graph-colour-label"
+                title="What the colours mean">
+                <option value="category">Category</option>
+                <option value="cluster">Cluster</option>
+                <option value="topic">Topic</option>
+                <option value="kind">Kind</option>
+                <option value="type">Note type</option>
+                <option value="age">Age</option>
+                <option value="space">Space</option>
+                <option value="tag">First tag</option>
+                <option value="file">Has a file</option>
+              </select>
+            </div>
+            <!-- INBOX 430: what a dot's size means. Connections is the
+ default (a node's lines, the one thing a map shows by
+ itself); length is the note's words, recency how lately
+ it was edited, none one size for every note. -->
+            <div class="graph-option-row">
+              <label for="graph-size" id="graph-size-label">Size</label>
+              <select id="graph-size" class="ghost small" aria-labelledby="graph-size-label"
+                title="What a note's size means">
+                <option value="connections">Connections</option>
+                <option value="length">Length</option>
+                <option value="recency">Recency</option>
+                <option value="views">Views</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <!-- INBOX 1400 and 407: the cutoff for similarity lines, with the
+ always-open controls, not inside the closed Show fold where
+ the switch that turns it on is. Shown only while Similarity is
+ on (graph.js, `graphSyncSimilarityRow`): a cutoff for lines
+ that are not drawn does nothing, and a row that is hidden
+ costs no height. At the far left it adds no cutoff and each
+ note keeps its two closest matches, the backbone
+ `gcPruneSimilarity` draws. -->
+            <div class="graph-option-row hidden" id="graph-similarity-min-row">
+              <label for="graph-similarity-min">Match strength</label>
+              <input id="graph-similarity-min" type="range" data-unit="%" min="55" max="95" value="55"
+                aria-label="Similarity strength"
+                title="Minimum similarity" aria-description="Hide similarity lines weaker than this. At the left, each note keeps its two closest matches">
+            </div>
+            <div class="graph-view-tools">
+              <button id="graph-trace-toggle" class="doc-dock-menu-item" type="button" aria-expanded="false" aria-pressed="false"
+                title="Find how two notes connect"><i class="ph ph-path ph-lead" aria-hidden="true"></i> Trace</button>
+              <button id="graph-legend-toggle" class="doc-dock-menu-item" type="button"
+                title="Hide the legend" aria-label="Hide the legend" aria-expanded="true"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i> Legend</button>
+            </div>
+          </div>
+          <!-- Both sliders feed the force simulation and nothing else, so they
+ have no effect under Tree or Radial tree, where positions come
+ from the hierarchy. setGraphPhysicsEnabled() disables the whole
+ section there rather than leaving controls that silently do
+ nothing; `#graph-physics` is the element it dims, which is why
+ the id is on the section and not on a wrapper inside it. -->
+          <!-- GRAPH_PLAN 514 (1): focus mode's local graph, shown only while
+ it is on. -->
+          <div class="dock-menu-section hidden" id="graph-focus-section"
+            role="group" aria-labelledby="graph-focus-label">
+            <span class="muted dock-menu-label" id="graph-focus-label">Focus</span>
+            <div class="graph-option-row">
+              <label for="graph-focus-depth">Depth</label>
+              <input id="graph-focus-depth" type="range" data-unit="" min="1" max="5" value="2"
+                title="Link depth from the note" aria-description="How many links away from the note in focus to draw (1 to 5)">
+            </div>
+            <div class="graph-toggle-grid">
+              <label class="graph-option-row tools-toggle" title="Follow links other notes make to it">
+                <span>Incoming</span>
+                <input type="checkbox" id="graph-focus-in" checked>
+              </label>
+              <label class="graph-option-row tools-toggle" title="Follow links it makes to other notes">
+                <span>Outgoing</span>
+                <input type="checkbox" id="graph-focus-out" checked>
+              </label>
+              <label class="graph-option-row tools-toggle" title="Same-depth links" aria-description="Draw the lines between notes the same number of links away">
+                <span>Neighbour links</span>
+                <input type="checkbox" id="graph-focus-neighbours" checked>
+              </label>
+            </div>
+          </div>
+          <!-- L-graph-50: the panel held about 50 controls behind six folds. The
+ first screen is the View (Layout, Shape, Colour, Size, Trace,
+ Legend) and Reset; everything else sits behind this one More. -->
+          <details class="dock-menu-section settings-fold graph-options-fold" id="graph-more">
+            <summary><span class="muted dock-menu-label" id="graph-more-label">More</span></summary>
+          <div class="graph-fold-wrap">
+            <button type="button" class="icon-only ghost small graph-help-toggle"
+            data-help-for="graph-physics-help" aria-controls="graph-physics-help" aria-expanded="false"
+            title="What the Physics controls do" aria-label="What the Physics controls do"><i class="ph ph-question" aria-hidden="true"></i></button>
+            <details class="dock-menu-section settings-fold graph-options-fold graph-physics"
+            id="graph-physics">
+            <!-- Every section head is the same now (INBOX 621, the owner: "the
+ settings dropdown in the graph tab" reads as vibe coded): the
+ name alone, the fold's chevron at the far right. Unpin all
+ rode this summary as a bordered button, a control inside a
+ control and the one head of eight that held one; it is the
+ section's last row now, a menu row like the panel's other
+ actions (Trace, Legend, Suggest links, Reset). -->
+            <summary><span class="muted dock-menu-label" id="graph-physics-label">Physics</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
+            <div class="help-body hidden" id="graph-physics-help" role="dialog" aria-label="What the Physics controls do">
+              <p>These shape the Force layout. Gravity and Spread also shape Tree and Radial, and Spread the Arc; under Map of meaning, Treemap and Tessellation they are dimmed.</p>
+              <ul>
+                <li>Gravity: how hard every note is drawn toward the middle, so the map packs tighter or spreads wider.</li>
+                <li>Spread: how far apart linked notes sit.</li>
+                <li>Link force: how hard each link pulls its two notes together.</li>
+                <li>Length by similarity: notes that match more closely in meaning sit nearer each other.</li>
+                <li>Group by category: each category gathers in a place of its own, and a note with no links sits with its category. Tidy spacing, under it and off by default, moves dots off the lines they would sit on; a large notebook takes longer to settle.</li>
+                <li>Unpin all lets the notes you pinned move again, and Reshuffle layout lays the map out again from a new start.</li>
+              </ul>
+            </div>
+            <div class="graph-option-row">
+              <label for="graph-gravity">Gravity</label>
+              <input id="graph-gravity" type="range" data-unit="" min="0" max="100" value="50"
+                title="How strongly notes pull together">
+            </div>
+            <div class="graph-option-row">
+              <label for="graph-spread">Spread</label>
+              <input id="graph-spread" type="range" data-unit="" min="0" max="100" value="50"
+                title="How far apart linked notes sit">
+            </div>
+            <div class="graph-option-row">
+              <label for="graph-link-force">Link force</label>
+              <input id="graph-link-force" type="range" data-unit="" min="0" max="100" value="50"
+                title="Link pull" aria-description="How hard each link pulls its two notes together">
+            </div>
+            <div class="graph-toggle-grid">
+              <label class="graph-option-row tools-toggle" title="Closer when related" aria-description="Strongly related notes sit closer together: a similarity line's score and a deduced link's confidence set its length">
+                <span>Length by similarity</span>
+                <input type="checkbox" id="graph-length-score" checked>
+              </label>
+              <!-- INBOX 431 (6): a category's notes gather, loose notes with
+ them rather than in a ring round the map. -->
+              <label class="graph-option-row tools-toggle" title="Gather by category" aria-description="Each category's notes gather in a place of their own; a note with no links sits with its category instead of on the edge of the map">
+                <span>Group by category</span>
+                <input type="checkbox" id="graph-group" checked>
+              </label>
+            </div>
+            <button id="graph-unpin-all" class="doc-dock-menu-item" type="button"
+              title="Unpin all notes" aria-description="Release every note you have pinned in place, so the layout can move freely again">
+              <i class="ph ph-arrows-out-cardinal ph-lead" aria-hidden="true"></i> Unpin all
+            </button>
+            <!-- INBOX 692: a new arrangement on demand, beside Unpin all (the
+ other "let the layout move" action); graph.js, gcReshuffle. -->
+            <button id="graph-reshuffle" class="doc-dock-menu-item" type="button"
+              title="Lay out again" aria-description="Lay the map out again from a new start: categories change places, pinned notes stay, and the view fits the result">
+              <i class="ph ph-shuffle ph-lead" aria-hidden="true"></i> Reshuffle layout
+            </button>
+          </details>
+          </div>
+          <div class="graph-fold-wrap">
+            <!-- INBOX 183, the owner: "idk what entities are". The three
+ switches below add three kinds of node and only one of them
+ is a word this app has ever explained. Each row carries its
+ own line on hover; this is the same three lines somewhere a
+ keyboard and a finger can reach, which is what the
+ `data-help-for` recipe is for (DESIGN.md, the recipe
+ index). The same sentence about an entity is in the legend
+ and in a node's own panel, so the three cannot drift. -->
+            <button type="button" class="icon-only ghost small graph-help-toggle"
+            data-help-for="graph-show-help" aria-controls="graph-show-help" aria-expanded="false"
+            title="What these add to the map" aria-label="What these add to the map"><i class="ph ph-question" aria-hidden="true"></i></button>
+            <details class="dock-menu-section settings-fold graph-options-fold" id="graph-toggle-group">
+            <summary><span class="muted dock-menu-label" id="graph-show-label">Show</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
+            <div class="help-body hidden" id="graph-show-help" role="dialog"
+              aria-label="What these add to the map">
+              <p>
+                An entity is a person, place or thing Atlas found named across
+                your notes, drawn as its own node joined to every note that
+                mentions it.
+              </p>
+              <p>
+                Documents adds a node for each document your notes are attached
+                to, and Boards adds one for each mind map or whiteboard, joined
+                to the notes on it.
+              </p>
+              <p>
+                Tags and Attachments add a node for each tag and each file or
+                picture, joined to its notes. Unwritten links draws each
+                [[name]] no note answers to as a faint node; click it to write
+                that note.
+              </p>
+              <p>
+                Similarity joins each note to its two closest matches in
+                meaning with a faint dashed line: the stronger the match, the
+                darker the line. Solid lines are links you or Atlas made. Point
+                at a note to see how close each match is, and raise Match strength
+                (under Size) to keep only the closest.
+              </p>
+            </div>
+            <!-- Two columns, not one (graph.md section 2, beyond its own two
+ named candidates: those two rows plus the tightened section
+ spacing above still left this one section alone at 231px,
+ the panel's single biggest room). Six independent on/off
+ switches read the same in any order, so nothing here is a
+ sequence a column enforces; two columns halves the row count
+ the section pays for without shrinking a control (every
+ switch is still the same 30px `.graph-option-row`) or
+ touching a single word of copy. -->
+            <div class="graph-toggle-grid">
+              <label class="graph-option-row tools-toggle" title="Meaning links" aria-description="Join each note to its two closest matches in meaning with a faint dashed line (needs semantic search)">
+                <span>Similarity</span>
+                <input type="checkbox" id="graph-similarity">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Show mentioned things" aria-description="Show people, projects and things a local model has found mentioned across your notes, as their own nodes">
+                <span>Entities</span>
+                <input type="checkbox" id="graph-entities">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Show documents" aria-description="Show documents linked to a note, as their own nodes">
+                <span>Documents</span>
+                <input type="checkbox" id="graph-documents">
+              </label>
+              <!-- MINDMAP_PLAN.md §5 item 13. A mind map is already a node here (a
+ board IS an entry), so this adds no node, it marks the ones
+ that are maps and draws a line to every note *on* a map. The
+ §3.3 rule, decided once: a map's membership is a link; where a
+ node sits on the canvas is not. -->
+              <label class="graph-option-row tools-toggle" title="Show boards" aria-description="Show mind maps and whiteboards as their own nodes, with a line from each to the notes on it">
+                <span>Boards</span>
+                <input type="checkbox" id="graph-maps">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Show tags" aria-description="Show each tag as its own node, joined to the notes that carry it">
+                <span>Tags</span>
+                <input type="checkbox" id="graph-tags">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Show files and pictures" aria-description="Show the files and pictures on your notes as their own nodes">
+                <span>Attachments</span>
+                <input type="checkbox" id="graph-attachments">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Show unwritten notes" aria-description="Show each [[name]] that no note answers to as a faint node; click one to write that note">
+                <span>Unwritten links</span>
+                <input type="checkbox" id="graph-unresolved">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Hide unlinked notes" aria-description="Hide notes that are not linked to anything, to declutter the map">
+                <span>Hide unlinked</span>
+                <input type="checkbox" id="graph-hide-orphans">
+              </label>
+            </div>
+          </details>
+          </div>
+          <!-- How the map is drawn, folded like Physics: set once, then left
+ (GRAPH_PLAN, "Decision made, 2026-10-04: a Display fold"). -->
+          <div class="graph-fold-wrap">
+            <button type="button" class="icon-only ghost small graph-help-toggle"
+            data-help-for="graph-display-help" aria-controls="graph-display-help" aria-expanded="false"
+            title="What the Display controls do" aria-label="What the Display controls do"><i class="ph ph-question" aria-hidden="true"></i></button>
+            <details class="dock-menu-section settings-fold graph-options-fold" id="graph-display">
+            <summary><span class="muted dock-menu-label" id="graph-display-label">Display</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
+            <div class="help-body hidden" id="graph-display-help" role="dialog" aria-label="What the Display controls do">
+              <p>These change how the map is drawn, never what is on it.</p>
+              <ul>
+                <li>Labels: names for the best-connected notes, more as you zoom in. A name never covers a dot; zoomed in, it may cross a line on its plate. A well-linked note in a crowd is named a little way off, tied to its ringed dot by a thin line. Point at a note to see its name. Off, only the pointed-at note is named.</li>
+                <li>Show details on hover: a card of dates, links and properties beside the note you point at; its X or Esc hides it, and off turns it away.</li>
+                <li>Curved links: links bend gently instead of running straight.</li>
+                <li>Cluster glow: a faint wash of colour behind each cluster.</li>
+                <li>Label backgrounds: a plate behind each name, so a line under it stops at its edge.</li>
+                <li>Arrows: a spark on each link, pointing away from the note that made it.</li>
+                <li>Fit on view change: the map is framed again when you change layout or resize.</li>
+                <li>Text fade: to the right, names stay visible from further out on a big map.</li>
+                <li>Link thickness: how thick the lines are.</li>
+                <li>Skin: Plain, Night sky (notes as stars, sized by how often each is opened) or Sea chart (ink on parchment).</li>
+              </ul>
+            </div>
+            <div class="graph-option-row" id="graph-skin-row">
+              <label for="graph-skin" id="graph-skin-label">Skin</label>
+              <select id="graph-skin" class="ghost small" aria-labelledby="graph-skin-label"
+                title="The map's colours">
+                <option value="plain">Plain</option>
+                <option value="sky">Night sky</option>
+                <option value="sea">Sea chart</option>
+              </select>
+            </div>
+            <div class="graph-toggle-grid">
+              <label class="graph-option-row tools-toggle" title="Show note names" aria-description="Show names for the best-connected notes, more as you zoom in (off = a name only when you hover)">
+                <span>Labels</span>
+                <input type="checkbox" id="graph-labels" checked>
+              </label>
+              <label class="graph-option-row tools-toggle" title="Hover card" aria-description="A small card of dates, links and properties beside the note you point at (off = no card; click a note for its details)">
+                <span>Show details on hover</span>
+                <input type="checkbox" id="graph-card-on" checked>
+              </label>
+              <label class="graph-option-row tools-toggle" title="Curved links" aria-description="Draw links as gentle curves rather than straight lines">
+                <span>Curved links</span>
+                <input type="checkbox" id="graph-curved" checked>
+              </label>
+              <label class="graph-option-row tools-toggle" title="Cluster colour wash" aria-description="A faint wash of each cluster's colour behind it, so the shape of the notebook reads before the labels do">
+                <span>Cluster glow</span>
+                <input type="checkbox" id="graph-nebula" checked>
+              </label>
+              <label class="graph-option-row tools-toggle" title="Plate behind names" aria-description="A plate in the map's own colour behind each name, so a line under it stops at its edge (off = the name with a thin outline)">
+                <span>Label backgrounds</span>
+                <input type="checkbox" id="graph-label-plates" checked>
+              </label>
+              <label class="graph-option-row tools-toggle" title="Link direction sparks" aria-description="A spark on each link pointing away from the note that made it, the line wider at that end">
+                <span>Arrows</span>
+                <input type="checkbox" id="graph-arrows">
+              </label>
+              <label class="graph-option-row tools-toggle" title="Refit on change" aria-description="Frame the whole map again when you change the layout or resize the window (off = the camera stays where you left it)">
+                <span>Fit on view change</span>
+                <input type="checkbox" id="graph-autofit" checked>
+              </label>
+            </div>
+            <div class="graph-option-row">
+              <label for="graph-label-fade">Text fade</label>
+              <input id="graph-label-fade" type="range" data-unit="" min="0" max="100" value="50"
+                title="Name distance" aria-description="How far out names stay on a big map: to the right, names show from further away">
+            </div>
+            <div class="graph-option-row">
+              <label for="graph-link-width">Link thickness</label>
+              <input id="graph-link-width" type="range" data-unit="" min="0" max="100" value="50"
+                title="How thick the lines are drawn">
+            </div>
+          </details>
+          </div>
+          <!-- GRAPH_PLAN KG8: which kinds of link are drawn, and the notes a
+ property names, lit. Chips built from what is on the map
+ (`gcRenderFilterChips`, graph-canvas.js). -->
+          <div class="graph-fold-wrap">
+            <button type="button" class="icon-only ghost small graph-help-toggle"
+            data-help-for="graph-filter-help" aria-controls="graph-filter-help" aria-expanded="false"
+            title="What the Filter chips do" aria-label="What the Filter chips do"><i class="ph ph-question" aria-hidden="true"></i></button>
+            <details class="dock-menu-section settings-fold graph-options-fold" id="graph-filter-section">
+            <summary><span class="muted dock-menu-label" id="graph-filter-label">Filter</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
+            <div class="help-body hidden" id="graph-filter-help" role="dialog" aria-label="What the Filter chips do">
+              <p>Kinds of link: each chip is one kind of line on the map. Press it to hide that kind, and press it again to bring it back.</p>
+              <p>Properties: each chip is a value some of your notes carry. Press it to light those notes and dim the rest; the lit chip is outlined, and pressing it again clears the light.</p>
+            </div>
+            <p class="muted graph-filter-head">Kinds of link: press one to hide it; a struck-through kind is hidden</p>
+            <div id="graph-link-kinds" class="library-filters graph-filter-chips" role="group" aria-label="Kinds of link drawn on the map"></div>
+            <p class="muted graph-filter-head">Properties: press one to light its notes; the lit one is outlined</p>
+            <div id="graph-prop-chips" class="library-filters graph-filter-chips" role="group" aria-label="Light the notes with a property"></div>
+          </details>
+          </div>
+          <div class="graph-fold-wrap">
+            <button type="button" class="icon-only ghost small graph-help-toggle"
+            data-help-for="graph-time-help" aria-controls="graph-time-help" aria-expanded="false"
+            title="What the Time filter does" aria-label="What the Time filter does"><i class="ph ph-question" aria-hidden="true"></i></button>
+            <details class="dock-menu-section settings-fold graph-options-fold graph-temporal" id="graph-temporal">
+            <summary><span class="muted dock-menu-label" id="graph-time-heading">Time</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
+            <div class="help-body hidden" id="graph-time-help" role="dialog" aria-label="What the Time filter does">
+              <p>The slider hides every note made after the date it points at, so the map shows your notebook as it was then. All the way right shows everything.</p>
+              <p>Play moves the slider forward from the start, so the notes appear in the order you made them.</p>
+            </div>
+            <div class="graph-option-row">
+              <label for="graph-time-slider">Show up to</label>
+              <button id="graph-time-play" class="ghost small icon-only" type="button" aria-pressed="false"
+                title="Play through time" aria-label="Play through time"><i class="ph ph-play" aria-hidden="true"></i></button>
+              <input id="graph-time-slider" class="graph-time-slider" type="range" min="0" max="100" value="100" title="Slide back in time to hide newer notes">
+            </div>
+            <!-- The read-out sits under the slider that sets it, right
+ aligned, rather than as a third item in a row: it is the
+ slider's value, and a value that changes width as you drag
+ must not be able to move the control it belongs to. -->
+            <span id="graph-time-label" class="muted text-sm graph-time-label" aria-live="polite">All time</span>
+          </details>
+          </div>
+          <!-- Moved out of the main toolbar strip: a corner position you set
+ once and leave is exactly the "tuned once" shape this panel
+ exists for, not a control you reach for while reading the map.
+ Reported as crowding the strip. -->
+          <!-- GRAPH_PLAN Phase 3, groups: a saved search painted one colour,
+ listed in the legend, stored with the view. A group wins over the
+ colour rule for the notes it matches, so "everything about the
+ thesis" stays one colour whatever the rest of the map is coloured
+ by. Resolved through /entries?q= on each render, never stored as
+ ids, so a note written tomorrow joins its group by itself. -->
+          <!-- Folded, on the app's own `details.settings-fold` recipe (DESIGN.md,
+ the recipe index). The panel had grown back past its own cap at
+ 1440x900 (655px of list in a 488px box) and this section plus
+ Minimap below are the two that are set once and then left: a
+ group is made and then lives in the legend, a corner is chosen
+ and then stays chosen. Folded they cost a heading each instead
+ of a heading plus a search box plus an empty-state sentence. -->
+          <div class="graph-fold-wrap">
+            <button type="button" class="icon-only ghost small graph-help-toggle"
+            data-help-for="graph-groups-help" aria-controls="graph-groups-help" aria-expanded="false"
+            title="What Groups do" aria-label="What Groups do"><i class="ph ph-question" aria-hidden="true"></i></button>
+            <details class="dock-menu-section settings-fold graph-options-fold" id="graph-groups-section">
+            <summary><span class="muted dock-menu-label" id="graph-groups-label">Groups</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
+            <div class="help-body hidden" id="graph-groups-help" role="dialog" aria-label="What Groups do">
+              <p>Type some words and press Add: every note that matches them takes one colour, and the group is listed in the legend. A note you write later that matches joins the group by itself.</p>
+              <p>A group's colour wins over the Colour setting for its notes. Press the x beside a group to remove it; the notes go back to their usual colour.</p>
+            </div>
+            <!-- Not a `.graph-option-row`: that recipe is "one setting, one
+ row, what it is on the left and the control that changes it on
+ the right", and this row makes a group rather than changing
+ one. Wearing the class put an unlabelled 41.6px search box
+ among ten labelled 30px settings, which `graph2.js` reported
+ as three failures at once (two row heights, two label sizes,
+ and a row whose control is left of a label it does not have). -->
+            <div class="graph-group-add-row">
+              <div class="search-field graph-group-query">
+                <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+                <input id="graph-group-query" type="search" class="search-field-input" placeholder="Search words, e.g. thesis"
+                  aria-label="Words a note must match to join the group" autocomplete="off">
+              </div>
+              <button id="graph-group-add" class="ghost small" type="button"
+                title="Colour matching notes" aria-description="Paint every note matching these words one colour"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
+            </div>
+            <div id="graph-groups" class="graph-groups" role="list"></div>
+          </details>
+          </div>
+          <div class="graph-fold-wrap">
+            <button type="button" class="icon-only ghost small graph-help-toggle"
+            data-help-for="graph-minimap-help" aria-controls="graph-minimap-help" aria-expanded="false"
+            title="What the Minimap does" aria-label="What the Minimap does"><i class="ph ph-question" aria-hidden="true"></i></button>
+            <details class="dock-menu-section settings-fold graph-options-fold"
+            id="graph-minimap-section">
+            <summary><span class="muted dock-menu-label" id="graph-minimap-label">Minimap</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
+            <div class="help-body hidden" id="graph-minimap-help" role="dialog" aria-label="What the Minimap does">
+              <p>The minimap is a small picture of the whole map in one corner, with a box for the part you are looking at. Click or drag on it to move the view.</p>
+              <p>Position picks the corner, or Off hides it. Size makes it small or large. Its fold button shrinks it to one button, and a fit keeps nodes clear of it.</p>
+            </div>
+            <div class="graph-option-row">
+              <label for="graph-minimap-corner">Position</label>
+              <select id="graph-minimap-corner" class="ghost small" aria-label="Minimap position"
+                title="Where the minimap sits, or off">
+                <option value="off">Off</option>
+                <option value="tl">Top left</option>
+                <option value="tr">Top right</option>
+                <option value="bl">Bottom left</option>
+                <option value="br">Bottom right</option>
+              </select>
+            </div>
+            <div class="graph-option-row">
+              <label for="graph-minimap-size">Size</label>
+              <select id="graph-minimap-size" class="ghost small" aria-label="Minimap size"
+                title="How big the minimap is">
+                <option value="sm">Small</option>
+                <option value="lg">Large</option>
+              </select>
+            </div>
+          </details>
+          </div>
+          </details>
+          <!-- The panel's two actions, on its last row (INBOX 407). Links
+ had a section of its own holding a heading and one button
+ whose words already said the same thing ("One row, one
+ button", graph.md section 2). The reset the owner asked for
+ ("there is no reset the graph settings to default option
+ either") joins it rather than adding a row: measured with
+ Similarity on, a row of its own took the panel to 524px of
+ list in its 488px box, the cap GRAPH_PLAN's decision of
+ 2026-09-20 got it back under. `graphResetToDefaults` in
+ graph.js says what a reset covers and what it keeps (groups,
+ saved views), and its toast carries the Undo. -->
+          <div class="dock-menu-section graph-options-foot" role="group"
+            aria-label="Map actions">
+            <button id="link-suggest-btn" class="doc-dock-menu-item" type="button"
+              title="Suggest links" aria-description="Let Atlas suggest links between notes that mean similar things"><i class="ph ph-link ph-lead" aria-hidden="true"></i> Suggest links</button>
+            <button id="graph-options-reset" class="doc-dock-menu-item" type="button"
+              title="Reset graph options" aria-description="Put the layout, colours, physics, Show switches, time filter and minimap back to how they start. Groups and saved views are kept">
+              <i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Reset to defaults
+            </button>
+          </div>
+        </div>
+        <!-- Trace: the one question a graph answers better than any list, 
+ "how are these two related?" (§9). Its own strip rather than a
+ tenth control in the toolbar above: it is a question you ask, not a
+ setting you leave. One --control-h for everything in it, and outside
+ margins zeroed, per DESIGN.md. -->
+        <div class="graph-trace hidden" id="graph-trace" role="group"
+          aria-label="Trace the connection between two notes">
+          <span class="graph-trace-label"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i> Trace</span>
+          <!-- Two chips and, once both ends are picked, Swap and Undo. These
+ replaced two <select>s that listed every note in the notebook by
+ its opening words: the reason Trace was reported as unusable. The
+ ends are chosen by clicking the map now; this reads back what you
+ chose and what the next click will do. -->
+          <div class="graph-trace-ends" id="graph-trace-ends"></div>
+          <!-- The strip's close, the X every other popup ends with (INBOX 421 d:
+ "there's no 'x' close button on the trace popup row"). It was
+ a "Done" that only cleared the two ends and left trace mode on. -->
+          <button id="graph-trace-clear" class="ghost small icon-only graph-trace-close" type="button"
+            title="Leave trace mode (Esc)" aria-label="Leave trace mode"><i class="ph ph-x" aria-hidden="true"></i></button>
+        </div>
+        <div id="graph-trace-result" class="graph-trace-result hidden" role="status"></div>
+        <!-- GRAPH_PLAN KG6: a topic's card, from its legend entry: its name,
+ what its notes share, and a summary on demand. -->
+        <div id="graph-topic" class="graph-topic hidden" role="region" aria-label="Topic"></div>
+      </div>
+      <!-- The legend is a fixed-cost row (a single non-wrapping scroller,
+ already fixed once from a three-row growth problem, see
+ 04-chat-dock-appearance.css's own comment on #graph-legend) taken
+ out of the canvas every time the graph is open, whether or not
+ anyone is reading it. Asked for twice: "the categories toggle
+ line needs to be collapsible or redesigned." Its own toggle
+ button lives up in the toolbar now, beside Options, direct
+ instruction: "move the collapse legend button to the row above
+ so it doesnt take the whole row by itself", so nothing sits
+ here but the legend itself; `.graph-legend-row` (app.js,
+ 04-chat-dock-appearance.css) is what collapses this whole div
+ via the toolbar button. -->
+      <div class="graph-legend-row">
+        <div id="graph-legend" class="recent"></div>
+      </div>
+      <div id="graph-box">
+          <!-- Floats over the canvas, bottom-right. Inside #graph-box rather
+ than beside it so it moves with the map in fullscreen too. -->
+          <div id="graph-minimap" class="graph-minimap">
+            <!-- Folds the map to this one button, so it can be kept out of
+ the way; the choice is remembered (`graph-minimap-collapsed`). -->
+            <button id="graph-minimap-toggle" class="ghost small icon-only graph-minimap-toggle" type="button"
+              aria-expanded="true" aria-controls="graph-minimap-svg" title="Fold the minimap" aria-label="Fold the minimap"><i class="ph ph-arrows-in-simple" aria-hidden="true"></i></button>
+            <!-- Four layers, bottom to top, and the order is the whole of why
+ they are separate groups: the links are the shape of the map
+ and belong under the notes, the ring marking the note in hand
+ has to sit over its own dot rather than under it, and the
+ viewport rectangle is a lid over all three. Each group is
+ replaced on its own, so a pan repaints none of them (see
+ `graphMinimapFrame` in graph.js). -->
+            <svg id="graph-minimap-svg" viewBox="0 0 168 112" width="168" height="112" aria-hidden="true"
+              title="Map overview" aria-description="Drag to move around the map, scroll to zoom">
+              <g id="graph-minimap-edges"></g>
+              <g id="graph-minimap-dots"></g>
+              <g id="graph-minimap-here"></g>
+              <rect id="graph-minimap-frame" class="graph-minimap-frame"
+                x="0" y="0" width="0" height="0"></rect>
+            </svg>
+          </div>
+        <!-- The map is the Canvas 2D renderer (graph-canvas.js, GRAPH_PLAN.md
+ section 5 Phase 1). -->
+        <canvas id="graph-canvas" class="graph-canvas hidden"></canvas>
+        <!-- Click a node: edit it in place without leaving the map -->
+        <div id="graph-popup" class="graph-popup hidden" role="dialog"
+          aria-label="Note">
+          <!-- The header carries the note's identity and nothing else: the
+ title, the category as the one chip, and the AI's filing
+ confidence as a small muted mark beside the title rather than a
+ sixth chip at the same weight as everything around it
+ (GRAPH_PLAN Phase 6, INBOX 59). -->
+          <div class="row space-between graph-popup-head dialog-head">
+            <span class="graph-popup-ident">
+              <i class="ph ph-note pop-glyph" aria-hidden="true"></i><strong id="graph-popup-title" class="dialog-head-title">Note</strong>
+              <span class="graph-popup-filed"><span id="graph-popup-category" class="chip tag hidden"></span><span id="graph-popup-confidence" class="graph-popup-confidence hidden"></span></span>
+            </span>
+            <!-- Save stands in the head, shown once the note is edited: in the row
+ under the body it made the panel 16px taller on the first keystroke and
+ clipped the tags box (L-graph-107). -->
+            <button id="graph-popup-save" class="small hidden" type="button">Save</button>
+            <!-- A phone's sheet opens at a peek and this opens it to full height (L-graph-1810); hidden above 600. -->
+            <button id="graph-popup-grow" class="icon-only ghost small dialog-head-btn" type="button" aria-expanded="false" aria-label="Show more" title="Show more"><i class="ph ph-caret-up" aria-hidden="true"></i></button>
+            <button id="graph-popup-close" class="icon-only ghost small dialog-head-btn" type="button" aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
+          </div>
+          <!-- The body is the one part that scrolls (INBOX 1630): the head above and
+ the save row and dock below stay put, so the scrollbar never runs
+ beside the dock. -->
+          <div class="graph-popup-body">
+          <!-- Date, links, views: one muted line, because they are the same
+ rank of fact and five chips said they were five ranks. -->
+          <p id="graph-popup-info" class="graph-popup-meta muted"></p>
+          <!-- The note's topic: a chip that opens it on the map and a pencil
+ that renames it in place (`renderGraphPopupTopic`, graph.js). -->
+          <p id="graph-popup-topic" class="graph-popup-meta graph-popup-topic hidden"></p>
+          <!-- Its properties (the note's `---` fields), each value a press that
+ lights the notes sharing it, and Properties to add or change
+ them (`renderGraphPopupProps`, graph.js). -->
+          <div id="graph-popup-props" class="graph-popup-props"></div>
+          <!-- A sketch is a note plus a PNG, so its node on the map used to
+ show only the caption, the drawing itself was unreachable from
+ the graph entirely (user-reported: "sketches don't open from
+ the graph"). Any image attachment previews here. -->
+          <div id="graph-popup-media" class="graph-popup-media hidden"></div>
+          <textarea id="graph-popup-content" data-autocorrect class="autogrow" rows="4" aria-label="Note content"></textarea>
+          <!-- A visible name: once the box held text nothing said it was the tags
+ (L-graph-108). -->
+          <div class="graph-popup-tags-row">
+            <label for="graph-popup-tags" class="graph-popup-props-label">Tags</label>
+            <input id="graph-popup-tags" type="text" placeholder="Comma separated">
+          </div>
+          </div>
+          <!-- The status line only: "couldn't load this note" has to be able to
+ speak before anything has been changed. Save itself is in the head. -->
+          <div class="row graph-popup-saverow" id="graph-popup-saverow">
+            <span id="graph-popup-status" class="status" role="status"></span>
+          </div>
+          <!-- Everything you can do with this note, without leaving the map -->
+          <div class="graph-popup-actions" id="graph-popup-actions"></div>
+        </div>
+
+        <!-- Grow the map: type a note and it appears as a new node, optionally
+ linked to the note you grew it from. -->
+        <div id="graph-new" class="graph-popup hidden" role="dialog"
+          aria-label="Add a note to the map">
+          <div class="row space-between dialog-head">
+            <strong id="graph-new-title" class="dialog-head-title"><i class="ph ph-plus pop-glyph" aria-hidden="true"></i> New note</strong>
+            <!-- The head's '?' (DESIGN.md, a dialog's head): what happens to what is typed. -->
+            <button type="button" class="icon-only ghost small dialog-head-btn"
+              data-help-for="graph-new-help" aria-controls="graph-new-help" aria-expanded="false"
+              title="About adding a note" aria-label="About adding a note"><i class="ph ph-question" aria-hidden="true"></i></button>
+            <div class="dialog-head-actions">
+              <button id="graph-new-close" class="icon-only ghost small dialog-head-btn" type="button" aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div class="help-body hidden" id="graph-new-help" role="dialog" aria-label="About adding a note">
+            <p>The note is saved as you typed it and joins the map at once. Atlas files it in the background; a #tag in the text, or a tag you add here, is kept.</p>
+            <p>Private seals this one note: it stays out of search and out of Atlas. Ctrl+S or Ctrl+Enter adds it; Esc asks before it throws typed text away.</p>
+          </div>
+          <p class="muted" id="graph-new-hint"></p>
+          <input id="graph-new-note-title" data-autocorrect type="text" maxlength="200"
+            placeholder="Optional title" aria-label="Optional title">
+          <textarea id="graph-new-content" data-autocorrect rows="3"
+            placeholder="Type the thought: Atlas will file it" aria-label="Note content"></textarea>
+          <input id="graph-new-tags" type="text" placeholder="Tags, comma separated"
+            aria-label="Tags">
+          <div class="row">
+            <button id="graph-new-save" class="small">Add to map</button>
+            <button type="button" id="graph-new-private" class="ghost small lock-toggle" aria-pressed="false" title="Make this note private" aria-description="Press to make this one note private: sealed, and kept out of search and Atlas."><i class="ph ph-lock-open ph-lead" aria-hidden="true"></i> <span class="lock-toggle-label">Private</span></button>
+            <span id="graph-new-status" class="status" role="status"></span>
+          </div>
+        </div>
+        <div id="graph-zoom" class="graph-zoom" role="group" aria-label="Zoom the map" aria-description="One Tab stop: the arrow keys, Home and End move between the buttons">
+          <button id="graph-zoom-out" class="icon-only graph-zoom-btn" title="Zoom out (Ctrl+-)" aria-label="Zoom out"><i class="ph ph-minus" aria-hidden="true"></i></button>
+          <button id="graph-zoom-in" class="icon-only graph-zoom-btn" title="Zoom in (Ctrl+Plus or Ctrl+=)" aria-label="Zoom in"><i class="ph ph-plus" aria-hidden="true"></i></button>
+          <button id="graph-zoom-fit" class="icon-only graph-zoom-btn" title="Fit to screen (Ctrl+0)" aria-label="Fit to screen"><i class="ph ph-frame-corners" aria-hidden="true"></i></button>
+          <button id="graph-fullscreen" class="icon-only graph-zoom-btn" title="Full screen (Esc to leave)" aria-label="Full screen" aria-pressed="false"><i class="ph ph-arrows-out" aria-hidden="true"></i></button>
+        </div>
+        <div id="graph-empty" class="empty-state hidden">
+          <!-- The app's own mark, the slot EMBLEM_SLOTS (app.js) has named
+ since the chat's empty state got one: it drew nothing here,
+ because no element had the id, and a generic network icon
+ stood in (INBOX 426, round 4). A map with nothing on it is
+ where the mark, a small constellation, says the most. -->
+          <div id="graph-empty-emblem" class="emblem emblem-centred" aria-hidden="true"></div>
+          <!-- Two facts, one surface: a notebook with nothing in it, and a
+ notebook whose every note the map's own filters have taken off
+ (`gcShowEmpty` in graph-canvas.js picks). The second used to
+ say "Nothing to map yet" over a full notebook and offer to
+ capture a note, which answers neither. -->
+          <div id="graph-empty-fresh" class="graph-empty-variant">
+            <p class="empty-title">Nothing to map yet</p>
+            <p class="muted">
+              Save a few notes and link some together (<i class="ph ph-link ph-lead" role="img" aria-label="link"></i> on any note): 
+              they'll appear here as a constellation.
+            </p>
+            <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
+          </div>
+          <div id="graph-empty-filtered" class="graph-empty-variant hidden">
+            <p class="empty-title">Every note is hidden</p>
+            <p class="muted" id="graph-empty-filtered-why">The map's filters are taking all your notes off it.</p>
+            <button id="graph-empty-show-all" class="ghost small" type="button"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> Show every note</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  

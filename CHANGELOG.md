@@ -9,6 +9,8 @@ below). Versioning is `0.x` while the app stabilises.
 - The W34 browser sweeps are all measured at 390 and 1440, light and dark: the code editor's Escape then Tab, the Settings head, the failed-save retry notice, Put it back after a reload and the recording-recovered notice all hold; nothing needed fixing (L-ui-modernisation-643).
 - Titles: the 163 long title literals are short names now (40 characters at most), the sentence kept as `aria-description` where it was real help; the baseline is empty (L-ui-modernisation-2260).
 - Documents: two open documents with the same name get numbered tab titles ("t.js (1 of 2)") in the tab and its accessible name (L-documents-2081, part).
+- Faster boot: the seven big pages (Reminders, Timeline, Chat, Graph, Documents, Notes, Library) are files fetched in idle time (`data-warm`), not inlined in the page: / drops 671,867 to 200,374 bytes (L-general-1630).
+- Map PNG: a folded non-root topic keeps its line to its parent, now pinned by a node test (L-mindmap-2190; the blind test's missing line did not reproduce).
 - Screensaver: the companion's home gains a room, a window whose sky follows the hour, a rug and a lamp that lights at dusk and night, all on the page's tokens with no loop (L-documents-312, L-general-562).
 - Chat: a table in the last answer is a working set with kind, id and number columns: "which is the longest", "how many words in total", "only the documents", "the average" run over it, model off and on (L-chat-1905).
 - Chat: the composer and the AI add a contact and log a call, meeting or message against one, each a card that waits for Confirm over the one `edit_contacts` tool (model on and off), Undo takes it back, a private contact is left alone (L-chat-1908).
