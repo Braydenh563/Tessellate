@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 
-from tessellate.ai import tool_say, tools
+from tessellate.ai import tool_say, tool_say_lists, tools
 from tessellate.ai.tools.tool_table import TOOLS
 from tessellate.core.database import Entity, EntityMention
 from tessellate.entry import manager
@@ -44,7 +44,7 @@ def test_list_my_people_is_a_read_route_for_each_wording():
     now = dt.datetime(2026, 11, 12, 10, 0)
     for text in ("list my people", "who are my people", "show me the people in my notes", "which people do I know"):
         assert reading.read(text, now=now).tool == "list_entities", text
-    assert tool_say.read_args("list_entities", "list my people") == {"kind": "person"}
+    assert tool_say_lists.read_args("list_entities", "list my people") == {"kind": "person"}
 
 
 def test_chat_and_ask_with_no_model_list_the_people(client, session):
