@@ -17,6 +17,12 @@ from tessellate.core.lazyre import lazy_compile
 
 _SUBJECT = r"(?P<what>[a-z][a-z' -]{1,40}?)"
 _QUESTION_END = r"\s*$"
+#: "did I book the hotel" is not answered by a line that only names the hotel: the sentence must say the act was done.
+_DONE = {
+    "book": re.compile(r"\b(?:book(?:ed|ing)?|reserv\w*|confirm\w*|reference)\b", re.I),
+    "buy": re.compile(r"\b(?:bought|purchas\w*|paid|ordered)\b", re.I),
+    "win": re.compile(r"\b(?:won|win|winner|prize)\b", re.I),
+}
 _GAVE = re.compile(r"\b(?:gave|got|granted|received|approved)\b", re.I)
 
 
@@ -37,7 +43,7 @@ PAIRS: tuple[Pair, ...] = (
          r"\b(?:spent|paid)\b[^.!?\n]*?\d[^.!?\n]*? on [^.!?\n]*\b{what}\w*"),
     Pair(lazy_compile(r"^when did i (?:start|begin) (?:playing |doing |learning |using )?(?:my |the |a )?" + _SUBJECT + _QUESTION_END),
          r"\bI (?:started|began)\b[^.!?\n]*\b{what}\w*[^.!?\n]*"),
-    Pair(lazy_compile(r"^did i (?:get|receive|have|win|buy|book) (?:an? |the |any )?" + _SUBJECT + _QUESTION_END),
+    Pair(lazy_compile(r"^did i (?P<verb>get|receive|have|win|buy|book) (?:an? |the |any )?" + _SUBJECT + _QUESTION_END),
          r"[^.!?\n]*\b{what}\w*[^.!?\n]*"),
 )
 
@@ -62,6 +68,9 @@ def match(question: str, notes: Iterable[dict]) -> tuple[str, dict] | None:
                 if not found:
                     continue
                 if pair.unit and what and what not in sentence.lower():
+                    continue
+                done = _DONE.get(asked.groupdict().get("verb") or "")
+                if done and not done.search(sentence):
                     continue
                 said = sentence
                 if q.startswith("did i ") and not _GAVE.search(sentence) and i + 1 < len(sentences):
