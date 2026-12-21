@@ -1536,7 +1536,7 @@ function dashMoreItems(entries) {
   for (const link of recentSkillLinks()) {
     // The full name is in the title; the row says when it last ran, which is
     // the question asked before spending a model call (INBOX 60).
-    items.push({ ...row(link, "skills"), title: `Run the skill \u201c${link.skillName}\u201d: it answers in the chat. ${link.hint}` });
+    items.push({ ...row(link, "skills"), title: `Run \u201c${link.skillName}\u201d in the chat. ${link.hint}` });
   }
   items.push({ label: "ph:lightning All skills\u2026", title: "Every skill, in the chat's skill picker", group: "skills", run: () => switchTab("chat") });
   for (const link of QUICK_GO) items.push(row(link, "find"));

@@ -9344,6 +9344,42 @@ TITLE_MAX = 40
 _TITLE_BASELINE = ROOT / "tests" / "title_length_baseline.json"
 
 
+_TITLE_KEY = re.compile(r"\.title\s*=(?!=)\s*|setAttribute\(\s*[\"']title[\"']\s*,\s*|\btitle:\s*")
+_TITLE_STR = re.compile(r"\"((?:[^\"\\\n]|\\.)*)\"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`")
+
+
+def _expr_end(text: str, i: int) -> int:
+    """Where the expression starting at `i` ends: a `,` `;` or closing bracket outside strings and brackets."""
+    depth, quote, n = 0, None, len(text)
+    while i < n:
+        c = text[i]
+        if quote:
+            if c == "\\":
+                i += 2
+                continue
+            if quote == "`" and c == "$" and text[i + 1 : i + 2] == "{":
+                hole = 1
+                i += 2
+                while i < n and hole:
+                    hole += (text[i] == "{") - (text[i] == "}")
+                    i += 1
+                continue
+            if c == quote:
+                quote = None
+        elif c in "\"'`":
+            quote = c
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            if depth == 0:
+                return i
+            depth -= 1
+        elif c in ",;" and depth == 0:
+            return i
+        i += 1
+    return i
+
+
 def _long_title_literals() -> dict[str, int]:
     """Per file, the count of `title` string literals over TITLE_MAX with no `data-help-for` beside them."""
     found: dict[str, int] = {}
@@ -9361,16 +9397,28 @@ def _long_title_literals() -> dict[str, int]:
         re.compile(r"\btitle:\s*([\"'])((?:(?!\1).)+)\1"),
     )
     for js in sorted((ROOT / "frontend" / "js").glob("*.js")):
-        n = 0
-        for line in js.read_text(encoding="utf-8").splitlines():
+        text = js.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        seen: set[tuple[int, str]] = set()
+        for number, line in enumerate(lines, 1):
             if "data-help-for" in line:
                 continue
             for pat in pats:
                 for m in pat.finditer(line):
                     if len(m.group(m.lastindex)) > TITLE_MAX:
-                        n += 1
-        if n:
-            found[js.name] = n
+                        seen.add((number, m.group(m.lastindex)))
+        # L-ui-modernisation-2082: the whole expression a title is given, so a ternary's branches, a
+        # template literal (its `${...}` holes left out) and a literal continued on the next line count too.
+        for m in _TITLE_KEY.finditer(text):
+            number = text.count("\n", 0, m.start()) + 1
+            if "data-help-for" in lines[number - 1] or lines[number - 1].lstrip().startswith(("//", "*", "/*")):
+                continue
+            for lit in _TITLE_STR.finditer(text[m.end() : _expr_end(text, m.end())]):
+                body = re.sub(r"\$\{[^}]*\}", "", next(g for g in lit.groups() if g is not None))
+                if len(body) > TITLE_MAX:
+                    seen.add((number, body))
+        if seen:
+            found[js.name] = len(seen)
     return found
 
 
