@@ -366,6 +366,20 @@ def said_before(f, asks: set, question: str) -> bool:  # noqa: ANN001
     return bool(asks) and _ASKED_PAST.search(question or "") is not None and any(w != _unpast(w) and _unpast(w) in asks for w in f.sentence.words)
 
 
+def right_way(f, question: str) -> bool:  # noqa: ANN001
+    """"what do I owe" is "I owe Priya 20", not "Tom owes me 50": the asker is not on the far side of the verb."""
+    asked = _DOER.search(question or "")
+    if not asked:
+        return True
+    said = [w.lower() for w in re.findall(r"[\w'’]+", f.sentence.text)]
+    verb = asked["verb"].lower()
+    at = next((i for i, w in enumerate(said) if w.startswith(verb[:-1] if verb.endswith("e") else verb)), None)
+    return at is None or not (set(said[at + 1:]) & {"me", "us"} and not set(said[:at]) & {"i", "we", "you"})
+
+
+_DOER = re.compile(r"\b(?:do|did|will|should|can)\s+(?:i|we)\s+(?P<verb>[a-z]{3,})\b", re.I)
+
+
 def _unpast(word: str) -> str:
     """"asked" is "ask", "booked" is "book": the stemmer keeps the past tense whole."""
     return word[:-2] if word.endswith("ed") and len(word) > 4 else word

@@ -55,7 +55,7 @@ from tessellate.ai.composer_digest_lines import (
     MORE_LINES, _kind_of_note, _AM_DOING, _DID, _HEARD, _LAST_ONE, _LATEST_ASK, _NAMES_A_THING,
     _PLANNED, _WHEN_LAST, _WHEN_NOW, _ahead_if, _ask_stems, _behind_if, _context_note, _count,
     _fact_words, _facts, _label_names, _lines, _names_it, _narrate, _opening, _overview,
-    _predicate_stems, _prose, _row, said_before, _says_now, _says_the_ask, _sentence_day, _subject_facts,
+    _predicate_stems, _prose, _row, right_way, said_before, _says_now, _says_the_ask, _sentence_day, _subject_facts,
     _tidy, _title_is_subject, _titled_for_yes_no, _topic, _unfilled, _week_written, _yes_no,
 )
 from tessellate.ai.composer_digest_members import (
@@ -159,7 +159,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         #: A note filed or titled under the subject leads one that only uses its word (L-chat-470: "which run was faster" led with "you run functions").
         #: Not for a "latest" ask: the news leads, wherever it is filed.
         filed = not latest and composer_select.says_all(stems, f.view.filed_words | f.view.title_words)
-        return (not asked_back, id(f.view) in named, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, said_before(f, asks, question), filed, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
+        return (not asked_back, id(f.view) in named, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, right_way(f, question), says_it, said_before(f, asks, question), filed, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
 
     return max(facts, key=rank) if facts else None
 

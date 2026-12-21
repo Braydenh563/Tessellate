@@ -42,7 +42,9 @@ def _digest_for(req: _StreamRequest, prepared: dict, follow, current: list, rest
     #: "where do I live", "what's my sister's name", "what do you know
     #: about me": what the notebook says of its writer (`ai/personal.py`),
     #: read from every note, not only the ones the search found.
-    digest = None if follow else personal.answer(req.question, lambda: personal.notes_of(req.session), today)
+    #: A restated follow-on ("on clubs?" for "how much have I spent on clubs?") is that question asked whole, so it gets its answer.
+    asked = follow.question if follow and restated else None if follow else req.question
+    digest = personal.answer(asked, lambda: personal.notes_of(req.session), today) if asked else None
     if digest is not None or (follow and not restated) or not _may_digest(prepared, req.question):
         return digest
     ask = lambda pool: composer.offered(composer_digest.answer(  # noqa: E731

@@ -37,3 +37,14 @@ def plain_what(previous: str, other: str, subject: str, entity: bool) -> str:
     bare_other = re.sub(r"^(the|my|a|an)\s+", "", other, flags=re.I)
     joined = f"with {other}" if entity else f"about {bare_other}"
     return f"{head} {joined}{tail}"
+
+
+#: "on clubs?" after "how much have I spent on golf?": the same question of the thing the "on" names.
+_ON_ONLY = re.compile(r"^(?:and |what about |how about )?on (?P<what>(?:the |my )?[a-z][a-z'-]+(?: [a-z][a-z'-]+)?)[?.! ]*$", re.I)
+_ON_TAIL = re.compile(r"\bon (?:the |my )?[a-z][a-z'-]+(?: [a-z][a-z'-]+)?(?P<end>[?.! ]*)$", re.I)
+
+
+def on_thing(text: str, previous: str) -> str | None:
+    """The turn before asked again with its closing "on ..." swapped for the one typed, or None for another turn."""
+    asked, tail = _ON_ONLY.match(text), _ON_TAIL.search(previous)
+    return f"{previous[: tail.start()]}on {asked.group('what')}?" if asked and tail else None

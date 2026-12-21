@@ -203,8 +203,24 @@ def _paired(question: str, notes: Callable[[], list[dict]] | list[dict], today: 
         return None
     sentence, note = found
     fact = Fact("pair", personal_pairs.second_person(sentence.rstrip(".!?")), "", note, sentence)
-    line = _line(fact, today or clock.today())
+    line = _part(question, sentence) or _line(fact, today or clock.today())
     return _result([line], [_row(fact, line)])
+
+
+_SPENT_ON = lazy_compile(r"\bspen[dt]\b.*?\bon (?:the |my )?(?P<what>[a-z]{3,}(?: [a-z]{3,})?)[?.! ]*$", re.I)
+
+
+def _part(question: str, sentence: str) -> str | None:
+    """"How much have I spent on clubs" over "Spent 240 on golf this year: 180 on clubs and 60 on balls": the part
+    asked leads ("You spent 180 on clubs"), the whole sentence quoted after it; None when the sentence leads with it."""
+    asked = _SPENT_ON.search(" ".join((question or "").split()))
+    if not asked:
+        return None
+    what = asked.group("what").lower().rstrip("s")
+    parts = list(re.finditer(rf"([£$€]?\d[\d,.]*) on (?:the |my )?{re.escape(what)}s?\b", sentence, re.I))
+    if len(parts) != 1 or re.match(r"^\W*(?:i\s+)?spen[dt]\s+" + re.escape(parts[0].group(0)), sentence, re.I):
+        return None
+    return f"You spent {parts[0].group(0)}: “{sentence.strip().rstrip('.')}”."
 
 
 def _day(fact: Fact, today: date) -> str:

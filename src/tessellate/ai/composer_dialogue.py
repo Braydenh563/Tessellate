@@ -520,7 +520,7 @@ _ACT_LEAD = lazy_compile(r"^\s*(?:remind|add|delete|remove|tick|untick|rename|mo
 
 
 def _follow_swap(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
-    person = _person_swap(text, last)
+    person = _person_swap(text, last) or ((on := composer_swap.on_thing(text, previous)) and FollowOn(on, previous, "", "subject"))
     if person is not None:
         return person
     if _ACT_LEAD.match(previous) and (_SWAP.match(text) or _SWAP.match(rephrase(text))):

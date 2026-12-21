@@ -70,7 +70,15 @@ def _shifted(text: str, previous: str, today: date) -> str | None:
     unit = found.group("unit").lower()
     first, last = _moved(first, last, unit, -count if found.group("dir").lower() in _BACK else count)
     base = " ".join(f"{previous[:start]} {previous[end:]}".split()).rstrip(" ?.!")
-    return f"{base} on {_said(first, today)}?" if first == last else f"{base} from {_said(first, today)} to {_said(last, today)}?"
+    if first == last:
+        return f"{base} on {_said(first, today)}?"
+    #: "what's on" reads a window said "between"; "from ... to" after it is read as when notes were written.
+    if _ON.match(base):
+        return f"{base} between {_said(first, today)} and {_said(last, today)}?"
+    return f"{base} from {_said(first, today)} to {_said(last, today)}?"
+
+
+_ON = lazy_compile(r"^\s*(?:what(?:'s|’s| is)|what do i have|what have i got|anything)\b.*\bon$", re.I)
 
 
 def _around(text: str, previous: str, today: date) -> str | None:

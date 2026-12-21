@@ -33,7 +33,7 @@ from tessellate.ai.composer_digest_sentences import (
 )
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _says_the_ask, said_before,
+    _says_the_ask, said_before, right_way,
     _FINITE,
     _REPORTS,
     _WE,
