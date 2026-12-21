@@ -76,3 +76,21 @@ def test_a_slide_hides_the_sidebar_rail_and_reads_its_page_as_one_phrase() -> No
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert "#library-view-whiteboard.wb-presenting #wb-sidebar," in lazy
     assert ".wb-present-pick-title {\n  text-align: start;\n}" in lazy
+
+
+def test_a_slide_drops_a_tool_hint_still_up() -> None:
+    """"Tap to select; drag on empty space..." sat 90px over the first slide (ux-auditor, 390)."""
+    present = (JS / "whiteboard-present.js").read_text(encoding="utf-8")
+    start = present.index("function wbStartPresenting")
+    added = present.index('host.classList.add("wb-presenting");', start)
+    assert present.index("wbPresentDropToolHints();", added) < present.index("function ", added)
+    body = present[present.index("function wbPresentDropToolHints") :]
+    assert "TOOL_HINTS" in body and "dismissToast(note)" in body
+
+
+def test_the_phone_template_offer_shows_four_tiles() -> None:
+    """A growing X split the space with the tiles: 140px of tiles, two shown; 280px and four after (tmplp.js, 390)."""
+    board = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
+    assert "#wb-map-templates-dismiss {\n    order: 1;\n    flex: none;" in board
+    lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert "overflow-wrap: anywhere;" in _rule(lazy, ".wb-map-template-name")

@@ -13583,6 +13583,9 @@ button.ghost.doc-template-choice.wb-template-choice {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+  /* A phone's 4.5rem tile is narrower than "breakdown": hyphenated, not clipped. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 /* --- The OCR workspace tool row (INBOX 717). Here rather than in the boot

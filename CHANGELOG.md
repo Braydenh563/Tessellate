@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: starting a presentation drops a tool hint still up (it sat 90px over the first slide), and the phone template offer shows four tiles, not two (L-ui-modernisation-1369).
 - Present: the sidebar's rail of tabs leaves the slide with the other controls, and the page control reads "2 of 6 · Plan" as one phrase (the number sat 58px from its words) (L-ui-modernisation-1369).
 - Boards: a phone's board bar is one row again (104 to 54px at 390; Present moves to More, as Format did) and a new map's template names take two lines instead of an ellipsis (15 of 27 cut to 0 at 1440) (L-ui-modernisation-1369).
 - Graph and maps: cluster, topic and every other automatic colour rule draw from the categories' ring sized to the groups, not Tableau ten and Set3 (topic dots 1.06 to 3.71:1 at worst on the light ground at 500 notes), and a map's Category view colours each category as Notes and the graph do (L-ui-modernisation-1369).
