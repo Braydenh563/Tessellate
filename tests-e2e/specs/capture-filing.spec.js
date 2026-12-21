@@ -174,6 +174,12 @@ test.describe("other ways in", () => {
   // INBOX 1592: the dashboard's Quick capture is the Notes tab's composer, not a second one.
   test("the dashboard's Quick capture opens the Notes composer and saves a to-do", async ({ page }) => {
     await openApp(page);
+    // A fresh dashboard no longer shows Quick capture (owner, L-ui-modernisation-511):
+    // it is one press away under Widgets, so the test turns it on as that would.
+    await page.evaluate(async () => {
+      const layout = dashLayout();
+      await saveDashLayout({ ...layout, hidden: layout.hidden.filter((n) => n !== "capture") });
+    });
     await openTab(page, "dashboard");
     const bar = page.locator(".dash-widget .capture-bar");
     await expect(bar.locator(".capture-bar-input")).toBeVisible();
