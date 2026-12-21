@@ -5281,6 +5281,23 @@ button.answer-figure-open {
   font-variant-numeric: tabular-nums;
 }
 
+/* The numbers behind a chart scroll inside the answer past about nine rows (L-chat-1891); the head stays in view. */
+.ask-chart-scroll {
+  max-height: calc(var(--space-6) * 14);
+  overflow: auto;
+}
+
+.ask-chart-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--modal-bg);
+}
+
+.ask-chart-table tfoot td {
+  font-weight: 600;
+  border-top: 1px solid var(--divider);
+}
+
 .ask-chart-table th,
 .ask-chart-table td {
   padding: var(--space-1) var(--space-3) var(--space-1) 0;
