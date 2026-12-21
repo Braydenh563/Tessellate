@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10128, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15424, test files 4729, tests 31613, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10128, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15424, test files 4730, tests 31615, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10128)
 
@@ -1975,14 +1975,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasBody` | frontend/js/atlas-body.js:501 |
-| `atlasCue` | frontend/js/atlas-body.js:300 |
-| `atlasDrawWisps` | frontend/js/atlas-body.js:416 |
+| `atlasBody` | frontend/js/atlas-body.js:504 |
+| `atlasCue` | frontend/js/atlas-body.js:303 |
+| `atlasDrawWisps` | frontend/js/atlas-body.js:419 |
 | `atlasHandProps` | frontend/js/atlas-body.js:12 |
-| `atlasHead` | frontend/js/atlas-body.js:315 |
-| `atlasLowerBand` | frontend/js/atlas-body.js:460 |
-| `atlasRing` | frontend/js/atlas-body.js:386 |
-| `atlasSheet` | frontend/js/atlas-body.js:309 |
+| `atlasHead` | frontend/js/atlas-body.js:318 |
+| `atlasLowerBand` | frontend/js/atlas-body.js:463 |
+| `atlasRing` | frontend/js/atlas-body.js:389 |
+| `atlasSheet` | frontend/js/atlas-body.js:312 |
 
 ### frontend/js/atlas-classic.js (3)
 
@@ -16982,7 +16982,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/appearance-panel-lazy.css | 404 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 402 |
-| frontend/css/atlas-lazy.css | 1533 |
+| frontend/css/atlas-lazy.css | 1536 |
 | frontend/css/board-lazy.css | 1018 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
@@ -38576,7 +38576,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31613)
+## Tests (31615)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38773,6 +38773,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_idle_frames_95.py | 9 |
 | tests/test_atlas_idle_writes_1114.py | 2 |
 | tests/test_atlas_laugh_end_l184.py | 2 |
+| tests/test_atlas_leanedge_594.py | 2 |
 | tests/test_atlas_lids_1301.py | 8 |
 | tests/test_atlas_lids_centre_1003.py | 2 |
 | tests/test_atlas_lids_follow.py | 5 |

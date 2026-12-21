@@ -1357,7 +1357,9 @@
 #nm-buddy.nmb-act-kneel .nm-atlas .atl-pupil { --atl-px: 1.6px; --atl-py: 2px; }
 /* Leaning on the edge: an elbow on the sill, the chin in the other hand, tipped well over to it. */
 #nm-buddy.nmb-act-leanedge .atl-figure .nmb-arm-l { transform: rotate(64deg); }
-#nm-buddy.nmb-act-leanedge .atl-figure .nmb-arm-r { transform: rotate(-128deg); }
+/* The free hand props the chin (L-general-594): the thinking hand, not the raised arm that read as a wave. */
+#nm-buddy.nmb-act-leanedge .atl-figure .nmb-arm-r { opacity: 0; }
+#nm-buddy.nmb-act-leanedge .nm-atlas .atl-chin-hand { opacity: 1; }
 #nm-buddy.nmb-act-leanedge .nm-atlas { --atl-lean: -11deg; --atl-tail: -8deg; --atl-head-y: 1px; --atl-tilt: -9deg; }
 /* Chasing its tail: the tail swung out wide, the body after it. */
 #nm-buddy.nmb-act-tailchase .nm-atlas { --atl-lean: 6deg; --atl-tail: 24deg; --atl-tilt: 6deg; }
@@ -1396,10 +1398,11 @@
 @keyframes atl-ds-conduct-tail { 0%, 100% { rotate: -4deg; } 50% { rotate: 5deg; } }
 @keyframes atl-ds-sketch-arm { 0%, 100% { transform: rotate(-32deg); } 25% { transform: rotate(-38deg); } 50% { transform: rotate(-30deg); } 75% { transform: rotate(-40deg); } }
 @keyframes atl-ds-sketch-tail { 0%, 100% { rotate: 0deg; } 50% { rotate: 5deg; } }
+/* The resting hand drums the sill: a lift and settle, never far off it (L-general-594). */
+@keyframes atl-ds-leanedge-arm { 0%, 100% { transform: rotate(64deg); } 40% { transform: rotate(56deg); } 55% { transform: rotate(64deg); } 70% { transform: rotate(60deg); } }
 @keyframes atl-ds-kneel-arm { 0%, 100% { transform: rotate(16deg); } 50% { transform: rotate(4deg); } 75% { transform: rotate(10deg); } }
 @keyframes atl-ds-kneel-eye { 0%, 100% { translate: 0.2px 2px; } 50% { translate: -0.4px 2.2px; } }
 @keyframes atl-ds-kneel-tail { 0%, 100% { rotate: -3deg; } 50% { rotate: 6deg; } }
-@keyframes atl-ds-leanedge-arm { 0%, 100% { transform: rotate(-128deg); } 40% { transform: rotate(-122deg); } 70% { transform: rotate(-134deg); } }
 @keyframes atl-ds-leanedge-eye { 0%, 30%, 100% { translate: 0.6px 0.2px; } 50%, 80% { translate: 1.4px 0.4px; } }
 @keyframes atl-ds-tailchase-arm { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(-30deg); } 75% { transform: rotate(-20deg); } }
 @keyframes atl-ds-tailchase-eye { 0%, 100% { translate: 1.4px 1.2px; } 50% { translate: -1.4px 1.2px; } }
@@ -1453,7 +1456,7 @@
   & #nm-buddy.nmb-act-kneel .nm-atlas .atl-tail { animation: atl-ds-kneel-tail 2.4s ease-in-out infinite; }
   & #nm-buddy.nmb-act-kneel .nm-atlas .atl-m-grin { animation: atl-ds-grin-late 12s linear infinite; }
   & #nm-buddy.nmb-act-kneel .nm-atlas .atl-m-smile { animation: atl-ds-smile-late 12s linear infinite; }
-  & #nm-buddy.nmb-act-leanedge .atl-figure .nmb-arm-r { animation: atl-ds-leanedge-arm 8s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-leanedge .atl-figure .nmb-arm-l { animation: atl-ds-leanedge-arm 8s ease-in-out infinite; }
   & #nm-buddy.nmb-act-leanedge .nm-atlas .atl-pupil { animation: atl-ds-leanedge-eye 8s ease-in-out infinite; }
   & #nm-buddy.nmb-act-leanedge .nm-atlas .atl-tail { animation: atl-ds-leanedge-tail 8s ease-in-out infinite; }
   & #nm-buddy.nmb-act-leanedge .nm-atlas .atl-m-grin { animation: atl-ds-grin-late 12s linear infinite; }
