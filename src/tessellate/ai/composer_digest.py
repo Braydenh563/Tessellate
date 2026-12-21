@@ -56,7 +56,7 @@ from tessellate.ai.composer_digest_lines import (
     _PLANNED, _WHEN_LAST, _WHEN_NOW, _ahead_if, _ask_stems, _behind_if, _context_note, _count,
     _fact_words, _facts, _label_names, _lines, _names_it, _narrate, _opening, _overview,
     _predicate_stems, _prose, _row, _says_now, _says_the_ask, _sentence_day, _subject_facts,
-    _tidy, _title_is_subject, _titled_for_yes_no, _topic, _unfilled, _week_written, _yes_no,
+    _tidy, _title_is_subject, _titled_for_yes_no, _topic, _unfilled, _yes_no,
 )
 from tessellate.ai.composer_digest_members import (
     _WHEN_DID,
@@ -68,7 +68,7 @@ from tessellate.ai.composer_digest_members import (
     _subject,
     only_one_line,
 )
-from tessellate.ai.composer_digest_cues import WhenCue as _WhenCue
+from tessellate.ai.composer_digest_cues import WhenCue as _WhenCue, _week_written
 from tessellate.ai.composer_digest_gist import a_list, asks_its_items
 from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
 from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views, then_said

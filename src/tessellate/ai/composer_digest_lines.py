@@ -31,7 +31,6 @@ from tessellate.ai.composer_digest_sentences import (
     _note_called, _pin, _second_person, _span, _spans, _title_only,
     _unlinked, _vary, _your_note,
 )
-from tessellate.ai.composer_digest_cues import _week_written  # noqa: F401  (lives in the cues module; callers read it here)
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,

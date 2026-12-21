@@ -1830,10 +1830,10 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     WhiteboardObject,
     WhiteboardSketch,
 )
-from tessellate.core.database_contacts import Contact, ContactInteraction, ContactNote  # noqa: E402, F401  (L-general-747)
+from tessellate.core.database_contacts import Contact, ContactInteraction, ContactNote  # noqa: E402  (L-general-747; exported below)
 
 # The model names the rest of the code imports from here (the models facade); plain_reason comes from database_base.
-__all__ = ["ActivityRun", "AuditLog", "BinnedReading", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
+__all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactInteraction", "ContactNote", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
            "PageRead", "UserPreference", "WhiteboardNode", "plain_reason",
            # Imported by other modules (some inside functions), so listed here as exports.
            "ENTITY_KINDS", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS"]  # fmt: skip
