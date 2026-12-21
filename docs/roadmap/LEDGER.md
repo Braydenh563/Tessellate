@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
-| general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 36 | 2 | 6 | 231 | 38 |
+| general | 0 | 10 | 1 | 5 | 59 | 11 |
+| all | 0 | 35 | 2 | 6 | 231 | 37 |
 
 ## Dispatch
 
@@ -478,6 +478,5 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-chat-2400** `chat` open, S: Composer slot readers: rent and meeting-time answers from the wrong note not reproduced. From worker w-chat3x-1221. Evidence: L-chat-2228 rent and meeting-time cases gave the right note and slot in 8 synthetic notebooks (tests/test_composer_audit1221.py pass); needs the audit's own notes
 - [ ] **L-general-2780** `general` open, M: Tasks: drag handle to reorder tasks (a note line move) and a free-text notes field in the details sheet. From owner 2026-12-21, tasks redesign.
 - [ ] **L-general-2781** `general` open, S: Tasks: priority needs !high on a line; a priority picker on the quick-add row and an Atlas and MCP tool for rename, delete and priority. From owner 2026-12-21, tasks redesign.
-- [ ] **L-general-2782** `general` open, M: Goals steps: share the tasks list component (drawn check, row, thin bar, empty state) and collapse the add input behind a quiet + Add a step button (n or Enter expands, Escape or blur-empty collapses). From owner 2026-12-21 via hub 11. Evidence: frontend/js/tasks-view.js taskRow/addLine/projectCard; goals steps list
 - [ ] **L-documents-2580** `documents` open, S: Re-measure the layout shift when a Python file opens without the Python package. From w-code2-1221 from L-documents-2129. Evidence: findings-code F15: a Python-runner banner shifted layout 61 px when it showed; the notice is now a status-bar chip (L-documents-1545), re-measure: editor top 103 to 137 px on opening a py file with the package missing (w-code2-1221, unexplained)
 - [ ] **L-documents-2581** `documents` open, M: Cut the keystroke cost in a 10,000-line code file. From w-code2-1221 from L-documents-2129. Evidence: findings-code F16: 10,000-line file keystroke 58 ms at 4x CPU

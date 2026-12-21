@@ -25,7 +25,7 @@ def test_the_sub_tab_and_its_section_are_a_pair():
 
 def test_the_view_is_lazy_and_shown_by_its_event():
     js = app_js_text()
-    assert 'tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/tasks-view.js"]' in js
+    assert 'tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"]' in js
     assert 'ensureModule("tasksView").then((ok) => ok && document.dispatchEvent(new Event("tasks:show")))' in js
     assert '"notes-tasks": { tab: "notes", open: () => showNotesSection("tasks")' in js
 
@@ -48,7 +48,7 @@ def test_a_row_is_a_drawn_check_a_title_button_and_chips():
     view = frontend_text("tasks-view.js")
     css = Path("frontend/css/goals-lazy.css").read_text()
     #: The check is drawn beside the real box (the picker's recipe), never the platform control at the target floor.
-    assert 'className = "task-check-box"' in view or 'part("span", "task-check-box")' in view
+    assert "listCheck(" in view and 'el("span", "task-check-box")' in frontend_text("list-kit.js")
     assert ".task-check-box {" in css and "width: var(--space-7);" in css
     #: The title is a button (arrow keys and Enter reach it); the kebab shows on hover or focus and stays on touch.
     assert 'title.className = "task-title"' in view
