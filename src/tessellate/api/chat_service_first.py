@@ -289,6 +289,9 @@ def _this_note_said(req: _StreamRequest) -> str | None:
         return composer_this.WHICH_ONE
     if not composer_this.kind(req.question or "") or len(ids) > 1:
         return None
+    attached = bool(req.body.note_ids or req.body.open_note_id)
+    if not attached and composer_this.asks_when_it_is(req.question or ""):
+        return None  # "when is it" after an answer follows that answer's subject; only a note attached or open is "it" (L-chat-982)
     if not ids:
         #: "This note" with none attached or open: asked, never the week's list.
         return composer_this.NOTHING_ATTACHED
@@ -296,6 +299,10 @@ def _this_note_said(req: _StreamRequest) -> str | None:
     if not found:
         return None
     now, entry = user_now(deps.get_config()), found[0]
+    from tessellate.ai import when as when_words
+
+    if composer_this.asks_when_it_is(req.question or "") and any(re.search(r"\d", p) for _s, _e, p in when_words.find(entry.content or "")):
+        return None  # a note that names a day answers "when is it" with that day (open_note_answer), not with when it was written
     return composer_this.answer(req.question, entry.content or "", *composer_this.local(now, entry.created_at, entry.edited_at), now.date())
 
 
