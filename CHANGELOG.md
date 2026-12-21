@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tests: the extra-notice mount pin drops pyodide (its card became the `doc-py-chip`, 28b9e69f) and pins the chip's reveal instead.
 - Appearance: the panel's copied Settings rules are regenerated (`scripts/appearance_panel_css.py`), four rules the Settings sheet gained were missing.
 - Tests: the theme button's title reads 'Right-click for more' (the title-length lint, 762be5d0 refused 'for Appearance'); the pin follows.
 - Tests: the pill pin matches `opener.title = named.replace(...)`, the whole name in the tooltip, as 762be5d0 shortened it.

@@ -27,7 +27,6 @@ def test_every_remaining_feature_mounts_its_notice() -> None:
         "voice": "navigation-tabs.js",
         "translate": "translate.js",
         "languagetool": "documents-dictionary.js",  # the sheet moved out of documents.js (L327)
-        "pyodide": "documents-code.js",
         "documents": "settings-prefs.js",
         "semantic": "settings-prefs.js",
         "needle": "status.js",
@@ -39,6 +38,11 @@ def test_every_remaining_feature_mounts_its_notice() -> None:
         assert re.search(r'extraNoticeMount\([^;]*["`]' + ident + r'["`]', text) or (
             ident in ("needle", "localllm") and "extraNoticeMount($(`xn-${id}`), id)" in text
         ), (ident, name)
+
+
+def test_the_python_runner_offers_its_install_as_a_chip() -> None:
+    #: The pyodide notice card became a status-bar chip that reveals the Packages row (28b9e69f, L-documents-1545).
+    assert 'revealFeature("extra-row", "pyodide")' in _read("documents-code-tools.js")
 
 
 def test_the_slots_exist_once() -> None:
