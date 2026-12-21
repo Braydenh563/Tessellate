@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Search fields end a long placeholder in an ellipsis (Notes sidebar at 1024), the Library page has its heading for screen readers, and a background's frame cost shows in full on hover.
 - Settings jump rows wrap at every width instead of scrolling sideways with a hidden bar (Appearance hid tabs 6 to 8 at 1440), and a row past two lines no longer sticks (Data was a 140px sticky block at 1024).
 - Dashboard first-steps tiles top-align with the icon in a fixed box: the three titles stand at one y and one x (spread 14px and 5px before).
 - Disclosures: the caret turns down when a disclosure row is open, for every one (the recipe's rule); the welcome's "Where is it kept?" gets its caret (it was a bare bar).

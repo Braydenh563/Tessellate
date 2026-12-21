@@ -3260,6 +3260,9 @@ span > .chip {
   padding: 0;
   border: 0 none;
   border-radius: 0;
+  /* A placeholder longer than the field ends in an ellipsis, not a cut word
+     (the Notes sidebar's at 1024, UI pass 2026-12-21). */
+  text-overflow: ellipsis;
   background: none;
   box-shadow: none;
   outline: none;
