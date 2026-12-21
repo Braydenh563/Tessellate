@@ -157,8 +157,11 @@ def test_the_bounded_token_scan_matches_the_whole_text_scan():
     the caret's line answers the same as the whole 130,000-character text. A
     seeded run of 3,000 texts and carets, three triggers each."""
     body = _function(EDITOR, "function editorTokenAt(", "")
+    # The "[[ closed / @ not a word start" rule is a sibling statement of the function; the harness runs the real one.
+    closed = EDITOR[EDITOR.index("editorTokenAt.closed = ") :].split("\n\n", 1)[0]
     script = f"""
 {body}
+{closed}
 //: `editorTokenAt` reads `window.docCmParts` for code spans on the engine path; none is loaded here.
 const window = {{}};
 editorTokenAt.phrase = (t, fragment) => fragment.length % 2 === 0;

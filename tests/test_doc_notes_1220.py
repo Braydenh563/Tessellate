@@ -144,7 +144,7 @@ def test_signature_block_has_the_three_lines_and_the_caret_on_the_name():
 
 
 BASE = {"size": "A4", "orientation": "portrait", "margin": "normal", "numbers": True,
-        "firstPage": False, "mirror": False, "format": "1"}
+        "firstPage": False, "mirror": False, "numberFormat": "1"}
 
 
 def _page(**over):
@@ -153,10 +153,10 @@ def _page(**over):
 
 @node
 def test_print_css_number_formats():
-    assert 'content: counter(page);' in _page(format="1")
-    assert "content: counter(page, lower-roman);" in _page(format="i")
-    assert "content: counter(page, lower-alpha);" in _page(format="a")
-    assert 'content: "Page " counter(page) " of " counter(pages);' in _page(format="of")
+    assert 'content: counter(page);' in _page(numberFormat="1")
+    assert "content: counter(page, lower-roman);" in _page(numberFormat="i")
+    assert "content: counter(page, lower-alpha);" in _page(numberFormat="a")
+    assert 'content: "Page " counter(page) " of " counter(pages);' in _page(numberFormat="of")
 
 
 @node
@@ -218,7 +218,7 @@ def test_the_print_dialog_has_the_three_controls_and_saves_them_with_numbers():
     export = (ROOT / "frontend" / "js" / "documents-export.js").read_text(encoding="utf-8")
     assert "docPrintExtraControls(" in export
     src = PRINT.read_text(encoding="utf-8")
-    for field in ("firstPage:", "mirror:", "format:"):
+    for field in ("firstPage:", "mirror:", "numberFormat:"):
         assert field in src
     for label in ("Different first page", "Mirror odd and even pages", "Number format"):
         assert label in src
