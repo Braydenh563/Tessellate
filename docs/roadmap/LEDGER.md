@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 8 | 0 | 0 | 8 | 8 |
 | chat | 0 | 14 | 0 | 0 | 54 | 14 |
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
-| documents | 0 | 17 | 1 | 2 | 2 | 18 |
+| documents | 0 | 16 | 1 | 2 | 2 | 17 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
 | ui-modernisation | 0 | 4 | 1 | 0 | 25 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
 | general | 0 | 13 | 1 | 5 | 52 | 14 |
-| all | 0 | 79 | 3 | 9 | 225 | 82 |
+| all | 0 | 78 | 3 | 9 | 225 | 81 |
 
 ## Dispatch
 
@@ -105,7 +105,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-2035** `documents` partly, S: Documents: keep with next as an on-screen setting (paragraph or heading stays with the next block), not only in print. From DOCUMENTS_PLAN section 27 feature matrix, triage 2026-12-21. Evidence: docs/roadmap/DOCUMENTS_PLAN.md:1467; print stylesheet breaks after headings, no on-screen setting
 - [ ] **L-documents-2043** `documents` open, M: Code editor: Alt+click multiple cursors, rename symbol, inline colour picker (measure Alt+click first). From L-documents-1907. Evidence: section 28: grep finds no clickAddsSelectionRange, rename symbol or colour picker in frontend/js; Ctrl+D (select next) works, so the multi-select state is on
 - [ ] **L-documents-2044** `documents` open, S: Code editor: selection tint reaches 1.5:1 in dark and light. From L-documents-1907 ux-auditor 2026-12-21. Evidence: ux-auditor, code doc at 1440 dark: .cm-selectionBackground #2a2a28 on #1e1e1c is 1.1:1 (light #e6eaf7 on white 1.2:1); docCmTheme in documents-cm-theme.js
-- [ ] **L-documents-2045** `documents` open, S: Code editor: a visible focus ring on the editor. From L-documents-1907 ux-auditor 2026-12-21. Evidence: ux-auditor: .cm-editor.cm-focused and .cm-content report outline none and box-shadow none at 1440 and 390; only the caret shows focus
 - [ ] **L-documents-2048** `documents` open, M: Code editor phone: key strip scroll cue and roving focus, reachability of Format, Assistant, Snippets, tab titles. From L-documents-1907 ux-auditor 2026-12-21. Evidence: ux-auditor at 390: .thumb-bar.doc-phone-bar holds 17 44px keys in 766px over 390 visible, one Tab stop, no scroll cue (documents-code.js ~1736, library-lazy.css ~17756); Format, Assistant and Snippets not in the Tab order, check they are reachable; tab strip repeats the same title for two t.js files
 - [ ] **L-documents-2051** `documents` open, M: Code editor: phone gutter over long lines, edit lost on leaving within 1s, stale status counts, Ctrl+H from Find. From L-documents-1907 blind-tester 2026-12-21. Evidence: blind-tester at 390: a 600-character line scrolls the editor sideways about 5000px with the line number drawn over the code; gutter not opaque or sticky; leaving within 1s of typing lost the first edit (doc reopened empty); status counts stale for 1-2s after Alt+Down; Ctrl+H in the Find field does not open Replace; unconfirmed: two inline-style CSP errors in one run
 
