@@ -4552,7 +4552,9 @@ def test_presenting_is_one_mode_with_one_bar() -> None:
     assert 'id="wb-study-show"' in index and "wbMapEndStudy();" in wb
     assert 'if (item.dataset.wbFn === "present") { wbStartPresenting(); return; }' in wb
     #: INBOX 1425: the caption cell holds the page picker (a kebabMenu), no longer bare text.
-    assert 'id="wb-present-count" class="wb-present-count wb-present-pick-slot" aria-live="polite"' in index
+    #: L-whiteboard-2132: the slot is not a live region (it also holds the page list); the page is said through `wbAnnounce`.
+    assert 'id="wb-present-count" class="wb-present-count wb-present-pick-slot"></span>' in index
+    assert "wbAnnounce(`Page ${at + 1} of ${steps.length}" in wb
     assert "#library-view-whiteboard.wb-presenting .wb-topbar," in css
     assert "#library-view-whiteboard.wb-presenting #wb-html-layer," in css
     keys = wb[wb.index("let wbPresent = null;") :]

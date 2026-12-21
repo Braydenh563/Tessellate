@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10273, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4927, tests 32436, plan headings 683, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10273, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4928, tests 32439, plan headings 683, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10273)
 
@@ -11100,17 +11100,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `createNewBoard` | frontend/js/whiteboard-boards.js:459 |
+| `createNewBoard` | frontend/js/whiteboard-boards.js:460 |
 | `fetchWhiteboardState` | frontend/js/whiteboard-boards.js:151 |
 | `refreshBoardList` | frontend/js/whiteboard-boards.js:213 |
 | `renameCurrentBoard` | frontend/js/whiteboard-boards.js:332 |
 | `renderWbLibrary` | frontend/js/whiteboard-boards.js:56 |
 | `wbBoardCountWords` | frontend/js/whiteboard-boards.js:302 |
-| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:532 |
+| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:533 |
 | `wbMakeBoard` | frontend/js/whiteboard-boards.js:407 |
 | `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:401 |
 | `wbPlaceNote` | frontend/js/whiteboard-boards.js:8 |
-| `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:441 |
+| `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:442 |
 | `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:309 |
 
 ### frontend/js/whiteboard-caps.js (15)
@@ -13005,29 +13005,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbFramesInOrder` | frontend/js/whiteboard-present.js:15 |
-| `wbGenerateMapFromNotes` | frontend/js/whiteboard-present.js:674 |
-| `wbLaserLeave` | frontend/js/whiteboard-present.js:409 |
-| `wbLaserTrail` | frontend/js/whiteboard-present.js:385 |
+| `wbGenerateMapFromNotes` | frontend/js/whiteboard-present.js:676 |
+| `wbLaserLeave` | frontend/js/whiteboard-present.js:411 |
+| `wbLaserTrail` | frontend/js/whiteboard-present.js:387 |
 | `wbPresentApplyFold` | frontend/js/whiteboard-present.js:116 |
 | `wbPresentCaption` | frontend/js/whiteboard-present.js:192 |
 | `wbPresentCursorWake` | frontend/js/whiteboard-present.js:101 |
 | `wbPresentFold` | frontend/js/whiteboard-present.js:121 |
 | `wbPresentFolded` | frontend/js/whiteboard-present.js:112 |
-| `wbPresentLaser` | frontend/js/whiteboard-present.js:348 |
-| `wbPresentLaserButton` | frontend/js/whiteboard-present.js:339 |
-| `wbPresentRingAt` | frontend/js/whiteboard-present.js:492 |
-| `wbPresentRingEl` | frontend/js/whiteboard-present.js:485 |
-| `wbPresentRingFollow` | frontend/js/whiteboard-present.js:515 |
-| `wbPresentRingItems` | frontend/js/whiteboard-present.js:479 |
-| `wbPresentRingOn` | frontend/js/whiteboard-present.js:469 |
-| `wbPresentRingToggle` | frontend/js/whiteboard-present.js:473 |
-| `wbPresentRingWalk` | frontend/js/whiteboard-present.js:535 |
+| `wbPresentLaser` | frontend/js/whiteboard-present.js:350 |
+| `wbPresentLaserButton` | frontend/js/whiteboard-present.js:341 |
+| `wbPresentRingAt` | frontend/js/whiteboard-present.js:494 |
+| `wbPresentRingEl` | frontend/js/whiteboard-present.js:487 |
+| `wbPresentRingFollow` | frontend/js/whiteboard-present.js:517 |
+| `wbPresentRingItems` | frontend/js/whiteboard-present.js:481 |
+| `wbPresentRingOn` | frontend/js/whiteboard-present.js:471 |
+| `wbPresentRingToggle` | frontend/js/whiteboard-present.js:475 |
+| `wbPresentRingWalk` | frontend/js/whiteboard-present.js:537 |
 | `wbPresentShow` | frontend/js/whiteboard-present.js:130 |
 | `wbPresentSteps` | frontend/js/whiteboard-present.js:36 |
-| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:720 |
+| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:722 |
 | `wbStartPresenting` | frontend/js/whiteboard-present.js:54 |
-| `wbStopPresenting` | frontend/js/whiteboard-present.js:414 |
-| `wbViewOnlyGate` | frontend/js/whiteboard-present.js:452 |
+| `wbStopPresenting` | frontend/js/whiteboard-present.js:416 |
+| `wbViewOnlyGate` | frontend/js/whiteboard-present.js:454 |
 
 ### frontend/js/whiteboard-render.js (5)
 
@@ -39787,7 +39787,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32436)
+## Tests (32439)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44401,6 +44401,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_board_1206.py | 7 |
 | tests/test_wb_board_style.py | 3 |
 | tests/test_wb_board_to_client.py | 4 |
+| tests/test_wb_boards_sweeps_2132.py | 3 |
 | tests/test_wb_bulk_delete_l108.py | 4 |
 | tests/test_wb_clone_grips_follow.py | 8 |
 | tests/test_wb_colour.py | 6 |

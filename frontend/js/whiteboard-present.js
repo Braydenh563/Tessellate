@@ -238,6 +238,8 @@
     words.textContent = caption;
     opener.title = caption;
     opener.setAttribute("aria-label", `Page ${at + 1} of ${steps.length}, ${steps[at].title()}. Go to a page`);
+    //: The page is said once, through the board's announcer: the slot also holds the page list, which a live region read out whole (L-whiteboard-2132).
+    if (typeof wbAnnounce === "function") wbAnnounce(`Page ${at + 1} of ${steps.length}, ${steps[at].title()}`);
     const rows = [...wrap.pickMenu.querySelectorAll(".menu-item")];
     if (rows[at]) {
       rows[at].setAttribute("aria-current", "step");

@@ -248,6 +248,7 @@ async function buildMain() {
   // "New board" is an empty canvas with no dialog now; the name dialog is the
   // menu's "From a template" row (as wbphone.js does).
   for (let attempt = 0; attempt < 5; attempt++) {
+    await page.waitForSelector("#wb-boards-new-template", { state: "attached", timeout: 15000 });
     await page.evaluate(() => document.getElementById("wb-boards-new-template").click());
     try { await page.waitForSelector("#wb-template-dialog[open]", { timeout: 12000 }); break; } catch (e) { if (attempt === 4) throw e; }
   }
@@ -296,7 +297,7 @@ async function buildMain() {
       const slot = document.getElementById("wb-present-count");
       const opener = slot.querySelector("button[aria-haspopup]") || slot.querySelector("button");
       const title = `${document.querySelector(".wb-present-page input")?.value ?? ""} ${(opener || slot).textContent.trim()}`.trim();
-      const name = title.split(": ")[1];
+      const name = title.split(" · ")[1];
       const frame = wbState.objects.find((o) => o.kind === "frame" && o.data.content === name);
       const fr = frame ? document.querySelector(`.wb-object[data-id="${frame.id}"]`).getBoundingClientRect() : null;
       return {
@@ -315,7 +316,7 @@ async function buildMain() {
     });
   const s1 = await state();
   ok("Present frames hides the chrome and shows one bar, full screen", s1.presenting && s1.full && !s1.topbar && !s1.rail && !s1.zoom && s1.bar, JSON.stringify(s1));
-  ok("it opens on the first frame in reading order, fitted to the screen", s1.title === "1 of 3: First" && s1.fill >= 0.7 && s1.frameInside, `${s1.title} fill ${s1.fill.toFixed(2)}`);
+  ok("it opens on the first frame in reading order, fitted to the screen", s1.title === "1 of 3 · First" && s1.fill >= 0.7 && s1.frameInside, `${s1.title} fill ${s1.fill.toFixed(2)}`);
   ok("the bar sits inside the board, below the frame", s1.barInside && s1.clearOfBar);
   ok("Previous is off on the first frame", s1.prevDisabled && !s1.nextDisabled);
 
@@ -323,26 +324,26 @@ async function buildMain() {
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(600);
   const s2 = await state();
-  ok("the right arrow goes to the frame beside it", s2.title === "2 of 3: Second" && s2.fill >= 0.7 && s2.frameInside, `${s2.title} fill ${s2.fill.toFixed(2)}`);
+  ok("the right arrow goes to the frame beside it", s2.title === "2 of 3 · Second" && s2.fill >= 0.7 && s2.frameInside, `${s2.title} fill ${s2.fill.toFixed(2)}`);
   await page.keyboard.press(" ");
   await page.waitForTimeout(600);
   const s3 = await state();
-  ok("Space goes to the next row", s3.title === "3 of 3: Third" && s3.frameInside && s3.nextDisabled, s3.title);
+  ok("Space goes to the next row", s3.title === "3 of 3 · Third" && s3.frameInside && s3.nextDisabled, s3.title);
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(400);
-  ok("past the last frame it stays on the last", (await state()).title === "3 of 3: Third");
+  ok("past the last frame it stays on the last", (await state()).title === "3 of 3 · Third");
   await page.keyboard.press("Home");
   await page.waitForTimeout(600);
-  ok("Home goes back to the first", (await state()).title === "1 of 3: First");
+  ok("Home goes back to the first", (await state()).title === "1 of 3 · First");
   await page.keyboard.press("End");
   await page.waitForTimeout(600);
-  ok("End goes to the last", (await state()).title === "3 of 3: Third");
+  ok("End goes to the last", (await state()).title === "3 of 3 · Third");
   await page.keyboard.press("ArrowLeft");
   await page.waitForTimeout(600);
-  ok("the left arrow goes back one", (await state()).title === "2 of 3: Second");
+  ok("the left arrow goes back one", (await state()).title === "2 of 3 · Second");
   await page.evaluate(() => document.getElementById("wb-present-prev").click());
   await page.waitForTimeout(600);
-  ok("the bar's Previous button walks too", (await state()).title === "1 of 3: First");
+  ok("the bar's Previous button walks too", (await state()).title === "1 of 3 · First");
 
   // 4. A view: letters and arrows change nothing on the board.
   await page.keyboard.press("r");

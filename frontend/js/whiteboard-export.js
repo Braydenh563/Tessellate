@@ -1477,6 +1477,8 @@
     //: file name and cut off what was past the edge; it stays one press away.
     let scope = hasSelection ? "selection" : "whole";
 
+    //: A tool hint still up sat over the dialog (L-whiteboard-2132); it is about editing, so the dialog drops it.
+    wbFmtState.hints?.dropToolHints();
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay wb-export-overlay";
     overlay.setAttribute("role", "dialog");
