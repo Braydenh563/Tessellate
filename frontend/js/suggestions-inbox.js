@@ -274,7 +274,7 @@
     let row = null;
     const merge = {
       label: "ph:arrows-merge Merge",
-      title: `Fold “${m.merge_name}” into “${m.keep_name}”: every mention moves, and the old name is kept as an alias`,
+      title: `Fold “${m.merge_name}” into “${m.keep_name}”`,
       run: async () => {
         const done = await apiJson("/suggestions/merges/accept", {
           method: "POST",

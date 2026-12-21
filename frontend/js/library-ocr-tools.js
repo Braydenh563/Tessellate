@@ -440,7 +440,7 @@ ocrStageRead.tile = {
     ocrOpenBtn.className = "ghost small library-image-menu-item library-image-ocr-open";
     setLabel(ocrOpenBtn, "ph:selection-all See text on the page");
     ocrOpenBtn.title = ocrIsPdf(image)
-      ? `Read “${image.original_name}” page by page, beside the page itself`
+      ? `Read “${image.original_name}” by page`
       : `See where each line sits on “${image.original_name}”`;
     ocrOpenBtn.addEventListener("click", (event) => {
       event.stopPropagation();

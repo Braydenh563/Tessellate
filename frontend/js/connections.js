@@ -232,7 +232,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     //: "Linked" and links nothing.
     if (m.linkable === false) {
       link.disabled = true;
-      link.title = m.why || "This name can't be written as a [[link]].";
+      link.title = m.why || "Can't be written as a link";
     }
     foot.appendChild(link);
     const both = withContext(item, m);

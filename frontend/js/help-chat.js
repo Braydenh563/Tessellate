@@ -563,7 +563,7 @@ function renderHelpChatMenu() {
           label: "ph:arrow-counter-clockwise New chat",
           title: said
             ? "Forget this conversation and start over"
-            : "Nothing asked yet, so there is nothing to clear",
+            : "Nothing asked yet",
           disabled: !said,
           run: () => (said ? helpChatNewChat() : undefined),
         },

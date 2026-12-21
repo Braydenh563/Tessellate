@@ -316,7 +316,7 @@
       name.className = "wb-layer-name wb-named-layer-current";
       name.textContent = layer.name;
       name.setAttribute("aria-pressed", String(Boolean(layer.current)));
-      name.title = layer.current ? `New things go on ${layer.name}; press to draw on no layer` : `Draw on ${layer.name}: new things go on it`;
+      name.title = layer.current ? `Drawing on ${layer.name}; press for none` : `Draw on ${layer.name}`;
       name.addEventListener("click", () => wbSetCurrentLayer(layer.current ? null : layer.id));
       if (layer.current) li.setAttribute("aria-current", "true");
       const count = document.createElement("span");
@@ -580,7 +580,7 @@
     if (!entry) return;
     const [kind, item] = entry;
     if (kind === "node") {
-      toast("A card is named by its note's title: rename the note.");
+      toast("A card is named by its note: rename the note.");
       return;
     }
     const name = await promptDialog("Name it in the layers", wbLayerName(kind, item), { confirmLabel: "Rename", required: true });

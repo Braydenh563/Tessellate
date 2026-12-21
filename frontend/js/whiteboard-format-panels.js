@@ -81,7 +81,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "ghost wb-board-style-btn";
-        button.title = `${preset.name}: fill, line and text colours across the board`;
+        button.title = `${preset.name}: board colours`;
         button.setAttribute("aria-label", `Board style ${preset.name}`);
         button.style.setProperty("--swatch", preset.fill);
         button.style.color = preset.stroke;

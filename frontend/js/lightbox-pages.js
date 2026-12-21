@@ -91,8 +91,8 @@
       //:, a button whose behaviour depends on invisible state is the affordance
       //: problem this app keeps fixing elsewhere.
       lb.readWithAiBtn.title = lb.docPageCount
-        ? `Open the page reader at page ${lb.docPage + 1}: the page beside what it says`
-        : "Open the page reader: see each page beside what it says";
+        ? `Page reader at page ${lb.docPage + 1}`
+        : "Open the page reader";
     }
 
     //: Set the current page *and* scroll to it. `setDocPage` is the user asking

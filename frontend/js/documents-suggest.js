@@ -262,8 +262,8 @@
       id: "ignore",
       label: `ph:eye-slash ${docIgnoreLabel(finding)}`,
       title: finding.rule === "link-offer"
-        ? "Never offer a link to this name, in any document"
-        : "Stop flagging this wording in this document until Tessellate is restarted",
+        ? "Never offer a link to this name"
+        : "Stop flagging this until restart",
       run: (close = () => {}) => {
         close();
         docProseIgnore(finding);

@@ -282,7 +282,7 @@
       el.classList.toggle("is-off", !on);
       if (!cannot) el.setAttribute("aria-pressed", String(on));
       el.title = cannot
-        ? "Reminders cannot keep this repeat: this one is saved once"
+        ? "Saved once: no repeat in Reminders"
         : `Read “${span.text}” as this. ${on ? "Press to leave it as words." : "Press to use it."}`;
       row.insertBefore(el, ask);
     }

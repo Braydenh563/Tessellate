@@ -182,7 +182,7 @@
       if (!button) continue;
       button.disabled = !force;
       button.title = force
-        ? (id.endsWith("unpin") ? "Let the selected notes move freely again (undoable)" : "Hold the selected notes where they are (undoable)")
+        ? (id.endsWith("unpin") ? "Let selected notes move again" : "Hold selected notes in place")
         : "Pins only hold in the Force layout";
     }
   }

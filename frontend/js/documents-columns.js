@@ -503,7 +503,7 @@
     const keepKey = document.createElement("span");
     keepKey.className = "doc-prop-key";
     keepKey.textContent = "keep with next";
-    keepKey.title = "Where a page or column may break: Read with columns, print, HTML and Word";
+    keepKey.title = "Where a page or column may break";
     const keepValue = document.createElement("div");
     keepValue.className = "doc-prop-value";
     const keepSelect = document.createElement("select");

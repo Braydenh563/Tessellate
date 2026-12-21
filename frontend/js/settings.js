@@ -465,7 +465,7 @@ function renderLogErrorBadge() {
     link.appendChild(badge);
   }
   badge.textContent = logErrorsSinceOpened > 99 ? "99+" : String(logErrorsSinceOpened);
-  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since you last looked at the logs, click to show just those`;
+  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since last look: click`;
 }
 
 // --- theme ----------------------------------------------------------------------
@@ -1372,7 +1372,7 @@ function renderThemeToggle() {
   const dark = resolvedTheme() === "dark";
   setLabel(button, dark ? "ph:sun" : "ph:moon");
   const next = dark ? "light" : "dark";
-  button.title = `${shortcutTitle(`Switch to ${next} mode`, "toggleTheme")}. Right-click for Appearance`;
+  button.title = `${shortcutTitle(`Switch to ${next} mode`, "toggleTheme")}. Right-click for more`;
   button.setAttribute("aria-label", `Switch to ${next} mode`);
 }
 

@@ -227,7 +227,8 @@ personaOptions.pill = function chatVoicePill() {
   opener.replaceChildren(mark, words, caret);
   opener.setAttribute("aria-label", `Persona and answer length: ${named.replace(" · ", ", ")}`);
   //: The whole name where the words are cut (a narrow dock, a long persona name).
-  opener.title = `${named.replace(" · ", ", ")}: who answers, and how long the answers are`;
+  opener.title = named.replace(" · ", ", ");
+  opener.setAttribute("aria-description", "Who answers, and how long the answers are");
   //: At a phone's width the pill sits in the options panel, so the gear says who is answering (L-chat-787).
   const gear = $("chat-dock-more-btn");
   if (gear) gear.title = `Chat options: answering as ${persona.value}`;
@@ -285,7 +286,8 @@ function renderChatContextMeter(stats) {
   pill.classList.toggle("is-warn", pct >= 70 && pct < 85);
   pill.classList.toggle("is-danger", pct >= 85);
   const approx = stats.usage_source === "estimated" ? "about " : "";
-  pill.title = `The last turn used ${approx}${compactTokens(used)} of the model's ${compactTokens(window)} context window. Open for what fills it.`;
+  pill.title = `Context used: ${approx}${compactTokens(used)} of ${compactTokens(window)}`;
+  pill.setAttribute("aria-description", "Open for what fills the context window");
   //: The popover's rows (usage-ledger.js, lazy: the boot gzip ratchet).
   ensureModule("usageLedger").then(() => renderChatContextPop(stats, used, window, pct));
 }

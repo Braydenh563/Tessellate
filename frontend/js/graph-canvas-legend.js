@@ -374,9 +374,10 @@
     if (!legend || !data || !(similar || cross)) return;
     const key = document.createElement("span");
     key.className = "legend-item legend-edge-key";
-    key.title =
+    key.title = "What the lines mean";
+    key.setAttribute("aria-description",
       "Solid lines are links, thicker where the app is surer of a reason it found. Dashed lines join each note to its closest matches in meaning: darker is closer. " +
-      "Faint lines run between two categories. Point at a note to see the scores.";
+      "Faint lines run between two categories. Point at a note to see the scores.");
     const swatch = (kind, word) => {
       const line = document.createElement("span");
       line.className = `legend-line legend-line-${kind}`;
@@ -486,7 +487,7 @@
     if (unlinked) parts.push("no links yet");
     line.textContent = parts.join(" · ");
     line.title = unlinked
-      ? "No note is linked to another yet. Open a note's link button to join two, or select two notes here and press Link."
+      ? "No links yet: select two, press Link"
       : shape;
     graphSyncLayoutChip(layoutKind);
   }

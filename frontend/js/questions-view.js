@@ -183,7 +183,7 @@
     $("questions-more").classList.toggle("hidden", questionsView.offset >= (reply.total || 0));
     const ask = $("questions-ask");
     ask.disabled = !counts.open;
-    ask.title = counts.open ? "Ask about the questions you have not answered yet" : "No open questions to ask about";
+    ask.title = counts.open ? "Ask about the open questions" : "No open questions to ask about";
     const lead = $("questions-lead");
     lead.replaceChildren();
     //: I9: the questions Atlas found live in What it learned, kept to questions.

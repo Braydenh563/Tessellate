@@ -309,7 +309,7 @@
     chip.className = "chip doc-embed-chip";
     chipWords(chip, name);
     chip.title = target
-      ? `\u201c${name}\u201d opens in Documents; there is no inline preview for a document yet`
+      ? `\u201c${name}\u201d opens in Documents`
       : `Nothing called \u201c${name}\u201d yet`;
     if (!target) chip.classList.add("muted");
     return chip;

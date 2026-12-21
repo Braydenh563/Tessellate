@@ -150,3 +150,11 @@ def test_the_status_bar_is_redrawn_when_the_page_goes_blank_and_on_every_file_ty
     kind = (JS / "documents-file-kind.js").read_text(encoding="utf-8")
     sync = kind[kind.index("function syncDocFileType({ prose = true } = {}) {") :]
     assert "renderDocCounts()" in sync[: sync.index("\n  }\n")]
+
+
+def test_two_tabs_with_the_same_name_are_numbered_to_the_eye_and_the_reader():
+    """L-documents-2081: two t.js tabs read the same; a repeat is numbered in its title and aria-label, and a rename clears it."""
+    text = (ROOT / "frontend" / "js" / "documents-tabs.js").read_text(encoding="utf-8")
+    assert '` (${labels.slice(0, shown.indexOf(id) + 1)' in text.replace("\n", "") or "of ${same.length}" in text
+    assert 'tab.setAttribute("aria-label", numbered)' in text
+    assert 'tab.removeAttribute("aria-label")' in text

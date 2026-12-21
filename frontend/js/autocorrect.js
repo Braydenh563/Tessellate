@@ -194,7 +194,7 @@
     mark.type = "button";
     mark.className = "autocorrect-mark";
     mark.tabIndex = -1;
-    mark.title = `Corrected from “${entry.typed}”. Click to keep it, put it back or edit it.`;
+    mark.title = "Corrected: click to review";
     mark.setAttribute("aria-label", `Corrected “${entry.typed}” to “${entry.fixed}”: keep, put back or edit`);
     mark.style.zIndex = autocorrectLayer(entry.box.el);
     mark.addEventListener("mousedown", (event) => event.preventDefault());

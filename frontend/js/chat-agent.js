@@ -848,7 +848,8 @@ function renderDraftTarget() {
   $("draft-save-menu-slot")?.classList.toggle("hidden", draftNoteId !== null);
   save.title = draftNoteId === null
     ? ""
-    : `Write this back to "${draftNoteLabel}" rather than filing a second copy`;
+    : "Write back to the open note";
+  if (draftNoteId !== null) save.setAttribute("aria-description", `Write this back to "${draftNoteLabel}" rather than filing a second copy`);
 }
 
 function clearDraftTarget() {
@@ -936,7 +937,7 @@ function paintDraftStepBack() {
   // over the top of it.
   button.disabled = !!draftController || !draftUndoStack.length;
   button.title = draftUndoStack.length
-    ? `Go back to the version before the last AI pass (${draftUndoStack.length} available)`
+    ? `Undo the last AI pass (${draftUndoStack.length})`
     : "Nothing to undo yet";
 }
 

@@ -149,7 +149,7 @@
       id: `formula-${id}`,
       group: "formula",
       label: `${word} of this column`,
-      title: `Write =${fn}(column) in this cell: it shows the ${word.toLowerCase()} of the numbers in the column`,
+      title: `Write =${fn}(column) here`,
       enabled: (context) => context.cell.row > context.table.delim,
       run: (context) =>
         docTableGo(context, docTableSetCellEdits(context.table, [{ row: context.cell.row, col: context.cell.col,

@@ -230,8 +230,8 @@
     if (headerToggle && (!only || only.id === "doc-toolbar")) {
       headerToggle.setAttribute("aria-pressed", collapsed ? "false" : "true");
       headerToggle.title = collapsed
-        ? "Show the formatting toolbar above the editor (Ctrl+Shift+X)"
-        : "Hide the formatting toolbar (Ctrl+Shift+X)";
+        ? "Show the toolbar (Ctrl+Shift+X)"
+        : "Hide the toolbar (Ctrl+Shift+X)";
       headerToggle.setAttribute("aria-label", headerToggle.title);
       const label = $("doc-format-toggle-label");
       if (label) label.textContent = collapsed ? "Show formatting toolbar" : "Hide formatting toolbar";
@@ -388,8 +388,8 @@
       button.setAttribute("aria-pressed", row ? "true" : "false");
       //: The tooltip names what pressing it *does*; `aria-pressed` carries the
       //: state. Same rule the dock menu's own label follows.
-      button.title = row ? "Expand the toolbar over several rows" : "Fit the toolbar on one row, the rest behind More";
-      button.setAttribute("aria-label", button.title);
+      button.title = row ? "Toolbar over several rows" : "Toolbar on one row";
+      button.setAttribute("aria-label", row ? "Expand the toolbar over several rows" : "Fit the toolbar on one row, the rest behind More");
       setLabel(button, row ? "ph:rows" : "ph:arrows-left-right");
     }
   }

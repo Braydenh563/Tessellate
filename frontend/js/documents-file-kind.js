@@ -193,9 +193,11 @@
       button.disabled = !docViewState.allows(type, button.dataset.docView);
       //: A phone's "Edit as" row for a view this file cannot take is not drawn: it did nothing (L-documents-211).
       for (const row of document.querySelectorAll(`[data-click-proxy="#doc-view-menu [data-doc-view=${button.dataset.docView}]"]`)) row.classList.toggle("hidden", button.disabled);
+      //: The sentence is the description; the title stays a short name (the comma runs the attribute first).
+      const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`;
       button.title = button.disabled
-        ? type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`
-        : button.dataset.docTitle || button.title;
+        ? (button.setAttribute("aria-description", why), "Not for this file")
+        : (button.removeAttribute("aria-description"), button.dataset.docTitle || button.title);
     }
     //: A diagram's seg is Picture, List and Source (R7; Canvas and Blocks until INBOX 1661 i): the Edit and Read well gives way to it.
     if ($("doc-diagram-seg")) ($("doc-diagram-seg").hidden = type.ext !== "mmd", $("doc-view-seg").hidden = type.ext === "mmd" || !docViewState.allows(type, "rendered"));
@@ -257,8 +259,8 @@
     const opener = $("doc-code-snippets-open");
     if (opener) {
       opener.title = code
-        ? "Snippets: insert one at the caret, or save the selection as one"
-        : "Sections: insert a ready-made block at the caret, or save the selection as one";
+        ? "Snippets: insert or save one"
+        : "Sections: insert or save one";
       opener.setAttribute("aria-label", code ? "Snippets" : "Sections");
     }
     //: Two prefs, because a code file left with its panel open must not open

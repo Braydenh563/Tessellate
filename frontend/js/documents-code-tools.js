@@ -553,7 +553,9 @@ async function docRunSyncAvailability(type) {
   run.disabled = !ready;
   //: A stylesheet, a drawing and a table are shown, not run: the button and its title say so (L-documents-166).
   const shown = docRunSyncAvailability.shown[type.ext];
-  run.title = ready ? (shown ? `${shown.title} (Ctrl+Shift+Enter)` : "Run this file in a sandbox and show its output (Ctrl+Shift+Enter)") : "Running Python needs the Python package: install it in Settings, Packages";
+  run.title = ready ? (shown ? `${shown.title} (Ctrl+Shift+Enter)` : "Run in a sandbox (Ctrl+Shift+Enter)") : "Needs the Python package";
+  if (!ready) run.setAttribute("aria-description", "Running Python needs the Python package: install it in Settings, Packages");
+  else run.removeAttribute("aria-description");
   const word = shown ? shown.word : "Run";
   run.setAttribute("aria-label", word);
   const wordEl = run.querySelector(".toolbar-word");

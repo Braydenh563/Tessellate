@@ -140,7 +140,7 @@
     const say = (text) => setLabel(embeddingError, `ph:warning ${text}`);
     if (status.embedding_error && /^Search by meaning/.test(status.embedding_error)) {
       say(`${withoutEndStop(status.embedding_error)}.`);
-      embeddingError.title = `Or ${status.ollama_running ? "" : "start Ollama and "}pick ${EMBEDDING_FALLBACK_MODEL} as the search engine: smaller, and offline.`;
+      embeddingError.title = `Or ${status.ollama_running ? "" : "start Ollama and "}pick ${EMBEDDING_FALLBACK_MODEL}`;
     } else if (status.embedding_error) {
       say(
         `Search engine problem: ${status.embedding_error}: semantic search is ` +

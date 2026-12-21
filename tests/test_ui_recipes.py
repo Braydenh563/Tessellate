@@ -9344,7 +9344,7 @@ TITLE_MAX = 40
 _TITLE_BASELINE = ROOT / "tests" / "title_length_baseline.json"
 
 
-_TITLE_KEY = re.compile(r"\.title\s*=(?!=)\s*|setAttribute\(\s*[\"']title[\"']\s*,\s*|\btitle:\s*")
+_TITLE_KEY = re.compile(r"\.title\s*=(?!=)\s*|setAttribute\(\s*[\"']title[\"']\s*,\s*|(?<![\"'`])\btitle:\s*")
 _TITLE_STR = re.compile(r"\"((?:[^\"\\\n]|\\.)*)\"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`")
 
 

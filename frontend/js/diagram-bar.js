@@ -37,7 +37,7 @@
     S.dirs.dataset.dir = dir;
     S.dirs.replaceChildren(icon, word);
     S.dirs.setAttribute("aria-label", `Direction: ${WORD[dir]}. Choose a direction.`);
-    S.dirs.title = `${name}. Choose a direction, or Shift to turn it back one step.`;
+    S.dirs.title = `${name}. Shift turns it back`;
   }
 
   function build(S, h) {

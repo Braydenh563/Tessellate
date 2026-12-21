@@ -582,7 +582,7 @@ function renderDocSuggestState(typed = false) {
     chip.hidden = !on && !count;
     const changes = nounCount(count, "change");
     setLabel(chip, `ph:pencil-simple-line ${on ? `Suggesting, ${changes}` : `${changes} suggested`}`);
-    chip.title = count ? "Review the next suggested change" : "Suggestion mode is on: what you type and delete is marked for review";
+    chip.title = count ? "Review the next suggested change" : "Suggestion mode: edits are marked";
   }
   for (const id of ["doc-suggest-next", "doc-suggest-accept-all", "doc-suggest-reject-all"]) {
     const row = $(id);

@@ -258,7 +258,7 @@
     select.className = "ocr-engine-lang";
     select.setAttribute("aria-label", "Language Tesseract reads in");
     select.title =
-      "The language Tesseract reads in. It applies to every read, here and in the background, and is remembered.";
+      "Tesseract's reading language";
     const options = [{ code: "", name: "Default" }, ...(engine.languages || [])];
     //: A saved combination such as "eng+deu" is not one pack, so it has no row
     //: of its own in the list; show it rather than silently showing "Default".

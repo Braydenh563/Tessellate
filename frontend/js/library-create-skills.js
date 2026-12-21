@@ -492,7 +492,7 @@ function skillCard(skill, lastRun) {
   //: `.item-label` (DESIGN.md "a label"): one look everywhere; a skill another program saved names it (L-chat-510).
   badge.className = `chip item-label skill-badge${skill.builtin ? "" : " is-yours"}`;
   chipWords(badge, skill.builtin ? "Built-in" : skill.origin ? `From ${skill.origin}` : "Yours");
-  if (skill.origin) badge.title = `Saved by ${skill.origin}, not by you. Each change it makes asks first; edit it to make it yours.`;
+  if (skill.origin) { badge.title = `Saved by ${skill.origin}, not by you`; badge.setAttribute("aria-description", "Each change it makes asks first; edit it to make it yours."); }
   header.append(title, badge);
 
   const desc = document.createElement("p");
@@ -574,7 +574,7 @@ function skillCard(skill, lastRun) {
   //: skill's tools against the write set), and Settings shows the same chip.
   const effect = document.createElement("span");
   effect.className = `chip skill-fact ${skill.changes ? "skill-fact-writes" : "skill-fact-reads"}`;
-  effect.title = skill.changes ? "Can create, edit or delete notes when it runs" : "Reads your notebook and changes nothing";
+  effect.title = skill.changes ? "Can change notes when it runs" : "Reads your notebook and changes nothing";
   setLabel(effect, skill.changes ? "ph:pencil-simple Changes notes" : "ph:eye Reads only");
   facts.appendChild(effect);
   if (steps) facts.appendChild(expandableFact(steps, "step", skill.steps, true));

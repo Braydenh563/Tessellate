@@ -511,7 +511,7 @@ function ocrSyncZoomButtons() {
   }
   const level = $("ocr-zoom-level");
   if (level) {
-    level.title = ocrZoom === 1 ? "Fit the whole page (0)" : "Show the page at 100%, its own size on paper";
+    level.title = ocrZoom === 1 ? "Fit the whole page (0)" : "Show the page at 100%";
   }
   ocrSyncToolsMenu();
   const out = $("ocr-zoom-out");

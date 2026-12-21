@@ -160,7 +160,7 @@
     use.type = "button";
     use.className = "ghost quiet obj-tray-use";
     setLabel(use, `${OBJ_ICON_LABEL[ref.kind]} ${ref.title}`);
-    use.title = `${ref.title}: paste where you were typing, or drag it out`;
+    use.title = `${ref.title}: paste or drag out`;
     use.setAttribute("aria-label", `${OBJ_NOUN[ref.kind]}: ${ref.title}`);
     use.addEventListener("click", () => objTrayPaste(ref));
     //: A minus, not an x (INBOX 1647, the owner: "the x's for each tray item

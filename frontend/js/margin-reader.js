@@ -230,7 +230,7 @@
     const button = $("doc-margin-reader");
     if (button) {
       button.setAttribute("aria-pressed", String(on));
-      button.title = on ? "Hide the margin reader" : "Show notes of yours about the paragraph you are writing, in the margin";
+      button.title = on ? "Hide the margin reader" : "Show related notes in the margin";
     }
     $("doc-margin")?.classList.toggle("hidden", !on);
     $("doc-source-wrap")?.classList.toggle("has-margin", on);

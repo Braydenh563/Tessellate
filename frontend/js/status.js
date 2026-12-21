@@ -234,7 +234,7 @@ function renderNotifMuteToggle() {
   setLabel(button, muted ? "ph:bell-slash" : "ph:bell");
   // button.textContent = muted ? "Bell Unmute" : "bell slash Mute";
   button.title = muted
-    ? "Stop muting: everything will notify again"
+    ? "Stop muting notifications"
     : "Mute notifications except reminders";
   button.setAttribute("aria-pressed", muted);
   //: Icon-only since the head lost its second row, so the tooltip is no
@@ -1817,7 +1817,7 @@ function renderWebSearchToggle() {
   //: to say something a title can say.
   button.dataset.enabledTitle ??= button.title;
   button.title = !agentModeAvailable()
-    ? "Browse the web here. With no model, answers come from your notes only."
+    ? "Browse the web (notes only, no model)"
     : on && !$("tools-toggle").checked
       ? "Atlas searches in Agent mode, not Ask."
       : button.dataset.enabledTitle;

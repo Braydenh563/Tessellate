@@ -46,10 +46,10 @@ function categoryMenuItems(meta, { inPanel = false } = {}) {
   const items = [
     { label: "ph:pencil-simple Rename…", title: `Rename ${meta.name}`, run: () => renameCategory(meta, meta.name) },
     { label: "ph:palette Colour…", title: `Choose the colour of ${meta.name}`, run: () => pickCategoryColour(meta) },
-    { label: "ph:smiley Icon…", title: `An emoji or icon for ${meta.name}, in place of its dot`, run: () => pickCategoryIcon(meta) },
+    { label: "ph:smiley Icon…", title: `An icon for ${meta.name}`, run: () => pickCategoryIcon(meta) },
     ...(meta.icon ? [{ label: "ph:x-circle No icon", title: `Back to ${meta.name}'s colour dot`, run: () => pickCategoryIcon(meta, { clear: true }) }] : []),
-    { label: "ph:arrows-merge Merge into…", title: `Move every note in ${meta.name} into another category`, run: () => mergeCategoryFromPanel(meta) },
-    { label: "ph:arrows-split Split…", title: `Move some of ${meta.name}'s notes into a new category`, run: () => splitCategoryFromPanel(meta) },
+    { label: "ph:arrows-merge Merge into…", title: `Merge ${meta.name} into another`, run: () => mergeCategoryFromPanel(meta) },
+    { label: "ph:arrows-split Split…", title: `Split ${meta.name} in two`, run: () => splitCategoryFromPanel(meta) },
     { label: "ph:trash Delete…", title: `Delete ${meta.name}; its notes are kept`, danger: true, group: "danger", run: () => deleteCategoryFromPanel(meta) },
     { label: "ph:sliders-horizontal Manage categories", title: "Open the panel with every category", group: "all", run: () => openManageCategories(meta.name) },
   ];

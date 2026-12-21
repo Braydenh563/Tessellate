@@ -326,7 +326,7 @@ function renderDocumentAttachments() {
     };
     box.appendChild(
       document_.file
-        ? attachmentChip({ name: document_.name, size: document_.file.size, title: `${document_.name}: held here until you send, nothing is saved before that`, ...remove })
+        ? attachmentChip({ name: document_.name, size: document_.file.size, title: "Held until you send", ...remove })
         : notebookCard({ kind: document_.kind || "document", id: document_.id, name: document_.name }, remove),
     );
   }

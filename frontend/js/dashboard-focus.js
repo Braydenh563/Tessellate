@@ -509,7 +509,7 @@
     reset.classList.add("quiet");
     const breaks = document.createElement("label");
     breaks.className = "check-row focus-breaks";
-    breaks.title = `A ${FOCUS_BREAK_MIN}-minute break starts by itself after each session`;
+    breaks.title = `${FOCUS_BREAK_MIN}-minute break after each session`;
     const box = document.createElement("input");
     box.type = "checkbox";
     box.checked = prefs.bool("focusBreaks", false);

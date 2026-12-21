@@ -190,7 +190,7 @@ function renderWebPanelMenu(engine) {
         label: engine.state === "absent" ? "ph:download-simple Install SearXNG" : "ph:play Start SearXNG",
         title:
           engine.state === "absent"
-            ? "Install SearXNG locally and start it, searches then never leave this machine"
+            ? "Install and start SearXNG locally"
             : "Start the local SearXNG instance",
         run: () => ensureModule("webClip").then(() => setWebSearxngRunning(true)),
       });

@@ -339,7 +339,8 @@
     icon.setAttribute("aria-hidden", "true");
     A.input = el("input", "search-field-input");
     //: The pane is narrow beside the picture (224 px at 1440): the example is the title, the placeholder two words.
-    Object.assign(A.input, { type: "text", maxLength: 300, autocomplete: "off", placeholder: "Ask for a change", title: `For example: ${{ mindmap: "add Rent under Budget, or rename Hiring to Recruiting", timeline: "add event Launch under 2024, or add section Plans", sequence: "add participant Bank, or add message Pay from Shop to Bank", gantt: "add task Review under Build, or set Review to 5d", pie: "add slice Cats 30, or set Dogs to 45", state: "add state Done, or add transition from Idle to Done", class: "add class Order, or add relation from Order to Customer", er: "add entity Order, or add attribute total to Order" }[S.k?.name] || "add Refund after In stock? No, or rename Warehouse to Fulfilment"}` });
+    Object.assign(A.input, { type: "text", maxLength: 300, autocomplete: "off", placeholder: "Ask for a change", title: "Ask for a change" });
+    A.input.setAttribute("aria-description", `For example: ${{ mindmap: "add Rent under Budget, or rename Hiring to Recruiting", timeline: "add event Launch under 2024, or add section Plans", sequence: "add participant Bank, or add message Pay from Shop to Bank", gantt: "add task Review under Build, or set Review to 5d", pie: "add slice Cats 30, or set Dogs to 45", state: "add state Done, or add transition from Idle to Done", class: "add class Order, or add relation from Order to Customer", er: "add entity Order, or add attribute total to Order" }[S.k?.name] || "add Refund after In stock? No, or rename Warehouse to Fulfilment"}`);
     A.input.setAttribute("aria-label", "Ask for a change to the diagram");
     const send = A.send = smallButton("ph:paper-plane-right", "Ask (Enter)", () => {}, false);
     send.type = "submit";

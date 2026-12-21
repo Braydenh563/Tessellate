@@ -227,8 +227,8 @@ function renderLibraryImageOrigins() {
   const button = $("library-media-origin-btn");
   if (button) {
     button.title = all
-      ? "Which kinds of picture the gallery shows: sketches and uploaded images"
-      : `Showing ${words.join(", ")}. Press to change which kinds the gallery shows`;
+      ? "Which kinds of picture to show"
+      : `Showing ${words.join(", ")}. Press to change`;
   }
 }
 
@@ -507,7 +507,7 @@ filterLibraryImagesGallery.steps = {
     cap.textContent = image.original_name;
     cap.title = image._isImage
       ? image.original_name
-      : `${image.original_name}\n\nClick to open it page by page, beside the text.`;
+      : `${image.original_name}\n\nClick to open by page.`;
     //: The title is the row's name, so it opens the row, the same click the
     //: thumbnail takes. Not while it is being renamed: `rename` replaces the
     //: caption's contents with an `<input>`, and a click into a text field
@@ -1368,7 +1368,7 @@ filterLibraryImagesGallery.steps = {
         mediaHasBeenRead(image) ? "ph:book-open-text Open reader" : "ph:scan Read this"
       );
       read.title = mediaHasBeenRead(image)
-        ? "Open it in the reader, beside what was found"
+        ? "Open it in the reader"
         : "Open the reader and transcribe it";
       //: A *primary* control on the tile rather than a row in the kebab. The
       //: workspace only became worth putting a front door on once it could
@@ -1443,8 +1443,8 @@ filterLibraryImagesGallery.steps = {
     uses.textContent = usageFact;
     uses.title =
       links.length
-        ? "Open the card's menu to go to any of them"
-        : "This picture is not in any note, document or board";
+        ? "Open the menu to go to any"
+        : "Not in any note, document or board";
 
     //: **The byline is on the card, not in it** (INBOX 279, the owner: "I als
     //: want you to better design the bottom text for captions and ocr in the

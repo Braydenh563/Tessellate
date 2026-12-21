@@ -46,10 +46,10 @@
     if (option.textContent !== text) option.textContent = text;
     option.title =
       small === true
-        ? `${modelStatus.chat_model} reads as a small model, so each step is offered one tool`
+        ? `Small model: one tool per step`
         : small === false
-          ? `${modelStatus.chat_model} does not read as a small model, so each step is offered the whole toolbox`
-          : `The name ${modelStatus.chat_model} carries no size, which counts as not small`;
+          ? `Not small: the whole toolbox`
+          : `No size in the name: counts as not small`;
   }
   settingsReadouts.auto = renderAutoChoices;
   settingsReadouts.smallModel = renderSmallModelAuto;
