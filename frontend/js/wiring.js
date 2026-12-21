@@ -711,7 +711,13 @@ onSurface("chat", () => {
     if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
       if (chatRecallStep(e.target, e.key === "ArrowUp" ? -1 : 1)) e.preventDefault();
     }
+    //: The insert chords every note box has (L-ui-modernisation-1382): Ctrl+; emoji, Ctrl+' symbols, by the key's place.
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === "Semicolon" || e.code === "Quote")) {
+      e.preventDefault();
+      editorPickGlyph(e.target, $("chat-emoji"), e.code === "Quote" ? "symbol" : "emoji", ["emoji", "symbol"]);
+    }
   });
+  $("chat-emoji").addEventListener("click", () => editorPickGlyph($("chat-input"), $("chat-emoji"), "emoji", ["emoji", "symbol"]));
   $("persona-select").addEventListener("change", async () => {
     // Remember the choice so the Notes quick-ask uses the same persona.
     const persona = $("persona-select").value;

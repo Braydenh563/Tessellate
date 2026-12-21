@@ -427,7 +427,7 @@ def _categories(session) -> list[dict]:  # noqa: ANN001
 
     from tessellate.core.database import Category
 
-    return [{"name": c.name, "description": c.description, "colour": c.colour}
+    return [{"name": c.name, "description": c.description, "colour": c.colour, "icon": c.icon}
             for c in session.scalars(select(Category).order_by(Category.id))]
 
 
@@ -926,6 +926,11 @@ def _categories_in(session, categories: list[dict]) -> None:  # noqa: ANN001
             continue
         category = manager.get_or_create_category(session, row["name"])
         category.colour = category.colour or row.get("colour")
+        icon = row.get("icon")
+        if not category.icon and isinstance(icon, str):
+            from tessellate.core.emoji import icon_or_none
+
+            category.icon = icon_or_none(icon)
         category.description = category.description or row.get("description")
 
 

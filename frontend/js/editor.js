@@ -122,15 +122,15 @@ function editorSplice(textarea, start, end, text, select) {
 //: menu, the Insert menus, the palette, the chords) are one picker, three tabs
 //: (INBOX 1544). A symbol is inserted as the character. With no box to write
 //: into (the palette over nothing) a pick is copied instead of lost.
-function editorPickGlyph(box, anchor = null, mode = "emoji") {
+function editorPickGlyph(box, anchor = null, mode = "emoji", modes = ["emoji", "icon", "symbol"]) {
   //: The palette hands over the element that had the focus (a CodeMirror's content); the surface behind it is what takes a splice.
   const textarea = editorSurfaceFor(box) || box;
   const start = textarea?.selectionStart;
   const end = textarea?.selectionEnd;
   pickIconOrEmoji({
     anchor: anchor || (!textarea || textarea.kind === "codemirror" ? null : textarea),
-    title: "Insert an emoji, icon or symbol",
-    modes: ["emoji", "icon", "symbol"],
+    title: modes.includes("icon") ? "Insert an emoji, icon or symbol" : "Insert an emoji or symbol",
+    modes,
     mode,
     onPick: (choice) => {
       const text = choice.kind === "icon" ? `:ph-${choice.value}:` : choice.value;
@@ -344,6 +344,9 @@ function chatCommands() {
     { id: "chat-plan", primary: true, group: "This message", icon: "ph:compass", label: "Plan first", hint: "toggle", keywords: ["plan", "steps", "think"], run: press("chat-plan") },
     { id: "chat-skills", primary: true, group: "This message", icon: "ph:lightning", label: "Skills", hint: "run a saved skill", keywords: ["skill", "skills", "run", "workflow"], run: press("chat-skills-btn") },
     { id: "chat-equation", group: "This message", icon: "ph:function", label: "Equation", hint: "build a formula, Alt+=", keywords: ["equation", "math", "maths", "formula", "symbol"], run: afterPress(() => openMathEditor({ target: document.getElementById("chat-input") })) },
+    //: Emoji and symbols from the one picker (L-ui-modernisation-1382); no Icons tab, since a message shows `:ph-name:` as typed.
+    { id: "chat-emoji", group: "This message", icon: "ph:smiley", label: "Emoji", hint: "Ctrl+;", keywords: ["emoji", "emoticon", "smiley", "face", "kaomoji"], run: afterPress(() => editorPickGlyph(document.getElementById("chat-input"), document.getElementById("chat-emoji"), "emoji", ["emoji", "symbol"])) },
+    { id: "chat-symbol", group: "This message", icon: "ph:pi", label: "Symbol", hint: "Ctrl+'", keywords: ["symbol", "arrow", "currency", "degree", "accent"], run: afterPress(() => editorPickGlyph(document.getElementById("chat-input"), document.getElementById("chat-emoji"), "symbol", ["emoji", "symbol"])) },
     ...POPUP_TOOLS.map((tool) => ({ id: `chat-tool-${tool.id}`, group: "This message", icon: tool.icon, label: tool.name, hint: "opens a panel", keywords: tool.keywords.split(" "), run: afterPress(() => tool.open(tool.id === "diagram" ? document.getElementById("chat-input") : undefined)) })),
     ...chatSlashRows(afterPress),
     { id: "chat-mode-agent", group: "Mode", icon: "ph:strategy", label: "Agent mode", hint: "let it act on the notebook", keywords: ["agent", "mode", "tools", "act"], run: mode("agent") },

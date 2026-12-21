@@ -204,6 +204,11 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+/* A note type's emoji or icon: one fixed cell, so the names line up. */
+.note-type-icon {
+  flex: 0 0 1.25em;
+  text-align: center;
+}
 /* The query's table: the note, then its properties, one scroller. */
 .query-table-wrap {
   overflow: auto;

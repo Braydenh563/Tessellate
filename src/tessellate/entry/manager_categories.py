@@ -42,7 +42,7 @@ def all_categories(session: Session) -> list[dict]:
     for category_id, total in session.execute(also.group_by(EntryCategory.category_id)):
         counts[category_id] = counts.get(category_id, 0) + total
     out = [
-        {"id": c.id, "name": c.name, "count": counts.get(c.id, 0), "colour": c.colour}
+        {"id": c.id, "name": c.name, "count": counts.get(c.id, 0), "colour": c.colour, "icon": c.icon}
         for c in rows
     ]
     out.sort(key=lambda c: (-c["count"], c["name"].lower()))

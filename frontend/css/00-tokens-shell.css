@@ -2216,7 +2216,7 @@ p.status {
   justify-content: center;
   width: 100%;
   height: 9rem;
-  font-size: 2.4rem;
+  font-size: 2.6rem;
   color: var(--muted);
   background: var(--inner);
 }

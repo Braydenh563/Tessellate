@@ -2398,10 +2398,6 @@ body.resizing-sidebar {
   gap: var(--space-1);
   padding-inline: var(--space-3) var(--space-2);
 }
-.select-opener-icon .select-caret {
-  font-size: 0.75em;
-  color: var(--muted);
-}
 /* **An icon-only strip at every width** (INBOX 616, the owner: "one quiet
    icon-only toolbar"; before that, at the 1184px desktop window, "Preview"
    alone on a second row, when this held below the tablet band only). The

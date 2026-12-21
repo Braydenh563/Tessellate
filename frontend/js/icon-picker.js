@@ -23,8 +23,10 @@
 // **Nothing is fetched.** The icons are the vendored Phosphor font's names,
 // read off its own stylesheet (`/vendor/phosphor/style.css`, already loaded at
 // boot), so there is no second list to keep in step with the font. The emoji
-// are a curated set with their Unicode names, written as escapes; the document
-// editor's `:shortcode:` names are aliases of them (`ICON_SHORTCODES`).
+// are every one Unicode has up to emoji 15.0 (1,870), with CLDR's names and
+// keywords, GitHub's `:shortcode:` names and the five skin tones: the vendored
+// table `/vendor/emoji/emoji.json` (`scripts/build_emoji_data.py`, emojibase,
+// MIT), fetched when this file loads, never at boot (L-ui-modernisation-1375).
 //
 // **Keys:** arrows move through the grid (Up and Down by a row), Home and End,
 // Enter or Space picks, Escape closes and hands focus back to whatever opened
@@ -33,223 +35,11 @@
 // it: an emoji as itself, an icon as `:ph-name:`) and as
 // `application/x-memorymap-icon`, which the board and the map read.
 //
-// Every builder uses createElement and textContent: nothing here parses markup.
 
-//: The curated emoji, by group: `[key, heading, "name=glyph,..."]`. Names are
-//: the Unicode names, lower case with underscores, which is what search reads.
 (() => {
-  const ICON_EMOJI_SOURCE = [
-    ["smileys", "Smileys",
-      "grinning_face=\u{1F600},smiling_face_with_open_mouth=\u{1F603}," +
-      "smiling_face_with_open_mouth_and_smiling_eyes=\u{1F604}," +
-      "grinning_face_with_smiling_eyes=\u{1F601}," +
-      "smiling_face_with_open_mouth_and_tightly_closed_eyes=\u{1F606}," +
-      "smiling_face_with_open_mouth_and_cold_sweat=\u{1F605},face_with_tears_of_joy=\u{1F602}," +
-      "rolling_on_the_floor_laughing=\u{1F923},slightly_smiling_face=\u{1F642}," +
-      "upside_down_face=\u{1F643},winking_face=\u{1F609},smiling_face_with_smiling_eyes=\u{1F60A}," +
-      "smiling_face_with_halo=\u{1F607},smiling_face_with_smiling_eyes_and_three_hearts=\u{1F970}," +
-      "smiling_face_with_heart_shaped_eyes=\u{1F60D},grinning_face_with_star_eyes=\u{1F929}," +
-      "face_throwing_a_kiss=\u{1F618},face_savouring_delicious_food=\u{1F60B}," +
-      "face_with_stuck_out_tongue=\u{1F61B},grinning_face_with_one_large_and_one_small_eye=\u{1F92A}," +
-      "hugging_face=\u{1F917},thinking_face=\u{1F914},face_with_finger_covering_closed_lips=\u{1F92B}," +
-      "zipper_mouth_face=\u{1F910},face_with_one_eyebrow_raised=\u{1F928},neutral_face=\u{1F610}," +
-      "expressionless_face=\u{1F611},face_without_mouth=\u{1F636},smirking_face=\u{1F60F}," +
-      "unamused_face=\u{1F612},face_with_rolling_eyes=\u{1F644},grimacing_face=\u{1F62C}," +
-      "relieved_face=\u{1F60C},pensive_face=\u{1F614},sleepy_face=\u{1F62A},sleeping_face=\u{1F634}," +
-      "face_with_medical_mask=\u{1F637},face_with_thermometer=\u{1F912},nerd_face=\u{1F913}," +
-      "face_with_monocle=\u{1F9D0},confounded_face=\u{1F616},smiling_face_with_sunglasses=\u{1F60E}," +
-      "face_with_party_horn_and_party_hat=\u{1F973},face_with_cowboy_hat=\u{1F920}," +
-      "confused_face=\u{1F615},worried_face=\u{1F61F},slightly_frowning_face=\u{1F641}," +
-      "face_with_open_mouth=\u{1F62E},astonished_face=\u{1F632},flushed_face=\u{1F633}," +
-      "face_with_pleading_eyes=\u{1F97A},crying_face=\u{1F622},loudly_crying_face=\u{1F62D}," +
-      "face_screaming_in_fear=\u{1F631},shocked_face_with_exploding_head=\u{1F92F}," +
-      "face_with_open_mouth_and_cold_sweat=\u{1F630},overheated_face=\u{1F975},freezing_face=\u{1F976}," +
-      "face_with_uneven_eyes_and_wavy_mouth=\u{1F974},tired_face=\u{1F62B},yawning_face=\u{1F971}," +
-      "confounded_face=\u{1F616},face_with_look_of_triumph=\u{1F624},pouting_face=\u{1F621},angry_face=\u{1F620}," +
-      "money_mouth_face=\u{1F911},skull=\u{1F480},pile_of_poo=\u{1F4A9},clown_face=\u{1F921}," +
-      "ghost=\u{1F47B},extraterrestrial_alien=\u{1F47D},robot_face=\u{1F916}," +
-      "see_no_evil_monkey=\u{1F648},hear_no_evil_monkey=\u{1F649},speak_no_evil_monkey=\u{1F64A},"],
-    ["people", "People and hands",
-      "waving_hand_sign=\u{1F44B},raised_hand=\u{270B},ok_hand_sign=\u{1F44C}," +
-      "victory_hand=\u{270C}\u{FE0F},hand_with_index_and_middle_fingers_crossed=\u{1F91E}," +
-      "white_up_pointing_index=\u{261D}\u{FE0F},white_right_pointing_backhand_index=\u{1F449}," +
-      "white_left_pointing_backhand_index=\u{1F448},white_up_pointing_backhand_index=\u{1F446}," +
-      "white_down_pointing_backhand_index=\u{1F447},thumbs_up_sign=\u{1F44D},thumbs_down_sign=\u{1F44E}," +
-      "fisted_hand_sign=\u{1F44A},clapping_hands_sign=\u{1F44F}," +
-      "person_raising_both_hands_in_celebration=\u{1F64C},open_hands_sign=\u{1F450}," +
-      "person_with_folded_hands=\u{1F64F},handshake=\u{1F91D},flexed_biceps=\u{1F4AA}," +
-      "writing_hand=\u{270D}\u{FE0F},eyes=\u{1F440},brain=\u{1F9E0},baby=\u{1F476},child=\u{1F9D2}," +
-      "adult=\u{1F9D1},man=\u{1F468},woman=\u{1F469},older_adult=\u{1F9D3},family=\u{1F46A}," +
-      "busts_in_silhouette=\u{1F465},bust_in_silhouette=\u{1F464}," +
-      "speaking_head_in_silhouette=\u{1F5E3}\u{FE0F},personal_computer=\u{1F9D1}\u{200D}\u{1F4BB}," +
-      "school=\u{1F9D1}\u{200D}\u{1F3EB},microscope=\u{1F9D1}\u{200D}\u{1F52C}," +
-      "cooking=\u{1F9D1}\u{200D}\u{1F373},staff_of_aesculapius=\u{1F9D1}\u{200D}\u{2695}\u{FE0F}," +
-      "runner=\u{1F3C3},pedestrian=\u{1F6B6},dancer=\u{1F483},person_in_lotus_position=\u{1F9D8},"],
-    ["nature", "Animals and nature",
-      "cat_face=\u{1F431},dog_face=\u{1F436},fox_face=\u{1F98A},bear_face=\u{1F43B}," +
-      "panda_face=\u{1F43C},koala=\u{1F428},tiger_face=\u{1F42F},lion_face=\u{1F981}," +
-      "unicorn_face=\u{1F984},horse_face=\u{1F434},pig_face=\u{1F437},cow_face=\u{1F42E}," +
-      "frog_face=\u{1F438},monkey_face=\u{1F435},chicken=\u{1F414},penguin=\u{1F427},bird=\u{1F426}," +
-      "eagle=\u{1F985},owl=\u{1F989},honeybee=\u{1F41D},butterfly=\u{1F98B},lady_beetle=\u{1F41E},bug=\u{1F41B}," +
-      "turtle=\u{1F422},snake=\u{1F40D},octopus=\u{1F419},spouting_whale=\u{1F433},dolphin=\u{1F42C}," +
-      "shark=\u{1F988},tropical_fish=\u{1F420},seedling=\u{1F331},evergreen_tree=\u{1F332}," +
-      "deciduous_tree=\u{1F333},palm_tree=\u{1F334},cactus=\u{1F335},four_leaf_clover=\u{1F340}," +
-      "maple_leaf=\u{1F341},fallen_leaf=\u{1F342},rose=\u{1F339},sunflower=\u{1F33B}," +
-      "cherry_blossom=\u{1F338},tulip=\u{1F337},herb=\u{1F33F},mushroom=\u{1F344}," +
-      "earth_globe_europe_africa=\u{1F30D},crescent_moon=\u{1F319},black_sun_with_rays=\u{2600}\u{FE0F}," +
-      "white_medium_star=\u{2B50}\u{FE0F},glowing_star=\u{1F31F},cloud=\u{2601}\u{FE0F}," +
-      "rainbow=\u{1F308},high_voltage_sign=\u{26A1}\u{FE0F},snowflake=\u{2744}\u{FE0F},umbrella=\u{2602}\u{FE0F},fire=\u{1F525}," +
-      "droplet=\u{1F4A7},water_wave=\u{1F30A},"],
-    ["food", "Food and drink",
-      "red_apple=\u{1F34E},tangerine=\u{1F34A},lemon=\u{1F34B},banana=\u{1F34C},watermelon=\u{1F349}," +
-      "grapes=\u{1F347},strawberry=\u{1F353},cherries=\u{1F352},peach=\u{1F351},pineapple=\u{1F34D}," +
-      "coconut=\u{1F965},avocado=\u{1F951},aubergine=\u{1F346},carrot=\u{1F955},ear_of_maize=\u{1F33D}," +
-      "hot_pepper=\u{1F336}\u{FE0F},broccoli=\u{1F966},bread=\u{1F35E},cheese_wedge=\u{1F9C0}," +
-      "egg=\u{1F95A},cooking=\u{1F373},bacon=\u{1F953},hamburger=\u{1F354},french_fries=\u{1F35F}," +
-      "slice_of_pizza=\u{1F355},taco=\u{1F32E},sandwich=\u{1F96A},spaghetti=\u{1F35D}," +
-      "steaming_bowl=\u{1F35C},sushi=\u{1F363},bento_box=\u{1F371},curry_and_rice=\u{1F35B}," +
-      "shortcake=\u{1F370},birthday_cake=\u{1F382},doughnut=\u{1F369},cookie=\u{1F36A}," +
-      "chocolate_bar=\u{1F36B},lollipop=\u{1F36D},popcorn=\u{1F37F},hot_beverage=\u{2615}\u{FE0F}," +
-      "teacup_without_handle=\u{1F375},beverage_box=\u{1F9C3},beer_mug=\u{1F37A},wine_glass=\u{1F377}," +
-      "cocktail_glass=\u{1F378},cup_with_straw=\u{1F964},"],
-    ["activity", "Activities",
-      "party_popper=\u{1F389},confetti_ball=\u{1F38A},balloon=\u{1F388},wrapped_present=\u{1F381}," +
-      "ribbon=\u{1F380},trophy=\u{1F3C6},sports_medal=\u{1F3C5},first_place_medal=\u{1F947}," +
-      "second_place_medal=\u{1F948},third_place_medal=\u{1F949},soccer_ball=\u{26BD}\u{FE0F}," +
-      "basketball_and_hoop=\u{1F3C0},american_football=\u{1F3C8},baseball=\u{26BE}\u{FE0F}," +
-      "tennis_racquet_and_ball=\u{1F3BE},volleyball=\u{1F3D0},bowling=\u{1F3B3}," +
-      "table_tennis_paddle_and_ball=\u{1F3D3},boxing_glove=\u{1F94A},direct_hit=\u{1F3AF}," +
-      "video_game=\u{1F3AE},game_die=\u{1F3B2},black_chess_pawn=\u{265F}\u{FE0F}," +
-      "jigsaw_puzzle_piece=\u{1F9E9},artist_palette=\u{1F3A8},performing_arts=\u{1F3AD}," +
-      "clapper_board=\u{1F3AC},microphone=\u{1F3A4},headphone=\u{1F3A7},musical_note=\u{1F3B5}," +
-      "multiple_musical_notes=\u{1F3B6},musical_keyboard=\u{1F3B9},guitar=\u{1F3B8}," +
-      "drum_with_drumsticks=\u{1F941},violin=\u{1F3BB},circus_tent=\u{1F3AA},bicyclist=\u{1F6B4}," +
-      "swimmer=\u{1F3CA},surfer=\u{1F3C4},skier=\u{26F7}\u{FE0F},"],
-    ["travel", "Travel and places",
-      "automobile=\u{1F697},taxi=\u{1F695},bus=\u{1F68C},police_car=\u{1F693},ambulance=\u{1F691}," +
-      "fire_engine=\u{1F692},delivery_truck=\u{1F69A},bicycle=\u{1F6B2},scooter=\u{1F6F4}," +
-      "racing_motorcycle=\u{1F3CD}\u{FE0F},steam_locomotive=\u{1F682},train=\u{1F686},metro=\u{1F687}," +
-      "airplane=\u{2708}\u{FE0F},airplane_departure=\u{1F6EB}\u{FE0F}," +
-      "airplane_arriving=\u{1F6EC}\u{FE0F},rocket=\u{1F680},flying_saucer=\u{1F6F8}," +
-      "helicopter=\u{1F681},sailboat=\u{26F5}\u{FE0F},ship=\u{1F6A2},anchor=\u{2693}\u{FE0F}," +
-      "vertical_traffic_light=\u{1F6A6},construction_sign=\u{1F6A7},house_building=\u{1F3E0}," +
-      "house_with_garden=\u{1F3E1},office_building=\u{1F3E2},school=\u{1F3EB},hospital=\u{1F3E5}," +
-      "bank=\u{1F3E6},convenience_store=\u{1F3EA},factory=\u{1F3ED},european_castle=\u{1F3F0}," +
-      "tokyo_tower=\u{1F5FC},statue_of_liberty=\u{1F5FD},church=\u{26EA}\u{FE0F}," +
-      "mountain=\u{26F0}\u{FE0F},snow_capped_mountain=\u{1F3D4}\u{FE0F}," +
-      "beach_with_umbrella=\u{1F3D6}\u{FE0F},desert_island=\u{1F3DD}\u{FE0F},camping=\u{1F3D5}\u{FE0F}," +
-      "world_map=\u{1F5FA}\u{FE0F},compass=\u{1F9ED},globe_with_meridians=\u{1F310},"],
-    ["objects", "Objects",
-      "watch=\u{231A}\u{FE0F},mobile_phone=\u{1F4F1},personal_computer=\u{1F4BB}," +
-      "keyboard=\u{2328}\u{FE0F},desktop_computer=\u{1F5A5}\u{FE0F},printer=\u{1F5A8}\u{FE0F}," +
-      "three_button_mouse=\u{1F5B1}\u{FE0F},floppy_disk=\u{1F4BE},optical_disc=\u{1F4BF}," +
-      "camera=\u{1F4F7},movie_camera=\u{1F3A5},television=\u{1F4FA},radio=\u{1F4FB}," +
-      "black_telephone=\u{260E}\u{FE0F},telephone_receiver=\u{1F4DE},battery=\u{1F50B}," +
-      "electric_plug=\u{1F50C},electric_light_bulb=\u{1F4A1},electric_torch=\u{1F526}," +
-      "candle=\u{1F56F}\u{FE0F},open_book=\u{1F4D6},books=\u{1F4DA},notebook=\u{1F4D3},ledger=\u{1F4D2}," +
-      "closed_book=\u{1F4D5},green_book=\u{1F4D7},blue_book=\u{1F4D8},orange_book=\u{1F4D9}," +
-      "newspaper=\u{1F4F0},memo=\u{1F4DD},pencil=\u{270F}\u{FE0F}," +
-      "lower_left_ballpoint_pen=\u{1F58A}\u{FE0F},lower_left_fountain_pen=\u{1F58B}\u{FE0F}," +
-      "lower_left_paintbrush=\u{1F58C}\u{FE0F},paperclip=\u{1F4CE},pushpin=\u{1F4CC}," +
-      "round_pushpin=\u{1F4CD},black_scissors=\u{2702}\u{FE0F},calendar=\u{1F4C5}," +
-      "tear_off_calendar=\u{1F4C6},spiral_calendar_pad=\u{1F5D3}\u{FE0F},clipboard=\u{1F4CB}," +
-      "file_folder=\u{1F4C1},open_file_folder=\u{1F4C2},card_index_dividers=\u{1F5C2}\u{FE0F}," +
-      "chart_with_upwards_trend=\u{1F4C8},chart_with_downwards_trend=\u{1F4C9},bar_chart=\u{1F4CA}," +
-      "e_mail_symbol=\u{1F4E7},envelope=\u{2709}\u{FE0F},inbox_tray=\u{1F4E5},outbox_tray=\u{1F4E4}," +
-      "package=\u{1F4E6},closed_mailbox_with_raised_flag=\u{1F4EB},postbox=\u{1F4EE},bell=\u{1F514}," +
-      "cheering_megaphone=\u{1F4E3},lock=\u{1F512},open_lock=\u{1F513},key=\u{1F511}," +
-      "old_key=\u{1F5DD}\u{FE0F},hammer=\u{1F528},wrench=\u{1F527},nut_and_bolt=\u{1F529}," +
-      "gear=\u{2699}\u{FE0F},toolbox=\u{1F9F0},magnet=\u{1F9F2},link_symbol=\u{1F517}," +
-      "left_pointing_magnifying_glass=\u{1F50D},microscope=\u{1F52C},telescope=\u{1F52D},pill=\u{1F48A}," +
-      "syringe=\u{1F489},test_tube=\u{1F9EA},hourglass=\u{231B}\u{FE0F}," +
-      "hourglass_with_flowing_sand=\u{23F3}\u{FE0F},alarm_clock=\u{23F0}\u{FE0F}," +
-      "money_with_wings=\u{1F4B8},money_bag=\u{1F4B0},banknote_with_dollar_sign=\u{1F4B5}," +
-      "credit_card=\u{1F4B3},gem_stone=\u{1F48E},handbag=\u{1F45C},eyeglasses=\u{1F453}," +
-      "school_satchel=\u{1F392},graduation_cap=\u{1F393},crown=\u{1F451},label=\u{1F3F7}\u{FE0F}," +
-      "bookmark=\u{1F516},wastebasket=\u{1F5D1}\u{FE0F},"],
-    ["symbols", "Hearts and symbols",
-      "heavy_black_heart=\u{2764}\u{FE0F},orange_heart=\u{1F9E1},yellow_heart=\u{1F49B}," +
-      "green_heart=\u{1F49A},blue_heart=\u{1F499},purple_heart=\u{1F49C},black_heart=\u{1F5A4}," +
-      "white_heart=\u{1F90D},brown_heart=\u{1F90E},broken_heart=\u{1F494},sparkling_heart=\u{1F496}," +
-      "two_hearts=\u{1F495},hundred_points_symbol=\u{1F4AF},collision_symbol=\u{1F4A5}," +
-      "sparkles=\u{2728},dizzy_symbol=\u{1F4AB},speech_balloon=\u{1F4AC},thought_balloon=\u{1F4AD}," +
-      "sleeping_symbol=\u{1F4A4},anger_symbol=\u{1F4A2},peace_symbol=\u{262E}\u{FE0F}," +
-      "yin_yang=\u{262F}\u{FE0F},black_universal_recycling_symbol=\u{267B}\u{FE0F}," +
-      "atom_symbol=\u{269B}\u{FE0F},crystal_ball=\u{1F52E},nazar_amulet=\u{1F9FF}," +
-      "diamond_shape_with_a_dot_inside=\u{1F4A0},trident_emblem=\u{1F531},fleur_de_lis=\u{269C}\u{FE0F},"],
-    ["marks", "Marks and arrows",
-      "white_heavy_check_mark=\u{2705},ballot_box_with_check=\u{2611}\u{FE0F}," +
-      "heavy_check_mark=\u{2714}\u{FE0F},cross_mark=\u{274C},negative_squared_cross_mark=\u{274E}," +
-      "heavy_plus_sign=\u{2795},heavy_minus_sign=\u{2796},heavy_division_sign=\u{2797}," +
-      "black_question_mark_ornament=\u{2753},white_question_mark_ornament=\u{2754}," +
-      "heavy_exclamation_mark_symbol=\u{2757}\u{FE0F},white_exclamation_mark_ornament=\u{2755}\u{FE0F}," +
-      "double_exclamation_mark=\u{203C}\u{FE0F},exclamation_question_mark=\u{2049}\u{FE0F}," +
-      "warning_sign=\u{26A0}\u{FE0F},no_entry=\u{26D4}\u{FE0F},no_entry_sign=\u{1F6AB}," +
-      "octagonal_sign=\u{1F6D1},large_red_circle=\u{1F534},large_orange_circle=\u{1F7E0}," +
-      "large_yellow_circle=\u{1F7E1},large_green_circle=\u{1F7E2},large_blue_circle=\u{1F535}," +
-      "large_purple_circle=\u{1F7E3},medium_black_circle=\u{26AB}\u{FE0F}," +
-      "medium_white_circle=\u{26AA}\u{FE0F},large_red_square=\u{1F7E5},large_orange_square=\u{1F7E7}," +
-      "large_yellow_square=\u{1F7E8},large_green_square=\u{1F7E9},large_blue_square=\u{1F7E6}," +
-      "large_purple_square=\u{1F7EA},black_large_square=\u{2B1B}\u{FE0F}," +
-      "white_large_square=\u{2B1C}\u{FE0F},large_orange_diamond=\u{1F536},large_blue_diamond=\u{1F537}," +
-      "up_pointing_red_triangle=\u{1F53A},down_pointing_red_triangle=\u{1F53B}," +
-      "black_rightwards_arrow=\u{27A1}\u{FE0F},leftwards_black_arrow=\u{2B05}\u{FE0F}," +
-      "upwards_black_arrow=\u{2B06}\u{FE0F},downwards_black_arrow=\u{2B07}\u{FE0F}," +
-      "north_east_arrow=\u{2197}\u{FE0F},south_east_arrow=\u{2198}\u{FE0F}," +
-      "south_west_arrow=\u{2199}\u{FE0F},north_west_arrow=\u{2196}\u{FE0F}," +
-      "up_down_arrow=\u{2195}\u{FE0F},left_right_arrow=\u{2194}\u{FE0F}," +
-      "anticlockwise_downwards_and_upwards_open_circle_arrows=\u{1F504}," +
-      "clockwise_downwards_and_upwards_open_circle_arrows=\u{1F503}," +
-      "top_with_upwards_arrow_above=\u{1F51D},squared_new=\u{1F195},squared_free=\u{1F193}," +
-      "squared_ok=\u{1F197},squared_up_with_exclamation_mark=\u{1F199},squared_cool=\u{1F192}," +
-      "triangular_flag_on_post=\u{1F6A9},chequered_flag=\u{1F3C1},"],
-  ];
-
-  //: **Everyday names for emoji** (owner, 2026-10-17: the folded hands "should
-  //: be both high five and pray"). Search reads the Unicode name, which nobody
-  //: types; these are the words people do, keyed by the name as the picker shows
-  //: it. A key that is not a name in the lists above fails
-  //: `tests/test_icon_picker_aliases.py`.
-  const ICON_EMOJI_ALIASES = {
-    "person with folded hands": "pray prayer please thanks thank you high five namaste hope beg",
-    "handshake": "deal agree agreement shake hands partnership",
-    "flexed biceps": "strong strength muscle gym flex power",
-    "face with tears of joy": "lol laugh laughing funny haha crying laughing",
-    "rolling on the floor laughing": "rofl lmao lol laugh funny",
-    "loudly crying face": "sob sad cry crying tears upset",
-    "crying face": "sad cry tear tears upset",
-    "face screaming in fear": "scream scared shocked omg fear horror",
-    "smiling face with sunglasses": "cool chill sunglasses awesome",
-    "thinking face": "hmm think wondering ponder",
-    "winking face": "wink flirt joke",
-    "thumbs up sign": "like yes approve good ok agree",
-    "thumbs down sign": "dislike no bad disapprove",
-    "clapping hands sign": "applause clap bravo well done congrats",
-    "waving hand sign": "hello hi bye wave goodbye",
-    "ok hand sign": "okay perfect fine good",
-    "victory hand": "peace two fingers win",
-    "raised hand": "stop wait hand high five",
-    "party popper": "celebrate celebration congrats party tada",
-    "birthday cake": "birthday cake party dessert",
-    "fire": "hot flame lit burn trending",
-    "sparkles": "magic shiny new clean glitter",
-    "glowing star": "star shine favourite favorite",
-    "hundred points symbol": "100 perfect score full marks",
-    "electric light bulb": "idea lightbulb light bulb tip",
-    "pile of poo": "poop poo crap shit",
-    "skull": "dead death danger spooky",
-    "rocket": "launch ship fast startup",
-    "white heavy check mark": "done tick check complete yes correct",
-    "heavy check mark": "done tick check complete yes correct",
-    "cross mark": "no wrong x cancel delete",
-    "warning sign": "caution alert danger careful",
-    "collision symbol": "boom bang crash explosion",
-    "eyes": "look see watching looking",
-  };
-
   //: **Japanese emoticons** (kaomoji; INBOX 904 B81). `[name, text, aliases]`,
-  //: an array rather than `ICON_EMOJI_SOURCE`'s comma and equals delimited
-  //: strings, because the faces are made of commas, equals signs and backslashes.
+  //: an array rather than the symbols' space and equals delimited strings,
+  //: because the faces are made of commas, equals signs and backslashes.
   //: Names are what the tile says; the aliases are the words people type.
   const ICON_KAOMOJI = [
     ["shrug", "¯\\_(ツ)_/¯", "idk dunno whatever meh who knows"],
@@ -292,112 +82,51 @@
   ];
 
   //: This file's only mutable state, one object (the global-scope ratchet): the
-  //: emoji groups, parsed once on first open as `[{key, label, items: [{name, glyph}]}]`,
-  //: the icon groups likewise, and the open panel.
-  const iconPickerState = { emojiGroups: null, symbolGroups: null, phGroups: null, open: null };
+  //: emoji table once fetched (`data`), the groups parsed from it, the icon and
+  //: symbol groups likewise, and the open panel.
+  const iconPickerState = { data: null, loading: null, emojiGroups: null, symbolGroups: null, phGroups: null, open: null };
 
-  //: **GitHub's `:shortcode:` names for the emoji above**, `shortcode=unicode_name`
-  //: (MINDMAP_PLAN, folded from the document editor's own 248-entry table). The
-  //: glyphs live once, in `ICON_EMOJI_SOURCE`; a shortcode is an alias of one.
-  const ICON_SHORTCODES =
-    "smile=smiling_face_with_open_mouth_and_smiling_eyes,grin=grinning_face_with_smiling_eyes," +
-    "joy=face_with_tears_of_joy,rofl=rolling_on_the_floor_laughing,smiley=smiling_face_with_open_mouth," +
-    "laughing=smiling_face_with_open_mouth_and_tightly_closed_eyes," +
-    "sweat_smile=smiling_face_with_open_mouth_and_cold_sweat,wink=winking_face," +
-    "blush=smiling_face_with_smiling_eyes,innocent=smiling_face_with_halo," +
-    "slightly_smiling_face=slightly_smiling_face,upside_down_face=upside_down_face," +
-    "heart_eyes=smiling_face_with_heart_shaped_eyes,star_struck=grinning_face_with_star_eyes," +
-    "kissing_heart=face_throwing_a_kiss,yum=face_savouring_delicious_food," +
-    "stuck_out_tongue=face_with_stuck_out_tongue," +
-    "zany_face=grinning_face_with_one_large_and_one_small_eye,hugs=hugging_face,thinking=thinking_face," +
-    "shushing_face=face_with_finger_covering_closed_lips,zipper_mouth_face=zipper_mouth_face," +
-    "raised_eyebrow=face_with_one_eyebrow_raised,neutral_face=neutral_face," +
-    "expressionless=expressionless_face,no_mouth=face_without_mouth,smirk=smirking_face," +
-    "unamused=unamused_face,roll_eyes=face_with_rolling_eyes,grimacing=grimacing_face," +
-    "relieved=relieved_face,pensive=pensive_face,sleepy=sleepy_face,sleeping=sleeping_face," +
-    "mask=face_with_medical_mask,nerd_face=nerd_face,face_with_monocle=face_with_monocle," +
-    "sunglasses=smiling_face_with_sunglasses,partying_face=face_with_party_horn_and_party_hat," +
-    "cowboy_hat_face=face_with_cowboy_hat,confused=confused_face,worried=worried_face," +
-    "slightly_frowning_face=slightly_frowning_face,open_mouth=face_with_open_mouth," +
-    "astonished=astonished_face,flushed=flushed_face,pleading_face=face_with_pleading_eyes," +
-    "cry=crying_face,sob=loudly_crying_face,scream=face_screaming_in_fear," +
-    "exploding_head=shocked_face_with_exploding_head,cold_sweat=face_with_open_mouth_and_cold_sweat," +
-    "hot_face=overheated_face,cold_face=freezing_face,woozy_face=face_with_uneven_eyes_and_wavy_mouth," +
-    "confounded=confounded_face,tired_face=tired_face,yawning_face=yawning_face," +
-    "triumph=face_with_look_of_triumph,rage=pouting_face,angry=angry_face," +
-    "money_mouth_face=money_mouth_face,skull=skull,poop=pile_of_poo,clown_face=clown_face,ghost=ghost," +
-    "alien=extraterrestrial_alien,robot=robot_face,see_no_evil=see_no_evil_monkey," +
-    "hear_no_evil=hear_no_evil_monkey,speak_no_evil=speak_no_evil_monkey,wave=waving_hand_sign," +
-    "raised_hand=raised_hand,ok_hand=ok_hand_sign,v=victory_hand," +
-    "crossed_fingers=hand_with_index_and_middle_fingers_crossed,point_up=white_up_pointing_index," +
-    "point_right=white_right_pointing_backhand_index,point_left=white_left_pointing_backhand_index," +
-    "point_down=white_down_pointing_backhand_index,thumbsup=thumbs_up_sign,+1=thumbs_up_sign," +
-    "thumbsdown=thumbs_down_sign,-1=thumbs_down_sign,fist=fisted_hand_sign,clap=clapping_hands_sign," +
-    "raised_hands=person_raising_both_hands_in_celebration,open_hands=open_hands_sign," +
-    "pray=person_with_folded_hands,handshake=handshake,muscle=flexed_biceps,writing_hand=writing_hand," +
-    "eyes=eyes,brain=brain,heart=heavy_black_heart,orange_heart=orange_heart,yellow_heart=yellow_heart," +
-    "green_heart=green_heart,blue_heart=blue_heart,purple_heart=purple_heart,black_heart=black_heart," +
-    "broken_heart=broken_heart,sparkling_heart=sparkling_heart,100=hundred_points_symbol," +
-    "boom=collision_symbol,sparkles=sparkles,star=white_medium_star,star2=glowing_star," +
-    "dizzy=dizzy_symbol,fire=fire,zap=high_voltage_sign,rainbow=rainbow,sunny=black_sun_with_rays," +
-    "cloud=cloud,umbrella=umbrella,snowflake=snowflake,droplet=droplet,ocean=water_wave," +
-    "earth_africa=earth_globe_europe_africa,seedling=seedling,evergreen_tree=evergreen_tree," +
-    "deciduous_tree=deciduous_tree,four_leaf_clover=four_leaf_clover,rose=rose,sunflower=sunflower," +
-    "cherry_blossom=cherry_blossom,apple=red_apple,banana=banana,avocado=avocado,pizza=slice_of_pizza," +
-    "hamburger=hamburger,taco=taco,cake=shortcake,birthday=birthday_cake,coffee=hot_beverage," +
-    "tea=teacup_without_handle,beer=beer_mug,wine_glass=wine_glass,tada=party_popper," +
-    "confetti_ball=confetti_ball,balloon=balloon,gift=wrapped_present,trophy=trophy," +
-    "medal_sports=sports_medal,soccer=soccer_ball,basketball=basketball_and_hoop,dart=direct_hit," +
-    "video_game=video_game,musical_note=musical_note,headphones=headphone,art=artist_palette," +
-    "camera=camera,movie_camera=movie_camera,tv=television,computer=personal_computer,keyboard=keyboard," +
-    "iphone=mobile_phone,phone=black_telephone,bulb=electric_light_bulb,flashlight=electric_torch," +
-    "book=open_book,books=books,notebook=notebook,memo=memo,pencil2=pencil,pen=lower_left_ballpoint_pen," +
-    "paperclip=paperclip,pushpin=pushpin,scissors=black_scissors,calendar=calendar,clipboard=clipboard," +
-    "file_folder=file_folder,chart_with_upwards_trend=chart_with_upwards_trend," +
-    "chart_with_downwards_trend=chart_with_downwards_trend,bar_chart=bar_chart,email=e_mail_symbol," +
-    "envelope=envelope,inbox_tray=inbox_tray,outbox_tray=outbox_tray,package=package,bell=bell," +
-    "mega=cheering_megaphone,lock=lock,unlock=open_lock,key=key,hammer=hammer,wrench=wrench,gear=gear," +
-    "link=link_symbol,mag=left_pointing_magnifying_glass,hourglass=hourglass,alarm_clock=alarm_clock," +
-    "watch=watch,money_with_wings=money_with_wings,moneybag=money_bag,dollar=banknote_with_dollar_sign," +
-    "credit_card=credit_card,rocket=rocket,airplane=airplane,car=automobile,bike=bicycle,train=train," +
-    "house=house_building,office=office_building,school=school,hospital=hospital," +
-    "globe_with_meridians=globe_with_meridians,world_map=world_map,round_pushpin=round_pushpin," +
-    "warning=warning_sign,no_entry=no_entry,x=cross_mark,heavy_check_mark=heavy_check_mark," +
-    "white_check_mark=white_heavy_check_mark,ballot_box_with_check=ballot_box_with_check," +
-    "question=black_question_mark_ornament,exclamation=heavy_exclamation_mark_symbol," +
-    "bangbang=double_exclamation_mark,heavy_plus_sign=heavy_plus_sign,heavy_minus_sign=heavy_minus_sign," +
-    "arrow_right=black_rightwards_arrow,arrow_left=leftwards_black_arrow,arrow_up=upwards_black_arrow," +
-    "arrow_down=downwards_black_arrow,recycle=black_universal_recycling_symbol," +
-    "red_circle=large_red_circle,green_circle=large_green_circle,yellow_circle=large_yellow_circle," +
-    "blue_circle=large_blue_circle,white_circle=medium_white_circle,black_circle=medium_black_circle," +
-    "cat=cat_face,dog=dog_face,fox_face=fox_face,bear=bear_face,panda_face=panda_face," +
-    "unicorn=unicorn_face,bee=honeybee,butterfly=butterfly,turtle=turtle,snake=snake,octopus=octopus," +
-    "whale=spouting_whale,penguin=penguin,owl=owl,bug=bug,checkered_flag=chequered_flag," +
-    "triangular_flag_on_post=triangular_flag_on_post,";
+  //: **The emoji table, fetched once** (128 KB, 41 KB on the wire, then the service
+  //: worker's copy). Asked for when this file loads, so it is usually in by the
+  //: time the panel has opened; a failed fetch (the file gone) is asked again next time.
+  iconPickerState.loadEmoji = () => {
+    iconPickerState.loading ||= fetch("/vendor/emoji/emoji.json")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => {
+        iconPickerState.data = data;
+      })
+      .catch(() => {
+        iconPickerState.loading = null;
+      });
+    return iconPickerState.loading;
+  };
 
-  //: `[shortcode, glyph]` pairs for the document editor's completion, built on
-  //: first call. A window property, because documents-prose.js is a different
-  //: script that may run before this lazy one is in (it asks, and loads it).
+  //: `[shortcode, glyph]` pairs for the document editor's completion, GitHub's
+  //: names from the table's fourth column. A window property, because
+  //: documents-prose.js is a different script that may run before this lazy one is
+  //: in. Null until the table has come: the caller asks again at its next keystroke.
   window.iconShortcodes = () => {
+    if (!iconPickerState.data) {
+      iconPickerState.loadEmoji();
+      return null;
+    }
     if (!iconPickerState.shortcodes) {
-      const glyphs = new Map();
-      for (const [, , source] of ICON_EMOJI_SOURCE) {
-        for (const pair of source.split(",").filter(Boolean)) {
-          const at = pair.indexOf("=");
-          if (!glyphs.has(pair.slice(0, at))) glyphs.set(pair.slice(0, at), pair.slice(at + 1));
+      iconPickerState.shortcodes = [];
+      for (const group of iconPickerState.data.groups) {
+        for (const [glyph, , , codes] of group.items) {
+          for (const code of (codes || "").split(" ").filter(Boolean)) iconPickerState.shortcodes.push([code, glyph]);
         }
       }
-      iconPickerState.shortcodes = ICON_SHORTCODES.split(",").filter(Boolean)
-        .map((pair) => [pair.slice(0, pair.indexOf("=")), glyphs.get(pair.slice(pair.indexOf("=") + 1))])
-        .filter(([, glyph]) => glyph);
     }
     return iconPickerState.shortcodes;
   };
 
   //: **The symbols tab** (INBOX 1544): characters a keyboard does not have, in
-  //: groups, `[key, heading, "name=glyph name=glyph ..."]` as the emoji are. A pick
+  //: groups, `[key, heading, "name=glyph name=glyph ..."]`. A pick
   //: is the character itself (`kind: "symbol"`, inserted as text). A property of
-  //: `iconPickerState`, not new names in the shared scope.
+  //: `iconPickerState`, not new names in the shared scope. Accented letters, units,
+  //: Roman numerals, box drawing and the "More" groups (L-ui-modernisation-1380)
+  //: are named from Unicode's own names, lower case.
   iconPickerState.symbolSource = [
     ["arrows", "Arrows",
       "left_arrow=\u{2190} right_arrow=\u{2192} up_arrow=\u{2191} down_arrow=\u{2193} " +
@@ -407,6 +136,21 @@
       "clockwise_arrow=\u{21BB} anticlockwise_arrow=\u{21BA} long_right_arrow=\u{27F6} maps_to=\u{21A6} " +
       "heavy_right_arrow=\u{279C} triangle_right=\u{25B6} triangle_left=\u{25C0} triangle_up=\u{25B2} " +
       "triangle_down=\u{25BC} "],
+    ["arrows_more", "More arrows",
+      "up_double_arrow=\u{21D1} down_double_arrow=\u{21D3} right_arrow_over_left_arrow=\u{21C4} " +
+      "left_arrow_over_right_arrow=\u{21C6} up_arrow_left_of_down_arrow=\u{21C5} " +
+      "left_arrow_with_hook=\u{21A9} right_arrow_with_hook=\u{21AA} " +
+      "arrow_pointing_right_then_curving_up=\u{2934} arrow_pointing_right_then_curving_down=\u{2935} " +
+      "anticlockwise_top_semicircle_arrow=\u{21B6} clockwise_top_semicircle_arrow=\u{21B7} " +
+      "long_left_arrow=\u{27F5} long_left_right_arrow=\u{27F7} long_left_double_arrow=\u{27F8} " +
+      "long_right_double_arrow=\u{27F9} long_left_right_double_arrow=\u{27FA} " +
+      "left_two_headed_arrow=\u{219E} right_two_headed_arrow=\u{21A0} left_arrow_from_bar=\u{21A4} " +
+      "up_arrow_from_bar=\u{21A5} down_arrow_from_bar=\u{21A7} left_arrow_to_bar=\u{21E4} " +
+      "up_arrow_with_double_stroke=\u{21DE} down_arrow_with_double_stroke=\u{21DF} " +
+      "heavy_wide_headed_right_arrow=\u{2794} triangle_headed_right_arrow=\u{279D} " +
+      "heavy_triangle_headed_right_arrow=\u{279E} black_right_arrow=\u{27A1} left_black_arrow=\u{2B05} " +
+      "up_black_arrow=\u{2B06} down_black_arrow=\u{2B07} north_east_black_arrow=\u{2B08} " +
+      "north_west_black_arrow=\u{2B09} south_east_black_arrow=\u{2B0A} south_west_black_arrow=\u{2B0B} "],
     ["math", "Maths",
       "plus_minus=\u{B1} multiplication=\u{D7} division=\u{F7} minus=\u{2212} not_equal=\u{2260} " +
       "approximately_equal=\u{2248} identical_to=\u{2261} less_or_equal=\u{2264} greater_or_equal=\u{2265} " +
@@ -417,6 +161,25 @@
       "because=\u{2235} proportional_to=\u{221D} logical_and=\u{2227} logical_or=\u{2228} not=\u{AC} " +
       "perpendicular=\u{22A5} angle=\u{2220} parallel=\u{2225} degree=\u{B0} prime=\u{2032} " +
       "double_prime=\u{2033} "],
+    ["math_more", "More maths",
+      "minus_or_plus_sign=\u{2213} ring_operator=\u{2218} bullet_operator=\u{2219} " +
+      "dot_operator=\u{22C5} superset_of=\u{2283} subset_of_or_equal_to=\u{2286} " +
+      "superset_of_or_equal_to=\u{2287} not_a_subset_of=\u{2284} not_a_superset_of=\u{2285} " +
+      "contains_as_member=\u{220B} does_not_contain_as_member=\u{220C} set_minus=\u{2216} " +
+      "circled_plus=\u{2295} circled_minus=\u{2296} circled_times=\u{2297} " +
+      "circled_division_slash=\u{2298} circled_dot_operator=\u{2299} right_tack=\u{22A2} " +
+      "left_tack=\u{22A3} down_tack=\u{22A4} true=\u{22A8} contour_integral=\u{222E} " +
+      "double_integral=\u{222C} triple_integral=\u{222D} surface_integral=\u{222F} " +
+      "approximately_equal_to=\u{2245} asymptotically_equal_to=\u{2243} not_almost_equal_to=\u{2249} " +
+      "not_identical_to=\u{2262} precedes=\u{227A} succeeds=\u{227B} precedes_or_equal_to=\u{227C} " +
+      "succeeds_or_equal_to=\u{227D} left_ceiling=\u{2308} right_ceiling=\u{2309} left_floor=\u{230A} " +
+      "right_floor=\u{230B} mathematical_left_angle_bracket=\u{27E8} " +
+      "mathematical_right_angle_bracket=\u{27E9} double_struck_capital_n=\u{2115} " +
+      "double_struck_capital_z=\u{2124} double_struck_capital_q=\u{211A} " +
+      "double_struck_capital_r=\u{211D} double_struck_capital_c=\u{2102} " +
+      "double_struck_capital_p=\u{2119} alef_symbol=\u{2135} planck_constant_over_two_pi=\u{210F} " +
+      "divides=\u{2223} does_not_divide=\u{2224} end_of_proof=\u{220E} measured_angle=\u{2221} " +
+      "spherical_angle=\u{2222} right_triangle=\u{22BF} right_angle_with_arc=\u{22BE} "],
     ["greek", "Greek",
       "alpha=\u{3B1} beta=\u{3B2} gamma=\u{3B3} delta=\u{3B4} epsilon=\u{3B5} zeta=\u{3B6} eta=\u{3B7} " +
       "theta=\u{3B8} iota=\u{3B9} kappa=\u{3BA} lambda=\u{3BB} mu=\u{3BC} nu=\u{3BD} xi=\u{3BE} " +
@@ -424,9 +187,53 @@
       "chi=\u{3C7} psi=\u{3C8} omega=\u{3C9} capital_gamma=\u{393} capital_delta=\u{394} " +
       "capital_theta=\u{398} capital_lambda=\u{39B} capital_xi=\u{39E} capital_pi=\u{3A0} " +
       "capital_sigma=\u{3A3} capital_phi=\u{3A6} capital_psi=\u{3A8} capital_omega=\u{3A9} "],
+    ["accents", "Accented letters",
+      "a_with_grave=\u{E0} a_with_acute=\u{E1} a_with_circumflex=\u{E2} a_with_tilde=\u{E3} " +
+      "a_with_diaeresis=\u{E4} a_with_ring_above=\u{E5} a_with_macron=\u{101} a_with_breve=\u{103} " +
+      "a_with_ogonek=\u{105} ae=\u{E6} c_with_cedilla=\u{E7} c_with_acute=\u{107} c_with_caron=\u{10D} " +
+      "d_with_caron=\u{10F} e_with_grave=\u{E8} e_with_acute=\u{E9} e_with_circumflex=\u{EA} " +
+      "e_with_diaeresis=\u{EB} e_with_macron=\u{113} e_with_dot_above=\u{117} e_with_ogonek=\u{119} " +
+      "e_with_caron=\u{11B} g_with_breve=\u{11F} i_with_grave=\u{EC} i_with_acute=\u{ED} " +
+      "i_with_circumflex=\u{EE} i_with_diaeresis=\u{EF} i_with_macron=\u{12B} i_with_ogonek=\u{12F} " +
+      "dotless_i=\u{131} l_with_stroke=\u{142} n_with_tilde=\u{F1} n_with_acute=\u{144} " +
+      "n_with_caron=\u{148} o_with_grave=\u{F2} o_with_acute=\u{F3} o_with_circumflex=\u{F4} " +
+      "o_with_tilde=\u{F5} o_with_diaeresis=\u{F6} o_with_stroke=\u{F8} o_with_macron=\u{14D} " +
+      "o_with_double_acute=\u{151} oe=\u{153} r_with_acute=\u{155} r_with_caron=\u{159} " +
+      "s_with_acute=\u{15B} s_with_caron=\u{161} s_with_cedilla=\u{15F} sharp_s=\u{DF} " +
+      "t_with_caron=\u{165} u_with_grave=\u{F9} u_with_acute=\u{FA} u_with_circumflex=\u{FB} " +
+      "u_with_diaeresis=\u{FC} u_with_macron=\u{16B} u_with_ring_above=\u{16F} " +
+      "u_with_double_acute=\u{171} u_with_ogonek=\u{173} y_with_acute=\u{FD} y_with_diaeresis=\u{FF} " +
+      "z_with_acute=\u{17A} z_with_dot_above=\u{17C} z_with_caron=\u{17E} capital_a_with_grave=\u{C0} " +
+      "capital_a_with_acute=\u{C1} capital_a_with_circumflex=\u{C2} capital_a_with_tilde=\u{C3} " +
+      "capital_a_with_diaeresis=\u{C4} capital_a_with_ring_above=\u{C5} capital_a_with_macron=\u{100} " +
+      "capital_a_with_breve=\u{102} capital_a_with_ogonek=\u{104} capital_ae=\u{C6} " +
+      "capital_c_with_cedilla=\u{C7} capital_c_with_acute=\u{106} capital_c_with_caron=\u{10C} " +
+      "capital_d_with_caron=\u{10E} capital_e_with_grave=\u{C8} capital_e_with_acute=\u{C9} " +
+      "capital_e_with_circumflex=\u{CA} capital_e_with_diaeresis=\u{CB} capital_e_with_macron=\u{112} " +
+      "capital_e_with_dot_above=\u{116} capital_e_with_ogonek=\u{118} capital_e_with_caron=\u{11A} " +
+      "capital_g_with_breve=\u{11E} capital_i_with_grave=\u{CC} capital_i_with_acute=\u{CD} " +
+      "capital_i_with_circumflex=\u{CE} capital_i_with_diaeresis=\u{CF} capital_i_with_macron=\u{12A} " +
+      "capital_i_with_ogonek=\u{12E} capital_l_with_stroke=\u{141} capital_n_with_tilde=\u{D1} " +
+      "capital_n_with_acute=\u{143} capital_n_with_caron=\u{147} capital_o_with_grave=\u{D2} " +
+      "capital_o_with_acute=\u{D3} capital_o_with_circumflex=\u{D4} capital_o_with_tilde=\u{D5} " +
+      "capital_o_with_diaeresis=\u{D6} capital_o_with_stroke=\u{D8} capital_o_with_macron=\u{14C} " +
+      "capital_o_with_double_acute=\u{150} capital_oe=\u{152} capital_r_with_acute=\u{154} " +
+      "capital_r_with_caron=\u{158} capital_s_with_acute=\u{15A} capital_s_with_caron=\u{160} " +
+      "capital_s_with_cedilla=\u{15E} capital_t_with_caron=\u{164} capital_u_with_grave=\u{D9} " +
+      "capital_u_with_acute=\u{DA} capital_u_with_circumflex=\u{DB} capital_u_with_diaeresis=\u{DC} " +
+      "capital_u_with_macron=\u{16A} capital_u_with_ring_above=\u{16E} " +
+      "capital_u_with_double_acute=\u{170} capital_u_with_ogonek=\u{172} capital_y_with_acute=\u{DD} " +
+      "capital_y_with_diaeresis=\u{178} capital_z_with_acute=\u{179} capital_z_with_dot_above=\u{17B} " +
+      "capital_z_with_caron=\u{17D} eth=\u{F0} thorn=\u{FE} capital_eth=\u{D0} capital_thorn=\u{DE} "],
     ["currency", "Currency",
       "euro=\u{20AC} pound=\u{A3} yen=\u{A5} cent=\u{A2} dollar=\u{24} rupee=\u{20B9} won=\u{20A9} " +
       "ruble=\u{20BD} lira=\u{20BA} franc=\u{20A3} bitcoin=\u{20BF} generic_currency=\u{A4} "],
+    ["units", "Units and letterlike",
+      "degree_celsius=\u{2103} degree_fahrenheit=\u{2109} micro_sign=\u{B5} inverted_ohm_sign=\u{2127} " +
+      "script_small_l=\u{2113} estimated_symbol=\u{212E} sound_recording_copyright=\u{2117} " +
+      "service_mark=\u{2120} telephone_sign=\u{2121} information_source=\u{2139} aktieselskab=\u{214D} " +
+      "square_mm=\u{339C} square_cm=\u{339D} square_km=\u{339E} square_kg=\u{338F} square_mg=\u{338E} " +
+      "square_m_squared=\u{33A1} square_cc=\u{33C4} "],
     ["writing", "Writing marks",
       "en_dash=\u{2013} em_dash=\u{2014} ellipsis=\u{2026} bullet=\u{2022} middle_dot=\u{B7} section=\u{A7} " +
       "pilcrow=\u{B6} dagger=\u{2020} double_dagger=\u{2021} copyright=\u{A9} registered=\u{AE} " +
@@ -439,6 +246,35 @@
       "one_fifth=\u{2155} one_eighth=\u{215B} superscript_one=\u{B9} superscript_two=\u{B2} " +
       "superscript_three=\u{B3} superscript_n=\u{207F} subscript_zero=\u{2080} subscript_one=\u{2081} " +
       "subscript_two=\u{2082} "],
+    ["scripts", "Superscripts and subscripts",
+      "superscript_zero=\u{2070} superscript_latin_small_letter_i=\u{2071} superscript_four=\u{2074} " +
+      "superscript_five=\u{2075} superscript_six=\u{2076} superscript_seven=\u{2077} " +
+      "superscript_eight=\u{2078} superscript_nine=\u{2079} superscript_plus_sign=\u{207A} " +
+      "superscript_minus=\u{207B} superscript_equals_sign=\u{207C} " +
+      "superscript_left_parenthesis=\u{207D} superscript_right_parenthesis=\u{207E} " +
+      "subscript_three=\u{2083} subscript_four=\u{2084} subscript_five=\u{2085} subscript_six=\u{2086} " +
+      "subscript_seven=\u{2087} subscript_eight=\u{2088} subscript_nine=\u{2089} " +
+      "subscript_plus_sign=\u{208A} subscript_minus=\u{208B} subscript_equals_sign=\u{208C} " +
+      "subscript_left_parenthesis=\u{208D} subscript_right_parenthesis=\u{208E} " +
+      "latin_subscript_small_letter_a=\u{2090} latin_subscript_small_letter_e=\u{2091} " +
+      "latin_subscript_small_letter_o=\u{2092} latin_subscript_small_letter_x=\u{2093} " +
+      "latin_subscript_small_letter_n=\u{2099} latin_subscript_small_letter_m=\u{2098} " +
+      "latin_subscript_small_letter_k=\u{2096} latin_subscript_small_letter_l=\u{2097} " +
+      "latin_subscript_small_letter_p=\u{209A} latin_subscript_small_letter_s=\u{209B} " +
+      "latin_subscript_small_letter_t=\u{209C} "],
+    ["roman", "Roman numerals",
+      "roman_numeral_one=\u{2160} roman_numeral_two=\u{2161} roman_numeral_three=\u{2162} " +
+      "roman_numeral_four=\u{2163} roman_numeral_five=\u{2164} roman_numeral_six=\u{2165} " +
+      "roman_numeral_seven=\u{2166} roman_numeral_eight=\u{2167} roman_numeral_nine=\u{2168} " +
+      "roman_numeral_ten=\u{2169} roman_numeral_eleven=\u{216A} roman_numeral_twelve=\u{216B} " +
+      "roman_numeral_fifty=\u{216C} roman_numeral_one_hundred=\u{216D} " +
+      "roman_numeral_five_hundred=\u{216E} roman_numeral_one_thousand=\u{216F} " +
+      "small_roman_numeral_one=\u{2170} small_roman_numeral_two=\u{2171} " +
+      "small_roman_numeral_three=\u{2172} small_roman_numeral_four=\u{2173} " +
+      "small_roman_numeral_five=\u{2174} small_roman_numeral_six=\u{2175} " +
+      "small_roman_numeral_seven=\u{2176} small_roman_numeral_eight=\u{2177} " +
+      "small_roman_numeral_nine=\u{2178} small_roman_numeral_ten=\u{2179} " +
+      "small_roman_numeral_eleven=\u{217A} small_roman_numeral_twelve=\u{217B} "],
     ["marks", "Marks and shapes",
       "check_mark=\u{2713} heavy_check_mark=\u{2714} cross_mark=\u{2717} heavy_cross_mark=\u{2718} " +
       "empty_box=\u{2610} checked_box=\u{2611} crossed_box=\u{2612} black_star=\u{2605} white_star=\u{2606} " +
@@ -446,6 +282,49 @@
       "black_diamond=\u{25C6} white_diamond=\u{25C7} black_heart=\u{2665} spade=\u{2660} club=\u{2663} " +
       "diamond_suit=\u{2666} music_note=\u{266A} beamed_notes=\u{266B} sharp=\u{266F} flat=\u{266D} " +
       "natural=\u{266E} "],
+    ["shapes_more", "More shapes",
+      "black_small_square=\u{25AA} white_small_square=\u{25AB} black_rectangle=\u{25AC} " +
+      "white_rectangle=\u{25AD} black_vertical_rectangle=\u{25AE} white_vertical_rectangle=\u{25AF} " +
+      "black_parallelogram=\u{25B0} white_parallelogram=\u{25B1} " +
+      "white_diamond_containing_black_small_diamond=\u{25C8} fisheye=\u{25C9} lozenge=\u{25CA} " +
+      "dotted_circle=\u{25CC} circle_with_vertical_fill=\u{25CD} bullseye=\u{25CE} " +
+      "circle_with_left_half_black=\u{25D0} circle_with_right_half_black=\u{25D1} " +
+      "circle_with_lower_half_black=\u{25D2} circle_with_upper_half_black=\u{25D3} " +
+      "circle_with_upper_right_quadrant_black=\u{25D4} " +
+      "circle_with_all_but_upper_left_quadrant_black=\u{25D5} black_lower_right_triangle=\u{25E2} " +
+      "black_lower_left_triangle=\u{25E3} black_upper_left_triangle=\u{25E4} " +
+      "black_upper_right_triangle=\u{25E5} white_bullet=\u{25E6} large_circle=\u{25EF} " +
+      "white_medium_square=\u{25FB} black_medium_square=\u{25FC} white_medium_small_square=\u{25FD} " +
+      "black_medium_small_square=\u{25FE} black_four_pointed_star=\u{2726} " +
+      "white_four_pointed_star=\u{2727} stress_outlined_white_star=\u{2729} " +
+      "circled_white_star=\u{272A} open_centre_black_star=\u{272B} black_centre_white_star=\u{272C} " +
+      "outlined_black_star=\u{272D} heavy_outlined_black_star=\u{272E} pinwheel_star=\u{272F} " +
+      "shadowed_white_star=\u{2730} black_diamond_minus_white_x=\u{2756} " +
+      "shadowed_white_circle=\u{274D} lower_right_drop_shadowed_white_square=\u{274F} " +
+      "upper_right_drop_shadowed_white_square=\u{2750} lower_right_shadowed_white_square=\u{2751} " +
+      "upper_right_shadowed_white_square=\u{2752} "],
+    ["box", "Box drawing and blocks",
+      "light_horizontal=\u{2500} light_vertical=\u{2502} light_down_and_right=\u{250C} " +
+      "light_down_and_left=\u{2510} light_up_and_right=\u{2514} light_up_and_left=\u{2518} " +
+      "light_vertical_and_right=\u{251C} light_vertical_and_left=\u{2524} " +
+      "light_down_and_horizontal=\u{252C} light_up_and_horizontal=\u{2534} " +
+      "light_vertical_and_horizontal=\u{253C} heavy_horizontal=\u{2501} heavy_vertical=\u{2503} " +
+      "heavy_down_and_right=\u{250F} heavy_down_and_left=\u{2513} heavy_up_and_right=\u{2517} " +
+      "heavy_up_and_left=\u{251B} heavy_vertical_and_right=\u{2523} heavy_vertical_and_left=\u{252B} " +
+      "heavy_down_and_horizontal=\u{2533} heavy_up_and_horizontal=\u{253B} " +
+      "heavy_vertical_and_horizontal=\u{254B} double_horizontal=\u{2550} double_vertical=\u{2551} " +
+      "double_down_and_right=\u{2554} double_down_and_left=\u{2557} double_up_and_right=\u{255A} " +
+      "double_up_and_left=\u{255D} double_vertical_and_right=\u{2560} " +
+      "double_vertical_and_left=\u{2563} double_down_and_horizontal=\u{2566} " +
+      "double_up_and_horizontal=\u{2569} double_vertical_and_horizontal=\u{256C} " +
+      "light_arc_down_and_right=\u{256D} light_arc_down_and_left=\u{256E} " +
+      "light_arc_up_and_left=\u{256F} light_arc_up_and_right=\u{2570} " +
+      "light_diagonal_upper_right_to_lower_left=\u{2571} " +
+      "light_diagonal_upper_left_to_lower_right=\u{2572} light_diagonal_cross=\u{2573} " +
+      "light_shade=\u{2591} medium_shade=\u{2592} dark_shade=\u{2593} full_block=\u{2588} " +
+      "upper_half_block=\u{2580} lower_half_block=\u{2584} left_half_block=\u{258C} " +
+      "right_half_block=\u{2590} quadrant_lower_left=\u{2596} quadrant_lower_right=\u{2597} " +
+      "quadrant_upper_left=\u{2598} quadrant_upper_right=\u{259D} "],
     ["keys", "Keyboard keys",
       "command=\u{2318} option=\u{2325} shift=\u{21E7} enter=\u{23CE} escape=\u{238B} tab=\u{21E5} " +
       "backspace=\u{232B} delete=\u{2326} caps_lock=\u{21EA} "],
@@ -463,22 +342,41 @@
     return iconPickerState.symbolGroups;
   };
 
-  //: The text a search reads for one tile: its name, its everyday aliases and its
-  //: group, lower case.
+  //: The text a search reads for one tile: its name, its keywords and shortcodes
+  //: (`aliases`) and its group, lower case.
   function iconPickerHay(choice, groupLabel) {
-    const aliases = choice.aliases || ICON_EMOJI_ALIASES[choice.name] || "";
-    return `${choice.name} ${aliases} ${groupLabel}`.toLowerCase();
+    return `${choice.name} ${choice.aliases || ""} ${groupLabel}`.toLowerCase();
   }
 
+  //: **Skin tones** (L-ui-modernisation-1376): 0 is the default yellow, 1 to 5 the
+  //: Fitzpatrick modifiers U+1F3FB to U+1F3FF. A row's `tones` is 1 when the tone
+  //: goes after its first code point (in place of a variation selector), or the
+  //: five glyphs themselves when it does not (two people holding hands).
+  const ICON_PICKER_TONE_KEY = "icon-picker-tone";
+  iconPickerState.tone = () => Math.max(0, Math.min(5, Number(prefs.get(ICON_PICKER_TONE_KEY)) || 0));
+  iconPickerState.toned = (glyph, tones, tone) => {
+    if (!tone || !tones) return glyph;
+    if (Array.isArray(tones)) return tones[tone - 1] || glyph;
+    const points = [...glyph];
+    const rest = points.slice(1);
+    if (rest[0]?.codePointAt(0) === 0xfe0f) rest.shift();
+    return points[0] + String.fromCodePoint(0x1f3fa + tone) + rest.join("");
+  };
+
+  //: The emoji groups, from the table, then the Japanese emoticons. Empty until the
+  //: table has come (the panel says so and draws again when it does).
   function iconPickerEmojiGroups() {
-    if (!iconPickerState.emojiGroups) {
-      iconPickerState.emojiGroups = ICON_EMOJI_SOURCE.map(([key, label, source]) => ({
+    if (!iconPickerState.emojiGroups && iconPickerState.data) {
+      iconPickerState.emojiGroups = iconPickerState.data.groups.map(({ key, label, items }) => ({
         key,
         label,
-        items: source.split(",").filter(Boolean).map((pair) => {
-          const at = pair.indexOf("=");
-          return { kind: "emoji", value: pair.slice(at + 1), name: pair.slice(0, at).replace(/_/g, " ") };
-        }),
+        items: items.map(([value, name, words, codes, tones]) => ({
+          kind: "emoji",
+          value,
+          name,
+          aliases: `${words || ""} ${(codes || "").replace(/_/g, " ")}`,
+          tones: tones || null,
+        })),
       }));
       //: Last: a long face is a wide tile (`wide`), and a pick is inserted as text.
       iconPickerState.emojiGroups.push({
@@ -487,10 +385,11 @@
         items: ICON_KAOMOJI.map(([name, value, aliases]) => ({ kind: "emoji", value, name, aliases, wide: true })),
       });
     }
-    return iconPickerState.emojiGroups;
+    return iconPickerState.emojiGroups || [];
   }
 
-  //: Recent picks, newest first, on this device (`prefs`, wrapped).
+  //: Recent picks, newest first, on this device (`prefs`, wrapped): the kind, the
+  //: glyph as picked (a toned hand keeps its tone) and its name, nothing more.
   const ICON_PICKER_RECENT_KEY = "icon-picker-recent";
   const ICON_PICKER_RECENT_MAX = 20;
 
@@ -500,7 +399,8 @@
   }
 
   function iconPickerRemember(choice) {
-    const list = [choice, ...iconPickerRecent().filter((r) => !(r.kind === choice.kind && r.value === choice.value))];
+    const kept = { kind: choice.kind, value: choice.value, name: choice.name };
+    const list = [kept, ...iconPickerRecent().filter((r) => !(r.kind === choice.kind && r.value === choice.value))];
     try {
       prefs.set(ICON_PICKER_RECENT_KEY, JSON.stringify(list.slice(0, ICON_PICKER_RECENT_MAX)));
     } catch {
@@ -512,7 +412,7 @@
   const ICON_PICKER_PAGE = 48;
 
   //: **The first screenful is drawn in the open, the rest in slices** (INBOX 1726, the owner's log: "input 736ms on
-  //: documents: pointerup on button in #doc-toolbar" around the first icon-picker load). All 429 emoji tiles were
+  //: documents: pointerup on button in #doc-toolbar" around the first icon-picker load). All 429 emoji tiles then were
   //: made and laid out in one go: one task of 200 to 250ms at 4x CPU. `now` is how many tiles each group draws at
   //: once (`first`, nine rows in all: what the panel shows before any scroll) and `later` the slices that follow,
   //: `[group, from, to]` in document order and never across a group. A field of `iconPickerState`, not a new name
@@ -559,11 +459,124 @@
     iconPickerState.open?.close();
   }
 
-  //: **Opens the picker** beside `anchor`. `onPick({kind, value})` is called
-  //: with the chosen glyph: `kind` is `emoji` or `icon`, `value` the glyph or
-  //: the Phosphor name. `modes` limits the two tabs; `keepOpen` leaves the
+  //: **Opens the picker** beside `anchor`. `onPick({kind, value, name})` is called
+  //: with the chosen glyph: `kind` is `emoji`, `icon` or `symbol`, `value` the glyph
+  //: (an emoji in the chosen skin tone) or the Phosphor name. `modes` limits the tabs; `keepOpen` leaves the
   //: panel up after a pick (a board placing several stickers); `title` heads it.
-  //: Returns `{close}`.
+  //: Returns `{close, panel}` at once; the pick only ever comes through `onPick`.
+  function iconPickerSearch(kinds) {
+    const field = document.createElement("div");
+    field.className = "search-field";
+    const lens = document.createElement("i");
+    lens.className = "ph ph-magnifying-glass search-field-icon";
+    lens.setAttribute("aria-hidden", "true");
+    const search = document.createElement("input");
+    search.type = "search";
+    search.className = "search-field-input";
+    search.autocomplete = "off";
+    //: Named for what the panel offers: a board's two tabs say "emoji and icons".
+    const offered = kinds.length > 2 ? "emoji, icons and symbols" : kinds.includes("symbol") ? "symbols" : "emoji and icons";
+    search.placeholder = `Search ${offered}`;
+    search.setAttribute("aria-label", `Search ${offered}`);
+    field.append(lens, search);
+    return { field, search };
+  }
+
+  //: **The kind is a tab strip under the head, never a pill** (INBOX 715, the
+  //: owner: "i dont like pills like that in popups"): DESIGN.md's "a popup
+  //: chooses a kind" row, the arrows and Home and End walking it.
+  function iconPickerTabs(kinds, getCurrent, onMode) {
+    const tabs = document.createElement("div");
+    tabs.className = "tabs-line popup-kinds icon-picker-modes";
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "Emoji, icons or symbols");
+    for (const [kind, label] of [["emoji", "Emoji"], ["icon", "Icons"], ["symbol", "Symbols"]]) {
+      if (!kinds.includes(kind)) continue;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.dataset.mode = kind;
+      b.textContent = label;
+      b.addEventListener("click", () => onMode(kind, null));
+      tabs.appendChild(b);
+    }
+    tabs.addEventListener("keydown", (e) => {
+      const all = [...tabs.children];
+      const at = all.findIndex((b) => b.dataset.mode === getCurrent());
+      const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const b = all[(to + all.length) % all.length];
+      onMode(b.dataset.mode, b);
+    });
+    return tabs;
+  }
+
+  //: The head's '?' (DESIGN.md "help longer than one line"): what search reads, the tone, Recent, a drag.
+  function iconPickerHelp() {
+    const help = smallButton("ph:question", "About this picker", null);
+    help.setAttribute("data-help-for", "icon-picker-help");
+    help.setAttribute("aria-controls", "icon-picker-help");
+    help.setAttribute("aria-expanded", "false");
+    const helpBody = document.createElement("div");
+    helpBody.className = "help-body hidden";
+    helpBody.id = "icon-picker-help";
+    helpBody.setAttribute("role", "dialog");
+    helpBody.setAttribute("aria-label", "About this picker");
+    for (const line of [
+      "Search by name, by a word that goes with it (party finds the popper), or by its shortcode without the colons.",
+      "Skin tone, on the Emoji tab, applies to people and hands and is remembered on this device.",
+      "Recent keeps your last twenty picks. Drag a tile into any text box or onto a board.",
+    ]) {
+      const para = document.createElement("p");
+      para.textContent = line;
+      helpBody.appendChild(para);
+    }
+    return { help, helpBody };
+  }
+
+  //: **Skin tone** (L-ui-modernisation-1376): six swatches under the search, a raised hand in
+  //: each tone, on the Emoji tab only. A radio group (DESIGN.md "a picker chooses a skin tone"):
+  //: the arrows walk it and choose as they go, remembered on this device.
+  function iconPickerTones(getTone, onTone) {
+    const tones = document.createElement("div");
+    tones.className = "icon-picker-tones";
+    tones.setAttribute("role", "radiogroup");
+    tones.setAttribute("aria-label", "Skin tone");
+    const hand = String.fromCodePoint(0x270b);
+    ["Default", "Light", "Medium light", "Medium", "Medium dark", "Dark"].forEach((label, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "icon-picker-tone";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-label", `${label} skin tone`);
+      b.title = `${label} skin tone`;
+      b.textContent = iconPickerState.toned(hand, 1, i);
+      tones.appendChild(b);
+    });
+    const setTone = (i, { focus = false } = {}) => {
+      try {
+        prefs.set(ICON_PICKER_TONE_KEY, String(i));
+      } catch {
+        // Private mode: this panel keeps the tone, the next one starts plain.
+      }
+      onTone(i);
+      if (focus) tones.children[i].focus();
+    };
+    tones.addEventListener("click", (e) => {
+      const b = e.target.closest(".icon-picker-tone");
+      if (b) setTone([...tones.children].indexOf(b));
+    });
+    tones.addEventListener("keydown", (e) => {
+      const tone = getTone();
+      const to = { ArrowRight: tone + 1, ArrowDown: tone + 1, ArrowLeft: tone - 1, ArrowUp: tone - 1, Home: 0, End: 5 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      setTone((to + 6) % 6, { focus: true });
+    });
+    return tones;
+  }
+
   function openIconPicker({ anchor = null, onPick = null, modes = ["emoji", "icon"], mode = null, keepOpen = false, title = "Emoji and icons" } = {}) {
     closeIconPicker();
     const kinds = modes.filter((m) => m === "emoji" || m === "icon" || m === "symbol");
@@ -580,6 +593,8 @@
       if (!panel.isConnected) return;
       document.removeEventListener("pointerdown", outside, true);
       panel.remove();
+      //: Its '?' popover sits in <body> while open (wireHelpPopover): it goes with the panel.
+      helpBody.remove();
       if (iconPickerState.open?.panel === panel) iconPickerState.open = null;
     };
     //: Focus goes back to what opened it, or, when that sat in a menu that has
@@ -599,53 +614,17 @@
       back?.focus({ preventScroll: true });
     };
     const head = dialogHead(title, closeAndReturn);
+    const { help, helpBody } = iconPickerHelp();
+    //: In the head's actions, before the X, with the X's own classes so the two match.
+    const x = head.querySelector("button");
+    help.className = x.className;
+    x.before(help);
 
-    const field = document.createElement("div");
-    field.className = "search-field";
-    const lens = document.createElement("i");
-    lens.className = "ph ph-magnifying-glass search-field-icon";
-    lens.setAttribute("aria-hidden", "true");
-    const search = document.createElement("input");
-    search.type = "search";
-    search.className = "search-field-input";
-    search.autocomplete = "off";
-    //: Named for what the panel offers: a board's two tabs say "emoji and icons".
-    const offered = kinds.length > 2 ? "emoji, icons and symbols" : kinds.includes("symbol") ? "symbols" : "emoji and icons";
-    search.placeholder = `Search ${offered}`;
-    search.setAttribute("aria-label", `Search ${offered}`);
-    field.append(lens, search);
-
-    //: **The kind is a tab strip under the head, never a pill** (INBOX 715, the
-    //: owner: "i dont like pills like that in popups"): DESIGN.md's "a popup
-    //: chooses a kind" row, the arrows and Home and End walking it.
-    const tabs = document.createElement("div");
-    tabs.className = "tabs-line popup-kinds icon-picker-modes";
-    tabs.setAttribute("role", "tablist");
-    tabs.setAttribute("aria-label", "Emoji, icons or symbols");
-    for (const [kind, label] of [["emoji", "Emoji"], ["icon", "Icons"], ["symbol", "Symbols"]]) {
-      if (!kinds.includes(kind)) continue;
-      const b = document.createElement("button");
-      b.type = "button";
-      b.setAttribute("role", "tab");
-      b.dataset.mode = kind;
-      b.textContent = label;
-      b.addEventListener("click", () => {
-        current = kind;
-        draw();
-        search.focus({ preventScroll: true });
-      });
-      tabs.appendChild(b);
-    }
-    tabs.addEventListener("keydown", (e) => {
-      const all = [...tabs.children];
-      const at = all.findIndex((b) => b.dataset.mode === current);
-      const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
-      if (to === undefined) return;
-      e.preventDefault();
-      const b = all[(to + all.length) % all.length];
-      current = b.dataset.mode;
+    const { field, search } = iconPickerSearch(kinds);
+    const tabs = iconPickerTabs(kinds, () => current, (kind, button) => {
+      current = kind;
       draw();
-      b.focus();
+      (button || search).focus({ preventScroll: true });
     });
 
     const list = document.createElement("div");
@@ -657,9 +636,15 @@
     status.className = "muted icon-picker-hint";
     status.setAttribute("aria-live", "polite");
 
-    panel.append(head);
+    let tone = iconPickerState.tone();
+    const tones = iconPickerTones(() => tone, (i) => {
+      tone = i;
+      draw();
+    });
+
+    panel.append(head, helpBody);
     if (tabs.children.length > 1) panel.append(tabs);
-    panel.append(field, list, status);
+    panel.append(field, tones, list, status);
 
     let tiles = [];
     let active = -1;
@@ -676,7 +661,7 @@
     const pick = (choice) => {
       iconPickerRemember(choice);
       if (!keepOpen) closeAndReturn();
-      onPick?.(choice);
+      onPick?.({ kind: choice.kind, value: choice.value, name: choice.name });
     };
     const tile = (choice) => {
       const el = document.createElement("div");
@@ -687,9 +672,10 @@
       el.title = choice.name;
       el.dataset.name = choice.name;
       el.draggable = true;
-      el._choice = choice;
+      //: A toned emoji is drawn and picked in the chosen tone; its name stays the plain one.
+      el._choice = tone && choice.tones ? { ...choice, value: iconPickerState.toned(choice.value, choice.tones, tone) } : choice;
       if (choice.wide) el.classList.add("icon-picker-tile-wide");
-      el.appendChild(iconPickerGlyph(choice));
+      el.appendChild(iconPickerGlyph(el._choice));
       return el;
     };
     const groupHead = (text) => {
@@ -726,6 +712,11 @@
         b.setAttribute("aria-selected", String(b.dataset.mode === current));
         b.tabIndex = b.dataset.mode === current ? 0 : -1;
       }
+      tones.hidden = current !== "emoji";
+      [...tones.children].forEach((b, i) => {
+        b.setAttribute("aria-checked", String(i === tone));
+        b.tabIndex = i === tone ? 0 : -1;
+      });
       const groups = { emoji: iconPickerEmojiGroups, icon: () => openIconPicker.iconGroups(iconPickerState), symbol: iconPickerState.symbols }[current]();
       const q = query.trim().toLowerCase();
       const parts = [];
@@ -771,7 +762,7 @@
       } else {
         const recent = iconPickerRecent().filter((r) => r.kind === current).map((r) => {
           const all = groups.flatMap((g) => g.items);
-          return all.find((c) => c.value === r.value) || { ...r, name: r.value.replace(/-/g, " ") };
+          return all.find((c) => c.value === r.value) || { ...r, name: r.name || r.value.replace(/-/g, " ") };
         });
         addGroup("Recent", recent, "recent");
         for (const group of groups) addGroup(group.label, group.items, group.key);
@@ -788,11 +779,21 @@
       };
       specs.forEach((spec, i) => fill(spec, 0, plan.now[i]));
       pending = plan.later.map(([i, from, to]) => () => fill(specs[i], from, to));
+      const waiting = current === "emoji" && !iconPickerState.data;
+      if (waiting) {
+        parts.unshift(loadingLine("Loading emoji"));
+      }
       list.replaceChildren(...parts);
       if (pending.length) fillSoon(drawn);
       active = -1;
       list.removeAttribute("aria-activedescendant");
       status.textContent = tiles.length ? "Arrows to move, Enter to choose, or drag one where it goes." : "";
+      //: The table is still on its way: draw again when it lands, if this panel is still on the Emoji tab.
+      if (waiting) {
+        iconPickerState.loadEmoji().then(() => {
+          if (panel.isConnected && current === "emoji" && iconPickerState.data) draw();
+        });
+      }
     };
 
     //: The number of tiles in one row, read off the layout rather than assumed.
@@ -872,7 +873,7 @@
     });
     //: Outside a press closes it, unless a drag from it is under way.
     const outside = (event) => {
-      if (panel.contains(event.target) || anchor?.contains?.(event.target) || iconPickerDrag.choice) return;
+      if (panel.contains(event.target) || helpBody.contains(event.target) || anchor?.contains?.(event.target) || iconPickerDrag.choice) return;
       close();
     };
     document.addEventListener("pointerdown", outside, true);
@@ -883,6 +884,7 @@
     //: 4x, INBOX 1716). A hidden anchor reads as empty then too, which is the centred case below.
     draw();
     document.body.appendChild(panel);
+    initHelpToggles(panel);
     //: Placed and focused after the frame that lays the panel out, hidden until then: its
     //: tiles are laid out by that frame, not inside the press that asked, where placing it
     //: and focusing the search forced the layout of every tile (861ms at 4x, INBOX 1534).
@@ -915,6 +917,8 @@
     iconPickerState.open = { panel, close };
     return { close, panel };
   }
+
+  iconPickerState.loadEmoji();
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { openIconPicker });

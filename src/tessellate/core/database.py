@@ -535,6 +535,9 @@ class Category(Base, WorkspaceMixin):
     #: rename keeps it, a merge keeps the target's and a delete drops it with
     #: no clean-up pass. `_rebuild_categories_unique_constraint` copies it.
     colour: Mapped[str | None] = mapped_column(String(16), default=None)
+    #: Its icon (L-ui-modernisation-1379): one emoji, or `ph-` and a Phosphor
+    #: name, validated in `routes_categories.py`. NULL draws the colour dot.
+    icon: Mapped[str | None] = mapped_column(String(40), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 

@@ -186,9 +186,17 @@
     const copies = wbStickerCopies();
     if (!copies.length) return toast("Select a placed icon or emoji that has copies first.");
     const icons = copies[0].kind === "sketch";
-    const choice = await pickIconOrEmoji({ anchor: document.querySelector('[aria-controls="wb-insert-menu"]'), title: icons ? "Swap this icon everywhere" : "Swap this emoji everywhere" });
-    if (!choice || !choice.value) return;
-    if ((choice.kind === "icon") !== icons) return toast(icons ? "Pick an icon to swap an icon." : "Pick an emoji to swap an emoji.");
+    //: The picker resolves once it is open (`{close, panel}`), never with a choice: the pick comes
+    //: through `onPick` (L-ui-modernisation-1377, Swap returned at once). One tab, the kind swapped.
+    const choice = await new Promise((resolve) => {
+      pickIconOrEmoji({
+        anchor: document.querySelector('[aria-controls="wb-insert-menu"]'),
+        title: icons ? "Swap this icon everywhere" : "Swap this emoji everywhere",
+        modes: [icons ? "icon" : "emoji"],
+        onPick: resolve,
+      });
+    });
+    if (!choice?.value || (choice.kind === "icon") !== icons) return;
     let fresh = null;
     if (icons) {
       const d = (await wbLoadIcons())[choice.value];

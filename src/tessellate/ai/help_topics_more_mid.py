@@ -423,6 +423,7 @@ MID_TOPICS.extend(
                 "rename a category", "notes in a category", "view category",
                 "category chip", "duplicate categories", "similar categories",
                 "empty categories", "sort categories", "colour several categories",
+                "category icon", "category emoji", "icon for a category",
             ),
             "body": (
                 "Manage categories (the Categories head in the notes sidebar, a "
@@ -434,7 +435,9 @@ MID_TOPICS.extend(
                 "notes' tags or by Atlas, which reads the notes and proposes "
                 "named groups to review. Colour gives a category one of twelve "
                 "swatches (or Automatic), shown on its dots, chips, graph nodes, "
-                "the Timeline and the Dashboard; select several to colour, merge "
+                "the Timeline and the Dashboard; Icon puts an emoji or icon in "
+                "place of its dot in the sidebar and this panel (No icon brings "
+                "the dot back); select several to colour, merge "
                 "or delete them together, with one question and one Undo. Sort by "
                 "name, notes or the one used most recently, Empty lists the ones "
                 "with no notes, Tidy suggestions offer names alike (in spelling or "
@@ -1193,13 +1196,14 @@ MID_TOPICS.extend(
                 "emoji", "emojis", "icon", "icons", "sticker", "stickers", "emoji picker",
                 "icon picker", "insert an emoji", "insert an icon", "drag an icon", ":ph-",
                 "symbol", "symbols", "insert a symbol", "special characters", "greek letters", "arrows",
+                "skin tone", "emoji skin tone", "shortcode",
             ),
             "body": (
-                "One picker holds every Phosphor icon the app ships "
-                "and about 470 emoji: Emoji or Icons in the tab strip under its title, "
-                "type to search, Recent first, arrows and Enter to choose, Escape to close. "
-                "The last Emoji group is Japanese emoticons (kaomoji such as a shrug or a table flip), "
-                "found by name or by words like happy, cry and angry. On a board or a "
+                "One picker holds every Phosphor icon and all 1,870 emoji (kept offline): "
+                "Emoji or Icons in the tab strip, search by name, a related word (party) or shortcode, "
+                "arrows and Enter to choose, Escape to close. "
+                "The hands under the search set a skin tone. "
+                "The last Emoji group is Japanese emoticons (a shrug, a table flip). On a board or a "
                 "map, the smiley on the tool dock (Add on a board, Map on a map) or Insert, "
                 "Emoji and icons… keeps it open: press one to place it "
                 "in the middle of the view, or drag it where it goes. An emoji lands "
@@ -1210,9 +1214,10 @@ MID_TOPICS.extend(
                 "smiley in a note's formatting toolbar, the Insert button or "
                 "Emoji or icon in the / menu puts one at the caret: an emoji as "
                 "itself, an icon as :ph-name:, which reading, Live and an HTML "
-                "export show as the icon (a name the icon font lacks stays text). "
+                "export show as the icon. "
                 "Symbols is a third tab for characters a keyboard lacks: arrows, "
-                "maths, Greek letters, currency, writing marks and key caps, each "
+                "maths, Greek, accented letters, currency, units, Roman numerals, "
+                "box drawing and key caps, each "
                 "inserted as the character itself. Every panel has its own doors: "
                 "a document's Insert menu (the same list as /) has Emoji or icon, Symbol, Equation and "
                 "Calculator; Ctrl+K lists Emoji, Icons, Symbols and the calculator "
@@ -1221,8 +1226,8 @@ MID_TOPICS.extend(
                 "Ctrl+Shift+; for icons, Ctrl+' for symbols, Alt+= for an equation "
                 "and Ctrl+Shift+' for the calculator, all in the document's "
                 "shortcut sheet; the note editor's strip has Emoji or icon, Symbol "
-                "and Equation. Each opens the same movable panel, which comes up "
-                "where it will stay."
+                "and Equation. Chat's box has a smiley beside the mic (Emoji and "
+                "Symbols) and the same Ctrl+; and Ctrl+'."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

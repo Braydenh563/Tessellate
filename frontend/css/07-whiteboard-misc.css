@@ -3380,6 +3380,8 @@ input[type="url"]:hover:not(:focus) {
 }
 .select-caret {
   flex: 0 0 auto;
+  /* A caret is the scale's smallest size (DESIGN.md "Icon sizes are one scale"), as the dock's and the space switcher's. */
+  font-size: 0.85em;
   color: var(--muted);
   /* Turns as the menu opens, not in one jump (the owner, 2026-12-13, the persona pill). */
   transition: transform var(--ui-fast) var(--ease-out);
@@ -5124,7 +5126,7 @@ body.library-media-selecting
 /* Small enough to read as "there is more here" and not as a second glyph
    competing with the group's own icon. */
 .doc-toolbar-menu-caret {
-  font-size: 0.7em;
+  font-size: 0.85em;
   opacity: 0.7;
 }
 /* The colour menu holds two <select>s beside two buttons; without this they
@@ -12806,8 +12808,15 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
     flex: 1 1 100%;
     order: -1;
   }
-  .chat-dock .chat-composer:has(> .note-picker) > #mic-chat {
+  .chat-dock .chat-composer:has(> .note-picker) > #chat-emoji {
     margin-inline-start: auto;
+  }
+}
+/* A phone's own keyboard has emoji, and the box needs the width: the smiley
+   goes below 600, and "/" Emoji and the chords stay (L-ui-modernisation-1382). */
+@media (max-width: 599.98px) {
+  .chat-composer > #chat-emoji {
+    display: none;
   }
 }
 

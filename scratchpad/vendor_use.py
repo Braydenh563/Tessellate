@@ -49,6 +49,7 @@ LIBRARY_KEYS = {
     "D3": "d3",
     "p5.js": "p5",
     "Phosphor Icons": "phosphor",
+    "Emoji data": "emoji",
     "English word list": "wordlist",
     "Spelling second opinion": "spelling",
     "Python standard library table": "pystdlib",
@@ -918,6 +919,21 @@ def pypkg_reports() -> list[Report]:
     return [_capability_report(key, key, caps, ["a pip dependency, not vendored"]) for key, caps in PYPKG_CAPABILITIES.items()]
 
 
+#: The emoji table (L-ui-modernisation-1375): what of it the app reads.
+EMOJI_CAPABILITIES = (
+    ("every emoji by group in the picker", ("frontend/js/icon-picker.js",), r'fetch\("/vendor/emoji/emoji\.json"\)'),
+    ("names and keywords searched", ("frontend/js/icon-picker.js",), r"\[value, name, words, codes, tones\]"),
+    ("skin tones", ("frontend/js/icon-picker.js",), r"iconPickerState\.toned\("),
+    ("shortcode completion in documents", ("frontend/js/documents-prose-fill.js",), r"window\.iconShortcodes\?\.\(\)"),
+)
+
+
+def emoji_report() -> Report:
+    data = json.loads(_read(VENDOR / "emoji" / "emoji.json"))
+    count = sum(len(group["items"]) for group in data["groups"])
+    return _capability_report("emoji", "Emoji data", EMOJI_CAPABILITIES, [f"{count} emoji in emoji.json ({data['source']})"])
+
+
 def atkinson_report() -> Report:
     """Each face shipped under `atkinson/` is available; one an @font-face names is called."""
     css = "\n".join(_read(path) for path in sorted((ROOT / "frontend" / "css").glob("*.css")))
@@ -1170,6 +1186,7 @@ def collect() -> dict[str, Report]:
         jsinterpreter_report(),
         harper_report(scripts),
         phosphor_report(),
+        emoji_report(),
         wordlist_report(),
         spelling_report(),
         pystdlib_report(),
