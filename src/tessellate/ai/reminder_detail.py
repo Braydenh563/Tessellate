@@ -24,6 +24,16 @@ _IMPORTANT = re.compile(
 )
 _NAME = r"[A-Z][a-z]+(?:\s[A-Z][a-z]+)?"
 _PEOPLE = re.compile(rf"\bwith ({_NAME}(?:(?:,\s*|\s+and\s+|,\s*and\s+){_NAME})*)")
+#: Capitalised things that follow "with" and are not people ("fix the bug with Docker"): "with Name" reads a person only (L-chat-1109).
+_NOT_PEOPLE = frozenset(
+    """docker python git github gitlab excel word powerpoint outlook slack zoom teams jira linux windows mac android iphone ipad chrome
+    firefox safari java javascript typescript react node ruby rust go kubernetes postgres mysql sqlite redis aws azure google
+    microsoft apple amazon facebook instagram whatsapp notion figma photoshop""".split()
+)
+
+
+def _a_person(name: str) -> bool:
+    return name.split()[0].lower() not in _NOT_PEOPLE
 
 
 #: A place named without a cue (L-chat-872): "at Main Street Clinic", "in Leeds". Capitalised words only, so "at 9am",
@@ -90,8 +100,9 @@ def split(text: str) -> tuple[str, dict]:
     if said := _IMPORTANT.search(text):
         found["importance"] = (said.group(1) or said.group(2)).lower()
         text = _IMPORTANT.sub("", text, count=1)
-    if who := _PEOPLE.search(text):
-        found["people"] = as_list(who.group(1))
+    who = _PEOPLE.search(text)
+    if who and (names := [n for n in as_list(who.group(1)) if _a_person(n)]) and len(names) == len(as_list(who.group(1))):
+        found["people"] = names
         text = _PEOPLE.sub("", text, count=1)
     if "location" not in found and (where := _place(text)):
         found["location"] = where.group(1)[:200]
@@ -111,3 +122,22 @@ def stored_edit(said: dict) -> dict:
 def said(parsed: dict) -> dict:
     """The detail a reading carries, as `set_reminder` arguments (the composer's side of the parity)."""
     return {key: parsed[key] for key in ("description", "location", "people", "importance") if parsed.get(key)}
+
+
+def says(found: dict) -> str:
+    """The detail a reminder picked up, said back for the Confirm card ("with Sam, at Main street clinic, marked important"); "" when none."""
+    bits = []
+    if found.get("people"):
+        bits.append("with " + " and ".join(as_list(found["people"])))
+    if found.get("location"):
+        bits.append("at " + str(found["location"]).strip())
+    if found.get("importance") and importance_of(found["importance"]) != "normal":
+        bits.append("marked " + importance_of(found["importance"]))
+    if found.get("description"):
+        bits.append("note: " + str(found["description"]).strip()[:80])
+    return ", ".join(bits)
+
+
+def says_in_brackets(found: dict) -> str:
+    """`says` as a bracketed tail for a card label, "" when nothing was picked up."""
+    return f" ({said})" if (said := says(found)) else ""

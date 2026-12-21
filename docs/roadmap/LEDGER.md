@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 13 | 0 | 0 | 7 | 13 |
-| chat | 0 | 114 | 0 | 2 | 57 | 114 |
+| chat | 0 | 110 | 0 | 2 | 57 | 110 |
 | whiteboard | 0 | 8 | 0 | 0 | 6 | 8 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 253 | 5 | 11 | 236 | 258 |
+| all | 0 | 249 | 5 | 11 | 236 | 254 |
 
 ## Dispatch
 
@@ -141,7 +141,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1605** `chat` open, S: Find anything kind counts cap at the first page of results. From L-chat-724, worker chatB3 2026-12-20. Evidence: finder chip counts come from the first ranked page (about 31 hits), so a kind's count caps near 30
 - [ ] **L-chat-1606** `chat` open, S: Measure the template picker row after the glyph moved inside the name. From L-chat-720, worker chatB3 2026-12-20. Evidence: note-templates.js noteTemplateRow: the glyph moved inside the name after the boot CSS cap; not measured in the browser, nor the picker at 360 px
 - [ ] **L-chat-1440** `chat` open, S: First run: the first-steps card offers a model connection and ticks the name live. From L-chat-956 build, chatD 2026-12-20. Evidence: 55c69ca1 took Download a starter model and Connect a model off the welcome (frontend/js/onboarding.js); Bring notes in, the sample notebook and the tour are on the first-steps menu (frontend/js/first-run.js:192-198), a model is not; after the name is saved on the welcome the card ticks '1. Your name' only after a reload
-- [ ] **L-chat-1109** `chat` open, S: The reminder Confirm card shows the fields it picked up, and 'with Name' reads a person only. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: the Confirm card shows the words and time only; 'fix the bug with Docker' reads Docker as a person
 - [ ] **L-chat-1460** `chat` open, M: Measure follow-up trimming on a real model: shorten the last answer on no-retrieval follow-ups without breaking 'save that as a note'. From L-chat-825 follow-up. Evidence: Notes shortened (followup_context.py); answer clipping left at 600/4000, needs scratchpad/llama-dev.sh serve and pytest -m evals
 - [ ] **L-chat-1461** `chat` open, M: Chats older than the newest 40 are recalled by words only; give past chats a stored embedding index if that bites. From L-chat-838 follow-up. Evidence: ai/chat_recall.py RECENT_CHATS; on-the-fly vectors, no index
 - [ ] **L-chat-1466** `chat` open, M: First-run model suggestion with no bench report: bench the installed models on the example notes, or offer Test my models from the welcome. From L-chat-834 build, 2026-12-20. Evidence: src/tessellate/ai/bench.py:suggestion needs a finished report; a fresh notebook has none (bench.too_few needs filed notes)
@@ -156,11 +155,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1111** `chat` open, M: Inferred commands: say which was picked, offer the others, and chain several tools in one answer. From L-chat-855 remainder, w-composer3 2026-12-20. Evidence: L-chat-855 gave every command a sentence (tests/test_slash_parity_855.py); the owner's 2026-10-12 words also ask that a phrase that could mean several commands offers them as chips and says which it picked, and that a question needing several tools runs them in order, each result in its own panel, tied together in the prose
 - [ ] **L-chat-1112** `chat` open, L: Creation commands: the ones with no act yet, the in and tagged suffixes, and the created card. From L-chat-856 remainder, w-composer3 2026-12-20. Evidence: L-chat-856 built twelve making commands as sentence commands (tests/test_slash_make_856.py). Not built, each needing an act or parser that does not exist with no model (probed 2026-12-20): /journal and /daily (open today's journal: no such act), /idea, /template, /clip <url>, /dictate, /sheet, /event, /skill (make_skill is not reached by 'make a skill called'), /folder; the suffixes 'in <category>' and 'tagged <tag>' on a new note (read as part of the title); a blank document with no model; 'create a board' with no name (searched as a question); the made object as a clickable card and /undo
 - [ ] **L-chat-1113** `chat` open, M: Activity runs kept on the server (activity_runs table). From L-chat-860 remainder. Evidence: frontend/js/agent-activity.js:agentRuns is in memory only; a reload loses every run
-- [ ] **L-chat-1220** `chat` open, S: No-model split keeps one paragraph of three subjects (assignment, gym, golf) as one note. From worker misc 2026-12-20, L-chat-1103 audit. Evidence: no_model_text.split_notes on '# Uni is done!! :D' plus three subjects keeps one note (INBOX 1618 asked for one note per subject)
-- [ ] **L-chat-1221** `chat` open, S: Attached-note siblings: when's it, when's this, sum this up, tldr. From worker misc 2026-12-20, L-chat-982. Evidence: 'when's it' and 'when's this' with one note attached answer 'I did not catch what'; 'sum this up' and 'tldr' with a history answer about the prior answer
 - [ ] **L-chat-1222** `chat` open, S: Sticky create returns 422 in test_answers_read_every_kind_1213. From worker misc 2026-12-20, found while testing L-chat-982. Evidence: tests/test_answers_read_every_kind_1213.py: creating a sticky returns 422 (data.sticky), 1 failed 5 errors at base
 - [ ] **L-chat-1223** `chat` open, S: test_an_answer_is_still_graded fails on the quiz right-frame wording. From worker misc 2026-12-20, found while testing L-chat-982. Evidence: tests/test_composer_dog2_1025.py::test_an_answer_is_still_graded: right-frame 'That is the one.' does not match the test regex; fails with composer_decks.py at the pre-1101 version too
-- [ ] **L-chat-1224** `chat` open, S: Identity ask 'introduce yourself' is not read as who are you. From worker misc 2026-12-20, found while closing L-chat-862. Evidence: 'introduce yourself' answers 'I did not catch what introduce yourself was after' (tests/test_composer_social.py identity asks)
 - [ ] **L-chat-1574** `chat` open, M: Oldest note about X: the inferred slash pattern ignores the topic. From chatCD worker 2026-12-20. Evidence: src/tessellate/ai/slash.py _INFERRED
 - [ ] **L-chat-1575** `chat` open, M: what is the vet's name answers from the Wifi note. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962
 - [ ] **L-chat-1576** `chat` open, M: update on my reminders and list my people answer negatively though records exist. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962

@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10111, frontend ids 3044, CSS sections 559, backend routes 822, backend modules 15365, test files 4674, tests 31433, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10111, frontend ids 3044, CSS sections 559, backend routes 822, backend modules 15368, test files 4677, tests 31442, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
 ## Frontend functions (10111)
 
@@ -17849,7 +17849,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15365)
+## Backend modules (15368)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26064,18 +26064,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_offset` | src/tessellate/ai/reminder_dates.py:19 |
 | `ask_line` | src/tessellate/ai/reminder_dates.py:28 |
 
-### src/tessellate/ai/reminder_detail.py (8)
+### src/tessellate/ai/reminder_detail.py (11)
 
 | Name | File:line |
 |---|---|
-| `_place` | src/tessellate/ai/reminder_detail.py:38 |
-| `as_list` | src/tessellate/ai/reminder_detail.py:43 |
-| `importance_of` | src/tessellate/ai/reminder_detail.py:76 |
-| `people_out` | src/tessellate/ai/reminder_detail.py:54 |
-| `said` | src/tessellate/ai/reminder_detail.py:111 |
-| `split` | src/tessellate/ai/reminder_detail.py:81 |
-| `stored` | src/tessellate/ai/reminder_detail.py:62 |
-| `stored_edit` | src/tessellate/ai/reminder_detail.py:102 |
+| `_a_person` | src/tessellate/ai/reminder_detail.py:35 |
+| `_place` | src/tessellate/ai/reminder_detail.py:48 |
+| `as_list` | src/tessellate/ai/reminder_detail.py:53 |
+| `importance_of` | src/tessellate/ai/reminder_detail.py:86 |
+| `people_out` | src/tessellate/ai/reminder_detail.py:64 |
+| `said` | src/tessellate/ai/reminder_detail.py:122 |
+| `says` | src/tessellate/ai/reminder_detail.py:127 |
+| `says_in_brackets` | src/tessellate/ai/reminder_detail.py:141 |
+| `split` | src/tessellate/ai/reminder_detail.py:91 |
+| `stored` | src/tessellate/ai/reminder_detail.py:72 |
+| `stored_edit` | src/tessellate/ai/reminder_detail.py:113 |
 
 ### src/tessellate/ai/reminder_parser.py (23)
 
@@ -38448,7 +38451,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31433)
+## Tests (31442)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38691,6 +38694,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_attach_pair_one_shape_l441.py | 1 |
 | tests/test_attach_radius_l441.py | 1 |
 | tests/test_attached_no_model_a44.py | 2 |
+| tests/test_attached_siblings_1221.py | 3 |
 | tests/test_attached_when_summary_982.py | 4 |
 | tests/test_attachment_cards.py | 15 |
 | tests/test_attachment_path_containment.py | 3 |
@@ -41998,6 +42002,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reminder_calendar_links.py | 8 |
 | tests/test_reminder_clock_range_l252.py | 2 |
 | tests/test_reminder_detail_750.py | 9 |
+| tests/test_reminder_detail_card_1109.py | 4 |
 | tests/test_reminder_dupes_1102.py | 6 |
 | tests/test_reminder_duplicate_flag.py | 2 |
 | tests/test_reminder_edit_form_alert.py | 4 |
@@ -42393,6 +42398,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_spinner_recipe.py | 16 |
 | tests/test_splash_lifts_early_990.py | 3 |
 | tests/test_split_caret_fill.py | 1 |
+| tests/test_split_short_paragraph_1220.py | 2 |
 | tests/test_spoken_followups.py | 8 |
 | tests/test_ssrf_nat64.py | 3 |
 | tests/test_staged_images.py | 4 |
@@ -43531,12 +43537,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:326 |
+| Needs hardware | docs/roadmap/LEDGER.md:322 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:317 |
+| Owner calls | docs/roadmap/LEDGER.md:313 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43719,7 +43725,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:585 |
+| Plan session briefs | docs/roadmap/LEDGER.md:581 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43777,25 +43783,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:67 |
-| chat | docs/roadmap/LEDGER.md:601 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:685 |
-| documents | docs/roadmap/LEDGER.md:190 |
-| documents | docs/roadmap/LEDGER.md:625 |
-| general | docs/roadmap/LEDGER.md:257 |
+| chat | docs/roadmap/LEDGER.md:597 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:681 |
+| documents | docs/roadmap/LEDGER.md:186 |
+| documents | docs/roadmap/LEDGER.md:621 |
+| general | docs/roadmap/LEDGER.md:253 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:589 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:697 |
+| graph | docs/roadmap/LEDGER.md:585 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:693 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:215 |
-| mindmap | docs/roadmap/LEDGER.md:637 |
-| timeline | docs/roadmap/LEDGER.md:246 |
-| timeline | docs/roadmap/LEDGER.md:661 |
-| ui-modernisation | docs/roadmap/LEDGER.md:220 |
-| ui-modernisation | docs/roadmap/LEDGER.md:649 |
-| whiteboard | docs/roadmap/LEDGER.md:180 |
-| whiteboard | docs/roadmap/LEDGER.md:613 |
-| world-class | docs/roadmap/LEDGER.md:250 |
-| world-class | docs/roadmap/LEDGER.md:673 |
+| mindmap | docs/roadmap/LEDGER.md:211 |
+| mindmap | docs/roadmap/LEDGER.md:633 |
+| timeline | docs/roadmap/LEDGER.md:242 |
+| timeline | docs/roadmap/LEDGER.md:657 |
+| ui-modernisation | docs/roadmap/LEDGER.md:216 |
+| ui-modernisation | docs/roadmap/LEDGER.md:645 |
+| whiteboard | docs/roadmap/LEDGER.md:176 |
+| whiteboard | docs/roadmap/LEDGER.md:609 |
+| world-class | docs/roadmap/LEDGER.md:246 |
+| world-class | docs/roadmap/LEDGER.md:669 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
