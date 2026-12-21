@@ -25174,11 +25174,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `McpError` | src/tessellate/ai/mcp_client.py:34 |
-| `McpServer` | src/tessellate/ai/mcp_client.py:55 |
-| `_clean_env` | src/tessellate/ai/mcp_client.py:49 |
-| `tool_name` | src/tessellate/ai/mcp_client.py:38 |
-| `wrap_result` | src/tessellate/ai/mcp_client.py:43 |
+| `McpError` | src/tessellate/ai/mcp_client.py:35 |
+| `McpServer` | src/tessellate/ai/mcp_client.py:56 |
+| `_clean_env` | src/tessellate/ai/mcp_client.py:50 |
+| `tool_name` | src/tessellate/ai/mcp_client.py:39 |
+| `wrap_result` | src/tessellate/ai/mcp_client.py:44 |
 
 ### src/tessellate/ai/mcp_tools.py (11)
 
