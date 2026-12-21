@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 116 | 0 | 2 | 57 | 116 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
-| mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
+| mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 288 | 5 | 10 | 236 | 293 |
+| all | 0 | 287 | 5 | 10 | 236 | 292 |
 
 ## Dispatch
 
@@ -226,7 +226,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open Traced 2026-12-20: first pan step median 112 ms on vs 67 off; JS task equal (29 vs 34 ms); the cost is the companion in layerize (16.4 vs 3.0 ms), hit tests (19.5 vs 4.7) and paint lifecycle (25 vs 9) over the first 150 ms; next: contain or content-visibility on its figure, pointer-events none during the gesture, or fewer layers.
 - [ ] **L-mindmap-36** `mindmap` open, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference.
-- [ ] **L-mindmap-47** `mindmap` open, S: canvasconventions: Tab on a selected map topic adds no child. From hub 9 sweeps worker, canvasconventions at 0943706b. Evidence: scratchpad/ui-sweeps/canvasconventions.js:632, 5 to 5 topics after Tab on a selected topic; same at 92610b17
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-469** `ui-modernisation` open, M: Companion act restyle: the act's pose props and the pinned list :is() rules make each act a 450 to 928 element restyle that nameMarkBuddyBlend forces. From owner lag log 2026-12-13, item 1. Evidence: avatars-work.js nameMarkBuddyBlend getAnimations read after change(): UpdateLayoutTree 928 el 87-502ms at 4x (traced); act pose props on .nm-atlas (atlas-lazy.css:1286) restyle ~450 el; list :is() rules pinned by tests/test_atlas_shape.py:253,472 cost 4640 attempts per 5 restyles each

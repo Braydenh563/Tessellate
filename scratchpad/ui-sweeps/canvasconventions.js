@@ -627,7 +627,11 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     let n0 = await topics();
     // A person who picked the topic had pressed on the canvas, which focuses it; a bare
     // selectWbItem does not, and Tab with focus on another control is Tab (INBOX 445).
-    await page.evaluate(() => document.getElementById("whiteboard-container").focus({ preventScroll: true }));
+    //: And the press arms the map's Tab (`wbMapKeysArmed`, whiteboard-menus.js:471), so the sweep arms it too (L-mindmap-47).
+    await page.evaluate(() => {
+      wbMapKeysArmed = true;
+      document.getElementById("whiteboard-container").focus({ preventScroll: true });
+    });
     await page.keyboard.press("Tab");
     await wait(1200);
     await page.keyboard.press("Escape");
