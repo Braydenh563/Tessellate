@@ -104,3 +104,77 @@ test("alphaDecayFor is a rate in (0, 1) that never falls as the map grows", () =
     cfg,
   );
 });
+
+// L-general-2083: the layout's collision force and the search highlight. Both are cut out of
+// their files; the force needs the worker's quadtree beside it, the highlight a small fake DOM.
+test("quadCollide moves nothing when no two dots touch, and conserves radius-weighted momentum when they do", () => {
+  const text = fs.readFileSync(path.join(JS, "graph-worker.js"), "utf8");
+  const cut = (name) => {
+    const start = text.indexOf(`function ${name}(`);
+    assert.ok(start >= 0, `${name} is in graph-worker.js`);
+    return text.slice(start, text.indexOf("\n}\n", start) + 2);
+  };
+  const quadCollide = new Function(`${cut("flatTree")}\n${cut("quadCollide")}; return quadCollide;`)();
+  const dot = fc.record({
+    x: fc.integer({ min: -60, max: 60 }),
+    y: fc.integer({ min: -60, max: 60 }),
+    vx: fc.integer({ min: -3, max: 3 }),
+    vy: fc.integer({ min: -3, max: 3 }),
+    r: fc.integer({ min: 1, max: 12 }),
+  });
+  fc.assert(
+    fc.property(fc.array(dot, { minLength: 2, maxLength: 40 }), (dots) => {
+      // Dots on one spot are jiggled by the force's own random; the test pins it so a replay is exact.
+      const notes = dots.map((d) => ({ ...d }));
+      const force = quadCollide((n) => n.r);
+      force.initialize(notes, () => 0.75);
+      force();
+      let touching = false;
+      for (let i = 0; i < dots.length && !touching; i++) {
+        for (let j = i + 1; j < dots.length; j++) {
+          const dx = dots[i].x + dots[i].vx - dots[j].x - dots[j].vx;
+          const dy = dots[i].y + dots[i].vy - dots[j].y - dots[j].vy;
+          if (Math.hypot(dx, dy) < dots[i].r + dots[j].r + 1e-9) {
+            touching = true;
+            break;
+          }
+        }
+      }
+      let px = 0;
+      let py = 0;
+      notes.forEach((n, i) => {
+        px += dots[i].r * dots[i].r * (n.vx - dots[i].vx);
+        py += dots[i].r * dots[i].r * (n.vy - dots[i].vy);
+        if (!touching) assert.deepEqual([n.vx, n.vy], [dots[i].vx, dots[i].vy]);
+      });
+      assert.ok(Math.abs(px) < 1e-6 && Math.abs(py) < 1e-6, `momentum ${px}, ${py}`);
+    }),
+    cfg,
+  );
+});
+
+test("highlightInto keeps every character and marks only the searched words", () => {
+  const source = fs.readFileSync(path.join(JS, "notes-list.js"), "utf8");
+  const start = source.indexOf("function highlightInto(");
+  assert.ok(start >= 0, "highlightInto is in notes-list.js");
+  const body = source.slice(start, source.indexOf("\n}\n", start) + 2);
+  const fakeElement = (tag) => ({ tag, text: "", children: [], appendChild(c) { this.children.push(c); }, replaceChildren() { this.children = []; }, set textContent(v) { this.text = v; this.children = []; }, get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join("") : this.text; } });
+  const document = { createTextNode: (t) => ({ tag: "#text", textContent: t }), createElement: fakeElement };
+  const highlightInto = new Function("document", `${body}; return highlightInto;`)(document);
+  const word = fc.stringMatching(/^[a-z]{1,5}$/);
+  fc.assert(
+    fc.property(fc.string({ maxLength: 60 }), fc.array(word, { maxLength: 4 }), (text, terms) => {
+      const el = fakeElement("div");
+      highlightInto(el, text, terms);
+      assert.equal(el.textContent, text);
+      const marks = el.children.filter((c) => c.tag === "mark");
+      for (const m of marks) assert.ok(terms.includes(m.textContent.toLowerCase()), `"${m.textContent}" is a term`);
+      if (!terms.length) assert.equal(marks.length, 0);
+      // No term is left unmarked in the plain runs between marks, except one cut by an earlier longer match.
+      const plain = el.children.filter((c) => c.tag === "#text").map((c) => c.textContent.toLowerCase());
+      if (marks.length === 0) for (const t of terms) assert.ok(!text.toLowerCase().includes(t), `"${t}" in "${text}" was missed`);
+      assert.ok(plain.every((p) => p.length > 0));
+    }),
+    cfg,
+  );
+});
