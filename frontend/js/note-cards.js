@@ -374,7 +374,7 @@ const noteMetaFit = new ResizeObserver((seen) => {
 noteMetaFit.observe = (meta) => {
   const more = meta.querySelector(":scope > .note-meta-more");
   if (more && !noteMetaFitWidth.has(meta) && !matchMedia("(max-width: 599.98px)").matches) {
-    const folds = meta.querySelectorAll(":scope > [data-tag]").length;
+    const folds = meta.querySelectorAll(":scope > :is([data-tag], [data-offer])").length;
     more.hidden = !folds;
     more.firstChild.textContent = `+${folds}`;
     more.style.visibility = "hidden";
@@ -414,7 +414,7 @@ function fitNoteMetas(metas) {
         };
         row.addEventListener("contentvisibilityautostatechange", drawnAgain);
       }
-    } else drawn.push({ meta, more, folds: [...meta.querySelectorAll(":scope > [data-tag]")] });
+    } else drawn.push({ meta, more, folds: [...meta.querySelectorAll(":scope > :is([data-tag], [data-offer])")] });
   }
   const right = (el) => el.getBoundingClientRect().right;
   //: A first child has no left neighbour (a phone resize, seen in the perch
@@ -427,10 +427,16 @@ function fitNoteMetas(metas) {
   const born = new Set();
   const settled = [];
   const cut = (meta) => [...meta.querySelectorAll(":scope > .chip > .ph-text")].some((t) => t.scrollWidth > t.clientWidth);
+  //: A gallery line may wrap (07-whiteboard-misc.css), so its scrollWidth never exceeds its width: a line fitted before
+  //: the icon font landed then took a second row and was never refolded (the filing offer's chips, L-general-604).
+  const wrapped = (meta) => {
+    const chips = meta.querySelectorAll(":scope > .chip:not([hidden])");
+    return chips.length > 1 && chips[chips.length - 1].offsetTop > chips[0].offsetTop + 4;
+  };
   const lines = drawn.filter(({ meta, more }) => {
     if (!meta.classList.contains("is-measuring")) {
-      return meta.scrollWidth > meta.clientWidth
-        || meta.querySelector(":scope > [data-tag][hidden], :scope > .is-icon, :scope > .entry-date > .entry-edited[hidden]") || cut(meta);
+      return meta.scrollWidth > meta.clientWidth || wrapped(meta)
+        || meta.querySelector(":scope > :is([data-tag], [data-offer])[hidden], :scope > .is-icon, :scope > .entry-date > .entry-edited[hidden]") || cut(meta);
     }
     born.add(meta);
     if (meta.scrollWidth - (more.hidden ? 0 : span(more)) > meta.clientWidth) return true;
@@ -478,7 +484,7 @@ function fitNoteMetas(metas) {
     //: 292): a gallery card folded it to a lone sparkle beside a worded
     //: "Untagged" (L-ui-modernisation-414), so the status folds first.
     const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip, .untagged-ai");
-    const words = [...line.meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag], .note-meta-more) > .ph-text")]
+    const words = [...line.meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag], [data-offer], .note-meta-more) > .ph-text")]
       .reverse().sort((x, y) => isLast(x) - isLast(y));
     //: The category folds to its dot after every other fact and before those last ones: on a 273px card the offer
     //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below).
@@ -502,8 +508,8 @@ function fitNoteMetas(metas) {
     }
     more.hidden = !fold.length;
     more.firstChild.textContent = `+${fold.length}`;
-    more.setAttribute("aria-label", nounCount(fold.length, "more tag", "more tags"));
-    more.title = fold.map((el) => `#${el.dataset.tag}`).reverse().join(" ");
+    more.setAttribute("aria-label", fold.some((el) => el.dataset.offer) ? nounCount(fold.length, "more suggestion", "more suggestions") : nounCount(fold.length, "more tag", "more tags"));
+    more.title = fold.map((el) => (el.dataset.tag ? `#${el.dataset.tag}` : el.offerItem?.name || "")).reverse().join(" ");
     settled.push(line);
   }
   for (const { meta, more, fits } of settled) {

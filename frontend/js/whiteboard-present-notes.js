@@ -1,0 +1,109 @@
+(() => {
+  // whiteboard-present-notes.js: a frame's speaker notes and the presenter view's panel, out of whiteboard-present.js (file size cap, L624).
+  // Loads right after it; whiteboard-present.js calls `wbStartPresenting.notes` at run time only.
+  //: **Speaker notes and the presenter view** (L-general-727; Keynote's and Slides' presenter view). A frame's
+  //: notes are `data.notes` on the frame, so they ride in the board's own save, history, copy and export with
+  //: nothing new stored. N or the bar's note button opens one panel in the corner while presenting: the notes for
+  //: this page (a text box, saved when it loses focus, one Undo step), the title of the next page and a timer
+  //: counting up from the start. The frame is fitted to the width the panel leaves. A map has no pages, so it has
+  //: no notes. Open or shut is kept in this browser; the page menu's Speaker notes row opens it on that page.
+  const KEY = "wb-present-notes";
+  const MAX = 4000;
+  const panel = () => document.getElementById("wb-present-notes");
+  const isOpen = () => !!wbPresent && !panel()?.classList.contains("hidden");
+
+  //: Width taken from the right of the board; none on a phone, where the panel lies over the slide's top instead.
+  function room(width) {
+    if (!isOpen() || width < 600) return 0;
+    return panel().offsetWidth + 32;
+  }
+
+  function frameAt(index) {
+    const id = wbPresent?.steps[index]?.frameId;
+    return id == null ? null : (wbState.objects || []).find((o) => o.id === id) || null;
+  }
+
+  //: The timer is a chain of timeouts, not an interval: it stops when the presentation does and wakes nothing at rest.
+  function start() {
+    document.getElementById("wb-present-notes-btn")?.classList.toggle("hidden", wbIsMap());
+    wbPresent.startedAt = Date.now();
+    apply(!wbIsMap() && prefs.get(KEY, "0") === "1");
+    const tick = () => {
+      if (!wbPresent) return;
+      const secs = Math.max(0, Math.floor((Date.now() - wbPresent.startedAt) / 1000));
+      const label = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+      const el = document.getElementById("wb-present-timer");
+      if (el && el.textContent !== label) el.textContent = label;
+      wbPresent.timer = setTimeout(tick, 1000);
+    };
+    tick();
+  }
+
+  //: The notes text box keeps every key; Escape leaves it (keeping what was typed) rather than ending the show.
+  function key(event) {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    event.target.blur();
+    wbInstances.container()?.focus?.({ preventScroll: true });
+  }
+
+  function end() {
+    save();
+    clearTimeout(wbPresent?.timer);
+    panel()?.classList.add("hidden");
+    document.getElementById("wb-present-notes-btn")?.setAttribute("aria-pressed", "false");
+  }
+
+  function apply(open) {
+    panel()?.classList.toggle("hidden", !open);
+    document.getElementById("wb-present-notes-btn")?.setAttribute("aria-pressed", String(open));
+  }
+
+  function toggle(open = !isOpen(), focus = false) {
+    if (!wbPresent || wbIsMap()) return;
+    if (!open) save();
+    prefs.set(KEY, open ? "1" : "0");
+    apply(open);
+    //: The frame gives up or takes back the strip.
+    wbPresentShow(wbPresent.at);
+    if (open && focus) document.getElementById("wb-present-notes-text")?.focus({ preventScroll: true });
+  }
+
+  //: Fills the panel for a step: the page's notes and the next page's title.
+  function sync(at, steps) {
+    const text = document.getElementById("wb-present-notes-text");
+    const next = document.getElementById("wb-present-next-title");
+    if (!text || !next) return;
+    save();
+    const frame = frameAt(at);
+    text.value = frame?.data?.notes || "";
+    wbPresent.notesFor = frame?.id ?? null;
+    next.textContent = at + 1 < steps.length ? `Next: ${steps[at + 1].title()}` : "Last page";
+  }
+
+  //: Writes the box back to the frame it was filled from (not the one now shown), as one Undo step.
+  function save() {
+    const text = document.getElementById("wb-present-notes-text");
+    if (!wbPresent || !text || wbPresent.notesFor == null) return;
+    const frame = (wbState.objects || []).find((o) => o.id === wbPresent.notesFor);
+    const value = text.value.slice(0, MAX);
+    if (!frame || value === (frame.data?.notes || "")) return;
+    wbPushUndo({ action: "move", kind: "object", id: frame.id, before: WB_KIND_INFO.object.payload(frame) });
+    frame.data = { ...frame.data, notes: value || undefined };
+    if (!value) delete frame.data.notes;
+    wbSaveObject(frame);
+  }
+
+  document.addEventListener("focusout", (event) => {
+    if (event.target?.id === "wb-present-notes-text") save();
+  });
+  document.addEventListener("click", (event) => {
+    if (!wbPresent || !event.target.closest?.("#wb-present-timer")) return;
+    wbPresent.startedAt = Date.now();
+    document.getElementById("wb-present-timer").textContent = "0:00";
+  });
+
+  //: The page menu's Speaker notes row (whiteboard-library.js) calls `toggle` on a started presentation.
+  wbStartPresenting.notes = { start, end, room, sync, save, toggle, key };
+})();

@@ -456,6 +456,7 @@
     "library-links": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-links"]'), el: "library-view-links", flash: false },
     "library-boards": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-whiteboard"]'), el: "library-view-whiteboard", flash: false },
     "library-recordings": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-recordings"]'), el: "library-view-recordings", flash: false },
+    "library-contacts": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-contacts"]'), el: "library-view-contacts", flash: false },
     "library-skills": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-skills"]'), el: "library-view-skills", flash: false },
     "library-contents": { tab: "library", open: () => revealLibrarySub('[data-target="library-view-contents"]'), el: "library-view-contents", flash: false },
 
@@ -480,6 +481,7 @@
     //: Sync between computers: the one Settings group, both ways in (WORLD_CLASS_PLAN B6 decision 14).
     "sync-group": { settings: "data", el: "sync-group" },
     studio: { open: () => openStudio(), sel: '[data-sheet="studio"] .sheet-card', built: "openStudio", flash: false },
+    "contact-new": { open: () => openContactEditor(), sel: '[data-sheet="contact-edit"] .sheet-card', built: "openContactEditor", flash: false },
     "meeting-new": { open: () => openNewMeeting(), sel: '[data-sheet="new-meeting"] .sheet-card', built: "openNewMeeting", flash: false },
     //: KG3: the kinds of link, the built-ins and a person's own.
     "relation-types": { open: () => openRelationTypesSheet(), sel: '[data-sheet="relation-types"] .sheet-card', built: "openRelationTypesSheet", flash: false },

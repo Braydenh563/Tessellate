@@ -444,6 +444,10 @@ class EntryOut(BaseModel):
     filing_state: str = "done"
     # Near-duplicate warning: only present on the create response.
     similar: SimilarOut | None = None
+    #: What filing offers beside the category and the tags (L-general-604):
+    #: {"title", "links": [{"id", "name", "type", "type_label", "why"}]}; left
+    #: out of the reply when it offers nothing (most notes, once answered).
+    filing_offer: dict | None = None
     # GRAPH_PLAN 518: on an edit that renamed the note while other notes
     # still write `[[old]]`: {"old", "new", "notes"}, for the offer to
     # rewrite them (`POST /entries/{id}/wiki-rename`).
@@ -458,6 +462,8 @@ class EntryOut(BaseModel):
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.
         if "links_total" in out and out["links_total"] is None:
             del out["links_total"]
+        if "filing_offer" in out and not out["filing_offer"]:
+            del out["filing_offer"]
         for key in ("kind", "kind_source", "kind_ref"):
             if key in out and out[key] is None:
                 del out[key]

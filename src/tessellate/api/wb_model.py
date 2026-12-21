@@ -533,8 +533,7 @@ class WhiteboardObjectData(BaseModel):
     #: **Tags** (WHITEBOARD_PLAN structure rows): short words on an item, filtered by in the find bar
     #: (`wbFmtState.structure`). A sketch's own JSON carries the same list (`_bad_sketch_field`).
     tags: list[Annotated[str, StringConstraints(min_length=1, max_length=MAX_TAG_CHARS)]] | None = Field(default=None, max_length=MAX_TAGS_PER_ITEM)
-    #: A folded frame (`collapsed`, below, also a map branch's flag) keeps its height from before the fold here, so
-    #: Expand puts it back; the items wholly inside that full box are out of sight while it is folded.
+    #: A folded frame (`collapsed`, below, also a map branch's flag) keeps its height from before the fold here, so Expand puts it back; the items wholly inside that full box are out of sight while it is folded.
     fold_h: int | None = Field(default=None, ge=20, le=4000)
     #: The named layer it is on (canvasdepth); the board's settings hold them.
     #: `""` is "on no layer, said on purpose": an item brought back by Undo
@@ -717,6 +716,7 @@ class WhiteboardObjectData(BaseModel):
     #: light and dark) for its ground and edge, and one hint line under the title.
     tint: str | None = Field(default=None, pattern="^(neutral|red|amber|green|teal|blue|violet|pink)$")
     hint: str | None = Field(default=None, max_length=120)
+    notes: str | None = Field(default=None, max_length=4000)  # a frame's speaker notes (L-general-727)
     #: **A boundary round this topic's branch** (MINDMAP_PLAN.md decision 19), its words; content like `note`.
     boundary: str | None = Field(default=None, pattern="^(rounded|dashed|cloud)$")
     boundary_label: str | None = Field(default=None, max_length=80)

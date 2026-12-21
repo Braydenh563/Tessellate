@@ -130,21 +130,25 @@ _BLOCKQUOTE = re.compile(r"^\s*>.*$", re.MULTILINE)
 _FENCED = re.compile(r"^[ \t>]*(```|~~~)[^\n]*\n.*?(?:^[ \t>]*\1[^\n]*$|\Z)", re.MULTILINE | re.DOTALL)
 
 
+@lru_cache(maxsize=16)
 def clean(content: str) -> str:
     """The note's own words: no image address, no link target, no OCR
     footer, no fenced code, and nothing in quotation marks or a blockquote
     (somebody else's words) unless the quotation is most of the note: a
     pasted message, "From the coach's email: ...", is what the note is about.
-    Code is dropped unless it is most of the note, which is then about code."""
+    Code is dropped unless it is most of the note, which is then about code.
+    Cached: a save cleaned its note 7 times, 5 tokenisings each (test_save_cost_flat.py)."""
     out = _IMAGE.sub(" ", content or "")
     prose = _FENCED.sub(" ", out)
-    if len(tokens(prose)) >= len(tokens(out)) - len(tokens(prose)):
+    prose_words = len(tokens(prose))
+    if prose_words >= len(tokens(out)) - prose_words:
         out = prose
     out = _LINK.sub(r"\1", out)
     out = _BOILERPLATE.sub(" ", out)
     unquoted = _BLOCKQUOTE.sub(" ", _QUOTED.sub(" ", out))
-    quoted = len(tokens(out)) - len(tokens(unquoted))
-    return unquoted if quoted and len(tokens(unquoted)) >= quoted else out
+    unquoted_words = len(tokens(unquoted))
+    quoted = len(tokens(out)) - unquoted_words
+    return unquoted if quoted and unquoted_words >= quoted else out
 
 
 @dataclass
@@ -453,6 +457,12 @@ def _cosine(a: dict[str, float], b: dict[str, float]) -> float:
     if not dot:
         return 0.0
     return dot / (math.sqrt(sum(v * v for v in a.values())) * math.sqrt(sum(v * v for v in b.values())))
+
+
+@lru_cache(maxsize=8)
+def note_words(content: str) -> tuple[str, ...]:
+    """A note's cleaned words, kept: a save reads them for the offer's links and the own-word tags (L-general-604)."""
+    return tuple(tokens(clean(content)))
 
 
 @lru_cache(maxsize=1024)

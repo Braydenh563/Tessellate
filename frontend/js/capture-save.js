@@ -80,6 +80,7 @@ async function watchFiling(entry, { quiet = false } = {}) {
         const before = filingOutcomeText(standIn);
         const changed = status.category !== standIn.category;
         settleCaptureStatus(status, before);
+        if (!quiet) nameMarkBuddyFiled(status, entry.id);
         if (changed && !quiet) {
           const from = standIn.category;
           toastAction(
@@ -96,6 +97,7 @@ async function watchFiling(entry, { quiet = false } = {}) {
       //: left the composer since.
       const shown = settleCaptureStatus(status);
       if (quiet) return;
+      nameMarkBuddyFiled(status, entry.id);
       const text = filingOutcomeText(status);
       if (status.filed_by === "none" || status.filing_state === "failed") {
         //: The toast offers the same one-tap choices as the saved line, three at most (L-general-614).
@@ -382,7 +384,9 @@ async function saveEntry() {
         await refreshEntries([saved.id]);
       }
     );
+    //: Filed at once (a category picked, or the filing ran inline): the companion says where it went now.
     if (saved.filing_state === "pending") watchFiling(saved);
+    else nameMarkBuddyFiled(saved, saved.id);
     // The note finally has an id, which is the only thing the staged files
     // were ever waiting for. Not awaited: the composer is already clear and
     // the toasts report per file, making Save wait on N uploads would put

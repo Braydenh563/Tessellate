@@ -339,7 +339,7 @@ const out = {};
 for (const [name, hour] of [["morning", 8], ["afternoon", 14], ["evening", 19], ["night", 23]]) {
   const rates = [];
   for (let seed = 1; seed <= 6; seed++) {
-    const ctx = { console, Math: Object.create(Math), Date, globalThis: {}, document: {}, nmb: {} };
+    const ctx = { console, Math: Object.create(Math), Date, globalThis: {}, document: { addEventListener() {} }, nmb: {} };
     ctx.Math.random = pick(seed * 7919);
     vm.createContext(ctx);
     vm.runInContext(micro + "\n" + grab(/^const atlasDriftState = .*;$/m).replace("changedAt: 0", "changedAt: 0") + "\n" + grab(/^atlasDriftState\.pace = .*;$/m) + "\n" + grab(/^atlasDriftState\.gap = .*;$/m) + "\n" + grab(/^atlasDriftState\.coolMs = .*;$/m) + "\n;this.__x = { gap: atlasMicroGap, pick: atlasMicroPick, MOOD: ATLAS_MICRO_MOOD, drift: atlasDriftState };", ctx);

@@ -35,7 +35,7 @@ globalThis.document = {{ hidden: false, documentElement: {{ hasAttribute: (a) =>
 globalThis.performance = {{ now: () => 1000 }};
 globalThis.atlasMotionOK = () => true;
 globalThis.atlasTailFrame = {{ covered: () => false }};
-globalThis.atlasBlink = {{ saccade: {{ pace: () => {{}} }} }};
+globalThis.atlasBlink = {{ saccade: {{ pace: () => {{}} }}, typing: () => false }};
 globalThis.atlasTailCalm = {{ rest: {{ at: 0, wake: new Set(), sync: (box, state) => (calls.push(state), true) }}, scroll: {{ on: false }} }};
 const atlasRigLower = {{ morph: {{ tick: 100 }} }};
 {run.group(0)}

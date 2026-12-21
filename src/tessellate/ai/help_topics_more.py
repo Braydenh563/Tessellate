@@ -993,8 +993,8 @@ MORE_TOPICS: list[dict] = [
             "if you close it (Roam over windows turns that off), and"
             " when a reminder falls due it brings you a card to click. It steps aside for full screen and follows Companion movement "
             "in Appearance (still when Fades only or Windows animation effects are off). Turn it on, on the computer"
-            " Tessellate runs on: Settings, Appearance, Show the companion on the desktop, or the tray icon's menu. It works while the desktop app runs. Click it for Quick note (pictures and files wait as removable chips until Save), "
-            "Quick search, New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window (greyed with no window)"
+            " Tessellate runs on: Settings, Appearance, Show the companion on the desktop, or the tray icon's menu. It works while the desktop app runs. Click it for the top remark from your notes, Quick note (files wait as chips until Save), "
+            "Quick search, New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window (greyed if none)"
             " or Hide for 10 minutes. Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once),"
             " Stay here or Roam, Activity (Calm, Usual or Lively; calm takes fewer trips), Settings or Turn off; settings keep it open. Menu: Small, Medium, Large; or pull its corner handle (bottom right while it hangs), double-click to reset. Locked, it "
             "shows only Open Tessellate. On Wayland it stays in the app."
@@ -1248,7 +1248,7 @@ TOPIC_META: dict[str, dict] = {
     "queued-messages": {"title": "Messages that wait their turn", "path": "Chat, the popup agent or the Guide, the box while a reply is written"},
     "filing": {"title": "How a note is filed", "path": "A note's card, beside its category"},
     "filing-settings": {"title": "Filing switches, and asking when unsure", "path": "Settings, Background tasks; Capture, the Filing options menu"},
-    "suggested-tags": {"title": "Suggested tags", "path": "A note's card"},
+    "suggested-tags": {"title": "Suggested tags, titles and links", "path": "A note's card"},
     "tag-manager": {"title": "Managing tags", "path": "Notes tab, the ... menu, Manage tags"},
     "note-groups": {"title": "Groups, and a note in more than one category", "path": "A note's category chip, then Add to a group or Also file under"},
     "tidy": {"title": "Tidy: reviews with no AI", "path": "Notes tab, the broom in the dock"},
@@ -1258,6 +1258,7 @@ TOPIC_META: dict[str, dict] = {
     "card-content": {"title": "What a note's card draws", "path": "Notes tab, a note's card"},
     "addresses": {"title": "Every view has an address", "path": "The browser's address bar"},
     "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"},
+    "contacts": {"title": "Contacts", "path": "Library tab, Contacts"},
     "contents": {"title": "Contents, the notebook's outline", "path": "Library tab, Contents"},
     "answers-from-notes": {"title": "Answers from your notes, no AI", "path": "Notes tab, Ask, the AI switch", "steps": (
         "Open Ask on the Notes tab.", "Turn the AI switch off beside the answer length.", "Ask: the answer is quoted from your notes, with no AI.")},
@@ -1310,7 +1311,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "mind-map-structure", "mind-map-lines", "mind-map-callouts", "board-current-layer", "board-ink", "board-keyboard-create", "board-group-edit", "board-structure", "board-text-more", "board-drawn-shapes", "board-format-options", "board-hand-drawn", "board-effects", "board-tables", "board-shape-points", "board-mermaid", "board-edit-data", "board-colours",
     )),
     ("Library and files", (
-        "library", "library-controls", "bookmarks", "web-clipper-bookmark", "contents", "library-skills",
+        "library", "library-controls", "bookmarks", "contacts", "web-clipper-bookmark", "contents", "library-skills",
         "files-images", "image-viewer", "ocr-workspace", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (

@@ -42,6 +42,10 @@ def keep_suggestions(session: Session, entry, filed_by: str | None) -> None:  # 
     value = _derive(session, entry, filed_by)
     if value is not None:
         entry.suggested_tags = value
+    #: The rest of the filing record, kept in the same commit (L-general-604).
+    from tessellate.entry import filing_offer
+
+    filing_offer.keep(session, entry, filed_by)
 
 
 def _derive(session: Session, entry, filed_by: str | None) -> str | None:  # noqa: ANN001
@@ -82,11 +86,16 @@ def keep_suggestions_safely(session: Session, entry, entry_id: int, filed_by: st
             #: does not apply) and the tags were dropped (CI 3.13 leg 1). The
             #: caller has committed, so nothing else is pending: derive, commit
             #: to end the snapshot, then write in a fresh transaction.
+            from tessellate.entry import filing_offer
+
             value = _derive(session, entry, filed_by)
+            offer = filing_offer.derive(session, entry, filed_by)
             session.commit()
             with session.begin_nested():
                 if value is not None:
                     entry.suggested_tags = value
+                if offer is not None:
+                    entry.filing_offer = json.dumps(offer)
         else:
             with session.begin_nested():
                 keep_suggestions(session, entry, filed_by)

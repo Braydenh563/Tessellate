@@ -11,7 +11,7 @@ from datetime import datetime
 from sqlalchemy import Select, String, func, select
 from sqlalchemy.orm import Session, aliased
 
-from tessellate.core.database import Entry, EntryDate, Space
+from tessellate.core.database import Attachment, Entry, EntryDate, MediaUpload, Space
 
 
 def page_of(session: Session, statement: Select, column, id_column, limit: int) -> list:  # noqa: ANN001
@@ -72,3 +72,14 @@ def day_counts(session: Session, ranged: Select, mention_at) -> dict[str, int]: 
         ranged.with_only_columns(day.label("day"), func.count()).select_from(Entry).order_by(None).group_by("day")
     ).all()
     return {str(when): int(count) for when, count in rows if when}
+
+
+def photo_rows(session: Session) -> tuple[list, list]:
+    """The shown pictures with an EXIF date: uploads not kept off the Library, and files of notes neither binned nor private."""
+    shown = list(session.query(MediaUpload).filter(MediaUpload.date_taken.isnot(None), MediaUpload.board_only.is_(False)))
+    files = session.execute(
+        select(Attachment).join(Entry, Attachment.entry_id == Entry.id).where(
+            Attachment.date_taken.isnot(None), Entry.is_deleted == False, Entry.is_private == False  # noqa: E712
+        )
+    ).scalars()
+    return shown, list(files)

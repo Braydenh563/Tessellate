@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, object_session
 
 from tessellate.search import index_core as _ix
+from tessellate.search import index_store
 from tessellate.search.index_core import (
     SLOT_STRIDE,
     Row,
@@ -160,10 +161,7 @@ def reconcile_split_kinds(session: Session) -> bool:
         slot = _ix._SOURCES[name].slot
         for start in range(0, len(ids), 500):
             chunk = [slot * SLOT_STRIDE + int(ref_id) for ref_id in ids[start : start + 500]]
-            result = connection.exec_driver_sql(
-                f"DELETE FROM search_index WHERE rowid IN ({', '.join('?' * len(chunk))})", tuple(chunk)
-            )
-            removed += max(result.rowcount or 0, 0)
+            removed += index_store.delete(connection, chunk)
     return removed > 0
 
 

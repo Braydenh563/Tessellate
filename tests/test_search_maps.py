@@ -40,7 +40,7 @@ def _topic(session, board_id: int, content: str, kind: str = "topic"):
 
 
 def _kinds(session) -> dict[int, str]:
-    rows = session.execute(sa_text("SELECT ref_id, kind FROM search_index")).all()
+    rows = session.execute(sa_text("SELECT ref_id, kind FROM search_rows")).all()
     return {int(ref_id): kind for ref_id, kind in rows}
 
 
@@ -101,7 +101,7 @@ def test_turning_a_board_into_a_map_moves_its_row(session):
     board.board_settings = json.dumps({"type": "map", "layout": "tree-right"})
     session.commit()
     rows = session.execute(
-        sa_text("SELECT kind FROM search_index WHERE ref_id = :id"), {"id": board.id}
+        sa_text("SELECT kind FROM search_rows WHERE ref_id = :id"), {"id": board.id}
     ).all()
     assert [row[0] for row in rows] == ["map"], "one row, as a map, not a board and a map"
 
@@ -109,14 +109,14 @@ def test_turning_a_board_into_a_map_moves_its_row(session):
 def test_an_index_from_before_maps_had_a_kind_is_put_right(session):
     """A notebook indexed before this change holds its maps under the boards
     slot. The startup reconcile moves them without a full rebuild."""
-    from tessellate.search import index
+    from tessellate.search import index, index_store
 
     mind = _map(session, "Bubble tea")
     _topic(session, mind.id, "Tapioca pearls")
     session.commit()
     # Recreate the old shape by hand: the row under the boards source, kind
     # "board", with only the entry's own content in it.
-    session.execute(sa_text("DELETE FROM search_index"))
+    index_store.delete_range(session.connection(), 0, 1 << 62)
     boards = index.source_for("boards")
     index._write(
         session.connection(),

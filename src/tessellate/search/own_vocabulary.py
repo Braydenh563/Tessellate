@@ -33,9 +33,9 @@ _WORD = re.compile(r"[^\W\d_]{3,}")
 _READ_KINDS = frozenset({"file", "image"})
 #: One statement, the cost of asking whether anything changed.
 _FINGERPRINT = text(
-    "SELECT (SELECT count(*) FROM search_index), (SELECT coalesce(max(rowid), 0) FROM search_index),"
-    " (SELECT coalesce(sum(length(title)), 0) + coalesce(sum(length(tags)), 0) FROM search_index),"
-    " (SELECT coalesce(sum(length(body)), 0) FROM search_index WHERE kind IN ('file', 'image')),"
+    "SELECT (SELECT count(*) FROM search_docs), (SELECT coalesce(max(rowid), 0) FROM search_docs),"
+    " (SELECT coalesce(sum(length(title)), 0) + coalesce(sum(length(tags)), 0) FROM search_docs),"
+    " (SELECT coalesce(sum(length(extra)), 0) FROM search_docs WHERE kind IN ('file', 'image')),"
     " (SELECT count(*) FROM categories), (SELECT count(*) FROM entities)"
 )
 _lock = threading.Lock()
@@ -50,7 +50,7 @@ def _read(session: Session) -> tuple[frozenset[str], frozenset[str], frozenset[s
     from tessellate.core.database import _private_space_ids
 
     indexed: set[str] = set()
-    for title, tags, kind, body in session.execute(text("SELECT title, tags, kind, body FROM search_index")):
+    for title, tags, kind, body in session.execute(text("SELECT title, tags, kind, extra FROM search_docs")):
         indexed |= _words(title, tags, body if kind in _READ_KINDS else None)
     protected = set(indexed)
     private = set(_private_space_ids(session))

@@ -303,6 +303,8 @@
   }
   function atlasMicroTick() {
     atlasMicroState.timer = 0;
+    //: A hidden page runs no micro tick (L-general-1103); the listener under `atlasMicroStart` starts it on return.
+    if (document.hidden) return;
     const box = document.querySelector("#nm-buddy .atl-figure-box");
     if (!box) return;
     atlasMicroState.timer = setTimeout(atlasMicroTick, atlasMicroGap());
@@ -321,7 +323,15 @@
     nmb.afterClean(() => atlasMicroMay(box) && atlasMicroDo(kind, box));
   }
   function atlasMicroStart() {
+    atlasMicroState.started = true;
     if (!atlasMicroState.timer) atlasMicroState.timer = setTimeout(atlasMicroTick, 2500 + Math.random() * 2500);
   }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    //: Back on the page: the parked micro-moves and blink start again (a blink start is a micro start too).
+    if (atlasMicroState.started) window.atlasBlinkStart?.();
+    //: The dress's step parks itself when hidden; any waker starts it (atlas-life.js).
+    window.atlasTailCalm?.rest?.stir?.();
+  });
   Object.assign(window, { atlasMicroCast, atlasMicroDo, atlasMicroStart });
 })();

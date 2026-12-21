@@ -25,7 +25,7 @@ onDomReady(() => onSurface("library", () => {
     const sections = [
       "library-view-documents", "library-view-docs", "library-view-skills",
       "library-view-whiteboard", "library-view-media", "library-view-links",
-      "library-view-contents", "library-view-recordings",
+      "library-view-contents", "library-view-recordings", "library-view-contacts",
     ];
 
     buttons.forEach(btn => {
@@ -792,3 +792,9 @@ async function bulkDeleteLibraryLinks() {
   if (!links.length) return;
   await deleteBookmarksWithUndo(links);
 }
+
+//: Contacts (L-general-747): the list's shape shows with the press, then `renderContacts` (a stand-in until its bundle is here).
+onDomReady(() => {
+  $("library-subtab-contacts")?.addEventListener("click", () => (showSkeletons($("contacts-list"), 3, "li"), renderContacts()));
+  $("contacts-search")?.addEventListener("input", debounced(() => renderContacts()));
+});

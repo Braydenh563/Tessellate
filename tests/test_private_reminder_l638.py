@@ -24,6 +24,10 @@ def open_vault(session):
     vault.close()
 
 
+#: The index's tables: its text sits in the side table since L-general-1564.
+_INDEX = ("search_index", "search_docs")
+
+
 def _where(session, word):
     found = []
     tables = [r[0] for r in session.execute(text("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"))]
@@ -48,7 +52,7 @@ def test_a_reminders_words_leave_the_search_index_and_audit_log_when_its_note_tu
     note = client.post("/entries", json={"content": "plain start"}).json()
     _remind(client, note["id"])
     before = _where(session, "Quillfeather")
-    assert any(w.startswith("search_index") for w in before) and "audit_log.detail" in before
+    assert any(w.startswith(_INDEX) for w in before) and "audit_log.detail" in before
     sealed = client.post(f"/entries/{note['id']}/privacy", json={"private": True})
     assert sealed.status_code == 200
     session.expire_all()
@@ -63,7 +67,7 @@ def test_the_reminder_is_searchable_again_when_the_note_is_made_ordinary(client,
     client.post(f"/entries/{note['id']}/privacy", json={"private": False})
     session.expire_all()
     assert session.query(Reminder).count() == 1
-    assert any(w.startswith("search_index") for w in _where(session, "Quillfeather"))
+    assert any(w.startswith(_INDEX) for w in _where(session, "Quillfeather"))
 
 
 #: Every table with a column that points at a note, and what sealing the note does to it. A new table fails the test
@@ -84,6 +88,7 @@ DISPOSITION = {
     "entry_opens": "a day, no words",
     "entry_properties": "sealed by set_private",
     "entry_revisions": "sealed by _encrypt_history",
+    "contact_notes": "ids only; a private or binned note is left out of every list (repo/contacts.py)",
     "goal_notes": "ids only",
     "note_group_members": "ids only",
     "note_scores": "numbers only",

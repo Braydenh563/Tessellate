@@ -37,6 +37,7 @@ from tessellate.core.database import Entry, EntryDate, utcnow
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
+from tessellate.api import timeline_photos
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 from tessellate.repo.documents import Document
@@ -79,12 +80,12 @@ def _decode_cursor(cursor: str) -> str:
 #: about any of them. Boards were always here and were always shaped like
 #: notes (a board *is* an `Entry`, MINDMAP_PLAN.md §2); documents and reminders
 #: are their own tables and join the feed here.
-KINDS = ("note", "board", "document", "reminder", "goal")
+KINDS = ("note", "board", "document", "reminder", "goal", "photo")
 
 #: Which table each kind is read from. Notes and boards share one, which is why
 #: the cursor is per *source* rather than per kind: one query serves both.
-_SOURCE_OF = {"note": "entry", "board": "entry", "document": "document", "reminder": "reminder", "goal": "goal"}
-_SOURCES = ("entry", "document", "reminder", "goal")
+_SOURCE_OF = {"note": "entry", "board": "entry", "document": "document", "reminder": "reminder", "goal": "goal", "photo": "photo"}
+_SOURCES = ("entry", "document", "reminder", "goal", "photo")
 
 
 def _requested_kinds(kind: str | None) -> tuple[str, ...]:
@@ -96,7 +97,7 @@ def _requested_kinds(kind: str | None) -> tuple[str, ...]:
     "the timeline is broken".
     """
     if not kind:
-        return KINDS
+        return KINDS[:-1]  # pictures are opt-in (timeline_photos)
     asked = tuple(part.strip() for part in kind.split(",") if part.strip())
     unknown = [name for name in asked if name not in KINDS]
     if unknown or not asked:
@@ -534,14 +535,18 @@ def timeline(
     if "goal" in kinds:
         goals_found = _goal_page(session, marks, limit, since, until, on, today_here)
         found = (*found, goals_found)
+    photos_found = timeline_photos.page(session, kinds, marks, limit, (since, until, on, today_here))
+    found = (*found, photos_found)
     entries_found, documents_found, reminders_found = found[:3]
     if not cursor:
         _add_source_density(session, kinds, in_range, density)
         if "goal" in kinds:
             _add_goal_density(session, (since, until, on, today_here), density)
+        timeline_photos.density(session, kinds, (since, until, on, today_here), density)
 
     placed = _placed_rows(session, entries_found, documents_found, reminders_found, scale)
     _place_goals(goals_found, placed, scale)
+    timeline_photos.place(photos_found, placed, scale, _bucket_start)
     placed, has_more, next_cursor = _cut_page(placed, found, marks, limit)
 
     return {

@@ -6284,6 +6284,8 @@ Link to another note with [[its first few words]]."></textarea>
       <button role="tab" tabindex="-1" aria-controls="library-view-recordings" id="library-subtab-recordings" aria-selected="false" data-target="library-view-recordings">Recordings</button>
       <button role="tab" tabindex="-1" aria-controls="library-view-skills" id="library-subtab-skills" aria-selected="false" data-target="library-view-skills">Skills</button>
       <button role="tab" tabindex="-1" aria-controls="library-view-links" id="library-subtab-links" aria-selected="false" data-target="library-view-links">Bookmarks</button>
+      <!-- Contacts (L-general-747): the people the notes name, kept as records. -->
+      <button role="tab" tabindex="-1" aria-controls="library-view-contacts" id="library-subtab-contacts" aria-selected="false" data-target="library-view-contacts">Contacts</button>
       <button role="tab" tabindex="-1" aria-controls="library-view-contents" id="library-subtab-contents" aria-selected="false" data-target="library-view-contents">Contents</button>
     </div>
 
@@ -7632,11 +7634,20 @@ Link to another note with [[its first few words]]."></textarea>
       <button type="button" id="wb-study-show" class="accent small hidden" title="Draw what is under this branch (Enter)">Show</button>
       <button type="button" id="wb-study-knew" class="ghost small hidden" title="You recalled it: on to the next branch">Knew it</button>
       <button type="button" id="wb-study-missed" class="ghost small hidden" title="Mark for next time" aria-description="Marked for next time: on to the next branch">Not yet</button>
+      <button type="button" id="wb-present-notes-btn" class="ghost small icon-only" aria-pressed="false" aria-controls="wb-present-notes" title="Speaker notes and timer (N)" aria-label="Speaker notes"><i class="ph ph-note-pencil" aria-hidden="true"></i></button>
       <button type="button" id="wb-present-ring" class="ghost small icon-only" aria-pressed="true" title="Outline what the pointer is on (O)" aria-label="Outline what the pointer is on"><i class="ph ph-frame-corners" aria-hidden="true"></i></button>
       <button type="button" id="wb-present-fold" class="ghost small icon-only" title="Hide the bar (H)" aria-label="Hide the bar" aria-controls="wb-present-bar" aria-expanded="true"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
       <button type="button" id="wb-present-end" class="ghost small icon-only" title="End the presentation (Esc)" aria-label="End the presentation"><i class="ph ph-x" aria-hidden="true"></i></button>
     </div>
     <button type="button" id="wb-present-handle" class="whiteboard-floating-panel wb-present-bar wb-present-handle card glass icon-only hidden" title="Show the bar (H)" aria-label="Show the presentation bar" aria-controls="wb-present-bar" aria-expanded="false"><i class="ph ph-caret-up" aria-hidden="true"></i></button>
+
+    <aside id="wb-present-notes" class="whiteboard-floating-panel wb-present-bar wb-present-notes card glass hidden" aria-label="Presenter view">
+      <div class="wb-present-notes-head">
+        <span id="wb-present-next-title" class="wb-present-next-title"></span>
+        <button type="button" id="wb-present-timer" class="ghost small wb-present-timer" title="Time since it began; click to restart" aria-label="Presentation timer">0:00</button>
+      </div>
+      <textarea id="wb-present-notes-text" class="wb-present-notes-text" rows="6" maxlength="4000" placeholder="Notes for this page. Only you see them while presenting." aria-label="Speaker notes for this page"></textarea>
+    </aside>
 
     <div id="wb-status-bar" class="dock wb-status-bar hidden" role="status" aria-label="Board status">
       <span id="wb-status-zoom" class="dock-chip" title="Zoom"></span>
@@ -8920,6 +8931,13 @@ Link to another note with [[its first few words]]."></textarea>
             <option value="read">Read</option>
             <option value="unread">Not read yet</option>
           </select>
+          <select id="library-media-marks" aria-label="Filter by rating and flag" title="Filter by rating and flag">
+            <option value="all">Any mark</option>
+            <option value="flagged">Flagged</option>
+            <option value="rated">Rated</option>
+            <option value="top">4 stars or more</option>
+            <option value="unrated">Not rated</option>
+          </select>
           <!-- **Images only: which kind of picture** (the owner, 2026-09-23:
   filter the Images sub-tab by sketches and uploaded images,
   keeping the sort). The Timeline's "Kinds" dock menu, the recipe
@@ -8944,6 +8962,8 @@ Link to another note with [[its first few words]]."></textarea>
             <option value="az">Name A → Z</option>
             <option value="za">Name Z → A</option>
             <option value="largest">Largest first</option>
+            <option value="rating">Highest rated</option>
+            <option value="taken">Date taken</option>
             <option value="custom">Custom order</option>
           </select>
           <!-- Asked for directly: "make it togglable to change between filetype
@@ -9121,6 +9141,37 @@ Link to another note with [[its first few words]]."></textarea>
   recording, a trim that writes a new recording and keeps the original
   until the bin, and Delete into the bin. Drawn by meetings.js
   (`renderRecordings`); the dock is the Library's four zones. -->
+  <!-- Contacts (L-general-747, GENERAL plan decision): a contact is the stored form of a person the notes name.
+  The dock is the Recordings one (title, search, one filled New contact); a contact opens in a sheet (contacts.js). -->
+  <div id="library-view-contacts" class="library-view-section hidden">
+    <section class="card glass">
+      <div class="dock" data-dock-name="library-contacts" role="toolbar" aria-label="Contact controls">
+        <div class="dock-identity">
+          <h2>Contacts</h2>
+          <button type="button" class="icon-only ghost small graph-help-toggle"
+            data-help-for="contacts-help" aria-controls="contacts-help" aria-expanded="false"
+            title="About contacts" aria-label="About contacts"><i class="ph ph-question" aria-hidden="true"></i></button>
+        </div>
+        <div class="dock-group dock-find">
+          <div class="search-field dock-search">
+            <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+            <input id="contacts-search" data-search-scope="contacts" type="search" class="library-search search-field-input"
+              placeholder="Search contacts" aria-label="Search contacts">
+          </div>
+        </div>
+        <div class="dock-actions">
+          <div class="help-body hidden" id="contacts-help" role="dialog" aria-label="About contacts">
+            <p>The people your notes name, kept as records on this computer: a description, contact details (phone, email, address, links), fields you name yourself, and a log of what happened, each line with its date and the notes it links. A contact is the stored form of a person in your notes, so their page (Open its page) shows every note that names them, and Contact on that page opens this record. Search finds a contact by any of its words; contacts are not in the notebook's search. Make private seals a contact with your password, as a private note is; a private or binned note is never listed on a contact.</p>
+          </div>
+          <button id="contacts-new" class="small" type="button" data-empty-action="new-contact" title="Keep a new contact">
+            <i class="ph ph-plus ph-lead" aria-hidden="true"></i> New contact</button>
+        </div>
+      </div>
+      <p class="muted library-lede">People you know, their details and what happened when.</p>
+      <ul id="contacts-list" class="contacts-list" aria-label="Contacts" data-holds-notebook></ul>
+    </section>
+  </div>
+
   <div id="library-view-recordings" class="library-view-section hidden">
     <section class="card glass">
       <div class="dock" data-dock-name="library-recordings" role="toolbar" aria-label="Recording controls">

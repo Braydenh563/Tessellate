@@ -47,6 +47,7 @@ from sqlalchemy.orm import (
 from sqlalchemy.orm.attributes import flag_modified
 
 from tessellate.core.packed_vector import PackedVector
+from tessellate.core.photo_marks import PhotoMarks
 
 from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers and tests read them here)
     Base,
@@ -58,8 +59,7 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     SealedTitle,
     PermanentIds, EventFields,
     WorkspaceMixin,
-    _SEALED_COLUMNS,
-    _SPACE_SEALED,
+    _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED,
     logged_thread, note_private,
     seal_mark,
     plain_reason,
@@ -328,17 +328,17 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
     if isinstance(obj, tuple(_SPACE_SEALED)):
         # Before `_set_workspace` has stamped a new row: the request's space.
         space = obj.workspace_id or session.info.get("workspace_id") or "default"
-        # L-general-643: a private note's file too, wherever the note lives;
-        # L-general-784: and a picture while any private note embeds it.
         private = space in (_private_space_ids(session) if private_spaces is None else private_spaces)
-        if isinstance(obj, MediaUpload):
-            return private or bool(obj.in_private_note)
-        return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))
+        flag = _OWN_PRIVATE.get(type(obj))  # private in its own right: a picture in a private note (L-general-784), a contact
+        if flag:
+            return private or bool(getattr(obj, flag))
+        return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))  # L-general-643
     if isinstance(obj, (Document, Entry)):
         return bool(obj.is_private)
-    if isinstance(obj, (DocumentRevision, DocumentAiEdit, DocumentAskTurn)):
-        owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
-        return bool(owner is not None and owner.is_private)
+    link = _SEALED_BY_OWNER.get(type(obj))  # a document's revision, a contact's interaction (its space found here if not given)
+    if link is not None:
+        owner = session.get(link[0], getattr(obj, link[1])) if getattr(obj, link[1]) is not None else None
+        return owner is not None and _sealed_owner_private(session, owner, private_spaces, boards)
     owners = {getattr(obj, "board_id", None), getattr(obj, "entry_id", None)} - {None}  # a board item, a note's revision (L-general-779), a card's thread (L-whiteboard-204)
     return any(note_private(session, owner, boards) for owner in owners)
 
@@ -375,7 +375,7 @@ def _seal_private_writes(session, flush_context, instances):
     """Every write to a row whose owner is private goes in encrypted."""
     with session.no_autoflush:
         rows = [obj for obj in list(session.new) + list(session.dirty) if type(obj) in _SEALED_COLUMNS]
-        private_spaces = _private_space_ids(session) if any(isinstance(obj, tuple(_SPACE_SEALED)) for obj in rows) else set()
+        private_spaces = _private_space_ids(session) if any(isinstance(obj, tuple(_SPACE_SEALED)) for obj in rows) else None
         boards: dict = {}
         for obj in rows:
             if _sealed_owner_private(session, obj, private_spaces, boards):
@@ -617,11 +617,8 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     filing_state: Mapped[str] = mapped_column(String(10), default="done")
     #: The note this one turned out to be a near-duplicate of, found by the
     #: same background pass that files it. Only ever set on a background-filed save:
-    #: a synchronous one returns its `similar` in the create response. NULL is the
-    #: overwhelmingly common case and means "no duplicate, or not looked for
-    #: yet", the two are not worth distinguishing, since a warning nobody
-    #: has been shown yet and a warning there is nothing to show lead to
-    #: exactly the same UI.
+    #: a synchronous one returns its `similar` in the create response. NULL (most notes) is "no duplicate, or not
+    #: looked for yet": not worth telling apart, as both lead to the same UI.
     #:
     #: Not a ForeignKey on purpose: the note it points at can be deleted,
     #: and an advisory pointer going stale must never take a `DELETE` down
@@ -629,6 +626,8 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     filing_similar_id: Mapped[int | None] = mapped_column(Integer, default=None)
     #: The model's proposed new category (L-general-600), kept for the chip; "" is none.
     filing_proposal: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    #: Filing's title and related notes for the card, JSON (`entry/filing_offer.py`, L-general-604); "" is none.
+    filing_offer: Mapped[str] = mapped_column(Text, default="", server_default="")
     # Bumped every time this entry is opened or returned by a chat
     # question: feeds the "most used" dashboard.
     access_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -1210,7 +1209,7 @@ class StagedEmbedding(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Attachment(Base, WorkspaceMixin, PermanentIds):
+class Attachment(PhotoMarks, Base, WorkspaceMixin, PermanentIds):
     """A file the user attached to an entry. The bytes live in
     the uploads/ folder under a random stored_name; the original
     filename is kept for downloads."""
@@ -1831,6 +1830,7 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     WhiteboardObject,
     WhiteboardSketch,
 )
+from tessellate.core.database_contacts import Contact, ContactInteraction, ContactNote  # noqa: E402, F401  (L-general-747)
 
 # The model names the rest of the code imports from here (the models facade); plain_reason comes from database_base.
 __all__ = ["ActivityRun", "AuditLog", "BinnedReading", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",

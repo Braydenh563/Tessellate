@@ -46,6 +46,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_entries_links", "router", LOCKED, "/entries"),
     Row("routes_entries_history", "router", LOCKED, "/entries"),
     Row("routes_entries_reevaluate", "router", LOCKED, "/entries"),
+    Row("routes_entries_offer", "router", LOCKED, "/entries"),
     Row("routes_entries", "router", LOCKED, "/entries"),
     Row("routes_mentions", "router", LOCKED, "/entries"),
     Row("routes_meetings", "router", LOCKED, "/entries /meetings"),
@@ -95,6 +96,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_private_spaces", "router", LOCKED, "/private-spaces /spaces"),
     Row("routes_files", "router", LOCKED, "/entries /files /media"),
     Row("routes_files_exports", "router", LOCKED, "/files /media"),  # exports and the media upload routes of files (L-world-class-914)
+    Row("routes_photo_marks", "router", LOCKED, "/files /media"),  # rating and flag of a picture or file (L-general-727)
     Row("routes_files_ocr", "router", LOCKED, "/files /media /ocr /ocr-readers"),  # the OCR routes of files and media (K24)
     Row("routes_files_readings", "router", LOCKED, "/files /media"),  # the reading-side routes of files and media (K24)
     Row("routes_reading_bin", "router", LOCKED, "/files /media /reading-bin"),  # bin, restore and purge a reading (split from the readings routes)
@@ -141,6 +143,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_reminders", "open_router", OPEN, "/reminders"),
     Row("routes_bookmarks", "router", LOCKED, "/bookmarks"),
     Row("routes_goals", "router", LOCKED, "/goals"),
+    Row("routes_contacts", "router", LOCKED, "/contacts"),
     Row("routes_voice", "router", LOCKED, "/voice"),
     Row("routes_studio", "router", LOCKED, "/studio"),
     Row("routes_folder_sync", "router", LOCKED, "/sync"),

@@ -469,22 +469,18 @@ function paletteCommands() {
       label: "ph:tree-structure New mind map",
       reveal: "map-create",
     },
-    {
-      //: The Library's sub-tabs, as commands. These are the two halves of the
-      //: file gallery, and getting to either meant three clicks through a tab
-      //: and a sub-tab strip that scrolls on a narrow window.
-      label: "ph:image Browse images",
-      reveal: "library-images",
-    },
-    {
-      label: "ph:paperclip Browse files",
-      reveal: "library-files",
-    },
+    //: The Library's sub-tabs, as commands. These are the two halves of the
+    //: file gallery, and getting to either meant three clicks through a tab
+    //: and a sub-tab strip that scrolls on a narrow window.
+    { label: "ph:image Browse images", reveal: "library-images" },
+    { label: "ph:paperclip Browse files", reveal: "library-files" },
     //: Named as the Library's tab names it (reach.js, L-world-class-132: "Library >
     //: Bookmarks" had no command, the row said "links").
     { label: "ph:link Browse bookmarks", reveal: "library-links", keywords: "links saved pages" },
     { label: "ph:folders Browse boards and maps", reveal: "library-boards", keywords: "boards whiteboards maps mind maps library gallery", about: "Every board and mind map, in the Library." },
     { label: "ph:waveform Browse recordings", reveal: "library-recordings", keywords: "recordings audio meetings library", about: "Every recording, in the Library." },
+    { label: "ph:address-book Browse contacts", reveal: "library-contacts", keywords: "contacts people address book phone email library", about: "The people you keep records of, in the Library." },
+    { label: "ph:address-book New contact", reveal: "contact-new", keywords: "contact person add address book", about: "Keep a person's details and a log of what happened." },
     { label: "ph:lightning Browse skills", reveal: "library-skills", keywords: "skills library run", about: "The skills you can run, in the Library." },
     { label: "ph:list-bullets Library contents", reveal: "library-contents", keywords: "contents table category tag library", about: "A table of contents for the whole notebook." },
     {

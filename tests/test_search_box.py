@@ -162,12 +162,13 @@ def test_limit_and_page_are_bounded(client):
 def test_a_chat_already_written_is_indexed_at_the_next_start(app_state):
     """A notebook indexed before chats were a kind: the boot reconcile adds them."""
     from tessellate.core.database import Conversation
-    from tessellate.search import index
+    from tessellate.search import index, index_store
 
     with deps.get_db().session() as session:
         session.add(Conversation(title="old", messages=json.dumps([{"role": "user", "content": "quokka"}])))
         session.commit()
-        session.execute(sa_text("DELETE FROM search_index WHERE kind = 'chat'"))
+        chats = [r for (r,) in session.execute(sa_text("SELECT rowid FROM search_docs WHERE kind = 'chat'"))]
+        index_store.delete(session.connection(), chats)
         session.commit()
         assert index.counts(session)["chat"] == 0
         assert index.reconcile_sources(session) is True
@@ -295,5 +296,5 @@ def test_search_rows_of_a_private_notes_files_are_removed_at_the_next_start(app_
         assert index.reconcile_private_files(session) is True
         session.commit()
         assert index.reconcile_private_files(session) is False
-        left = [r[0] for r in session.execute(sa_text("SELECT title FROM search_index WHERE kind = 'file'")).all()]
+        left = [r[0] for r in session.execute(sa_text("SELECT title FROM search_rows WHERE kind = 'file'")).all()]
         assert "hid.txt" not in left and "shown.txt" in left

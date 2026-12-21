@@ -1249,6 +1249,21 @@ private note's text is already ciphertext, which does not compress.
 `entry_revisions.content` could be (its readers are ORM, but
 `ai/timetravel.py` searches it with SQL `LIKE`), a possible next step.
 
+**The search index keeps no second copy of note text (L-general-1564).**
+`search_index` is a contentless FTS5 table (positions, no text) beside
+`search_docs` (filters, title, tags, and only the words a row adds to its
+note's own text) and the `search_rows` view that reads a row back whole
+(`search/index_store.py`; migration d4e6f8a0b2c4, startup converts too).
+Rows leave through FTS5's 'delete' command fed by the view, and two triggers
+on `entries` take a note's rows out before its text changes or it goes, so
+the view and the indexed text never disagree. Not `contentless_delete=1`:
+its tombstones stay in the idf count and moved scores as notes were edited.
+Measured on a seeded 4,000-note notebook with 500 edits, vacuumed: 33.65 MB
+to 26.38 MB (index tables 12.17 MB to 4.89 MB), 202 queries returning the
+same 3,684 hits with the same scores and snippets, and keyword-only search
+30.5 ms to 2.8 ms a query (the old shape read every matched row's stored
+columns before ranking).
+
 **What doesn't fit this rate, and isn't bounded by it:**
 
 - **Attachments** (`data/uploads/`): arbitrary files, kept whole, with no

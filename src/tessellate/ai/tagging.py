@@ -501,9 +501,71 @@ def grounded_keys(content: str, keys: list[str], vocabulary: dict[str, str]) -> 
 
 def filled(session: Session, content: str, tags: list[str], have: list[str], limit: int = TAG_LIMIT) -> list[str]:
     """`tags` (the notebook's own, a model's) with any room left filled by
-    subjects the notebook has never tagged (B80)."""
+    subjects the notebook has never tagged (B80), then by the note's own
+    rare words (`own_words`, L-general-604)."""
     room = limit - len(tags)
-    return [*tags, *new_topics(session, content, [*have, *tags])[:room]] if room > 0 else tags
+    if room <= 0:
+        return tags
+    out = [*tags, *new_topics(session, content, [*have, *tags])[:room]]
+    room = limit - len(out)
+    return [*out, *own_words(session, content, [*have, *out])[:min(room, OWN_WORDS_MAX)]] if room > 0 else out
+
+
+#: At most this many tags come from the note's own words; the rest of the
+#: room is the notebook's, whose tags the person already chose.
+OWN_WORDS_MAX = 2
+#: A word in more than this share of the notebook's notes is not what sets
+#: this note apart ("today", "meeting").
+OWN_WORD_SHARE = 0.05
+_OWN_WORD = re.compile(r"[^\W\d_]{4,}")
+
+
+def own_words(session: Session, content: str, taken: list[str]) -> list[str]:
+    """Tags from the note's own rare words (L-general-604: a golf note was
+    offered pack topics, never "golf"): a word the note says at least twice,
+    that few of the notebook's notes say, most said first. Never a name (a
+    word only ever capitalised), never a sensitive subject's word, never one
+    `taken` already holds."""
+    said = _said_twice(content)
+    if not said:
+        return []
+    lowered = {match.lower() for match in re.findall(r"\b[a-z][\w'-]*", lexical_filing.clean(content))}
+    skip = {_key(tag) for tag in taken} | stems([word for tag in taken for word in tag_words(tag)])
+    barred = _sensitive_words(content) | _common_words(session, said)
+    words = [
+        word for word in said
+        if word not in barred and _key(word) not in skip and not (stems([word]) & skip)
+        and any(form.startswith(word[:4]) for form in lowered)
+    ]
+    return sorted(words, key=lambda word: -said[word])
+
+
+def _said_twice(content: str) -> dict[str, int]:
+    """The note's candidate words (`_OWN_WORD`) it says at least twice, with their counts."""
+    said: dict[str, int] = {}
+    for word in lexical_filing.note_words(content):
+        if _OWN_WORD.fullmatch(word):
+            said[word] = said.get(word, 0) + 1
+    return {word: n for word, n in said.items() if n >= 2}
+
+
+def _sensitive_words(content: str) -> set[str]:
+    """The words of the sensitive subjects' phrases `content` says: never offered as its own tags."""
+    from tessellate.ai import taxonomy
+
+    sensitive = taxonomy.sensitive_topics()
+    return {
+        part for topic, phrases in _read(content).hits.items() if topic in sensitive
+        for phrase in phrases for part in lexical_filing.tokens(phrase)
+    }
+
+
+def _common_words(session: Session, said: dict[str, int]) -> set[str]:
+    """The words of `said` that too many of the notebook's tagged notes say to tell a note apart."""
+    with lexical_filing._corpus_lock:
+        corpus = lexical_filing._corpus_for(session)
+        total = corpus.totals["tagged"] or 1
+        return {word for word in said if corpus.frequency["tagged"].get(word, 0) > max(2, OWN_WORD_SHARE * total)}
 
 
 def _named_topics(content: str) -> dict[str, int]:

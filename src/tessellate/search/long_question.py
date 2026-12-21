@@ -60,7 +60,7 @@ def ask_of(text_value: str) -> str:
 
 
 def _index_size(session: Session) -> int:
-    return int(session.execute(text("SELECT count(*) FROM search_index")).scalar() or 0)
+    return int(session.execute(text("SELECT count(*) FROM search_docs")).scalar() or 0)
 
 
 def _notes_with(session: Session, words: list[str]) -> list[int]:

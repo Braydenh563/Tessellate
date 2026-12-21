@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from sqlalchemy import text
@@ -58,6 +58,10 @@ class Row:
     flags: str = ""
     #: ISO date, for `before:`/`after:` without parsing text at query time.
     written: str = ""
+    #: The entry's own text when `body` begins with it (a note, board or map):
+    #: the side table then keeps only the rest (`index_store`, L-general-1564).
+    #: Not part of what the row says, so two rows that say the same are equal.
+    entry_text: str | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)

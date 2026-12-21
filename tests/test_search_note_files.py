@@ -11,7 +11,7 @@ from tessellate.search import index
 
 def _body(session, entry_id: int) -> str:
     source = index.source_for("notes")
-    row = session.connection().exec_driver_sql("SELECT body FROM search_index WHERE rowid = ?", (index._rowid(source, entry_id),)).first()  # noqa: SLF001
+    row = session.connection().exec_driver_sql("SELECT body FROM search_rows WHERE rowid = ?", (index._rowid(source, entry_id),)).first()  # noqa: SLF001
     return row[0] if row else ""
 
 

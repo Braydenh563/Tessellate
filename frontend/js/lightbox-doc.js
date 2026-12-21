@@ -550,7 +550,7 @@
         const when = new Date(item.addedAt);
         if (!Number.isNaN(when.valueOf())) facts.push(`Added ${when.toLocaleDateString()}`);
       }
-      if (item.filename) facts.push(item.filename);
+      facts.push(...window.openLightbox.photoFacts(item), ...(item.filename ? [item.filename] : []));
       lb.infoFacts.textContent = facts.join("  ·  ");
       lb.infoFacts.classList.toggle("hidden", !facts.length);
       // Paging to another picture starts it at fit, the same way opening one
@@ -625,7 +625,7 @@
         item.text = readings.text;
         item.textSource = readings.textSource;
       }
-      if (!item.addedAt && row.created_at) item.addedAt = row.created_at;
+      if (!item.addedAt && row.created_at) item.addedAt = row.created_at; window.openLightbox.photoFacts.take(item, row);
       if (!item.byline) item.byline = readings.byline;
       //: The alternate is filled whenever the row has one, rather than only when
       //: the item arrived without it: a caller that passed a reading but knew
@@ -714,7 +714,7 @@
         const when = new Date(item.addedAt);
         if (!Number.isNaN(when.valueOf())) facts.push(`Added ${when.toLocaleDateString()}`);
       }
-      if (item.filename) facts.push(item.filename);
+      facts.push(...window.openLightbox.photoFacts(item), ...(item.filename ? [item.filename] : []));
       lb.infoFacts.textContent = facts.join("  ·  ");
       lb.infoFacts.classList.toggle("hidden", !facts.length);
       lb.copyBtn.classList.toggle("hidden", !text);
@@ -748,4 +748,17 @@
     }
   }
   LightboxParts.show = lightboxShow;
+
+  //: The camera's own date and position (EXIF, read on upload; L-general-727).
+  //: The date is wall time with no zone, so it is shown as written, not converted.
+  openLightbox.photoFacts = (item) => {
+    const out = [];
+    const day = /^(\d{4})-(\d{2})-(\d{2})/.exec(item.takenAt || "");
+    if (day) out.push(`Taken ${new Date(+day[1], +day[2] - 1, +day[3]).toLocaleDateString()}`);
+    if (Number.isFinite(item.lat) && Number.isFinite(item.lon)) out.push(`${item.lat.toFixed(4)}, ${item.lon.toFixed(4)}`);
+    return out;
+  };
+  openLightbox.photoFacts.take = (item, row) => {
+    if (!item.takenAt && row.date_taken) Object.assign(item, { takenAt: row.date_taken, lat: row.gps_lat, lon: row.gps_lon });
+  };
 })();

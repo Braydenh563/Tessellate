@@ -878,9 +878,11 @@ def _candidates(
     MATCH instead of trimming its results.
     """
     sql = [
-        f"SELECT rowid, kind, ref_id, source, title, body, tags, space, flags, written, "
-        f"bm25(search_index, {', '.join(str(w) for w in search_index.BM25_WEIGHTS)}) AS score "
-        "FROM search_index WHERE search_index MATCH :expr"
+        # The match ranks rowids; the row itself is read from `search_rows`
+        # (`index_store`: the FTS table holds no text of its own).
+        "SELECT rowid, kind, ref_id, source, title, body, tags, space, flags, written, score FROM ("
+        f"SELECT rowid AS hit, bm25(search_index, {', '.join(str(w) for w in search_index.BM25_WEIGHTS)}) AS score "
+        "FROM search_index WHERE search_index MATCH :expr) JOIN search_rows ON search_rows.rowid = hit WHERE 1 = 1"
     ]
     params: dict = {"expr": expression, "depth": depth}
     _narrow(sql, params, kinds, space, since, until, flags, tags, substrings)
@@ -910,7 +912,7 @@ def _filter_only(
     """
     sql = [
         "SELECT rowid, kind, ref_id, source, title, body, tags, space, flags, written, "
-        "0.0 AS score FROM search_index WHERE 1 = 1"
+        "0.0 AS score FROM search_rows WHERE 1 = 1"
     ]
     params: dict = {"depth": depth}
     _narrow(sql, params, kinds, space, since, until, flags, tags, substrings)
@@ -1658,7 +1660,7 @@ def _meaning_rows(session: Session, nearest: list[int], kinds: list[str], space,
     params: dict = {**names, **kind_names}
     sql = [
         "SELECT rowid, kind, ref_id, source, title, body, tags, space, flags, written, "
-        "0.0 AS score FROM search_index WHERE kind IN ("
+        "0.0 AS score FROM search_rows WHERE kind IN ("
         + ", ".join(f":{name}" for name in kind_names)
         + ") AND ref_id IN ("
         + ", ".join(f":{name}" for name in names)

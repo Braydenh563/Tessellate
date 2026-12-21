@@ -3,14 +3,12 @@
   // Moved out of whiteboard.js whole (L286) and wrapped: only what other files call goes on `window`; nothing here runs at load.
   //: --- Presenting a board's frames (WHITEBOARD_PLAN decision 16) -------------
   //:
-  //: tldraw's and Miro's shape: the frames are the slides. View, Present frames
-  //: fills the window with the board, hides every control but one small bar, and
-  //: shows the frames one at a time in reading order (rows from the top, left to
-  //: right in a row: the Tab walk's order), each zoomed to fill the screen with
-  //: its title. The arrow keys, Space, Page Up and Page Down, Home and End walk;
-  //: Escape or the bar's X ends it and puts the board back as it was. It is a
-  //: view: no key edits the board while it runs. A board with no frame says how
-  //: to make one rather than presenting nothing.
+  //: tldraw's and Miro's shape: the frames are the slides. View, Present frames fills the window with the board,
+  //: hides every control but one small bar, and shows the frames one at a time in reading order (rows from the top,
+  //: left to right in a row: the Tab walk's order), each zoomed to fill the screen with its title. The arrow keys,
+  //: Space, Page Up and Page Down, Home and End walk; Escape or the bar's X ends it and puts the board back as it
+  //: was. It is a view: no key edits the board while it runs. A board with no frame says how to make one rather than
+  //: presenting nothing.
 
   //: Rows first: two frames whose tops are closer than half the shorter one's
   //: height sit in one row, read left to right; rows are read top to bottom.
@@ -40,7 +38,7 @@
       return wbFramesInOrder().map((f) => {
         const frame = () => (wbState.objects || []).find((o) => o.id === f.id);
         return {
-          title: () => wbFrameTitle(frame()),
+          frameId: f.id, title: () => wbFrameTitle(frame()),
           box: () => {
             const now = frame();
             return now ? { x: now.x, y: now.y - 28, w: now.width, h: now.height + 28 } : null;
@@ -80,6 +78,7 @@
     document.getElementById("wb-present-ring")?.setAttribute("aria-pressed", String(wbPresentRingOn()));
     host.classList.add("wb-presenting");
     wbFmtState.hints?.dropToolHints();
+    wbStartPresenting.notes.start();
     const folded = wbPresentFolded();
     wbPresentApplyFold(folded);
     host.addEventListener("pointermove", wbPresentCursorWake);
@@ -146,6 +145,7 @@
     const held = document.activeElement;
     wbPresentCaption(at, steps);
     wbPresentSteady(held, at, steps);
+    wbStartPresenting.notes.sync(at, steps);
     //: **The page number, typeable** (INBOX 1694 b, value-field.js): a small field before the page picker, "2" then
     //: "of 5 · Title". Type a number and Enter to go there; Escape puts it back. Built on a presentation's first step,
     //: removed with it; the picker beside it is the list of every page with its title.
@@ -166,15 +166,16 @@
     const box = steps[at].box();
     const container = wbInstances.container();
     const rect = container.getBoundingClientRect();
+    const side = wbStartPresenting.notes.room(rect.width); // the presenter panel's strip
     const pad = Math.min(48, rect.width * 0.05);
     //: And the bar keeps its own strip at the foot, so it never sits on the frame.
     const bar = document.getElementById("wb-present-bar");
     const foot = bar ? bar.offsetHeight + 16 : 0;
     const w = Math.max(1, box.w), h = Math.max(1, box.h);
     const room = rect.height - pad * 2 - foot;
-    const k = Math.max(0.1, Math.min(4, (rect.width - pad * 2) / w, room / h));
+    const k = Math.max(0.1, Math.min(4, (rect.width - side - pad * 2) / w, room / h));
     const cx = box.x + w / 2, cy = box.y + h / 2;
-    const target = d3.zoomIdentity.translate(rect.width / 2 - k * cx, pad + room / 2 - k * cy).scale(k);
+    const target = d3.zoomIdentity.translate((rect.width - side) / 2 - k * cx, pad + room / 2 - k * cy).scale(k);
     const reduce = reducedMotionWanted();
     const sel = d3.select(container);
     (reduce ? sel : sel.transition().duration(320)).call(wbZoom.transform, target);
@@ -182,13 +183,11 @@
 
   //: The bar's caption for a step, set before the frame is fitted because a
   //: caption that wraps makes the bar taller and the frame keeps clear of it.
-  //: The caption is the page picker (INBOX 1425): one `kebabMenu` whose opener
-  //: shows "N of M: title" centred with a caret and whose rows are every step,
-  //: so a click jumps to any page. The menu is built once per presentation and
-  //: its rows are refreshed here, so the opener (and the focus on it) survives
-  //: a step. A caption the bar's width would cut (a study question on a phone,
-  //: a study note's answer) takes a line of its own above the buttons instead,
-  //: whole on hover as well.
+  //: The caption is the page picker (INBOX 1425): one `kebabMenu` whose opener shows "N of M: title" centred with a
+  //: caret and whose rows are every step, so a click jumps to any page. The menu is built once per presentation and
+  //: its rows are refreshed here, so the opener (and the focus on it) survives a step. A caption the bar's width
+  //: would cut (a study question on a phone, a study note's answer) takes a line of its own above the buttons
+  //: instead, whole on hover as well.
   function wbPresentCaption(at, steps) {
     const slot = document.getElementById("wb-present-count");
     const bar = document.getElementById("wb-present-bar");
@@ -259,13 +258,11 @@
 
   //: **A laser pointer while presenting** (canvasdepth; Excalidraw's and
   //: tldraw's): L or the bar's button; the pointer leaves a short trail that
-  //: fades by CSS (`wb-laser-fade`), so no frame loop runs for it, and it
-  //: draws nothing on the board. Beside the button a small `kebabMenu` sets
-  //: how it looks (INBOX 1577): the trail on or off, the ring's pulse on or off (1628), a look (dot, trail, ring,
-  //: spotlight) and a colour from the board's palette, kept in this browser
-  //: like the board's other display choices (`prefs`, key `wb-laser`). The
-  //: looks animate with transform and opacity only, and under reduced motion
-  //: the trail is off whatever was chosen.
+  //: fades by CSS (`wb-laser-fade`), so no frame loop runs for it, and it draws nothing on the board. Beside the
+  //: button a small `kebabMenu` sets how it looks (INBOX 1577): the trail on or off, the ring's pulse on or off
+  //: (1628), a look (dot, trail, ring, spotlight) and a colour from the board's palette, kept in this browser like
+  //: the board's other display choices (`prefs`, key `wb-laser`). The looks animate with transform and opacity only,
+  //: and under reduced motion the trail is off whatever was chosen.
   const wbLaser = {
     looks: { dot: "Dot", trail: "Trail", ring: "Ring", spotlight: "Spotlight" },
     prefs() {
@@ -416,6 +413,7 @@
   function wbStopPresenting() {
     if (!wbPresent) return;
     const { wasFull, camera, focus, cursor } = wbPresent;
+    wbStartPresenting.notes.end();
     wbPresentRingAt(null);
     wbPresent = null;
     wbPresentLaser(false);
@@ -571,6 +569,7 @@
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     //: A number being typed in the bar's page field keeps its own keys (value-field.js).
     if (event.target.closest?.(".value-field")) return;
+    if (event.target.id === "wb-present-notes-text") return wbStartPresenting.notes.key(event);
     const step = {
       ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, Enter: 1,
       ArrowLeft: -1, ArrowUp: -1, PageUp: -1,
@@ -612,6 +611,7 @@
     else if (event.key === "l" || event.key === "L") wbPresentLaser();
     else if (event.key === "h" || event.key === "H") wbPresentFold();
     else if (event.key === "o" || event.key === "O") wbPresentRingToggle();
+    else if (event.key === "n" || event.key === "N") wbStartPresenting.notes.toggle();
     else if (event.key === "Home") wbPresentShow(0);
     else if (event.key === "End") wbPresentShow(wbPresent.steps.length - 1);
     else if (step) wbPresentShow(wbPresent.at + step);
@@ -635,6 +635,7 @@
     else if (button.id === "wb-present-end") wbStopPresenting();
     else if (button.id === "wb-present-laser") wbPresentLaser();
     else if (button.id === "wb-present-ring") wbPresentRingToggle();
+    else if (button.id === "wb-present-notes-btn") wbStartPresenting.notes.toggle();
     else if (button.id === "wb-study-show") wbMapStudyShow();
     else if (button.id === "wb-study-knew") wbMapStudyMark(true);
     else if (button.id === "wb-study-missed") wbMapStudyMark(false);

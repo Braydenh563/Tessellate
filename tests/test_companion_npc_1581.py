@@ -170,7 +170,7 @@ const classes = new Set();
 const buddy = { classList: { contains: (c) => classes.has(c), add() {}, remove() {} }, dataset: {} };
 const ctx = {
   Math, Object, Number, JSON, Date: { now: () => NOW },
-  document: { hidden: false, getElementById: () => buddy, documentElement: { dataset: {} } },
+  document: { hidden: false, getElementById: () => buddy, documentElement: { dataset: {} }, addEventListener() {} },
   nmb: { keyAt: 0, act: "", mind: { saw: (k) => saw.push(k) } },
   off: false, still: false,
   nameMarkBuddyStill: () => ctx.still, nameMarkBuddyMenuOpen: () => false, nameMarkBuddyActOff: (a) => ctx.off && a === "habits",

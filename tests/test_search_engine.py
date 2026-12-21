@@ -176,7 +176,7 @@ def test_an_edit_keeps_the_index_in_step(session):
     doc.content = "quarterly planning and the allotment"
     session.commit()
     rows = session.execute(
-        sa_text("SELECT body FROM search_index WHERE kind='document'")
+        sa_text("SELECT body FROM search_rows WHERE kind='document'")
     ).all()
     assert len(rows) == 1 and "allotment" in rows[0][0]
 
@@ -196,7 +196,7 @@ def test_deleting_takes_the_row_out(session):
 def _indexed(session, kind, ref_id) -> bool:
     return bool(
         session.execute(
-            sa_text("SELECT count(*) FROM search_index WHERE kind = :k AND ref_id = :r"),
+            sa_text("SELECT count(*) FROM search_rows WHERE kind = :k AND ref_id = :r"),
             {"k": kind, "r": ref_id},
         ).scalar()
     )

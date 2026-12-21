@@ -50,6 +50,8 @@ ALLOWED = {
     ("selection.js", "https://${raw}"),
     # The same, for the duplicate finder's comparison key (library-links.js sameKey).
     ("library-links.js", "https://${raw}"),
+    # The same, for a contact's link typed without a scheme (L-general-747).
+    ("contacts.js", "https://${raw}"),
 }
 
 #: Requests built into a vendored library, and why each never fires.
