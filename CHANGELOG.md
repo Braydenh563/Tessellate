@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chart answers: 'The numbers' fold has an icon and a row count, readable dates (Nov 1, 2026 for 2026-11-01), a Total row for counts, and scrolls inside the answer past about nine rows with its head fixed (L-chat-1891; 40 daily rows: 1140px of table in a 224px area).
 - Chat: a question that names one note by what it is called ('From my shop prices note, what do the bicycle and the helmet cost?') is searched for, not taken by the records reader, which listed every money note (L-chat-1540); the real-model eval (L-chat-656) can run again.
 - Ledger: L-chat-715 traced: 'as you told me on <date>' is the day the person confirmed the insight, not the cited note's date; the wording call stays with L-chat-1563.
 - Chat: 'do I need a model?' and 'do I have to use a model' are about the app, so the Models Guide topic answers instead of notes that hold the word (L-chat-1653).

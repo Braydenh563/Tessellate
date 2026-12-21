@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 8 | 0 | 0 | 7 | 8 |
-| chat | 0 | 76 | 0 | 2 | 53 | 76 |
+| chat | 0 | 75 | 0 | 2 | 53 | 75 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 191 | 5 | 11 | 229 | 196 |
+| all | 0 | 190 | 5 | 11 | 229 | 195 |
 
 ## Dispatch
 
@@ -510,7 +510,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-1630** `general` open, M: Fetch the big view surfaces (library, notes, documents, graph, chat, timeline, reminders) from frontend/surfaces/ on first use instead of inlining them in /: needs each one's data-ids, its first-open call to await SURFACES.load, sw.js precache of the stamped files for an offline open, and the 42-script load order kept; ETag half of 674 is built. From L-general-674 split, 2026-12-20. Evidence: frontend/index.html: 26 text/x-surface scripts, 530,432 of 645,913 served bytes (library 241,333, notes 67,723, documents 60,864, graph 46,294, chat 24,478, timeline 16,261, reminders 11,892); two surfaces already ride data-src (settings, ocr: settings-body.js SURFACES.load, frontend/surfaces/, tests/_surface_assets.py)
 - [ ] **L-general-1631** `general` open, M: Finish the job-runtime move: the three Timers and two executors onto core/jobs.py (jobstore's resume timer last: it starts the resume), plus a schema-version column on the jobs table so a row written by a newer app is refused rather than run, and workspace scoping of /jobs; the column pair is a migration, so it needs the wider suite. From L-general-722 remainder, 2026-12-20. Evidence: grep threading.Thread: only ai/captions_helper.py:193 (own child process, stays); still off core/jobs.py: threading.Timer in ai/captions_process.py:287, core/deadline.py:82, core/jobstore.py:643; ThreadPoolExecutor in core/lanserve.py:57 and ai/tools/tool_web.py:74. B2, B6, B7 ARE built (HISTORY: B2 durable jobs 2026-10-04, B6 sync 2026-11-11, B7 2026-10-05). jobs table (database_models_more.py:660 DurableJob) has no schema-version or workspace column
 - [ ] **L-chat-1382** `chat` blocked-hardware, M: Desktop companion remark bubble. From comp worker L-chat-804 2020-12-20. Evidence: Left from L-chat-804: the desk figure's one-a-day remark bubble. The window must grow to hold a bubble and its place and size are only seen on a Windows desktop; the search rows were fixed (notes before chats, repeat chats folded, emphasis stripped, kind apart from text).
-- [ ] **L-chat-1891** `chat` open, M: Chart answer: 'The numbers' dropdown improved and refined (summary styling, readable dates, a capped scroll, totals). From owner 2026-12-21. Evidence: owner screenshot: a chart answer's 'The numbers' details (frontend/js/ask-chart.js:274) is a flat grey bar opening a bare When/Notes table of ISO dates, long and unscrolled
 - [ ] **L-chat-1656** `chat` open, M: Answer 'Elsewhere in your notebook' list: one shared, better-structured component (title, one-line reason, grouped repeats) used the same in Ask, chat, the popup agent, the Guide and every chat surface. From owner 2026-12-21. Evidence: owner screenshot: the 'Elsewhere in your notebook' list under Evidence is flat grey chips with a loose grey reason beside each, repeated 'Linked to "What my notes currently leave out..."' lines, ragged wrap; built in answer-foot.js, capture-ask-more.js and reply-kit.js (three copies)
 
 ## Plan session briefs

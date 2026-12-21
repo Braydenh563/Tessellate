@@ -271,7 +271,7 @@
     //: control look and read as a heavy filled bar under a chart in Chat (L-chat-467).
     const summary = document.createElement("summary");
     summary.className = "fold-summary";
-    summary.textContent = "The numbers";
+    setLabel(summary, `ph:table The numbers (${chart.rows.length})`);
     const table = document.createElement("table");
     table.className = "ask-chart-table";
     const head = table.createTHead().insertRow();
@@ -286,11 +286,33 @@
     const body = table.createTBody();
     for (const row of chart.rows) {
       const tr = body.insertRow();
-      tr.insertCell().textContent = row.label;
+      tr.insertCell().textContent = askChartWhen(row.label);
       tr.insertCell().textContent = String(row.value);
     }
-    wrap.append(summary, table);
+    //: A total for counts only (a custom `columns` chart is not notes counted), and for more than one row.
+    if (!chart.columns && chart.rows.length > 1) {
+      const sum = chart.rows.reduce((n, row) => n + (Number(row.value) || 0), 0);
+      const foot = table.createTFoot().insertRow();
+      foot.insertCell().textContent = "Total";
+      foot.insertCell().textContent = String(+sum.toFixed(2));
+    }
+    //: Capped: a daily chart of a year is 365 rows, which scroll inside the answer instead of lengthening it.
+    const scroll = document.createElement("div");
+    scroll.className = "ask-chart-scroll";
+    scroll.tabIndex = 0;
+    scroll.setAttribute("role", "region");
+    scroll.setAttribute("aria-label", "The numbers behind the chart");
+    scroll.appendChild(table);
+    wrap.append(summary, scroll);
     return wrap;
+  }
+
+  //: "2026-12-14" reads "14 Dec 2026" and "2026-12" "Dec 2026"; any other label stays as it came.
+  function askChartWhen(label) {
+    const found = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(label));
+    if (!found) return label;
+    const at = new Date(Date.UTC(+found[1], +found[2] - 1, +(found[3] || 1)));
+    return at.toLocaleDateString(undefined, { timeZone: "UTC", day: found[3] ? "numeric" : undefined, month: "short", year: "numeric" });
   }
 
   //: The SVG as a standalone file: the resolved colours written onto each mark.
