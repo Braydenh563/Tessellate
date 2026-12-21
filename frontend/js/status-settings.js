@@ -195,7 +195,7 @@
     const stop = $("chat-model-stop");
     const noModel = status.chat_model_installed === false;
     stop.disabled = noModel; // the rest waits for /activity, so a poll does not flicker it
-    stop.title = noModel ? "No model is running" : "Stop any answer and unload the model from memory";
+    stop.title = noModel ? "No model is running" : "Stop and unload the model";
     //: Whether it is in memory now, beside its Stop (rule 5). Stop is live only
     //: while the model is in memory or an answer can still be stopped.
     apiJson("/activity", { silent: true })

@@ -10541,14 +10541,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `appendTimelineRows` | frontend/js/timeline.js:901 |
 | `applyTimelineRowTabOrder` | frontend/js/timeline.js:1534 |
-| `closeTimelineRow` | frontend/js/timeline.js:1754 |
+| `closeTimelineRow` | frontend/js/timeline.js:1759 |
 | `dailyNoteTitle` | frontend/js/timeline.js:231 |
 | `fillTimelineBandOptions` | frontend/js/timeline.js:953 |
-| `focusTimelineRow` | frontend/js/timeline.js:1705 |
+| `focusTimelineRow` | frontend/js/timeline.js:1710 |
 | `newTimelineWindow` | frontend/js/timeline.js:860 |
 | `openDayPage` | frontend/js/timeline.js:1201 |
-| `openTimelineRowDetail` | frontend/js/timeline.js:1767 |
-| `openTimelineTab` | frontend/js/timeline.js:2005 |
+| `openTimelineRowDetail` | frontend/js/timeline.js:1772 |
+| `openTimelineTab` | frontend/js/timeline.js:2010 |
 | `paintTimeline` | frontend/js/timeline.js:1016 |
 | `paintTimelineFeed` | frontend/js/timeline.js:1061 |
 | `renderTimeline` | frontend/js/timeline.js:615 |
@@ -10571,7 +10571,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineDayKeys` | frontend/js/timeline.js:1389 |
 | `timelineDayLabel` | frontend/js/timeline.js:1284 |
 | `timelineDayPages` | frontend/js/timeline.js:1268 |
-| `timelineDensitySpan` | frontend/js/timeline.js:1860 |
+| `timelineDensitySpan` | frontend/js/timeline.js:1865 |
 | `timelineFocusFirstIn` | frontend/js/timeline.js:892 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:342 |
 | `timelineJumpToDay` | frontend/js/timeline.js:1432 |
@@ -10585,7 +10585,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineResolvedScale` | frontend/js/timeline.js:514 |
 | `timelineRow` | frontend/js/timeline.js:127 |
 | `timelineRowByKey` | frontend/js/timeline.js:885 |
-| `timelineRowElement` | frontend/js/timeline.js:1589 |
+| `timelineRowElement` | frontend/js/timeline.js:1594 |
 | `timelineRowEls` | frontend/js/timeline.js:880 |
 | `timelineRowGroups` | frontend/js/timeline.js:939 |
 | `timelineRowIsOpen` | frontend/js/timeline.js:1554 |
@@ -10593,11 +10593,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineRowStop` | frontend/js/timeline.js:1551 |
 | `timelineScaleChoice` | frontend/js/timeline.js:471 |
 | `timelineSetRowOpen` | frontend/js/timeline.js:1557 |
-| `timelineStepScale` | frontend/js/timeline.js:1787 |
+| `timelineStepScale` | frontend/js/timeline.js:1792 |
 | `timelineUnitText` | frontend/js/timeline.js:815 |
 | `timelineVisibleRows` | frontend/js/timeline.js:996 |
 | `toggleTimelineKind` | frontend/js/timeline.js:451 |
-| `toggleTimelineRow` | frontend/js/timeline.js:1730 |
+| `toggleTimelineRow` | frontend/js/timeline.js:1735 |
 
 ### frontend/js/tool-consent.js (10)
 

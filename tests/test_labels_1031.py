@@ -58,7 +58,7 @@ def test_the_date_chip_says_it_is_not_a_reminder():
 def test_the_filter_menus_say_what_they_hold():
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
     assert 'title="Filter options"' in html and "Filter options lets you match notes by meaning and keep a search" in html
-    assert 'title="Filter options: match by meaning, or include the bin"' in html
+    assert 'aria-description="Filter options: match by meaning, or include the bin"' in html
 
 
 def test_save_and_save_as_draft_say_how_they_differ():
