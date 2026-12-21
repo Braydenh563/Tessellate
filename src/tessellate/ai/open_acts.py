@@ -62,7 +62,7 @@ def _unarticled(text: str) -> str:
 
 def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str = "") -> bool:
     """A bare phrase that is a topic or a question, not a title: "find passport", "open everything about X"."""
-    if kind == "note" and re.match(r"about\b", rest, re.I):
+    if kind == "note" and re.match(r"(?:about|where|which|that|mentioning)\b", rest, re.I):
         return True  # "open the note about the boiler": the note search's
     if kind == "note" and (rest.isdigit() or re.search(r"\snote$", raw, re.I)):
         return True  # "open note 12", "open my passport note": the note act's, with its number and its follow-ons

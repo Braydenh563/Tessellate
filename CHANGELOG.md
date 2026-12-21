@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Composer: reading a named note (L-chat-742): "what is the first line of Karen" and "how does Golf begin" quote that note's own opening, and "find the note where I mention ramen" searches for ramen instead of a note called that; title-only checklists, the quote note and the newest-notes asks already answered at this head.
 - Composer: three filler lines that add no fact are gone ("You have just the one note on that so far.", "Those are the exact words.", "You noted that yourself."); the found-answer tails stay at twelve with source-saying ones (L-chat-754).
 - Composer: first-person facts stated plainly are found (L-chat-748): "how old am I" meets "I am 21", "how much do I earn an hour" meets "Pay is 28 dollars an hour", "how much have I spent on golf", "when did I start golf" and "did I get an extension" (with the sentence after it) are answered in the note's own words, said to the person, with the note's day (`ai/personal_pairs.py`).
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
