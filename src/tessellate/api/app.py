@@ -954,6 +954,9 @@ def _start_services() -> Path:
     # `egress.FLUSH_DELAY` of what it saw.
     egress.configure(ledger_path)
     egress.set_offline_lock(bool(deps.get_config().get_preference("offline_lock", False)))
+    from tessellate.ai import mcp_tools
+
+    mcp_tools.sync()  # outside tools the person switched on (L-chat-2033); none under the Offline lock
     # The bin purge, the event-log compaction and the daily backup used to
     # run here, before the port opened: measured 4.45 s from launch to first
     # byte at 5,000 notes, the day's first launch copying the whole database

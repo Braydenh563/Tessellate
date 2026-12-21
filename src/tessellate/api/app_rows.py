@@ -119,6 +119,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_learned_audit", "router", LOCKED, "/learned"),
     Row("routes_night", "router", LOCKED, "/night"),
     Row("routes_bench", "router", LOCKED, "/models"),
+    Row("routes_mcp_servers", "router", LOCKED, "/mcp-servers"),  # outside MCP servers the agent may call (L-chat-2033)
     Row("routes_editor", "router", LOCKED, "/editor"),
     Row("routes_import", "router", LOCKED, "/export /import"),
     Row("routes_usage", "router", LOCKED, "/usage"),

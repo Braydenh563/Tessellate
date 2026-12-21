@@ -68,6 +68,23 @@ MCP_LINKS: dict = {
         "client can run the same tools with tessellate tool NAME --json; Copy skill copies a SKILL.md for it."
     ),
 }
+MCP_OUTSIDE: dict = {
+    "id": "mcp-outside",
+    "title": "Use tools from another program",
+    "keywords": ("mcp server", "outside tools", "mcp tools", "use an mcp server", "plug in a tool"),
+    "badge": {"label": "Tools it can use", "section": "tools"},
+    "body": (
+        "Settings, Tools it can use, Tools from another program: add an MCP server by its name and the command that "
+        "starts it, press Refresh to list its tools, then tick the ones Atlas may use. Every tool is off until you tick "
+        "it, every use asks first on a card, and what a tool returns is read as data, never as orders. It starts the "
+        "program on this computer only, and the Offline lock turns every outside tool off."
+    ),
+}
+MCP_OUTSIDE_META = {
+    "title": "Use tools from another program",
+    "path": "Settings, Tools it can use, Tools from another program",
+    "target": "mcp-use-group",
+}
 MCP_LINKS_META = {
     "title": "Use your notes from another app",
     "path": "Settings, Tools it can use, Use these tools from another app",

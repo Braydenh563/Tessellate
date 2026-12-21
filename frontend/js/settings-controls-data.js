@@ -502,6 +502,75 @@
     const { clients = [] } = await apiJson("/mcp-clients").catch(() => ({}));
     list.replaceChildren(...clients.map(mcpClientRow));
     renderMcpSignIns();
+    renderMcpServers();
+  }
+
+  //: Outside MCP servers Atlas may call (routes_mcp_servers.py, L-chat-2033): each tool off until ticked.
+  async function renderMcpServers() {
+    const list = $("mcp-use-list");
+    if (!list) return;
+    $("mcp-use-add").onclick = addMcpServer;
+    const { servers = [], offline_lock: locked = false } = await apiJson("/mcp-servers").catch(() => ({}));
+    $("mcp-use-lock").classList.toggle("hidden", !locked);
+    list.replaceChildren(...servers.map(mcpServerRow));
+  }
+
+  async function addMcpServer() {
+    const body = JSON.stringify({ name: $("mcp-use-name").value, command: $("mcp-use-command").value });
+    try {
+      const made = await apiJson("/mcp-servers", { method: "POST", body });
+      $("mcp-use-name").value = "";
+      $("mcp-use-command").value = "";
+      const drop = async () => { await apiJson(`/mcp-servers/${encodeURIComponent(made.name)}`, { method: "DELETE" }); renderMcpServers(); };
+      const again = async () => { await apiJson("/mcp-servers", { method: "POST", body }); renderMcpServers(); };
+      offerUndo("Add an outside program", `${made.name} added. Its tools are all off until you tick them.`, drop, again);
+    } catch (error) {
+      toast(error.message, true);
+    }
+    renderMcpServers();
+  }
+
+  function mcpServerRow(server) {
+    const li = document.createElement("li");
+    const row = document.createElement("div");
+    row.className = "entry-meta";
+    const name = document.createElement("strong");
+    name.textContent = server.name;
+    const facts = document.createElement("span");
+    facts.className = "muted";
+    facts.textContent = server.tools.length ? `${server.enabled.length} of ${server.tools.length} tools on` : "No tools listed yet. Press Refresh.";
+    const call = (path, init) => async () => {
+      try {
+        await apiJson(`/mcp-servers/${encodeURIComponent(server.name)}${path}`, init);
+      } catch (error) {
+        toast(error.message, true);
+      }
+      renderMcpServers();
+    };
+    const actions = rowActions([
+      { label: "Refresh", title: "Start it and list its tools", run: call("/refresh", { method: "POST" }) },
+      { label: "Remove", title: "Take it off the list", danger: true, run: call("", { method: "DELETE" }) },
+    ], `${server.name} actions`);
+    row.append(name, facts, actions);
+    li.append(row);
+    const tools = document.createElement("div");
+    for (const tool of server.tools) {
+      const label = document.createElement("label");
+      label.className = "check-row";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = server.enabled.includes(tool.name);
+      box.onchange = () => {
+        const on = server.tools.map((t, i) => [t.name, tools.querySelectorAll("input")[i].checked]).filter(([, v]) => v).map(([n]) => n);
+        call("/tools", { method: "PUT", body: JSON.stringify({ tools: on }) })();
+      };
+      const text = document.createElement("span");
+      text.textContent = tool.description ? `${tool.name}: ${tool.description}` : tool.name;
+      label.append(box, text);
+      tools.append(label);
+    }
+    li.append(tools);
+    return li;
   }
 
   //: The scope the two fields give (core/mcp_scope.py): comma-separated names.

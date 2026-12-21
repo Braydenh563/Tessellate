@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- MCP: Settings, Tools lists outside programs (name and command, Refresh, a tick per tool, all off to begin with); a ticked tool joins Atlas as `mcp__server__tool`, parks on a confirm card every call, returns tainted text, and goes away under the Offline lock (`ai/mcp_tools.py`, L-chat-2033).
 - MCP: a stdio client for an outside server's tools (`ai/mcp_client.py`): no shell and a minimal environment, tools off until switched on, results quoted as outside data; the Settings list and the agent's confirm card are the next row (L-chat-1896).
 - Chat: a bare /made, /edited or /list opens a stepped panel (which kinds, which period) that fills the command line as you tap, with Back, Skip and Cancel; no model, nothing fetched (L-chat-1110).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
