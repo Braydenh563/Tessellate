@@ -3886,9 +3886,19 @@ span > .chip {
    outright), the editor is pinned to the second track and can never be
    auto-placed into the sidebar's 18rem one. Measured: with `#doc-sidebar`
    hidden the dock was 218px wide and the panes 0px tall before this. */
-.doc-layout > :not(#doc-sidebar) {
-  grid-column: 2;
-  min-width: 0;
+@media (min-width: 820px) {
+  .doc-layout > :not(#doc-sidebar) {
+    grid-column: 2;
+    min-width: 0;
+  }
+}
+/* Below 820 the grid is one track and the sidebar is off-canvas: column 2 there
+   made an implicit second track and pushed the card 79px right (390: x=98). */
+@media (max-width: 819.98px) {
+  .doc-layout > :not(#doc-sidebar) {
+    grid-column: 1;
+    min-width: 0;
+  }
 }
 
 /* --- chat, de-vibecoded -----------------------------------------------------
