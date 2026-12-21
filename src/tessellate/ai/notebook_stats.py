@@ -34,7 +34,6 @@ from __future__ import annotations
 
 import contextvars
 import difflib
-import json
 import re
 import sys
 from collections import Counter
@@ -45,7 +44,7 @@ from sqlalchemy.orm import Session, aliased
 
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
-from tessellate.ai.stat_answer import StatAnswer
+from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
 from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
 from tessellate.entry import manager
 from tessellate.entry import private_board
@@ -54,41 +53,6 @@ from tessellate.entry import private_board
 #: nobody reads in a chat bubble, and the next question ("show me all of
 #: them") has the Library for an answer.
 TOP_N = 10
-
-
-
-
-def _visible(query, archived: bool = False):
-    """Live notes only: binned and private notes are nobody's statistics, and
-    an archived note is in no count unless the question asks for archived
-    ones (`archived=True`, "how many archived notes").
-
-    Private notes are excluded for the reason the rest of the app excludes
-    them: a count that changes when a note is made private is a count that
-    leaks what is in it.
-    """
-    #: `is_board` too: a mind map is an `Entry` whose text is its title, and
-    #: "how many notes do I have" counted it (the Notes list does not).
-    query = query.where(Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.is_board.is_(False))
-    return query if archived else query.where(Entry.archived_at.is_(None))
-
-
-def _tags_of(raw: str) -> list[str]:
-    try:
-        parsed = json.loads(raw or "[]")
-    except (ValueError, TypeError):
-        return []
-    return [str(tag).strip() for tag in parsed if str(tag).strip()] if isinstance(parsed, list) else []
-
-
-def _plural(n: int, word: str) -> str:
-    #: "10 categorys" was said in the overview (INBOX 801's NOTEBOOK STATS).
-    #: "0 distinct tags" was said of nothing: none is "no", then the plural.
-    if n == 1:
-        return f"{n} {word}"
-    if n == 0:
-        return f"no {_plural(2, word)[2:]}"
-    return f"{n} {word[:-1]}ies" if word.endswith("y") and word[-2:-1] not in "aeiou" else f"{n} {word}s"
 
 
 # --- the questions -----------------------------------------------------------

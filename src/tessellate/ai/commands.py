@@ -777,7 +777,7 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     from tessellate.core.config import user_now
 
     if parsed.get("anchor"):
-        parsed = anchor_acts.settle(session, parsed, user_now(deps.get_config()).replace(tzinfo=None))
+        parsed = anchor_acts.settle(session, parsed, user_now(deps.get_config()).replace(tzinfo=None), ask_when_for)
     due = parsed["due_at"]
     if due is None:
         return {"line": parsed.get("ask", _ASK_WHAT_AND_WHEN)}
