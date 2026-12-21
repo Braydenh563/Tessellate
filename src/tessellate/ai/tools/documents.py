@@ -234,7 +234,10 @@ def _create_document(session: Session, args: dict) -> dict:
     content = str(args.get("content") or "")
     if not title:
         raise ToolError("A document needs a title.")
-    if not content.strip():
+    #: `blank` is only the person's own "new document called X" (L-chat-732), never a model's call.
+    if not content.strip() and args.get("blank"):
+        content = ""  # the schema wants a string, so the act sends a newline
+    elif not content.strip():
         # A titled empty document is the shape of a model that called the tool
         # to announce its intention. Refusing is what makes it write first.
         raise ToolError(

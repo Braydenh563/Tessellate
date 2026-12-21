@@ -433,16 +433,21 @@ def reminder_events(session: Session, question: str, *, now: datetime) -> list[d
     "did I pay the phone bill", "when do the bins go out"), as an answer event,
     or None. With no model it is the answer (`composer_extra`); with one it is
     handed over as facts, so both paths read the same reminders (audit 2 G3 parity)."""
-    from tessellate.ai import composer_plan
+    from tessellate.ai import composer_plan, utilities
     from tessellate.ai.composer_study import Ctx
 
     text = " ".join((question or "").split())
+    if utilities.kind_of(text) == "generate":
+        return None  # "write me a study plan" is the model's to write, from the notes it is given (L-chat-948)
     try:
-        ctx = Ctx(question=text, notes=[], now=now, reminders=_reminders(session))
+        #: The notes ride in the first context too: "when is Jess's party" is the reminder and the note's own
+        #: sentence, the same two paragraphs with a model up and off (L-chat-760).
+        notes = _notes(session)
+        ctx = Ctx(question=text, notes=notes, now=now, reminders=_reminders(session))
         reply = composer_extra.when(ctx, text)
         if reply is None:
             #: "what's on today": the agenda the composer lays out, the notes' dates and the reminders together.
-            reply = composer_plan.answer(Ctx(question=text, notes=_notes(session), now=now, reminders=ctx.reminders, goals=_goals(session)))
+            reply = composer_plan.answer(Ctx(question=text, notes=notes, now=now, reminders=ctx.reminders, goals=_goals(session)))
     except Exception:  # noqa: BLE001  # the model answers as before
         log.exception("chat: the reminder reader failed")
         return None

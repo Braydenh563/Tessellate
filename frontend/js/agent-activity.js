@@ -157,7 +157,7 @@
 
   //: What the lazy activity files add on (activity-runs.js: removing runs, the kebab, the filter), one name in the shared scope.
   //: `statusItem` is the one thing they need from in here.
-  const ActivityKit = { statusItem: renderActivityStatusItem };
+  const ActivityKit = { statusItem: renderActivityStatusItem, saveRun: saveAgentRun };
 
   //: A run row. Built once and updated in place, re-rendering the list on every
   //: event would slam shut any `<details>` the reader had just opened, which is
@@ -170,8 +170,10 @@
     //: that takes the chat turn down with it.
     const agentMonitorRuns = $("agent-monitor-runs");
     if (!agentMonitorRuns) return null;
+    restoreAgentRuns();
     const run = {
-      id: `run-${++agentRunSeq}`,
+      //: Unique across reloads: the id is the row's key in `activity_runs` (L-chat-1113).
+      id: `run-${Date.now().toString(36)}-${++agentRunSeq}`,
       kind,
       name: name || "Run",
       icon,
@@ -289,6 +291,7 @@
       step.state = state === "done" ? "done" : state;
       agentRunPaintStep(run, step);
     }
+    saveAgentRun(run);
     renderAgentRunSummary(run);
     renderActivityStatusItem();
     //: **The only toast a chat run raises, and only when nobody could have seen
@@ -311,6 +314,49 @@
         detail: failed ? "Open Agent Activity to see which step stopped it." : "",
       });
     }
+  }
+
+  //: **Kept on the server** (L-chat-1113, `routes_activity_runs.py`): a reload used to lose every run. A run is
+  //: saved when it ends, with its steps and the tool calls under them; a step with no text holds the calls an agent
+  //: turn filed on the run itself.
+  const toolLabels = (holder) => [...holder.children].filter((node) => !node.matches("details,dl")).map((node) => node.textContent.trim());
+  function saveAgentRun(run) {
+    const steps = run.steps.map((step) => ({ text: step.text, state: step.state, tools: toolLabels(step.tools) }));
+    const loose = toolLabels(run.body);
+    if (loose.length) steps.push({ text: "", state: "", tools: loose });
+    apiJson(`/activity/runs/${run.id}`, { method: "PUT", silent: true, body: JSON.stringify({
+      kind: run.kind, name: run.name, icon: run.icon, state: run.state, detail: run.detail || "",
+      started: run.startedAt / 1000, ended: run.endedAt / 1000, steps: steps.slice(0, 40),
+    }) }).catch((error) => console.warn("Activity: the run was not kept", error));
+  }
+
+  //: The kept runs, once a page, ahead of any run that began since the reload.
+  let agentRunsRestored = false;
+  async function restoreAgentRuns() {
+    if (agentRunsRestored) return;
+    agentRunsRestored = true;
+    const body = await apiJson("/activity/runs", { silent: true }).catch(() => null);
+    const list = $("agent-monitor-runs");
+    const first = list?.firstElementChild;
+    for (const [index, kept] of (body?.runs || []).entries()) {
+      if (agentRuns.some((run) => run.id === kept.id)) continue;
+      const run = addAgentRun({ kind: kept.kind, name: kept.name, icon: kept.icon, detail: kept.detail });
+      if (!run) return;
+      Object.assign(run, { id: kept.id, state: kept.state, startedAt: kept.started * 1000, endedAt: kept.ended * 1000 });
+      for (const saved of kept.steps) {
+        const step = saved.text ? agentRunAddStep(run, run.steps.length, saved.text) : null;
+        if (step) step.state = saved.state || "done";
+        for (const label of saved.tools) (step ? step.tools : run.body).append(window.toolChip?.(label) || document.createTextNode(label));
+        if (step) agentRunPaintStep(run, step);
+      }
+      run.stepCount = run.steps.length;
+      agentRuns.splice(agentRuns.indexOf(run), 1);
+      agentRuns.splice(index, 0, run);
+      if (first) list.insertBefore(run.el, first);
+      renderAgentRunSummary(run);
+      ActivityKit.paintRunExtras?.(run);
+    }
+    renderActivityStatusItem();
   }
 
   //: Whether a starting run should also *open* the panel.
@@ -413,6 +459,7 @@
   // monitor is showing and the whiteboard lifts its panel clear.
   function setAgentMonitorVisible(visible) {
     if (visible) surfaceBuild("agentMonitor");
+    if (visible) restoreAgentRuns();
     agentMonitor.classList.toggle("hidden", !visible);
     if (visible) ensureModule("activityDrag");
     if (!visible) clearTimeout(agentMonitorIdleTimer);

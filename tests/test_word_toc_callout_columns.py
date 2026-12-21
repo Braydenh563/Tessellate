@@ -124,4 +124,21 @@ def test_the_walker_hands_each_block_to_its_builder() -> None:
     assert 'classList.contains("callout")' in blocks and "docWordCallout(" in blocks
     assert 'classList.contains("doc-cols")' in blocks and "docWordColumns" in blocks
     blob = _function(word, "docWordBlob")
-    assert "docWordSections(D, children)" in blob and "updateFields" in blob
+    assert "docWordSections(D, children," in blob and "updateFields" in blob
+
+
+def test_whole_document_columns_set_the_plain_text_in_columns() -> None:
+    """`columns: 3` in the properties (L-documents-1104): the text around a columns block is in three columns, the block keeps its own two."""
+    parts = _build(
+        "const kids = [new D.Paragraph('before'), { docWordColumns: [[new D.Paragraph('left')], [new D.Paragraph('right')]] },"
+        " new D.Paragraph('after')];"
+        " return new D.Document({ sections: docWordSections(D, kids, 3) });"
+    )
+    xml = parts["word/document.xml"]
+    nums = re.findall(r'<w:cols [^>]*w:num="(\d)"', xml)
+    assert nums == ["3", "2", "3"], nums
+
+
+def test_whole_document_columns_one_section() -> None:
+    parts = _build("return new D.Document({ sections: docWordSections(D, [new D.Paragraph('only')], 2) });")
+    assert re.findall(r'<w:cols [^>]*w:num="(\d)"', parts["word/document.xml"]) == ["2"]

@@ -13,3 +13,11 @@ def test_the_bar_stands_down_while_the_selection_is_the_current_find_match():
     guard = show.index("#doc-editor .cm-searchMatch-selected")
     assert guard < show.index("selectionBarElement()")
     assert "selectionBarHide();\n    return false;" in show[guard : guard + 120]
+
+
+def test_find_panel_buttons_have_a_visible_focus_ring() -> None:
+    """L-documents-1347 audit: the glyph buttons had a transparent outline (1.0:1 against the panel)."""
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert ".cm-search :is(button, .kebab-opener):focus-visible {\n  outline: 2px solid var(--accent);" in css

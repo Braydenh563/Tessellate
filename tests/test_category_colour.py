@@ -274,12 +274,12 @@ def _alembic_head() -> str:
 
 
 def _ring(counts) -> dict[int, list[str]]:
-    """`categoryRing` run in node for each count: the region from its `const` to the grey after it."""
+    """`categoryRing` run in node for each count: the region from its `const` to the dot picker after it."""
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
     text = frontend_text("notes-list.js")
-    region = text[text.index("const categoryRing") : text.index("const CATEGORY_NONE_DOT")]
+    region = text[text.index("const categoryRing") : text.index("const categoryAutoDot")]
     #: A file, not `node -e`: the conftest's installer guard refuses any argv with "pip" in it.
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as handle:
         handle.write(region + f"\nconsole.log(JSON.stringify(Object.fromEntries({list(counts)}.map((n) => [n, categoryRing(n)]))));\n")
@@ -343,4 +343,4 @@ def test_uncategorised_is_grey_and_the_ring_counts_the_others():
         assert _contrast(grey, ground) >= 3.0, ground
     assert 'name === "Uncategorised") return CATEGORY_NONE_DOT' in text
     assert "categoryMeta.get(name)?.rank" in text and "placed.forEach((r, i) => r.rank = i)" in text
-    assert "categoryCount = placed.length" in text
+    assert "categoryAutoDot.count = placed.length" in text

@@ -47,7 +47,7 @@ _SMALLTALK_PATTERNS = (
     r"good (?:morning|afternoon|evening|day|night)",
     r"how(?:'?s| is| are)(?: it going| things| you|you| ya| your day)?",
     r"what'?s up|what'?s good|whats happening",
-    r"thanks?(?: you| a lot| so much| a bunch| a million)?|ta|cheers|nice one|appreciate it|gracias",
+    r"thanks?(?: you| a lot| so much| a bunch| a million)?|ty|thx|tysm|ta|cheers|nice one|appreciate it|gracias",
     r"(?:ok(?:ay)?|cool|great|awesome|nice|lol|haha|sure|right|yep|yes|no|nope|alright|sweet|dope|amazing|brilliant)",
     r"(?:good ?)?(?:bye|night)|see (?:ya|you)|later|cya|catch ya|peace|farewell",
     r"you'?re welcome|no worries|np|not at all|anytime|my pleasure",
@@ -63,7 +63,7 @@ _SMALLTALK_PATTERNS = (
     r"(?:that'?s|thats|that is) (?:all|it|great|perfect|helpful|fine|good|enough|fair)(?: for now| thanks?)?",
     r"(?:you'?re|ur|you are) (?:a |an |the )?(?:lifesaver|life saver|legend|star|gem|hero|best|amazing|awesome|great|brilliant)",
     r"(?:let'?s|lets) (?:leave it|stop|call it a day|wrap up|end)(?: (?:there|here|for now|for today))?",
-    r"(?:bye|done|all done|all good|got it|fair enough|makes sense|perfect|lmao|for now|wrong chat|never ?mind|nvm)",
+    r"(?:bye|done|all done|all good|got it|fair enough|makes sense|perfect|lmao|for now|wrong chat|(?:actually,? |oh,? |ah,? )?never ?mind|nvm|forget it|scrap that|ignore that)",
     r"(?:can|could) you keep (?:things|it|answers|replies) (?:brief|short)|keep it (?:brief|short)",
     r"(?:please )?use (?:normal |plain )?sentence case",
 )
@@ -88,6 +88,8 @@ _ABOUT_APP_PATTERNS = (
     r"recovery key|notifications?|phone|another computer|data)\b",
     r"where (?:is|are|do i find|can i find) (?:the |my )?.{0,40}\b(?:button|setting|settings|menu|tab|panel|option|toggle|switch)\b",
     r"what(?:'s| is) (?:tessellate|memorymap|memory map|this app|atlas)",
+    #: "do I need a model" asks the Models help, not the notes that hold the word (L-chat-1653).
+    r"do i (?:need|have to (?:have|use|install)) (?:a |an |the )?(?:model|ai|llm|ai model|local model)(?: to (?:use|run|ask|chat)(?: this| the app| tessellate)?)?",
     r"(?:can|could) you help(?: me)?(?: with)?",
     r"what (?:kinds?|sorts?|types?) of (?:stuff|things|questions|tasks|jobs) (?:can|could|do|will) you (?:help(?: me)? with|do|answer|handle)",
     r"help",
@@ -260,6 +262,13 @@ def _social_intent(text: str) -> str:
     return ABOUT_APP if _WHAT_DO_YOU_DO.match(text) else SMALLTALK
 
 
+def _is_social(message: str) -> bool:
+    """Small talk, unless it holds a request: "translate thank you to japanese" is one (L-chat-948)."""
+    from tessellate.ai import question_noise, utilities
+
+    return bool(question_noise.social_kind(message)) and utilities.kind_of(message) not in ("translate", "generate")
+
+
 def _classify(message: str) -> str:
     text = _normalise(message)
     if not text:
@@ -267,9 +276,8 @@ def _classify(message: str) -> str:
 
     # "ty", "lol", "ok thx", "hahaha", an emoji alone: small talk typed the
     # way people type it (INBOX 741), answered as such, never searched for.
-    from tessellate.ai import question_noise
 
-    if question_noise.social_kind(message):
+    if _is_social(message):
         return _social_intent(text)
 
     #: "can you search the web?" asks about Atlas (CHAT_PLAN decision 65):

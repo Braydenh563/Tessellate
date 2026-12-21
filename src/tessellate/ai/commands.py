@@ -760,9 +760,8 @@ def _plan_task(session: Session, parsed: dict) -> dict:
 
         now = user_now(deps.get_config()).replace(tzinfo=None)
         return task_acts.plan_snooze(session, parsed, _card, title, lambda due: reminder_when(due, now), now)
-    if intent == "uncomplete":
-        return task_acts.plan_uncomplete(session, parsed, _card, title)
-    return task_acts.plan_complete(session, parsed, _card, title)
+    plan = task_acts.plan_uncomplete if intent == "uncomplete" else task_acts.plan_complete
+    return goal_acts.or_step(session, parsed, plan(session, parsed, _card, title), _parity_helpers())  # words no task carries may be a goal's step (L-chat-732)
 
 
 #: How a stored repeat is said after the first time (R9-12).

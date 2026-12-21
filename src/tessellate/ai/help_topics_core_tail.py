@@ -1079,7 +1079,7 @@ TAIL_TOPICS.extend(
                 "icon, symbol, equation and calculator, Tab and Shift+Tab "
                 "indent and outdent, Ctrl+/ comments the selection (Enter ends the remark), Alt+Up / "
                 "Alt+Down moves the block at the caret, Ctrl+Alt+E adds a footnote, and typing / opens "
-                "the blocks menu (Citation picks a note or an address). Ctrl+F finds and Ctrl+H (Mac: Cmd+Option+F) replaces (F3 next, "
+                "the blocks menu (Citation picks a note or an address). Ctrl+F finds and Ctrl+H (Mac: Cmd+Option+F) replaces (F3 or Ctrl+G next, "
                 "Shift+Enter previous), Ctrl+Alt+G goes to a line, and Ctrl+Shift+F finds in every "
                 "document. Views: Edit, where Live renders as you write, Source "
                 "is the markdown and Split puts a preview beside it, or Read. The "
@@ -1734,7 +1734,7 @@ TAIL_TOPICS.extend(
                 "Renames it, edits Other names (the names it also goes by) and "
                 "Merges it into another, moving every mention; Undo in the toast, "
                 "or Ctrl+Z, splits the two back as they were. Suggestions, Names "
-                'offers the merges that look right ("Sam" and "Sam Lee").'
+                'offers the merges that look right ("Sam" and "Sam Lee"). Type @ before a name in a note, a document or the chat box to pick a person Atlas has found, by name or other name.'
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1775,20 +1775,19 @@ TAIL_TOPICS.extend(
                 "and one sent mid-answer queues above the box (Edit, Remove). "
                 "Ctrl+Shift+G turns agent mode on or off, Ctrl+Shift+P clips a note "
                 "to your next question, and Ctrl+Shift+A opens the same agent over "
-                "any tab. Typing / in the box opens the chat menu: attach a note, a "
+                "any tab (Ctrl+/ away from any writing opens it with the command list, and its menu's Open in chat brings the conversation here). Typing / in the box opens the chat menu: attach a note, a "
                 "document, a file or an image, upload one, Web search, Plan first, Skills, Commands, "
                 "and Agent or Ask mode. The note button beside the box opens Attach: "
                 "a tab per kind (mind maps too), with a search; the arrows move, Space "
                 "or Enter ticks, Enter in the search box is Done. Each message's menu can copy it, edit your "
-                "question, regenerate from here (Run again confirms), save it as a note or read it "
-                "aloud. Over 20,000 characters stays in the box (Save as a note and ask). The header can fork the conversation, compress the earlier "
-                "messages, show how full the model's context is (press it for what fills it), "
+                "question, regenerate from here, save it as a note or read it "
+                "aloud. Over 20,000 characters stays in the box. The header can fork the conversation, compress the earlier "
+                "messages, show how full the model's context is, "
                 "switch the model, and export the chat as Markdown. A numbered "
                 "source mark in an answer shows a preview of its note on hover or "
                 "focus (the passage it came from, whether it supports the sentence "
                 "or only partly, and three bars for why: Words it shares, Meaning, Links), a press "
-                "keeps it open, and Open note goes there. A [note name] in square "
-                "brackets previews on hover. The button at the end of "
+                "keeps it open, and Open note goes there. The button at the end of "
                 'Grounded in says how many sentences came from your notes ("9 of '
                 '11 from your notes"); it opens the evidence, each sentence beside '
                 "the passage it came from, and No note says this beside the ones none backs. When an agent "
@@ -1952,7 +1951,7 @@ TAIL_TOPICS.extend(
                 "high) and a repeat (once, daily, weekly or monthly), and use Quick "
                 "set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow 9am, "
                 "tomorrow 2pm, this weekend or next week. A due reminder can be "
-                "snoozed one hour or to tomorrow 9am (ten minutes is on its menu), "
+                "snoozed one hour or to tomorrow 9am, "
                 "edited in place (its early alert too), or ticked "
                 "done (one linked to a note asks for a one-line outcome to add to it); Triage, on Overdue, sorts the late ones: Still matters, Drop or Reschedule; the Overdue heading's menu also moves them all to tomorrow or next Monday, marks them done or deletes them. Completed ones page at the foot. One that names a person or topic shows its last notes when it fires. Add to calendar (.ics), on "
                 "a reminder's menu, saves it as a calendar file, and Add all to "
@@ -1960,9 +1959,9 @@ TAIL_TOPICS.extend(
                 "carries an alert at its due time, or its early alert); Add to Google "
                 "Calendar and Add to Outlook, beside it, open that service's add-event "
                 "page with the title and time, only when you press them; Import a "
-                "calendar (.ics) there reads a calendar file as reminders and names "
+                "calendar (.ics) there reads a calendar file as reminders (events if they end) and names "
                 "any event it skipped. Calendar beside List opens the Timeline's "
-                "calendar with only reminders, where one drags to another day. Make it an event (More options) adds an end, a place and people, and may be past; the chat adds one too. Press t then r to jump here from anywhere."
+                "calendar with only reminders, where one drags to another day. More options adds details, place, people and importance; Make it an event adds an end, and may be past; the chat adds one too. Press t then r to jump here from anywhere."
             ),
             "badge": {"label": "Reminders", "tab": "reminders"},
         },

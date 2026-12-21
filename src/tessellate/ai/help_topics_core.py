@@ -292,7 +292,8 @@ HELP_TOPICS: list[dict] = [
             "views: Live (renders as you write), Source, Split and Read. Enter "
             "in the title moves to the body. The Library list's ... menu has Suggest a name. Code "
             "files get line numbers, Tab/Shift+Tab indenting and Ctrl+/ "
-            "commenting, in a monospace face. Insert opens the / menu (Image opens a "
+            "commenting, in a monospace face; the status bar shows the indent (Spaces: 4 or Tabs), and "
+            "pressing it changes it for that document or detects it from the file. Insert opens the / menu (Image opens a "
             'file picker; it takes MP4 or WebM video as a player). Unsaved words are kept per document for two weeks. "Check with AI" reviews a document for wording issues '
             "a spellchecker can't catch. The menu's Map the headings turns its "
             'headings into a new mind map. A mermaid code block (the "/" menu\'s '
@@ -302,11 +303,7 @@ HELP_TOPICS: list[dict] = [
             "it in Live to edit its text, and a block Mermaid cannot read stays as code with the reason under it. Download "
             "as and Print open one dialog (PDF, Word, HTML, Markdown, plain text) with the page and style beside a "
             "preview; Ctrl+P reuses it; a code file prints "
-            "as monospaced code with line numbers. In Live, in a note's edit box "
-            "and in the graph popup, drag the corner of a picture to resize it (or "
-            "Tab to the corner and use the arrow keys), and its align button puts it "
-            "left, centre or right. A note card and the timeline's note view have "
-            "the same align button and corner; a picture set in one place looks the same in all. "
+            "as monospaced code with line numbers. Pictures: see document pictures. "
             "The status bar counts characters, words, lines and reading time as "
             "the note composer does (an emoji is one character); a code file "
             "shows lines, characters and the language instead; past 200 lines the "
@@ -548,10 +545,9 @@ HELP_TOPICS: list[dict] = [
             "The first Tab offers Skip to the list. The category list is one Tab stop: "
             "arrows, Home and End walk it, the right arrow reaches a row's menu. "
             "Press ? for the full list; Settings, Keyboard shortcuts rebinds any of "
-            "them (press a shortcut's keys, marked with a pencil, then the new keys; the field "
+            "them (press its keys, then the new ones; the field "
             "above the list finds one), and on a Mac "
-            "Cmd works in place of Ctrl. A button with a "
-            "shortcut shows it in its tooltip, in your own binding. Everywhere: Ctrl+K "
+            "Cmd works in place of Ctrl. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "
             "page (in a note you are editing, that note), / jump to search (the chat box on Chat), Ctrl+Z undo, "
             "Ctrl+Shift+Z redo (on a phone, More then Commands opens the "
@@ -564,10 +560,10 @@ HELP_TOPICS: list[dict] = [
             "document, Ctrl+D today's note, Ctrl+Shift+V paste what you copied as a "
             "new note, Ctrl+Shift+R record a meeting, Alt+L the other devices panel, "
             "Ctrl+Shift+K the quick sketch pad, Ctrl+Shift+B the whiteboard. "
-            "Writing: Ctrl+S save (it says so when a tab has nothing to save), Ctrl+/ the blocks and commands menu (in a "
+            "Writing: Ctrl+S save, Ctrl+/ the blocks and commands menu (in a "
             "document it comments the line instead), Ctrl+J Atlas writes at the "
             "cursor, Ctrl+Shift+E actions for the selected text (a right-click on the selection brings its popup back). AI: "
-            "Ctrl+Shift+A the popup agent, Ctrl+Shift+H ask Atlas about the app, "
+            "Ctrl+Shift+A the popup agent (Ctrl+/ away from any writing opens it with the command list; its menu's Open in chat carries the conversation on in Chat), Ctrl+Shift+H ask Atlas about the app, "
             "Ctrl+Shift+O a new chat, Ctrl+Shift+G agent mode on or off, Ctrl+. "
             "stop the answer, Ctrl+Shift+P clip a note to your next question. "
             "Press t then a letter to jump to a tab (m works too); the panel lists "
@@ -1215,7 +1211,7 @@ HELP_TOPICS: list[dict] = [
             '"what are my most common tags", "how many notes do I have", "how many notes have no '
             'tags", "how many open tasks", "which are my most linked notes", "when do I write '
             'most", notes from a season (it follows your hemisphere; Settings, General, Seasons overrides it), part of a month ("the first week of '
-            'October"), a weekend, and notes by the order you made them: "the first note I ever wrote", "my 5th note", "my newest note". "What is new" and "my longest streak" too. These are counted from your data, so '
+            'October"), a weekend, and notes by the order you made them: "the first note I ever wrote", "my 5th note", "my newest note". A ranked count shows as cards that open their notes. These are counted from your data, so '
             "they are exact with no AI model; a model says the counted answer "
             "in its own words, never a new figure or date. Private and binned notes are never "
             "counted. Your abbreviations are learned the same way: when a "

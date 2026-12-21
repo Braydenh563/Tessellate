@@ -752,6 +752,7 @@ function docCodeCompletionData(CM) {
 function docCodeTools(CM) {
   const type = docFileType();
   if (type.previewable || docView === "plain" || ["txt", "csv"].includes(type.ext)) {
+    docIndent.show(null);
     //: **An inert completer, so the field always exists.** The bundled
     //: autocomplete (6.20.3) has no `destroy` that clears its debounce
     //: timer, and `docResetDocument` swaps states on one view: a keystroke in

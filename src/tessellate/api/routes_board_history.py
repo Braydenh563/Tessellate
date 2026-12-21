@@ -319,6 +319,21 @@ def board_history(
     return {"moments": moments[:limit], "more": len(moments) > limit, "session_seconds": SESSION_SECONDS}
 
 
+def _opened_thread(sealed: str) -> list | None:
+    """A card's thread as the log holds it while the card is private: opened
+    with the vault's key, or none when it cannot be."""
+    from tessellate.core import crypto, vault
+
+    key = vault.key()
+    if key is None:
+        return None
+    try:
+        opened = json.loads(crypto.decrypt(key, sealed))
+    except (crypto.DecryptionError, ValueError):
+        return None
+    return opened if isinstance(opened, list) else None
+
+
 def _row_out(kind: str, key: str, state: dict) -> dict | None:
     item_id = int(key.split(":")[1])
     if kind == "object":
@@ -327,6 +342,8 @@ def _row_out(kind: str, key: str, state: dict) -> dict | None:
         except (TypeError, ValueError):
             return None
         return {**{f: state.get(f) for f in FIELDS["object"]}, "data": data, "board_id": state.get("board_id"), "id": item_id}
+    if kind == "node" and isinstance(state.get("comments"), str):  # a sealed thread (L-whiteboard-204)
+        state = {**state, "comments": _opened_thread(state["comments"])}
     return {**{f: state.get(f) for f in FIELDS[kind]}, "board_id": state.get("board_id"), "id": item_id}
 
 

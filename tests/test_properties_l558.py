@@ -148,3 +148,132 @@ def test_the_migration_chain_is_one_line_from_the_baseline_to_one_head():
         assert all(p in revisions for p in parents), f"{rev.revision} has a parent that does not exist"
     reached = {r.revision for r in script.iterate_revisions(script.get_heads()[0], "base")}
     assert reached == set(revisions), "a migration is not under the head"
+
+
+# Markdown and link parsers, and the undo bin's round trip (L-general-558, w-general9).
+from datetime import datetime  # noqa: E402
+
+from tessellate.core import undo_bin  # noqa: E402
+from tessellate.entry.link_offers import _already_linked, _link  # noqa: E402
+from tessellate.entry.manager_text import WIKI_LINK, strip_inline_markdown, wiki_shown, wiki_target  # noqa: E402
+
+PLAIN = st.text(alphabet=st.characters(blacklist_characters="*_~`[]!(){}|\n", blacklist_categories=("Cs",)), max_size=40)
+WORD = st.from_regex(r"[A-Za-z][A-Za-z0-9 ]{0,20}[A-Za-z0-9]", fullmatch=True)
+
+
+@FIXED
+@given(PLAIN)
+def test_text_with_no_markers_is_left_as_it_is(text):
+    assert strip_inline_markdown(text) == text
+
+
+@FIXED
+@given(WORD, st.sampled_from(["**{}**", "*{}*", "__{}__", "_{}_", "~~{}~~", "`{}`", "[{}](https://x.y/z)", "{{{{ink=red|{}}}}}"]))
+def test_one_marker_strips_to_its_words(word, shape):
+    assert strip_inline_markdown(shape.format(word)) == word
+
+
+@FIXED
+@given(WORD, WORD)
+def test_a_written_link_names_its_target_and_shows_its_words(name, written):
+    text = f"see {_link(name, written)} here"
+    inner = WIKI_LINK.search(text).group(1)
+    assert wiki_target(inner) == name.strip()
+    assert wiki_shown(inner) == written.strip()
+    assert _already_linked(text) == {name.strip().lower()}
+
+
+@FIXED
+@given(st.dictionaries(st.text(max_size=8), st.one_of(st.none(), st.integers(), st.text(max_size=20), st.booleans()), max_size=6))
+def test_the_undo_bin_gives_back_what_it_kept(payload):
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "f.bin").write_bytes(b"\x00bytes")
+        token = undo_bin.stash(root, "kind", payload, {"pic": root / "f.bin", "gone": root / "missing"})
+        got, files = undo_bin.take(root, "kind", token)
+        assert got == payload
+        assert list(files) == ["pic"] and files["pic"].stat().st_size == len(b"\x00bytes")
+        undo_bin.finish(root, token)
+        assert not undo_bin._folder(root, token).exists()
+
+
+@FIXED
+@given(st.one_of(st.datetimes(min_value=datetime(1900, 1, 1)), st.binary(max_size=40), st.integers(), st.text(max_size=20), st.none()))
+def test_a_row_value_survives_the_bin_s_json(value):
+    import json
+
+    assert undo_bin._back(json.loads(json.dumps(undo_bin._plain(value)))) == value
+
+
+# Export then import: a note's markdown file comes back as the same words, category, tags and pin.
+from tessellate.api.routes_settings_transfer import _parse_frontmatter  # noqa: E402
+from tessellate.entry.export_folder import note_markdown  # noqa: E402
+
+TAG = st.from_regex(r"[a-z][a-z0-9-]{0,10}", fullmatch=True)
+BODY = st.text(alphabet=st.characters(blacklist_categories=("Cs", "Cc")) | st.just("\n"), min_size=1, max_size=80).filter(
+    lambda t: t.strip() and not t.lstrip().startswith("-")
+)
+
+
+@FIXED
+@given(BODY, st.from_regex(r"[A-Z][a-z]{1,10}", fullmatch=True), st.lists(TAG, max_size=4, unique=True), st.booleans())
+def test_a_note_exported_as_markdown_imports_as_itself(content, category, tags, pinned):
+    record = {"id": 1, "category": category, "created_at": "2026-01-02T03:04:05", "tags": tags, "pinned": pinned,
+              "content": content, "sealed": False, "attachments": []}
+    meta, body = _parse_frontmatter(note_markdown(record, "notes"))
+    assert body.strip() == content.strip()
+    assert meta.get("category") == category
+    assert meta.get("tags", []) == tags
+    assert bool(meta.get("pinned")) == pinned
+
+
+# Search ranking (the defining note leads) and snippet clipping (L-general-558, w-general11).
+from tessellate.search import snippet, title_rank  # noqa: E402
+
+TITLE = st.text(alphabet=st.characters(whitelist_categories=("L", "N", "Zs")), max_size=20)
+
+
+@FIXED
+@given(TITLE)
+def test_a_title_is_always_an_exact_match_for_its_own_words(title):
+    if title_rank.plain(title):
+        assert title_rank.tier(title, title) == title_rank.EXACT
+        assert title_rank.tier(title, title.lower()) == title_rank.EXACT
+
+
+@FIXED
+@given(TITLE, TITLE)
+def test_an_exact_title_never_ranks_below_a_prefix_title(typed, other):
+    items = [("prefix", f"{typed} {other}x"), ("none", "zzzqqq"), ("exact", typed)]
+    if not title_rank.plain(typed):
+        return
+    out = title_rank.title_first(items, typed, lambda item: item[1])
+    tiers = [title_rank.tier(item[1], typed) for item in out]
+    assert tiers == sorted(tiers, reverse=True)
+    assert out[0][1] == typed or title_rank.tier(out[0][1], typed) == title_rank.EXACT
+
+
+@FIXED
+@given(st.floats(-50, -0.001), st.floats(-50, -0.001), st.sampled_from([title_rank.NONE, title_rank.PREFIX, title_rank.EXACT]))
+def test_a_title_lift_never_makes_a_score_worse(raw, best, level):
+    best = min(best, raw)
+    assert title_rank.lifted(raw, best, level) <= raw
+
+
+@FIXED
+@given(st.text(max_size=80), st.integers(1, 40))
+def test_clip_words_fits_the_limit_on_one_line_and_is_never_empty_for_text(text, limit):
+    out = snippet.clip_words(text, limit)
+    assert "\n" not in out and len(out) <= limit
+    if text.strip():
+        assert out
+
+
+@FIXED
+@given(st.text(max_size=80), st.integers(0, 100), st.integers(1, 40))
+def test_window_words_is_a_slice_of_the_flattened_text(text, start, width):
+    out = snippet.window_words(text, start, width).replace(snippet.ELLIPSIS, "").strip()
+    assert out in " ".join(text.split())

@@ -1446,6 +1446,27 @@
     //: an identifier as you typed it would be unusable.
     return $("doc-autocorrect")?.checked === true && $("doc-autocorrect-here")?.checked !== false && docFileType().previewable;
   }
+  //: **Per-language typo tables** (L-documents-301). A document whose front matter names another language
+  //: (`lang: fr`) is corrected from its own table only: the English one, its spelling variants and the English
+  //: dictionary would rewrite its words (German "wich" became "which"). Same bar as the English table: a key is
+  //: never a word in that language, and every key is plain letters, as the word match reads them.
+  const DOC_AUTOCORRECT_LANG = {
+    fr: { parceque: "parce que", quelquechose: "quelque chose", apparament: "apparemment", developpement: "développement", aujourdhui: "aujourd'hui", plusieures: "plusieurs", malgres: "malgré" },
+    de: { vieleicht: "vielleicht", wiederrum: "wiederum", standart: "Standard", seperat: "separat", addresse: "Adresse", agressiv: "aggressiv", rythmus: "Rhythmus", warscheinlich: "wahrscheinlich" },
+    es: { nesecito: "necesito", atravez: "a través", aveces: "a veces", enserio: "en serio", porfavor: "por favor", nadamas: "nada más", haci: "así", ahun: "aún", depronto: "de pronto" },
+  };
+  //: The language the front matter names, from the first lines only: this runs on every finished word.
+  function docAutocorrectLang(box) {
+    if (box.lineAt(0).text !== "---") return "en";
+    let head = "";
+    for (let at = 0, n = 0; n < 30; n += 1) {
+      const line = box.lineAt(at);
+      head += `${line.text}\n`;
+      if (n && line.text === "---") break;
+      at = line.to + 1;
+    }
+    return docProse.langOf(head);
+  }
   //: L-documents-242: the document's own switch, kept as the list of documents it is off for (the global
   //: one stays the default). It follows the open document.
   const DOC_AUTOCORRECT_OFF = "doc-autocorrect-off";
@@ -1495,7 +1516,8 @@
     //: And a word put back from the underline's menu (autocorrect.js) is not
     //: rewritten again this session, the same promise the note boxes keep.
     if (typeof autocorrectRefused !== "undefined" && autocorrectRefused.has(lower)) return false;
-    let better = DOC_AUTOCORRECT[lower] || docVariantLookup().get(lower);
+    const lang = docAutocorrectLang(box);
+    let better = lang === "en" ? DOC_AUTOCORRECT[lower] || docVariantLookup().get(lower) : DOC_AUTOCORRECT_LANG[lang]?.[lower];
     //: **The dictionary's own unambiguous answers, on the same terms as the
     //: table's.** The table is 42 strings that are not words in any English
     //: text, which is the bar an automatic replacement has to clear because the
@@ -1506,7 +1528,7 @@
     //: dropped letter away, when no swap reaches one at all), and it is at
     //: least four letters long because almost every three-letter string is one
     //: edit from several real words. Anything with a choice in it stays a menu.
-    if (!better) {
+    if (!better && lang === "en") {
       //: The same refusals the check itself makes: an acronym, an identifier,
       //: a word touching a digit or a path is not prose and must never be
       //: rewritten. The line is the text these offsets are in.

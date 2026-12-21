@@ -506,6 +506,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         private_files.seal(session, entry)  # L-general-643: its files' bytes and text with it
         if entry.is_board:  # L-whiteboard-163: and a board's objects, sketches and log
             private_board.seal_board_items(session, entry, key)
+        private_board.seal_card_threads(session, entry, key, seal=True)  # L-whiteboard-204
     else:
         if crypto.is_encrypted(entry.content):
             entry.content = crypto.decrypt(key, entry.content)
@@ -516,6 +517,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         private_files.unseal(session, entry)
         if entry.is_board:
             private_board.unseal_board_items(session, entry, key)
+        private_board.seal_card_threads(session, entry, key, seal=False)
     _reindex_reminders(session, entry.id, private)  # L-general-638: the copies made from a reminder's words follow the note
     # SEC-A2: its files' search rows follow the note (a private note's files
     # are not indexed, `search/index._attachment_row`).

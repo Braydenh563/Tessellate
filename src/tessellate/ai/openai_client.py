@@ -49,6 +49,7 @@ from urllib.parse import urlparse, urlunparse
 from tessellate.ai import provider_http as requests
 
 from tessellate.ai import ollama_client, sampling
+from tessellate.ai.fallback import fallback_urls, send_with_fallback
 from tessellate.ai.provider import (
     Provider,
     ProviderError,
@@ -140,8 +141,10 @@ class OpenAICompatClient(Provider):
         base_url: str = "http://localhost:1234/v1",
         timeout: float = 600.0,
         api_key: str = "",
+        fallback_endpoints: tuple[str, ...] = (),
     ) -> None:
         self.base_url = (base_url or "").rstrip("/")
+        self.fallback_endpoints = fallback_urls(fallback_endpoints)  # opt-in, L-chat-829
         # 120s used to be the default here and was too short by design, not
         # by accident, for the same reason as ollama_client.py's own version
         # of this comment: loading a model bigger than about 4B parameters
@@ -732,10 +735,18 @@ class OpenAICompatClient(Provider):
         return response
 
     def _send(self, payload: dict, stream: bool):
+        return send_with_fallback(
+            lambda base, headers: self._send_to(base, payload, stream, headers),
+            self.base_url,
+            self._headers(),
+            self.fallback_endpoints,
+        )
+
+    def _send_to(self, base: str, payload: dict, stream: bool, headers: dict):
         return requests.post(
-            f"{self.base_url}/chat/completions",
+            f"{base}/chat/completions",
             json=payload,
-            headers=self._headers(),
+            headers=headers,
             stream=stream,
             timeout=self._request_timeout(),
         )

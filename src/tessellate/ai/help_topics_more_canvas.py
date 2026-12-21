@@ -476,13 +476,13 @@ CANVAS_TOPICS: list[dict] = [
         ),
         "body": (
             "The block editor opens wherever a Mermaid diagram is drawn. In a document's Live view, "
-            "a diagram has an Edit as blocks button on its corner (always there on a touch screen): "
+            "a diagram has an Edit as blocks button on its corner (always shown on touch): "
             "it opens the editor in a window you can move and size, and Done puts the changes back "
-            "between that diagram's own fence marks and nothing else. Cancel, Escape and the X "
+            "in that diagram's fence alone. Cancel, Escape and the X "
             "ask before dropping changes. On a board, double-click a diagram object. In Chat or Ask, "
-            "a reply's diagram has Open as a diagram under it. "
+            "a reply's diagram has Open as a diagram and a ... menu under it. "
             "Type ![[name]] in a note or a document to draw that diagram there, with a "
-            "line that opens it. The ... menu in the editor's bar has Save as (SVG, PNG) "
+            "line that opens it. That menu, one on a Live diagram's corner and the editor's ... menu have Save as (SVG, PNG) "
             "and Copy as (Picture, Mermaid, SVG). A diagram's Library card "
             "has the same pictures in its menu; its page has Export in its head, and Download .mmd, in the ... menu, saves the text. Source, beside Cancel, shows "
             "the text with the picture; a diagram the blocks cannot draw, or one over 120 blocks, opens there. "

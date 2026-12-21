@@ -792,8 +792,9 @@
     return Math.abs(c.x - j.x) > atlasRigFrame.fastDeg;
   };
   //: The same loop's next frame, for a frame skipped under the gap (the frame's end asks for the next one itself).
+  //: Under a board gesture a fifth of a second on, not every frame (L-mindmap-35: a 200-topic pan at 4x spent 42 ms asking).
   atlasRigFrame.again = (rig) => {
-    rig.raf = atlasRigWake.after((t) => atlasRigFrame(rig, t), 1);
+    rig.raf = rig.host && atlasRigFrame.boardHeld(rig.host) ? setTimeout(() => atlasRigFrame(rig, performance.now()), 200) : atlasRigWake.after((t) => atlasRigFrame(rig, t), 1);
   };
   Object.assign(window, { atlasBlink, atlasBlinkStart, atlasLowerState, atlasMotionOK, atlasRigAttach, atlasRigFrame, atlasRigWake });
 })();

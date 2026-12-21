@@ -156,8 +156,8 @@
     const align = document.createElement("button");
     align.type = "button";
     align.className = "ghost icon-only small cm-md-image-align";
-    align.setAttribute("aria-label", "Align the picture");
-    align.title = "Align the picture: left, centre or right";
+    align.setAttribute("aria-label", "Size and alignment");
+    align.title = "Size and alignment";
     const glyph = document.createElement("i");
     glyph.className = `ph ph-text-align-${options.align || "left"}`;
     glyph.setAttribute("aria-hidden", "true");
@@ -168,12 +168,23 @@
       event.stopPropagation();
       const box = align.getBoundingClientRect();
       const pick = (value) => () => host.write({ align: value }, "align");
+      //: Sizes as shares of the column (L-documents-253: small, medium, full width), written as pixels in
+      //: the alt like the grip's; Original size drops the width. A host without a column has no sizes.
+      const size = (share) => () => host.write({ width: share ? Math.max(IMAGE_MIN, Math.round(host.widest() * share)) : null }, "align");
+      const sizes = host.widest && host.resize !== false ? [
+        makeMenuItem("ph:frame-corners Small", "A quarter of the column", size(0.25)),
+        makeMenuItem("ph:frame-corners Medium", "Half the column", size(0.5)),
+        makeMenuItem("ph:arrows-out-line-horizontal Full width", "The whole column", size(1)),
+        makeMenuItem("ph:image Original size", "As the picture was made, up to the column", size(0)),
+      ] : [];
       openMenuAtPoint([
+        ...sizes,
         makeMenuItem("ph:text-align-left Left", "On the left, text below it", pick("left")),
         makeMenuItem("ph:text-align-center Centre", "In the middle of the column", pick("center")),
         makeMenuItem("ph:text-align-right Right", "On the right", pick("right")),
         makeMenuItem("ph:text-align-justify Inline", "In the line, as written", pick(null)),
-      ], "Align the picture", box.right - 8, box.bottom + 4, align);
+        ...(host.remove ? [makeMenuItem("ph:trash Remove picture", "Take it out of the text (Undo brings it back)", () => host.remove())] : []),
+      ], "Size and alignment", box.right - 8, box.bottom + 4, align);
     });
     if (host.resize === false) return { align, grip: null };
     const grip = document.createElement("span");

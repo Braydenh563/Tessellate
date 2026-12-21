@@ -16,7 +16,7 @@ from tests._repo_files import repo_files
 SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 
 _CALL = re.compile(
-    r"requests\.(get|post|put|delete|head|request|Session)|httpx\.|urlopen|urllib\.request"
+    r"requests\.(get|post|put|delete|head|request|Session)|httpx2?\.|urlopen|urllib\.request"
     r"|http\.client|socket\.create_connection|hf_hub_download|snapshot_download"
 )
 _NAMED = re.compile(r"egress\.(purpose|labelled)")

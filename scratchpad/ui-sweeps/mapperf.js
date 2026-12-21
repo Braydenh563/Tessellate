@@ -383,16 +383,20 @@ const r1 = (x) => Math.round(x * 10) / 10;
       return null;
     });
     let dragFrames = [];
+    let dragHover = 0;
     if (node) {
       await startFrames();
+      //: The hover onto the topic is its own step, as the pan's is (L-mindmap-36): booked with the press and the first
+      //: move it read as the pick-up (500 topics, 1x: 60 to 71ms, of which the hover was 15 to 20).
       await page.mouse.move(node.x, node.y);
+      await stepDone();
       await page.mouse.down();
       for (let i = 1; i <= 25; i++) {
         await page.mouse.move(node.x + i * 6, node.y + i * 3);
         await stepDone();
       }
       await profiled(page, `drag ${n}`, async () => { await page.mouse.up(); await stepDone(); });
-      dragFrames = stopFrames();
+      [dragHover = 0, ...dragFrames] = stopFrames();
       await page.waitForTimeout(500);
     }
     check(`${n}: a node was on screen to drag`, Boolean(node), node ? "" : "none inside the canvas");
@@ -464,6 +468,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
       const before = await at(pt.id);
       await startFrames();
       await page.mouse.move(pt.x, pt.y);
+      await stepDone(); // the hover, its own step (the drag's note above)
       await page.mouse.down();
       for (let i = 1; i <= 25; i++) {
         if (i === 1 && process.env.PICK_PROFILE) await profiled(page, `pickup ${n}`, async () => { await page.mouse.move(pt.x + 6, pt.y + 3); await stepDone(); });
@@ -471,7 +476,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
         if (!(i === 1 && process.env.PICK_PROFILE)) await stepDone();
       }
       await profiled(page, `branch ${n}`, async () => { await page.mouse.up(); await stepDone(); });
-      const frames = stopFrames();
+      const frames = stopFrames().slice(1);
       await page.waitForTimeout(400);
       const after = await at(pt.id);
       const moved = before && after ? Math.round(Math.hypot(after.x - before.x, after.y - before.y)) : 0;
@@ -575,6 +580,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
       branchLinkedFrames: linked.frames.map(r1),
       branchFrames: plain.frames.map(r1),
       // The pick-up: the press and the first move, booked as one step.
+      dragHover: r1(dragHover),
       dragPickup: r1(dragFrames[0] || 0),
       branchPickup: r1(Math.max(plain.frames[0] || 0, linked.frames[0] || 0)),
       linkSketches: madeLinks,

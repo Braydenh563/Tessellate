@@ -756,7 +756,7 @@ FRONT_TOPICS: list[dict] = [
             "palette (Activity). Its three tabs carry a glyph and a count, and each part is a card "
             "headed by a glyph and a title. Drag its head to move the panel; it stays on screen, remembers where you left it, "
             "and a double-click on the head puts it back. Each run in its Agent runs tab opens to its facts; its own menu "
-            "stops, copies, opens the log or removes it; a filter and Clear failed (beside Clear finished) trim the list. Its History tab lists every run "
+            "stops, copies, opens the log or removes it; a filter and Clear failed (beside Clear finished) trim the list, and the runs that ended stay listed after a reload. Its History tab lists every run "
             "since the app started, with what started it (you, a schedule, start-up or an event), "
             "when, how long it took, how it ended and why. Stop the model, in the "
             "menu and in Settings, Models, stops any answer "

@@ -1441,7 +1441,7 @@
     const button = $("meeting-save-doc");
     button.disabled = true;
     status.classList.remove("error");
-    status.textContent = "Saving…";
+    setLabel(status, "ph:spin Saving…");
     try {
       const title =
         ($("meeting-title")?.value || "").trim() ||

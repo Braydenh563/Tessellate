@@ -31,7 +31,7 @@
   //: A geometry property the drawing set as an attribute is in the copy already (CSS sets `rx` and `ry` on one cheek).
   const ATLAS_FLAT_GEOMETRY = new Set(["d", "cx", "cy", "r", "rx", "ry", "x", "y", "width", "height"]);
   const ATLAS_FLAT_SLICE_MS = 4;
-  const ATLAS_FLAT_QUIET = new Set(["data-nmb-far", "data-atl-tail"]);
+  const ATLAS_FLAT_QUIET = new Set(["data-nmb-far", "data-atl-tail", "data-nmb-hush"]);
   const ATLAS_FLAT_SERVERS = "defs, mask, clipPath, pattern, linearGradient, radialGradient, filter, symbol, marker";
   atlasTailCalm.flat = { version: 0, ready: null, job: null, shown: null, observer: null, base: null, styles: null, dirty: new Set(), animAt: null, reads: 0 };
   //: The values a bare element of each kind computes to, read once: only what differs is written.
@@ -226,7 +226,7 @@
     if (atlasTailCalm.rest.on) f.soon(f.watchBox.closest("#nm-buddy"));
   };
   //: What a change makes stale in the kept styles: an element's subtree, or nothing for a path's `d` (an attribute the copy
-  //: carries) and the two flags no drawn rule reads (`data-nmb-far` sets pointer events, `data-atl-tail` nothing; a test
+  //: carries) and the flags no drawn rule reads (`data-nmb-far` and `data-nmb-hush` set pointer events, `data-atl-tail` nothing; a test
   //: holds that); a node added or removed, or the root, makes all of it stale.
   atlasTailCalm.flat.mark = (m) => {
     const f = atlasTailCalm.flat;
@@ -234,7 +234,8 @@
     if (m.type === "childList" || m.target === document.documentElement) f.styles = null;
     else if (m.attributeName !== "d") f.dirty.add(m.target);
   };
-  //: The two flags no drawn rule reads change no picture (a pointer near the companion sets `data-nmb-far`).
+  //: The flags no drawn rule reads change no picture (a pointer near the companion sets `data-nmb-far`; every tab switch
+  //: sets and lifts `data-nmb-hush`, pointer events only, and each was a new pose: all 926 parts read again, L-general-1786).
   //: `data-scrolling` on the root (a page scroll gesture) names only list rows: no drawn rule reads it, and each toggle
   //: dropped every kept style and redrew all 926 parts (L-chat-534).
   atlasTailCalm.flat.quiet = (m) => m.type === "attributes" && (m.target === document.documentElement ? m.attributeName === "data-scrolling" : ATLAS_FLAT_QUIET.has(m.attributeName));
@@ -290,7 +291,9 @@
       //: there, the copy's style reads and clone landed between two moves of the pass): look again in a second.
       //: A spell resting (L-general-438) keeps its own keyframes running, so the figure is never still: asked each
       //: second, `still` was a style flush a second for the spell's minutes. Its class is looked at, not its animations.
-      if (/\bnmb-act-/.test(buddy.className) || !f.still(buddy) || document.documentElement.hasAttribute("data-atlas-pass")) f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000);
+      //: Nor under a board's pan or zoom (`data-board-moving`, L-mindmap-35): each slice's style reads flushed the frame the
+      //: gesture had just dirtied (mapperf 200 topics at 4x, Atlas on: 190 ms of a pan in `copy`); the gesture holds the loops.
+      if (/\bnmb-act-/.test(buddy.className) || buddy.hasAttribute("data-board-moving") || !f.still(buddy) || document.documentElement.hasAttribute("data-atlas-pass")) f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000);
       else f.prepare(buddy);
     };
     const retry = () => (f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000));

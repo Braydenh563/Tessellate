@@ -1103,6 +1103,16 @@ function spinnerEl() {
   return el;
 }
 
+//: The one wait with no shape to draw (DESIGN.md, "Loading, one family"): the ring and what is coming, centred in
+//: the area it stands in, after a beat so a fast load never flashes it. A list with a known shape uses showSkeletons.
+function loadingLine(label, tag = "p") {
+  const el = document.createElement(tag);
+  el.className = "loading-line";
+  el.setAttribute("role", "status");
+  setLabel(el, `ph:spin ${label}`);
+  return el;
+}
+
 //: A busy button: disabled, `aria-busy`, the ring first. `label` swaps the words meanwhile; off puts back exactly what was there. Idempotent.
 function setBusy(button, busy, label = null) {
   if (!button) return;
@@ -1283,6 +1293,7 @@ const LAZY_MODULES = {
     "/js/library-doc-types.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-ocr-regions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-selectbars.js",
     "/js/boards-gallery.js", //: The Boards & maps gallery: also its own module (`boardsGallery`), and the board code calls it.
     "/js/documents-code.js",
+    "/js/documents-code-indent.js",
     "/js/documents-code-check.js",
     "/js/documents-code-css.js",
     "/js/documents-code-emmet.js",
