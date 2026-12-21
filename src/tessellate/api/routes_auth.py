@@ -345,8 +345,9 @@ _SWEEP_EVERY = 30.0
 _sweep_state = {"last": 0.0}  # a dict, not a rebound global: one place reads and writes it
 
 
-def _token_valid(token: str | None, idle_ttl: int) -> bool:
-    """Is this token live? Using it also keeps it alive."""
+def _token_valid(token: str | None, idle_ttl: int, touch: bool = True) -> bool:
+    """Is this token live? Using it also keeps it alive, unless `touch` is False: a poll the page
+    makes by itself is not the person using the app, or an open tab would never idle out (L-general-2213)."""
     now = time.time()
     with _token_lock:
         entry = _active_tokens.get(token) if token else None
@@ -358,7 +359,8 @@ def _token_valid(token: str | None, idle_ttl: int) -> bool:
         entry = _active_tokens.get(token) if token else None
         if entry is None:
             return False
-        entry[1] = time.time()
+        if touch:
+            entry[1] = time.time()
         return True
 
 def session_still_open(request: Request, token: str | None) -> bool:
@@ -720,6 +722,7 @@ def require_unlock(
     request: Request,
     config: ConfigManager = Depends(get_config),
     x_auth_token: str | None = Header(default=None),
+    x_background: str | None = Header(default=None),
 ) -> None:
     """Dependency that gates every data route once a password exists.
 
@@ -730,7 +733,7 @@ def require_unlock(
     if _no_password_yet_now(request):
         return  # setup not finished yet, nothing to protect
     idle_ttl = config.get_preference("session_idle_ttl_minutes", _SESSION_IDLE_TTL // 60) * 60
-    if not _token_valid(x_auth_token, idle_ttl):
+    if not _token_valid(x_auth_token, idle_ttl, touch=x_background != "poll"):
         raise HTTPException(status_code=401, detail="The app is locked. Unlock it first.")
 
 
