@@ -204,8 +204,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
 
 
 def _chat_images(session: Session, body: ChatRequest, model_manager, ollama) -> tuple[list, list[str], str]:  # noqa: ANN001
-    """The attached pictures, those the chat model sees itself, and the
-    captions written for a model that cannot see them."""
+    """The attached pictures, those the chat model sees, and captions for a model that cannot."""
     images_raw = _resolve_chat_images(session, body.image_media_ids)
     chat_sees_images = bool(images_raw) and _chat_model_sees_images(model_manager, ollama)
     images = [uri for _, uri in images_raw] if chat_sees_images else []
