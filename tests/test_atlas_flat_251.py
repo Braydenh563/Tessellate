@@ -169,6 +169,7 @@ const m = (attributeName, extra = {}) => ({ type: "attributes", attributeName, t
 const out = {};
 f.styles = new Map(); f.dirty = new Set();
 out.far = f.quiet(m("data-nmb-far")); out.tail = f.quiet(m("data-atl-tail")); out.cls = f.quiet(m("class"));
+out.hush = f.quiet(m("data-nmb-hush"));
 out.rootFar = f.quiet(m("data-nmb-far", { target: document.documentElement }));
 f.mark(m("d")); out.d = f.dirty.size;
 f.mark(m("data-nmb-far")); out.farDirty = f.dirty.size;
@@ -181,6 +182,9 @@ process.stdout.write(JSON.stringify(out));
 """
     )
     assert got["far"] and got["tail"] and not got["rootFar"]
+    # A tab switch's hush (pointer events only) is no new pose: it set and lifted redrew all of it each switch
+    # (L-ui-modernisation-515: two picture documents laid out a flip, 669 elements each at 4x).
+    assert got["hush"] is True
     # A path's `d` is carried by the copy; the flags are quiet; a class marks its element.
     assert got["d"] == 0 and got["farDirty"] == 0 and got["cls"] is True
     assert got["blink"] is True
@@ -239,12 +243,16 @@ def test_the_hold_swaps_and_releases_and_the_css_takes_the_parts_out() -> None:
 
 
 def test_the_quiet_flags_are_read_by_no_drawn_rule() -> None:
-    """`flat.quiet` skips `data-nmb-far` and `data-atl-tail`: a rule that drew from either would leave the picture stale."""
+    """`flat.quiet` skips `data-nmb-far`, `data-nmb-hush` and `data-atl-tail`: a rule that drew from one would leave the
+    picture stale."""
     css = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend" / "css").glob("*.css"))
     assert "data-atl-tail" not in css
-    for m in re.finditer(r"(?:(?<=[{}])|\A)[^{}]*data-nmb-far[^{}]*\{([^}]*)\}", css):
-        props = {d.split(":")[0].strip() for d in m.group(1).split(";") if d.strip()}
-        assert props == {"pointer-events"}, m.group(0)
+    for flag in ("data-nmb-far", "data-nmb-hush"):
+        rules = list(re.finditer(r"(?:(?<=[{}])|\A)[^{}]*FLAG[^{}]*\{([^}]*)\}".replace("FLAG", flag), css))
+        assert rules, flag
+        for m in rules:
+            props = {d.split(":")[0].strip() for d in m.group(1).split(";") if d.strip()}
+            assert props == {"pointer-events"}, m.group(0)
 
 
 @needs_node
