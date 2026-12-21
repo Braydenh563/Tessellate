@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 87 | 4 | 5 | 52 | 91 |
-| all | 0 | 285 | 5 | 10 | 236 | 290 |
+| general | 0 | 83 | 4 | 5 | 52 | 87 |
+| all | 0 | 281 | 5 | 10 | 236 | 286 |
 
 ## Dispatch
 
@@ -342,10 +342,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1760** `general` open, S: An owner-shaped filing set as a test with a floor: label about 60 notes in the owner's own style and run them leave one out and in arrival order. From L-general-608 close, 2026-12-20. Evidence: tests/test_filing_online_eval.py and test_filing_accuracy.py use the 120-note fixture, written tidy; the audit's 69 owner-shaped notes (short, lower case, mixed topics) are not in the repo, so nothing holds a floor on notes written the way the owner writes
 - [ ] **L-general-1441** `general` open, S: test_forced_layout_1667 fails on the integration branch: avatars.js release handler pin. From chatD 2026-12-20, on hub head 579646a3. Evidence: tests/test_forced_layout_1667.py: two tests fail on 579646a3 looking for 'const release = (event) => {' in frontend/js/avatars.js, which is not there
 - [ ] **L-general-1769** `general` open, S: Rows view at 768: hovering hides '+ Tag' under the action strip. From polish2 measured 2026-12-20. Evidence: 07-whiteboard-misc.css ~12592
-- [ ] **L-general-1770** `general` open, S: Tasks dock at 360: 'New project' wraps; .dock-actions has a 101px margin-left. From polish2 measured 2026-12-20.
 - [ ] **L-general-1771** `general` open, S: Note page at 360: a task's checkbox sits below its text. From polish2 measured 2026-12-20. Evidence: 01-forms-settings.css ~1407 scoped to #entry-list
-- [ ] **L-general-1772** `general` open, S: Library at 360: a 41px gap between #library-filters and #library-grid. From polish2 measured 2026-12-20.
-- [ ] **L-general-1773** `general` open, S: UI sweeps: companioninteract read eyes[0]=0 at dx -120 after 160ms once; sample after the gaze settles, not on a timer. From CI 1b7f22e7. Evidence: companioninteract.js 40-52; passed 3 of 3 locally
 - [ ] **L-general-1776** `general` open, S: Phone dock-fab (z 44) over open-menu cards, and the back-to-top button at 390 in the document editor was not reproduced (button never offered in the sweep). From totop agent 2026-12-20. Evidence: tests/test_global_scope_ratchet.py: 5837 names vs cap 5834 at the hub head without this commit; frontend/js/dock-fab z 44 sits over cards at dock-1 on phone
 
 ## Owner calls
@@ -609,7 +606,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-1566** `general` open, S: Import a reminder's description, place, people and importance from an ICS file. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: core/ics_import.py and repo/reminders.py import_event do not read them
 - [ ] **L-general-1567** `general` open, S: Check a private note is still found by tag while unlocked now that its tags are sealed. From worker sec 2026-12-20, not verified on L-general-779. Evidence: 13429d4e seals a private note's tags; tag search and the tag filter on an unlocked private note were not driven; backups made before it keep plain tags
 - [ ] **L-general-1568** `general` open, M: Move the suite to httpx2 and fastembed 0.10 in its own PR. From L-chat-709, worker chatB2 2026-12-20. Evidence: fastapi/testclient.py:1 StarletteDeprecationWarning: httpx with starlette.testclient is deprecated
-- [ ] **L-general-1569** `general` open, S: The dictation no-report test cannot find its function: red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_no_report_on_expected.py::test_dictation_without_the_add_on_says_where_to_get_it_not_report_this, ValueError in _function
 - [ ] **L-general-1570** `general` open, L: Leg 2 CI failures left after the tests worker: each test against its source change. From CI Tests 3.11 leg 2 on 579646a3, worker tests 2026-12-20. Evidence: serial run: 31 source-text failures left (composer ask_threads/l219/howto delete/z34/g7 greeting; companion atlas idle/shape lids/tickle boop/branch count nameMarkBuddyAct 102>100; doc_conflict_banner x4; settings b57; undo_store docWatchLock; wb touch marquee/tiny grips/width sweep/boundary_set/left drag; kebab sheet x2; nested_interactive 55>53; code_editing indentUnit; diagram foot; graph label room; no_report dictation; static_warm boards pack 189>186)
 - [ ] **L-chat-1382** `chat` blocked-hardware, M: Desktop companion remark bubble. From comp worker L-chat-804 2020-12-20. Evidence: Left from L-chat-804: the desk figure's one-a-day remark bubble. The window must grow to hold a bubble and its place and size are only seen on a Windows desktop; the search rows were fixed (notes before chats, repeat chats folded, emphasis stripped, kind apart from text).
 

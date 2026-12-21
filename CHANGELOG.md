@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- UI sweep companioninteract samples the eyes once the gaze has settled instead of 160 ms after the pointer moves (eyes -0.99, -0.6, 0.6, 0.9; PASS) (L-general-1773).
 - Notes: the formatting strip under capture and edit (one bar) gains numbered list, heading and quote beside bold, italic, lists, link, symbol and equation; align, underline, annotate and sub or super stay in Documents; the strip's More still folds the extras at 390 (capturestrip sweep: one row at 1440 and 390) (L-general-1775).
 - Settings, trusted networks: a row's Stop trusting and Forget sit at the right edge on the name's line (Forget in the quiet danger style), the address and date beneath (L-general-1774).
 - Manage categories: selecting a row repaints in place (the same row node, no flash), Uncategorised toggles like the rest instead of closing the panel (Enter or a double click still shows its notes), and Select all and Deselect all sit beside New category (L-general-1768).
