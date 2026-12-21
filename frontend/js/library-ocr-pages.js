@@ -535,12 +535,6 @@ function ocrBuildPageRail(image, pages) {
   ocrRoveSync(rail, ".ocr-rail-item");
 }
 
-//: Two tables share one rail, and their ids collide, see `_touched_items`
-//: in ai/agent.py for the same hazard on the same two id spaces.
-function ocrRailKey(image) {
-  return `${image._isAttachment ? "file" : "media"}:${image.id}`;
-}
-
 //: **Closing the window must not lose the reading.**
 //:
 //: Reported twice: *"I start document ocr, but then I close the workspace and
@@ -658,7 +652,6 @@ let ocrRailMode = "images";
 //: gallery loads, with the same `_isImage`/`_isAttachment` flags set the same
 //: way, because a second shape for the same rows is how the two ended up
 //: disagreeing about what an attachment is once already.
-let ocrSiblingCache = null;
 
 async function ocrLoadSiblings({ force = false } = {}) {
   if (ocrSiblingCache && !force) return ocrSiblingCache;

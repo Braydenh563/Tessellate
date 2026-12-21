@@ -9,6 +9,8 @@ Object.assign(LAZY_MODULES, {
   //: graph-tessellate.js before graph.js: it only defines `gcTess` at load, and the bundle's files run one by one with
   //: frames between them, so a draw graph-canvas.js scheduled could run first (undo.js: "gcTess is not defined" in gcDraw, 30 times).
   graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/notes-list-view-late.js", "/js/note-cards-late.js", "/js/graph-tessellate.js", "/js/graph-matrix.js", "/js/graph-timeline.js", "/js/graph-subway.js", "/js/graph-tree-wrap.js", "/js/graph.js", "/js/graph-layout.js", "/js/graph-trace.js", "/js/graph-render.js", "/js/graph-search.js", "/js/graph-popup.js", "/js/shell-reminders-late.js", "/js/graph-popup-more.js", "/js/graph-popup-mentions.js", "/js/graph-minimap.js", "/js/graph-canvas.js", "/js/graph-canvas-regions.js", "/js/graph-canvas-legend.js", "/js/graph-canvas-motion.js", "/js/graph-canvas-scene.js", "/js/graph-canvas-frame.js", "/js/graph-canvas-frame-more.js", "/js/graph-canvas-overlays.js", "/js/graph-canvas-pointer.js", "/js/graph-canvas-select.js", "/js/graph-canvas-card.js", "/js/graph-canvas-worker.js", "/js/graph-canvas-render.js", "/js/graph-canvas-pane.js"],
+  //: The OCR reader's six files (regions, pages, workspace, readers, tools, edit), out of the Library list and the documents bundle (L-ui-modernisation-2053): fetched on the first read or reader open through the `libraryOcr` stand-ins below, after the Library list's own files (they call into library.js and library-docs-images.js; a file loads once). `library-ocr-reads.js` and the tile steps stay in `libraryList` and `library`. The order is the order they had.
+  libraryOcr: [...LAZY_MODULES.libraryList, "/js/library-ocr-regions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js"],
   //: A background job starting and finishing, said out loud (status-tasks.js, out of status.js; L698). Nobody reads a return value.
   statusTasks: ["/js/status-late.js", "/js/status-tasks.js"],
   //: The Settings pane's model-status draw (status-settings.js, out of status.js; L-world-class-631). Nobody reads a return value.
@@ -295,6 +297,10 @@ window.toggleWebPanel = function toggleWebPanelStandIn(show, ...rest) {
   });
 };
 setTimeout(() => ["loadFailed", "modelMenu", "entryCard", "uiReveal"].forEach(ensureModule), 3000);
+//: The OCR reader's entry points called from files that stay in the Library list (L-ui-modernisation-2053): a tile or the lightbox opens the reader, the reading badge's bin and clean rows run, the caption edit asks the model. Each is a gesture or awaited, and nobody reads a value other than the promise.
+installStandIns({
+  libraryOcr: ["openOcrWorkspace", "openPageReader", "ocrLoadPage", "ocrOfferBinUndo", "ocrBinField", "ocrCleanLoops", "analyseMediaRow"],
+});
 //: Saving or appending a selection (selection-popup.js): async, nobody reads the result.
 installStandIns({
   selectionPopup: ["saveSelectionAsNote", "appendSelectionToNote"],

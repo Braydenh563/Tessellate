@@ -913,7 +913,7 @@ filterLibraryImagesGallery.steps = {
     this.captionWire(t);
   },
 
-  ...ocrStageRead.tile,
+  ...ocrTileSteps,
 
   actionsButtons(t) {
     const { image, openThisRow, startEditingCaption, startEditingVisionOcr } = t;
