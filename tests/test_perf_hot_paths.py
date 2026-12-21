@@ -210,7 +210,7 @@ def test_a_tab_switch_grows_only_the_boxes_that_could_be_wrong() -> None:
     #: A closure, so the frame time is not read as `root` (L603 gave it one).
     assert "requestAnimationFrame(() => autoGrowVisible());" in _body(app, "revealTab")
     grow = _body(app, "autoGrow")
-    assert "el._autoGrownFor = autoGrowInputs(el);" in grow
+    assert "inp = autoGrowInputs(el);" in grow and "el._autoGrownFor = inp;" in grow  # read before the write, L-general-1116
 
 
 def test_a_keystroke_that_changes_no_height_writes_nothing() -> None:

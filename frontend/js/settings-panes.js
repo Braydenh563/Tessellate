@@ -77,11 +77,10 @@ function autoGrow(el) {
   // Reset first: without it the height only ever ratchets upwards, because
   // scrollHeight is measured against the height already set.
   el.style.height = "auto";
-  const limit = autoGrowLimit(el);
   // **A height somebody dragged to is a floor, not just a ceiling.** Driven in
   // a browser: dragging the composer taller stored the new height and then
   // snapped the box straight back to one line, because this took
-  // `min(scrollHeight, limit)` and an empty box has a scrollHeight of one row.
+  // `min(scrollHeight, limit)` (autoGrowLimit) and an empty box has a scrollHeight of one row.
   // The setting was saved and instantly undone, which is worse than not
   // offering the drag at all.
   //
@@ -109,12 +108,12 @@ function autoGrow(el) {
   //: A drag may exceed the automatic ceiling (that is what the drag is for),
   //: but not the window: past this the conversation above is gone entirely.
   const dragLimit = Math.round(window.innerHeight * COMPOSER_DRAG_MAX_VIEWPORT);
-  const auto = Math.min(el.scrollHeight, viewportLimit);
+  const nat = el.scrollHeight, inp = autoGrowInputs(el);
+  const auto = Math.min(nat, viewportLimit);
   //: **INBOX 37: an empty box is pinned to its CSS floor, not measured.**
-  //: Reported with a screenshot: Reminders' Magic add field taller than its
-  //: own Add button on the owner's desktop shell; measured 44/44 (equal) in
-  //: this sandbox's headless Chromium, on the bundled system font, in light
-  //: mode. `el.scrollHeight` on an *empty* box is still a function of the
+  //: Reminders' Magic add field was taller than its Add button on the owner's
+  //: desktop shell (44/44 here, in headless Chromium's bundled font).
+  //: `el.scrollHeight` on an *empty* box is still a function of the
   //: rendered line box, which is a function of the actual font in use, and
   //: that is exactly what differs: a fallback font before a webfont has
   //: finished loading, a heavier weight dark mode's own stylesheet may pick,
@@ -138,14 +137,13 @@ function autoGrow(el) {
       //: what was in it" still holds: scrollHeight at height:auto is the
       //: empty box's own size, not the old text's.
       ? Math.max(parseFloat(getComputedStyle(el).minHeight) || 0, auto)
-      : Math.min(el.scrollHeight, limit);
+      : Math.min(nat, autoGrowLimit(el));
   el.style.height = `${next}px`;
-  const overflows = el.scrollHeight > next;
   //: What this height was measured against, read while the layout the
   //: `scrollHeight` above just flushed is still clean (see `autoGrowVisible`).
   el._autoGrownValue = el.value;
-  el._autoGrownFor = autoGrowInputs(el);
-  el.style.overflowY = overflows ? "auto" : "hidden";
+  el._autoGrownFor = inp;
+  el.style.overflowY = nat > next ? "auto" : "hidden";
   el._autoGrownTrimmed = false;
   // What this function chose, so a later resize can be told apart from a drag
   // by the user: the two are indistinguishable to a ResizeObserver otherwise.
