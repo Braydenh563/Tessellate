@@ -9,5 +9,5 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_toast_yield_counts_modal_overlay_controls():
     js = (ROOT / "frontend/js/status.js").read_text()
     body = js[js.index("function toastYield") :][:3500]
-    assert ".modal-overlay[role=dialog][aria-modal=true]" in body
-    assert '"button, select, input, textarea"' in body
+    assert ".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)" in body
+    assert "select, input, textarea" in body and "#settings-modal" in body

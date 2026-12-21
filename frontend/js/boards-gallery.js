@@ -428,7 +428,7 @@ function wbNewMenuMount() {
   const wrap = kebabMenu([
     { label: "ph:note-pencil Whiteboard", title: "An empty canvas you arrange by hand", run: afterBoards(() => wbNewUntitledBoard()) },
     { label: "ph:tree-structure Mind map", title: "Topics branching from one central idea", run: afterBoards(() => wbNewUntitledBoard("map")) },
-    { label: "ph:squares-four From a template", title: "Boards and map templates", description: "Kanban, planning and decision boards, and map shapes", run: afterBoards(() => createNewBoard(null, { reveal: true })) },
+    { label: "ph:squares-four From a template", title: "Boards and map templates", description: "Kanban, planning and decision boards, and map shapes", run: afterBoards(() => createNewBoard("board", { reveal: true })) },
   ], "Other ways to start a board");
   const opener = wrap.querySelector(":scope > button");
   const menu = wrap.querySelector(":scope > .action-menu");

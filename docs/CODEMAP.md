@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4863, tests 32197, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4863, tests 32196, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
 ## Frontend functions (10238)
 
@@ -39338,7 +39338,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32197)
+## Tests (32196)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43587,7 +43587,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tasks_view.py | 4 |
 | tests/test_taxonomy_context.py | 4 |
 | tests/test_taxonomy_pack.py | 64 |
-| tests/test_template_dialog_from_map.py | 3 |
+| tests/test_template_dialog_from_map.py | 2 |
 | tests/test_template_draft.py | 4 |
 | tests/test_template_vars_1114.py | 3 |
 | tests/test_tempo_look_1108.py | 3 |

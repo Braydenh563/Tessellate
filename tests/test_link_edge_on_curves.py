@@ -15,7 +15,7 @@ SHAPES = (JS / "whiteboard-shapes.js").read_text()
 
 
 def _fn() -> str:
-    start = SHAPES.index("wbPathPolyline.flat = function")
+    start = SHAPES.index("wbRoundedPathD.flat = function")
     return SHAPES[start : SHAPES.index("\n};\n", start) + 4]
 
 
@@ -24,7 +24,7 @@ def _flat(d: str):
     if not node:
         pytest.skip("node is not installed")
     out = subprocess.run(
-        [node, "-e", "const wbPathPolyline = () => 0;" + _fn() + f"console.log(JSON.stringify(wbPathPolyline.flat({json.dumps(d)})));"],
+        [node, "-e", _fn().replace("wbRoundedPathD.flat", "const flat") + f"console.log(JSON.stringify(flat({json.dumps(d)})));"],
         capture_output=True, text=True, check=True,
     )
     return json.loads(out.stdout)
@@ -45,4 +45,4 @@ def test_a_cubic_is_sampled_not_chorded():
 
 
 def test_the_ray_helper_uses_the_flat_version():
-    assert "wbPathPolyline.flat(parsed.d)" in SRC
+    assert "wbRoundedPathD.flat(parsed.d)" in SRC

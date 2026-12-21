@@ -88,7 +88,7 @@
     const c = wbBoxCenter(box);
     if (kind === "sketch") {
       const parsed = typeof item._dragLiveD === "string" ? { d: item._dragLiveD } : wbSketchParsedData(item);
-      const segs = parsed ? wbPathPolyline.flat(parsed.d) : [];
+      const segs = parsed ? wbRoundedPathD.flat(parsed.d) : [];
       const dx = towardX - c.x, dy = towardY - c.y;
       if (segs.length && (dx || dy)) {
         // Ray c + t·(dx,dy), t ≥ 0, against each segment; nearest hit wins.

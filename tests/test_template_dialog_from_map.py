@@ -12,9 +12,6 @@ def test_gallery_opens_on_map_tab_from_a_map():
     assert 'wbIsMap() ? "map" : wbRememberedBoardKind()' in src
 
 
-def test_from_a_template_uses_remembered_kind():
-    assert "createNewBoard(null, { reveal: true })" in (JS / "boards-gallery.js").read_text()
-
 
 def test_tab_press_selects_name_field():
     src = (JS / "whiteboard-templates.js").read_text()

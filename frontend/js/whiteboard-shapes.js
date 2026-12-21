@@ -737,8 +737,8 @@ const WB_KIND_INFO = {
 
 // whiteboard-frames.js: whiteboard-frames.js: frames: create, fit, turn, title, draw (decision 14). (moved out, L286).
 const WB_PLACE_MIN = { text: { w: 60, h: 32 }, sticky: { w: 80, h: 60 }, frame: { w: 120, h: 80 } };
-//: `wbPathPolyline` with cubics and arcs sampled, for where a link meets an outline (L-whiteboard-1906); the coarse one keeps only a curve's end.
-wbPathPolyline.flat = function (d) {
+//: A path as straight pieces with cubics and arcs sampled, for where a link meets an outline (L-whiteboard-1906); it hangs off `wbRoundedPathD`, the path reader this file already exports, so it adds no global.
+wbRoundedPathD.flat = function (d) {
   const tokens = (d || "").match(/[MLCHVAZmlchvaz]|-?\d*\.?\d+(?:[eE]-?\d+)?/g);
   if (!tokens) return [];
   const segs = [];

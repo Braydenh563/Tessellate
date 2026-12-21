@@ -72,6 +72,7 @@ const localStorage = { setItem() {} };
 const window = {};
 const toast = () => {};
 const wbLibInk = () => "";
+const wbIsMap = () => false;
 const wbLibRefBody = () => ({});
 const wbZoomToFit = () => {};
 const apiJson = async () => ({ id: 7, title: "t" });
