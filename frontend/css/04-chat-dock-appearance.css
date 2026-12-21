@@ -2479,9 +2479,14 @@ label.setting-check,
   display: none;
 }
 
+/* The welcome's name field and the first-steps one (first-run-lazy.css) are
+   as tall as the card's own buttons, 32 (`.small`): the base field's 42 stood
+   over Skip and Get started (UI pass 2026-12-21); 44 under touch. */
 .onboarding-name {
   flex: 1 1 10rem;
   min-width: 0;
+  block-size: max(var(--target-min), var(--control-h-lg));
+  padding-block: 0;
 }
 
 /* --- help guide accordion ------------------------------------------------------ */
@@ -3925,8 +3930,9 @@ span > .chip {
   width: 100%;
   justify-content: center;
   /* 38px under a touch pointer until 2026-10-06 (forgotpw.js, INBOX 663):
-     the lock screen's one action gets a finger's floor like every other. */
-  min-height: var(--target-min);
+     the lock screen's one action gets a finger's floor like every other;
+     as tall as the field over it since 2026-12-21. */
+  min-height: max(var(--target-min), var(--control-h-touch));
 }
 
 /* `.doc-main`, the one other child, rather than `:not(#doc-sidebar)`: a

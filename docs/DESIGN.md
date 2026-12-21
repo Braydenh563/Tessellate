@@ -50,6 +50,8 @@ before they need it.
 
 Use for every `margin`, `padding`, `gap`, `row-gap` and `column-gap`.
 
+**Written as the token, never as the rem it equals** (UI pass 2026-12-21): `padding: 0.8rem` is on the scale but deaf to density, and 457 such literals stayed comfortable under compact. A rem inside `calc()`, `min()`, `max()` or `clamp()` is a size (a control height, a chip) and stays literal. Lint: `test_a_spacing_step_is_written_as_its_token`.
+
 Every step is wrapped in `calc(… * var(--density))`, so the density setting
 (Settings, Appearance: compact / comfortable / spacious) tightens or loosens
 the **whole interface** with one multiplier. It used to be nine rules in two
@@ -76,7 +78,7 @@ measures all four at 1440, 1920 and 390 with touch, and fails above zero.
 ### Type: `--text-xs` … `--text-display`
 
 ```
---text-xs:      0.7rem    badges, counters
+--text-xs:      0.75rem   badges, counters (raised to --text-sm's size; one step, two names)
 --text-sm:      0.75rem   dense metadata, small caps labels
 --text-base:    0.8rem    secondary UI text
 --text-md:      0.85rem   the workhorse, chips, list rows, controls
@@ -1667,6 +1669,8 @@ a new control is held to; a role gaining a height is a finding.
 | Tab strip | 36 (the top bar's tabs 32 in a 2px well) | the top bar |
 | Sub-tab strip (`.tabs-line`) | 28 (`--control-h-dense`; 44 under touch), hover a grey 2px underline | Notes, Library, the document sidebar |
 | Chip | 24 painted, a 28 target (`::after` overhang, FE-14) | categories, tags |
+| A text field beside a card's buttons | the buttons' height, 32 (`max(var(--target-min), var(--control-h-lg))`, 44 under touch), never the base field's 42 | the welcome's name, Home's first steps (UI pass 2026-12-21) |
+| A one-action card's field and its button (the lock card) | one height, 40 (`max(var(--target-min), var(--control-h-touch))`, 44 under touch) | `#lock-password` over `#lock-submit` |
 
 One more thing has to match for a row of controls to read as a strip rather
 than as a pile: **their height.** The chat dock declares `--control-h` and
