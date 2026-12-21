@@ -14,8 +14,9 @@ from tests._clock import pin_clock
 
 #: Measured 2026-12-20 on the base of the row: 140 of 200.
 #: Raised 2026-12-21 (L-chat-980): 179 of 200.
-FLOORS = {"when": 29, "where": 21, "amount": 28, "who": 21, "yesno": 25, "compare": 13, "what": 14, "follow": 28}
-TOTAL = 179
+#: Raised 2026-12-21 (L-chat-1906): 185 of 200; a note that holds only part of what a one-fact question asks is "not in your notes" (umbrella, electricity bill, plumber, tom's birthday, ...).
+FLOORS = {"when": 30, "where": 23, "amount": 29, "who": 23, "yesno": 25, "compare": 13, "what": 14, "follow": 28}
+TOTAL = 185
 
 
 def _missed(rows: list[dict], kind: str | None = None) -> str:

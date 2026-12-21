@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10267, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15977, test files 4911, tests 32366, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10267, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15985, test files 4912, tests 32372, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10267)
 
@@ -18155,7 +18155,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15977)
+## Backend modules (15985)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18878,31 +18878,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_aimed` | src/tessellate/ai/board_acts.py:80 |
-| `_board_items` | src/tessellate/ai/board_acts.py:136 |
-| `_data` | src/tessellate/ai/board_acts.py:161 |
-| `_first_line` | src/tessellate/ai/board_acts.py:169 |
-| `_kind` | src/tessellate/ai/board_acts.py:117 |
-| `_map_nodes` | src/tessellate/ai/board_acts.py:174 |
-| `_name` | src/tessellate/ai/board_acts.py:63 |
-| `_node` | src/tessellate/ai/board_acts.py:84 |
-| `_pick` | src/tessellate/ai/board_acts.py:125 |
-| `_plan_diagram` | src/tessellate/ai/board_acts.py:261 |
-| `_plan_item` | src/tessellate/ai/board_acts.py:208 |
-| `_plan_library` | src/tessellate/ai/board_acts.py:197 |
-| `_plan_link` | src/tessellate/ai/board_acts.py:229 |
-| `_plan_map` | src/tessellate/ai/board_acts.py:242 |
-| `_plan_restore` | src/tessellate/ai/board_acts.py:266 |
-| `_refuse_drop` | src/tessellate/ai/board_acts.py:352 |
-| `_say` | src/tessellate/ai/board_acts.py:193 |
-| `_shaped` | src/tessellate/ai/board_acts.py:67 |
-| `_step` | src/tessellate/ai/board_acts.py:189 |
-| `_titled` | src/tessellate/ai/board_acts.py:71 |
-| `_tree` | src/tessellate/ai/board_acts.py:75 |
-| `plan` | src/tessellate/ai/board_acts.py:282 |
-| `read` | src/tessellate/ai/board_acts.py:108 |
-| `run_step` | src/tessellate/ai/board_acts.py:326 |
-| `undo_for` | src/tessellate/ai/board_acts.py:310 |
+| `_aimed` | src/tessellate/ai/board_acts.py:84 |
+| `_board_items` | src/tessellate/ai/board_acts.py:141 |
+| `_data` | src/tessellate/ai/board_acts.py:166 |
+| `_first_line` | src/tessellate/ai/board_acts.py:174 |
+| `_kind` | src/tessellate/ai/board_acts.py:122 |
+| `_map_nodes` | src/tessellate/ai/board_acts.py:179 |
+| `_name` | src/tessellate/ai/board_acts.py:67 |
+| `_node` | src/tessellate/ai/board_acts.py:88 |
+| `_pick` | src/tessellate/ai/board_acts.py:130 |
+| `_plan_diagram` | src/tessellate/ai/board_acts.py:266 |
+| `_plan_item` | src/tessellate/ai/board_acts.py:213 |
+| `_plan_library` | src/tessellate/ai/board_acts.py:202 |
+| `_plan_link` | src/tessellate/ai/board_acts.py:234 |
+| `_plan_map` | src/tessellate/ai/board_acts.py:247 |
+| `_plan_restore` | src/tessellate/ai/board_acts.py:271 |
+| `_refuse_drop` | src/tessellate/ai/board_acts.py:357 |
+| `_say` | src/tessellate/ai/board_acts.py:198 |
+| `_shaped` | src/tessellate/ai/board_acts.py:71 |
+| `_step` | src/tessellate/ai/board_acts.py:194 |
+| `_titled` | src/tessellate/ai/board_acts.py:75 |
+| `_tree` | src/tessellate/ai/board_acts.py:79 |
+| `plan` | src/tessellate/ai/board_acts.py:287 |
+| `read` | src/tessellate/ai/board_acts.py:113 |
+| `run_step` | src/tessellate/ai/board_acts.py:331 |
+| `undo_for` | src/tessellate/ai/board_acts.py:315 |
 | `words` | src/tessellate/ai/board_acts.py:23 |
 
 ### src/tessellate/ai/board_meaning.py (4)
@@ -20753,7 +20753,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `summarise` | src/tessellate/ai/composer_edit.py:32 |
 | `tighten` | src/tessellate/ai/composer_edit.py:18 |
 
-### src/tessellate/ai/composer_empty.py (33)
+### src/tessellate/ai/composer_empty.py (34)
 
 | Name | File:line |
 |---|---|
@@ -20766,6 +20766,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_did_you_mean` | src/tessellate/ai/composer_empty.py:50 |
 | `_everyday` | src/tessellate/ai/composer_empty.py:378 |
 | `_filtered` | src/tessellate/ai/composer_empty.py:33 |
+| `_gone` | src/tessellate/ai/composer_empty.py:525 |
 | `_in_passing` | src/tessellate/ai/composer_empty.py:384 |
 | `_leads` | src/tessellate/ai/composer_empty.py:364 |
 | `_meets` | src/tessellate/ai/composer_empty.py:502 |
@@ -20788,8 +20789,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `everyday_only` | src/tessellate/ai/composer_empty.py:444 |
 | `refusal` | src/tessellate/ai/composer_empty.py:297 |
 | `stray_match` | src/tessellate/ai/composer_empty.py:318 |
-| `stray_reply` | src/tessellate/ai/composer_empty.py:525 |
+| `stray_reply` | src/tessellate/ai/composer_empty.py:537 |
 | `window_said` | src/tessellate/ai/composer_empty.py:81 |
+
+### src/tessellate/ai/composer_empty_gap.py (7)
+
+| Name | File:line |
+|---|---|
+| `_asked` | src/tessellate/ai/composer_empty_gap.py:46 |
+| `_lacks` | src/tessellate/ai/composer_empty_gap.py:52 |
+| `_scattered_here` | src/tessellate/ai/composer_empty_gap.py:72 |
+| `_span` | src/tessellate/ai/composer_empty_gap.py:77 |
+| `held` | src/tessellate/ai/composer_empty_gap.py:39 |
+| `lead_gap` | src/tessellate/ai/composer_empty_gap.py:29 |
+| `note_gap` | src/tessellate/ai/composer_empty_gap.py:60 |
 
 ### src/tessellate/ai/composer_entity.py (3)
 
@@ -27340,9 +27353,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `make_topic` | src/tessellate/ai/slash_table.py:119 |
-| `more_topic` | src/tessellate/ai/slash_table.py:97 |
-| `topic` | src/tessellate/ai/slash_table.py:76 |
+| `make_topic` | src/tessellate/ai/slash_table.py:120 |
+| `more_topic` | src/tessellate/ai/slash_table.py:98 |
+| `topic` | src/tessellate/ai/slash_table.py:77 |
 
 ### src/tessellate/ai/source_check.py (9)
 
@@ -39711,7 +39724,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32366)
+## Tests (32372)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43743,6 +43756,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_warm_idle_lgraph69.py | 4 |
 | tests/test_settings_weight.py | 3 |
 | tests/test_share_target.py | 6 |
+| tests/test_sheet_1898.py | 6 |
 | tests/test_sheet_head_buttons_right_1122.py | 2 |
 | tests/test_sheet_host_open_529.py | 1 |
 | tests/test_sheet_host_reopen.py | 1 |
