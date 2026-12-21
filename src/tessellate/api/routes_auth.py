@@ -51,6 +51,9 @@ from tessellate.entry.manager import log_action
 from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, this_computer_only
 from tessellate.repo import auth as auth_repo
 
+# The wrong-password line says the way out (audit H-6); settings-wiring.js says the same words.
+WRONG_PASSWORD_LINE = "That password is wrong. Try again, or use Forgot your password."
+
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 # In-memory sessions: fine for a single-user local app.
@@ -1034,7 +1037,7 @@ def unlock(
     if not _password_matches(body.password, user.password_hash):
         pin_dek = _unlock_with_pin(request, session, user, body.password, config)
         if pin_dek is None:
-            raise HTTPException(status_code=401, detail="That password is wrong.")
+            raise HTTPException(status_code=401, detail=WRONG_PASSWORD_LINE)
     _unlock_succeeded(client)
     device = _device_cookie(request)
     if pin_dek is None and _device_must_wait(request, config):

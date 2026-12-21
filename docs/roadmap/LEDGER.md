@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
 | documents | 0 | 14 | 1 | 2 | 2 | 15 |
 | mindmap | 0 | 5 | 0 | 0 | 8 | 5 |
-| ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
+| ui-modernisation | 0 | 7 | 1 | 0 | 25 | 8 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 32 | 1 | 5 | 56 | 33 |
-| all | 0 | 96 | 3 | 9 | 230 | 99 |
+| all | 0 | 95 | 3 | 9 | 230 | 98 |
 
 ## Dispatch
 
@@ -139,7 +139,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2060** `ui-modernisation` open, S: Notes tab: Connections rail stays open on a stale note while the list shows 0 of 60 for a no-match filter. Fix: clear or collapse the rail when its note leaves the filtered list. From w-audit-ui-1221. Evidence: type zzzqqq at 1440: rail 'Note 56 about book / Nothing is joined' at x 1130..1430 (audit H-1)
 - [ ] **L-ui-modernisation-2061** `ui-modernisation` open, S: Tidy badge covers 24% of the broom icon on #notes-tidy. From w-audit-ui-1221. Evidence: button 28x28, badge 24x12, overlap 185 of 784 px2, badge 3px above top (audit H-2)
 - [ ] **L-ui-modernisation-2062** `ui-modernisation` open, S: Phone Settings: #mic-settings-controls row wider than its box (scrollWidth 329 > clientWidth 320). Fix: flex-wrap. From w-audit-ui-1221. Evidence: 390 touch (audit H-3)
-- [ ] **L-ui-modernisation-2063** `ui-modernisation` open, S: Wrong-password message gives no next step: 'That password is wrong.' Fix: 'That password is wrong. Try again, or use Forgot your password.' and select the field text. From w-audit-ui-1221. Evidence: #lock-error, value kept length 14, forgot link 143x32 (audit H-6)
 
 ## timeline
 

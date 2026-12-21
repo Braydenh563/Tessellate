@@ -284,6 +284,8 @@ window.addEventListener("storage", (event) => {
 });
 //: The lock form's submit (moved from app.js, whose only caller is here).
 //: The one failure helper (sweep 1028b W9, audit 1029 X23): the message is said under the field, the field is marked and described by it, and focus goes back to it selected. The recovery card uses it with its own field and line.
+//: The wrong-password line names the way out (audit H-6); the server says the same words.
+const WRONG_PASSWORD_LINE = "That password is wrong. Try again, or use Forgot your password.";
 function lockFail(message, field = $("lock-password"), line = $("lock-error")) {
   line.textContent = message;
   field.setAttribute("aria-invalid", "true");
@@ -341,7 +343,7 @@ async function submitLockForm() {
     if (mode === "setup" && password.length < 8) return void lockFail("Use at least 8 characters.");
     if (mode === "setup" && $("lock-password-confirm").value !== password) return void lockFail("The two passwords don't match.", $("lock-password-confirm"));
     if (mode !== "setup" && !password) return void lockFail("Type your password.");
-    if (mode !== "setup" && password.length < 4) return void lockFail("That password is wrong.");
+    if (mode !== "setup" && password.length < 4) return void lockFail(WRONG_PASSWORD_LINE);
     if (mode === "prompt") {
       const prompt = lockPrompt;
       if (!prompt) return;
