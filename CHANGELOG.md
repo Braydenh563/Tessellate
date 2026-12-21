@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- First Library open at 4x measured: 600ms script, 418ms style, 10 long tasks of 56 to 186ms over 22 list-bundle files; the cost is the bundle's size, split to deferring the 240 KB of library-ocr files (L-ui-modernisation-1421, L-ui-modernisation-2046).
 - Loading holds: connections, the boards gallery and the update releases line show their placeholder at 60, 600 and 1200ms of a 1.5s hold (Loading connections, 4 skeletons, Loading releases) (L-ui-modernisation-1904).
 - Settings close: the panel-movable observer's forced restyle is a relocation, not a cost: close styleMs 61 to 101 at 4x with it, 72 to 75 with all 18 loaded :has rules removed, so neither the reader nor :has is the cause (L-general-1898).
 - Motion at 390: `animcost.js` takes PHONE=1 (More sheet, dock recede, tabs in the dock) and its two init-order errors are fixed; measured 0 long tasks and at most 21 layouts / 11.9ms a step, the dock height the only layout animation (L-ui-modernisation-1423).
