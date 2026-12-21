@@ -2457,16 +2457,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:569 |
+| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:570 |
 | `nameMarkBuddyBehindCover` | frontend/js/avatars-place.js:167 |
 | `nameMarkBuddyCheck` | frontend/js/avatars-place.js:349 |
 | `nameMarkBuddyCoverCheck` | frontend/js/avatars-place.js:144 |
 | `nameMarkBuddyCoverWatch` | frontend/js/avatars-place.js:170 |
 | `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:306 |
 | `nameMarkBuddyLockSync` | frontend/js/avatars-place.js:136 |
-| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:565 |
-| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:502 |
-| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:554 |
+| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:566 |
+| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:503 |
+| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:555 |
 | `nameMarkBuddyStillGood` | frontend/js/avatars-place.js:289 |
 | `nameMarkBuddySupportSoon` | frontend/js/avatars-place.js:93 |
 | `nameMarkBuddySupported` | frontend/js/avatars-place.js:30 |
@@ -2478,7 +2478,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nmbTick` | frontend/js/avatars-place.js:245 |
 | `nmbTickArm` | frontend/js/avatars-place.js:224 |
 | `placeNameMarkBuddy` | frontend/js/avatars-place.js:9 |
-| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:524 |
+| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:525 |
 
 ### frontend/js/avatars-ride.js (18)
 
@@ -2536,14 +2536,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyChoose` | frontend/js/avatars-spots.js:18 |
-| `nameMarkBuddyFewest` | frontend/js/avatars-spots.js:169 |
-| `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:191 |
-| `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:238 |
-| `nameMarkBuddySelector` | frontend/js/avatars-spots.js:201 |
-| `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:223 |
-| `nameMarkBuddySpots` | frontend/js/avatars-spots.js:182 |
-| `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:286 |
-| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:336 |
+| `nameMarkBuddyFewest` | frontend/js/avatars-spots.js:170 |
+| `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:192 |
+| `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:239 |
+| `nameMarkBuddySelector` | frontend/js/avatars-spots.js:202 |
+| `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:224 |
+| `nameMarkBuddySpots` | frontend/js/avatars-spots.js:183 |
+| `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:287 |
+| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:337 |
 
 ### frontend/js/avatars-state.js (9)
 
@@ -4700,8 +4700,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docOutlineWireDrag` | frontend/js/documents-commands.js:558 |
 | `docPainterRange` | frontend/js/documents-commands.js:11 |
 | `docPaletteCommands` | frontend/js/documents-commands.js:399 |
-| `docVisibleTopLine` | frontend/js/documents-commands.js:866 |
-| `renderDocOutline` | frontend/js/documents-commands.js:608 |
+| `docVisibleTopLine` | frontend/js/documents-commands.js:870 |
+| `renderDocOutline` | frontend/js/documents-commands.js:630 |
 | `renderDocShortcutSheet` | frontend/js/documents-commands.js:419 |
 
 ### frontend/js/documents-comments.js (26)
