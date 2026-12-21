@@ -337,12 +337,12 @@ def logged_thread(node) -> list | str | None:  # noqa: ANN001  (a WhiteboardNode
     it lies, which `SealedJSON` reads."""
     from sqlalchemy.orm import object_session
 
-    from tessellate.core import crypto, vault
+    from tessellate.core import crypto
 
     thread, session = node.comments, object_session(node)
     if not isinstance(thread, list) or not thread or session is None:
         return thread
     if not any(note_private(session, owner) for owner in (node.board_id, node.entry_id) if owner is not None):
         return thread
-    key = vault.key()
+    key = LinkReason.key_source()  # the vault's key by the seam, never an import of it (a cycle)
     return crypto.encrypt(key, json.dumps(thread)) if key is not None else None

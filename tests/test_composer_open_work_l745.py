@@ -32,4 +32,4 @@ def test_the_count_and_the_list_agree(client, session, monkeypatch):
     shown = len(re.findall(r"^- .+\(\[.+\]\(#/.+\)\)$", listed, re.M))
     counted = _chat(client, "how many open tasks do I have")["text"]
     assert str(shown) in counted or {5: "five", 6: "six"}.get(shown, "") in counted, (shown, counted, listed)
-    assert shown == 6, listed  # 2 todo + 2 document + 2 goal steps
+    assert shown == 6, listed  # 2 note checkboxes + 2 document + 2 goal steps

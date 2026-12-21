@@ -12,10 +12,11 @@ from sqlalchemy.orm import Session
 from tessellate.ai import activity
 
 
-#: "show me smth cool": one thing from the notebook, never a question back (L-chat-1649).
+#: "show me smth cool": one thing from the notebook, never a question back (L-chat-1649). "Interesting" stays with
+#: `composer_kinds.surprised` (L-chat-762, a random pick), which this is asked before.
 _SHOW_SOMETHING = re.compile(
     r"^(?:(?:please|pls|can you|could you)\s+)*(?:show|give|get|find|pick|tell) me (?:smth|something|somethin|sumthing)"
-    r"(?: (?:cool|fun|nice|interesting|neat|new|different|good|awesome|special|random))?(?: for me| now| please)?\W*$", re.I)
+    r"(?: (?:cool|fun|nice|neat|new|different|good|awesome|special|random))?(?: for me| now| please)?\W*$", re.I)
 
 
 def _show_pool(session: Session, notes: list, today: date) -> tuple[list, list[tuple[int, int]]]:

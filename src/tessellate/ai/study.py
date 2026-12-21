@@ -311,7 +311,10 @@ def _describes(term: str, body: str, words: int = 4) -> bool:
     """A card needs a term of one to four words and a description of `words` or more that does not contain the
     term; "Lecturer: Dr Helen Marsh" is a fact, not a definition (L-chat-950). The turned-round card (a
     description guessed back to its term) asks five: "a program in execution" defines, but is too short to guess."""
-    return term.lower() not in _FACT_LABELS and 1 <= len(term.split()) <= 4 and len(clean(body).split()) >= words and term.lower() not in clean(body).lower()
+    said = clean(body).split()
+    #: "the middle value" names a kind with its article, so three words describe; a bare "Dr Helen Marsh" does not.
+    enough = len(said) >= words or (words == 4 and len(said) == 3 and said[0].lower() in ("the", "a", "an"))
+    return term.lower() not in _FACT_LABELS and 1 <= len(term.split()) <= 4 and enough and term.lower() not in clean(body).lower()
 
 
 def _answer_text(body: str) -> str:

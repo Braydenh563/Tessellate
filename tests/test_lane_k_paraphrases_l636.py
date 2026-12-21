@@ -24,7 +24,14 @@ def ask(request, session, monkeypatch):
         client = request.getfixturevalue("ai_client")
         return lambda q: stream(client, q, use_tools=True)["text"] + "\n" + prompt_of(fake)
     client = request.getfixturevalue("client")
-    return lambda q: stream(client, q, use_tools=True)["text"]
+    return lambda q: _with_cards(stream(client, q, use_tools=True))
+
+
+def _with_cards(got: dict) -> str:
+    """The answer as the person reads it: its text and the rows of a ranked count's cards ("Work (3)"), which
+    since L-chat-717 carry the per-name counts the lead sentence no longer lists."""
+    cards = [f"{r['label']} ({r['count']})" for e in got.get("panel", []) if e.get("panel") == "ranking" for r in e["rows"]]
+    return got["text"] + ("\n" + "\n".join(cards) if cards else "")
 
 
 def _boards(client) -> None:
@@ -160,4 +167,5 @@ def test_notes_per_category_are_counted_for_every_category(ask, filed, question)
     said = ask(question)
     for category in ("Work", "Home", "Health", "Uni"):
         assert re.search(rf"{category}\W+3\b", said), (category, said)  # "Work (3)" or "| Work | 3 |"
-    _has(said, (), ("no notes", "nothing mentions", "4 categories"))
+    #: Never the category-count answer ("You have 4 categories."); the ranked lead (L-chat-717) says "4 categories hold 12 notes".
+    _has(said, (), ("no notes", "nothing mentions", "You have 4 categories"))
