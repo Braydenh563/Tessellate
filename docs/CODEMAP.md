@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10250, frontend ids 3073, CSS sections 559, backend routes 842, backend modules 15829, test files 4891, tests 32263, plan headings 682, app scripts 44, boot scripts 59, script files 663.
+Counts: frontend functions 10249, frontend ids 3073, CSS sections 559, backend routes 842, backend modules 15829, test files 4891, tests 32263, plan headings 682, app scripts 44, boot scripts 59, script files 663.
 
-## Frontend functions (10250)
+## Frontend functions (10249)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -563,7 +563,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setNotePickerSource` | frontend/js/chat-attach.js:787 |
 | `syncChatPrivate` | frontend/js/chat-attach.js:1025 |
 
-### frontend/js/sidebar-resize.js (21)
+### frontend/js/sidebar-resize.js (20)
 
 | Name | File:line |
 |---|---|
@@ -577,7 +577,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `layoutIsStacked` | frontend/js/sidebar-resize.js:56 |
 | `makeSidebarResizable` | frontend/js/sidebar-resize.js:397 |
 | `makeWebPanelResizable` | frontend/js/sidebar-resize.js:618 |
-| `release` | frontend/js/sidebar-resize.js:49 |
 | `resetWebPanelWidth` | frontend/js/sidebar-resize.js:599 |
 | `setSidebarSheet` | frontend/js/sidebar-resize.js:228 |
 | `sidebarDefault` | frontend/js/sidebar-resize.js:23 |
