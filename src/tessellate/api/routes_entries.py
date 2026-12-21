@@ -44,7 +44,7 @@ from tessellate.core.database import (
 from tessellate.core.deps import get_session
 from tessellate.core.validation_copy import Said
 from tessellate.entry import manager, private_space
-from tessellate.entry import assist, capture, editing, filing_background, filing_offer, listing, manager_wiki
+from tessellate.entry import assist, capture, editing, filing_background, listing, manager_wiki
 from tessellate.entry import manager_links, manager_text
 from tessellate.entry import manager_purge
 from tessellate.entry import service as entry_service
@@ -281,22 +281,15 @@ def decide_filing(
     return entry_out.to_out(session, entry)
 
 
-@router.post("/{entry_id}/filing/title", response_model=EntryOut)
-def take_filing_title(entry_id: int, session: Session = Depends(get_session)) -> EntryOut:
-    """The filing record's title written as the note's heading, an undoable edit (L-general-604)."""
-    entry = NOTES.writable(session, entry_id)
-    if not filing_offer.take_title(session, entry):
-        raise HTTPException(status_code=409, detail="This note has no title to offer now.")
-    return entry_out.to_out(session, entry)
-
-
 @router.get("/{entry_id}/filing")
 def filing_status(entry_id: int, session: Session = Depends(get_session)) -> dict:
     """Where a note filed in the background ended up, the one thing the composer polls.
 
-    Deliberately not `GET /entries/{id}`: that serialises links, documents, dates and attachments
-    through four more queries, and a poller running every second while a note settles would pay
-    all of it. This is the whole of what the "Filed under X" notification needs.
+    Deliberately not `GET /entries/{id}`: that serialises links, documents,
+    dates and attachments through four more queries, and a poller running
+    every second while a note settles would pay all of it to read three
+    fields. This is the whole of what the "Filed under X" notification
+    needs.
     """
     entry = _existing_entry(session, entry_id)
     # **A note is never pending with nothing working on it.** The filing job
