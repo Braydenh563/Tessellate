@@ -239,7 +239,7 @@ FRONT_TOPICS: list[dict] = [
             "files new notes, sets reminders, finds, tags, moves and links notes (a change that cannot be "
             "taken back waits for your Confirm), and opens the part of the app you name. Ask lives in Notes, "
             "Chat has its own tab, and Ctrl+Shift+A opens it over any tab, where its paperclip, a drop or a paste adds files as chips, saved only when you send. With no model connected it "
-            "answers from your notes by itself."
+            "answers from your notes by itself. An empty Chat greets you with what is due today or your newest note, and its starters, some from your tags, ask in Chat."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },

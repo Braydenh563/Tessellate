@@ -79,7 +79,10 @@ def test_a_group_quiz_is_its_own_item(client, session, monkeypatch):
 
 def test_flashcards_made_in_chat_are_a_deck(client, session, monkeypatch):
     _seed(session, monkeypatch)
-    _chat(client, "make flashcards from lecture 5")
+    #: Kept on "save them" since L-chat-758 (a deck made in Chat had saved itself).
+    made = _chat(client, "make flashcards from lecture 5")
+    assert not _library(client, "deck"), "a deck is kept only when asked"
+    _chat(client, "save them", [{"question": "make flashcards from lecture 5", "answer": made["text"]}])
     decks = _library(client, "deck")
     assert len(decks) == 1, decks
     assert decks[0]["title"] == "Flashcards: Lecture 5: Operating systems"

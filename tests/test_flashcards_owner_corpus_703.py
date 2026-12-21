@@ -2,7 +2,8 @@
 
 The owner's Chat sent the ask with a model running; the app's own deck reply is kept in that case only when it
 reads as a study answer, and one of the three category-deck openers ("N cards across ...") did not, so the
-model answered "Here's what I found" instead. Each reply is pinned word for word at the corpus's fixed clock."""
+model answered "Here's what I found" instead. Each reply is pinned word for word at the corpus's fixed clock. Since L-chat-758 a deck is kept only on
+"save them" and a mixed deck is "your notes", not the first note's category ("Uncategorised")."""
 
 from __future__ import annotations
 
@@ -17,10 +18,10 @@ GOLF = (
     "**Q:** Fill the gap: My handicap is ____.\n**A:** 24\n\n"
     "**Q:** Fill the gap: Played Northbridge on ____ and shot 98.\n**A:** 12 December\n\n"
     "**Q:** Fill the gap: Lesson with Sam on ____ at 4pm.\n**A:** 22 December\n\n"
-    "Save them as a note and I can quiz you from them any time.\n\nSaved to your Library as “Flashcards: Golf”. Say “undo that” to bin it.\n\nSave these as a note"
+    "Say “save them” to keep the deck in your Library, or save them as a note.\n\nSave these as a note"
 )
 ALL_DECK = (
-    "Here are 12 flashcards from Uncategorised, a few from every note. The first 4:\n"
+    "Here are 12 flashcards from your notes, a few from every note. The first 4:\n"
     '\n'
     '**Q:** Fill the gap: Quiz ____ is on 24 March.\n'
     '**A:** 3\n'
@@ -36,7 +37,7 @@ ALL_DECK = (
     '\n'
     'From: [**STAT1070**](#/notes/34); [**Running**](#/notes/33); [**Internship**](#/notes/31); [**Concert**](#/notes/30).\n'
     '\n'
-    'Saved to your Library as “Flashcards: Uncategorised notes”. Say “undo that” to bin it.\n'
+    'Say “save them” to keep the deck in your Library, or save them as a note.\n'
     '\n'
     'Save these as a note'
 )
@@ -74,7 +75,8 @@ def test_flashcards_from_my_notes_make_cards_with_a_model_running(ai_client, ses
     _seed(session, monkeypatch)
     text = _said(ai_client, ask)
     assert "**Q:**" in text and "**A:**" in text and "Here's what I found" not in text, text
-    assert "Saved to your Library as “Flashcards:" in text
+    #: A deck is kept only on "save them" (L-chat-758; it saved itself before), so the reply offers the save.
+    assert "Saved to your Library" not in text and "Say “save them”" in text, text
 
 
 

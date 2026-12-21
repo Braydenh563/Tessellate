@@ -1199,22 +1199,12 @@ async function loadChatSuggestions() {
   if (!picks.length) return;
   const label = document.createElement("span");
   label.className = "muted";
-  //: UX-07: with no model a chip goes to Notes, Ask, and says so.
-  label.textContent = aiIsOff() ? "Try in Ask:" : "Try asking:";
+  //: Asked here, model or none (L-chat-773): Chat answers from the notes with no model too (decision 75), and
+  //: a chip that sent you to Notes, Ask sent the person away from the page they chose (UX-07 and INBOX 472 predate it).
+  label.textContent = "Try asking:";
   box.appendChild(label);
   for (const question of picks) {
-    //: No model: the chips go to Notes, Ask, like the dashboard's Ask tile
-    //: (INBOX 472: they answered "no saved notes" over two notes).
-    const chipEl = chip(question, "", async () => {
-      if (aiIsOff()) {
-        await switchTab("notes");
-        showNotesSection("ask");
-        $("question").value = question;
-        askQuestion(question);
-        return;
-      }
-      sendChatMessage(question);
-    });
+    const chipEl = chip(question, "", () => sendChatMessage(question));
     box.appendChild(chipEl);
   }
   //: They arrive after the welcome was drawn, so the welcome takes them now.

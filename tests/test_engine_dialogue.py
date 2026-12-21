@@ -142,3 +142,17 @@ def test_each_source_kind_is_cited_as_itself():
     got = _composer_eval.sources_summary(_composer_eval.run_sources())
     assert got["kind_right"] == got["caption_and_quote_right"] == 1.0
     assert got["grounded"]
+
+
+@pytest.mark.parametrize("correction", ["no, I meant the golf one", "not that, the lesson"])
+def test_a_correction_naming_another_subject_answers_from_that_note(client, session, correction):
+    """L-chat-737: "no, I meant the golf one" after the gym routine re-asked the gym question, whose
+    words brought the gym note back first; the named subject now takes the old one's place."""
+    for content in ("# Gym routine\n\nMonday squats and deadlifts. Wednesday bench press. Friday rows.",
+                    "# Golf lesson\n\nLesson with coach Sam on Thursday. Work on the grip and keep the head still."):
+        manager.create_entry(session, content)
+    session.commit()
+    first = _ask(client, "what's my gym routine", **ASK)
+    assert "squats" in first["text"]
+    fixed = _ask(client, correction, history=[{"question": "what's my gym routine", "answer": first["text"]}], **ASK)
+    assert "Golf lesson" in fixed["text"] and "squats" not in fixed["text"], fixed["text"]

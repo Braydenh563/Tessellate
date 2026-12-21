@@ -17,7 +17,7 @@ from datetime import date as date_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
-from tessellate.ai import composer_chip_subject, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai import composer_chip_subject, composer_correction, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
@@ -193,7 +193,7 @@ _SWAP = lazy_compile(
 #: "why?", "and when?", "how come?": the asking word alone, about the turn before's subject.
 #: The "Did you mean “how”?" chip, pressed.
 #: Closing quote and "?" come off in code: `(.+?)...\s*\?*\s*$` was quadratic
-#: on a run of whitespace (CodeQL); so for `_CORRECTION`, `_LENGTH`,
+#: on a run of whitespace (CodeQL); so for `_LENGTH`,
 #: `_WINDOW_ONLY` and `_BARE` below.
 _MEANT = lazy_compile(r"^\s*did you mean\s+[“\"']?(\S.*)$", re.I)
 
@@ -202,15 +202,6 @@ _BARE = lazy_compile(r"^\s*(?:(?:and|but|so|ok|okay)[, ]+)?(why|when|where|who|h
 
 
 _BOLD = lazy_compile(r"\*\*(.+?)\*\*")
-
-
-#: "no, the gym one", "not that one, the running note", "I meant the dentist
-#: note": the turn before answered from the wrong note (decision 35).
-_CORRECTION = lazy_compile(
-    r"^\s*(?:no|nope|not that(?: one)?|wrong one|not quite)[,.!]?\s+(?:i meant\s+|i mean\s+|the one about\s+)?(?P<x>\S.*)$"
-    r"|^\s*i meant\s+(?P<x2>\S.*)$",
-    re.I,
-)
 
 
 #: "shorter", "in more detail": the turn before again, at another length.
@@ -436,15 +427,8 @@ def _follow_item(text: str, previous: str, last: dict, turns: list[dict]) -> Any
 
 
 def _follow_correction(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
-    correction = _CORRECTION.match(text)
-    #: "no, that's wrong" complains; it names no note to prefer (INBOX 1668 b).
-    if not correction or repair_turn.is_repair(text):
-        return _NOT_THIS
-    #: The second alternative ("I meant the dentist note") fills x2, not x.
-    said = (correction.group("x") or correction.group("x2") or "").rstrip(" \t.?!")
-    prefer = re.sub(r"^(?:the|my|that|this)\s+", "", said.strip(), flags=re.I)
-    prefer = re.sub(r"\s(?:one|note|entry)$", "", prefer, flags=re.I).strip()
-    return FollowOn(previous, previous, "", "correction", prefer) if prefer else _NOT_THIS
+    found = composer_correction.read(text, previous)
+    return FollowOn(found[0], previous, "", "correction", found[1]) if found else _NOT_THIS
 
 
 def _follow_length(text: str, previous: str, last: dict, turns: list[dict]) -> Any:

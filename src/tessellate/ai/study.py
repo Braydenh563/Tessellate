@@ -431,15 +431,15 @@ _FACT_BELOW = 2
 
 def _fact_gap(sentence: str, where: str) -> Card | None:
     """A plain sentence ("Ship the Harbor app on 14 December.") with the fact it turns on blanked: its date or
-    number, else a name inside it, else its last long word. The answer is that fact, graded like a gap card."""
+    number, else a name inside it; a sentence with neither makes no card. The answer is that fact, graded like a gap card."""
     plain = clean(sentence).rstrip(".!")
     words = plain.split()
     if len(words) < 3 or len(words) > 24 or plain.endswith("?") or len(content_stems(plain)) < 2:
         return None
     found = _FACT_VALUE.search(plain)
     if found is None:
-        names = list(_FACT_NAME.finditer(plain))
-        found = names[-1] if names else next((m for m in reversed(list(re.finditer(r"[A-Za-z][A-Za-z'-]{3,}", plain))) if m.group(0).lower() not in STOP), None)
+        #: A number, a date or a name, never a sentence's last word: "Felt good ____." asked nothing (L-chat-757).
+        found = next(iter(reversed(list(_FACT_NAME.finditer(plain)))), None)
     if found is None or found.start() == 0 and found.end() == len(plain):
         return None
     answer = found.group(0).strip(" ,;:")
@@ -708,9 +708,25 @@ def grade(reply: str, card: Card) -> str:
     if card.kind in ("term", "gap") or len(want) <= 2:
         share = len(set(want) & said) / len(want)
         return "right" if share >= 1 else "close" if share >= 0.5 or _names_subject(card, said) else "wrong"
+    return _grade_long(want, asked, said, card)
+
+
+def _grade_long(want: list[str], asked: set[str], said: set[str], card: Card) -> str:
+    """A long answer is marked on its key terms, or on any one clause the reply covers (L-chat-757)."""
     key = sorted(want, key=lambda s: -len(s))[:6]
-    share = len(set(key) & said) / len(key)
+    share = max([len(set(key) & said) / len(key), *(_clause_share(part, asked, said) for part in _CLAUSE.split(card.a))])
     return "right" if share >= 0.6 else "close" if share >= 0.3 else "wrong"
+
+
+#: An answer's clauses: "The process of organising tables: First, second and third normal form. A table is in 3NF ..."
+_CLAUSE = re.compile(r"(?<=[.;:])\s+")
+
+
+def _clause_share(part: str, asked: set[str], said: set[str]) -> float:
+    """How much of one clause of the answer the reply names: "third normal form" names the clause that lists
+    the normal forms, though not the sentence after it (L-chat-757: marked on its key terms, not every word)."""
+    want = [s for s in content_stems(part) if s not in asked]
+    return len(set(want) & said) / len(want) if len(want) >= 2 else 0.0
 
 
 def _share(item: str, said: set[str]) -> float:

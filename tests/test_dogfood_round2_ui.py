@@ -81,7 +81,8 @@ def test_chat_with_no_model_does_not_name_one_or_send_you_to_notes_ask():
     # could not tell what "Default (off)" was); still no model named.
     assert '"Model: off"' in (JS / "ai-tools.js").read_text()
     assert "(not connected)`" not in (JS / "ai-tools.js").read_text()
-    assert '"Try in Ask:"' in (JS / "sheets-selects.js").read_text()
+    #: L-chat-773: Chat answers with no model (decision 75), so its starters are asked in Chat, never "Try in Ask:".
+    assert '"Try in Ask:"' not in (JS / "sheets-selects.js").read_text()
 
 
 def test_settings_search_opens_the_first_match():

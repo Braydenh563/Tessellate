@@ -7,7 +7,9 @@ flashcard run. `_flashcards` is the deck builder composer_cards steps through.
 
 from __future__ import annotations
 
+import hashlib
 import re
+from dataclasses import replace
 from itertools import zip_longest
 
 from tessellate.ai import composer_compose as compose
@@ -32,6 +34,7 @@ from tessellate.ai.composer_study_base import (
     _nothing_askable,
     askable,
     category_notes,
+    match,
     pick,
     too_thin,
     topic_notes,
@@ -69,28 +72,33 @@ def _pooled_deck(topic: str, group: list[dict], limit: int = 24, spec: str = "")
     return out[:limit]
 
 
-def _category_flashcards(ctx: Ctx, topic: str, group: list[dict], limit: int = 24, spec: str = "") -> Reply | None:
+def _category_flashcards(ctx: Ctx, topic: str, group: list[dict], name: str | None = None, limit: int = 24, spec: str = "") -> Reply | None:
+    """A deck pooled from several notes: a category's, a subject's ("my golf notes") or a mix ("your notes",
+    named so, never after the first note's category: L-chat-758)."""
     deck = _pooled_deck(topic, group, limit, spec)
     if len(deck) < 2:
         return None
-    name = str(group[0].get("category") or topic)
+    name = str(group[0].get("category") or topic) if name is None else name
+    notes = f"your {name} notes" if name else "your notes"
     label = "Save these as a note"
     shown = deck[:CARDS_SHOWN]
     sources = "; ".join(_link(n) for n in group[:4])
     lines = [pick(ctx.seed, "catflash", (
-        f"I made {len(deck)} flashcards from your {name} notes ({len(group)} of them). The first {len(shown)}:",
-        f"{len(deck)} cards across {len(group)} {name} notes, each in its note's own words. A few to start:",
-        f"Here are {len(deck)} flashcards from {name}, a few from every note. The first {len(shown)}:",
+        f"I made {len(deck)} flashcards from {notes} ({len(group)} of them). The first {len(shown)}:",
+        f"{len(deck)} cards across {len(group)} of {notes}, each in its note's own words. A few to start:",
+        f"Here are {len(deck)} flashcards from {notes}, a few from every note. The first {len(shown)}:",
     )), ""]
     for card in shown:
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]
-    lines += [f"From: {sources}.", "", label]
+    lines += [f"From: {sources}.", "", DECK_SAVE_LINE, "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text_titled(name, deck), "items": []},
                  asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(group[0])}"],
-                 study=_kept("deck", f"{name} notes", f"Study flashcards from {topic}", deck), cites=_sources(group))
+                 study=_kept("deck", f"{name} notes" if name else "your notes", f"Study flashcards from {topic}", deck), cites=_sources(group))
 
 
 _SUBJECT_WORDS = re.compile(r"^(?:my|the|all)\s+|\s+notes?$")
+#: A deck is kept only when asked (L-chat-758): the builders' `study` record is what a "save them" keeps.
+DECK_SAVE_LINE = "Say “save them” to keep the deck in your Library, or save them as a note."
 
 
 def _mixed_flashcards(ctx: Ctx) -> Reply | str:
@@ -98,7 +106,7 @@ def _mixed_flashcards(ctx: Ctx) -> Reply | str:
     mixed = askable(ctx)
     if not mixed:
         return _nothing_askable(ctx, "make flashcards from")
-    if len(mixed) >= 2 and (pooled := _category_flashcards(ctx, "your notes", mixed)):
+    if len(mixed) >= 2 and (pooled := _category_flashcards(ctx, "your notes", mixed, "")):
         return pooled
     return composer_frame.note_title(mixed[0])
 
@@ -111,15 +119,45 @@ def _flashcards(ctx: Ctx, topic: str, limit: int = 24, spec: str = "") -> Reply:
         topic = got
     if _bare(ctx, topic):
         return _which_source(ctx, "make flashcards from", "Make flashcards from")
-    group = category_notes(topic, ctx)
-    if len(group) >= 2:
-        pooled = _category_flashcards(ctx, topic, group, limit, spec)
-        if pooled:
-            return pooled
+    pooled = _pooled_flashcards(ctx, topic, limit, spec)
+    if pooled:
+        return pooled
     notes, reply = _target(ctx, topic, "Make flashcards from", "make flashcards from", strict=False)
     if not notes:
         return reply or _which_note(ctx, "make flashcards from", "Make flashcards from")
     return _note_flashcards(ctx, topic, notes[0], limit, spec)
+
+
+def _pooled_flashcards(ctx: Ctx, topic: str, limit: int = 24, spec: str = "") -> Reply | None:
+    """A category's notes, else every note about a subject ("my golf notes"), pooled as the quiz pools them
+    (L-chat-696), never the first note alone (L-chat-758)."""
+    group = category_notes(topic, ctx)
+    if len(group) >= 2 and (pooled := _category_flashcards(ctx, topic, group, None, limit, spec)):
+        return pooled
+    about = topic_notes(topic, ctx, limit=6)
+    if len(about) >= 2 and not _titled_as(_FILLER.sub(" ", topic or "").strip(" ,"), ctx, False):
+        return _category_flashcards(ctx, topic, about, _SUBJECT_WORDS.sub("", topic.strip().lower()), limit, spec)
+    return None
+
+
+_DECK_SAVE = lazy_compile(
+    r"^(?:ok(?:ay)?[, ]+|please[, ]+|yes[, ]+)*(?:save|keep|store)\s+(?:them|these|it|this|those|(?:the|this|these|those|that|my)\s+(?:deck|flash ?cards|cards))"
+    r"(?:\s+(?:to|in) (?:my |the )?library)?(?:\s+please)?\W*$", re.I)
+
+
+def saving_deck(question: str, last_answer: str) -> bool:
+    """"Save them", said after a deck was shown: the only way a deck reaches the Library (L-chat-758)."""
+    return DECK_SAVE_LINE in last_answer and bool(_DECK_SAVE.match(question.strip()))
+
+
+def save_deck(ctx: Ctx) -> Reply:
+    """The deck just shown, made again from the ask that made it, and kept with its study record."""
+    asked = str((ctx.history or [{}])[-1].get("question") or "")
+    found = match(asked)
+    made = _flashcards(replace(ctx, question=asked, asked=asked), found[1]) if found and found[0] == "flash" else None
+    if made is None or not made.study:
+        return Reply("Your notes changed since those flashcards, so there is nothing left to save. Ask for them again to make a new deck.")
+    return Reply(f"Keeping the {len(made.study['cards'])} flashcards from {made.study['name']} to study from the Library.", study=made.study)
 
 
 def _note_flashcards(ctx: Ctx, topic: str, note: dict, limit: int = 24, spec: str = "") -> Reply:
@@ -136,7 +174,7 @@ def _note_flashcards(ctx: Ctx, topic: str, note: dict, limit: int = 24, spec: st
     )), ""]
     for card in shown:
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]
-    lines += ["Save them as a note and I can quiz you from them any time.", "", label]
+    lines += [DECK_SAVE_LINE, "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text(note, deck), "items": []},
                  asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(note)}"],
                  study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck), cites=_sources([note]))
@@ -344,7 +382,23 @@ def _quiz_command(ctx: Ctx, reply: str, place: tuple) -> Reply | None:
         return Reply(f"Hint: {study.hint(card)}\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
     if _STOP.match(reply):
         return _finish(ctx, topic, (rounds, retry), score, done)
-    return None
+    mid = _MID.match(reply)
+    if mid is None:
+        return None
+    if mid.group("next"):
+        return _continue_quiz(replace(ctx, question="skip", asked="skip"))
+    if mid.group("score"):
+        so_far = f"So far you have {_points(score)} of {done}, with {total - n + 1} to go." if done else f"No answers yet; {total} questions to go."
+        return Reply(f"{so_far}\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
+    if mid.group("save"):
+        return Reply(f"{head}\n\n{card.q}", asks=QUIZ_CHIPS, study=_kept("quiz", topic, f"Quiz me on {topic}", deck))
+    if mid.group("choice"):
+        options = _options(card, deck)
+        if len(options) < 2:
+            return Reply(f"This question has no other answers to choose from, so answer in your own words.\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
+        listed = "\n".join(f"{i}. {a}" for i, a in enumerate(options, 1))
+        return Reply(f"{head}\n\n{card.q}\n\nPick one, by its number or its words:\n\n{listed}", asks=QUIZ_CHIPS)
+    return Reply(f"Back to the quiz.\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
 
 
 _REQUESTISH = lazy_compile(
@@ -376,15 +430,14 @@ def _grade(ctx: Ctx, reply: str, card: study.Card) -> tuple[str, str]:
 
 
 def _continue_quiz(ctx: Ctx) -> Reply | None:
-    header = _last_header(ctx.last_answer)
     reply = " ".join((ctx.asked or ctx.question).split())
+    ctx = _resumed(ctx, reply)
+    header = _last_header(ctx.last_answer)
     if header is None or not ctx.history or not reply:
         return None
-    if reply.endswith("?") and len(reply.split()) >= 4 and not _AGAIN.match(reply):
-        return None
     place = _quiz_place(ctx, header)
-    if place is not None and _off_topic(reply, place[-1]):
-        return None  # not an answer: the quiz ends and the older readers take the message
+    if _aside(reply, place):
+        return None
     if place is None:
         return Reply(pick(ctx.seed, "changed", (
             "Your notes changed since that question, so I have lost my place. Ask me to quiz you again and I will start fresh.",
@@ -394,13 +447,73 @@ def _continue_quiz(ctx: Ctx) -> Reply | None:
     if command:
         return command
     topic, n, total, score, done, (rounds, retry, missed, spec), note, deck, card = place
-    verdict, feedback = _grade(ctx, reply, card)
+    verdict, feedback = _grade(ctx, _chosen(reply, ctx.last_answer), card)
     score += {"right": 1, "close": 0.5}.get(verdict, 0)
     missed = missed + ([] if verdict in ("right", "close") else [n])
     done += 1
     if n >= len(deck):
         return _finish(ctx, topic, (rounds, retry), score, done, lead=feedback)
     return Reply(f"{feedback}\n\n{_header(topic, n + 1, total, score, done, rounds, retry, missed, spec)}\n\n{deck[n].q}", asks=QUIZ_CHIPS)
+
+
+def _aside(reply: str, place) -> bool:
+    """A question or an off-topic line mid-quiz: the older readers answer it, and the quiz waits for "back to
+    the quiz" (L-chat-757). A mid-run command ("how did I do?") is never an aside."""
+    if _MID.match(reply):
+        return False
+    if reply.endswith("?") and len(reply.split()) >= 4 and not _AGAIN.match(reply):
+        return True
+    return place is not None and _off_topic(reply, place[-1])
+
+
+#: What a running quiz is told mid-run, never an answer (L-chat-757): its score so far, the next card, a save,
+#: the question as a choice of answers, and the way back after an aside.
+_SCORE_ASK = r"(?:so[, ]+|and[, ]+)?(?:how (?:did|am|have) i (?:do|doing|done|did)(?: so far)?|what'?s my score(?: so far)?|what is my score(?: so far)?|my score|score so far)"
+_NEXT_ASK = r"(?:(?:show|give) me |go to |on to |ask me )?(?:the )?next (?:one|card|question)(?: please)?"
+_SAVE_ASK = r"(?:ok(?:ay)?[, ]+|please[, ]+)*(?:save|keep|store) (?:them|these|it|this|the questions|these questions|this quiz|the quiz)(?: please)?"
+_CHOICE_ASK = r"(?:can you |could you |please )?(?:make it|make this|give me|as|switch to|do|turn it into)? ?(?:a )?multiple[- ]choice(?: please)?|(?:give me |show me )?(?:some |the )?(?:options|choices)(?: please)?"
+_RESUME_ASK = r"(?:ok(?:ay)?[, ]+)?(?:back to|continue|resume|carry on with|go on with|return to)(?: the| my| our)? quiz(?: please)?"
+_MID = lazy_compile(rf"^(?:(?P<score>{_SCORE_ASK})|(?P<next>{_NEXT_ASK})|(?P<save>{_SAVE_ASK})|(?P<choice>{_CHOICE_ASK})|(?P<resume>{_RESUME_ASK}))\W*$", re.I)
+
+
+def _resumed(ctx: Ctx, reply: str) -> Ctx:
+    """The quiz an aside interrupted ("what is on friday?" mid-quiz), when this turn speaks to it: the dialogue
+    less the aside, so the question it was on is asked from (L-chat-757: the quiz is kept until "stop")."""
+    if _last_header(ctx.last_answer) is not None or len(ctx.history) < 2:
+        return ctx
+    if not (_MID.match(reply) or _STOP.match(reply) or _HINT.match(reply) or _AGAIN.match(reply)):
+        return ctx
+    before = str(ctx.history[-2].get("answer") or "")
+    return replace(ctx, history=ctx.history[:-1]) if _last_header(before) is not None and "Quiz finished" not in before else ctx
+
+
+def resumes(question: str, history: list[dict]) -> bool:
+    """Whether this turn speaks to a quiz the turn before interrupted (`composer_study.owns`)."""
+    if len(history or []) < 2 or _last_header(str(history[-1].get("answer") or "")) is not None:
+        return False
+    reply = " ".join((question or "").split())
+    return bool(_MID.match(reply) or _STOP.match(reply)) and _last_header(str(history[-2].get("answer") or "")) is not None
+
+
+def _options(card: study.Card, deck: list[study.Card]) -> list[str]:
+    """The answer and up to three others of its sort from the same quiz (a term among terms, an explanation
+    among explanations), in a fixed order per question."""
+    sort = _WORDY.get(card.kind, card.kind)
+    others = list(dict.fromkeys(c.a for c in deck if c.a.lower() != card.a.lower() and _WORDY.get(c.kind, c.kind) == sort))
+    return sorted([card.a, *others[:3]], key=lambda a: hashlib.sha1(f"{card.q}|{a}".encode()).hexdigest())
+
+
+_WORDY = {"term": "word", "gap": "word", "define": "explain", "about": "explain", "pair": "explain"}
+
+
+_OPTION = lazy_compile(r"^(\d)\. (.+)$", re.M)
+
+
+def _chosen(reply: str, last: str) -> str:
+    """A choice given by its number ("2") read as that option's words, when the question was put as options."""
+    found = re.fullmatch(r"\s*(?:option |number )?(\d)[.)]?\s*", reply)
+    options = dict(_OPTION.findall(last)) if found and "Pick one" in last else {}
+    return options.get(found.group(1), reply) if found else reply
 
 
 def _finish(ctx: Ctx, topic: str, run: tuple, score: float, answered: int, *, lead: str = "") -> Reply:
@@ -487,7 +600,7 @@ def _retry_quiz(ctx: Ctx) -> Reply:
 
 
 SAVE_CHIP = "Save this quiz"
-_SAVE = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+|yes[, ]+)*(?:save|keep|store)\s+(?:this|the|that|my)\s+quiz\W*$", re.I)
+_SAVE = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+|yes[, ]+)*(?:save|keep|store)\s+(?:(?:this|the|that|my)\s+quiz|them|these|it)(?:\s+please)?\W*$", re.I)
 _SCORED = lazy_compile(r"you got (\d+(?:\.5)?) of (\d+)")
 
 

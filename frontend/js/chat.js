@@ -331,7 +331,7 @@ function renderChatEmptyState() {
   //: it needs to be updated and potentially moved to a '?' tooltip button").
   const aiName = aiNameNow();
   title.textContent =
-    activePersona === aiName ? `Explore your notebook with ${aiName}` : `Chat with your ${activePersona}`;
+    activePersona === aiName ? `Explore your notebook with ${aiName}` : `Chat with ${activePersona}`; // a name takes no "your" (L-chat-773)
   const blurb = document.createElement("p");
   blurb.className = "muted chat-empty-line";
   //: No trailing space: the '?' that used to follow this sentence is in the
@@ -354,10 +354,21 @@ function renderChatEmptyState() {
   if (helpText) {
     helpText.textContent =
       `${aiName} answers from your saved notes and shows the notes behind each ` +
-      "answer. In Agent mode it can also create, tag, link and organise notes " +
+      "answer; an empty chat greets you with what is due today or your newest note. In Agent mode it can also create, tag, link and organise notes " +
       "for you, and asks before changing a note. The Librarian mode only reads and answers; Agent mode with no model uses the app's own tools (the time, sums, counts, notes on a topic), and the Needle extra picks a tool for the rest. Attach adds a note, a document, a file or an image. Chat options holds private chat, the persona's instructions and search sensitivity.";
   }
-  empty.append(emblem, title, blurb);
+  //: The persona's own line and one fact from the notebook (L-chat-773), held a line high so nothing moves
+  //: when `/chat/welcome` answers; gone when it has nothing to say (an empty notebook's starters say it).
+  const fact = document.createElement("p");
+  fact.className = "muted";
+  fact.dataset.welcomeFact = "";
+  fact.textContent = "\u00a0";
+  empty.append(emblem, title, blurb, fact);
+  apiJson("/chat/welcome").catch(() => null).then((said) => {
+    const text = said ? [said.line, said.fact].filter(Boolean).join(" ") : "";
+    if (text) fact.textContent = text;
+    else fact.remove();
+  });
   //: One line about the other assistant (INBOX 224). The empty chat is where
   //: somebody asks the app a question it cannot answer from notes, "how do I
   //: turn this off", and Atlas is the one that can.

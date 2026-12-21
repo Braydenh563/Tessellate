@@ -45,9 +45,10 @@ from sqlalchemy.orm import Session, aliased
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
-from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
+from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
 from tessellate.entry import manager
 from tessellate.entry import private_board
+from tessellate.repo import study as study_repo
 
 #: How many rows a "top N" answer lists. Ten is a glance; fifty is a report
 #: nobody reads in a chat bubble, and the next question ("show me all of
@@ -638,7 +639,7 @@ def _board_count(session: Session, text: str) -> StatAnswer:
 
 
 def _document_count(session: Session) -> StatAnswer:
-    total = session.scalar(select(func.count(Document.id))) or 0
+    total = study_repo.plain_document_count(session)
     return StatAnswer(
         "document-count",
         f"You have {_plural(total, 'document')}.",
@@ -1098,7 +1099,7 @@ def _general_stats(session: Session) -> StatAnswer:
     cat_all = session.scalar(select(func.count(Category.id))) or 0
     #: Documents are not entries, so not filtered as entries are (the same
     #: count `_document_count` gives).
-    doc_total = session.scalar(select(func.count(Document.id))) or 0
+    doc_total = study_repo.plain_document_count(session)
     rows = session.scalars(_visible(select(Entry.tags))).all()
     distinct_tags = len({tag for raw in rows for tag in _tags_of(raw)})
     made = sorted(value for value in session.scalars(_visible(select(Entry.created_at))).all() if value)
@@ -1278,7 +1279,7 @@ def _notebook_block(session: Session, now: datetime, growth_range: str = "12") -
         "words": words,
         "tags": tag_count,
         "categories": session.scalar(select(func.count(Category.id))) or 0,
-        "documents": session.scalar(select(func.count(Document.id))) or 0,
+        "documents": study_repo.plain_document_count(session),
         "links": session.scalar(select(func.count()).select_from(ends)) or 0,
         "orphans": session.scalar(_visible(select(func.count(Entry.id)).where(~linked))) or 0,
         "growth": [{"label": key, "value": growth[key]} for key in keys],
