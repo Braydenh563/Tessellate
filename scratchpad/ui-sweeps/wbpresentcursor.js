@@ -63,7 +63,8 @@ const { check, summary } = checker();
   await page.keyboard.press("PageDown"); await page.waitForTimeout(450);
   const p5 = await at();
   check("arrows, Space, Home and Page Down page", [p0, p1, p2, p3, p4, p5].map((t) => t.replace(/^of \d+ \u00b7 /, "")).join(",") === "Intro,Middle,End,Middle,Intro,Middle", [p0, p1, p2, p3, p4, p5]);
-  const tips = await page.evaluate(() => ["wb-present-prev", "wb-present-next", "wb-present-fold"].map((id) => document.getElementById(id)?.title));
+  const tips = await page.evaluate(() => ["wb-present-prev", "wb-present-next", "wb-present-fold"].map((id) => { const el = document.getElementById(id); return `${el?.title} ${el?.getAttribute("aria-description") || ""}`; }));
+  //: Tooltips stay under 40 characters (lint), so the keys moved to aria-description; the keys still have to be named.
   check("the bar's tooltips name the keys", /Page Up/.test(tips[0]) && /Space/.test(tips[1]) && /\(H\)/.test(tips[2]), tips);
 
   await page.keyboard.press("h"); await page.waitForTimeout(450);

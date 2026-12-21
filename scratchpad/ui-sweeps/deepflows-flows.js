@@ -477,7 +477,7 @@ flows.document = async (env) => {
     const live = await env.js(() => [...document.querySelectorAll('#tab-documents .cm-md-wiki')].map((e) => e.textContent));
     if (!live.includes('the alpha note')) throw new Error(`the live view draws the aliased link as ${JSON.stringify(live)}`);
     env.at('the [[A|B]] link in the Read view');
-    await env.page.locator('button[title^="The finished document on its own"]:visible').first().click();
+    await env.page.locator('button[aria-description^="The finished document on its own"]:visible').first().click();
     await env.wait(800);
     const read = await env.js(() => [...document.querySelectorAll('#tab-documents .wiki-link')].map((e) => e.textContent));
     if (!read.includes('the alpha note')) throw new Error(`the Read view draws the aliased link as ${JSON.stringify(read)}`);
