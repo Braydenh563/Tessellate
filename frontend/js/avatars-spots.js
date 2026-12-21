@@ -128,31 +128,7 @@
     if (bottom) {
       for (let x = innerWidth - NMB_GUTTER - NMB_W; x >= NMB_GUTTER; x -= 96) fallbacks.push({ kind: "bar", pose: "sit", legs: "peek", x, y: bottom.top - NMB_SEAT, edge: { el: document.getElementById("status-bar"), type: "top", kind: "bar", y: bottom.top } });
     }
-    if (settling) {
-      kst.nmbCoverCache = new Map();
-      const pool = near ? [...fallbacks].sort((a, b) => Math.abs(a.x - near[0]) - Math.abs(b.x - near[0])) : fallbacks;
-      //: **Clean by every line of the page, not by samples** (L-ui-modernisation-2029): a candidate the samples call
-      //: clean can sit over 24 to 303 square px of words; the tuck, the window's small perch and the tab's own card
-      //: are tried in that order and the first with no words under it by the dense count wins.
-      const bare = (spot) => nameMarkBuddyDenseWords(tab, spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX;
-      const fits = (spot) => spot.legs === "peek" && !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs) && nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX && bare(spot);
-      const tuck = pool.find((spot) => !nmb.rectHits(spot.x, spot.y, obstacles) && fits(spot)) || pool.find(fits);
-      const fit = tuck ? null : nmb.windowFit(tab, obstacles);
-      let clean = tuck || fit;
-      if (fit) {
-        const own = nmb.scale;
-        nmb.scale = NMB_FIT_SCALE;
-        try {
-          if (!bare(fit)) clean = null;
-        } finally {
-          nmb.scale = own;
-        }
-      }
-      if (!clean && bare(best)) clean = best;
-      kst.nmbCoverCache = null;
-      //: Nothing clean anywhere: the tuck over the fewest words, which the caller hides when it is still over words.
-      return clean || nameMarkBuddyFewest(tab, [...pool.filter((spot) => spot.legs === "peek"), best]) || best;
-    }
+    if (settling) return nameMarkBuddySettle(tab, obstacles, near, fallbacks, best);
     const corner = { kind: "corner", pose: "stand", legs: "", x: innerWidth - NMB_GUTTER - NMB_W, y: (bottom ? bottom.top : innerHeight) - NMB_FEET - NMB_GUTTER };
     fallbacks.push(corner);
     //: A peek is checked too now (`nameMarkBuddyHits`): its eyes were over
@@ -187,6 +163,21 @@
     const lowest = Math.min(...fallbacks.filter((spot) => spot.legs === "peek").map(harm));
     const tucked = nameMarkBuddyFewest(tab, fallbacks.filter((spot) => spot.legs === "peek" && harm(spot) <= lowest + 0.05));
     return nameMarkBuddyFewest(tab, [tucked, ...(smallSoiled ? [smallSoiled] : []), ...(clear(corner) ? [corner] : [])].filter(Boolean)) || corner;
+  }
+
+  //: A resting cat's choice when the best free perch is the tab's own dock or card (INBOX 1674: it does not settle there):
+  //: the tuck behind the bottom bar, the window's small perch, then that card, each only when no words are under it by
+  //: every line of the page (L-ui-modernisation-2029: five samples read a block under a point and missed 24 to 303
+  //: square px); with none clean, the one over the fewest.
+  function nameMarkBuddySettle(tab, obstacles, near, fallbacks, best) {
+    kst.nmbCoverCache = new Map();
+    const pool = near ? [...fallbacks].sort((a, b) => Math.abs(a.x - near[0]) - Math.abs(b.x - near[0])) : fallbacks;
+    const fits = (spot) => spot.legs === "peek" && !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs) && nameMarkBuddyWordsAt(tab, spot) <= NMB_WORDS_PX;
+    const tuck = pool.find((spot) => !nmb.rectHits(spot.x, spot.y, obstacles) && fits(spot)) || pool.find(fits);
+    const clean = tuck || nmb.windowFit(tab, obstacles) || (nameMarkBuddyWordsAt(tab, best) <= NMB_WORDS_PX ? best : null);
+    const pick = clean || nameMarkBuddyFewest(tab, [...pool.filter((spot) => spot.legs === "peek"), best]) || best;
+    kst.nmbCoverCache = null;
+    return pick;
   }
 
   //: Every line of the page under a spot at the size it would take (`spot.fit`).

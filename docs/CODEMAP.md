@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10277, frontend ids 3095, CSS sections 559, backend routes 867, backend modules 16018, test files 4925, tests 32433, plan headings 683, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10278, frontend ids 3095, CSS sections 559, backend routes 867, backend modules 16018, test files 4925, tests 32433, plan headings 683, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10277)
+## Frontend functions (10278)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2527,21 +2527,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyWatchBars` | frontend/js/avatars-shape.js:247 |
 | `nameMarkBuddyWordsUnder` | frontend/js/avatars-shape.js:474 |
 
-### frontend/js/avatars-spots.js (11)
+### frontend/js/avatars-spots.js (12)
 
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyChoose` | frontend/js/avatars-spots.js:18 |
-| `nameMarkBuddyCleanAnywhere` | frontend/js/avatars-spots.js:205 |
-| `nameMarkBuddyFewest` | frontend/js/avatars-spots.js:226 |
-| `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:248 |
-| `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:295 |
-| `nameMarkBuddySelector` | frontend/js/avatars-spots.js:258 |
-| `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:280 |
-| `nameMarkBuddySpots` | frontend/js/avatars-spots.js:239 |
-| `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:343 |
-| `nameMarkBuddyWordsAt` | frontend/js/avatars-spots.js:193 |
-| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:393 |
+| `nameMarkBuddyCleanAnywhere` | frontend/js/avatars-spots.js:196 |
+| `nameMarkBuddyFewest` | frontend/js/avatars-spots.js:217 |
+| `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:239 |
+| `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:286 |
+| `nameMarkBuddySelector` | frontend/js/avatars-spots.js:249 |
+| `nameMarkBuddySettle` | frontend/js/avatars-spots.js:172 |
+| `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:271 |
+| `nameMarkBuddySpots` | frontend/js/avatars-spots.js:230 |
+| `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:334 |
+| `nameMarkBuddyWordsAt` | frontend/js/avatars-spots.js:184 |
+| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:384 |
 
 ### frontend/js/avatars-state.js (9)
 
