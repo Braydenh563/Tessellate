@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15826, test files 4851, tests 32181, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15834, test files 4852, tests 32182, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
 ## Frontend functions (10238)
 
@@ -18077,7 +18077,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15826)
+## Backend modules (15834)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19444,6 +19444,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_yearly` | src/tessellate/ai/composer_amounts.py:255 |
 | `answer` | src/tessellate/ai/composer_amounts.py:273 |
 | `lines` | src/tessellate/ai/composer_amounts.py:39 |
+
+### src/tessellate/ai/composer_amounts_pick.py (5)
+
+| Name | File:line |
+|---|---|
+| `_best` | src/tessellate/ai/composer_amounts_pick.py:41 |
+| `_labelled` | src/tessellate/ai/composer_amounts_pick.py:24 |
+| `_rows` | src/tessellate/ai/composer_amounts_pick.py:18 |
+| `_yes_no` | src/tessellate/ai/composer_amounts_pick.py:29 |
+| `answer` | src/tessellate/ai/composer_amounts_pick.py:53 |
 
 ### src/tessellate/ai/composer_answer.py (6)
 
@@ -23366,6 +23376,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unreadable` | src/tessellate/ai/composer_web.py:75 |
 | `url_in` | src/tessellate/ai/composer_web.py:35 |
 | `web_off` | src/tessellate/ai/composer_web.py:64 |
+
+### src/tessellate/ai/composer_when_lead.py (3)
+
+| Name | File:line |
+|---|---|
+| `_score` | src/tessellate/ai/composer_when_lead.py:16 |
+| `_stems` | src/tessellate/ai/composer_when_lead.py:12 |
+| `better` | src/tessellate/ai/composer_when_lead.py:20 |
 
 ### src/tessellate/ai/composer_working_set.py (10)
 
@@ -39367,7 +39385,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32181)
+## Tests (32182)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40267,6 +40285,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_ai_actions.py | 5 |
 | tests/test_composer_all_matches_l121.py | 1 |
 | tests/test_composer_amounts_labels_1110.py | 6 |
+| tests/test_composer_amounts_pick_980.py | 1 |
 | tests/test_composer_answer_style_g.py | 6 |
 | tests/test_composer_app_verbs_1029.py | 10 |
 | tests/test_composer_as_written_1213.py | 12 |
