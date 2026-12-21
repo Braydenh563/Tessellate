@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tests: the flat-swap spell test's stub buddy answers `hasAttribute`, which the swap reads for a board move; intent unchanged.
 - Tests: the fold-help count is 56, the MCP Settings fold (84b9526c) being a fold with its own '?'.
 - Tests: the anchor-dot pin's read window for `selectWbTool` covers the INBOX 573 comment line it grew; the dots are still cleared.
 - Tests: the notification-opener pin reads the selection toasts from the lazy `selection-popup.js` where 21977ca8 moved them; intent unchanged.
