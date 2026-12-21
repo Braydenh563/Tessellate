@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Slash /list takes several kinds and a filter: /list notes and documents edited last week with invoice answers one section per kind (notes, documents, boards, mind maps, reminders, files, meetings); a single plain kind is still the sentence (L-chat-1573).
 - Reminders: the "Notifications are blocked" line has a close x (the closable notice recipe) that hides it on this device; Settings, Notifications keeps its line, and the help says a site cannot get past a browser or system block.
 - Graph: a note's hover card fades and grows from its dot (the menus' way in, `--ui-base` and `--ui-slow`, eased out) and fades out over `--ui-exit`, where it faded in alone over 120 ms and vanished at once; opacity and scale only, composited.
 - Companion: in the enlarged view a speech bubble with a Set a reminder button is kept inside the card (it ran 35px past the card's right edge and was clipped; now 8px inside), and again once the figure has settled.

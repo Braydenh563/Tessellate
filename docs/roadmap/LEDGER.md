@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 13 | 0 | 0 | 7 | 13 |
-| chat | 0 | 92 | 0 | 2 | 57 | 92 |
+| chat | 0 | 91 | 0 | 2 | 57 | 91 |
 | whiteboard | 0 | 8 | 0 | 0 | 6 | 8 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 87 | 4 | 6 | 52 | 91 |
-| all | 0 | 255 | 5 | 11 | 236 | 260 |
+| all | 0 | 254 | 5 | 11 | 236 | 259 |
 
 ## Dispatch
 
@@ -147,7 +147,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1466** `chat` open, M: First-run model suggestion with no bench report: bench the installed models on the example notes, or offer Test my models from the welcome. From L-chat-834 build, 2026-12-20. Evidence: src/tessellate/ai/bench.py:suggestion needs a finished report; a fresh notebook has none (bench.too_few needs filed notes)
 - [ ] **L-chat-1464** `chat` open, S: Real-model check that pinned notes and recalled memories change an answer (scratchpad/llama-dev.sh, pytest -m evals). From L-chat-845/846 build. Evidence: every provider test runs a fake transport
 - [ ] **L-chat-1643** `chat` open, M: Companion's shared size observer runs about 40 callbacks a tab switch while an act runs. From L-chat-992 (c), viewer builder 2026-12-20. Evidence: avatars-travel.js:12 nameMarkBuddyObserver: 1705 callbacks in 42 tab switches (about 40 a switch) with a poof run each switch, max 300 to 350 ms, 2755 to 3043 ms total at 4x; 56 to 62 forced layouts of 359 to 417 ms, all in nameMarkBuddyBlend and nameMarkBuddyWordsUnder rootWords acceptNode checkVisibility (avatars-state.js:92)
-- [ ] **L-chat-1573** `chat` open, M: Slash /list: several kinds at once, combinable with edited and with. From L-chat-851, worker composer3 2026-12-20. Evidence: src/tessellate/ai/slash_extra.py LIST_KINDS: /list takes one kind; the owner's combinable form (/list notes documents edited last week with "invoice") and the meetings kind are not built
 - [ ] **L-chat-1110** `chat` open, M: Bare-command guides as a stepped panel that fills the command line. From L-chat-857 remainder, w-composer3 2026-12-20. Evidence: L-chat-857 built the guide sentence and example chips; the owner's 2026-10-12 words also ask for a stepped panel (which type, which period, which word) that fills the command line as it goes, with back and cancel, and a type picker of checkboxes for /list (with L-chat-1109)
 - [ ] **L-chat-1111** `chat` open, M: Inferred commands: say which was picked, offer the others, and chain several tools in one answer. From L-chat-855 remainder, w-composer3 2026-12-20. Evidence: L-chat-855 gave every command a sentence (tests/test_slash_parity_855.py); the owner's 2026-10-12 words also ask that a phrase that could mean several commands offers them as chips and says which it picked, and that a question needing several tools runs them in order, each result in its own panel, tied together in the prose
 - [ ] **L-chat-1112** `chat` open, L: Creation commands: the ones with no act yet, the in and tagged suffixes, and the created card. From L-chat-856 remainder, w-composer3 2026-12-20. Evidence: L-chat-856 built twelve making commands as sentence commands (tests/test_slash_make_856.py). Not built, each needing an act or parser that does not exist with no model (probed 2026-12-20): /journal and /daily (open today's journal: no such act), /idea, /template, /clip <url>, /dictate, /sheet, /event, /skill (make_skill is not reached by 'make a skill called'), /folder; the suffixes 'in <category>' and 'tagged <tag>' on a new note (read as part of the title); a blank document with no model; 'create a board' with no name (searched as a question); the made object as a clickable card and /undo

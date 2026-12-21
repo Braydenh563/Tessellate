@@ -31,7 +31,7 @@ TABLE: tuple[tuple[str, str, str, str], ...] = (
     ('thisweek', '/thisweek', 'the notes you wrote this week.', '/thisweek'),
     ('onthisday', '/onthisday', 'the notes you wrote on this date in earlier years.', '/onthisday'),
     ('questions', '/questions', 'the lines in your notes that end in a question mark.', '/questions'),
-    ('list', '/list <kind>', 'your notes, documents, boards, mind maps, reminders or files, one kind at a time.', '/list boards'),
+    ('list', '/list <kinds>', 'your notes, documents, boards, mind maps, reminders, files or meetings, one or several, narrowed by edited and a span, or with a phrase.', '/list notes documents edited last week'),
     ('time', '/time [place]', 'the time here, or in a place you name.', '/time perth'),
     ('open', '/open <note>', 'the note a name fits best, ready to open.', '/open dentist'),
     ('new', '/new <text>', 'a new note from your words, made once you confirm.', '/new buy milk and eggs'),
