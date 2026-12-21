@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 166 | 0 | 0 | 52 | 166 |
+| chat | 0 | 166 | 0 | 0 | 51 | 166 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 43 | 0 | 1 | 2 | 43 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 72 | 5 |
 | general | 0 | 84 | 2 | 4 | 51 | 86 |
-| all | 0 | 361 | 2 | 8 | 228 | 363 |
+| all | 0 | 361 | 2 | 8 | 227 | 363 |
 
 ## Dispatch
 
@@ -470,7 +470,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-documents-307** `documents` blocked-hardware, S: Judge the writing desk drafts of the five kinds with a real model. From BACKLOG audit 2026-12-19, BL-9-20, area documents, impact 2. Evidence: Needs scratchpad/llama-dev.sh serve and reading drafts 2026-12-21 worker w-model, Qwen2.5-1.5B on llama-server (CPU, not the owner's machine): five kinds read. Draft: one bullet restating the thoughts (3 s). Continue: copied the prompt's CURRENT DRAFT and empty NEW THOUGHTS headings (fixed, 0 of 3 after) and invented a greenhouse; reworded the draft 2 of 3 (L-documents-1542). Rewrite kept every fact (6 s). Expand padded with adjectives, no new facts (10 s). Bullets: two correct bullets (2 s). Left: the same read on a 3B or larger.
 - [ ] **L-graph-125** `graph` blocked-hardware, S: Check map of meaning clusters on real embeddings. From BACKLOG audit 2026-12-19, BL-9-21, area graph, impact 2. Evidence: Needs a notebook embedded by the real model
 - [ ] **L-general-690** `general` blocked-hardware, S: Check that an interrupted Ollama model pull resumes on the next pull. From BACKLOG audit 2026-12-19, BL-20-10, area harness, impact 2. Evidence: Needs a real Ollama; re-index half safe by design per entry 2026-12-21 worker w-model: not run; an Ollama pull resume needs Ollama, not present here. Left: the interrupted pull on a real Ollama.
-- [ ] **L-chat-833** `chat` blocked-hardware, S: Read prompt composition logs from a real three-turn agent chat before trimming. From BACKLOG audit 2026-12-19, BL-22-4, area chat-ai, impact 2. Evidence: Needs a real model (scratchpad/llama-dev.sh serve)
 - [ ] **L-general-693** `general` blocked-hardware, M: Device or real model checks list of 12 items. From BACKLOG audit 2026-12-19, BL-22-15, area tests-ci, impact 2. Evidence: Every item names a real model, Windows or touch device
 - [ ] **L-chat-835** `chat` blocked-hardware, L: Decide the trust model for consuming external MCP servers. From BACKLOG audit 2026-12-19, BL-29-1, area harness, impact 3. Evidence: routes_mcp.py and mcp_server.py expose only
 - [ ] **L-chat-836** `chat` blocked-hardware, M: Decide the memory policy once a year of real data exists. From BACKLOG audit 2026-12-19, BL-79b-1, area chat-ai, impact 1. Evidence: needs real data
@@ -494,7 +493,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-734** `general` blocked-hardware, M: Windows splash, duplicate of start-of-the-nex-12. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-29, area desktop-packaging, impact 2. Evidence: same blocker as 12
 - [ ] **L-general-738** `general` blocked-hardware, S: README tagline variants: owner picks. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-2, area docs-process, impact 1. Evidence: owner taste
 - [ ] **L-chat-852** `chat` blocked-hardware, L: Natural Language Tools research needs a real model to measure. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-9, area chat-ai, impact 1. Evidence: no code; needs real model 2026-12-21 worker w-model: not started; research with no code to measure yet, so a dev-model run has nothing to time. Left: the research itself.
-- [ ] **L-chat-863** `chat` blocked-hardware, M: B32 not reproducible from code; needs a real model. From BACKLOG audit 2026-12-19, BL-owner-s-list-202-11, area chat-ai, impact 2. Evidence: HISTORY INBOX 904 B32
+- [ ] **L-chat-863** `chat` blocked-hardware, M: B32 not reproducible from code; needs a real model. From BACKLOG audit 2026-12-19, BL-owner-s-list-202-11, area chat-ai, impact 2. Evidence: HISTORY INBOX 904 B32 2026-12-21 worker w-model, Qwen2.5-1.5B: not reproduced. The owner's note through janitor.categorise on the seeded notebook went to Personal 3 of 3 (72 percent), and to Work 3 of 3 (78) with a Work notebook; never About Tessellate (tests/test_uni_note_filing_evals.py). Left: the model the owner was running, which may file differently.
 - [ ] **L-chat-864** `chat` blocked-hardware, L: Managed local model server: research only until the owner picks. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-7, area chat-ai, impact 2. Evidence: owner pick pending
 - [ ] **L-general-740** `general` blocked-hardware, M: Optional offline Needle bundle in the Windows installer; owner names system-one and CDMS. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-10, area desktop-packaging, impact 2. Evidence: no offline bundle found; owner naming needed
 - [ ] **L-world-class-959** `world-class` blocked-hardware, M: World-class row 1: needs a Windows desktop. From BACKLOG audit 2026-12-19, BL-world-class-plan-1, area tests-ci, impact 2. Evidence: row text names a Windows desktop; L-id not in LEDGER

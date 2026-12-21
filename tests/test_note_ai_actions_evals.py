@@ -54,3 +54,35 @@ def test_a_real_models_title_is_short_unquoted_and_about_the_note(notebook):  # 
         print(f"\n  title ({len(words)} words, ok: {ok}): {title}")
     print(f"\n  generate title: {good} of {len(DRAFTS)}")
     assert good >= len(DRAFTS) - 1, good
+
+
+LONG = (
+    "Garden project update. We need twelve volunteers for the spring season and so far eight have signed up. "
+    "The budget is 400 pounds, of which 150 went on seeds and compost. The shed roof leaks and Priya will fix it "
+    "before the first dig day on 14 March. Tools are kept in the blue box behind the shed. We meet every Saturday at 10."
+)
+
+
+@pytest.mark.evals
+@needs_a_model
+def test_a_real_models_summary_of_a_note_is_shorter_and_keeps_its_facts(notebook):  # noqa: F811
+    """L-world-class-993: the note menu's Summarise asks the chat "Summarise this note." with the note attached."""
+    import json
+
+    from tessellate.core import deps
+    from tessellate.entry import manager
+
+    with deps.get_db().session() as session:
+        entry_id = manager.create_entry(session, LONG).id
+        session.commit()
+    good = 0
+    for _ in range(3):
+        with notebook.stream("POST", "/chat/stream", json={"question": "Summarise this note.", "use_tools": True, "note_ids": [entry_id]}) as response:
+            events = [json.loads(line) for line in response.iter_lines() if line]
+        out = "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
+        facts = sum(any(w in out.lower() for w in f) for f in (("twelve", "12"), ("400",), ("14 march", "march 14"), ("priya",)))
+        ok = 0 < len(out) < len(LONG) and facts >= 2
+        good += ok
+        print(f"\n  summary ({len(out)} chars, {facts} of 4 facts, ok: {ok}): {out}")
+    print(f"\n  summarise: {good} of 3")
+    assert good >= 2, good
