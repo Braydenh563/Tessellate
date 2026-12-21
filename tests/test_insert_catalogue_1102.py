@@ -49,8 +49,14 @@ def test_the_toolbar_has_no_second_catalogue():
     for gone in ('id: "headings"', 'id: "blocks"', 'id: "insert"'):
         assert gone not in menus
     assert "<details" not in BAR[BAR.index('id="doc-toolbar-insert"') - 50 : BAR.index('id="doc-toolbar-insert"') + 400]
-    for kind in ("h1", "h2", "h3", "quote", "codeblock", "table", "hr", "wikilink", "footnote", "image"):
+    for kind in ("quote", "codeblock", "table", "hr", "wikilink", "footnote", "image"):
         assert f'data-md="{kind}"' not in BAR, f"{kind} is an Insert row, not a toolbar control"
+    #: L-documents-1354 moved the three headings into the Style menu on purpose (a heading is a style of a line, and the
+    #: Insert row stays too); they are in the bar once each, in that menu only.
+    style = BAR[BAR.index("Style: highlight") :]
+    style = style[: style.index("</details>")]
+    for kind in ("h1", "h2", "h3"):
+        assert BAR.count(f'data-md="{kind}"') == 1 and f'data-md="{kind}"' in style, f"{kind} is in the Style menu, once"
 
 
 def test_numbered_list_is_on_the_bar_once():

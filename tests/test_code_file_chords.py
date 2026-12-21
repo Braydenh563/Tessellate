@@ -47,7 +47,7 @@ def test_slash_and_link_menus_stay_shut_in_a_code_file():
     # The guard is one helper (the cross-file typeof check is counted by
     # test_global_scope_ratchet), so the menu reads it and the helper reads the type.
     assert "editorDocIsCode()" in body
-    assert body.index("editorDocIsCode()") < body.index('["/", "[["]')
+    assert body.index("editorDocIsCode()") < body.index('["/", "[[", "@"]')  # the @ trigger joined the loop
     helper = editor[editor.index("function editorDocIsCode(") :].split("\n}\n")[0]
     assert "docFileType().previewable" in helper
 

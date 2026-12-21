@@ -37,6 +37,8 @@ SERVED = {
     "entry-content", "entry-title", "quick-note-text", "chat-input", "question",
     "graph-new-content", "graph-new-note-title", "graph-popup-content",
     "draft-text", "draft-thoughts", "doc-title", "reminder-magic", "reminder-text",
+    #: A reminder's details are prose too (L-general-1565).
+    "reminder-description",
     #: The other single-line prose inputs (L-world-class-1): the capture card (its own body carries it),
     #: the help chat, the editor's ask and rewrite lines, the draft refine
     #: line, a bookmark's title and note, a memory and the skill and

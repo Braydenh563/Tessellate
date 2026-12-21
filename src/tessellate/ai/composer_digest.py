@@ -554,7 +554,7 @@ def _single_cue(kind: str, asked: str) -> re.Pattern | None:
     """What the leading sentence should say: the kind's own cue, the work for
     "what does Priya do", the place for a where."""
     if kind != "when" and _MONEY_ASK.search(asked):
-        return composer_digest_cues.MEASURE if composer_digest_cues.DONE_HOW_MUCH.search(asked) else _MoneyCue()
+        return composer_digest_cues.MEASURE if composer_digest_cues.DONE_HOW_MUCH.search(asked) or composer_digest_cues.MEASURED_NOUN.search(asked) else _MoneyCue()
     if _HOW_LONG.match(asked):
         return _DURATION
     if kind == "when" and composer_digest_cues.HABIT_WHEN.match(asked):

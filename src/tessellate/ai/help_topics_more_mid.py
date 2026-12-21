@@ -224,7 +224,7 @@ MID_TOPICS.extend(
                 "it off. A picture pasted or dropped into the box stays private to that chat (not "
                 "in the Library, not searched, not read for text; the model still sees it); Add to "
                 "library under it files it, with Undo. Pictures pasted into a document are private the same way; "
-                "Settings, File pictures pasted into documents and chats in the Library, files them as before."
+                "Settings, Background tasks has a switch, File pictures pasted into documents and chats in the Library, that files them as before."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
