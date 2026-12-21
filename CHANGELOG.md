@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Popovers: a help popover is placed by its layout size, so a re-place during the open grow no longer leaves one that opens upward 3 to 7px low (the citation peek at 1440x600; L-ui-modernisation-1362).
+- Notes: a list redraw that replaces a note's + Tag chip closes the Add tags popover and puts focus on the new chip, instead of leaving it floating at the page corner (L-ui-modernisation-1363).
 - Settings: on a phone the sheet's head (Guide and close) sits below the notch instead of inside it (iphone1011 sheets settings, 390 and 430; L-ui-modernisation-1361).
 - Documents: Edit and Read (and a diagram's Picture, List, Source) are 44px high on a wide touch screen, as on a phone (1440 under a coarse pointer, was 36; L-ui-modernisation-1364).
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).

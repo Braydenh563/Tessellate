@@ -269,6 +269,12 @@ function closeNoteTagPopover({ restoreFocus = false } = {}) {
   if (restoreFocus) noteTagFocusTarget(anchor, entryId)?.focus({ preventScroll: true });
 }
 
+//: A list redraw that replaced the "+ Tag" chip leaves the popover on a detached opener (anchor rect 0,0,0,0,
+//: w34-sweeps tags-popover, L-ui-modernisation-1363): it closes, and focus goes to the chip the new card drew.
+function closeStrayNoteTagPopover() {
+  if (noteTagPop && !noteTagPop.anchor.isConnected) closeNoteTagPopover({ restoreFocus: true });
+}
+
 //: Where focus goes when the popover closes. A list re-render under an open
 //: popover replaces the "+ Tag" chip it was opened from, and focus then fell to
 //: the body: the chip the new card drew, else that card's tag area, else the

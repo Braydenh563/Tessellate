@@ -59,7 +59,10 @@
     panel.style.visibility = "hidden";
     panel.style.left = "0px";
     panel.style.top = "0px";
-    const box = panel.getBoundingClientRect();
+    //: The layout box, not the painted one: a re-place during the open grow (a scroll or resize frame) read
+    //: the 0.96 to 1 scaled rect and put a panel that opens upward 3 to 7px low for good (anchorsmotion.js
+    //: peek at 1440x600, L-ui-modernisation-1362).
+    const box = { width: panel.offsetWidth, height: panel.offsetHeight };
     //: Every read in one place, before the writes below (L-general-501: `scrollHeight` after the
     //: left/top/maxHeight writes laid the tray out a second time, 174 ms forced at 4x). The panel's
     //: border is box minus client, so a capped height's client height is worked out, not re-read.

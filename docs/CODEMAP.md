@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4634, tests 31293, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10047, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4636, tests 31295, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
-## Frontend functions (10046)
+## Frontend functions (10047)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -207,9 +207,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeHelpPopovers` | frontend/js/menus-help.js:125 |
+| `closeHelpPopovers` | frontend/js/menus-help.js:128 |
 | `placeHelpPopover` | frontend/js/menus-help.js:28 |
-| `wireHelpPopover` | frontend/js/menus-help.js:190 |
+| `wireHelpPopover` | frontend/js/menus-help.js:193 |
 
 ### frontend/js/lightbox.js (3)
 
@@ -335,37 +335,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:504 |
+| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:505 |
 | `applyNotesViewMode` | frontend/js/notes-list-view.js:42 |
 | `captureBar` | frontend/js/notes-list-view.js:172 |
 | `captureBarPick` | frontend/js/notes-list-view.js:153 |
-| `categoryAutoDot` | frontend/js/notes-list-view.js:538 |
-| `categoryColour` | frontend/js/notes-list-view.js:533 |
-| `categoryColoursChanged` | frontend/js/notes-list-view.js:550 |
-| `categoryDotColour` | frontend/js/notes-list-view.js:543 |
-| `compareCategoryNames` | frontend/js/notes-list-view.js:603 |
-| `entryListItems` | frontend/js/notes-list-view.js:491 |
+| `categoryAutoDot` | frontend/js/notes-list-view.js:539 |
+| `categoryColour` | frontend/js/notes-list-view.js:534 |
+| `categoryColoursChanged` | frontend/js/notes-list-view.js:551 |
+| `categoryDotColour` | frontend/js/notes-list-view.js:544 |
+| `compareCategoryNames` | frontend/js/notes-list-view.js:604 |
+| `entryListItems` | frontend/js/notes-list-view.js:492 |
 | `filterNotesBy` | frontend/js/notes-list-view.js:214 |
 | `filterNotesByTag` | frontend/js/notes-list-view.js:209 |
 | `libraryVisibleRows` | frontend/js/notes-list-view.js:228 |
 | `listedNoteIds` | frontend/js/notes-list-view.js:62 |
-| `loadCategories` | frontend/js/notes-list-view.js:559 |
+| `loadCategories` | frontend/js/notes-list-view.js:560 |
 | `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:199 |
 | `noteListGrownBy` | frontend/js/notes-list-view.js:260 |
 | `noteListed` | frontend/js/notes-list-view.js:195 |
-| `openDrafts` | frontend/js/notes-list-view.js:576 |
-| `paintCategoryDot` | frontend/js/notes-list-view.js:546 |
+| `openDrafts` | frontend/js/notes-list-view.js:577 |
+| `paintCategoryDot` | frontend/js/notes-list-view.js:547 |
 | `rememberNoteFilter` | frontend/js/notes-list-view.js:296 |
 | `renderEntries` | frontend/js/notes-list-view.js:329 |
-| `renderSidebar` | frontend/js/notes-list-view.js:585 |
+| `renderSidebar` | frontend/js/notes-list-view.js:586 |
 | `resetNoteList` | frontend/js/notes-list-view.js:270 |
 | `resolveNotePage` | frontend/js/notes-list-view.js:10 |
 | `setNotesViewMode` | frontend/js/notes-list-view.js:99 |
-| `showEntrySkeletons` | frontend/js/notes-list-view.js:669 |
-| `showSkeletons` | frontend/js/notes-list-view.js:691 |
+| `showEntrySkeletons` | frontend/js/notes-list-view.js:670 |
+| `showSkeletons` | frontend/js/notes-list-view.js:692 |
 | `toggleExpandAllRows` | frontend/js/notes-list-view.js:88 |
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:68 |
-| `wireSidebarRowKeys` | frontend/js/notes-list-view.js:611 |
+| `wireSidebarRowKeys` | frontend/js/notes-list-view.js:612 |
 
 ### frontend/js/notes-list-load.js (30)
 
@@ -10220,21 +10220,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tagNotesWord` | frontend/js/tag-manager.js:20 |
 | `wireTagKeys` | frontend/js/tag-manager.js:659 |
 
-### frontend/js/tag-suggest.js (14)
+### frontend/js/tag-suggest.js (15)
 
 | Name | File:line |
 |---|---|
-| `addTagTo` | frontend/js/tag-suggest.js:443 |
+| `addTagTo` | frontend/js/tag-suggest.js:449 |
 | `answerSuggestedTags` | frontend/js/tag-suggest.js:224 |
 | `closeNoteTagPopover` | frontend/js/tag-suggest.js:260 |
+| `closeStrayNoteTagPopover` | frontend/js/tag-suggest.js:274 |
 | `closeTagSuggest` | frontend/js/tag-suggest.js:25 |
 | `fillTagSuggest` | frontend/js/tag-suggest.js:58 |
-| `noteTagChoices` | frontend/js/tag-suggest.js:286 |
-| `noteTagFocusTarget` | frontend/js/tag-suggest.js:276 |
-| `openNoteTagPopover` | frontend/js/tag-suggest.js:308 |
+| `noteTagChoices` | frontend/js/tag-suggest.js:292 |
+| `noteTagFocusTarget` | frontend/js/tag-suggest.js:282 |
+| `openNoteTagPopover` | frontend/js/tag-suggest.js:314 |
 | `openTagSuggest` | frontend/js/tag-suggest.js:147 |
 | `placeTagSuggest` | frontend/js/tag-suggest.js:39 |
-| `renderReevaluateResult` | frontend/js/tag-suggest.js:457 |
+| `renderReevaluateResult` | frontend/js/tag-suggest.js:463 |
 | `tagSuggestSaid` | frontend/js/tag-suggest.js:121 |
 | `tagSuggestToken` | frontend/js/tag-suggest.js:19 |
 | `takeTagSuggest` | frontend/js/tag-suggest.js:132 |
@@ -38313,7 +38314,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31293)
+## Tests (31295)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40587,6 +40588,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_help_popover_home_sibling.py | 1 |
 | tests/test_help_popover_hooks_1742.py | 3 |
 | tests/test_help_popover_in_dialogs.py | 5 |
+| tests/test_help_popover_layout_box_1362.py | 1 |
 | tests/test_help_retrieval.py | 8 |
 | tests/test_help_search.py | 3 |
 | tests/test_help_settings_paths.py | 8 |
@@ -41238,6 +41240,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_surface_mirror_lazy.py | 3 |
 | tests/test_note_surface_readonly.py | 2 |
 | tests/test_note_surface_released.py | 2 |
+| tests/test_note_tag_popover_redraw_1363.py | 1 |
 | tests/test_note_template_fields_row22a.py | 4 |
 | tests/test_note_template_picker.py | 5 |
 | tests/test_note_template_preview_720.py | 3 |
@@ -43355,12 +43358,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:362 |
+| Needs hardware | docs/roadmap/LEDGER.md:360 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:353 |
+| Owner calls | docs/roadmap/LEDGER.md:351 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43543,7 +43546,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:618 |
+| Plan session briefs | docs/roadmap/LEDGER.md:616 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43601,25 +43604,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:73 |
-| chat | docs/roadmap/LEDGER.md:634 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:718 |
+| chat | docs/roadmap/LEDGER.md:632 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:716 |
 | documents | docs/roadmap/LEDGER.md:200 |
-| documents | docs/roadmap/LEDGER.md:658 |
-| general | docs/roadmap/LEDGER.md:268 |
+| documents | docs/roadmap/LEDGER.md:656 |
+| general | docs/roadmap/LEDGER.md:266 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:622 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:730 |
+| graph | docs/roadmap/LEDGER.md:620 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:728 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:227 |
-| mindmap | docs/roadmap/LEDGER.md:670 |
-| timeline | docs/roadmap/LEDGER.md:256 |
-| timeline | docs/roadmap/LEDGER.md:694 |
+| mindmap | docs/roadmap/LEDGER.md:668 |
+| timeline | docs/roadmap/LEDGER.md:254 |
+| timeline | docs/roadmap/LEDGER.md:692 |
 | ui-modernisation | docs/roadmap/LEDGER.md:232 |
-| ui-modernisation | docs/roadmap/LEDGER.md:682 |
+| ui-modernisation | docs/roadmap/LEDGER.md:680 |
 | whiteboard | docs/roadmap/LEDGER.md:191 |
-| whiteboard | docs/roadmap/LEDGER.md:646 |
-| world-class | docs/roadmap/LEDGER.md:261 |
-| world-class | docs/roadmap/LEDGER.md:706 |
+| whiteboard | docs/roadmap/LEDGER.md:644 |
+| world-class | docs/roadmap/LEDGER.md:259 |
+| world-class | docs/roadmap/LEDGER.md:704 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
