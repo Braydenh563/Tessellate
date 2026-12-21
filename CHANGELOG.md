@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a test pins that the router fallback asks back, quotes no note by a word match and offers "What can you do?" (whose answer lists what can be asked), and each of the 11 asks the 46-note corpus measures wrong has a strict test naming its LEDGER row (L-chat-1105).
+- Chat: a graded owner-ask corpus, every ask quoted from INBOX 1908 to 1920 and the composer audits plus every starter chip, over a 46-note notebook, model off; `python -m tests._owner_asks` prints the share: 20 of 31 right (65%), held as a floor (L-chat-1104; misses filed as L-chat-1892, 1893 beside 738, 741, 949).
 - Activity: the Agent runs tab keeps every run that ended across a reload (new `activity_runs` table, `GET/PUT/DELETE /activity/runs`), with its steps and tool calls; Remove and both Clears delete the kept copy (L-chat-1113; tests/test_activity_runs_860.py reloads the live app: 1 of 1 kept run back, 0 removed ones).
 - Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).
 - No model: Ask's hover names an unanswering server in Settings, Models' own words ("Nothing answered at <url>."); every no-model banner already comes from one builder in one shape, measured at 1440: the Chat line and its Connect button end at x 1321 of 1440 (L-ui-modernisation-492).
