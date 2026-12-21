@@ -3465,8 +3465,9 @@ mark.global-find-hit.global-find-current {
 #settings-modal .modal-card {
   /* Wider than a plain dialog: a two-column pane whose fields (a backend
      picker beside its address and Connect) were clipping their own values
-     ("http://127.0.0.1:!") at the shared 880px. */
-  width: min(64rem, 96vw);
+     ("http://127.0.0.1:!") at the shared 880px. On a wide window it grows with it, capped, so the pane's
+     jump tabs (up to 14 words) keep to fewer lines (L-ui-modernisation-1370). */
+  width: min(max(64rem, 70vw), 96vw, 96rem);
 }
 /* Settings on a phone fills the screen: a 24px frame and a floating card left 274 of 360px for the content
    (L-ui-modernisation-372). */
