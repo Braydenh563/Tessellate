@@ -102,6 +102,13 @@ def _now_hint() -> str:
     return now_hint
 
 
+def _attached_ask(question: str, notes: list[dict]) -> tuple[str, set[str]]:
+    """The note attached by hand is the one asked about: a 1.5B summarised the last 7 days, or restated the note whole (L-world-class-993)."""
+    if not (any(n.get("attached") for n in notes) and re.search(r"\b(?:this|these|that|the attached) notes?\b", question, re.I)):
+        return "", set()
+    return ("\n\n(Shorter than the note: two or three sentences.)" if re.search(r"\bsummar", question, re.I) else ""), {"summarize_notes"}
+
+
 def _notes_section(notes: list[dict], budget: "context.ContextBudget | None") -> str:
     """The `My notes:` block of the agent user message, trimmed to the budget and honest about what was cut."""
     dropped_notes = 0
@@ -659,7 +666,8 @@ def _prepare_turn(
     # caption of an attached image, for when agent_model above can't see the
     # image itself: folded into the question text here rather than mutating
     # `question` in place, since later rounds of this same loop reuse it.
-    full_question = f"{question}\n\n{image_context}" if image_context else question
+    ask_tail, attached_bar = _attached_ask(question, notes)
+    full_question = (f"{question}\n\n{image_context}" if image_context else question) + ask_tail
     messages = build_agent_messages(
         full_question,
         notes,
@@ -672,7 +680,7 @@ def _prepare_turn(
         images=images,
     )
     focus_names = _focus_names(question, history, notes, allowed_tools, tier)
-    barred = set(blocked_tools or ())
+    barred = set(blocked_tools or ()) | attached_bar
     offered, unoffered = _first_toolbox(session, question, focus_names, tier, budget, barred)
     # Then fit what is left to the window the model actually has, rather than
     # to a constant. See tools.within_budget: 4096 is Ollama's fallback, not a
@@ -685,14 +693,12 @@ def _prepare_turn(
     # worth the room. It is deterministic and testable, and it is still a guess:
     # a request can want a tool whose name shares no word with it. So the guess
     # is never allowed to be final.
-    #
     # Two mechanisms, and they are different things. The escape hatch already
     # existed: `permitted` is None on an ordinary turn, so a tool the model
     # calls anyway still runs even if it was never offered. What is added here
     # is the correction: a call for something unoffered is *evidence the focus
     # was wrong*, so the next round of this same turn gets the full toolbox
     # rather than the same narrow guess that already failed the model once.
-    #
     # This is why the focus can afford to be narrow. A wrong guess costs one
     # round, not the request.
     focused_only = allowed_tools is None
