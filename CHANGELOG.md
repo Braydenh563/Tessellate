@@ -49,6 +49,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Code editor: Ctrl+Shift+[ and ] fold and unfold (foldKeymap already bound; the row was stale) (L-documents-2050).
 - Documents: a new document titled with a known extension (hello.js) takes that type (L-documents-2049).
 - Code editor: indent guides were already built (cm-indent-nN line classes, documents-cm-theme-rules.js:211); the row was stale (L-documents-2042).
+- Present: a board with no frames presents as one fitted slide (L-whiteboard-1579); a slide that fits under half size on a portrait phone says to turn the phone sideways (L-whiteboard-1578; 390 portrait slide at 0.22).
+- Map PNG and SVG export: topic words centred in the card, not fixed near its top (card 44 px: baseline 22 to 26.9) (L-mindmap-1910; folded-topic line not reproduced, L-mindmap-2190).
+- Map fold chevron names its key (C) in its tooltip; Tab and Enter were already on the add buttons (L-mindmap-55).
+- Map style bar: it opens below the edited topic when above would lie on the topic above it (measured zoom 0.35: overlap with Child 1 gone, bar 228 to 266 under Child 2) (L-mindmap-53).
+- New map: keyboard focus lands on the canvas, so the first Tab adds a branch (was a header button; measured: active element whiteboard-container, nodes 1 to 2 after Tab) (L-mindmap-1909).
+- Map on a phone: a map that reads fitted (fit scale 0.5 or more) now opens fitted and centred; a wide template keeps the 1:1 frame on its root (L-mindmap-52; measured 390x844: 3-topic map content 77 to 277 of 372 px, Project plan unchanged at 1:1).
 - Capture hotkey: the X11 grab raised a TypeError restoring Xlib's error handler on the real libX11 (the fake hid it); it is typed as a pointer now, and a test runs the real grab, key press, clash and release against Xvfb (L-general-1100).
 - Titles: the OCR box toggle, Describe button and the filing menu's keep row are names now; the toggle's reason is shown on a press, the category sits in the row's description (L-ui-modernisation-2028).
 - Notes list and phone bar touch targets re-measured at 390 touch: chips and card kebab draw 24 and 32px but hit 44px (elementFromPoint, the FE-14 overhang), phone-more 78x56, chat tab bottom 844 of 844; no change needed, guarded by tests/test_chip_target.py and test_entry_menu_target_phone.py (L-ui-modernisation-1893).

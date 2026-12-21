@@ -360,16 +360,25 @@ function selectionBarShow(textarea) {
   const onBoard = textarea.id === "wb-topic-edit" || textarea.id === "wb-text-edit";
   const live = onBoard && textarea.el?.isContentEditable ? window.getSelection() : null;
   const range = live?.rangeCount ? live.getRangeAt(0).getBoundingClientRect() : null;
-  if (range && (range.width || range.height)) {
-    const gap = 8;
-    y = range.top - size.height - gap;
-    if (y < margin) y = range.bottom + gap;
-    if (y + size.height > window.innerHeight - margin) y = Math.max(margin, range.top - size.height - gap);
-    x = Math.max(margin, Math.min(range.left, window.innerWidth - size.width - margin));
-  }
+  if (range && (range.width || range.height)) ({ x, y } = selectionBarShow.besideRange(range, size, margin));
   bar.style.top = `${Math.round(y)}px`;
   bar.style.left = `${Math.round(x)}px`;
 }
+
+//: Above the selection with an 8px gap; below it when there is no room above or the bar would lie on another topic
+//: (L-mindmap-53: siblings sit closer than the bar is tall), back above when below does not fit.
+selectionBarShow.besideRange = (range, size, margin) => {
+  const gap = 8;
+  const above = range.top - size.height - gap;
+  const x = Math.max(margin, Math.min(range.left, window.innerWidth - size.width - margin));
+  const covers = (at) => [...document.querySelectorAll("#whiteboard-container .wb-object")].some((o) => {
+    const r = o.getBoundingClientRect();
+    const own = r.top <= range.top && r.bottom >= range.bottom && r.left <= range.left && r.right >= range.right;
+    return !own && r.width && r.bottom > at && r.top < at + size.height && r.right > x && r.left < x + size.width;
+  });
+  const y = above < margin || covers(above) ? range.bottom + gap : above;
+  return { x, y: y + size.height > window.innerHeight - margin ? Math.max(margin, above) : y };
+};
 
 //: One predicate, so the selection bar and the "/" menu cannot disagree about
 //: what an editing surface is. They did: this used to be its own class check

@@ -83,3 +83,64 @@ def test_the_boards_picker_face_is_the_name_alone_on_a_phone():
 def test_the_notes_list_ends_above_the_floating_button():
     rule = "padding-bottom: max(var(--scroll-top-clearance), calc(var(--target-min) + var(--space-5) + var(--space-3)));"
     assert rule in RESPONSIVE
+
+
+@needs_node
+def test_a_phone_fits_a_map_that_reads_fitted_and_keeps_a_wide_one_at_1_to_1():
+    # L-mindmap-52 (hub decision 2026-12-21): fit on open only a map that stays
+    # readable fitted (scale at or over 0.5); a wide template keeps the 1:1 root frame.
+    start = WB.index("function wbMapFitsPhone(")
+    fn = WB[start : WB.index("\n}\n", start) + 3]
+    free = {"left": 0, "top": 0, "right": 372, "bottom": 700}
+
+    def run(width: int, height: int) -> bool:
+        script = fn + f"console.log(JSON.stringify(wbMapFitsPhone({{width: {width}, height: {height}}}, {json.dumps(free)}, 16)));"
+        return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+
+    assert run(400, 300) is True  # 340 / 400 = 0.85
+    assert run(1210, 300) is False  # 0.28: a wide template
+    assert run(600, 1800) is False  # tall: 668 / 1800 = 0.37
+
+
+def test_the_phone_frame_fits_only_what_wbmapfitsphone_allows():
+    start = WB.index("function wbFrameMapOnOpen(")
+    body = WB[start : WB.index("\n}\n", start)]
+    assert "scales.centre && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)" in body
+
+
+def test_a_new_map_takes_keyboard_focus_on_its_canvas():
+    # L-mindmap-1909: first Tab went to a header button, not the new map.
+    boards = frontend_text("whiteboard-boards.js")
+    start = boards.index("// Selected, so Tab works on the very first")
+    body = boards[start : start + 2200]
+    assert 'getElementById("whiteboard-container")?.focus({ preventScroll: true })' in body
+
+
+def test_the_board_selection_bar_goes_below_when_above_would_lie_on_another_topic():
+    # L-mindmap-53: measured at zoom 0.35 with Child 2 edited, above put the bar
+    # at 164 to 202 over Child 1 (150 to 170); below it is 228 to 266, overlap 0.
+    bar = frontend_text("editor-selection-bar.js")
+    assert "above < margin || covers(above) ? range.bottom + gap : above" in bar
+
+
+def test_the_fold_chevron_names_its_key_beside_tab_and_enter_on_the_strip():
+    # L-mindmap-55: C folds, found only in the Keys dialog; Tab and Enter are named on the strip.
+    node = frontend_text("whiteboard-map-node.js")
+    assert '"Expand this branch (C)" : "Collapse this branch (C)"' in node
+    strip = frontend_text("whiteboard-map-strip.js")
+    assert "(Tab)" in strip and "(Enter)" in strip
+
+
+def test_a_map_png_centres_topic_words_in_the_card():
+    # L-mindmap-1910: baseline was fixed at 22 in every card; measured 44px card
+    # now 26.9 (one 14px line centred), Z 56px card 35.7.
+    export = frontend_text("whiteboard-export.js")
+    assert "return height / 2 - ((count - 1) * Math.round(size * 1.2)) / 2 + size * 0.35;" in export
+
+
+def test_a_board_with_no_frames_presents_as_one_slide_and_a_small_phone_slide_hints_to_turn():
+    # L-whiteboard-1579 / 1578: measured 1440: 1 step at k 0.83; 390 portrait: k 0.22 and the hint toast.
+    present = frontend_text("whiteboard-present.js")
+    assert "if (!wbFramesInOrder().length && wbContentBounds())" in present
+    assert "Turn your phone sideways to read this slide." in present
+    assert "Add a frame first (Insert, Frame, or F)" in present  # an empty board still asks for one
