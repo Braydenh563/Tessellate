@@ -654,8 +654,7 @@ HELP_TOPICS: list[dict] = [
             "every field, plus documents and boards, which From a Tessellate folder "
             "reads back), save a full backup (sealed with a password if you like) and "
             "restore one from a file, and manage or restore backups. In Chat, say export "
-            "my notes tagged home as a zip and, after you confirm, those notes are saved "
-            "as one markdown zip in the exports folder."
+            "my notes tagged home as a zip and, once you confirm, they save as one markdown zip."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },

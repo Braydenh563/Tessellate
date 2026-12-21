@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_items, composer_records
+from tessellate.ai import activity, composer_items, composer_records, composer_show
 
 log = logging.getLogger(__name__)
 
@@ -643,52 +643,6 @@ def surprised(session: Session, typed: str, now: datetime) -> str | None:
     return f"Here is one of your {len(pool)} notes and documents, picked at random:\n\n- {_name(kind, ident, title)}"
 
 
-#: "show me smth cool": one thing from the notebook, never a question back (L-chat-1649).
-_SHOW_SOMETHING = re.compile(
-    r"^(?:(?:please|pls|can you|could you)\s+)*(?:show|give|get|find|pick|tell) me (?:smth|something|somethin|sumthing)"
-    r"(?: (?:cool|fun|nice|interesting|neat|new|different|good|awesome|special|random))?(?: for me| now| please)?\W*$", re.I)
-
-
-def _show_pool(session: Session, notes: list, today: date) -> tuple[list, list[tuple[int, int]]]:
-    """The notes written on this day in an earlier year, and the linked pairs of public notes."""
-    from tessellate.core.database import EntryLink
-
-    same_day = [e for e in notes if e.created_at and (e.created_at.month, e.created_at.day) == (today.month, today.day) and e.created_at.year < today.year]
-    ids = {e.id for e in notes}
-    pairs = [(a.source_entry_id, a.target_entry_id) for a in session.scalars(select(EntryLink).order_by(EntryLink.id)) if a.source_entry_id in ids and a.target_entry_id in ids]
-    return same_day, pairs
-
-
-def show_something(session: Session, typed: str, now: datetime) -> str | None:
-    """One thing worth a look, by the clock among what the notebook has: a note written on this day in an
-    earlier year, the oldest note (the forgotten one), two notes that are linked. An empty notebook says so."""
-    from tessellate.core.database import Entry
-
-    if not _SHOW_SOMETHING.match(" ".join(str(typed or "").split())):
-        return None
-    notes = session.scalars(select(Entry).where(Entry.is_board == False, Entry.is_deleted == False, Entry.is_private == False).order_by(Entry.created_at, Entry.id)).all()  # noqa: E712
-    if not notes:
-        return "You have no notes yet, so there is nothing to show. Make one with “note:” and your words."
-    today = now.date()
-    same_day, pairs = _show_pool(session, notes, today)
-    angles = [name for name, have in (("day", same_day), ("old", notes), ("link", pairs)) if have]
-    tick = int(now.timestamp() * 1000)
-    angle = angles[tick % len(angles)]
-    by_id = {e.id: e for e in notes}
-
-    def named(e) -> str:
-        return _name("note", e.id, activity._title_of(e.content))
-
-    if angle == "day":
-        e = same_day[tick % len(same_day)]
-        years = today.year - e.created_at.year
-        return f"On this day {years} year{'s' if years != 1 else ''} ago you wrote:\n\n- {named(e)}"
-    if angle == "link":
-        a, b = pairs[tick % len(pairs)]
-        return f"Two of your notes are linked, and you may not have seen them together:\n\n- {named(by_id[a])}\n- {named(by_id[b])}"
-    days = (today - notes[0].created_at.date()).days if notes[0].created_at else 0
-    return f"Here is your oldest note, written {days} day{'s' if days != 1 else ''} ago:\n\n- {named(notes[0])}"
-
 
 def not_a_list(typed: str) -> bool:
     """"A random board" (one picked) or "notes with a table" (a content filter, `composer_holding`): never the
@@ -776,7 +730,7 @@ def listed(session: Session, typed: str, now: datetime, titled: bool = False, *,
     if (holding := composer_holding.answer(session, typed)) is not None:
         return holding
     today = now.date()
-    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), surprised(session, typed, now), show_something(session, typed, now), about(session, typed)):
+    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), surprised(session, typed, now), composer_show.show_something(session, typed, now), about(session, typed)):
         if said is not None:
             return [{"type": "answer", "delta": said}]
     return find(session, typed, today, titled) if finds else None
