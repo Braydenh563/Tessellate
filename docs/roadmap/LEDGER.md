@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 8 | 0 | 0 | 8 | 8 |
 | chat | 0 | 18 | 0 | 0 | 54 | 18 |
-| whiteboard | 0 | 3 | 0 | 2 | 6 | 3 |
+| whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
 | documents | 0 | 13 | 0 | 2 | 2 | 13 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
 | general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 75 | 3 | 8 | 235 | 78 |
+| all | 0 | 74 | 3 | 8 | 235 | 77 |
 
 ## Dispatch
 
@@ -113,7 +113,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-1909** `mindmap` open, S: New map does not always hold focus on its centre topic. From L-whiteboard-128. Evidence: ux-auditor 2026-12-21: on a new map the first Tab went to the Library tab button (activeElement a header button), though the toast says Tab adds a branch; the blind tester's create path opened the centre in edit mode and worked
 - [ ] **L-mindmap-52** `mindmap` open, S: New map on a phone opens off-centre at 65% with a branch cut off; fit it on open. From w-uipass-canvas, L-ui-modernisation-1369 (blind test). Evidence: 390: a new Project plan map opens at 65%, off-centre, Plan branch cut at the left; a toast covers the bottom toolbar
 - [ ] **L-mindmap-1910** `mindmap` open, S: Map PNG export does not match the screen (folded topics, text placement). From L-whiteboard-128. Evidence: blind test 2026-12-21: the PNG export of a map with Grand 1 folded drew Grand 1 with no line to its parent, and topic text sat at the top of each box, not centred
-- [ ] **L-whiteboard-1587** `whiteboard` open, S: Toasts draw over an open board dialog. From L-whiteboard-128. Evidence: ux-auditor 2026-12-21: a toast at 870,620 (480x71) covers the How this map looks dialog's Thickness and Arrowhead rows; elementFromPoint(1100,640) is .toast-msg
 
 ## documents
 

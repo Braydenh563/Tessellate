@@ -984,7 +984,7 @@ document.addEventListener("keydown", (e) => lockFieldWants(e)?.focus(), true);
 function toastYield(target = document.activeElement) {
   const box = $("toast-box");
   //: Nothing focused: the open sheet is still where the work is. On CI the focus never reached the import preview, so the box was never measured (E2E import, 2026-11-02: no class at all).
-  if (!target || target === document.body) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
+  if (!target || target === document.body) target = [...document.querySelectorAll("[data-sheet][role=dialog], .modal-overlay[role=dialog][aria-modal=true]")].pop() || target;
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
   target = target?.closest?.(".action-menu:not(.hidden)") || target;
   if (!box?.children.length || !target || box.contains(target) || target === document.body) return box?.classList.remove("is-yielding");
@@ -996,7 +996,9 @@ function toastYield(target = document.activeElement) {
   const area = target.closest("form, section, [role=dialog]");
   //: Nor Settings' panes (bt-compcomp-1109 24): custom-theme-save held the question at 0.12, inert, while Settings was open.
   //: Not the panel's resize grip (INBOX 1548): it is a button in the dialog's bottom-right corner, where every toast lands, so each one was drawn at 0.12 over Settings as if it were hiding a control.
-  const work = [...(area?.querySelectorAll("button:not(.panel-grip, #settings-modal *)") || [])].map((el) => el.checkVisibility({ contentVisibilityAuto: true }) && el.getBoundingClientRect());
+  //: A modal dialog's selects and fields count with its buttons: a toast sat over the map look dialog's Thickness and Arrowhead rows (L-whiteboard-1587).
+  const modal = area?.matches?.(".modal-overlay[aria-modal=true]");
+  const work = [...(area?.querySelectorAll(modal ? "button, select, input, textarea" : "button:not(.panel-grip, #settings-modal *)") || [])].map((el) => el.checkVisibility({ contentVisibilityAuto: true }) && el.getBoundingClientRect());
   //: In a dialog a timed toast steps aside too: the pointer resting on it
   //: holds its timer, so the last import's Undo sat on the next preview's
   //: Import for as long as the press was tried (E2E import, 2026-11-01).
