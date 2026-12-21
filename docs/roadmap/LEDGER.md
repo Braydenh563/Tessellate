@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 0 | 0 | 8 | 3 |
-| chat | 0 | 27 | 0 | 0 | 55 | 27 |
+| chat | 0 | 26 | 0 | 0 | 55 | 26 |
 | whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
 | documents | 0 | 14 | 1 | 2 | 2 | 15 |
 | mindmap | 0 | 5 | 0 | 0 | 8 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 32 | 1 | 5 | 56 | 33 |
-| all | 0 | 92 | 3 | 9 | 230 | 95 |
+| all | 0 | 91 | 3 | 9 | 230 | 94 |
 
 ## Dispatch
 
@@ -74,7 +74,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1894** `chat` open, M: [high] Seven owner asks the corpus measures wrong: a best score answered with spending, follow-ups, study-for, an exams question read as a journal entry, never mind, and two list follow-ons. From w-chat12-1221. Evidence: tests/test_owner_asks_1104.py strict-xfail per miss, measured 2026-12-21 at 20 of 31: 'what's my best golf score' answers with golf spending; 'do I need to follow up on anything?' says All clear over the Follow ups note; 'what do I need to study for accounting' gives the checklist line; F-14 'what exams are coming up?' is read as a journal entry; 'actually never mind' gets the clarify line; 'and the second one?' and 'which is newest?' lose the list they follow
 - [ ] **L-chat-1902** `chat` open, M: Eleven composer tests red on the hub head (did I book, highest quote, two-turn when is it). From w-realmodel 2026-12-21. Evidence: Fail at 99444190 (before this branch's commits) and on the branch, serial: test_composer_slots_1029 'did I book the {p} follow-up' x6 (answers the raw checklist, not 'Not yet'), test_composer_r9_tally_1109::test_highest_quote_is_never_the_total_row, test_composer_r9_follow_1109 'when is it / about the doctor|concert' x4; CI Tests red on 99444190
 - [ ] **L-chat-2033** `chat` open, M: MCP consume, wiring: Settings, MCP servers list (name, command, per-tool switches off by default, Offline lock note), the agent registry exposing mcp__server__tool with a confirm card every call and tainted results, a help topic. From L-chat-1896 split, w-features 2026-12-21. Evidence: src/tessellate/ai/mcp_client.py (client built, tests/test_mcp_client_1896.py); agent registry, Settings list and confirm card not wired
-- [ ] **L-chat-2223** `chat` open, M: Help chat lacks concept topics for note, board and private space. From audit-1221-ai. Evidence: /help/ask: 'what is a board' returns Board history, 'what is a note' no help, 'how do I make a note private' returns Capture steps
 - [ ] **L-chat-2224** `chat` open, S: Answer badge chip is under 24px (44px on touch). From audit-1221-ai. Evidence: chip-interactive 'About this badge' 173x20 at 1440, 148x20 touch
 - [ ] **L-chat-2226** `chat` open, S: Composer searches non-English stop words as keywords; say it reads English only. From audit-1221-ai. Evidence: 'quién es alice' answers 'nothing in these notes about quién'
 - [ ] **L-chat-2227** `chat` open, S: Composer conflates tasks and reminders. From audit-1221-ai. Evidence: 'what are my tasks' answers 'You have no reminders waiting'

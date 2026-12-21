@@ -57304,6 +57304,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-chat-2223** `chat` open, M: Help chat lacks concept topics for note, board and private space. From audit-1221-ai. Evidence: /help/ask: 'what is a board' returns Board history, 'what is a note' no help, 'how do I make a note private' returns Capture steps Built: 24481f12, tests/test_help_concepts_l2223.py
 - [x] **L-chat-2225** `chat` open, S: Disable the act card on first press and ignore 409 for an already-run act. From audit-1221-ai. Evidence: double click Confirm: second POST /chat/command/run 409, console error, no message Built: a0d1c0fe, tests/test_act_card_press_once.py
 - [x] **L-chat-2222** `chat` open, M: Focus is lost after an act card's Confirm or Cancel; move it to the result line or the composer. From audit-1221-ai. Evidence: chat-turn-after.js Confirm: document.activeElement is BODY after press at 1440 and 390 Built: a0d1c0fe, tests/test_act_card_press_once.py
 - [x] **L-chat-2221** `chat` open, M: Act-shaped lines with no handler need one plain fallback saying what Atlas cannot do. From audit-1221-ai. Evidence: chat: 'make a board', 'make the dentist note private', 'share the lisbon note', 'forget the dentist', 'delete my account' answer with unrelated notes Built: ccffdf41, tests/test_arithmetic.py
