@@ -212,7 +212,9 @@
   }
   function docTuneSave() {
     if (typeof apiJson !== "function" || typeof prefsCache !== "object" || !prefsCache) return;
-    apiJson("/preferences", { method: "PUT", body: JSON.stringify({ word_tune: prefsCache.word_tune || {} }) }).catch(() => {});
+    apiJson("/preferences", { method: "PUT", body: JSON.stringify({ word_tune: prefsCache.word_tune || {} }) })
+      //: Not a person's action: a failed save keeps the weights in memory and the next learned word saves them again.
+      .catch(() => { clearTimeout(docTuneState.timer); docTuneState.timer = setTimeout(docTuneSave, 60000); });
   }
   function docTuneSeen(box, rows) {
     const at = docCompleteEnabled() ? docWordFragment(box) : null;
@@ -464,5 +466,5 @@
     }
     return false;
   }
-  Object.assign(window, { docBuildVocabulary, hideDocComplete, docCompleteKeydown, docCompleteGhostAt, renderDocComplete, docCompleteIndexOf, docCompleteMatchWords, docTuneUpdate });
+  Object.assign(window, { docBuildVocabulary, hideDocComplete, docCompleteKeydown, docCompleteGhostAt, renderDocComplete, docCompleteIndexOf });
 })();

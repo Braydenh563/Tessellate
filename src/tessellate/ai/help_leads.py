@@ -112,6 +112,7 @@ TOPIC_LEADS: dict[str, str] = {
     "ask-runs": "Ask about your runs like a table, such as your fastest 5k or every run with its pace.",
     "studyhelp": "Quiz yourself and make flashcards from your notes, even with no model.",
     "contradictions": "Find notes that disagree with each other, so you can see which one is current.",
+    "word-suggestions-learn": "Word suggestions in documents learn which words you pick.",
     "writing-guides": "Instructions an answer or document follows, such as an assignment brief.",
     "skills": "One-click requests, such as a weekly summary, that Atlas carries out for you.",
     "personas": "Change how Atlas talks to you without changing what it knows.",

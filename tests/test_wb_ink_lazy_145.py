@@ -71,7 +71,9 @@ def test_the_first_stroke_waits_for_the_bundle_and_is_smoothed_not_lost():
     src = frontend_text("whiteboard-strokes.js")
     helpers = src[src.index("function wbInkAdopt(") : src.index("function wbInitStrokes(")]
     up = src[src.index('wbInstances.on("pointerup"') :]
-    assert up.index("wbInkSettle(wbPen)") < up.index("wbInkLiveD(true)"), "the wait comes before the stroke's outline is settled"
+    finish = src[src.index("async function wbInkFinish(") : src.index("function wbInitStrokes(")]
+    assert "wbInkFinish(wbPen" in up and up.index("wbInkFinish(wbPen") < up.index('getAttribute("d")'), "the stroke's end runs before it is saved"
+    assert finish.index("wbInkSettle(wbPen)") < finish.index("wbInkLiveD(true)"), "the wait comes before the stroke's outline is settled"
     out = _node(
         "const WB_HIGHLIGHTER_ALPHA = 0.4; const wbFmtState = {}; const window = { currentTool: 'draw', currentDashStyle: 'solid', currentStrokeColor: '#111' };\n"
         "const wbPen = { path: {} }; let live = 0; let asked = 0;\n"

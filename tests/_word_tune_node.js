@@ -2,7 +2,8 @@
 // Fixed clock and a seeded generator: no Date, no Math.random.
 const fs = require("fs");
 const vm = require("vm");
-const src = fs.readFileSync(process.argv[2], "utf8");
+//: The two functions are private to the file's scope; the harness lifts them out at its export line.
+const src = fs.readFileSync(process.argv[2], "utf8").replace("Object.assign(window, {", "Object.assign(window, { docCompleteMatchWords, docTuneUpdate,");
 const win = {};
 vm.runInNewContext(src, { window: win, document: {}, setTimeout() {}, clearTimeout() {}, Event: function () {} });
 const { docCompleteMatchWords, docTuneUpdate } = win;

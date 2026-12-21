@@ -34,6 +34,15 @@
     if (await wbInkWarm()) wbInkAdopt(wbPen);
     return Boolean(wbPen.path);
   }
+  //: A freehand stroke's end: the first stroke after the bundle was asked for waits for it, then is smoothed whole
+  //: (neither lost nor left plain); a stationary click keeps a dot. False when the stroke was abandoned.
+  async function wbInkFinish(wbPen, sx, sy) {
+    if (wbPen.inkLate && !(await wbInkSettle(wbPen))) return false;
+    const settled = wbInkLiveD(true);
+    if (wbPen.data.length < 2) wbPen.path.setAttribute("d", settled || `M ${sx} ${sy} L ${sx} ${sy + 0.1}`);
+    else if (settled) wbPen.path.setAttribute("d", settled);
+    return true;
+  }
   function wbInitStrokes({ wbPen, getLogicalMouse, zoomK }) {
     // On the container, not `svgCanvas`, the same reasoning the eraser
     // listener above already follows. `svgCanvas` only ever sees a
@@ -199,14 +208,8 @@
       // segment, round linecaps turn that into a visible dot, rather than
       // being discarded as "no shape to save".
       const isFreehand = window.currentTool === "draw" || window.currentTool === "highlighter";
-      //: The first stroke after the bundle was asked for waits for it, then is smoothed whole: neither lost nor left plain.
-      if (isFreehand && wbPen.inkLate && !(await wbInkSettle(wbPen))) return;
-      if (isFreehand && wbPen.data.length < 2) {
-        wbPen.path.setAttribute("d", wbInkLiveD(true) || `M ${sx} ${sy} L ${sx} ${sy + 0.1}`);
-      } else if (isFreehand) {
-        const settled = wbInkLiveD(true);
-        if (settled) wbPen.path.setAttribute("d", settled);
-      } else if (!isFreehand && Math.abs(x - sx) < 2 && Math.abs(y - sy) < 2) {
+      if (isFreehand && !(await wbInkFinish(wbPen, sx, sy))) return;
+      if (!isFreehand && Math.abs(x - sx) < 2 && Math.abs(y - sy) < 2) {
         // Shape tools (line/arrow/rect/circle) need an actual drag to have a
         // size: a zero-size shape isn't a reasonable click-to-draw default
         // the way a pen dot is, so these are still discarded.

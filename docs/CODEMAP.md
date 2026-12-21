@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10286, frontend ids 3100, CSS sections 559, backend routes 867, backend modules 16020, test files 4929, tests 32449, plan headings 683, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10287, frontend ids 3100, CSS sections 559, backend routes 867, backend modules 16020, test files 4929, tests 32449, plan headings 683, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10286)
+## Frontend functions (10287)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4788,25 +4788,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDocComplete` | frontend/js/documents-complete.js:400 |
+| `applyDocComplete` | frontend/js/documents-complete.js:402 |
 | `docBuildVocabulary` | frontend/js/documents-complete.js:15 |
 | `docCompleteAria` | frontend/js/documents-complete.js:66 |
 | `docCompleteEnabled` | frontend/js/documents-complete.js:9 |
-| `docCompleteGhostAt` | frontend/js/documents-complete.js:265 |
+| `docCompleteGhostAt` | frontend/js/documents-complete.js:267 |
 | `docCompleteIndexOf` | frontend/js/documents-complete.js:137 |
-| `docCompleteKeydown` | frontend/js/documents-complete.js:432 |
+| `docCompleteKeydown` | frontend/js/documents-complete.js:434 |
 | `docCompleteMatchWords` | frontend/js/documents-complete.js:173 |
-| `docCompletePlace` | frontend/js/documents-complete.js:382 |
-| `docCompleteRowsAt` | frontend/js/documents-complete.js:251 |
+| `docCompletePlace` | frontend/js/documents-complete.js:384 |
+| `docCompleteRowsAt` | frontend/js/documents-complete.js:253 |
 | `docFillAt` | frontend/js/documents-complete.js:112 |
 | `docTuneLearn` | frontend/js/documents-complete.js:207 |
 | `docTuneSave` | frontend/js/documents-complete.js:213 |
-| `docTuneSeen` | frontend/js/documents-complete.js:217 |
-| `docTuneTaken` | frontend/js/documents-complete.js:240 |
+| `docTuneSeen` | frontend/js/documents-complete.js:219 |
+| `docTuneTaken` | frontend/js/documents-complete.js:242 |
 | `docTuneUpdate` | frontend/js/documents-complete.js:155 |
 | `docWordFragment` | frontend/js/documents-complete.js:45 |
 | `hideDocComplete` | frontend/js/documents-complete.js:91 |
-| `renderDocComplete` | frontend/js/documents-complete.js:274 |
+| `renderDocComplete` | frontend/js/documents-complete.js:276 |
 
 ### frontend/js/documents-csvgrid.js (44)
 
@@ -13218,13 +13218,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbZOrderStepPlan` | frontend/js/whiteboard-stacking.js:182 |
 | `wbZOrderTargets` | frontend/js/whiteboard-stacking.js:305 |
 
-### frontend/js/whiteboard-strokes.js (5)
+### frontend/js/whiteboard-strokes.js (6)
 
 | Name | File:line |
 |---|---|
-| `wbInitStrokes` | frontend/js/whiteboard-strokes.js:37 |
+| `wbInitStrokes` | frontend/js/whiteboard-strokes.js:46 |
 | `wbInkAdopt` | frontend/js/whiteboard-strokes.js:19 |
 | `wbInkBegin` | frontend/js/whiteboard-strokes.js:24 |
+| `wbInkFinish` | frontend/js/whiteboard-strokes.js:39 |
 | `wbInkSettle` | frontend/js/whiteboard-strokes.js:32 |
 | `wbIsPalm` | frontend/js/whiteboard-strokes.js:10 |
 
@@ -45147,12 +45148,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:129 |
+| Needs hardware | docs/roadmap/LEDGER.md:130 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:122 |
+| Owner calls | docs/roadmap/LEDGER.md:123 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45335,7 +45336,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:345 |
+| Plan session briefs | docs/roadmap/LEDGER.md:346 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45393,27 +45394,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:361 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:445 |
-| documents | docs/roadmap/LEDGER.md:77 |
-| documents | docs/roadmap/LEDGER.md:86 |
-| documents | docs/roadmap/LEDGER.md:385 |
-| general | docs/roadmap/LEDGER.md:102 |
+| chat | docs/roadmap/LEDGER.md:362 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:446 |
+| documents | docs/roadmap/LEDGER.md:78 |
+| documents | docs/roadmap/LEDGER.md:87 |
+| documents | docs/roadmap/LEDGER.md:386 |
+| general | docs/roadmap/LEDGER.md:103 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:349 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:457 |
+| graph | docs/roadmap/LEDGER.md:350 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:458 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:82 |
-| mindmap | docs/roadmap/LEDGER.md:88 |
-| mindmap | docs/roadmap/LEDGER.md:397 |
-| timeline | docs/roadmap/LEDGER.md:94 |
-| timeline | docs/roadmap/LEDGER.md:421 |
-| ui-modernisation | docs/roadmap/LEDGER.md:90 |
-| ui-modernisation | docs/roadmap/LEDGER.md:409 |
-| whiteboard | docs/roadmap/LEDGER.md:73 |
-| whiteboard | docs/roadmap/LEDGER.md:373 |
-| world-class | docs/roadmap/LEDGER.md:96 |
-| world-class | docs/roadmap/LEDGER.md:433 |
+| mindmap | docs/roadmap/LEDGER.md:83 |
+| mindmap | docs/roadmap/LEDGER.md:89 |
+| mindmap | docs/roadmap/LEDGER.md:398 |
+| timeline | docs/roadmap/LEDGER.md:95 |
+| timeline | docs/roadmap/LEDGER.md:422 |
+| ui-modernisation | docs/roadmap/LEDGER.md:91 |
+| ui-modernisation | docs/roadmap/LEDGER.md:410 |
+| whiteboard | docs/roadmap/LEDGER.md:74 |
+| whiteboard | docs/roadmap/LEDGER.md:374 |
+| world-class | docs/roadmap/LEDGER.md:97 |
+| world-class | docs/roadmap/LEDGER.md:434 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
