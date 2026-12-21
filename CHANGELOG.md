@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Adapt to me: the registry no longer imports its built-in sources (the route does), which closes the 50-module import cycle.
+- Graph and documents: three single-use graph fit names (the name room, the crowd part's scale, the densest-window finder) live inside `fitGraphToView`, so the shared scope is back under its ratchet; a view button's description is put back as stashed, which keeps `syncDocFileType` at its complexity seed; the one-off `actsheet` sweep is deleted (its contact sheet result is in HISTORY, L-general-562).
 - Tests: the greeting functions are back in `chat_extra` and its note, goal, reminder and board loaders moved to `chat_loaders`, so the composer boundary is back at its cap and `chat_extra` under the 800-line bar.
 - Documents: Edit, Read and the other view buttons keep their own description when a file can take them (the sync removed it for every enabled button), so a screen reader and the deepflows Read step find it again.
 - Graph: the legend wire (`graphLegendWire`) is exported from `graph-canvas-legend.js` and read by the render, so drawing the map no longer throws `graphLegendWire is not defined` (which broke the deepflows graph, document, palette and tabs flows).

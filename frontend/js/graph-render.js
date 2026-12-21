@@ -532,10 +532,6 @@ function gcFitFloor(s) {
   return s.tree?.radial ? GRAPH_WHOLE_FLOOR : GRAPH_FIT_FLOOR;
 }
 
-//: Room for a name beside a dot, in screen pixels, before the drawn names
-//: are measured (`gcBalanceFit`): names keep their size under a zoom.
-const GRAPH_FIT_NAME_PX = 18;
-
 //: The most of the free width or height the names' overhang may take on one
 //: side. Names are kept on the canvas where they are placed (`gcClampBox`),
 //: so past this a long name is moved in rather than the map shrunk for it:
@@ -600,24 +596,8 @@ function graphFitClear(fit, box, width, height, insets, over, nodes, rad, floor 
 //: **A phone does not fit a crowd into a thumbnail** (L-graph-52, audit graph #20: at 500 and 2,000
 //: notes the fit stopped at the 0.25 floor, median dot 1.9 px, a tap a guess). On a coarse pointer
 //: with more than `GRAPH_PART_MIN` notes the whole-map fit frames the densest window that fills the
-//: screen at `GRAPH_PART_K` instead, and says so; the map is still all there to pan or zoom out.
+//: screen at `partK` instead, and says so; the map is still all there to pan or zoom out.
 const GRAPH_PART_MIN = 150;
-
-const GRAPH_PART_K = 0.9;
-
-function graphDensestBox(nodes, width, height, insets) {
-  const ww = (width - (insets?.left || 0) - (insets?.right || 0)) / GRAPH_PART_K;
-  const hh = (height - (insets?.top || 0) - (insets?.bottom || 0)) / GRAPH_PART_K;
-  const pts = nodes.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
-  const step = Math.max(1, Math.floor(pts.length / 200));
-  let best = null;
-  for (let i = 0; i < pts.length; i += step) {
-    let count = 0;
-    for (const n of pts) if (Math.abs(n.x - pts[i].x) <= ww / 2 && Math.abs(n.y - pts[i].y) <= hh / 2) count++;
-    if (!best || count > best.count) best = { count, x: pts[i].x, y: pts[i].y };
-  }
-  return best ? { minX: best.x - ww / 2, maxX: best.x + ww / 2, minY: best.y - hh / 2, maxY: best.y + hh / 2, count: best.count } : null;
-}
 
 // Zoom/pan so every node fits with a margin (Wave N).
 function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false) {
@@ -640,7 +620,7 @@ function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false
   // Reported: fit-to-view "zooms out like crazy so you only see the generic
   // cluster blobs". It bounded only the node *centres*, and its scale had no
   // floor (`graphFitFrame` has one). The box is each dot's own extent; a
-  // name's room is in screen pixels (`GRAPH_FIT_NAME_PX`), and the tab's
+  // name's room is in screen pixels (`name` below), and the tab's
   // canvas then balances on the names it actually drew (`gcBalanceFit`).
   const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
   for (const n of nodes) {
@@ -663,12 +643,28 @@ function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false
   //: Fitted to the whole map is a view a panel may refit (`gcRefitForPanels`);
   //: framed on some of it (a topic) is a place the person was taken to.
   if (tab) gcTab.userZoomed = nodes.length !== gcTab.nodes.length;
-  const name = GRAPH_FIT_NAME_PX;
+  //: Room for a name beside a dot, in screen pixels, before the drawn names are measured
+  //: (`gcBalanceFit`): names keep their size under a zoom. The crowd part fills the screen at `partK`.
+  const name = 18;
+  const partK = 0.9;
   const insets = tab ? gcFitInsets(gcTab) : null;
   const over = { left: name, right: name, top: name, bottom: name };
   let fit = graphFitFrame(box, width, height, insets, over);
   const crowd = tab && nodes.length === gcTab.nodes.length && nodes.length > GRAPH_PART_MIN && window.matchMedia?.("(pointer: coarse)")?.matches;
-  const part = crowd && fit.k < GRAPH_PART_K * 0.5 ? graphDensestBox(nodes, width, height, insets) : null;
+  const part = crowd && fit.k < partK * 0.5 ? graphDensestBox(nodes, width, height, insets, partK) : null;
+  function graphDensestBox(nodes, width, height, insets, partK) {
+    const ww = (width - (insets?.left || 0) - (insets?.right || 0)) / partK;
+    const hh = (height - (insets?.top || 0) - (insets?.bottom || 0)) / partK;
+    const pts = nodes.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
+    const step = Math.max(1, Math.floor(pts.length / 200));
+    let best = null;
+    for (let i = 0; i < pts.length; i += step) {
+      let count = 0;
+      for (const n of pts) if (Math.abs(n.x - pts[i].x) <= ww / 2 && Math.abs(n.y - pts[i].y) <= hh / 2) count++;
+      if (!best || count > best.count) best = { count, x: pts[i].x, y: pts[i].y };
+    }
+    return best ? { minX: best.x - ww / 2, maxX: best.x + ww / 2, minY: best.y - hh / 2, maxY: best.y + hh / 2, count: best.count } : null;
+  }
   if (part) fit = graphFitFrame(part, width, height, insets, over);
   else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius);
   if (crowd && Boolean(part) !== Boolean(gcTab.fitPart)) {

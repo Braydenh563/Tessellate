@@ -205,7 +205,7 @@
       const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`;
       button.title = button.disabled
         ? (button.setAttribute("aria-description", why), "Not for this file")
-        : (button.dataset.docDesc ? button.setAttribute("aria-description", button.dataset.docDesc) : button.removeAttribute("aria-description"), button.dataset.docTitle || button.title);
+        : (button.setAttribute("aria-description", button.dataset.docDesc), button.dataset.docTitle || button.title);
     }
     //: A diagram's seg is Picture, List and Source (R7; Canvas and Blocks until INBOX 1661 i): the Edit and Read well gives way to it.
     if ($("doc-diagram-seg")) ($("doc-diagram-seg").hidden = type.ext !== "mmd", $("doc-view-seg").hidden = type.ext === "mmd" || !docViewState.allows(type, "rendered"));
