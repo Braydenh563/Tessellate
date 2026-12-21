@@ -1,6 +1,6 @@
 """Source text: the rule is where each page's markup lives and who fetches it, a fact about files and the warm loop, not browser behaviour.
 
-L-general-1630: Reminders, Timeline, Chat, Graph and Documents are fetched files, fetched in idle time so their first press finds the text in.
+L-general-1630: Reminders, Timeline, Chat, Graph, Documents, Notes and Library are fetched files, fetched in idle time so their first press finds the text in.
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ def test_each_moved_page_is_a_stub_naming_its_file_and_its_ids():
         ("chat", "chat", 'id="chat-sidebar"'),
         ("graph", "graph", 'id="graph-canvas"'),
         ("documents", "documents", 'id="doc-editor"'),
+        ("notes", "notes", 'id="sidebar-find"'),
+        ("library", "library", 'id="library-subtabs"'),
     ):
         stub = _stub(name)
         assert f'data-src="/surfaces/{file}.html?v=' in stub and " data-warm" in " " + stub.strip(), name
