@@ -390,12 +390,15 @@ def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
     now = user_now(deps.get_config()).replace(tzinfo=None)
     if req.body.note_ids:
         return None
+    if (held := starter_acts.read(question)) and held[0] in starter_acts.APP_HELD:
+        return list(_starter_events(req, held))
     if req.skill:  # "list my diagrams" picks the diagram skill, yet asks for the list (lane P)
         return chat_extra.kinds_events(req.session, question, now, finds=False)
     #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
     #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
     return (chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only), model_up=True)
-            or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question) or _focus_events(req))
+            or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question) or _focus_events(req)
+            or chat_extra.worked_events(req.session, question, now))
 
 
 def _focus_events(req: _StreamRequest) -> list[dict] | None:

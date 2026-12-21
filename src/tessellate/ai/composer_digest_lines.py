@@ -1530,6 +1530,8 @@ def _defined(question: str, members) -> bool:  # noqa: ANN001
 
 def _definer_first(question: str, members, facts):  # noqa: ANN001
     """One ranking for the lines: the note titled for the subject first, the rest as they were (L-chat-318)."""
+    if _HISTORY_ASKED.search(question):  # "how has my sourdough gone": the course, oldest first (L-chat-993)
+        return sorted(members, key=lambda v: v.written or date.min), sorted(facts, key=lambda f: f.view.written or date.min)
     topic = _topic(question, members).lower()
     if not topic:
         return members, facts

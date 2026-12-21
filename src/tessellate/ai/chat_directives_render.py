@@ -85,6 +85,18 @@ def _to24(text: str) -> str:
     return _TIME12.sub(one, _RANGE12.sub(span, text))
 
 
+def clock_pairs(text: str, key: str) -> list[str]:
+    """The asked text's own clock times said on the held clock, worked out here: "3:30 pm is 15:30". A small
+    model told only "as 19:30" copied the example ("3:30 pm, which is 19:30", L-chat-1543), so the prompt shows
+    the conversion it needs rather than leaving the sum to the model."""
+    found = _TIME12 if key == "clock24" else _TIME24 if key == "clock12" else None
+    convert = _to24 if key == "clock24" else _to12
+    if found is None:
+        return []
+    said = [m.group(0).strip().rstrip(".") for m in found.finditer(text or "")]
+    return [f"{t} is {convert(t)}" for t in dict.fromkeys(said)][:3]
+
+
 def _to12(text: str) -> str:
     def one(m: re.Match) -> str:
         hour, minute = int(m.group(1)), m.group(2)

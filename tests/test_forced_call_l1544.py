@@ -1,0 +1,77 @@
+"""L-chat-1544: a forced round that came back as prose is asked again under a call schema.
+
+Qwen2.5-1.5B on llama-server does not hold `tool_choice: "required"` (1 of 3
+direct requests, 1 of 5 web evals). The prose is held back, the round is
+asked again with `response_format` json_schema and no tools (the server
+refuses both together), and the JSON it returns is the call. Fake transport.
+"""
+
+from __future__ import annotations
+
+import json
+
+from tessellate.ai import forced_call
+from tests.fakes_http import FakeResponse, sse
+
+TOOLS = [
+    {"type": "function", "function": {"name": "web_search", "description": "Search the web. Returns results.",
+                                      "parameters": {"type": "object", "properties": {"query": {"type": "string"}},
+                                                     "required": ["query"]}}},
+    {"type": "function", "function": {"name": "read_url", "description": "Read a page",
+                                      "parameters": {"type": "object", "properties": {"url": {"type": "string"}}}}},
+]
+MESSAGES = [{"role": "user", "content": "search the web for the population of Lisbon"}]
+PROSE = FakeResponse(lines=sse({"choices": [{"delta": {"content": "Lisbon has about 550,000 people."}}]}))
+
+
+def _run(client, tool_choice="required"):
+    return list(client.chat_tools_stream("m", MESSAGES, TOOLS, tool_choice=tool_choice))
+
+
+def _schema_answer(content):
+    return FakeResponse(payload={"choices": [{"message": {"content": content}}]})
+
+
+def test_prose_in_a_forced_round_is_asked_again_under_the_call_schema(app_state, openai_client, capture_post):
+    call = json.dumps({"name": "web_search", "arguments": {"query": "population of Lisbon"}})
+    capture_post.queue.extend([PROSE, _schema_answer(call)])
+    events = _run(openai_client)
+    second = capture_post.sent[1]["json"]
+    assert "tools" not in second and "tool_choice" not in second, "the server refuses a schema beside tools"
+    assert second["response_format"]["type"] == "json_schema"
+    assert second["messages"][-1]["content"].startswith(forced_call.CALL_LINE)
+    assert "web_search (Search the web)" in second["messages"][-1]["content"]
+    final = events[-1]["final"]
+    assert [c["name"] for c in final["tool_calls"]] == ["web_search"]
+    assert final["tool_calls"][0]["arguments"] == {"query": "population of Lisbon"}
+    assert not [e for e in events if "content_delta" in e], "the forced round's prose is never shown"
+    assert final["content"] == "" and final["streamed"] is False
+
+
+def test_a_refused_schema_keeps_the_prose_answer(app_state, openai_client, capture_post):
+    capture_post.queue.extend([PROSE, FakeResponse(status=400, text="unsupported")])
+    events = _run(openai_client)
+    shown = "".join(e.get("content_delta", "") for e in events)
+    assert shown == "Lisbon has about 550,000 people."
+    assert events[-1]["final"]["tool_calls"] == [] and events[-1]["final"]["streamed"] is True
+
+
+def test_an_unforced_round_is_never_asked_twice(app_state, openai_client, capture_post):
+    capture_post.queue.append(PROSE)
+    events = _run(openai_client, tool_choice=None)
+    assert len(capture_post.sent) == 1
+    assert "".join(e.get("content_delta", "") for e in events) == "Lisbon has about 550,000 people."
+
+
+def test_a_forced_round_that_called_is_not_asked_again(app_state, openai_client, capture_post):
+    capture_post.queue.append(FakeResponse(lines=sse({"choices": [{"delta": {"tool_calls": [
+        {"index": 0, "id": "a", "function": {"name": "web_search", "arguments": '{"query": "Lisbon"}'}}]}}]})))
+    events = _run(openai_client)
+    assert len(capture_post.sent) == 1
+    assert [c["name"] for c in events[-1]["final"]["tool_calls"]] == ["web_search"]
+
+
+def test_the_schema_is_one_shape_per_tool_with_its_own_parameters():
+    schema = forced_call.call_schema(TOOLS)
+    assert [s["properties"]["name"] for s in schema["anyOf"]] == [{"const": "web_search"}, {"const": "read_url"}]
+    assert schema["anyOf"][0]["properties"]["arguments"]["required"] == ["query"]

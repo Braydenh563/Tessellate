@@ -18,9 +18,9 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, memory, question_noise, verdicts, why
-from tessellate.ai import cite_marks, composer_digest_sentences
+from tessellate.ai import cite_marks, composer_digest_sentences, drafting
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
-from tessellate.ai.answer_trim import trim_assistant_padding
+from tessellate.ai.answer_trim import fix_weekdays, to_last_sentence, trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ONLINE_TOOLS
@@ -247,10 +247,19 @@ def _notes_messages(req: _StreamRequest, prepared: dict) -> list:
     return memory.with_recalled(_notes_prompt(req, prepared), prepared.get("recalled", ""))
 
 
+def _cap_cut(stats: dict | None, said: list[str]) -> tuple[list[str], list[dict]]:
+    """A reply the token cap cut ends at its last full sentence, not mid-word (L-chat-953): the pieces as they
+    now stand and the `answer_final` that replaces what streamed, or none."""
+    text = "".join(said)
+    whole = to_last_sentence(text) if stats and stats.get("cut_at_cap") else text
+    return ([whole], [{"type": "answer_final", "text": whole}]) if whole != text else (said, [])
+
+
 def _notes_prompt(req: _StreamRequest, prepared: dict) -> list:
     return librarian.build_messages(
         f"{_in_full(req)}\n\n{req.image_context}" if req.image_context else _in_full(req),
-        prepared.get("model_notes", prepared["notes"]),
+        #: A draft reads only the notes that name whom it is to (L-chat-953).
+        drafting.draft_notes(req.question or "", prepared.get("model_notes", prepared["notes"])),
         style=prepared["style"],
         profile=prepared["profile"],
         history=req.history,
@@ -309,6 +318,8 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
                 streamed_any = True
                 said.append(piece["content_delta"])
                 yield {"type": "answer", "delta": piece["content_delta"]}
+        said, cut = _cap_cut(stats, said)
+        yield from cut
         if chat_degrade.falls_back("".join(said), prepared, req.question or "", messages):
             yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any, "".join(said))
         elif stats is not None:
@@ -692,7 +703,7 @@ def _trim_answer(t: _Turn) -> Iterator[str]:
     the answer disagreeing about where sentence two starts. Not a composed
     answer: its opening line is a fixed phrase, and its quotes are the
     person's words, which no trim may touch."""
-    trimmed = t.answer_text if t.composing else trim_assistant_padding(t.answer_text)
+    trimmed = t.answer_text if t.composing else fix_weekdays(trim_assistant_padding(t.answer_text))
     if trimmed != t.answer_text:
         t.answer_text = trimmed
         #: The browser has already drawn the untrimmed text, so it is sent the

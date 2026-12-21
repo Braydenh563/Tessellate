@@ -47,7 +47,10 @@ _READS = (
     ("tag_untagged", re.compile(r"^tag (?:my |all |all my |the )?untagged notes$")),
     #: The other tabs' starters (palette.js AGENT_TAB_STARTERS, OPEN row 562).
     ("tag_open", re.compile(r"^(?:suggest tags for|tag) (?:the|this) note(?: i have open| i've got open| on screen)?$")),
-    ("save_answer", re.compile(r"^(?:save|file|keep) (?:the|that|your) (?:last )?(?:answer|summary|reply)(?: as a note)?$")),
+    #: "now save that as a note" too (L-chat-1460: with that wording it went to the model, which saved nothing in 4 of 4).
+    ("save_answer", re.compile(
+        r"^(?:(?:now|please|ok|okay|and|then|can you|could you)[ ,]+)*(?:save|file|keep) "
+        r"(?:(?:the|that|your) (?:last )?(?:answer|summary|reply)(?: as a note)?|(?:that|this|it) (?:as|in|into) a (?:new )?note)$")),
     ("open_links", re.compile(r"^what(?:'s| is) linked to (?:the|this) note(?: i have open| on screen)?$")),
     ("open_board", re.compile(r"^what(?:'s| is) (?:in|on) (?:the|this) (?:board|map|board or map|mind map)(?: i have open| on screen)?$")),
     ("open_note", re.compile(
@@ -55,6 +58,11 @@ _READS = (
         r"(?: i have open| on screen)?$")),
     ("link_related", re.compile(r"^link (?:the )?(?:related notes|notes that (?:belong|go) together)$")),
 )
+
+#: Acts the app does even with a model up: saving the last answer copies it
+#: word for word, which the app holds and a model would have to retype
+#: (L-chat-1460: Qwen2.5-1.5B saved nothing in 4 of 4 "save that as a note").
+APP_HELD = frozenset({"save_answer"})
 
 LINK_PAIRS = 8
 LINK_FLOOR = 0.35

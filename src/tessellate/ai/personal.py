@@ -410,6 +410,15 @@ _OWN_NUMBER = lazy_compile(r"\b(?:table|room|seat|booking|reservation|confirmati
 #: "Who is Sam": a bare name is someone the notes may name, not the world's
 #: (the engine probe's P1 says "I found nothing about “Sam”").
 _WHO_NAME = lazy_compile(r"^who(?:'s| is| was) (?!the |a |an )\w+(?: \w+)?[?.]*$")
+#: "where does Sara live": where a named one lives or works is the person's own record, so a miss
+#: says no note mentions them, never "general knowledge" (L-chat-993).
+_WHERE_NAME = lazy_compile(r"^where (?:does|did|do) (?!the |a |an )(?P<name>\w+(?: \w+)?) (?:live|work|stay|study)\b")
+
+
+def where_name(question: str) -> str | None:
+    """The name in "where does Sara live" (lowered), so a miss names Sara, not "Sara live"."""
+    m = _WHERE_NAME.match(_clean(question))
+    return m["name"] if m else None
 
 
 #: "how long until the tax return": a countdown to something the notes may date, so a miss says no note
@@ -431,7 +440,7 @@ def general(question: str) -> bool:
     """A question about the world, not the person or their notes ("what's
     the capital of France"): with nothing found it is said as such."""
     q = _clean(question)
-    if _WHO_NAME.match(q) or _TOPIC_NUDGE.match(q) or _COUNTDOWN.match(q) or _POINTS_BACK.search(q):
+    if _WHO_NAME.match(q) or _WHERE_NAME.match(q) or _TOPIC_NUDGE.match(q) or _COUNTDOWN.match(q) or _POINTS_BACK.search(q):
         return False
     return bool(_GENERAL.match(q)) and not _PERSONAL.search(q) and not _OWN_NUMBER.search(q) and not re.search(r"\b(?:you|your|note|notes)\b", q)
 

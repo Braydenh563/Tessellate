@@ -151,6 +151,9 @@ def _confirmed(words: Words, claim: Claim, sentence: str, said_days: tuple[date,
     """The verdict of a sentence that holds every word of the claim: its day, its state, then its sense."""
     if claim.days and not said_days:
         return None
+    if claim.days and claim.mark == "by":
+        #: A deadline: "is the launch by 5 December" holds for 16 November (L-chat-993: it was No).
+        return max(said_days) <= min(claim.days)
     if claim.days and not set(claim.days) <= set(said_days):
         return False
     if claim.past and said_days:
@@ -161,7 +164,9 @@ def _confirmed(words: Words, claim: Claim, sentence: str, said_days: tuple[date,
 def _judged(claim: Claim, dated: bool) -> bool:
     """Only a claim with a part to confirm is judged: "is the plumber coming" and "does Sara like jazz" ask for
     what the notes say, and the composer's readers say it."""
-    return bool(claim.mark or claim.days or (claim.past and dated) or (claim.agent and claim.verb in _TWO_WAY))
+    #: A joining word with nothing after it that could be read ("by 5": no day, no word) is not a claim (L-chat-993: it was Yes).
+    marked = claim.mark and (claim.slot or claim.days or claim.mark == "be")
+    return bool(marked or claim.days or (claim.past and dated) or (claim.agent and claim.verb in _TWO_WAY))
 
 
 def _filled_another_way(claim: Claim, slot: set[str], sentence: str) -> bool | None:

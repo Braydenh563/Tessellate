@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer_compose, composer_flavor, composer_lines, composer_tables, grounding, realise, recognise as rec
+from tessellate.ai import composer_compose, composer_flavor, composer_lines, composer_tables, grounding, personal, realise, recognise as rec
 from tessellate.ai.composer_answer import _Answer, _SESSION
 from tessellate.ai.composer_ask import _holds, _stem, user_today
 from tessellate.ai.composer_help import _result
@@ -58,7 +58,9 @@ def _did_you_mean(unsure: list[dict]) -> list[list[tuple]]:
 def _as_phrase(absent: list[str], question: str) -> list[str]:
     """Words side by side in the question said as the one phrase they are:
     “quantum chromodynamics”, not “quantum” or “chromodynamics” (INBOX
-    1357, class H)."""
+    1357, class H). "where does Sara live" names Sara alone (L-chat-993)."""
+    if absent and (name := personal.where_name(question)):
+        return [_as_typed(name, question)]
     if len(absent) > 1:
         joined = " ".join(absent)
         if joined.lower() in " ".join(re.findall(r"[\w'-]+", (question or "").lower())):

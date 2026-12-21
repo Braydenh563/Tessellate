@@ -83,7 +83,8 @@ def _entities(result: dict, args: dict) -> Said:
     one, many, plural = _KIND_WORDS.get(str(result.get("kind") or ""), _KIND_WORDS[""])
     rows = [r for r in result.get("entities") or [] if isinstance(r, dict)]
     if not rows:
-        return f"No {plural} are in your notes yet.", "", _chips(("Open your notes", NOTES))
+        #: Only a model picks names out (`entities.suggest_entities`): with none, the notes may still name people (L-chat-993).
+        return f"No {plural} have been picked out of your notes yet. The AI finds them as it reads each note.", "", _chips(("Open your notes", NOTES))
     lead = f"Your notes name {count_noun(len(rows), one) if len(rows) != 1 else 'one ' + one}, most mentioned first."
     table = _table([one.capitalize(), "Notes"], [[r.get("name"), r.get("notes")] for r in rows[:15]])
     return lead, table + (f"\n\nAnd {len(rows) - 15} more." if len(rows) > 15 else ""), _chips(("Open the graph", GRAPH))
