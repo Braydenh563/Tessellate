@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 119 | 0 | 2 | 57 | 119 |
+| chat | 0 | 120 | 0 | 2 | 57 | 120 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 92 | 4 | 5 | 52 | 96 |
-| all | 0 | 293 | 5 | 10 | 236 | 298 |
+| all | 0 | 294 | 5 | 10 | 236 | 299 |
 
 ## Dispatch
 
@@ -190,6 +190,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1652** `chat` open, M: Ask without a model: 'what did I shoot' should lead with the fact ('You shot about 130 at Windaroo on Monday 2 November') instead of quoting the whole note. From owner 2026-12-21 which monday. Evidence: src/tessellate/ai/composer_quote.py:79, quote path says the whole note, not the asked fact
 - [ ] **L-chat-1653** `chat` open, M: Chart answer: 'The numbers' dropdown improved and refined (summary styling, readable dates, a capped scroll, totals). From owner 2026-12-21. Evidence: owner screenshot: a chart answer's 'The numbers' details (frontend/js/ask-chart.js:274) is a flat grey bar opening a bare When/Notes table of ISO dates, long and unscrolled
 - [ ] **L-chat-1654** `chat` open, M: Forked chats: a fork icon in the chats list instead of the '(fork)' suffix, and on hover or focus a small fork tree (parent, the turn it split at, sibling forks); needs a parent_id and fork_turn column (migration). From owner 2026-12-21. Evidence: owner screenshot: a fork shows only a '(fork)' title suffix in the chats list; routes_conversations.py fork (~line 1056) stores no parent link, so no tree can be drawn
+- [ ] **L-chat-1655** `chat` open, S: Companion panel: speech bubbles are clipped at the enlarged panel's edge; keep them inside it (clamp, or wrap to the panel width). From owner 2026-12-21. Evidence: owner screenshot: in the enlarged companion panel (Atlas window), a speech bubble ('Your note Current Commitments says ... Set a reminder') runs past the panel's right edge and is clipped
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
