@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Atlas: mood effects meet their budget, the atlasmoodfx median at 1.5 paints and 1 to 1.25 layouts a second in 3 of 3 runs (from 1.5 to 23 paints); proud still draws its tail between acts (L-world-class-1034).
 - Atlas: a delighted or proud tail's wag rests on the compositor as the calm sways do, at the wag's own beat and its tip's arc (about 9 degrees a beat peak to peak, drawn and swayed alike), not path-drawn 30 times a second; atlasmoodfx (3 runs) delighted 60 to 135 paints a second to 1.5 (L-world-class-1560).
 - Page width: the dashboard's hero and search dock and the Timeline's table take the page's one 1,800px column (at 2560: hero 8 to 2552 now 380 to 2180, Timeline table Title 924px wide); a tab's loading skeleton sits on its column and no longer runs 16px past the right gutter; Graph and the Timeline feed stay full width (L-ui-modernisation-479).
 - Menus: a ⋯ built on first press (Library cards, model cards, note links) is filled in place by `kebabMenu.fill`, so its opener keeps its node through open and Escape (surfaceconventions.js: Library redrawn true to false, 12 of 12 pass); notekeys.js walks the category chip's menu to Move (L-ui-modernisation-1367).
