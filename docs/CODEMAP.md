@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4849, tests 32173, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10248, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4850, tests 32176, plan headings 681, app scripts 44, boot scripts 59, script files 666.
 
-## Frontend functions (10238)
+## Frontend functions (10248)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3109,6 +3109,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatPrivateRepaint` | frontend/js/chat-private.js:31 |
 | `chatPrivateStart` | frontend/js/chat-private.js:39 |
 | `chatPrivateToggle` | frontend/js/chat-private.js:49 |
+
+### frontend/js/chat-steps.js (10)
+
+| Name | File:line |
+|---|---|
+| `chatStepsBare` | frontend/js/chat-steps.js:18 |
+| `chatStepsButton` | frontend/js/chat-steps.js:52 |
+| `chatStepsClose` | frontend/js/chat-steps.js:40 |
+| `chatStepsDraw` | frontend/js/chat-steps.js:71 |
+| `chatStepsFill` | frontend/js/chat-steps.js:33 |
+| `chatStepsJoin` | frontend/js/chat-steps.js:29 |
+| `chatStepsLine` | frontend/js/chat-steps.js:24 |
+| `chatStepsSee` | frontend/js/chat-steps.js:112 |
+| `chatStepsTake` | frontend/js/chat-steps.js:63 |
+| `openChatSteps` | frontend/js/chat-steps.js:127 |
 
 ### frontend/js/chat-tasks.js (8)
 
@@ -27129,7 +27144,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `make_topic` | src/tessellate/ai/slash_table.py:104 |
+| `make_topic` | src/tessellate/ai/slash_table.py:105 |
 | `more_topic` | src/tessellate/ai/slash_table.py:85 |
 | `topic` | src/tessellate/ai/slash_table.py:63 |
 
@@ -39338,7 +39353,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32173)
+## Tests (32176)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39992,6 +40007,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_small_a11y_351.py | 4 |
 | tests/test_chat_small_talk_no_model_l791.py | 1 |
 | tests/test_chat_staged_file_discard_1122.py | 3 |
+| tests/test_chat_steps_1110.py | 3 |
 | tests/test_chat_stop_done_w1.py | 9 |
 | tests/test_chat_stop_keeps_queue.py | 3 |
 | tests/test_chat_stray_keys.py | 2 |
