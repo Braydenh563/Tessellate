@@ -1138,15 +1138,10 @@ def generate_title(text: str, model_manager: ModelManager, ollama: OllamaClient)
         "leading '#'. It must actually describe what this specific note "
         "says, not a generic label like 'Quick note'."
     )
-    reply = ollama.chat(
-        model_manager.utility_model(),
-        [
-            {"role": "system", "content": system},
-            {"role": "user", "content": text},
-        ],
-    )
-    title = reply["content"].strip().strip("\"'").lstrip("#").strip()
-    return title[:GENERATED_TITLE_MAX_CHARS].strip()
+    reply = ollama.chat(model_manager.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": text}])
+    #: The prompt's rules kept by the app: a 1.5B ended a title with "." and began one in lower case (L-chat-875).
+    title = reply["content"].strip().strip("\"'").lstrip("#").strip()[:GENERATED_TITLE_MAX_CHARS].strip().rstrip(".,;:!").strip()
+    return title[:1].upper() + title[1:]
 
 
 def generate_link_reason(source_text: str, target_text: str, model_manager: ModelManager, ollama: OllamaClient) -> str:

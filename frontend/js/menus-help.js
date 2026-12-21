@@ -75,7 +75,7 @@
     //: the thing it belongs to while still being technically on screen. The
     //: window is the fallback for a "?" that is not inside a dialog at all.
     const surface = trigger.closest(".modal-card, .card");
-    const bounds = surface ? surface.getBoundingClientRect() : null;
+    const bounds = surface?.getBoundingClientRect();
     const minLeft = bounds ? Math.max(margin, bounds.left + margin) : margin;
     const maxLeft = bounds
       ? Math.min(window.innerWidth - margin - bw, bounds.right - margin - bw)

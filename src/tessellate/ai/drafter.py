@@ -313,10 +313,10 @@ def build_messages(
     system = _steer(system, instruction, tone, length)
 
     if has_draft:
-        content = (
-            f"CURRENT DRAFT:\n{draft.strip()}\n\n"
-            f"NEW THOUGHTS TO FOLD IN:\n{thoughts.strip()}"
-        )
+        content = f"CURRENT DRAFT:\n{draft.strip()}"
+        #: No empty heading: a 1.5B copied a bare "NEW THOUGHTS TO FOLD IN:" into a Continue (L-documents-307).
+        if (thoughts or "").strip():
+            content += f"\n\nNEW THOUGHTS TO FOLD IN:\n{thoughts.strip()}"
     else:
         content = f"MY THOUGHTS:\n{thoughts.strip()}"
     content += _sources_block(sources)

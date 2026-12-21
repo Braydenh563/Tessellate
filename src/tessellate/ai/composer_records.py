@@ -93,7 +93,8 @@ _LIMIT = re.compile(rf"\b(?P<end>next|last|latest|newest|most recent|recent|firs
                     rf"|\b(?P<n2>{_NUM})\s+(?P<end2>most recent|newest|latest|recent|oldest|earliest|biggest|largest|longest|shortest|smallest)\b"
                     rf"|\blimit(?: to| it to)?\s+(?P<n3>{_NUM})\b|\b(?:show|list|give) me\s+(?P<n4>{_NUM})\b(?!\s+(?:of|in)\b)", re.I)
 _OFFSET = re.compile(rf"\b(?:skip(?:ping)?|after|ignoring|leave out|leaving out) the (?:first|top) (?P<n>{_NUM})\b|\boffset (?P<n2>{_NUM})\b", re.I)
-_HIGH = re.compile(r"\b(?:biggest|largest|longest|highest|most|maximum|max|top|heaviest|greatest)\b", re.I)
+#: "most" is the high end of a measure, never the "most" of "most recent" (the twelve most recent notes are the newest, not the longest).
+_HIGH = re.compile(r"\b(?:biggest|largest|longest|highest|most(?! recent)|maximum|max|top|heaviest|greatest)\b", re.I)
 _LOW = re.compile(r"\b(?:smallest|shortest|lowest|least|minimum|min|fewest|bottom|lightest)\b", re.I)
 _SUM = re.compile(r"\b(?:in total|total(?:led)?|sum(?! up)(?: of)?|altogether|combined)\b", re.I)  # "sum up" is a summary
 _AVG = re.compile(r"\b(?:average|mean|on average|typical)\b", re.I)

@@ -444,6 +444,52 @@ def test_a_question_is_never_forced_into_a_call(monkeypatch, app_state, openai_c
         capture_post.queue.clear()
 
 
+def test_an_explicit_web_ask_on_a_small_model_requires_the_web_first(monkeypatch, app_state, openai_client, capture_post):
+    """L-chat-826, Qwen2.5-1.5B under llama.cpp: "Google who won the most recent
+    Formula 1 race" and "... Search the internet." were answered from memory,
+    no call, although web search was on and the turn asked for it outright.
+    The first round is forced and offers the web tools alone; a question that
+    does not ask for the web is still never forced."""
+    from tessellate.core import deps
+
+    deps.get_config().set_preference("web_search_enabled", True)
+    for question in ("Google who won the most recent Formula 1 race",
+                     "What is the latest news about the Mars sample return mission? Search the internet.",
+                     "can you search the web for the opening hours of the museum?"):
+        capture_post.sent.clear()
+        capture_post.queue.clear()
+        _small_turn(monkeypatch, openai_client, capture_post, question)
+        first = capture_post.sent[0]["json"]
+        assert first.get("tool_choice") == "required", question
+        assert {t["function"]["name"] for t in first["tools"]} <= {"web_search", "read_url"}, question
+        assert "web_search" in {t["function"]["name"] for t in first["tools"]}, question
+    deps.get_config().set_preference("web_search_enabled", False)
+    capture_post.sent.clear()
+    capture_post.queue.clear()
+    _small_turn(monkeypatch, openai_client, capture_post, "Google who won the most recent Formula 1 race")
+    assert "tool_choice" not in capture_post.sent[0]["json"], "web search off: nothing to force"
+
+
+def test_a_note_attached_by_hand_is_summarised_not_the_last_days(monkeypatch, app_state, openai_client, capture_post):
+    """L-world-class-993, Qwen2.5-1.5B: "Summarise this note." with the note
+    attached called summarize_notes for the last 7 days and summarised nothing.
+    The attached note is in the prompt: the period summary is not offered, and
+    is refused if called. Without an attachment it is offered as before."""
+    from tests.fakes_http import FakeResponse, sse
+
+    note = {"id": 5, "content": "Garden project: twelve volunteers, budget 400 pounds.", "attached": True}
+    for notes, offered in (([note], False), ([], True)):
+        capture_post.sent.clear()
+        capture_post.queue.clear()
+        capture_post.queue.append(FakeResponse(lines=sse({"choices": [{"delta": {"content": "Twelve volunteers, 400 pounds."}}]})))
+        list(agent.run_agent(_Session(), "Summarise this note.", notes, _SmallModels(), openai_client))
+        names = {t["function"]["name"] for t in capture_post.sent[0]["json"].get("tools", [])}
+        assert ("summarize_notes" in names) is offered, (notes, sorted(names))
+        #: Three runs restated the whole note, 369 to 398 chars of a 360-char note: a summary is asked to be shorter.
+        asked = capture_post.sent[0]["json"]["messages"][-1]["content"]
+        assert ("Shorter than the note" in str(asked)) is not offered, asked
+
+
 def test_a_server_that_refuses_tool_choice_is_asked_again_without_it(openai_client, capture_post):
     from tests.fakes_http import FakeResponse, sse
 
