@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10270, frontend ids 3095, CSS sections 559, backend routes 867, backend modules 16014, test files 4922, tests 32423, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10275, frontend ids 3095, CSS sections 559, backend routes 867, backend modules 16014, test files 4924, tests 32428, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10270)
+## Frontend functions (10275)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -45,19 +45,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1077 |
 | `chipWords` | frontend/js/app.js:1072 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1427 |
+| `ensureModule` | frontend/js/app.js:1426 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:747 |
 | `initAuth` | frontend/js/app.js:760 |
-| `installStandIns` | frontend/js/app.js:1616 |
-| `lazyAssetStamp` | frontend/js/app.js:1384 |
-| `lazyScript` | frontend/js/app.js:1402 |
+| `installStandIns` | frontend/js/app.js:1615 |
+| `lazyAssetStamp` | frontend/js/app.js:1383 |
+| `lazyScript` | frontend/js/app.js:1401 |
 | `loadingLine` | frontend/js/app.js:1109 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:719 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1459 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1458 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:961 |
@@ -74,7 +74,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:809 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1365 |
+| `whenScriptsLoaded` | frontend/js/app.js:1364 |
 
 ### frontend/js/prefs.js (9)
 
@@ -111,21 +111,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:405 |
-| `charactersLost` | frontend/js/lazy-entries.js:414 |
-| `emblemHead` | frontend/js/lazy-entries.js:422 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:451 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:601 |
-| `lazyFiles` | frontend/js/lazy-entries.js:617 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:484 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:445 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:472 |
-| `onDomReady` | frontend/js/lazy-entries.js:496 |
-| `plainHead` | frontend/js/lazy-entries.js:428 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:436 |
-| `screensaverArm` | frontend/js/lazy-entries.js:584 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:511 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:538 |
+| `afterCharacters` | frontend/js/lazy-entries.js:413 |
+| `charactersLost` | frontend/js/lazy-entries.js:422 |
+| `emblemHead` | frontend/js/lazy-entries.js:430 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:459 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:609 |
+| `lazyFiles` | frontend/js/lazy-entries.js:625 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:492 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:453 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:480 |
+| `onDomReady` | frontend/js/lazy-entries.js:504 |
+| `plainHead` | frontend/js/lazy-entries.js:436 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:444 |
+| `screensaverArm` | frontend/js/lazy-entries.js:592 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:519 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:546 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -11111,24 +11111,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:435 |
 | `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:309 |
 
-### frontend/js/whiteboard-caps.js (15)
+### frontend/js/whiteboard-caps.js (17)
 
 | Name | File:line |
 |---|---|
 | `wbArrowHeadPath` | frontend/js/whiteboard-caps.js:92 |
-| `wbCapPath` | frontend/js/whiteboard-caps.js:134 |
-| `wbCapPathMore` | frontend/js/whiteboard-caps.js:267 |
+| `wbCapPath` | frontend/js/whiteboard-caps.js:152 |
+| `wbCapPathMore` | frontend/js/whiteboard-caps.js:285 |
 | `wbCapScale` | frontend/js/whiteboard-caps.js:105 |
 | `wbCapSizeFields` | frontend/js/whiteboard-caps.js:110 |
 | `wbClosedShapeD` | frontend/js/whiteboard-caps.js:84 |
-| `wbCursorForTool` | frontend/js/whiteboard-caps.js:306 |
+| `wbCursorForTool` | frontend/js/whiteboard-caps.js:324 |
 | `wbDragBox` | frontend/js/whiteboard-caps.js:52 |
 | `wbEllipseDrawD` | frontend/js/whiteboard-caps.js:66 |
-| `wbFilledTriangle` | frontend/js/whiteboard-caps.js:250 |
+| `wbFilledTriangle` | frontend/js/whiteboard-caps.js:268 |
 | `wbHollowInset` | frontend/js/whiteboard-caps.js:120 |
-| `wbPlaceShapeAtCentre` | frontend/js/whiteboard-caps.js:380 |
-| `wbShaftEnd` | frontend/js/whiteboard-caps.js:126 |
-| `wbShowCapSizes` | frontend/js/whiteboard-caps.js:233 |
+| `wbInkNeeded` | frontend/js/whiteboard-caps.js:133 |
+| `wbInkWarm` | frontend/js/whiteboard-caps.js:130 |
+| `wbPlaceShapeAtCentre` | frontend/js/whiteboard-caps.js:398 |
+| `wbShaftEnd` | frontend/js/whiteboard-caps.js:144 |
+| `wbShowCapSizes` | frontend/js/whiteboard-caps.js:251 |
 | `wbSnap45` | frontend/js/whiteboard-caps.js:74 |
 
 ### frontend/js/whiteboard-clipboard.js (38)
@@ -13206,11 +13208,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbZOrderStepPlan` | frontend/js/whiteboard-stacking.js:182 |
 | `wbZOrderTargets` | frontend/js/whiteboard-stacking.js:305 |
 
-### frontend/js/whiteboard-strokes.js (2)
+### frontend/js/whiteboard-strokes.js (5)
 
 | Name | File:line |
 |---|---|
-| `wbInitStrokes` | frontend/js/whiteboard-strokes.js:17 |
+| `wbInitStrokes` | frontend/js/whiteboard-strokes.js:37 |
+| `wbInkAdopt` | frontend/js/whiteboard-strokes.js:19 |
+| `wbInkBegin` | frontend/js/whiteboard-strokes.js:24 |
+| `wbInkSettle` | frontend/js/whiteboard-strokes.js:32 |
 | `wbIsPalm` | frontend/js/whiteboard-strokes.js:10 |
 
 ### frontend/js/whiteboard-structure-more.js (35)
@@ -39778,7 +39783,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32423)
+## Tests (32428)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44461,6 +44466,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_hover_after_frame_1111.py | 2 |
 | tests/test_wb_image_library_menu_129.py | 2 |
 | tests/test_wb_init_order.py | 4 |
+| tests/test_wb_ink_lazy_145.py | 4 |
 | tests/test_wb_ink_more.py | 17 |
 | tests/test_wb_ink_recognise.py | 8 |
 | tests/test_wb_ink_replay.py | 4 |
@@ -44706,6 +44712,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_frame_1508.py | 3 |
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
+| tests/test_zz_prof_tmp.py | 1 |
 
 ## Plan headings (682)
 
@@ -45112,12 +45119,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:131 |
+| Needs hardware | docs/roadmap/LEDGER.md:129 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:122 |
+| Owner calls | docs/roadmap/LEDGER.md:120 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45300,7 +45307,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:348 |
+| Plan session briefs | docs/roadmap/LEDGER.md:346 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45358,27 +45365,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:364 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:448 |
+| chat | docs/roadmap/LEDGER.md:362 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:446 |
 | documents | docs/roadmap/LEDGER.md:76 |
 | documents | docs/roadmap/LEDGER.md:85 |
-| documents | docs/roadmap/LEDGER.md:388 |
+| documents | docs/roadmap/LEDGER.md:386 |
 | general | docs/roadmap/LEDGER.md:101 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:352 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:460 |
+| graph | docs/roadmap/LEDGER.md:350 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:458 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:80 |
 | mindmap | docs/roadmap/LEDGER.md:87 |
-| mindmap | docs/roadmap/LEDGER.md:400 |
+| mindmap | docs/roadmap/LEDGER.md:398 |
 | timeline | docs/roadmap/LEDGER.md:94 |
-| timeline | docs/roadmap/LEDGER.md:424 |
+| timeline | docs/roadmap/LEDGER.md:422 |
 | ui-modernisation | docs/roadmap/LEDGER.md:89 |
-| ui-modernisation | docs/roadmap/LEDGER.md:412 |
+| ui-modernisation | docs/roadmap/LEDGER.md:410 |
 | whiteboard | docs/roadmap/LEDGER.md:72 |
-| whiteboard | docs/roadmap/LEDGER.md:376 |
+| whiteboard | docs/roadmap/LEDGER.md:374 |
 | world-class | docs/roadmap/LEDGER.md:96 |
-| world-class | docs/roadmap/LEDGER.md:436 |
+| world-class | docs/roadmap/LEDGER.md:434 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

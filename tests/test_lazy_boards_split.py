@@ -28,6 +28,7 @@ FRONTEND = bundles.FRONTEND
 JS = FRONTEND / "js"
 
 BOARD_FILES = [
+    "boards-gallery.js",  # after the library files, not in them: see test_boards_first_open
     "whiteboard-undo.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-drag.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard-map-strip.js", "whiteboard-map-waypoints.js", "whiteboard-map-marks.js",
     "whiteboard-map-edges.js", "whiteboard-map-notes.js", "whiteboard-map-look.js", "whiteboard-map-record.js", "whiteboard-map-more.js", "whiteboard-map-stamps.js",
     "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-render-more.js", "whiteboard-boards.js", "whiteboard-handles.js", "whiteboard-items.js", "whiteboard-items-drag.js", "whiteboard-drag.js", "whiteboard-guides.js", "whiteboard-paint.js", "whiteboard-caps.js", "whiteboard-groups.js", "whiteboard-style.js", "whiteboard-tree.js", "whiteboard-gesture.js", "whiteboard-clipboard.js", "whiteboard-pointer.js", "whiteboard-pointer-more.js", "whiteboard-pan.js", "whiteboard-pan-more.js", "whiteboard-menus.js", "whiteboard-menus-keys.js", "whiteboard-toolsheet.js", "whiteboard-strokes.js", "whiteboard-instances.js", "whiteboard-export.js", "whiteboard-present.js", "whiteboard-present-notes.js", "whiteboard-frames.js",
@@ -39,8 +40,7 @@ BOARD_FILES = [
     "whiteboard-options.js", "whiteboard-export-more.js", "whiteboard-keys.js", "whiteboard-toolbar.js",
     "whiteboard-workspace.js", "whiteboard-draw-more.js", "whiteboard-arrange-more.js",
     "whiteboard-layouts-more.js", "whiteboard-structure-more.js", "whiteboard-shape-more.js",
-    "whiteboard-text-more.js", "whiteboard-effects.js", "whiteboard-ink-more.js",
-    "whiteboard-ink-recognise.js", "whiteboard-ink-replay.js", "whiteboard-pdf.js",
+    "whiteboard-text-more.js", "whiteboard-effects.js", "whiteboard-pdf.js",
     "whiteboard-shape-table.js", "whiteboard-library-more.js", "whiteboard-interchange.js", "whiteboard-interchange-drawio.js", "whiteboard-convert.js",
     "whiteboard-history.js",  # whiteboard-plantuml.js folded into whiteboard-convert.js
 ]
@@ -82,6 +82,8 @@ def test_library_carries_no_board_file_and_no_d3():
 def _board_names() -> set[str]:
     names: set[str] = set()
     for f in BOARD_FILES:
+        if f == "boards-gallery.js":
+            continue  # it has its own door (`ensureModule("boardsGallery")`) and is no heavier than the library files that call it
         funcs, _ = bundles._top_level_bindings(JS / f)
         names |= funcs
     # A name the library files also define is theirs to call (the board file only overrides nothing).

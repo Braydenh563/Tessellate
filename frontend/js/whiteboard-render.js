@@ -450,7 +450,7 @@ async function initWhiteboard() {
   function selectWbTool(tool) {
     wbPen.abandon?.();
     wbPen.dropLost?.();
-    window.currentTool = tool;
+    window.currentTool = tool; wbInkWarm(tool); //: the ink bundle, for the tools that draw with it
     //: A link tool's anchor dots belong to that tool (INBOX 573).
     if (!String(tool).startsWith("link-") && !wbLinkDragActive) wbClearAnchorHints();
     // The zoom behaviour stays attached for every tool. It used to be

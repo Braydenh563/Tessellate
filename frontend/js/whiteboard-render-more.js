@@ -400,6 +400,7 @@ renderWhiteboard.parts.wbSketchLook = function wbSketchLook(d, linkEnds) {
       shapeData = parsed;
       pathData = parsed.d;
       //: A hollow end (outline diamond, circle, square) stops the drawn shaft at its edge, as a link's does; the hit band keeps the whole line.
+      wbInkNeeded(parsed);
       if (wbSketchTakesCaps(parsed)) {
         const caps = wbSketchCaps(parsed);
         const trimmed = wbFmtState.inkMore?.trimShaft(parsed.d, caps.startCap, caps.endCap, (parsed.width || 3) * 4 + 6, caps, wbShaftEnd);

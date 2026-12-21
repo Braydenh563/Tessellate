@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: the first board open downloads 918 KB of script, not 1,258 KB: the 308 KB documents bundle no longer comes down twice (the gallery file left the `library` bundle, whose url the Library's warm fetch and the board then agreed on), and the smoothed pen, shape clean-up and replay load with the first drawing tool, ink stroke or hollow-ended line; a stroke begun before they arrive is smoothed at its end, not lost (L-whiteboard-145).
 - Notes: the Connections rail's resize handle is a 24px box (was 11.2px) with its 2px line centred on the rail's edge (L-ui-modernisation-2101).
 - Notes: a 450k-character note creates in 3.4 s (was 7.8: word counts in one pass), saves in 0.5 s (was 1.0: each distinct word folded once per tag) and lists in 0.05 s (was 0.36: tag reasons remembered at any length); the day digest names a note from its first 4,000 characters (L-general-2100).
 - The W34 browser sweeps are all measured at 390 and 1440, light and dark: the code editor's Escape then Tab, the Settings head, the failed-save retry notice, Put it back after a reload and the recording-recovered notice all hold; nothing needed fixing (L-ui-modernisation-643).

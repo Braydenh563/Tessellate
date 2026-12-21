@@ -121,6 +121,24 @@
     return WB_HOLLOW_INSET[kind]?.(headLen) || 0;
   }
 
+  //: **The ink bundle comes on first need** (L-whiteboard-145; `boardInk` in lazy-entries.js: the smoothed pen, clean-up, replay).
+  //: Every reader of `wbFmtState.inkMore` and its siblings is optional-chained, so a board paints without it; this fetches it for a drawing
+  //: tool, a stroke's end, and the first ink stroke or hollow-ended line a render meets. With `redraw`, the board repaints once when it
+  //: lands, so a hollow end's trimmed shaft shows (`wbInkNeeded` is the render's door and runs for every sketch: it answers at once when loaded).
+  const wbInk = { redrawn: false };
+  const WB_INK_TOOLS = new Set(["draw", "highlighter", "line", "arrow"]);
+  function wbInkWarm(tool = "draw") {
+    return WB_INK_TOOLS.has(tool) ? ensureModule("boardInk") : undefined;
+  }
+  function wbInkNeeded(sketch) {
+    if (wbFmtState.inkMore || !(sketch.ink || (sketch.startCap && wbHollowInset(sketch.startCap, 1)) || (sketch.endCap && wbHollowInset(sketch.endCap, 1)))) return;
+    wbInkWarm().then((ok) => {
+      if (!ok || wbInk.redrawn) return;
+      wbInk.redrawn = true;
+      renderWhiteboard();
+    });
+  }
+
   //: `pt` moved toward `toward` by the cap's inset (never past 90% of the way, so
   //: a short segment keeps a stub), or `pt` itself under any other cap.
   function wbShaftEnd(pt, toward, cap, headLen, size) {
@@ -401,5 +419,5 @@
     }
   }
 
-  Object.assign(window, { WB_CAP_KINDS, wbDragBox, wbEllipseDrawD, wbSnap45, wbClosedShapeD, wbPlaceShapeAtCentre, wbCapSizeFields, wbShaftEnd, wbCapPath, wbShowCapSizes, wbCursorForTool });
+  Object.assign(window, { WB_CAP_KINDS, wbDragBox, wbEllipseDrawD, wbSnap45, wbClosedShapeD, wbPlaceShapeAtCentre, wbCapSizeFields, wbShaftEnd, wbInkWarm, wbInkNeeded, wbCapPath, wbShowCapSizes, wbCursorForTool });
 })();
