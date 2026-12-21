@@ -202,6 +202,8 @@
     try {
       const form = new FormData();
       form.append("file", file);
+      //: Private to the document until "Add to library", unless Settings files pasted pictures (L-documents-256).
+      form.append("pasted", "true");
       const uploaded = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
       if (!uploaded || !uploaded.url) throw new Error("no address");
       docUndoBreak();

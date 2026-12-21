@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents and chat: a picture pasted or dropped in is private to it (not in the Library, not searched, not read) until Add to library; Settings, File pictures pasted into documents and chats in the Library, keeps the old way.
 - Documents: find panel: Esc from its options or scope menu closes the menu and a second Esc closes the panel (it stayed open); on a phone the close button sits beside the field so the panel is two rows (159 to 111px, 37.4% to 26.1% of the editor at 390); an option that is on is tinted, accent and bold, not only bordered; Help names F3, Ctrl+G and Ctrl+Shift+G.
 - Reminders: the "Notifications are blocked" line has a close x (the closable notice recipe) that hides it on this device; Settings, Notifications keeps its line, and the help says a site cannot get past a browser or system block.
 - Graph: a note's hover card fades and grows from its dot (the menus' way in, `--ui-base` and `--ui-slow`, eased out) and fades out over `--ui-exit`, where it faded in alone over 120 ms and vanished at once; opacity and scale only, composited.

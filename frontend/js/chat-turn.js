@@ -759,8 +759,8 @@
       form.append("file", image.file);
       //: A picture pasted or dropped into a chat is private to it (L-chat-680): not listed in the
       //: Library, not searched, not read. The vision model still sees it for this reply; "Add to
-      //: library" on the picture files it and starts its readers.
-      form.append("board", "true");
+      //: library" on the picture files it and starts its readers. Settings can file them instead (L-chat-1108).
+      form.append("pasted", "true");
       // No explicit Content-Type: the browser sets its own multipart boundary
       // for a FormData body, and `api()`'s default JSON header would be wrong
       // here: the same reason the editor's own image-drop upload overrides
