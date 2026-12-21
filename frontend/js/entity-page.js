@@ -297,9 +297,15 @@
         card.classList.add("inbox-card");
         const filter = document.createElement("input");
         filter.type = "search";
-        filter.className = "entity-filter";
+        filter.className = "search-field-input";
         filter.placeholder = "Filter names";
         filter.setAttribute("aria-label", "Filter names");
+        const filterWell = document.createElement("div");
+        filterWell.className = "search-field entity-filter";
+        const filterLens = document.createElement("i");
+        filterLens.className = "ph ph-magnifying-glass search-field-icon";
+        filterLens.setAttribute("aria-hidden", "true");
+        filterWell.append(filterLens, filter);
         const list = document.createElement("div");
         list.className = "sheet-list inbox-body";
         const draw = () => {
@@ -338,7 +344,7 @@
         };
         filter.addEventListener("input", draw);
         draw();
-        card.append(filter, list);
+        card.append(filterWell, list);
       },
     });
   }

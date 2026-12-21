@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Search fields: the categories, tags, names, Quick access, diagram find and shortcut filters are the one `.search-field` well too; only the lightbox's find keeps its own dark-ground box.
 - Faster start: the Notes and Chat pages are no longer built inside the first layout (1,408 fewer elements at one second; the longest 4x boot task median 243 to 195 ms).
 - Companion: a perch the chooser found over words is marked, so the smaller-size retry no longer takes it as clean (perchwords: bar stand over 1,387 px of notes), and a scroll makes the next look read the words under the perch once (L-ui-modernisation-1360).
 - Settings: a pane switch records its history entry without the browser saving 580 controls' form state on the click frame (the controls carry `autocomplete="off"`; pushState 13 to 15 ms at 4x), so the switch is median 178 to 134 ms at 4x CPU (3 runs each, 21 panes twice; setswitch sweep).

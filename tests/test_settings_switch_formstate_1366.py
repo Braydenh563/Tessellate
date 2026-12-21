@@ -20,13 +20,12 @@ def _switch_body() -> str:
 
 def test_the_pane_is_marked_before_the_history_entry_is_recorded():
     body = _switch_body()
-    mark = body.index("settingsPaneKeepsNoFormState(")
+    mark = body.index('setAttribute("autocomplete", "off")')
     assert mark < body.index('recordTabVisit("settings", name)')
 
 
 def test_the_helper_leaves_passwords_and_set_autocomplete_alone():
-    helper = JS[JS.index("function settingsPaneKeepsNoFormState(") :]
-    helper = helper[: helper.index("\n}\n")]
+    helper = _switch_body()
     assert "autocomplete" in helper
     assert re.search(r":not\(\[autocomplete\]\)", helper)
     assert ":not([type=password])" in helper

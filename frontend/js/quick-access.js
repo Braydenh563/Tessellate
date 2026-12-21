@@ -259,9 +259,13 @@ function dashDragOverCard(e, card, dragged, grid) {
     about.textContent = `Check the commands you want on your dashboard, up to ${QUICK_ACCESS_MAX}. Drag a row, or press Alt with Up or Down, to put them in order.`;
     const search = document.createElement("input");
     search.type = "search";
-    search.className = "quick-pick-search";
+    search.className = "search-field-input";
     search.placeholder = "Search commands";
     search.setAttribute("aria-label", "Search commands");
+    const searchWell = document.createElement("div");
+    searchWell.className = "search-field quick-pick-search";
+    searchWell.innerHTML = '<i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>';
+    searchWell.append(search);
     const live = document.createElement("div");
     live.className = "visually-hidden";
     live.setAttribute("aria-live", "polite");
@@ -481,7 +485,7 @@ function dashDragOverCard(e, card, dragged, grid) {
     });
     scroll.addEventListener("focusin", restFocus);
     draw();
-    card.append(head, about, search, live, scroll, caution, foot);
+    card.append(head, about, searchWell, live, scroll, caution, foot);
     overlay.appendChild(card);
     wireBackdropClose(overlay, close);
     document.addEventListener("keydown", onKey, true);
