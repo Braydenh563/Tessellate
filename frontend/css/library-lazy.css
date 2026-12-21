@@ -20087,6 +20087,14 @@ input[type="color"].wb-mixed {
 #library-view-whiteboard.wb-presenting .wb-crop-grip {
   display: none;
 }
+/* The select-tool hover and selected rules above carry one id and an attribute, so they beat the list
+   above on a hovered frame (audit 2026-12-21: eight handles drew on slide 2). Two ids outrank them. */
+#library-view-whiteboard.wb-presenting #whiteboard-container .wb-object .wb-resize-handle,
+#library-view-whiteboard.wb-presenting #whiteboard-container .wb-object .wb-rotate-handle,
+#library-view-whiteboard.wb-presenting #whiteboard-container .node-card .wb-resize-handle,
+#library-view-whiteboard.wb-presenting #whiteboard-container .node-card .wb-rotate-handle {
+  display: none;
+}
 /* The soft ring on the item under the pointer or the Tab key while presenting
    (`wbPresentRing`, O or the bar's button turns it off). One element over the
    board, placed on the item's box, so every kind gets the same corner. */
