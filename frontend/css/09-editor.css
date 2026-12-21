@@ -74,6 +74,12 @@
   outline-offset: -1px;
 }
 
+/* **The gutter is opaque** (L-documents-2051): it is sticky over a scrolling line, and
+   transparent it let a 600-character line draw under its numbers. The pane's own ground. */
+.doc-editor .cm-editor.doc-content-code .cm-gutters {
+  background-color: var(--card);
+}
+
 /* **A code selection is a tint you can see** (L-documents-2044: `--accent-soft`
    over the editor ground measured 1.1:1). Out-ranks the theme's focused rule. */
 .doc-editor .cm-editor.doc-content-code .cm-selectionBackground,

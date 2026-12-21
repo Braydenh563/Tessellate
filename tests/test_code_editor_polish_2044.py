@@ -50,3 +50,10 @@ def test_2049_a_title_with_an_extension_names_the_new_documents_type():
 
 def test_2050_vs_code_fold_chords_are_bound_in_every_editor():
     assert "foldKeymap" in _read("js/documents-view.js")  # Ctrl+Shift+[ and ] (measured: folds, text unchanged)
+
+
+def test_2051_code_gutter_is_opaque_and_ctrl_h_in_find_opens_replace():
+    css = _strip(_read("css/09-editor.css"))
+    m = re.search(r"\.doc-content-code \.cm-gutters\s*\{([^}]*)\}", css)
+    assert m and "background-color: var(--card)" in m.group(1)
+    assert 'event.key.toLowerCase() === "h"' in _read("js/documents-find-panel.js")

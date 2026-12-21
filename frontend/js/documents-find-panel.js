@@ -82,6 +82,13 @@
       //: Only an open menu keeps its own Escape; its opener is in `.menu-wrap` too, and returning for it kept the panel open (L-documents-1347).
       if (event.target.closest?.(".action-menu")) return;
       if (CM.view.runScopeHandlers(view, event, "search-panel")) return void event.preventDefault();
+      //: Ctrl+H inside the Find field opens Replace and moves into it (L-documents-2051); the editor's own chord does not reach the panel.
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "h") {
+        event.preventDefault();
+        dom.docFindReplace?.(true);
+        replace.focus();
+        return;
+      }
       if (event.key !== "Enter" || event.isComposing) return;
       if (event.target === search) { event.preventDefault(); (event.shiftKey ? CM.search.findPrevious : CM.search.findNext)(view); }
       else if (event.target === replace) { event.preventDefault(); dom.docFindReplaceNext(); }
