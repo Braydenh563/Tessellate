@@ -248,25 +248,38 @@
   }
 
   async function openImportReport(id) {
+    //: The sheet opens at once and says it is loading (L-ui-modernisation-2052: nothing showed for the whole wait of a slow read).
+    let body = null;
+    const close = openSheet({
+      label: "Import report",
+      name: "import-report",
+      build: (card) => {
+        card.classList.add("import-report-card");
+        body = document.createElement("p");
+        body.className = "muted";
+        body.setAttribute("role", "status");
+        setLabel(body, "ph:spin Loading the report…");
+        card.appendChild(body);
+      },
+    });
     let report;
     try {
       report = await apiJson(`/import/reports/${encodeURIComponent(id)}`);
     } catch (error) {
+      close();
       toastAction(voiceLine("failed", "open the report", error.message), "Try again", () => openImportReport(id));
       return;
     }
+    if (!body?.isConnected) return; //: closed while it loaded
     const when = whenText(report.finished_at);
-    openSheet({
-      label: "Import report",
-      sub: `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}.`,
-      name: "import-report",
-      build: (card) => {
-        card.classList.add("import-report-card");
-        card.appendChild(importReportCounts(report.counts));
-        importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
-        if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
-      },
-    });
+    const card = body.parentElement;
+    const sub = document.createElement("p");
+    sub.className = "muted sheet-sub";
+    sub.textContent = `From ${report.label}, ${when}${report.stopped ? ", stopped part way" : ""}.`;
+    body.replaceWith(sub);
+    card.appendChild(importReportCounts(report.counts));
+    importReportSection(card, "Skipped", report.skipped, "Nothing was left out.");
+    if (report.notes.length) importReportSection(card, "Worth knowing", report.notes, "");
   }
   Object.assign(window, { importPreview, openImportReport });
 })();

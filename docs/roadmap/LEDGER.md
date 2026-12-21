@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
 | documents | 0 | 15 | 1 | 2 | 2 | 16 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
-| ui-modernisation | 0 | 4 | 1 | 0 | 25 | 5 |
+| ui-modernisation | 0 | 3 | 1 | 0 | 25 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
 | general | 0 | 13 | 1 | 5 | 52 | 14 |
-| all | 0 | 77 | 3 | 9 | 225 | 80 |
+| all | 0 | 76 | 3 | 9 | 225 | 79 |
 
 ## Dispatch
 
@@ -135,7 +135,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## ui-modernisation
 - [ ] **L-ui-modernisation-643** `ui-modernisation` partly, M: Run the browser sweeps the W34 list left unconfirmed, each at 390 and 1440: Chat Sources rows, template map at 390, consent open and 30 minute cards, diagram offer at 79 percent zoom, Library d3 mousemove layout, desk popups, Add tags popover from a search card, composed answer node count, graph open forced layout, coarse-pointer targets, whiteboard placement tooltip, code editor Esc then Tab hint, Settings head jump between sections, Put it back button, retry countdown, recording-finished notice after a reload. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: see HISTORY 'A named test or sweep' list; BROWSER and UNSURE verdicts in the triage Worker w-ui642 2026-12-20 (92354a71, 17d3a2e0; `node scratchpad/ui-sweeps/w34-sweeps.js <slug>`): 11 of 16 measured at 390 and 1440: Chat Sources (a 42px overshoot at 390 fixed), template map, consent, diagram offer (Keep 19px out of its row at 1440 fixed), board mousemove at 4x CPU (the 757ms layout did not reproduce: 45 to 91ms), desk popups, Add tags popover (L-ui-modernisation-1363), composed answer nodes, graph open, coarse targets (L-ui-modernisation-1364), keyboard placement (every new board sticky was a 422: wb_model.py declared `sticky` twice, fixed with tests/test_wb_sticky_field.py). Left: code editor Esc then Tab hint, Settings head jump, Put it back, retry countdown, recording notice after reload; dark theme and real touch not run
 - [ ] **L-ui-modernisation-2029** `ui-modernisation` open, M: Five perches still stand over words at 1093x614 with 52 notes where no clean place exists: dashboard bar sit/peek 87px (scroll 166) and 471px (497), notes bar sit/peek 101px (scroll 0), Library bar stand 536px chosen and 1446px settled (scroll 313). Take the place with the fewest words, or the tuck, and measure with scratchpad/ui-sweeps/perchwords.js (seed 52 notes). From w-uimod6-1221 1360 remainder.
-- [ ] **L-ui-modernisation-2052** `ui-modernisation` open, S: Loading: drive the import bars under a 1.5s hold and measure. From w-uimotion-1221, L-ui-modernisation-1904. Evidence: import report and import-directory waits (app-import.js:253, settings-data.js:540) not driven under a 1.5s hold; the other three surfaces of the row pass
 - [ ] **L-ui-modernisation-2053** `ui-modernisation` open, M: Library list bundle: defer the library-ocr-* files (about 240 KB) behind a stand-in until an image is read. From w-uimotion-1221, L-ui-modernisation-1421. Evidence: frontend/js/app.js:1240 libraryList bundle: 7 library-ocr-*.js files, about 240 KB of 800 KB JS, load on every Library open; 4x first open: ScriptDuration 600ms, RecalcStyle 418ms, 10 long tasks 56-186ms; library-lazy.css is 813 KB
 - [ ] **L-ui-modernisation-2082** `ui-modernisation` open, M: Extend the long-title ratchet to ternary, template and continuation literals and shorten the 178 it finds. From w-leftovers-1221, L-ui-modernisation-2032 remainder. Evidence: status bar titles shortened; the ratchet (tests/test_ui_recipes.py _long_title_literals) still misses ternary, template and continuation literals: a rough scan on 2026-12-21 finds 178 literals over 40 chars in about 100 files (ask-compose.js:66, chat-agent.js:245, dashboard.js:1539, whiteboard-export.js:1497), and the privacy chip title (status-banners.js:34) is the verdict sentence plus a clause; each needs a short name and a data-help-for or visible text, with Help parity (standing order 13)
 

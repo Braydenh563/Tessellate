@@ -70,3 +70,9 @@ def test_2032_status_bar_shortcut_titles_are_short_names():
     for lit in re.findall(r'shortcutTitle\(\s*[`"]([^`"]+)[`"]', js):
         assert len(lit.replace("${guideName}", "Atlas")) <= 40, lit
     assert "Click to open Activity, where" not in js
+
+
+def test_2052_import_report_sheet_opens_before_the_report_arrives():
+    js = _read("js/app-import.js")
+    body = js[js.index("async function openImportReport"):]
+    assert body.index("openSheet(") < body.index("await apiJson") and "Loading the report" in body
