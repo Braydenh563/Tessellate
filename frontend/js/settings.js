@@ -1187,10 +1187,12 @@ function effectiveDensity() {
 }
 
 //: A window that crosses 700px tall changes Auto's answer.
-DENSITY_SHORT.addEventListener("change", () => {
+//: Its reads run after the frame that drew the resize (`resizeNextFrame`), not as the first reader of its restyle
+//: (L-general-555: 111 to 116ms forced style on the graph at 4x CPU).
+DENSITY_SHORT.addEventListener("change", () => resizeNextFrame({ write() {
   if (!prefs.get("density", null)) applyAppearance();
   settingsReadouts.auto?.();
-});
+} }));
 
 //: **Where a label's icon sits: on its words' cap-height centre** (INBOX
 //: 592, after 494 and 503). A flex row centres boxes, and a line of words'
