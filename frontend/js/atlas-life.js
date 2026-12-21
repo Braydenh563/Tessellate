@@ -818,6 +818,13 @@
       //: A spell begun or ended while resting replaced loops by its CSS: the ones its end brought back start running.
       const host = box.closest("#nm-buddy, #desk-pet");
       const now = acts(host);
+      //: A gesture over, the eased looks it held play on (a crossfade stayed frozen mid-way until real input, L-general-1780);
+      //: the endless loops stay held.
+      if (!host.hasAttribute?.("data-board-moving")) {
+        const eased = r.held.filter((a) => a.transitionProperty && a.effect?.getComputedTiming().iterations !== Infinity);
+        for (const a of eased) if (a.playState === "paused") a.play();
+        if (eased.length) r.held = r.held.filter((a) => !eased.includes(a));
+      }
       if (now !== r.heldActs) {
         r.heldActs = now;
         const fresh = loops(host, host.hasAttribute?.("data-board-moving"));
