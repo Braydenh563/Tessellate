@@ -29570,23 +29570,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_answer_voice` | src/tessellate/api/chat_service_assist.py:38 |
-| `_assist` | src/tessellate/api/chat_service_assist.py:112 |
-| `_chat_voice` | src/tessellate/api/chat_service_assist.py:47 |
-| `_composer_embed` | src/tessellate/api/chat_service_assist.py:87 |
-| `_composer_style` | src/tessellate/api/chat_service_assist.py:65 |
-| `_composer_voice` | src/tessellate/api/chat_service_assist.py:59 |
-| `_cs` | src/tessellate/api/chat_service_assist.py:32 |
-| `_goal_days_wait` | src/tessellate/api/chat_service_assist.py:270 |
-| `_meaning_off` | src/tessellate/api/chat_service_assist.py:71 |
-| `_notes_answer_due` | src/tessellate/api/chat_service_assist.py:259 |
-| `_notes_share` | src/tessellate/api/chat_service_assist.py:99 |
-| `_persona_voice` | src/tessellate/api/chat_service_assist.py:321 |
-| `_reminder_window_args` | src/tessellate/api/chat_service_assist.py:278 |
-| `_tool_read_events` | src/tessellate/api/chat_service_assist.py:284 |
-| `_web_answer` | src/tessellate/api/chat_service_assist.py:217 |
-| `_web_events` | src/tessellate/api/chat_service_assist.py:246 |
-| `_web_pages` | src/tessellate/api/chat_service_assist.py:180 |
+| `_answer_voice` | src/tessellate/api/chat_service_assist.py:39 |
+| `_assist` | src/tessellate/api/chat_service_assist.py:113 |
+| `_chat_voice` | src/tessellate/api/chat_service_assist.py:48 |
+| `_composer_embed` | src/tessellate/api/chat_service_assist.py:88 |
+| `_composer_style` | src/tessellate/api/chat_service_assist.py:66 |
+| `_composer_voice` | src/tessellate/api/chat_service_assist.py:60 |
+| `_cs` | src/tessellate/api/chat_service_assist.py:33 |
+| `_goal_days_wait` | src/tessellate/api/chat_service_assist.py:271 |
+| `_meaning_off` | src/tessellate/api/chat_service_assist.py:72 |
+| `_notes_answer_due` | src/tessellate/api/chat_service_assist.py:260 |
+| `_notes_share` | src/tessellate/api/chat_service_assist.py:100 |
+| `_persona_voice` | src/tessellate/api/chat_service_assist.py:322 |
+| `_reminder_window_args` | src/tessellate/api/chat_service_assist.py:279 |
+| `_tool_read_events` | src/tessellate/api/chat_service_assist.py:285 |
+| `_web_answer` | src/tessellate/api/chat_service_assist.py:218 |
+| `_web_events` | src/tessellate/api/chat_service_assist.py:247 |
+| `_web_pages` | src/tessellate/api/chat_service_assist.py:181 |
 
 ### src/tessellate/api/chat_service_composed.py (28)
 

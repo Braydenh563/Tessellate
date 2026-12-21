@@ -17,6 +17,7 @@ from tessellate.ai import (
     context,
     intent,
     librarian,
+    tool_say_lists,
 )
 from tessellate.api import chat_chips
 from tessellate.core import deps, jobs
@@ -299,7 +300,7 @@ def _tool_read_events(req: _StreamRequest, notes: list | None = None) -> list[di
     got = reading.read(asked, now=now, context={"birthday": b} if (b := str(deps.get_config().get_preference("birthday", "") or "")) else None)
     if got.tool not in act_registry.NO_MODEL_READS or got.intent in act_registry.ACTS or composer_slots.asks_state(asked):
         return []  # "which tasks are done" is a checklist's state (E21), never the reminders list
-    result = agent_tools.execute_tool(req.session, got.tool, tool_say.read_args(got.tool, asked))
+    result = agent_tools.execute_tool(req.session, got.tool, tool_say_lists.read_args(got.tool, asked))
     if _notes_answer_due(req, got.tool, result, notes):
         return []
     drawn = realise.tool_answer(got.tool, result, now.date())
