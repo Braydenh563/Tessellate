@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10254, frontend ids 3081, CSS sections 559, backend routes 854, backend modules 15861, test files 4853, tests 32198, plan headings 681, app scripts 44, boot scripts 59, script files 667.
+Counts: frontend functions 10256, frontend ids 3081, CSS sections 559, backend routes 865, backend modules 15901, test files 4855, tests 32211, plan headings 681, app scripts 44, boot scripts 59, script files 667.
 
-## Frontend functions (10254)
+## Frontend functions (10256)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1757,12 +1757,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paletteAbouts` | frontend/js/app-features.js:30 |
 | `paletteCommands` | frontend/js/app-features.js:357 |
 | `paletteKeys` | frontend/js/app-features.js:16 |
-| `paletteRowParts` | frontend/js/app-features.js:722 |
+| `paletteRowParts` | frontend/js/app-features.js:724 |
 | `popupToolMaths` | frontend/js/app-features.js:291 |
-| `quickAccessCurrent` | frontend/js/app-features.js:690 |
-| `quickAccessItems` | frontend/js/app-features.js:681 |
-| `quickCatalogue` | frontend/js/app-features.js:659 |
-| `renderQuickLinks` | frontend/js/app-features.js:695 |
+| `quickAccessCurrent` | frontend/js/app-features.js:692 |
+| `quickAccessItems` | frontend/js/app-features.js:683 |
+| `quickCatalogue` | frontend/js/app-features.js:661 |
+| `renderQuickLinks` | frontend/js/app-features.js:697 |
 | `renderToolShortcutList` | frontend/js/app-features.js:307 |
 
 ### frontend/js/app-import.js (6)
@@ -8257,7 +8257,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `mermaidSaid` | frontend/js/mermaid-said.js:5 |
 
-### frontend/js/model-bench.js (8)
+### frontend/js/model-bench.js (10)
 
 | Name | File:line |
 |---|---|
@@ -8266,9 +8266,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `benchRow` | frontend/js/model-bench.js:23 |
 | `benchShowReport` | frontend/js/model-bench.js:82 |
 | `benchStatusLine` | frontend/js/model-bench.js:89 |
+| `openBlindCompare` | frontend/js/model-bench.js:150 |
+| `openLlamaEngine` | frontend/js/model-bench.js:241 |
 | `renderBenchSuggestion` | frontend/js/model-bench.js:106 |
-| `renderModelBench` | frontend/js/model-bench.js:133 |
-| `runModelBench` | frontend/js/model-bench.js:172 |
+| `renderModelBench` | frontend/js/model-bench.js:294 |
+| `runModelBench` | frontend/js/model-bench.js:339 |
 
 ### frontend/js/model-menu.js (17)
 
@@ -16705,7 +16707,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Quiet utilitarian: the default look (UI_MODERNISATION_PLAN decisions, | frontend/css/05-sidebars-themes.css:3406 |
 | RESPONSIVE BY DEVICE (UI_MODERNISATION_PLAN.md: Phase 9) | frontend/css/07-whiteboard-misc.css:8611 |
 | Reading and focus (DOCUMENTS_PLAN Phase 5 item 4, PLAN D9) | frontend/css/library-lazy.css:9897 |
-| Reminders: the time at the row's end, actions over it on hover | frontend/css/01-forms-settings.css:6731 |
+| Reminders: the time at the row's end, actions over it on hover | frontend/css/01-forms-settings.css:6734 |
 | Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:15386 |
 | Rosewood: dusty rose and wine. Warm without being orange. | frontend/css/05-sidebars-themes.css:3371 |
 | Rows: the default way a list of notes is shown | frontend/css/01-forms-settings.css:1585 |
@@ -16956,7 +16958,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one column of full-width cards, with the phone's tighter gap | frontend/css/library-lazy.css:923 |
 | one control height per Library header row | frontend/css/07-whiteboard-misc.css:5190 |
 | one gap under every card heading | frontend/css/01-forms-settings.css:5100 |
-| one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6629 |
+| one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6632 |
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:14830 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:5063 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2262 |
@@ -17166,7 +17168,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | File | Lines |
 |---|---|
 | frontend/css/00-tokens-shell.css | 3514 |
-| frontend/css/01-forms-settings.css | 6802 |
+| frontend/css/01-forms-settings.css | 6805 |
 | frontend/css/02-chat-graph.css | 5547 |
 | frontend/css/03-dashboard-widgets.css | 5282 |
 | frontend/css/04-chat-dock-appearance.css | 6751 |
@@ -17261,7 +17263,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (854)
+## Backend routes (865)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -17271,6 +17273,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | DELETE | `clear_ask_history` | src/tessellate/api/routes_ask_history.py:183 |
 |  | DELETE | `forget` | src/tessellate/api/routes_kept_words.py:79 |
 |  | DELETE | `forget_everything` | src/tessellate/api/routes_learned.py:299 |
+|  | DELETE | `remove` | src/tessellate/api/routes_llama_server.py:46 |
 |  | GET | `list_ask_history` | src/tessellate/api/routes_ask_history.py:49 |
 |  | GET | `list_bookmarks` | src/tessellate/api/routes_bookmarks.py:91 |
 |  | GET | `list_categories` | src/tessellate/api/routes_categories.py:167 |
@@ -17294,6 +17297,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `read_meta` | src/tessellate/api/routes_library_meta.py:44 |
 |  | GET | `search` | src/tessellate/api/routes_search.py:102 |
 |  | GET | `state` | src/tessellate/api/routes_bench.py:254 |
+|  | GET | `status` | src/tessellate/api/routes_llama_server.py:26 |
 |  | GET | `suggestions` | src/tessellate/api/routes_inbox.py:119 |
 |  | GET | `tidy_summary` | src/tessellate/api/routes_tidy.py:59 |
 |  | GET | `timeline` | src/tessellate/api/routes_timeline.py:448 |
@@ -17457,6 +17461,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/documents/run-sandbox/python` | GET | `run_sandbox_python` | src/tessellate/api/run_sandbox.py:237 |
 | `/documents/{document_id}/code-assist` | POST | `code_assist_route` | src/tessellate/api/routes_code_assist.py:37 |
 | `/done` | POST | `done_insight` | src/tessellate/api/routes_insights.py:574 |
+| `/download` | POST | `download` | src/tessellate/api/routes_llama_server.py:31 |
 | `/drop` | POST | `drop` | src/tessellate/api/routes_review.py:108 |
 | `/due` | GET | `reminders_due` | src/tessellate/api/routes_reminders.py:306 |
 | `/embedding-backend` | POST | `set_embedding_backend` | src/tessellate/api/routes_models.py:1342 |
@@ -17743,6 +17748,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/private-spaces/touch` | POST | `touch` | src/tessellate/api/routes_private_spaces.py:118 |
 | `/private-spaces/unlock` | POST | `unlock` | src/tessellate/api/routes_private_spaces.py:54 |
 | `/private-spaces/unlock-hello` | POST | `unlock_hello` | src/tessellate/api/routes_private_spaces.py:82 |
+| `/prompts` | GET | `prompts` | src/tessellate/api/routes_blind.py:48 |
 | `/property-table` | GET | `property_table` | src/tessellate/api/routes_property_table.py:23 |
 | `/provider` | POST | `set_provider` | src/tessellate/api/routes_models.py:1261 |
 | `/pull` | POST | `pull_model` | src/tessellate/api/routes_models.py:1465 |
@@ -17814,6 +17820,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/review-queue` | GET | `review_queue` | src/tessellate/api/routes_vision.py:89 |
 | `/review-queue/{entry_id}/accept` | POST | `accept_filing` | src/tessellate/api/routes_vision.py:98 |
 | `/rotate-vault-key` | POST | `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:87 |
+| `/round` | GET | `start` | src/tessellate/api/routes_blind.py:59 |
+| `/round/{token}/vote` | POST | `vote` | src/tessellate/api/routes_blind.py:90 |
 | `/run` | POST | `run_check` | src/tessellate/api/routes_learned_audit.py:23 |
 | `/run` | POST | `run_now` | src/tessellate/api/routes_night.py:50 |
 | `/running-copies` | GET | `running_copies_list` | src/tessellate/api/routes_tasks.py:954 |
@@ -17853,6 +17861,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/spellpacks` | GET | `get_spell_packs` | src/tessellate/api/routes_spelling.py:96 |
 | `/spellpacks/{lang}/{kind}` | GET | `get_spell_pack_file` | src/tessellate/api/routes_spelling.py:103 |
 | `/start` | POST | `start` | src/tessellate/api/routes_captions.py:108 |
+| `/start` | POST | `start` | src/tessellate/api/routes_llama_server.py:36 |
 | `/statistics` | GET | `statistics` | src/tessellate/api/routes_statistics.py:25 |
 | `/statistics/ask` | POST | `ask_statistics` | src/tessellate/api/routes_statistics.py:39 |
 | `/stats` | GET | `ask_history_stats` | src/tessellate/api/routes_ask_history.py:74 |
@@ -17864,6 +17873,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/status` | GET | `status` | src/tessellate/api/routes_voice.py:27 |
 | `/steps` | POST | `log_screen_steps` | src/tessellate/api/routes_screen_acts.py:38 |
 | `/stop` | POST | `stop` | src/tessellate/api/routes_bench.py:282 |
+| `/stop` | POST | `stop` | src/tessellate/api/routes_llama_server.py:41 |
 | `/storage` | GET | `storage_location` | src/tessellate/api/routes_backups.py:48 |
 | `/stream` | POST | `chat_stream` | src/tessellate/api/routes_chat.py:63 |
 | `/suggest` | POST | `suggest_reminder` | src/tessellate/api/routes_reminders.py:626 |
@@ -17898,6 +17908,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/system/restart` | POST | `restart_app` | src/tessellate/api/routes_settings.py:1348 |
 | `/tag-cloud` | GET | `tag_cloud` | src/tessellate/api/routes_insights.py:685 |
 | `/take` | POST | `take` | src/tessellate/api/routes_origin_handoff.py:77 |
+| `/tally` | GET | `tally` | src/tessellate/api/routes_blind.py:53 |
 | `/tasks` | GET | `list_tasks` | src/tessellate/api/routes_tasks.py:589 |
 | `/tasks/autonomous/last` | GET | `last_autonomous_pass` | src/tessellate/api/routes_tasks.py:838 |
 | `/tasks/autonomous/last/clear` | POST | `clear_last_autonomous_pass` | src/tessellate/api/routes_tasks.py:855 |
@@ -17940,6 +17951,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/view` | GET | `get_chat_view` | src/tessellate/api/routes_conversations.py:606 |
 | `/view` | PUT | `put_chat_view` | src/tessellate/api/routes_conversations.py:612 |
 | `/vision-model` | POST | `set_vision_model` | src/tessellate/api/routes_models.py:1156 |
+| `/votes` | POST | `recast` | src/tessellate/api/routes_blind.py:105 |
+| `/votes/{vote_id}` | DELETE | `unvote` | src/tessellate/api/routes_blind.py:114 |
 | `/warm` | POST | `warm` | src/tessellate/api/routes_search.py:40 |
 | `/warm-filing` | POST | `warm_filing` | src/tessellate/api/routes_models.py:437 |
 | `/websearch` | GET | `web_search` | src/tessellate/api/routes_websearch.py:65 |
@@ -18122,7 +18135,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15861)
+## Backend modules (15901)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18828,6 +18841,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `run` | src/tessellate/ai/bench.py:438 |
 | `suggestion` | src/tessellate/ai/bench.py:152 |
 | `too_few` | src/tessellate/ai/bench.py:275 |
+
+### src/tessellate/ai/blind.py (7)
+
+| Name | File:line |
+|---|---|
+| `close_round` | src/tessellate/ai/blind.py:78 |
+| `groups` | src/tessellate/ai/blind.py:47 |
+| `messages` | src/tessellate/ai/blind.py:51 |
+| `open_round` | src/tessellate/ai/blind.py:63 |
+| `peek` | src/tessellate/ai/blind.py:73 |
+| `shuffled` | src/tessellate/ai/blind.py:56 |
+| `tally` | src/tessellate/ai/blind.py:87 |
 
 ### src/tessellate/ai/board_acts.py (26)
 
@@ -25030,6 +25055,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pool` | src/tessellate/ai/list_pool.py:141 |
 | `sums_money` | src/tessellate/ai/list_pool.py:199 |
 
+### src/tessellate/ai/llama_server.py (15)
+
+| Name | File:line |
+|---|---|
+| `EngineError` | src/tessellate/ai/llama_server.py:43 |
+| `_free_port` | src/tessellate/ai/llama_server.py:155 |
+| `_healthy` | src/tessellate/ai/llama_server.py:161 |
+| `_unpack` | src/tessellate/ai/llama_server.py:91 |
+| `binary_path` | src/tessellate/ai/llama_server.py:83 |
+| `download` | src/tessellate/ai/llama_server.py:112 |
+| `folder` | src/tessellate/ai/llama_server.py:47 |
+| `manifest_path` | src/tessellate/ai/llama_server.py:53 |
+| `pin` | src/tessellate/ai/llama_server.py:65 |
+| `remove` | src/tessellate/ai/llama_server.py:149 |
+| `running` | src/tessellate/ai/llama_server.py:169 |
+| `start` | src/tessellate/ai/llama_server.py:174 |
+| `status` | src/tessellate/ai/llama_server.py:215 |
+| `stop` | src/tessellate/ai/llama_server.py:202 |
+| `write_template` | src/tessellate/ai/llama_server.py:57 |
+
 ### src/tessellate/ai/loose_match.py (3)
 
 | Name | File:line |
@@ -30357,6 +30402,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `suggestion` | src/tessellate/api/routes_bench.py:270 |
 | `time_share` | src/tessellate/api/routes_bench.py:72 |
 
+### src/tessellate/api/routes_blind.py (11)
+
+| Name | File:line |
+|---|---|
+| `Cast` | src/tessellate/api/routes_blind.py:30 |
+| `Column` | src/tessellate/api/routes_blind.py:22 |
+| `Vote` | src/tessellate/api/routes_blind.py:40 |
+| `_config` | src/tessellate/api/routes_blind.py:44 |
+| `_keep` | src/tessellate/api/routes_blind.py:99 |
+| `prompts` | src/tessellate/api/routes_blind.py:49 |
+| `recast` | src/tessellate/api/routes_blind.py:106 |
+| `start` | src/tessellate/api/routes_blind.py:60 |
+| `tally` | src/tessellate/api/routes_blind.py:54 |
+| `unvote` | src/tessellate/api/routes_blind.py:115 |
+| `vote` | src/tessellate/api/routes_blind.py:91 |
+
 ### src/tessellate/api/routes_board_affinity.py (11)
 
 | Name | File:line |
@@ -31742,6 +31803,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `bulk` | src/tessellate/api/routes_library_meta.py:52 |
 | `read_meta` | src/tessellate/api/routes_library_meta.py:45 |
 | `restore` | src/tessellate/api/routes_library_meta.py:62 |
+
+### src/tessellate/api/routes_llama_server.py (7)
+
+| Name | File:line |
+|---|---|
+| `Start` | src/tessellate/api/routes_llama_server.py:15 |
+| `_run` | src/tessellate/api/routes_llama_server.py:19 |
+| `download` | src/tessellate/api/routes_llama_server.py:32 |
+| `remove` | src/tessellate/api/routes_llama_server.py:47 |
+| `start` | src/tessellate/api/routes_llama_server.py:37 |
+| `status` | src/tessellate/api/routes_llama_server.py:27 |
+| `stop` | src/tessellate/api/routes_llama_server.py:42 |
 
 ### src/tessellate/api/routes_maintenance.py (7)
 
@@ -39467,7 +39540,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32198)
+## Tests (32211)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39811,6 +39884,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_birthday_next_1110.py | 5 |
 | tests/test_blank_names_refused_l135.py | 4 |
 | tests/test_blas_threads.py | 3 |
+| tests/test_blind_compare_822.py | 7 |
 | tests/test_blind_tester_1213.py | 3 |
 | tests/test_blindux_1031.py | 12 |
 | tests/test_block_bar_gutter_1111.py | 3 |
@@ -42183,6 +42257,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_live_span_reveal.py | 9 |
 | tests/test_live_widget_edge_dx5.py | 1 |
 | tests/test_live_widget_hold_1547.py | 2 |
+| tests/test_llama_server_873.py | 6 |
 | tests/test_load_failed_1028b.py | 3 |
 | tests/test_load_order_guard.py | 3 |
 | tests/test_local_service_h4.py | 9 |

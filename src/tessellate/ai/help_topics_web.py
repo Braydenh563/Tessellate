@@ -85,6 +85,39 @@ REVIEW_QUEUE_META = {
     "title": "Review cards from your notes",
     "path": "Ctrl+K, Review due cards",
 }
+MODEL_BLIND: dict = {
+    "id": "model-blind",
+    "title": "Compare two models blind",
+    "keywords": ("blind comparison", "compare two models", "a or b", "which answer is better", "vote between models"),
+    "badge": {"label": "Models", "section": "models"},
+    "body": (
+        "Ctrl+K, Compare two models blind (or Settings, Models, Test my models): pick two installed models (each can have its own "
+        "short note to the model), type a prompt or take one from the sample groups, and read two answers marked A and "
+        "B. Vote for A, B or a tie and only then are the names shown; the scores add up per model under the sheet. "
+        "Both answers are written on this computer, and a vote can be undone."
+    ),
+}
+LLAMA_ENGINE: dict = {
+    "id": "llama-engine",
+    "title": "Download and run llama-server",
+    "keywords": ("llama-server", "llama.cpp", "gguf", "local engine", "download the engine", "one click engine"),
+    "badge": {"label": "Models", "section": "models"},
+    "body": (
+        "Ctrl+K, Local engine llama-server: Download fetches llama.cpp's server once, from the address your release file "
+        "names, and keeps it only if the file's hash matches the one written there; nothing downloads without that file "
+        "and the Offline lock refuses it. Start runs it on this computer only, on a .gguf model file you name; Stop and "
+        "Remove undo those steps, and the program stops when the app closes."
+    ),
+}
+LLAMA_ENGINE_META = {
+    "title": "Download and run llama-server",
+    "path": "Ctrl+K, Local engine llama-server",
+}
+MODEL_BLIND_META = {
+    "title": "Compare two models blind",
+    "path": "Settings, Models, Test my models",
+    "target": "bench-box",
+}
 MCP_OUTSIDE: dict = {
     "id": "mcp-outside",
     "title": "Use tools from another program",
