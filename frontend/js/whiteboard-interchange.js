@@ -1040,7 +1040,7 @@
   //: The SVG is built synchronously, before any await, because the click that
   //: leaves the board hides it and the export reads live sizes.
   const WB_THUMB = Object.freeze({ width: 480, maxHeight: 960, quality: 0.6, delayMs: 3000, maxBytes: 60 * 1024 });
-  const wbThumbState = { timer: null, pending: null, busy: false, drawn: null };
+  const wbThumbState = { timer: null, pending: null, busy: false, drawn: null, idled: false };
 
   //: The default board has no note and no id; the server keeps its thumbnail
   //: under 0 (the owner, 2026-10-26: "the default board doesnt get a thumbnail":
@@ -1067,6 +1067,14 @@
   }
 
   async function wbThumbFlush(settled = false) {
+    // The settled draw is one ~350 ms task at 4x CPU, so it waits for an idle slice rather than landing under a
+    // wheel or a drag (L-whiteboard-2131); a click away (settled false) still draws at once.
+    if (settled && typeof requestIdleCallback === "function" && !wbThumbState.idled) {
+      wbThumbState.idled = true;
+      requestIdleCallback(() => wbThumbFlush(true), { timeout: 2000 });
+      return;
+    }
+    wbThumbState.idled = false;
     clearTimeout(wbThumbState.timer);
     const id = wbThumbState.pending;
     wbThumbState.pending = null;
