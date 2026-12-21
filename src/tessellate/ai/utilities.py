@@ -30,15 +30,13 @@ import re
 from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
     current_rates,
 )
-from tessellate.core import clock
+from tessellate.core import cjk, clock
 from tessellate.core.lazyre import lazy_compile
 import sys
 from datetime import date, datetime, timedelta, timezone
 from typing import NamedTuple
 
-from tessellate.ai import arithmetic, recognise, recognise_units
-from tessellate.ai import recognise_questions, writing_acts
-from tessellate.core import cjk
+from tessellate.ai import arithmetic, recognise, recognise_questions, recognise_units, utilities_decline, writing_acts
 from tessellate.ai import when as when_words
 from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
 
@@ -526,7 +524,7 @@ def _kind_of(question: str) -> str | None:
     text = _clean(question)
     if not text:
         return None
-    return _calculation_kind(question, text) or _date_kind(text) or _other_kind(text)
+    return utilities_decline.kind(text) or _calculation_kind(question, text) or _date_kind(text) or _other_kind(text)
 
 
 def _calculation_kind(question: str, text: str) -> str | None:
@@ -589,29 +587,7 @@ def _generative(text: str) -> bool:
     return bool(_GENERATE.match(text) or _EXPLAIN_SIMPLY.match(text) or writing_acts.matches(text))
 
 
-#: Act-shaped lines with no handler (L-chat-2221): said plainly, never answered with unrelated notes.
-_NO_HANDLER = lazy_compile(
-    r"^(?:please )?(?:(?:make|create|start|build|open|set up) (?:me )?(?:a |an |the )?(?:new )?(?:board|whiteboard|mind ?map)s?\b"
-    r"|(?:make|set|mark|turn) .{1,60} (?:private|public|hidden|locked)"
-    r"|(?:share|publish|send) .{1,60} (?:note|notes|board|doc|document)"
-    r"|forget\b.{0,60}"
-    r"|(?:delete|erase|close|remove) (?:my )?(?:account|profile|everything|all (?:my )?(?:notes|data)))$",
-    re.I,
-)
-
-
-#: A question that opens in Spanish, French, German or Italian (L-chat-2226): "quién es alice" searched the notes for "quién".
-_FOREIGN = lazy_compile(
-    r"^(?:[¿¡]|(?:quién|quien|qué|cómo|dónde|cuándo|cuál|cuánto|cuántos|cuántas|por qué|où|pourquoi|qui est|qu'est-ce|wer ist|wo ist|warum|wann ist|chi è|dov'è|perché)\b)",
-    re.I,
-)
-
-
 def _other_kind(text: str) -> str | None:
-    if _NO_HANDLER.match(text):
-        return "no_handler"
-    if _FOREIGN.match(text):
-        return "foreign"
     if _DIE.match(text) or _COIN.match(text) or _PICK.match(text):
         return "chance"
     if _TRANSLATE.match(text):
@@ -909,8 +885,7 @@ class _Ask(NamedTuple):
 
 def _answer_sum(ask: _Ask) -> list[tuple]:
     expr = _sum_of(ask.question, ask.text)
-    refused = arithmetic.refusal(expr)
-    if refused:
+    if refused := arithmetic.refusal(expr):
         return [("phrase", f"utility_sum_refused_{refused}")]
     value = arithmetic.spoken(arithmetic.evaluate(expr))
     read = " ".join(expr.replace("*", " × ").replace("/", " ÷ ").replace("^", " to the power of ").replace("%", " mod ").split())
@@ -1008,8 +983,6 @@ _ANSWERERS = {
     "chance": _answer_chance,
     "translate": lambda ask: [("phrase", "utility_translate")],
     "generate": lambda ask: [("phrase", "utility_generate")],
-    "no_handler": lambda ask: [("phrase", "utility_no_handler")],
-    "foreign": lambda ask: [("phrase", "utility_foreign")],
     "web": lambda ask: [("phrase", "utility_web_on" if web_on() else "utility_web_off")],
 }
 
@@ -1021,7 +994,7 @@ def answer(question: str, now: datetime | None = None, salt: str = "", rates: di
     if kind is None or kind == "until_note":
         return None
     ask = _Ask(question, _clean(question), now or clock.wall(), salt, rates, rates_date)
-    answerer = _ANSWERERS.get(kind)
+    answerer = _ANSWERERS.get(kind) or utilities_decline.ANSWERERS.get(kind)
     return answerer(ask) if answerer else [("phrase", "utility_weather")]
 
 
