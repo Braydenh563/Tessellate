@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: item cards checked with a real model (Qwen2.5-1.5B, CPU): a reply quoting a cited note's table gets its card (3 cells quoted, note cited, card drawn); `_quoted` needs no tuning (L-chat-656).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
 - Graph: `gcDrawComposed` splits its two frame checks into `gcShownAsIs` and `gcWarmLeftToBands` (complexity 84 to 78); the October UX audit notes (scratchpad/audit1005/ux.md, unreferenced, its findings in the plans) retire for the scratchpad cap.

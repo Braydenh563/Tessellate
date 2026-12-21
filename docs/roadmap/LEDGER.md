@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 8 | 0 | 0 | 8 | 8 |
-| chat | 0 | 18 | 0 | 0 | 54 | 18 |
+| chat | 0 | 18 | 0 | 0 | 53 | 18 |
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
 | documents | 0 | 13 | 0 | 2 | 2 | 13 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
 | general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 84 | 3 | 8 | 235 | 87 |
+| all | 0 | 84 | 3 | 8 | 234 | 87 |
 
 ## Dispatch
 
@@ -63,7 +63,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-1813** `graph` open, S: Graph popup Open: on a phone the expanded Notes row does not read as the opened note. From w-uipass-canvas, L-ui-modernisation-1369 (blind test). Evidence: Open in the graph popup lands on the Notes list with the row expanded; at 390 the tester could not tell the note was open
 
 ## chat
-- [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned. Measured 2026-12-20 (Qwen2.5-1.5B Q4_K_M, CPU; tests/test_item_cards_evals.py, 8a4e10e): 0 cited notes, and not the model's fault: the question is misrouted to the records reader before any model runs (L-chat-1540). Left: rerun once L-chat-1540 is fixed.
 - [ ] **L-chat-738** `chat` open, L: [med] Ordinals, "more", "them", "which" over the last list fail. From deep audit composer 2026-12-19, C-10, med bug. Evidence: "and the second one?", "compare them" -> "That reads like a journal entry ..." (`composer_long.py:50`); "which is newest?" picks 9 November; "which one is first?" -> "my uni days this week are tuesday and thursday comes first, on 22 December ... and Uni this semester on 10 October 2027."; documents table then "which is the longest" -> "I do not see two numbers in my last answer to compare." (`composer_chat.py:207`); "sort them by date" -> "I am not sure I can do that exactly ..."; "how many of them are about golf" -> "I couldn't find anything on “Hobbies” or “golf”."; "total them" repeats the list. Verified: run. Fix (the class): The last answer's rows (with kind, id, date, number columns) are the working set; ordinal, superlative, filter, count, sum and sort run over it before retrieval.
 - [ ] **L-chat-805** `chat` blocked-hardware, M: [low] The native desktop figure is busy when nothing is happening: simulated on the engine's own fake clock for 20 idle minutes it asks to wake 7.3 times a second, spends 28% of the time in an act and 11% warping, moves 321 px a minute and never sleeps. Reduced motion: still, 2 wakes a second. From deep audit ai 2026-12-19, A41, low perf. Evidence: `audit/ai/engine_sim.py` over `src/tessellate/core/overlay/engine.py` (`Engine.update`, pointer parked at 100,100): shares sit 0.50, act 0.28, warp 0.11, stand 0.09, walk 0.02; 1.4 state changes a minute. Simulation only: no window, no real timer. Verified: code (simulation). Fix (the class): A calm setting as the default after the first minutes (acts per 10 minutes, not per minute), and sleep after N idle minutes with a 1 Hz wake; measure real CPU on Windows. Comp worker 2020-12-20: not built. The engine's rest timings (`IDLE_SIT` 10 min, `IDLE_SLEEP` 20 min) are the owner's taken call and its comment says small acts keep going while the person is away, so a calmer default is an owner decision; the real CPU cost needs a Windows desktop with a real timer (the fake-clock simulation cannot show it).
 - [ ] **L-chat-822** `chat` open, L: Blind A and B model comparison with votes, reveal, per-column settings and grouped sample prompts. From BACKLOG audit 2026-12-19, BL-5-5, area chat-ai, impact 2. Evidence: Bench exists (ai/bench.py, frontend/js/model-bench.js:140) but no side by side vote UI (grep Vote A in frontend/js empty)
