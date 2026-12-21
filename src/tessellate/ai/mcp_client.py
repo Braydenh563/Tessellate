@@ -21,6 +21,7 @@ import subprocess
 from collections.abc import Iterable
 
 from tessellate.core import jobs
+from tessellate.core.subproc import NO_WINDOW
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +72,7 @@ class McpServer:
         try:
             self._proc = subprocess.Popen(  # noqa: S603 - an argument list, never a shell
                 self.argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                text=True, bufsize=1, env=_clean_env(self.env), shell=False,
+                text=True, bufsize=1, env=_clean_env(self.env), shell=False, creationflags=NO_WINDOW,
             )
         except OSError as exc:
             raise McpError(f"Could not start {self.argv[0]}: {exc.strerror or exc}") from exc

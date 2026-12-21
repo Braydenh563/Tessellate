@@ -69,6 +69,10 @@ INVENTORY = {
     ),
     "entry/sync_link.py": ("another computer the person paired by typing its address, over its own HTTPS port, certificate pinned on first contact", "the person presses Pair or Sync now in Settings, after pairing; nothing runs in the background"),
     "core/languagetool.py": ("this computer only: the installed LanguageTool child process on 127.0.0.1", "a grammar check once the LanguageTool extra is installed"),
+    "ai/llama_server.py": (
+        "the pinned release URL of the llama-server engine (sha256 checked); its own engine over 127.0.0.1 for a health probe",
+        "a Download click for the engine in Settings (never under the Offline lock); loopback otherwise",
+    ),
     "core/extra_downloads.py": ("the pinned URL of an allowlisted extra, sha256 checked", "an Install click in Settings, Extras"),
     "core/privacy_http.py": ("whatever its caller names; records each destination on the privacy receipt", "its callers' triggers"),
     "core/webclip.py": ("the page the person clipped, or the agent's read_url", "web_search_enabled (off by default)"),

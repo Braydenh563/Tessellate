@@ -49,6 +49,8 @@ BOUNDED_BY_THE_APP = {
     "list_orphaned_media": "uploads no note references, which is a cleanup screen and empty in a healthy notebook",
     "list_tasks": "the jobs running or recently finished in this process, capped by the task history",
     "list_ai_edits": "the AI edits on one document, bounded by that document's own history",
+    "list_guides": "the writing guides: the built-ins plus saved ones, cut to MAX_GUIDES (20) by writing_guides.catalog",
+    "list_servers": "the outside MCP servers: at most MAX_SERVERS (20), add() refuses the 21st (ai/mcp_tools.py)",
     "list_attachment_gallery": "the images attached to one note, bounded by that note",
 }
 

@@ -16,6 +16,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: the fold-help count is 56, the MCP Settings fold (84b9526c) being a fold with its own '?'.
 - Tests: the anchor-dot pin's read window for `selectWbTool` covers the INBOX 573 comment line it grew; the dots are still cleared.
 - Tests: the notification-opener pin reads the selection toasts from the lazy `selection-popup.js` where 21977ca8 moved them; intent unchanged.
+- Engine: the llama-server download is labelled for the egress log, its spawn and the MCP client's spawn take the no-window console flag, and the engine is in the outbound inventory.
+- Tests: the schema-DDL homes list names `search/index_store.py`, the search index's own store split out of `search/index.py` (same owner, same FTS5 table).
+- Tests: the unpaged-list lint names `list_guides` and `list_servers` as bounded by the app (each is capped at 20 in code), with the cap that holds them.
+- Contacts: the list takes a `cursor` and hands back `X-Next-Cursor` like the other offset-paged lists.
+- Tests: the Adapt route's error text is named in the wording lint's checked sources (`Unknown` and `Unsupported` in `ai/adapt.py`, literal sentences).
+- Tests: the chat-question write check counts the contentless index's 'delete' command as a delete, not as a second row written.
+- Chat: "when do I play golf" is answered by the habit's time again; the when-lead swap (L-chat-980) leaves a habit lead alone.
+- Help: the keyword list the Settings search reads leaves out a keyword that is a whole-word part of another one (same matches), which takes the slim listing back under its 140 KB bound.
+- Tests: the status-bar scope pin reads the tooltip's shortened wording ("Ask <name> about this app"); the intent, the name on hover and "Guide" on the button, is unchanged.
+- Documents: the view buttons' stash comment is one line shorter, which puts `documents-surface.js` back at its 1225-line cap.
 - Adapt to me: the registry no longer imports its built-in sources (the route does), which closes the 50-module import cycle.
 - Graph and documents: three single-use graph fit names (the name room, the crowd part's scale, the densest-window finder) live inside `fitGraphToView`, so the shared scope is back under its ratchet; a view button's description is put back as stashed, which keeps `syncDocFileType` at its complexity seed; the one-off `actsheet` sweep is deleted (its contact sheet result is in HISTORY, L-general-562).
 - Tests: the greeting functions are back in `chat_extra` and its note, goal, reminder and board loaders moved to `chat_loaders`, so the composer boundary is back at its cap and `chat_extra` under the 800-line bar.

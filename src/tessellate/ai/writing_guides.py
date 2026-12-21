@@ -29,9 +29,13 @@ which is how a built-in is edited.
 
 from __future__ import annotations
 
+import logging
+
 from pydantic import BaseModel, Field
 
 from tessellate.ai import context, toolwords
+
+log = logging.getLogger(__name__)
 
 MAX_GUIDES = 20
 MAX_NAME = 40
@@ -187,6 +191,7 @@ def window_of(ollama, model: str | None) -> int | None:  # noqa: ANN001
     try:
         return report(model) if callable(report) and model else None
     except Exception:  # noqa: BLE001  # a provider that cannot say leaves the default cap
+        log.debug("the provider could not report its window for %s", model, exc_info=True)
         return None
 
 

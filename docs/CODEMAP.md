@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16147, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -17396,7 +17396,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_ask_history` | src/tessellate/api/routes_ask_history.py:49 |
 |  | GET | `list_bookmarks` | src/tessellate/api/routes_bookmarks.py:91 |
 |  | GET | `list_categories` | src/tessellate/api/routes_categories.py:167 |
-|  | GET | `list_contacts` | src/tessellate/api/routes_contacts.py:67 |
+|  | GET | `list_contacts` | src/tessellate/api/routes_contacts.py:68 |
 |  | GET | `list_conversations` | src/tessellate/api/routes_conversations.py:543 |
 |  | GET | `list_documents` | src/tessellate/api/routes_documents.py:456 |
 |  | GET | `list_duplicates` | src/tessellate/api/routes_duplicates.py:90 |
@@ -17427,7 +17427,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `count` | src/tessellate/api/routes_usage.py:30 |
 |  | POST | `create_bookmark` | src/tessellate/api/routes_bookmarks.py:197 |
 |  | POST | `create_category` | src/tessellate/api/routes_categories.py:179 |
-|  | POST | `create_contact` | src/tessellate/api/routes_contacts.py:82 |
+|  | POST | `create_contact` | src/tessellate/api/routes_contacts.py:86 |
 |  | POST | `create_conversation` | src/tessellate/api/routes_conversations.py:677 |
 |  | POST | `create_document` | src/tessellate/api/routes_documents.py:564 |
 |  | POST | `create_entry` | src/tessellate/api/routes_entries.py:152 |
@@ -18109,15 +18109,15 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{category_id}/merge` | POST | `merge_category` | src/tessellate/api/routes_categories.py:211 |
 | `/{category_id}/split` | POST | `split_category` | src/tessellate/api/routes_categories.py:225 |
 | `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:338 |
-| `/{contact_id}` | DELETE | `delete_contact` | src/tessellate/api/routes_contacts.py:121 |
-| `/{contact_id}` | GET | `get_contact` | src/tessellate/api/routes_contacts.py:97 |
-| `/{contact_id}` | PATCH | `update_contact` | src/tessellate/api/routes_contacts.py:103 |
-| `/{contact_id}/interactions` | POST | `add_interaction` | src/tessellate/api/routes_contacts.py:129 |
-| `/{contact_id}/interactions/{interaction_id}` | DELETE | `remove_interaction` | src/tessellate/api/routes_contacts.py:150 |
-| `/{contact_id}/interactions/{interaction_id}` | PATCH | `update_interaction` | src/tessellate/api/routes_contacts.py:137 |
-| `/{contact_id}/interactions/{interaction_id}/notes/{entry_id}` | DELETE | `unlink_note` | src/tessellate/api/routes_contacts.py:166 |
-| `/{contact_id}/interactions/{interaction_id}/notes/{entry_id}` | POST | `link_note` | src/tessellate/api/routes_contacts.py:158 |
-| `/{contact_id}/privacy` | POST | `set_privacy` | src/tessellate/api/routes_contacts.py:114 |
+| `/{contact_id}` | DELETE | `delete_contact` | src/tessellate/api/routes_contacts.py:125 |
+| `/{contact_id}` | GET | `get_contact` | src/tessellate/api/routes_contacts.py:101 |
+| `/{contact_id}` | PATCH | `update_contact` | src/tessellate/api/routes_contacts.py:107 |
+| `/{contact_id}/interactions` | POST | `add_interaction` | src/tessellate/api/routes_contacts.py:133 |
+| `/{contact_id}/interactions/{interaction_id}` | DELETE | `remove_interaction` | src/tessellate/api/routes_contacts.py:154 |
+| `/{contact_id}/interactions/{interaction_id}` | PATCH | `update_interaction` | src/tessellate/api/routes_contacts.py:141 |
+| `/{contact_id}/interactions/{interaction_id}/notes/{entry_id}` | DELETE | `unlink_note` | src/tessellate/api/routes_contacts.py:170 |
+| `/{contact_id}/interactions/{interaction_id}/notes/{entry_id}` | POST | `link_note` | src/tessellate/api/routes_contacts.py:162 |
+| `/{contact_id}/privacy` | POST | `set_privacy` | src/tessellate/api/routes_contacts.py:118 |
 | `/{conversation_id}` | DELETE | `delete_conversation` | src/tessellate/api/routes_conversations.py:1243 |
 | `/{conversation_id}` | GET | `get_conversation` | src/tessellate/api/routes_conversations.py:785 |
 | `/{conversation_id}` | PUT | `rename_conversation` | src/tessellate/api/routes_conversations.py:1212 |
@@ -18265,7 +18265,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16147)
+## Backend modules (16148)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23746,9 +23746,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_score` | src/tessellate/ai/composer_when_lead.py:16 |
-| `_stems` | src/tessellate/ai/composer_when_lead.py:12 |
-| `better` | src/tessellate/ai/composer_when_lead.py:20 |
+| `_score` | src/tessellate/ai/composer_when_lead.py:18 |
+| `_stems` | src/tessellate/ai/composer_when_lead.py:14 |
+| `better` | src/tessellate/ai/composer_when_lead.py:22 |
 
 ### src/tessellate/ai/composer_working_set.py (10)
 
@@ -24884,57 +24884,58 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `lines` | src/tessellate/ai/guide_ways.py:25 |
 | `prompt` | src/tessellate/ai/guide_ways.py:45 |
 
-### src/tessellate/ai/help_chat.py (47)
+### src/tessellate/ai/help_chat.py (48)
 
 | Name | File:line |
 |---|---|
-| `_about_the_guide` | src/tessellate/ai/help_chat.py:631 |
+| `_about_the_guide` | src/tessellate/ai/help_chat.py:637 |
 | `_act_of` | src/tessellate/ai/help_chat.py:358 |
 | `_aliased_topics` | src/tessellate/ai/help_chat.py:396 |
 | `_apply_controls` | src/tessellate/ai/help_chat.py:497 |
-| `_aware` | src/tessellate/ai/help_chat.py:1059 |
-| `_beyond` | src/tessellate/ai/help_chat.py:907 |
-| `_early_reply` | src/tessellate/ai/help_chat.py:1104 |
+| `_aware` | src/tessellate/ai/help_chat.py:1065 |
+| `_beyond` | src/tessellate/ai/help_chat.py:913 |
+| `_early_reply` | src/tessellate/ai/help_chat.py:1110 |
+| `_find_words` | src/tessellate/ai/help_chat.py:588 |
 | `_forgiven` | src/tessellate/ai/help_chat.py:436 |
-| `_guide_lead` | src/tessellate/ai/help_chat.py:971 |
-| `_guide_opening` | src/tessellate/ai/help_chat.py:987 |
+| `_guide_lead` | src/tessellate/ai/help_chat.py:977 |
+| `_guide_opening` | src/tessellate/ai/help_chat.py:993 |
 | `_keyword_in` | src/tessellate/ai/help_chat.py:307 |
 | `_keyword_pattern` | src/tessellate/ai/help_chat.py:237 |
 | `_keyword_regex` | src/tessellate/ai/help_chat.py:303 |
 | `_keyword_scores` | src/tessellate/ai/help_chat.py:481 |
-| `_lead_topic_first` | src/tessellate/ai/help_chat.py:1028 |
+| `_lead_topic_first` | src/tessellate/ai/help_chat.py:1034 |
 | `_matching_topics` | src/tessellate/ai/help_chat.py:445 |
 | `_meaning_topics` | src/tessellate/ai/help_chat.py:527 |
 | `_normalise_keys` | src/tessellate/ai/help_chat.py:261 |
-| `_nothing_matched` | src/tessellate/ai/help_chat.py:832 |
-| `_off_topic` | src/tessellate/ai/help_chat.py:675 |
-| `_outside_the_app` | src/tessellate/ai/help_chat.py:643 |
-| `_place` | src/tessellate/ai/help_chat.py:953 |
-| `_preference` | src/tessellate/ai/help_chat.py:1003 |
-| `_prompt_for` | src/tessellate/ai/help_chat.py:738 |
+| `_nothing_matched` | src/tessellate/ai/help_chat.py:838 |
+| `_off_topic` | src/tessellate/ai/help_chat.py:681 |
+| `_outside_the_app` | src/tessellate/ai/help_chat.py:649 |
+| `_place` | src/tessellate/ai/help_chat.py:959 |
+| `_preference` | src/tessellate/ai/help_chat.py:1009 |
+| `_prompt_for` | src/tessellate/ai/help_chat.py:744 |
 | `_ranked_topics` | src/tessellate/ai/help_chat.py:518 |
-| `_read_as` | src/tessellate/ai/help_chat.py:1170 |
+| `_read_as` | src/tessellate/ai/help_chat.py:1176 |
 | `_reading_topics` | src/tessellate/ai/help_chat.py:379 |
 | `_repaired` | src/tessellate/ai/help_chat.py:425 |
-| `_second_sentence` | src/tessellate/ai/help_chat.py:958 |
-| `_stated_lead` | src/tessellate/ai/help_chat.py:1012 |
-| `_tab_topics` | src/tessellate/ai/help_chat.py:724 |
-| `_unplaced` | src/tessellate/ai/help_chat.py:1117 |
-| `answer` | src/tessellate/ai/help_chat.py:1263 |
-| `answer_stream` | src/tessellate/ai/help_chat.py:1186 |
-| `badges_for` | src/tessellate/ai/help_chat.py:617 |
-| `composed_answer` | src/tessellate/ai/help_chat.py:1039 |
-| `composed_only` | src/tessellate/ai/help_chat.py:1089 |
-| `help_block_for` | src/tessellate/ai/help_chat.py:1346 |
-| `help_listing` | src/tessellate/ai/help_chat.py:588 |
-| `names_app` | src/tessellate/ai/help_chat.py:1330 |
-| `offline_answer` | src/tessellate/ai/help_chat.py:1128 |
-| `social_reply` | src/tessellate/ai/help_chat.py:911 |
+| `_second_sentence` | src/tessellate/ai/help_chat.py:964 |
+| `_stated_lead` | src/tessellate/ai/help_chat.py:1018 |
+| `_tab_topics` | src/tessellate/ai/help_chat.py:730 |
+| `_unplaced` | src/tessellate/ai/help_chat.py:1123 |
+| `answer` | src/tessellate/ai/help_chat.py:1269 |
+| `answer_stream` | src/tessellate/ai/help_chat.py:1192 |
+| `badges_for` | src/tessellate/ai/help_chat.py:623 |
+| `composed_answer` | src/tessellate/ai/help_chat.py:1045 |
+| `composed_only` | src/tessellate/ai/help_chat.py:1095 |
+| `help_block_for` | src/tessellate/ai/help_chat.py:1352 |
+| `help_listing` | src/tessellate/ai/help_chat.py:594 |
+| `names_app` | src/tessellate/ai/help_chat.py:1336 |
+| `offline_answer` | src/tessellate/ai/help_chat.py:1134 |
+| `social_reply` | src/tessellate/ai/help_chat.py:917 |
 | `source_names` | src/tessellate/ai/help_chat.py:583 |
 | `system_answer` | src/tessellate/ai/help_chat.py:564 |
 | `topic_title` | src/tessellate/ai/help_chat.py:550 |
-| `topics_for` | src/tessellate/ai/help_chat.py:682 |
-| `with_asks` | src/tessellate/ai/help_chat.py:1078 |
+| `topics_for` | src/tessellate/ai/help_chat.py:688 |
+| `with_asks` | src/tessellate/ai/help_chat.py:1084 |
 
 ### src/tessellate/ai/help_images.py (1)
 
@@ -25425,21 +25426,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `EngineError` | src/tessellate/ai/llama_server.py:43 |
-| `_free_port` | src/tessellate/ai/llama_server.py:155 |
-| `_healthy` | src/tessellate/ai/llama_server.py:161 |
-| `_unpack` | src/tessellate/ai/llama_server.py:91 |
-| `binary_path` | src/tessellate/ai/llama_server.py:83 |
-| `download` | src/tessellate/ai/llama_server.py:112 |
-| `folder` | src/tessellate/ai/llama_server.py:47 |
-| `manifest_path` | src/tessellate/ai/llama_server.py:53 |
-| `pin` | src/tessellate/ai/llama_server.py:65 |
-| `remove` | src/tessellate/ai/llama_server.py:149 |
-| `running` | src/tessellate/ai/llama_server.py:169 |
-| `start` | src/tessellate/ai/llama_server.py:174 |
-| `status` | src/tessellate/ai/llama_server.py:215 |
-| `stop` | src/tessellate/ai/llama_server.py:202 |
-| `write_template` | src/tessellate/ai/llama_server.py:57 |
+| `EngineError` | src/tessellate/ai/llama_server.py:44 |
+| `_free_port` | src/tessellate/ai/llama_server.py:157 |
+| `_healthy` | src/tessellate/ai/llama_server.py:163 |
+| `_unpack` | src/tessellate/ai/llama_server.py:92 |
+| `binary_path` | src/tessellate/ai/llama_server.py:84 |
+| `download` | src/tessellate/ai/llama_server.py:114 |
+| `folder` | src/tessellate/ai/llama_server.py:48 |
+| `manifest_path` | src/tessellate/ai/llama_server.py:54 |
+| `pin` | src/tessellate/ai/llama_server.py:66 |
+| `remove` | src/tessellate/ai/llama_server.py:151 |
+| `running` | src/tessellate/ai/llama_server.py:171 |
+| `start` | src/tessellate/ai/llama_server.py:176 |
+| `status` | src/tessellate/ai/llama_server.py:218 |
+| `stop` | src/tessellate/ai/llama_server.py:205 |
+| `write_template` | src/tessellate/ai/llama_server.py:58 |
 
 ### src/tessellate/ai/loose_match.py (3)
 
@@ -25470,11 +25471,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `McpError` | src/tessellate/ai/mcp_client.py:35 |
-| `McpServer` | src/tessellate/ai/mcp_client.py:56 |
-| `_clean_env` | src/tessellate/ai/mcp_client.py:50 |
-| `tool_name` | src/tessellate/ai/mcp_client.py:39 |
-| `wrap_result` | src/tessellate/ai/mcp_client.py:44 |
+| `McpError` | src/tessellate/ai/mcp_client.py:36 |
+| `McpServer` | src/tessellate/ai/mcp_client.py:57 |
+| `_clean_env` | src/tessellate/ai/mcp_client.py:51 |
+| `tool_name` | src/tessellate/ai/mcp_client.py:40 |
+| `wrap_result` | src/tessellate/ai/mcp_client.py:45 |
 
 ### src/tessellate/ai/mcp_tools.py (11)
 
@@ -29519,18 +29520,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `GuideItem` | src/tessellate/ai/writing_guides.py:44 |
-| `_clean` | src/tessellate/ai/writing_guides.py:98 |
-| `block` | src/tessellate/ai/writing_guides.py:162 |
-| `builtins` | src/tessellate/ai/writing_guides.py:113 |
-| `catalog` | src/tessellate/ai/writing_guides.py:129 |
-| `chosen` | src/tessellate/ai/writing_guides.py:136 |
-| `for_turn` | src/tessellate/ai/writing_guides.py:193 |
-| `offer` | src/tessellate/ai/writing_guides.py:145 |
-| `stored` | src/tessellate/ai/writing_guides.py:118 |
-| `validated` | src/tessellate/ai/writing_guides.py:103 |
-| `window_of` | src/tessellate/ai/writing_guides.py:184 |
-| `with_guides` | src/tessellate/ai/writing_guides.py:176 |
+| `GuideItem` | src/tessellate/ai/writing_guides.py:48 |
+| `_clean` | src/tessellate/ai/writing_guides.py:102 |
+| `block` | src/tessellate/ai/writing_guides.py:166 |
+| `builtins` | src/tessellate/ai/writing_guides.py:117 |
+| `catalog` | src/tessellate/ai/writing_guides.py:133 |
+| `chosen` | src/tessellate/ai/writing_guides.py:140 |
+| `for_turn` | src/tessellate/ai/writing_guides.py:198 |
+| `offer` | src/tessellate/ai/writing_guides.py:149 |
+| `stored` | src/tessellate/ai/writing_guides.py:122 |
+| `validated` | src/tessellate/ai/writing_guides.py:107 |
+| `window_of` | src/tessellate/ai/writing_guides.py:188 |
+| `with_guides` | src/tessellate/ai/writing_guides.py:180 |
 
 ### src/tessellate/api/app.py (46)
 
@@ -31189,24 +31190,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `ContactCreate` | src/tessellate/api/routes_contacts.py:34 |
-| `ContactUpdate` | src/tessellate/api/routes_contacts.py:43 |
-| `DetailIn` | src/tessellate/api/routes_contacts.py:23 |
-| `FieldIn` | src/tessellate/api/routes_contacts.py:29 |
-| `InteractionIn` | src/tessellate/api/routes_contacts.py:55 |
-| `InteractionUpdate` | src/tessellate/api/routes_contacts.py:61 |
-| `PrivacyIn` | src/tessellate/api/routes_contacts.py:51 |
-| `add_interaction` | src/tessellate/api/routes_contacts.py:130 |
-| `create_contact` | src/tessellate/api/routes_contacts.py:83 |
-| `delete_contact` | src/tessellate/api/routes_contacts.py:122 |
-| `get_contact` | src/tessellate/api/routes_contacts.py:98 |
-| `link_note` | src/tessellate/api/routes_contacts.py:159 |
-| `list_contacts` | src/tessellate/api/routes_contacts.py:68 |
-| `remove_interaction` | src/tessellate/api/routes_contacts.py:151 |
-| `set_privacy` | src/tessellate/api/routes_contacts.py:115 |
-| `unlink_note` | src/tessellate/api/routes_contacts.py:167 |
-| `update_contact` | src/tessellate/api/routes_contacts.py:104 |
-| `update_interaction` | src/tessellate/api/routes_contacts.py:138 |
+| `ContactCreate` | src/tessellate/api/routes_contacts.py:35 |
+| `ContactUpdate` | src/tessellate/api/routes_contacts.py:44 |
+| `DetailIn` | src/tessellate/api/routes_contacts.py:24 |
+| `FieldIn` | src/tessellate/api/routes_contacts.py:30 |
+| `InteractionIn` | src/tessellate/api/routes_contacts.py:56 |
+| `InteractionUpdate` | src/tessellate/api/routes_contacts.py:62 |
+| `PrivacyIn` | src/tessellate/api/routes_contacts.py:52 |
+| `add_interaction` | src/tessellate/api/routes_contacts.py:134 |
+| `create_contact` | src/tessellate/api/routes_contacts.py:87 |
+| `delete_contact` | src/tessellate/api/routes_contacts.py:126 |
+| `get_contact` | src/tessellate/api/routes_contacts.py:102 |
+| `link_note` | src/tessellate/api/routes_contacts.py:163 |
+| `list_contacts` | src/tessellate/api/routes_contacts.py:69 |
+| `remove_interaction` | src/tessellate/api/routes_contacts.py:155 |
+| `set_privacy` | src/tessellate/api/routes_contacts.py:119 |
+| `unlink_note` | src/tessellate/api/routes_contacts.py:171 |
+| `update_contact` | src/tessellate/api/routes_contacts.py:108 |
+| `update_interaction` | src/tessellate/api/routes_contacts.py:142 |
 
 ### src/tessellate/api/routes_conversation_forks.py (3)
 

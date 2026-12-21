@@ -1215,9 +1215,9 @@
   for (const button of document.querySelectorAll("#doc-view-seg [data-doc-view], #doc-diagram-seg [data-doc-view], #doc-view-menu [data-doc-view]")) {
     // The unmodified title is stashed before syncDocFileType ever overwrites it
     // with the "no rendered form" explanation, so switching back to a markdown
-    // document restores the real one rather than leaving the disabled text.
+    // document restores the real one (the description is always a string, put back as is).
     button.dataset.docTitle = button.title;
-    button.dataset.docDesc = button.getAttribute("aria-description") || ""; // a string, for syncDocFileType
+    button.dataset.docDesc = button.getAttribute("aria-description") || "";
     button.addEventListener("click", () =>
       setDocView(button.dataset.docViewGroup === "edit" ? lastEditView : button.dataset.docView)
     );
