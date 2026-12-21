@@ -1812,6 +1812,7 @@ class BoardLibraryMark(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
+from tessellate.core.database_models_review import ReviewCard  # noqa: E402, F401
 from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved whole)
     AuditLog,
     BinnedReading,
@@ -1821,8 +1822,7 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     DocumentRevision,
     DurableJob,
     ActivityRun, JobRun,
-    JobRunLog,
-    MediaUpload,
+    JobRunLog, MediaUpload,
     PageRead,
     Recording,
     UserPreference,

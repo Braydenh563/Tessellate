@@ -195,7 +195,7 @@ function stagedImageByUrl(url) {
 //: REDESIGN.md §R7.2 held this feature back for a whole session over exactly
 //: this failure mode, and the wording is worth keeping: every path that can
 //: save the composer has to rewrite the staged markers first, and one that
-//: does not leaves `staged:`/`blob:` URLs inside saved note content, 
+//: does not leaves `staged:`/`blob:` URLs inside saved note content,
 //: *corrupted notes, which is worse than the recoverable orphan it replaces*
 //: (orphans already have a collector; a note whose picture is a dead
 //: in-memory key has nothing).
@@ -226,7 +226,7 @@ function refuseStagedUrls(body) {
 function mediaSrc(url) {
   //: A staged picture has no server url yet; its bytes are a Blob in this
   //: tab. Resolved here rather than at each `<img>` so every surface that
-  //: renders note markdown, the composer preview, the live view, a widget , 
+  //: renders note markdown, the composer preview, the live view, a widget ,
   //: shows it without knowing staging exists.
   if (typeof url === "string" && url.startsWith(STAGED_URL_PREFIX)) {
     return stagedImageByUrl(url)?.objectUrl || url;
@@ -986,7 +986,7 @@ async function refreshActiveTab() {
     return loadReminders();
   }
   if (name === "chat") return loadChatSuggestions();
-  return undefined; // the notes tab is covered by loadEntries above
+  return; // the notes tab is covered by loadEntries above
 }
 
 // --- rendering ---------------------------------------------------------------
@@ -1246,7 +1246,7 @@ const LAZY_MODULES = {
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
   statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],
-  utilities: ["/css/utilities-lazy.css", "/js/shell-reminders-late.js", "/js/utility-tools.js"],
+  utilities: ["/css/utilities-lazy.css", "/js/srs.js", "/js/shell-reminders-late.js", "/js/utility-tools.js"],
   //: Live captions (captions.js's header; Brief 82).
   captions: ["/css/captions-lazy.css", "/js/media-late.js", "/js/captions.js"],
   //: Translate this, the offline translator's sheet (translate.js's header).

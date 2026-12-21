@@ -1556,6 +1556,7 @@
               <button type="button" data-target='[data-fold-key="tools-run-budget"]'><i class="ph ph-gauge pop-tab-glyph ph-lead" aria-hidden="true"></i>Run budget</button>
               <button type="button" data-target='[data-fold-key="tools-which-ones-it-may-use"]'><i class="ph ph-list-checks pop-tab-glyph ph-lead" aria-hidden="true"></i>Which ones it may use</button>
               <button type="button" data-target='[data-fold-key="tools-use-these-tools-from-another-app"]'><i class="ph ph-plugs-connected pop-tab-glyph ph-lead" aria-hidden="true"></i>Use these tools from another app</button>
+              <button type="button" data-target='[data-fold-key="tools-outside-tools"]'><i class="ph ph-plugs-connected pop-tab-glyph ph-lead" aria-hidden="true"></i>Tools from another program</button>
             </nav>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
@@ -1832,6 +1833,42 @@
               <!-- OAuth sign-ins waiting for this computer's approval (routes_mcp_oauth.py). -->
               <p id="mcp-oauth-head" class="muted hidden">Waiting to sign in. Approve gives the app the notes and changes chosen above.</p>
               <ul id="mcp-oauth-list" class="entry-list" aria-label="Waiting to sign in"></ul>
+            </details>
+            </div>
+            <!-- L-chat-2033: outside MCP servers whose tools Atlas may call; off by default, a card every call (ai/mcp_tools.py). -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="mcp-use-help" aria-controls="mcp-use-help"
+                  aria-expanded="false" title="What are outside tools"
+                  aria-label="What are outside tools">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" id="mcp-use-group" data-fold-key="tools-outside-tools">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Tools from another program</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted">Let Atlas use a program's tools. Each tool is off until you switch it on, and each use asks first.</p>
+              <div class="help-body hidden" id="mcp-use-help" role="dialog" aria-label="What are outside tools">
+                <p>
+                  An MCP server is a program that offers tools. Add one by its name
+                  and the command that starts it, then press Refresh to list its
+                  tools. Nothing is on until you tick it. Atlas asks before every
+                  use, and what a tool returns is read as data, never as orders.
+                  The Offline lock turns them all off.
+                </p>
+              </div>
+              <p id="mcp-use-lock" class="muted hidden">The Offline lock is on, so these do not run.</p>
+              <div class="row field-row">
+                <label for="mcp-use-name" class="muted">Name</label>
+                <input id="mcp-use-name" type="text" maxlength="24" placeholder="files">
+              </div>
+              <div class="row field-row">
+                <label for="mcp-use-command" class="muted">Command</label>
+                <input id="mcp-use-command" type="text" maxlength="400" placeholder="npx some-mcp-server /path">
+                <button type="button" id="mcp-use-add" class="ghost small"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
+              </div>
+              <ul id="mcp-use-list" class="entry-list" aria-label="Programs whose tools Atlas may use"></ul>
             </details>
             </div>
           </template>

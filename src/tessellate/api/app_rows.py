@@ -119,6 +119,10 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_learned_audit", "router", LOCKED, "/learned"),
     Row("routes_night", "router", LOCKED, "/night"),
     Row("routes_bench", "router", LOCKED, "/models"),
+    Row("routes_llama_server", "router", LOCKED, "/models/llama-server"),  # llama.cpp server download and lifecycle (L-chat-873)
+    Row("routes_blind", "router", LOCKED, "/models/blind"),  # blind A and B model comparison (L-chat-822)
+    Row("routes_review", "router", LOCKED, "/review"),  # the spaced-repetition queue (L-chat-828)
+    Row("routes_mcp_servers", "router", LOCKED, "/mcp-servers"),  # outside MCP servers the agent may call (L-chat-2033)
     Row("routes_editor", "router", LOCKED, "/editor"),
     Row("routes_import", "router", LOCKED, "/export /import"),
     Row("routes_usage", "router", LOCKED, "/usage"),

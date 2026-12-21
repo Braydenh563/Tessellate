@@ -263,6 +263,9 @@ def _apply_runtime_preference(key: str, value) -> None:
         from tessellate.core import egress
 
         egress.set_offline_lock(bool(value))
+        from tessellate.ai import mcp_tools
+
+        mcp_tools.sync()
 
 
 def _apply_preference(config, session: Session, key: str, value) -> None:

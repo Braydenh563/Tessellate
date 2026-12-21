@@ -6335,6 +6335,9 @@ select {
   gap: var(--space-1) var(--space-5);
   margin-block: var(--space-2);
 }
+.blind-reply {
+  white-space: pre-wrap;
+}
 .bench-results {
   list-style: none;
   margin: var(--space-3) 0 0;

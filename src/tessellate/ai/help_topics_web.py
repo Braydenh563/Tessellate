@@ -68,6 +68,73 @@ MCP_LINKS: dict = {
         "client can run the same tools with tessellate tool NAME --json; Copy skill copies a SKILL.md for it."
     ),
 }
+REVIEW_QUEUE: dict = {
+    "id": "review-queue",
+    "title": "Review cards from your notes",
+    "keywords": ("review", "spaced repetition", "flashcards due", "study queue", "review due cards", "memorise"),
+    "badge": {"label": "Study", "section": "tools"},
+    "body": (
+        "Press Ctrl+K and choose Review due cards. Each card is a question your notes already answer, shown with the "
+        "answer hidden; press Show answer, then Again, Hard, Good or Easy. Again brings it back in ten minutes, and the "
+        "others space it further out each time you get it right (one day, three days, then longer). Add a category's "
+        "notes from the list at the foot of the sheet. Nothing leaves this computer: the app keeps only when each card "
+        "is next due, and reads the words from the note, so a binned or private note drops out of the queue."
+    ),
+}
+REVIEW_QUEUE_META = {
+    "title": "Review cards from your notes",
+    "path": "Ctrl+K, Review due cards",
+}
+MODEL_BLIND: dict = {
+    "id": "model-blind",
+    "title": "Compare two models blind",
+    "keywords": ("blind comparison", "compare two models", "a or b", "which answer is better", "vote between models"),
+    "badge": {"label": "Models", "section": "models"},
+    "body": (
+        "Ctrl+K, Compare two models blind (or Settings, Models, Test my models): pick two installed models (each can have its own "
+        "short note to the model), type a prompt or take one from the sample groups, and read two answers marked A and "
+        "B. Vote for A, B or a tie and only then are the names shown; the scores add up per model under the sheet. "
+        "Both answers are written on this computer, and a vote can be undone."
+    ),
+}
+LLAMA_ENGINE: dict = {
+    "id": "llama-engine",
+    "title": "Download and run llama-server",
+    "keywords": ("llama-server", "llama.cpp", "gguf", "local engine", "download the engine", "one click engine"),
+    "badge": {"label": "Models", "section": "models"},
+    "body": (
+        "Ctrl+K, Local engine llama-server: Download fetches llama.cpp's server once, from the address your release file "
+        "names, and keeps it only if the file's hash matches the one written there; nothing downloads without that file "
+        "and the Offline lock refuses it. Start runs it on this computer only, on a .gguf model file you name; Stop and "
+        "Remove undo those steps, and the program stops when the app closes."
+    ),
+}
+LLAMA_ENGINE_META = {
+    "title": "Download and run llama-server",
+    "path": "Ctrl+K, Local engine llama-server",
+}
+MODEL_BLIND_META = {
+    "title": "Compare two models blind",
+    "path": "Settings, Models, Test my models",
+    "target": "bench-box",
+}
+MCP_OUTSIDE: dict = {
+    "id": "mcp-outside",
+    "title": "Use tools from another program",
+    "keywords": ("mcp server", "outside tools", "mcp tools", "use an mcp server", "plug in a tool"),
+    "badge": {"label": "Tools it can use", "section": "tools"},
+    "body": (
+        "Settings, Tools it can use, Tools from another program: add an MCP server by its name and the command that "
+        "starts it, press Refresh to list its tools, then tick the ones Atlas may use. Every tool is off until you tick "
+        "it, every use asks first on a card, and what a tool returns is read as data, never as orders. It starts the "
+        "program on this computer only, and the Offline lock turns every outside tool off."
+    ),
+}
+MCP_OUTSIDE_META = {
+    "title": "Use tools from another program",
+    "path": "Settings, Tools it can use, Tools from another program",
+    "target": "mcp-use-group",
+}
 MCP_LINKS_META = {
     "title": "Use your notes from another app",
     "path": "Settings, Tools it can use, Use these tools from another app",
