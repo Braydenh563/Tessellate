@@ -23,7 +23,7 @@ from tessellate.api.schemas import (
     LinkOut,
     SimilarOut,
 )
-from tessellate.entry import manager, manager_links, manager_purge, manager_text, provenance, tag_reasons, tag_suggestions
+from tessellate.entry import filing_offer, manager, manager_links, manager_purge, manager_text, provenance, tag_reasons, tag_suggestions
 from tessellate.entry import properties as note_properties
 from tessellate.entry import service as entry_service
 from tessellate.repo import memberships, relation_types
@@ -69,6 +69,7 @@ def to_out(
         provenance.origin_label(session, getattr(entry, "origin_document_id", None)),
     )
     also_in, in_groups = member if member is not None else memberships.for_one(session, entry)
+    made_links = link_outs(session, entry, resolved_links)
     return EntryOut(
         id=entry.id,
         content=content,
@@ -120,12 +121,22 @@ def to_out(
         documents=[
             DocumentRefOut(id=doc.id, title=doc.title) for doc in resolved_documents
         ],
-        links=link_outs(session, entry, resolved_links),
+        links=made_links,
         attachments=attachment_outs(resolved_attachments),
         filed_by=filed_by,
         filing_state=getattr(entry, "filing_state", "done") or "done",
         similar=similar,
+        filing_offer=_offer(session, entry, made_links),
     )
+
+
+def _offer(session: Session, entry, made_links: list[LinkOut]) -> dict | None:  # noqa: ANN001
+    """The filing offer as the card shows it (`filing_offer.shown`), None when it offers nothing."""
+    if not (getattr(entry, "filing_offer", "") or ""):
+        return None
+    linked = {link.entry_id for link in made_links}
+    shown = filing_offer.shown(session, entry, linked)
+    return shown if shown["title"] or shown["links"] else None
 
 
 def date_outs(dates: list) -> list[EntryDateOut]:

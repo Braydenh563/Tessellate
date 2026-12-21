@@ -46,6 +46,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_entries_links", "router", LOCKED, "/entries"),
     Row("routes_entries_history", "router", LOCKED, "/entries"),
     Row("routes_entries_reevaluate", "router", LOCKED, "/entries"),
+    Row("routes_entries_offer", "router", LOCKED, "/entries"),
     Row("routes_entries", "router", LOCKED, "/entries"),
     Row("routes_mentions", "router", LOCKED, "/entries"),
     Row("routes_meetings", "router", LOCKED, "/entries /meetings"),

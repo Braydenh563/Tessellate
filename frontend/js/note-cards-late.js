@@ -89,6 +89,72 @@ function answerTags(entry, body) {
   ensureModule("tagSuggest").then(() => answerSuggestedTags(entry, body));
 }
 
+//: Take or dismiss part of what filing offered beside the tags (L-general-604):
+//: the title (written as the note's first line) or a related note (linked with
+//: its type). A dismissal is kept on the note, so it is not offered again; each
+//: answer is a step on the stack, its Undo posting `undo` (the title or link
+//: offered again, a take's heading or link removed) and its redo the answer.
+async function answerFilingOffer(entry, body, undo, label, done) {
+  const post = (answer) => () => apiJson(`/entries/${entry.id}/filing-offer`, { method: "POST", body: JSON.stringify(answer) }).then(() => refreshEntries([entry.id]));
+  try {
+    await post(body)();
+    offerUndo(label, done, post(undo), post(body), { record: false });
+  } catch (error) {
+    toast(error.message || voiceLine("failed", "answer the suggestion"), true);
+  }
+}
+
+//: The filing offer's parts as split-chip items: the title first, then each related note with its link type and why.
+answerFilingOffer.items = (offer) => [
+  ...(offer.title ? [{
+    key: "title", label: `ph:plus Title: ${offer.title}`, name: `Use the title ${offer.title}`,
+    title: `Use "${offer.title}" as this note's title (its first line)`, take: { take_title: true },
+    drop: { drop_title: true }, undo: { restore_title: true }, done: "Title added.", dropped: "Won't suggest this title again.",
+    dismissName: "Dismiss the title", dismissTitle: "Don't suggest a title for this note",
+  }] : []),
+  ...(offer.links || []).map((link) => {
+    const kind = (link.type_label || "Related").toLowerCase();
+    return {
+      key: `link-${link.id}`, label: `ph:link Link: ${link.name}`, name: `Link to ${link.name} as ${kind}`,
+      title: `Link to "${link.name}" as ${kind}. ${link.why}.`, take: { take_link: link.id },
+      drop: { drop_link: link.id }, undo: { restore_link: link.id }, done: `Linked to ${link.name}.`,
+      dropped: `Won't suggest linking ${link.name} again.`, dismissName: `Dismiss the link to ${link.name}`,
+      dismissTitle: `Don't suggest linking ${link.name}`,
+    };
+  }),
+];
+
+answerFilingOffer.take = (entry, item) => answerFilingOffer(entry, item.take, { ...item.undo, unlink: true }, `Took a suggestion: ${item.name}`, item.done);
+
+//: A card's offer chips (entry-card.js, after the suggested tags): each the same split chip as a suggested tag,
+//: folded into "+N" with them when the line is full. `rowOn` is the card's own delegated listener.
+answerFilingOffer.chips = (entry, meta, rowOn) => {
+  for (const item of answerFilingOffer.items(entry.filing_offer)) {
+    const group = chip("", "tag suggested-tag filing-offer");
+    group.replaceChildren();
+    group.dataset.offer = item.key;
+    group.offerItem = item;
+    group.menuItem = { label: item.label, title: item.title, group: "Suggested", run: () => answerFilingOffer.take(entry, item) };
+    const half = (cls, label, title, name, run) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = cls;
+      setLabel(button, label);
+      button.title = title;
+      button.setAttribute("aria-label", name);
+      rowOn(button, "click", (event) => {
+        event.stopPropagation();
+        run();
+      });
+      group.appendChild(button);
+    };
+    half("suggested-tag-take", item.label, item.title, item.name, () => answerFilingOffer.take(entry, item));
+    half("suggested-tag-dismiss", "ph:x", item.dismissTitle, item.dismissName,
+      () => answerFilingOffer(entry, item.drop, item.undo, `Turned down a suggestion: ${item.name}`, item.dropped));
+    meta.appendChild(group);
+  }
+};
+
 //: True when a card's gist is just the note's own opening (compared as plain words), so it is drawn once (L-ui-modernisation-495).
 function gistRepeatsOpening(gist, content) {
   const plain = (t) => stripMarkdownPreview(String(t || "")).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();

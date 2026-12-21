@@ -297,6 +297,7 @@ MID_TOPICS.extend(
                 "suggested tag", "suggested tags", "plus tag", "plus tags", "+ tag",
                 "tag suggestion", "stop suggesting", "don't suggest tags", "dont suggest tags", "add tag chip", "dismiss a tag", "tag with atlas",
                 "why is this tag suggested", "why this tag", "turned down", "offer again",
+                "suggested title", "suggested link", "filing suggestions", "related notes at filing",
             ),
             "body": (
                 "The tags Atlas suggested when it filed a note stay on the note's "
@@ -307,7 +308,7 @@ MID_TOPICS.extend(
                 "the ones the note names (\"stats\" finds statistics), its title and first line "
                 "first, then those on the notes most like it and the notes it links to; with room left, "
                 "a subject the note names in two different words and you have not tagged yet (gym and squats "
-                "make #fitness). Words in "
+                "make #fitness), then a word the note says twice that few of your notes say (golf). Words in "
                 "quotation marks and a scan's footer do not count. Either way a tag is offered "
                 "only when the note has a word for it, at most three, and "
                 "pointing at one says which word. A tag turned down on three notes is offered "
@@ -317,7 +318,12 @@ MID_TOPICS.extend(
                 "three suggested tags as one-press chips above a field for your own. Its ... menu "
                 "has \"Don't suggest tags for this note\", which stops the suggestions on that "
                 "note alone (Undo in the notice brings them back, as does \"Suggest tags for this "
-                "note again\" in the same menu)."
+                "note again\" in the same menu). Filing offers two more chips the same way: "
+                "\"+ Title\" for a note with no title (its first sentence, or the model's title when "
+                "the model filed it), which writes it as the note's first line, and \"Link\" for up "
+                "to three notes it reads most like, which links them with the kind the note's own "
+                "words say (\"follow-up\" makes Continues, else Related); pointing at one says which "
+                "words they share. The x half dismisses it for good."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

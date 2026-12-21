@@ -851,6 +851,7 @@
       group.appendChild(discard);
       meta.appendChild(group);
     }
+    if (options.actions && !entry.is_board && entry.filing_offer) answerFilingOffer.chips(entry, meta, rowOn); // L-general-604
     //: **A note with no tags says so, where the tags would be** (INBOX 162),
     //: and the chip is the fix: the edit form, cursor in the tags field.
     //: **Fewer than three tags: a quiet "+ Tag" after them** (brief 89, the
@@ -1451,17 +1452,16 @@
     return row;
   }
 
-  //: The "+N" itself: a press lists what folded, each row doing what its chip
-  //: does (a tag shows its notes, a suggestion is taken).
+  //: The "+N" itself: a press lists what folded, each row doing what its chip does (a tag shows its notes, a suggestion is taken).
   function noteMetaMore(entry) {
     const more = chip("+0", "note-meta-more", (event) => {
       event.stopPropagation();
       const at = more.getBoundingClientRect();
-      const items = [...more.parentElement.querySelectorAll(":scope > [data-tag][hidden]")].map((el) => {
+      const items = [...more.parentElement.querySelectorAll(":scope > :is([data-tag], [data-offer])[hidden]")].map((el) => {
         const tag = el.dataset.tag;
-        return el.classList.contains("suggested-tag")
+        return el.menuItem || (el.classList.contains("suggested-tag") // an offer's chip carries its row (answerFilingOffer.chips)
           ? { label: `ph:plus ${tag}`, title: `Suggested: add #${tag}`, group: "Suggested", run: () => answerTags(entry, { take: [tag] }) }
-          : { label: `ph:hash ${tag}`, title: `Show every note tagged #${tag}`, group: "Tags", run: () => filterNotesByTag(tag) };
+          : { label: `ph:hash ${tag}`, title: `Show every note tagged #${tag}`, group: "Tags", run: () => filterNotesByTag(tag) });
       });
       openMenuAtPoint(items, "More tags", at.left, at.bottom);
     });

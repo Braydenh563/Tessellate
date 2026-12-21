@@ -6647,13 +6647,17 @@ select {
     min-height: var(--target-min);
     margin-block: calc((1.5rem - var(--target-min)) / 2);
   }
-  .entry-meta > .chip.suggested-tag::after {
-    content: none;
-  }
   #entry-list.is-rows > li:not(:has(textarea)) > .entry-meta:has(> .chip.suggested-tag) {
     padding-block: calc((var(--target-min) - 1.5rem) / 2);
     margin-block: calc((1.5rem - var(--target-min)) / 2);
   }
+}
+
+/* **The chip's own overlay never covers its halves** (L-general-604). `.chip.tag::after` is the chip's hit target, but
+   a suggested tag is two buttons with their own (`.suggested-tag-take::after`), and the chip's, painted after them, took
+   every desktop click on the take half: a press at its centre hit the chip and did nothing. */
+.entry-meta > .chip.suggested-tag::after {
+  content: none;
 }
 
 /* --- Reminders: the time at the row's end, actions over it on hover --- */

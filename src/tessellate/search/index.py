@@ -161,11 +161,26 @@ def _write(connection, source: Source, ref_id: int, row: Row | None) -> None:  #
     """
     rowid = _rowid(source, ref_id)
     index_store.delete(connection, [rowid])
-    if row is None:
-        return
+    if row is not None:
+        _insert(connection, source, ref_id, row)
+
+
+def _write_many(connection, work: list[tuple[Source, int, Row | None]]) -> None:  # noqa: ANN001
+    """`_write` for several rows at once: one delete for them all (two
+    statements however many rows, `index_store.delete`), then the inserts.
+    A note's flush touches three sources, and a delete each, two statements
+    apiece since L-general-1564, cost a filing job six more than one row's
+    (tests/test_background_filing_cost.py)."""
+    index_store.delete(connection, [_rowid(source, ref_id) for source, ref_id, _row in work])
+    for source, ref_id, row in work:
+        if row is not None:
+            _insert(connection, source, ref_id, row)
+
+
+def _insert(connection, source: Source, ref_id: int, row: Row) -> None:  # noqa: ANN001
     index_store.insert(
         connection,
-        rowid,
+        _rowid(source, ref_id),
         title=row.title,
         body=row.body,
         tags=row.tags,
@@ -248,11 +263,14 @@ def _index_on_flush(session: Session, flush_context) -> None:  # noqa: ANN001
     if not work:
         return
     connection = session.connection()
-    for source, ref_id, row in work:
-        try:
-            _write(connection, source, ref_id, row)
-        except Exception:  # noqa: BLE001  # see the docstring
-            logger.warning("could not write index row for %s %s", source.name, ref_id, exc_info=True)
+    try:
+        _write_many(connection, work)
+    except Exception:  # noqa: BLE001  # see the docstring; then row by row, to name the one that failed
+        for source, ref_id, row in work:
+            try:
+                _write(connection, source, ref_id, row)
+            except Exception:  # noqa: BLE001  # see the docstring
+                logger.warning("could not write index row for %s %s", source.name, ref_id, exc_info=True)
 
 
 def _touched_board_ids(session: Session) -> set[int]:
@@ -395,8 +413,7 @@ def touch(session: Session, source_name: str, ref_id: int) -> None:
     source = source_for(source_name)
     obj = session.get(source.model, ref_id)
     #: Every source of the model: a file and a picture are one table, each reading None for the other's.
-    for each in _BY_MODEL.get(source.model, (source,)):
-        _write(session.connection(), each, ref_id, each.read(obj) if obj is not None else None)
+    _write_many(session.connection(), [(each, ref_id, each.read(obj) if obj is not None else None) for each in _BY_MODEL.get(source.model, (source,))])
     if source_name == "attachments" and obj is not None:
         # The note carries its files' words (L564): refresh it with them.
         touch(session, "notes", int(obj.entry_id))
