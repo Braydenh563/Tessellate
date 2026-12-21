@@ -686,7 +686,7 @@ def restore_backup(name: str, db_path: Path, data_dir: Path, keep: int = KEEP_BA
 
 def _copy_source(source_path: Path, tmp_path: Path, name: str) -> None:
     """Copy a backup (plain or gzip) into the restore temp file; bytes that are
-    not a database raise `ValueError(DAMAGED_BACKUP)` for a gzip; a plain file keeps raising `sqlite3.DatabaseError`."""
+    not a database raise `ValueError(DAMAGED_BACKUP)`, plain or gzip (L-general-1891)."""
     try:
         #: Read-only, so a missing source is an error rather than a new
         #: empty database created in the backups folder (L-general-446).
@@ -697,10 +697,7 @@ def _copy_source(source_path: Path, tmp_path: Path, name: str) -> None:
         ):
             source.backup(target)
     except sqlite3.DatabaseError as exc:
-        #: An unpacked gzip that is not a database is a damaged backup; a
-        #: plain file keeps raising as it always did.
-        if not is_compressed(source_path):
-            raise
+        #: Bytes that are not a database are a damaged backup.
         logger.warning("Backup %s is not a readable database: %s", safe_value(name, 120), exc)
         raise ValueError(DAMAGED_BACKUP) from exc
     except OSError as exc:

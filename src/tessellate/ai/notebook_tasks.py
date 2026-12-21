@@ -43,10 +43,16 @@ def open_items(contents: list[str]) -> tuple[int, int]:
 def _open_items_answer(session: Session, visible) -> tuple[str, str, list[dict]]:  # noqa: ANN001
     contents = list(session.scalars(visible(select(Entry.content)).where(Entry.archived_at.is_(None))))
     unticked, holders = open_items(contents)
+    #: A document's unticked line and a goal's open step are open work too: the list says them (`open_work`, L-chat-745).
+    from tessellate.ai import open_work  # noqa: PLC0415
+    from tessellate.repo import goals as goals_repo  # noqa: PLC0415
+
+    more = open_work.beyond_notes(session, goals_repo.page(session, state="all")["goals"])
+    unticked, holders = unticked + len(more), holders + len({m.where for m in more})
     if not unticked:
         return "open-items", "You have no unticked checklist items.", [{"label": "open items", "count": 0}]
     item = "open item" if unticked == 1 else "open items"
-    where = "1 checklist" if holders == 1 else f"{holders} checklists"
+    where = "1 list" if holders == 1 else f"{holders} lists"
     return "open-items", f"You have {unticked} {item} across {where}.", [{"label": "open items", "count": unticked}]
 
 
