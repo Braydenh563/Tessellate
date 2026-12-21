@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Reminders: the "Notifications are blocked" line has a close x (the closable notice recipe) that hides it on this device; Settings, Notifications keeps its line, and the help says a site cannot get past a browser or system block.
 - Graph: a note's hover card fades and grows from its dot (the menus' way in, `--ui-base` and `--ui-slow`, eased out) and fades out over `--ui-exit`, where it faded in alone over 120 ms and vanished at once; opacity and scale only, composited.
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
 - Ask, no model: a quoted note that says "on Monday" now says the day it meant ("on Monday 2 November", as the Mentions chip shows), and the next chips no longer offer a reminder or the week for a day already past (the day label "Monday 2 November" was read as the coming Monday).

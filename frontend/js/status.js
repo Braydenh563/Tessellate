@@ -346,11 +346,13 @@ function closeNotifications() {
 //: rather than every due reminder quietly falling back to a toast.
 function syncNotifBlocked() {
   const blocked = "Notification" in window && Notification.permission === "denied";
-  for (const line of document.querySelectorAll(".notif-blocked")) line.classList.toggle("hidden", !blocked);
+  //: The Reminders line has an x (owner, 2026-12-21: "can I close this notification"); Settings keeps its line.
+  for (const line of document.querySelectorAll(".notif-blocked")) line.classList.toggle("hidden", !blocked || prefs.get("notifOff") && line.querySelector("#notif-x"));
 }
 
 //: Both lines are built lazily, so each surface syncs when it is built; the Reminders
 //: one stayed hidden until the next poll before (L914).
+document.addEventListener("click", e => e.target.closest("#notif-x") && (prefs.set("notifOff", 1), syncNotifBlocked()));
 onSurface("settings-general", syncNotifBlocked);
 onSurface("reminders", syncNotifBlocked);
 
