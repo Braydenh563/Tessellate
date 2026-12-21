@@ -200,5 +200,51 @@ def why(ctx: Ctx) -> Reply | None:
     return Reply("\n".join(lines))
 
 
+_AGE = re.compile(r"^(?:(?:and|so|ok(?:ay)?)[, ]+)*(?:which|what) (?:one )?(?:is|was)(?: the)? (?P<w>newest|latest|most recent|oldest|earliest|newer|older)(?: one| of (?:them|those|these))?\W*$", re.I)
+
+
+def _dated(note: dict) -> bool:
+    return isinstance(note.get("created_at"), datetime)
+
+
+def _shown(ctx: Ctx) -> list[dict]:
+    """The dated notes the last answer was drawn from: the frame's ids, else the notes whose own sentences it quoted."""
+    frame = (ctx.history[-1].get("frame") if ctx.history else None) or {}
+    by_id = {n.get("id"): n for n in ctx.notes or []}
+    framed = [by_id[i] for i in frame.get("note_ids") or [] if i in by_id and _dated(by_id[i])]
+    return framed if len(framed) >= 2 else _quoted_notes(ctx)
+
+
+def _quoted_notes(ctx: Ctx) -> list[dict]:
+    said = set(re.findall(r"[a-z0-9]+", (ctx.last_answer or "").lower()))
+    return [n for n in ctx.notes or [] if _dated(n) and any(_quoted(line, said) for line in _body_lines(n))]
+
+
+def _quoted(line: str, said: set[str]) -> bool:
+    """Whether the answer said this sentence, in its words or near them ("Applied to X" as "You applied to X")."""
+    words = re.findall(r"[a-z0-9]+", line.lower())
+    return len(words) >= 4 and sum(w in said for w in words) >= 0.8 * len(words)
+
+
+def _body_lines(note: dict) -> list[str]:
+    """A note's own sentences after its heading, as the answer would have quoted them."""
+    lines = [l for l in str(note.get("content") or "").splitlines()[1:] if l.strip()]
+    return [" ".join(part.split()).rstrip(".!?") for line in lines for part in re.split(r"(?<=[.!?])\s+", line.strip("-*# "))]
+
+
+def newest(ctx: Ctx) -> Reply | None:
+    """"Which is newest" over the notes the last answer was drawn from: written last, or first (L-chat-738)."""
+    found = _AGE.match(" ".join((ctx.asked or ctx.question or "").split()))
+    framed = _shown(ctx) if found else []
+    if len(framed) < 2:
+        return None
+    young = found.group("w").lower() in ("newest", "latest", "most recent", "newer")
+    pick_note = (max if young else min)(framed, key=lambda n: n["created_at"])
+    title = composer_frame.note_title(pick_note) or "Untitled"
+    said = set(re.findall(r"[a-z0-9]+", (ctx.last_answer or "").lower()))
+    line = next((l for l in _body_lines(pick_note) if _quoted(l, said)), "")
+    return Reply(f"{f'“{line}” is the' if line else 'The'} {'newest' if young else 'oldest'} of those {len(framed)} notes, from [{title}](#/notes/{pick_note['id']}), written {_written(pick_note)}.")
+
+
 def answer(ctx: Ctx) -> Reply | None:
-    return nth(ctx) or why(ctx)
+    return nth(ctx) or why(ctx) or newest(ctx)

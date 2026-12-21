@@ -56,6 +56,11 @@ def _tables(views: list, noun: str) -> list[tuple[object, dict]]:
     return found
 
 
+def _without_totals(rows: list) -> list:
+    """A total row is the sum of the others, never a pick among them."""
+    return [r for r in rows if not re.match(r"\s*(?:grand |sub)?(?:total|sum)\b", r[0], re.I)]
+
+
 def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001, ARG001
     """The row a superlative picks from a table in the notes, said with its figure and cited; False when no table fits."""
     q = " ".join(composer_lists._q(asked).split())  # noqa: SLF001
@@ -68,8 +73,7 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001, 
         col = _column(table, hint, word)
         if col is None:
             continue
-        #: A total row is the sum of the others, never a pick among them.
-        rows = [r for r in table["rows"] if not re.match(r"\s*(?:grand |sub)?(?:total|sum)\b", r[0], re.I)]
+        rows = _without_totals(table["rows"])
         if len(rows) < 2:
             continue
         ranked = sorted(rows, key=lambda r: _number(r[col]) or 0.0, reverse=direction == "high")

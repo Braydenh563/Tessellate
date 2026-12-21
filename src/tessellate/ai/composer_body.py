@@ -14,7 +14,7 @@ import contextvars
 import re
 from datetime import date
 
-from tessellate.ai import composer_frame, composer_rank, composer_sides, factgraph, composer_versus, question_noise, utilities, when as when_words
+from tessellate.ai import composer_frame, composer_rank, composer_sides, composer_study_ask, factgraph, composer_versus, question_noise, utilities, when as when_words
 from tessellate.ai.composer_named_days import _days_named
 from tessellate.ai.composer_answer import _RETRY, _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, subject_terms
@@ -1084,7 +1084,7 @@ def _still_open(out: _Answer, question: str, views: list[NoteView]) -> bool:
     if not wanted:
         return False
     names = {_stem(w) for w in re.findall(r"\b[A-Z][\w'-]*", subject) if w != "I"}
-    return _say_open_notes(out, _notes_named_by(views, wanted, names & wanted), subject, wanted)
+    return not composer_study_ask.reads_notes(asked, named := _notes_named_by(views, wanted, names & wanted)) and _say_open_notes(out, named, subject, wanted)
 
 
 def _say_open(out: _Answer, view: NoteView, tasks: list, wanted: set[str]) -> None:

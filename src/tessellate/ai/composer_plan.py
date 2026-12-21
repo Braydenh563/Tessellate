@@ -914,7 +914,7 @@ def _left(ctx: Ctx) -> Reply | None:
         ctx = replace(ctx, notes=[*ctx.notes, *older])  # every open item is counted, not only the pool's
     tasks = _not_reminded(reminders, open_work.linked(_open_tasks(ctx, limit=len(ctx.notes) * 1000), ctx.open_more, composer_frame.name_of))  # every open item is counted; OPEN_LIMIT are listed
     if not reminders and not tasks:
-        return Reply(compose.say("left_none", ctx.mood))
+        return Reply(compose.say("left_none", ctx.mood), empty=True)
     r = realise.counted(len(reminders), "reminder")
     t = realise.counted(len(tasks), "unticked checklist item")
     if not reminders or not tasks:

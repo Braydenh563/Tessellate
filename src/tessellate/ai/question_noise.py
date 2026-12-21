@@ -40,7 +40,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.data import LazyTable
 from tessellate.ai.question_meaning import EMBED_FLOOR, EXAMPLES, MARGIN, TRIGRAM_FLOOR, _EMBED_CACHE, _EXAMPLE_GRAMS, _cosine, _example_grams, _trigrams, _vector_cosine, guess_kind  # noqa: F401
 
-from tessellate.ai import act_registry, composer_aboutme, noise_asides, repair_turn, spelling, typo_context, variants
+from tessellate.ai import act_registry, composer_aboutme, noise_asides, question_need, repair_turn, spelling, typo_context, variants
 from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the speller owns it, so the two modules do not import each other
 
 # --- 1. slang and text-speak ----------------------------------------------------
@@ -333,8 +333,8 @@ def drop_filler(text: str) -> str:
     """`text` without its filler words and the punctuation typed after them
     ("errrmmm. hi test test" is "hi test test"), and without the asides at its
     ends ("erm, recent notes ig"); as typed when nothing else is left ("hmm"
-    alone is a turn of its own). `ai/noise_asides` holds both passes."""
-    return noise_asides.drop_filler(text)
+    alone is a turn of its own). `ai/noise_asides` holds both passes; "I need to ..., what ...?" is its question (`question_need`)."""
+    return question_need.ask_after_need(noise_asides.drop_filler(text))
 
 
 #: A courtesy closing a request ("hide the companion, thanks", "gym routine thank you"). Plain words in a
