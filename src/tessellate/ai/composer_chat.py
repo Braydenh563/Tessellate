@@ -86,16 +86,19 @@ def _lead(options: list[str], key: str, history: list[dict] | None, seed: str) -
 
 def _shorter(answer: str, history: list[dict] | None, seed: str) -> str:
     sentences = _sentences(answer)
-    if len(sentences) > 1 and sentences[0].endswith(":"):
+    #: "Okay." heads a boiled-down reply: the cut leads with the first sentence that says something.
+    at = next((i for i, s in enumerate(sentences) if len(s.split()) > 2), 0)
+    lead = sentences[at] if sentences else answer
+    if len(sentences) > at + 1 and lead.endswith(":"):
         #: A list's lead line alone says nothing: its items go on one line after it (L-chat-329).
         items = [re.sub(r"^\[[ xX]\]\s*", "", m.group(1)).strip() for m in re.finditer(r"^\s*(?:[-*]|\d+\.)\s+(.+)$", _plain(answer), re.M)]
         if items:
             shown = items[:5]
             more = f", and {len(items) - 5} more" if len(items) > 5 else ""
-            return f"{sentences[0]} {', '.join(shown)}{more}."
+            return f"{lead} {', '.join(shown)}{more}."
     if len(sentences) > 1:
-        return sentences[0]
-    return f"{sentences[0] if sentences else answer} {_lead(_SHORT_SAME, 'short', history, seed)}"
+        return lead
+    return f"{lead} {_lead(_SHORT_SAME, 'short', history, seed)}"
 
 
 def _simpler(answer: str, history: list[dict] | None, seed: str) -> str:
