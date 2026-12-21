@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import extractor, librarian
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.api.query_guard import refuse_unknown_params
 from tessellate.api import chat_pinned, paging
 from tessellate.api.downloads import attachment_headers, safe_filename
 from tessellate.api.edit_conflicts import (
@@ -401,7 +402,7 @@ ENTRIES_PREVIEW_MAX = 2000
 
 
 
-@router.get("", response_model=list[EntryOut])
+@router.get("", response_model=list[EntryOut], dependencies=[Depends(refuse_unknown_params)])
 def list_entries(
     response: Response,
     deleted: bool = False,
