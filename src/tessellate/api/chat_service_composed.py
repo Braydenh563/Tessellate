@@ -273,12 +273,14 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         related = _linked_unless_walk(req, result)
         if related:
             events.append({"type": "related", "items": related})
-    elif suggested or asks:
-        events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [*asks, *suggested][:4]}})
-    elif missed and (own := chat_recent.own_asks(req.session)[:3]):
-        #: A miss offers the notebook's own subjects, never the generic trio (L-chat-951).
-        events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": own}})
+    elif chips := _next_asks(req, missed, asks, suggested):
+        events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": chips}})
     return feature_link.offer_events(events, link)
+
+
+def _next_asks(req: _StreamRequest, missed: bool, asks: list, suggested: list) -> list:
+    """The chips a composed answer ends with: its own, or after a miss the notebook's own subjects, never the generic trio (L-chat-951)."""
+    return [*asks, *suggested][:4] or (chat_recent.own_asks(req.session)[:3] if missed else [])
 
 
 def _cited_records(prepared: dict, result: dict) -> list[dict]:

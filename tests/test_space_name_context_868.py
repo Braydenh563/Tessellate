@@ -18,11 +18,11 @@ def test_no_space_adds_nothing_and_a_space_alone_is_not_awareness():
 
 
 def test_the_chat_names_the_space_it_is_in(session):
-    from tessellate.api import chat_said
+    from tessellate.api import chat_recent
 
     session.add(Space(id="lab868", name="Lab", icon="ph-briefcase"))
     session.commit()
     session.info["workspace_id"] = "lab868"
-    assert chat_said._space_name(session) == "Lab"
+    assert chat_recent.space_name(session) == "Lab"
     session.info["workspace_id"] = "all"
-    assert chat_said._space_name(session) == ""
+    assert chat_recent.space_name(session) == ""
