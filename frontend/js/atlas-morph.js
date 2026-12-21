@@ -287,6 +287,17 @@
     }
     if (low.morph) low.morph.moved = false;
   };
+  //: Hidden: parked (L-general-1103; a waker, `atlasTailCalm.rest.stir`, restarts it). Typing: draws once a second and
+  //: takes up where it was when the keys stop. True when `step` should end here (its next turn is set).
+  atlasRigLower.morph.parked = (m, low, buddy, live, step) => {
+    const hold = buddy && live && atlasBlink.typing();
+    if (live && !hold) return false;
+    if (!hold && m.moved) atlasRigLower.morph.rest(low);
+    if (buddy && !hold) atlasBlink.saccade.pace(false);
+    m.at = 0;
+    m.timer = document.hidden ? 0 : setTimeout(step, 1000);
+    return true;
+  };
   //: The timer: 100 ms while the figure is live, a second otherwise. It is the rig's, started by `atlasRigLowerAttach`.
   atlasRigLower.morph.run = (rig, buddy) => {
     const M = atlasRigLower.morph;
@@ -311,16 +322,7 @@
       //: **The lite set still says whether it rests** (L-ui-modernisation-389: under "still" the blink, saccade, mood drift and
       //: tempo timers ran on at rest, all gated on `rest.on`, which only this step sets and which lite skipped, so it stayed false).
       if (shown && lite) atlasTailCalm.rest.sync(box, low.state);
-      //: Hidden: parked (L-general-1103; a waker, `atlasTailCalm.rest.stir`, restarts it). Typing: draws once a second and
-      //: takes up where it was when the keys stop.
-      const hold = buddy && live && atlasBlink.typing();
-      if (!live || hold) {
-        if (!hold && m.moved) M.rest(low);
-        if (buddy && !hold) atlasBlink.saccade.pace(false);
-        m.at = 0;
-        m.timer = document.hidden ? 0 : setTimeout(step, 1000);
-        return;
-      }
+      if (M.parked(m, low, buddy, live, step)) return;
       const now = performance.now();
       //: At rest the paths keep the shape they have; the first input starts them again (`atlasTailCalm.rest`).
       if (atlasTailCalm.rest.sync(box, low.state)) {

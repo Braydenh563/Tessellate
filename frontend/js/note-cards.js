@@ -421,12 +421,13 @@ function fitNoteMetas(metas) {
   //: sweep): measure from its parent's left edge instead.
   const before = (el) => (el.previousElementSibling ? right(el.previousElementSibling) : el.parentElement.getBoundingClientRect().left);
   const span = (el) => right(el) - before(el);
+  const foldNoun = (fold) => (fold.some((el) => el.dataset.offer) ? nounCount(fold.length, "more suggestion", "more suggestions") : nounCount(fold.length, "more tag", "more tags"));
   //: Most lines fit as drawn: nothing folded, nothing cut, nothing over.
   //: Those are left alone (one shared read), and only the rest are refitted.
   //: A line born measuring is over only by more than its "+N", and one that is not is settled with the writes.
   const born = new Set();
   const settled = [];
-  const cut = (meta) => [...meta.querySelectorAll(":scope > .chip > .ph-text")].some((t) => t.scrollWidth > t.clientWidth);
+  const cut = (meta) => [...meta.querySelectorAll(":scope > .chip > .ph-text")].some((t) => t.scrollWidth > t.clientWidth) || wrapped(meta);
   //: A gallery line may wrap (07-whiteboard-misc.css), so its scrollWidth never exceeds its width: a line fitted before
   //: the icon font landed then took a second row and was never refolded (the filing offer's chips, L-general-604).
   const wrapped = (meta) => {
@@ -435,7 +436,7 @@ function fitNoteMetas(metas) {
   };
   const lines = drawn.filter(({ meta, more }) => {
     if (!meta.classList.contains("is-measuring")) {
-      return meta.scrollWidth > meta.clientWidth || wrapped(meta)
+      return meta.scrollWidth > meta.clientWidth
         || meta.querySelector(":scope > :is([data-tag], [data-offer])[hidden], :scope > .is-icon, :scope > .entry-date > .entry-edited[hidden]") || cut(meta);
     }
     born.add(meta);
@@ -508,7 +509,7 @@ function fitNoteMetas(metas) {
     }
     more.hidden = !fold.length;
     more.firstChild.textContent = `+${fold.length}`;
-    more.setAttribute("aria-label", fold.some((el) => el.dataset.offer) ? nounCount(fold.length, "more suggestion", "more suggestions") : nounCount(fold.length, "more tag", "more tags"));
+    more.setAttribute("aria-label", foldNoun(fold));
     more.title = fold.map((el) => (el.dataset.tag ? `#${el.dataset.tag}` : el.offerItem?.name || "")).reverse().join(" ");
     settled.push(line);
   }

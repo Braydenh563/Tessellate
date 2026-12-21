@@ -258,8 +258,8 @@
   //: The top remark the in-app click asks for too (`GET /insights/remarks`, L-general-1103): one line at the head of the
   //: click menu, with its action when it has one. Stays out of the menu when the answer is slow, empty, or the
   //: "Say something from your notes" switch is off, so a click never waits long or says nothing twice.
-  async function topRemark() {
-    if (locked || nameMarkBuddyActOff("remark")) return [];
+  async function topRemark(overlay) {
+    if (!overlay || locked || nameMarkBuddyActOff("remark")) return [];
     try {
       const slow = new Promise((resolve) => setTimeout(resolve, 1200, null));
       const got = await Promise.race([call("/insights/remarks").then((r) => (r.ok ? r.json() : null)), slow]);
@@ -330,7 +330,7 @@
       open.push(item("Open Tessellate", "arrow-square-out", () => leave(() => ask("open_app"))));
       const withFigure = companionRows(motion);
       withFigure.push(hideRow());
-      const remark = overlay ? await topRemark() : [];
+      const remark = await topRemark(overlay);
       rows = groups(remark, capture, open, withFigure);
     }
     if (refusal) rows.unshift(note(refusal));

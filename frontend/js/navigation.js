@@ -1740,6 +1740,7 @@ document.addEventListener("click", async (event) => {
   if (!button) return;
   const action = button.dataset.emptyAction;
   const { emptyTab, emptySub } = button.dataset;
+  const clicks = { upload: "library-images-upload", "new-document": "library-docs-new" }; // actions that press a button of the tab
   if (emptyTab) await switchTab(emptyTab);
   if (emptySub) document.querySelector(`#library-subtabs button[data-target="${emptySub}"]`)?.click();
   if (action === "tab") {
@@ -1771,10 +1772,8 @@ document.addEventListener("click", async (event) => {
     }
   } else if (action === "search-everything") {
     openFinder($("note-search")?.value || "", { kind: "" });
-  } else if (action === "upload") {
-    $("library-images-upload")?.click();
-  } else if (action === "new-document") {
-    $("library-docs-new")?.click();
+  } else if (clicks[action]) {
+    $(clicks[action])?.click();
   } else if (action === "new-board") {
     //: The Library tab loads library.js alone (FE-03(c)); this button's
     //: listener is the boards' bundle's, so it is waited for first

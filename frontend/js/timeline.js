@@ -187,11 +187,7 @@ function timelineRow(entry) {
     priority: entry.priority || "",
     fileType: entry.file_type || "",
     entryId: entry.entry_id ?? null,
-    //: An event (L-timeline-22, 23): where it ends, where, and who (names, each with its page's id when one exists).
-    event: Boolean(entry.event),
-    end: entry.end_at ? new Date(entry.end_at) : null,
-    location: entry.location || "",
-    people: Array.isArray(entry.people) ? entry.people : [],
+    ...timelineEvent.facts(entry),
   };
 }
 
@@ -200,6 +196,13 @@ function timelineRow(entry) {
 //: covers, a moved event's end (it keeps its length, or the server refuses an end before the start), where
 //: and with whom (a name with a page opens it; names only, no contact book).
 const timelineEvent = {
+  //: An event (L-timeline-22, 23): where it ends, where, and who (names, each with its page's id when one exists).
+  facts: (entry) => ({
+    event: Boolean(entry.event),
+    end: entry.end_at ? new Date(entry.end_at) : null,
+    location: entry.location || "",
+    people: Array.isArray(entry.people) ? entry.people : [],
+  }),
   clock: (row, format = TIMELINE_ROW_TIME) => (row.event && row.end && !row.until ? `${format.format(row.when)} to ${format.format(row.end)}` : format.format(row.when)),
   shift: (row, start) => (row.end ? { end_at: new Date(row.end.getTime() + new Date(start).getTime() - row.when.getTime()).toISOString() } : {}),
   hourGhosts(rows, hour) {

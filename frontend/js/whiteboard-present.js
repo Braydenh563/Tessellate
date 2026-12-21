@@ -607,11 +607,10 @@
       wbMapStudyShow();
       return;
     }
+    //: The letters: laser, hide the bar, the ring, the speaker notes.
+    const letters = { l: wbPresentLaser, h: () => wbPresentFold(), o: wbPresentRingToggle, n: () => wbStartPresenting.notes.toggle() };
     if (event.key === "Escape") wbStopPresenting();
-    else if (event.key === "l" || event.key === "L") wbPresentLaser();
-    else if (event.key === "h" || event.key === "H") wbPresentFold();
-    else if (event.key === "o" || event.key === "O") wbPresentRingToggle();
-    else if (event.key === "n" || event.key === "N") wbStartPresenting.notes.toggle();
+    else if (letters[event.key.toLowerCase()]) letters[event.key.toLowerCase()]();
     else if (event.key === "Home") wbPresentShow(0);
     else if (event.key === "End") wbPresentShow(wbPresent.steps.length - 1);
     else if (step) wbPresentShow(wbPresent.at + step);

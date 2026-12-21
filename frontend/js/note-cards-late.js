@@ -128,7 +128,8 @@ answerFilingOffer.take = (entry, item) => answerFilingOffer(entry, item.take, { 
 
 //: A card's offer chips (entry-card.js, after the suggested tags): each the same split chip as a suggested tag,
 //: folded into "+N" with them when the line is full. `rowOn` is the card's own delegated listener.
-answerFilingOffer.chips = (entry, meta, rowOn) => {
+answerFilingOffer.chips = (entry, meta, rowOn, options) => {
+  if (!options.actions || entry.is_board || !entry.filing_offer) return;
   for (const item of answerFilingOffer.items(entry.filing_offer)) {
     const group = chip("", "tag suggested-tag filing-offer");
     group.replaceChildren();
