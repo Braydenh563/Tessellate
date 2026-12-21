@@ -311,11 +311,14 @@
       //: **The lite set still says whether it rests** (L-ui-modernisation-389: under "still" the blink, saccade, mood drift and
       //: tempo timers ran on at rest, all gated on `rest.on`, which only this step sets and which lite skipped, so it stayed false).
       if (shown && lite) atlasTailCalm.rest.sync(box, low.state);
-      if (!live) {
-        if (m.moved) M.rest(low);
-        if (buddy) atlasBlink.saccade.pace(false);
+      //: Hidden: parked (L-general-1103; a waker, `atlasTailCalm.rest.stir`, restarts it). Typing: draws once a second and
+      //: takes up where it was when the keys stop.
+      const hold = buddy && live && atlasBlink.typing();
+      if (!live || hold) {
+        if (!hold && m.moved) M.rest(low);
+        if (buddy && !hold) atlasBlink.saccade.pace(false);
         m.at = 0;
-        m.timer = setTimeout(step, 1000);
+        m.timer = document.hidden ? 0 : setTimeout(step, 1000);
         return;
       }
       const now = performance.now();

@@ -1,4 +1,5 @@
-"""L-general-1103 part 1: after a save the in-app companion says where the note was filed, with Move.
+"""Source text: the call sites in capture-save.js and the lazy stand-in list are read from the files; the figure itself runs in node.
+L-general-1103 part 1: after a save the in-app companion says where the note was filed, with Move.
 Run in node on the real file (the companion needs a browser); the wiring is read from source."""
 
 from __future__ import annotations

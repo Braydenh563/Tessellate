@@ -1530,8 +1530,10 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
     def _wake(self, now: float) -> int | None:
         """When to draw next: the state's own pace, and never later than the streams' (`FLOW_TICK_MS`, a calm
         drift's `FLOW_CALM_MS` under reduced motion), so no part of the figure is still for a second."""
+        if self._typing_hold():
+            return POLL_QUIET_MS
         wake = self._wake_state(now)
-        if self.state == "pressed" or self.state == "warp":
+        if self.state in ("pressed", "warp"):
             return wake
         mine = self.ex.wake_ms(now)
         if mine is not None:

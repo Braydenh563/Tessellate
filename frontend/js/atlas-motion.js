@@ -78,13 +78,13 @@
   //: **No blink while a key is going down** (L-ui-modernisation-397: a keypress in the Ask box took 328ms at 4x, 204 of it one
   //: style recalc that `atlasBlinkMay`'s `getComputedStyle` read paid for early, inside the blink's timer, on the page the key
   //: had just dirtied). A blink a moment late is not seen; the next tick finds the page drawn.
-  const ATLAS_BLINK_TYPING_MS = 600;
+  //: **Parked while hidden or typing** (L-general-1103): a hidden page runs no blink (a listener below restarts it), a blink asked for mid-typing waits once for the quiet.
+  const ATLAS_BLINK_TYPING_MS = 2500;
+  atlasBlink.typing = () => typeof nmb === "object" && Date.now() - (nmb.keyAt || 0) < ATLAS_BLINK_TYPING_MS; // keys going down; a property (name cap)
   function atlasBlinkTick() {
     atlasState.blinkTimer = 0;
-    if (typeof nmb === "object" && Date.now() - (nmb.keyAt || 0) < ATLAS_BLINK_TYPING_MS) {
-      atlasState.blinkTimer = setTimeout(atlasBlinkTick, ATLAS_BLINK_TYPING_MS);
-      return;
-    }
+    if (document.hidden) return;
+    if (atlasBlink.typing()) return void (atlasState.blinkTimer = setTimeout(atlasBlinkTick, ATLAS_BLINK_TYPING_MS - (Date.now() - nmb.keyAt) + 16));
     //: **Nor while a page is arriving** (L-general-1110: `atlasBlink.settling`'s `getAnimations` and `atlasBlinkMay`'s style read paid
     //: a flipped tab's or Settings' restyle inside this timer, 12.8ms median and 23 max at 4x): the next tick finds it drawn.
     const arriving = (globalThis.uiSettlingUntil || 0) - performance.now();
@@ -145,7 +145,8 @@
     const box = buddy.querySelector(".atl-figure-box");
     //: Nor behind a dialog: drawn at opacity 0, its eyes stepped 3 times a second there (AT, L675).
     //: Held while the page scrolls (`atlasRigFrame.held`): the gaze keeps its look, the next step comes after.
-    if (document.hidden || !box || !atlasMotionOK(box) || buddy.classList.contains("nm-buddy-dragging") || nameMarkBuddyBehindCover() || atlasRigFrame.held) return true;
+    if (document.hidden || atlasBlink.typing()) return false;
+    if (!box || !atlasMotionOK(box) || buddy.classList.contains("nm-buddy-dragging") || nameMarkBuddyBehindCover() || atlasRigFrame.held) return true;
     const ex = (nmb.ex || 0) + (r[0] - 0.5) * 0.5;
     const ey = (nmb.ey || 0) + (r[1] - 0.5) * 0.36;
     const irises = buddy.querySelectorAll(".nm-atlas .atl-iris");
