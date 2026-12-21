@@ -1495,3 +1495,22 @@ Measured first (call-site grep): emoji, paste special (eight forms, Ctrl+Shift+V
 | L-documents-308 | One figure menu (`kebabMenu`) on chat and document diagrams: copy as image, copy source, save as SVG or PNG, open in the diagram editor, save to the library | none |
 | L-documents-1103 | Status bar chip "Spaces: 2" (or "Tabs"), a menu to change it for this document only | a per-document setting |
 | L-documents-252 | The owner's umbrella message: closed when 253, 254 and 256 are | none |
+
+## 28. Feature matrix for the code editor (L-documents-1907, 2026-12-21)
+
+Driven on a JavaScript document in Chromium at 1440 (`node` probe, port 8797): "driven" is a key pressed and its effect read; "grep" is a call site only.
+
+| Feature | State | Where |
+| --- | --- | --- |
+| Line numbers, active line, fold gutter, lint gutter | driven | gutters present on open |
+| Fold and unfold (Ctrl+Shift+[) | driven | placeholder drawn |
+| Move line (Alt+Down), toggle comment (Ctrl+/) | driven | both change the text |
+| Select next occurrence (Ctrl+D), Go to line (Ctrl+G), Find (Ctrl+F) | driven | selection, line box, find bar |
+| Auto-close brackets | driven | typing `(` pairs |
+| Word wrap (Alt+Z) | driven | `cm-lineWrapping` toggles |
+| Syntax colour for 20+ languages, emmet, snippets, lint, format, run, debugger | built | `documents-code-*.js` (the debugger and keys have sweeps: `code-debug.js`, `code-keys.js`) |
+| Go to definition, references, find in documents | grep | `documents-code.js:176` |
+| Minimap, merge view | grep | `documents-ide.js`, Ctrl+Shift+M; not on by default |
+| Show whitespace | grep | `documents-view.js:803` (a tool preference) |
+| Indent guides | missing | no extension loaded (L-documents-1908) |
+| Multiple cursors by Alt+click, rename symbol, colour picker | not found by grep | L-documents-1909 |
