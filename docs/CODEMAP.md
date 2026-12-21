@@ -1910,40 +1910,40 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `actItemList` | frontend/js/ask-compose.js:145 |
-| `announceAskFoot` | frontend/js/ask-compose.js:1542 |
+| `announceAskFoot` | frontend/js/ask-compose.js:1540 |
 | `applyThemeSteps` | frontend/js/ask-compose.js:170 |
 | `askAiOffCause` | frontend/js/ask-compose.js:39 |
 | `askAnswerFrom` | frontend/js/ask-compose.js:50 |
-| `askAnswerMenu` | frontend/js/ask-compose.js:630 |
-| `askAsOf` | frontend/js/ask-compose.js:1555 |
-| `askBeginChart` | frontend/js/ask-compose.js:980 |
-| `askFromNotesFold` | frontend/js/ask-compose.js:935 |
-| `askKeepAsDocument` | frontend/js/ask-compose.js:739 |
-| `askKeepAsMap` | frontend/js/ask-compose.js:761 |
-| `askKeptTitle` | frontend/js/ask-compose.js:734 |
-| `askNextInHand` | frontend/js/ask-compose.js:861 |
-| `askPreAnswerCard` | frontend/js/ask-compose.js:925 |
-| `askQuestion` | frontend/js/ask-compose.js:1008 |
-| `askShowSearching` | frontend/js/ask-compose.js:993 |
-| `askStatusBusy` | frontend/js/ask-compose.js:1480 |
-| `askStatusText` | frontend/js/ask-compose.js:1610 |
-| `citationVerdictRow` | frontend/js/ask-compose.js:601 |
-| `digestOffer` | frontend/js/ask-compose.js:472 |
-| `drawWhyTrail` | frontend/js/ask-compose.js:842 |
-| `fetchComposedPeek` | frontend/js/ask-compose.js:954 |
+| `askAnswerMenu` | frontend/js/ask-compose.js:628 |
+| `askAsOf` | frontend/js/ask-compose.js:1553 |
+| `askBeginChart` | frontend/js/ask-compose.js:978 |
+| `askFromNotesFold` | frontend/js/ask-compose.js:933 |
+| `askKeepAsDocument` | frontend/js/ask-compose.js:737 |
+| `askKeepAsMap` | frontend/js/ask-compose.js:759 |
+| `askKeptTitle` | frontend/js/ask-compose.js:732 |
+| `askNextInHand` | frontend/js/ask-compose.js:859 |
+| `askPreAnswerCard` | frontend/js/ask-compose.js:923 |
+| `askQuestion` | frontend/js/ask-compose.js:1006 |
+| `askShowSearching` | frontend/js/ask-compose.js:991 |
+| `askStatusBusy` | frontend/js/ask-compose.js:1478 |
+| `askStatusText` | frontend/js/ask-compose.js:1608 |
+| `citationVerdictRow` | frontend/js/ask-compose.js:599 |
+| `digestOffer` | frontend/js/ask-compose.js:470 |
+| `drawWhyTrail` | frontend/js/ask-compose.js:840 |
+| `fetchComposedPeek` | frontend/js/ask-compose.js:952 |
 | `markSaidSentences` | frontend/js/ask-compose.js:119 |
-| `readWebPage` | frontend/js/ask-compose.js:403 |
+| `readWebPage` | frontend/js/ask-compose.js:401 |
 | `renderActCard` | frontend/js/ask-compose.js:190 |
-| `renderAskBoth` | frontend/js/ask-compose.js:914 |
-| `renderAskFollowups` | frontend/js/ask-compose.js:865 |
-| `renderAskHint` | frontend/js/ask-compose.js:1517 |
-| `renderAskInsights` | frontend/js/ask-compose.js:788 |
-| `renderAskTrail` | frontend/js/ask-compose.js:1636 |
+| `renderAskBoth` | frontend/js/ask-compose.js:912 |
+| `renderAskFollowups` | frontend/js/ask-compose.js:863 |
+| `renderAskHint` | frontend/js/ask-compose.js:1515 |
+| `renderAskInsights` | frontend/js/ask-compose.js:786 |
+| `renderAskTrail` | frontend/js/ask-compose.js:1634 |
 | `renderAskUseAi` | frontend/js/ask-compose.js:55 |
-| `renderAskWhy` | frontend/js/ask-compose.js:812 |
-| `renderChatMeta` | frontend/js/ask-compose.js:1377 |
-| `renderWebSources` | frontend/js/ask-compose.js:327 |
-| `setAsking` | frontend/js/ask-compose.js:1619 |
+| `renderAskWhy` | frontend/js/ask-compose.js:810 |
+| `renderChatMeta` | frontend/js/ask-compose.js:1375 |
+| `renderWebSources` | frontend/js/ask-compose.js:325 |
+| `setAsking` | frontend/js/ask-compose.js:1617 |
 | `wireAskUseAi` | frontend/js/ask-compose.js:73 |
 
 ### frontend/js/ask-digest.js (2)
@@ -21917,6 +21917,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `says_relative_time` | src/tessellate/ai/composer_note_time.py:22 |
 | `stale_ids` | src/tessellate/ai/composer_note_time.py:28 |
 
+### src/tessellate/ai/composer_note_words_cache.py (2)
+
+| Name | File:line |
+|---|---|
+| `_count` | src/tessellate/ai/composer_note_words_cache.py:21 |
+| `count` | src/tessellate/ai/composer_note_words_cache.py:32 |
+
 ### src/tessellate/ai/composer_notes.py (28)
 
 | Name | File:line |
@@ -25533,13 +25540,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `holds` | src/tessellate/ai/note_shape.py:44 |
 | `shape_of` | src/tessellate/ai/note_shape.py:49 |
-
-### src/tessellate/ai/note_words_cache.py (2)
-
-| Name | File:line |
-|---|---|
-| `_count` | src/tessellate/ai/note_words_cache.py:21 |
-| `count` | src/tessellate/ai/note_words_cache.py:32 |
 
 ### src/tessellate/ai/notebook_compare.py (4)
 
