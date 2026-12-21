@@ -365,6 +365,12 @@ function onSurface(name, run) {
   }
 }
 
+//: **A press never outruns the hooks a late build still owes** (L-general-1894 left `#dash-edit`, a tab page's other
+//: controls, dead until an idle slot: dashstay's Edit layout click did nothing under slow routes). The first
+//: pointer, key, click or input of the page runs every owed hook, in order, before its own target sees the event.
+for (const type of ["pointerdown", "keydown", "click", "input", "focusin"])
+  document.addEventListener?.(type, () => SURFACES.forEach((entry) => SURFACES.late(entry)), true);
+
 //: The motion sheet is linked at the end of the body (L-general-60), after
 //: theme-boot.js first ran `MOTION.apply`, so its media is set again here
 //: (the guard: unit tests run this file without theme-boot.js).
