@@ -4,8 +4,8 @@
 //: height. Here each category whose notes have no replies is wrapped into 1..n columns (filled top
 //: to bottom), and the column count is the one whose drawing fits the canvas at the largest zoom, so
 //: a wide canvas gets a wide tree and a tall one stays a single column. Pure maths over the d3
-//: hierarchy: `gcTreeWrap.layout(laid, width, height, row, col)`.
-window.gcTreeWrap = (() => {
+//: hierarchy: `gcLayouts.treeWrap.layout(laid, width, height, row, col)`.
+window.gcLayouts.treeWrap = (() => {
   const LEAF_COL = 180; // world px between wrapped columns: a name plus the dot beside the next
   const LABEL = 140; // room the last column's names take to the right of its dots
   const flatKids = (cat) => (cat.children && cat.children.length > 1 && cat.children.every((k) => !k.children) ? cat.children : null);

@@ -377,7 +377,7 @@ def test_shape_is_dimmed_with_its_reason_off_the_force_layout():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'class="graph-option-row graph-physics" id="graph-shape-row"' in html
     help_text = help_chat_text()
-    assert "the Force layout's own, dimmed under the others" in help_text
+    assert "Force only, dimmed elsewhere" in help_text
 
 
 # The graph names a fixed layout with a chip, and notes leaving the picture fade out.
@@ -433,7 +433,7 @@ def _const(name: str) -> str:
 
 ORDER_SCRIPT = "\n".join(
     [
-        "globalThis.window = globalThis;",
+        "globalThis.window = globalThis; window.gcLayouts = window.gcLayouts || {};",
         f"globalThis.d3 = require({json.dumps(str(D3))});",
         (ROOT / "frontend" / "js" / "graph-tree-wrap.js").read_text(encoding="utf-8"),
         *(_const(name) for name in ("TREE_ROW", "TREE_COL", "RADIAL_ARC", "RADIAL_LABEL", "RADIAL_GAP", "REPLY_RING", "ARC_FIT")),
@@ -543,6 +543,8 @@ FIT_SCRIPT = "\n".join(
 let got = null;
 const graphGlide = (_svg, _zoom, _method, args) => { got = args[0]; return { on() {} }; };
 const gcStill = () => false;
+// graph-canvas-frame.js's corner shift, inactive here (`own` is false): 0, as its first line returns.
+const GraphCanvasKit = { gcWholeShift: (active) => (active ? NaN : 0) };
 const d3 = { zoomIdentity: { translate(x, y) { return { scale(k) { return { x, y, k }; } }; } } };
 const svg = {};
 // A ring of twelve notes round (600, 400), every one at radius 150.
