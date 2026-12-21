@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 106 | 0 | 2 | 57 | 106 |
+| chat | 0 | 105 | 0 | 2 | 57 | 105 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 279 | 5 | 10 | 236 | 284 |
+| all | 0 | 278 | 5 | 10 | 236 | 283 |
 
 ## Dispatch
 
@@ -157,7 +157,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1462** `chat` open, S: Carry pinned notes into conversational (non-notebook) chat turns. From L-chat-846 build. Evidence: src/tessellate/ai/librarian.py build_conversational_messages: no notes, so a pinned note does not ride a non-notebook message
 - [ ] **L-chat-1463** `chat` open, S: Let the agent read archived memories when the person asks, and choose a tier when it proposes one. From L-chat-845 build. Evidence: src/tessellate/ai/memory.py recalled_for; no tool reads the archive tier
 - [ ] **L-chat-1464** `chat` open, S: Real-model check that pinned notes and recalled memories change an answer (scratchpad/llama-dev.sh, pytest -m evals). From L-chat-845/846 build. Evidence: every provider test runs a fake transport
-- [ ] **L-chat-1642** `chat` open, M: Companion blend reads after the go's writes inside the RO callback (forced restyle 77 ms at 4x). From L-chat-992 (c), viewer builder 2026-12-20. Evidence: avatars-go.js:6-28 nameMarkBuddyGo writes (Limbs, Travel, Tilt) then nameMarkBuddyAct('') reaches nameMarkBuddyBlend (avatars-work.js:299), whose getAnimations and getComputedStyle reads force a style recalc of the rig inside the shared RO callback: 3 UpdateLayoutTree of 77 ms each (232 ms) at 4x, 2586x1530 dsf 2, tab switches with a poof running; fix is to read before the writes or skip the ease when this fn wrote, tests companionblend
 - [ ] **L-chat-1643** `chat` open, M: Companion's shared size observer runs about 40 callbacks a tab switch while an act runs. From L-chat-992 (c), viewer builder 2026-12-20. Evidence: avatars-travel.js:12 nameMarkBuddyObserver: 1705 callbacks in 42 tab switches (about 40 a switch) with a poof run each switch, max 300 to 350 ms, 2755 to 3043 ms total at 4x; 56 to 62 forced layouts of 359 to 417 ms, all in nameMarkBuddyBlend and nameMarkBuddyWordsUnder rootWords acceptNode checkVisibility (avatars-state.js:92)
 - [ ] **L-chat-1573** `chat` open, M: Slash /list: several kinds at once, combinable with edited and with. From L-chat-851, worker composer3 2026-12-20. Evidence: src/tessellate/ai/slash_extra.py LIST_KINDS: /list takes one kind; the owner's combinable form (/list notes documents edited last week with "invoice") and the meetings kind are not built
 - [ ] **L-chat-1110** `chat` open, M: Bare-command guides as a stepped panel that fills the command line. From L-chat-857 remainder, w-composer3 2026-12-20. Evidence: L-chat-857 built the guide sentence and example chips; the owner's 2026-10-12 words also ask for a stepped panel (which type, which period, which word) that fills the command line as it goes, with back and cancel, and a type picker of checkboxes for /list (with L-chat-1109)

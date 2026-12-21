@@ -3,6 +3,17 @@
 (() => {
   const K = window.AvatarKit;
   const { NAME_MARK_BUDDY_ACTS, NMB_CURVE, NMB_FACELESS_ACTS, NMB_FAR_SIZES, NMB_FEET, NMB_GAIT_PACE, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyActOff, nameMarkBuddyCrossfade, nameMarkBuddyDrop, nameMarkBuddyEdges, nameMarkBuddyFlies, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyLimbs, nameMarkBuddyNoTravel, nameMarkBuddyObstacles, nameMarkBuddyRoute, nameMarkBuddyStill, nameMarkBuddyTab, nameMarkBuddyTravel, nameMarkBuddyWay, nameMarkSay, nmb, nameMarkBuddyYoursObstacles } = K;
+  //: The go has just written the limbs, travel and lean: ending the act then reads those parts to ease the
+  //: hand-over, a forced restyle of the rig inside the shared observer (77ms at 4x, L-chat-1642), and the figure
+  //: is about to move anyway. So the act ends without the ease.
+  function nameMarkBuddyEndAct() {
+    nmb.goWrote = true;
+    try {
+      nameMarkBuddyAct("");
+    } finally {
+      nmb.goWrote = false;
+    }
+  }
   function nameMarkBuddyGo(buddy, dx, dy, spot = {}, poseChanged = false, was = { x: nmb.x + dx, y: nmb.y + dy }, underway = false) {
     nmb.ghost?.remove();
     nmb.hopAnim?.cancel();
@@ -25,7 +36,7 @@
       nameMarkBuddyCrossfade(buddy, dx, dy, 900);
       return;
     }
-    nameMarkBuddyAct("");
+    nameMarkBuddyEndAct();
     const char = buddy.querySelector(".nm-buddy-char");
     //: **Always the way there, never a vanish** (INBOX 426 n). Reduced motion
     //: alone gets a short crossfade in place of the travel. **And a new view

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Companion: the go ends its act without the blend's reads (nmb.goWrote), so a tab switch no longer forces a restyle of the rig inside the shared observer (L-chat-1642).
 - Chat: Go through it walks a note's plain bullet lines when it has no unticked checkbox, and Done ticks the line; the model-on offer and a browser measure are a new row (L-chat-1603).
 - Chat: update on my reminders (and any updates, status of) lists the reminders instead of searching the notes for the word; list my people is a new row (L-chat-1576).
 - Chat: what is the vet's name answers from the note about the vet; a note holding only the word name is no longer a member of the answer (L-chat-1575).
