@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Ledger: L-chat-715 traced: 'as you told me on <date>' is the day the person confirmed the insight, not the cited note's date; the wording call stays with L-chat-1563.
 - Chat: 'do I need a model?' and 'do I have to use a model' are about the app, so the Models Guide topic answers instead of notes that hold the word (L-chat-1653).
 - Chat: 'most common topics', 'my top topics' and 'most frequent subjects' read the notebook's subjects (tags, then words) instead of asking what the topics were after (L-chat-716).
 - Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).
