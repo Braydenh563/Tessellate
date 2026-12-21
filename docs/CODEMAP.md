@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10242, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4856, tests 32189, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10240, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4856, tests 32189, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
-## Frontend functions (10242)
+## Frontend functions (10240)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4609,20 +4609,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docStickyScroll` | frontend/js/documents-code-tools.js:152 |
 | `docWordAt` | frontend/js/documents-code-tools.js:242 |
 
-### frontend/js/documents-code.js (29)
+### frontend/js/documents-code.js (27)
 
 | Name | File:line |
 |---|---|
-| `docApplyCodeFix` | frontend/js/documents-code.js:1635 |
-| `docCodeActions` | frontend/js/documents-code.js:1650 |
-| `docCodeEditing` | frontend/js/documents-code.js:1509 |
-| `docCodeFixNow` | frontend/js/documents-code.js:1617 |
+| `docApplyCodeFix` | frontend/js/documents-code.js:1616 |
+| `docCodeActions` | frontend/js/documents-code.js:1631 |
+| `docCodeEditing` | frontend/js/documents-code.js:1491 |
+| `docCodeFixNow` | frontend/js/documents-code.js:1598 |
 | `docCodeFixes` | frontend/js/documents-code.js:1215 |
 | `docCodeIndentAt` | frontend/js/documents-code.js:1476 |
 | `docCodeIndentLevel` | frontend/js/documents-code.js:1160 |
 | `docCodeInsertPoint` | frontend/js/documents-code.js:1206 |
 | `docCodeInsertPointForString` | frontend/js/documents-code.js:1293 |
-| `docCodeKeyPress` | frontend/js/documents-code.js:1735 |
+| `docCodeKeyPress` | frontend/js/documents-code.js:1716 |
 | `docCodeLastCodeBefore` | frontend/js/documents-code.js:1276 |
 | `docCodeLineOf` | frontend/js/documents-code.js:1149 |
 | `docCodePairs` | frontend/js/documents-code.js:1465 |
@@ -4630,18 +4630,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docCodeProfile` | frontend/js/documents-code.js:610 |
 | `docCodeScan` | frontend/js/documents-code.js:698 |
 | `docCompletionExtras` | frontend/js/documents-code.js:536 |
-| `docFormatCode` | frontend/js/documents-code.js:1584 |
+| `docFormatCode` | frontend/js/documents-code.js:1565 |
 | `docIndentMixFixes` | frontend/js/documents-code.js:1379 |
 | `docJsonFixes` | frontend/js/documents-code.js:1303 |
-| `docOpenCodeFixes` | frontend/js/documents-code.js:1665 |
+| `docOpenCodeFixes` | frontend/js/documents-code.js:1646 |
 | `docOpenSymbols` | frontend/js/documents-code.js:515 |
 | `docPythonColonFix` | frontend/js/documents-code.js:1356 |
 | `docRunCell` | frontend/js/documents-code.js:372 |
 | `docRunCode` | frontend/js/documents-code.js:237 |
 | `docRunSelection` | frontend/js/documents-code.js:361 |
-| `docTreeHasJsx` | frontend/js/documents-code.js:1570 |
-| `docTripleQuoteStep` | frontend/js/documents-code.js:1492 |
-| `docTripleQuoteStepExt` | frontend/js/documents-code.js:1502 |
+| `docTreeHasJsx` | frontend/js/documents-code.js:1551 |
 
 ### frontend/js/documents-codekit.js (47)
 
