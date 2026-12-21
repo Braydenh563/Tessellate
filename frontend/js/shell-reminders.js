@@ -1284,6 +1284,7 @@ function reminderItem(reminder, label) {
     });
   }
   menuItems.push(
+    { label: "ph:copy-simple Duplicate", run: () => lazyScript("/js/reminder-edit.js").then(() => loadReminders.duplicate(reminder)), group: "snooze" },
     { label: "ph:chat-circle Ask Atlas about this", run: () => askAtlasAboutThing("reminder", reminder.text), group: "go" },
     {
       label: "ph:copy Copy text",

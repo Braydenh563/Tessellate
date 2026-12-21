@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4789, tests 31844, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4790, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
 ## Frontend functions (10151)
 
@@ -650,42 +650,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
 | `clipText` | frontend/js/shell-reminders.js:870 |
-| `curtainShell` | frontend/js/shell-reminders.js:1671 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1580 |
+| `curtainShell` | frontend/js/shell-reminders.js:1672 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1581 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:446 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:483 |
 | `glideStrip` | frontend/js/shell-reminders.js:340 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1695 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1696 |
 | `loadReminders` | frontend/js/shell-reminders.js:965 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:555 |
 | `markTabBarRecede` | frontend/js/shell-reminders.js:635 |
 | `notePreviewText` | frontend/js/shell-reminders.js:905 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1513 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1514 |
 | `onScrollEdge` | frontend/js/shell-reminders.js:667 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1339 |
-| `presetDate` | frontend/js/shell-reminders.js:1401 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1340 |
+| `presetDate` | frontend/js/shell-reminders.js:1402 |
 | `previewBlocks` | frontend/js/shell-reminders.js:897 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1635 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1534 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1381 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1522 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1376 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1636 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1535 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1382 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1523 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1377 |
 | `reminderFocusBack` | frontend/js/shell-reminders.js:1070 |
 | `reminderFocusHeld` | frontend/js/shell-reminders.js:1062 |
 | `reminderItem` | frontend/js/shell-reminders.js:1152 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1559 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1546 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1356 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1560 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1547 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1357 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
 | `safeMdSlice` | frontend/js/shell-reminders.js:784 |
-| `setDue` | frontend/js/shell-reminders.js:1450 |
+| `setDue` | frontend/js/shell-reminders.js:1451 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
 | `stripFrontmatter` | frontend/js/shell-reminders.js:880 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1464 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1465 |
 | `syncEdgeFade` | frontend/js/shell-reminders.js:455 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1456 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1457 |
 | `syncScrollEdges` | frontend/js/shell-reminders.js:724 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
@@ -694,8 +694,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1394 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1476 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1395 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1477 |
 | `updateReminderBadge` | frontend/js/shell-reminders.js:1117 |
 | `wikiLinkLabel` | frontend/js/shell-reminders.js:831 |
 | `wikiLinkShown` | frontend/js/shell-reminders.js:857 |
@@ -8969,7 +8969,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `askReminderOutcome` | frontend/js/reminder-edit.js:167 |
 | `buildSelect` | frontend/js/reminder-edit.js:9 |
 | `openOverdueTriage` | frontend/js/reminder-edit.js:195 |
-| `reminderComposeOpen` | frontend/js/reminder-edit.js:308 |
+| `reminderComposeOpen` | frontend/js/reminder-edit.js:330 |
 | `reminderEditForm` | frontend/js/reminder-edit.js:22 |
 | `snoozeReminderTo` | frontend/js/reminder-edit.js:264 |
 
@@ -38783,7 +38783,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31844)
+## Tests (31846)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42426,6 +42426,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reminder_due_735.py | 1 |
 | tests/test_reminder_dupes_1102.py | 6 |
 | tests/test_reminder_duplicate_flag.py | 2 |
+| tests/test_reminder_duplicate_l1722.py | 2 |
 | tests/test_reminder_edit_form_alert.py | 4 |
 | tests/test_reminder_edit_heights_l193.py | 2 |
 | tests/test_reminder_edit_save.py | 8 |
@@ -43981,12 +43982,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:236 |
+| Needs hardware | docs/roadmap/LEDGER.md:235 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:226 |
+| Owner calls | docs/roadmap/LEDGER.md:225 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44169,7 +44170,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:472 |
+| Plan session briefs | docs/roadmap/LEDGER.md:471 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44227,25 +44228,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:62 |
-| chat | docs/roadmap/LEDGER.md:488 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:572 |
+| chat | docs/roadmap/LEDGER.md:487 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:571 |
 | documents | docs/roadmap/LEDGER.md:124 |
-| documents | docs/roadmap/LEDGER.md:512 |
-| general | docs/roadmap/LEDGER.md:179 |
+| documents | docs/roadmap/LEDGER.md:511 |
+| general | docs/roadmap/LEDGER.md:178 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:476 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:584 |
+| graph | docs/roadmap/LEDGER.md:475 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:583 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:140 |
-| mindmap | docs/roadmap/LEDGER.md:524 |
+| mindmap | docs/roadmap/LEDGER.md:523 |
 | timeline | docs/roadmap/LEDGER.md:168 |
-| timeline | docs/roadmap/LEDGER.md:548 |
+| timeline | docs/roadmap/LEDGER.md:547 |
 | ui-modernisation | docs/roadmap/LEDGER.md:144 |
-| ui-modernisation | docs/roadmap/LEDGER.md:536 |
+| ui-modernisation | docs/roadmap/LEDGER.md:535 |
 | whiteboard | docs/roadmap/LEDGER.md:118 |
-| whiteboard | docs/roadmap/LEDGER.md:500 |
-| world-class | docs/roadmap/LEDGER.md:173 |
-| world-class | docs/roadmap/LEDGER.md:560 |
+| whiteboard | docs/roadmap/LEDGER.md:499 |
+| world-class | docs/roadmap/LEDGER.md:172 |
+| world-class | docs/roadmap/LEDGER.md:559 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
