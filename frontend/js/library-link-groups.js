@@ -521,7 +521,7 @@ bulkUpdateLibraryLinks.quickNote = function (close) {
     try {
       const result = await createNoteSafely({ content });
       close();
-      if (result.queued) toast("Saved on this device. It goes into your notebook as soon as the server answers.");
+      if (result.queued) toast(voiceLine("done", "Saved on this device. It goes into your notebook as soon as the server answers"));
       else announceSavedNote(result.saved);
     } catch (error) {
       field.disabled = false;
