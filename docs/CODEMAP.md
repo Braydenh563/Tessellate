@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10231, frontend ids 3071, CSS sections 559, backend routes 842, backend modules 15806, test files 4841, tests 32145, plan headings 677, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10232, frontend ids 3071, CSS sections 559, backend routes 842, backend modules 15806, test files 4841, tests 32145, plan headings 677, app scripts 44, boot scripts 59, script files 665.
 
-## Frontend functions (10231)
+## Frontend functions (10232)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3503,43 +3503,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dateFieldShift` | frontend/js/date-field.js:12 |
 | `dateFieldWire` | frontend/js/date-field.js:47 |
 
-### frontend/js/desk-companion.js (39)
+### frontend/js/desk-companion.js (40)
 
 | Name | File:line |
 |---|---|
 | `$` | frontend/js/desk-companion.js:20 |
-| `announceSaved` | frontend/js/desk-companion.js:455 |
+| `announceSaved` | frontend/js/desk-companion.js:461 |
 | `ask` | frontend/js/desk-companion.js:58 |
 | `call` | frontend/js/desk-companion.js:48 |
 | `cardHeight` | frontend/js/desk-companion.js:166 |
 | `companionRows` | frontend/js/desk-companion.js:238 |
-| `createNote` | frontend/js/desk-companion.js:445 |
-| `deskApiJson` | frontend/js/desk-companion.js:435 |
-| `deskClip` | frontend/js/desk-companion.js:474 |
-| `deskOrder` | frontend/js/desk-companion.js:494 |
+| `contextNotes` | frontend/js/desk-companion.js:284 |
+| `createNote` | frontend/js/desk-companion.js:451 |
+| `deskApiJson` | frontend/js/desk-companion.js:441 |
+| `deskClip` | frontend/js/desk-companion.js:480 |
+| `deskOrder` | frontend/js/desk-companion.js:500 |
 | `doFigure` | frontend/js/desk-companion.js:210 |
 | `draw` | frontend/js/desk-companion.js:76 |
 | `figure` | frontend/js/desk-companion.js:219 |
 | `fit` | frontend/js/desk-companion.js:126 |
 | `groups` | frontend/js/desk-companion.js:235 |
 | `hideRow` | frontend/js/desk-companion.js:256 |
-| `hitRow` | frontend/js/desk-companion.js:508 |
+| `hitRow` | frontend/js/desk-companion.js:514 |
 | `host` | frontend/js/desk-companion.js:57 |
 | `item` | frontend/js/desk-companion.js:181 |
-| `keepOpen` | frontend/js/desk-companion.js:377 |
-| `leave` | frontend/js/desk-companion.js:391 |
+| `keepOpen` | frontend/js/desk-companion.js:383 |
+| `leave` | frontend/js/desk-companion.js:397 |
 | `note` | frontend/js/desk-companion.js:201 |
-| `noteStatus` | frontend/js/desk-companion.js:418 |
-| `openCompanion` | frontend/js/desk-companion.js:351 |
-| `openMenu` | frontend/js/desk-companion.js:285 |
-| `openNoteCard` | frontend/js/desk-companion.js:423 |
-| `openPanel` | frontend/js/desk-companion.js:400 |
+| `noteStatus` | frontend/js/desk-companion.js:424 |
+| `openCompanion` | frontend/js/desk-companion.js:357 |
+| `openMenu` | frontend/js/desk-companion.js:295 |
+| `openNoteCard` | frontend/js/desk-companion.js:429 |
+| `openPanel` | frontend/js/desk-companion.js:406 |
 | `panelHeight` | frontend/js/desk-companion.js:145 |
-| `plain` | frontend/js/desk-companion.js:483 |
+| `plain` | frontend/js/desk-companion.js:489 |
 | `probe` | frontend/js/desk-companion.js:89 |
-| `rest` | frontend/js/desk-companion.js:407 |
-| `runSearch` | frontend/js/desk-companion.js:548 |
-| `searchEmpty` | frontend/js/desk-companion.js:536 |
+| `rest` | frontend/js/desk-companion.js:413 |
+| `runSearch` | frontend/js/desk-companion.js:554 |
+| `searchEmpty` | frontend/js/desk-companion.js:542 |
 | `seed` | frontend/js/desk-companion.js:68 |
 | `separator` | frontend/js/desk-companion.js:195 |
 | `show` | frontend/js/desk-companion.js:106 |
