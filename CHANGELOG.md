@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Companion eyes: a pointer that stops outside the 160px near range is looked at 350 ms later, past the 80px and wait throttle (L-chat-1381; `tests/test_companion_eyes_rest_l1381.py`).
 - Atlas small talk is clock-true: "good morning" at night is answered with a hello, never a line that names the morning (L-chat-1384; `tests/test_composer_morning_clock.py`); event tools confirmed built, the words act is L-chat-1670.
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
 - First run: the first-steps menu offers Connect a model, and saving the name on the welcome ticks "Your name" at once (L-chat-1440; `tests/test_first_run_472.py`).

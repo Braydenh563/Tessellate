@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 109 | 0 | 2 | 57 | 109 |
+| chat | 0 | 108 | 0 | 2 | 57 | 108 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 282 | 5 | 10 | 236 | 287 |
+| all | 0 | 281 | 5 | 10 | 236 | 286 |
 
 ## Dispatch
 
@@ -173,7 +173,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1575** `chat` open, M: what is the vet's name answers from the Wifi note. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962
 - [ ] **L-chat-1576** `chat` open, M: update on my reminders and list my people answer negatively though records exist. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962
 - [ ] **L-chat-1380** `chat` open, M: First run: regional settings from the browser locale and a one-slide welcome. From comp worker L-chat-956 2020-12-20. Evidence: Left from L-chat-956 after the smallest change: preferences slide still asks five regional settings (take them from the browser locale and keep them in Settings); slides still four, not one; the name is still asked on the checklist, not the welcome.
-- [ ] **L-chat-1381** `chat` open, S: Companion eyes miss a pointer just outside the near range (782 follow-up). From worker comp, row 782 follow-up. Evidence: random 30 pointer positions 1440x900 with Follow on: 0 wrong at 60..400 px settled 3 s; pointer 60..320 px either side, read after 1.1 s: 2 of 30 wrong (dx +170 stale -2.75, dx -166 read 0), both just past the 160 px near range; a trailing re-aim after the throttle (avatars-notice.js wait) did not change them, so the cause is not the dropped last sample; eyes.js probes kept out of git
 - [ ] **L-chat-1383** `chat` open, M: Guide answers open with the topic's first sentence whatever was asked: lead with the sentence that answers the question, for every topic. From chatCD worker 2026-12-20, L-chat-806 follow-up. Evidence: L-chat-806 fixed the five audited questions and the act source labels only
 - [ ] **L-chat-1386** `chat` open, S: [low] Chat act 'add example notes' (adds the sample notebook) so the empty-chat starter can offer it. From greet worker, L-chat-792. Evidence: EMPTY_STARTERS offers 'Write my first note', 'What can you do?', 'How do I get started?'; the ledger's 'Add example notes' chip is not offered because chat answers 'You have no notes yet' to it: chat has no act that adds the sample notebook (routes_entries example-notes offer exists).
 - [ ] **L-chat-1646** `chat` owner-call, S: Default speaking voice: L-chat-862 names Atlas, L-chat-769 and 790 say otherwise; owner call. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_capability speaker change 607a7487 on agent/ci-1220
