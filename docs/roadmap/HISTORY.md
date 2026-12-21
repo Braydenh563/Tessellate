@@ -58,6 +58,10 @@ that answers "has this been done?" before anyone starts.
 
 - **Built:** the host thread given up on after the 10 s wait closes its window without firing ready (Windows and X11), `_on_event_inner` drops events once stopped, `_apply` returns on a torn-down runner; a no answer from the app window returns the saved look even after an Atlas fallback start. Tests: `test_overlay_late_start_114.py`, `test_desk_look_fallback_114.py`, `test_overlay_x11.py`. Not verified on Windows (blocked-hardware row).
 
+## Tasks redesign, 2026-12-21 (owner: "improve the design and ui/ux and process of tasks")
+
+Built (this branch): drawn 20px check, row chips (priority, due, sub-task count), kebab on hover or focus, title opens a details sheet, project heading with fold and a 96px bar, quiet add row with quick-add chips and `!high`/`!low`, New task and an Inbox note, keys n, x, arrows, Delete, Undo toasts; routes `rename`, `delete`, `priority`. Measured at 1280 and 360, light and dark: box 20x20 (was 28 and 44), row 40 (was 34 and 50), bar 96x4 (was 936x6), add row 40. Open: L-general-2780 (drag handle, notes field), L-general-2781.
+
 ## Moved from the plans, 2026-12-21 (L-general-695)
 
 From WORLD_CLASS_PLAN.md. Built: `janitor._best_centroid_match` carries near ties in `CentroidMatch.also`, `janitor.second_category` and `filing_background.file_second_category` write one further category as the filer's `filed` event (`also_in` is an undoable field in `core/events.py`), and `PUT /entries/{id}/also-in` records a removal as an `also_refused` correction (tests/test_janitor_second_category_695.py, 5 pass). The card already shows a further category as a chip (L-world-class-173), so the second shows there.

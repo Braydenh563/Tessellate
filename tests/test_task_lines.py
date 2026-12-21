@@ -218,7 +218,8 @@ def test_rename_and_delete_through_the_route_with_the_undo_bodies(client):
     gone = client.post(f"/note-tasks/{eid}/delete", json={"line": 4, "text": "Order timber"})
     assert gone.status_code == 200, gone.text
     assert gone.json()["before"] != gone.json()["content"] and "Order timber" not in gone.json()["content"]
-    assert client.post(f"/note-tasks/{eid}/delete", json={"line": 4, "text": "Order timber"}).status_code == 409
+    again = client.post(f"/note-tasks/{eid}/delete", json={"line": 4, "text": "Order timber"})
+    assert again.status_code == 409
 
 
 def test_priority_is_a_mark_on_the_line_and_never_in_the_words(client):

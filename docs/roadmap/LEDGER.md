@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 1 | 0 | 26 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 6 | 2 | 5 | 56 | 8 |
-| all | 0 | 24 | 3 | 7 | 228 | 27 |
+| general | 0 | 8 | 2 | 5 | 56 | 10 |
+| all | 0 | 26 | 3 | 7 | 228 | 29 |
 
 ## Dispatch
 
@@ -113,6 +113,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2206** `general` open, M: Concurrent chat retrieval starves other requests. From audit-1221-perf. Evidence: 4 concurrent chats make GET /statistics 3.5 s and /search 400 ms; 8 chats 8.4 s (idle 80 ms) (P-4); fix P-1/P-3 then cap turn prep
 - [ ] **L-general-2209** `general` open, M: Boot list payload carries 48 fields per note. From audit-1221-perf. Evidence: Boot fetches /entries?limit=1000 = 2.19 MB raw (121 KB gz) at 1,200 notes; JSON parse 38-116 ms (P-7)
 - [ ] **L-general-2210** `general` open, L: First dashboard or graph visit after a save pays a recompute; duplicates group uncapped. From audit-1221-perf. Evidence: Cold after a write at 1,200 notes: /graph/projection 924 ms, /insights/remarks 400 ms, /tidy 250 ms, /duplicates 430 ms (P-8); /duplicates one group of 1,200 full entries 1.1 MB gz (P-9)
+- [ ] **L-general-2780** `general` open, M: Tasks: drag handle to reorder tasks (a note line move) and a free-text notes field in the details sheet. From owner 2026-12-21, tasks redesign.
+- [ ] **L-general-2781** `general` open, S: Tasks: priority needs !high on a line; a priority picker on the quick-add row and an Atlas and MCP tool for rename, delete and priority. From owner 2026-12-21, tasks redesign.
 
 ## Owner calls
 

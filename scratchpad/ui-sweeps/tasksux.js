@@ -19,10 +19,10 @@ const SHOTS = (process.env.SCRATCH || ".") + "/shots";
     const m = await page.evaluate(() => {
       const r = (el) => el && (({ width, height }) => ({ w: Math.round(width), h: Math.round(height) }))(el.getBoundingClientRect());
       const cs = (el, p) => el && getComputedStyle(el)[p];
-      const row = document.querySelector(".task-row"), box = row.querySelector("input[type=checkbox]");
-      return { box: r(box), boxBg: cs(box, "backgroundColor"), row: r(row), bar: r(document.querySelector(".goal-bar")), title: r(document.querySelector(".goal-title")),
-        titleDeco: cs(document.querySelector(".task-project-open"), "textDecorationLine"), add: r(document.querySelector(".goal-add input, .task-add input")),
-        kebabOpacity: cs(row.querySelector(".kebab, [aria-label^='Menu']"), "opacity"), newTask: !!document.querySelector("#tasks-new-task") };
+      const row = document.querySelector(".task-row"), box = row.querySelector(".task-check-box");
+      return { box: r(box), boxBg: cs(box, "backgroundColor"), row: r(row), bar: r(document.querySelector(".task-bar")), title: r(document.querySelector(".task-project-head .goal-title")),
+        titleDeco: cs(document.querySelector(".goal-title"), "textDecorationLine"), add: r(document.querySelector(".task-add input")),
+        kebabOpacity: cs(row.querySelector(".task-actions"), "opacity"), newTask: !!document.querySelector("#tasks-new-task") };
     });
     console.log(W, JSON.stringify(m), "errors", errors.length);
     await page.screenshot({ path: `${SHOTS}/tasks-${W}-${process.env.THEME || "light"}.png` });

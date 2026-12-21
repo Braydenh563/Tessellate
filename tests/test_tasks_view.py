@@ -10,6 +10,7 @@ and its section, the lazy module, the popover and the Guide topic.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from tessellate.ai import help_chat
 from tests._app_js import app_js_text, frontend_text, index_html_text
@@ -41,3 +42,24 @@ def test_the_guide_knows_the_tasks_tab():
     topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "note-tasks")
     for said in ("sub-task", "project", "#someday", "reminder", "Private"):
         assert said in topic["body"], said
+
+
+def test_a_row_is_a_drawn_check_a_title_button_and_chips():
+    view = frontend_text("tasks-view.js")
+    css = Path("frontend/css/goals-lazy.css").read_text()
+    #: The check is drawn beside the real box (the picker's recipe), never the platform control at the target floor.
+    assert 'className = "task-check-box"' in view or 'part("span", "task-check-box")' in view
+    assert ".task-check-box {" in css and "width: var(--space-7);" in css
+    #: The title is a button (arrow keys and Enter reach it); the kebab shows on hover or focus and stays on touch.
+    assert 'title.className = "task-title"' in view
+    assert ".task-line:focus-within .task-actions" in css and "@media (hover: none)" in css
+    #: The details sheet, the Inbox, the new-task button and the keys.
+    for said in ('name: "task-details"', "const INBOX = ", '$("tasks-new-task")', 'event.key === "x"', '"Delete"'):
+        assert said in view, said
+    #: The add row reads dates through the app's quick add and the priority mark from the words.
+    assert 'quickAddAttach(field, "reminder"' in view and "quickAddSlots(field)" in view and "MARK" in view
+
+
+def test_a_tick_and_a_delete_offer_their_undo_in_a_toast():
+    view = frontend_text("tasks-view.js")
+    assert 'toastAction(`${label}.`, "Undo"' in view and "settleUndoFromToast(action)" in view

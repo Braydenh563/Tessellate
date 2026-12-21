@@ -912,7 +912,8 @@ input[type="range"] {
       failure above, and it is cheaper to exclude radios here than to
       re-diagnose it. */
 .switch input[type="checkbox"],
-.checkbox-label input[type="checkbox"].sr-only {
+.checkbox-label input[type="checkbox"].sr-only,
+.task-check input[type="checkbox"] {
   min-width: 0;
   min-height: 0;
 }
