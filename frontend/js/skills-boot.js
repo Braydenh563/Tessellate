@@ -35,6 +35,11 @@ async function desktopShell() {
   return isDesktopShell;
 }
 
+//: A schema update that did not finish at start (L-general-2203): said once a session, not left in the log alone.
+async function noteUpdateFailed() {
+  if ((await healthFacts())?.update_failed) toast("Your notebook did not finish updating. Your notes are safe; restart Tessellate, and if this stays, open Settings, Logs.", true);
+}
+
 //: The desktop's one-time console question (onboarding.js, lazy), asked only where it can be: in a browser the
 //: stand-in fetched the bundle, and with it the faces (554 KB), at boot just to learn this was not the app.
 async function askConsoleViewIntro() {

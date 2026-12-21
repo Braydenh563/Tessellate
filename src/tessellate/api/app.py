@@ -1397,7 +1397,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
 
     @app.get("/health", tags=["system"])
     async def health(request: Request) -> dict[str, str | bool]:
-        from tessellate.core import build_stamp, instance_lock, reminder_notifier, security
+        from tessellate.core import build_stamp, database_manager, instance_lock, reminder_notifier, security
         from tessellate.core.config import resolved_data_dir
 
         #: The desktop shell and its notifier belong to this computer. A phone
@@ -1424,6 +1424,8 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             #: the token): Settings, Running copies tells a copy that really
             #: holds its port from a leftover record of one that is gone.
             "instance": instance_lock.current_instance_id(),
+            #: The schema update at start did not finish (L-general-2203); a bare boolean, nothing else leaks.
+            "update_failed": database_manager.update_state["failed"],
         }
         #: The running build (L-general-6): the commit it came from, when this
         #: process started, which notebook folder (a hash, never the path) and

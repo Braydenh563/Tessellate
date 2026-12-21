@@ -952,6 +952,7 @@ function startApp() {
   //: The desktop's one-time console question lives in onboarding.js; the
   //: bundle is fetched only while the question is still unanswered.
   looksReady.then(askConsoleViewIntro);
+  looksReady.then(noteUpdateFailed);
   //: What the opening curtain waits for (`curtainShell`): the look and the
   //: first tab drawn.
   return Promise.all([looksReady, tabReady]);
