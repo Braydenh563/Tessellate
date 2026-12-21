@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9820, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14632, test files 4287, tests 29843, plan headings 705, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9820, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14637, test files 4288, tests 29852, plan headings 705, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9820)
 
@@ -17377,7 +17377,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14632)
+## Backend modules (14637)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31259,43 +31259,48 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stop_all` | src/tessellate/core/background.py:89 |
 | `unregister` | src/tessellate/core/background.py:58 |
 
-### src/tessellate/core/backup.py (33)
+### src/tessellate/core/backup.py (38)
 
 | Name | File:line |
 |---|---|
-| `BackupStopped` | src/tessellate/core/backup.py:252 |
-| `DamagedNotebookError` | src/tessellate/core/backup.py:477 |
-| `_NoRun` | src/tessellate/core/backup.py:331 |
-| `_copy_aside` | src/tessellate/core/backup.py:224 |
-| `_discard_partial` | src/tessellate/core/backup.py:381 |
-| `_free_destination` | src/tessellate/core/backup.py:349 |
-| `_newest_key` | src/tessellate/core/backup.py:116 |
-| `_read_record` | src/tessellate/core/backup.py:59 |
-| `_record_path` | src/tessellate/core/backup.py:46 |
-| `_second_copy` | src/tessellate/core/backup.py:361 |
-| `_snapshots` | src/tessellate/core/backup.py:344 |
-| `_sweep_partials` | src/tessellate/core/backup.py:530 |
-| `_write_record` | src/tessellate/core/backup.py:50 |
-| `backup_files` | src/tessellate/core/backup.py:88 |
-| `backup_if_due` | src/tessellate/core/backup.py:559 |
-| `backup_is_due` | src/tessellate/core/backup.py:541 |
-| `backup_now` | src/tessellate/core/backup.py:258 |
-| `backup_path` | src/tessellate/core/backup.py:78 |
-| `backups_dir` | src/tessellate/core/backup.py:72 |
-| `check_at_boot` | src/tessellate/core/backup.py:442 |
-| `copy_dir` | src/tessellate/core/backup.py:212 |
-| `damaged_notebook_words` | src/tessellate/core/backup.py:481 |
-| `forget_boot_check` | src/tessellate/core/backup.py:503 |
-| `forget_record` | src/tessellate/core/backup.py:67 |
-| `list_backups` | src/tessellate/core/backup.py:128 |
-| `notebook_counts` | src/tessellate/core/backup.py:406 |
-| `optimize_fts` | src/tessellate/core/backup.py:166 |
-| `prune` | src/tessellate/core/backup.py:509 |
-| `restore_backup` | src/tessellate/core/backup.py:577 |
-| `restore_file` | src/tessellate/core/backup.py:589 |
-| `snapshot` | src/tessellate/core/backup.py:191 |
-| `strip_leftovers` | src/tessellate/core/backup.py:180 |
-| `verify_copy` | src/tessellate/core/backup.py:391 |
+| `BackupStopped` | src/tessellate/core/backup.py:299 |
+| `DamagedNotebookError` | src/tessellate/core/backup.py:542 |
+| `_NoRun` | src/tessellate/core/backup.py:384 |
+| `_copy_aside` | src/tessellate/core/backup.py:271 |
+| `_copy_source` | src/tessellate/core/backup.py:655 |
+| `_counts` | src/tessellate/core/backup.py:475 |
+| `_discard_partial` | src/tessellate/core/backup.py:437 |
+| `_free_destination` | src/tessellate/core/backup.py:405 |
+| `_newest_key` | src/tessellate/core/backup.py:163 |
+| `_read_record` | src/tessellate/core/backup.py:63 |
+| `_record_path` | src/tessellate/core/backup.py:50 |
+| `_second_copy` | src/tessellate/core/backup.py:417 |
+| `_snapshots` | src/tessellate/core/backup.py:397 |
+| `_sweep_partials` | src/tessellate/core/backup.py:596 |
+| `_write_record` | src/tessellate/core/backup.py:54 |
+| `backup_files` | src/tessellate/core/backup.py:135 |
+| `backup_if_due` | src/tessellate/core/backup.py:625 |
+| `backup_is_due` | src/tessellate/core/backup.py:607 |
+| `backup_now` | src/tessellate/core/backup.py:305 |
+| `backup_path` | src/tessellate/core/backup.py:125 |
+| `backups_dir` | src/tessellate/core/backup.py:76 |
+| `check_at_boot` | src/tessellate/core/backup.py:507 |
+| `compress_file` | src/tessellate/core/backup.py:119 |
+| `copy_dir` | src/tessellate/core/backup.py:259 |
+| `damaged_notebook_words` | src/tessellate/core/backup.py:546 |
+| `forget_boot_check` | src/tessellate/core/backup.py:569 |
+| `forget_record` | src/tessellate/core/backup.py:71 |
+| `is_compressed` | src/tessellate/core/backup.py:90 |
+| `list_backups` | src/tessellate/core/backup.py:175 |
+| `notebook_counts` | src/tessellate/core/backup.py:463 |
+| `optimize_fts` | src/tessellate/core/backup.py:213 |
+| `prune` | src/tessellate/core/backup.py:575 |
+| `readable` | src/tessellate/core/backup.py:99 |
+| `restore_backup` | src/tessellate/core/backup.py:643 |
+| `restore_file` | src/tessellate/core/backup.py:686 |
+| `snapshot` | src/tessellate/core/backup.py:238 |
+| `strip_leftovers` | src/tessellate/core/backup.py:227 |
+| `verify_copy` | src/tessellate/core/backup.py:447 |
 
 ### src/tessellate/core/backup_bundle.py (14)
 
@@ -36783,7 +36788,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29843)
+## Tests (29852)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37059,6 +37064,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_backup_copy.py | 8 |
 | tests/test_backup_details.py | 7 |
 | tests/test_backup_folder_intro.py | 5 |
+| tests/test_backup_gzip.py | 9 |
 | tests/test_backup_password_placeholder_fits.py | 1 |
 | tests/test_backup_restore_oldest.py | 4 |
 | tests/test_backup_roundtrip_full.py | 2 |
