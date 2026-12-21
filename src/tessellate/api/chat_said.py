@@ -824,9 +824,19 @@ def _chat_topic(history: list[dict]) -> str:
     return ""
 
 
+def _space_name(session: Session) -> str:
+    """The name of the space the session reads, "" for All spaces or a private space (its name is not said; L-chat-868)."""
+    from tessellate.core.database import Space
+
+    space = session.info.get("workspace_id")
+    row = session.get(Space, space) if space and space != "all" else None
+    return "" if row is None or getattr(row, "is_private", False) else row.name
+
+
 def _awareness(req: _StreamRequest) -> composer_aware.Awareness:
     screen = req.body.screen
     return composer_aware.build(
+        space=_space_name(req.session),
         tab=screen.tab if screen else None,
         open_title=_open_title(req.session, req.body) if (screen or req.body.open_note_id) else "",
         actions=screen.actions if screen else None,

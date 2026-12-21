@@ -64,6 +64,7 @@ class Awareness:
     open_title: str = ""  # a plain note's or a document's title, never a private one's
     actions: tuple[str, ...] = ()  # newest first, at most MAX_ACTIONS
     topic: str = ""  # what the last chat turns were about
+    space: str = ""  # the space the person is in; context only, never awareness by itself (L-chat-868)
     key: str = field(default="", compare=False)
 
     @property
@@ -91,12 +92,12 @@ def tab_name(tab: object) -> str:
     return TAB_NAMES.get(str(tab or "").strip().lower(), "")
 
 
-def build(*, tab: object = None, open_title: str = "", actions: object = None, topic: str = "") -> Awareness:
+def build(*, tab: object = None, open_title: str = "", actions: object = None, topic: str = "", space: str = "") -> Awareness:
     """Awareness from what the request carried; every part is optional."""
     title = " ".join(str(open_title or "").split())[:60]
     said = " ".join(str(topic or "").split())[:40]
     #: A bare month or weekday is a window word, not what the talk was about.
-    return Awareness(tab=tab_name(tab), open_title=title, actions=clean_actions(actions), topic="" if is_date_word(said) else said)
+    return Awareness(tab=tab_name(tab), open_title=title, actions=clean_actions(actions), topic="" if is_date_word(said) else said, space=" ".join(str(space or "").split())[:40])
 
 
 def _pick(options: tuple[str, ...], seed: str, salt: str) -> str:
@@ -300,4 +301,6 @@ def model_context(aw: Awareness) -> str:
         parts.append("last actions: " + "; ".join(aw.actions))
     if aw.topic:
         parts.append(f"recent chat topic: {aw.topic}")
+    if aw.space:
+        parts.append(f"space: {aw.space}")
     return "[On screen now, from this device only, may be stale: " + ", ".join(parts) + "]"

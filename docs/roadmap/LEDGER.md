@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 115 | 0 | 2 | 57 | 115 |
+| chat | 0 | 114 | 0 | 2 | 57 | 114 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 288 | 5 | 10 | 236 | 293 |
+| all | 0 | 287 | 5 | 10 | 236 | 292 |
 
 ## Dispatch
 
@@ -119,7 +119,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-842** `chat` open, L: Add a Guides feature for long-lived guided material. From BACKLOG audit 2026-12-19, BL-96-4, area chat-ai, impact 3. Evidence: no Guide class in core/database.py
 - [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
 - [ ] **L-chat-858** `chat` open, S: Palette command mode: Ctrl+slash and Open in chat. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-16, area shell-settings, impact 2. Evidence: cmdPaletteAsk frontend/js/palette.js:910 exists; rest not verified
-- [ ] **L-chat-868** `chat` open, S: Space name in AI and composer context. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-12, area chat-ai, impact 2. Evidence: not found
 - [ ] **L-chat-869** `chat` open, M: Composer and AI read, add and log contacts with consent (decision 75). From BACKLOG audit 2026-12-19, BL-contact-book-own-6, area chat-ai, impact 2. Evidence: no contacts feature
 - [ ] **L-chat-870** `chat` open, M: Brief me on request: reminders, changed notes, open questions in Chat. From BACKLOG audit 2026-12-19, BL-morning-briefing-1, area chat-ai, impact 3. Evidence: only act_synonyms.py brief me on
 - [ ] **L-chat-871** `chat` open, S: Store each briefing as a chat or note. From BACKLOG audit 2026-12-19, BL-morning-briefing-3, area chat-ai, impact 2. Evidence: not found
