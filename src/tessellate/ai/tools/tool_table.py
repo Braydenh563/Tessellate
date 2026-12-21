@@ -243,6 +243,7 @@ TOOLS: dict[str, ToolSpec] = {
                 "type": "object",
                 "properties": {
                     "preference": {"type": "string", "description": "A clear, concise rule or fact to remember."},
+                    "tier": {"type": "string", "enum": ["core", "recall", "archive"], "description": "core: always in mind (default). recall: only when it bears on a question. archive: kept, read only when asked."},
                 },
                 "required": ["preference"],
             },

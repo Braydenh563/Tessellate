@@ -57290,6 +57290,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-chat-1463** `chat` open, S: Let the agent read archived memories when the person asks, and choose a tier when it proposes one. From L-chat-845 build. Evidence: src/tessellate/ai/memory.py recalled_for; no tool reads the archive tier Built: built, tests/test_memory_tiers_l845.py
 - [x] **L-chat-1462** `chat` open, S: Carry pinned notes into conversational (non-notebook) chat turns. From L-chat-846 build. Evidence: src/tessellate/ai/librarian.py build_conversational_messages: no notes, so a pinned note does not ride a non-notebook message Built: built, tests/test_pinned_context_l846.py
 - [x] **L-chat-1562** `chat` open, S: A miss answers with a bare nothing in the notes: test red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_chat_measures_l219.py::test_no_miss_is_a_bare_nothing_in_the_notes Built: already green at head 581ba91a (tests/test_chat_measures_l219.py)
 - [x] **L-chat-1561** `chat` open, S: A formal hello (good morning, good afternoon) no longer keeps the welcome: test red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_composer_remark_1749.py::test_a_formal_hello_keeps_the_welcome[good morning|Good afternoon] Built: already green at head 581ba91a (tests/test_composer_remark_1749.py)
