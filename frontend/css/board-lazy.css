@@ -104,6 +104,8 @@
 /* A closed sidebar ends with its last tab (L-whiteboard-124); open, the panel gives the height back. */
 .wb-sidebar:has(>.hidden) {
   bottom: auto;
+  /* The panel's floor (14rem) left a collapsed rail taller than its icons (L-whiteboard-1573). */
+  min-height: 0;
 }
 
 /* The map template offer (moved from 07-whiteboard-misc.css: it draws only on an open board). */
