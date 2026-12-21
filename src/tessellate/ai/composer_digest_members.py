@@ -158,9 +158,15 @@ def _spelled(named: list[str], views: list[composer.NoteView]) -> list[composer.
     return [v for v in views if any(st in _pool(v) for st in named)] if any(st in _NEIGHBOURS() for st in named) else []
 
 
+#: What a question asks of its subject, not a subject itself.
+_ASKED_PROPERTY = frozenset(composer._stem(w) for w in ("name", "number", "address", "phone", "email", "password"))  # noqa: SLF001
+
+
 def _scored_members(stems: list[str], views: list[composer.NoteView]) -> list[tuple[int, composer.NoteView]]:
     """Each note holding a naming word of the question, with how many of its words it holds."""
     named = [st for st in stems if st not in _VERBS()] or stems
+    #: "the vet's name" asks for the vet's note: a note holding only "name" is no note about the vet (L-chat-1575).
+    named = [st for st in named if st not in _ASKED_PROPERTY] or named
     #: A synonym is a neighbour, not the thing: with notes that write the word itself, a note that only
     #: shares a synonym group with it ("cat" and "fish", "boiler" and "radiator") is not about it (W7 B6).
     spelled = _spelled(named, views)

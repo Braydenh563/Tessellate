@@ -112,6 +112,7 @@
     "board_rename": "rename the Kitchen board to Kitchen renovation",
     "board_copy": "duplicate the Kitchen board",
     "note_export": "export the boiler note as markdown",
+    "notes_export": "export my notes tagged home as a zip",
     "set_setting": "turn off spell check",
     "study_open": "review my flashcards",
     "archive": "archive the old trip notes",

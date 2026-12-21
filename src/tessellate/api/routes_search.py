@@ -172,7 +172,7 @@ def search(
         "counts": engine.index_counts(session),
         #: What this search found per kind, every kind present: a query with no hits says zero
         #: everywhere, where `counts` (the index's size) reads as matches (L-general-132).
-        "found": _found_per_kind([*hits, *extras], (*search_index.KINDS, *search_extras.EXTRA_KINDS)),
+        "found": _found_per_kind([*hits, *extras], (*search_index.KINDS, *search_extras.EXTRA_KINDS), reach.by_kind() if more and page == 1 and hasattr(reach, "by_kind") else None),
     }
     session.info.pop(hit_facts.SPACE_NAMES, None)  # read for this search only: a later rename in the session is seen
     return found
@@ -203,8 +203,13 @@ def _merged(page_hits: list[dict], extras: list[dict]) -> list[dict]:
     return sorted([*kept, *extras], key=lambda hit: -hit["score"])
 
 
-def _found_per_kind(hits: list, kinds) -> dict[str, int]:
+def _found_per_kind(hits: list, kinds, deep: dict[str, int] | None = None) -> dict[str, int]:
+    """Hits per kind. `deep`: the whole ranking's count per kind when the page is not all of it (L-chat-1605); the
+    extra kinds are always counted whole, so they are read from `hits` either way."""
     found = dict.fromkeys(kinds, 0)
+    if deep:
+        found.update({kind: n for kind, n in deep.items() if kind in found})
+        hits = [hit for hit in hits if (hit.get("kind") if isinstance(hit, dict) else getattr(hit, "kind", None)) not in deep]
     for hit in hits:
         kind = hit.get("kind") if isinstance(hit, dict) else getattr(hit, "kind", None)
         if kind in found:
