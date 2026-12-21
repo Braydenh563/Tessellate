@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph timeline: a notebook whose notes all fall in December is labelled with its own year, not the next one.
 - Skip to the list: on chat, graph, timeline and reminders it focuses the page heading instead of doing nothing.
 - Boards: Present no longer draws resize and rotate handles on a hovered frame (the select hover rule outranked it), and a double press on New board makes one board.
 - Documents: HTML, Word and slides export, the table menu's Sum/Average/Count and reopening a resolved comment threw a ReferenceError (private functions of wrapped files called bare from another); each is reached through an exported neighbour now. A NUL in a title or text is refused (422); the template dialog is named.

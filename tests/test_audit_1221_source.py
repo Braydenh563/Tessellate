@@ -27,3 +27,8 @@ def test_a_second_press_on_new_board_is_ignored_while_the_first_creates():
 def test_the_skip_link_makes_a_heading_target_focusable():
     js = (ROOT / "js" / "phone-shell.js").read_text(encoding="utf-8")
     assert "target.tabIndex = -1;" in js and "target?.focus?.();" in js
+
+
+def test_the_timeline_axis_fallback_label_uses_the_start_year():
+    js = (ROOT / "js" / "graph-timeline.js").read_text(encoding="utf-8")
+    assert "${MONTHS[start.getUTCMonth()]} ${start.getUTCFullYear()}" in js

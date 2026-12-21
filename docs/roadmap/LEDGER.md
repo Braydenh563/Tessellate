@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 3 | 0 | 0 | 8 | 3 |
+| graph | 0 | 8 | 0 | 0 | 8 | 8 |
 | chat | 0 | 31 | 0 | 0 | 55 | 31 |
 | whiteboard | 0 | 4 | 0 | 2 | 6 | 4 |
 | documents | 0 | 24 | 1 | 2 | 2 | 25 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 32 | 1 | 5 | 56 | 33 |
-| all | 0 | 110 | 3 | 9 | 230 | 113 |
+| all | 0 | 115 | 3 | 9 | 230 | 118 |
 
 ## Dispatch
 
@@ -56,6 +56,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-129** `graph` blocked-hardware, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms. Worker visual2 2026-12-21 (gsearch.js, 2,000 notes, 1x, typing 'note 1', 3 runs each, idle box): long tasks 6/3/3 (max 81, sums 399/180/155 ms) before L-graph-1506's sort keys, 2/0/2 (max 77, sums 114/0/130) after; 4x unchanged, 9 to 10 tasks of 100 to 300 ms. What is left is the key's own frame (gcDraw, 664 ms over a 6-key profile, drawImage 158 ms self on this box's software raster, L-general-531) and a seating's first step (gcLabelItems with gcLabelRooms, about 45 ms); the 50 ms target needs a measure on a GPU canvas. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
 - [ ] **L-graph-1807** `graph` open, M: Graph on a phone: zoom strip on the New note line, one row less of furniture. From w-uipass-canvas, L-ui-modernisation-1369. Evidence: gphone.js 390x844 light, 40 notes: legend row 346x104 at bottom 117px, zoom strip 198x54 on its own line at bottom 57px, New note FAB 110x44 at y730 (graph-box ends 765); bottom furniture covers about 230 of the 729px panel. Zoom on the FAB's line (left, at 360 and up) would give back 54px; needs the FAB and zoom on one baseline, which the box edge (FAB 9px past it) makes a design call, so not done in the pass
 - [ ] **L-graph-1810** `graph` open, M: Phone graph node popup takes 61% of the viewport; make it a sheet with a peek height. From w-uipass-canvas, L-ui-modernisation-1369 (ux-auditor). Evidence: 390: node popup covers 61% of the viewport height
+- [ ] **L-graph-2134** `graph` open, M: Graph layout switch at 2,000 notes blocks the main thread at 1x CPU (Radial 17 long tasks, sum 5.6 s, max 522 ms; Tree 23, 4.7 s) with no busy indicator. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2-02
+- [ ] **L-graph-2135** `graph` open, M: Radial and Arc open at the zoom floor (k=0.25) showing only the centre while Fit reaches k=0.047; open at fit. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2-01
+- [ ] **L-graph-2136** `graph` open, M: Matrix layout: caption overlaps column headers and the grid uses about 600 of 1,430 px. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2-04
+- [ ] **L-graph-2137** `graph` open, M: Phone 390 px at 2,000 notes: overlays cover about 45% of the map; legend hides Research, Travel, Work with no scroll cue. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2-05
+- [ ] **L-graph-2138** `graph` open, M: Graph first 10 s at 2,000 notes at 4x CPU: 35 long tasks (sum 3.76 s, max 414 ms); 500 notes 12 (1.12 s); first frame 1.73 s; hover p95 67 ms; /graph 1.62 MB; /graph/projection 0.43 s. Remaining graph audit lows and unreached ids (drag, lasso, legend filters, groups, saved views, export, dark theme). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2 summary
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned. Measured 2026-12-20 (Qwen2.5-1.5B Q4_K_M, CPU; tests/test_item_cards_evals.py, 8a4e10e): 0 cited notes, and not the model's fault: the question is misrouted to the records reader before any model runs (L-chat-1540). Left: rerun once L-chat-1540 is fixed.
