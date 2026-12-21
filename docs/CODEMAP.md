@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10249, frontend ids 3073, CSS sections 559, backend routes 842, backend modules 15820, test files 4855, tests 32193, plan headings 681, app scripts 44, boot scripts 59, script files 663.
+Counts: frontend functions 10249, frontend ids 3073, CSS sections 559, backend routes 842, backend modules 15820, test files 4856, tests 32194, plan headings 681, app scripts 44, boot scripts 59, script files 663.
 
 ## Frontend functions (10249)
 
@@ -569,23 +569,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `applySidebarSheetMode` | frontend/js/sidebar-resize.js:220 |
 | `applySidebarWidth` | frontend/js/sidebar-resize.js:96 |
-| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:562 |
+| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:566 |
 | `eachSidebar` | frontend/js/sidebar-resize.js:197 |
-| `initResizableSidebars` | frontend/js/sidebar-resize.js:504 |
-| `initSidebarSheetDismissal` | frontend/js/sidebar-resize.js:283 |
+| `initResizableSidebars` | frontend/js/sidebar-resize.js:508 |
+| `initSidebarSheetDismissal` | frontend/js/sidebar-resize.js:287 |
 | `layoutIsStacked` | frontend/js/sidebar-resize.js:42 |
-| `makeSidebarResizable` | frontend/js/sidebar-resize.js:379 |
-| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:599 |
-| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:580 |
+| `makeSidebarResizable` | frontend/js/sidebar-resize.js:383 |
+| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:603 |
+| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:584 |
 | `setSidebarSheet` | frontend/js/sidebar-resize.js:214 |
 | `sidebarDefault` | frontend/js/sidebar-resize.js:23 |
 | `sidebarFittedWidth` | frontend/js/sidebar-resize.js:82 |
 | `sidebarWidth` | frontend/js/sidebar-resize.js:25 |
 | `syncSidebarInert` | frontend/js/sidebar-resize.js:210 |
-| `trackSeparatorValue` | frontend/js/sidebar-resize.js:318 |
-| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:546 |
-| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:556 |
-| `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:265 |
+| `trackSeparatorValue` | frontend/js/sidebar-resize.js:322 |
+| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:550 |
+| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:560 |
+| `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:269 |
 
 ### frontend/js/sheets-selects.js (30)
 
@@ -39361,7 +39361,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32193)
+## Tests (32194)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43354,6 +43354,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sheet_modeless_resize.py | 2 |
 | tests/test_sheet_rows_1661.py | 1 |
 | tests/test_sheet_stacking.py | 5 |
+| tests/test_sheet_survives_surface_build.py | 1 |
 | tests/test_shell2_copy_434.py | 17 |
 | tests/test_shell_audit_1206.py | 11 |
 | tests/test_shell_band_gaps_icons.py | 3 |

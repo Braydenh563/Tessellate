@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Capture hotkey: the X11 grab raised a TypeError restoring Xlib's error handler on the real libX11 (the fake hid it); it is typed as a pointer now, and a test runs the real grab, key press, clash and release against Xvfb (L-general-1100).
 - Titles: the OCR box toggle, Describe button and the filing menu's keep row are names now; the toggle's reason is shown on a press, the category sits in the row's description (L-ui-modernisation-2028).
 - Notes list and phone bar touch targets re-measured at 390 touch: chips and card kebab draw 24 and 32px but hit 44px (elementFromPoint, the FE-14 overhang), phone-more 78x56, chat tab bottom 844 of 844; no change needed, guarded by tests/test_chip_target.py and test_entry_menu_target_phone.py (L-ui-modernisation-1893).

@@ -222,14 +222,18 @@
       if (stacked) {
         // Remember the desktop state exactly once, so a second call inside the
         // band cannot record "not collapsed" over the user's real preference.
-        if (aside.dataset.deskCollapsed === undefined) {
+        const entering = aside.dataset.deskCollapsed === undefined;
+        if (entering) {
           aside.dataset.deskCollapsed = aside.classList.contains("sidebar-collapsed") ? "1" : "";
         }
         aside.classList.remove("sidebar-collapsed");
         aside.parentElement?.classList.remove("layout-sidebar-collapsed");
         // A sheet opens closed. Arriving with the content already covered is
-        // the failure a sheet exists to avoid.
-        setSidebarSheet(aside, false);
+        // the failure a sheet exists to avoid. Only on arrival: every surface
+        // build re-runs this (initResizableSidebars' wire), and a late build
+        // (the documents surface on a slow runner) shut a sheet the user had
+        // just opened, so phonedocs.js failed on CI about half the runs.
+        if (entering) setSidebarSheet(aside, false);
       } else {
         setSidebarSheet(aside, false);
         if (aside.dataset.deskCollapsed) {
