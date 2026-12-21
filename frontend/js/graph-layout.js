@@ -604,10 +604,13 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   // Labels stick out past the node they belong to: to the right in a tree, in
   // every direction on a radial. The canvas has no element to measure, so the
   // box is the node positions plus a margin for them.
+  //: **A tree's names are measured, not padded** (L-graph-1800: a fixed 200 px put the column 10.7% right of
+  //: centre at 1280x800): `over` is the widest drawn name in screen px, which keeps its size under any zoom.
+  const over = !radial && own && !nodes.every((n) => n.corner) ? GraphCanvasKit.gcTreeNameWidth(gcTab) : 0;
   let box = {
-    x: Math.min(...xs) - 40,
+    x: Math.min(...xs) - (over ? 8 : 40),
     y: Math.min(...ys) - 30,
-    width: Math.max(...xs) - Math.min(...xs) + 200,
+    width: Math.max(...xs) - Math.min(...xs) + (over ? 16 : 200),
     height: Math.max(...ys) - Math.min(...ys) + 60,
   };
   //: **A radial's names hang under its dots on every side** (the canvas
@@ -646,12 +649,12 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   // exactly what made 29 rows unreadable, but a notebook that *nearly* fits
   // is worth a small zoom-out to see whole, and only falls back to panning
   // when the price of fitting would be text you can't read.
-  const both = Math.min((width - 20) / spanX, (height - 20) / spanY);
+  const both = Math.min((width - 20 - over) / spanX, (height - 20) / spanY);
   //: An arc is framed by `arcFrame` (above). A tree fits when it nearly does and otherwise fits its width.
   //: "Nearly" was 0.8; at 0.55 a 34-note tree ran a column off the top and
   //: bottom of the map (the owner, round 2, and INBOX 792: fit "should be
   //: based on ... the screen resolution/size"), so it is 0.4 now.
-  const fit = radial || whole || both >= 0.4 ? both : (width - 20) / spanX;
+  const fit = radial || whole || both >= 0.4 ? both : (width - 20 - over) / spanX;
   //: A radial the same (measured before: 1,051px across a 362px phone map
   //: and a 997px tablet one at the 0.35 floor).
   const floor = radial || whole ? 0 : 0.35;
@@ -664,8 +667,8 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: shape the view is named for, with its branches going off either way.
   const root = nodes.find((n) => n.depth === 0);
   const tx =
-    spanX * scale <= width - 20
-      ? width / 2 - scale * (minX + maxX) / 2
+    spanX * scale + over <= width - 20
+      ? (width - over) / 2 - scale * (minX + maxX) / 2
       : 10 - scale * minX;
   const ty =
     spanY * scale <= height - 20

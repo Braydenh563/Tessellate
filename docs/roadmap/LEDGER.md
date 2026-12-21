@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 13 | 0 | 0 | 7 | 13 |
+| graph | 0 | 11 | 0 | 0 | 7 | 11 |
 | chat | 0 | 120 | 0 | 2 | 57 | 120 |
 | whiteboard | 0 | 8 | 0 | 0 | 6 | 8 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 87 | 4 | 6 | 52 | 91 |
-| all | 0 | 283 | 5 | 11 | 236 | 288 |
+| all | 0 | 281 | 5 | 11 | 236 | 286 |
 
 ## Dispatch
 
@@ -62,7 +62,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-1505** `graph` open, M: L-graph-110 follow-up: first visit at 2,000 notes is dominated by single frames, not the settle (cap on settle draws did not help). From perf worker 2026-12-20. Evidence: A/B 1x first visit, 4 alternating runs each on a loaded 4-core box: baseline sums 377/554/495/264 ms max 92-143; with draws capped at 4 a second and no seating above alpha 0.3 sums 741/529/437/499 max 160-246 (worse, reverted). Tasks seen by profile: first gcDraw 281 ms, minimap init 221 ms (applyMinimapPosition), atomic gcLabelItems slice 159 ms (not sliceable, 16 ms budget ignored), gcDrawLight 50 to 115 ms each. Next: slice gcLabelItems, defer minimap init.
 - [ ] **L-graph-1506** `graph` open, M: L-graph-129 follow-up: search frame still 60 to 150 ms at 1x after the kept names. From perf worker 2026-12-20. Evidence: CDP profile of typing 'note 1' at 2,000 notes: gcSeatLabels inclusive 880 of 1084 ms (gcLabelItems 698, gcLabelText 367 self) before; 658 total after the kept names. Remaining: gcLabelItems 83, gcLabelRooms 40, scan 51, clashes 28 self. Wall-clock long tasks stayed 6 to 9 over 50 ms (max 130 to 210, noisy: load 4). Next: skip seating for a highlight-only change (names unchanged) and reuse the kept seating.
 - [ ] **L-graph-1507** `graph` open, M: L-graph-128 not started: Graph tab return profile needed. From perf worker 2026-12-20. Evidence: Baseline 1x return: 3/2/4 long tasks max 81/81/221 ms; 4x: 19/19/12 tasks max 559/1001/291 ms sum 2386/3393/1289. Not profiled or changed.
-- [ ] **L-graph-1805** `graph` open, S: Graph paths tests seed private notes without unlocking the vault. From w-graph5-1220 merge check. Evidence: tests/test_graph_paths.py: two tests write private notes with the vault locked (SealedWriteRefused); fail on 85adeb6af too
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
@@ -367,8 +366,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-documents-307** `documents` blocked-hardware, S: Judge the writing desk drafts of the five kinds with a real model. From BACKLOG audit 2026-12-19, BL-9-20, area documents, impact 2. Evidence: Needs scratchpad/llama-dev.sh serve and reading drafts
 - [ ] **L-documents-1340** `documents` open, M: Opening a 5,000-line code file still has one task over 50 ms (editor state build, parser slice). From frontend/js/documents-code.js. Evidence: frontend/js/documents-surface.js:openDocument, 5,000-line py open: docResetDocument setState 32 ms and the parser slice about 75 ms in one task, machine loaded
 - [ ] **L-graph-125** `graph` blocked-hardware, S: Check map of meaning clusters on real embeddings. From BACKLOG audit 2026-12-19, BL-9-21, area graph, impact 2. Evidence: Needs a notebook embedded by the real model
-- [ ] **L-graph-1800** `graph` open, S: Tree fit is off centre: frameTree pads a fixed 200 px for names instead of measuring them. From L-graph-100 sweep, 2026-12-20. Evidence: scratchpad/ui-sweeps/graphfitlayouts.js LAYOUTS=tree, 36 notes: 1280x800 centre 10.7% right of the free area's centre, fill 0.88; 2560x1440 centre 4.7% right. Before the wrap 9.4% and 5.1%: frameTree (graph-layout.js) frames the dots plus a fixed 200 px label pad, not the drawn names.
-- [ ] **L-graph-1804** `graph` open, S: Force fit at 1280x800 leaves part of the drawing under the minimap. From L-graph-1500 sweep, 2026-12-20. Evidence: scratchpad/ui-sweeps/graphfitlayouts.js, 1280x800, 51 notes, force with the minimap top-left: drawing reaches under #graph-minimap (k 0.981 to 1.029 run to run, centred, fill 97%); the other layouts and 2560x1440 pass.
+- [ ] **L-graph-1804** `graph` open, S: Force fit at 1280x800 leaves part of the drawing under the minimap. From L-graph-1500 sweep, 2026-12-20. Evidence: scratchpad/ui-sweeps/graphfitlayouts.js, 1280x800, 51 notes, force with the minimap top-left: drawing reaches under #graph-minimap (k 0.981 to 1.029 run to run, centred, fill 97%); the other layouts and 2560x1440 pass. Note: not reproduced at 5 sizes, force layout, 51 notes.
 - [ ] **L-chat-823** `chat` blocked-hardware, S: Verify prompt prefix reuse: compare prompt_eval_count round 2 against round 1 on a real model. From BACKLOG audit 2026-12-19, BL-11-18, area chat-ai, impact 2. Evidence: Needs a real model; keep_alive 30m set (ollama_client.py:307)
 - [ ] **L-chat-826** `chat` blocked-hardware, M: Eval cases for when the agent should call web_search, scored on a real model. From BACKLOG audit 2026-12-19, BL-13-10, area chat-ai, impact 2. Evidence: Needs pytest -m evals with a served model; tests/eval has no such cases
 - [ ] **L-general-690** `general` blocked-hardware, S: Check that an interrupted Ollama model pull resumes on the next pull. From BACKLOG audit 2026-12-19, BL-20-10, area harness, impact 2. Evidence: Needs a real Ollama; re-index half safe by design per entry
