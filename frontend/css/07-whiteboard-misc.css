@@ -15710,6 +15710,12 @@ input[type="file"]:active::file-selector-button {
     /* The gear ends at the strip's right edge, under Send. */
     justify-content: flex-end;
   }
+  /* L-chat-1897: the attachments follow the mode in the strip, so they take its
+     order. They kept the phone rule's -1 (09-editor.css) while the mode group moved
+     to 2, which drew them first on the row but left them the last Tab stops. */
+  .chat-dock-controls:has(> .chat-tool-group-mode > .select-shell) > .chat-tool-group-attach {
+    order: 2;
+  }
   /* The picker starts at "Default (off)"'s width and grows into what is left,
      up to the strip's 12rem cap (04's base rule); a definite width, so the
      group's floor above counts 7.5rem for it, not a fifty-character id. A 5rem
