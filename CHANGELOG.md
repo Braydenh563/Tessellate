@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: the stream-mode table (`DOC_CM_STREAM`) lives inside `docCmLanguageFor`, so a Go, C, SQL, Java, C#, Rust or shell file mounts its colours when the function is lifted alone; the node harness read it as undefined.
 - Adapt to me: the registry no longer imports its built-in sources (the route does), which closes the 50-module import cycle.
 - Graph and documents: three single-use graph fit names (the name room, the crowd part's scale, the densest-window finder) live inside `fitGraphToView`, so the shared scope is back under its ratchet; a view button's description is put back as stashed, which keeps `syncDocFileType` at its complexity seed; the one-off `actsheet` sweep is deleted (its contact sheet result is in HISTORY, L-general-562).
 - Tests: the greeting functions are back in `chat_extra` and its note, goal, reminder and board loaders moved to `chat_loaders`, so the composer boundary is back at its cap and `chat_extra` under the 800-line bar.
