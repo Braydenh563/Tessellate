@@ -130,6 +130,144 @@
     host.before(row);
   }
 
+  //: Blind A and B (L-chat-822): two columns, each a model, a response length and an optional
+  //: instruction, answer one prompt; the answers show as A and B in a random order and the names
+  //: stay hidden until the vote. ai/bench_blind.py holds the order and the tally.
+  const blind = { id: null, built: false };
+
+  function blindSelect(label, options) {
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", label);
+    for (const [value, text] of options) select.append(new Option(text, value));
+    return select;
+  }
+
+  function blindColumn(name, installed, modes, pick) {
+    const box = document.createElement("fieldset");
+    box.className = "bench-blind-column";
+    const legend = document.createElement("legend");
+    legend.textContent = name;
+    const model = blindSelect(`${name}: model`, installed.map((m) => [m, m]));
+    model.value = pick || installed[0] || "";
+    const mode = blindSelect(`${name}: answer length`, modes.map((m) => [m.id, m.label]));
+    mode.value = "normal";
+    const instruction = document.createElement("input");
+    instruction.type = "text";
+    instruction.placeholder = "Instruction, optional";
+    instruction.setAttribute("aria-label", `${name}: instruction`);
+    box.append(legend, model, mode, instruction);
+    box.read = () => ({ model: model.value, mode: mode.value, instruction: instruction.value });
+    return box;
+  }
+
+  function blindStandings(rows) {
+    const list = document.createElement("ul");
+    list.className = "bench-results";
+    for (const row of rows) {
+      const li = document.createElement("li");
+      li.className = "library-file-meta";
+      li.textContent = `${row.model}: ${row.wins} won, ${row.losses} lost, ${row.ties} tied`;
+      list.append(li);
+    }
+    return list;
+  }
+
+  function blindReveal(host, result) {
+    const said = result.revealed.map((c) => `${c.slot} was ${c.model}`).join(", ");
+    const line = document.createElement("p");
+    line.className = "status";
+    line.textContent = `${said}.`;
+    host.replaceChildren(line, blindStandings(result.tally));
+  }
+
+  function blindAnswers(host, result) {
+    blind.id = result.id;
+    const cards = document.createElement("div");
+    cards.className = "bench-blind-answers";
+    for (const answer of result.answers) {
+      const card = document.createElement("article");
+      card.className = "bench-blind-answer";
+      const head = document.createElement("h4");
+      head.textContent = `Answer ${answer.slot}`;
+      const text = document.createElement("p");
+      text.textContent = answer.text;
+      card.append(head, text);
+      cards.append(card);
+    }
+    const votes = document.createElement("div");
+    votes.className = "row gap";
+    const verdict = document.createElement("div");
+    const cast = (pick) => async () => {
+      votes.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+      try {
+        const result = await apiJson("/models/bench/blind/vote", { method: "POST", body: JSON.stringify({ id: blind.id, pick }) });
+        blindReveal(verdict, result);
+        //: The vote is a count in the tally; Undo takes it back off, Redo counts it again.
+        const step = (path) => async () => {
+          const after = await apiJson(path, { method: "POST", body: JSON.stringify(result.vote) });
+          verdict.lastElementChild?.replaceWith(blindStandings(after.tally));
+        };
+        offerUndo("Blind vote", "Vote counted.", step("/models/bench/blind/vote/undo"), step("/models/bench/blind/vote/redo"));
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "record the vote"), true);
+      }
+    };
+    votes.append(
+      smallButton("A is better", "Vote for answer A", cast("A")),
+      smallButton("B is better", "Vote for answer B", cast("B")),
+      smallButton("About the same", "Vote a tie", cast("tie")),
+    );
+    host.replaceChildren(cards, votes, verdict);
+  }
+
+  async function renderBlind(installed) {
+    const host = $("bench-blind");
+    if (!host || blind.built || installed.length < 2) return;
+    blind.built = true;
+    const summary = await apiJson("/models/bench/blind");
+    const lead = document.createElement("p");
+    lead.className = "muted";
+    lead.textContent = "Compare two, blind: both answer one prompt, you vote, then see which was which.";
+    const samples = document.createElement("select");
+    samples.setAttribute("aria-label", "Sample prompts");
+    samples.append(new Option("Sample prompts", ""));
+    for (const group of summary.samples) {
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = group.group;
+      for (const prompt of group.prompts) optgroup.append(new Option(prompt, prompt));
+      samples.append(optgroup);
+    }
+    const prompt = document.createElement("textarea");
+    prompt.rows = 2;
+    prompt.placeholder = "A prompt for both";
+    prompt.setAttribute("aria-label", "Prompt for both models");
+    samples.addEventListener("change", () => { if (samples.value) prompt.value = samples.value; });
+    const columns = [blindColumn("Column 1", installed, summary.modes, installed[0]), blindColumn("Column 2", installed, summary.modes, installed[1])];
+    const pair = document.createElement("div");
+    pair.className = "bench-blind-answers";
+    pair.append(...columns);
+    const out = document.createElement("div");
+    const go = smallButton("Compare", "Ask both models, names hidden", async () => {
+      go.disabled = true;
+      setLabel(out, "Both models are answering.");
+      try {
+        //: A read, so a GET (the server's log scrubs query strings).
+        const query = new URLSearchParams({ prompt: prompt.value });
+        columns.forEach((column, n) => {
+          const side = n ? "b" : "a";
+          for (const [key, value] of Object.entries(column.read())) query.set(`${side}_${key}`, value || "");
+        });
+        blindAnswers(out, await apiJson(`/models/bench/blind/answers?${query}`));
+      } catch (error) {
+        setLabel(out, error.message || voiceLine("failed", "compare the models"));
+      } finally {
+        go.disabled = false;
+      }
+    });
+    host.replaceChildren(lead, samples, prompt, pair, go, out);
+    if (summary.standings.length) host.append(blindStandings(summary.standings));
+  }
+
   async function renderModelBench() {
     const box = $("bench-box");
     if (!box) return;
@@ -165,6 +303,7 @@
     setLabel($("bench-status"), benchStatusLine(state));
     benchShowReport(state.report, status.chat_model);
     if (!state.running) renderBenchSuggestion(status.chat_model);
+    if (status.ollama_running && state.enabled) renderBlind(installed).catch(() => {});
     clearTimeout(benchPoll.timer);
     if (state.running && !box.closest(".hidden")) benchPoll.timer = setTimeout(renderModelBench, 1500);
   }

@@ -444,6 +444,11 @@
                   minutes to half an hour. Stop ends the run; a stopped run
                   makes no recommendation.
                 </p>
+                <p>
+                  Compare two, blind: both models answer one prompt as A and B
+                  in a random order. Your vote says which was which and adds
+                  to the tally.
+                </p>
               </div>
               <div id="bench-models" class="bench-models" role="group" aria-label="Models to test"></div>
               <div class="row gap">
@@ -456,6 +461,7 @@
               <p class="status job-line" role="status" data-job-line="model-bench"></p>
               <p id="bench-status" class="status" role="status" aria-live="polite"></p>
               <ul id="bench-results" class="bench-results"></ul>
+              <div id="bench-blind" class="bench-blind"></div>
             </details>
             </div>
             <!-- Suggested downloads as model cards (INBOX 444): grouped by what

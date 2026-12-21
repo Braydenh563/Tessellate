@@ -377,6 +377,7 @@ MORE_TOPICS: list[dict] = [
         "keywords": (
             "model bench", "test my models", "which model is best", "compare models",
             "best model for my notes", "benchmark", "try my models", "model chosen at start",
+            "blind comparison", "a and b", "vote between models",
         ),
         "body": (
             "Settings, Models, Test my models runs your installed models on your "
@@ -396,7 +397,11 @@ MORE_TOPICS: list[dict] = [
             "not already the chat model: Use this one switches, Not now leaves it. When the stored chat model is "
             "not installed, the first launch picks the largest one that is, and "
             "says so once: which chat, background and picture models it chose "
-            "and why, with Change, which opens Settings, Models."
+            "and why, with Change, which opens Settings, Models. Compare two, blind, "
+            "under the rows: pick a model, an answer length and an optional instruction "
+            "for each column, write a prompt or pick a sample, and press Compare. The "
+            "answers show as A and B in a random order; A is better, B is better or "
+            "About the same then says which model wrote which and adds to the tally."
         ),
         "badge": {"label": "Test my models", "section": "models", "target": "bench-box"},
     },

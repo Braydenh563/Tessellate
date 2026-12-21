@@ -17,12 +17,12 @@ import time
 from typing import Callable, NamedTuple
 
 import requests
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from tessellate.core import clock
 from tessellate.api.this_computer import this_computer_only
-from tessellate.ai import bench, facts
+from tessellate.ai import bench, bench_blind, facts
 from tessellate.core import activity, deps, jobruns, jobs
 from tessellate.core.atomic_io import atomic_write_text
 
@@ -283,3 +283,81 @@ def suggestion() -> dict:
 def stop() -> dict:
     _stop.set()
     return {"stopping": bool(_state["running"])}
+
+
+#: Blind A and B (L-chat-822): `ai/bench_blind.py` runs and tallies; these are its doors.
+class RecordBody(BaseModel):
+    models: list[str] = Field(min_length=2, max_length=2)
+    pick: str = Field(min_length=1, max_length=8)
+
+
+class VoteBody(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    pick: str = Field(min_length=1, max_length=8)
+
+
+def _votes_path():  # noqa: ANN202
+    return deps.get_config().data_dir / "bench_votes.json"
+
+
+@router.get("/blind")
+def blind_summary() -> dict:
+    return bench_blind.summary(_votes_path())
+
+
+@router.get("/blind/answers", dependencies=[Depends(this_computer_only)])
+def blind_compare(
+    prompt: str = Query(min_length=1, max_length=bench_blind.MAX_PROMPT),
+    a_model: str = Query(min_length=1, max_length=200),
+    b_model: str = Query(min_length=1, max_length=200),
+    a_mode: str = Query("", max_length=32),
+    b_mode: str = Query("", max_length=32),
+    a_instruction: str = Query("", max_length=bench_blind.MAX_INSTRUCTION),
+    b_instruction: str = Query("", max_length=bench_blind.MAX_INSTRUCTION),
+) -> dict:
+    """Both columns answer; the order is shuffled and the names held back until the vote.
+    A read (it stores nothing but the open comparison in memory), so a GET; the log
+    scrubs query strings (`core/logbuffer.py`). Not a job: two answers take two chat turns."""
+    columns = [
+        {"model": a_model, "mode": a_mode, "instruction": a_instruction},
+        {"model": b_model, "mode": b_mode, "instruction": b_instruction},
+    ]
+    if not facts.enabled(deps.get_config(), "model_bench"):
+        raise HTTPException(status_code=403, detail=OFF)
+    provider = deps.get_ollama()
+    if not provider.is_running():
+        raise HTTPException(status_code=409, detail=NOT_RUNNING)
+    from tessellate.api.routes_models import _installed_models, _name_matches
+
+    installed = _installed_models(True)
+    if not all(_name_matches(str(c.get("model") or ""), installed) for c in columns):
+        raise HTTPException(status_code=400, detail="Pick an installed model for each column.")
+    try:
+        return bench_blind.compare(provider, prompt, columns)
+    except bench_blind.BlindError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/blind/vote", dependencies=[Depends(this_computer_only)])
+def blind_vote(body: VoteBody) -> dict:
+    try:
+        return bench_blind.vote(_votes_path(), body.id, body.pick)
+    except bench_blind.BlindError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/blind/vote/undo", dependencies=[Depends(this_computer_only)])
+def blind_unvote(body: RecordBody) -> dict:
+    """Undo of a vote: the record is the `vote` the vote answered with."""
+    try:
+        return bench_blind.retract(_votes_path(), body.models, body.pick)
+    except bench_blind.BlindError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/blind/vote/redo", dependencies=[Depends(this_computer_only)])
+def blind_revote(body: RecordBody) -> dict:
+    try:
+        return bench_blind.recast(_votes_path(), body.models, body.pick)
+    except bench_blind.BlindError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

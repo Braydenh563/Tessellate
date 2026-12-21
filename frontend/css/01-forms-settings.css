@@ -6297,6 +6297,31 @@ select {
 .bench-row-actions {
   align-self: center;
 }
+/* Blind A and B (L-chat-822): the two columns, then the two answers, side by side and one under the other on a phone. */
+.bench-blind {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.bench-blind-answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-3);
+}
+.bench-blind-column {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+}
+.bench-blind-answer {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  white-space: pre-wrap;
+}
 /* The one suggested model above the rows (L-chat-1650): the line, then its two buttons, wrapping on a phone. */
 .bench-suggestion {
   display: flex;
