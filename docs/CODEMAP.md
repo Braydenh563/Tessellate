@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10267, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15977, test files 4912, tests 32367, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10267, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15977, test files 4912, tests 32371, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10267)
 
@@ -23614,19 +23614,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_after_frontmatter` | src/tessellate/ai/day_digest.py:41 |
-| `_changed` | src/tessellate/ai/day_digest.py:125 |
-| `_cut` | src/tessellate/ai/day_digest.py:70 |
-| `_digits` | src/tessellate/ai/day_digest.py:196 |
-| `_due` | src/tessellate/ai/day_digest.py:86 |
-| `_empty` | src/tessellate/ai/day_digest.py:228 |
+| `_changed` | src/tessellate/ai/day_digest.py:130 |
+| `_cut` | src/tessellate/ai/day_digest.py:75 |
+| `_digits` | src/tessellate/ai/day_digest.py:201 |
+| `_due` | src/tessellate/ai/day_digest.py:91 |
+| `_empty` | src/tessellate/ai/day_digest.py:233 |
 | `_first_line` | src/tessellate/ai/day_digest.py:51 |
-| `_head` | src/tessellate/ai/day_digest.py:61 |
+| `_head` | src/tessellate/ai/day_digest.py:65 |
 | `_naive` | src/tessellate/ai/day_digest.py:37 |
-| `_notes` | src/tessellate/ai/day_digest.py:82 |
-| `_questions` | src/tessellate/ai/day_digest.py:110 |
-| `_quiet` | src/tessellate/ai/day_digest.py:158 |
-| `compose` | src/tessellate/ai/day_digest.py:181 |
-| `refine` | src/tessellate/ai/day_digest.py:200 |
+| `_notes` | src/tessellate/ai/day_digest.py:87 |
+| `_questions` | src/tessellate/ai/day_digest.py:115 |
+| `_quiet` | src/tessellate/ai/day_digest.py:163 |
+| `compose` | src/tessellate/ai/day_digest.py:186 |
+| `refine` | src/tessellate/ai/day_digest.py:205 |
 
 ### src/tessellate/ai/diagram_ask.py (27)
 
@@ -24941,41 +24941,41 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `signal_weights` | src/tessellate/ai/learning.py:524 |
 | `unsealed_rows` | src/tessellate/ai/learning.py:197 |
 
-### src/tessellate/ai/lexical_filing.py (59)
+### src/tessellate/ai/lexical_filing.py (58)
 
 | Name | File:line |
 |---|---|
-| `FilingCall` | src/tessellate/ai/lexical_filing.py:755 |
+| `FilingCall` | src/tessellate/ai/lexical_filing.py:751 |
 | `LexicalMatch` | src/tessellate/ai/lexical_filing.py:155 |
-| `_Corpus` | src/tessellate/ai/lexical_filing.py:1048 |
-| `_Doc` | src/tessellate/ai/lexical_filing.py:1016 |
+| `_Corpus` | src/tessellate/ai/lexical_filing.py:1044 |
+| `_Doc` | src/tessellate/ai/lexical_filing.py:1012 |
 | `_NoteRead` | src/tessellate/ai/lexical_filing.py:499 |
-| `_and_list` | src/tessellate/ai/lexical_filing.py:811 |
-| `_by_shape` | src/tessellate/ai/lexical_filing.py:912 |
+| `_and_list` | src/tessellate/ai/lexical_filing.py:807 |
+| `_by_shape` | src/tessellate/ai/lexical_filing.py:908 |
 | `_candidate_for` | src/tessellate/ai/lexical_filing.py:606 |
-| `_category_aggregates` | src/tessellate/ai/lexical_filing.py:961 |
+| `_category_aggregates` | src/tessellate/ai/lexical_filing.py:957 |
 | `_category_sums` | src/tessellate/ai/lexical_filing.py:533 |
-| `_corpus_for` | src/tessellate/ai/lexical_filing.py:1274 |
+| `_corpus_for` | src/tessellate/ai/lexical_filing.py:1270 |
 | `_corpus_view` | src/tessellate/ai/lexical_filing.py:551 |
 | `_cosine` | src/tessellate/ai/lexical_filing.py:453 |
-| `_decide_by_vote` | src/tessellate/ai/lexical_filing.py:689 |
+| `_decide_by_vote` | src/tessellate/ai/lexical_filing.py:685 |
 | `_file_if_clear` | src/tessellate/ai/lexical_filing.py:641 |
 | `_fileable` | src/tessellate/ai/lexical_filing.py:301 |
-| `_holds_topic` | src/tessellate/ai/lexical_filing.py:922 |
-| `_make_doc` | src/tessellate/ai/lexical_filing.py:1192 |
+| `_holds_topic` | src/tessellate/ai/lexical_filing.py:918 |
+| `_make_doc` | src/tessellate/ai/lexical_filing.py:1188 |
 | `_name_said` | src/tessellate/ai/lexical_filing.py:474 |
 | `_name_votes` | src/tessellate/ai/lexical_filing.py:311 |
 | `_name_words` | src/tessellate/ai/lexical_filing.py:469 |
-| `_note_read` | src/tessellate/ai/lexical_filing.py:668 |
-| `_proposed_topics` | src/tessellate/ai/lexical_filing.py:896 |
+| `_note_read` | src/tessellate/ai/lexical_filing.py:664 |
+| `_proposed_topics` | src/tessellate/ai/lexical_filing.py:892 |
 | `_read_as` | src/tessellate/ai/lexical_filing.py:488 |
-| `_read_stale` | src/tessellate/ai/lexical_filing.py:1257 |
-| `_read_stamps` | src/tessellate/ai/lexical_filing.py:1227 |
-| `_scope` | src/tessellate/ai/lexical_filing.py:1303 |
-| `_scope_key` | src/tessellate/ai/lexical_filing.py:1315 |
-| `_shape_said` | src/tessellate/ai/lexical_filing.py:725 |
+| `_read_stale` | src/tessellate/ai/lexical_filing.py:1253 |
+| `_read_stamps` | src/tessellate/ai/lexical_filing.py:1223 |
+| `_scope` | src/tessellate/ai/lexical_filing.py:1299 |
+| `_scope_key` | src/tessellate/ai/lexical_filing.py:1311 |
+| `_shape_said` | src/tessellate/ai/lexical_filing.py:721 |
 | `_stray_weights` | src/tessellate/ai/lexical_filing.py:275 |
-| `_tag_words` | src/tessellate/ai/lexical_filing.py:1188 |
+| `_tag_words` | src/tessellate/ai/lexical_filing.py:1184 |
 | `_tags` | src/tessellate/ai/lexical_filing.py:164 |
 | `_take_out_excluded` | src/tessellate/ai/lexical_filing.py:519 |
 | `_tally` | src/tessellate/ai/lexical_filing.py:344 |
@@ -24985,25 +24985,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_taxonomy_votes` | src/tessellate/ai/lexical_filing.py:318 |
 | `_topic_shares` | src/tessellate/ai/lexical_filing.py:265 |
 | `_twin_ids` | src/tessellate/ai/lexical_filing.py:329 |
-| `_unfile_uncovered` | src/tessellate/ai/lexical_filing.py:732 |
-| `_waits_why` | src/tessellate/ai/lexical_filing.py:800 |
-| `_with_proposal` | src/tessellate/ai/lexical_filing.py:935 |
-| `_with_shape` | src/tessellate/ai/lexical_filing.py:738 |
-| `_word_counts` | src/tessellate/ai/lexical_filing.py:664 |
-| `candidates_line` | src/tessellate/ai/lexical_filing.py:815 |
-| `category_profiles` | src/tessellate/ai/lexical_filing.py:823 |
+| `_unfile_uncovered` | src/tessellate/ai/lexical_filing.py:728 |
+| `_waits_why` | src/tessellate/ai/lexical_filing.py:796 |
+| `_with_proposal` | src/tessellate/ai/lexical_filing.py:931 |
+| `_with_shape` | src/tessellate/ai/lexical_filing.py:734 |
+| `candidates_line` | src/tessellate/ai/lexical_filing.py:811 |
+| `category_profiles` | src/tessellate/ai/lexical_filing.py:819 |
 | `category_support` | src/tessellate/ai/lexical_filing.py:186 |
 | `clean` | src/tessellate/ai/lexical_filing.py:134 |
-| `decide` | src/tessellate/ai/lexical_filing.py:680 |
-| `filing_call` | src/tessellate/ai/lexical_filing.py:779 |
-| `forget_corpus` | src/tessellate/ai/lexical_filing.py:1321 |
+| `decide` | src/tessellate/ai/lexical_filing.py:676 |
+| `filing_call` | src/tessellate/ai/lexical_filing.py:775 |
+| `forget_corpus` | src/tessellate/ai/lexical_filing.py:1317 |
 | `lexical_category` | src/tessellate/ai/lexical_filing.py:172 |
 | `note_words` | src/tessellate/ai/lexical_filing.py:463 |
-| `personal_lexicon` | src/tessellate/ai/lexical_filing.py:859 |
+| `personal_lexicon` | src/tessellate/ai/lexical_filing.py:855 |
 | `suggest_categories` | src/tessellate/ai/lexical_filing.py:218 |
 | `suggest_categories_explained` | src/tessellate/ai/lexical_filing.py:228 |
 | `tokens` | src/tessellate/ai/lexical_filing.py:101 |
-| `topic_overlap` | src/tessellate/ai/lexical_filing.py:849 |
+| `topic_overlap` | src/tessellate/ai/lexical_filing.py:845 |
 
 ### src/tessellate/ai/lexical_hold.py (5)
 
@@ -27653,48 +27652,48 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_Ask` | src/tessellate/ai/tagging.py:195 |
-| `_Vocab` | src/tessellate/ai/tagging.py:230 |
-| `_choose` | src/tessellate/ai/tagging.py:482 |
-| `_common_words` | src/tessellate/ai/tagging.py:563 |
-| `_damp` | src/tessellate/ai/tagging.py:381 |
-| `_key` | src/tessellate/ai/tagging.py:224 |
-| `_lexicon_grounds` | src/tessellate/ai/tagging.py:118 |
-| `_link_votes` | src/tessellate/ai/tagging.py:325 |
-| `_name_vote` | src/tessellate/ai/tagging.py:289 |
-| `_name_votes` | src/tessellate/ai/tagging.py:304 |
-| `_named_topics` | src/tessellate/ai/tagging.py:571 |
-| `_neighbour_votes` | src/tessellate/ai/tagging.py:269 |
-| `_offer` | src/tessellate/ai/tagging.py:413 |
-| `_offered_again` | src/tessellate/ai/tagging.py:360 |
-| `_owns_topic` | src/tessellate/ai/tagging.py:282 |
-| `_purpose_grounds` | src/tessellate/ai/tagging.py:128 |
-| `_query_bag` | src/tessellate/ai/tagging.py:217 |
-| `_read` | src/tessellate/ai/tagging.py:206 |
-| `_rides_a_sibling` | src/tessellate/ai/tagging.py:314 |
+| `_Ask` | src/tessellate/ai/tagging.py:202 |
+| `_Vocab` | src/tessellate/ai/tagging.py:237 |
+| `_choose` | src/tessellate/ai/tagging.py:489 |
+| `_common_words` | src/tessellate/ai/tagging.py:570 |
+| `_damp` | src/tessellate/ai/tagging.py:388 |
+| `_key` | src/tessellate/ai/tagging.py:231 |
+| `_lexicon_grounds` | src/tessellate/ai/tagging.py:125 |
+| `_link_votes` | src/tessellate/ai/tagging.py:332 |
+| `_name_vote` | src/tessellate/ai/tagging.py:296 |
+| `_name_votes` | src/tessellate/ai/tagging.py:311 |
+| `_named_topics` | src/tessellate/ai/tagging.py:578 |
+| `_neighbour_votes` | src/tessellate/ai/tagging.py:276 |
+| `_offer` | src/tessellate/ai/tagging.py:420 |
+| `_offered_again` | src/tessellate/ai/tagging.py:367 |
+| `_owns_topic` | src/tessellate/ai/tagging.py:289 |
+| `_purpose_grounds` | src/tessellate/ai/tagging.py:135 |
+| `_query_bag` | src/tessellate/ai/tagging.py:224 |
+| `_read` | src/tessellate/ai/tagging.py:213 |
+| `_rides_a_sibling` | src/tessellate/ai/tagging.py:321 |
 | `_said` | src/tessellate/ai/tagging.py:94 |
-| `_said_outright` | src/tessellate/ai/tagging.py:277 |
-| `_said_twice` | src/tessellate/ai/tagging.py:543 |
-| `_sensitive_words` | src/tessellate/ai/tagging.py:552 |
-| `_slip` | src/tessellate/ai/tagging.py:439 |
-| `_slips_as_tags` | src/tessellate/ai/tagging.py:447 |
-| `_subsumed` | src/tessellate/ai/tagging.py:387 |
-| `_vocabulary` | src/tessellate/ai/tagging.py:246 |
-| `filled` | src/tessellate/ai/tagging.py:502 |
-| `grounded` | src/tessellate/ai/tagging.py:181 |
-| `grounded_keys` | src/tessellate/ai/tagging.py:497 |
-| `grounds` | src/tessellate/ai/tagging.py:140 |
+| `_said_outright` | src/tessellate/ai/tagging.py:284 |
+| `_said_twice` | src/tessellate/ai/tagging.py:550 |
+| `_sensitive_words` | src/tessellate/ai/tagging.py:559 |
+| `_slip` | src/tessellate/ai/tagging.py:446 |
+| `_slips_as_tags` | src/tessellate/ai/tagging.py:454 |
+| `_subsumed` | src/tessellate/ai/tagging.py:394 |
+| `_vocabulary` | src/tessellate/ai/tagging.py:253 |
+| `filled` | src/tessellate/ai/tagging.py:509 |
+| `grounded` | src/tessellate/ai/tagging.py:188 |
+| `grounded_keys` | src/tessellate/ai/tagging.py:504 |
+| `grounds` | src/tessellate/ai/tagging.py:147 |
 | `lead` | src/tessellate/ai/tagging.py:72 |
-| `merged` | src/tessellate/ai/tagging.py:606 |
-| `new_topics` | src/tessellate/ai/tagging.py:589 |
-| `offer_again` | src/tessellate/ai/tagging.py:371 |
-| `own_words` | src/tessellate/ai/tagging.py:523 |
-| `reason` | src/tessellate/ai/tagging.py:165 |
+| `merged` | src/tessellate/ai/tagging.py:613 |
+| `new_topics` | src/tessellate/ai/tagging.py:596 |
+| `offer_again` | src/tessellate/ai/tagging.py:378 |
+| `own_words` | src/tessellate/ai/tagging.py:530 |
+| `reason` | src/tessellate/ai/tagging.py:172 |
 | `stems` | src/tessellate/ai/tagging.py:82 |
-| `suggest` | src/tessellate/ai/tagging.py:394 |
+| `suggest` | src/tessellate/ai/tagging.py:401 |
 | `tag_stems` | src/tessellate/ai/tagging.py:90 |
 | `tag_words` | src/tessellate/ai/tagging.py:86 |
-| `turned_down` | src/tessellate/ai/tagging.py:341 |
+| `turned_down` | src/tessellate/ai/tagging.py:348 |
 
 ### src/tessellate/ai/task_acts.py (52)
 
@@ -27932,11 +27931,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `text_as_of` | src/tessellate/ai/timetravel.py:102 |
 | `then_and_now` | src/tessellate/ai/timetravel.py:467 |
 
-### src/tessellate/ai/token_memo.py (1)
+### src/tessellate/ai/token_memo.py (2)
 
 | Name | File:line |
 |---|---|
-| `long_texts` | src/tessellate/ai/token_memo.py:15 |
+| `long_texts` | src/tessellate/ai/token_memo.py:16 |
+| `word_counts` | src/tessellate/ai/token_memo.py:26 |
 
 ### src/tessellate/ai/tone.py (1)
 
@@ -37918,9 +37918,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_ReasonsCache` | src/tessellate/entry/tag_reasons.py:48 |
-| `_reasons_for` | src/tessellate/entry/tag_reasons.py:34 |
-| `reasons` | src/tessellate/entry/tag_reasons.py:20 |
+| `_ReasonsCache` | src/tessellate/entry/tag_reasons.py:44 |
+| `_reasons_for` | src/tessellate/entry/tag_reasons.py:30 |
+| `reasons` | src/tessellate/entry/tag_reasons.py:16 |
 
 ### src/tessellate/entry/tag_suggestions.py (7)
 
@@ -39711,7 +39711,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32367)
+## Tests (32371)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41137,7 +41137,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_date_order_q25.py | 5 |
 | tests/test_date_ranges_l_chat_240.py | 4 |
 | tests/test_dates_1031.py | 4 |
-| tests/test_day_digest.py | 6 |
+| tests/test_day_digest.py | 7 |
 | tests/test_day_digest_refine_l200.py | 7 |
 | tests/test_db_pragmas_and_indexes.py | 13 |
 | tests/test_dead_svg_graph_css_l_ui_93.py | 2 |
@@ -43988,7 +43988,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tag_manager_routes.py | 13 |
 | tests/test_tag_new_topics.py | 5 |
 | tests/test_tag_normalisation.py | 5 |
-| tests/test_tag_reasons_cache_page.py | 3 |
+| tests/test_tag_reasons_cache_page.py | 6 |
 | tests/test_tag_suggestions.py | 13 |
 | tests/test_tag_turn_down_undo_192.py | 2 |
 | tests/test_tag_vocabulary.py | 6 |

@@ -353,7 +353,7 @@ def _tally(
     with _corpus_lock:
         corpus = _corpus_for(session)
         scope = _scope(session)
-        skip = {exclude_entry_id, *_twin_ids(corpus, _word_counts(wanted))}
+        skip = {exclude_entry_id, *_twin_ids(corpus, token_memo.word_counts(wanted))}
         docs = [
             (entry_id, doc)
             for entry_id, doc in corpus.docs.items()
@@ -661,10 +661,6 @@ def _file_if_clear(decision: Decision, sensitive_set: set) -> None:
         decision.filed = best
 
 
-def _word_counts(wanted: list) -> dict:
-    return {word: float(wanted.count(word)) for word in dict.fromkeys(wanted)}
-
-
 def _note_read(session: Session, note: tuple, query_bag: dict, corpus_side: tuple, stray: dict) -> _NoteRead:
     wanted, hits, note_topics, strong, knn_votes = note
     idf, sums, lengths, profiles = corpus_side
@@ -705,7 +701,7 @@ def _decide_by_vote(session: Session, content: str, exclude_entry_id: int | None
     stray = _stray_weights(content, hits)
     tally = _tally(session, content, exclude_entry_id, stray) if wanted else None
     knn_votes, _supporters = tally if tally is not None else ({}, {})
-    query_bag = _word_counts(wanted)
+    query_bag = token_memo.word_counts(wanted)
     lengths, held, profiles, sums, idf = _corpus_view(session, names, exclude_entry_id, query_bag)
     if not held:
         return _with_proposal(Decision(ranked=[], filed=None, sensitive=sensitive, nothing_filed=True), held, strong, hits, sensitive_set)

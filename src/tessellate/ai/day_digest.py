@@ -58,11 +58,16 @@ def _first_line(text: str) -> str:
     return ""
 
 
+#: How much of a note's start names it: a 450k-character one-line note cost 7.8 ms a quote to split (L-general-2100).
+HEAD_SCAN_CHARS = 4_000
+
+
 def _head(content: str) -> str:
     """The first line as a name: a note with a heading keeps it; one without is
     named by its first six words, not quoted whole (G12: 81 characters seen)."""
+    content = (content or "")[:HEAD_SCAN_CHARS]
     line = _first_line(content)
-    if (content or "").lstrip().startswith("#") or len(line.split()) <= 8:
+    if content.lstrip().startswith("#") or len(line.split()) <= 8:
         return line
     return " ".join(line.split()[:6]).rstrip(",;:") + "…"
 

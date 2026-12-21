@@ -151,7 +151,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2215** `general` open, S: Reset code is written to server.log in the data dir when stderr is not a terminal (low, security). From deep-audit-extras. Evidence: reset_code.py:105 prints to stderr; run: POST /auth/reset-code -> where log, server.log in data dir
 - [ ] **L-general-2216** `general` open, S: GET /update/check?manual=true lets any signed-in LAN device make this computer call GitHub (low, security). From deep-audit-extras. Evidence: routes_update.py:106,203: manual=true skips update_check_enabled, no this_computer gate
 - [ ] **L-general-2217** `general` open, S: browser_reads connections invisible to the egress receipt and Offline lock hook (low, privacy). From deep-audit-extras. Evidence: search/browser_reads.py:59-100 curl_cffi native sockets bypass audit hook
-- [ ] **L-general-2100** `general` open, M: Long notes: remaining server cost after the word-cache fix: save's SQL/FTS write, /entries list payload, cap /insights/day input (from L-general-2066). From w-auditfix-1221. Evidence: profile of a 450k-char save: SQL writes ~1.7 s, GET /entries 0.34 s with one such note
+- [ ] **L-general-2320** `general` open, M: Long notes: remaining create and save cost after the 2100 fixes (create 7.8 to 3.4 s, save 1.0 to 0.5 s): the nearest-notes search in filing, the first tag-reasons read of a new text, date reading. From w-sweep-1221 (from L-general-2100). Evidence: 450k-char note, sampled: create 3.35 s (filing_offer.related/_nearest and lexical_filing._tally ~45%), save 0.53 s (cold tag_reasons miss, timewords.find in record_dates, packed_payload deflate)
 
 ## Owner calls
 

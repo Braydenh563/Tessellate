@@ -13,10 +13,6 @@ import threading
 from collections import OrderedDict, namedtuple
 
 
-#: Longest note whose reasons are remembered: the cache holds the text as its key.
-REASONS_CACHE_CHARS = 20_000
-
-
 def reasons(content: str, tags: list[str]) -> dict[str, str]:
     """Each offered tag's one line for its chip (decision 5: each explained).
 
@@ -26,8 +22,8 @@ def reasons(content: str, tags: list[str]) -> dict[str, str]:
     `GET /entries?limit=200` at 530 notes (BK10)."""
     if not tags or not content:
         return {}
-    if len(content) > REASONS_CACHE_CHARS:
-        return dict(_reasons_for(content, tuple(tags)))
+    #: Every length is remembered: the key is a digest, and a 420k-character note
+    #: recomputed on each list and save was 0.4 s a read (L-general-2100).
     return dict(_cached_reasons(content, tuple(tags)))
 
 
