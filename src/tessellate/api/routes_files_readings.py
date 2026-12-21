@@ -17,6 +17,7 @@ from tessellate.ai import captioning, vision_ocr
 from tessellate.api import routes_files as rf
 from tessellate.api.downloads import unsealed
 from tessellate.api.routes_files import AttachmentGalleryOut, MediaUploadOut, OcrPageReadOut
+from tessellate.api.routes_photo_marks import MarkBody, PhotoFactsOut, of
 from tessellate.core import (
     activity,
     deps,
@@ -754,3 +755,25 @@ def vision_ocr_media(
     #: A fresh reading replaces a hand edit of the sections, same as Tesseract's.
     rf._forget_regions(rf._page_read_key(None, upload.id), only_source="edited-")
     return _media_out(upload)
+
+
+# Rating and flag of a picture or file (L-general-727); the row helpers are in routes_photo_marks.py.
+def _mark(row, body: MarkBody, session: Session) -> PhotoFactsOut:
+    if body.rating is not None:
+        row.rating = body.rating
+    if body.flagged is not None:
+        row.flagged = body.flagged
+    session.commit()
+    return PhotoFactsOut(**of(row))
+
+
+@router.put("/media/{upload_id}/mark", response_model=PhotoFactsOut)
+def mark_upload(upload_id: int, body: MarkBody, session: Session = Depends(get_session)) -> PhotoFactsOut:
+    """Rate (0 to 5) and flag one Library upload."""
+    return _mark(rf._existing_upload(session, upload_id), body, session)
+
+
+@router.put("/files/{attachment_id}/mark", response_model=PhotoFactsOut)
+def mark_attachment(attachment_id: int, body: MarkBody, session: Session = Depends(get_session)) -> PhotoFactsOut:
+    """Rate (0 to 5) and flag one note-attached file."""
+    return _mark(rf._existing_attachment(session, attachment_id), body, session)

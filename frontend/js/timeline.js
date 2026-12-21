@@ -187,11 +187,7 @@ function timelineRow(entry) {
     priority: entry.priority || "",
     fileType: entry.file_type || "",
     entryId: entry.entry_id ?? null,
-    //: An event (L-timeline-22, 23): where it ends, where, and who (names, each with its page's id when one exists).
-    event: Boolean(entry.event),
-    end: entry.end_at ? new Date(entry.end_at) : null,
-    location: entry.location || "",
-    people: Array.isArray(entry.people) ? entry.people : [],
+    ...timelineEvent.facts(entry),
   };
 }
 
@@ -200,6 +196,13 @@ function timelineRow(entry) {
 //: covers, a moved event's end (it keeps its length, or the server refuses an end before the start), where
 //: and with whom (a name with a page opens it; names only, no contact book).
 const timelineEvent = {
+  //: An event (L-timeline-22, 23): where it ends, where, and who (names, each with its page's id when one exists).
+  facts: (entry) => ({
+    event: Boolean(entry.event),
+    end: entry.end_at ? new Date(entry.end_at) : null,
+    location: entry.location || "",
+    people: Array.isArray(entry.people) ? entry.people : [],
+  }),
   clock: (row, format = TIMELINE_ROW_TIME) => (row.event && row.end && !row.until ? `${format.format(row.when)} to ${format.format(row.end)}` : format.format(row.when)),
   shift: (row, start) => (row.end ? { end_at: new Date(row.end.getTime() + new Date(start).getTime() - row.when.getTime()).toISOString() } : {}),
   hourGhosts(rows, hour) {
@@ -233,17 +236,13 @@ function dailyNoteTitle(bucketKey) {
   return bucketKey;
 }
 
-//: **The day's page may be a note or a document** (DOCUMENTS_PLAN section 14).
-//: `/timeline` has returned documents as their own kind since Phase 4, so a
-//: document titled with the day was already in this feed; the day bucket just
-//: did not believe it, and went on offering to start a second page for a day
-//: already begun. One day, one page, and which store holds it is the writer's
-//: choice: the Documents tab's "Daily" template writes the same ISO title this
-//: function reads, so the two surfaces agree by spelling rather than by a
-//: shared table.
+//: **The day's page may be a note or a document** (DOCUMENTS_PLAN section 14). `/timeline` has returned documents as
+//: their own kind since Phase 4, so a document titled with the day was already in this feed; the day bucket just did
+//: not believe it, and went on offering to start a second page for a day already begun. One day, one page, and which
+//: store holds it is the writer's choice: the Documents tab's "Daily" template writes the same ISO title this function
+//: reads, so the two surfaces agree by spelling rather than by a shared table.
 //:
-//: Boards are not in the set on purpose: a mind map named after a date is a
-//: map of that date, not the day's writing.
+//: Boards are not in the set on purpose: a mind map named after a date is a map of that date, not the day's writing.
 const TIMELINE_DAILY_KINDS = new Set(["note", "document"]);
 
 function timelineDailyNote(bucketKey, rows) {
@@ -350,33 +349,25 @@ function timelineIsDailyNote(row) {
   );
 }
 
-//: **One control, not four, and now one button rather than one well** (INBOX
-//: 186: "these buttons in the top of the timeline dock are ugly and need a
-//: redesign/restructuring"; INBOX 214, the owner, of what replaced them: "is
-//: there another better ui and ux way to visualise these buttons?? maybe make
-//: them in a dropdown or smth?? because they clash with the ui at large zoom
-//: and they dont fit visually").
+//: **One control, not four, and now one button rather than one well** (INBOX 186: "these buttons in the top of the
+//: timeline dock are ugly and need a redesign/restructuring"; INBOX 214, the owner, of what replaced them: "is there
+//: another better ui and ux way to visualise these buttons?? maybe make them in a dropdown or smth?? because they clash
+//: with the ui at large zoom and they dont fit visually").
 //:
-//: The history is worth keeping because each step was right about the step
-//: before it. Four `.library-chip`s at four different widths (121 / 102 / 162
-//: / 158px at 1440) were the dock grammar's own counter-example: a chip is a
-//: filter you can take *off*, and these four are always all four, never
-//: removable and never empty. A `.seg.seg-multi` well fixed that: one ground,
-//: one height, `aria-pressed` per segment. What it could not fix is width.
-//: Four glyphs and four words is 441px of a row that also holds a search box,
-//: a view switch and an Options menu, so at 150% browser zoom (960 CSS px of
-//: window) it ran into them; and with all four on, which is the resting state,
-//: four accent fills say nothing at all.
+//: The history is worth keeping because each step was right about the step before it. Four `.library-chip`s at four
+//: different widths (121 / 102 / 162 / 158px at 1440) were the dock grammar's own counter-example: a chip is a filter
+//: you can take *off*, and these four are always all four, never removable and never empty. A `.seg.seg-multi` well
+//: fixed that: one ground, one height, `aria-pressed` per segment. What it could not fix is width. Four glyphs and four
+//: words is 441px of a row that also holds a search box, a view switch and an Options menu, so at 150% browser zoom
+//: (960 CSS px of window) it ran into them; and with all four on, which is the resting state, four accent fills say
+//: nothing at all.
 //:
-//: A dropdown is one width at every zoom, and it can say in words what four
-//: fills could not: "Kinds: all", or "Kinds: notes, boards". "Kinds" rather
-//: than "Show" because `#timeline-filter-clear`, two controls along, already
-//: says "Show: <band>", and one dock row with two different "Show:"es is worse
-//: than either wording is good.
+//: A dropdown is one width at every zoom, and it can say in words what four fills could not: "Kinds: all", or "Kinds:
+//: notes, boards". "Kinds" rather than "Show" because `#timeline-filter-clear`, two controls along, already says "Show:
+//: <band>", and one dock row with two different "Show:"es is worse than either wording is good.
 //:
-//: The count stays in the row's tooltip and its accessible name rather than in
-//: the caption ("a filter you have to press to find out is empty wastes the
-//: press"), and in a menu row there is now room for it on screen as well.
+//: The count stays in the row's tooltip and its accessible name rather than in the caption ("a filter you have to press
+//: to find out is empty wastes the press"), and in a menu row there is now room for it on screen as well.
 function renderTimelineKinds() {
   const box = $("timeline-kinds");
   if (!box) return;

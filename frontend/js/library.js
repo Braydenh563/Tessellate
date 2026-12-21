@@ -1605,8 +1605,7 @@ filterLibraryImagesGallery.marks = (image) => {
       toast(err.message, true);
     }
   };
-  const stars = (n) => `${"★".repeat(n)}${"☆".repeat(5 - n)}`;
-  const rate = [0, 1, 2, 3, 4, 5].map((n) => ({ label: n ? `${stars(n)} ${n} ${n === 1 ? "star" : "stars"}` : "No rating", run: () => send({ rating: n }) }));
+  const rate = [0, 1, 2, 3, 4, 5].map((n) => ({ label: n ? `ph:star ${n} ${n === 1 ? "star" : "stars"}` : "No rating", run: () => send({ rating: n }) }));
   return [
     { label: image.rating ? `ph:star Rating: ${image.rating} of 5` : "ph:star Rate", items: rate },
     { label: image.flagged ? "ph:flag Remove the flag" : "ph:flag Flag", run: () => send({ flagged: !image.flagged }) },
@@ -1616,7 +1615,9 @@ filterLibraryImagesGallery.marks.badge = (image) => {
   if (!image.rating && !image.flagged) return [];
   const span = document.createElement("span");
   span.className = "library-image-marks";
-  span.textContent = `${"★".repeat(image.rating || 0)}${image.flagged ? " ⚑" : ""}`.trim();
+  const icon = (name, fill) => Object.assign(document.createElement("i"), { className: `ph ph-${name}${fill ? " star-fill" : ""}` });
+  span.append(...Array.from({ length: image.rating || 0 }, () => icon("star", true)), ...(image.flagged ? [icon("flag")] : []));
+  span.setAttribute("aria-label", [image.rating ? `Rated ${image.rating} of 5` : "", image.flagged ? "Flagged" : ""].filter(Boolean).join(", "));
   span.title = [image.rating ? `${image.rating} of 5 stars` : "", image.flagged ? "Flagged" : ""].filter(Boolean).join(", ");
   return [span];
 };

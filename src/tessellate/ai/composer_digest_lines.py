@@ -31,6 +31,7 @@ from tessellate.ai.composer_digest_sentences import (
     _note_called, _pin, _second_person, _span, _spans, _title_only,
     _unlinked, _vary, _your_note,
 )
+from tessellate.ai.composer_digest_cues import _week_written  # noqa: F401  (lives in the cues module; callers read it here)
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,
@@ -1569,16 +1570,6 @@ def _overview(out: _Out, question: str, members, facts, today: date, kind: str) 
 _CJK_ENDS = "。！？）」』】〕"
 _CJK_STOP = re.compile(r"([。！？）」』】〕\u3040-\u30ff\u4e00-\u9fff])\.(?!\.)")
 _GOING = lazy_compile(r"\bhow(?:'s| is| are) .+ going\b|\bprogress\b|\bhow am i (?:going|doing)\b", re.I)
-def _week_written(text: str, written: date | None, today: date) -> str:
-    """The week a note was written in, said as that week ("this week" in a
-    note of 2 September is "in the week of 2 September"): the recogniser
-    reads the span, and the one holding the day written is the note's own."""
-    if written is None:
-        return text
-    for found in reversed(_spans(text, written)):
-        if found.kind == "range" and found.value[2] == "week" and found.value[0] <= written <= found.value[1]:
-            text = f"{text[:found.start]}in the week of {_day(written, today)}{text[found.end:]}"
-    return text
 
 
 #: "What's the latest on uni", "the most recent thing about X", "when did I

@@ -1,18 +1,13 @@
 """A picture's date taken and position, and the owner's rating and flag, for the Library (L-general-727).
 
-`PhotoFactsOut` is the five fields both gallery shapes (`MediaUploadOut`, `AttachmentGalleryOut`) carry; `of` fills them from a row and `stamp` reads them off the file on upload. The two mark routes live here so `routes_files.py` (at its size cap) does not grow.
+`PhotoFactsOut` is the five fields both gallery shapes (`MediaUploadOut`, `AttachmentGalleryOut`) carry; `of` fills them from a row and `stamp` reads them off the file on upload. The two mark routes are in `routes_files_readings.py`, so this module stays below `routes_files.py`.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
-from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
-from sqlalchemy.orm import Session
 from tessellate.core import photometa, sealed_files
-from tessellate.core.deps import get_session
-
-router = APIRouter(tags=["files"])
 
 
 class PhotoFactsOut(BaseModel):
@@ -47,28 +42,3 @@ def stamp(row, path: Path) -> None:
     except OSError:
         return
     row.date_taken, row.gps_lat, row.gps_lon = facts.date_taken, facts.lat, facts.lon
-
-
-def _mark(row, body: MarkBody, session: Session) -> PhotoFactsOut:
-    if body.rating is not None:
-        row.rating = body.rating
-    if body.flagged is not None:
-        row.flagged = body.flagged
-    session.commit()
-    return PhotoFactsOut(**of(row))
-
-
-@router.put("/media/{upload_id}/mark", response_model=PhotoFactsOut)
-def mark_upload(upload_id: int, body: MarkBody, session: Session = Depends(get_session)) -> PhotoFactsOut:
-    """Rate (0 to 5) and flag one Library upload."""
-    from tessellate.api.routes_files import _existing_upload  # noqa: PLC0415  # that module includes the models above
-
-    return _mark(_existing_upload(session, upload_id), body, session)
-
-
-@router.put("/files/{attachment_id}/mark", response_model=PhotoFactsOut)
-def mark_attachment(attachment_id: int, body: MarkBody, session: Session = Depends(get_session)) -> PhotoFactsOut:
-    """Rate (0 to 5) and flag one note-attached file."""
-    from tessellate.api.routes_files import _existing_attachment  # noqa: PLC0415
-
-    return _mark(_existing_attachment(session, attachment_id), body, session)

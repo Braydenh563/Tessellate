@@ -96,7 +96,6 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_private_spaces", "router", LOCKED, "/private-spaces /spaces"),
     Row("routes_files", "router", LOCKED, "/entries /files /media"),
     Row("routes_files_exports", "router", LOCKED, "/files /media"),  # exports and the media upload routes of files (L-world-class-914)
-    Row("routes_photo_marks", "router", LOCKED, "/files /media"),  # rating and flag of a picture or file (L-general-727)
     Row("routes_files_ocr", "router", LOCKED, "/files /media /ocr /ocr-readers"),  # the OCR routes of files and media (K24)
     Row("routes_files_readings", "router", LOCKED, "/files /media"),  # the reading-side routes of files and media (K24)
     Row("routes_reading_bin", "router", LOCKED, "/files /media /reading-bin"),  # bin, restore and purge a reading (split from the readings routes)

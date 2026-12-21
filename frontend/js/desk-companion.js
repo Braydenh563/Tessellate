@@ -280,6 +280,16 @@
     }
   }
 
+  //: The context menu's lines of news: what it is doing, why it stands still, how long it is hidden.
+  function contextNotes(motion) {
+    const notes = [];
+    if (!overlay && motion?.note) notes.push(note(motion.note));
+    if (overlay && motion?.doing) notes.push(note(`Right now: ${motion.doing}.`));
+    if (motion?.still) notes.push(note(`Standing still: ${STILL_WHY[motion.reason] || "movement is off"}.`));
+    if (motion?.snooze_left > 0) notes.push(note(`Hidden for ${Math.ceil(motion.snooze_left / 60)} more min.`));
+    return notes;
+  }
+
   //: The row `keepOpen` redraws the menu for: the focus goes back to it, not to the first row.
   let refocus = "";
   async function openMenu(kind) {
@@ -289,11 +299,7 @@
     menuKind = kind;
     const motion = overlay || kind === "context" ? await Promise.resolve(ask("panel_motion")).catch(() => null) : null;
     if (kind === "context") {
-      const notes = [];
-      if (!overlay && motion?.note) notes.push(note(motion.note));
-      if (overlay && motion?.doing) notes.push(note(`Right now: ${motion.doing}.`));
-      if (motion?.still) notes.push(note(`Standing still: ${STILL_WHY[motion.reason] || "movement is off"}.`));
-      if (motion?.snooze_left > 0) notes.push(note(`Hidden for ${Math.ceil(motion.snooze_left / 60)} more min.`));
+      const notes = contextNotes(motion);
       const look = [];
       if (overlay) look.push(item("Companion", "user-switch", openCompanion));
       look.push(item("Settings", "gear", () => leave(() => ask("open_app", "settings"))));

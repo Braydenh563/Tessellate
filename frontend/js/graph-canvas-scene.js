@@ -243,6 +243,20 @@
     return Boolean(w) && s.sceneWarm === w && same && !s.restBuild && !s.layoutRunning && !s.dragNode && !GC.gcTabHidden(s) && (w.scene ? s.scene === w.scene && !w.scene.dim : !s.scene);
   }
 
+  //: The screen already shows camera `t` with nothing dimmed, lit or searched.
+  function gcShownAsIs(s, t) {
+    const sh = s.shownCamera;
+    if (!sh || sh.k !== t.k || sh.x !== t.x || sh.y !== t.y) return false;
+    return s.hoveredId == null && !s.dimA && !s.overCentres.size && !s.warmDim && !gcSearchOver(s);
+  }
+
+  //: **A warm part-way through the rest layer is left to its bands** (L-graph-1505): finishing them all on the
+  //: first frame after a settle was a 146 ms task on 2,000 notes. Only while no hover, search or dimming asks.
+  function gcWarmLeftToBands(s) {
+    if (s.hoveredId != null || s.dimA > 0 || s.warmDim || gcSearchOver(s)) return false;
+    return s.sceneWarm?.mode === "rest" && gcWarmCurrent(s, s.sceneWarm);
+  }
+
   //: One band of the warm; true once both layers are whole and the scene is in place.
   function gcWarmStep(s, w) {
     if (!gcLayerBand(s, w.b, w.mode)) return false;
@@ -525,8 +539,7 @@
         scene = gcRestBuild(s, scene);
         //: The screen already shows this camera and nothing is dimmed or lit: a
         //: band is all this frame owes, and composing again would cost a layer's `drawImage` a band.
-        const sh = s.shownCamera;
-        if (scene === building && sh && sh.k === t.k && sh.x === t.x && sh.y === t.y && s.hoveredId == null && !s.dimA && !s.overCentres.size && !s.warmDim && !gcSearchOver(s)) {
+        if (scene === building && gcShownAsIs(s, t)) {
           settle(0);
           return true;
         }
@@ -538,11 +551,7 @@
         settle(GC_SCENE_SETTLE_MS);
       }
     }
-    //: **A warm part-way through the rest layer is left to its bands** (L-graph-1505): the first frame after a
-    //: settle finished all of them at once, a 146 ms task at 1x on 2,000 notes. While nothing asks for the layers
-    //: (no hover, search or dimming) the frame is drawn directly, as it was while the map settled.
-    const asked = s.hoveredId != null || s.dimA > 0 || s.warmDim || gcSearchOver(s);
-    if (!scene && !asked && s.sceneWarm?.mode === "rest" && gcWarmCurrent(s, s.sceneWarm)) return false;
+    if (!scene && gcWarmLeftToBands(s)) return false;
     if (!scene && gcWarmFinish(s, "rest")) scene = s.scene;
     if (!scene) {
       const old = s.scene;

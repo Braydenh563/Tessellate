@@ -857,7 +857,7 @@
       group.appendChild(discard);
       meta.appendChild(group);
     }
-    if (options.actions && !entry.is_board && entry.filing_offer) answerFilingOffer.chips(entry, meta, rowOn); // L-general-604
+    answerFilingOffer.chips(entry, meta, rowOn, options); // L-general-604 (draws only on a note card with an offer)
     //: **A note with no tags says so, where the tags would be** (INBOX 162),
     //: and the chip is the fix: the edit form, cursor in the tags field.
     //: **Fewer than three tags: a quiet "+ Tag" after them** (brief 89, the

@@ -4,6 +4,7 @@ out of composer_digest and composer_digest_lines, which sit at their line caps."
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from tessellate.ai import recognise_questions
 from tessellate.core.lazyre import lazy_compile
@@ -78,7 +79,6 @@ class WhenCue:
 def relative_said(piece: str, own: bool, written) -> str:  # noqa: ANN001
     """A short piece that says "this week" is said as the week it was written ("in the week of 10 November");
     one still relative ("Uni starts back next week.") is "", left out (L-chat-752)."""
-    from tessellate.ai.composer_digest_lines import _week_written
     from tessellate.ai.composer_digest_sentences import _RELATIVE, _TODAY
 
     if own or len(piece.split()) > 6 or not _RELATIVE.search(piece):
@@ -124,3 +124,17 @@ def no_reason(question: str, lines: list[str]) -> list[str]:
     if not _WHY_ASK.match(" ".join((question or "").split())) or _REASON.search(" ".join(lines)):
         return []
     return ["Your notes do not say why."] if lines else []
+
+
+def _week_written(text: str, written: date | None, today: date) -> str:
+    """The week a note was written in, said as that week ("this week" in a
+    note of 2 September is "in the week of 2 September"): the recogniser
+    reads the span, and the one holding the day written is the note's own."""
+    from tessellate.ai.composer_digest_sentences import _day, _spans
+
+    if written is None:
+        return text
+    for found in reversed(_spans(text, written)):
+        if found.kind == "range" and found.value[2] == "week" and found.value[0] <= written <= found.value[1]:
+            text = f"{text[:found.start]}in the week of {_day(written, today)}{text[found.end:]}"
+    return text

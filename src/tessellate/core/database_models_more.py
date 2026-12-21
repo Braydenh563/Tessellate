@@ -10,7 +10,7 @@ from sqlalchemy import Boolean, ForeignKey, Integer, JSON, Float, String, Text, 
 from sqlalchemy.orm import Mapped, mapped_column
 from tessellate.core.packed_payload import PackedJSON
 from tessellate.core.photo_marks import PhotoMarks
-from tessellate.core.database_base import _OWN_PRIVATE, _SEALED_BY_OWNER, Base, DateTime, PermanentIds, SealedJSON, SealedText, SealedTitle, WorkspaceMixin, stamp
+from tessellate.core.database_base import Base, DateTime, PermanentIds, SealedJSON, SealedText, SealedTitle, WorkspaceMixin, stamp
 
 
 class Document(Base, WorkspaceMixin, PermanentIds):
@@ -798,9 +798,3 @@ class AuditLog(Base):
     #: present and correct to mean anything at all.
     payload: Mapped[dict | None] = mapped_column(PackedJSON, default=None)  # long strings compressed (L-general-1571)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
-
-
-# How `database._sealed_owner_private` finds a row's owner: a picture is private while a private note embeds it,
-# a document's revision, AI edit and ask turn are sealed as their document is.
-_OWN_PRIVATE[MediaUpload] = "in_private_note"
-_SEALED_BY_OWNER.update({cls: (Document, "document_id") for cls in (DocumentRevision, DocumentAiEdit, DocumentAskTurn)})
