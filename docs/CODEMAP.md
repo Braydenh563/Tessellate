@@ -23016,7 +23016,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `where_written` | src/tessellate/ai/composer_small.py:244 |
 | `wrote_ago` | src/tessellate/ai/composer_small.py:142 |
 
-### src/tessellate/ai/composer_smalltalk.py (17)
+### src/tessellate/ai/composer_smalltalk.py (15)
 
 | Name | File:line |
 |---|---|
@@ -23027,13 +23027,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_talked_about` | src/tessellate/ai/composer_smalltalk.py:369 |
 | `call` | src/tessellate/ai/composer_smalltalk.py:431 |
 | `call_asks` | src/tessellate/ai/composer_smalltalk.py:447 |
-| `casual_greeting` | src/tessellate/ai/composer_smalltalk.py:468 |
 | `greeting_ask` | src/tessellate/ai/composer_smalltalk.py:345 |
 | `hello_how` | src/tessellate/ai/composer_smalltalk.py:339 |
 | `invitation` | src/tessellate/ai/composer_smalltalk.py:333 |
 | `joke_subject` | src/tessellate/ai/composer_smalltalk.py:273 |
 | `offered_subject` | src/tessellate/ai/composer_smalltalk.py:412 |
-| `persona_talk` | src/tessellate/ai/composer_smalltalk.py:456 |
 | `social` | src/tessellate/ai/composer_smalltalk.py:294 |
 | `social_kind` | src/tessellate/ai/composer_smalltalk.py:279 |
 | `social_surfaces` | src/tessellate/ai/composer_smalltalk.py:394 |
@@ -29791,6 +29789,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `topic_events` | src/tessellate/api/chat_extra.py:536 |
 | `welcome_line` | src/tessellate/api/chat_extra.py:678 |
 | `worked_events` | src/tessellate/api/chat_extra.py:423 |
+
+### src/tessellate/api/chat_greeting.py (2)
+
+| Name | File:line |
+|---|---|
+| `casual_greeting` | src/tessellate/api/chat_greeting.py:20 |
+| `persona_talk` | src/tessellate/api/chat_greeting.py:10 |
 
 ### src/tessellate/api/chat_held.py (19)
 
