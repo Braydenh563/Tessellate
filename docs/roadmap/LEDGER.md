@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
-| general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 84 | 3 | 8 | 235 | 87 |
+| general | 0 | 19 | 2 | 4 | 54 | 21 |
+| all | 0 | 89 | 3 | 8 | 235 | 92 |
 
 ## Dispatch
 
@@ -172,6 +172,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1894** `general` open, M: The idle warm-up's tab page insert is one 70 to 100 ms task at 4x after unlock. From w-general15 L-general-1627 remainder. Evidence: bootlongtasks 4x, 46 notes, after 1627: settings-body.js go median 76 ms (76, 76, 69, 102, 84); profile: surfaceBuild's insert (appendChild of the Notes or Chat fragment) 91 ms of the warm slot; other hooks under 7 ms each. Fix (the class): insert a tab page in pieces across idle slots, or keep it parsed and insert on intent
 - [ ] **L-general-1898** `general` open, S: Settings open/close: panel-movable IntersectionObserver callback is the first reader of the restyle (92-101ms forced). From w-general16-1221, row 557 re-measure (was L-general-1892, renumbered: id taken). Evidence: 4x CPU, 1280x752: panel-movable.js IntersectionObserver callback (panelPushSync/panelModalSync) forced style 101ms on Settings open and 92ms on Escape (sweep scratchpad w/p557.js)
 - [ ] **L-general-1899** `general` open, M: Ten tests failed on the w-uimod6 base: fix each at its cause. From w-uimod6-1221 inherited failures (was L-general-1892, renumbered: id taken); recheck on the hub head, several may be fixed. Evidence: test_help_controls (3: guide reply budget), test_complexity lazy import cycle, test_aifix_1031_copy faded companion tab stop, test_entry_writers_whole_1525, test_library_pass2 kebab items, test_shell_audit_1206 second click, test_ux_1031b_writing_ask hit area
+- [ ] **L-general-1900** `general` open, M: Offline lock does not cover the SearXNG docker and pip install subprocesses: refuse them while the lock is on. From audit-1221-core. Evidence: src/tessellate/search/searxng_docker.py:223, searxng_install.py:384-405: docker pull and pip install run as subprocesses, outside the in-process Offline lock hook
+- [ ] **L-general-1901** `general` open, M: Pin the SearXNG image by digest and verify the install tarball sha256 and requirements hashes. From audit-1221-core. Evidence: searxng_docker.py:40 IMAGE searxng/searxng:latest unpinned; searxng_install.py:80,240 tarball _download has no sha256, pip requirements unhashed
+- [ ] **L-general-1902** `general` open, S: OAuth client registration has no rate limit and the consent page shows no redirect host. From audit-1221-core. Evidence: api/routes_mcp_oauth.py:88, core/mcp_oauth.py:101-120: 300 POST /oauth/register in 0.96 s all 201 from one client, each rewrites preferences.json; any redirect_uri accepted
+- [ ] **L-general-1903** `general` open, S: A failed Alembic upgrade at start is only logged; show a notice that the notebook did not finish updating. From audit-1221-core. Evidence: core/database_manager.py:146-243 _ensure_alembic_baseline swallows every failure with a log warning
+- [ ] **L-general-1904** `general` open, M: Park read_url and browser_open when the address carries a query string the person did not type. From audit-1221-core. Evidence: agent_guards.py:194 _unasked_web guards only web_search; read_url/browser_open run with no card on an untainted turn (w-audit H4)
 
 ## Owner calls
 
