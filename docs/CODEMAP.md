@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10267, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15977, test files 4911, tests 32365, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10267, frontend ids 3093, CSS sections 559, backend routes 867, backend modules 15977, test files 4911, tests 32366, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10267)
 
@@ -17260,7 +17260,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/reply-kit-lazy.css | 1080 |
 | frontend/css/reveal-lazy.css | 19 |
 | frontend/css/screen-driver-lazy.css | 36 |
-| frontend/css/screensaver-lazy.css | 34 |
+| frontend/css/screensaver-lazy.css | 87 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
 | frontend/css/settings-controls-lazy.css | 915 |
@@ -39711,7 +39711,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32365)
+## Tests (32366)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43591,7 +43591,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_scratchpad_size.py | 1 |
 | tests/test_screen_driver.py | 8 |
 | tests/test_screen_places.py | 9 |
-| tests/test_screensaver_264.py | 5 |
+| tests/test_screensaver_264.py | 6 |
 | tests/test_script_counts_1031.py | 3 |
 | tests/test_script_paths.py | 6 |
 | tests/test_scroll_edge_owner.py | 2 |

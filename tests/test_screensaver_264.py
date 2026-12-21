@@ -54,3 +54,13 @@ def test_settings_choice_and_help_line():
     rows = (ROOT / "frontend/js/settings-rows.js").read_text()
     assert 'prefs.get("screensaver", "home")' in rows and 'prefs.remove("screensaver")' in rows
     assert "Screensaver after the lock screen: companion home, companion at rest or off" in (ROOT / "src/tessellate/ai/help_topics_more_front.py").read_text()
+
+
+def test_room_props_follow_the_hour_and_add_no_loops():
+    #: L-documents-312: a window, a rug and a lamp on the page's tokens; the sky and lamp follow `data-time`, nothing animates.
+    assert '["window", "rug", "lamp"]' in SAVER and "screensaver-${name}" in SAVER
+    for name in ("window", "rug", "lamp"):
+        assert f".screensaver-{name} {{" in CSS
+    for time in ("dawn", "dusk", "night"):
+        assert f'.screensaver[data-time="{time}"]' in CSS
+    assert "animation" not in CSS and "--screensaver" not in CSS

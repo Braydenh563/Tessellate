@@ -32,3 +32,56 @@
   margin: 0;
   text-align: center;
 }
+
+/* The room (L-documents-312): props on the page's own tokens. The window's sky and the lamp follow `data-time` (dawn, day,
+   dusk, night, set from the hour in screensaver.js); the rug lies on the floor under the stride. */
+.screensaver-window {
+  position: absolute;
+  left: 12%;
+  top: 14%;
+  width: 18%;
+  max-width: 220px;
+  aspect-ratio: 4 / 5;
+  border: 3px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+}
+
+.screensaver[data-time="dawn"] .screensaver-window { background: color-mix(in srgb, var(--accent) 38%, var(--surface-2)); }
+
+.screensaver[data-time="dusk"] .screensaver-window { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); }
+
+.screensaver[data-time="night"] .screensaver-window { background: color-mix(in srgb, var(--ink) 70%, var(--surface-2)); }
+
+.screensaver-window::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 1px);
+  background: var(--border);
+}
+
+.screensaver-rug {
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: calc(22% + 6%);
+  height: 8%;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 1px solid var(--border);
+}
+
+.screensaver-lamp {
+  position: absolute;
+  right: 14%;
+  bottom: 36%;
+  width: 6%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: radial-gradient(color-mix(in srgb, var(--ink) 18%, transparent) 0 18%, transparent 19%);
+}
+
+.screensaver[data-time="dusk"] .screensaver-lamp,
+.screensaver[data-time="night"] .screensaver-lamp {
+  background: radial-gradient(color-mix(in srgb, var(--accent) 70%, var(--surface-2)) 0 16%, color-mix(in srgb, var(--accent) 30%, transparent) 17%, transparent 70%);
+}
