@@ -26076,7 +26076,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `told_as_past` | src/tessellate/ai/recognise_questions.py:409 |
 | `without_event_window_tail` | src/tessellate/ai/recognise_questions.py:541 |
 
-### src/tessellate/ai/recognise_reminders.py (22)
+### src/tessellate/ai/recognise_reminders.py (23)
 
 | Name | File:line |
 |---|---|
@@ -26096,6 +26096,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_spoken_instant` | src/tessellate/ai/recognise_reminders.py:131 |
 | `_trim_dangling` | src/tessellate/ai/recognise_reminders.py:264 |
 | `bare_event` | src/tessellate/ai/recognise_reminders.py:346 |
+| `day_only` | src/tessellate/ai/recognise_reminders.py:364 |
 | `first_of` | src/tessellate/ai/recognise_reminders.py:111 |
 | `next_occurrence` | src/tessellate/ai/recognise_reminders.py:92 |
 | `parse_reminder_text` | src/tessellate/ai/recognise_reminders.py:233 |
@@ -27224,12 +27225,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pick_model` | src/tessellate/ai/task_routing.py:45 |
 | `task_complexity` | src/tessellate/ai/task_routing.py:26 |
 
-### src/tessellate/ai/task_times.py (2)
+### src/tessellate/ai/task_times.py (1)
 
 | Name | File:line |
 |---|---|
-| `day_only` | src/tessellate/ai/task_times.py:14 |
-| `own_time` | src/tessellate/ai/task_times.py:18 |
+| `own_time` | src/tessellate/ai/task_times.py:8 |
 
 ### src/tessellate/ai/task_twins.py (3)
 

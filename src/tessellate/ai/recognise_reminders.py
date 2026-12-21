@@ -355,3 +355,11 @@ _SCHEDULED = lazy_compile(r"\b(?:gets?|will(?: be)?|'ll(?: be)?|going to(?: be)?
 
 def scheduled_for_later(sentence: str) -> bool:
     return bool(_SCHEDULED.search(sentence))
+
+
+#: A time said with a clock, a part of the day or a length of hours or minutes; anything else is a day.
+_CLOCKED = lazy_compile(r"\d\s*(?:am|pm|a\.m\.|p\.m\.)|\d:\d\d|\bat\s+\d|\b(?:noon|midday|midnight|morning|afternoon|evening|tonight|night|now|o'?clock|hours?|hrs?|minutes?|mins?)\b", re.IGNORECASE)
+
+
+def day_only(said: str) -> bool:
+    return not _CLOCKED.search(said)
