@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 8 | 0 | 0 | 7 | 8 |
 | chat | 0 | 72 | 0 | 2 | 53 | 72 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
-| documents | 0 | 24 | 0 | 2 | 2 | 24 |
+| documents | 0 | 31 | 0 | 2 | 2 | 31 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
 | ui-modernisation | 0 | 15 | 1 | 2 | 25 | 16 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 189 | 5 | 12 | 229 | 194 |
+| all | 0 | 196 | 5 | 12 | 229 | 201 |
 
 ## Dispatch
 
@@ -167,6 +167,13 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1546** `documents` open, S: Documents help popover: one line per section, the rest behind data-help-for; rename graph-help-toggle on the documents button. From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: #doc-dock-help 416x512, about 1,800 characters in four paragraphs, scrolls and cuts mid-sentence; its toggle carries the class graph-help-toggle
 - [ ] **L-documents-1547** `documents` open, S: Documents dock: Edit/Read segments at 28 (hit area), one order for prose and code docks. From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: #doc-view-seg Edit/Read 72x24 and 80x24 in a 28px dock; prose dock order Edit/Read, Formatting, AI edit, Sections against code Format, Assistant, Snippets, Run
 - [ ] **L-documents-1548** `documents` open, S: Documents sidebar: the hover flyout opens on the collapse button itself and covers the title. From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: 1440: after collapsing the doc sidebar, a 260px flyout stays at x=8 over the title and first tab while the pointer rests on the toggle (32x32)
+- [ ] **L-documents-1549** `documents` open, S: Documents on a phone: a new document opens in Read with an empty page and no cursor; desktop opens in Edit. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: 390x844 touch: Library, Documents, New document, title, Enter; typing needs a tap on Edit first
+- [ ] **L-documents-1550** `documents` open, S: Code editor: typing a closing triple quote in Python steps over none of the auto-inserted quotes. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: Python file: typing """Say hi.""" gives """Say hi.""""" and a lint dot on a later line
+- [ ] **L-documents-1551** `documents` open, S: Documents: New Python file skips the title prompt that New markdown asks for. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: Library, Documents, arrow beside New document, Python: makes Untitled document N at once; typed title went nowhere visible
+- [ ] **L-documents-1552** `documents` open, S: Find and replace: the first Replace click only selects the match and says nothing. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: Ctrl+F fox (3), replace cat, Replace: text unchanged; second click replaced one; Replace all fine
+- [ ] **L-documents-1553** `documents` open, S: Code editor: no shortcut list (F1, Ctrl+/, Shift+?) and the help popover leads with markdown view text in a Python file. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: (?) popover buries Format Shift+Alt+F, Run Ctrl+Shift+Enter, Go to line Ctrl+G in its third paragraph
+- [ ] **L-documents-1554** `documents` open, S: Documents on a phone: Find is the 4th item of the ... menu and the find panel wraps to 3 rows, about 270 of 844px. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: 390x844 touch, Ctrl+F equivalent via menu
+- [ ] **L-documents-1555** `documents` open, S: Code editor on a phone: the line-number gutter takes about 75 of 354px; the symbol bar mixes light and solid blue keys; Python shows twice in the footer. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: 390x844, a Python file
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open Traced 2026-12-20: first pan step median 112 ms on vs 67 off; JS task equal (29 vs 34 ms); the cost is the companion in layerize (16.4 vs 3.0 ms), hit tests (19.5 vs 4.7) and paint lifecycle (25 vs 9) over the first 150 ms; next: contain or content-visibility on its figure, pointer-events none during the gesture, or fewer layers. Tried 2026-12-21 (mapperf.js, 200 topics, 4x, BUDDY=atlas, INJECT_CSS): pan median 61 to 76 ms with the companion vs 43 off; `#nm-buddy{contain:layout style}`, `{contain:layout style paint}` and `{visibility:hidden}` all stayed at 60 to 62, `content-visibility:auto` worse (140), so the cost is not the `#nm-buddy` box or its style scope; run-to-run noise at 4x is about 15 ms, trace the layerize of the atlas figure's children next. Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change.

@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Documents on a phone: the page's side gutters are even (13px each, were 29 and 13), the editor 16px wider at 390.
+- Notes on a phone: the sub-tab strip keeps its ground while a note being edited scrolls the page, so the card no longer prints through it (every region that scrolled in a frame is measured, not the first).
 - Notes and documents: a note being edited has one frame (the card's own hairline goes too), and the document help says Tab indents and Esc then Tab leaves the editor (WCAG 2.1.2).
 - Notes: the note edit form's text field takes the window's height less its chrome, 352 to 388px at 1440x900 with the whole card, Save included, in view, and the card holding the form no longer draws a second accent frame around the field's own (L-ui-modernisation-1369). A document's title is a heading again, not a filled box: the dock's field inset had overridden its transparent rest.
 - Documents and code: the workspace is larger and calmer. The head is a flat strip (28px controls, one divider, no box inside the card), the status bar is one 30px row, the card's frame is 8px, the keys lines moved into the dock's help, and a code file's status bar spans its editor instead of a centred 78ch; at 1440x900 the writing area went from 1120x583 (50.4%) to 1130x679 (59.2%), a code file from 42.8% to 50.8%, the head 46 to 35px (L-ui-modernisation-1369).

@@ -664,21 +664,31 @@ function markTabBarRecede(region) {
 }
 
 let scrollEdgeFrame = 0;
+const scrollEdgePending = new Set();
 function onScrollEdge(event) {
   const region = event.target === document ? document.scrollingElement : event.target;
   if (!region || region.nodeType !== 1 || (scrollEdgeLastState.get(region) === true && performance.now() - (Number(region.dataset?.appScrollAt) || -1e9) < 250)) return;
   //: The same guard the edge effect uses: a menu, a dialog or a sheet scrolls *over* the page, and nothing
   //: under it reacts. Before the timer, not in it (INBOX 1696 f): a Settings section switch scrolls its pane,
   //: and the timer's scrollTop read paid the pane's pending style (274 ms at 4x CPU) for no change at all.
-  if (scrollEdgeFrame || region.closest(".action-menu, .help-popover, .modal-overlay, #settings-modal, [role='menu']")) return;
+  if (region.closest(".action-menu, .help-popover, .modal-overlay, #settings-modal, [role='menu']")) return;
+  //: Every region that scrolled in the frame, not the first: a note editor
+  //: typing past its cap scrolls itself and the page together, and the page's
+  //: turn was dropped, so the sub-tab strip stayed see-through over the card.
+  scrollEdgePending.add(region);
+  if (scrollEdgeFrame) return;
   // Coalesced to one measurement per frame: a scroll event fires far more
   // often than the screen repaints, and this one reads layout.
   //: After the frame's layout, a timer past it (see `scheduleUpdate`,
   //: navigation.js): in the frame, its scrollTop read was the forced layout.
   scrollEdgeFrame = requestAnimationFrame(() => setTimeout(() => {
     scrollEdgeFrame = 0;
-    markScrollEdge(region);
-    markTabBarRecede(region);
+    const regions = [...scrollEdgePending];
+    scrollEdgePending.clear();
+    for (const r of regions) {
+      markScrollEdge(r);
+      markTabBarRecede(r);
+    }
   }));
 }
 
