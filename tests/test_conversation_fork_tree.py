@@ -84,3 +84,51 @@ def test_an_archived_fork_stays_in_the_tree_and_says_so(client):
     client.put(f"/conversations/{fork}/archive")
     child = client.get(f"/conversations/{root}/forks").json()["root"]["children"][0]
     assert child["id"] == fork and child["archived"] is True
+
+
+def test_the_fork_ui_is_a_lazy_bundle_and_the_boot_only_names_it():
+    """Source text: the boot gzip cap had no headroom, so the tree, its styles
+    and the Fork button's body are one lazy bundle the first press fetches."""
+    from tests._app_js import JS_DIR
+
+    entries = (JS_DIR / "lazy-entries.js").read_text(encoding="utf-8")
+    assert 'LAZY_MODULES.chatForks = ["/css/chat-forks-lazy.css", "/js/chat-forks.js"]' in entries
+    assert 'chatForks: ["chatForks"]' in entries
+    wiring = (JS_DIR / "wiring.js").read_text(encoding="utf-8")
+    assert '$("chat-fork").addEventListener("click", () => chatForks("fork"));' in wiring
+    assert "apiJson(`/conversations/${chatConv.id}/fork`" not in wiring
+    forks = (JS_DIR / "chat-forks.js").read_text(encoding="utf-8")
+    assert "/fork`" in forks and "/forks`" in forks
+
+
+def test_the_head_menu_and_a_forked_row_open_the_tree():
+    """Source text: the head's ⋯ has Forks of this chat; a sidebar row wears the
+    fork mark when it is a fork or has forks, and the mark opens the tree."""
+    from tests._app_js import JS_DIR
+
+    chat = (JS_DIR / "chat.js").read_text(encoding="utf-8")
+    assert '{ label: "ph:tree-view Forks of this chat", group: "chat", run: () => chatForks("tree", chatConv?.id) }' in chat
+    row = (JS_DIR / "chat-list.js").read_text(encoding="utf-8")
+    assert "if (conversation.forked_from || conversation.forks) {" in row
+    assert 'smallButton("ph:git-branch"' in row and 'chatForks("tree", conversation.id)' in row
+
+
+def test_the_tree_is_a_tree_to_a_screen_reader():
+    """Source text: DESIGN.md's tree shape (the Layers tab): `role="tree"`, a
+    `treeitem` per chat with its `aria-level`, forks in a `group`, the open
+    chat `aria-current`, and the arrows moving one roving tab stop."""
+    from tests._app_js import JS_DIR
+
+    forks = (JS_DIR / "chat-forks.js").read_text(encoding="utf-8")
+    for needle in ('setAttribute("role", "tree")', 'setAttribute("role", "treeitem")', '"aria-level"', 'setAttribute("role", "group")', '"aria-current", "true"', "ArrowDown", "Home", "End"):
+        assert needle in forks, needle
+
+
+def test_the_guide_answers_where_the_fork_tree_is():
+    from tessellate.ai import help_chat
+
+    for question in ("how do I see the forks of a chat", "where is the fork tree", "what is the branch icon in my chats list"):
+        ids = [topic["id"] for topic in help_chat.topics_for(question, "chat")][:2]
+        assert "chat-list" in ids, (question, ids)
+    body = next(t for t in help_chat.HELP_TOPICS if t["id"] == "chat-list")["body"]
+    assert "Forks of this chat" in body and "branch mark" in body

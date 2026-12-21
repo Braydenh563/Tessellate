@@ -590,29 +590,9 @@ onSurface("chat", () => {
   });
 
   //: **Fork: keep this thread, try another direction.** Asked for directly.
-  //: The server copies (`POST /conversations/{id}/fork`) rather than branching: 
-  //: see that route's docstring for why a tree with shared ancestry is the
-  //: wrong size of machinery for one JSON blob per chat.
-  //:
-  //: Only meaningful once something has been said, so the button hides itself
-  //: on an empty pane rather than offering to duplicate nothing.
-  $("chat-fork").addEventListener("click", async () => {
-    if (!chatConv || chatConv.id === null) {
-      toast("Nothing to fork yet, ask something first.");
-      return;
-    }
-    try {
-      const fork = await apiJson(`/conversations/${chatConv.id}/fork`, {
-        method: "POST",
-        body: JSON.stringify({}),
-      });
-      await loadConversationList();
-      chatWriteRecord("chatForkUndo", fork);
-      toastAction(`Forked to “${fork.title}”.`, "Open it", () => openConversation(fork.id), { go: { open: "conversation", id: fork.id } });
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "fork this conversation"), true);
-    }
-  });
+  //: The server copies the chat and records its parent (routes_conversation_forks.py),
+  //: so the copies read as a tree. The body is chat-forks.js (lazy, L-chat-1654).
+  $("chat-fork").addEventListener("click", () => chatForks("fork"));
 });
 
 //: Renaming, where the name is. It used to mean leaving the tab and finding

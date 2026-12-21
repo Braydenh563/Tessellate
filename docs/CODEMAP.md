@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 822, backend modules 15344, test files 4638, tests 31303, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10049, frontend ids 3043, CSS sections 559, backend routes 822, backend modules 15344, test files 4638, tests 31307, plan headings 676, app scripts 44, boot scripts 59, script files 651.
 
-## Frontend functions (10046)
+## Frontend functions (10049)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -113,15 +113,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `charactersLost` | frontend/js/lazy-entries.js:410 |
 | `emblemHead` | frontend/js/lazy-entries.js:418 |
 | `installCharacterStandIns` | frontend/js/lazy-entries.js:447 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:593 |
-| `lazyFiles` | frontend/js/lazy-entries.js:606 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:597 |
+| `lazyFiles` | frontend/js/lazy-entries.js:610 |
 | `lazyLoadFailed` | frontend/js/lazy-entries.js:480 |
 | `loadCharactersIdle` | frontend/js/lazy-entries.js:441 |
 | `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:468 |
 | `onDomReady` | frontend/js/lazy-entries.js:492 |
 | `plainHead` | frontend/js/lazy-entries.js:424 |
 | `runCharacterJob` | frontend/js/lazy-entries.js:432 |
-| `screensaverArm` | frontend/js/lazy-entries.js:576 |
+| `screensaverArm` | frontend/js/lazy-entries.js:580 |
 | `warmOnFirst` | frontend/js/lazy-entries.js:507 |
 | `warmOnLabel` | frontend/js/lazy-entries.js:534 |
 
@@ -423,18 +423,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `CLIP_LIMITS` | frontend/js/chat.js:51 |
-| `applyCompression` | frontend/js/chat.js:587 |
+| `applyCompression` | frontend/js/chat.js:588 |
 | `atlasSuggestion` | frontend/js/chat.js:256 |
 | `bodyTextWithCitations` | frontend/js/chat.js:83 |
 | `chatEmptySettle` | frontend/js/chat.js:277 |
 | `chatModeLine` | frontend/js/chat.js:296 |
 | `chatOpenActTarget` | frontend/js/chat.js:201 |
-| `chatTranscriptText` | frontend/js/chat.js:514 |
+| `chatTranscriptText` | frontend/js/chat.js:515 |
 | `clearChatEmptyState` | frontend/js/chat.js:429 |
 | `clipFor` | frontend/js/chat.js:57 |
 | `compactTokens` | frontend/js/chat.js:97 |
-| `compressChatContext` | frontend/js/chat.js:543 |
-| `compressSizeText` | frontend/js/chat.js:568 |
+| `compressChatContext` | frontend/js/chat.js:544 |
+| `compressSizeText` | frontend/js/chat.js:569 |
 | `copyDone` | frontend/js/chat.js:147 |
 | `copyToClipboard` | frontend/js/chat.js:154 |
 | `copyViaTextarea` | frontend/js/chat.js:106 |
@@ -443,9 +443,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `regenerateFromBubble` | frontend/js/chat.js:244 |
 | `regenerateLastAnswer` | frontend/js/chat.js:249 |
 | `renderChatEmptyState` | frontend/js/chat.js:309 |
-| `renderCompressionState` | frontend/js/chat.js:600 |
+| `renderCompressionState` | frontend/js/chat.js:601 |
 | `replyOpenNow` | frontend/js/chat.js:192 |
-| `showCompressReview` | frontend/js/chat.js:575 |
+| `showCompressReview` | frontend/js/chat.js:576 |
 | `syncChatModeLine` | frontend/js/chat.js:301 |
 
 ### frontend/js/chat-model-panel.js (9)
@@ -1103,38 +1103,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `askAtlasAbout` | frontend/js/wiring.js:133 |
-| `chatRecallStep` | frontend/js/wiring.js:689 |
-| `clearDueNudges` | frontend/js/wiring.js:1379 |
+| `chatRecallStep` | frontend/js/wiring.js:669 |
+| `clearDueNudges` | frontend/js/wiring.js:1359 |
 | `closeGlobalFind` | frontend/js/wiring.js:548 |
-| `copyWebLink` | frontend/js/wiring.js:1345 |
-| `dashboardGreetingPersona` | frontend/js/wiring.js:808 |
+| `copyWebLink` | frontend/js/wiring.js:1325 |
+| `dashboardGreetingPersona` | frontend/js/wiring.js:788 |
 | `escapeForFind` | frontend/js/wiring.js:328 |
 | `globalFindClearHighlights` | frontend/js/wiring.js:380 |
 | `globalFindRun` | frontend/js/wiring.js:391 |
 | `globalFindShowActive` | frontend/js/wiring.js:463 |
 | `globalFindStep` | frontend/js/wiring.js:476 |
 | `globalFindWalkableRoot` | frontend/js/wiring.js:361 |
-| `initGraphOptionFolds` | frontend/js/wiring.js:910 |
+| `initGraphOptionFolds` | frontend/js/wiring.js:890 |
 | `initHelpToggles` | frontend/js/wiring.js:144 |
-| `noteSourceOn` | frontend/js/wiring.js:760 |
-| `nudgeDueShown` | frontend/js/wiring.js:1383 |
+| `noteSourceOn` | frontend/js/wiring.js:740 |
+| `nudgeDueShown` | frontend/js/wiring.js:1363 |
 | `openGlobalFind` | frontend/js/wiring.js:482 |
-| `openReminderCompose` | frontend/js/wiring.js:1362 |
-| `openWebPageExternally` | frontend/js/wiring.js:1340 |
-| `paintDashboardPersonaMark` | frontend/js/wiring.js:817 |
+| `openReminderCompose` | frontend/js/wiring.js:1342 |
+| `openWebPageExternally` | frontend/js/wiring.js:1320 |
+| `paintDashboardPersonaMark` | frontend/js/wiring.js:797 |
 | `reflectOnlineState` | frontend/js/wiring.js:16 |
-| `renameCurrentConversation` | frontend/js/wiring.js:638 |
-| `renderPlanToggle` | frontend/js/wiring.js:1185 |
-| `setFullscreenSurface` | frontend/js/wiring.js:1010 |
-| `setGraphOptionsOpen` | frontend/js/wiring.js:931 |
-| `setNoteSource` | frontend/js/wiring.js:778 |
+| `renameCurrentConversation` | frontend/js/wiring.js:618 |
+| `renderPlanToggle` | frontend/js/wiring.js:1165 |
+| `setFullscreenSurface` | frontend/js/wiring.js:990 |
+| `setGraphOptionsOpen` | frontend/js/wiring.js:911 |
+| `setNoteSource` | frontend/js/wiring.js:758 |
 | `settingsSectionContaining` | frontend/js/wiring.js:374 |
-| `startNewNote` | frontend/js/wiring.js:1070 |
-| `syncNoteSourceButtons` | frontend/js/wiring.js:768 |
-| `timelineSelectableRows` | frontend/js/wiring.js:1128 |
-| `toggleSelectAllRows` | frontend/js/wiring.js:1112 |
-| `toggleWebSearch` | frontend/js/wiring.js:1220 |
-| `watchFullscreenSurface` | frontend/js/wiring.js:1016 |
+| `startNewNote` | frontend/js/wiring.js:1050 |
+| `syncNoteSourceButtons` | frontend/js/wiring.js:748 |
+| `timelineSelectableRows` | frontend/js/wiring.js:1108 |
+| `toggleSelectAllRows` | frontend/js/wiring.js:1092 |
+| `toggleWebSearch` | frontend/js/wiring.js:1200 |
+| `watchFullscreenSurface` | frontend/js/wiring.js:996 |
 
 ### frontend/js/app-fullscreen.js (5)
 
@@ -3037,6 +3037,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renameInline` | frontend/js/chat-folders.js:71 |
 | `wireRow` | frontend/js/chat-folders.js:178 |
 
+### frontend/js/chat-forks.js (4)
+
+| Name | File:line |
+|---|---|
+| `chatForkMeta` | frontend/js/chat-forks.js:28 |
+| `chatForkNow` | frontend/js/chat-forks.js:9 |
+| `chatForkRows` | frontend/js/chat-forks.js:38 |
+| `openChatForkTree` | frontend/js/chat-forks.js:82 |
+
 ### frontend/js/chat-ghost.js (6)
 
 | Name | File:line |
@@ -3055,15 +3064,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `webPageMarkdown` | frontend/js/chat-late.js:6 |
 | `webReaderIsOpen` | frontend/js/chat-late.js:19 |
 
-### frontend/js/chat-list.js (5)
+### frontend/js/chat-list.js (4)
 
 | Name | File:line |
 |---|---|
 | `chatListEmptyState` | frontend/js/chat-list.js:9 |
-| `conversationMenuItems` | frontend/js/chat-list.js:31 |
-| `loadConversationList` | frontend/js/chat-list.js:119 |
-| `openConversation` | frontend/js/chat-list.js:394 |
-| `replaySavedAssistantMessage` | frontend/js/chat-list.js:265 |
+| `loadConversationList` | frontend/js/chat-list.js:120 |
+| `openConversation` | frontend/js/chat-list.js:403 |
+| `replaySavedAssistantMessage` | frontend/js/chat-list.js:274 |
 
 ### frontend/js/chat-nudge.js (4)
 
@@ -16865,6 +16873,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/capture-card-lazy.css | 210 |
 | frontend/css/characters-lazy.css | 4689 |
 | frontend/css/chat-folders-lazy.css | 80 |
+| frontend/css/chat-forks-lazy.css | 71 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
 | frontend/css/chip-bar-lazy.css | 22 |
@@ -23788,9 +23797,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `did_you_mean` | src/tessellate/ai/guide_aliases.py:186 |
-| `intents` | src/tessellate/ai/guide_aliases.py:155 |
-| `topic_ids` | src/tessellate/ai/guide_aliases.py:161 |
+| `did_you_mean` | src/tessellate/ai/guide_aliases.py:188 |
+| `intents` | src/tessellate/ai/guide_aliases.py:157 |
+| `topic_ids` | src/tessellate/ai/guide_aliases.py:163 |
 
 ### src/tessellate/ai/guide_intent.py (7)
 
@@ -38341,7 +38350,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31303)
+## Tests (31307)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39604,7 +39613,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_control_edge.py | 6 |
 | tests/test_conversation_archive.py | 5 |
 | tests/test_conversation_fork.py | 12 |
-| tests/test_conversation_fork_tree.py | 5 |
+| tests/test_conversation_fork_tree.py | 9 |
 | tests/test_conversation_retention.py | 7 |
 | tests/test_conversations_api.py | 39 |
 | tests/test_convert_zones_1617.py | 5 |

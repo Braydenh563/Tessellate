@@ -562,8 +562,12 @@ setTimeout(() => ensureModule("shortcutRun"), 3000);
 warmOnFirst("focusin", "#entry-content, .note-surface, #doc-editor", "captureUpload");
 installStandIns({ chatDocs: ["importChatDocuments", "keepUnreadableChatFile", "commitStagedDocuments"] });
 //: The chat list and opening a chat (chat-list.js, 2026-11-21, the gzip budget).
-LAZY_MODULES.chatList = ["/js/chat-list.js"];
+//: chat-forks-lazy.css rides along: the rows draw the fork mark it styles (L-chat-1654).
+LAZY_MODULES.chatList = ["/css/chat-forks-lazy.css", "/js/chat-list.js"];
 installStandIns({ chatList: ["loadConversationList", "openConversation"] });
+//: Forking a chat and the tree of its forks (chat-forks.js, L-chat-1654): fetched on the first press.
+LAZY_MODULES.chatForks = ["/css/chat-forks-lazy.css", "/js/chat-forks.js"];
+installStandIns({ chatForks: ["chatForks"] });
 //: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
 LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
 installStandIns({ lockPrompt: ["askPasswordPrompt"] });
