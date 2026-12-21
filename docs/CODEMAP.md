@@ -4362,7 +4362,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `docCapIdleSlices` | frontend/js/documents-cm-load.js:56 |
 | `docCmHighlight` | frontend/js/documents-cm-load.js:362 |
-| `docCmLanguageFor` | frontend/js/documents-cm-load.js:198 |
+| `docCmLanguageFor` | frontend/js/documents-cm-load.js:165 |
 | `docCmStateBuilt` | frontend/js/documents-cm-load.js:421 |
 | `docCmViewShown` | frontend/js/documents-cm-load.js:534 |
 | `docEolApply` | frontend/js/documents-cm-load.js:434 |

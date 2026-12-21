@@ -158,44 +158,44 @@
       docCmSyncLanguage();
     },
   };
-  //: The legacy stream modes, by extension. `standardSQL` is the mode (`sql` is the factory that makes one: mounting it threw "i is not a function"); `ini` is
-  //: CodeMirror's `properties`; L-documents-2127: Makefile, Environment file and Vue borrow a neighbour's colours (shell, properties, HTML) and GraphQL has no mode and stays plain.
-  const DOC_CM_STREAM = {
-    bash: "shell",
-    sql: "standardSQL",
-    toml: "toml",
-    go: "go",
-    rs: "rust",
-    c: "c",
-    cpp: "cpp",
-    cs: "csharp",
-    java: "java",
-    kt: "kotlin",
-    rb: "ruby",
-    xml: "xml",
-    svg: "xml",
-    swift: "swift",
-    r: "r",
-    ini: "properties",
-    diff: "diff",
-    dockerfile: "dockerFile",
-    vb: "vb",
-    vbs: "vbScript",
-    lua: "lua",
-    pl: "perl",
-    ps1: "powerShell",
-    proto: "protobuf",
-    scala: "scala",
-    sass: "sass",
-    styl: "stylus",
-    makefile: "shell",
-    env: "properties",
-  };
   //: The vendored modes, by the extension `GET /documents/file-types` uses.
   //: Anything not here is plain text, which is the honest answer: several of
   //: the file types this editor opens (csv) have no mode, and a wrong
   //: highlighter is worse than none.
   function docCmLanguageFor(CM, ext) {
+    //: The legacy stream modes, by extension (inside the function so the node harness, which lifts it alone, carries it). `standardSQL` is the mode (`sql` is the factory that makes one: mounting it threw "i is not a function"); `ini` is
+    //: CodeMirror's `properties`; L-documents-2127: Makefile, Environment file and Vue borrow a neighbour's colours (shell, properties, HTML) and GraphQL has no mode and stays plain.
+    const DOC_CM_STREAM = {
+      bash: "shell",
+      sql: "standardSQL",
+      toml: "toml",
+      go: "go",
+      rs: "rust",
+      c: "c",
+      cpp: "cpp",
+      cs: "csharp",
+      java: "java",
+      kt: "kotlin",
+      rb: "ruby",
+      xml: "xml",
+      svg: "xml",
+      swift: "swift",
+      r: "r",
+      ini: "properties",
+      diff: "diff",
+      dockerfile: "dockerFile",
+      vb: "vb",
+      vbs: "vbScript",
+      lua: "lua",
+      pl: "perl",
+      ps1: "powerShell",
+      proto: "protobuf",
+      scala: "scala",
+      sass: "sass",
+      styl: "stylus",
+      makefile: "shell",
+      env: "properties",
+    };
     const stream = (mode) => (mode ? CM.language.StreamLanguage.define(mode) : []);
     switch (ext) {
       //: **`base: markdownLanguage`, and it is not a detail.** `markdown()` on

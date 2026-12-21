@@ -233,7 +233,7 @@ def test_ctrl_slash_has_one_owner_per_surface():
 def test_sql_mounts_the_mode_not_the_factory():
     """`sql` in the legacy modes is the function that makes a mode; mounting
     it threw from the parser and a .sql document could not be opened."""
-    assert 'case "sql": return stream(CM.standardSQL);' in _function("docCmLanguageFor")
+    assert 'sql: "standardSQL",' in _function("docCmLanguageFor")
 
 
 def test_block_comment_is_in_the_palette_on_a_free_key():
