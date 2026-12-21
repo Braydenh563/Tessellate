@@ -182,7 +182,9 @@ def test_chance_is_in_range_and_the_same_for_a_salt():
 )
 def test_hostile_sums_are_refused_quickly(hostile):
     with cpu_time() as cpu:  # compute-bound: a refused sum must not evaluate the power
-        assert utilities.answer(hostile, NOW) is None
+        said = utilities.answer(hostile, NOW)
+    #: Refused is no answer or the plain refusal phrase (L-chat-2220), never a computed value.
+    assert said is None or [kind for kind, _ in said] == ["phrase"] and said[0][1].startswith("utility_sum_refused_")
     assert cpu.took < 0.05
 
 

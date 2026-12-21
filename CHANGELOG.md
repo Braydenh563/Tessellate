@@ -22,6 +22,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: the Word and HTML exports threw "docColumnsApply is not defined" (the columns reader is private to its file); both now go through docColumnsField (L-documents-2035).
 - Documents: keep with next as a setting (headings, headings and colon lines, off) honoured by Read with columns, print, HTML and Word (L-documents-2035).
 - Documents: document-wide heading styles, a headings row in the properties (heading-font, heading-size, heading-color) shared by Read, print, HTML and Word (L-documents-1556).
+- Composer without a model: a question in Spanish, French, German or Italian says it reads English only instead of searching for "quién" (L-chat-2226); "what are my tasks" lists the notes' checklist items, not reminders (L-chat-2227).
+- Answer badge ("written without an AI model") is painted 24px high, 44px on touch (was 20, measured 1440 and 390 touch) (L-chat-2224).
+- Guide: topics for what a note is, what a board is and how to make a note private, so those questions open on their own answer (L-chat-2223).
+- Act cards: Confirm and Cancel lock on the first press, a 409 reads as "already done", and focus moves to Undo or the composer instead of BODY (L-chat-2222, L-chat-2225).
+- Act-shaped lines Atlas cannot do (make a board, make a note private, share, forget, delete my account) answer with one plain line instead of unrelated notes (L-chat-2221).
+- Calculator: division by zero and huge powers get a plain refusal, `what is sqrt(16)`, spaced thousands (`1 000 + 5`) and exponents (`3.5e3 + 1`) are worked out instead of falling to the web nudge (L-chat-2220).
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Property tests for the undo diff range and graph cooling rate (graph layout and search highlight left as L-general-2083) (L-general-2041).
 - OCR: a picture Tesseract read and found nothing in is stored as empty, so a restart does not read it again (L-general-2054).

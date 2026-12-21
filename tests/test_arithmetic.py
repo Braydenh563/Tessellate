@@ -58,3 +58,39 @@ def test_anything_but_bounded_arithmetic_is_refused(text):
 )
 def test_a_question_that_is_not_only_a_sum_goes_to_the_notes(question):
     assert arithmetic.sum_in(question) is None
+
+
+@pytest.mark.parametrize(
+    ("question", "answer"),
+    [
+        ("what is 1/0", "That divides by zero, which has no answer."),
+        ("what is sqrt(16)", "The square root of 16 is 4."),
+        ("what is 2^1000000", "That is too large for me to work out."),
+        ("1 000 + 5", "1 000 + 5 is 1,005."),
+        ("3.5e3 + 1", "3.5e3 + 1 is 3,501."),
+    ],
+)
+def test_calculator_edge_cases_are_answered_not_sent_to_the_web(question, answer):
+    """L-chat-2220: each fell through to a notes search or the web nudge."""
+    result = composer.compose(question, [])
+    assert result["shape"] == "utility"
+    assert result["text"].startswith(answer)
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["make a board", "make the dentist note private", "share the lisbon note", "forget the dentist", "delete my account"],
+)
+def test_act_lines_with_no_handler_say_so_not_unrelated_notes(question):
+    """L-chat-2221: these answered with a notes search for 'dentist' or 'account'."""
+    result = composer.compose(question, [])
+    assert result["shape"] == "utility"
+    assert result["text"].startswith("That is not something I can do from chat.")
+
+
+@pytest.mark.parametrize("question", ["quién es alice", "¿dónde está mi pasaporte?", "wer ist Alice", "où est le passeport"])
+def test_a_question_in_another_language_says_the_composer_reads_english_only(question):
+    """L-chat-2226: it answered 'nothing in these notes about quién'."""
+    result = composer.compose(question, [])
+    assert result["shape"] == "utility"
+    assert "English only" in result["text"]

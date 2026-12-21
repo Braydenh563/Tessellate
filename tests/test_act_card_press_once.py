@@ -1,0 +1,29 @@
+"""An act card is pressed once and hands focus on (L-chat-2222, L-chat-2225).
+
+Measured by the audit: a second Confirm press posted `/chat/command/run` again
+(409, a console error, no message), and after Confirm or Cancel
+`document.activeElement` was BODY at 1440 and 390.
+"""
+
+from tests._app_js import frontend_text
+
+SRC = frontend_text("ask-compose.js")
+BODY = SRC[SRC.index("function renderActCard(") :]
+BODY = BODY[: BODY.index("\n}\n")]
+
+
+def test_a_pressed_card_locks_its_buttons_and_reads_409_as_already_done():
+    assert "lock(row, true)" in BODY
+    assert "error.status === 409" in BODY
+    assert "That was already done." in BODY
+    # a failure other than 409 unlocks the card again so the press can be retried
+    assert "lock(row, false), toast(error.message, true)" in BODY
+
+
+def test_confirm_and_undo_pass_their_row_so_both_buttons_lock():
+    assert BODY.count("}, row)") == 2
+
+
+def test_focus_goes_to_what_is_left_after_confirm_and_cancel():
+    assert 'document.getElementById("chat-input")?.focus()' in BODY
+    assert "refocus()" in BODY

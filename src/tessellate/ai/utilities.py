@@ -30,15 +30,13 @@ import re
 from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
     current_rates,
 )
-from tessellate.core import clock
+from tessellate.core import cjk, clock
 from tessellate.core.lazyre import lazy_compile
 import sys
 from datetime import date, datetime, timedelta, timezone
 from typing import NamedTuple
 
-from tessellate.ai import arithmetic, recognise, recognise_units
-from tessellate.ai import recognise_questions, writing_acts
-from tessellate.core import cjk
+from tessellate.ai import arithmetic, recognise, recognise_questions, recognise_units, utilities_decline, writing_acts
 from tessellate.ai import when as when_words
 from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
 
@@ -400,11 +398,11 @@ def _in_symbols(text: str) -> str:
 
 
 def _sum_of(question: str, text: str) -> str | None:
-    said = arithmetic.sum_in(question) or arithmetic.sum_in(text)
+    said = arithmetic.sum_in(question, refused=True) or arithmetic.sum_in(text, refused=True)
     if said:
         return said
     symbols = _in_symbols(text)
-    return arithmetic.sum_in(symbols) if symbols != text and re.search(r"\d", symbols) else None
+    return arithmetic.sum_in(symbols, refused=True) if symbols != text and re.search(r"\d", symbols) else None
 
 
 #: A list's average and friends (CHAT_PLAN A1): "average of 3, 8, 10",
@@ -417,7 +415,7 @@ _LIST_OF = lazy_compile(
 _LIST_WORDS = {"average": "mean", "biggest": "largest", "max": "largest", "maximum": "largest", "smallest": "smallest", "min": "smallest", "minimum": "smallest", "total": "sum"}
 _ROOT = lazy_compile(r"^(?:what(?:'?s| is) )?(?:the )?(square|cube) root of (-?\d+(?:\.\d+)?)$", re.I)
 #: "sqrt 144", "√2", "cbrt 27": the calculator's own spelling of a root (Utilities row 1, the 40-phrase set).
-_ROOT_SIGN = lazy_compile(r"^(sqrt|√|cbrt|∛)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$", re.I)
+_ROOT_SIGN = lazy_compile(r"^(?:what(?:'?s| is) )?(sqrt|√|cbrt|∛)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$", re.I)
 #: "what is 7!", "factorial of 5": `_clean` drops a closing "!", so this reads the question (L-chat-22).
 _FACTORIAL = lazy_compile(r"^(?:what(?:'?s| is) )?(?:(\d{1,3})!|(?:the )?factorial of (\d{1,3}))$", re.I)
 #: 17! is the last below `arithmetic.MAX_MAGNITUDE`.
@@ -526,7 +524,7 @@ def _kind_of(question: str) -> str | None:
     text = _clean(question)
     if not text:
         return None
-    return _calculation_kind(question, text) or _date_kind(text) or _other_kind(text)
+    return utilities_decline.kind(text) or _calculation_kind(question, text) or _date_kind(text) or _other_kind(text)
 
 
 def _calculation_kind(question: str, text: str) -> str | None:
@@ -887,6 +885,8 @@ class _Ask(NamedTuple):
 
 def _answer_sum(ask: _Ask) -> list[tuple]:
     expr = _sum_of(ask.question, ask.text)
+    if refused := arithmetic.refusal(expr):
+        return [("phrase", f"utility_sum_refused_{refused}")]
     value = arithmetic.spoken(arithmetic.evaluate(expr))
     read = " ".join(expr.replace("*", " × ").replace("/", " ÷ ").replace("^", " to the power of ").replace("%", " mod ").split())
     said = [("computed", f"{expr.strip()} is {value}.")]
@@ -994,7 +994,7 @@ def answer(question: str, now: datetime | None = None, salt: str = "", rates: di
     if kind is None or kind == "until_note":
         return None
     ask = _Ask(question, _clean(question), now or clock.wall(), salt, rates, rates_date)
-    answerer = _ANSWERERS.get(kind)
+    answerer = _ANSWERERS.get(kind) or utilities_decline.ANSWERERS.get(kind)
     return answerer(ask) if answerer else [("phrase", "utility_weather")]
 
 
