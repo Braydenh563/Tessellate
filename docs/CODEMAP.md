@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10130, frontend ids 3052, CSS sections 559, backend routes 823, backend modules 15428, test files 4734, tests 31627, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10130, frontend ids 3052, CSS sections 559, backend routes 823, backend modules 15428, test files 4735, tests 31629, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10130)
 
@@ -995,9 +995,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderStatusBar` | frontend/js/status-bar.js:88 |
 | `setChatMode` | frontend/js/status-bar.js:311 |
 | `showAgentNoModelHint` | frontend/js/status-bar.js:306 |
-| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:728 |
+| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:732 |
 | `syncModelGatedControls` | frontend/js/status-bar.js:606 |
-| `syncStatusHide` | frontend/js/status-bar.js:762 |
+| `syncStatusHide` | frontend/js/status-bar.js:766 |
 | `toggleAiStatusPopup` | frontend/js/status-bar.js:233 |
 
 ### frontend/js/ai-tools.js (22)
@@ -38585,7 +38585,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31627)
+## Tests (31629)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38974,6 +38974,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_boardfill_1031.py | 13 |
 | tests/test_boards_first_open.py | 10 |
 | tests/test_boards_records_l636.py | 11 |
+| tests/test_body_watch_skips_board_180.py | 2 |
 | tests/test_bookmark_tags.py | 5 |
 | tests/test_bookmarks_api.py | 15 |
 | tests/test_bookmarks_html.py | 6 |

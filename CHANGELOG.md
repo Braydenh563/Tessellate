@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: opening a 300-item board no longer runs the page's overlay, select and model-gate scans over every card it adds (94 ms of the open at 4x CPU); the longest opening task went from 534-803 ms to 458-587 ms (L-whiteboard-180).
 - Boards: opening Boards while the Library was warming the documents bundle downloaded it twice (300,775 bytes gzip); the script now waits for the warm fetch and reads the disk cache. The map, interchange and present split is an owner call (L-whiteboard-145).
 - Mind map: a pick-up no longer forces a layout for the toast peek (every pointermove, with no toast up) or for the trash target, and a carried branch skips a path test per inside line; sampled script in a 200-topic pick-up at 4x went from 126 to under 80 ms (L-mindmap-49).
 - Timeline: the companion hanging from the top bar was re-measured clear of the day strip (shape bottom 120, buttons from 125) in 11 of 11 runs at 1440x900; closed as not reproduced (L-timeline-30).
