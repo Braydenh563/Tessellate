@@ -53,7 +53,6 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     DateTime,
     LinkReason,
     PackedText,
-    SealedList,
     SealMe,
     SealedText,
     SealedTitle,
@@ -61,7 +60,8 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     WorkspaceMixin,
     _SEALED_COLUMNS,
     _SPACE_SEALED,
-    note_private,
+    logged_thread, note_private,
+    seal_mark,
     plain_reason,
     stamp,
     utcnow,
@@ -339,16 +339,8 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
     if isinstance(obj, (DocumentRevision, DocumentAiEdit, DocumentAskTurn)):
         owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
         return bool(owner is not None and owner.is_private)
-    if isinstance(obj, WhiteboardNode):  # a card's thread: its board's or its note's (L-whiteboard-204)
-        return note_private(session, obj.board_id, boards) or note_private(session, obj.entry_id, boards)
-    return note_private(session, getattr(obj, "board_id", None) or getattr(obj, "entry_id", None), boards)  # a board item, or a note's revision (L-general-779)
-
-
-def _already_sealed(value: str) -> bool:
-    """A value written back already sealed (a replay of a logged state)."""
-    from tessellate.core import crypto
-
-    return crypto.is_encrypted(value)
+    owners = {getattr(obj, "board_id", None), getattr(obj, "entry_id", None)} - {None}  # a board item, a note's revision (L-general-779), a card's thread (L-whiteboard-204)
+    return any(note_private(session, owner, boards) for owner in owners)
 
 
 def seal_row(obj: object, *, every_column: bool = False) -> None:
@@ -358,16 +350,12 @@ def seal_row(obj: object, *, every_column: bool = False) -> None:
     state = sa_inspect(obj)
     for name in _SEALED_COLUMNS.get(type(obj), ()):
         value = state.dict.get(name) if not every_column else getattr(obj, name)
-        if isinstance(value, list) and not isinstance(value, SealedList):  # a card's thread (L-whiteboard-204)
-            if every_column or state.attrs[name].history.has_changes() or not state.has_identity:
-                setattr(obj, name, SealedList(value))
-                flag_modified(obj, name)
-            continue
-        if not isinstance(value, str) or isinstance(value, SealMe) or _already_sealed(value):
+        marked = seal_mark(value)
+        if marked is None:
             continue
         if not every_column and not state.attrs[name].history.has_changes() and state.has_identity:
             continue
-        setattr(obj, name, SealMe(value))
+        setattr(obj, name, marked)
         if every_column:
             flag_modified(obj, name)
 
@@ -1854,7 +1842,7 @@ _SEALED_COLUMNS.update(
         DocumentRevision: ("title", "content"),
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
         Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
-        WhiteboardNode: ("comments",),  # L-whiteboard-204: a card's thread
+        WhiteboardNode: ("comments",),  # L-whiteboard-204
         Conversation: ("title", "messages"),
         AskTurn: ("question", "answer"),
         Reminder: ("text", "description", "location", "people"),

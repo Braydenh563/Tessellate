@@ -754,6 +754,11 @@
   }
 
   //: A turned member's outline is its frame (L-whiteboard-1576): the box drawn upright, the group turned by the frame's turn.
+  //: A member's outline under a spin: the spin, then the member's own frame turn (L-whiteboard-1576).
+  function wbTurnMultiOutline(id, spin = "") {
+    const outline = wbMultiMemberOutline(id);
+    outline?.setAttribute("transform", `${spin} ${outline.dataset.turn || ""}`.trim());
+  }
   function wbFollowMultiOutline(item, liveD) {
     const outline = wbMultiMemberOutline(item.id), box = outline?.querySelector(".wb-sketch-selection-box");
     const frame = wbItemBBox.frame(item);
@@ -1050,10 +1055,7 @@
             const links = spinLinks;
             groupGesture = wbBeginGesture(() => {
               wbRestoreMultiSnapshot(rows);
-              for (const row of rows) {
-                const outline = wbMultiMemberOutline(row.entry.item.id);
-                outline?.setAttribute("transform", outline.dataset.turn || "");
-              }
+              for (const row of rows) wbTurnMultiOutline(row.entry.item.id);
               if (links.length) wbUpdateLinkedSketches(null, links);
               group.attr("transform", null);
             });
@@ -1077,8 +1079,7 @@
                 row.entry.item._liveD = newD;
                 row.entry.item._dragLiveD = newD; row.entry.item._liveTurn = angle;
                 //: Its outline turns about the same centre as the group's box.
-                const outline = wbMultiMemberOutline(row.entry.item.id);
-                outline?.setAttribute("transform", `rotate(${angle} ${centerX} ${centerY}) ${outline.dataset.turn || ""}`);
+                wbTurnMultiOutline(row.entry.item.id, `rotate(${angle} ${centerX} ${centerY})`);
                 continue;
               }
               const item = row.entry.item;
@@ -1185,8 +1186,7 @@
     const group = d3.select(wbInstances.query(outlineOnly ? "#wb-zoom-group" : "#wb-overlay-zoom-group"))
       .append("g")
       .attr("class", "wb-sketch-handle-group")
-      .attr("transform", frame?.transform ?? null)
-      .attr("data-turn", frame?.transform ?? "")
+      .attr("transform", frame?.transform ?? null).attr("data-turn", frame?.transform ?? "")
       .attr("data-sketch-id", sketch.id);
 
     //: **One selection box for every kind** (WHITEBOARD_PLAN.md decision 6). A

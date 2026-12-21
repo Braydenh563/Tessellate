@@ -735,5 +735,20 @@
     const f = kind === "sketch" ? wbSketchFrame(item) : null;
     return f ? { box: f.box, rot: f.turned } : { box: wbItemBBox(kind, item), rot: wbItemRotation(kind, item) };
   };
+  //: L-whiteboard-1576: a turned shape's ports are fractions of its frame and say so (`f`), so a link picks them up
+  //: marked (kept per port list, so a cached list stays one object).
+  const wbFramedPortLists = new WeakMap();
+  function wbItemFramedPorts(item, ports) {
+    if (!wbSketchFrame(item)) return ports;
+    if (!wbFramedPortLists.has(ports)) wbFramedPortLists.set(ports, ports.map((q) => ({ ...q, f: 1 })));
+    return wbFramedPortLists.get(ports);
+  }
+  //: The box a link's end reads: an unmarked anchor on a turned shape was stored on the path's box before
+  //: L-whiteboard-1575, so it is read there and the end stays put.
+  function wbAnchorBox(kind, item, anchor) {
+    return kind === "sketch" && !anchor.f && wbSketchFrame(item) ? { box: wbItemBBox(kind, item), rot: 0 } : wbItemBBox.turned(kind, item);
+  }
+  wbItemBBox.framedPorts = wbItemFramedPorts;
+  wbItemBBox.anchorBox = wbAnchorBox;
   Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbMapFrameScales, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
 })();

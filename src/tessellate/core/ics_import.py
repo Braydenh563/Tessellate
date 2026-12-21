@@ -175,15 +175,9 @@ def _own_id(uid: str) -> int | None:
     return int(tail) if tail.isdigit() else None
 
 
-def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, local: timezone, in_alarm: bool) -> None:
-    """One property of an event onto the reminder it is becoming."""
-    if in_alarm:
-        if name == "TRIGGER" and event.alert_minutes is None:
-            event.alert_minutes = _alert(value)
-        return
-    if name == "SUMMARY":
-        event.text = " ".join(_unescape(value).split())[:MAX_TEXT]
-    elif name == "DTSTART":
+def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: str, local: timezone) -> bool:
+    """The event's time, its end, its repeat and its kind; False for any other property."""
+    if name == "DTSTART":
         event.due_at = _when(value, params, local)
     elif name == "DTEND":
         end = _when(value, params, local)
@@ -191,10 +185,25 @@ def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, lo
         event.end_at = end - timedelta(days=1) if params.get("VALUE") == "DATE" or len(value.strip()) == 8 else end
     elif name == "X-TESSELLATE-KIND":
         event.kind = value.strip().lower()
-    elif name == "PRIORITY":
-        event.priority = _priority(value)
     elif name == "RRULE":
         event.recurring = recognise_reminders.stored_repeat(value.strip().upper()) or "none"
+    else:
+        return False
+    return True
+
+
+def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, local: timezone, in_alarm: bool) -> None:
+    """One property of an event onto the reminder it is becoming."""
+    if in_alarm:
+        if name == "TRIGGER" and event.alert_minutes is None:
+            event.alert_minutes = _alert(value)
+        return
+    if _apply_when(event, name, params, value, local):
+        return
+    if name == "SUMMARY":
+        event.text = " ".join(_unescape(value).split())[:MAX_TEXT]
+    elif name == "PRIORITY":
+        event.priority = _priority(value)
     elif name == "STATUS":
         event.done = value.strip().upper() == "COMPLETED"
     elif name == "DESCRIPTION":

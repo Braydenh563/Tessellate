@@ -497,8 +497,7 @@
   //: already on sheds to the rest (`atlasTailCalm.rest.shed`, for the visit, as lite is): the loops hold as under "still",
   //: and the first input plays them. A machine that runs the full figure well never sees either.
   const atlasBudget = { at: 0, last: null, born: 0 };
-  //: By id and class, not a selector list (L-mindmap-35: a list has no id fast path; 34 ms of a 200-topic pan at 4x).
-  const ATLAS_MOVING = (b = document.getElementById("nm-buddy")) => !!b && /\bnmb-(walking\b|act-)/.test(b.className);
+  const ATLAS_MOVING = (b = document.getElementById("nm-buddy")) => !!b && /\bnmb-(walking\b|act-)/.test(b.className); //: By id and class (L-mindmap-35: a selector list has no id fast path; 34 ms of a 200-topic pan at 4x).
   //: Nobody is at the figure and its mode does not hold the loops: what a "mains" or "always" figure costs the page at idle.
   //: **Never under "still"** (companionperf, CI: atlas idle +0.290 ms a frame against 0.2): the first two quiet seconds of a still figure are
   //: not at rest yet, and timing them put a frame loop in the idle window; a figure that will rest in a moment is not timed.

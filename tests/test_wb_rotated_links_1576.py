@@ -1,4 +1,4 @@
-"""L-whiteboard-1576: links on shapes turned before the rotated-frame fix (L-whiteboard-1575) kept their ends; a group's
+"""Source text: the link and outline code is cut out of the files and run in node, because a browser is not here. L-whiteboard-1576: links on shapes turned before the rotated-frame fix (L-whiteboard-1575) kept their ends; a group's
 member outlines turn with their shapes.
 
 Before 1575 a link stored its end as a fraction of the turned path's axis-aligned box; 1575 reads fractions on the shape's
@@ -30,19 +30,21 @@ def _run() -> dict:
         _fn("whiteboard-connectors.js", "wbRotatePoint"),
         _fn("whiteboard-connectors.js", "wbBoxCenter"),
         _fn("whiteboard-groups.js", "wbSketchFrame"),
+        _fn("whiteboard-groups.js", "wbItemFramedPorts"),
+        _fn("whiteboard-groups.js", "wbAnchorBox"),
         _fn("whiteboard-connectors.js", "wbPortFractions"),
         _fn("whiteboard-connectors.js", "wbAnchorPositions"),
         _fn("whiteboard-connectors.js", "wbAnchorPoint"),
     ]
     script = (
-        "const wbFrameCache = new Map(), wbPortCache = new Map(), wbFramedPorts = new WeakMap(), wbFmtState = {};\n"
+        "const wbFrameCache = new Map(), wbPortCache = new Map(), wbFramedPortLists = new WeakMap(), wbFmtState = {};\n"
         "const WB_FIXED_ANCHORS = [{x:0,y:0},{x:0.5,y:0}], WB_FILLABLE_SHAPES = new Set();\n"
         "const wbPortsForPath = () => [{x:0,y:0},{x:0.5,y:0}];\n"
         "const wbItemRotation = () => 0;\n"
         "const wbSketchParsedData = (s) => JSON.parse(s.data);\n"
         "const wbItemBBox = (k, i) => wbPathBBox(JSON.parse(i.data).d);\n"
         + "\n".join(parts)
-        + "\nwbItemBBox.frame = wbSketchFrame;\n"
+        + "\nwbItemBBox.frame = wbSketchFrame;\nwbItemBBox.framedPorts = wbItemFramedPorts;\nwbItemBBox.anchorBox = wbAnchorBox;\n"
         + "wbItemBBox.turned = (k, i) => { const f = wbSketchFrame(i); return f ? { box: f.box, rot: f.turned } : { box: wbItemBBox(k, i), rot: 0 }; };\n"
         + """
 const d = "M300 300 L500 300 L500 400 L300 400 Z";
@@ -88,4 +90,5 @@ def test_edge_anchors_and_group_outlines_use_the_turned_frame():
     draw = handles[handles.index("function wbDrawSketchHandles("):]
     assert "const frame = wbItemBBox.frame(sketch)" in draw[:2000]
     # A group turn composes its angle with the member's own frame turn, and a cancel puts the frame turn back.
-    assert "rotate(${angle} ${centerX} ${centerY}) ${" in handles and "dataset.turn" in handles
+    assert "`${spin} ${outline.dataset.turn" in handles
+    assert "wbTurnMultiOutline(row.entry.item.id, `rotate(${angle} ${centerX} ${centerY})`)" in handles

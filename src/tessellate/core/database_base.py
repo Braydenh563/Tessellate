@@ -180,6 +180,19 @@ class SealedList(list):
     comment thread, which is a list, not text (L-whiteboard-204)."""
 
 
+def seal_mark(value: object) -> SealMe | SealedList | None:
+    """`value` marked for its sealed column to encrypt at the flush, or None when
+    there is nothing to seal: not text or a list, already marked, or already
+    sealed (a replay of a logged state). A list is a card's thread (L-whiteboard-204)."""
+    from tessellate.core import crypto
+
+    if isinstance(value, list):
+        return None if isinstance(value, SealedList) else SealedList(value)
+    if not isinstance(value, str) or isinstance(value, SealMe) or crypto.is_encrypted(value):
+        return None
+    return SealMe(value)
+
+
 class SealedWriteRefused(RuntimeError):
     """A sealed row was written while no key is loaded: refused rather than
     stored in the clear."""
@@ -315,3 +328,21 @@ def note_private(session, entry_id: int | None, seen: dict | None = None) -> boo
     if seen is not None:
         seen[entry_id] = private
     return private
+
+
+def logged_thread(node) -> list | str | None:  # noqa: ANN001  (a WhiteboardNode)
+    """A card's thread for the board's log (`events.node_state`): one sealed
+    string while its note or its board is private (L-whiteboard-204), as
+    `events._item_data` seals a board item's data; a replay writes it back as
+    it lies, which `SealedJSON` reads."""
+    from sqlalchemy.orm import object_session
+
+    from tessellate.core import crypto, vault
+
+    thread, session = node.comments, object_session(node)
+    if not isinstance(thread, list) or not thread or session is None:
+        return thread
+    if not any(note_private(session, owner) for owner in (node.board_id, node.entry_id) if owner is not None):
+        return thread
+    key = vault.key()
+    return crypto.encrypt(key, json.dumps(thread)) if key is not None else None

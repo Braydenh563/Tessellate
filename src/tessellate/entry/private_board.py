@@ -166,10 +166,7 @@ def _item_log(session: Session, board_id: int, key: bytes, *, seal: bool) -> Non
 
 def _thread_log(session: Session, rows: list, key: bytes, *, seal: bool, board_id: int | None = None) -> None:
     """A card's logged states carry its thread (L-whiteboard-204): sealed as one
-    string with the card and opened with it. Opening a board's log leaves a
-    private note's card sealed."""
-    from tessellate.core import crypto
-
+    string with the card and opened with it."""
     for row in rows:
         payload = row.payload if isinstance(row.payload, dict) else None
         changed = {}
@@ -177,18 +174,28 @@ def _thread_log(session: Session, rows: list, key: bytes, *, seal: bool, board_i
             state = (payload or {}).get(side)
             if not isinstance(state, dict) or (board_id is not None and state.get("board_id") != board_id):
                 continue
-            thread = state.get("comments")
-            if seal and isinstance(thread, list) and thread:
-                changed[side] = {**state, "comments": crypto.encrypt(key, json.dumps(thread))}
-            elif not seal and isinstance(thread, str) and crypto.is_encrypted(thread):
-                if board_id is not None and note_private(session, state.get("entry_id")):
-                    continue
-                try:
-                    changed[side] = {**state, "comments": json.loads(crypto.decrypt(key, thread))}
-                except (crypto.DecryptionError, ValueError):
-                    continue
+            # Opening a board's log leaves a private note's card sealed.
+            if not seal and board_id is not None and note_private(session, state.get("entry_id")):
+                continue
+            thread = _thread_turned(state.get("comments"), key, seal=seal)
+            if thread is not None:
+                changed[side] = {**state, "comments": thread}
         if changed:
             row.payload = {**payload, **changed}
+
+
+def _thread_turned(thread: object, key: bytes, *, seal: bool) -> list | str | None:
+    """A logged thread sealed or opened, or None when it is already as asked (or cannot be opened)."""
+    from tessellate.core import crypto
+
+    if seal:
+        return crypto.encrypt(key, json.dumps(thread)) if isinstance(thread, list) and thread else None
+    if not (isinstance(thread, str) and crypto.is_encrypted(thread)):
+        return None
+    try:
+        return json.loads(crypto.decrypt(key, thread))
+    except (crypto.DecryptionError, ValueError):
+        return None
 
 
 def seal_card_threads(session: Session, entry: Entry, key: bytes, *, seal: bool) -> None:

@@ -50,7 +50,7 @@ from tessellate.core.database import (
     WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
-    utcnow,
+    logged_thread, utcnow,
 )
 from tessellate.core.database_models_more import AuditLog
 
@@ -741,30 +741,9 @@ def node_state(node: WhiteboardNode) -> dict:
         "rotation": node.rotation,
         "group_id": node.group_id,
         "locked": bool(node.locked),
-        "comments": _node_thread(node),
+        "comments": logged_thread(node),
         "hidden": bool(node.hidden),
     }
-
-
-def _node_thread(node: WhiteboardNode) -> list | str | None:
-    """A card's thread for the log: one sealed string while its note or its
-    board is private (L-whiteboard-204), as `_item_data` seals a board item's
-    data; a replay writes it back as it lies, which `SealedJSON` reads."""
-    import json
-
-    from sqlalchemy.orm import object_session
-
-    from tessellate.core import crypto, vault
-    from tessellate.core.database import note_private
-
-    thread = node.comments
-    owner = object_session(node)
-    if not isinstance(thread, list) or not thread or owner is None:
-        return thread
-    if not (note_private(owner, node.board_id) or note_private(owner, node.entry_id)):
-        return thread
-    key = vault.key()
-    return crypto.encrypt(key, json.dumps(thread)) if key is not None else None
 
 
 def _item_data(item: WhiteboardSketch | WhiteboardObject) -> str:
