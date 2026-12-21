@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings close: the panel-movable observer's forced restyle is a relocation, not a cost: close styleMs 61 to 101 at 4x with it, 72 to 75 with all 18 loaded :has rules removed, so neither the reader nor :has is the cause (L-general-1898).
 - Motion at 390: `animcost.js` takes PHONE=1 (More sheet, dock recede, tabs in the dock) and its two init-order errors are fixed; measured 0 long tasks and at most 21 layouts / 11.9ms a step, the dock height the only layout animation (L-ui-modernisation-1423).
 - Whiteboard frame fit glide kept on width and height: one-shot 170ms on one absolute box, 9 to 11 layouts / 11 to 15ms at 4x on a 60-object board against 1 / 1.3 to 1.8ms without it (L-ui-modernisation-1422).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
