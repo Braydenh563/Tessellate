@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: `columns: 2` or 3 now reaches the HTML export (CSS on the body) and the Word export (real section columns); Read and print measured at 2 columns.
 - Documents: every blank line typed in Live keeps its height, so the caret can step through a run of empty lines (they were zero tall after the first).
 - Documents: on a phone the find panel folds Match case, Whole word, Regular expression and the scope entries into one menu whose rows say on or off; collapsed 164 to 111 px, expanded 271 to 218 px at 390; a diagram or code preview no longer keeps the last markdown page's columns class.
 - Document Ask mode is remembered per document across reloads (a per-device list of the newest 100 asked documents); real-model check not run.

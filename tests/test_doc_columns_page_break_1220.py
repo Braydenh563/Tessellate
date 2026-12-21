@@ -137,3 +137,10 @@ def test_live_draws_the_page_break_as_a_decoration():
     assert "docPageBreakPlugin" in src and "cm-page-break" in src
     live = (JS / "documents-live-table.js").read_text(encoding="utf-8")
     assert "docPageBreakPlugin(CM)" in live
+
+
+def test_html_export_sets_the_body_in_the_documents_columns() -> None:
+    """L-documents-1104: `columns: 2` reaches the saved page as CSS on `main`; measured in the app (htmlCols true, print column-count 2)."""
+    export = (JS / "documents-export.js").read_text(encoding="utf-8")
+    assert "docExportColumnsCss(docText())" in export and "main { column-count: \" + count" in export
+    assert "docColumnsApply.ofText" in (JS / "documents-columns.js").read_text(encoding="utf-8")

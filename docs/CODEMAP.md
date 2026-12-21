@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10050, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15332, test files 4638, tests 31300, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10051, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15332, test files 4638, tests 31303, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
-## Frontend functions (10050)
+## Frontend functions (10051)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4671,7 +4671,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docColumnsSplit` | frontend/js/documents-columns.js:133 |
 | `docColumnsWrap` | frontend/js/documents-columns.js:160 |
 | `docPageBreakEdit` | frontend/js/documents-columns.js:203 |
-| `docPageBreakPlugin` | frontend/js/documents-columns.js:428 |
+| `docPageBreakPlugin` | frontend/js/documents-columns.js:433 |
 
 ### frontend/js/documents-commands.js (12)
 
@@ -4880,18 +4880,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:448 |
 | `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:385 |
 
-### frontend/js/documents-export.js (9)
+### frontend/js/documents-export.js (10)
 
 | Name | File:line |
 |---|---|
-| `docCodePrintNow` | frontend/js/documents-export.js:603 |
-| `docExportDialogRun` | frontend/js/documents-export.js:627 |
+| `docCodePrintNow` | frontend/js/documents-export.js:614 |
+| `docExportColumnsCss` | frontend/js/documents-export.js:385 |
+| `docExportDialogRun` | frontend/js/documents-export.js:638 |
 | `docExportEscape` | frontend/js/documents-export.js:194 |
 | `docExportHtmlDocument` | frontend/js/documents-export.js:210 |
-| `docExportHtmlRun` | frontend/js/documents-export.js:383 |
+| `docExportHtmlRun` | frontend/js/documents-export.js:394 |
 | `docExportInlineImages` | frontend/js/documents-export.js:332 |
-| `docPrintSetupDialog` | frontend/js/documents-export.js:443 |
-| `docWordVia` | frontend/js/documents-export.js:616 |
+| `docPrintSetupDialog` | frontend/js/documents-export.js:454 |
+| `docWordVia` | frontend/js/documents-export.js:627 |
 | `show` | frontend/js/documents-export.js:268 |
 
 ### frontend/js/documents-file-kind.js (11)
@@ -5978,7 +5979,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docWordBlob` | frontend/js/documents-word.js:213 |
-| `docWordBlocks` | frontend/js/documents-word.js:526 |
+| `docWordBlocks` | frontend/js/documents-word.js:528 |
 | `docWordCallout` | frontend/js/documents-word.js:483 |
 | `docWordCodeLang` | frontend/js/documents-word.js:52 |
 | `docWordExport` | frontend/js/documents-word.js:382 |
@@ -38318,7 +38319,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31300)
+## Tests (31303)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39834,7 +39835,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_citations.py | 7 |
 | tests/test_doc_code_side_resize.py | 2 |
 | tests/test_doc_columns.py | 2 |
-| tests/test_doc_columns_page_break_1220.py | 10 |
+| tests/test_doc_columns_page_break_1220.py | 11 |
 | tests/test_doc_commands.py | 3 |
 | tests/test_doc_comments.py | 4 |
 | tests/test_doc_compare_other.py | 2 |
@@ -42923,7 +42924,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_word_files_b42.py | 5 |
 | tests/test_word_omml_binom_matrix_accent.py | 6 |
 | tests/test_word_surfaces_l182.py | 7 |
-| tests/test_word_toc_callout_columns.py | 6 |
+| tests/test_word_toc_callout_columns.py | 8 |
 | tests/test_words_filer_context_l595.py | 4 |
 | tests/test_words_review.py | 8 |
 | tests/test_worker_guard.py | 6 |
