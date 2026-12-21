@@ -308,7 +308,7 @@ ACTS: dict[str, Act] = {a.intent: a for a in _ACTS}
 TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "add_board_shape": ("board_shape",), "add_map_node": ("map_node",), "add_whiteboard_card": ("board_card",),
     "add_whiteboard_link": ("board_link",), "archive_note": ("archive", "unarchive"), "audit_link_reasons": "agent",
-    "add_event": "L-chat-1467", "check_learned": ("check_learned",), "complete_reminder": ("complete", "uncomplete"), "delete_reminder": ("cancel",), "export_notes": "L-chat-1647",
+    "add_event": "L-chat-1670", "check_learned": ("check_learned",), "complete_reminder": ("complete", "uncomplete"), "delete_reminder": ("cancel",), "export_notes": "L-chat-1647",
     "create_category": ("create_category",), "create_document": ("make_document",), "create_mindmap": ("make_map",),
     "create_note": ("new_note", "meeting"), "delete_board_item": ("board_remove",), "delete_category": ("delete_category",),
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),

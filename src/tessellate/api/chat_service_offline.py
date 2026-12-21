@@ -146,6 +146,7 @@ def _social_reply(req: _StreamRequest, prepared: dict) -> str:
         seed=seed,
         invite=_newest_word(req.session),
         first_turn=not req.history,
+        hour=user_now(deps.get_config()).hour,
     )
     #: Only a hello says what the app can see (composer awareness): after
     #: "lol" or a groan it was a line with nothing to say (INBOX 1459).
