@@ -33,3 +33,12 @@ def test_the_popup_agent_draws_its_glyph_once():
     html = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
     card = html[html.index('id="command-palette-overlay"') : html.index('id="command-palette-results"')]
     assert len(re.findall(r"ph-strategy", re.sub(r"<!--.*?-->", "", card, flags=re.S))) == 1
+
+
+def test_the_popup_agent_has_a_shorter_prompt_for_a_narrow_box():
+    """Owner 2026-12-21: "the ghost text gets cut off". Measured at 360: the prompt was 231px in a 203px field (cut), 118px after."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent / "frontend"
+    assert 'data-placeholder-short="Ask the agent…"' in (root / "index.html").read_text(encoding="utf-8")
+    assert "placeholderShort" in (root / "js" / "editor-boot.js").read_text(encoding="utf-8")
