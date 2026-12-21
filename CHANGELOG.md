@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: "which category has the fewest notes", "how many links are there" and "how many words is <document>" are answered (a document outranks a same-named note for the count), L-chat-744.
+- Chat: "Which is higher?" is offered only where the answer holds figures to compare, and a mood or diary title gets no "Remind me the day before" chip, L-chat-756 (partly).
+- Notes: the "Around this note" toggle's text sits on the card's text edge (it was 7.4px in), L-chat-714.
+- Chat: "anything interesting" is read as a surprise ask and "that's a map tho" gets a retry line, L-chat-762.
+- Chat: a question about a person's teaching leads with the answer, a weekly routine is said as the habit and never as a day gone, and "what do I owe Tom" no longer carries a decision line, L-chat-751, 752, 753.
 - Chat: "what is left", "show my open tasks" and "how many open tasks" read one open-work reader (`ai/open_work.py`): unticked lines in documents and the open steps of goals are listed and counted beside the notes' boxes, so the list and the count agree, and the sentence starts with a capital (L-chat-744, L-chat-745).
 - Chat: a "shorter" or "make it shorter" cuts the reply before it (the composer's own cut, a list led by its first sentence that says something) instead of asking the question again "briefly", which gave a different list, an agenda, or the same reply word for word; "make it shorter" no longer reads as the long wish (L-chat-750).
 - Reminders: the "Notifications are blocked" line has a close x (the closable notice recipe) that hides it on this device; Settings, Notifications keeps its line, and the help says a site cannot get past a browser or system block.

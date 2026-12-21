@@ -86,6 +86,8 @@ class Ctx:
     #: The live documents of one file type, `file_type -> [{id, title}]`, newest
     #: edit first: a kind noun ("my diagrams") reads its store (L-chat-339).
     documents_of: object = None
+    #: `() -> [{id, title, content}]`: the live markdown documents, read only to measure one named ("how many words is X").
+    documents_read: object = None
     #: `() -> notes` holding an unticked box past the cut pool, read only by "what is left" (L-general-526).
     older_open: object = None
     #: `() -> [OpenItem]`: unticked document lines and goal steps, listed beside the notes' (`open_work`, L-chat-745).

@@ -217,6 +217,11 @@ def comparable(answer: str) -> bool:
     return len(_amounts(answer)) >= 2
 
 
+def pressable(answer: str) -> bool:
+    """Whether "Which is higher?" has two figures to read in this answer: else it says it sees none (L-chat-756)."""
+    return len(_pairs(answer)) >= 2
+
+
 _DAYWORD = re.compile(r"^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|^\d", re.I)
 
 

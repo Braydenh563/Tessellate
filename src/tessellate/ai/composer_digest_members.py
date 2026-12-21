@@ -624,3 +624,27 @@ def only_one_line(question: str) -> str:
     if not asks_for_a_topic(question) or len(_scored_members(_subject(question), views)) > 1:
         return ""
     return PHRASES["only_note"] if len(views) <= 1 else "Of the notes I read, just the one note mentions that."
+
+
+_WEEKDAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+#: A weekday and a time said in the present tense, or "every week": a routine, not a day (L-chat-752).
+_WEEKLY = lazy_compile(rf"\b(?:every|each) (?:week|{_WEEKDAY})\b|\b(?:i|we|you) (?!(?:will|plan|planned|am|are|have|had|was|were|went|played|did|got|saw|met|need|want|should|must|can|could|would|might|may)\b)[a-z]+(?: [a-z]+){{0,4}} (?:on )?{_WEEKDAY}s? (?:at|in the) ", re.I)
+_DATED = lazy_compile(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b|\b(?:next|this|last|tomorrow|yesterday)\b|\b\d{4}-\d\d-\d\d\b", re.I)
+_DECISION_ASK = lazy_compile(r"\b(?:decid\w*|chose|choose|choice|pick\w*|settle\w*|going with|landed|plans?|plan(?:ned|ning)|conclu\w+|verdict|outcome|result|agree\w*)\b", re.I)
+
+
+def say_routine(out, lead, today, second_person, from_source, row) -> bool:  # noqa: ANN001
+    """"I play golf Saturday at 9am" is a routine: said as written, never
+    resolved to a day gone or a day ahead (L-chat-752)."""
+    if not _WEEKLY.search(lead.body) or _DATED.search(lead.body):
+        return False
+    said = second_person(lead.body.strip().rstrip("."))
+    out.lines.append(from_source(lead.view, said[:1].upper() + said[1:], today))
+    out.rows.append(row(said, lead))
+    return True
+
+
+def unasked_decision(rest: list, question: str) -> list:
+    """A decision line under an answer that was not about a decision ("what do
+    I owe Tom") is another question's answer (L-chat-753)."""
+    return [f for f in rest if f.label != "Where you landed" or _DECISION_ASK.search(question)]

@@ -387,8 +387,8 @@ def _single_when(out: _Out, lead: Fact, rest: list[Fact], question: str, today: 
     """A "when" ask: the day of one thing that happened, or a habit said as
     its days. Returns the facts still to say."""
     started = _streak_start(out, lead, rest, question, today)
-    if started is not None:
-        return started
+    if started is not None or composer_digest_members.say_routine(out, lead, today, _second_person, _from_source, _row):
+        return [] if started is None else started
     began = composer_doings.first(clean(question), list(_VIEWS.get()), today)
     if began is not None:
         #: The earliest line that says the doing was done, not a plan's weekday.
@@ -662,7 +662,7 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
         if composer_jokes.names_only(lead, set(_subject(question))):
             rest = []
         rest = composer_digest_members.off_label(out, lead, rest, _row)
-    _lines(out, rest, LINES.get(kind, 2))
+    _lines(out, composer_digest_members.unasked_decision(rest, question), LINES.get(kind, 2))
     _single_close(out, kind, rest, members, question)
 
 
