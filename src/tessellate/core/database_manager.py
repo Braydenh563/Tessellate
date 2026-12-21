@@ -438,6 +438,7 @@ class DatabaseManager(IndexesMixin):
                     " name VARCHAR(100) NOT NULL,"
                     " description TEXT,"
                     " colour VARCHAR(16),"
+                    " icon VARCHAR(40),"
                     " created_at DATETIME,"
                     " workspace_id VARCHAR DEFAULT 'default' NOT NULL,"
                     " CONSTRAINT uq_categories_workspace_name UNIQUE (workspace_id, name)"
@@ -445,8 +446,8 @@ class DatabaseManager(IndexesMixin):
                 )
                 connection.exec_driver_sql(
                     'INSERT INTO "categories_rebuilt" '
-                    " (id, name, description, colour, created_at, workspace_id)"
-                    " SELECT id, name, description, colour, created_at,"
+                    " (id, name, description, colour, icon, created_at, workspace_id)"
+                    " SELECT id, name, description, colour, icon, created_at,"
                     "        COALESCE(workspace_id, 'default') FROM categories"
                 )
                 connection.exec_driver_sql('DROP TABLE "categories"')

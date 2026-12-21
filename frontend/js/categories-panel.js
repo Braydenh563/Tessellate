@@ -48,7 +48,7 @@
         for (const line of [
           "Merge into folds one category into another: all its notes move across. Select several with Space, or Select all, to merge or delete them together.",
           `Split moves some of a category's notes into a new one. Pick them yourself, or have groups suggested, by their tags or by ${aiNameNow()}, and review them first.`,
-          "Colour picks the dot a category wears on its notes, the graph and the timeline. Automatic goes back to a colour chosen from its name. Select several to colour them together.",
+          "Colour picks the dot a category wears on its notes, the graph and the timeline. Automatic goes back to a colour chosen from its name. Select several to colour them together. Icon puts an emoji or icon in place of the dot.",
           "Sort by name, by how many notes a category holds, or by the one used most recently. Empty shows the categories with no notes. Categories that look like one (Recipe and recipes) are offered as one merge above the list, and the count after a name shows its notes.",
           "Delete asks where its notes should go. Nothing you write is ever deleted here, and every change can be undone.",
           "To move particular notes, tick them in the list and choose Move to, or drag a note's category label onto another category in the sidebar.",
@@ -476,15 +476,17 @@
     await refreshAfterCategoryChange();
   }
 
-  //: **One colour for several categories** (INBOX 504): the swatch sheet once,
-  //: one Undo that gives each its own colour back.
+  //: **One colour for one category or several** (INBOX 441 (4) and 504): the
+  //: swatch sheet once, one Undo that gives each its own colour back. With one,
+  //: the sheet starts on its colour and previews its automatic one.
   function colourCategoriesFromPanel(metas) {
-    if (metas.length === 1) return pickCategoryColour(metas[0]);
+    const one = metas.length === 1 ? metas[0] : null;
     const before = new Map(metas.map((meta) => [meta.name, categoryMeta.get(meta.name)?.colour || null]));
+    const label = `Colour for ${one ? one.name : nounCount(metas.length, "category", "categories")}`;
     return new Promise((resolve) => {
       openSheet({
-        label: `Colour for ${nounCount(metas.length, "category", "categories")}`,
-        sub: "Shown on their dots, labels, graph nodes and timeline. Automatic picks one from each name.",
+        label,
+        sub: one ? "Shown on its dots, labels, graph nodes and timeline. Automatic picks one from its name." : "Shown on their dots, labels, graph nodes and timeline. Automatic picks one from each name.",
         name: "category-colour",
         onClose: () => resolve(),
         build: (card, close) => {
@@ -492,28 +494,31 @@
           const preview = document.createElement("p");
           preview.className = "swatch-preview";
           preview.textContent = metas.map((meta) => meta.name).join(", ");
-          const show = (key) => preview.style.setProperty("--category-dot", key ? CATEGORY_PALETTE[key] || key : "var(--muted)");
+          const show = (key) => preview.style.setProperty("--category-dot", key ? CATEGORY_PALETTE[key] || key : one ? categoryAutoDot(one.name) : "var(--muted)");
           const apply = async (pick) => {
             for (const meta of metas) {
               const fresh = categoryMeta.get(meta.name) || meta;
               await apiJson(`/categories/${fresh.id}/colour`, { method: "PUT", body: JSON.stringify({ colour: pick(meta.name) }) });
             }
+            //: Carries the colour back, and `loadCategories` repaints every dot and
+            //: tells the map and the dashboard to redraw.
             await loadCategories();
             manageCategoriesRedraw?.();
           };
           const picker = swatchPicker({
-            label: `Colour for ${nounCount(metas.length, "category", "categories")}`,
-            value: undefined,
+            label,
+            value: one ? before.get(one.name) : undefined,
             onChange: show,
             onChoose: async (key) => {
               close();
+              if (one && key === before.get(one.name)) return;
               try {
                 await apply(() => key);
               } catch (error) {
                 toast(error.message, true);
                 return;
               }
-              const message = `${metas.length} categories are now ${categoryColourName(key).toLowerCase()}.`;
+              const message = `${one ? `${one.name} is` : `${metas.length} categories are`} now ${categoryColourName(key).toLowerCase()}.`;
               offerUndo(message, message, () => apply((name) => before.get(name)), () => apply(() => key));
             },
           });
@@ -1000,47 +1005,22 @@
     return group;
   }
 
-  async function saveCategoryColour(meta, colour) {
-    await apiJson(`/categories/${meta.id}/colour`, { method: "PUT", body: JSON.stringify({ colour }) });
-    //: Carries the colour back, and `loadCategories` repaints every dot and
-    //: tells the map and the dashboard to redraw.
-    await loadCategories();
-    manageCategoriesRedraw?.();
+  function pickCategoryColour(meta) {
+    return colourCategoriesFromPanel([meta]);
   }
 
-  function pickCategoryColour(meta) {
-    const before = categoryMeta.get(meta.name)?.colour || null;
-    openSheet({
-      label: `Colour for ${meta.name}`,
-      sub: "Shown on its dots, labels, graph nodes and timeline. Automatic picks one from its name.",
-      name: "category-colour",
-      build: (card, close) => {
-        card.classList.add("swatch-card");
-        const preview = document.createElement("p");
-        preview.className = "swatch-preview";
-        preview.textContent = meta.name;
-        const show = (key) => preview.style.setProperty("--category-dot", key ? CATEGORY_PALETTE[key] || key : categoryAutoDot(meta.name));
-        const picker = swatchPicker({
-          label: `Colour for ${meta.name}`,
-          value: before,
-          onChange: show,
-          onChoose: async (key) => {
-            close();
-            if (key === before) return;
-            try {
-              await saveCategoryColour(meta, key);
-            } catch (error) {
-              toast(error.message, true);
-              return;
-            }
-            const message = `${meta.name} is now ${categoryColourName(key).toLowerCase()}.`;
-            offerUndo(message, message, () => saveCategoryColour(meta, before), () => saveCategoryColour(meta, key));
-          },
-        });
-        card.append(preview, picker);
-        requestAnimationFrame(() => picker.querySelector('[tabindex="0"]')?.focus());
-      },
-    });
+  //: **A category's icon** (L-ui-modernisation-1379): the one picker, stored in
+  //: the note types' `ph-` shape and worn in place of the dot (`paintCategoryDot`);
+  //: `clear` brings the dot back. One toast and one Undo, as a colour has.
+  function pickCategoryIcon(meta, { clear = false } = {}) {
+    const before = categoryMeta.get(meta.name)?.icon || null;
+    const save = (icon) => apiJson(`/categories/${meta.id}/icon`, { method: "PUT", body: JSON.stringify({ icon }) }).then(loadCategories).then(() => manageCategoriesRedraw?.());
+    const choose = (icon) => icon !== before && save(icon).then(() => {
+      const message = icon ? `${meta.name} has a new icon.` : `${meta.name} wears its dot again.`;
+      offerUndo(message, message, () => save(before), () => save(icon));
+    }, (error) => toast(error.message, true));
+    if (clear) return choose(null);
+    return pickIconOrEmoji({ title: `Icon for ${meta.name}`, modes: ["emoji", "icon"], onPick: ({ kind, value }) => choose(kind === "icon" ? `ph-${value}` : value) });
   }
 
   // ---- from notes-list.js (search-boot-1005): offerCategoryUndo ----
@@ -1166,5 +1146,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { categoryColourName, chooseNoteCategory, deleteCategoryFromPanel, foldSide, mergeCategoryFromPanel, moveNotesToCategory, openManageCategories, pickCategoryColour, renameCategory, showCategoryNotes, splitCategoryFromPanel, swatchPicker });
+  Object.assign(window, { categoryColourName, chooseNoteCategory, deleteCategoryFromPanel, foldSide, mergeCategoryFromPanel, moveNotesToCategory, openManageCategories, pickCategoryColour, pickCategoryIcon, renameCategory, showCategoryNotes, splitCategoryFromPanel, swatchPicker });
 })();

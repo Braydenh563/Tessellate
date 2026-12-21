@@ -2876,6 +2876,14 @@ span > .chip {
   border-radius: var(--radius-pill);
   background: radial-gradient(circle, var(--category-dot) 0 30%, transparent calc(30% + 0.5px));
 }
+/* A category's icon in place of its dot (L-ui-modernisation-1379): the glyph
+   or emoji in the category's colour, on no disc (paintCategoryDot). */
+.ph.category-row-dot.has-category-icon {
+  background: none;
+  color: var(--category-dot);
+  line-height: 1;
+  text-align: center;
+}
 
 /* Absolutely positioned, so it overlays the row on hover instead of sitting
    in the flow. `opacity: 0` hides it but keeps its width, so every category
@@ -6119,6 +6127,18 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   border-radius: var(--radius-pill);
   flex: 0 0 auto;
   background: var(--category-dot);
+}
+/* Wider than the dot, centred on its slot (width less both margins is the
+   dot's 0.625rem), so every row's name starts at one edge. */
+.manage-cat-dot.has-category-icon {
+  width: 1.125rem;
+  margin-inline: calc(var(--space-1) * -1);
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--category-dot);
+  line-height: 1;
+  text-align: center;
 }
 
 /* The swatch picker (DESIGN.md, "A choice among colours"): a radiogroup of

@@ -31,7 +31,7 @@
  "captions.js::interval": 1,
  "captions.js::raf": 1,
  "capture-ask.js::raf": 1,
- "categories-panel.js::raf": 4,
+ "categories-panel.js::raf": 3,
  "chat-progress.js::raf": 1,
  "chat-time.js::mutation-observer": 1,
  "chat-turn.js::raf": 1,

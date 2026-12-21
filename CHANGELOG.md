@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Categories wear an emoji or icon of their own in place of the colour dot, in the sidebar and Manage categories, chosen from the one picker (a category's ⋯, Icon…, with No icon and Undo); kept on the row and carried by a folder export (L-ui-modernisation-1379).
 - Note types take an emoji or icon from the one picker (a type's ⋮, Icon…, with No icon and Undo), shown beside the name in Note types and in the Type select (L-ui-modernisation-1378).
 - Chat: the composer inserts emoji and symbols from the one picker: a smiley beside the mic (hidden below 600, where the phone keyboard has emoji), Ctrl+; and Ctrl+', and Emoji and Symbol in the "/" menu (L-ui-modernisation-1382, tests/test_chat_emoji_1382.py).
 - Icons: one size scale app-wide, linted (0.85em carets, 1.15em beside text, 1.25em, 2.6rem empty states); every select caret now matches the dock's and the space switcher's, and the onboarding and drop-zone glyphs match the empty states (L-ui-modernisation-1381, tests/test_icon_size_tokens.py).

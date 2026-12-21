@@ -33,6 +33,7 @@ from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.categories import _create_category, _merge_categories
 from tessellate.core import deps
 from tessellate.core.deps import get_session
+from tessellate.core.emoji import icon_or_none
 from tessellate.core.validation_copy import Said
 from tessellate.entry import manager, moving
 from tessellate.entry import manager_categories
@@ -88,6 +89,19 @@ class ColourBody(BaseModel):
         if _HEX_COLOUR.fullmatch(value):
             return value.lower()
         raise ValueError("Pick one of the swatches, or a #rrggbb colour")
+
+
+class IconBody(BaseModel):
+    """`ph-` and a Phosphor name, one emoji, or null for the colour dot. Required, as `ColourBody` is."""
+
+    icon: str | None
+
+    @field_validator("icon")
+    @classmethod
+    def _one_icon(cls, value: str | None) -> str | None:
+        if value is None or icon_or_none(value):
+            return value
+        raise ValueError("An icon is ph- and a Phosphor name, or one emoji")
 
 
 class CreateBody(BaseModel):
@@ -366,6 +380,17 @@ def set_category_colour(
     category.colour = body.colour
     session.commit()
     return {"id": category.id, "name": category.name, "colour": category.colour}
+
+
+@router.put("/{category_id}/icon")
+def set_category_icon(
+    category_id: int, body: IconBody, session: Session = Depends(get_session)
+) -> dict:
+    """Choose a category's icon, or send null to go back to its colour dot."""
+    category = _existing_category(session, category_id)
+    category.icon = body.icon
+    session.commit()
+    return {"id": category.id, "name": category.name, "icon": category.icon}
 
 
 @router.put("/{category_id}")

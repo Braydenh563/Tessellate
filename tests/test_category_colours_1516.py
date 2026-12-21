@@ -1,7 +1,7 @@
 """INBOX 1516 (a): a category colour chosen redraws the dashboard and the map
 without asking the layout engine whether they are showing.
 
-`categoryColoursChanged` (notes-list.js) dispatches synchronously inside the
+`loadCategories` (notes-list-view.js) dispatches synchronously inside the
 categories fetch's continuation; the listeners asked `checkVisibility()`, which
 flushes layout the sidebar rewrite had just dirtied: 10 to 28 ms on the
 dashboard at 1x (measured with a dirtied layout, 6 runs), 0.02 ms by the page's

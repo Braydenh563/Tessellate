@@ -595,13 +595,21 @@ function categoryColour(name, automatic = null) {
 const categoryDotColour = (name) => categoryColour(name, categoryAutoDot(name));
 //: A dot that can be repainted: it remembers whose it is, so a colour chosen
 //: while it is on screen reaches it without a redraw of the list.
+//: A marker dot (the sidebar's, the Manage panel's; not a chip with words) wears
+//: the category's icon in its colour when it has one (L-ui-modernisation-1379):
+//: `ph-` and a name as a glyph, an emoji as text. The classes it added are kept,
+//: so a repaint after the icon changes takes them off again.
 function paintCategoryDot(el, name) {
   el.dataset.categoryDot = name;
   el.style.setProperty("--category-dot", categoryDotColour(name));
-}
-function categoryColoursChanged() {
-  for (const el of document.querySelectorAll("[data-category-dot]")) paintCategoryDot(el, el.dataset.categoryDot);
-  document.dispatchEvent(new Event("categorycolours"));
+  if (!el.matches(".category-row-dot, .manage-cat-dot")) return;
+  const icon = categoryMeta.get(name)?.icon || "";
+  const glyph = /^ph-[a-z0-9-]+$/.test(icon) ? icon : "";
+  el.classList.remove(...(el.dataset.categoryIcon || "").split(" ").filter(Boolean));
+  const added = [glyph, el.classList.contains("ph") ? "" : glyph && "ph", icon && "has-category-icon"].filter(Boolean);
+  el.classList.add(...added);
+  el.dataset.categoryIcon = added.join(" ");
+  el.textContent = glyph ? "" : icon;
 }
 
 // name -> {id, count}. Needed because renaming and deleting work on ids,
@@ -625,7 +633,11 @@ async function loadCategories() {
   renderSidebar();
   //: Only when a colour moved: this runs after every category change, and the map and the dashboard
   //: redraw when told. A category made or removed moves the ring, so that counts as a move.
-  if (categoryAutoDot.count !== wasCount || rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null))) categoryColoursChanged();
+  if (categoryAutoDot.count !== wasCount || rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null) || (c.icon || null) !== (was.get(c.name)?.icon || null))) {
+    //: Every dot on screen repainted (an icon too), then the map and the dashboard told.
+    for (const el of document.querySelectorAll("[data-category-dot]")) paintCategoryDot(el, el.dataset.categoryDot);
+    document.dispatchEvent(new Event("categorycolours"));
+  }
 }
 
 //: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft

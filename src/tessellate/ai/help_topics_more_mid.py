@@ -423,6 +423,7 @@ MID_TOPICS.extend(
                 "rename a category", "notes in a category", "view category",
                 "category chip", "duplicate categories", "similar categories",
                 "empty categories", "sort categories", "colour several categories",
+                "category icon", "category emoji", "icon for a category",
             ),
             "body": (
                 "Manage categories (the Categories head in the notes sidebar, a "
@@ -434,7 +435,9 @@ MID_TOPICS.extend(
                 "notes' tags or by Atlas, which reads the notes and proposes "
                 "named groups to review. Colour gives a category one of twelve "
                 "swatches (or Automatic), shown on its dots, chips, graph nodes, "
-                "the Timeline and the Dashboard; select several to colour, merge "
+                "the Timeline and the Dashboard; Icon puts an emoji or icon in "
+                "place of its dot in the sidebar and this panel (No icon brings "
+                "the dot back); select several to colour, merge "
                 "or delete them together, with one question and one Undo. Sort by "
                 "name, notes or the one used most recently, Empty lists the ones "
                 "with no notes, Tidy suggestions offer names alike (in spelling or "
