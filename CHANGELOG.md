@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a request to follow "the sourdough starter link on the open page" is handed the browser's follow, find, read and back tools, not only open (found by the real-model browser eval).
 - Chat: "my twelve most recent notes" lists the newest twelve, newest first; the records reader had read the "most" of "most recent" as the high end of a measure and listed the twelve longest notes (found by the real-model records eval).
 - Chat: "google" used as a verb ("google who won ...", "google it") is an ask for the web, so the web tools stay in a small window's budget and the no-model path searches; the company a note names is not (L-chat-826). The real-model tag-grounding eval reads the current tag-suggestion filter.
 - Entities: calendar words (months, weekdays, today, seasons) and clock times are never kept as a note's entities; a real small model named "October", "Wednesday" and "2pm" (L-graph-119).
