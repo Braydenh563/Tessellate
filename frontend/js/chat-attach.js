@@ -1165,6 +1165,28 @@ async function exportChatMarkdown() {
   await saveFile(`${slug}.md`, new Blob([md], { type: "text/markdown" }));
 }
 
+function chatTypeTarget(event, pageId = "tab-chat", boxId = "chat-input") {
+  if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.keyCode === 229) return null;
+  if (!event.key || [...event.key].length !== 1 || event.key === "/" || event.key === "?") return null;
+  const page = document.getElementById(pageId);
+  const box = document.getElementById(boxId);
+  if (!page || !box || page.classList.contains("hidden") || box.disabled || box.readOnly || box.closest(".hidden")) return null;
+  const el = document.activeElement;
+  if (el?.tagName === "SELECT" || inEditable(el) || inEditable(event.target) || mapEditorShown()) return null;
+  if (notebookLocked() || tabJumpArmedAt) return null;
+  //: Space presses a focused control; and a Space before any text is a scroll key, not a message.
+  if (event.key === " " && (!box.value || el?.closest("button, a[href], summary, [role='button'], [role='menuitem'], [role='switch'], [role='tab'], [role='option'], input"))) return null;
+  if (activeOverlay() || document.querySelector("dialog[open], .modal-overlay:not(.hidden), .sheet-overlay:not(.hidden), .action-menu:not(.hidden), details[open].dock-menu, details[open].menu-wrap, .help-popover:not(.hidden), button[aria-haspopup][aria-expanded='true'], summary[aria-expanded='true']")) return null;
+  //: A menu or list is hidden by a parent's class as often as by its own, so these are asked whether they are drawn.
+  for (const menu of document.querySelectorAll("[role='menu'], [role='listbox']")) if (menu.checkVisibility?.()) return null;
+  try {
+    if (document.querySelector(":popover-open")) return null;
+  } catch {
+    /* an engine without :popover-open has no popover to find */
+  }
+  return box;
+}
+
 //: **Typing on Chat goes to the message box** (owner report 2026-12-13: "if I start typing on the chat tab I want it to
 //: automatically select and start writing in the chat bar unless I'm selected in a text box or something already").
 //: A printable key with no Ctrl, Alt or Meta, pressed on the Chat tab while focus is not in a field, a select, an editable host
@@ -1177,32 +1199,22 @@ async function exportChatMarkdown() {
 //: chord keys are the box's on Chat, and still work on every other page). Bound once Chat's template is built: before
 //: that there is no box to type into, and a capture listener still runs ahead of settings-wiring.js's bubble one.
 onSurface("chat", () => {
-  function chatTypeTarget(event) {
-    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.keyCode === 229) return null;
-    if (!event.key || [...event.key].length !== 1 || event.key === "/" || event.key === "?") return null;
-    const page = document.getElementById("tab-chat");
-    const box = document.getElementById("chat-input");
-    if (!page || !box || page.classList.contains("hidden") || box.disabled || box.readOnly || box.closest(".hidden")) return null;
-    const el = document.activeElement;
-    if (el?.tagName === "SELECT" || inEditable(el) || inEditable(event.target) || mapEditorShown()) return null;
-    if (notebookLocked() || tabJumpArmedAt) return null;
-    //: Space presses a focused control; and a Space before any text is a scroll key, not a message.
-    if (event.key === " " && (!box.value || el?.closest("button, a[href], summary, [role='button'], [role='menuitem'], [role='switch'], [role='tab'], [role='option'], input"))) return null;
-    if (activeOverlay() || document.querySelector("dialog[open], .modal-overlay:not(.hidden), .sheet-overlay:not(.hidden), .action-menu:not(.hidden), details[open].dock-menu, details[open].menu-wrap, .help-popover:not(.hidden), button[aria-haspopup][aria-expanded='true'], summary[aria-expanded='true']")) return null;
-    //: A menu or list is hidden by a parent's class as often as by its own, so these are asked whether they are drawn.
-    for (const menu of document.querySelectorAll("[role='menu'], [role='listbox']")) if (menu.checkVisibility?.()) return null;
-    try {
-      if (document.querySelector(":popover-open")) return null;
-    } catch {
-      /* an engine without :popover-open has no popover to find */
-    }
-    return box;
-  }
   document.addEventListener("keydown", (event) => {
     const box = chatTypeTarget(event);
     if (!box) return;
     box.focus({ preventScroll: true });
     //: The caret goes after what is there, where the next character belongs (a focus by script keeps no caret).
+    if (box.selectionStart === 0 && box.selectionEnd === 0 && box.value) box.setSelectionRange(box.value.length, box.value.length);
+  }, true);
+});
+
+//: The same on the Ask page (owner report 2026-12-21): a printable key with nothing editable focused goes to `#question`. When Ask
+//: is not the visible subtab the box sits under a hidden parent, which `chatTypeTarget` refuses.
+onSurface("notes", () => {
+  document.addEventListener("keydown", (event) => {
+    const box = chatTypeTarget(event, "tab-notes", "question");
+    if (!box) return;
+    box.focus({ preventScroll: true });
     if (box.selectionStart === 0 && box.selectionEnd === 0 && box.value) box.setSelectionRange(box.value.length, box.value.length);
   }, true);
 });

@@ -429,3 +429,7 @@
 .contact-form-detail > .contact-form-label {
   flex: 0 1 8rem;
 }
+/* The private switch sat flush under the Fields section's add button (owner report 2026-12-21): a section gap above it. */
+.contact-form .setting-check {
+  margin-top: var(--space-3);
+}
