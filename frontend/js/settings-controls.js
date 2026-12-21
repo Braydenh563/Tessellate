@@ -1164,7 +1164,7 @@
     // rather than leave the other one's sitting there looking authoritative.
     const defaults = (modelStatus && modelStatus.provider_default_base_urls) || {};
     $("llm-base-url").value = "";
-    $("llm-base-url").placeholder = defaults[$("llm-provider-select").value] || "Default address";
+    backendUrlFollows($("llm-provider-select").value, defaults[$("llm-provider-select").value] || "Default address");
   });
 
   wire("utility-model-apply").addEventListener("click", applyUtilityModel);

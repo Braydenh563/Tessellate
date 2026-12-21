@@ -75,3 +75,13 @@ function perfModeReason() {
   if (lessTransparencyWanted()) return "On: your system asks for less transparency.";
   return "On for this machine: 2 cores or 4 GB of memory or fewer.";
 }
+
+//: The backend address follows the provider: the built-in model has none to type (L-chat-873); Settings and the status panel both call it.
+function backendUrlFollows(provider, placeholder) {
+  const url = $("llm-base-url");
+  if (!url) return;
+  const builtin = provider === "builtin";
+  url.disabled = builtin;
+  if (builtin) url.value = "";
+  url.placeholder = builtin ? "Runs inside the app" : placeholder;
+}

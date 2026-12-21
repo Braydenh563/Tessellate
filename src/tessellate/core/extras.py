@@ -344,6 +344,8 @@ NO_PYTHON_FOUND_MESSAGE = (
 #: The two rows the captions helper reads; changing either stops the helper
 #: first (`_release_captions_helper`).
 CAPTIONS_IDS = ("captions", "captionmodel")
+#: The two rows the built-in model runner reads (`ai/llama_process.py`, L-chat-873).
+LOCALLLM_IDS = ("localllm", "localmodel")
 _CAPTIONS_NO_BUILD = (
     "No whisper.cpp build for this computer yet. Captions use the Voice notes "
     "engine when it is installed."
@@ -420,6 +422,12 @@ BUNDLES: tuple[Bundle, ...] = (
         label="AI",
         about="Search by meaning, and tool calling and models without a separate runner.",
         extras=("semantic", "needle", "localllm"),
+    ),
+    Bundle(
+        id="builtinmodel",
+        label="Built-in model",
+        about="A small chat model the app runs itself, for computers without Ollama.",
+        extras=LOCALLLM_IDS,
     ),
     Bundle(
         id="voice",

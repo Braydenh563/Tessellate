@@ -22,6 +22,13 @@ CAPTIONS_MODEL_FILE = "ggml-tiny.en-q5_1.bin"
 CAPTIONS_MODEL_VERSION = "hf-5359861-tiny.en-q5_1"
 
 
+#: The built-in model runner's GGUF (L-chat-873): Qwen2.5 0.5B Instruct, Q4_K_M.
+LOCAL_MODEL_FILE = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+
+
+LOCAL_MODEL_VERSION = "hf-9217f5d-qwen2.5-0.5b-q4_k_m"
+
+
 NATURAL_VOICE_VERSION = "ljspeech-medium-cf910fb"
 
 

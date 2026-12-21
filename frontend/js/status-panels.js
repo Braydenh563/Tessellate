@@ -144,6 +144,7 @@ function renderSearchEngineHealth(status) {
   el.className = `status ${cls}`;
 }
 
+//: The address field's hint for `provider`; Built-in has no address (L-chat-873), so the field is off and says why.
 function renderBackendPicker(status) {
   const select = $("llm-provider-select");
   const url = $("llm-base-url");
@@ -160,7 +161,7 @@ function renderBackendPicker(status) {
   } else {
     url.value = "";
   }
-  url.placeholder = fallback || "Default address";
+  backendUrlFollows(select.value, fallback || "Default address");
 
   // Drawn from the status poll, not only from the Connect response. A warning
   // that shows once and disappears on the next reload is a warning about a

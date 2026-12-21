@@ -66,11 +66,17 @@
                   <code>:1234/v1</code>); fill it in if you started the server on
                   your own port.
                 </p>
+                <p>
+                  Built-in needs no server and no address: install the Built-in
+                  model bundle in Settings, Packages, and the app starts the
+                  model when a question needs it and stops it when idle.
+                </p>
               </div>
               <div class="row" data-this-computer>
                 <select id="llm-provider-select" aria-label="Which AI backend to use" title="Which AI backend to use">
                   <option value="ollama">Ollama</option>
                   <option value="openai">LM Studio / llama.cpp / Jan / vLLM</option>
+                  <option value="builtin">Built-in (the app runs a small model)</option>
                 </select>
                 <input id="llm-base-url" aria-label="Server address" type="text" spellcheck="false" placeholder="Default address">
                 <button id="llm-provider-apply" class="small">Connect</button>

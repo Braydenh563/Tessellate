@@ -84,6 +84,15 @@ core/deadline.py::guard::task::1
 ai/captions_helper.py::main::thread::1
 ai/captions_process.py::session_ended::timer::1
 """.strip().splitlines()
+) | frozenset(
+    #: Registered 2026-12-21 with the built-in model runner (L-chat-873), the
+    #: captions helper's shape: the idle timer is cancelled by `stop()` and
+    #: re-armed per request, and `llama_helper.main` runs in the child's own
+    #: process, where its stdin watcher makes it exit with the app.
+    """
+ai/llama_helper.py::main::thread::1
+ai/llama_process.py::_touch::timer::1
+""".strip().splitlines()
 )
 
 

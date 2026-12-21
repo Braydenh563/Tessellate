@@ -265,6 +265,8 @@ None is needed for the core app.
 | --- | --- |
 | Search by meaning (fastembed) | Matching ideas rather than words; about 60 MB, plus a 67 MB model |
 | Voice notes (faster-whisper) | Local dictation for the microphone buttons |
+| Built-in model runner (llama-cpp-python) | Runs a small model inside the app, for chat with no Ollama |
+| Built-in model (Qwen2.5 0.5B Instruct) | The 491 MB model it runs; the Built-in model bundle installs both |
 | Desktop window (pywebview) | The app in its own window, and a tray icon on Windows |
 | Import documents (markitdown) | PDF, Word and slide decks become notes |
 | Read scanned PDFs (pypdfium2) | Scanned pages become images a vision or OCR model can read |

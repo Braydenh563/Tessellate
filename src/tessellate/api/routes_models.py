@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import embeddings as embeddings_module
-from tessellate.ai import model_cards, model_digests, sampling
+from tessellate.ai import llama_process, model_cards, model_digests, sampling
 from tessellate.ai import model_manager as jobs
 from tessellate.ai.model_manager import (
     FOLLOW_CHAT_MODEL,
@@ -90,14 +90,14 @@ class ProviderBody(BaseModel):
     or vLLM has chosen their own port and fills it in.
     """
 
-    provider: Literal["ollama", "openai"]
+    provider: Literal["ollama", "openai", "builtin"]
     base_url: str = ""
     api_key: str | None = None  # None = leave whatever is stored alone
 
 
 #: What to call the backend in a message the user reads. "Ollama isn't
 #: running" is confusing advice when the app was pointed at LM Studio.
-_BACKEND_LABELS = {"ollama": "Ollama", "openai": "the model server"}
+_BACKEND_LABELS = {"ollama": "Ollama", "openai": "the model server", "builtin": "the built-in model"}
 
 
 def _backend_label() -> str:
@@ -514,6 +514,8 @@ def _semantic_offer(embeddings, config) -> bool:  # noqa: ANN001
 
 def _unreachable_state(ollama, provider: str, running: bool, checking: bool) -> tuple[bool, str | None]:  # noqa: ANN001
     """`(busy, hint)` for a backend that has not answered (see `status`)."""
+    if provider == "builtin":  # no address to check, only the two Packages rows (L-chat-873)
+        return False, None if running else llama_process.unready_hint()
     default_url = deps.DEFAULT_BASE_URLS.get(provider, "")
     custom = (ollama.base_url or "").rstrip("/") != default_url.rstrip("/")
     #: A runner busy with a generation or a model load answers late, not
@@ -1273,7 +1275,8 @@ def set_provider(body: ProviderBody, session: Session = Depends(get_session)) ->
     thirty seconds.
     """
     config = deps.get_config()
-    base_url = body.base_url.strip()
+    #: The built-in runner has no address to type: it is always this computer (L-chat-873).
+    base_url = "" if body.provider == "builtin" else body.base_url.strip()
 
     # A backend address is a new outbound surface: the server posts the user's
     # notes to whatever it names, on every turn. Private and loopback

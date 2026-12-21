@@ -601,12 +601,13 @@ HELP_TOPICS: list[dict] = [
             "cloud model",
             "gemini",
             "pick the model by task",
-            "model by task",
+            "model by task", "built-in model", "without ollama",
         ),
         "body": (
             "Connect a model in Settings, Models, which picks the chat model and an optional smaller "
             "utility model for background jobs. Any OpenAI-compatible server "
             "works, not just Ollama, LM Studio, llama-server, Jan, vLLM. "
+            "No server at all: install the Built-in model bundle in Settings, Packages and pick Built-in. "
             "A hosted model, such as ChatGPT through the OpenAI API with its API "
             "key, works once Keep Atlas on this machine is turned off, since your "
             "notes then leave this computer. "
