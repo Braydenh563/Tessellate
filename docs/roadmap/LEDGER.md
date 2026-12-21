@@ -8,16 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 89 | 0 | 2 | 57 | 89 |
-| whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
-| documents | 0 | 25 | 0 | 1 | 3 | 25 |
+| graph | 0 | 13 | 0 | 0 | 7 | 13 |
+| chat | 0 | 92 | 0 | 2 | 57 | 92 |
+| whiteboard | 0 | 8 | 0 | 0 | 6 | 8 |
+| documents | 0 | 23 | 0 | 1 | 3 | 23 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 262 | 5 | 10 | 236 | 267 |
+| general | 0 | 87 | 4 | 6 | 52 | 91 |
+| all | 0 | 255 | 5 | 11 | 236 | 260 |
 
 ## Dispatch
 
@@ -156,12 +156,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1383** `chat` open, M: Guide answers open with the topic's first sentence whatever was asked: lead with the sentence that answers the question, for every topic. From chatCD worker 2026-12-20, L-chat-806 follow-up. Evidence: L-chat-806 fixed the five audited questions and the act source labels only
 - [ ] **L-chat-1386** `chat` open, S: [low] Chat act 'add example notes' (adds the sample notebook) so the empty-chat starter can offer it. From greet worker, L-chat-792. Evidence: EMPTY_STARTERS offers 'Write my first note', 'What can you do?', 'How do I get started?'; the ledger's 'Add example notes' chip is not offered because chat answers 'You have no notes yet' to it: chat has no act that adds the sample notebook (routes_entries example-notes offer exists).
 - [ ] **L-chat-1646** `chat` owner-call, S: Default speaking voice: L-chat-862 names Atlas, L-chat-769 and 790 say otherwise; owner call. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_capability speaker change 607a7487 on agent/ci-1220
-- [ ] **L-chat-1647** `chat` open, S: A bulk export act: export my notes tagged X as a zip, with or without a model (decision 75). From act parity recheck of export_notes, 2026-12-20 (L-general-1765). Evidence: export_notes zips many notes (by tag, category, or all); the only export act, note_export, saves one note, so no act says it in words (test_act_parity_l288)
-- [ ] **L-chat-1648** `chat` open, S: Four leftover composer failures, found while checking hello and slot routing. From agent chatci-1220, 2026-12-20. Evidence: fail at b833bff4 alone: tests/test_composer_cfix_1031.py::test_c42_chat_and_ask_offer_the_same_next_asks (3 cases), tests/test_composer_class_1031.py::test_notes_listed_oldest_first_start_at_the_oldest[sort my notes by date]
-- [ ] **L-chat-1649** `chat` open, M: Chat: 'show me smth cool' answers 'Can you say a little more?' with a list that says nothing; add a show-me-something act (an unexpected link, a forgotten note, on this day), and the chip 'Open the note about Test table note' doubles 'note'. From owner 2026-12-20. Evidence: composer_suggest.py:333, 344, 366
-- [ ] **L-chat-1650** `chat` open, S: The bench suggestion (L-chat-834) lost its only surface with the welcome's model step: show it in Settings' model section, switch only on a click. From 55c69ca1 one-card welcome. Evidence: tests/test_bench_suggestion_lchat834.py (strict xfail); /models/bench/suggestion has no caller
-- [ ] **L-chat-1651** `chat` open, M: Cited notes list: each card is one truncated line; give it the note's title or first line on two lines, category and date meta, and the cited sentence, like the Matching records card (owner: can the cards be structured better). From owner 2026-12-21 screenshot.
-- [ ] **L-chat-1652** `chat` open, M: Ask without a model: 'what did I shoot' should lead with the fact ('You shot about 130 at Windaroo on Monday 2 November') instead of quoting the whole note. From owner 2026-12-21 which monday. Evidence: src/tessellate/ai/composer_quote.py:79, quote path says the whole note, not the asked fact
 - [ ] **L-chat-1671** `chat` open, M: Chat: pick-up offer with a model running, and its chips measured in the browser. From worker chat5, L-chat-1603, 2026-12-21. Evidence: plain bullets now walk (chat_service_walk.open_items); still open: a model-on greeting carries no pick-up tip (greeting_events runs only on the composed path, chat_service_offline.py:393), and the Open it, Go through it, Not now chips are tested over the stream, not measured in the browser
 
 ## whiteboard
