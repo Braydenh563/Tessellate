@@ -532,9 +532,10 @@ const CATEGORY_PALETTE = {
 const CATEGORY_AUTO_COLOURS = [
   "#387fe3", "#ba6d36", "#15952b", "#d332e2", "#178ca3", "#9e7c17",
   "#9b63e9", "#da5252", "#159172", "#6d8a14", "#ce5591", "#6a74ea",
+  "#5a71e8", "#a88031", "#15954b", "#e232c5", "#1c80c7", "#8a8a14",
 ];
 const categoryAutoDot = (name) =>
-  CATEGORY_AUTO_COLOURS[(categoryMeta.get(name)?.rank ?? Array.from(`${name}`).reduce((h, c) => h * 31 + c.charCodeAt() >>> 0, 0)) % 12];
+  CATEGORY_AUTO_COLOURS[(categoryMeta.get(name)?.rank ?? Array.from(`${name}`).reduce((h, c) => h * 31 + c.charCodeAt() >>> 0, 0)) % CATEGORY_AUTO_COLOURS.length];
 function categoryColour(name, automatic = null) {
   const chosen = categoryMeta.get(name)?.colour;
   if (chosen) return Object.hasOwn(CATEGORY_PALETTE, chosen) ? CATEGORY_PALETTE[chosen] : chosen;

@@ -753,10 +753,14 @@
     return wbInstances.query(`#wb-zoom-group .wb-sketch-handle-group[data-sketch-id="${id}"]`);
   }
 
-  function wbFollowMultiOutline(id, liveD) {
-    const box = wbMultiMemberOutline(id)?.querySelector(".wb-sketch-selection-box");
-    const bb = liveD ? wbPathBBox(liveD) : null;
+  //: A turned member's outline is its frame (L-whiteboard-1576): the box drawn upright, the group turned by the frame's turn.
+  function wbFollowMultiOutline(item, liveD) {
+    const outline = wbMultiMemberOutline(item.id), box = outline?.querySelector(".wb-sketch-selection-box");
+    const frame = wbItemBBox.frame(item);
+    const bb = frame ? frame.local : liveD ? wbPathBBox(liveD) : null;
     if (!box || !bb) return;
+    outline.dataset.turn = frame?.transform ?? "";
+    outline.setAttribute("transform", outline.dataset.turn);
     box.setAttribute("x", bb.minX - 2);
     box.setAttribute("y", bb.minY - 2);
     box.setAttribute("width", (bb.maxX - bb.minX) + 4);
@@ -927,7 +931,7 @@
               const links = sizeLinks;
               groupGesture = wbBeginGesture(() => {
                 wbRestoreMultiSnapshot(rows);
-                for (const row of rows) if (row.entry.kind === "sketch") wbFollowMultiOutline(row.entry.item.id, row.d);
+                for (const row of rows) if (row.entry.kind === "sketch") wbFollowMultiOutline(row.entry.item, row.d);
                 if (links.length) wbUpdateLinkedSketches(null, links);
                 wbClearAlignmentGuides();
                 layoutGroupChrome(bbox);
@@ -963,7 +967,7 @@
                   wbLayoutShapeLabel(document.querySelector(selector));
                   row.entry.item._liveD = newD;
                   row.entry.item._dragLiveD = newD;
-                  wbFollowMultiOutline(row.entry.item.id, newD);
+                  wbFollowMultiOutline(row.entry.item, newD);
                   continue;
                 }
                 const item = row.entry.item;
@@ -1046,7 +1050,10 @@
             const links = spinLinks;
             groupGesture = wbBeginGesture(() => {
               wbRestoreMultiSnapshot(rows);
-              for (const row of rows) wbMultiMemberOutline(row.entry.item.id)?.removeAttribute("transform");
+              for (const row of rows) {
+                const outline = wbMultiMemberOutline(row.entry.item.id);
+                outline?.setAttribute("transform", outline.dataset.turn || "");
+              }
               if (links.length) wbUpdateLinkedSketches(null, links);
               group.attr("transform", null);
             });
@@ -1070,7 +1077,8 @@
                 row.entry.item._liveD = newD;
                 row.entry.item._dragLiveD = newD; row.entry.item._liveTurn = angle;
                 //: Its outline turns about the same centre as the group's box.
-                wbMultiMemberOutline(row.entry.item.id)?.setAttribute("transform", `rotate(${angle} ${centerX} ${centerY})`);
+                const outline = wbMultiMemberOutline(row.entry.item.id);
+                outline?.setAttribute("transform", `rotate(${angle} ${centerX} ${centerY}) ${outline.dataset.turn || ""}`);
                 continue;
               }
               const item = row.entry.item;
@@ -1167,7 +1175,7 @@
     }
     const parsed = wbSketchParsedData(sketch);
     if (!parsed) return;
-    const frame = outlineOnly ? null : wbItemBBox.frame(sketch); //: L-whiteboard-1575: drawn upright inside a group that carries the turn; a group member's bare outline stays on its path's box
+    const frame = wbItemBBox.frame(sketch); //: L-whiteboard-1575: drawn upright inside a group that carries the turn; a group member's outline too (1576)
     const bbox = frame ? frame.local : wbPathBBox(parsed.d);
     if (!bbox) return;
 
@@ -1178,6 +1186,7 @@
       .append("g")
       .attr("class", "wb-sketch-handle-group")
       .attr("transform", frame?.transform ?? null)
+      .attr("data-turn", frame?.transform ?? "")
       .attr("data-sketch-id", sketch.id);
 
     //: **One selection box for every kind** (WHITEBOARD_PLAN.md decision 6). A

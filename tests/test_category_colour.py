@@ -276,9 +276,12 @@ def _auto_colours() -> list[str]:
 def test_automatic_colours_are_distinct_and_read_in_both_themes():
     """L-graph-133: fifteen categories drew on about four hues. Now the first twelve (in the order
     the categories were made) are the picker's twelve swatches, all different, and they repeat
-    after that; each clears 3:1 on every ground."""
+    after that; each clears 3:1 on every ground. L-graph-134: a second ring of six shifted hues follows
+    the twelve, so eighteen categories get eighteen colours before any repeats."""
     colours = _auto_colours()
-    assert len(colours) == 12 and set(colours) == set(_palette().values())
+    assert len(colours) == 18 and len(set(colours)) == 18
+    assert set(colours[:12]) == set(_palette().values())
+    assert "% CATEGORY_AUTO_COLOURS.length" in frontend_text("notes-list.js")
     for hex_colour in colours:
         for ground in LIGHT_GROUNDS + DARK_GROUNDS:
             assert _contrast(hex_colour, ground) >= 3.0, f"{hex_colour} on {ground}"

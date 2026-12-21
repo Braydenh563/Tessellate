@@ -1960,7 +1960,7 @@ TAIL_TOPICS.extend(
                 "carries an alert at its due time, or its early alert); Add to Google "
                 "Calendar and Add to Outlook, beside it, open that service's add-event "
                 "page with the title and time, only when you press them; Import a "
-                "calendar (.ics) there reads a calendar file as reminders and names "
+                "calendar (.ics) there reads a calendar file as reminders (events if they end) and names "
                 "any event it skipped. Calendar beside List opens the Timeline's "
                 "calendar with only reminders, where one drags to another day. Make it an event (More options) adds an end, a place and people, and may be past; the chat adds one too. Press t then r to jump here from anywhere."
             ),

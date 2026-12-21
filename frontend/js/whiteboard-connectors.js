@@ -143,6 +143,7 @@
   //: box, which is how a link stores it (`sourceAnchor`), so a resize carries
   //: it and nothing stored changes shape.
   const wbPortCache = new Map();
+  const wbFramedPorts = new WeakMap();
 
   function wbPortFractions(kind, item) {
     //: A table's points are the two ends of each row (draw.io's east-west port on a table row), see whiteboard-shape-more.js.
@@ -150,6 +151,10 @@
     if (kind !== "sketch") return WB_FIXED_ANCHORS;
     const parsed = wbSketchParsedData(item);
     if (!parsed || typeof parsed.d !== "string") return WB_FIXED_ANCHORS;
+    //: L-whiteboard-1576: a turned shape's ports are fractions of its frame and say so (`f`), so a link picks them up
+    //: marked; an anchor without the mark was stored on the path's box before the frame turned, and `wbAnchorPoint` reads it there.
+    const frame = wbItemBBox.frame(item);
+    const mark = (ports) => (frame ? wbFramedPorts.get(ports) || wbFramedPorts.set(ports, ports.map((q) => ({ ...q, f: 1 }))).get(ports) : ports);
     //: A converted draw.io shape carries its stencil's own ports (decision 2
     //: of the draw.io programme): those are where its author put them, so they
     //: come before anything guessed from the path.
@@ -161,17 +166,17 @@
         if (held && held.d === parsed.d && held.own === parsed.ports) return held.ports;
         const ports = own.map((q) => (q.perimeter ? wbFmtState.drawMore?.snapToOutline(q, parsed.d) || q : q));
         wbPortCache.set(item.id, { d: parsed.d, own: parsed.ports, ports });
-        return ports;
+        return mark(ports);
       }
-      if (own.length) return own;
+      if (own.length) return mark(own);
     }
     //: A turned shape's ports are read off its upright path, so they ride its frame.
-    const upright = wbItemBBox.frame(item)?.d0 ?? parsed.d;
+    const upright = frame?.d0 ?? parsed.d;
     const cached = wbPortCache.get(item.id);
-    if (cached && cached.d === upright) return cached.ports;
+    if (cached && cached.d === upright) return mark(cached.ports);
     const ports = wbPortsForPath(upright, WB_FILLABLE_SHAPES.has(parsed.shape)) || WB_FIXED_ANCHORS;
     wbPortCache.set(item.id, { d: upright, ports });
-    return ports;
+    return mark(ports);
   }
 
   //: Pure (node-tested): the ports of a path as fractions of its box, or null
@@ -225,7 +230,9 @@
   //: changed (a box corner on an ellipse) keeps its end where it was.
   function wbAnchorPoint(kind, item, anchor) {
     if (!anchor || !Number.isFinite(anchor.x) || !Number.isFinite(anchor.y)) return null;
-    const { box, rot } = wbItemBBox.turned(kind, item);
+    //: Unmarked on a turned shape: stored on the path's box before L-whiteboard-1575, so read there and the end stays put.
+    const legacy = kind === "sketch" && !anchor.f && wbItemBBox.frame(item);
+    const { box, rot } = legacy ? { box: wbItemBBox(kind, item), rot: 0 } : wbItemBBox.turned(kind, item);
     if (!box) return null;
     const pt = { x: box.minX + anchor.x * (box.maxX - box.minX) + (Number(anchor.dx) || 0), y: box.minY + anchor.y * (box.maxY - box.minY) + (Number(anchor.dy) || 0) };
     return wbRotatePoint(pt, wbBoxCenter(box), rot);

@@ -4,8 +4,9 @@ The other half of `routes_reminders`' export: a calendar file from a phone or
 another app becomes reminders, with a report of what was skipped and why, so
 one bad event never costs the rest of the file. Only what a reminder can hold
 is read: the summary, the start, a repeat the store can say, the priority,
-the first alarm and a completed status. Everything else (attendees,
-locations, end times) is a calendar's business and is left behind.
+the first alarm, a completed status, the place, the people and an end time
+(L-timeline-1720: a real end makes the reminder an event; this app's own
+export names its kind, and an older one's 15 minute stand-in is no end).
 
 Times: a `Z` time is UTC; a `TZID=` time is that zone where this machine
 knows it; a floating time or a date with no time is the reader's own clock
@@ -50,6 +51,20 @@ class IcsReminder:
     description: str = ""
     location: str = ""
     people: list[str] = field(default_factory=list)
+    #: DTEND as naive UTC; `kind` is this app's own export naming the row ("event" or "reminder").
+    end_at: datetime | None = None
+    kind: str = ""
+
+    @property
+    def event_end(self) -> datetime | None:
+        """The end that makes this an event, or None: a file's end after the start, unless the kind says
+        reminder, or the file is this app's older export (its own UID) and the end is the 15 minute stand-in."""
+        end = self.end_at
+        if end is None or self.due_at is None or end <= self.due_at or self.kind == "reminder":
+            return None
+        if not self.kind and self.own_id is not None and end - self.due_at == timedelta(minutes=15):
+            return None
+        return end
 
 
 @dataclass
@@ -170,6 +185,12 @@ def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, lo
         event.text = " ".join(_unescape(value).split())[:MAX_TEXT]
     elif name == "DTSTART":
         event.due_at = _when(value, params, local)
+    elif name == "DTEND":
+        end = _when(value, params, local)
+        # A date-only end is exclusive (RFC 5545 3.6.1): the event's last day is the one before.
+        event.end_at = end - timedelta(days=1) if params.get("VALUE") == "DATE" or len(value.strip()) == 8 else end
+    elif name == "X-TESSELLATE-KIND":
+        event.kind = value.strip().lower()
     elif name == "PRIORITY":
         event.priority = _priority(value)
     elif name == "RRULE":
