@@ -36,9 +36,10 @@
   }
   //: A freehand stroke's end: the first stroke after the bundle was asked for waits for it, then is smoothed whole
   //: (neither lost nor left plain); a stationary click keeps a dot. False when the stroke was abandoned.
-  async function wbInkFinish(wbPen, sx, sy) {
+  //: `liveD` is the pen scope's wbInkLiveD: the outline reads names only that scope holds.
+  async function wbInkFinish(wbPen, sx, sy, liveD) {
     if (wbPen.inkLate && !(await wbInkSettle(wbPen))) return false;
-    const settled = wbInkLiveD(true);
+    const settled = liveD(true);
     if (wbPen.data.length < 2) wbPen.path.setAttribute("d", settled || `M ${sx} ${sy} L ${sx} ${sy + 0.1}`);
     else if (settled) wbPen.path.setAttribute("d", settled);
     return true;
@@ -208,7 +209,7 @@
       // segment, round linecaps turn that into a visible dot, rather than
       // being discarded as "no shape to save".
       const isFreehand = window.currentTool === "draw" || window.currentTool === "highlighter";
-      if (isFreehand && !(await wbInkFinish(wbPen, sx, sy))) return;
+      if (isFreehand && !(await wbInkFinish(wbPen, sx, sy, wbInkLiveD))) return;
       if (!isFreehand && Math.abs(x - sx) < 2 && Math.abs(y - sy) < 2) {
         // Shape tools (line/arrow/rect/circle) need an actual drag to have a
         // size: a zero-size shape isn't a reasonable click-to-draw default

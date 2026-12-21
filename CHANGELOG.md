@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: a freehand stroke's end no longer calls the live-outline helper out of its scope (a ReferenceError on every smoothed stroke); the helper is passed in.
 - Documents: word suggestions tune themselves to each writer, on the device. A word taken rises, a word typed past falls, a word taken and put back falls further; small decayed weights (at most 300, each within 4) are kept in the data folder as the `word_tune` preference, and Settings, General, Writing has Reset word suggestions with help and Undo. A simulated user's first-row hit rate rose from 0.25 to 1.0 over eight short sessions (L-documents-314).
 - Companion: `nameMarkBuddyUnghost` is a named function, not an arrow inside the kit export, so the kit-imports test reads the carve again (`test_characters_lazy.py` was red on 20 false positives).
 - Desk companion: the fallback card window is keyed on a near-black back colour (not pywebview's white), a failed overlay import falls back with the reason in the log and the card's menu, and a missing native handle is logged once (owner 2026-12-21; real-Windows check is a LEDGER row).
