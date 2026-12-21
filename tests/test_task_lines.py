@@ -221,9 +221,22 @@ def test_rename_and_delete_through_the_route_with_the_undo_bodies(client):
     assert client.post(f"/note-tasks/{eid}/delete", json={"line": 4, "text": "Order timber"}).status_code == 409
 
 
-def test_a_due_task_carries_its_reminders_priority(client):
-    shed = _note(client, NOTE)
-    due = (utcnow() + timedelta(days=2)).isoformat()
-    client.post("/reminders", json={"text": "order timber", "due_at": due, "entry_id": shed["id"], "priority": "high"})
-    timber = client.get("/note-tasks").json()["projects"][0]["tasks"][0]
-    assert timber["priority"] == "high"
+def test_priority_is_a_mark_on_the_line_and_never_in_the_words(client):
+    shed = _note(client, "# Shed\n\n- [ ] Order timber !high\n- [ ] Sweep up !low #someday\n- [ ] Plain")
+    eid = shed["id"]  # a plain hole, so tests/test_routes_named.py reads the path
+    tasks = client.get("/note-tasks").json()["projects"][0]["tasks"]
+    assert [(t["text"], t["priority"], t["someday"]) for t in tasks] == [("Order timber", "high", False), ("Sweep up", "low", True), ("Plain", "normal", False)]
+    ticked = client.post(f"/note-tasks/{eid}/tick", json={"line": 2, "text": "Order timber", "done": True})
+    assert "- [x] Order timber !high" in ticked.json()["content"]
+    set_ = client.post(f"/note-tasks/{eid}/priority", json={"line": 4, "text": "Plain", "priority": "high"})
+    assert "- [ ] Plain !high" in set_.json()["content"]
+    cleared = client.post(f"/note-tasks/{eid}/priority", json={"line": 2, "text": "Order timber", "priority": "normal"})
+    assert "Order timber !high" not in cleared.json()["content"]
+
+
+def test_park_and_rename_keep_the_priority_mark():
+    note = "- [ ] Pay rent !high"
+    assert task_lines.park(note, 0, "Pay rent", True) == "- [ ] Pay rent !high #someday"
+    assert task_lines.rename(note, 0, "Pay rent", "Pay the rent") == "- [ ] Pay the rent !high"
+    assert task_lines.prioritise(note, 0, "Pay rent", "low") == "- [ ] Pay rent !low"
+    assert task_lines.prioritise(note, 0, "Pay rent", "normal") == "- [ ] Pay rent"

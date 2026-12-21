@@ -22,6 +22,7 @@ import re
 _BOX = re.compile(r"^([ \t]*)((?:[-*+]|\d{1,3}[.)])[ \t]+)\[([ xX])\][ \t]*(.*)$")
 _FENCE = re.compile(r"^[ \t]*(```|~~~)")
 _SOMEDAY = re.compile(r"(?:^|(?<=\s))#someday\b[ \t]*", re.I)
+_PRIORITY = re.compile(r"(?:^|(?<=\s))!(high|low)\b[ \t]*", re.I)
 SOMEDAY_TAG = "someday"
 MAX_TASK = 300
 
@@ -31,8 +32,19 @@ def _indent(lead: str) -> int:
 
 
 def shown(words: str) -> str:
-    """A task's words without the someday mark."""
-    return _SOMEDAY.sub("", words).strip()
+    """A task's words without the someday and priority marks."""
+    return _PRIORITY.sub("", _SOMEDAY.sub("", words)).strip()
+
+
+def _priority(words: str) -> str:
+    found = _PRIORITY.search(words)
+    return found.group(1).lower() if found else "normal"
+
+
+def _marks(words: str, priority: str | None = None) -> str:
+    """The marks a line keeps when its words change: priority, then someday."""
+    level = _priority(words) if priority is None else priority
+    return (f" !{level}" if level in ("high", "low") else "") + (" #someday" if _SOMEDAY.search(words) else "")
 
 
 def _boxes(text: str):  # noqa: ANN202
@@ -58,6 +70,7 @@ def parse(text: str) -> list[dict]:
             "line": number,
             "text": shown(found.group(4)),
             "done": found.group(3) != " ",
+            "priority": _priority(found.group(4)),
             "someday": bool(_SOMEDAY.search(found.group(4))) or bool(parent and parent["someday"]),
             "children": [],
         }
@@ -106,7 +119,7 @@ def tick(text: str, line: int, words: str, done: bool) -> str:
 
 def park(text: str, line: int, words: str, someday: bool) -> str:
     number, found = _find(text, line, words)
-    said = shown(found.group(4)) + (" #someday" if someday else "")
+    said = shown(found.group(4)) + _marks(found.group(4), None).replace(" #someday", "") + (" #someday" if someday else "")
     return _rewritten(text, number, f"{found.group(1)}{found.group(2)}[{found.group(3)}] {said}")
 
 
@@ -146,8 +159,16 @@ def rename(text: str, line: int, words: str, new: str) -> str:
     said = _one_line(new)
     if not said:
         raise ValueError("A task needs some words.")
-    parked = " #someday" if _SOMEDAY.search(found.group(4)) else ""
-    return _rewritten(text, number, f"{found.group(1)}{found.group(2)}[{found.group(3)}] {said}{parked}")
+    return _rewritten(text, number, f"{found.group(1)}{found.group(2)}[{found.group(3)}] {said}{_marks(found.group(4))}")
+
+
+def prioritise(text: str, line: int, words: str, level: str) -> str:
+    """`!high` or `!low` written on the line, or taken off for `normal`."""
+    if level not in ("high", "low", "normal"):
+        raise ValueError("Priority is high, low or normal.")
+    number, found = _find(text, line, words)
+    said = shown(found.group(4)) + _marks(found.group(4), level)
+    return _rewritten(text, number, f"{found.group(1)}{found.group(2)}[{found.group(3)}] {said}")
 
 
 def remove(text: str, line: int, words: str) -> str:
