@@ -4,7 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
-- Faster boot: the Reminders and Timeline pages are files fetched in idle time (`data-warm`), not inlined in the page: / drops 671,867 to 643,323 bytes (L-general-1630, first batch).
+- Faster boot: the Reminders, Timeline, Chat, Graph and Documents pages are files fetched in idle time (`data-warm`), not inlined in the page: / drops 671,867 to 506,929 bytes (L-general-1630, two batches).
 - Map PNG: a folded non-root topic keeps its line to its parent, now pinned by a node test (L-mindmap-2190; the blind test's missing line did not reproduce).
 - Screensaver: the companion's home gains a room, a window whose sky follows the hour, a rug and a lamp that lights at dusk and night, all on the page's tokens with no loop (L-documents-312, L-general-562).
 - Long-title ratchet now reads the whole expression a title is given (ternary branches, template literals, continued lines); 167 found, 5 shortened, 163 frozen in the baseline (L-ui-modernisation-2082, remainder L-ui-modernisation-2260).

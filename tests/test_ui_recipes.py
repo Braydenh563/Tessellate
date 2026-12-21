@@ -4961,7 +4961,8 @@ def test_no_help_panel_is_hand_wired():
     second stylesheet. WORLD_CLASS_PLAN A8 moved them all; this keeps them
     moved."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "graph-help-panel" not in re.sub(r'id="graph-help-panel"|data-help-for="graph-help-panel"|aria-controls="graph-help-panel"', "", html), (
+    # A fetched surface's stub lists its ids in `data-ids` (the Graph moved to a file, L-general-1630): a name there is no element.
+    assert "graph-help-panel" not in re.sub(r'id="graph-help-panel"|data-help-for="graph-help-panel"|aria-controls="graph-help-panel"|data-ids="[^"]*"', "", html), (
         "a `.graph-help-panel` element: use a `.help-body` panel and `data-help-for`"
     )
     for js in JS:

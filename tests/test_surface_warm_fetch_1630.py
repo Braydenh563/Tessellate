@@ -1,6 +1,6 @@
-"""L-general-1630: Reminders and Timeline are fetched files, fetched in idle time so their first press finds the text in.
+"""Source text: the rule is where each page's markup lives and who fetches it, a fact about files and the warm loop, not browser behaviour.
 
-Source text: the rule is where the markup lives and who fetches it, a fact about files and the warm loop.
+L-general-1630: Reminders, Timeline, Chat, Graph and Documents are fetched files, fetched in idle time so their first press finds the text in.
 """
 
 from __future__ import annotations
@@ -19,7 +19,13 @@ def _stub(name: str) -> str:
 
 
 def test_each_moved_page_is_a_stub_naming_its_file_and_its_ids():
-    for name, file, mark in (("reminders", "reminders", 'id="reminder-compose"'), ("timeline", "timeline", 'id="timeline-search"')):
+    for name, file, mark in (
+        ("reminders", "reminders", 'id="reminder-compose"'),
+        ("timeline", "timeline", 'id="timeline-search"'),
+        ("chat", "chat", 'id="chat-sidebar"'),
+        ("graph", "graph", 'id="graph-canvas"'),
+        ("documents", "documents", 'id="doc-editor"'),
+    ):
         stub = _stub(name)
         assert f'data-src="/surfaces/{file}.html?v=' in stub and " data-warm" in " " + stub.strip(), name
         assert mark not in RAW and mark in surface_text(file), name
