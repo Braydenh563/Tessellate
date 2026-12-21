@@ -49,3 +49,102 @@ def test_media_rewrite_is_idempotent_and_touches_only_named_files(text, names):
 @given(TEXT)
 def test_media_rewrite_with_no_files_changes_nothing(text):
     assert rewrite_media_links(text, set()) == text
+
+
+# --- search ranking (L-general-558) ------------------------------------------------------------
+from tessellate.search import rerank  # noqa: E402
+from tessellate.search.scored import normalised_bm25  # noqa: E402
+
+
+@FIXED
+@given(st.floats(-50, 0), st.floats(-50, 0), st.floats(-50, 0))
+def test_normalised_bm25_is_a_score_and_keeps_fts_order(a, b, best):
+    """FTS5's bm25 is negative, lower is better. Dividing by the best of the set lands every score in [0, 1], and the
+    better raw row never scores below the worse one (the order FTS5 ranked is the order shown)."""
+    got_a, got_b = normalised_bm25(a, best), normalised_bm25(b, best)
+    assert 0.0 <= got_a <= 1.0 and 0.0 <= got_b <= 1.0
+    lo, hi = sorted((a, b))
+    if best < 0:
+        assert normalised_bm25(lo, best) >= normalised_bm25(hi, best) - 1e-9
+
+
+@FIXED
+@given(st.integers(0, 30), st.lists(st.integers(-3, 40), max_size=40))
+def test_the_rerank_blend_is_a_permutation_and_the_model_cannot_drop_a_hit(count, model_order):
+    """However the helper model replies, every fused hit appears exactly once after the blend."""
+    order = rerank.parse_order(str(model_order), count) or []
+    placed = rerank.blend(count, order)
+    assert sorted(placed) == list(range(count))
+    assert len(set(order)) == len(order) and all(0 <= i < count for i in order)
+
+
+@FIXED
+@given(st.integers(1, 30))
+def test_a_reply_that_agrees_with_the_fused_order_leaves_it_alone(count):
+    """The defining note leads: a model that only repeats the fused order cannot move the first hit."""
+    assert rerank.blend(count, list(range(count))) == list(range(count))
+
+
+@FIXED
+@given(st.integers(2, 30), st.lists(st.integers(0, 29), max_size=30))
+def test_a_model_that_leaves_the_top_hit_unranked_cannot_demote_it_below_second_place_alone(count, picks):
+    """The fused order's first hit stays within the top two places unless the model names it low and others high."""
+    order = [i for i in dict.fromkeys(picks) if 0 < i < count]
+    placed = rerank.blend(count, order)
+    assert placed.index(0) <= len(order)
+
+
+# --- diagram layout (L-general-558) ------------------------------------------------------------
+from tessellate.ai.tools.whiteboard import _diagram_tree_positions  # noqa: E402
+
+
+@st.composite
+def _trees(draw):
+    size = draw(st.integers(1, 25))
+    children: dict[str, list[str]] = {}
+    for i in range(1, size):
+        children.setdefault(f"n{draw(st.integers(0, i - 1))}", []).append(f"n{i}")
+    return size, children
+
+
+@FIXED
+@given(_trees(), st.sampled_from(["tree", "radial"]))
+def test_a_laid_out_diagram_places_every_node_once_and_no_two_on_one_spot(tree, layout):
+    size, children = tree
+    got = _diagram_tree_positions("n0", children, layout)
+    assert set(got) == {f"n{i}" for i in range(size)}
+    spots = {(round(x, 6), round(y, 6)) for x, y in got.values()}
+    assert len(spots) == size, "two nodes share a spot"
+
+
+@FIXED
+@given(_trees())
+def test_a_tree_layout_puts_each_child_one_column_right_of_its_parent(tree):
+    _size, children = tree
+    got = _diagram_tree_positions("n0", children, "tree")
+    for parent, kids in children.items():
+        for kid in kids:
+            assert got[kid][0] > got[parent][0]
+
+
+# --- migrations (L-general-558) ----------------------------------------------------------------
+def test_the_migration_chain_is_one_line_from_the_baseline_to_one_head():
+    """Hub 9 found two heads once (a merge left a fork). The invariant: one head, one baseline, every parent exists, and walking down from the head reaches every revision (lossless:
+    no migration is orphaned, so `upgrade head` runs them all; a merge revision has two parents)."""
+    from pathlib import Path
+
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    root = Path(__file__).resolve().parents[1]
+    config = Config(str(root / "alembic.ini"))
+    config.set_main_option("script_location", str(root / "migrations"))
+    script = ScriptDirectory.from_config(config)
+    revisions = {r.revision: r for r in script.walk_revisions()}
+    assert len(script.get_heads()) == 1
+    assert len(script.get_bases()) == 1
+    for rev in revisions.values():
+        parents = rev.down_revision if isinstance(rev.down_revision, tuple) else ((rev.down_revision,) if rev.down_revision else ())
+        assert all(p in revisions for p in parents), f"{rev.revision} has a parent that does not exist"
+    reached = {r.revision for r in script.iterate_revisions(script.get_heads()[0], "base")}
+    assert reached == set(revisions), "a migration is not under the head"

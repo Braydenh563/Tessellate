@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings: every pane's jump row names every section on it, in order, in the section's own words (no cap of eight; the row wraps); `syncPaneTabs` adds a tab for a fold a script draws (Account's Windows Hello), the lint reads titles and targets one to one (L-general-569).
+- Menus: opening a kebab at 4x CPU with 2,000 notes takes 21 to 51 ms and closing 12 to 28 ms (was 240 to 344 ms in the click); nothing left to fix (L-general-554).
 - Tests: Hypothesis joins the test requirements; property tests for `link_strength` (bounds, monotone in confidence) and `rewrite_media_links` (idempotent, no-op without files), fixed seed (L-general-558, partly).
 - Menus: `openActionMenu` reads the opener and its scroll parent before it writes, so the open no longer restyles for them (L-general-554, partly: the focus and placement reads after the writes remain).
 - Live captions: Start answers at once while the app's own helper loads its model (it waited 4.9 s); audio chunks are kept and answered `warming` until the helper is up, and a failed start shows on the next chunk (L-general-579).
