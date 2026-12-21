@@ -78,7 +78,9 @@ def test_the_timeline_keyboard_and_focus_reach_rows_that_are_not_built():
     source = frontend_text("timeline.js")
     assert "fill(row)" in function_body(source, "timelineRowByKey")
     assert "timelineRowByKey(key)" in function_body(source, "focusTimelineRow")
-    assert "timelineRowEls()" in source[source.index('$("timeline-scroll").addEventListener("keydown"') :][:400]
+    # The keydown handler is the named timelineRowKeys (timeline-scrubber.js, 346603aa).
+    assert '$("timeline-scroll").addEventListener("keydown", timelineRowKeys)' in source
+    assert "timelineRowEls()" in function_body(source, "timelineRowKeys")
     # Leaving the feed (table, calendar) stops the window's observer.
     assert "timelineWindow.win?.stop()" in function_body(source, "paintTimeline")
 

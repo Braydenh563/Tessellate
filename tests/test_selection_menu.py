@@ -53,9 +53,8 @@ def test_the_selection_popup_clamps_the_right_way_round():
     the floor and `min` wins. `Math.max(margin, Math.min(x, limit))` pins it to
     the margin instead. The nesting order is the entire fix, so it is what is
     asserted."""
-    source = _app_js()
-    start = source.index("function showSelectionPopupAt(")
-    body = source[start : source.index("function selectionIsActionable(")]
+    source = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "selection-popup.js").read_text(encoding="utf-8")
+    body = source[source.index("function showSelectionPopupAt(") :]
     assert "Math.max(\n    margin,\n    Math.min(" in body, "left clamp is nested the wrong way round"
     assert "const top = Math.max(" in body, "top clamp is nested the wrong way round"
 

@@ -49,7 +49,7 @@ MANUAL = {
     "check_learned": ("settings-controls.js", 'apiJson("/learned/audit/run"', "Settings, What it learned, Check what it learned"),
     "delete_note": ("note-cards.js", "async function binNoteWithUndo(entry)", "a note's menu, Move to bin"),
     "restore_note": ("note-cards.js", '/restore`, { method: "POST"', "the recycle bin, Restore"),
-    "set_reminder": ("shell-reminders.js", 'async function addReminder(text, dueValue', "Reminders, New reminder"),
+    "set_reminder": ("shell-reminders-late.js", 'async function addReminder(text, dueValue', "Reminders, New reminder"),
     "add_event": ("reminder-edit.js", "fields(startValue) {", "Reminders, More options, Make it an event"),
     "complete_reminder": ("shell-reminders.js", "before, { done: checkbox.checked }, ", "Reminders, the tick box"),
     "rename_tag": ("tag-manager.js", '"/tags/rename",', "Manage tags, Rename"),

@@ -8,8 +8,6 @@ Measured at 1440 dark on a real click: opacity 1, 0.39, 0.14, 0.05, 0.02, 0 over
 
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -29,7 +27,6 @@ def test_a_details_menu_leaves_on_the_shared_exit_timing() -> None:
     assert ".doc-dock-menu.is-leaving:not([open])::details-content {\n  content-visibility: visible;" in css
 
 
-@pytest.mark.xfail(strict=True, reason="L-general-1781: the close handler waits for boot gzip headroom")
 def test_the_close_waits_out_the_fade() -> None:
     nav = read("js/navigation.js")
     body = nav[nav.index("const settle = () => {") :][:1500]

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 88 | 4 | 6 | 52 | 92 |
-| all | 0 | 284 | 5 | 11 | 236 | 289 |
+| general | 0 | 87 | 4 | 6 | 52 | 91 |
+| all | 0 | 283 | 5 | 11 | 236 | 288 |
 
 ## Dispatch
 
@@ -336,7 +336,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1778** `general` open, L: Lag: a tab switch forces layout in a ResizeObserver callback and the tab onclick, and long style/layout frames with no script, on a real desktop (2560x1504 at dpi 192). From owner 2026-12-21 desktop log 00:35-00:57Z. Evidence: bundle.js ResizeObserverCallback 88-117ms (forced layout 68-103ms) on every tab switch; phone-shell.js tab onclick 75-116ms (forced layout 36-98ms); frames of 600-1224ms with no script over 5ms (style/layout); input 440-1056ms waiting on style; atlasTailFrame 2.3-3.4ms at 43-61/s
 - [ ] **L-general-1779** `general` open, M: Blink lids still offset 2 to 9px mid-act in pushups, dance, sneeze, skyfloat (pose easing). From atlas lid fix 2026-12-21. Evidence: scratchpad probe18: skyfloat 2.19, pushups -4.64/4.24, dance 5.46, sneeze 8.79/4.24 px; the head's .atl-pose eases a transform the hidden lids' pose takes at once
 - [ ] **L-general-1780** `general` open, M: Rest hold keeps CSS transitions paused after board-moving ends, can freeze a mid-crossfade eye. From atlas lid fix 2026-12-21. Evidence: atlas-life.js rest.sync: 8 transitions stay paused after data-board-moving clears until stir()
-- [ ] **L-general-1781** `general` open, S: Quick set and dock menus fade out on close (leave fade held by the boot gzip cap). From owner 2026-12-21, remgap b8493886. Evidence: remgap's toggle handler (is-leaving, 150ms settle) measured opacity 1 to 0 over ~100ms, but costs 31 gzip bytes over TOTAL_CAP (250478 vs 250450, head 250447); the handler is saved at agent/remgap-1221 b8493886; waits for w-boot-1221 headroom
 
 ## Owner calls
 
