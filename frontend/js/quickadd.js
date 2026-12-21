@@ -61,7 +61,8 @@
     if (qaReader.gone) return null;
     //: The route's own names (routes_read.py): `q`, the clock as
     //: `/reminders/parse` takes it, the date order from the browser's locale.
-    const query = `?q=${encodeURIComponent(text)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`
+    //: The route refuses a `q` over 2000 characters (routes_read.MAX_CHARS): the first 2000 are read (L-general-1123).
+    const query = `?q=${encodeURIComponent(text.slice(0, 2000))}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`
       + `&now=${encodeURIComponent(qaNow())}&locale=${encodeURIComponent((navigator.language || "").slice(0, 16))}&surface=${surface}`;
     try {
       const reading = await apiJson("/read" + query, { silent: true, timeoutMs: 8000 });

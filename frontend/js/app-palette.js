@@ -497,7 +497,7 @@
       typed.act = null;
       clearTimeout(typed.timer);
       typed.timer = setTimeout(() => {
-        apiJson(`/read/act?q=${encodeURIComponent(text)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true })
+        apiJson(`/read/act?q=${encodeURIComponent(text.slice(0, 2000))}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true })
           .then((got) => {
             if (typed.q !== text) return;
             typed.act = got.act || null;

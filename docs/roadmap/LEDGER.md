@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 88 | 4 | 5 | 52 | 92 |
-| all | 0 | 286 | 5 | 10 | 236 | 291 |
+| general | 0 | 86 | 4 | 5 | 52 | 90 |
+| all | 0 | 284 | 5 | 10 | 236 | 289 |
 
 ## Dispatch
 
@@ -599,9 +599,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-ui-modernisation-1365** `ui-modernisation` open, M: Timeline bucket head sits 42px below the top after scrolling at 1024. From w-design3 2026-12-20, timeline.js sweep. Evidence: scratchpad/ui-sweeps/timeline.js at 1024: #timeline-scroll scrolled 260px, head 'Tue, Dec 22' sits 42px below the top (limit 4); 1440 and 390 pass; not checked against the base
 - [ ] **L-general-778** `general` blocked-hardware, S: Check on Windows that a cold start over 10 s closes the late window and keeps the custom companion look. From BACKLOG audit 2026-12-19, BL-blocked-hardware-15, area companions, impact 1. Evidence: tests/test_overlay_late_start_114.py and test_desk_look_fallback_114.py are fakes; L-general-116
 - [ ] **L-general-1122** `general` open, M: Two unreproduced crashes from random-click runs: a CodeMirror changeset range error and a tab crash on Settings, Your look. From w-holes-1220. Evidence: random-click runs at 360: one 'CodeMirror plugin crashed: RangeError: Position 4 is out of range for changeset of length 0' (seed 6, ended in the writing room); at 1440 seed 5 Chromium 'Target crashed' after Settings summary 'Your look'. Neither reproduced Also seen: CodeMirror "Selection points outside of document" after New note, Strikethrough, type, Undo at 360.
-- [ ] **L-general-1123** `general` open, S: Over-long quick-add text gets a silent 422 from /read. From w-holes-1220. Evidence: long palette or quick-add text sends GET /read and /read/act with q over the limit: 422, nothing shown
 - [ ] **L-general-1124** `general` open, S: Find what moves the agent help panel's sibling at phone width. From w-holes-1220. Evidence: the 7cef7756 guard stops the page error; the click path (360 wide, agent panel, About the agent, Close) threw 5 times in random runs and never in 8 scripted tries
-- [ ] **L-general-1119** `general` open, S: An unsaved capture draft stays readable in localStorage while the app is locked. From w-holes-1220. Evidence: localStorage.captureDraft holds the unsaved note text in plaintext after Lock; read with the lock overlay up, 2026-12-20 Decision (hub 9, owner authority): clear the stored draft when the app locks, and restore it only after unlock from memory; never leave plaintext in localStorage while locked.
 - [ ] **L-general-1561** `general` open, M: The long-task floor while a chat answer streams is companion avatar and lag-watch frames, not the chat render. From worker perfb 2026-12-20, found on L-general-670. Evidence: LoAF at 4x while a fake model streams 12k chars: top frames are the avatars.js bundle plus lag-watch.js at 100 to 235 ms; chat render is about 1 ms a flush
 - [ ] **L-general-1562** `general` open, S: Gzip the rolling backups. From worker filing 2026-12-20, measured for L-general-763. Evidence: core/backup.py:26 KEEP_BACKUPS=10 full uncompressed copies; whole-DB gzip took a 4000-note notebook from 23.9 to 10.7 MB
 - [ ] **L-general-1563** `general` open, M: The audit log copies note state. From worker filing 2026-12-20, measured for L-general-763. Evidence: audit_log is 19.7% of a 4000-note DB

@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15333, test files 4633, tests 31293, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15333, test files 4634, tests 31295, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
 ## Frontend functions (10046)
 
@@ -41,38 +41,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `apiJson` | frontend/js/app.js:479 |
 | `apiPagedList` | frontend/js/app.js:435 |
 | `authToken` | frontend/js/app.js:166 |
-| `chip` | frontend/js/app.js:1065 |
-| `chipWords` | frontend/js/app.js:1060 |
+| `chip` | frontend/js/app.js:1082 |
+| `chipWords` | frontend/js/app.js:1077 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1401 |
+| `ensureModule` | frontend/js/app.js:1418 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
-| `hideBootSplash` | frontend/js/app.js:740 |
-| `initAuth` | frontend/js/app.js:753 |
-| `installStandIns` | frontend/js/app.js:1587 |
-| `lazyAssetStamp` | frontend/js/app.js:1358 |
-| `lazyScript` | frontend/js/app.js:1376 |
+| `hideBootSplash` | frontend/js/app.js:750 |
+| `initAuth` | frontend/js/app.js:763 |
+| `installStandIns` | frontend/js/app.js:1604 |
+| `lazyAssetStamp` | frontend/js/app.js:1375 |
+| `lazyScript` | frontend/js/app.js:1393 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
-| `lockNow` | frontend/js/app.js:712 |
+| `lockNow` | frontend/js/app.js:722 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1433 |
-| `purgeLockedContent` | frontend/js/app.js:685 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1450 |
+| `purgeLockedContent` | frontend/js/app.js:687 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
-| `refreshActiveTab` | frontend/js/app.js:949 |
+| `refreshActiveTab` | frontend/js/app.js:966 |
 | `refuseStagedUrls` | frontend/js/app.js:219 |
 | `resumeWithoutPassword` | frontend/js/app.js:563 |
-| `setBusy` | frontend/js/app.js:1096 |
-| `setLabel` | frontend/js/app.js:1010 |
-| `settingsModalOpen` | frontend/js/app.js:1054 |
+| `setBusy` | frontend/js/app.js:1113 |
+| `setLabel` | frontend/js/app.js:1027 |
+| `settingsModalOpen` | frontend/js/app.js:1071 |
 | `settleLockPrompt` | frontend/js/app.js:574 |
 | `show` | frontend/js/app.js:161 |
 | `showLockScreen` | frontend/js/app.js:590 |
-| `smallButton` | frontend/js/app.js:1122 |
-| `spinnerEl` | frontend/js/app.js:1088 |
+| `smallButton` | frontend/js/app.js:1139 |
+| `spinnerEl` | frontend/js/app.js:1105 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
-| `startApp` | frontend/js/app.js:802 |
+| `startApp` | frontend/js/app.js:812 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1339 |
+| `whenScriptsLoaded` | frontend/js/app.js:1356 |
 
 ### frontend/js/prefs.js (9)
 
@@ -8802,52 +8802,52 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `magicAddReminder` | frontend/js/quickadd.js:456 |
-| `noteOfferCalendar` | frontend/js/quickadd.js:847 |
-| `noteOfferKey` | frontend/js/quickadd.js:728 |
-| `noteOfferReplace` | frontend/js/quickadd.js:824 |
-| `noteOfferTake` | frontend/js/quickadd.js:852 |
-| `noteOfferWindow` | frontend/js/quickadd.js:768 |
-| `noteOffersAttach` | frontend/js/quickadd.js:734 |
-| `noteOffersDraw` | frontend/js/quickadd.js:803 |
-| `noteOffersFetch` | frontend/js/quickadd.js:773 |
-| `noteOffersSchedule` | frontend/js/quickadd.js:760 |
-| `qaChipValue` | frontend/js/quickadd.js:146 |
-| `qaChipWords` | frontend/js/quickadd.js:160 |
-| `qaDateTime` | frontend/js/quickadd.js:86 |
-| `qaDayWords` | frontend/js/quickadd.js:140 |
-| `qaDraw` | frontend/js/quickadd.js:262 |
-| `qaDue` | frontend/js/quickadd.js:365 |
+| `magicAddReminder` | frontend/js/quickadd.js:457 |
+| `noteOfferCalendar` | frontend/js/quickadd.js:848 |
+| `noteOfferKey` | frontend/js/quickadd.js:729 |
+| `noteOfferReplace` | frontend/js/quickadd.js:825 |
+| `noteOfferTake` | frontend/js/quickadd.js:853 |
+| `noteOfferWindow` | frontend/js/quickadd.js:769 |
+| `noteOffersAttach` | frontend/js/quickadd.js:735 |
+| `noteOffersDraw` | frontend/js/quickadd.js:804 |
+| `noteOffersFetch` | frontend/js/quickadd.js:774 |
+| `noteOffersSchedule` | frontend/js/quickadd.js:761 |
+| `qaChipValue` | frontend/js/quickadd.js:147 |
+| `qaChipWords` | frontend/js/quickadd.js:161 |
+| `qaDateTime` | frontend/js/quickadd.js:87 |
+| `qaDayWords` | frontend/js/quickadd.js:141 |
+| `qaDraw` | frontend/js/quickadd.js:263 |
+| `qaDue` | frontend/js/quickadd.js:366 |
 | `qaFetch` | frontend/js/quickadd.js:60 |
-| `qaHold` | frontend/js/quickadd.js:412 |
-| `qaIntent` | frontend/js/quickadd.js:258 |
-| `qaIsOn` | frontend/js/quickadd.js:249 |
-| `qaKey` | frontend/js/quickadd.js:170 |
-| `qaMissing` | frontend/js/quickadd.js:372 |
+| `qaHold` | frontend/js/quickadd.js:413 |
+| `qaIntent` | frontend/js/quickadd.js:259 |
+| `qaIsOn` | frontend/js/quickadd.js:250 |
+| `qaKey` | frontend/js/quickadd.js:171 |
+| `qaMissing` | frontend/js/quickadd.js:373 |
 | `qaNow` | frontend/js/quickadd.js:51 |
-| `qaPad` | frontend/js/quickadd.js:82 |
-| `qaPaletteRemind` | frontend/js/quickadd.js:639 |
-| `qaPrewarm` | frontend/js/quickadd.js:670 |
-| `qaRange` | frontend/js/quickadd.js:133 |
-| `qaRead` | frontend/js/quickadd.js:217 |
-| `qaRecurring` | frontend/js/quickadd.js:120 |
-| `qaResume` | frontend/js/quickadd.js:418 |
-| `qaSchedule` | frontend/js/quickadd.js:204 |
-| `qaSeconds` | frontend/js/quickadd.js:107 |
-| `qaSetAsk` | frontend/js/quickadd.js:295 |
-| `qaSlotsOf` | frontend/js/quickadd.js:304 |
-| `qaSpans` | frontend/js/quickadd.js:231 |
-| `qaStart` | frontend/js/quickadd.js:208 |
-| `qaTimelineEnter` | frontend/js/quickadd.js:568 |
-| `quickAddAsk` | frontend/js/quickadd.js:398 |
-| `quickAddAttach` | frontend/js/quickadd.js:179 |
-| `quickAddClear` | frontend/js/quickadd.js:434 |
-| `quickAddPaletteRow` | frontend/js/quickadd.js:589 |
-| `quickAddSlots` | frontend/js/quickadd.js:387 |
-| `reminderComposeAdd` | frontend/js/quickadd.js:528 |
-| `reminderComposeAddOnce` | frontend/js/quickadd.js:538 |
-| `reminderFormClear` | frontend/js/quickadd.js:517 |
-| `reminderFormError` | frontend/js/quickadd.js:506 |
+| `qaPad` | frontend/js/quickadd.js:83 |
+| `qaPaletteRemind` | frontend/js/quickadd.js:640 |
+| `qaPrewarm` | frontend/js/quickadd.js:671 |
+| `qaRange` | frontend/js/quickadd.js:134 |
+| `qaRead` | frontend/js/quickadd.js:218 |
+| `qaRecurring` | frontend/js/quickadd.js:121 |
+| `qaResume` | frontend/js/quickadd.js:419 |
+| `qaSchedule` | frontend/js/quickadd.js:205 |
+| `qaSeconds` | frontend/js/quickadd.js:108 |
+| `qaSetAsk` | frontend/js/quickadd.js:296 |
+| `qaSlotsOf` | frontend/js/quickadd.js:305 |
+| `qaSpans` | frontend/js/quickadd.js:232 |
+| `qaStart` | frontend/js/quickadd.js:209 |
+| `qaTimelineEnter` | frontend/js/quickadd.js:569 |
+| `quickAddAsk` | frontend/js/quickadd.js:399 |
+| `quickAddAttach` | frontend/js/quickadd.js:180 |
+| `quickAddClear` | frontend/js/quickadd.js:435 |
+| `quickAddPaletteRow` | frontend/js/quickadd.js:590 |
+| `quickAddSlots` | frontend/js/quickadd.js:388 |
+| `reminderComposeAdd` | frontend/js/quickadd.js:529 |
+| `reminderComposeAddOnce` | frontend/js/quickadd.js:539 |
+| `reminderFormClear` | frontend/js/quickadd.js:518 |
+| `reminderFormError` | frontend/js/quickadd.js:507 |
 
 ### frontend/js/reminder-edit.js (6)
 
@@ -38314,7 +38314,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31293)
+## Tests (31295)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40900,6 +40900,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_load_order_guard.py | 3 |
 | tests/test_local_service_h4.py | 9 |
 | tests/test_lock_boundary.py | 9 |
+| tests/test_lock_clears_draft.py | 2 |
 | tests/test_lock_device_wait.py | 3 |
 | tests/test_lock_document_panels_1031.py | 5 |
 | tests/test_lock_empty_529.py | 1 |
@@ -43543,7 +43544,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:617 |
+| Plan session briefs | docs/roadmap/LEDGER.md:615 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43601,25 +43602,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:73 |
-| chat | docs/roadmap/LEDGER.md:633 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:717 |
+| chat | docs/roadmap/LEDGER.md:631 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:715 |
 | documents | docs/roadmap/LEDGER.md:200 |
-| documents | docs/roadmap/LEDGER.md:657 |
+| documents | docs/roadmap/LEDGER.md:655 |
 | general | docs/roadmap/LEDGER.md:270 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:621 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:729 |
+| graph | docs/roadmap/LEDGER.md:619 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:727 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:227 |
-| mindmap | docs/roadmap/LEDGER.md:669 |
+| mindmap | docs/roadmap/LEDGER.md:667 |
 | timeline | docs/roadmap/LEDGER.md:258 |
-| timeline | docs/roadmap/LEDGER.md:693 |
+| timeline | docs/roadmap/LEDGER.md:691 |
 | ui-modernisation | docs/roadmap/LEDGER.md:232 |
-| ui-modernisation | docs/roadmap/LEDGER.md:681 |
+| ui-modernisation | docs/roadmap/LEDGER.md:679 |
 | whiteboard | docs/roadmap/LEDGER.md:191 |
-| whiteboard | docs/roadmap/LEDGER.md:645 |
+| whiteboard | docs/roadmap/LEDGER.md:643 |
 | world-class | docs/roadmap/LEDGER.md:263 |
-| world-class | docs/roadmap/LEDGER.md:705 |
+| world-class | docs/roadmap/LEDGER.md:703 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
