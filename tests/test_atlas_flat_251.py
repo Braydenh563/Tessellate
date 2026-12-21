@@ -168,10 +168,12 @@ const el = { getAttribute: () => "atl-x" };
 const m = (attributeName, extra = {}) => ({ type: "attributes", attributeName, target: el, oldValue: null, ...extra });
 const out = {};
 f.styles = new Map(); f.dirty = new Set();
-out.far = f.quiet(m("data-nmb-far")); out.tail = f.quiet(m("data-atl-tail")); out.cls = f.quiet(m("class"));
+out.far = f.quiet(m("data-nmb-far")); out.hush = f.quiet(m("data-nmb-hush")); out.tail = f.quiet(m("data-atl-tail")); out.cls = f.quiet(m("class"));
 out.rootFar = f.quiet(m("data-nmb-far", { target: document.documentElement }));
 f.mark(m("d")); out.d = f.dirty.size;
 f.mark(m("data-nmb-far")); out.farDirty = f.dirty.size;
+const calmEl = { getAttribute: () => "atl-x atl-calm" };
+f.mark(m("class", { target: calmEl, oldValue: "atl-x" })); out.calm = f.dirty.has(calmEl);
 f.mark(m("class", { oldValue: "atl-y" })); out.cls = f.dirty.has(el);
 const blinkEl = { getAttribute: () => "atl-eye atl-blinking" };
 out.blink = f.blink({ type: "attributes", attributeName: "class", target: blinkEl, oldValue: "atl-eye" });
@@ -180,7 +182,9 @@ f.styles = new Map(); f.mark(m("data-theme", { target: document.documentElement 
 process.stdout.write(JSON.stringify(out));
 """
     )
-    assert got["far"] and got["tail"] and not got["rootFar"]
+    assert got["far"] and got["hush"] and got["tail"] and not got["rootFar"]
+    # The rest's pause (`atl-calm`) draws nothing: marked, each tab switch read every part again (L-general-1786).
+    assert got["calm"] is False
     # A path's `d` is carried by the copy; the flags are quiet; a class marks its element.
     assert got["d"] == 0 and got["farDirty"] == 0 and got["cls"] is True
     assert got["blink"] is True
@@ -239,12 +243,15 @@ def test_the_hold_swaps_and_releases_and_the_css_takes_the_parts_out() -> None:
 
 
 def test_the_quiet_flags_are_read_by_no_drawn_rule() -> None:
-    """`flat.quiet` skips `data-nmb-far` and `data-atl-tail`: a rule that drew from either would leave the picture stale."""
+    """`flat.quiet` skips `data-nmb-far`, `data-nmb-hush` and `data-atl-tail`, `flat.calm` the rest's pause: a rule that drew from either would leave the picture stale."""
     css = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend" / "css").glob("*.css"))
     assert "data-atl-tail" not in css
-    for m in re.finditer(r"(?:(?<=[{}])|\A)[^{}]*data-nmb-far[^{}]*\{([^}]*)\}", css):
-        props = {d.split(":")[0].strip() for d in m.group(1).split(";") if d.strip()}
-        assert props == {"pointer-events"}, m.group(0)
+    for flag, only in (("data-nmb-far", {"pointer-events"}), ("data-nmb-hush", {"pointer-events"}), ("atl-calm", {"animation-play-state"})):
+        rules = list(re.finditer(r"(?:(?<=[{}])|\A)[^{}]*%s[^{}]*\{([^}]*)\}" % re.escape(flag), css))
+        assert rules, flag
+        for m in rules:
+            props = {d.split(":")[0].strip() for d in m.group(1).split(";") if d.strip()}
+            assert props == only, m.group(0)
 
 
 @needs_node

@@ -31,7 +31,7 @@
   //: A geometry property the drawing set as an attribute is in the copy already (CSS sets `rx` and `ry` on one cheek).
   const ATLAS_FLAT_GEOMETRY = new Set(["d", "cx", "cy", "r", "rx", "ry", "x", "y", "width", "height"]);
   const ATLAS_FLAT_SLICE_MS = 4;
-  const ATLAS_FLAT_QUIET = new Set(["data-nmb-far", "data-atl-tail"]);
+  const ATLAS_FLAT_QUIET = new Set(["data-nmb-far", "data-nmb-hush", "data-atl-tail"]);
   const ATLAS_FLAT_SERVERS = "defs, mask, clipPath, pattern, linearGradient, radialGradient, filter, symbol, marker";
   atlasTailCalm.flat = { version: 0, ready: null, job: null, shown: null, observer: null, base: null, styles: null, dirty: new Set(), animAt: null, reads: 0 };
   //: The values a bare element of each kind computes to, read once: only what differs is written.
@@ -226,14 +226,18 @@
     if (atlasTailCalm.rest.on) f.soon(f.watchBox.closest("#nm-buddy"));
   };
   //: What a change makes stale in the kept styles: an element's subtree, or nothing for a path's `d` (an attribute the copy
-  //: carries) and the two flags no drawn rule reads (`data-nmb-far` sets pointer events, `data-atl-tail` nothing; a test
+  //: carries) and the flags no drawn rule reads (`data-nmb-far` and `data-nmb-hush` set pointer events, `data-atl-tail` nothing; a test
   //: holds that); a node added or removed, or the root, makes all of it stale.
   atlasTailCalm.flat.mark = (m) => {
     const f = atlasTailCalm.flat;
-    if (f.blink(m) || f.quiet(m)) return;
+    if (f.blink(m) || f.quiet(m) || f.calm(m)) return;
     if (m.type === "childList" || m.target === document.documentElement) f.styles = null;
     else if (m.attributeName !== "d") f.dirty.add(m.target);
   };
+  //: **The rest's pause marks nothing stale** (L-general-1786): `atl-calm` sets only `animation-play-state`, and an
+  //: animation whose time moved is read again by itself (`moved` in `copy`); marked, each class put the loop's whole
+  //: subtree (a layer each) to be read again, 9,549 style reads in 18 redraws over 14 tab switches at rest.
+  atlasTailCalm.flat.calm = (m) => m.attributeName === "class" && m.target !== document.documentElement && (m.oldValue || "").replace(/\s*\batl-calm\b/, "").trim() === (m.target.getAttribute("class") || "").replace(/\s*\batl-calm\b/, "").trim();
   //: The two flags no drawn rule reads change no picture (a pointer near the companion sets `data-nmb-far`).
   //: `data-scrolling` on the root (a page scroll gesture) names only list rows: no drawn rule reads it, and each toggle
   //: dropped every kept style and redrew all 926 parts (L-chat-534).
