@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: with one note attached, "when's it", "when's this" and "sum this up" read that note (tests/test_attached_siblings_1221.py)
 - Chat: "introduce yourself" is read as who are you and answered as Atlas (tests/test_composer_social.py)
 - Extract notes with no model: a short three-subject paragraph (27 words: assignment, gym, golf) now splits into three notes; the subject split starts at 20 words, not 30 (tests/test_split_short_paragraph_1220.py)
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
