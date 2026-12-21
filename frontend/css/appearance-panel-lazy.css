@@ -358,9 +358,7 @@
   margin-top: var(--space-3);
 }
 #appearance-panel .settings-section > .pane-tabs {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
