@@ -22,7 +22,7 @@
   //: the note's properties and its tags. `day` and `ago` format a date, so a
   //: test passes its own clock. A node that is not a note says what it is.
   function gcHoverCardFacts(node, entry, day, ago) {
-    const card = { title: node.preview || "Untitled", sub: node.category || "", facts: [], props: [], tags: "", note: "" };
+    const card = { title: node.title || node.preview || "Untitled", sub: node.category || "", facts: [], props: [], tags: "", note: "" };
     const kinds = {
       entity: GC_ENTITY_HELP,
       document: "A document your notes are attached to",

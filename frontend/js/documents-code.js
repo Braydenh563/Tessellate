@@ -1492,7 +1492,7 @@ function docCodeEditing(CM, type) {
   const ext = type.ext;
   const parts = [
     CM.language.indentUnit.of(docIndent.show(docIndent.unit(type))),
-    CM.autocomplete.closeBrackets(),
+    ...(ext === "py" ? [docIndent.tripleQuoteStep(CM)] : []), CM.autocomplete.closeBrackets(),
     CM.view.keymap.of([
       ...CM.autocomplete.closeBracketsKeymap,
       //: VS Code's chord for Format Document, which formats the selection

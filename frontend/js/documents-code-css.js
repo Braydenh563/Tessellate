@@ -795,4 +795,18 @@ const docIndent = {
     opener.title = "Indentation: change or detect";
     return unit;
   },
+  //: **A closing triple quote steps over the three the opener inserted** (L-documents-1550). CodeMirror inserts `""""""` for
+  //: `"""` but only steps over a closer it tracked, so `"""Say hi."""` left two extra quotes. Here with the indent because it is
+  //: the same kind of typing help and a method adds no name to the shared scope.
+  tripleQuoteStep(CM) {
+    return CM.view.EditorView.inputHandler.of((view, from, to, ch) => {
+      if (from !== to || (ch !== '"' && ch !== "'")) return false;
+      const doc = view.state.doc;
+      if (doc.sliceString(from, from + 1) !== ch || doc.length > 200000) return false;
+      //: Inside a triple-quoted string = an odd number of triple delimiters before the caret.
+      if ((doc.sliceString(0, from).split(ch.repeat(3)).length - 1) % 2 !== 1) return false;
+      view.dispatch({ selection: { anchor: from + 1 }, userEvent: "input.type" });
+      return true;
+    });
+  },
 };

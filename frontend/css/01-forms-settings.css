@@ -1972,6 +1972,7 @@ input.md-task-inline:disabled,
    transparent overlay out to it, so the box stays as drawn. One selector per kind, not a list `:is()` (universal bucket,
    tests/test_css_rule_buckets.py); no other rule sets `position` on these, so splitting loses no specificity that matters. */
 button.chip,
+#doc-view-seg > button,
 .chip-interactive,
 .chip.tag,
 .chip.hashtag,
@@ -1981,6 +1982,7 @@ button.chip,
   position: relative;
 }
 button.chip::after,
+#doc-view-seg > button::after,
 .chip.tag::after,
 .chip.hashtag::after,
 .suggested-tag-take::after,
@@ -3362,6 +3364,11 @@ mark.global-find-hit.global-find-current {
   outline-offset: 2px;
   border-radius: var(--radius);
   animation: flash-outline 2.6s var(--ease-out);
+}
+/* The note a jump opened keeps an accent edge after the flash fades (L-graph-1813): at 390 the
+   flash is gone in 2.7s and an expanded row alone did not read as "this is the note I opened". */
+.entry-list li.is-opened {
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 /* Reduced motion still gets the highlight, it just doesn't animate away. */
 :where(:root[data-motion="reduced"]) .entry-list li.flash,

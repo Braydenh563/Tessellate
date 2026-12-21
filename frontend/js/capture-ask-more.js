@@ -333,6 +333,9 @@ async function flashEntry(id, { terms = [] } = {}) {
     card.classList.remove("flash");
     void card.offsetWidth;
     card.classList.add("flash");
+    //: The flash fades in 2.7s; this edge stays (L-graph-1813) until the next jump or a redraw of the list.
+    card.closest?.(".entry-list")?.querySelectorAll("li.is-opened").forEach((row) => row.classList.remove("is-opened"));
+    card.classList.add("is-opened");
     //: Focus lands on the note as a click leaves it (it was left on <body>), so
     //: the arrows, Enter and the Connections column read from it at once.
     card.focus({ preventScroll: true });

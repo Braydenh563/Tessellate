@@ -119,3 +119,12 @@ def test_the_minimap_top_corners_start_below_the_rail() -> None:
     # in the read half, before any write, instead of by an observer of the file's own.
     assert "observeSize(" in wiring
     assert "initGraphRailToken();" in GRAPH
+
+
+def test_the_zoom_strip_says_its_arrow_keys_in_the_help_panel_and_its_description() -> None:
+    """L-graph-1811: the strip is one roving Tab stop, and two places tell the reader so."""
+    panel = HTML[HTML.index('id="graph-help-panel"') :]
+    panel = panel[: panel.index("</div>")]
+    assert "zoom buttons are one Tab stop" in panel
+    strip = HTML[HTML.index('id="graph-zoom"') :].split(">", 1)[0]
+    assert "aria-description=" in strip and "arrow keys" in strip

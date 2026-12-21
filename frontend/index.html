@@ -4077,15 +4077,16 @@ Link to another note with [[its first few words]]."></textarea>
             <li><strong>Hover a note</strong> for its dates, links and tags
               (move onto the card to use it); click it to edit.</li>
             <li><strong>Hold Alt and drop one note onto another</strong> to link them.
-              Double-click empty space to add a note; Private seals it.</li>
+              Double-click empty space adds a note; Private seals it.</li>
             <li><strong>Select several</strong>: Shift-click, or Shift-drag a box (on touch, hold, then drag).</li>
             <li><strong>Trace</strong> shows how any two notes connect.</li>
             <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
-            <li>Solid lines are your links, dashed trains of thought, dotted similar notes.</li>
+            <li>Solid lines are your links, dashed trains of thought, dotted similar.</li>
             <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it.</li>
-            <li>Layouts other than Organic stay still; Layout's ? says each.</li>
-            <li>In Treemap and Tessellation a category's name bar selects its notes (double-click zooms, right-click for more; C steps).</li>
-            <li>Draw your own with <strong>mind map</strong> in the toolbar.</li>
+            <li>Other layouts stay still; Layout's ? says each.</li>
+            <li>In Treemap and Tessellation a name bar selects its notes (double-click zooms, C steps).</li>
+            <li>The zoom buttons are one Tab stop; arrows move.</li>
+            <li>Draw your own: <strong>mind map</strong> in the toolbar.</li>
           </ul>
         </div>
         <!-- The display options, on the dock-menu recipe (INBOX 41: "the
@@ -4811,7 +4812,7 @@ Link to another note with [[its first few words]]."></textarea>
             <span id="graph-new-status" class="status" role="status"></span>
           </div>
         </div>
-        <div id="graph-zoom" class="graph-zoom" role="group" aria-label="Zoom the map">
+        <div id="graph-zoom" class="graph-zoom" role="group" aria-label="Zoom the map" aria-description="One Tab stop: the arrow keys, Home and End move between the buttons">
           <button id="graph-zoom-out" class="icon-only graph-zoom-btn" title="Zoom out (Ctrl+-)" aria-label="Zoom out"><i class="ph ph-minus" aria-hidden="true"></i></button>
           <button id="graph-zoom-in" class="icon-only graph-zoom-btn" title="Zoom in (Ctrl+Plus or Ctrl+=)" aria-label="Zoom in"><i class="ph ph-plus" aria-hidden="true"></i></button>
           <button id="graph-zoom-fit" class="icon-only graph-zoom-btn" title="Fit to screen (Ctrl+0)" aria-label="Fit to screen"><i class="ph ph-frame-corners" aria-hidden="true"></i></button>
@@ -5243,29 +5244,18 @@ Link to another note with [[its first few words]]."></textarea>
                 <kbd>Insert</kbd> adds one after it, <kbd>Delete</kbd> removes it,
                 <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
               </p>
-              <p>View: Edit shows the markdown as it will look (Live), the markdown
-                itself (Source), a preview beside it (Split) or just the text
-                (Plain), and Read shows the finished page. Formatting shows the
-                formatting toolbar (Ctrl+Shift+X). AI edit asks Atlas to rewrite the
-                document or the selection, and the pill beside it names the model it runs on: press it to pick another. In Live, a grip appears beside the block under the pointer: drag it to move the block, or press Alt+Up or Alt+Down. On a sub-page, its parents follow Documents at the start of the bar: press one to open it, and /subpage makes a sub-page here.</p>
-              <p>A code file adds Format (Shift+Alt+F), Run (Ctrl+Shift+Enter),
-                Go to line (Ctrl+G), Assistant and Snippets; on a phone the bar at
-                the foot holds Tab, Undo and the brackets instead of the writing buttons. Beside prose, Snippets reads Sections.
-                Focus hides everything but the page (F11).</p>
-              <p>A .csv or .tsv file adds Grid: the file as a table of cells you type in. Tab and the arrow keys move between cells, Enter moves down, and Alt+Enter breaks a line inside a cell. Add row, Add column, Delete row and Delete column act on the cell you are in. Click a column's name to sort the view (A to Z, Z to A, then the file's own order); the view never changes the file, but a column's ⋯ menu has Sort the file, which rewrites the rows and can be undone. Filters adds a box under each name that hides the rows without that text, and Header row says whether row 1 is the header (kept for this document). Drag the edge of a column to resize it, or focus the edge and press Left or Right (Home resets it). Pasting text with tabs and line breaks fills cells from the one you are in, adding rows and columns as needed. Every edit is a change to the text, so Ctrl+Z undoes it, and Escape goes back to the text.</p>
-              <p>A diagram (.mmd) opens the builder: blocks on one side, the picture on the other. Picture gives the drawing the room, List gives the blocks list the room, and Source is the text. Add puts a block in, Connect to… draws an arrow, and a drag on the picture reorders the blocks because the picture lays itself out. Shift, Ctrl or Cmd and click picks several blocks; Shift and drag on empty space picks the ones it touches; a press on empty space or Escape lets go of them. Expand, at the end of the diagram's toolbar, opens the diagram full screen with the same saving; Collapse or Escape returns to the document where you left it. Save as SVG or PNG, Copy as picture and Copy as Mermaid are under More for this diagram. In another document, type /diagram, or write a diagram's title in double square brackets after an exclamation mark to show one you already have.</p>
-              <p>Vim keys, in the ⋯ menu (not on a touch screen), gives the editor Vim's modes and keys in code and in documents. Esc is Normal, i inserts, v selects, dd deletes a line, and colon commands such as :w work. It is off until you turn it on, and the bar shows the mode (NORMAL, INSERT or VISUAL) while it is on.</p>
-              <p>Find and replace (Ctrl+F, the magnifier, or Find and replace in the ⋯ menu on a phone) opens the editor's search as a small panel at the top right: every match is marked, Enter, F3 or Ctrl+G goes to the next and Shift+Enter or Ctrl+Shift+G to the previous, the arrow at its left opens Replace, the Aa, ab and .* buttons set match case, whole word and regular expression, Replace all is one undo step, and Esc closes it. To change a word across every document, use the panel's ⋯ menu.</p>
-              <p>The type button in the foot (Markdown, Python and so on) opens the list of file types, Documents, Data and Code, with a filter field; Markdown is the rich text editor. The ⋯ menu holds Connections, History, Replace in
-                every document, Copy app link, Paste special, Model for this feature, Extract
-                notes and Map the headings; the downloads (.md, .html, slides (each heading starts one), with images,
-                .docx, PDF, which all open the print dialog; a diagram adds .svg, .png and Copy as picture); the page width, Page view (the paper's width and a line where each page ends), text size, line spacing, toolbar row and code switches (wrap,
-                whitespace, minimap, Vim keys); Dim all but this paragraph, Keep this line
-                centred, Margin reader and Serif for reading; Autocorrect (and Autocorrect in this document, which keeps
-                one document as typed), Suggest
-                words and Suggest changes (with Review the next change, Accept all
-                changes and Reject all changes once there are some); Read aloud;
-                and Delete document.</p>
+              <div class="doc-help-sec doc-help-view"><p>View: Edit shows the markdown as it will look (Live), the markdown itself (Source), a preview beside it (Split) or just the text (Plain), and Read shows the finished page.</p><details class="doc-help-more"><summary>More on this</summary><p>Formatting shows the formatting toolbar (Ctrl+Shift+X). AI edit asks Atlas to rewrite the document or the selection, and the pill beside it names the model it runs on: press it to pick another. In Live, a grip appears beside the block under the pointer: drag it to move the block, or press Alt+Up or Alt+Down. On a sub-page, its parents follow Documents at the start of the bar: press one to open it, and /subpage makes a sub-page here.</p></details></div>
+              <div class="doc-help-sec doc-help-code"><p>A code file adds Format (Shift+Alt+F), Run (Ctrl+Shift+Enter), Go to line (Ctrl+G), Assistant and Snippets. F1 opens the command list, each with its key.</p><details class="doc-help-more"><summary>More on this</summary><p>On a phone the bar at the foot holds Tab, Undo and the brackets instead of the writing buttons. Beside prose, Snippets reads Sections. Focus hides everything but the page (F11).</p></details></div>
+              <details class="doc-help-more"><summary>Data files, diagrams and Vim keys</summary>
+              <p class="doc-help-csv">A .csv or .tsv file adds Grid: the file as a table of cells you type in.</p>
+              <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Tab and the arrow keys move between cells, Enter moves down, and Alt+Enter breaks a line inside a cell. Add row, Add column, Delete row and Delete column act on the cell you are in. Click a column's name to sort the view (A to Z, Z to A, then the file's own order); the view never changes the file, but a column's ⋯ menu has Sort the file, which rewrites the rows and can be undone. Filters adds a box under each name that hides the rows without that text, and Header row says whether row 1 is the header (kept for this document). Drag the edge of a column to resize it, or focus the edge and press Left or Right (Home resets it). Pasting text with tabs and line breaks fills cells from the one you are in, adding rows and columns as needed. Every edit is a change to the text, so Ctrl+Z undoes it, and Escape goes back to the text.</p></details>
+              <p class="doc-help-diagram">A diagram (.mmd) opens the builder: blocks on one side, the picture on the other.</p>
+              <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Picture gives the drawing the room, List gives the blocks list the room, and Source is the text. Add puts a block in, Connect to… draws an arrow, and a drag on the picture reorders the blocks because the picture lays itself out. Shift, Ctrl or Cmd and click picks several blocks; Shift and drag on empty space picks the ones it touches; a press on empty space or Escape lets go of them. Expand, at the end of the diagram's toolbar, opens the diagram full screen with the same saving; Collapse or Escape returns to the document where you left it. Save as SVG or PNG, Copy as picture and Copy as Mermaid are under More for this diagram. In another document, type /diagram, or write a diagram's title in double square brackets after an exclamation mark to show one you already have.</p></details>
+              <p class="doc-help-vim">Vim keys, in the ⋯ menu (not on a touch screen), gives the editor Vim's modes and keys in code and in documents.</p>
+              <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Esc is Normal, i inserts, v selects, dd deletes a line, and colon commands such as :w work. It is off until you turn it on, and the bar shows the mode (NORMAL, INSERT or VISUAL) while it is on.</p></details>
+              </details>
+              <div class="doc-help-sec doc-help-find"><p>Find and replace (Ctrl+F, the magnifier, or Find and replace in the ⋯ menu on a phone) opens the editor's search as a small panel at the top right.</p><details class="doc-help-more"><summary>More on this</summary><p>Every match is marked, Enter, F3 or Ctrl+G goes to the next and Shift+Enter or Ctrl+Shift+G to the previous, the arrow at its left opens Replace, the Aa, ab and .* buttons set match case, whole word and regular expression, Replace all is one undo step, and Esc closes it. To change a word across every document, use the panel's ⋯ menu.</p></details></div>
+              <div class="doc-help-sec doc-help-menu"><p>The type button in the foot (Markdown, Python and so on) opens the list of file types, Documents, Data and Code, with a filter field; Markdown is the rich text editor.</p><details class="doc-help-more"><summary>More on this</summary><p>The ⋯ menu holds Connections, History, Replace in every document, Copy app link, Paste special, Model for this feature, Extract notes and Map the headings; the downloads (.md, .html, slides (each heading starts one), with images, .docx, PDF, which all open the print dialog; a diagram adds .svg, .png and Copy as picture); the page width, Page view (the paper's width and a line where each page ends), text size, line spacing, toolbar row and code switches (wrap, whitespace, minimap, Vim keys); Dim all but this paragraph, Keep this line centred, Margin reader and Serif for reading; Autocorrect (and Autocorrect in this document, which keeps one document as typed), Suggest words and Suggest changes (with Review the next change, Accept all changes and Reject all changes once there are some); Read aloud; and Delete document.</p></details></div>
             </div>
             <button type="button" id="doc-focus-toggle" class="ghost small icon-only doc-focus-toggle"
               title="Focus mode (F11)" aria-pressed="false"
@@ -5616,19 +5606,19 @@ Link to another note with [[its first few words]]."></textarea>
           <button type="button" class="doc-code-key icon-only" data-code-key="outdent" title="Outdent" aria-label="Outdent"><i class="ph ph-arrow-line-left" aria-hidden="true"></i></button>
           <button type="button" class="doc-code-key icon-only" data-code-key="undo" title="Undo" aria-label="Undo"><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i></button>
           <button type="button" class="doc-code-key icon-only" data-code-key="redo" title="Redo" aria-label="Redo"><i class="ph ph-arrow-u-up-right" aria-hidden="true"></i></button>
-          <button type="button" class="doc-code-key" data-code-key="{}" title="Curly braces" aria-label="{ } curly braces">{ }</button>
-          <button type="button" class="doc-code-key" data-code-key="()" title="Brackets" aria-label="( ) brackets">( )</button>
-          <button type="button" class="doc-code-key" data-code-key="[]" title="Square brackets" aria-label="[ ] square brackets">[ ]</button>
-          <button type="button" class="doc-code-key" data-code-key="&quot;&quot;" title="Double quotes" aria-label="&quot; &quot; double quotes">&quot; &quot;</button>
-          <button type="button" class="doc-code-key" data-code-key="'" title="Single quote" aria-label="Single quote">'</button>
-          <button type="button" class="doc-code-key" data-code-key=";" title="Semicolon" aria-label="Semicolon">;</button>
-          <button type="button" class="doc-code-key" data-code-key=":" title="Colon" aria-label="Colon">:</button>
-          <button type="button" class="doc-code-key" data-code-key="=" title="Equals" aria-label="Equals">=</button>
-          <button type="button" class="doc-code-key" data-code-key="<" title="Less than" aria-label="&lt; less than">&lt;</button>
-          <button type="button" class="doc-code-key" data-code-key=">" title="Greater than" aria-label="&gt; greater than">&gt;</button>
-          <button type="button" class="doc-code-key" data-code-key="/" title="Slash" aria-label="Slash">/</button>
-          <button type="button" class="doc-code-key" data-code-key="#" title="Hash" aria-label="Hash">#</button>
-          <button type="button" class="doc-code-key" data-code-key="_" title="Underscore" aria-label="Underscore">_</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="{}" title="Curly braces" aria-label="{ } curly braces">{ }</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="()" title="Brackets" aria-label="( ) brackets">( )</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="[]" title="Square brackets" aria-label="[ ] square brackets">[ ]</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="&quot;&quot;" title="Double quotes" aria-label="&quot; &quot; double quotes">&quot; &quot;</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="'" title="Single quote" aria-label="Single quote">'</button>
+          <button type="button" class="doc-code-key ghost" data-code-key=";" title="Semicolon" aria-label="Semicolon">;</button>
+          <button type="button" class="doc-code-key ghost" data-code-key=":" title="Colon" aria-label="Colon">:</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="=" title="Equals" aria-label="Equals">=</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="<" title="Less than" aria-label="&lt; less than">&lt;</button>
+          <button type="button" class="doc-code-key ghost" data-code-key=">" title="Greater than" aria-label="&gt; greater than">&gt;</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="/" title="Slash" aria-label="Slash">/</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="#" title="Hash" aria-label="Hash">#</button>
+          <button type="button" class="doc-code-key ghost" data-code-key="_" title="Underscore" aria-label="Underscore">_</button>
         </div>
         <!-- Where the caret is, in the document's own structure. Filled by
   `renderDocCrumbs` (documents.js) from the outline's heading list and

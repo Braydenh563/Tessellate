@@ -189,6 +189,15 @@
   --sb-peek: 1;
   --sb-peek-events: auto;
 }
+/* A fold just made with the pointer: nothing in the aside takes the pointer until it has moved on, so the
+   hover that would peek it open again has no target (L-documents-1548). After the peek rule above, same weight. */
+.layout-sidebar-collapsed > .sidebar-collapsed.sidebar-peek-held {
+  --sb-peek-events: none;
+  pointer-events: none;
+}
+.layout-sidebar-collapsed > .sidebar-collapsed.sidebar-peek-held > :is(.sidebar-collapse-toggle, .sidebar-rail-name) {
+  pointer-events: none;
+}
 /* The toggle moves back to the right edge on hover-peek (above): the same
    spot §88.0's `--sidebar-toggle-lane` reserve already exists to clear, but
    `.sidebar-collapsed .sidebar-head` (05-sidebars-themes.css) still zeroes

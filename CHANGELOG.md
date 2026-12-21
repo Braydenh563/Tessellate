@@ -26,6 +26,18 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings close: the panel-movable observer's forced restyle is a relocation, not a cost: close styleMs 61 to 101 at 4x with it, 72 to 75 with all 18 loaded :has rules removed, so neither the reader nor :has is the cause (L-general-1898).
 - Motion at 390: `animcost.js` takes PHONE=1 (More sheet, dock recede, tabs in the dock) and its two init-order errors are fixed; measured 0 long tasks and at most 21 layouts / 11.9ms a step, the dock height the only layout animation (L-ui-modernisation-1423).
 - Whiteboard frame fit glide kept on width and height: one-shot 170ms on one absolute box, 9 to 11 layouts / 11 to 15ms at 4x on a 60-object board against 1 / 1.3 to 1.8ms without it (L-ui-modernisation-1422).
+- Code editor on a phone: the symbol bar keys are one style (no solid blue beside ghost keys), and the footer no longer repeats the file type (L-documents-1555).
+- Code file on a phone: the ⋯ menu no longer lists Find twice ("Find in file" duplicated "Find and replace") (L-documents-1554).
+- Documents help: the code line now names F1 as the command list with its keys, and the markdown view text is out of a code file's help (L-documents-1553).
+- Find and replace: the first Replace press replaces the next match instead of only selecting it (L-documents-1552).
+- Code editor: typing a closing triple quote in Python steps over the three the opener inserted (L-documents-1550).
+- Documents and every collapsible sidebar: folding with the pointer no longer peeks the sidebar open again under it (a 260px flyout over the title; it rests at 48px now) (L-documents-1548).
+- Documents: Edit and Read take presses out to the 28px dock (buttons 24 tall, overlay 28) (L-documents-1547).
+- Documents: the help popover is one line per section with the rest folded behind "More on this" (a 416x512 popover that scrolled 872px now fits at 486 for prose and 508 for code), and it leads with what the open file has: a Python file no longer opens on the markdown view text (L-documents-1546, L-documents-1553 part).
+- Notes: a note opened from the graph, a link or search keeps a 3px accent edge after the flash fades, so it reads as the open note on a phone (L-graph-1813).
+- Graph: the node popup's topic chip reads "Topic personal", not "#personal" (it looked like one more tag) (L-graph-1812).
+- Graph: the zoom strip says in the help panel and its description that the arrow keys move between its buttons (L-graph-1811); L-graph-1809 retired, the map has no zoom percent field (the strip is four buttons, graph-zoom in index.html).
+- Graph: the hover card names a note by its full title (up to 120 characters), not the 40-character dot preview (L-graph-1808).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
 - Graph: `gcDrawComposed` splits its two frame checks into `gcShownAsIs` and `gcWarmLeftToBands` (complexity 84 to 78); the October UX audit notes (scratchpad/audit1005/ux.md, unreferenced, its findings in the plans) retire for the scratchpad cap.

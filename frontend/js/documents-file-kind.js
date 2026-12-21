@@ -247,6 +247,9 @@
     //: A diagram's page is its own (INBOX 1679): the prose editor's Format, Assistant, Snippets, How to edit and Focus go (library-lazy.css), and the
     //: preview, which holds the builder, is no tab stop of its own, so Tab runs title, the seg, About, More, Add box, first block.
     $("tab-documents")?.classList.toggle("doc-is-diagram", type.ext === "mmd");
+    //: The help popover is moved to <body> while it is open, out from under #tab-documents, so it carries the kind itself (L-documents-1546).
+    $("doc-dock-help").classList.toggle("doc-is-code", code);
+    $("doc-dock-help").classList.toggle("doc-is-diagram", type.ext === "mmd");
     if ($("doc-preview")) $("doc-preview").tabIndex = type.ext === "mmd" ? -1 : 0;
     //: The code panel (INBOX 788) comes back with a code file if it was open,
     //: and the sections tab with a prose document (INBOX 904 B18); its words
@@ -542,10 +545,9 @@
     }
   })();
 
-  //: A code file's phone rows (L-documents-211): Find, Go to line and Go to symbol have a key and no button, so a
+  //: A code file's phone rows (L-documents-211): Go to line and Go to symbol have a key and no button, so a
   //: phone with no keyboard could not reach them. Made here for the boot document's element cap; shown by `.doc-code-only`.
   const DOC_CODE_PHONE_ROWS = [
-    ["ph:magnifying-glass", "Find in file", () => toggleDocFindBar(true)],
     ["ph:arrow-line-down", "Go to line", () => window.CM6?.search.gotoLine(docCmView)],
     ["ph:tree-structure", "Go to symbol", () => docOpenSymbols()],
     ["ph:bug", "Debug", () => docPanelToggle("debug")],

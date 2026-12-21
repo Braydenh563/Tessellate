@@ -45,7 +45,8 @@ def test_a_pressed_toggle_is_filled_and_coloured_not_only_bordered() -> None:
 
 def test_help_names_the_panels_step_keys() -> None:
     page = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
-    para = page.split("<p>Find and replace (Ctrl+F", 1)[1].split("</p>", 1)[0]
+    #: The section is one line with the rest folded (L-documents-1546), so the keys sit in its "More on this" half: read the whole section.
+    para = page.split("<p>Find and replace (Ctrl+F", 1)[1].split("</details></div>", 1)[0]
     guide = (ROOT / "src/tessellate/ai/help_topics_core_tail.py").read_text(encoding="utf-8")
     for words in ("Ctrl+G", "Shift+Enter"):
         assert words in para, words
