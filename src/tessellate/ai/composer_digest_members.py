@@ -274,8 +274,12 @@ def _topic(question: str, members: list[composer.NoteView]) -> str:
     return _as_written(composer_chip_subject.numbered(_topic_said(question, members), members), members)
 
 
+#: "how has my sourdough gone over time": the course words are the frame, not the topic (L-chat-993).
+_COURSE_WORDS = lazy_compile(r"\s+(?:gone|changed|developed|progressed|come along)\b|\s+over time\b", re.I)
+
+
 def _topic_said(question: str, members: list[composer.NoteView]) -> str:
-    q = clean(question)
+    q = _COURSE_WORDS.sub("", clean(question))
     shared = _shared_tags(members)
     typed = re.search(r"\b(?:about|on|for|regarding|in)\s+(.+?)\s*[?.!]*$", q, re.I)
     category = _named_category(q, members)

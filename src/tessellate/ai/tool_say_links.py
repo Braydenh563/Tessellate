@@ -65,8 +65,25 @@ def _gist(text: object, size: int = 90) -> str:
     #: The first line a reader would see: one that renders as nothing (a
     #: "&nbsp;", a "<br>", a comment, an empty link, a rule) left a row reading
     #: "Note 64: · Hobbies" (L-chat-299).
-    first = next((said for ln in body if (said := _seen(ln))), "")
-    return cut_title(first, size) if first else ""
+    first = next((ln for ln in body if _seen(ln)), "")
+    said = _table_gist(body[body.index(first):]) if first.startswith("|") else _seen(first)
+    return cut_title(said, size) if said else ""
+
+
+_RULE = re.compile(r"^\|?[\s:|-]*-{2,}[\s:|-]*$")
+
+
+def _table_gist(lines: list[str]) -> str:
+    """A table's rows as facts ("Marek £7,200; BuildRight £9,100"), never its
+    header row: "| Builder | Quote |" said nothing of the quotes (L-chat-993)."""
+    rows = []
+    for ln in lines:
+        if not ln.startswith("|"):
+            break
+        rows.append(ln)
+    body = rows[2:] if len(rows) > 1 and _RULE.match(rows[1]) else [r for r in rows if not _RULE.match(r)]
+    cells = [" ".join(c for c in (_seen(x) for x in r.strip("|").split("|")) if c) for r in body]
+    return "; ".join(c for c in cells if c) or _seen(rows[0])
 
 
 _INVISIBLE = re.compile(r"<!--.*?-->|<[^>]*>|&[a-z]+;|&#\d+;|\[\]\([^)]*\)|[​-‏⁠﻿]")

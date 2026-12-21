@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ages, composer_amounts, composer_limits, composer_calc, composer_diagrams, composer_query, composer_records, composer_sources, composer_follow, composer_free, composer_goals, composer_money_rows, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web, composer_happened, composer_realise_check, composer_records_floor, composer_topics, composer_follow_rank  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
+from tessellate.ai import composer_ages, composer_amounts, composer_feeling, composer_limits, composer_calc, composer_diagrams, composer_query, composer_records, composer_sources, composer_follow, composer_free, composer_goals, composer_money_rows, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web, composer_happened, composer_realise_check, composer_records_floor, composer_topics, composer_follow_rank  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
 from tessellate.ai.composer_study import Ctx, Reply
 
 # Read through this front door (the one the boundary test counts): `composer_walk` by the walk route,
@@ -71,7 +71,7 @@ def answer(ctx: Ctx) -> Reply | None:
             return opened
     if composer_study.match(_plain(ctx)) is not None and not composer_plan.asks_schedule(_plain(ctx)):
         return composer_study.answer(ctx)
-    return composer_ages.answer(ctx) or composer_limits.answer(ctx) or composer_amounts.answer(ctx) or composer_follow.answer(ctx) or composer_notes.answer(ctx) or composer_reminders.answer(ctx) or composer_plan.answer(ctx) or composer_quick.answer(ctx) or composer_calc.answer(ctx) or composer_study.answer(ctx)
+    return composer_ages.answer(ctx) or composer_feeling.answer(ctx) or composer_limits.answer(ctx) or composer_amounts.answer(ctx) or composer_follow.answer(ctx) or composer_notes.answer(ctx) or composer_reminders.answer(ctx) or composer_plan.answer(ctx) or composer_quick.answer(ctx) or composer_calc.answer(ctx) or composer_study.answer(ctx)
 
 
 def asks_worked(question: str) -> bool:

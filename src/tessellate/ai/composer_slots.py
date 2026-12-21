@@ -199,7 +199,8 @@ def _counted(out, q: str, views: list) -> bool:  # noqa: ANN001
 _STATE = r"packed|bought|ticked(?:\s+off)?|checked(?:\s+off)?|done|finished|completed|sorted|booked|crossed\s+off"
 _IS_STATE = lazy_compile(rf"^(?:is|are|has|have)\s+(?:all\s+(?:of\s+)?)?(?P<obj>.+?)\s+(?:been\s+)?(?P<verb>{_STATE})(?:\s+(?:yet|already))?$", re.I)
 _UN_STATE = lazy_compile(r"^what(?:'s|\s+is|\s+are)?\s+(?:still\s+)?(?:un(?P<un>packed|ticked|checked|bought|done)|(?:not|isn['’]?t|aren['’]?t)\s+(?P<not>packed|ticked|checked|bought|done)(?:\s+(?:off|yet))?)(?:\s+(?:in|on|from|of)\s+(?:my\s+|the\s+|our\s+)?(?P<place>\S.*?))?$", re.I)
-_TICKED_SO_FAR = lazy_compile(r"^what(?:'s|\s+have\s+i|\s+did\s+i|\s+i've)\s+(?:i\s+)?(?:tick(?:ed)?|check(?:ed)?|cross(?:ed)?)(?:\s+off)?(?:\s+(?:so\s+far|already|yet))?$|"
+_TICKED_SO_FAR = lazy_compile(r"^what(?:'s|\s+have\s+i|\s+did\s+i|\s+i've)\s+(?:i\s+)?(?:tick(?:ed)?|check(?:ed)?|cross(?:ed)?)(?:\s+off)?(?:\s+(?:so\s+far|already|yet))?"
+    r"(?:\s+(?:on|in|from|of|off)\s+(?:my\s+|the\s+|our\s+)?(?P<place>\S.*?))?$|"
     r"^(?:which|what)\s+(?:tasks|items|things|todos)\s+(?:(?:are|is|have\s+i|did\s+i)\s+(?:now\s+)?(?:done|tick(?:ed)?|check(?:ed)?|complete(?:d)?|finish(?:ed)?|cross(?:ed)?)(?:\s+off)?(?:\s+(?:so\s+far|already|yet))?)$|"
     r"^(?:show|list|give|find|what\s+are)(?:\s+me)?\s+(?:all\s+)?(?:of\s+)?(?:my|the)\s+(?:done|ticked(?:\s+off)?|completed|finished|checked(?:\s+off)?)\s+(?:items?|tasks?|todos?|things)$", re.I)
 #: "What is left to do", "what haven't I finished": the
@@ -316,7 +317,22 @@ def _state(out, q: str, views: list, today: date) -> bool:  # noqa: ANN001
         return _open_everywhere(out, views) if bare.lower() in _BARE_STATE else _left(out, bare, views, today)
     if _ALL_OPEN.match(q):
         return _open_everywhere(out, views)
-    return bool(_TICKED_SO_FAR.match(q)) and _ticked_so_far(out, views)
+    if (m := _TICKED_SO_FAR.match(q)) and m.group("place"):
+        return _done_on(out, m.group("place"), views)
+    return bool(m) and _ticked_so_far(out, views)
+
+
+def _done_on(out, place: str, views: list) -> bool:  # noqa: ANN001
+    """"What have I ticked off my todo list": that list's done items, not every checklist's (L-chat-993)."""
+    open_, done = _tasks(views, _list_subject(f"on {place}"))
+    if not open_ and not done:
+        return False
+    title = composer_lists._title((done or open_)[0][0])  # noqa: SLF001
+    if not done:
+        out.lines.append(f"Nothing on {title} is ticked off yet.")
+        return True
+    composer_lists._block(out, f"{len(done)} done on {title}:", [(_task_name(t), v, t) for v, t in done[:12]])  # noqa: SLF001
+    return True
 
 
 def _verdict(out, view, task, verb_said: str) -> None:  # noqa: ANN001

@@ -629,7 +629,9 @@ _ASKS = {
         #: "what have I done for fitness" asks what the notes hold on it, every note, not one fact from the best one.
         r"\bwhat (?:have|did) i (?:saved|save|written|write|noted|got|kept|done)\b|\bwhat(?: else)?(?:'s| is) there\b|\bwhat (?:else )?do i have\b|"
         r"\bwhat \w+(?: \w+)? (?:have|did) i (?:saved|save|written|write|kept|got|noted)\b|\bwhat (?:else )?(?:do|does|did) (?:my|the) (?:notes|entries) (?:say|tell me|have|mention|know|cover)\b|\btell me about\b|\beverything (?:about|on)\b|\bsummari[sz]e\b|\bwhat(?:'s| is) the plan\b|"
-        r"\bplans? for\b|^\s*how(?:'s| is| are) (?:my |the )?.+ going\b|\bwhat have i (?:learned|learnt)\b|^\s*how many (?:of my )?(?:notes|entries)\b|"
+        r"\bplans? for\b|^\s*how(?:'s| is| are) (?:my |the )?.+ going\b|"
+        #: "how has my sourdough gone over time": the course of it, oldest to newest, not one fact (L-chat-993).
+        r"^\s*how (?:has|have) (?:my |the )?.+ (?:gone|changed|developed|progressed|come along)\b|\bover time\b|\bwhat have i (?:learned|learnt)\b|^\s*how many (?:of my )?(?:notes|entries)\b|"
         #: "what about social connections" asks for the lot (INBOX 1420).
         r"^\s*(?:and |so )?what about (?:my |the )?\w+(?: \w+)?\s*\??\s*$|\bwhat (?:else )?do i know (?:about|on)\b|"
         #: "what are my runs" asks for every run, not the best one (L-chat-626).
