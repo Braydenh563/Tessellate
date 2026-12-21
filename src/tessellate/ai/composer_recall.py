@@ -219,7 +219,7 @@ def _recall_window(out: _Answer, p: Plan, views: list[NoteView], question: str, 
     wrote = bool(_WROTE_VERB.search(question or ""))
     #: A board or a mind map is made, not written: it is no "note" in the count.
     inside = sorted(
-        (v for v in views if _in_window(v, p.window, mentions=not wrote) and str(v.note.get("kind") or "note") not in ("board", "map")),
+        (v for v in views if _in_window(v, p.window, mentions=not wrote) and v.kind not in ("board", "map")),
         key=lambda v: (_last_day(v), -v.rank), reverse=True,
     )
     said = said or window_said(_as_typed(p.window_phrase, question), p.window)

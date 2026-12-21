@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: "what did I write today?" no longer counts or lists a board or mind map known only by its category (L-chat-755; the checklist panel could not be reproduced).
+- Chat: a miss reply over a table of facts falls back to the engine's answer (L-chat-761).
 - Chat: with a model up, "when is it" hands the model the reminder and the note's own sentence together (L-chat-760).
 - Chat: a question after a first-person lead-in ("i need to plan this week, what exams are coming up?") is answered from its last clause instead of offered as a journal entry; "actually never mind", "forget it", "scrap that" and "ty" are closers (L-chat-949).
 - Chat: "tell me more" and "go on" no longer name a subject for the next step ("more details on “more”", L-chat-739); "acounting" is read as the notebook's own word before an article split ("a counting", L-chat-747).
