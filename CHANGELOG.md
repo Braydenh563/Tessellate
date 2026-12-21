@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: without a model, Coach ends an answer with a next step from the nearest open reminder that shares a word with it, and Analyst lists the answer's figures; openers and closers were already limited to one turn in three and a goodbye (L-chat-952).
 - Chat: "lock the app" says where the padlock is, "translate X to Y" and "draft a text to ..." reach the utility and generate lines instead of small talk, and a plan asked of the no-model composer says it cannot write one and lists free days with dates (L-chat-948).
 - Chat: reminder time arithmetic reads the reminder's or the event's own date: "remind me about jess's party the day before" is that note's date less a day at 9am (asks when the note holds none), "move the cake reminder to monday" keeps its time of day, "snooze the rent reminder by a week" adds to its due time (L-chat-946, tests/test_reminder_arithmetic_l946.py).
 - Chat: a question after a first-person lead-in ("i need to plan this week, what exams are coming up?") is answered from its last clause instead of offered as a journal entry; "actually never mind", "forget it", "scrap that" and "ty" are closers (L-chat-949).
