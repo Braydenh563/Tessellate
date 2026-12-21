@@ -12,8 +12,9 @@ import logging
 import time
 from collections.abc import AsyncIterator
 
-from fastapi import APIRouter, Query, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import StreamingResponse
+from tessellate.api.this_computer import this_computer_only
 from pydantic import BaseModel, Field
 
 from tessellate.core import logbuffer
@@ -129,7 +130,7 @@ def server_log_stats(
     return logbuffer.stats(limit=limit)
 
 
-@router.delete("/logs")
+@router.delete("/logs", dependencies=[Depends(this_computer_only)])  # the log is the owner's evidence (audit B11)
 def clear_server_logs() -> dict:
     logbuffer.clear()
     return {"cleared": True}
