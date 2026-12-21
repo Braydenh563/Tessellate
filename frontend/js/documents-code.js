@@ -327,6 +327,8 @@ async function docRunCode(options = {}) {
   docRun.options = { mode: options.mode, range: options.range };
   docRun.live.classList.toggle("hidden", !prepared.preview);
   if (prepared.notice) docRunRow("info", prepared.notice, null);
+  //: Run does not stop at a breakpoint, only Debug does; said instead of leaving the dots looking broken (L-documents-2129).
+  if (!prepared.debug && !prepared.tests && DOC_DEBUG_KINDS.has(type.ext) && docDebugBreaks().length) docRunRow("info", "Run does not stop at breakpoints. Press F5 to debug and stop at them.", null);
   if (prepared.page === "python") {
     docRunSetStatus("Checking for Python", true);
     const ready = await docRunPythonReady();

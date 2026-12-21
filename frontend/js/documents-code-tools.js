@@ -359,7 +359,13 @@ function docShowReferences() {
   const word = docWordAt(view.state, pos);
   if (!word) return false;
   const refs = docReferencesOf(CM, view.state, word.name);
-  const items = refs.slice(0, 200).map((ref) => {
+  //: One row per line: two uses on a line were two identical rows (L-documents-2129); the row goes to the first.
+  const seen = new Set();
+  const firsts = refs.filter((ref) => {
+    const n = view.state.doc.lineAt(ref.from).number;
+    return seen.has(n) ? false : (seen.add(n), true);
+  });
+  const items = firsts.slice(0, 200).map((ref) => {
     const line = view.state.doc.lineAt(ref.from);
     return {
       label: `ph:arrow-right Line ${line.number}: ${line.text.trim().slice(0, 70)}`,

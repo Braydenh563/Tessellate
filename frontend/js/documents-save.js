@@ -167,9 +167,9 @@
       //: retrying every pause must not stack a toast each time.
       if (!docSaveFailedSaid) {
         docSaveFailedSaid = true;
-        toast(voiceLine("failed", "save the document", `${String(error.message || "no answer").replace(/[.…]+$/, "")}. The text is kept on this device.`), true, {
-          action: ["Try again", () => saveDocument({ silent: false })],
-        });
+        toast(voiceLine("failed", "save the document", `${String(error.message || "no answer").replace(/[.…]+$/, "")}. The text is kept on this device.`), true,
+          //: A refusal (4xx, the over-limit 422 among them) would be refused again, so it offers no retry (L-documents-2129).
+          error.status >= 400 && error.status < 500 ? undefined : { action: ["Try again", () => saveDocument({ silent: false })] });
       }
     }
   }
