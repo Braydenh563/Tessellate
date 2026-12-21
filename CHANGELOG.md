@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Mind map: a map opens at 1:1 on its root at every width, not fitted; the 65% phone floor is gone. Measured 1280 and 390 with 31 topics: k 1, root clear of the tool strip, unchanged after a resize (L-ui-modernisation-480).
 - CI: the complexity workflow fails on any function Radon grades D or worse (0 today; L-general-1125, owner-approved 2026-12-21).
 - Chat: Atlas is the default speaking voice (the capability rundown opens "I'm Atlas."); a persona's reply and the text a model is handed name no speaker (L-chat-1646, tests/test_capability_no_speaker_l769.py).
 - Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).

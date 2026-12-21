@@ -27,10 +27,8 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is no
 
 
 def _scales(width: int) -> dict:
-    start = WB.index("const WB_MAP_OPEN_MIN_SCALE")
-    consts = WB[start : WB.index("\n", start) + 1]
     start = WB.index("const WB_MAP_PHONE_MAX_WIDTH")
-    consts += WB[start : WB.index("\n", WB.index("const WB_MAP_PHONE_SCALE", start)) + 1]
+    consts = WB[start : WB.index("\n", start) + 1]
     start = WB.index("function wbMapFrameScales(")
     fn = WB[start : WB.index("\n}\n", start) + 3]
     script = consts + fn + f"console.log(JSON.stringify(wbMapFrameScales({{clientWidth: {width}}})));"
@@ -38,14 +36,11 @@ def _scales(width: int) -> dict:
 
 
 @needs_node
-def test_a_phone_canvas_frames_at_a_scale_where_a_topic_reads_at_11px():
-    # Owner 2026-11-09: fit down to a readable floor (11px of a 17px topic),
-    # then centre the root; the old 0.72 left a 5-topic map 1 of 5 in view.
+def test_a_phone_canvas_opens_at_1_to_1_with_the_root_centred():
+    # Owner 2026-12-21 (L-ui-modernisation-480): a map opens at 1:1 on its root,
+    # not fitted; the old 0.65 phone floor cut topics at the edges at 390.
     scales = _scales(364)
-    assert scales["min"] == scales["open"]
-    assert 17 * scales["min"] >= 11
-    assert scales["min"] < 0.72
-    assert scales["centre"] is True and scales["pad"] == 16
+    assert scales == {"open": 1, "pad": 16, "centre": True}
 
 
 @needs_node
@@ -66,14 +61,14 @@ def test_a_phone_fallback_centres_the_root_where_desktop_starts_at_the_content_e
 
 
 @needs_node
-def test_a_wide_canvas_keeps_the_fit_floor_and_the_1_to_1_fallback():
-    assert _scales(1200) == {"min": 0.45, "open": 1, "pad": 64, "centre": False}
+def test_a_wide_canvas_opens_at_1_to_1_from_the_content_edge():
+    assert _scales(1200) == {"open": 1, "pad": 64, "centre": False}
 
 
 def test_the_frame_uses_the_scales_and_a_tidy_that_spills_frames_a_narrow_canvas_the_same_way():
     start = WB.index("function wbFrameMapOnOpen(")
     body = WB[start : WB.index("\n}\n", start)]
-    assert "scales.min" in body and "scales.open" in body
+    assert "scales.open" in body and "wbZoomToFit({ animate: false, padding: scales.pad })" in body and "scales.min" not in body
     # Review: desktop keeps the plain fit; only a narrow canvas takes the phone
     # frame, through wbFrameSpilledMap (tests/test_polish5_1031.py).
     assert "wbMapSpillsOffCanvas()) wbFrameSpilledMap();" in MAP

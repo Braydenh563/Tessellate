@@ -10945,7 +10945,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renameCurrentBoard` | frontend/js/whiteboard-boards.js:332 |
 | `renderWbLibrary` | frontend/js/whiteboard-boards.js:56 |
 | `wbBoardCountWords` | frontend/js/whiteboard-boards.js:302 |
-| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:527 |
+| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:526 |
 | `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:401 |
 | `wbPlaceNote` | frontend/js/whiteboard-boards.js:8 |
 | `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:435 |
@@ -11513,12 +11513,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbBoardHasFocus` | frontend/js/whiteboard-groups.js:471 |
-| `wbCenterOn` | frontend/js/whiteboard-groups.js:666 |
+| `wbCenterOn` | frontend/js/whiteboard-groups.js:660 |
 | `wbCommonGroupPrefix` | frontend/js/whiteboard-groups.js:19 |
 | `wbContentBounds` | frontend/js/whiteboard-groups.js:299 |
-| `wbFoldNativeScroll` | frontend/js/whiteboard-groups.js:655 |
-| `wbFrameBoardOnOpen` | frontend/js/whiteboard-groups.js:635 |
-| `wbFrameMapOnOpen` | frontend/js/whiteboard-groups.js:531 |
+| `wbFoldNativeScroll` | frontend/js/whiteboard-groups.js:649 |
+| `wbFrameBoardOnOpen` | frontend/js/whiteboard-groups.js:629 |
+| `wbFrameMapOnOpen` | frontend/js/whiteboard-groups.js:526 |
 | `wbFreeArea` | frontend/js/whiteboard-groups.js:322 |
 | `wbGroupButtonState` | frontend/js/whiteboard-groups.js:94 |
 | `wbGroupChain` | frontend/js/whiteboard-groups.js:5 |
@@ -11526,20 +11526,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbItemElIndexed` | frontend/js/whiteboard-groups.js:125 |
 | `wbItemElement` | frontend/js/whiteboard-groups.js:144 |
 | `wbItemsWithGroupPrefix` | frontend/js/whiteboard-groups.js:32 |
-| `wbMapFrameScales` | frontend/js/whiteboard-groups.js:509 |
-| `wbMapOpenTarget` | frontend/js/whiteboard-groups.js:559 |
+| `wbMapFrameScales` | frontend/js/whiteboard-groups.js:512 |
+| `wbMapOpenTarget` | frontend/js/whiteboard-groups.js:553 |
 | `wbNewGroupId` | frontend/js/whiteboard-groups.js:13 |
-| `wbQueueReveal` | frontend/js/whiteboard-groups.js:697 |
+| `wbQueueReveal` | frontend/js/whiteboard-groups.js:691 |
 | `wbRefitIfFitted` | frontend/js/whiteboard-groups.js:365 |
-| `wbRestoreOrFrameBoard` | frontend/js/whiteboard-groups.js:599 |
-| `wbRevealSelection` | frontend/js/whiteboard-groups.js:702 |
+| `wbRestoreOrFrameBoard` | frontend/js/whiteboard-groups.js:593 |
+| `wbRevealSelection` | frontend/js/whiteboard-groups.js:696 |
 | `wbSameView` | frontend/js/whiteboard-groups.js:359 |
 | `wbShortenGroupIds` | frontend/js/whiteboard-groups.js:45 |
 | `wbSketchFrame` | frontend/js/whiteboard-groups.js:159 |
 | `wbSyncGroupButtons` | frontend/js/whiteboard-groups.js:99 |
 | `wbTopGroup` | frontend/js/whiteboard-groups.js:9 |
-| `wbViewHoldsBox` | frontend/js/whiteboard-groups.js:592 |
-| `wbViewShowsContent` | frontend/js/whiteboard-groups.js:578 |
+| `wbViewHoldsBox` | frontend/js/whiteboard-groups.js:586 |
+| `wbViewShowsContent` | frontend/js/whiteboard-groups.js:572 |
 | `wbZoomAnchor` | frontend/js/whiteboard-groups.js:452 |
 | `wbZoomKey` | frontend/js/whiteboard-groups.js:482 |
 | `wbZoomStep` | frontend/js/whiteboard-groups.js:465 |
@@ -12393,7 +12393,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbFrameSpilledMap` | frontend/js/whiteboard-map-record.js:816 |
+| `wbFrameSpilledMap` | frontend/js/whiteboard-map-record.js:814 |
 | `wbMapAddChild` | frontend/js/whiteboard-map-record.js:352 |
 | `wbMapAddReference` | frontend/js/whiteboard-map-record.js:588 |
 | `wbMapAddRootAt` | frontend/js/whiteboard-map-record.js:554 |
@@ -12402,7 +12402,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapClearEveryTopicNow` | frontend/js/whiteboard-map-record.js:68 |
 | `wbMapClearToOneTopic` | frontend/js/whiteboard-map-record.js:694 |
 | `wbMapClearToOneTopicNow` | frontend/js/whiteboard-map-record.js:698 |
-| `wbMapCopyBranch` | frontend/js/whiteboard-map-record.js:872 |
+| `wbMapCopyBranch` | frontend/js/whiteboard-map-record.js:870 |
 | `wbMapDuplicateTopic` | frontend/js/whiteboard-map-record.js:617 |
 | `wbMapExpandAll` | frontend/js/whiteboard-map-record.js:191 |
 | `wbMapFoldToLevel` | frontend/js/whiteboard-map-record.js:212 |
@@ -12410,25 +12410,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapInsertBetween` | frontend/js/whiteboard-map-record.js:301 |
 | `wbMapMoveAmongSiblings` | frontend/js/whiteboard-map-record.js:100 |
 | `wbMapOutdent` | frontend/js/whiteboard-map-record.js:646 |
-| `wbMapRemoveKeepingBranch` | frontend/js/whiteboard-map-record.js:945 |
-| `wbMapRemoveKeepingBranchNow` | frontend/js/whiteboard-map-record.js:949 |
-| `wbMapReverseEdge` | frontend/js/whiteboard-map-record.js:1083 |
-| `wbMapReverseEdgeNow` | frontend/js/whiteboard-map-record.js:1087 |
-| `wbMapSetLayout` | frontend/js/whiteboard-map-record.js:1117 |
-| `wbMapSetLayoutNow` | frontend/js/whiteboard-map-record.js:1123 |
+| `wbMapRemoveKeepingBranch` | frontend/js/whiteboard-map-record.js:943 |
+| `wbMapRemoveKeepingBranchNow` | frontend/js/whiteboard-map-record.js:947 |
+| `wbMapReverseEdge` | frontend/js/whiteboard-map-record.js:1081 |
+| `wbMapReverseEdgeNow` | frontend/js/whiteboard-map-record.js:1085 |
+| `wbMapSetLayout` | frontend/js/whiteboard-map-record.js:1115 |
+| `wbMapSetLayoutNow` | frontend/js/whiteboard-map-record.js:1121 |
 | `wbMapSetNumbered` | frontend/js/whiteboard-map-record.js:163 |
 | `wbMapSetNumberedNow` | frontend/js/whiteboard-map-record.js:167 |
 | `wbMapSetTheme` | frontend/js/whiteboard-map-record.js:19 |
 | `wbMapSetThemeNow` | frontend/js/whiteboard-map-record.js:23 |
-| `wbMapSever` | frontend/js/whiteboard-map-record.js:999 |
-| `wbMapSeverNow` | frontend/js/whiteboard-map-record.js:1003 |
+| `wbMapSever` | frontend/js/whiteboard-map-record.js:997 |
+| `wbMapSeverNow` | frontend/js/whiteboard-map-record.js:1001 |
 | `wbMapSortChildren` | frontend/js/whiteboard-map-record.js:140 |
-| `wbMapSpillsOffCanvas` | frontend/js/whiteboard-map-record.js:825 |
+| `wbMapSpillsOffCanvas` | frontend/js/whiteboard-map-record.js:823 |
 | `wbMapTidy` | frontend/js/whiteboard-map-record.js:738 |
-| `wbMapTidyBranchPlan` | frontend/js/whiteboard-map-record.js:844 |
+| `wbMapTidyBranchPlan` | frontend/js/whiteboard-map-record.js:842 |
 | `wbMapTidyOrigin` | frontend/js/whiteboard-map-record.js:772 |
 | `wbMapToggleCollapse` | frontend/js/whiteboard-map-record.js:721 |
-| `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1037 |
+| `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1035 |
 
 ### frontend/js/whiteboard-map-stamps.js (38)
 
@@ -12957,7 +12957,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbGuideBoxes` | frontend/js/whiteboard-shapes.js:14 |
 | `wbMultiKey` | frontend/js/whiteboard-shapes.js:401 |
 | `wbRefreshHighlighterBlend` | frontend/js/whiteboard-shapes.js:226 |
-| `wbRememberBoardView` | frontend/js/whiteboard-shapes.js:511 |
+| `wbRememberBoardView` | frontend/js/whiteboard-shapes.js:501 |
 | `wbRoundedPathD` | frontend/js/whiteboard-shapes.js:279 |
 | `wbShapeAt` | frontend/js/whiteboard-shapes.js:138 |
 | `wbShapePoly` | frontend/js/whiteboard-shapes.js:140 |
@@ -43752,12 +43752,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:264 |
+| Needs hardware | docs/roadmap/LEDGER.md:263 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:256 |
+| Owner calls | docs/roadmap/LEDGER.md:255 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43940,7 +43940,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:507 |
+| Plan session briefs | docs/roadmap/LEDGER.md:506 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43998,25 +43998,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:64 |
-| chat | docs/roadmap/LEDGER.md:523 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:607 |
+| chat | docs/roadmap/LEDGER.md:522 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:606 |
 | documents | docs/roadmap/LEDGER.md:145 |
-| documents | docs/roadmap/LEDGER.md:547 |
-| general | docs/roadmap/LEDGER.md:199 |
+| documents | docs/roadmap/LEDGER.md:546 |
+| general | docs/roadmap/LEDGER.md:198 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:511 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:619 |
+| graph | docs/roadmap/LEDGER.md:510 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:618 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:166 |
-| mindmap | docs/roadmap/LEDGER.md:559 |
-| timeline | docs/roadmap/LEDGER.md:189 |
-| timeline | docs/roadmap/LEDGER.md:583 |
+| mindmap | docs/roadmap/LEDGER.md:558 |
+| timeline | docs/roadmap/LEDGER.md:188 |
+| timeline | docs/roadmap/LEDGER.md:582 |
 | ui-modernisation | docs/roadmap/LEDGER.md:170 |
-| ui-modernisation | docs/roadmap/LEDGER.md:571 |
+| ui-modernisation | docs/roadmap/LEDGER.md:570 |
 | whiteboard | docs/roadmap/LEDGER.md:138 |
-| whiteboard | docs/roadmap/LEDGER.md:535 |
-| world-class | docs/roadmap/LEDGER.md:193 |
-| world-class | docs/roadmap/LEDGER.md:595 |
+| whiteboard | docs/roadmap/LEDGER.md:534 |
+| world-class | docs/roadmap/LEDGER.md:192 |
+| world-class | docs/roadmap/LEDGER.md:594 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
