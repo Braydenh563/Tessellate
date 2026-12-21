@@ -100,6 +100,9 @@ class Understood:
     #: Words after a leading `-`. A hit containing any of these is dropped,
     #: which is the whole of what the operator promises.
     excluded: list[str] = field(default_factory=list)
+    #: True when the words were joined with `OR` or `|`: a hit needs any of
+    #: them, not all (L-general-2064).
+    any_word: bool = False
     #: Operators after a leading `-` (`-tag:work`, `-kind:document`): a hit
     #: carrying any of these is dropped, as `excluded` drops a word. Same
     #: keys as `filters`, always present (shell audit S50 left them out).
@@ -351,6 +354,12 @@ _PHRASE = lazy_compile(r'"([^"]+)"')
 
 #: A word the person does not want. Leading `-`, and only at the start of a
 #: token, so "state-of-the-art" and a negative number keep their hyphens.
+#: Search-box habit from every other search box: uppercase `NOT word` is
+#: `-word`, and uppercase `OR` or a bare `|` between words asks for any of
+#: them (L-general-2064). Lowercase stays ordinary words ("not" and "or" are
+#: words people write), so only the shouted form is an operator.
+_NOT_WORD = lazy_compile(r"(?<!\S)NOT\s+(?=[\w])")
+_OR_WORD = lazy_compile(r"(?<!\S)(?:OR|\|)(?!\S)")
 _EXCLUDED = lazy_compile(r"(?<!\S)-([\w][\w'-]*)")
 
 #: `-tag:work`: an operator the person does not want. Read before the
@@ -594,6 +603,8 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     text, categories, without_categories = _take_categories(text)
     text, groups = _take_groups(text)
     text, tag_count = _take_tag_count(text)
+    any_word = bool(_OR_WORD.search(text))
+    text = _OR_WORD.sub(" ", _NOT_WORD.sub("-", text))
     remainder, filters, phrases, excluded, since, until = _parse_operators(text, today, locale)
     operator_dates = since is not None or until is not None
     kept = remainder
@@ -630,6 +641,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
         filters=filters,
         phrases=phrases,
         excluded=excluded,
+        any_word=any_word,
         without=without,
         notices=operator_notices(remainder, filters),
         categories=categories,

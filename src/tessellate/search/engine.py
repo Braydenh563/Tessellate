@@ -944,6 +944,8 @@ def _keyword_pass(
     phrases = [phrase for phrase in asked.phrases if not cjk.has(phrase)]
     substrings = [term for term in terms if cjk.has(term)] + [p.strip() for p in asked.phrases if cjk.has(p)]
     wanted_is, _has = _flag_filters(asked)
+    if getattr(asked, "any_word", False):
+        modes = ("any",)  # `a OR b`: any word is the question, not the fallback
     for mode in modes:
         expression = _match_expression(plain, phrases, asked.excluded, mode, _title_terms(asked))
         if not expression:
