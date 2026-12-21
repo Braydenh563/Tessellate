@@ -474,7 +474,8 @@ TAIL_TOPICS.extend(
                 "line and letter spacing, direction (right to left or vertical), text opacity, alignment and vertical place of a box's or shape's words, and for a shape's words a background, outline, outside place, own width, wrap and per-side spacing; Clear text formatting and larger or smaller text are in the command palette. Arrange: Position (X, Y), Size (W, H, with a ratio lock), an Aspect menu (1:1, 4:3, 16:9, A4), "
                 "angle, flip, and the order, align, spacing, group and lock buttons. Each group's ? says what its controls do. With "
                 "several items selected, a value they differ on reads Mixed. Every "
-                "change is one undo step. Reset style (right-click menu or Ctrl+K) restores the defaults. "
+                "change is one undo step. Drag the panel's head to move it, drag an edge or the corner grip to resize it, or drag it to a screen edge to dock it. "
+                "Reset style (right-click menu or Ctrl+K) restores the defaults. "
                 "Colours are in Fill, border and recent colours. Bends, connection points and imports are in Connector bends and importing."
             ),
             "badge": {"label": "Library", "tab": "library"},
