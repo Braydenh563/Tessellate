@@ -16,3 +16,10 @@ def test_no_producible_capability_text_says_atlas() -> None:
         if "Atlas" in said:
             bad.append((q, running, voice, seed))
     assert bad == []
+
+
+def test_the_default_voice_names_atlas_and_a_persona_names_no_one() -> None:
+    """L-chat-1646 (owner 2026-12-21): Atlas is the default speaking voice; a persona's reply names no speaker."""
+    for q in QUESTIONS:
+        assert capability.overview(q, seed="s", speaker="Atlas").startswith("I'm Atlas. "), q
+        assert "Atlas" not in capability.overview(q, seed="s"), q
