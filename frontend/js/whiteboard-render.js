@@ -506,7 +506,11 @@ async function initWhiteboard() {
   if (toolGroup) {
     toolGroup.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-tool]");
-      if (btn) selectWbTool(btn.dataset.tool);
+      if (!btn) return;
+      //: The same rule the tool keys follow (whiteboard-menus-keys.js): leaving Select drops the selection, so a
+      //: link drawn after a click on the rail does not leave an unrelated shape selected (L-whiteboard-1580).
+      if (btn.dataset.tool !== "select" && btn.dataset.tool !== window.currentTool) clearWbSelection();
+      selectWbTool(btn.dataset.tool);
     });
   }
 

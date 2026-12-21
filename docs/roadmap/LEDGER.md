@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 8 | 0 | 0 | 8 | 8 |
 | chat | 0 | 18 | 0 | 0 | 54 | 18 |
-| whiteboard | 0 | 10 | 0 | 2 | 6 | 10 |
+| whiteboard | 0 | 9 | 0 | 2 | 6 | 9 |
 | documents | 0 | 13 | 0 | 2 | 2 | 13 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
 | general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 82 | 3 | 8 | 235 | 85 |
+| all | 0 | 81 | 3 | 8 | 235 | 84 |
 
 ## Dispatch
 
@@ -113,7 +113,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-1909** `mindmap` open, S: New map does not always hold focus on its centre topic. From L-whiteboard-128. Evidence: ux-auditor 2026-12-21: on a new map the first Tab went to the Library tab button (activeElement a header button), though the toast says Tab adds a branch; the blind tester's create path opened the centre in edit mode and worked
 - [ ] **L-mindmap-52** `mindmap` open, S: New map on a phone opens off-centre at 65% with a branch cut off; fit it on open. From w-uipass-canvas, L-ui-modernisation-1369 (blind test). Evidence: 390: a new Project plan map opens at 65%, off-centre, Plan branch cut at the left; a toast covers the bottom toolbar
 - [ ] **L-mindmap-1910** `mindmap` open, S: Map PNG export does not match the screen (folded topics, text placement). From L-whiteboard-128. Evidence: blind test 2026-12-21: the PNG export of a map with Grand 1 folded drew Grand 1 with no line to its parent, and topic text sat at the top of each box, not centred
-- [ ] **L-whiteboard-1580** `whiteboard` open, S: Drawing a link leaves an unrelated shape selected. From L-whiteboard-128. Evidence: blind test 2026-12-21: after drawing a link between two shapes, the unrelated third rectangle was left selected
 - [ ] **L-whiteboard-1581** `whiteboard` open, S: Export dialog defaults to Selection with nothing selected and fills a 900 px viewport. From L-whiteboard-128. Evidence: blind test 2026-12-21: Export opens on Selection with nothing selected; the dialog is about 886 px tall in a 900 px viewport, its Export button at y 884
 - [ ] **L-whiteboard-1582** `whiteboard` open, S: Keyboard-placed items stack on one point; cascade or find a free slot. From L-whiteboard-128. Evidence: ux-auditor 2026-12-21: N then Enter placed three stickies at the identical view centre (618,332) until nudged
 - [ ] **L-whiteboard-1583** `whiteboard` open, S: Format panel cannot be resized or docked. From L-whiteboard-128. Evidence: ux-auditor and grep 2026-12-21: #wb-format is a fixed 296x585 .card.glass with resize:none and no grip; only the View menu's Dock the tools moves the toolbar
