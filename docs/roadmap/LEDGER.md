@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 6 | 0 | 0 | 7 | 6 |
-| chat | 0 | 42 | 0 | 0 | 53 | 42 |
+| chat | 0 | 43 | 0 | 0 | 53 | 43 |
 | whiteboard | 0 | 4 | 0 | 0 | 6 | 4 |
 | documents | 0 | 12 | 0 | 2 | 2 | 12 |
 | mindmap | 0 | 1 | 1 | 0 | 6 | 2 |
-| ui-modernisation | 0 | 18 | 1 | 0 | 25 | 19 |
+| ui-modernisation | 0 | 19 | 1 | 0 | 25 | 20 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 27 | 4 | 3 | 52 | 31 |
-| all | 0 | 113 | 6 | 5 | 229 | 119 |
+| all | 0 | 115 | 6 | 5 | 229 | 121 |
 
 ## Dispatch
 
@@ -100,6 +100,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1667** `chat` open, S: Composer: 'what do I owe' leads with money owed to you. From composer battery 2026-12-21 (L-chat-1105). Evidence: 'what do I owe' leads with 'Tom owes you 50' (owed to you, the opposite direction); composer_money*.py
 - [ ] **L-chat-1668** `chat` open, S: Composer: reading list ask leads with the wrong note; a why ask returns the fact, not the reason. From composer battery 2026-12-21 (L-chat-1105). Evidence: 'tell me about my reading list' leads with 'Reading Dune now', not the Reading list note, with four unrelated records; 'why did I book the car service' gives the booking line, no reason
 - [ ] **L-chat-1892** `chat` open, S: [high] A starter chip the app offers is answered with the not-found line. From L-chat-1104 corpus 2026-12-21. Evidence: tests/_owner_asks.py: the starter chip 'What are my most common topics?' (routes_chat_meta.py:104) answers "I couldn't find anything on 'common topics'" on the 46-note notebook, model off
+- [ ] **L-chat-1897** `chat` open, S: Phone composer: attach buttons are the last Tab stops though drawn first on the row. From chatpass ux-auditor 2026-12-21. Evidence: 390 touch: #chat-input, mic, send, persona, Agent, more, then #attach-note and #attach-image, which draw on the same row at y713 left of them (WCAG 2.4.3); CSS order, not DOM order
 - [ ] **L-chat-1893** `chat` open, M: Owner asks the corpus misses outside L-chat-738, 741 and 949: who-lead, pay follow-up, greeting quoting a note. From L-chat-1104 corpus 2026-12-21. Evidence: tests/_owner_asks.py, model off: 'who is Tom?' leads 'Tom comes up in three notes.' (no who); 'where do I work' then 'and the pay?' -> 'None of your notes give a price.' (Cafe roster says 29.50 an hour); 'hey! whatcha doing??' quotes the newest note in a greeting
 - [ ] **L-chat-1894** `chat` open, M: [high] Seven owner asks the corpus measures wrong: a best score answered with spending, follow-ups, study-for, an exams question read as a journal entry, never mind, and two list follow-ons. From w-chat12-1221. Evidence: tests/test_owner_asks_1104.py strict-xfail per miss, measured 2026-12-21 at 20 of 31: 'what's my best golf score' answers with golf spending; 'do I need to follow up on anything?' says All clear over the Follow ups note; 'what do I need to study for accounting' gives the checklist line; F-14 'what exams are coming up?' is read as a journal entry; 'actually never mind' gets the clarify line; 'and the second one?' and 'which is newest?' lose the list they follow
 - [ ] **L-chat-1895** `chat` open, S: Three tests red on the hub base: a z53 follow-on, the web search pane copy, the clamped card lines. From w-chat12-1221. Evidence: Fail on the claude/hub-1219-ledger base with w-chat12's composer files reverted, 2026-12-21: test_composer_z_follow_1030 z53 (two cases: 'when is it' after a date answer gets 'Which note do you mean?'), test_websearch_diagnosis::test_the_settings_copy_no_longer_calls_searxng_optional (no 'recommended' in the pane copy), test_note_preview_lines (entry-clamped replace not in app js)
@@ -149,6 +150,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1422** `ui-modernisation` open, S: Whiteboard frame fit glide animates width and height. From w-uipass-motion-2026-12-21. Evidence: whiteboard-frames.js sets transition on transform, width and height (var(--motion-fast) var(--ease-out)) for a frame that resizes to fit; a scale would squash its label, so it keeps layout properties with a reason comment. A compositor version needs the label counter-scaled or drawn outside the box.
 - [ ] **L-ui-modernisation-1423** `ui-modernisation` open, S: Measure interface motion at 390 (menus, row expand, phone tab dock). From w-uipass-motion-2026-12-21. Evidence: The 2026-12-21 ux audit ran the motion checks at 1440 in both themes; at 390x844 settings, the kebab menu, row expand and four tabs were not reached (display none at that width), so phone motion (phone tab dock height transition, 10-responsive.css) is unmeasured.
 - [ ] **L-ui-modernisation-1375** `ui-modernisation` open, M: Loading: drive boards, import bars, connections and the update pane under a 1.5s hold and measure. From w-general16-1221. Evidence: w/wait2.js: boards, import bars, connections, update/releases pane not reached under a 1.5s hold
+- [ ] **L-ui-modernisation-1893** `ui-modernisation` open, S: Notes list and phone bar: touch targets under 44px. From chatpass ux-auditor 2026-12-21. Evidence: 390 touch: note-card chips (Category, Add tags, Tag with Atlas) 24px tall, card kebab 44x32, #phone-more-btn 78x43 and #tab-btn-chat bottom 845 in an 844 viewport; outside the chat pass (notes list and phone shell)
 
 ## timeline
 

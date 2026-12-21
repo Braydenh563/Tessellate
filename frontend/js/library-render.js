@@ -565,7 +565,7 @@ libraryActions.chat = (item, reload) => {
       if (archived) chatWriteRecord("chatArchiveUndo", item.id, item.title);
     }),
     makeMenuItem("ph:trash Delete", "Delete this chat", async () => {
-      if (!(await confirmDialog("Delete this saved chat?"))) return;
+      if (!(await confirmDialog(`Delete the chat “${item.title || "Untitled"}”?`))) return;
       const gone = await apiJson(`/conversations/${item.id}`, { method: "DELETE" }).catch((e) => {
         toast(e.message, true);
         return null;

@@ -659,10 +659,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 #chat-messages {
-  /* One centred column with the composer (`.chat-dock`, below): 54rem is the assistant's measure and a card is
-     82% of its pane, so 66rem is where that measure starts to bind. A pane wider than that is padded in
-     to it, so the scrollbar stays at the pane's edge while the cards and the user's bubbles keep to the column. */
-  padding-inline: max(0.4rem, calc((100% - 66rem) / 2));
+  /* One centred column with the composer (`.chat-dock`, below). An answer card is 82% of it, so 56rem is
+     an answer line of about 92 characters at 1440 and up, and the composer keeps its labelled chips (56rem, 07-whiteboard-misc.css) (109 at 66rem: chatpass cpl sweep, w-uipass-chat).
+     A pane wider than that is padded in to it, so the scrollbar stays at the pane's edge while the cards
+     and the user's bubbles keep to the column. */
+  padding-inline: max(0.4rem, calc((100% - 56rem) / 2));
   flex: 1 1 auto;
   /* 6rem, not 12. This is the floor the conversation is guaranteed; the dock
      above it is a strip that cannot be shrunk without cutting a control off,
@@ -898,9 +899,9 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    happen to be adjacent. */
 .chat-dock {
   /* The thread's column (`#chat-messages`, below) and this card are one width, centred: a pane wider than
-     66rem leaves its margin on both sides, a narrower one fills it as before. */
+     56rem leaves its margin on both sides, a narrower one fills it as before. */
   width: 100%;
-  max-width: 66rem;
+  max-width: 56rem;
   margin-inline: auto;
   padding-top: var(--space-3);
   margin-top: var(--space-3);
@@ -5433,6 +5434,22 @@ span > .chip {
   height: auto;
 }
 
+/* A finger's target without a taller badge: the pill stays its 20px line (INBOX
+   77, 07-whiteboard-misc.css) and an invisible band takes the touch floor
+   (20px to hit, chatpass 390 touch). */
+@media (pointer: coarse) {
+  .chat-context-pill {
+    position: relative;
+  }
+  .chat-context-pill::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: var(--target-min);
+    translate: 0 -50%;
+  }
+}
 .chat-context-pill:hover,
 .chat-context-pill:is(:focus-visible, :has(:focus-visible)) {
   border-color: var(--border);

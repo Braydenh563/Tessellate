@@ -16938,12 +16938,14 @@ header#top-bar[data-scrolled="1"],
   }
 }
 
-/* The strip's widths (the owner, 2026-12-13: the dock at thinner widths). Under 56rem Skills,
+/* The strip's widths (the owner, 2026-12-13: the dock at thinner widths). Under 54rem Skills,
    Web and Plan are icon-only squares (`font-size: 0` keeps the words as the
    accessible names, unlike `display: none`); under 44rem the persona pill sheds
    its name and length too. Where the strip still cannot hold one line the mode
-   group takes the line under the chips, right-aligned (47rem rule above). */
-@container chat-dock (width < 56rem) {
+   group takes the line under the chips, right-aligned (47rem rule above).
+   54rem, not 56: the 56rem column's dock is 54.9rem inside its padding, and the
+   labelled chips need 134px of its 170px spacer (dockfit sweep, 2026-12-21). */
+@container chat-dock (width < 54rem) {
   .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode, .chat-tool-group-attach) > button,
   .chat-dock-controls #chat-skills-btn {
     width: var(--control-h);

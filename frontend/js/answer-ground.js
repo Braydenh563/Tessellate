@@ -478,6 +478,8 @@
       chip = next;
     }
     chip.textContent = text;
+    const name = document.querySelector(".answer-title > .msg-role-name"); //: not "Atlas  Atlas, qwen" (chatpass)
+    if (name) name.hidden = text.startsWith(`${name.textContent},`);
     //: Removed rather than emptied: an empty `title` is still a title, and a
     //: tooltip that opens blank reads as a broken one.
     if (full) chip.title = full;

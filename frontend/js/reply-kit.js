@@ -10,10 +10,8 @@
 
 //: "statistics": the notebook in cards with small charts (`GET /statistics`,
 //: the Statistics page's own call), and the way into that page.
-//: "calculator": a sum's or a conversion's way into the calculator, with the
-//: question already in it.
-//: "timeline": the strip under /today, /recent and a day with nothing in it
-//: (INBOX 1333): notes over the span, the Statistics card's spark line.
+//: "calculator": a sum's or a conversion's way into the calculator, question in it.
+//: "timeline" (INBOX 1333): notes over /today, /recent or an empty day, a spark line.
 (() => {
   window.ReplyKit = window.ReplyKit || {};
   const Kit = window.ReplyKit;
@@ -1072,6 +1070,8 @@
     chipWords(chip, said[0]);
     chip.title = said[1];
     head.appendChild(chip);
+    const name = head.querySelector(":scope > .msg-role-name"); //: not "Atlas  Atlas, qwen" (chatpass)
+    if (name) name.hidden = said[0].startsWith(`${name.textContent},`);
     if (kind) replyByBadge(chip, kind, said[0]);
   }
 
