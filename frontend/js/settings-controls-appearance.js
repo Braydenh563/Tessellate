@@ -60,7 +60,7 @@
     applyAppearance();
     renderAppearance();
   });
-  for (const key of ["read-leading", "read-measure"]) {
+  for (const key of ["read-leading", "read-measure", "note-font", "code-font"]) {
     wire(key).addEventListener("change", (e) => {
       prefs.set(key, e.target.value);
       applyAppearance();

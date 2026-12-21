@@ -106,6 +106,9 @@
 .select-option.select-face-mono {
   font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
 }
+.select-option.select-face-courier {
+  font-family: "Courier New", Courier, "Liberation Mono", monospace;
+}
 .select-option.select-face-arial {
   font-family: Arial, Helvetica, sans-serif;
 }

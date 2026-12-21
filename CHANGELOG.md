@@ -4,6 +4,10 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).
+- No model: Ask's hover names an unanswering server in Settings, Models' own words ("Nothing answered at <url>."); every no-model banner already comes from one builder in one shape, measured at 1440: the Chat line and its Connect button end at x 1321 of 1440 (L-ui-modernisation-492).
+- Appearance: Note text and Code pick a note's face (Same as the app, Serif, Readable, Mono) and the code face (Monospace, Courier New) apart from the app's Font; measured at 1440: the note box reads Georgia with Serif, code reads Courier New, both kept over a reload (L-ui-modernisation-507).
+- Settings: a pane switch reads no layout to ask whether a box is drawn (`checkVisibility`, six `offsetParent` reads gone) and refreshes its job lines from a live class list; 1440 unthrottled, 21 panes: median 33 to 28 ms, slowest 52 to 37 ms, none over 50 ms (L-ui-modernisation-505).
 - Reminders: the "Notifications are blocked" line has a close x (the closable notice recipe) that hides it on this device; Settings, Notifications keeps its line, and the help says a site cannot get past a browser or system block.
 - Graph: a note's hover card fades and grows from its dot (the menus' way in, `--ui-base` and `--ui-slow`, eased out) and fades out over `--ui-exit`, where it faded in alone over 120 ms and vanished at once; opacity and scale only, composited.
 - Companion: in the enlarged view a speech bubble with a Set a reminder button is kept inside the card (it ran 35px past the card's right edge and was clipped; now 8px inside), and again once the figure has settled.

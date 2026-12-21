@@ -2079,6 +2079,33 @@
                 </select>
               </div>
 
+              <!-- L-ui-modernisation-507: a face per surface. Only faces that
+                   are there offline: the note's list ends at the vendored
+                   Readable, the code list at Courier New. -->
+              <div class="setting-row" id="note-font-row">
+                <div class="setting-label">
+                  <span>Note text</span>
+                  <small class="muted">The face a note is written and read in.</small>
+                </div>
+                <select id="note-font" class="small-select setting-control" aria-label="Note text">
+                  <option value="app">Same as the app</option>
+                  <option value="serif" data-menu-class="select-face-serif">Serif</option>
+                  <option value="readable" data-menu-class="select-face-readable">Readable</option>
+                  <option value="mono" data-menu-class="select-face-mono">Mono</option>
+                </select>
+              </div>
+
+              <div class="setting-row" id="code-font-row">
+                <div class="setting-label">
+                  <span>Code</span>
+                  <small class="muted">The face of code files, code blocks and the code editor.</small>
+                </div>
+                <select id="code-font" class="small-select setting-control" aria-label="Code font">
+                  <option value="mono" data-menu-class="select-face-mono">Monospace</option>
+                  <option value="courier" data-menu-class="select-face-courier">Courier New</option>
+                </select>
+              </div>
+
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Density <span class="chip setting-scope" title="Kept on this device only: another browser, computer or phone has its own"><span class="ph-text">On this device</span></span></span>

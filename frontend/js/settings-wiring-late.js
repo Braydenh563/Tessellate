@@ -7,7 +7,7 @@
 function saveWhatIsInFront() {
   //: Settings: the Save on screen (by id suffix, else any button reading "Save"; a hidden section's buttons have no layout), else the ring goes on the section's nav button because it saves as you change it.
   if (settingsModalOpen()) {
-    const buttons = [...document.querySelectorAll("#settings-modal button")].filter((el) => el.offsetParent && !el.disabled);
+    const buttons = [...document.querySelectorAll("#settings-modal button")].filter((el) => el.checkVisibility() && !el.disabled);
     const save = buttons.find((el) => el.matches('[id$="-save"]')) || buttons.find((el) => /^save\b/i.test(el.textContent.trim()));
     save?.click();
     flashSaved(save || document.querySelector("#settings-nav button.active"));
@@ -19,7 +19,7 @@ function saveWhatIsInFront() {
   if (!capture || capture.disabled) return toast("Nothing to save here. It saves as you go.");
   if (!($("entry-content")?.value.trim() || $("entry-title")?.value.trim())) return toast("Nothing to save yet. Write a note first.");
   capture.click();
-  capture.offsetParent && flashSaved(capture);
+  capture.checkVisibility() && flashSaved(capture);
 }
 
 //: `flashSaved` and `saveWhatIsInFront` live here, at module scope, rather

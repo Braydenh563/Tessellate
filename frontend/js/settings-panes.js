@@ -61,11 +61,8 @@ function autoGrow(el) {
   // measurement taken while invisible is meaningless, and the right place to
   // say so is here, once, rather than at every call site that might run early.
   //
-  // `offsetParent` is null for a display:none element and for any element
-  // inside one, which is exactly the condition. (It is also null for
-  // position:fixed elements: none of the app's autogrow boxes are fixed, and
-  // the cost of being wrong would be one un-resized box, not a collapsed one.)
-  if (el.offsetParent === null) {
+  // False inside display:none, the condition; reads no layout (L-ui-modernisation-505).
+  if (!el.checkVisibility()) {
     // Marked so the box gets its size the moment it becomes visible, instead
     // of waiting for a focus that may never come.
     el.dataset.autogrowPending = "1";
@@ -207,12 +204,12 @@ function autoGrowInputs(el) {
 //: already the height `autoGrow` would give it. So every check is read first,
 //: in one pass (one layout for all of them), and only the boxes that were
 //: measured while hidden or whose inputs changed are grown, after it.
-//: `root` narrows the walk to what was just shown: each box's `offsetParent` forces a layout,
+//: `root` narrows the walk to what was just shown: each box's `offsetParent` forced a layout,
 //: 5 to 11ms of the first Notes press at 5,000 notes for boxes in sections that stayed hidden (L603).
 function autoGrowVisible(root = document) {
   const due = [];
   for (const box of root.querySelectorAll("textarea.autogrow")) {
-    if (box.classList.contains("note-surface-mirror") || box.offsetParent === null) continue;
+    if (box.classList.contains("note-surface-mirror") || !box.checkVisibility()) continue;
     if (
       box.dataset.autogrowPending ||
       box._autoGrownValue !== box.value ||
@@ -426,7 +423,6 @@ function initComposerResize() {
     toast("Composer height reset.");
   });
 
-  if (typeof ResizeObserver !== "function") return;
   // The observer used to re-run autoGrow on every size change, including
   // the ones the grabber drag itself was making: autoGrow reset the height,
   // the drag set it again, the observer fired again (reported: "it just
