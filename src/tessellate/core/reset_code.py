@@ -146,27 +146,42 @@ def issue(file_dir: Path | str | None = None) -> int:
     return TTL_SECONDS
 
 
+def _candidate(typed: str) -> tuple[bool, str]:
+    """Whether `typed` has the code's shape, and what to compare (a filler when not, so the timing is the same)."""
+    t = typed.strip() if isinstance(typed, str) else ""
+    ok = len(t) == CODE_DIGITS and t.isascii() and t.isdigit()
+    return ok, t if ok else "-" * CODE_DIGITS
+
+
+def _any_match(live: list, candidate: str) -> bool:
+    """Compare against every live code, never stopping early."""
+    matched = False
+    for c in live:
+        if hmac.compare_digest(_hash(c.salt, candidate), c.digest):
+            matched = True
+    return matched
+
+
+def _count_wrong(live: list) -> None:
+    for c in live:
+        c.wrong += 1
+    _state["live"] = [c for c in live if c.wrong < MAX_WRONG]
+    if not _state["live"]:
+        _drop_file()
+
+
 def check(typed: str) -> bool:
     """True once, for the live code. Wrong tries are counted; the fifth kills the code."""
-    shape_ok = isinstance(typed, str) and len(typed.strip()) == CODE_DIGITS and typed.strip().isascii() and typed.strip().isdigit()
-    candidate = typed.strip() if shape_ok else "-" * CODE_DIGITS
+    shape_ok, candidate = _candidate(typed)
     with _lock:
         now = _now()
         live = [c for c in _state["live"] if c.expires > now]
         _state["live"] = live
         if not live:
             _drop_file()
-        matched = False
-        for c in live:
-            if hmac.compare_digest(_hash(c.salt, candidate), c.digest):
-                matched = True
-        if matched and shape_ok:
+        if _any_match(live, candidate) and shape_ok:
             _state["live"] = []
             _drop_file()
             return True
-        for c in live:
-            c.wrong += 1
-        _state["live"] = [c for c in live if c.wrong < MAX_WRONG]
-        if not _state["live"]:
-            _drop_file()
+        _count_wrong(live)
         return False

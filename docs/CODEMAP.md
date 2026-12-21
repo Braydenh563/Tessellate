@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10272, frontend ids 3095, CSS sections 559, backend routes 867, backend modules 16015, test files 4924, tests 32429, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10272, frontend ids 3095, CSS sections 559, backend routes 867, backend modules 16018, test files 4924, tests 32429, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10272)
 
@@ -18162,7 +18162,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16015)
+## Backend modules (16018)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -36384,17 +36384,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `rotate` | src/tessellate/core/reminder_token.py:86 |
 | `verify` | src/tessellate/core/reminder_token.py:118 |
 
-### src/tessellate/core/reset_code.py (9)
+### src/tessellate/core/reset_code.py (12)
 
 | Name | File:line |
 |---|---|
 | `TooSoon` | src/tessellate/core/reset_code.py:59 |
 | `_Live` | src/tessellate/core/reset_code.py:52 |
+| `_any_match` | src/tessellate/core/reset_code.py:156 |
+| `_candidate` | src/tessellate/core/reset_code.py:149 |
+| `_count_wrong` | src/tessellate/core/reset_code.py:165 |
 | `_drop_file` | src/tessellate/core/reset_code.py:82 |
 | `_forget` | src/tessellate/core/reset_code.py:76 |
 | `_hash` | src/tessellate/core/reset_code.py:72 |
 | `_write_file` | src/tessellate/core/reset_code.py:92 |
-| `check` | src/tessellate/core/reset_code.py:149 |
+| `check` | src/tessellate/core/reset_code.py:173 |
 | `issue` | src/tessellate/core/reset_code.py:113 |
 | `stderr_is_terminal` | src/tessellate/core/reset_code.py:105 |
 
