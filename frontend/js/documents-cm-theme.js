@@ -208,6 +208,9 @@
       backgroundColor: "color-mix(in srgb, var(--accent) 6%, transparent)",
       borderRadius: "var(--radius-sm, 6px)",
     },
+    //: A selection or find match wraps the cell spans of the grid row in a span of its own, which then takes a grid track and pushed the
+    //: header to 142px beside 37px rows (L-documents-1354); the wrapper steps out of the layout and the cells keep their own marks.
+    ".cm-md-table :is(.cm-selectionMatch, .cm-searchMatch)": { display: "contents" },
     ".cm-md-table .cm-md-td-last": {
       paddingRight: "calc(var(--space-4) + 1.75rem)",
     },

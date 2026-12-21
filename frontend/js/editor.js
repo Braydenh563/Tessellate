@@ -895,6 +895,7 @@ function editorCloseMenu(reason = "") {
     editorFinishFence(textarea, editorTokenAt(textarea, "```").fragment.trim());
   }
   if (textarea && reason !== "ran") textarea.codeBlockStart = null;
+  editorMenuState.byButton = null;
 }
 
 // The half-typed token immediately before the caret, or null.

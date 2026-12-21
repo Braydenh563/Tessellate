@@ -298,11 +298,9 @@
       mdFillTocs(preview);
       if (head) preview.prepend(head);
     }
-    if (fm) {
-      //: After the title, which is the document's name rather than part of its
-      //: text, and before the first thing its author wrote.
-      preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
-    }
+    //: After the title, which is the document's name rather than part of its text, and before the first thing its author wrote.
+    if (fm) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
+    if (!body.trim() && currentDoc && docView === "rendered") docEmbedFill.readEmpty(preview);
     layerDocWikiLinks(preview);
     imageLayoutRoot(preview);
     docRenderMermaidIn(preview);

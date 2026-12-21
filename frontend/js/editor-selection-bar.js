@@ -57,6 +57,7 @@ document.addEventListener(
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
+      editorMenuState.takeBack();
       editorCloseMenu("escape");
     }
   },

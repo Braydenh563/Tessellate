@@ -161,10 +161,18 @@ function editorOpenMenuByShortcut() {
   //: follows it and closes when it is deleted, so both routes have to leave
   //: the surface in the same state, or Escape and Backspace would behave
   //: differently depending on how the menu was opened.
-  surface.setRangeText("/", surface.selectionStart, surface.selectionEnd, "end");
+  //: A "/" glued to a word is not a token (`editorTokenAt`: "and/or"), so Insert at the end of "Intro line" left "Intro line/"
+  //: and no menu; a space goes in front, as the phone's Insert does (L-documents-1352). `padded` lets Escape take both back.
+  //: A selection is kept, the slash goes after it: Insert over highlighted lines wrote "/" in their place and the text was gone.
+  const from = surface.selectionEnd;
+  const before = from === 0 ? "\n" : String(surface.value)[from - 1];
+  const pad = /\s/.test(before) ? "" : " ";
+  surface.setRangeText(pad + "/", from, from, "end");
   surface.dispatchEvent(new InputEvent("input", { bubbles: true, data: "/" }));
+  editorMenuState.byButton = { surface, from, length: pad.length + 1 };
   return true;
 }
+
 
 //: The placeholder half. Applied from here rather than written into the
 //: markup because one of the four surfaces (`entry-edit-content`) is built in
@@ -427,6 +435,20 @@ const editorMenuState = {
   index: 0,
   start: 0, // index in textarea.value where the trigger token begins
   query: "", // what was typed after the trigger, for the highlight
+  byButton: null, // the "/" the Insert button wrote, so Escape can take it back out
+};
+
+//: Escape on a menu the Insert button opened, with nothing typed after the "/", takes the slash it wrote back out; a "/" the
+//: person typed stays, they may want it (L-documents-1352).
+editorMenuState.takeBack = () => {
+  const made = editorMenuState.byButton;
+  editorMenuState.byButton = null;
+  const surface = editorMenuState.textarea;
+  if (!made || made.surface !== surface) return;
+  const token = editorTokenAt(surface, "/");
+  if (!token || token.fragment || surface.selectionStart !== made.from + made.length) return;
+  surface.setRangeText("", made.from, made.from + made.length, "end");
+  surface.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "deleteContentBackward" }));
 };
 
 //: The Library gallery and the documents, fetched once per menu session.

@@ -1,0 +1,53 @@
+"""Source text: the rule is that a handler, a class or a rule exists in the files; the behaviour was driven in the browser at 390 and 1440 (docs batch of 2026-12-21, L-documents-1350 to 1544)."""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _t(p):
+    return (ROOT / "frontend" / p).read_text()
+
+
+def test_phone_card_returns_to_column_one_1350():
+    css = re.sub(r"\s+", "", _t("css/04-chat-dock-appearance.css"))
+    assert "@media(max-width:819.98px){.doc-layout>:not(#doc-sidebar){grid-column:1" in css
+
+
+def test_empty_read_page_offers_edit_1351():
+    js = _t("js/documents-preview.js")
+    assert "docEmbedFill.readEmpty(preview)" in js and "Nothing written yet." in _t("js/documents-embeds.js")
+
+
+def test_insert_keeps_the_selection_and_esc_takes_the_slash_back_1352_1356():
+    js = _t("js/editor-boot.js")
+    i = js.index("function editorOpenMenuByShortcut")
+    assert "surface.selectionEnd" in js[i : i + 2500]
+    assert "takeBack" in js and "takeBack" in _t("js/editor-selection-bar.js")
+
+
+def test_keep_case_and_heading_rows_1354():
+    js = _t("js/documents-cm-load.js")
+    assert "keep-case" in js and "docFindReplaceNext" in js
+    assert 'data-md="h1"' in _t("index.html")
+
+
+def test_pictures_snap_select_and_wrap_1355_1543():
+    il = _t("js/image-layout.js")
+    assert "options.wrap = true" in il and "cm-md-figure-wrap" in il and "Wrap, picture left" in il
+    assert "[0.25, 0.5, 0.75, 1]" in il
+    em = _t("js/documents-embeds.js")
+    assert "frame.tabIndex = 0" in em and '"ArrowDown"' in em
+    assert ".cm-md-image-frame:focus" in _t("css/library-lazy.css")
+
+
+def test_find_in_selection_and_format_painter_1544():
+    cm = _t("js/documents-cm-load.js")
+    assert 'name="in-selection"' in cm or '"in-selection"' in cm and "scope?.from" in cm
+    cmds = _t("js/documents-commands.js")
+    assert 'id: "format-copy"' in cmds and 'id: "format-paste"' in cmds
+
+
+def test_print_hides_the_open_tabs_row_1105():
+    css = _t("css/library-lazy.css")
+    assert "body.printing-doc #doc-tabs-row," in css
