@@ -346,6 +346,7 @@ function openLibraryCreatePicker() {
   const text = document.createElement("p");
   text.className = "muted library-create-sub";
   text.textContent = "Pick what to make, or bring a file in. It opens ready to use.";
+  const { quick, field } = bulkUpdateLibraryLinks.quickNote(() => close());
   const list = document.createElement("ul");
   list.className = "rich-picker-list library-create-list";
   list.setAttribute("role", "list");
@@ -365,7 +366,7 @@ function openLibraryCreatePicker() {
     //: Up and Down walk the kinds (R6.6); Enter then makes the one in focus, not the first.
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     if (!step) return;
-    const rows = [...list.querySelectorAll("button")];
+    const rows = [field, ...list.querySelectorAll("button")];
     event.preventDefault();
     event.stopPropagation();
     rows[(Math.max(0, rows.indexOf(document.activeElement)) + step + rows.length) % rows.length]?.focus();
@@ -408,7 +409,7 @@ function openLibraryCreatePicker() {
   headActions.appendChild(closeButton);
   head.append(title, headActions);
 
-  card.append(head, text, list);
+  card.append(head, text, quick, list);
   overlay.appendChild(card);
   wireBackdropClose(overlay, () => close());
   document.addEventListener("keydown", onKey, true);

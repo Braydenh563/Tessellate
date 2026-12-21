@@ -34,8 +34,8 @@ function renderFeatureModels(status) {
   featureModelNames = (status.installed_models || []).map((m) => m.name);
   featureModelFollow = status.feature_model_follow || featureModelFollow;
   syncFeatureModelSelects();
-  //: The rows themselves are Settings' own, drawn by settings-controls.js:
-  //: `renderSettings` runs only while the window is open, and the window
-  //: awaits that file before it shows.
-  renderFeatureModelRows(status);
+  //: The rows themselves are Settings' own (settings-controls-panes.js registers
+  //: them); this file also rides two bundles without it, so the call is the
+  //: registry's, which is empty until Settings is in.
+  settingsReadouts.featureRows?.(status);
 }

@@ -298,6 +298,18 @@ class _Answer:
             shifted = shifted[:1].upper() + shifted[1:]
         return shifted
 
+    def _pinned(self, s: Sentence, said: str) -> str | None:
+        """"on Monday" in a note written Wednesday 4 November is "on Monday 2 November" said now:
+        the day the Mentions chip shows, by the one resolver (owner, 2026-12-21). None when
+        nothing changed."""
+        from tessellate.ai.composer_digest_sentences import _pin_weekdays  # noqa: PLC0415 (a cycle at load)
+
+        note_day = self.views[s.note_id].written
+        if not (note_day and self.today):
+            return None
+        pinned = _pin_weekdays(said, note_day, self.today, [])
+        return pinned if pinned != said else None
+
     def q(self, s: Sentence, terms: list[str], shown: str | None = None) -> _Answer:
         """A quote, and its citation row: once per sentence, at its first use.
         `shown` is the quote as this answer prints it (a list item's first
@@ -308,15 +320,7 @@ class _Answer:
         kind = "picture" if s.kind.startswith("picture") else "quote"
         shifted = None if kind == "picture" else self._shifted(s, text)
         if kind == "quote" and s.kind in ("prose", "item", "task") and not self.marked:
-            #: "on Monday" in a note written Wednesday 4 November is "on Monday 2 November" said now:
-            #: the day the Mentions chip shows, by the one resolver (owner, 2026-12-21).
-            from tessellate.ai.composer_digest_sentences import _pin_weekdays  # noqa: PLC0415 (a cycle at load)
-
-            note_day = self.views[s.note_id].written
-            if note_day and self.today:
-                said = _pin_weekdays(shifted or text, note_day, self.today, [])
-                if said != (shifted or text):
-                    shifted = said
+            shifted = self._pinned(s, shifted or text) or shifted
         if shifted:
             self.parts.append(("shifted", shifted, s.note_id, text))
             original, text = text, shifted
@@ -324,6 +328,10 @@ class _Answer:
             self.parts.append((kind, text, s.note_id))
             original = None
         self.last_note = s.note_id
+        return self._cite(s, terms, kind, text, original)
+
+    def _cite(self, s: Sentence, terms: list[str], kind: str, text: str, original: str | None) -> _Answer:
+        """The quote's citation row, once per sentence (`q`)."""
         if s.key in self.cited:
             return self
         self.cited.add(s.key)

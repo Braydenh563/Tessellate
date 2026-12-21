@@ -26,11 +26,10 @@ because the helpers it calls do, and `ai/` never imports `api/`).
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from tessellate.ai import acts, consent_store, frame_refs
-from tessellate.api import chat_service, once_routes
+from tessellate.api import chat_slots, once_routes
 from tessellate.core.deps import get_session
 from tessellate.api.chat_request import ChatRequest, ChatResponse, CommandRunBody
 
@@ -58,7 +57,7 @@ def run_command(body: CommandRunBody, session: Session = Depends(get_session)) -
 @router.post("", response_model=ChatResponse)
 @once_routes.json_route
 def chat(body: ChatRequest, session: Session = Depends(get_session)) -> ChatResponse:
-    return chat_service.blocking_turn(body, session)
+    return chat_slots.blocking_turn(body, session)
 
 
 @router.post("/stream")
@@ -76,8 +75,4 @@ def chat_stream(body: ChatRequest, session: Session = Depends(get_session)):
     """
     # X-Accel-Buffering: no tells reverse proxies (nginx) not to buffer the
     # stream, so tokens reach the browser as they're produced.
-    return StreamingResponse(
-        chat_service.stream_lines(body, session),
-        media_type="application/x-ndjson",
-        headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"},
-    )
+    return chat_slots.stream_response(body, session)

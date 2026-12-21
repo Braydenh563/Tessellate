@@ -142,11 +142,9 @@ class ChatRequest(BaseModel):
         data = {k: v for k, v in data.items() if k != "raw_question"}
         typed = data.get("question")
         #: A curly apostrophe is read as a straight one by every reader ("I’ve"
-        #: is "I've", INBOX 1590: a phone keyboard types the curly one); the
-        #: model and the saved turn still get what was typed (`raw_question`).
-        scanned = bounds.squeeze_blanks(typed).replace("\u2019", "'") if isinstance(typed, str) else typed
-        #: "what i,mages do I have" is "images" to every reader (owner, 2026-12-21): a comma typed inside a word.
-        scanned = question_noise.unwedged(scanned) if isinstance(scanned, str) else scanned
+        #: is "I've", INBOX 1590), a comma inside a word ("i,mages") as none (owner, 2026-12-21);
+        #: the model and the saved turn still get what was typed (`raw_question`).
+        scanned = question_noise.unwedged(bounds.squeeze_blanks(typed).replace("\u2019", "'")) if isinstance(typed, str) else typed
         if isinstance(scanned, str):
             #: "make flashcards from my stats tag" reads as the sentence the study reader knows (L-chat-391).
             scanned = study_say.restate(scanned)

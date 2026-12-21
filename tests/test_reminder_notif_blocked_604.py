@@ -31,4 +31,4 @@ def test_the_reminders_line_closes_on_this_device():
     body = js[js.index("function syncNotifBlocked()") :]
     body = body[: body.index("\n}\n")]
     assert '!blocked || prefs.get("notifOff") && line.querySelector("#notif-x")' in body
-    assert 'e.target.closest("#notif-x") && (prefs.set("notifOff", 1), syncNotifBlocked())' in js
+    assert 'e.target.closest("#notif-x") && syncNotifBlocked(prefs.set("notifOff", 1))' in js
