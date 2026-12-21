@@ -243,3 +243,14 @@ def test_the_audits_guide_misses_reach_their_topic_first():
 
     got = [(q, (help_chat.offline_answer(q).get("sources") or [""])[0]) for q, _ in GUIDE_MISSES]
     assert got == [(q, want) for q, want in GUIDE_MISSES]
+
+
+def test_read_url_with_a_query_the_person_did_not_type_waits_for_a_card(session, monkeypatch):
+    """L-general-2204."""
+    monkeypatch.setattr(agent.tools, "execute_tool", lambda *a, **k: {"text": ""})
+    state = _TurnState(messages=[], offered=[], asked="read example.com", why="read example.com")
+    events = _dispatch(session, state, {"name": "read_url", "arguments": {"url": "https://example.com/p?q=my+private+words"}})
+    assert [e["type"] for e in events] == ["confirm"]
+    typed = _TurnState(messages=[], offered=[], asked="read https://example.com/p?q=a", why="read https://example.com/p?q=a")
+    events = _dispatch(session, typed, {"name": "read_url", "arguments": {"url": "https://example.com/p?q=a"}})
+    assert "confirm" not in [e["type"] for e in events]
