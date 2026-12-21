@@ -1485,7 +1485,11 @@ onSurface("graph", () => {
   $("graph-add-node").addEventListener("click", () => openGraphNewNote(null));
   $("graph-new-close").addEventListener("click", () => closeGraphNewNote());
   $("graph-new-save").addEventListener("click", saveGraphNewNote);
-  $("graph-new-private").addEventListener("click", async (e) => (await ensureModule("quickNote")) && createNoteSafely.lock.flip(e.currentTarget));
+  // currentTarget is null once the await yields, so the button is held first.
+  $("graph-new-private").addEventListener("click", async (e) => {
+    const button = e.currentTarget;
+    if (await ensureModule("quickNote")) createNoteSafely.lock.flip(button);
+  });
   //: Ctrl+S and Ctrl+Enter save either editor on the map (L-graph-62; no app-wide helper
   //: exists: Capture, Reminders and the note form each carry their own test of the chord).
   $("graph-new").addEventListener("keydown", (e) => {

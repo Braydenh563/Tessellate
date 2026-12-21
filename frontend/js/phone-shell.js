@@ -503,7 +503,8 @@ new MutationObserver(() => {
 }).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class"] });
 $("skip-link").addEventListener("click", (e) => {
   e.preventDefault();
-  $(`tab-${prefs.get("activeTab", null) || "notes"}`).focus();
+  // A surface opened from a menu (Settings, boards) has no tab panel of its own.
+  ($(`tab-${prefs.get("activeTab", null) || "notes"}`) || $("tab-notes")).focus();
 });
 //: Past the sidebar, the dock and the composer to the first row of the page's
 //: list (UX1: 51 Tabs from the composer to the first note).
