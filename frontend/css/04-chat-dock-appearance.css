@@ -3271,6 +3271,18 @@ span > .chip {
   font-size: var(--text-sm);
 }
 
+/* The well is the 44px target, but its 1px edge left the stretched input
+   42px, the size a tap lands on (CI touch and libreader sweeps,
+   #finder-input and #ocr-find at 390). The input reaches over the edge;
+   it is transparent, so nothing moves. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .search-field > .search-field-input,
+  .search-field > .search-field-input:hover,
+  .search-field > .search-field-input:focus {
+    margin-block: -1px;
+  }
+}
+
 /* Loading, nothing there, nothing matching: the list's own states, in the
    list's place, so the panel keeps its size while they show. */
 .note-picker-state {

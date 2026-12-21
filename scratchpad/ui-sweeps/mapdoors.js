@@ -74,8 +74,18 @@ const show = (o) => console.log("    " + JSON.stringify(o));
   // --- 1. the canvas's own two gestures ---
   const empty = await page.evaluate(() => {
     const c = document.getElementById("whiteboard-container").getBoundingClientRect();
-    // The top-left corner of the canvas, which the tidy leaves clear on a map
-    // laid out sideways from the middle.
+    // The first point, on a 40px grid, where the canvas itself is on top with
+    // room for the double-click 150px on: a map opens at 1:1 now (owner,
+    // 2026-12-21), so no corner is clear by layout alone.
+    const bare = (x, y) => {
+      const top = document.elementFromPoint(x, y);
+      return top && (top.id === "wb-svg-layer" || top.id === "whiteboard-container");
+    };
+    for (let y = c.top + 70; y < c.bottom - 200; y += 40) {
+      for (let x = c.left + 70; x < c.right - 200; x += 40) {
+        if (bare(x, y) && bare(x + 150, y + 150)) return { x: Math.round(x), y: Math.round(y) };
+      }
+    }
     return { x: Math.round(c.left + 110), y: Math.round(c.top + 110) };
   });
   await page.mouse.click(empty.x, empty.y, { button: "right" });
