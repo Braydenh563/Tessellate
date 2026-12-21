@@ -3826,11 +3826,12 @@ button.answer-figure-open {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  /* On the size ramp: padding plus line height made it 29 px, off the 28 floor every other small control sits on (L-ui-modernisation-488). */
-  padding: 0 0.6rem;
+  /* On the size ramp: padding plus line height made it 29 px, off the 28 floor every other small control sits on (L-ui-modernisation-488).
+     A key, not a row of buttons (the owner, 2026-12-21: "a legend panel that is large"): --space-2 sides and a 500 weight, not 0.6rem and 600. */
+  padding: 0 var(--space-2);
   min-height: var(--target-min);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
   background: var(--chip-bg);
   border: 1px solid transparent;

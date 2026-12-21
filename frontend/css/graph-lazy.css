@@ -562,7 +562,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   font-size: var(--text-base);
-  max-height: 5.2em;
+  max-height: calc(2 * max(var(--control-h-lg), var(--target-min)) + 0.4rem);
   min-height: 0;
   scrollbar-width: thin;
 }

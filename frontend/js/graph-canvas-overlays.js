@@ -351,7 +351,10 @@
         ctx.textAlign = draw.spot.align;
         say(draw.spot.text, x, y, true);
       } else if (box) {
-        ctx.globalAlpha = 0.88 * a;
+        //: **0.6, not 0.88** (the owner, 2026-12-21: "labels with heavy pill backgrounds"): at 0.88 a plate was a
+        //: near-black box on the dark map's lit ground, (31, 32, 32) on (49, 51, 59). At 0.6 a line under a name is
+        //: still cut to a faint trace and the plate reads as a quiet gap in the lines, not a block.
+        ctx.globalAlpha = 0.6 * a;
         ctx.fillStyle = GC.s.gcTokens.card;
         ctx.beginPath();
         ctx.roundRect(x - draw.spot.dx + box.l, y - draw.spot.dy + box.t, box.w, box.h, radius);

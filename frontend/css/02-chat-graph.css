@@ -1127,8 +1127,9 @@ body.graph-fullscreen-on .sidebar-panel {
 }
 .graph-zoom {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  /* The legend's inset, so their bottoms meet on one line (they were 4px apart at 1440). */
+  right: var(--space-3);
+  bottom: var(--space-3);
   z-index: 2;
 }
 .graph-zoom-btn {
@@ -1294,9 +1295,6 @@ body.graph-fullscreen-on .sidebar-panel {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.legend-item {
-  margin-right: 0.8rem;
-}
 .legend-dot {
   width: 0.65rem;
   height: 0.65rem;
@@ -1312,6 +1310,8 @@ body.graph-fullscreen-on .sidebar-panel {
   color: var(--muted);
   font-weight: 500;
   gap: var(--space-2);
+  /* A fact takes no toggle's sides: with them the two keys pushed ten categories' legend onto a second row at 1440. */
+  padding-inline: var(--space-1);
   cursor: default;
 }
 @media (hover: hover) {
@@ -3729,8 +3729,10 @@ mark.lightbox-hit {
    from the layout would shift the canvas under the pointer. Still reachable
    on hover, so the drag and the wheel stay available to someone who wants
    them. */
+/* 0, not 0.12 (L-ui-modernisation-1369): at 0.12 it was a ghost box with an edge in the map's corner at
+   every fit, the one piece of furniture on the canvas that read as unfinished. Hover still finds it. */
 .graph-minimap-redundant:not(:hover):not(:focus-within) {
-  opacity: 0.12;
+  opacity: 0;
 }
 .graph-minimap-dragging {
   cursor: grabbing;
@@ -5212,14 +5214,21 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   /* Short of the zoom strip, a row of four buttons since L-world-class-351
      (its padding, gaps and edge are the `--space-1` steps and the 2px). */
   max-width: calc(100% - var(--space-3) * 3 - 4 * max(var(--control-h-lg), var(--target-min)) - var(--space-1) * 5 - 2px);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  /* One `--space-1` round the chips, which carry their own sides: the panel was 1230x62 at 1440 with ten categories, two rows (L-ui-modernisation-1369). */
+  padding: var(--space-1);
+  /* The zoom strip's edge, corner and height beside it (its chips are its buttons' height, below),
+     so the two read as one set of furniture on one bottom line; the fill stays opaque, a key over lines. */
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
   background: var(--modal-bg-opaque);
   box-shadow: var(--glass-shadow);
 }
 .graph-legend-row #graph-legend {
   margin: 0;
+}
+.graph-legend-row .legend-item {
+  min-height: max(var(--control-h-lg), var(--target-min));
+  border-radius: var(--radius-in-md);
 }
 /* Collapsed, or with no categories to show, the row is not an empty box on
    the map: it is gone. In the flow it could afford to be an empty wrapper. */

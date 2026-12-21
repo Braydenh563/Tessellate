@@ -612,11 +612,12 @@
     const clashes = (box) => {
       if (outside(box)) return true;
       for (const list of [placed, blocked]) for (const other of list) {
+        const gap = list === placed ? (box.bottom - box.top) / 8 : 0; // two names 2px apart at 12px type, not 0.2 (L-ui-modernisation-1369)
         if (
-          box.left < other.right &&
-          box.right > other.left &&
-          box.top < other.bottom &&
-          box.bottom > other.top
+          box.left < other.right + gap &&
+          box.right + gap > other.left &&
+          box.top < other.bottom + gap &&
+          box.bottom + gap > other.top
         ) {
           return true;
         }
