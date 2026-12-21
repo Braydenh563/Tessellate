@@ -525,6 +525,11 @@
 
   const DOC_WORD_HEADINGS = { h1: "HEADING_1", h2: "HEADING_2", h3: "HEADING_3", h4: "HEADING_4", h5: "HEADING_5", h6: "HEADING_6" };
 
+  //: A paragraph ending in a colon stays with the one after it when the document keeps lead-ins together.
+  function docWordKeepNext(el, ctx) {
+    return Boolean(ctx.leadIns) && /:\s*$/.test(el.textContent);
+  }
+
   function docWordBlocks(D, root, depth, ctx, instance = 0) {
     const out = [];
     for (const el of root.children) {
@@ -541,7 +546,7 @@
       if (el.classList.contains("md-math-block")) {
         out.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [docWordBlob.math(D, el)] }));
       } else if (DOC_WORD_HEADINGS[tag]) out.push(new D.Paragraph({ heading: D.HeadingLevel[DOC_WORD_HEADINGS[tag]], children: docWordRuns(D, el, {}, ctx) }));
-      else if (tag === "p") out.push(new D.Paragraph({ keepNext: Boolean(ctx.leadIns) && /:\s*$/.test(el.textContent), children: docWordRuns(D, el, {}, ctx) }));
+      else if (tag === "p") out.push(new D.Paragraph({ keepNext: docWordKeepNext(el, ctx), children: docWordRuns(D, el, {}, ctx) }));
       else if (tag === "hr") out.push(new D.Paragraph({ thematicBreak: true, children: [] }));
       else if (tag === "pre" && ctx.diagrams?.has(el)) {
         const { alt, ...picture } = ctx.diagrams.get(el);
