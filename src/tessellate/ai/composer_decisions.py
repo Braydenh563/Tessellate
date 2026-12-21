@@ -30,7 +30,7 @@ from tessellate.search import query as query_understanding
 
 #: The words that say a question is about decisions; never part of its subject.
 KIND = re.compile(
-    r"\b(?:decisions?|decid(?:e|ed|ing)|cho(?:ose|se|sen)|choices?|picks?|picked|mind|minds|settled on|revers\w*|went back on|go back on)\b", re.I)
+    r"\b(?:decisions?|decid(?:e|ed|ing)|cho(?:ose|se|sen)|(?<!multiple )choices?|picks?|picked|mind|minds|settled on|revers\w*|went back on|go back on)\b", re.I)
 #: The kind's own column word, beside the shared ones.
 WORDS = {"choice": ("choice", "choices", "decision", "decisions", "option", "what i chose", "what i decided")}
 _DEFAULT_COLUMNS = ("date", "subject", "choice", "replaced", "note")
