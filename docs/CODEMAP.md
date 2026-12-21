@@ -18227,48 +18227,47 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unsupported_claims` | src/tessellate/ai/agent_policy.py:1273 |
 | `waiting_claims` | src/tessellate/ai/agent_policy.py:1296 |
 
-### src/tessellate/ai/agent_turn.py (38)
+### src/tessellate/ai/agent_turn.py (37)
 
 | Name | File:line |
 |---|---|
-| `_TurnPlan` | src/tessellate/ai/agent_turn.py:393 |
-| `_TurnState` | src/tessellate/ai/agent_turn.py:749 |
-| `_attached_ask` | src/tessellate/ai/agent_turn.py:105 |
-| `_cleared_page` | src/tessellate/ai/agent_turn.py:1179 |
-| `_clip_strings` | src/tessellate/ai/agent_turn.py:844 |
-| `_composition_tokens` | src/tessellate/ai/agent_turn.py:529 |
-| `_copies_what_was_read` | src/tessellate/ai/agent_turn.py:324 |
-| `_first_round_tools` | src/tessellate/ai/agent_turn.py:1020 |
-| `_first_toolbox` | src/tessellate/ai/agent_turn.py:580 |
-| `_fit_result` | src/tessellate/ai/agent_turn.py:870 |
-| `_fit_toolboxes` | src/tessellate/ai/agent_turn.py:488 |
-| `_focus` | src/tessellate/ai/agent_turn.py:373 |
-| `_focus_names` | src/tessellate/ai/agent_turn.py:436 |
-| `_forced_round_keep` | src/tessellate/ai/agent_turn.py:1001 |
-| `_names_an_existing_category` | src/tessellate/ai/agent_turn.py:977 |
-| `_narrow_keeps` | src/tessellate/ai/agent_turn.py:421 |
-| `_notes_section` | src/tessellate/ai/agent_turn.py:112 |
+| `_TurnPlan` | src/tessellate/ai/agent_turn.py:386 |
+| `_TurnState` | src/tessellate/ai/agent_turn.py:742 |
+| `_cleared_page` | src/tessellate/ai/agent_turn.py:1172 |
+| `_clip_strings` | src/tessellate/ai/agent_turn.py:837 |
+| `_composition_tokens` | src/tessellate/ai/agent_turn.py:522 |
+| `_copies_what_was_read` | src/tessellate/ai/agent_turn.py:317 |
+| `_first_round_tools` | src/tessellate/ai/agent_turn.py:1013 |
+| `_first_toolbox` | src/tessellate/ai/agent_turn.py:573 |
+| `_fit_result` | src/tessellate/ai/agent_turn.py:863 |
+| `_fit_toolboxes` | src/tessellate/ai/agent_turn.py:481 |
+| `_focus` | src/tessellate/ai/agent_turn.py:366 |
+| `_focus_names` | src/tessellate/ai/agent_turn.py:429 |
+| `_forced_round_keep` | src/tessellate/ai/agent_turn.py:994 |
+| `_names_an_existing_category` | src/tessellate/ai/agent_turn.py:970 |
+| `_narrow_keeps` | src/tessellate/ai/agent_turn.py:414 |
+| `_notes_section` | src/tessellate/ai/agent_turn.py:105 |
 | `_now_hint` | src/tessellate/ai/agent_turn.py:45 |
-| `_picture_in_hand` | src/tessellate/ai/agent_turn.py:347 |
-| `_plan_exempt` | src/tessellate/ai/agent_turn.py:431 |
-| `_prefetch_outbound` | src/tessellate/ai/agent_turn.py:897 |
-| `_prepare_turn` | src/tessellate/ai/agent_turn.py:612 |
-| `_recent_text` | src/tessellate/ai/agent_turn.py:276 |
-| `_requires_a_call` | src/tessellate/ai/agent_turn.py:927 |
-| `_round_limits` | src/tessellate/ai/agent_turn.py:565 |
-| `_round_stream` | src/tessellate/ai/agent_turn.py:1064 |
-| `_shortened` | src/tessellate/ai/agent_turn.py:855 |
-| `_whole_card` | src/tessellate/ai/agent_turn.py:1084 |
-| `_wrap_up_round` | src/tessellate/ai/agent_turn.py:1195 |
-| `all_it_names` | src/tessellate/ai/agent_turn.py:1153 |
-| `build_agent_messages` | src/tessellate/ai/agent_turn.py:171 |
-| `exact_act_instead` | src/tessellate/ai/agent_turn.py:1127 |
-| `from_outside` | src/tessellate/ai/agent_turn.py:1078 |
-| `recovery_for` | src/tessellate/ai/agent_turn.py:254 |
-| `settle_round` | src/tessellate/ai/agent_turn.py:1237 |
-| `stuck_answer` | src/tessellate/ai/agent_turn.py:1256 |
-| `unrun_act_events` | src/tessellate/ai/agent_turn.py:1108 |
-| `waiting_line` | src/tessellate/ai/agent_turn.py:1103 |
+| `_picture_in_hand` | src/tessellate/ai/agent_turn.py:340 |
+| `_plan_exempt` | src/tessellate/ai/agent_turn.py:424 |
+| `_prefetch_outbound` | src/tessellate/ai/agent_turn.py:890 |
+| `_prepare_turn` | src/tessellate/ai/agent_turn.py:605 |
+| `_recent_text` | src/tessellate/ai/agent_turn.py:269 |
+| `_requires_a_call` | src/tessellate/ai/agent_turn.py:920 |
+| `_round_limits` | src/tessellate/ai/agent_turn.py:558 |
+| `_round_stream` | src/tessellate/ai/agent_turn.py:1057 |
+| `_shortened` | src/tessellate/ai/agent_turn.py:848 |
+| `_whole_card` | src/tessellate/ai/agent_turn.py:1077 |
+| `_wrap_up_round` | src/tessellate/ai/agent_turn.py:1188 |
+| `all_it_names` | src/tessellate/ai/agent_turn.py:1146 |
+| `build_agent_messages` | src/tessellate/ai/agent_turn.py:164 |
+| `exact_act_instead` | src/tessellate/ai/agent_turn.py:1120 |
+| `from_outside` | src/tessellate/ai/agent_turn.py:1071 |
+| `recovery_for` | src/tessellate/ai/agent_turn.py:247 |
+| `settle_round` | src/tessellate/ai/agent_turn.py:1230 |
+| `stuck_answer` | src/tessellate/ai/agent_turn.py:1249 |
+| `unrun_act_events` | src/tessellate/ai/agent_turn.py:1101 |
+| `waiting_line` | src/tessellate/ai/agent_turn.py:1096 |
 
 ### src/tessellate/ai/anchor_acts.py (3)
 
@@ -28027,7 +28026,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `said` | src/tessellate/ai/tools/windows.py:62 |
 | `until_bound` | src/tessellate/ai/tools/windows.py:29 |
 
-### src/tessellate/ai/toolwords.py (10)
+### src/tessellate/ai/toolwords.py (11)
 
 | Name | File:line |
 |---|---|
@@ -28037,6 +28036,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `asks_change` | src/tessellate/ai/toolwords.py:348 |
 | `asks_for_plan` | src/tessellate/ai/toolwords.py:291 |
 | `asks_web` | src/tessellate/ai/toolwords.py:282 |
+| `attached_ask` | src/tessellate/ai/toolwords.py:353 |
 | `doing` | src/tessellate/ai/toolwords.py:322 |
 | `looks_like_a_question_about` | src/tessellate/ai/toolwords.py:238 |
 | `score_groups` | src/tessellate/ai/toolwords.py:215 |

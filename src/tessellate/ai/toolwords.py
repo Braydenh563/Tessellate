@@ -348,3 +348,10 @@ _CHANGE = re.compile(
 def asks_change(text: str) -> bool:
     """Whether the person's own words ask for something to be changed."""
     return bool(_CHANGE.search(text or ""))
+
+
+def attached_ask(question: str, notes: list[dict]) -> tuple[str, set[str]]:
+    """The note attached by hand is the one asked about: a 1.5B summarised the last 7 days, or restated the note whole (L-world-class-993)."""
+    if not (any(n.get("attached") for n in notes) and re.search(r"\b(?:this|these|that|the attached) notes?\b", question, re.I)):
+        return "", set()
+    return ("\n\n(Shorter than the note: two or three sentences.)" if re.search(r"\bsummar", question, re.I) else ""), {"summarize_notes"}

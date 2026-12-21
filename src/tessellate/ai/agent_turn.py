@@ -102,13 +102,6 @@ def _now_hint() -> str:
     return now_hint
 
 
-def _attached_ask(question: str, notes: list[dict]) -> tuple[str, set[str]]:
-    """The note attached by hand is the one asked about: a 1.5B summarised the last 7 days, or restated the note whole (L-world-class-993)."""
-    if not (any(n.get("attached") for n in notes) and re.search(r"\b(?:this|these|that|the attached) notes?\b", question, re.I)):
-        return "", set()
-    return ("\n\n(Shorter than the note: two or three sentences.)" if re.search(r"\bsummar", question, re.I) else ""), {"summarize_notes"}
-
-
 def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", named: set | None = None) -> str:
     """The `My notes:` block of the agent user message, trimmed to the budget and honest about what was cut.
 
@@ -672,7 +665,7 @@ def _prepare_turn(
     # caption of an attached image, for when agent_model above can't see the
     # image itself: folded into the question text here rather than mutating
     # `question` in place, since later rounds of this same loop reuse it.
-    ask_tail, attached_bar = _attached_ask(question, notes)
+    ask_tail, attached_bar = toolwords.attached_ask(question, notes)
     full_question = (f"{question}\n\n{image_context}" if image_context else question) + ask_tail
     messages = build_agent_messages(
         full_question,
