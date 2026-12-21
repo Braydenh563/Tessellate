@@ -514,7 +514,10 @@ onSurface("notes", () => {
     const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
     const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
     const first = [...rows].find((el) => el.tabIndex >= 0 && el.checkVisibility?.() !== false);
-    (first || page?.querySelector("[role=tabpanel], h1, h2") || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.();
+    const target = first || page?.querySelector("[role=tabpanel], h1, h2") || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`);
+    //: A heading or panel is not focusable by itself: on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
+    if (target && target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.tabIndex = -1;
+    target?.focus?.();
   });
 });
 initSelectionPopup();
