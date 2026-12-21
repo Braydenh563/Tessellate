@@ -1,0 +1,71 @@
+/* The tree of a chat's forks (chat-forks.js, L-chat-1654): rows on the row recipe, each level one step in behind a hairline. */
+.fork-tree,
+.fork-tree [role="group"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fork-tree [role="group"] {
+  margin-inline-start: var(--space-3);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--border);
+}
+.fork-tree li[role="treeitem"] {
+  border-radius: var(--radius-md);
+}
+.fork-tree .fork-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.fork-tree .fork-row:hover {
+  background: var(--surface-2);
+  border-color: var(--divider);
+}
+.fork-tree li[role="treeitem"]:focus-visible {
+  outline: none;
+}
+.fork-tree li[role="treeitem"]:focus-visible > .fork-row {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.fork-tree li.is-current > .fork-row {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.fork-tree .fork-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fork-tree .fork-name,
+.fork-tree .fork-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fork-tree .fork-meta {
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+/* The sidebar row's fork mark (chat-list.js): a ghost icon in the row's flow,
+   before the title, so the title shrinks for it instead of running under it. */
+#conversation-list li .conv-fork-mark {
+  flex: 0 0 auto;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+#conversation-list li .conv-fork-mark:is(:hover, :focus-visible) {
+  background: var(--ghost-btn-bg);
+  color: var(--text);
+}

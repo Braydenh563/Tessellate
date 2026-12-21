@@ -28,7 +28,8 @@ function chatListEmptyState(empty, term) {
 }
 
 //: The ⋯ menu's rows for one saved chat, pin to delete (`loadConversationList`).
-function conversationMenuItems(conversation) {
+//: A property of the list's loader, not a name of its own (the global-scope ratchet, L-chat-1654).
+loadConversationList.menuItems = function conversationMenuItems(conversation) {
   const items = [];
   items.push(
     makeMenuItem(
@@ -105,7 +106,7 @@ function conversationMenuItems(conversation) {
     })
   );
   return items;
-}
+};
 
 //: Which sidebar row is the open chat, read from `chatConv` (a new, unsaved chat has no row, so none is marked).
 loadConversationList.current = function () {
@@ -209,7 +210,7 @@ loadConversationList.row = function (conversation) {
   //: conversations. `aria-current` says which row is the open one to a
   //: screen reader, which the accent fill says to everyone else.
   li.addEventListener("click", (event) => {
-    if (event.target instanceof Element && event.target.closest(".entry-actions")) return;
+    if (event.target instanceof Element && event.target.closest(".entry-actions, .conv-fork-mark")) return;
     openConversation(conversation.id);
   });
   li.setAttribute("aria-current", conversation.id === chatConv.id ? "true" : "false");
@@ -253,7 +254,15 @@ loadConversationList.row = function (conversation) {
   // taking most of the row, leaving a few characters of the chat's name.
   const actions = document.createElement("span");
   actions.className = "entry-actions";
-  const items = conversationMenuItems(conversation);
+  //: The fork mark (L-chat-1654) leads the title, outside the ⋯ cluster: that one is absolute and hidden at rest.
+  if (conversation.forked_from || conversation.forks) {
+    const forks = conversation.forks === 1 ? "1 fork" : `${conversation.forks} forks`;
+    const mark = smallButton("ph:git-branch", conversation.forked_from ? "Forked from another chat: show the tree" : `${forks}: show the tree`, () => chatForks("tree", conversation.id));
+    mark.classList.add("conv-fork-mark");
+    mark.setAttribute("aria-label", `Forks of ${conversation.title}`);
+    li.append(mark);
+  }
+  const items = loadConversationList.menuItems(conversation);
   //: Six rows is past the ceiling (DESIGN.md): what you do to it, its address, and the two that put it away.
   const group = (item) => (/Copy app link/.test(item.label) ? "copy" : /Archive|Delete/.test(item.label) ? "end" : "act");
   actions.appendChild(kebabMenu(items.map((item) => ({ ...item, group: group(item) })), `Actions for ${conversation.title}`, { vertical: true }));

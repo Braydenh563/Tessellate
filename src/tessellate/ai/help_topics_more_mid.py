@@ -162,7 +162,7 @@ MID_TOPICS.extend(
             "keywords": (
                 "search chats", "search my chats", "find a chat", "find an old chat", "old chats",
                 "saved chats", "chat list", "chats list", "chat sidebar", "sort chats", "pin a chat",
-                "group chats", "group my chats", "tidy my chats",
+                "group chats", "group my chats", "tidy my chats", "fork tree", "forks of a chat", "branch icon",
             ),
             "body": (
                 "The Chats list beside the chat shows your latest saved chats. "
@@ -173,7 +173,9 @@ MID_TOPICS.extend(
                 "button makes one, drag a chat onto another chat to group the two in a new folder "
                 "(its name is ready to type) or onto a folder to file it, and a folder's menu renames it or "
                 "deletes it, asking whether its chats stay or go with it, with Undo. Each chat's menu "
-                "renames, pins, files it in a folder (Move to folder: pick one, New folder or Manage folders), archives or deletes it. In "
+                "renames, pins, files it in a folder (Move to folder: pick one, New folder or Manage folders), archives or deletes it. "
+                "A fork, or a chat with forks, wears a branch mark: press it, or Forks of this chat in the chat's ⋯ menu, for the tree of "
+                "every copy, each with the turn it was forked after; press one to open it. In "
                 "Chat, say sort my chats by name, group my chats by "
                 "week, rename the chat about Paris to Trip plans, pin the chat "
                 "about Paris or move the chat about Paris to the folder Trips; "

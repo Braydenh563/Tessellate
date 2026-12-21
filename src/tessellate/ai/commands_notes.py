@@ -200,7 +200,7 @@ _ASKED_FIND = lazy_compile(
 #: that contain the word test" (INBOX 1487): the notes that hold a word, all
 #: of them, listed by the notes search, never one note's best sentence. A bare
 #: "with" counts only as "with X in them" ("notes with images" is a kind).
-_HOLDERS = r"(?:(?:all|any|some) (?:of )?)?(?:my |the |our )?(?:notes|entries)"
+_HOLDERS = r"(?:(?:all|any|some) (?:of )?)?(?:my |the |our )?(?:notes?|entries)"
 _HOLDING = (
     r"(?:(?:that |which |where i )?(?:mentioning|mentions?|mentioned|containing|contains?|including|includes?|have|has|say|says|use|name|talk about)"
     r"|with(?= (?:the )?(?:words?|phrase|term) | [\w' -]{1,40} in (?:them|it)\W*(?:say\W*)?$))"

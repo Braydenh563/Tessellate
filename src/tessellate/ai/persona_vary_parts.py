@@ -17,9 +17,9 @@ from __future__ import annotations
 #: still opens the answer ("and kyoto?" reads the last answer's first words).
 #: None names a note it did not cite, so none says "your notes" or "your note" alone (L-chat-503).
 FOUND_TAILS: tuple[str, ...] = (
-    "That's what you wrote.", "Those are your own words.", "You noted that yourself.", "You wrote that down.",
+    "That's what you wrote.", "Those are your own words.", "You wrote that down.", "That comes straight from the note.",
     "That's how you put it.", "Those are the words you used.", "That is what you recorded.", "You saved that yourself.",
-    "Those are the exact words.", "That is how you worded it.", "You phrased it that way.", "That was your own phrasing.",
+    "That is how it reads in the note.", "You phrased it that way.", "That was your own phrasing.", "That is the wording in the note.",
 )
 
 #: A measured answer, "Your notes say 50 minutes, in Banana bread: <quote>": `{v}` the value, `{t}` the note.
