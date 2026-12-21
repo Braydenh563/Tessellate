@@ -273,7 +273,7 @@ def test_23_the_timeline_date_drops_this_years_year_and_the_column_follows():
     start = scrub.index("function timelineTableRow(")
     body = scrub[start : scrub.index("\n}\n", start)]
     assert "TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE).format(row.when)" in body
-    assert "time.title = TIMELINE_ROW_FULL_DATE.hover(row)" in body
+    assert "TIMELINE_ROW_FULL_DATE.name(time, row)" in body  # the title names it, the sentence is the description (620)
     hover = js[js.index("TIMELINE_ROW_FULL_DATE.hover = ") :]
     assert "TIMELINE_ROW_FULL_DATE.format(row.when)}. Written" in hover, "the hover keeps the whole date"
     assert 'classList.toggle("timeline-this-year"' in js

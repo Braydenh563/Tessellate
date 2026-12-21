@@ -56,6 +56,8 @@
       //: perch over words is kept only as the last resort: any clean one wins.
       perch.score = ceiling - (covers ? 25 + covers * 120 : 0);
       if (covers) {
+        //: Marked, so the smaller-size retry and the per-tab pick do not take it for a clean one (L-ui-modernisation-1360).
+        perch.words = covers;
         if (!soiled || perch.score > soiled.score) soiled = perch;
         scored += 1;
         if (scored >= (near ? 120 : 36)) break;

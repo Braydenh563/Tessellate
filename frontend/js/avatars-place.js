@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShapeAt1, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
+  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShapeAt1, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyWordsUnder, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
   //: Chooses where it belongs on this tab now and goes there: your spot on
   //: this tab while its panel is there, the place you pinned it on every
   //: page, else the tab's best perch (the nearest good one, with `near`).
@@ -293,6 +293,12 @@
     if (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H) return false;
     const buddy = document.getElementById("nm-buddy");
     if (buddy && nameMarkBuddyFaceControls(buddy).length) return false;
+    //: **A scroll has put words under it** (L-ui-modernisation-1360): a perch is chosen clear, and a list moves under it.
+    //: Read once per scroll (the `scrollend` look is queued and throttled already), not on every beat; a place you chose stays.
+    if (nmb.wordsAt !== nmbFollow.scrollAt) {
+      nmb.wordsAt = nmbFollow.scrollAt;
+      if (nmb.perch !== "yours" && nameMarkBuddyWordsUnder(nmb.x, nmb.y, nmb.pose, nmb.legs) > NMB_WORDS_PX) return false;
+    }
     return !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(obstacles, nmb.spot) : obstacles, nmb.legs);
   }
 

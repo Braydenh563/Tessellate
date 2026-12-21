@@ -122,11 +122,19 @@ onSurface("notes", () => {
   $("category-list")?.addEventListener("click", (event) => nearestScrollParent.reveal(event.currentTarget.querySelector('li[aria-current="true"]')));
 });
 
+//: The pane's controls leave the form state the browser saves into each history entry: `pushState` (the
+//: switch's own `recordTabVisit`) walks every control in the document on the click's frame, 13 to 15 ms
+//: at 4x for Settings' 580 (L-ui-modernisation-1366). The panes are filled by script, so a restore was never wanted.
+function settingsPaneKeepsNoFormState(box) {
+  for (const control of box?.querySelectorAll("input:not([autocomplete]):not([type=password]), select:not([autocomplete]), textarea:not([autocomplete])") || []) control.setAttribute("autocomplete", "off");
+}
+
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
 //: entry, the job-run lines) runs two frames on, if that pane is still the one shown; the pane's selects are enhanced before its first frame, so none shows native (L-ui-modernisation-455).
 function showSettingsSection(name, settle = false) {
   //: Each pane is a surface of its own, built on its first visit (L675).
   surfaceBuild(`settings-${name}`);
+  settingsPaneKeepsNoFormState($(`settings-${name}`));
   //: The companion's one-time nudge (avatars.js) may show when Appearance
   //: is first opened.
   if (name === "appearance") nameMarkBuddyHint(true);

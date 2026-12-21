@@ -15,6 +15,6 @@ CSS = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "07-whiteboard
 
 
 def test_the_groups_input_has_no_block_padding_so_the_row_is_one_control_high():
-    rule = re.search(r"\.graph-group-add-row > input,\s*\.graph-group-add-row > button \{([^}]*)\}", CSS).group(1)
+    rule = re.search(r"\.graph-group-add-row > \.search-field,\s*\.graph-group-add-row > button \{([^}]*)\}", CSS).group(1)
     assert "min-height: var(--control-h);" in rule and "height: auto;" in rule
     assert "padding-block: 0;" in rule

@@ -377,12 +377,11 @@
       const stub = button.parentElement;
       const info = modelMenus.get(stub);
       if (!info || !button.classList.contains("kebab-opener")) return;
-      const real = kebabMenu(modelMenuItems(info.model, info.state), `More for ${info.model.name}`);
-      //: Stopped here: this press's target is gone from the page, and a document-level outside-click
-      //: closer would read it as a click away from the menu the nested press just opened.
+      //: Filled once, in place (`kebabMenu.fill`); stopped here so a document-level outside-click closer does not read
+      //: this press as a click away from the menu the nested press just opened.
+      modelMenus.delete(stub);
       event.stopPropagation();
-      stub.replaceWith(real);
-      real.querySelector("button").click();
+      kebabMenu.fill(stub, modelMenuItems(info.model, info.state), `More for ${info.model.name}`).press();
     });
   }
   onSurface("settings", wireModelCards);

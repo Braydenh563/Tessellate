@@ -1030,6 +1030,7 @@ function paintTimeline() {
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);
   $("tab-timeline").classList.toggle("is-calendar", calendar);
+  $("tab-timeline").classList.toggle("is-table", table);
   $("timeline-feed").classList.toggle("hidden", table || calendar);
   $("timeline-table").classList.toggle("hidden", !table);
   $("timeline-calendar").classList.toggle("hidden", !calendar);
@@ -1575,7 +1576,7 @@ const TIMELINE_ROW_WRITTEN = clockOptions.formatter({
   hour: "numeric", minute: "numeric", second: "numeric",
 });
 
-//: What a row's date hovers as: the phrase it came from, or when it was written.
+//: What a row's date hovers as: the phrase it came from, or when it was written. `.name` keeps a long one as the description under a short title.
 TIMELINE_ROW_FULL_DATE.hover = (row) =>
   row.until
     ? `“${row.phrase}” in this note meant ${TIMELINE_ROW_FULL_DATE.span(row.when, row.until)}. Written ${shortDate(row.writtenAt)}.`
@@ -1584,6 +1585,11 @@ TIMELINE_ROW_FULL_DATE.hover = (row) =>
       : row.placedBy === "meeting"
         ? `A meeting on ${TIMELINE_ROW_FULL_DATE.format(row.when)}. Written ${shortDate(row.writtenAt)}.`
         : `Written ${TIMELINE_ROW_WRITTEN.format(new Date(row.writtenAt))}`;
+
+TIMELINE_ROW_FULL_DATE.name = (el, row, hover = TIMELINE_ROW_FULL_DATE.hover(row)) => {
+  el.title = hover.length <= 40 ? hover : row.placedBy === "meeting" ? "Meeting date" : row.placedBy === "mentioned" || row.until ? "Date this note meant" : "When it was written";
+  if (hover.length > 40) el.setAttribute("aria-description", hover);
+};
 
 function timelineRowElement(row, density) {
   const li = document.createElement("li");
@@ -1662,7 +1668,7 @@ function timelineRowElement(row, density) {
     density === "full"
       ? row.until ? `To ${TIMELINE_ROW_DAY.format(new Date(`${row.until}T00:00:00`))}` : row.allDay ? "All day" : timelineEvent.clock(row)
       : row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : TIMELINE_ROW_DAY.format(row.when);
-  when.title = TIMELINE_ROW_FULL_DATE.hover(row);
+  TIMELINE_ROW_FULL_DATE.name(when, row);
   meta.appendChild(when);
 
   li.append(mark, main, meta);

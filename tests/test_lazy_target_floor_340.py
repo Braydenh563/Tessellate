@@ -16,7 +16,6 @@ CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
 # file, selector, the property that must reference the floor
 FLOORED = [
     ("02-chat-graph.css", ".accent-swatch", "min-height"),
-    ("07-whiteboard-misc.css", ".ocr-find .ocr-find-input", "min-block-size"),
     ("questions-lazy.css", ".question-row .question-answer-link", "min-height"),
     ("questions-lazy.css", ".question-group-link", "min-block-size"),
 ]

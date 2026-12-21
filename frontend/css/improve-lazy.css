@@ -12,7 +12,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 1.5rem;
+  padding: var(--space-8);
 }
 
 #improve-overlay.hidden {
@@ -51,7 +51,7 @@
 .improve-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.8rem;
+  gap: var(--space-5);
   margin-top: var(--space-4);
 }
 
