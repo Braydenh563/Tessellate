@@ -1,4 +1,4 @@
-"""L-chat-1466: with no bench report the bench box says so and what the test does, and says when it cannot start.
+"""Source text: the bench box is page JS (needs a browser to draw); the server half is asserted on real state. L-chat-1466: with no bench report the bench box says so and what the test does, and says when it cannot start.
 
 The first-run suggestion needs a finished report; a fresh notebook has none, so the box names the
 next step instead of staying blank. Fake transport; no model runs.

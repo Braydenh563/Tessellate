@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Guide: a question that names a thing ("how do I use streak") no longer leads with an opening line that says none of it when a later line does (L-chat-1383; 11,761-question sweep, 1,211 off-target leads down to 698).
+- First run: pinned by tests that the welcome asks no regional setting (week start, season and the time zone come from the browser at boot; date order and clock follow it as "auto") and asks the name once (L-chat-1380, built with the one-card welcome).
 - Settings, Models: the model test box with no report says "Not tested yet" and what Test my models does, or why it cannot start (the filed-note count), instead of staying blank (L-chat-1466).
 - Chat recall by meaning reads the opening exchanges of every one of the 40 newest chats (the per-question embedding budget cut the older chats whole, so about 17 were read); the vectors stay cached by text, so no stored index is needed (L-chat-1461).
 - Slash /list takes several kinds and a filter: /list notes and documents edited last week with invoice answers one section per kind (notes, documents, boards, mind maps, reminders, files, meetings); a single plain kind is still the sentence (L-chat-1573).
