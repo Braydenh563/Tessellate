@@ -2053,6 +2053,22 @@ math .math-xcancel {
 .web-panel-resize::after {
   content: none;
 }
+/* The Notes Connections rail's handle (L-ui-modernisation-2101) is a grid item centred on the rail's edge: its own box is
+   the 24px target, the 2px line is a centred gradient, and no ::after reaches out. */
+.notes-rail-resize {
+  width: 1.5rem;
+  background: linear-gradient(to right, transparent calc(50% - 0.07rem), var(--border) calc(50% - 0.07rem), var(--border) calc(50% + 0.07rem), transparent calc(50% + 0.07rem));
+}
+.notes-rail-resize:is(:hover, :focus-visible) {
+  background: linear-gradient(to right, transparent calc(50% - 0.15rem), var(--accent) calc(50% - 0.15rem), var(--accent) calc(50% + 0.15rem), transparent calc(50% + 0.15rem));
+  outline: none;
+}
+.notes-rail-resize:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.notes-rail-resize::after {
+  content: none;
+}
 /* While dragging, stop the pointer selecting text across the whole page. */
 body.resizing-sidebar {
   cursor: col-resize;
