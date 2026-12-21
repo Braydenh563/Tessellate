@@ -83,3 +83,26 @@ def test_the_boards_picker_face_is_the_name_alone_on_a_phone():
 def test_the_notes_list_ends_above_the_floating_button():
     rule = "padding-bottom: max(var(--scroll-top-clearance), calc(var(--target-min) + var(--space-5) + var(--space-3)));"
     assert rule in RESPONSIVE
+
+
+@needs_node
+def test_a_phone_fits_a_map_that_reads_fitted_and_keeps_a_wide_one_at_1_to_1():
+    # L-mindmap-52 (hub decision 2026-12-21): fit on open only a map that stays
+    # readable fitted (scale at or over 0.5); a wide template keeps the 1:1 root frame.
+    start = WB.index("function wbMapFitsPhone(")
+    fn = WB[start : WB.index("\n}\n", start) + 3]
+    free = {"left": 0, "top": 0, "right": 372, "bottom": 700}
+
+    def run(width: int, height: int) -> bool:
+        script = fn + f"console.log(JSON.stringify(wbMapFitsPhone({{width: {width}, height: {height}}}, {json.dumps(free)}, 16)));"
+        return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+
+    assert run(400, 300) is True  # 340 / 400 = 0.85
+    assert run(1210, 300) is False  # 0.28: a wide template
+    assert run(600, 1800) is False  # tall: 668 / 1800 = 0.37
+
+
+def test_the_phone_frame_fits_only_what_wbmapfitsphone_allows():
+    start = WB.index("function wbFrameMapOnOpen(")
+    body = WB[start : WB.index("\n}\n", start)]
+    assert "scales.centre && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)" in body

@@ -516,6 +516,13 @@
     return { open: 1, pad: phone ? 16 : 64, centre: phone };
   }
 
+  //: Does this map read fitted on a phone (L-mindmap-52)? Only one whose fit
+  //: scale is 0.5 or more: a wide template keeps the 1:1 frame on its root.
+  function wbMapFitsPhone(bounds, free, pad) {
+    const k = Math.min((free.right - free.left - pad * 2) / Math.max(bounds.width, 1), (free.bottom - free.top - pad * 2) / Math.max(bounds.height, 1));
+    return k >= 0.5;
+  }
+
   //: **Frame a map when it opens**, rather than leaving the canvas wherever the
   //: last board left it.
   //:
@@ -538,6 +545,10 @@
     }
     //: Not a fit: a panel opening or a resize must not refit this view
     //: (`wbRefitIfFitted` skips it), so a view the person panned stays put.
+    if (scales.centre && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)) {
+      wbZoomToFit({ animate: false, padding: scales.pad, refit: false });
+      return;
+    }
     wbFit.on = false;
     const target = wbMapOpenTarget(bounds, wbItemBBox("object", root), wbFreeArea(container), scales.open, 48, scales.centre);
     d3.select(container).call(wbZoom.transform, d3.zoomIdentity.translate(target.x, target.y).scale(target.k));

@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10249, frontend ids 3073, CSS sections 559, backend routes 842, backend modules 15829, test files 4891, tests 32263, plan headings 682, app scripts 44, boot scripts 59, script files 663.
+Counts: frontend functions 10250, frontend ids 3073, CSS sections 559, backend routes 842, backend modules 15829, test files 4891, tests 32265, plan headings 682, app scripts 44, boot scripts 59, script files 663.
 
-## Frontend functions (10249)
+## Frontend functions (10250)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11643,40 +11643,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTrashTarget` | frontend/js/whiteboard-gesture.js:78 |
 | `wbWithoutComments` | frontend/js/whiteboard-gesture.js:348 |
 
-### frontend/js/whiteboard-groups.js (36)
+### frontend/js/whiteboard-groups.js (37)
 
 | Name | File:line |
 |---|---|
-| `wbAnchorBox` | frontend/js/whiteboard-groups.js:742 |
+| `wbAnchorBox` | frontend/js/whiteboard-groups.js:753 |
 | `wbBoardHasFocus` | frontend/js/whiteboard-groups.js:473 |
-| `wbCenterOn` | frontend/js/whiteboard-groups.js:662 |
+| `wbCenterOn` | frontend/js/whiteboard-groups.js:673 |
 | `wbCommonGroupPrefix` | frontend/js/whiteboard-groups.js:19 |
 | `wbContentBounds` | frontend/js/whiteboard-groups.js:301 |
-| `wbFoldNativeScroll` | frontend/js/whiteboard-groups.js:651 |
-| `wbFrameBoardOnOpen` | frontend/js/whiteboard-groups.js:631 |
-| `wbFrameMapOnOpen` | frontend/js/whiteboard-groups.js:528 |
+| `wbFoldNativeScroll` | frontend/js/whiteboard-groups.js:662 |
+| `wbFrameBoardOnOpen` | frontend/js/whiteboard-groups.js:642 |
+| `wbFrameMapOnOpen` | frontend/js/whiteboard-groups.js:535 |
 | `wbFreeArea` | frontend/js/whiteboard-groups.js:324 |
 | `wbGroupButtonState` | frontend/js/whiteboard-groups.js:94 |
 | `wbGroupChain` | frontend/js/whiteboard-groups.js:5 |
 | `wbItemBBox` | frontend/js/whiteboard-groups.js:186 |
 | `wbItemElIndexed` | frontend/js/whiteboard-groups.js:125 |
 | `wbItemElement` | frontend/js/whiteboard-groups.js:144 |
-| `wbItemFramedPorts` | frontend/js/whiteboard-groups.js:735 |
+| `wbItemFramedPorts` | frontend/js/whiteboard-groups.js:746 |
 | `wbItemsWithGroupPrefix` | frontend/js/whiteboard-groups.js:32 |
+| `wbMapFitsPhone` | frontend/js/whiteboard-groups.js:521 |
 | `wbMapFrameScales` | frontend/js/whiteboard-groups.js:514 |
-| `wbMapOpenTarget` | frontend/js/whiteboard-groups.js:555 |
+| `wbMapOpenTarget` | frontend/js/whiteboard-groups.js:566 |
 | `wbNewGroupId` | frontend/js/whiteboard-groups.js:13 |
-| `wbQueueReveal` | frontend/js/whiteboard-groups.js:693 |
+| `wbQueueReveal` | frontend/js/whiteboard-groups.js:704 |
 | `wbRefitIfFitted` | frontend/js/whiteboard-groups.js:367 |
-| `wbRestoreOrFrameBoard` | frontend/js/whiteboard-groups.js:595 |
-| `wbRevealSelection` | frontend/js/whiteboard-groups.js:698 |
+| `wbRestoreOrFrameBoard` | frontend/js/whiteboard-groups.js:606 |
+| `wbRevealSelection` | frontend/js/whiteboard-groups.js:709 |
 | `wbSameView` | frontend/js/whiteboard-groups.js:361 |
 | `wbShortenGroupIds` | frontend/js/whiteboard-groups.js:45 |
 | `wbSketchFrame` | frontend/js/whiteboard-groups.js:159 |
 | `wbSyncGroupButtons` | frontend/js/whiteboard-groups.js:99 |
 | `wbTopGroup` | frontend/js/whiteboard-groups.js:9 |
-| `wbViewHoldsBox` | frontend/js/whiteboard-groups.js:588 |
-| `wbViewShowsContent` | frontend/js/whiteboard-groups.js:574 |
+| `wbViewHoldsBox` | frontend/js/whiteboard-groups.js:599 |
+| `wbViewShowsContent` | frontend/js/whiteboard-groups.js:585 |
 | `wbZoomAnchor` | frontend/js/whiteboard-groups.js:454 |
 | `wbZoomKey` | frontend/js/whiteboard-groups.js:484 |
 | `wbZoomStep` | frontend/js/whiteboard-groups.js:467 |
@@ -39375,7 +39376,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32263)
+## Tests (32265)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42203,7 +42204,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_map_note_search.py | 3 |
 | tests/test_map_palette.py | 4 |
 | tests/test_map_paste_outline.py | 5 |
-| tests/test_map_phone_1031.py | 6 |
+| tests/test_map_phone_1031.py | 8 |
 | tests/test_map_pin_render.py | 4 |
 | tests/test_map_preview_crop_l778.py | 3 |
 | tests/test_map_preview_drawn_in_slices_354.py | 2 |
@@ -44678,12 +44679,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:203 |
+| Needs hardware | docs/roadmap/LEDGER.md:202 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:194 |
+| Owner calls | docs/roadmap/LEDGER.md:193 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -44866,7 +44867,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:422 |
+| Plan session briefs | docs/roadmap/LEDGER.md:421 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44924,27 +44925,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:60 |
-| chat | docs/roadmap/LEDGER.md:438 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:522 |
+| chat | docs/roadmap/LEDGER.md:437 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:521 |
 | documents | docs/roadmap/LEDGER.md:102 |
-| documents | docs/roadmap/LEDGER.md:127 |
-| documents | docs/roadmap/LEDGER.md:462 |
-| general | docs/roadmap/LEDGER.md:151 |
+| documents | docs/roadmap/LEDGER.md:126 |
+| documents | docs/roadmap/LEDGER.md:461 |
+| general | docs/roadmap/LEDGER.md:150 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:426 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:534 |
+| graph | docs/roadmap/LEDGER.md:425 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:533 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:120 |
-| mindmap | docs/roadmap/LEDGER.md:129 |
-| mindmap | docs/roadmap/LEDGER.md:474 |
-| timeline | docs/roadmap/LEDGER.md:144 |
-| timeline | docs/roadmap/LEDGER.md:498 |
-| ui-modernisation | docs/roadmap/LEDGER.md:133 |
-| ui-modernisation | docs/roadmap/LEDGER.md:486 |
+| mindmap | docs/roadmap/LEDGER.md:128 |
+| mindmap | docs/roadmap/LEDGER.md:473 |
+| timeline | docs/roadmap/LEDGER.md:143 |
+| timeline | docs/roadmap/LEDGER.md:497 |
+| ui-modernisation | docs/roadmap/LEDGER.md:132 |
+| ui-modernisation | docs/roadmap/LEDGER.md:485 |
 | whiteboard | docs/roadmap/LEDGER.md:96 |
-| whiteboard | docs/roadmap/LEDGER.md:450 |
-| world-class | docs/roadmap/LEDGER.md:146 |
-| world-class | docs/roadmap/LEDGER.md:510 |
+| whiteboard | docs/roadmap/LEDGER.md:449 |
+| world-class | docs/roadmap/LEDGER.md:145 |
+| world-class | docs/roadmap/LEDGER.md:509 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
