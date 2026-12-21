@@ -1030,6 +1030,7 @@ function paintTimeline() {
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);
   $("tab-timeline").classList.toggle("is-calendar", calendar);
+  $("tab-timeline").classList.toggle("is-table", table);
   $("timeline-feed").classList.toggle("hidden", table || calendar);
   $("timeline-table").classList.toggle("hidden", !table);
   $("timeline-calendar").classList.toggle("hidden", !calendar);

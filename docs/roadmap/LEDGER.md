@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
-| ui-modernisation | 0 | 11 | 1 | 2 | 25 | 12 |
+| ui-modernisation | 0 | 10 | 1 | 2 | 25 | 11 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 193 | 5 | 11 | 229 | 198 |
+| all | 0 | 192 | 5 | 11 | 229 | 197 |
 
 ## Dispatch
 
@@ -178,7 +178,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## ui-modernisation
 - [ ] **L-ui-modernisation-469** `ui-modernisation` open, M: Companion act restyle: the act's pose props and the pinned list :is() rules make each act a 450 to 928 element restyle that nameMarkBuddyBlend forces. From owner lag log 2026-12-13, item 1. Evidence: avatars-work.js nameMarkBuddyBlend getAnimations read after change(): UpdateLayoutTree 928 el 87-502ms at 4x (traced); act pose props on .nm-atlas (atlas-lazy.css:1286) restyle ~450 el; list :is() rules pinned by tests/test_atlas_shape.py:253,472 cost 4640 attempts per 5 restyles each
 - [ ] **L-ui-modernisation-470** `ui-modernisation` open, L: Whole-app UI and UX refinement pass. From owner 2026-12-16 ~16:20Z to 17:25Z (chat, via the hub); plan in HANDOVER's top note. Evidence: Owner: "I feel like the app needs a full general ui and ux upgrade and refinement." deep-audit-ux on every surface, both themes, 360 to 2560 widths, keyboard and touch; fixes by docs/DESIGN.md recipes.
-- [ ] **L-ui-modernisation-479** `ui-modernisation` open, M: [med] Two page widths: some tabs capped, others full bleed. From deep audit ux 2026-12-19, UX-03, med consistency. Evidence: at 2560: Notes, Chat, Library, Reminders and dashboard body 380-2180; dashboard hero and search, Graph, Timeline 8-2552; Timeline Words and Links 2000 px from Title; light and dark Verified: run. Fix (the class): one `--page-max` on the tab page shell for every tab (wide tables included)
 - [ ] **L-ui-modernisation-480** `ui-modernisation` owner-call, S: [med] Mind map opens unfitted. Worker w-d2a-1220 2026-12-20: opening already frames (`wbFrameMapOnOpen`, a fit or 1:1 on the root below `WB_MAP_OPEN_MIN_SCALE`, so the 65% phone floor cut topics on purpose); the open question is the resize: `wbRefitIfFitted` skips a map that opened at 1:1 (`wbFit.on` false), and reframing on every resize would snap a view the person panned. Owner: reframe a map on resize only while its root is hidden under the chrome, or leave it? From deep audit ux 2026-12-19, UX-04, med bug. Evidence: 390: 2 of 3 topics cut at the edges at 65%; 1440 after resize root at x 110, branch under the tool strip (x < 54); light Verified: run. Fix (the class): fit-to-content on open and on resize, shared with the board's zoom to fit, padded by the tool strip
 - [ ] **L-ui-modernisation-486** `ui-modernisation` open, M: [med] Search fields: 14 of 35 skip the recipe. From deep audit ux 2026-12-19, UX-10, med consistency. Evidence: finder-input, #settings-search (bordered, no magnifier), wb-template-search, dash-widgets-search, ask-history-search, web-query, graph-group-query, doc-outline-filter, wb-search-input, global-find-input, ocr-find, learned-search, tool-filter, index.html:3319 Verified: code + run (Settings). Fix (the class): `.search-field-input` everywhere plus a lint in tests/test_ui_recipes.py
 - [ ] **L-ui-modernisation-510** `ui-modernisation` open, M: One loading screen with skeleton and sheen for every main page. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-20, area design-system, impact 3. Evidence: TAB_SKELETONS frontend/js/navigation-tabs.js:200 covers graph library documents only Worker w-uimod3-1221 2026-12-21: every main page already shows a skeleton while it loads (dashboard.js dashFillingSkeleton, chat.js starters, notes-list-view.js showEntrySkeletons, shell-reminders.js:976 and timeline.js:621 showSkeletons, TAB_SKELETONS for the three lazy tabs); what is left is folding the five in-page forms onto one recipe, which adds boot bytes at 0 gzip headroom (tests/test_static_compression.py), so it waits for a lazy home for the shared builder

@@ -15405,8 +15405,12 @@ input[type="file"]:active::file-selector-button {
   position: absolute;
   inset: var(--page-top) var(--page-gutter) var(--page-bottom) var(--page-gutter);
   height: auto;
-  max-width: none;
-  margin: 0;
+  /* `width: auto` so the insets size it: `.tab-page > *`'s 100% ran it 16px past the right gutter. */
+  width: auto;
+  /* The column's own cap, centred, so a skeleton on a capped tab sits where its
+     page will (L-ui-modernisation-479: 8 to 2552 over Library's 380 to 2180). */
+  max-width: var(--content-max);
+  margin: 0 auto;
   z-index: 1;
   pointer-events: none;
   transition: opacity var(--ui-base) var(--ease-out);

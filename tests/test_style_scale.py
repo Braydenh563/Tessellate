@@ -1376,3 +1376,15 @@ def test_an_on_scale_gap_is_a_token_not_a_literal():
         "These margin/padding/gap values are rem literals, not --space-* steps:\n  "
         + "\n  ".join(f"{size}rem: used {n}x" for size, n in sorted(found.items()))
     )
+
+
+def test_every_tab_column_takes_the_one_page_width():
+    """L-ui-modernisation-479: at 2560 the dashboard's hero ran 8 to 2552 (its
+    `.dash-head` is `display: contents`, so `.tab-page > *` missed it) and the
+    Timeline's table gave Title about 2,000px. The page's one cap holds
+    both; the Graph and the Timeline's feed stay canvases."""
+    text = _stylesheet()
+    assert re.search(r"\.tab-page > \*,\s*\.tab-page > \.dash-head > \* \{\s*max-width: var\(--content-max\);", text)
+    assert re.search(r"#tab-graph,\s*#tab-timeline:not\(\.is-table\) \{\s*--content-max: none;", text)
+    timeline = (FRONTEND_DIR / "js" / "timeline.js").read_text(encoding="utf-8")
+    assert '$("tab-timeline").classList.toggle("is-table", table);' in timeline
