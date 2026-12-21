@@ -192,7 +192,8 @@
     grip.tabIndex = 0;
     grip.setAttribute("role", "slider");
     grip.setAttribute("aria-label", "Picture width");
-    grip.title = "Drag to resize the picture, or use the arrow keys. A note card shows it the same size whatever the width.";
+    grip.title = "Drag to resize the picture";
+    grip.setAttribute("aria-description", "Drag to resize the picture, or use the arrow keys. A note card shows it the same size whatever the width.");
     frame.appendChild(grip);
     const shown = () => Math.round(frame.getBoundingClientRect().width);
     const setValue = () => {

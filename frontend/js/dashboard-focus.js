@@ -203,7 +203,8 @@
         // anything is the exact shape of "this control is broken", say why
         // instead.
         another.disabled = true;
-        another.title = "This is your only note so far, write another and it'll shuffle.";
+        another.title = "Your only note so far";
+        another.setAttribute("aria-description", "This is your only note so far, write another and it'll shuffle.");
       }
       row.appendChild(another);
       row.appendChild(

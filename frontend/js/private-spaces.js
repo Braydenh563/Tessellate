@@ -233,7 +233,7 @@
     //: Built on first open, not shipped in index.html (the boot element cap).
     if (!$("space-edit-export")) {
       $("space-edit-dialog").querySelector(".space-dialog-actions").insertAdjacentHTML("afterbegin",
-        `<button type="button" class="ghost small" id="space-edit-export" title="Download this space's notes, documents and boards as a zip"><i class="ph ph-export ph-lead" aria-hidden="true"></i>Export this space</button>`);
+        `<button type="button" class="ghost small" id="space-edit-export" title="Download this space as a zip" aria-description="Download this space's notes, documents and boards as a zip"><i class="ph ph-export ph-lead" aria-hidden="true"></i>Export this space</button>`);
     }
     $("space-edit-export").onclick = () => exportSpace(id);
     spaceIconChoice($("space-edit-icon-picker"), $("space-edit-icon"));

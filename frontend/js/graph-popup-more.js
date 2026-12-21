@@ -428,7 +428,7 @@ function graphPopupActionList(entry) {
       group: "read",
       icon: "approximate-equals",
       word: "Similar notes",
-      title: "Highlight notes that mean something similar",
+      title: "Highlight similar notes", description: "Highlight notes that mean something similar",
       run: () => graphPopupRuns.similar(entry),
     },
     // Two clicks, the same shape as Link: this note becomes one end of the
@@ -465,7 +465,7 @@ function graphPopupActionList(entry) {
       icon: "target",
       word: "Focus on this note",
       short: "Focus",
-      title: "Focus: show only this note and its neighbours",
+      title: "Focus: this note and its neighbours", description: "Focus: show only this note and its neighbours",
       run: async () => {
         if (!(await closeGraphPopup(true))) return; //: The keyboard goes to the map, where Esc leaves Focus (L-graph-104).
         graphFocusModeId = (graphFocusNamed = { id: entry.id, title: entry.title || clipText(notePreviewText(entry.content), 60) }).id;
@@ -515,7 +515,7 @@ function graphPopupActionList(entry) {
       group: "shape",
       icon: "link-simple",
       word: "Link to…",
-      title: "Link to a note you choose from your notes, and say how they connect",
+      title: "Link to a note you choose", description: "Link to a note you choose from your notes, and say how they connect",
       run: () => graphPopupRuns.linkto(entry),
     },
     {
@@ -523,7 +523,7 @@ function graphPopupActionList(entry) {
       group: "shape",
       icon: "sparkle",
       word: "Suggest links",
-      title: "Suggest notes that mean something similar, to link in one click",
+      title: "Suggest similar notes to link", description: "Suggest notes that mean something similar, to link in one click",
       run: () => graphSuggestLinks(entry),
     },
     {
@@ -567,7 +567,7 @@ function graphPopupActionList(entry) {
       group: "read",
       icon: "text-aa",
       word: on ? "Hide picture captions" : "Show picture captions",
-      title: "Draw a saved picture's caption as one line under it, on boards, maps, graph popups and note cards",
+      title: "Draw the caption under the picture", description: "Draw a saved picture's caption as one line under it, on boards, maps, graph popups and note cards",
       run: () => {
         prefs.set("wb-show-captions", on ? "0" : "1");
         if (typeof imageLayout === "function") imageLayout.paintCaptions();
@@ -603,6 +603,7 @@ function renderGraphPopupActions(entry) {
     if (!a) continue;
     const b = smallButton(`ph:${a.icon} ${a.short || a.word}`, a.title, (event) => a.run(event), !a.primary);
     b.dataset.action = a.key;
+    if (a.description) b.setAttribute("aria-description", a.description);
     if (a.primary) b.classList.add("graph-popup-tool-primary");
     if (a.pressed != null) b.setAttribute("aria-pressed", String(a.pressed));
     row.appendChild(b);
@@ -613,6 +614,7 @@ function renderGraphPopupActions(entry) {
       rest.map((a) => ({
         label: `ph:${a.icon} ${a.word}`,
         title: a.title,
+        description: a.description,
         run: () => a.run(null),
         danger: a.danger,
         group: a.group,

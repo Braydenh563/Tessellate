@@ -238,7 +238,7 @@
     const whole = keepFocus(document.createElement("button"));
     whole.type = "button";
     whole.className = "ghost small";
-    whole.title = "Size, colour and font for all the text in the box";
+    whole.title = "Text size, colour and font"; whole.setAttribute("aria-description", "Size, colour and font for all the text in the box");
     whole.textContent = "Text settings for the whole box";
     whole.addEventListener("click", () => {
       closeActionMenus();
@@ -577,7 +577,7 @@
       run.type = "button";
       run.className = "ghost small icon-button";
       run.dataset.boardRun = "1";
-      run.title = "Text style: size, font, colour and highlight for the selection";
+      run.title = "Text style for the selection"; run.setAttribute("aria-description", "Text style: size, font, colour and highlight for the selection");
       run.setAttribute("aria-label", "Text style");
       run.setAttribute("aria-haspopup", "dialog");
       setLabel(run, "ph:text-aa");

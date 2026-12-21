@@ -235,7 +235,7 @@
     openMenuAtPoint(
       [
         { label: `ph:check Keep “${entry.fixed}”`, title: "Leave the corrected word as it is", run: () => autocorrectForget(entry) },
-        { label: `ph:arrow-counter-clockwise Put back “${entry.typed}”`, title: "Restore what you typed, and leave it alone from now on", run: () => autocorrectUndo(entry) },
+        { label: `ph:arrow-counter-clockwise Put back “${entry.typed}”`, title: "Restore what you typed", description: "Restore what you typed, and leave it alone from now on", run: () => autocorrectUndo(entry) },
         { label: "ph:pencil-simple Edit the word", title: "Select it so you can type over it", run: () => autocorrectEdit(entry) },
       ],
       `Autocorrected “${entry.typed}”`,

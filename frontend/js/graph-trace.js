@@ -458,7 +458,8 @@ function renderTraceReadout(result) {
   const storyOpener = document.createElement("summary");
   storyOpener.className = "graph-trace-note story-mode-btn";
   setLabel(storyOpener, "ph:sparkle Generate from path");
-  storyOpener.title = "Build something out of this path, using Atlas locally";
+  storyOpener.title = "Build something from this path";
+  storyOpener.setAttribute("aria-description", "Build something out of this path, using Atlas locally");
   const caret = document.createElement("i");
   caret.className = "ph ph-caret-down doc-toolbar-menu-caret";
   caret.setAttribute("aria-hidden", "true");

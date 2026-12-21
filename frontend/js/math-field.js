@@ -272,7 +272,8 @@
     //: `quiet`: a toolbar action beside the Pin button, no edge (DESIGN.md, "The bordered ghost").
     toggle.className = "ghost quiet small math-field-toggle";
     toggle.textContent = "LaTeX";
-    toggle.title = "Show the equation as LaTeX to edit it directly";
+    toggle.title = "Edit the equation as LaTeX";
+    toggle.setAttribute("aria-description", "Show the equation as LaTeX to edit it directly");
     toggle.setAttribute("aria-pressed", "false");
     const box = document.createElement("textarea");
     box.className = "math-field-latex hidden";

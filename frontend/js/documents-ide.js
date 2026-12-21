@@ -191,7 +191,7 @@
       toast(voiceLine("failed", "read this document's history", error.message), true);
       return false;
     }
-    const other = { label: "ph:files Another document…", title: "Compare this file with one of your other documents", run: () => docIdeCompareOther() };
+    const other = { label: "ph:files Another document…", title: "Compare with another document", description: "Compare this file with one of your other documents", run: () => docIdeCompareOther() };
     const items = entries.length
       ? [other, ...entries.slice(0, 30).map((entry) => ({
         label: `ph:clock-counter-clockwise ${formatDocHistoryWhen(entry.created_at)}`,

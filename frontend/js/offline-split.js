@@ -29,7 +29,7 @@
     split.append(link, slot);
     const menu = kebabMenu([{
       label: "ph:eye-slash Hide these popups",
-      title: "Stop showing the No model connected notices. Settings, Models turns them back on.",
+      title: "Stop showing these notices", description: "Stop showing the No model connected notices. Settings, Models turns them back on.",
       run: () => hideAiOfflineNotices(),
     }], "More: hide these popups");
     const caret = menu.querySelector(":scope > button");

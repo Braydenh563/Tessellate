@@ -454,7 +454,7 @@ filterLibraryImagesGallery.steps = {
         {
           checkbox: {
             label: "Also remove it from the notes that show it",
-            title: "Takes the ![image](…) out of every note that embeds this file. Links to it are left alone.",
+            title: "Remove from notes that embed it", description: "Takes the ![image](…) out of every note that embeds this file. Links to it are left alone.",
             checked: true,
           },
         },
@@ -1515,7 +1515,8 @@ filterLibraryImagesGallery.steps = {
       textChip.type = "button";
       textChip.className = "library-chip library-image-text-chip";
       setLabel(textChip, "ph:text-aa Text");
-      textChip.title = "Open the picture with the text found in it";
+      textChip.title = "Open the picture with its text";
+      textChip.setAttribute("aria-description", "Open the picture with the text found in it");
       textChip.addEventListener("click", (event) => {
         event.stopPropagation();
         openLightbox(libraryLightboxItems(images), images.indexOf(image), { focusReading: true });

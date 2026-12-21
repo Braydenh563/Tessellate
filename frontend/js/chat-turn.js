@@ -661,7 +661,8 @@
         toast(error.message || voiceLine("failed", "make that reminder"), true);
       }
     });
-    offer.title = "Makes a reminder from what you wrote; nothing is made until you press this";
+    offer.title = "Makes a reminder when you press this";
+    offer.setAttribute("aria-description", "Makes a reminder from what you wrote; nothing is made until you press this");
     row.appendChild(offer);
     bubble.appendChild(row);
     chatScrollToEnd();
@@ -927,7 +928,8 @@
           badge.type = "button";
           badge.className = "chip msg-attachment-read-badge";
           setLabel(badge, `ph:scan Read · ${words.toLocaleString()} words`);
-          badge.title = "Text was found in this picture, click it to see the page";
+          badge.title = "Text found in this picture";
+          badge.setAttribute("aria-description", "Text was found in this picture, click it to see the page");
           //: Same lightbox call the thumbnail itself uses, so "click the
           //: picture" and "click the badge that says there is text on it" land
           //: on the same place rather than becoming two different doors.
@@ -1000,7 +1002,7 @@
     const ranOutOfRounds = Boolean(spec.ranOutOfRounds);
     const editStepAction = (index) => ({
       label: `ph:pencil-simple Edit step ${index + 1}`,
-      title: "Rewrite this step and run just it, leaving the rest for afterwards",
+      title: "Rewrite this step and run it", description: "Rewrite this step and run just it, leaving the rest for afterwards",
       onClick: async () => {
         const text = await promptDialog(
           `Rewrite step ${index + 1} and run just that step. Earlier steps are ` +
@@ -1546,6 +1548,7 @@
       second.className = "ghost small";
       setLabel(second, also.label);
       second.title = also.title || "";
+      if (also.description) second.setAttribute("aria-description", also.description);
       second.addEventListener("click", () => {
         second.disabled = true;
         //: Re-enabled when the dialog is dismissed without a rewrite, because

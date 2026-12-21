@@ -260,7 +260,7 @@
       },
       {
         label: "ph:pencil-simple Rename",
-        title: "Change its name; the old one is kept as another name",
+        title: "Change its name", description: "Change its name; the old one is kept as another name",
         run: async () => {
           const name = await promptDialog("Rename", page.name, { confirmLabel: "Rename", required: true });
           if (!name || !name.trim() || name.trim() === page.name) return;
@@ -269,7 +269,7 @@
       },
       {
         label: "ph:list-plus Other names",
-        title: "Names it also goes by, separated by commas; extraction lands them here",
+        title: "Names it also goes by", description: "Names it also goes by, separated by commas; extraction lands them here",
         run: async () => {
           const text = await promptDialog("Other names, separated by commas", page.aliases.join(", "));
           if (text === null || text === undefined) return;
@@ -278,7 +278,7 @@
       },
       {
         label: "ph:arrows-merge Merge into…",
-        title: "Fold it into another name: every mention moves",
+        title: "Fold it into another name", description: "Fold it into another name: every mention moves",
         run: () => openEntitiesSheet({ mergeFrom: page }),
       },
     ];

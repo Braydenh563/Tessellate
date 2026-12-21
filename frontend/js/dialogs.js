@@ -75,6 +75,7 @@ function confirmDialog(message, options = {}) {
       caption.textContent = checkbox.label;
       label.append(extra, caption);
       if (checkbox.title) label.title = checkbox.title;
+      if (checkbox.description) label.setAttribute("aria-description", checkbox.description);
       card.appendChild(label);
     }
 

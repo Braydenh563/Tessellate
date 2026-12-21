@@ -971,7 +971,8 @@ function wbOutlineRowEl(node, depth) {
   row.appendChild(field);
   //: A reference's name is the note or file behind it, not the map's to edit.
   if (node.kind !== "topic") {
-    field.title = "This topic's name comes from the item it points at. Press F2 on the map to give it a caption.";
+    field.title = "Its name comes from the linked item";
+    field.setAttribute("aria-description", "This topic's name comes from the item it points at. Press F2 on the map to give it a caption.");
   } else {
     const pencil = document.createElement("button");
     pencil.type = "button";

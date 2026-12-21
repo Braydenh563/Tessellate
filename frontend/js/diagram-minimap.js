@@ -38,7 +38,8 @@
     bar.className = "dock dgm-minimap hidden";
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", "Overview of the diagram");
-    bar.title = "Overview: press or drag to move the picture";
+    bar.title = "Overview: press or drag to move";
+    bar.setAttribute("aria-description", "Overview: press or drag to move the picture");
     const thumb = document.createElement("img");
     thumb.alt = "";
     thumb.draggable = false;

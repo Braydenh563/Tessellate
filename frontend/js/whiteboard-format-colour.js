@@ -405,7 +405,7 @@
       hex.field.placeholder = "#3355ff";
       hex.field.spellcheck = false;
       hex.field.autocomplete = "off";
-      hex.field.title = "Paste #rgb, #rrggbb, #rrggbbaa, rgb() or hsl()";
+      hex.field.title = "Paste #rgb, #rrggbb, rgb() or hsl()"; hex.field.setAttribute("aria-description", "Paste #rgb, #rrggbb, #rrggbbaa, rgb() or hsl()");
       const channels = [box("R", "Red", "wb-colour-num"), box("G", "Green", "wb-colour-num"), box("B", "Blue", "wb-colour-num")];
       for (const channel of channels) {
         Object.assign(channel.field, { type: "number", min: "0", max: "255", step: "1" });

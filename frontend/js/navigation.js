@@ -496,7 +496,8 @@ function renderMarkdown(container, text, depth = 0) {
       //: control. `ph:download-simple` is what the app already puts on a
       //: "Save this to your computer" (the image reader's, app.js ~6328).
       setLabel(save, "ph:download-simple Save");
-      save.title = "Save this code block to the exports folder";
+      save.title = "Save to the exports folder";
+      save.setAttribute("aria-description", "Save this code block to the exports folder");
       save.addEventListener("click", () =>
         saveFile(`code-${Date.now()}.${language || "txt"}`, new Blob([text], { type: "text/plain" }))
       );

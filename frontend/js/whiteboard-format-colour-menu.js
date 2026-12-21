@@ -81,7 +81,7 @@
       match.classList.add("wb-colour-match");
       if (!isFill && fillOff) {
         match.disabled = true;
-        match.title = "The shape has no fill to match: pick a fill first";
+        match.title = "No fill to match: pick a fill first"; match.setAttribute("aria-description", "The shape has no fill to match: pick a fill first");
       }
       const swap = kit.wbColourButton("arrows-left-right", "Swap", "Swap the fill and border colours", () => {
         closeActionMenus();
@@ -90,7 +90,7 @@
       swap.classList.add("wb-colour-swap");
       if (pair.selection && fillOff) {
         swap.disabled = true;
-        swap.title = "The shape has no fill to swap: pick a fill first";
+        swap.title = "No fill to swap: pick a fill first"; swap.setAttribute("aria-description", "The shape has no fill to swap: pick a fill first");
       }
       const actions = document.createElement("div");
       actions.className = "wb-colour-actions";
@@ -144,7 +144,7 @@
     const take = document.createElement("label");
     take.className = "wb-snap-label wb-colour-take hidden";
     take.id = "wb-colour-take";
-    take.title = "Take a shape's border colour rather than its fill (Alt does the same)";
+    take.title = "Take the border colour, not the fill"; take.setAttribute("aria-description", "Take a shape's border colour rather than its fill (Alt does the same)");
     const takeBox = document.createElement("input");
     takeBox.type = "checkbox";
     takeBox.checked = wbColourState.takeBorder;
