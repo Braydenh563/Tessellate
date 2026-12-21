@@ -80,6 +80,7 @@ def test_a_hidden_page_runs_no_micro_tick_and_a_visible_one_re_arms():
 
 
 def test_the_saccade_stops_when_hidden_or_typing_and_the_blink_and_micro_wake_on_return():
+    """Source text: the wake-up rides a real visibilitychange across three files' timers; the parked behaviour itself is run in the tests above."""
     motion = (ROOT / "frontend/js/atlas-motion.js").read_text(encoding="utf-8")
     step = motion[motion.index("atlasBlink.saccade.step ="):motion.index("function atlasBlinkStart")]
     assert "return false;" in step.split("nameMarkBuddyBehindCover()")[0].split("const box")[0]

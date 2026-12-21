@@ -55,6 +55,7 @@ const answers = [
   { id: 7, filing_state: "auto", category: "Work", filed_by: "llm", ai_confidence: 100 },
 ];
 let polls = 0;
+function nameMarkBuddyFiled() {}
 async function apiJson() { return answers[Math.min(polls++, answers.length - 1)]; }
 const text = { nodeType: 3, nodeValue: "" };
 const line = { firstChild: text, dataset: { entryId: "7" }, offsetParent: {}, querySelector: () => null, querySelectorAll: () => [], appendChild() {} };

@@ -78,6 +78,7 @@ def test_the_figure_stays_quiet_when_switched_off_asleep_dragged_in_a_menu_or_hi
 
 
 def test_a_save_calls_it_from_both_places_the_filing_watch_settles():
+    """Source text: the two call sites sit inside `saveEntry` and `watchFiling`, whose save path needs the whole app; the call itself runs in node above."""
     save = (ROOT / "frontend/js/capture-save.js").read_text(encoding="utf-8")
     assert save.count("nameMarkBuddyFiled(status, entry.id)") == 2
     assert 'else nameMarkBuddyFiled(saved, saved.id);' in save  # a note filed at once is said on the save

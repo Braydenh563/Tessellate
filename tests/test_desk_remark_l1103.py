@@ -14,6 +14,7 @@ def _fn():
 
 
 def test_click_menu_asks_the_remarks_route_only_in_the_overlay_and_leads_with_it():
+    """Source text: the menu is built inside the pywebview card, which no test here can drive; `topRemark` itself runs in node below."""
     assert 'call("/insights/remarks")' in JS
     assert "const remark = overlay ? await topRemark() : [];" in JS
     assert "groups(remark, capture, open, withFigure)" in JS
@@ -50,5 +51,6 @@ def test_nothing_to_say_the_switch_off_locked_or_slow_leaves_the_menu_alone():
 
 
 def test_overlay_click_reaches_the_card_that_asks():
+    """Source text: the click comes from the Windows overlay window, which needs the desktop and its hardware."""
     py = (Path(__file__).resolve().parents[1] / "src" / "tessellate" / "core" / "desk_companion.py").read_text(encoding="utf-8")
     assert "_overlay_click" in py and "overlay" in py

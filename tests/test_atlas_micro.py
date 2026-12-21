@@ -49,7 +49,7 @@ let ok = true;
 const ctx = {
   console, Math: Object.assign(Object.create(Math), { random: rnd }), Number, Object, Set, Map, JSON, Date, Array,
   setTimeout: (f, ms) => { timers.push([f, ms]); return timers.length; }, clearTimeout() {},
-  document: { hidden: false, activeElement: null, documentElement: { hasAttribute: () => false, dataset: {} }, querySelectorAll: () => [box], querySelector: () => box },
+  document: { hidden: false, activeElement: null, addEventListener() {}, documentElement: { hasAttribute: () => false, dataset: {} }, querySelectorAll: () => [box], querySelector: () => box },
   innerWidth: 1200, innerHeight: 800,
   requestAnimationFrame: () => { calls.raf += 1; },
   atlasMotionOK: () => ok, atlasBlink: () => { calls.blink += 1; }, nameMarkBuddyActOff: () => false,
