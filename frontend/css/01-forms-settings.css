@@ -1081,6 +1081,22 @@ kbd {
 .status.busy {
   color: var(--warn);
 }
+/* The one wait with no shape (DESIGN.md, "Loading, one family"; `loadingLine`,
+   app.js): the ring and its words, centred in the area, arriving after a beat
+   so a load that is in by --motion-slow never flashes it. */
+.loading-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: calc(var(--target-min) * 2);
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  list-style: none;
+  animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
+}
 /* The one progress bar (DESIGN.md, "How far it has got"): every <progress>
    is this, and a surface sets its width and margins only. Native, it was the
    browser's 14.7px grey #efefef track in both themes beside 8, 6.4 and 4px

@@ -225,10 +225,7 @@ async function openEntryHistory(entry) {
         smallButton("ph:clock-counter-clockwise Load older changes", "Load the next page of this note's history", loadOlder)
       );
     } else if (loading) {
-      const wait = document.createElement("p");
-      wait.className = "muted";
-      wait.textContent = "Loading older changes.";
-      more.appendChild(wait);
+      more.appendChild(loadingLine("Loading older changes…"));
     }
   };
 

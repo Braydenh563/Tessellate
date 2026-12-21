@@ -388,10 +388,7 @@
     list.replaceChildren();
     empty.classList.add("hidden");
     dialog.showModal();
-    const loading = document.createElement("li");
-    loading.className = "muted";
-    loading.textContent = "Loading…";
-    list.appendChild(loading);
+    list.appendChild(loadingLine("Loading the history…", "li"));
     let entries;
     try {
       entries = await apiJson(`/documents/${currentDoc.id}/revisions`);
@@ -650,10 +647,7 @@
     }
     box.classList.remove("hidden");
     box.replaceChildren();
-    const loading = document.createElement("p");
-    loading.className = "muted";
-    loading.textContent = "Loading…";
-    box.appendChild(loading);
+    box.appendChild(loadingLine("Loading the changes…"));
     button.setAttribute("aria-expanded", "true");
     row.setAttribute("aria-current", "location");
     docHistoryOpenDiff = { row, button, box };

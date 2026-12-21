@@ -27,7 +27,8 @@
   async function renderAttachToBoard(entry, wrap) {
     const status = document.createElement("p");
     status.className = "muted";
-    status.textContent = "Loading boards\u2026";
+    status.setAttribute("role", "status");
+    setLabel(status, "ph:spin Loading boards…");
     wrap.appendChild(status);
 
     const boards = await apiJson("/whiteboard/boards", { silent: true }).catch(() => null);
@@ -121,7 +122,8 @@
   async function renderAttachToDocument(entry, wrap) {
     const status = document.createElement("p");
     status.className = "muted";
-    status.textContent = "Loading documents…";
+    status.setAttribute("role", "status");
+    setLabel(status, "ph:spin Loading documents…");
     wrap.appendChild(status);
 
     //: To the end, same reason as `loadCaptureDocuments`.

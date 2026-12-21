@@ -424,7 +424,7 @@
     panel.setAttribute("aria-label", `Audio note on ${wbMapLabel(live) || "this topic"}`);
     const title = document.createElement("p");
     title.className = "wb-map-audio-title";
-    title.textContent = "Loading the recording…";
+    setLabel(title, "ph:spin Loading the recording…");
     const audio = document.createElement("audio");
     audio.controls = true;
     audio.preload = "none";

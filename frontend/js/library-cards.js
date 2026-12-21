@@ -488,7 +488,7 @@ async function openBinnedNote(entryId) {
   const overlay = $("binned-overlay");
   const body = $("binned-body");
   body.replaceChildren();
-  $("binned-meta").textContent = "Loading…";
+  setLabel($("binned-meta"), "ph:spin Loading the note…");
   overlay.classList.remove("hidden");
   $("binned-close").focus();
   let entry;

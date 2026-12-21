@@ -81,7 +81,7 @@
 
     const body = document.createElement("div");
     body.className = "timeline-row-body";
-    body.textContent = "Loading…";
+    body.appendChild(loadingLine("Loading the note…"));
     const media = document.createElement("div");
     media.className = "timeline-row-media hidden";
     detail.append(body, media, actions);

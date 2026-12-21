@@ -9507,3 +9507,28 @@ def test_every_progress_bar_is_the_one_recipe():
     assert not offenders, offenders
     hand_built = [p.name for p in JS if '"progressbar"' in p.read_text(encoding="utf-8")]
     assert not hand_built, hand_built
+
+
+def test_a_wait_is_the_loading_family_and_arrives_after_a_beat():
+    """DESIGN.md, "Loading, one family" (the owner, 2026-12-21). A wait with no shape is `loadingLine` (the ring
+    and what is coming, centred, a polite status) or, on a status line that later says the result, the ring in its
+    label; never bare "Loading…" words. A placeholder and a loading line arrive after --motion-slow, so a fast load
+    never flashes one (the skeleton's every animation list carries the delayed fade, reduced motion included)."""
+    app = (ROOT / "frontend/js/app.js").read_text(encoding="utf-8")
+    helper = app[app.index("function loadingLine(") :][:400]
+    assert 'el.className = "loading-line"' in helper and 'setAttribute("role", "status")' in helper
+    assert "setLabel(el, `ph:spin ${label}`)" in helper
+    forms = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
+    rule = forms[forms.index(".loading-line {") :][:500]
+    for needle in ("justify-content: center", "align-items: center",
+                   "animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards"):
+        assert needle in rule, needle
+    chat = (ROOT / "frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
+    delayed = "ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards"
+    for selector, body in _rules(chat):
+        if re.search(r"\.skeleton\s*$", selector.split(",")[0].strip()) and "animation:" in body:
+            assert delayed in body, selector
+    bare = re.compile(r'(?:textContent|innerText|\.value)\s*=\s*["`\']Loading')
+    offenders = [f"{p.name}:{text[: m.start()].count(chr(10)) + 1}" for p in JS
+                 for text in [p.read_text(encoding="utf-8")] for m in bare.finditer(text)]
+    assert not offenders, offenders

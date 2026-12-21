@@ -677,7 +677,7 @@ function clearGraphKeyboardFocus() {
 //: `openGraphPopup` (another note) both ask here first.
 function graphPopupIsDirty() {
   if (graphPopupId === null || $("graph-popup").classList.contains("hidden")) return false;
-  if (graphPopupClean.content === "Loading…") return false;
+  if (graphPopupClean.loading) return false;
   return (
     $("graph-popup-content").value !== graphPopupClean.content || $("graph-popup-tags").value !== graphPopupClean.tags
   );

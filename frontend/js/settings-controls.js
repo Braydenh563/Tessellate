@@ -519,7 +519,7 @@
     const select = $("update-version-select");
     const installBtn = $("update-install-version");
     const status = $("update-version-status");
-    status.textContent = "Loading releases…";
+    setLabel(status, "ph:spin Loading releases…");
     const result = await apiJson("/update/releases", { silent: true }).catch(() => null);
     if (!result || !result.available) {
       select.classList.add("hidden");

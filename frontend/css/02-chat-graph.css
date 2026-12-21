@@ -1659,7 +1659,9 @@ button.recording.live-level {
      off-screen at both ends of the loop. */
   background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%) var(--card);
   background-size: 200% 100%;
-  animation: shimmer 2s ease-in-out infinite;
+  /* It arrives after a beat (DESIGN.md, "Loading, one family"): a load that is
+     in by --motion-slow never flashes a placeholder. */
+  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
   margin-bottom: 0.5rem;
 }
 .skeleton::before,
@@ -1689,7 +1691,7 @@ button.recording.live-level {
    information). */
 :where(:root[data-motion="reduced"]) .skeleton,
 :where(:root[data-motion="reduced"]) .entry-list li.skeleton {
-  animation: none;
+  animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
   background-position: 200% 0;
 }
 :where(:root[data-motion="reduced"]) .skeleton::before,
@@ -2072,11 +2074,11 @@ kbd {
    explicitly (data-progress-chosen, settings.js). */
 :root[data-progress-chosen][data-progress-motion="always"] .skeleton,
 :root[data-progress-chosen][data-progress-motion="always"] .entry-list li.skeleton {
-  animation: shimmer 2s ease-in-out infinite !important;
+  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards !important;
 }
 :root[data-progress-motion="always"]:not([data-motion="reduced"]) .skeleton,
 :root[data-progress-motion="always"]:not([data-motion="reduced"]) .entry-list li.skeleton {
-  animation: shimmer 2s ease-in-out infinite !important;
+  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards !important;
 }
 
 .chat-empty-waiting #chat-suggest > .skeleton:nth-child(3) {
