@@ -1136,6 +1136,7 @@ TOPIC_META: dict[str, dict] = {
     "document-history": {"title": "A document's history", "path": "A document's ... menu, History"},
     "writing-checks": {"title": "Spelling, grammar and wording", "path": "The document editor"},
     "spelling-check": {"title": "How spelling is checked", "path": "A flagged word in a document or a note box"},
+    "word-suggestions-learn": {"title": "How word suggestions learn", "path": "Settings, General, Writing"},
     "notebook-questions": {"title": "Questions about your notebook", "path": "Chat tab, or Ask on the Notes tab"},
     "studyhelp": {"title": "Study help with no model", "path": "Chat tab, or Ask on the Notes tab"},
     "contradictions": {"title": "Notes that disagree", "path": "Dashboard tab"},

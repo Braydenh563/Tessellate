@@ -202,6 +202,8 @@ def thread_checks(tmp_path_factory) -> list[dict]:
         threads, "// DOC-THREADS-BEGIN", "// DOC-THREADS-END"
     )
     script = tmp_path_factory.mktemp("docthreads") / "run.js"
+    # The panel file wires the mask onto the strip outside the region (documents-comments.js, end of the file).
+    model += "\ndocCommentStrip.skipMask = docCommentSkipMask;\n"
     script.write_text(model + DRIVER, encoding="utf-8")
     out = subprocess.run([node, str(script)], capture_output=True, text=True, timeout=60, check=False)
     assert out.returncode == 0, out.stderr
