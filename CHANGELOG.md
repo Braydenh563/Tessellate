@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- MCP: a note an outside client writes or edits is marked as outside text (`source_path` "mcp:name"), so the in-app agent treats a turn that reads it as untrusted (audit H4).
 - MCP stdio server and `tool` CLI: install the connection record and apply the Offline lock, so web tools there obey it (audit H2).
 - Offline lock: a connection to the proxy named in HTTP_PROXY, HTTPS_PROXY or ALL_PROXY is refused (it carried searches out while the receipt said nothing left), and web search and reading say the lock is on instead of a 500 or "couldn't look up that address" (audit H1, H5).
 - Settings import: a settings file can no longer turn off the Offline lock, switch web search on or set a search address; it may still tighten them (audit H3).

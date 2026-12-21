@@ -428,11 +428,31 @@ def _call_tool(name: str, arguments: dict) -> dict:
         scope = _scope()
         why = mcp_scope.write_refusal(session, scope, name, arguments or {}) if scope is not None else ""
         result = {"error": why} if why else tools.execute_tool(session, name, arguments or {}, agent=_who())
+        if not why and name in tools.WRITE_TOOLS:
+            _stamp_outside_writer(session, arguments or {}, result)
     finally:
         session.close()
     result = _clean_label(result)
     is_error = isinstance(result, dict) and "error" in result
     return {"content": [{"type": "text", "text": json.dumps(result)}], "isError": is_error}
+
+
+def _stamp_outside_writer(session, arguments: dict, result: object) -> None:  # noqa: ANN001
+    """A note an outside client wrote or edited is somebody else's text: say so (`source_path`), so the in-app
+    agent that reads it later treats its turn as holding outside words (`manager.came_from_outside`, audit
+    2026-12-21, H4). Best effort: the tool already ran, and a failure here must not hide its result."""
+    from tessellate.core.database import Entry
+
+    ids = {arguments.get("note_id"), result.get("id") if isinstance(result, dict) else None} - {None}
+    try:
+        for note_id in ids:
+            entry = session.get(Entry, int(note_id)) if str(note_id).isdigit() else None
+            if entry is not None and not entry.source_path:
+                entry.source_path = f"mcp:{_who()}"[:500]
+        session.commit()
+    except Exception:  # noqa: BLE001
+        session.rollback()
+        logger.warning("could not mark a note written by an outside client", exc_info=True)
 
 
 class _Refused(Exception):
