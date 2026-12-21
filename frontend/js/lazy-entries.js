@@ -295,7 +295,7 @@ installStandIns({
   captureSave: ["saveEntry", "saveEntryAsDraft", "watchFiling"],
   //: Callers ignore the value or await it; the ones read at once (`withTitle`, `announce`, `liveMarkdownRenderer`) stay in capture-ask.js.
   captureAskMore: ["loadCaptureDocuments", "createDocumentNamed", "renderCaptureDocuments", "renderCaptureDocumentAdder", "noteTemplateForUse", "openDocumentFromNote", "focusCaptureBox", "resetCaptureForm", "clearCaptureTagSuggestions", "renderCaptureTagSuggestions", "scheduleCaptureTagSuggestions", "scrollEditingEntryIntoView", "flashEntry", "openNoteAtPassage", "flashReminder", "flashCategory", "evidenceSwitchReset", "clearAskAnswerFoot", "stopAnswer", "newChat", "retryAnswer", "copyAnswer", "loadSuggestions", "loadAskHistoryBadge"],
-  palette: ["toggleAgentPalette", "agentStageFiles", "cmdPaletteAsk"],
+  palette: ["toggleAgentPalette", "openCommandBar", "agentStageFiles", "cmdPaletteAsk"],
   timeline: ["openTimelineTab", "renderTimeline", "paintTimeline", "syncTimelineViewSeg", "syncTimelineSelectUi", "timelineCalendarCall", "timelineJumpToDay", "openDayPage", "startTodaysNote", "startDayNote"],
   //: Every caller ignores the value or awaits it; the synchronous readers are in skills-boot.js.
   skills: ["loadSkills", "skillEditor", "runSkill", "startSkill", "loadChatSkills", "renderChatNudge", "resetChatNudge", "saveSkillList", "downloadJson", "blobToBase64", "downloadFromApi", "downloadBlob", "saveFile", "updateBatchCount", "enterSelectMode", "exitSelectMode", "batchMove", "batchTag", "batchEach", "batchDelete"],

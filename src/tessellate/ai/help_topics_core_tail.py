@@ -1775,7 +1775,7 @@ TAIL_TOPICS.extend(
                 "and one sent mid-answer queues above the box (Edit, Remove). "
                 "Ctrl+Shift+G turns agent mode on or off, Ctrl+Shift+P clips a note "
                 "to your next question, and Ctrl+Shift+A opens the same agent over "
-                "any tab. Typing / in the box opens the chat menu: attach a note, a "
+                "any tab (Ctrl+/ away from any writing opens it with the command list, and its menu's Open in chat brings the conversation here). Typing / in the box opens the chat menu: attach a note, a "
                 "document, a file or an image, upload one, Web search, Plan first, Skills, Commands, "
                 "and Agent or Ask mode. The note button beside the box opens Attach: "
                 "a tab per kind (mind maps too), with a search; the arrows move, Space "

@@ -564,7 +564,7 @@ HELP_TOPICS: list[dict] = [
             "Writing: Ctrl+S save (it says so when a tab has nothing to save), Ctrl+/ the blocks and commands menu (in a "
             "document it comments the line instead), Ctrl+J Atlas writes at the "
             "cursor, Ctrl+Shift+E actions for the selected text (a right-click on the selection brings its popup back). AI: "
-            "Ctrl+Shift+A the popup agent, Ctrl+Shift+H ask Atlas about the app, "
+            "Ctrl+Shift+A the popup agent (Ctrl+/ away from any writing opens it with the command list; its menu's Open in chat carries the conversation on in Chat), Ctrl+Shift+H ask Atlas about the app, "
             "Ctrl+Shift+O a new chat, Ctrl+Shift+G agent mode on or off, Ctrl+. "
             "stop the answer, Ctrl+Shift+P clip a note to your next question. "
             "Press t then a letter to jump to a tab (m works too); the panel lists "
