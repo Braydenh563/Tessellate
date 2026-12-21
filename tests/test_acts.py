@@ -155,6 +155,9 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
     if act.intent == "edit_text":
         manager.create_entry(session, "# Wifi\n\nNetwork is Bluegum-5G.")
         session.commit()
+    if act.intent == "fact_edit":
+        manager.create_entry(session, "# Golf\n\nHandicap: 24")
+        session.commit()
     if act.intent in ("archive", "unarchive"):
         manager.create_entry(session, "# Lisbon trip\n\nBook the flights.")
         manager.create_entry(session, "# Trip packing\n\nPassport, charger.")

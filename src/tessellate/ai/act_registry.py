@@ -89,9 +89,9 @@ CONFIRM_INTENTS = frozenset({
     "delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "counter",
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned",
     "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder",
-    "board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "topic_rename", "topic_merge",
+    "board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "topic_rename", "topic_merge",
     "make_template", "template_section", "delete_template",
-    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "reminder_rename", "goal_rename", "doc_rename",
+    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit", "reminder_rename", "goal_rename", "doc_rename",
 })
 
 
@@ -297,6 +297,12 @@ _ACTS = (
         "merge the glaze and kiln topics", ("name", "other"), "set_topic_edits"),
     Act("study_open", "open", "reopen saved flashcards or a quiz", "Say review my flashcards or go back to my quiz; the last saved set opens in the Library after you confirm.",
         "review my flashcards", (), writes=False),
+    Act("goal_progress", "find", "say how a goal is going", "Names a goal; says its steps done and its target date, from the Goals tab.",
+        "how is my Learn Spanish goal going", ("goal",), writes=False),
+    Act("fact_edit", "change", "change a fact a note states", "Say change my handicap to 22; the note line that states it is changed after you confirm (the card shows the old and new line), and Undo puts the note back. With no such line it offers to save the fact as a new note.",
+        "change my handicap to 22", ("slot", "value"), "edit_note"),
+    Act("seed_examples", "add", "add the example notes", "Say add example notes in an empty notebook; the sample notes are added after you confirm, and Undo bins them again.",
+        "add example notes", (), "unseed_examples"),
     Act("navigate", "open", "open a part of the app", "Goes to Settings, the graph, the timeline and the rest.",
         "open settings", ("surface",), writes=False),
     Act("summarise", "summarise", "summarise notes", "Says what a set of notes holds, from the notes.",
@@ -320,7 +326,7 @@ TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "edit_chats": ("chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"),
     "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "goal_rename", "reminder"),
     #: A checklist line ticked or unticked from words (L-general-1007); adding and parking are the agent's.
-    "edit_tasks": ("complete", "uncomplete"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
+    "edit_tasks": ("complete", "uncomplete"), "edit_note": ("edit_text", "fact_edit", "append", "rename", "to_reminders"),
     "generate_diagram": ("make_diagram",), "link_map_nodes": ("map_link",), "link_notes": ("link",),
     "map_from_note": ("make_map",), "merge_categories": ("merge_categories",), "move_board_item": ("board_move",),
     "move_notes": ("move",), "pin_note": ("pin", "unpin"), "place_library_item": ("board_library",),
@@ -426,8 +432,8 @@ _BOARD_INTENTS = frozenset({
 
 
 #: The app acts (L-chat-389 to 391): their sentences ride the boards topic, and the settings one is named in Settings help too.
-_APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open"})
-_OWN_TOPIC_INTENTS = frozenset({"doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "board_rename", "board_copy", "note_export", "notes_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
+_APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "fact_edit", "goal_progress"})
+_OWN_TOPIC_INTENTS = frozenset({"doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "seed_examples", "fact_edit", "goal_progress", "board_rename", "board_copy", "note_export", "notes_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit"})
 
 
 def guide_topic() -> dict:
@@ -465,7 +471,7 @@ def guide_topic_boards() -> dict:
 #: its tool as well as its intent. "navigate" opens a part of the app and
 #: runs no tool.
 ACT_TOOLS: dict[str, str] = {
-    "topic_rename": "rename_topic", "topic_merge": "set_topic_edits", "board_rename": "rename_board", "board_copy": "copy_board", "note_export": "export_note", "notes_export": "export_notes", "set_setting": "set_setting", "study_open": "open_study",
+    "topic_rename": "rename_topic", "topic_merge": "set_topic_edits", "board_rename": "rename_board", "board_copy": "copy_board", "note_export": "export_note", "notes_export": "export_notes", "set_setting": "set_setting", "study_open": "open_study", "seed_examples": "seed_examples", "fact_edit": "edit_note",
     "reminder": "set_reminder", "event": "add_event", "complete": "complete_reminder", "uncomplete": "complete_reminder", "cancel": "delete_reminder", "snooze": "snooze_reminder", "reschedule": "snooze_reminder", "archive": "archive_note", "unarchive": "archive_note", "tag_many": "tag_note", "make_board": "create_mindmap", "tag": "tag_note", "untag": "tag_note", "move": "edit_note",
     "new_note": "create_note", "meeting": "create_note", "pin": "pin_note", "unpin": "pin_note",
     "link": "link_notes", "unlink": "unlink_notes", "rename": "edit_note", "rename_tag": "rename_tag", "rename_category": "rename_category", "create_category": "create_category", "delete_category": "delete_category", "merge_categories": "merge_categories", "delete_tag": "delete_tag", "edit_text": "edit_note", "to_reminders": "set_reminder", "run_skill": "run_skill", "restore": "restore_note", "append": "edit_note",
@@ -635,12 +641,12 @@ NO_MODEL_READS = frozenset({
 #: how-to that reads as one of these acts keeps its topic first, the act's
 #: own line next; one whose words reached another topic gets the act first.
 ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
-    "topic_rename": ("graph-display",), "topic_merge": ("graph-display",), "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "notes_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",),
+    "topic_rename": ("graph-display",), "topic_merge": ("graph-display",), "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "notes_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",), "seed_examples": ("first-steps",),
     "chat_sort": ("chat-list",), "chat_group": ("chat-list",), "chat_rename": ("chat-list",), "chat_pin": ("chat-list",), "chat_folder": ("chat-list",),
     "reminder": ("reminders", "reminders-controls"), "event": ("reminders", "timeline"), "complete": ("tasks",), "uncomplete": ("tasks",), "cancel": ("tasks",), "snooze": ("tasks",), "reschedule": ("reminders", "tasks"), "archive": ("archive",), "unarchive": ("archive",), "tag_many": ("tags-categories",), "make_board": ("whiteboard",), "meeting": ("meetings", "voice"), "link": ("links",),
     "unlink": ("links",), "tag": ("tags-categories", "tag-manager", "suggested-tags"),
     "untag": ("tags-categories", "tag-manager"), "move": ("tags-categories",), "delete": ("undo-bin",), "restore": ("undo-bin",),
-    "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "to_reminders": ("reminders",),
+    "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "fact_edit": ("undo-bin",), "to_reminders": ("reminders",),
     "make_template": ("templates",), "template_section": ("templates",), "delete_template": ("templates",), "show_template": ("templates",),
     "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",), "goal_link": ("goals-lists",), "goal_set": ("goals-lists",), "goal_rename": ("goals-lists",), "reminder_rename": ("reminders", "tasks"), "doc_rename": ("documents",),
     "delete_document": ("documents",), "doc_append": ("documents",), "doc_replace": ("documents",), "delete_skill": ("skills",), "board_card": ("whiteboard",), "make_map": ("mind-maps",), "board_shape": ("whiteboard",), "board_library": ("whiteboard",), "board_link": ("whiteboard",), "board_move": ("whiteboard",), "board_words": ("whiteboard",), "board_remove": ("whiteboard",), "board_restore": ("whiteboard",), "map_node": ("mind-maps",), "map_link": ("mind-maps",), "make_diagram": ("whiteboard",), "make_document": ("documents",), "make_skill": ("skills",), "check_learned": ("memory",), "set_theme": ("appearance",), "remember": ("memory",), "counter": ("capture",),

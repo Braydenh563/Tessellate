@@ -55,6 +55,8 @@ def _confirm(session, said: str) -> tuple[dict, dict]:
         ("turn off spell check", "set_setting"),
         ("turn off the night run", "set_setting"),
         ("review my flashcards", "study_open"),
+        ("add example notes", "seed_examples"),
+        ("try the sample notebook", "seed_examples"),
     ],
 )
 def test_the_sentence_is_read_as_the_act(said, intent):
@@ -205,3 +207,16 @@ def test_ask_still_looks_up_what_is_a_question(client, session):
 
         events = [json.loads(line) for line in response.iter_lines() if line.strip()]
     assert not [e for e in events if e.get("type") in ("act", "confirm")]
+
+
+def test_example_notes_are_added_after_confirm_and_undo_bins_them(client, session):
+    planned, done = _confirm(session, "add example notes")
+    assert "example notes" in planned["card"]["label"].lower()
+    session.expire_all()
+    live = session.query(Entry).filter(Entry.deleted_at.is_(None)).count()
+    assert live == 8 and "Added 8 example notes" in done["label"]
+    again = acts.preview(session, acts.parse("add example notes", NOW))
+    assert "card" not in again and "already" in again["line"]
+    commands.run(session, [{"name": s["name"], "arguments": s["arguments"]} for s in done["undo"]])
+    session.expire_all()
+    assert session.query(Entry).filter(Entry.deleted_at.is_(None)).count() == 0
