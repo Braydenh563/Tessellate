@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10287, frontend ids 3100, CSS sections 559, backend routes 867, backend modules 16020, test files 4929, tests 32449, plan headings 683, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10287, frontend ids 3100, CSS sections 559, backend routes 867, backend modules 16020, test files 4930, tests 32453, plan headings 683, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10287)
 
@@ -34069,65 +34069,65 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `DeskApi` | src/tessellate/core/desk_companion.py:598 |
-| `DeskCompanion` | src/tessellate/core/desk_companion.py:671 |
-| `_await_loaded` | src/tessellate/core/desk_companion.py:1850 |
-| `_clock_text` | src/tessellate/core/desk_companion.py:1949 |
-| `_config` | src/tessellate/core/desk_companion.py:166 |
-| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1742 |
-| `_drawable_look` | src/tessellate/core/desk_companion.py:245 |
-| `_figure_unsettled` | src/tessellate/core/desk_companion.py:216 |
-| `_follow` | src/tessellate/core/desk_companion.py:1792 |
-| `_linux_areas` | src/tessellate/core/desk_companion.py:289 |
-| `_lively_pref` | src/tessellate/core/desk_companion.py:592 |
-| `_locked_look` | src/tessellate/core/desk_companion.py:250 |
-| `_log_placed` | src/tessellate/core/desk_companion.py:562 |
-| `_look_in_force` | src/tessellate/core/desk_companion.py:260 |
-| `_look_label` | src/tessellate/core/desk_companion.py:227 |
-| `_motion_label` | src/tessellate/core/desk_companion.py:233 |
-| `_motion_of` | src/tessellate/core/desk_companion.py:197 |
-| `_pref` | src/tessellate/core/desk_companion.py:179 |
-| `_read_back` | src/tessellate/core/desk_companion.py:550 |
-| `_refresh_tray` | src/tessellate/core/desk_companion.py:1939 |
-| `_screen_area` | src/tessellate/core/desk_companion.py:381 |
-| `_set_pref` | src/tessellate/core/desk_companion.py:191 |
-| `attach` | src/tessellate/core/desk_companion.py:1757 |
-| `carry_due` | src/tessellate/core/desk_companion.py:1829 |
-| `clean_size` | src/tessellate/core/desk_companion.py:580 |
-| `companion_options` | src/tessellate/core/desk_companion.py:140 |
-| `enabled` | src/tessellate/core/desk_companion.py:187 |
-| `figure_key` | src/tessellate/core/desk_companion.py:207 |
-| `monitor_areas` | src/tessellate/core/desk_companion.py:333 |
-| `mouse_down` | src/tessellate/core/desk_companion.py:413 |
-| `overlay_support` | src/tessellate/core/desk_companion.py:1725 |
-| `place_on_screen` | src/tessellate/core/desk_companion.py:493 |
-| `place_physical` | src/tessellate/core/desk_companion.py:519 |
-| `press_outside` | src/tessellate/core/desk_companion.py:417 |
-| `raise_on_desktop` | src/tessellate/core/desk_companion.py:433 |
-| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1934 |
-| `shutdown` | src/tessellate/core/desk_companion.py:1866 |
-| `tray_marshal` | src/tessellate/core/desk_companion.py:1897 |
-| `tray_menu_item` | src/tessellate/core/desk_companion.py:1874 |
-| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1954 |
-| `work_area` | src/tessellate/core/desk_companion.py:311 |
+| `DeskApi` | src/tessellate/core/desk_companion.py:601 |
+| `DeskCompanion` | src/tessellate/core/desk_companion.py:674 |
+| `_await_loaded` | src/tessellate/core/desk_companion.py:1868 |
+| `_clock_text` | src/tessellate/core/desk_companion.py:1967 |
+| `_config` | src/tessellate/core/desk_companion.py:169 |
+| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1752 |
+| `_drawable_look` | src/tessellate/core/desk_companion.py:248 |
+| `_figure_unsettled` | src/tessellate/core/desk_companion.py:219 |
+| `_follow` | src/tessellate/core/desk_companion.py:1810 |
+| `_linux_areas` | src/tessellate/core/desk_companion.py:292 |
+| `_lively_pref` | src/tessellate/core/desk_companion.py:595 |
+| `_locked_look` | src/tessellate/core/desk_companion.py:253 |
+| `_log_placed` | src/tessellate/core/desk_companion.py:565 |
+| `_look_in_force` | src/tessellate/core/desk_companion.py:263 |
+| `_look_label` | src/tessellate/core/desk_companion.py:230 |
+| `_motion_label` | src/tessellate/core/desk_companion.py:236 |
+| `_motion_of` | src/tessellate/core/desk_companion.py:200 |
+| `_pref` | src/tessellate/core/desk_companion.py:182 |
+| `_read_back` | src/tessellate/core/desk_companion.py:553 |
+| `_refresh_tray` | src/tessellate/core/desk_companion.py:1957 |
+| `_screen_area` | src/tessellate/core/desk_companion.py:384 |
+| `_set_pref` | src/tessellate/core/desk_companion.py:194 |
+| `attach` | src/tessellate/core/desk_companion.py:1772 |
+| `carry_due` | src/tessellate/core/desk_companion.py:1847 |
+| `clean_size` | src/tessellate/core/desk_companion.py:583 |
+| `companion_options` | src/tessellate/core/desk_companion.py:143 |
+| `enabled` | src/tessellate/core/desk_companion.py:190 |
+| `figure_key` | src/tessellate/core/desk_companion.py:210 |
+| `monitor_areas` | src/tessellate/core/desk_companion.py:336 |
+| `mouse_down` | src/tessellate/core/desk_companion.py:416 |
+| `overlay_support` | src/tessellate/core/desk_companion.py:1735 |
+| `place_on_screen` | src/tessellate/core/desk_companion.py:496 |
+| `place_physical` | src/tessellate/core/desk_companion.py:522 |
+| `press_outside` | src/tessellate/core/desk_companion.py:420 |
+| `raise_on_desktop` | src/tessellate/core/desk_companion.py:436 |
+| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1952 |
+| `shutdown` | src/tessellate/core/desk_companion.py:1884 |
+| `tray_marshal` | src/tessellate/core/desk_companion.py:1915 |
+| `tray_menu_item` | src/tessellate/core/desk_companion.py:1892 |
+| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1972 |
+| `work_area` | src/tessellate/core/desk_companion.py:314 |
 
 ### src/tessellate/core/desk_companion_screen.py (13)
 
 | Name | File:line |
 |---|---|
-| `_SnoozeTimer` | src/tessellate/core/desk_companion_screen.py:245 |
+| `_SnoozeTimer` | src/tessellate/core/desk_companion_screen.py:251 |
 | `_look_answer` | src/tessellate/core/desk_companion_screen.py:39 |
 | `_system_dpi` | src/tessellate/core/desk_companion_screen.py:72 |
 | `clamp_corner` | src/tessellate/core/desk_companion_screen.py:94 |
 | `companion_ex_style` | src/tessellate/core/desk_companion_screen.py:172 |
-| `hit_script` | src/tessellate/core/desk_companion_screen.py:229 |
+| `hit_script` | src/tessellate/core/desk_companion_screen.py:235 |
 | `monitor_for` | src/tessellate/core/desk_companion_screen.py:116 |
 | `panel_corner` | src/tessellate/core/desk_companion_screen.py:103 |
 | `panel_placement` | src/tessellate/core/desk_companion_screen.py:128 |
-| `physical_rect` | src/tessellate/core/desk_companion_screen.py:212 |
+| `physical_rect` | src/tessellate/core/desk_companion_screen.py:218 |
 | `pick_area` | src/tessellate/core/desk_companion_screen.py:82 |
 | `to_logical` | src/tessellate/core/desk_companion_screen.py:53 |
-| `window_handle` | src/tessellate/core/desk_companion_screen.py:196 |
+| `window_handle` | src/tessellate/core/desk_companion_screen.py:199 |
 
 ### src/tessellate/core/desktop_dialog.py (2)
 
@@ -39806,7 +39806,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32449)
+## Tests (32453)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40600,6 +40600,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_board_pan_1432.py | 3 |
 | tests/test_companion_body.py | 11 |
 | tests/test_companion_bubble_placement_l877.py | 2 |
+| tests/test_companion_card_fallback.py | 4 |
 | tests/test_companion_card_nap_wave_1711.py | 2 |
 | tests/test_companion_cat_1673.py | 21 |
 | tests/test_companion_catalogue_1108.py | 9 |
@@ -45336,7 +45337,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:346 |
+| Plan session briefs | docs/roadmap/LEDGER.md:347 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45394,27 +45395,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:362 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:446 |
+| chat | docs/roadmap/LEDGER.md:363 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:447 |
 | documents | docs/roadmap/LEDGER.md:78 |
 | documents | docs/roadmap/LEDGER.md:87 |
-| documents | docs/roadmap/LEDGER.md:386 |
+| documents | docs/roadmap/LEDGER.md:387 |
 | general | docs/roadmap/LEDGER.md:103 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:350 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:458 |
+| graph | docs/roadmap/LEDGER.md:351 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:459 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:83 |
 | mindmap | docs/roadmap/LEDGER.md:89 |
-| mindmap | docs/roadmap/LEDGER.md:398 |
+| mindmap | docs/roadmap/LEDGER.md:399 |
 | timeline | docs/roadmap/LEDGER.md:95 |
-| timeline | docs/roadmap/LEDGER.md:422 |
+| timeline | docs/roadmap/LEDGER.md:423 |
 | ui-modernisation | docs/roadmap/LEDGER.md:91 |
-| ui-modernisation | docs/roadmap/LEDGER.md:410 |
+| ui-modernisation | docs/roadmap/LEDGER.md:411 |
 | whiteboard | docs/roadmap/LEDGER.md:74 |
-| whiteboard | docs/roadmap/LEDGER.md:374 |
+| whiteboard | docs/roadmap/LEDGER.md:375 |
 | world-class | docs/roadmap/LEDGER.md:97 |
-| world-class | docs/roadmap/LEDGER.md:434 |
+| world-class | docs/roadmap/LEDGER.md:435 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
