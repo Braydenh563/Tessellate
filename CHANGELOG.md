@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings, trusted networks: a row's Stop trusting and Forget sit at the right edge on the name's line (Forget in the quiet danger style), the address and date beneath (L-general-1774).
 - Manage categories: selecting a row repaints in place (the same row node, no flash), Uncategorised toggles like the rest instead of closing the panel (Enter or a double click still shows its notes), and Select all and Deselect all sit beside New category (L-general-1768).
 - Toasts: a dimmed toast that yields to the focused control is drawn whole while the pointer rests on it or Alt is held, and clicks still reach the control under it (L-general-1767).
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
