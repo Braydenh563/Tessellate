@@ -83,4 +83,5 @@ def test_p5_idle_start_has_a_deadline_l583():
     carries a deadline."""
     src = (JS_DIR / "dash-art.js").read_text(encoding="utf-8")
     assert "later(() => {" in src and "{ timeout: 300 }" in src
-    assert "window.requestIdleCallback(fn, { timeout: 300 })" in src
+    # The call is written without `window.` now (guarded by `window.requestIdleCallback ?`); the deadline is the intent.
+    assert "requestIdleCallback(fn, { timeout: 300 })" in src
