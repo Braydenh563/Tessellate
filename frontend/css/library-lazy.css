@@ -17963,6 +17963,11 @@ input[type="color"].wb-mixed {
   position: static;
 }
 
+/* The folded options menu is for a phone; the three toggles and the scope menu are for the rest (L-documents-1346). */
+:is(.doc-editor, .note-surface) .cm-search .cm-search-tools .cm-search-fold {
+  display: none;
+}
+
 /* A phone's panel is the width of the editor, and its 44px targets do not fit one line: the tools wrap under the field as a unit. */
 @media (max-width: 599.98px) {
   :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
@@ -17978,6 +17983,14 @@ input[type="color"].wb-mixed {
     grid-column: 1 / -1;
     flex-wrap: wrap;
     justify-content: flex-end;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools .cm-search-fold {
+    display: inline-block;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools :is(.cm-search-toggle, .menu-wrap:not(.cm-search-fold)) {
+    display: none;
   }
 
   :is(.doc-editor, .note-surface) .cm-search .cm-search-acts {
