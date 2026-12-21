@@ -104,7 +104,15 @@
     const hint = document.createElement("p");
     hint.className = "screensaver-hint muted";
     hint.textContent = "Press any key to unlock";
-    layer.append(floor, figure, hint);
+    //: The room (L-documents-312): a window whose sky follows the hour, a rug under the stride, a lamp that lights at dusk and night. Plain boxes on the page's own tokens; nothing animates.
+    const hour = new Date().getHours();
+    layer.dataset.time = hour < 6 || hour >= 21 ? "night" : hour < 9 ? "dawn" : hour < 18 ? "day" : "dusk";
+    const props = ["window", "rug", "lamp"].map((name) => {
+      const el = document.createElement("div");
+      el.className = `screensaver-${name}`;
+      return el;
+    });
+    layer.append(floor, ...props, figure, hint);
     document.body.appendChild(layer);
     document.getElementById("lock-overlay").setAttribute("inert", "");
     const buddy = document.getElementById("nm-buddy");
