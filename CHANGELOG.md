@@ -15969,3 +15969,4 @@ condensed record of what each one delivered.
 - Composer: "multiple choice" is a kind of question, not a decision: "how many multiple choice questions" reads the exam note instead of answering "no decisions" (L-chat-741)
 - Composer: a superlative over a table in a note reads the column: "which car is the cheapest" says the lowest price (Corolla, 7400), not the first row; a size word never reads a price column (new composer_tabular) (L-chat-749)
 - Composer: a summary keeps the shape and subject asked: "in 3 bullet points" (or two, four) is that many bullets round the matching notes, and "everything about money" is the Money category and tag, all three notes, before any word match (L-chat-750)
+- Composer: a bare "what's next?" is the agenda (the next two weeks, then the next dated item), not an unplaced "I did not catch what it was after" (L-chat-741 class).
