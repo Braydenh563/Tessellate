@@ -127,12 +127,12 @@
     close.textContent = "Close";
     const save = captureCardEl("button", "accent small", { type: "button", "data-cc": "save", title: "Save (Ctrl+Enter or Ctrl+S)" });
     save.textContent = "Save";
-    foot.append(captureModeSeg(), captureCardEl("span", "capture-card-spacer"), close, save);
+    //: The status is the foot's spacer: a row of its own left a 33px blank band under the swatches (chatpass).
+    foot.append(captureModeSeg(), status, close, save);
     root.append(
       composer,
       captureCardEl("div", "recent hidden", { "data-cc": "suggest", "aria-live": "polite" }),
       captureCardEl("div", "capture-card-colours", { "data-cc": "colours" }),
-      status,
       foot,
     );
     captureCard.root = root;

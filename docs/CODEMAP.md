@@ -16985,7 +16985,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/atlas-lazy.css | 1533 |
 | frontend/css/board-lazy.css | 1018 |
 | frontend/css/captions-lazy.css | 95 |
-| frontend/css/capture-card-lazy.css | 210 |
+| frontend/css/capture-card-lazy.css | 209 |
 | frontend/css/characters-lazy.css | 4690 |
 | frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-forks-lazy.css | 71 |

@@ -108,8 +108,10 @@
   resize: none;
   field-sizing: content;
 }
+/* In the foot, between the kind and Close: it takes the spare width, so a message needs no row of its own. */
 .capture-card-status {
-  min-height: 1.4em;
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
 }
 .capture-card-foot {
@@ -118,9 +120,6 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
-}
-.capture-card-spacer {
-  flex: 1 1 auto;
 }
 .capture-card-items {
   display: flex;
