@@ -96,7 +96,9 @@ def more_topic() -> dict:
             "A command typed without the words it needs says how to type it and offers examples to tap. "
             "Typing /made, /edited or /list on its own opens a stepped panel above the box (which kinds, which period) that fills the line as you tap, with Back and Cancel. "
             "A mistyped command is put right: one clear reading is run and said (\"Read as /recent 5.\"), "
-            "and otherwise the nearest commands are offered to tap."
+            "and otherwise the nearest commands are offered to tap. "
+            "With no model, a sentence that could be two commands says which it ran and offers the other, "
+            "and one that asks for several lists (\"show my open todos and my pinned notes\") runs each in order."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }
