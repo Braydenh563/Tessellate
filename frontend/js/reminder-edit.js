@@ -63,6 +63,30 @@
     const alertSelect = buildSelect(alertPresets.map(([minutes, label]) => [String(minutes), label]), String(alertNow));
     alertSelect.title = "Alert";
     alertSelect.setAttribute("aria-label", "Alert");
+    //: Details, place, people and importance (L-general-1565): sent whole on Save, an empty one clears.
+    const descriptionInput = document.createElement("textarea");
+    descriptionInput.rows = 2;
+    descriptionInput.maxLength = 2000;
+    descriptionInput.value = reminder.description || "";
+    descriptionInput.placeholder = "Details";
+    descriptionInput.dataset.autocorrect = "";
+    descriptionInput.setAttribute("aria-label", "Reminder details");
+    const placeInput = document.createElement("input");
+    placeInput.type = "text";
+    placeInput.maxLength = 200;
+    placeInput.value = reminder.location || "";
+    placeInput.placeholder = "Place";
+    placeInput.setAttribute("aria-label", "Place");
+    const peopleInput = document.createElement("input");
+    peopleInput.type = "text";
+    peopleInput.maxLength = 500;
+    peopleInput.value = (reminder.people || []).join(", ");
+    peopleInput.placeholder = "People, separated by commas";
+    peopleInput.setAttribute("aria-label", "People");
+    const importanceSelect = buildSelect([["normal", "Normal importance"], ["important", "Important"], ["critical", "Critical"]], reminder.importance || "normal");
+    importanceSelect.title = "Importance";
+    importanceSelect.setAttribute("aria-label", "Importance");
+    const peopleOf = (text) => text.split(",").map((name) => name.trim()).filter(Boolean);
     const row = document.createElement("div");
     row.className = "row";
     //: One gap under the fields (INBOX 1468: Save sat flush under them, 0px).
@@ -78,8 +102,8 @@
         //: reminder's own past time was sent back on every Save and refused as a
         //: past date, so no overdue or repeating-overdue reminder could be edited.
         const timeChanged = dueInput.value !== toLocalInputValue(reminder.due_at);
-        const before = { text: reminder.text, priority: reminder.priority || "normal", recurring: reminder.recurring || "none", alert_minutes: alertNow };
-        const after = { text, priority: prioritySelect.value, recurring: recurringSelect.value, alert_minutes: Number(alertSelect.value) };
+        const before = { text: reminder.text, priority: reminder.priority || "normal", recurring: reminder.recurring || "none", alert_minutes: alertNow, description: reminder.description || "", location: reminder.location || "", people: reminder.people || [], importance: reminder.importance || "normal" };
+        const after = { text, priority: prioritySelect.value, recurring: recurringSelect.value, alert_minutes: Number(alertSelect.value), description: descriptionInput.value.trim(), location: placeInput.value.trim(), people: peopleOf(peopleInput.value), importance: importanceSelect.value };
         if (timeChanged) {
           before.due_at = reminder.due_at;
           after.due_at = new Date(dueInput.value).toISOString();
@@ -112,13 +136,13 @@
     const fields = document.createElement("div");
     fields.className = "row";
     fields.style.flexWrap = "wrap";
-    for (const field of [dueInput, prioritySelect, recurringSelect, alertSelect]) {
+    for (const field of [dueInput, prioritySelect, recurringSelect, alertSelect, importanceSelect]) {
       //: The buttons beside them take the touch band's 44px floor below 820px;
       //: the fields take it too, or the due field sat 12px short (L193).
       field.style.height = "max(var(--control-h), var(--target-min))";
       fields.append(field);
     }
-    wrap.append(textInput, fields, row);
+    wrap.append(textInput, fields, descriptionInput, placeInput, peopleInput, row);
     //: Enter saves and Escape cancels, from any field in the form: the two
     //: keys every inline editor answers. Only the buttons did before.
     wrap.addEventListener("keydown", (event) => {
@@ -311,7 +335,8 @@
 
   //: **The event fold** of the compose form (L-timeline-22, 23): the checkbox shows an end, a place (`location`) and people (names,
   //: by commas); an event may start in the past, so the date's floor goes while it is on. Loaded on the first tick.
-  const EVENT_IDS = ["reminder-end-date", "reminder-end-time", "reminder-location", "reminder-people"];
+  const EVENT_IDS = ["reminder-end-date", "reminder-end-time"];
+  const DETAIL_IDS = ["reminder-description", "reminder-location", "reminder-people"];
   const eventFold = {
     toggle() {
       const on = $("reminder-is-event").checked;
@@ -327,10 +352,17 @@
       const names = people.split(",").map((name) => name.trim()).filter(Boolean);
       return { kind: "event", end_at: end ? end.toISOString() : null, location: place.trim(), people: names };
     },
+    //: The detail any reminder carries (L-general-1565): details, place, people, importance; an empty field is not sent.
+    detail() {
+      const names = $("reminder-people").value.split(",").map((name) => name.trim()).filter(Boolean);
+      return { description: $("reminder-description").value.trim(), location: $("reminder-location").value.trim(), people: names, importance: $("reminder-importance").value };
+    },
     fields(startValue) {
-      return eventFold.build(startValue, { endDate: $("reminder-end-date").value, endTime: $("reminder-end-time").value, place: $("reminder-location").value, people: $("reminder-people").value });
+      return { ...eventFold.detail(), ...eventFold.build(startValue, { endDate: $("reminder-end-date").value, endTime: $("reminder-end-time").value, place: $("reminder-location").value, people: $("reminder-people").value }) };
     },
     reset() {
+      for (const id of DETAIL_IDS) $(id).value = "";
+      $("reminder-importance").value = "normal";
       $("reminder-is-event").checked = false;
       for (const id of EVENT_IDS) $(id).value = "";
       eventFold.toggle();
