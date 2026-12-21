@@ -345,7 +345,7 @@ _WORD_BAND = help_words.WordBand(HELP_TOPICS, _WORD, _STOP, _keyword_in)
 
 #: The asking frame of a how-to, taken off before the rest is read as a
 #: sentence ("how do I pin a note" reads "pin a note").
-_HOW_FRAME = lazy_compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to)\s+", re.I)
+_HOW_FRAME = lazy_compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to|do i need (?:a |an |the )?|what(?:.s| is) the difference between)\s+", re.I)
 
 
 #: Words naming a surface other than a note ("download a model" is the Models pane's, not Export): "rename a category" or "add a

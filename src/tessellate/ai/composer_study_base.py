@@ -55,7 +55,7 @@ _WHOLE_NOTEBOOK = lazy_compile(r"^(?:all |every |each )?(?:of )?(?:my |the )?(?:
 #: notes with enough to ask about (`askable`), named "your notes" (L-chat-301).
 MIX = lazy_compile(r"^(?:a\s+)?(?:mix(?:ed)?|random|anything|everything|all(?:\s+of\s+them)?|(?:all\s+(?:of\s+)?)?(?:my|your|the)\s+notes|all\s+notes|the\s+lot)"
                    r"(?:\s+(?:of|from)\s+(?:(?:all\s+(?:of\s+)?)?(?:my|your|these|them|the)(?:\s+notes)?|everything))?$", re.I)
-_ASKED_ON = lazy_compile(r"\b(?:in|using)\s+(?:\d+|a few|some)\s+(?:bullet points?|bullets|sentences|lines|points)\.?$", re.I)
+_ASKED_ON = lazy_compile(r"\b(?:in|using)\s+(?:\d+|one|two|three|four|five|six|seven|eight|a few|some)\s+(?:bullet points?|bullets|sentences|lines|points)\.?$", re.I)
 _FILLER = lazy_compile(r"\b(?:please|pls|thanks|thank you|for me|now)\b|[?.!]+$", re.I)
 
 
@@ -187,6 +187,8 @@ def category_notes(topic: str, ctx: Ctx, limit: int = 6) -> list[dict]:
     """The notes filed under the category a topic names ("flashcards from
     Uni"); empty when the topic is no category of the notebook."""
     wanted = _FILLER.sub(" ", topic or "").strip(" ,").lower()
+    #: "everything about money" names the notes about money, which are first the category and tag of that name.
+    wanted = re.sub(r"^(?:everything|anything|all(?: the)? (?:stuff|notes|things)|the lot|all)\s+(?:about|on|in|regarding|related to|to do with)\s+", "", wanted)
     wanted = re.sub(r"^(?:my|the|all)\s+|\s+notes?$", "", wanted).strip()
     if not wanted:
         return []
