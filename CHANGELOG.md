@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: "how many multiple choice questions" is no longer read as decisions; "how about the week before" moves the window and an empty week says so (L-chat-741).
 - Chat: "what do I need to study for accounting" reads the notes' unit code (ACC2100) and says what each assessment covers; search finds a subject's notes by its code (L-chat-741, L-chat-1894, owner asks 31 of 31).
 - Chat: a lead-in then a question after a comma is answered on the question, the digest included; "actually never mind" is a closer; "which is newest?" ranks the last answer's dated items; a monthly price no longer reads as pay (L-chat-1894, owner asks 30 of 31).
 - Chat: "who is Tom?" leads with what the notes say of him in the same paragraph as the count, and a line that lost its subject names its note ("Your Concert note: going with Tom"); "and the pay?" after "where do I work" says "Pay is 29.50 an hour" (a rate is money); "hey! whatcha doing??" is a hello, not the day's status with a note link (L-chat-1893; corpus 25 of 31).

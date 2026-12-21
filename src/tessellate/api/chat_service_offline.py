@@ -287,13 +287,14 @@ def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict
     yield from _engine_stands(req, prepared, t, engine, held)
 
 
-def _no_notes_line(req: _StreamRequest, ollama_running: bool) -> str:
+def _no_notes_line(req: _StreamRequest, ollama_running: bool, asked: str = "") -> str:
     """A subject-less question about a time with no note in it ("what did I
     write last month"), said as that with where the notes are; for any
     other question, or when a model answers, the plain "nothing matched" (O1)."""
     if ollama_running and not _composed(req, ollama_running):
         return librarian.NO_RESULTS_MESSAGE
-    planned = composer.plan(req.question or "")
+    #: A follow-on is read as it was resolved: "how about the week before" is that week (L-chat-741).
+    planned = composer.plan(asked or req.question or "")
     #: Only a recall ("what did I write in May") says nothing was written; "how
     #: much did I save in May" asks about what the notes hold (audit 1031 C3).
     if not planned.window or planned.terms or not planned.window_phrase or planned.kind != "recall":
@@ -309,7 +310,7 @@ def _no_notes_line(req: _StreamRequest, ollama_running: bool) -> str:
         first.date() if first else None,
         last.date() if last else None,
         voice=_composer_voice(),
-        seed=req.question or "",
+        seed=asked or req.question or "",
         register=_cs()._chat_voice(req),
         window=planned.window,
     )
@@ -490,7 +491,7 @@ def _no_notes_events(req: _StreamRequest, ollama_running: bool, prepared: dict) 
 
 def _no_notes_answer(req: _StreamRequest, ollama_running: bool, prepared: dict) -> list:
     """The line for a question no note answers, and what else the notebook holds on it."""
-    events: list = _miss_events(req, ollama_running, prepared, _or_empty_notebook(req.session, _no_notes_line(req, ollama_running)))
+    events: list = _miss_events(req, ollama_running, prepared, _or_empty_notebook(req.session, _no_notes_line(req, ollama_running, getattr(prepared.get("follow_on"), "question", ""))))
     #: A day with nothing in it graphs where the notes run (INBOX 1333 b).
     if _asks_only_a_time(req.question) and not (ollama_running and not _composed(req, ollama_running)):
         from tessellate.ai import slash_more

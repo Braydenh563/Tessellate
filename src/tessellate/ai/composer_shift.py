@@ -18,7 +18,7 @@ from tessellate.ai import realise, recognise_questions
 from tessellate.core.lazyre import lazy_compile
 
 _NUMBERS = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
-_LEAD = r"^\s*(?:(?:and|but|so|ok)[, ]+)*(?:what about\s+)?"
+_LEAD = r"^\s*(?:(?:and|but|so|ok)[, ]+)*(?:(?:what|how) about\s+)?"
 _SHIFT = lazy_compile(
     _LEAD + r"(?:the\s+)?(?:(?P<n>\d+|a|one|two|three|four)\s+)?(?P<unit>day|week|month)s?\s+(?P<dir>before|after|earlier|later|prior)"
     r"(?:\s+(?:that|it|then))?\s*[?.!]*$",
