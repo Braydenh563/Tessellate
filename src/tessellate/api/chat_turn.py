@@ -631,7 +631,9 @@ def _linked_records(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[s
     more += chat_ranking.ranked_rows(req.session, prepared["stats"], have | {row.id for row in more})
     if more:
         rows = [*shown, *more]
-        prepared.update(search_mode=prepared["search_mode"] if shown else "named")
+        #: A counted answer stays "stats" with its ranked rows beside it: the rows illustrate the count,
+        #: they were not what answered (the frozen smoke reads the mode, CI 156593333863).
+        prepared.update(search_mode=prepared["search_mode"] if shown or prepared["stats"] is not None else "named")
         yield _event({**_meta_event(req, prepared, t), "raw_results": [lean_row(r.model_dump(mode="json")) for r in rows]})
 
 

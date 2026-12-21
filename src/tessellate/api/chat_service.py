@@ -241,7 +241,8 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     skip = ("ai_response", "answered_by", "ollama_running", "raw_results", "search_mode")
     fields = {k: meta[k] for k in ChatResponse.model_fields if k in meta and k not in skip}
     return ChatResponse(
-        ai_response=f"{cause}\n\n{''.join(text)}".strip(),
+        #: A count needs no model, so it carries no "the AI is not running" lead (as `answered` says above).
+        ai_response=("" if meta.get("search_mode") == "stats" else f"{cause}\n\n") + "".join(text).strip(),
         raw_results=meta.get("raw_results") or [],
         search_mode=meta.get("search_mode") or "keyword",
         ollama_running=False,
