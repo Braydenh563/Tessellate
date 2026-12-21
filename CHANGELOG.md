@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: "add example notes" is an act (confirm card, Undo removes the sample notes and their categories) and the empty chat offers it as a starter (L-chat-1386, tests/test_app_acts_l389.py).
 - Chat: a routine ("Monday legs, Wednesday push", "most weeks") is said under Usually, never as that date's dated item, and "am I free on Thursday night" compares the asked part of the day with item times (L-chat-942; tests/test_routines_not_dated_942.py).
 - Study cards: a term needs one to four words and a description of four or more (five to turn it round) that does not hold the term, and a slot label (Lecturer, Room, Due) is a fact, not a term, so "Name the term described as: Dr Helen Marsh" is no longer asked (L-chat-950; tests/test_study_card_quality_950.py).
 - Chat: a reminder's day is said as "due", not "written on" ("Submit database assignment 2, due on 23 November"; L-chat-735, tests/test_reminder_due_735.py).

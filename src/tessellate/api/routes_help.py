@@ -211,6 +211,11 @@ def add_sample_notebook(session: Session = Depends(get_session)) -> dict:
     return {"created": len(ids), "ids": ids}
 
 
+def config_categories() -> list[int]:
+    """The categories the last sample added made (kept for its Remove and the chat act's Undo)."""
+    return list(deps.get_config().get_preference(SAMPLE_CATEGORIES_KEY, []) or [])
+
+
 @router.delete("/sample-notebook")
 def remove_sample_notebook(session: Session = Depends(get_session)) -> dict:
     """Every sample note still here, to the bin, where each can be restored."""

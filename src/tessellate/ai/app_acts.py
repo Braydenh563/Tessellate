@@ -22,8 +22,8 @@ from sqlalchemy.orm import Session
 from tessellate.ai import act_registry, setting_asks
 from tessellate.core.lazyre import lazy_compile
 
-INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open"})
-OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study"})
+INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples"})
+OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples"})
 
 _LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _BOARD_WORD = r"(?:board|mind ?map|map)"
@@ -44,6 +44,8 @@ _EXPORT_MANY = lazy_compile(
 _MARKDOWN = frozenset({"", "markdown", "md", "text", "txt"})
 _STUDY_OPEN = lazy_compile(
     rf"{_LEAD}(?:review|resume|continue|reopen|go back to|pick up)\s+(?:my |the |our |that |last )?(?P<what>[\w' -]{{0,60}}?)\s*(?P<kind>flash\s?-?cards?|decks?|quiz(?:zes)?)(?:\s+again)?$", re.I)
+
+_SEED = lazy_compile(rf"{_LEAD}(?:add|load|insert|try|use|give me|put in|show me)\s+(?:me\s+)?(?:the |some |a |my |your )?(?:example|sample|demo|starter)\s+(?:notes?|notebook|data)(?:\s+(?:please|pls|now))?$", re.I)
 
 _ON_OFF = r"(?P<on>on|off|of)"
 _TURN = (
@@ -207,6 +209,10 @@ def _read_study(text: str) -> dict | None:
     return {"intent": "study_open", "kind": "quiz" if found.group("kind").lower().startswith("quiz") else "deck", "name": _text(found.group("what"))}
 
 
+def _read_seed(text: str) -> dict | None:
+    return {"intent": "seed_examples"} if _SEED.match(text) else None
+
+
 def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
     from tessellate.ai import reminder_parser
 
@@ -218,7 +224,7 @@ def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
 
 def read(text: str, reminder) -> dict | None:  # noqa: ANN001
     """The act `text` is, or None. `reminder` reads "remind me to ..." from a sentence."""
-    for reader in (_read_board, _read_export_many, _read_export, _read_study, setting_asks.read_act, _toggle, _read_text_size, _read_persona, _read_persona_switch):
+    for reader in (_read_board, _read_export_many, _read_export, _read_study, _read_seed, setting_asks.read_act, _toggle, _read_text_size, _read_persona, _read_persona_switch):
         if found := reader(text):
             return found
     return _read_session(text, reminder)
@@ -366,6 +372,14 @@ def _plan_study(session: Session, parsed: dict, c: dict) -> dict:
     return _say(c, label, [{"name": "open_study", "arguments": {"document_id": doc.id, "kind": kind, "retake": str(record.get("retake") or "")}}])
 
 
+def _plan_seed(session: Session, c: dict) -> dict:
+    from tessellate.entry import sample_notebook
+
+    if sample_notebook.live_samples(session):
+        return {"line": "The example notes are already in your notebook. Say remove the sample notes in Help, or bin them from the notes list, to start clean."}
+    return _say(c, "Add the example notes (a small sample notebook, tagged sample-notebook)", [{"name": "seed_examples", "arguments": {}}])
+
+
 def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
@@ -377,6 +391,8 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
         return _plan_export_many(parsed, c)
     if intent == "study_open":
         return _plan_study(session, parsed, c)
+    if intent == "seed_examples":
+        return _plan_seed(session, c)
     return _plan_setting(parsed, c)
 
 
@@ -478,9 +494,37 @@ def _open_study(session: Session, args: dict) -> dict:
     return {"label": f"Reopened “{doc.title}”", "open": {"kind": str(args.get("kind") or "deck"), "id": doc.id, "title": doc.title.split(": ", 1)[-1], "retake": str(args.get("retake") or "")}}
 
 
+def _seed_examples(session: Session, args: dict) -> dict:
+    from fastapi import HTTPException
+
+    from tessellate.api import routes_help
+
+    try:
+        made = routes_help.add_sample_notebook(session)
+    except HTTPException:
+        return {"error": "The example notes are already in your notebook."}
+    ids = [int(i) for i in made["ids"]]
+    cats = routes_help.config_categories()
+    return {"label": f"Added {made['created']} example notes", "undo": {"tool": "unseed_examples", "arguments": {"ids": ids, "categories": cats}}, "ids": ids}
+
+
+def _unseed_examples(session: Session, args: dict) -> dict:
+    """Undo of the example notes: the notes just made go for good (their links and index with them), an edited one is binned
+    instead so no words are lost, and the categories only they used are dropped."""
+    from tessellate.core.database import Entry
+    from tessellate.entry import manager, manager_purge, sample_notebook
+
+    rows = [e for i in args.get("ids") or [] if (e := session.get(Entry, int(i))) is not None and e.deleted_at is None]
+    for entry in (e for e in rows if e.updated_at != e.created_at):
+        manager.soft_delete_entry(session, entry)
+    manager_purge.purge_entries(session, [e for e in rows if e.updated_at == e.created_at])
+    sample_notebook.drop_emptied_categories(session, [int(i) for i in args.get("categories") or []])
+    return {"label": "Removed the example notes"}
+
+
 def run_step(session: Session, name: str, args: dict) -> dict:
     """Run one of `OWN_STEPS`; a refusal is `{"error"}`, as every step's."""
-    return {"rename_board": _rename_board, "copy_board": _copy_board, "export_note": _export_note, "export_notes": _export_notes, "set_setting": _set_setting, "open_study": _open_study}[name](session, args)
+    return {"rename_board": _rename_board, "copy_board": _copy_board, "export_note": _export_note, "export_notes": _export_notes, "set_setting": _set_setting, "open_study": _open_study, "seed_examples": _seed_examples, "unseed_examples": _unseed_examples}[name](session, args)
 
 
 __all__ = ["INTENTS", "OWN_STEPS", "SETTINGS", "plan", "read", "run_step", "json"]

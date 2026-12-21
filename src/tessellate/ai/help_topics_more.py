@@ -730,7 +730,7 @@ MORE_TOPICS: list[dict] = [
             "when it is done, and none of them needs an AI model: Ask answers from your notes' own "
             "words, and saving your first note offers Ask about it beside "
             "Saved. The caret folds the steps to one line. The card's ... menu holds Connect a model, which opens Settings, Models, and Try a sample notebook, which adds eight example notes, tagged "
-            "sample-notebook, to explore (ask \"where is the spare key?\", see two "
+            "sample-notebook, to explore, or say add example notes in Chat and confirm; Undo removes them (ask \"where is the spare key?\", see two "
             "linked notes in the Graph); it is offered until you write your own "
             "first note. Remove the sample notes moves them all to the bin, where "
             "Restore brings one back, and takes away the categories they made. The steps leave once all three are done and "

@@ -148,6 +148,7 @@ STARTER_SUGGESTIONS = [
 #: "What have I saved recently?", which can only answer "Nothing yet".
 EMPTY_STARTERS = [
     "Write my first note",
+    "Add example notes",
     "What can you do?",
     "How do I get started?",
 ]
