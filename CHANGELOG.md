@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+
+- Graph: on a large high-dpi screen the map's background paint is split into bands of a fixed pixel size, so it no longer holds a tab switch for up to 300 ms (L-general-1778).
 - Chat: a streaming answer no longer lays the transcript out twice a frame (the back-to-top check read Chat's scroller, a tab that never shows the button) nor restyles the dock at every delta (the same status words rewritten); a 12,000-character stream at 4x, 3 A/B runs each: script 10.3 to 5.5 s, timers 5.1 to 2.9 s, long frames 20.3 to 16.6 s (L-general-1561)
 - Notes: a refit of a note's details line after a width change (a view switch, the list settling) replays the line's kept chip widths instead of showing every tag again and measuring; forced style and layout in the fit over 6 view switches at 4x, 2,000 notes: 327 to 425 ms before, 53 to 185 ms after, the folds the same as a fresh fit in 373 of 373 lines (L-general-1114).
 - Companion: the flat figure's copy reads its styles in a frame's rAF, not a timer task, so a tab switch no longer makes each 4 ms slice restyle every running animation on the page; forced style and layout in the copy over 8 tab visits at 4x, 2,000 notes: 122 to 444 ms before, 41 to 85 ms after (L-general-1110).

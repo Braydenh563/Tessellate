@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4789, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10152, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4790, tests 31848, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
-## Frontend functions (10151)
+## Frontend functions (10152)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6575,33 +6575,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcYield` | frontend/js/graph-canvas-render.js:531 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:181 |
 
-### frontend/js/graph-canvas-scene.js (23)
+### frontend/js/graph-canvas-scene.js (24)
 
 | Name | File:line |
 |---|---|
-| `gcComposeBase` | frontend/js/graph-canvas-scene.js:438 |
-| `gcDimLayer` | frontend/js/graph-canvas-scene.js:338 |
-| `gcDragBlit` | frontend/js/graph-canvas-scene.js:494 |
-| `gcDragStill` | frontend/js/graph-canvas-scene.js:478 |
-| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:502 |
-| `gcDrawLight` | frontend/js/graph-canvas-scene.js:649 |
+| `gcBands` | frontend/js/graph-canvas-scene.js:244 |
+| `gcComposeBase` | frontend/js/graph-canvas-scene.js:447 |
+| `gcDimLayer` | frontend/js/graph-canvas-scene.js:347 |
+| `gcDragBlit` | frontend/js/graph-canvas-scene.js:503 |
+| `gcDragStill` | frontend/js/graph-canvas-scene.js:487 |
+| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:511 |
+| `gcDrawLight` | frontend/js/graph-canvas-scene.js:658 |
 | `gcEl` | frontend/js/graph-canvas-scene.js:18 |
 | `gcExportPng` | frontend/js/graph-canvas-scene.js:89 |
 | `gcHighlight` | frontend/js/graph-canvas-scene.js:43 |
-| `gcHoverBox` | frontend/js/graph-canvas-scene.js:360 |
-| `gcHoverLayerHide` | frontend/js/graph-canvas-scene.js:311 |
-| `gcHoverLayerPaint` | frontend/js/graph-canvas-scene.js:386 |
+| `gcHoverBox` | frontend/js/graph-canvas-scene.js:369 |
+| `gcHoverLayerHide` | frontend/js/graph-canvas-scene.js:320 |
+| `gcHoverLayerPaint` | frontend/js/graph-canvas-scene.js:395 |
 | `gcLayerBand` | frontend/js/graph-canvas-scene.js:227 |
-| `gcLightFrame` | frontend/js/graph-canvas-scene.js:637 |
-| `gcOverCanvas` | frontend/js/graph-canvas-scene.js:317 |
+| `gcLightFrame` | frontend/js/graph-canvas-scene.js:646 |
+| `gcOverCanvas` | frontend/js/graph-canvas-scene.js:326 |
 | `gcPaintLayer` | frontend/js/graph-canvas-scene.js:162 |
 | `gcRestBuild` | frontend/js/graph-canvas-scene.js:200 |
-| `gcSceneWarm` | frontend/js/graph-canvas-scene.js:262 |
+| `gcSceneWarm` | frontend/js/graph-canvas-scene.js:271 |
 | `gcSearchOver` | frontend/js/graph-canvas-scene.js:32 |
 | `gcVisibleAtTime` | frontend/js/graph-canvas-scene.js:76 |
-| `gcWarmCurrent` | frontend/js/graph-canvas-scene.js:239 |
-| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:285 |
-| `gcWarmStep` | frontend/js/graph-canvas-scene.js:247 |
+| `gcWarmCurrent` | frontend/js/graph-canvas-scene.js:248 |
+| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:294 |
+| `gcWarmStep` | frontend/js/graph-canvas-scene.js:256 |
 
 ### frontend/js/graph-canvas-select.js (20)
 
@@ -38783,7 +38784,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31846)
+## Tests (31848)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40883,6 +40884,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_arc_minimap_l1500.py | 5 |
 | tests/test_graph_arc_minimap_l91_92.py | 5 |
 | tests/test_graph_attachment_click.py | 2 |
+| tests/test_graph_band_pixels_1778.py | 2 |
 | tests/test_graph_cache_single_flight_626.py | 3 |
 | tests/test_graph_centrality_slot.py | 3 |
 | tests/test_graph_clearance_corridor_1029.py | 2 |

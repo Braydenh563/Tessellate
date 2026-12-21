@@ -201,12 +201,12 @@
     const t = s.transform || d3.zoomIdentity;
     let b = s.restBuild;
     if (!(b && b.scene === scene && b.t.k === t.k && b.t.x === t.x && b.t.y === t.y && b.w === s.dims.w && b.h === s.dims.h && b.dpr === s.dpr && b.tokens === GC.s.gcTokens)) {
-      b = s.restBuild = { scene, t, i: 0, canvas: s.restSpare || null, w: s.dims.w, h: s.dims.h, dpr: s.dpr, tokens: GC.s.gcTokens, pad: null };
+      b = s.restBuild = { scene, t, i: 0, n: gcBands(s), canvas: s.restSpare || null, w: s.dims.w, h: s.dims.h, dpr: s.dpr, tokens: GC.s.gcTokens, pad: null };
     }
     const pad = { x: Math.round(s.dims.w * GC_SCENE_PAD), y: Math.round(s.dims.h * GC_SCENE_PAD) };
     //: Edges on whole device pixels, or a dot over a seam is blended in twice.
     const rows = Math.round((s.dims.h + 2 * pad.y) * s.dpr);
-    const edge = (i) => Math.round((rows * i) / GC_SLICE_BANDS) / s.dpr - pad.y;
+    const edge = (i) => Math.round((rows * i) / b.n) / s.dpr - pad.y;
     const layer = gcPaintLayer(s, "rest", b.canvas ? { canvas: b.canvas } : null, { y0: edge(b.i), y1: edge(b.i + 1) });
     b.canvas = layer.canvas;
     b.pad = layer.pad;
@@ -214,7 +214,7 @@
     gcFlushPixel ||= document.createElement("canvas").getContext("2d");
     gcFlushPixel.drawImage(b.canvas, 0, 0, 1, 1, 0, 0, 1, 1);
     //: Bands remain: the draw asks for its next frame while `s.restBuild` is set.
-    if (++b.i < GC_SLICE_BANDS) return scene;
+    if (++b.i < b.n) return scene;
     s.restBuild = null;
     s.restSpare = scene.rest.canvas;
     return (s.scene = { t, w: b.w, h: b.h, dpr: b.dpr, tokens: b.tokens, dim: null, spare: scene.dim || scene.spare, rest: { canvas: b.canvas, pad: b.pad } });
@@ -227,13 +227,22 @@
   function gcLayerBand(s, b, mode) {
     const pad = { x: Math.round(s.dims.w * GC_SCENE_PAD), y: Math.round(s.dims.h * GC_SCENE_PAD) };
     const rows = Math.round((s.dims.h + 2 * pad.y) * s.dpr);
-    const edge = (i) => Math.round((rows * i) / GC_SLICE_BANDS) / s.dpr - pad.y;
+    b.n ||= gcBands(s);
+    const edge = (i) => Math.round((rows * i) / b.n) / s.dpr - pad.y;
     const layer = gcPaintLayer(s, mode, b.canvas ? { canvas: b.canvas } : null, { y0: edge(b.i), y1: edge(b.i + 1) });
     b.canvas = layer.canvas;
     b.pad = layer.pad;
     gcFlushPixel ||= document.createElement("canvas").getContext("2d");
     gcFlushPixel.drawImage(b.canvas, 0, 0, 1, 1, 0, 0, 1, 1);
-    return ++b.i >= GC_SLICE_BANDS;
+    return ++b.i >= b.n;
+  }
+
+  //: **A band is a fixed share of pixels, not of the window** (L-general-1778). Eight bands were sized for about
+  //: 1440x900 at 1x; at 2560x1504 and dpr 2 each was 12 times the pixels, and the warm's timer tasks ran 34 to
+  //: 300 ms at 4x CPU, holding the next tab switch's frame (Graph's second visit 872 ms to paint). A build keeps
+  //: its count (`b.n`), so its edges stay put while it runs.
+  function gcBands(s) {
+    return Math.max(GC_SLICE_BANDS, Math.ceil((GC_SLICE_BANDS * s.dims.w * s.dims.h * s.dpr * s.dpr) / (1440 * 900)));
   }
 
   function gcWarmCurrent(s, w) {
