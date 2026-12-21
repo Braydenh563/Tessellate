@@ -29,9 +29,10 @@
   align-items: center;
   gap: var(--space-2) var(--space-3);
 }
+/* A card's title, as every other Home card's (`.card h2`, 16px): it drew 14.7 under the 16px Digest and Recently added (UI pass 2026-12-21). */
 .first-steps-head h2 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-body);
 }
 .first-steps-count {
   font-size: var(--text-sm);
@@ -107,6 +108,8 @@
 }
 /* No form-field bottom margin: it was the 10px that made this tile taller. */
 .start-step-form input {
+  block-size: max(var(--target-min), var(--control-h-lg)); /* the welcome's name field's height (.onboarding-name) */
+  padding-block: 0;
   text-overflow: ellipsis;
   flex: 1 1 10rem; /* a tile is ~220px: the field wraps under the title and shows its whole placeholder (L-general-591) */
   min-width: 0;

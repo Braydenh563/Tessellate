@@ -406,6 +406,7 @@
         const ms = document.createElement("span");
         ms.className = "theme-note";
         ms.textContent = `${BG_ART_COST[name].toFixed(1)}ms a frame`;
+        ms.title = ms.textContent; // one line that never wraps: cut at 390, the whole figure on hover
         facts.append(chip(tier, `item-label${tier === "Light" ? " is-ok" : tier === "Heavy" ? " is-warn" : ""}`), ms);
         const line = document.createElement("span");
         line.className = "theme-note";

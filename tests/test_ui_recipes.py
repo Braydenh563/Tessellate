@@ -7087,9 +7087,11 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     The markup names up to eight groups in short words; `syncPaneTabs` runs as the
     row is wired, sets each tab's word to its group's heading, adds a tab for a
     group the markup left out (Your data 13, Account 11) and keeps the row in the
-    page's order, and the settings row wraps (it never scrolls sideways, INBOX 622;
-    on a phone it is not sticky). The sweep that opens every pane and compares the words is
-    the measurement; this holds the wiring."""
+    page's order, and the row is never four sticky lines: it wraps (a sideways
+    scroll with no bar hid Appearance's tabs 6 to 8 at 1440, UI pass
+    2026-12-21) and a row past two lines takes `data-tall` and stops sticking.
+    The sweep that opens every pane and compares the words is the measurement;
+    this holds the wiring."""
     panes = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
     # Two builds of this row met in a merge (w-general6 and w-perf11); the one kept is the inner `syncPaneTabs`.
     wire = panes[panes.index("function ensurePaneTabs(box)") :]
@@ -7100,6 +7102,9 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     # The row wraps instead of scrolling: INBOX 622 (nothing in Settings scrolls sideways, held by
     # test_settings_no_sideways) is the owner's older decision and L-general-569 offered "or a two-line row".
     assert "flex-wrap: wrap" in rule and "overflow-x" not in rule
+    assert 'nav.toggleAttribute("data-tall", tall)' in wire and "const tall = lines > 2;" in wire
+    tall = css[css.index("#settings-modal .settings-section > .pane-tabs[data-tall] {") :].split("}", 1)[0]
+    assert "position: static" in tall
 
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:

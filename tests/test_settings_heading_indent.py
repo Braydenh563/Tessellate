@@ -27,7 +27,7 @@ def _padding(selector: str) -> str:
 def test_a_pane_title_is_inset_as_far_as_the_groups_under_it():
     group = _padding(".settings-group")
     title = _padding(".settings-section > .dock")
-    assert group == title == "1rem"
+    assert group == title == "var(--space-6)"
 
 
 # L-world-class-260. Measured 2026-11-14 at 1440px (getBoundingClientRect, the

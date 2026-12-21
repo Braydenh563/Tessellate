@@ -234,14 +234,14 @@
 .provider-option {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.6rem;
+  gap: var(--space-4);
   align-items: start;
   /* Tier 3: a tone inside its group, with a transparent border reserved for
      high-contrast mode -- the same budget every other settings row keeps. */
   background: var(--surface-3);
   border: 1px solid transparent;
   border-radius: calc(var(--radius) * 0.6);
-  padding: 0.6rem 0.8rem;
+  padding: var(--space-4) var(--space-5);
   cursor: pointer;
   /* Contains the radio-hiding rule's own `position: absolute` below. */
   position: relative;
@@ -657,13 +657,13 @@
 .searxng-host {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  margin-bottom: 0.6rem;
+  margin-bottom: var(--space-4);
 }
 .searxng-host .row {
   align-items: center;
 }
 .searxng-host p {
-  margin: 0.4rem 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-md);
 }
 /* At 200% zoom on a 360px phone the viewport is 180 CSS px and the pane's
@@ -829,8 +829,10 @@
    target stops below both (`scroll-margin-top`), not under them. The same
    opaque ground as the dock, for the same reason. */
 #settings-modal .settings-section > .pane-tabs {
-  /* Every group has a tab in its own words (L-general-569), up to 13: the row wraps to a second line
-     rather than scrolling, because nothing in Settings scrolls sideways (INBOX 622). */
+  /* Every group has a tab in its own words (L-general-569), up to 13, so the
+     row wraps (.pane-tabs): one line that scrolled sideways with no bar hid
+     Appearance's tabs 6 to 8 (scrollWidth 1210 in 742 at 1440, UI pass
+     2026-12-21), and nothing in Settings scrolls sideways (INBOX 622). */
   flex-wrap: wrap;
   position: sticky;
   top: var(--pane-dock-h, 0px);
@@ -839,6 +841,10 @@
 }
 #settings-modal .settings-section > .pane-tabs > button {
   flex: none;
+}
+/* Past two lines (Data, Account) it scrolls away with the pane, as every row does below 600. */
+#settings-modal .settings-section > .pane-tabs[data-tall] {
+  position: static;
 }
 /* On a phone a row of eight words wrapped to three lines (140px, a fifth of
    the 679px window, measured at 390 on Data) and it is sticky, so it shows the

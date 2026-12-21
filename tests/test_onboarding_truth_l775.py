@@ -15,7 +15,8 @@ def test_no_slide_says_filing_catches_up_once_a_model_is_on():
 
 def test_the_data_path_sits_behind_where_is_it_kept():
     js = app_js_text()
-    assert '"Where is it kept?"' in js and "disclosure-row" in js.split("Where is it kept?")[0][-400:]
+    # The label carries the disclosure's caret since 2026-12-21 (`ph:caret-right Where is it kept?`).
+    assert 'caret-right Where is it kept?"' in js and "disclosure-row" in js.split("Where is it kept?")[0][-400:]
 
 
 def test_the_name_placeholder_fits_its_field():

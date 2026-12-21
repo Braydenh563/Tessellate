@@ -213,8 +213,8 @@
   min-height: 0;
   /* The title line is 17px tall: the 24px floor (WCAG 2.5.8, tests/test_target_size_lint_c559.py) comes from
      padding the button 4px above and below and pulling the margin back, so the row keeps its height. */
-  margin: -0.25rem 0;
-  padding: 0.25rem 0;
+  margin: calc(-1 * var(--space-1)) 0;
+  padding: var(--space-1) 0;
   border: 0;
   border-radius: 0;
   background: none;
@@ -775,7 +775,7 @@
   font-size: var(--text-base);
   font-weight: 600;
   padding: 0.1rem 0;
-  margin-top: -0.25rem;
+  margin-top: calc(-1 * var(--space-1));
   cursor: pointer;
   position: relative;
 }
@@ -823,8 +823,8 @@
   /* Measured live during a spacing audit: no margin-top meant this sat
      flush against the toolbar row above it (0px gap) whenever it's
      actually shown (dropped log lines during this session). */
-  margin: var(--space-3) 0 0.5rem;
-  padding: 0.4rem 0.6rem;
+  margin: var(--space-3) 0 var(--space-3);
+  padding: var(--space-2) var(--space-4);
   border-left: 3px solid var(--warn);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--warn) 12%, transparent);
@@ -883,7 +883,7 @@
    them, and nothing at all in a screenshot pasted into a bug report. */
 .log-live {
   font-size: var(--text-sm);
-  padding: 0.15rem 0.4rem;
+  padding: 0.15rem var(--space-2);
   border-radius: var(--radius-pill);
   white-space: nowrap;
   background: color-mix(in srgb, currentColor 10%, transparent);
@@ -915,8 +915,8 @@
 }
 .log-source-tag {
   display: inline-block;
-  margin-right: 0.4rem;
-  padding: 0 0.25rem;
+  margin-right: var(--space-2);
+  padding: 0 var(--space-1);
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   text-transform: uppercase;
@@ -929,7 +929,7 @@
 /* A traceback is many lines, so it folds. Real newlines are safe here, this
    is a block, not a row, so it cannot forge a record the way a message could. */
 .log-trace {
-  margin: 0.25rem 0 0 0;
+  margin: var(--space-1) 0 0 0;
 }
 .log-trace summary {
   cursor: pointer;
@@ -937,8 +937,8 @@
   opacity: 0.75;
 }
 .log-trace pre {
-  margin: 0.25rem 0 0;
-  padding: 0.4rem 0.5rem;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
   max-height: 16rem;
   overflow: auto;
   border-radius: var(--radius-sm);
@@ -949,9 +949,9 @@
 /* Errors that landed while you were on another screen. */
 .log-error-badge {
   display: inline-block;
-  margin-left: 0.4rem;
+  margin-left: var(--space-2);
   min-width: 1.1rem;
-  padding: 0 0.25rem;
+  padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--error);
   color: var(--on-error);
@@ -978,7 +978,7 @@
 }
 .log-list .log-line {
   display: flex;
-  gap: 0.4rem;
+  gap: var(--space-2);
   min-width: 0;
 }
 .log-list .log-line > span:last-child {
@@ -1014,7 +1014,7 @@
 .log-copy {
   opacity: 0;
   flex: 0 0 auto;
-  padding: 0 0.25rem;
+  padding: 0 var(--space-1);
   line-height: 1.4;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
@@ -1030,7 +1030,7 @@
   }
 }
 .log-trace button {
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 .log-error-badge {
   cursor: pointer;
@@ -1045,7 +1045,7 @@
    L-ui-modernisation-260). */
 .log-terminal {
   margin: 0;
-  padding: 0.8rem 1rem;
+  padding: var(--space-5) var(--space-6);
   max-height: 32rem;
   overflow-y: auto;
   border-radius: var(--radius-md);
@@ -1070,8 +1070,8 @@
 /* Indented under the line that raised it, same idea as List's fold: just
    never folded, because a real console never folds one either. */
 .log-term-trace {
-  margin: 0 0 0 1.25rem;
-  padding-bottom: 0.25rem;
+  margin: 0 0 0 var(--space-7);
+  padding-bottom: var(--space-1);
   white-space: pre-wrap;
 }
 /* The last-resort copy dialog: the text is on screen and already selected. */
@@ -1079,7 +1079,7 @@
   max-width: min(46rem, 92vw);
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 .copy-fallback-text {
   width: 100%;
@@ -1095,8 +1095,8 @@
 .model-spec {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.15rem 0.8rem;
-  margin: 0.5rem 0 0;
+  gap: 0.15rem var(--space-5);
+  margin: var(--space-3) 0 0;
   font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
 }
@@ -1118,10 +1118,10 @@
 }
 .agent-ask-options {
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 .agent-ask .muted {
-  margin: 0.4rem 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-sm);
 }
 /* The card's own answer field and its send (INBOX 169): one row under the
@@ -1187,7 +1187,7 @@
 /* The Chat / Agent pair in the chat toolbar. Same segmented control the
    settings screens use, sized down to sit beside the persona dropdown. */
 .seg-compact button {
-  padding: 0.25rem 0.6rem;
+  padding: var(--space-1) var(--space-4);
   font-size: var(--text-base);
 }
 /* --- a segmented choice inside a dialog -----------------------------------
@@ -1281,8 +1281,8 @@
 .confirm-card {
   width: min(30rem, 92vw);
   max-height: none;
-  gap: 1rem;
-  padding: 1.25rem;
+  gap: var(--space-6);
+  padding: var(--space-7);
 }
 .confirm-text {
   margin: 0;
@@ -1298,7 +1298,7 @@
   /* Wraps: a dialog with several choices (editorChoiceDialog) drew them in one row that ran off the card's left edge
      with the Cancel (L-ui-modernisation-316). */
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-3);
   margin: 0;
 }
 /* editConflictPrompt (app.js, WORLD_CLASS_PLAN 22.1 item 5): confirmDialog's
@@ -1324,7 +1324,7 @@
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 /* The destructive choice is coloured as destructive. It is also NOT the
    focused button: cancel takes focus, so a stray Enter arriving with the
@@ -1356,17 +1356,17 @@
 .ask-hint {
   border: 1px dashed var(--border);
   border-radius: var(--radius-lg);
-  padding: 1rem 1rem;
+  padding: var(--space-6) var(--space-6);
   background: var(--accent-soft);
 }
 .ask-hint-text {
-  margin: 0 0 0.8rem;
+  margin: 0 0 var(--space-5);
   color: var(--muted);
   line-height: 1.5;
 }
 .ask-hint-examples {
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
   margin: 0;
 }
 /* --- radio groups as choices, not as a list of dots (§35L) -----------------
@@ -2883,7 +2883,7 @@
 .wb-tool-group {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 /* --- the tools panel, sorted into what each group of icons does -----------
    Asked for directly: "finish the whiteboard panels and tools interface
@@ -3053,7 +3053,7 @@
    pattern. */
 .wb-shape-menu-group {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 .wb-shape-menu-divider {
   height: 1px;
@@ -3202,7 +3202,7 @@
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
   min-height: 0;
   /* Fix flex overflow */
 }
