@@ -260,6 +260,13 @@ def _social_intent(text: str) -> str:
     return ABOUT_APP if _WHAT_DO_YOU_DO.match(text) else SMALLTALK
 
 
+def _is_social(message: str) -> bool:
+    """Small talk, unless it holds a request: "translate thank you to japanese" is one (L-chat-948)."""
+    from tessellate.ai import question_noise, utilities
+
+    return bool(question_noise.social_kind(message)) and utilities.kind_of(message) not in ("translate", "generate")
+
+
 def _classify(message: str) -> str:
     text = _normalise(message)
     if not text:
@@ -267,9 +274,8 @@ def _classify(message: str) -> str:
 
     # "ty", "lol", "ok thx", "hahaha", an emoji alone: small talk typed the
     # way people type it (INBOX 741), answered as such, never searched for.
-    from tessellate.ai import question_noise
 
-    if question_noise.social_kind(message):
+    if _is_social(message):
         return _social_intent(text)
 
     #: "can you search the web?" asks about Atlas (CHAT_PLAN decision 65):

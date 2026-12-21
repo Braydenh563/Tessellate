@@ -117,7 +117,7 @@ GENERATIVE_VERBS = (
 )
 GENERATIVE_THINGS = (
     "essay", "poem", "story", "song", "lyrics", "speech", "toast", "joke", "haiku", "limerick", "paragraph", "intro", "introduction",
-    "conclusion", "cover letter", "letter", "email", "e-mail", "message", "text message", "caption", "tweet", "bio", "blurb",
+    "conclusion", "cover letter", "letter", "email", "e-mail", "message", "text message", "text", "caption", "tweet", "bio", "blurb",
     "article", "blog post", "script", "timetable", "study plan", "revision plan", "revision schedule", "study schedule",
     "meal plan", "workout plan", "training plan", "lesson plan", "plan", "schedule", "itinerary", "slogan", "pitch", "thank you note",
 )
