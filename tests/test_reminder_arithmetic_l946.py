@@ -1,6 +1,6 @@
 """L-chat-946: relative phrases resolve against the event's or the reminder's own date.
 
-"the day before" a dated note is that date minus a day at 9am; a day-only move keeps the reminder's time of
+"the day before" a dated note offers that date minus a day and asks the time; a day-only move keeps the reminder's time of
 day; "snooze by a week" adds to the due time. Clock: Monday 21 December 2026, 16:57."""
 
 from __future__ import annotations
@@ -29,11 +29,13 @@ def _remind(session, text, due):
     session.commit()
 
 
-def test_the_day_before_is_the_notes_date_less_a_day(client, session):
+def test_the_day_before_offers_the_notes_date_less_a_day_and_asks_the_time(client, session):
+    #: A reminder never guesses a clock time (L99): the day is settled from the note, the time is asked.
     manager.create_entry(session, "# Jess's party\n\nJess's party is on 2 January 2027.", category_name="Life")
     session.commit()
-    step = card_of(stream(client, "remind me about jess's party the day before"))["steps"][0]
-    assert step["name"] == "set_reminder" and step["arguments"]["due_at"].startswith("2027-01-01T09:00")
+    out = stream(client, "remind me about jess's party the day before")
+    assert not [e for e in out.get("act", []) if e.get("steps")]
+    assert "1 January" in out["text"] and "What time" in out["text"] and out["text"].endswith("?"), out["text"]
 
 
 def test_the_day_before_a_thing_with_no_date_asks_when(client, session):
