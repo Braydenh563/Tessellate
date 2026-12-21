@@ -79,23 +79,33 @@
     row.className = "answer-related";
     row.appendChild(mutedSpan("answer-grounding-label", "Elsewhere in your notebook:"));
     const icons = { document: "ph:file-text", chat: "ph:chat-circle", reminder: "ph:bell", note: "ph:note" };
-    for (const item of items) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "chip chip-interactive answer-related-chip";
-      setNoteLabel(button, icons[item.kind] || "ph:link", item.label || item.kind, 120);
-      button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
-      button.addEventListener("click", () => {
-        if (item.kind === "document") (switchTab("documents"), openDocument(item.id));
-        else if (item.kind === "chat") (switchTab("chat"), openConversation?.(item.id));
-        else if (item.kind === "reminder") switchTab("reminders");
-        else if (item.kind === "note") flashEntry(item.id);
-      });
-      //: Why it is here, beside it (L-chat-494): a link reason, shared tag, person or day.
-      const pair = document.createElement("span");
-      pair.className = "answer-related-item";
-      pair.append(button, ...(item.reason ? [mutedSpan("answer-related-why", item.reason)] : []));
-      row.appendChild(pair);
+    //: One component for Ask, Chat, the popup agent and the Guide (L-chat-1656): the notes that share a reason sit
+    //: under that reason said once ("Linked to “X”" had been repeated beside each), in an even grid, not a ragged wrap.
+    const groups = new Map();
+    for (const item of items) groups.set(item.reason || "", [...(groups.get(item.reason || "") || []), item]);
+    for (const [reason, group] of groups) {
+      const block = document.createElement("div");
+      block.className = "answer-related-group";
+      block.setAttribute("role", "group");
+      if (reason) block.appendChild(mutedSpan("answer-related-why", reason));
+      const chips = document.createElement("div");
+      chips.className = "answer-related-chips";
+      for (const item of group) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "chip chip-interactive answer-related-chip";
+        setNoteLabel(button, icons[item.kind] || "ph:link", item.label || item.kind, 120);
+        button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
+        button.addEventListener("click", () => {
+          if (item.kind === "document") (switchTab("documents"), openDocument(item.id));
+          else if (item.kind === "chat") (switchTab("chat"), openConversation?.(item.id));
+          else if (item.kind === "reminder") switchTab("reminders");
+          else if (item.kind === "note") flashEntry(item.id);
+        });
+        chips.appendChild(button);
+      }
+      block.appendChild(chips);
+      row.appendChild(block);
     }
     target.appendChild(row);
   }
