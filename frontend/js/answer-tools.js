@@ -79,7 +79,7 @@
   //: not as it was, and a turn that touched six notes does not put six note
   //: bodies into the message that stores it.
   async function toolPreviewBody(item, holder) {
-    setLabel(holder, "ph:spin Loading…");
+    setLabel(holder, "ph:spin Loading the preview…");
     try {
       if (item.kind === "document") {
         const doc = await apiJson(`/documents/${item.id}`);

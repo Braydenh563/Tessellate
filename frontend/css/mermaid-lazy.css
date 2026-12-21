@@ -68,6 +68,7 @@
 
 .md-mermaid-pending::before {
   content: "Drawing the diagram";
+  animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
 }
 
 .cm-md-mermaid {

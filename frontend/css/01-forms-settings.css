@@ -1134,10 +1134,10 @@ progress:indeterminate::-moz-progress-bar {
 }
 @keyframes progress-sweep {
   from {
-    background-position: -60% 0, 0 0;
+    background-position: -60% 100%, 0 0;
   }
   to {
-    background-position: 160% 0, 0 0;
+    background-position: 160% 100%, 0 0;
   }
 }
 /* --- chat panel: answer and raw records side by side --------------------- */

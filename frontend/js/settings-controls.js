@@ -42,7 +42,7 @@
   wire("small-model-mode").addEventListener("change", async () => {
     const select = $("small-model-mode");
     const status = $("small-model-mode-status");
-    if (status) status.textContent = "Saving…";
+    if (status) setLabel(status, "ph:spin Saving…");
     try {
       prefsCache = await apiJson("/preferences", {
         method: "PUT",
@@ -1744,7 +1744,7 @@
       run_budget_tokens: Math.max(0, Math.round(Number(tokens.value) || 0)),
       run_budget_seconds: Math.max(0, Math.round(Number(seconds.value) || 0)),
     };
-    if (status) status.textContent = "Saving…";
+    if (status) setLabel(status, "ph:spin Saving…");
     try {
       prefsCache = await apiJson("/preferences", {
         method: "PUT",

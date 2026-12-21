@@ -110,7 +110,7 @@
       if (pattern?.error) docReplace.late = setTimeout(() => (summary.textContent = `That pattern does not read: ${pattern.error}`), 800);
       return;
     }
-    summary.textContent = "Searching…";
+    setLabel(summary, "ph:spin Searching…");
     const matches = await docReplaceScan(pattern);
     if (String(docReplacePattern()) !== String(pattern)) return;
     docReplace.matches = matches;

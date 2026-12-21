@@ -13755,11 +13755,7 @@ button.ghost.doc-template-choice.wb-template-choice {
 
 .ocr-engine-dot.is-busy {
   background: var(--accent);
-  animation: ocr-dot-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes ocr-dot-pulse {
-  50% { opacity: 0.35; }
+  animation: spinner-pulse 1.2s ease-in-out infinite;
 }
 
 :where(:root[data-motion="reduced"]) .ocr-engine-dot.is-busy {

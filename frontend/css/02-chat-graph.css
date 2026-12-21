@@ -1776,7 +1776,7 @@ kbd {
 .art-holder:empty {
   background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 75%) var(--card);
   background-size: 200% 100%;
-  animation: shimmer 2s ease-in-out infinite;
+  animation: shimmer 2s ease-in-out infinite, ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
 }
 .art-holder > canvas:not(.art-veil) {
   transition: opacity calc(var(--ui-slow) * 2) var(--ease-out);

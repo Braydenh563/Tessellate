@@ -342,7 +342,7 @@ async function saveEntry() {
   status.classList.remove("error");
   //: Saving settles at once, so it stays words; the model's wait has the ring.
   if (category || deferFiling) {
-    status.textContent = "Saving…";
+    setLabel(status, "ph:spin Saving…");
   } else {
     setLabel(
       status,

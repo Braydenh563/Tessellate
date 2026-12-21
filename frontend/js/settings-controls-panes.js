@@ -493,7 +493,7 @@
       radio.onchange = async () => {
         if (!radio.checked) return;
         const status = $("tool-focus-status");
-        status.textContent = "Saving…";
+        setLabel(status, "ph:spin Saving…");
         prefsCache = await apiJson("/preferences", {
           method: "PUT",
           body: JSON.stringify({ tool_focus: radio.value }),

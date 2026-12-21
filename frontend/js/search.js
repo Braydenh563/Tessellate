@@ -206,7 +206,7 @@ async function finderSearch(append = false) {
   //: the previous count stays on screen until the new one replaces it, so
   //: the line never empties between two answers.
   const slow = setTimeout(() => {
-    if (run === finderState.run) summary.textContent = "Searching…";
+    if (run === finderState.run) setLabel(summary, "ph:spin Searching…");
   }, 400);
   //: `kind` is passed to the route, not filtered here, so a filtered search
   //: gets a *full page* of that kind rather than whatever survived a page of

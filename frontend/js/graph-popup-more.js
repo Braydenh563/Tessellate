@@ -712,7 +712,7 @@ async function saveGraphPopup() {
     .map((t) => t.trim())
     .filter(Boolean);
   status.classList.remove("error");
-  status.textContent = "Saving…";
+  setLabel(status, "ph:spin Saving…");
   try {
     const wasTags = String(was.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
     //: **A save over a newer save asks first** (L-graph-33, deep audit

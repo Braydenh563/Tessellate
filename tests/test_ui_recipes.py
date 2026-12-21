@@ -9532,3 +9532,27 @@ def test_a_wait_is_the_loading_family_and_arrives_after_a_beat():
     offenders = [f"{p.name}:{text[: m.start()].count(chr(10)) + 1}" for p in JS
                  for text in [p.read_text(encoding="utf-8")] for m in bare.finditer(text)]
     assert not offenders, offenders
+
+
+def test_no_surface_keeps_its_own_loading_motion():
+    """DESIGN.md, "Loading, one family": a wait moves with the family's own keyframes (`spinner-turn`,
+    `spinner-pulse`, `progress-sweep`, `shimmer`, `ui-fade`), never a per-surface copy. The graph's reload line and
+    the OCR engine dot had their own sweep and pulse; a picture placeholder's words arrive after the same beat."""
+    css = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "frontend/css").glob("*.css")}
+    every = "\n".join(css.values())
+    for gone in ("graph-reloading", "ocr-dot-pulse"):
+        assert f"@keyframes {gone}" not in every, gone
+    graph = css["graph-lazy.css"]
+    assert "animation: progress-sweep" in graph[graph.index('#graph-stats[aria-busy="true"] {') :][:300]
+    library = css["library-lazy.css"]
+    assert "animation: spinner-pulse" in library[library.index(".ocr-engine-dot.is-busy {") :][:200]
+    delayed = "ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards"
+    for name, selector in (("mermaid-lazy.css", ".md-mermaid-pending::before {"),
+                           ("doc-graph-lazy.css", ".md-graph-pending::before {")):
+        assert delayed in css[name][css[name].index(selector) :][:200], selector
+    # A wait's words name what is coming and carry the ring: no "ph:spin Loading…" with no noun, and no
+    # "Searching…" / "Saving…" written as plain text (the auditor's finding, 2026-12-21).
+    plain = re.compile(r'(?:"ph:spin Loading…"|textContent\s*=\s*"(?:Searching|Saving|Loading)…")')
+    offenders = [f"{p.name}:{text[: m.start()].count(chr(10)) + 1}" for p in JS
+                 for text in [p.read_text(encoding="utf-8")] for m in plain.finditer(text)]
+    assert not offenders, offenders
