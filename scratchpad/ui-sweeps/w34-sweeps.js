@@ -546,7 +546,7 @@ wrap('coarse-targets', function (require, process) {
       //: At 1440 the dock's well is the desktop 36px even under a coarse pointer (a touch laptop): printed, not gated; the phone claim is 390.
       for (const [nm, sel] of [["Edit", '#doc-view-seg [data-doc-view-group="edit"]'], ["Read", '#doc-view-seg [data-doc-view="rendered"]']]) {
         const m = await hit(sel);
-        if (w < 820) gate(`the document ${nm} button`, m); else console.log(`INFO  coarse-targets @${w}  the document ${nm} button under a coarse pointer at desktop width ${JSON.stringify(m)}`);
+        gate(`the document ${nm} button`, m);
       }
       await page.evaluate(() => (switchTab("notes"), showNotesSection("tasks")));
       await page.waitForTimeout(2200);

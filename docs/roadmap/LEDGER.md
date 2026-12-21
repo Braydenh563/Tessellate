@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
-| ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
+| ui-modernisation | 0 | 21 | 1 | 2 | 25 | 22 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 289 | 5 | 10 | 236 | 294 |
+| all | 0 | 288 | 5 | 10 | 236 | 293 |
 
 ## Dispatch
 
@@ -253,7 +253,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1361** `ui-modernisation` open, S: The Settings sheet's Guide and close buttons sit in the notch on a phone. From L-ui-modernisation-644 sweep triage, worker w-ui642 2026-12-20. Evidence: scratchpad/ui-sweeps/iphone1011.js at 390x844 and 430x932, light and dark: sheets settings and settings account put #settings-guide-btn and #settings-close at y 13 to 57 with the inset 47 (390) and 59 (430), the sheet head at 0; 16 findings
 - [ ] **L-ui-modernisation-1362** `ui-modernisation` open, S: The peek card lands 3 to 7 px lower with motion on than with reduced motion at 1440 by 600. From L-ui-modernisation-644 sweep triage, worker w-ui642 2026-12-20. Evidence: scratchpad/ui-sweeps/anchorsmotion.js peek at 1440x600: full-motion gap 13 to 17 px against the 14 px limit, surfaces 3 to 7 px apart (reduced y 297, full y 300 to 304, same anchor, repeatable alone); not decided whether the app or the sweep is wrong
 - [ ] **L-ui-modernisation-1363** `ui-modernisation` open, S: The Add tags popover stays open on a detached chip when the note list redraws. From L-ui-modernisation-643 sweep, worker w-ui642 2026-12-20. Evidence: scratchpad/ui-sweeps/w34-sweeps.js tags-popover fails its redraw check at 390 and 1440: a list redraw replaces .chip.tag-add in #entry-list and the popover from openNoteTagPopover (tag-suggest.js) stays open on a detached opener (anchor rect 0,0,0,0); a MutationObserver is refused by test_frontend_wake_sources and a close in renderEntries (notes-list-view.js) passes the 150-line function cap, so the close needs its own function
-- [ ] **L-ui-modernisation-1364** `ui-modernisation` open, S: A document's Edit and Read switch is 36px high on a wide touch screen. From L-ui-modernisation-643 sweep, worker w-ui642 2026-12-20. Evidence: w34-sweeps.js coarse-targets at 1440 under a coarse pointer: #doc-view-seg Edit and Read are 36px high; the pointer: coarse rule in library-lazy.css sets only min-width and the well is 36px at desktop
 
 ## timeline
 - [ ] **L-timeline-30** `timeline` open, S: Companion on Timeline: hanging from the top bar it covers a day button of the day strip. From perchall at 1440x900, worker e2eb 2026-12-20. Evidence: Two of two full local runs (deepflows seed): timeline hang/hang on the top bar at 364,39 reads over button.ghost.small, a .timeline-day button of the day strip (strip box 360,121 1058x44, button top 125.4). A probe at rest found the hang shape ending at y 120 and the seven day buttons inside nmb.covers, so nameMarkBuddyHits (4px gap) passes while the sweep sees over 2px of overlap: the drawn shape at the sweep's read is longer than the one the placement used. CI passed perchall on 579646a, so the seed's week matters.
