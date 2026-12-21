@@ -529,6 +529,9 @@ def _swap_reading(text: str, previous: str) -> Any:
     if not swap:
         return _NOT_THIS
     other = (swap.group("x") or swap.group("y") or "").rstrip(" \t?.!").strip()
+    #: "what about his birthday" swaps no subject: the pronoun is the person the turn before named (L-chat-2234).
+    if _PERSON_THING.match(text.strip().rstrip("?.! ")):
+        return _NOT_THIS
     subject = _asked_span(previous, subject_terms(previous))
     #: Only a question with a shape of its own is asked again of the
     #: new subject; "what about X" after a plain "what" is its own
