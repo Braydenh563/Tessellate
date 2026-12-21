@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15813, test files 4853, tests 32182, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10248, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15818, test files 4855, tests 32193, plan headings 681, app scripts 44, boot scripts 59, script files 666.
 
-## Frontend functions (10238)
+## Frontend functions (10248)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3109,6 +3109,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatPrivateRepaint` | frontend/js/chat-private.js:31 |
 | `chatPrivateStart` | frontend/js/chat-private.js:39 |
 | `chatPrivateToggle` | frontend/js/chat-private.js:49 |
+
+### frontend/js/chat-steps.js (10)
+
+| Name | File:line |
+|---|---|
+| `chatStepsBare` | frontend/js/chat-steps.js:18 |
+| `chatStepsButton` | frontend/js/chat-steps.js:52 |
+| `chatStepsClose` | frontend/js/chat-steps.js:40 |
+| `chatStepsDraw` | frontend/js/chat-steps.js:71 |
+| `chatStepsFill` | frontend/js/chat-steps.js:33 |
+| `chatStepsJoin` | frontend/js/chat-steps.js:29 |
+| `chatStepsLine` | frontend/js/chat-steps.js:24 |
+| `chatStepsSee` | frontend/js/chat-steps.js:112 |
+| `chatStepsTake` | frontend/js/chat-steps.js:63 |
+| `openChatSteps` | frontend/js/chat-steps.js:127 |
 
 ### frontend/js/chat-tasks.js (8)
 
@@ -18077,7 +18092,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15813)
+## Backend modules (15818)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25011,6 +25026,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_vector` | src/tessellate/ai/margin.py:73 |
 | `read` | src/tessellate/ai/margin.py:277 |
 
+### src/tessellate/ai/mcp_client.py (5)
+
+| Name | File:line |
+|---|---|
+| `McpError` | src/tessellate/ai/mcp_client.py:34 |
+| `McpServer` | src/tessellate/ai/mcp_client.py:55 |
+| `_clean_env` | src/tessellate/ai/mcp_client.py:49 |
+| `tool_name` | src/tessellate/ai/mcp_client.py:38 |
+| `wrap_result` | src/tessellate/ai/mcp_client.py:43 |
+
 ### src/tessellate/ai/meaning.py (19)
 
 | Name | File:line |
@@ -27130,7 +27155,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `make_topic` | src/tessellate/ai/slash_table.py:104 |
+| `make_topic` | src/tessellate/ai/slash_table.py:105 |
 | `more_topic` | src/tessellate/ai/slash_table.py:85 |
 | `topic` | src/tessellate/ai/slash_table.py:63 |
 
@@ -39339,7 +39364,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32182)
+## Tests (32193)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39996,6 +40021,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_small_a11y_351.py | 4 |
 | tests/test_chat_small_talk_no_model_l791.py | 1 |
 | tests/test_chat_staged_file_discard_1122.py | 3 |
+| tests/test_chat_steps_1110.py | 3 |
 | tests/test_chat_stop_done_w1.py | 9 |
 | tests/test_chat_stop_keeps_queue.py | 3 |
 | tests/test_chat_stray_keys.py | 2 |
@@ -42203,6 +42229,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_math_leftovers_1103.py | 3 |
 | tests/test_mathlive_late_l182.py | 3 |
 | tests/test_maths1527_leftovers.py | 4 |
+| tests/test_mcp_client_1896.py | 8 |
 | tests/test_mcp_clients_password_l974.py | 4 |
 | tests/test_mcp_clients_this_computer_l640.py | 3 |
 | tests/test_mcp_destructive_gate.py | 5 |
@@ -44603,7 +44630,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:180 |
+| Needs hardware | docs/roadmap/LEDGER.md:179 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
@@ -44791,7 +44818,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:407 |
+| Plan session briefs | docs/roadmap/LEDGER.md:406 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44849,27 +44876,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:65 |
-| chat | docs/roadmap/LEDGER.md:423 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:507 |
+| chat | docs/roadmap/LEDGER.md:422 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:506 |
 | documents | docs/roadmap/LEDGER.md:91 |
 | documents | docs/roadmap/LEDGER.md:124 |
-| documents | docs/roadmap/LEDGER.md:447 |
+| documents | docs/roadmap/LEDGER.md:446 |
 | general | docs/roadmap/LEDGER.md:149 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:411 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:519 |
+| graph | docs/roadmap/LEDGER.md:410 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:518 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:106 |
 | mindmap | docs/roadmap/LEDGER.md:126 |
-| mindmap | docs/roadmap/LEDGER.md:459 |
+| mindmap | docs/roadmap/LEDGER.md:458 |
 | timeline | docs/roadmap/LEDGER.md:141 |
-| timeline | docs/roadmap/LEDGER.md:483 |
+| timeline | docs/roadmap/LEDGER.md:482 |
 | ui-modernisation | docs/roadmap/LEDGER.md:131 |
-| ui-modernisation | docs/roadmap/LEDGER.md:471 |
+| ui-modernisation | docs/roadmap/LEDGER.md:470 |
 | whiteboard | docs/roadmap/LEDGER.md:83 |
-| whiteboard | docs/roadmap/LEDGER.md:435 |
+| whiteboard | docs/roadmap/LEDGER.md:434 |
 | world-class | docs/roadmap/LEDGER.md:143 |
-| world-class | docs/roadmap/LEDGER.md:495 |
+| world-class | docs/roadmap/LEDGER.md:494 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

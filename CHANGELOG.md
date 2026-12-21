@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Money change: a single figure whose month is still to come reads "due in January", not "stayed at £45 since January 2027" (L-chat-1901).
 - Ask: "is X due by <date>" is judged as a deadline claim (Yes or No lead; "due" is no longer a stem the note must hold) (L-chat-1900).
 - Chat phone strip: the attach buttons take the mode group's order, so they draw after it as they are tabbed (they were drawn first and tabbed last; mode and attach order 2 and 2, was 2 and -1) (L-chat-1897).
+- MCP: a stdio client for an outside server's tools (`ai/mcp_client.py`): no shell and a minimal environment, tools off until switched on, results quoted as outside data; the Settings list and the agent's confirm card are the next row (L-chat-1896).
+- Chat: a bare /made, /edited or /list opens a stepped panel (which kinds, which period) that fills the command line as you tap, with Back, Skip and Cancel; no model, nothing fetched (L-chat-1110).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
 - Graph: `gcDrawComposed` splits its two frame checks into `gcShownAsIs` and `gcWarmLeftToBands` (complexity 84 to 78); the October UX audit notes (scratchpad/audit1005/ux.md, unreferenced, its findings in the plans) retire for the scratchpad cap.

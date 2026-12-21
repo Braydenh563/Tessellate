@@ -116,5 +116,7 @@
     if (event.target.matches?.(CHAT_GHOST_BOXES)) openChatGhost(event.target);
   });
   if (document.activeElement?.matches?.(CHAT_GHOST_BOXES)) openChatGhost(document.activeElement);
+  //: The stepped panel for a bare /made, /edited or /list (L-chat-1110) rides this bundle's load, so app.js's capped list stays as it was.
+  window.lazyScript?.("/js/chat-steps.js")?.catch(() => {});
   if (typeof window.__chatGhostTest === "object") window.__chatGhostTest.rest = chatGhostRest;
 })();
