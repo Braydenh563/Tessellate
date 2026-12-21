@@ -1303,10 +1303,10 @@
             question,
             answer.sources,
             groundedSupport,
-            answerMeta?.picture_alts || null
+            answerMeta?.picture_alts || null, !answerPanels.some((panel) => panel.panel === "items")
           );
         }
-        placeAnswerFigures(answerBox, answerMeta, question);
+        placeAnswerFigures(answerBox, answerMeta, question, answerPanels.some((panel) => panel.panel === "items"));
         renderAskAnswerFoot(answer, answerMeta);
         ensureModule("askCompose").then(() => renderAskInsights(groundedInsights)).catch(() => {});
         ensureModule("askCompose").then(() => { renderAskWhy(answerWhy); renderAskBoth(question, answerMeta, answerPanels); }).catch(() => {});

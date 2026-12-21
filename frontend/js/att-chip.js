@@ -180,7 +180,10 @@
   //: blocked by the CSP (`img-src 'self'`), so it would draw a broken frame.
   const OWN_FILE_LINK = /(!?)\[([^\]\n]{0,200})\]\((\/(?:media|files)\/[^)\s]{1,500})\)/g;
   //: Matches as `[all, bang, alt, url]`.
-  const ownFileLinks = (text) => [...String(text || "").matchAll(OWN_FILE_LINK)];
+  //: The alt carries the picture's layout (`Gary|360|left`, image-layout.js): the name is what is read, so a width,
+  //: `300x200` and left/center/right are dropped and a caption after them follows the name, as `imageOptions` reads it.
+  const plainImageAlt = (alt) => String(alt).split("|").map((part) => part.trim()).filter((part, i) => i === 0 || (part && !/^(?:\d{1,4}(?:x\d{1,4})?|left|centre|center|right)$/i.test(part))).join(" ");
+  const ownFileLinks = (text) => [...String(text || "").matchAll(OWN_FILE_LINK)].map((m) => ((m[2] = plainImageAlt(m[2])), m));
 
   Object.assign(window, { attachmentIconClass, attachmentExt, fileChip, formatFileSize, attachmentChip, isImageFile, ownFileLinks });
 })();

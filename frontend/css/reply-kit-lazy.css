@@ -713,6 +713,23 @@ button.reply-by {
     linear-gradient(to right, currentColor calc(100% - 6em), transparent) bottom / 100% 1lh no-repeat;
 }
 
+:is(#raw-results, .records-cards) > li.record-card > .entry-content .cm-md-figure {
+  display: none;
+}
+
+/* The row's hidden thumb, moved out of the clamped text by `excerpt` (reply-kit.js): the picture whole in a box of its own, under its words; a strip of the photo read as a cut-off card. */
+:is(#raw-results, .records-cards) > li.record-card > .entry-row-thumb {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 20rem;
+  block-size: 8rem;
+  margin-block: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  object-fit: contain;
+  object-position: left center;
+}
+
 :is(#raw-results, .records-cards) > li.record-card > .record-index {
   right: var(--space-5);
 }

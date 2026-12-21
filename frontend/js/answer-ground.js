@@ -5,7 +5,7 @@
 
   function renderAnswerGrounding(
     target, sentences, rawResults, answerEl = null, question = "", orderedSources = null,
-    support = null, pictureAlts = null
+    support = null, pictureAlts = null, showPictures = true
   ) {
     if (!target) return;
     if (support?.digest) {
@@ -90,7 +90,8 @@
         }
         flashEntry(noteId);
       });
-      const pictures = Kit.notePictures(entry);
+      //: The items grid beside the answer already draws them (`showPictures` false), so a chip carries no thumbs.
+      const pictures = showPictures ? Kit.notePictures(entry) : [];
       if (pictures.length) {
         const item = document.createElement("span");
         item.className = "answer-grounding-item";
@@ -279,7 +280,9 @@
     return figure;
   }
 
-  function placeAnswerFigures(answerEl, meta, question) {
+  //: `itemsPanel`: the reply carries its own pictures as the "From your notes" grid, the one presentation, so an answer with no
+  //: `[picture]` token adds no figure of its own after a citation (the owner, 2026-12-21: every image three times).
+  function placeAnswerFigures(answerEl, meta, question, itemsPanel = false) {
     const targets = answerEl && !answerEl.nodeType ? [...answerEl] : answerEl ? [answerEl] : [];
     if (!targets.length || targets.some((t) => t.querySelector(".answer-figure"))) return;
     const notes = meta?.raw_results || [];
@@ -315,6 +318,7 @@
       }
     }
     if (wrote || !asked) return;
+    if (itemsPanel) return;
     //: Without a token, a picture is drawn only when the question is about
     //: one (INBOX 532, the owner: "make sure that images are used ...
     //: intentionally and not just to have it there"). A cited note that is
