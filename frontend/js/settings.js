@@ -663,6 +663,8 @@ const APPEARANCE_DEFAULTS = {
   fontsize: "normal",
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
+  "note-font": "app", // app | serif | readable | mono: a note's own face (L-ui-modernisation-507)
+  "code-font": "mono", // mono | courier: code's face, through `--mono`
   "read-leading": "normal", // tight | normal | roomy: a note's and a document's line height
   "read-measure": "standard", // narrow | standard | wide: how long a line of reading text runs
   glass: "on",
@@ -1260,9 +1262,13 @@ function applyAppearance() {
   measureLabelOptics();
   root.dataset.density = effectiveDensity();
   //: A stored value the lists do not offer reads as the middle one, never as an invalid token.
-  for (const [key, field, list] of [["read-leading", "readLeading", ["tight", "normal", "roomy"]], ["read-measure", "readMeasure", ["narrow", "standard", "wide"]]]) {
-    root.dataset[field] = list.includes(appearancePref(key)) ? appearancePref(key) : list[1];
+  for (const [key, field, list, at = 1] of [["read-leading", "readLeading", ["tight", "normal", "roomy"]], ["read-measure", "readMeasure", ["narrow", "standard", "wide"]],
+    ["note-font", "noteFont", ["app", "serif", "readable", "mono"], 0], ["code-font", "codeFont", ["mono", "courier"], 0]]) {
+    root.dataset[field] = list.includes(appearancePref(key)) ? appearancePref(key) : list[at];
   }
+  //: Every code rule reads `var(--mono, <its stack>)`: Courier New is that one value, unset for the default.
+  if (root.dataset.codeFont === "courier") root.style.setProperty("--mono", '"Courier New", Courier, "Liberation Mono", monospace');
+  else root.style.removeProperty("--mono");
   //: The dashboard's own level follows the app's Compact (dashboard.js).
   applyDashDensity(dashDensity(), { persist: false });
   const perf = perfModeOn();
