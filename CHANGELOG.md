@@ -13,6 +13,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "when do I play golf" is answered by the habit's time again; the when-lead swap (L-chat-980) leaves a habit lead alone.
 - Help: the keyword list the Settings search reads leaves out a keyword that is a whole-word part of another one (same matches), which takes the slim listing back under its 140 KB bound.
 - Tests: the status-bar scope pin reads the tooltip's shortened wording ("Ask <name> about this app"); the intent, the name on hover and "Guide" on the button, is unchanged.
+- Documents: the view buttons' stash comment is one line shorter, which puts `documents-surface.js` back at its 1225-line cap.
 - Adapt to me: the registry no longer imports its built-in sources (the route does), which closes the 50-module import cycle.
 - Graph and documents: three single-use graph fit names (the name room, the crowd part's scale, the densest-window finder) live inside `fitGraphToView`, so the shared scope is back under its ratchet; a view button's description is put back as stashed, which keeps `syncDocFileType` at its complexity seed; the one-off `actsheet` sweep is deleted (its contact sheet result is in HISTORY, L-general-562).
 - Tests: the greeting functions are back in `chat_extra` and its note, goal, reminder and board loaders moved to `chat_loaders`, so the composer boundary is back at its cap and `chat_extra` under the 800-line bar.
