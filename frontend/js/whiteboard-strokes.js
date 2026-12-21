@@ -14,6 +14,26 @@
     if (palm) { e.stopPropagation(); e.preventDefault(); }
     return palm;
   }
+  //: A solid pen or marker stroke is smoothed ink (whiteboard-ink-more.js, the `boardInk` bundle): filled, its width following pressure.
+  //: Not in yet, the stroke runs plain with the bundle asked for, and `wbInkSettle` smooths it at its end (L-whiteboard-145).
+  function wbInkAdopt(wbPen) {
+    if (!wbFmtState.inkMore?.takesInk(window.currentDashStyle) || !wbPen.path) return;
+    wbPen.path.__ink = { pointer: wbPen.inkPointer };
+    wbFmtState.inkMore.liveStyle(wbPen.path, window.currentStrokeNone ? "none" : window.currentStrokeColor, window.currentTool === "highlighter" ? WB_HIGHLIGHTER_ALPHA : null);
+  }
+  function wbInkBegin(wbPen, e) {
+    wbPen.inkPointer = e.pointerType;
+    wbPen.inkLate = false;
+    if (window.currentTool !== "draw" && window.currentTool !== "highlighter") return;
+    if (wbFmtState.inkMore) wbInkAdopt(wbPen);
+    else (wbPen.inkLate = true, wbInkWarm());
+  }
+  //: False when the stroke was abandoned while the bundle came.
+  async function wbInkSettle(wbPen) {
+    wbPen.inkLate = false;
+    if (await wbInkWarm()) wbInkAdopt(wbPen);
+    return Boolean(wbPen.path);
+  }
   function wbInitStrokes({ wbPen, getLogicalMouse, zoomK }) {
     // On the container, not `svgCanvas`, the same reasoning the eraser
     // listener above already follows. `svgCanvas` only ever sees a
@@ -66,11 +86,7 @@
       const dashArray = wbDashArray(window.currentDashStyle, wbPen.width);
       if (dashArray) wbPen.path.setAttribute("stroke-dasharray", dashArray);
       wbPen.path.setAttribute("d", `M ${x} ${y}`);
-      //: A solid pen or marker stroke is smoothed ink (whiteboard-ink-more.js): filled, its width following pressure.
-      if ((window.currentTool === "draw" || window.currentTool === "highlighter") && wbFmtState.inkMore?.takesInk(window.currentDashStyle)) {
-        wbPen.path.__ink = { pointer: e.pointerType };
-        wbFmtState.inkMore.liveStyle(wbPen.path, window.currentStrokeNone ? "none" : window.currentStrokeColor, window.currentTool === "highlighter" ? WB_HIGHLIGHTER_ALPHA : null);
-      }
+      wbInkBegin(wbPen, e);
       //: Over the cards while it is drawn: it lands on top (decision 43).
       wbInstances.layer("wb-overlay-zoom-group").appendChild(wbPen.path);
     });
@@ -183,6 +199,8 @@
       // segment, round linecaps turn that into a visible dot, rather than
       // being discarded as "no shape to save".
       const isFreehand = window.currentTool === "draw" || window.currentTool === "highlighter";
+      //: The first stroke after the bundle was asked for waits for it, then is smoothed whole: neither lost nor left plain.
+      if (isFreehand && wbPen.inkLate && !(await wbInkSettle(wbPen))) return;
       if (isFreehand && wbPen.data.length < 2) {
         wbPen.path.setAttribute("d", wbInkLiveD(true) || `M ${sx} ${sy} L ${sx} ${sy + 0.1}`);
       } else if (isFreehand) {

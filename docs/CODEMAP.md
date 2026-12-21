@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10281, frontend ids 3100, CSS sections 559, backend routes 867, backend modules 16020, test files 4928, tests 32445, plan headings 683, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10286, frontend ids 3100, CSS sections 559, backend routes 867, backend modules 16020, test files 4929, tests 32449, plan headings 683, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10281)
+## Frontend functions (10286)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -45,19 +45,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1077 |
 | `chipWords` | frontend/js/app.js:1072 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1427 |
+| `ensureModule` | frontend/js/app.js:1426 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:747 |
 | `initAuth` | frontend/js/app.js:760 |
-| `installStandIns` | frontend/js/app.js:1616 |
-| `lazyAssetStamp` | frontend/js/app.js:1384 |
-| `lazyScript` | frontend/js/app.js:1402 |
+| `installStandIns` | frontend/js/app.js:1615 |
+| `lazyAssetStamp` | frontend/js/app.js:1383 |
+| `lazyScript` | frontend/js/app.js:1401 |
 | `loadingLine` | frontend/js/app.js:1109 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:719 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1459 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1458 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:961 |
@@ -74,7 +74,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:809 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1365 |
+| `whenScriptsLoaded` | frontend/js/app.js:1364 |
 
 ### frontend/js/prefs.js (9)
 
@@ -111,21 +111,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:405 |
-| `charactersLost` | frontend/js/lazy-entries.js:414 |
-| `emblemHead` | frontend/js/lazy-entries.js:422 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:451 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:601 |
-| `lazyFiles` | frontend/js/lazy-entries.js:617 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:484 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:445 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:472 |
-| `onDomReady` | frontend/js/lazy-entries.js:496 |
-| `plainHead` | frontend/js/lazy-entries.js:428 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:436 |
-| `screensaverArm` | frontend/js/lazy-entries.js:584 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:511 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:538 |
+| `afterCharacters` | frontend/js/lazy-entries.js:413 |
+| `charactersLost` | frontend/js/lazy-entries.js:422 |
+| `emblemHead` | frontend/js/lazy-entries.js:430 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:459 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:609 |
+| `lazyFiles` | frontend/js/lazy-entries.js:625 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:492 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:453 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:480 |
+| `onDomReady` | frontend/js/lazy-entries.js:504 |
+| `plainHead` | frontend/js/lazy-entries.js:436 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:444 |
+| `screensaverArm` | frontend/js/lazy-entries.js:592 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:519 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:546 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -11121,24 +11121,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:441 |
 | `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:309 |
 
-### frontend/js/whiteboard-caps.js (15)
+### frontend/js/whiteboard-caps.js (17)
 
 | Name | File:line |
 |---|---|
 | `wbArrowHeadPath` | frontend/js/whiteboard-caps.js:92 |
-| `wbCapPath` | frontend/js/whiteboard-caps.js:134 |
-| `wbCapPathMore` | frontend/js/whiteboard-caps.js:267 |
+| `wbCapPath` | frontend/js/whiteboard-caps.js:152 |
+| `wbCapPathMore` | frontend/js/whiteboard-caps.js:285 |
 | `wbCapScale` | frontend/js/whiteboard-caps.js:105 |
 | `wbCapSizeFields` | frontend/js/whiteboard-caps.js:110 |
 | `wbClosedShapeD` | frontend/js/whiteboard-caps.js:84 |
-| `wbCursorForTool` | frontend/js/whiteboard-caps.js:306 |
+| `wbCursorForTool` | frontend/js/whiteboard-caps.js:324 |
 | `wbDragBox` | frontend/js/whiteboard-caps.js:52 |
 | `wbEllipseDrawD` | frontend/js/whiteboard-caps.js:66 |
-| `wbFilledTriangle` | frontend/js/whiteboard-caps.js:250 |
+| `wbFilledTriangle` | frontend/js/whiteboard-caps.js:268 |
 | `wbHollowInset` | frontend/js/whiteboard-caps.js:120 |
-| `wbPlaceShapeAtCentre` | frontend/js/whiteboard-caps.js:380 |
-| `wbShaftEnd` | frontend/js/whiteboard-caps.js:126 |
-| `wbShowCapSizes` | frontend/js/whiteboard-caps.js:233 |
+| `wbInkNeeded` | frontend/js/whiteboard-caps.js:133 |
+| `wbInkWarm` | frontend/js/whiteboard-caps.js:130 |
+| `wbPlaceShapeAtCentre` | frontend/js/whiteboard-caps.js:398 |
+| `wbShaftEnd` | frontend/js/whiteboard-caps.js:144 |
+| `wbShowCapSizes` | frontend/js/whiteboard-caps.js:251 |
 | `wbSnap45` | frontend/js/whiteboard-caps.js:74 |
 
 ### frontend/js/whiteboard-clipboard.js (38)
@@ -13216,11 +13218,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbZOrderStepPlan` | frontend/js/whiteboard-stacking.js:182 |
 | `wbZOrderTargets` | frontend/js/whiteboard-stacking.js:305 |
 
-### frontend/js/whiteboard-strokes.js (2)
+### frontend/js/whiteboard-strokes.js (5)
 
 | Name | File:line |
 |---|---|
-| `wbInitStrokes` | frontend/js/whiteboard-strokes.js:17 |
+| `wbInitStrokes` | frontend/js/whiteboard-strokes.js:37 |
+| `wbInkAdopt` | frontend/js/whiteboard-strokes.js:19 |
+| `wbInkBegin` | frontend/js/whiteboard-strokes.js:24 |
+| `wbInkSettle` | frontend/js/whiteboard-strokes.js:32 |
 | `wbIsPalm` | frontend/js/whiteboard-strokes.js:10 |
 
 ### frontend/js/whiteboard-structure-more.js (35)
@@ -39800,7 +39805,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32445)
+## Tests (32449)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44489,6 +44494,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_hover_after_frame_1111.py | 2 |
 | tests/test_wb_image_library_menu_129.py | 2 |
 | tests/test_wb_init_order.py | 4 |
+| tests/test_wb_ink_lazy_145.py | 4 |
 | tests/test_wb_ink_more.py | 17 |
 | tests/test_wb_ink_recognise.py | 8 |
 | tests/test_wb_ink_replay.py | 4 |

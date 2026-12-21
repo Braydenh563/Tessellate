@@ -1019,7 +1019,7 @@
     on("wb-fmt-width", "change", (e) => {
       const width = Math.max(1, Math.min(40, Number(e.target.value) || 3));
       //: A smoothed stroke is an outline, so its new width is drawn again from its points (L-whiteboard-31).
-      wbFmtApply("width", (entry) => ({ width, ...(entry.kind === "sketch" ? wbFmtState.inkMore.rebuild(wbSketchParsedData(entry.item), width, wbPathBBox) : {}) }), `Line width ${width}.`);
+      wbFmtApply("width", (entry) => ({ width, ...(entry.kind === "sketch" ? wbFmtState.inkMore?.rebuild(wbSketchParsedData(entry.item), width, wbPathBBox) : {}) }), `Line width ${width}.`);
     });
     on("wb-fmt-pattern", "change", (e) => {
       const typed = e.target.value.trim();
