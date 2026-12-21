@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from tessellate.ai import capability, persona_smalltalk
@@ -37,4 +39,12 @@ def test_no_thanks_line_splices_an_interjection_before_a_fragment() -> None:
     import re
 
     bad = [(names, line) for names in BLENDS for line in persona_smalltalk.lines("thanks", names) if re.match(r"^\w+, any time\b", line, re.I) and not line.startswith("Any time")]
+    assert bad == []
+
+
+def test_no_built_line_splices_a_stance_after_a_connective() -> None:
+    """"I sorted the records, so and that's that." (L-chat-759): built lines are whole sentences, no `, so` / `, and` joins."""
+    from tessellate.ai import persona_build
+
+    bad = [(n, k, line) for n in BLENDS for k in ("open", "close") for line in persona_build.built(k, n) if re.search(r"^I [^,.]+, (?:so|and) ", line)]
     assert bad == []
