@@ -17108,7 +17108,7 @@ input[type="color"].wb-mixed {
     min-width: 2ch;
   }
   .doc-editor .cm-editor .cm-foldGutter {
-    width: 0.9em;
+    width: 1.5rem; /* the 24px target floor (WCAG 2.5.8), L-documents-2047 */
   }
 }
 

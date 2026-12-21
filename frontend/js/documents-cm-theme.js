@@ -344,7 +344,8 @@
       //: up with the number beside it and with the text it folds. Without the
       //: explicit `lineHeight` the marker inherits the gutter's own, which is
       //: not the editor's line height, and every arrow sits a little high.
-      ".cm-foldGutter": { width: "1.1em" },
+      //: A press target of the app's own floor, not a 16px sliver (L-documents-2047).
+      ".cm-foldGutter": { width: "var(--target-min)" },
       ".cm-foldGutter .cm-gutterElement": {
         display: "flex",
         alignItems: "center",
