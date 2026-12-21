@@ -118,6 +118,7 @@ NO_ROW = {
     "personas": "the Personas pane's list",
     "custom_themes": "Appearance's saved looks",
     "skills": "the Skills pane's list",
+    "writing_guides": "the Writing guides list in the Skills pane",
     "disabled_tools": "one switch per tool in Tools it can use",
     "dashboard_layout": "the dashboard's Customise",
     "dashboard_quick_access": "the dashboard's Quick access manager",
