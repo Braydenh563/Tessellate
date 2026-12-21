@@ -298,18 +298,6 @@
   }
 
   //: Where the note came from, one chip before `before` (L-general-13): a clipped page, imported file, document section or recording; a clipped page's chip opens the page (BACKLOG §65).
-  //: A waiting note shows it on the card (L-general-615): its chip read "Uncategorised" like any other, and the
-  //: choices lived only in a toast already gone. One tap opens the same pick as the category menu's Move.
-  function needsCategoryChip(entry) {
-    if (!entry.id || entry.deleted_at || !entryNeedsReview(entry) || (entry.category && entry.category !== "Uncategorised")) return null;
-    const flag = chip("ph:folder-simple Needs a category", "review needs-category", (event) => {
-      event.stopPropagation();
-      chooseNoteCategory([entry.id], entry.category);
-    });
-    flag.title = "Waiting for a category: pick one";
-    return flag;
-  }
-
   function sourceProvenanceChip(entry, meta, before) {
     if (!entry.source_kind || !entry.source_label) return;
     const icon = { url: "globe", document: "file-text", file: "file-arrow-down", audio: "waveform" }[entry.source_kind] || "file";
@@ -398,9 +386,18 @@
     rowOn(li, "click", (event) => {
       if (event.target.closest("a, button, input, textarea, .chip, img, .unlink")) return;
       if (window.getSelection()?.toString()) return; // a text selection, not a click
-      // **In select mode the whole card is the checkbox** (owner: "click on the whole body of the note to select
-      // it, not the select radiobutton in the corner"), as Finder, Gmail and Photos do. Checked before the rows-view
-      // guard below and in every view: selecting is what the card means while this mode is on.
+      // **In select mode the whole card is the checkbox.** Direct instruction:
+      // "when I have selected on the 'select' button in the notes tab, I want
+      // to be able to click on the whole body of the note to select it, not
+      // the select radiobutton in the corner." Asking someone to hit a 16px
+      // box in the corner of a card they are already pointing at is the
+      // slowest possible way to tick twenty notes, and every list that has a
+      // batch mode (Finder, Gmail, Photos) lets the row itself carry it.
+      //
+      // Checked before the rows-view guard below, and in every view: the
+      // expand-on-click behaviour is a *rows* affordance, but selecting is
+      // what the card means while this mode is on, so it takes precedence
+      // wherever it is shown.
       if (selectMode && options.actions) {
         const check = li.querySelector(".select-check");
         if (check) {
@@ -623,10 +620,24 @@
         if (li.closest("#entry-list.is-rows") && expandedRows.has(entry.id) !== expandedNotes.has(entry.id)) toggleRowExpanded(entry.id);
       });
       li.appendChild(toggle);
-      // **Then check whether it was actually needed** (reported: "a show more/less button appears when it isnt
-      // needed sometimes"). `isLong` is a count, not a measurement (a hidden sub-tab measures 0), and a count is wrong
-      // both ways, so guess first for the markup, then measure once the text has a size (`noteClampFit`, a
-      // ResizeObserver above `entryItem`) and take the control back off when the text was never clipped.
+      // **Then check whether it was actually needed.** Reported: "a show
+      // more/less button appears when it isnt needed sometimes", and
+      // "notes shouldnt be truncated".
+      //
+      // `isLong` above is a character and line count, not a measurement, and
+      // the comment there explains why: this list renders inside a
+      // `display: none` sub-tab where every measured height comes back 0, 
+      // the trap that has caught four features in this codebase. But a count
+      // is a guess, and it is wrong in both directions: a note of 700 short
+      // words wrapped narrow really is long, while 700 characters of one
+      // paragraph in a wide card is three lines that fit with room to spare,
+      // and gets a "Show more" that expands nothing.
+      //
+      // So: guess first so the markup is right when it cannot be measured,
+      // then measure once the text has a size (`noteClampFit`, above
+      // `entryItem`: a ResizeObserver, so a card built hidden or in a later
+      // chunk is measured when it is laid out, not never) and take the control
+      // back off when the text was never clipped.
       content.unclip = () => {
         noteClampFit.unobserve(content);
         content.classList.remove("entry-clamped", "entry-long");
