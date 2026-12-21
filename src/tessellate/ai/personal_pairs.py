@@ -23,6 +23,8 @@ _DONE = {
     "buy": re.compile(r"\b(?:bought|purchas\w*|paid|ordered)\b", re.I),
     "win": re.compile(r"\b(?:won|win|winner|prize)\b", re.I),
 }
+#: An unticked box or a bare instruction ("Book the vet") is a plan, not a record that it was done.
+_TO_DO = re.compile(r"^\s*(?:[-*]\s*\[ \]|(?:book|buy|order|win|reserve)\b)", re.I)
 _GAVE = re.compile(r"\b(?:gave|got|granted|received|approved)\b", re.I)
 
 
@@ -33,6 +35,7 @@ class Pair:
     ask: object
     statement: str
     unit: bool = False
+    total: bool = False
 
 
 PAIRS: tuple[Pair, ...] = (
@@ -40,7 +43,7 @@ PAIRS: tuple[Pair, ...] = (
     Pair(lazy_compile(r"^how much (?:do|did) i (?:earn|make|get paid)(?: an? | per | each )?(?P<what>hour|day|week|month|year)?" + _QUESTION_END),
          r"\b(?:pay|wage|salary|rate) is [^.!?\n]*?\d[^.!?\n]*", True),
     Pair(lazy_compile(r"^how much (?:have i|did i|do i) (?:spent?|spend|paid?|pay) on (?:my |the |a )?" + _SUBJECT + _QUESTION_END),
-         r"\b(?:spent|paid)\b[^.!?\n]*?\d[^.!?\n]*? on [^.!?\n]*\b{what}\w*"),
+         r"\b(?:spent|paid)\b[^.!?\n]*?\d[^.!?\n]*? on [^.!?\n]*\b{what}\w*", total=True),
     Pair(lazy_compile(r"^when did i (?:start|begin) (?:playing |doing |learning |using )?(?:my |the |a )?" + _SUBJECT + _QUESTION_END),
          r"\bI (?:started|began)\b[^.!?\n]*\b{what}\w*[^.!?\n]*"),
     Pair(lazy_compile(r"^did i (?P<verb>get|receive|have|win|buy|book) (?:an? |the |any )?" + _SUBJECT + _QUESTION_END),
@@ -52,8 +55,18 @@ def _sentences(content: str) -> list[str]:
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", content) if s.strip() and not s.lstrip().startswith("#")]
 
 
+def _amount_elsewhere(what: str, notes: Iterable[dict], own: dict) -> bool:
+    """Whether a note other than `own` has a line naming `what` with a figure in it."""
+    word = re.compile(rf"\b{re.escape(what.rstrip('s'))}", re.I)
+    return any(
+        n is not own and any(word.search(line) and re.search(r"\d", line) for line in str(n.get("content") or "").splitlines())
+        for n in notes
+    )
+
+
 def match(question: str, notes: Iterable[dict]) -> tuple[str, dict] | None:
     """(the statement's sentence, its note) for the newest note holding it, or None."""
+    notes = list(notes)
     q = re.sub(r"\s+", " ", question.strip().lower()).rstrip("?!. ")
     for pair in PAIRS:
         asked = pair.ask.match(q)
@@ -61,6 +74,7 @@ def match(question: str, notes: Iterable[dict]) -> tuple[str, dict] | None:
             continue
         what = (asked.groupdict().get("what") or "").strip()
         pattern = re.compile(pair.statement.replace("{what}", re.escape(what.rstrip("s")) if what else ""), re.I)
+        hits = []
         for note in notes:
             sentences = _sentences(str(note.get("content") or ""))
             for i, sentence in enumerate(sentences):
@@ -70,12 +84,19 @@ def match(question: str, notes: Iterable[dict]) -> tuple[str, dict] | None:
                 if pair.unit and what and what not in sentence.lower():
                     continue
                 done = _DONE.get(asked.groupdict().get("verb") or "")
-                if done and not done.search(sentence):
+                if done and (not done.search(sentence) or _TO_DO.match(sentence)):
                     continue
                 said = sentence
                 if q.startswith("did i ") and not _GAVE.search(sentence) and i + 1 < len(sentences):
                     said = f"{sentence} {sentences[i + 1]}"
-                return said, note
+                hits.append((said, note))
+                break
+        #: "how much have I spent on coffee" is the money reader's (a total, or spent beside budgeted) when
+        #: any other note puts an amount on the subject: one note's sentence is the answer only when it stands alone.
+        if hits and pair.total and what and _amount_elsewhere(what, notes, hits[0][1]):
+            return None
+        if hits:
+            return hits[0]
     return None
 
 
