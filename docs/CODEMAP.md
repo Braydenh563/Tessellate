@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10138, frontend ids 3053, CSS sections 559, backend routes 823, backend modules 15475, test files 4771, tests 31757, plan headings 677, app scripts 44, boot scripts 59, script files 660.
+Counts: frontend functions 10142, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15483, test files 4774, tests 31771, plan headings 677, app scripts 44, boot scripts 59, script files 660.
 
-## Frontend functions (10138)
+## Frontend functions (10142)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1212,27 +1212,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleSpaceHidden` | frontend/js/spaces-find.js:309 |
 | `updateCaptureSpaceLabel` | frontend/js/spaces-find.js:460 |
 
-### frontend/js/agent-activity.js (17)
+### frontend/js/agent-activity.js (20)
 
 | Name | File:line |
 |---|---|
 | `addAgentRun` | frontend/js/agent-activity.js:166 |
-| `agentRunAddStep` | frontend/js/agent-activity.js:251 |
-| `agentRunPaintStep` | frontend/js/agent-activity.js:271 |
-| `agentRunWantsPanel` | frontend/js/agent-activity.js:323 |
-| `appendAgentLog` | frontend/js/agent-activity.js:506 |
-| `endAgentRun` | frontend/js/agent-activity.js:279 |
-| `nudgeAgentMonitorIdle` | frontend/js/agent-activity.js:443 |
-| `openActivity` | frontend/js/agent-activity.js:401 |
-| `openPanelForRun` | frontend/js/agent-activity.js:331 |
-| `renderActivityStatusItem` | frontend/js/agent-activity.js:343 |
+| `agentRunAddStep` | frontend/js/agent-activity.js:253 |
+| `agentRunPaintStep` | frontend/js/agent-activity.js:273 |
+| `agentRunWantsPanel` | frontend/js/agent-activity.js:369 |
+| `appendAgentLog` | frontend/js/agent-activity.js:553 |
+| `endAgentRun` | frontend/js/agent-activity.js:281 |
+| `nudgeAgentMonitorIdle` | frontend/js/agent-activity.js:490 |
+| `openActivity` | frontend/js/agent-activity.js:447 |
+| `openPanelForRun` | frontend/js/agent-activity.js:377 |
+| `renderActivityStatusItem` | frontend/js/agent-activity.js:389 |
 | `renderAgentRunSummary` | frontend/js/agent-activity.js:104 |
+| `restoreAgentRuns` | frontend/js/agent-activity.js:335 |
 | `runStateLabel` | frontend/js/agent-activity.js:95 |
-| `setAgentMonitorLogVisible` | frontend/js/agent-activity.js:361 |
-| `setAgentMonitorVisible` | frontend/js/agent-activity.js:414 |
-| `showActivityTab` | frontend/js/agent-activity.js:396 |
+| `saveAgentRun` | frontend/js/agent-activity.js:323 |
+| `setAgentMonitorLogVisible` | frontend/js/agent-activity.js:407 |
+| `setAgentMonitorVisible` | frontend/js/agent-activity.js:460 |
+| `showActivityTab` | frontend/js/agent-activity.js:442 |
 | `stepStateWords` | frontend/js/agent-activity.js:58 |
-| `streamAgentLogs` | frontend/js/agent-activity.js:552 |
+| `streamAgentLogs` | frontend/js/agent-activity.js:599 |
+| `toolLabels` | frontend/js/agent-activity.js:322 |
 
 ### frontend/js/rich-picker.js (8)
 
@@ -1590,7 +1593,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopActivityModel` | frontend/js/activity-panel.js:186 |
 | `stopAllActivity` | frontend/js/activity-panel.js:197 |
 
-### frontend/js/activity-runs.js (12)
+### frontend/js/activity-runs.js (13)
 
 | Name | File:line |
 |---|---|
@@ -1599,7 +1602,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paintRunExtras` | frontend/js/activity-runs.js:107 |
 | `paintRunFacts` | frontend/js/activity-runs.js:56 |
 | `paintRunKebab` | frontend/js/activity-runs.js:96 |
-| `removeAgentRuns` | frontend/js/activity-runs.js:129 |
+| `removeAgentRuns` | frontend/js/activity-runs.js:130 |
+| `repaintRunCount` | frontend/js/activity-runs.js:154 |
 | `runBucket` | frontend/js/activity-runs.js:115 |
 | `runDetailsText` | frontend/js/activity-runs.js:52 |
 | `runDuration` | frontend/js/activity-runs.js:21 |
@@ -16998,7 +17002,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/10-responsive.css | 641 |
 | frontend/css/agent-runs-lazy.css | 259 |
 | frontend/css/answer-foot-lazy.css | 299 |
-| frontend/css/appearance-panel-lazy.css | 410 |
+| frontend/css/appearance-panel-lazy.css | 414 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 411 |
 | frontend/css/atlas-lazy.css | 1533 |
@@ -17082,7 +17086,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (823)
+## Backend routes (826)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -17105,6 +17109,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_goals` | src/tessellate/api/routes_goals.py:54 |
 |  | GET | `list_questions` | src/tessellate/api/routes_questions.py:26 |
 |  | GET | `list_reminders` | src/tessellate/api/routes_reminders.py:524 |
+|  | GET | `list_runs` | src/tessellate/api/routes_activity_runs.py:51 |
 |  | GET | `list_tags` | src/tessellate/api/routes_tags.py:41 |
 |  | GET | `list_tasks` | src/tessellate/api/routes_note_tasks.py:75 |
 |  | GET | `list_types` | src/tessellate/api/routes_relations.py:43 |
@@ -17904,6 +17909,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:823 |
 | `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:879 |
 | `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:872 |
+| `/{run_id}` | DELETE | `remove_run` | src/tessellate/api/routes_activity_runs.py:74 |
+| `/{run_id}` | PUT | `keep_run` | src/tessellate/api/routes_activity_runs.py:58 |
 | `/{session_id}/audio` | POST | `audio` | src/tessellate/api/routes_captions.py:127 |
 | `/{session_id}/stop` | POST | `stop` | src/tessellate/api/routes_captions.py:152 |
 | `/{turn_id}` | DELETE | `delete_ask_turn` | src/tessellate/api/routes_ask_history.py:166 |
@@ -17912,7 +17919,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15475)
+## Backend modules (15483)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20613,14 +20620,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `nth` | src/tessellate/ai/composer_follow.py:140 |
 | `why` | src/tessellate/ai/composer_follow.py:182 |
 
-### src/tessellate/ai/composer_follow_rank.py (4)
+### src/tessellate/ai/composer_follow_rank.py (5)
 
 | Name | File:line |
 |---|---|
-| `app_verb` | src/tessellate/ai/composer_follow_rank.py:44 |
-| `follow_first` | src/tessellate/ai/composer_follow_rank.py:24 |
-| `one_listed` | src/tessellate/ai/composer_follow_rank.py:38 |
-| `order_them` | src/tessellate/ai/composer_follow_rank.py:60 |
+| `app_verb` | src/tessellate/ai/composer_follow_rank.py:65 |
+| `follow_first` | src/tessellate/ai/composer_follow_rank.py:25 |
+| `items_said` | src/tessellate/ai/composer_follow_rank.py:53 |
+| `one_listed` | src/tessellate/ai/composer_follow_rank.py:39 |
+| `order_them` | src/tessellate/ai/composer_follow_rank.py:81 |
 
 ### src/tessellate/ai/composer_frame.py (60)
 
@@ -29646,6 +29654,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `naive_utc` | src/tessellate/api/reminder_events.py:20 |
 | `stored` | src/tessellate/api/reminder_events.py:40 |
 
+### src/tessellate/api/routes_activity_runs.py (6)
+
+| Name | File:line |
+|---|---|
+| `RunIn` | src/tessellate/api/routes_activity_runs.py:33 |
+| `StepIn` | src/tessellate/api/routes_activity_runs.py:27 |
+| `_row` | src/tessellate/api/routes_activity_runs.py:44 |
+| `keep_run` | src/tessellate/api/routes_activity_runs.py:59 |
+| `list_runs` | src/tessellate/api/routes_activity_runs.py:52 |
+| `remove_run` | src/tessellate/api/routes_activity_runs.py:75 |
+
 ### src/tessellate/api/routes_ask_history.py (12)
 
 | Name | File:line |
@@ -33063,24 +33082,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_version_plan` | src/tessellate/core/database_manager.py:77 |
 | `_write_version_rows` | src/tessellate/core/database_manager.py:65 |
 
-### src/tessellate/core/database_models_more.py (17)
+### src/tessellate/core/database_models_more.py (18)
 
 | Name | File:line |
 |---|---|
-| `AuditLog` | src/tessellate/core/database_models_more.py:735 |
+| `ActivityRun` | src/tessellate/core/database_models_more.py:658 |
+| `AuditLog` | src/tessellate/core/database_models_more.py:759 |
 | `BinnedReading` | src/tessellate/core/database_models_more.py:256 |
 | `Document` | src/tessellate/core/database_models_more.py:15 |
 | `DocumentAiEdit` | src/tessellate/core/database_models_more.py:95 |
 | `DocumentAskTurn` | src/tessellate/core/database_models_more.py:135 |
 | `DocumentLink` | src/tessellate/core/database_models_more.py:72 |
 | `DocumentRevision` | src/tessellate/core/database_models_more.py:340 |
-| `DurableJob` | src/tessellate/core/database_models_more.py:658 |
+| `DurableJob` | src/tessellate/core/database_models_more.py:682 |
 | `JobRun` | src/tessellate/core/database_models_more.py:601 |
 | `JobRunLog` | src/tessellate/core/database_models_more.py:628 |
 | `MediaUpload` | src/tessellate/core/database_models_more.py:511 |
 | `PageRead` | src/tessellate/core/database_models_more.py:154 |
 | `Recording` | src/tessellate/core/database_models_more.py:289 |
-| `UserPreference` | src/tessellate/core/database_models_more.py:701 |
+| `UserPreference` | src/tessellate/core/database_models_more.py:725 |
 | `WhiteboardNode` | src/tessellate/core/database_models_more.py:382 |
 | `WhiteboardObject` | src/tessellate/core/database_models_more.py:446 |
 | `WhiteboardSketch` | src/tessellate/core/database_models_more.py:426 |
@@ -38676,7 +38696,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31757)
+## Tests (31771)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38705,7 +38725,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_activity_follow_lchat653.py | 1 |
 | tests/test_activity_informal_dt.py | 10 |
 | tests/test_activity_narrator_guide.py | 2 |
-| tests/test_activity_runs_860.py | 4 |
+| tests/test_activity_runs_860.py | 5 |
+| tests/test_activity_runs_kept_1113.py | 4 |
 | tests/test_activity_undo_row.py | 6 |
 | tests/test_acts.py | 11 |
 | tests/test_acts_audit_1212.py | 22 |
@@ -41324,6 +41345,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_links_827.py | 12 |
 | tests/test_list_endpoints_page.py | 5 |
 | tests/test_list_entities_l1652.py | 4 |
+| tests/test_list_followons_738.py | 4 |
 | tests/test_list_limits.py | 3 |
 | tests/test_list_paging_f2.py | 4 |
 | tests/test_list_routes_by_shape.py | 2 |
@@ -41966,6 +41988,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overview_counts_1524.py | 3 |
 | tests/test_own_file_links_544.py | 2 |
 | tests/test_own_vocabulary_l181.py | 6 |
+| tests/test_owner_asks_1104.py | 5 |
 | tests/test_owner_typos.py | 23 |
 | tests/test_p5_only_with_art_1530.py | 7 |
 | tests/test_pacer_wake_hook_l61.py | 3 |
@@ -43856,12 +43879,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:244 |
+| Needs hardware | docs/roadmap/LEDGER.md:246 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:235 |
+| Owner calls | docs/roadmap/LEDGER.md:237 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44044,7 +44067,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:481 |
+| Plan session briefs | docs/roadmap/LEDGER.md:483 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44102,25 +44125,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:63 |
-| chat | docs/roadmap/LEDGER.md:497 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:581 |
-| documents | docs/roadmap/LEDGER.md:141 |
-| documents | docs/roadmap/LEDGER.md:521 |
-| general | docs/roadmap/LEDGER.md:189 |
+| chat | docs/roadmap/LEDGER.md:499 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:583 |
+| documents | docs/roadmap/LEDGER.md:143 |
+| documents | docs/roadmap/LEDGER.md:523 |
+| general | docs/roadmap/LEDGER.md:191 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:485 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:593 |
+| graph | docs/roadmap/LEDGER.md:487 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:595 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:156 |
-| mindmap | docs/roadmap/LEDGER.md:533 |
-| timeline | docs/roadmap/LEDGER.md:179 |
-| timeline | docs/roadmap/LEDGER.md:557 |
-| ui-modernisation | docs/roadmap/LEDGER.md:160 |
-| ui-modernisation | docs/roadmap/LEDGER.md:545 |
-| whiteboard | docs/roadmap/LEDGER.md:134 |
-| whiteboard | docs/roadmap/LEDGER.md:509 |
-| world-class | docs/roadmap/LEDGER.md:183 |
-| world-class | docs/roadmap/LEDGER.md:569 |
+| mindmap | docs/roadmap/LEDGER.md:158 |
+| mindmap | docs/roadmap/LEDGER.md:535 |
+| timeline | docs/roadmap/LEDGER.md:181 |
+| timeline | docs/roadmap/LEDGER.md:559 |
+| ui-modernisation | docs/roadmap/LEDGER.md:162 |
+| ui-modernisation | docs/roadmap/LEDGER.md:547 |
+| whiteboard | docs/roadmap/LEDGER.md:136 |
+| whiteboard | docs/roadmap/LEDGER.md:511 |
+| world-class | docs/roadmap/LEDGER.md:185 |
+| world-class | docs/roadmap/LEDGER.md:571 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

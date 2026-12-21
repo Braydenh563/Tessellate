@@ -18,12 +18,12 @@ from sqlalchemy.orm import Session
 from tessellate.core import jobs
 from tessellate.core.config import user_now
 from tessellate.core.database import writes_total as _writes_total
-from tessellate.core.database_models_more import JobRun, JobRunLog
+from tessellate.core.database_models_more import ActivityRun, JobRun, JobRunLog
 
 logger = logging.getLogger("tessellate.remarks_warm")
 
 #: Models no remark is built from: background jobs write them all the time.
-_NOT_NOTES = (JobRun, JobRunLog)
+_NOT_NOTES = (ActivityRun, JobRun, JobRunLog)
 
 
 def writes_total() -> int:
