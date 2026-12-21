@@ -160,4 +160,5 @@ def test_notes_per_category_are_counted_for_every_category(ask, filed, question)
     said = ask(question)
     for category in ("Work", "Home", "Health", "Uni"):
         assert re.search(rf"{category}\W+3\b", said), (category, said)  # "Work (3)" or "| Work | 3 |"
-    _has(said, (), ("no notes", "nothing mentions", "4 categories"))
+    #: Never the category-count answer ("You have 4 categories."); the ranked lead (L-chat-717) says "4 categories hold 12 notes".
+    _has(said, (), ("no notes", "nothing mentions", "You have 4 categories"))
