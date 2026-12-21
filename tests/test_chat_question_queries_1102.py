@@ -45,8 +45,11 @@ def test_counting_notes_as_used_writes_no_index_rows(client, session):
     _notes(session, 30)
     _ask(client, "hello")
     said = _statements(client, session, "what do I know about running", with_params=True)
-    inserts = [p for s, p in said if s.lstrip().upper().startswith("INSERT INTO SEARCH_INDEX")]
-    deletes = [s for s, _ in said if s.lstrip().upper().startswith("DELETE FROM SEARCH_INDEX")]
+    #: Since L-general-1564 the index is a contentless FTS5 table: removing a row is an INSERT of the
+    #: 'delete' command, so that is what counts as a delete (and is not a second row written).
+    writes = [(s, p) for s, p in said if s.lstrip().upper().startswith("INSERT INTO SEARCH_INDEX")]
+    deletes = [s for s, _ in writes if "(SEARCH_INDEX, ROWID" in s.upper()]
+    inserts = [p for s, p in writes if "(SEARCH_INDEX, ROWID" not in s.upper()]
     #: The chat itself is saved and searchable: its one row is the only write.
     assert len(inserts) <= 1 and len(deletes) <= 1, (len(inserts), len(deletes))
     assert all(p[1] == "what do I know about running" for p in inserts), inserts  # the chat's own row
