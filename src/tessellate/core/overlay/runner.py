@@ -277,6 +277,11 @@ class OverlayRunner:
         except Exception:  # noqa: BLE001 - any failure means the card window instead
             logger.warning("overlay: could not start", exc_info=True)
             return False
+        if not ok and getattr(self.host, "starting", False) is True:
+            #: Slow, not broken (owner report 2026-12-21: a cold start was ready at 10.7 s against a 10 s wait, and the card
+            #: showed): the runner is kept and nothing shows until the window comes. A setup error then reaches `_exited`.
+            logger.warning("overlay: the window is still starting after %.1f s, waiting for it", timeout)
+            return True
         if not ok:
             self.stop()
         return ok
