@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15532, test files 4788, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15535, test files 4788, tests 31846, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
 ## Frontend functions (10151)
 
@@ -17933,7 +17933,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15532)
+## Backend modules (15535)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25533,15 +25533,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `notes_of` | src/tessellate/ai/personal.py:81 |
 | `points_back` | src/tessellate/ai/personal.py:425 |
 
-### src/tessellate/ai/personal_pairs.py (6)
+### src/tessellate/ai/personal_pairs.py (7)
 
 | Name | File:line |
 |---|---|
 | `Pair` | src/tessellate/ai/personal_pairs.py:32 |
 | `_amount_elsewhere` | src/tessellate/ai/personal_pairs.py:58 |
+| `_note_hit` | src/tessellate/ai/personal_pairs.py:72 |
 | `_sentences` | src/tessellate/ai/personal_pairs.py:54 |
 | `_several_amounts` | src/tessellate/ai/personal_pairs.py:67 |
-| `match` | src/tessellate/ai/personal_pairs.py:72 |
+| `match` | src/tessellate/ai/personal_pairs.py:88 |
 | `second_person` | src/tessellate/ai/personal_pairs.py:111 |
 
 ### src/tessellate/ai/phrasing.py (11)
@@ -29292,45 +29293,47 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `said_events` | src/tessellate/api/chat_service_composed.py:354 |
 | `varied_events` | src/tessellate/api/chat_service_composed.py:360 |
 
-### src/tessellate/api/chat_service_first.py (36)
+### src/tessellate/api/chat_service_first.py (38)
 
 | Name | File:line |
 |---|---|
 | `_act_events` | src/tessellate/api/chat_service_first.py:154 |
 | `_act_planned_events` | src/tessellate/api/chat_service_first.py:184 |
-| `_app_first_events` | src/tessellate/api/chat_service_first.py:417 |
-| `_charted` | src/tessellate/api/chat_service_first.py:544 |
+| `_app_first_events` | src/tessellate/api/chat_service_first.py:426 |
+| `_charted` | src/tessellate/api/chat_service_first.py:553 |
 | `_cs` | src/tessellate/api/chat_service_first.py:38 |
-| `_cuts_last_reply` | src/tessellate/api/chat_service_first.py:581 |
+| `_cuts_last_reply` | src/tessellate/api/chat_service_first.py:590 |
 | `_deck_review_events` | src/tessellate/api/chat_service_first.py:227 |
 | `_early_events` | src/tessellate/api/chat_service_first.py:45 |
-| `_exact_note_events` | src/tessellate/api/chat_service_first.py:503 |
-| `_extra_events` | src/tessellate/api/chat_service_first.py:309 |
-| `_first_events` | src/tessellate/api/chat_service_first.py:447 |
-| `_focus_events` | src/tessellate/api/chat_service_first.py:392 |
-| `_follow_up` | src/tessellate/api/chat_service_first.py:586 |
+| `_exact_note_events` | src/tessellate/api/chat_service_first.py:512 |
+| `_extra_events` | src/tessellate/api/chat_service_first.py:318 |
+| `_first_events` | src/tessellate/api/chat_service_first.py:456 |
+| `_focus_events` | src/tessellate/api/chat_service_first.py:401 |
+| `_follow_up` | src/tessellate/api/chat_service_first.py:595 |
 | `_forced_notes` | src/tessellate/api/chat_service_first.py:245 |
 | `_last_frame_lead` | src/tessellate/api/chat_service_first.py:276 |
-| `_model_on_events` | src/tessellate/api/chat_service_first.py:377 |
+| `_model_on_events` | src/tessellate/api/chat_service_first.py:386 |
 | `_no_model_events` | src/tessellate/api/chat_service_first.py:71 |
-| `_note_tool_read` | src/tessellate/api/chat_service_first.py:514 |
-| `_offer_taken` | src/tessellate/api/chat_service_first.py:561 |
-| `_order_them` | src/tessellate/api/chat_service_first.py:573 |
-| `_own_window` | src/tessellate/api/chat_service_first.py:538 |
+| `_note_tool_read` | src/tessellate/api/chat_service_first.py:523 |
+| `_offer_taken` | src/tessellate/api/chat_service_first.py:570 |
+| `_order_them` | src/tessellate/api/chat_service_first.py:582 |
+| `_own_window` | src/tessellate/api/chat_service_first.py:547 |
 | `_plain_events` | src/tessellate/api/chat_service_first.py:83 |
 | `_planned_tail` | src/tessellate/api/chat_service_first.py:211 |
 | `_pre_answer_events` | src/tessellate/api/chat_service_first.py:111 |
-| `_quiz_events` | src/tessellate/api/chat_service_first.py:367 |
-| `_quiz_or_topic_events` | src/tessellate/api/chat_service_first.py:406 |
-| `_quiz_said` | src/tessellate/api/chat_service_first.py:350 |
-| `_quiz_turn` | src/tessellate/api/chat_service_first.py:361 |
-| `_reads_follow_ons` | src/tessellate/api/chat_service_first.py:551 |
-| `_soon_said` | src/tessellate/api/chat_service_first.py:337 |
-| `_spoken_act` | src/tessellate/api/chat_service_first.py:488 |
-| `_starter_events` | src/tessellate/api/chat_service_first.py:479 |
-| `_this_note_events` | src/tessellate/api/chat_service_first.py:324 |
-| `_this_note_said` | src/tessellate/api/chat_service_first.py:282 |
-| `_tools_provider` | src/tessellate/api/chat_service_first.py:615 |
+| `_quiz_events` | src/tessellate/api/chat_service_first.py:376 |
+| `_quiz_or_topic_events` | src/tessellate/api/chat_service_first.py:415 |
+| `_quiz_said` | src/tessellate/api/chat_service_first.py:359 |
+| `_quiz_turn` | src/tessellate/api/chat_service_first.py:370 |
+| `_reads_follow_ons` | src/tessellate/api/chat_service_first.py:560 |
+| `_soon_said` | src/tessellate/api/chat_service_first.py:346 |
+| `_spoken_act` | src/tessellate/api/chat_service_first.py:497 |
+| `_starter_events` | src/tessellate/api/chat_service_first.py:488 |
+| `_this_note_answer` | src/tessellate/api/chat_service_first.py:307 |
+| `_this_note_events` | src/tessellate/api/chat_service_first.py:333 |
+| `_this_note_ids` | src/tessellate/api/chat_service_first.py:282 |
+| `_this_note_said` | src/tessellate/api/chat_service_first.py:288 |
+| `_tools_provider` | src/tessellate/api/chat_service_first.py:624 |
 | `_two_acts_events` | src/tessellate/api/chat_service_first.py:135 |
 
 ### src/tessellate/api/chat_service_offline.py (34)

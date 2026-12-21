@@ -69,6 +69,22 @@ def _several_amounts(note: dict) -> bool:
     return len(set(re.findall(r"\d[\d,.]*", str(note.get("content") or "")))) > 1
 
 
+def _note_hit(pair, asked, q: str, what: str, pattern, note: dict) -> tuple[str, dict] | None:  # noqa: ANN001
+    """The first sentence of one note that states the pair's answer, with the
+    next sentence joined when "did I" asks for what was given."""
+    sentences = _sentences(str(note.get("content") or ""))
+    done = _DONE.get(asked.groupdict().get("verb") or "")
+    for i, sentence in enumerate(sentences):
+        if not pattern.search(sentence) or (pair.unit and what and what not in sentence.lower()):
+            continue
+        if done and (not done.search(sentence) or _TO_DO.match(sentence)):
+            continue
+        if q.startswith("did i ") and not _GAVE.search(sentence) and i + 1 < len(sentences):
+            return f"{sentence} {sentences[i + 1]}", note
+        return sentence, note
+    return None
+
+
 def match(question: str, notes: Iterable[dict]) -> tuple[str, dict] | None:
     """(the statement's sentence, its note) for the newest note holding it, or None."""
     notes = list(notes)
@@ -79,23 +95,7 @@ def match(question: str, notes: Iterable[dict]) -> tuple[str, dict] | None:
             continue
         what = (asked.groupdict().get("what") or "").strip()
         pattern = re.compile(pair.statement.replace("{what}", re.escape(what.rstrip("s")) if what else ""), re.I)
-        hits = []
-        for note in notes:
-            sentences = _sentences(str(note.get("content") or ""))
-            for i, sentence in enumerate(sentences):
-                found = pattern.search(sentence)
-                if not found:
-                    continue
-                if pair.unit and what and what not in sentence.lower():
-                    continue
-                done = _DONE.get(asked.groupdict().get("verb") or "")
-                if done and (not done.search(sentence) or _TO_DO.match(sentence)):
-                    continue
-                said = sentence
-                if q.startswith("did i ") and not _GAVE.search(sentence) and i + 1 < len(sentences):
-                    said = f"{sentence} {sentences[i + 1]}"
-                hits.append((said, note))
-                break
+        hits = [hit for note in notes if (hit := _note_hit(pair, asked, q, what, pattern, note))]
         #: "how much have I spent on coffee" is the money reader's (a total, or spent beside budgeted) when
         #: any other note puts an amount on the subject: one note's sentence is the answer only when it stands alone.
         if hits and pair.total and what and (_amount_elsewhere(what, notes, hits[0][1]) or _several_amounts(hits[0][1])):
