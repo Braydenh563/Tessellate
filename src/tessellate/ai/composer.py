@@ -449,13 +449,6 @@ def _window_gate(out: "_Answer", p, said: str, question: str, shape: str, views_
     if p.kind == "recall":
         _recall(out, p, views_list, question)
         return _result(out.parts, "recall", out.rows, _recall_next(p.window, views_list)), views_list
-    named = (p.window_phrase or "").strip().lower()
-    if p.kind != "recall" and named and views_list and not any(_in_window(v, p.window) for v in views_list):
-        #: "am I working on christmas day?" with a note that says "Christmas Day off": the day is named in a note,
-        #: so it is the subject, not a window with nothing written in it (L-chat-746).
-        if any(re.search(rf"\b{re.escape(named)}\b", str(v.note.get("content") or ""), re.I) for v in views_list):
-            p.window, p.terms = None, list(dict.fromkeys([*p.terms, *named.split()]))
-            return None, views_list
     if views_list and not any(_in_window(v, p.window) for v in views_list):
         #: A window no note found falls in: said, never answered from notes
         #: written at another time.

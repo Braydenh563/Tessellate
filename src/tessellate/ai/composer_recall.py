@@ -53,12 +53,26 @@ _BROAD = lazy_compile(
 _WINDOW_NOUN = lazy_compile(r"\b(weekend|week|month|year|fortnight)\b", re.I)
 
 
+def _named_in_notes(p: Plan, views: list[NoteView]) -> bool:
+    """"am I working on christmas day?" with a note that says "Christmas Day off": the day is named in a note, so it
+    is the subject, not a window with nothing written in it (L-chat-746)."""
+    named = (p.window_phrase or "").strip().lower()
+    if p.kind == "recall" or not named or any(_in_window(v, p.window) for v in views):
+        return False
+    if not any(re.search(rf"\b{re.escape(named)}\b", str(v.note.get("content") or ""), re.I) for v in views):
+        return False
+    p.window, p.terms = None, list(dict.fromkeys([*p.terms, *named.split()]))
+    return True
+
+
 def window_as_topic(p: Plan, views: list[NoteView]) -> bool:
     """Whether the window's noun is a note's title word ("plans for the weekend"
     with a note called "Weekend plans", R3-20). The title is then the subject:
     the window is dropped and the noun searched as a word, so no note written
     in the window is not "nothing". Ahead, not behind ("last week" with a
     "Weekly review" is a recall), and the word itself, not its stem."""
+    if _named_in_notes(p, views):
+        return True
     noun = _WINDOW_NOUN.search(p.window_phrase or "")
     if not (noun and p.window and p.terms and p.kind != "recall") or re.match(r"(?:the )?last\b", p.window_phrase, re.I):
         return False
