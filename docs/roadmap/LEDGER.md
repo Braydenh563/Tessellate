@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 9 | 0 | 0 | 7 | 9 |
-| chat | 0 | 71 | 0 | 2 | 53 | 71 |
+| chat | 0 | 70 | 0 | 3 | 53 | 70 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 183 | 5 | 11 | 229 | 188 |
+| all | 0 | 182 | 5 | 12 | 229 | 187 |
 
 ## Dispatch
 
@@ -94,7 +94,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-828** `chat` open, L: Spaced-repetition review queue over notes. From BACKLOG audit 2026-12-19, BL-17-4, area notes, impact 2. Evidence: Quiz and flashcards in chat exist (README, ai/composer_study.py) but no due-date review queue; entry says nothing found
 - [ ] **L-chat-829** `chat` open, M: Opt-in fallback endpoints for chat and agent turns on listed retryable statuses. From BACKLOG audit 2026-12-19, BL-18-5, area harness, impact 2. Evidence: grep fallback_endpoints in src is empty
 - [ ] **L-chat-842** `chat` open, L: Add a Guides feature for long-lived guided material. From BACKLOG audit 2026-12-19, BL-96-4, area chat-ai, impact 3. Evidence: no Guide class in core/database.py
-- [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
 - [ ] **L-chat-858** `chat` open, S: Palette command mode: Ctrl+slash and Open in chat. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-16, area shell-settings, impact 2. Evidence: cmdPaletteAsk frontend/js/palette.js:910 exists; rest not verified
 - [ ] **L-chat-869** `chat` open, M: Composer and AI read, add and log contacts with consent (decision 75). From BACKLOG audit 2026-12-19, BL-contact-book-own-6, area chat-ai, impact 2. Evidence: no contacts feature
 - [ ] **L-chat-873** `chat` open, L: One-click llama-server download and managed lifecycle like the captions helper. From BACKLOG audit 2026-12-19, BL-llama-cpp-one-cl-1, area chat-ai, impact 3. Evidence: not built; HISTORY mention only
@@ -261,6 +260,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
 - [ ] **L-general-1125** `general` owner-call, S: Add a blocking Radon D ratchet step to complexity.yml: CI definitions are the owner's to edit. Recommendation: add it as written. From L-general-1104 merge, hub 9. Evidence: step text on agent/g2c-1220 commit 58856b74, .github/workflows/complexity.yml line 39; radon finds 0 D-grade functions today
 - [ ] **L-general-1647** `general` owner-call, S: Owner call: the fidget gate holds six table acts (bounce, wiggle, sway, little_dance, wave_idle, shake_off) 4 or more hours under the table. From L-general-685. Evidence: Measured 2026-12-20 (twelve seeded hours): the table picks these six 17 an hour all told; FIDGET_GAP lets the Mind start at most two an hour of all seven fidgets (tests/test_overlay_rest_1670.py test_fidgets_are_at_most_two_an_hour, owner INBOX 1670), so each is seen in 0 to 5 of 12 hours against the table's 8 to 11. L-general-685 keeps the gate (decision: engine behaviour stays) and exempts them by class in tests/test_companion_weights_1108.py (_not_the_mind_s_to_place, with the two presence spells). Decide: lower the table's w for the six, or let the gate follow the catalogue.
+- [ ] **L-chat-1892** `chat` owner-call, L: MCP consume half: call an outside MCP server's tools from the agent. From L-chat-847 split 2026-12-21. Evidence: Consuming an outside MCP server means the app spawning or dialling a program the person names and passing its tool results to the model (taint, consent cards, per-tool allow list, network egress). mcp_server.py's header records that this needs a trust model the owner has not decided; no code can pick it. Recommendation: stdio only, each server listed in Settings with its tools off by default, every call a confirm card, results tainted like web reads.
 
 ## Needs hardware
 

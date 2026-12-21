@@ -641,4 +641,4 @@ def proposer() -> str:
     actor = events.current_actor()
     if actor.startswith(events.ACTOR_AGENT_PREFIX) and "@" in actor:
         return f"mcp:{actor.split('@', 1)[1]}"[:60]
-    return "outside" if turn_tainted() else ""
+    return "outside" if turn_tainted() else "atlas"

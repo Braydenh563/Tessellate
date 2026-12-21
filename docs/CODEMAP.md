@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10127, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15443, test files 4739, tests 31634, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10128, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15444, test files 4739, tests 31635, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
-## Frontend functions (10127)
+## Frontend functions (10128)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9377,20 +9377,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `restoreFullBackup` | frontend/js/settings-controls-data.js:179 |
 | `revokeMcpLink` | frontend/js/settings-controls-data.js:603 |
 
-### frontend/js/settings-controls-lan.js (25)
+### frontend/js/settings-controls-lan.js (26)
 
 | Name | File:line |
 |---|---|
-| `confirmedHost` | frontend/js/settings-controls-lan.js:703 |
-| `confirmedPages` | frontend/js/settings-controls-lan.js:722 |
-| `drawConfirmed` | frontend/js/settings-controls-lan.js:733 |
+| `confirmedHost` | frontend/js/settings-controls-lan.js:710 |
+| `confirmedPages` | frontend/js/settings-controls-lan.js:729 |
+| `drawConfirmed` | frontend/js/settings-controls-lan.js:740 |
 | `lanAllowHere` | frontend/js/settings-controls-lan.js:394 |
 | `lanCall` | frontend/js/settings-controls-lan.js:239 |
 | `lanEmptyRow` | frontend/js/settings-controls-lan.js:232 |
 | `lanListRow` | frontend/js/settings-controls-lan.js:183 |
 | `lanNetworkRows` | frontend/js/settings-controls-lan.js:303 |
 | `lanTrustNetwork` | frontend/js/settings-controls-lan.js:341 |
-| `memoryBudgetLine` | frontend/js/settings-controls-lan.js:554 |
+| `memoryBudgetLine` | frontend/js/settings-controls-lan.js:561 |
+| `memoryOrigin` | frontend/js/settings-controls-lan.js:555 |
 | `memoryTierMenu` | frontend/js/settings-controls-lan.js:545 |
 | `pickJsonFile` | frontend/js/settings-controls-lan.js:480 |
 | `renderAddressNames` | frontend/js/settings-controls-lan.js:418 |
@@ -9399,7 +9400,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderLanFirewall` | frontend/js/settings-controls-lan.js:165 |
 | `renderLanState` | frontend/js/settings-controls-lan.js:9 |
 | `renderLanTrust` | frontend/js/settings-controls-lan.js:248 |
-| `renderMemorySettings` | frontend/js/settings-controls-lan.js:564 |
+| `renderMemorySettings` | frontend/js/settings-controls-lan.js:571 |
 | `renderSessions` | frontend/js/settings-controls-lan.js:204 |
 | `saveAddressNames` | frontend/js/settings-controls-lan.js:437 |
 | `setLanOption` | frontend/js/settings-controls-lan.js:364 |
@@ -17476,11 +17477,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/media/{upload_id}/region-read` | POST | `media_region_read` | src/tessellate/api/routes_files_readings.py:424 |
 | `/media/{upload_id}/vision-ocr` | POST | `vision_ocr_media` | src/tessellate/api/routes_files_readings.py:729 |
 | `/meetings` | POST | `create_meeting` | src/tessellate/api/routes_meetings.py:52 |
-| `/memory` | GET | `list_memory` | src/tessellate/api/routes_settings_memory.py:103 |
-| `/memory` | POST | `add_memory` | src/tessellate/api/routes_settings_memory.py:127 |
-| `/memory/{preference_id}` | DELETE | `forget_memory` | src/tessellate/api/routes_settings_memory.py:221 |
-| `/memory/{preference_id}` | PATCH | `update_memory` | src/tessellate/api/routes_settings_memory.py:198 |
-| `/memory/{preference_id}/answer` | POST | `answer_memory_proposal` | src/tessellate/api/routes_settings_memory.py:164 |
+| `/memory` | GET | `list_memory` | src/tessellate/api/routes_settings_memory.py:120 |
+| `/memory` | POST | `add_memory` | src/tessellate/api/routes_settings_memory.py:144 |
+| `/memory/{preference_id}` | DELETE | `forget_memory` | src/tessellate/api/routes_settings_memory.py:239 |
+| `/memory/{preference_id}` | PATCH | `update_memory` | src/tessellate/api/routes_settings_memory.py:216 |
+| `/memory/{preference_id}/answer` | POST | `answer_memory_proposal` | src/tessellate/api/routes_settings_memory.py:182 |
 | `/merge` | POST | `merge_notes` | src/tessellate/api/routes_duplicates.py:147 |
 | `/merge` | POST | `merge_tags` | src/tessellate/api/routes_tags.py:85 |
 | `/merges/accept` | POST | `accept_merge` | src/tessellate/api/routes_inbox.py:132 |
@@ -17892,7 +17893,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15443)
+## Backend modules (15444)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31746,20 +31747,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `server_logs` | src/tessellate/api/routes_settings_logs.py:30 |
 | `stream_server_logs` | src/tessellate/api/routes_settings_logs.py:149 |
 
-### src/tessellate/api/routes_settings_memory.py (10)
+### src/tessellate/api/routes_settings_memory.py (11)
 
 | Name | File:line |
 |---|---|
 | `PreferenceBody` | src/tessellate/api/routes_settings_memory.py:41 |
 | `ProposalAnswer` | src/tessellate/api/routes_settings_memory.py:51 |
-| `_memory_block_chars` | src/tessellate/api/routes_settings_memory.py:97 |
-| `_preference_out` | src/tessellate/api/routes_settings_memory.py:67 |
-| `add_memory` | src/tessellate/api/routes_settings_memory.py:128 |
-| `answer_memory_proposal` | src/tessellate/api/routes_settings_memory.py:165 |
-| `forget_memory` | src/tessellate/api/routes_settings_memory.py:222 |
-| `list_memory` | src/tessellate/api/routes_settings_memory.py:104 |
+| `_memory_block_chars` | src/tessellate/api/routes_settings_memory.py:114 |
+| `_preference_out` | src/tessellate/api/routes_settings_memory.py:83 |
+| `add_memory` | src/tessellate/api/routes_settings_memory.py:145 |
+| `answer_memory_proposal` | src/tessellate/api/routes_settings_memory.py:183 |
+| `forget_memory` | src/tessellate/api/routes_settings_memory.py:240 |
+| `list_memory` | src/tessellate/api/routes_settings_memory.py:121 |
+| `provenance` | src/tessellate/api/routes_settings_memory.py:67 |
 | `source_label` | src/tessellate/api/routes_settings_memory.py:57 |
-| `update_memory` | src/tessellate/api/routes_settings_memory.py:199 |
+| `update_memory` | src/tessellate/api/routes_settings_memory.py:217 |
 
 ### src/tessellate/api/routes_settings_transfer.py (31)
 
@@ -38604,7 +38606,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31634)
+## Tests (31635)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40905,7 +40907,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_guide_wordlist_vc15.py | 4 |
 | tests/test_handler_lag_static.py | 27 |
 | tests/test_hardware_profile.py | 15 |
-| tests/test_harness_audit_1206.py | 18 |
+| tests/test_harness_audit_1206.py | 19 |
 | tests/test_harness_evals.py | 3 |
 | tests/test_harness_l565.py | 9 |
 | tests/test_harness_plan_card.py | 9 |
@@ -43757,7 +43759,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:256 |
+| Owner calls | docs/roadmap/LEDGER.md:255 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44000,22 +44002,22 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | chat | docs/roadmap/LEDGER.md:64 |
 | chat | docs/roadmap/LEDGER.md:524 |
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:608 |
-| documents | docs/roadmap/LEDGER.md:145 |
+| documents | docs/roadmap/LEDGER.md:144 |
 | documents | docs/roadmap/LEDGER.md:548 |
-| general | docs/roadmap/LEDGER.md:199 |
+| general | docs/roadmap/LEDGER.md:198 |
 | graph | docs/roadmap/LEDGER.md:54 |
 | graph | docs/roadmap/LEDGER.md:512 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:620 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:166 |
+| mindmap | docs/roadmap/LEDGER.md:165 |
 | mindmap | docs/roadmap/LEDGER.md:560 |
-| timeline | docs/roadmap/LEDGER.md:189 |
+| timeline | docs/roadmap/LEDGER.md:188 |
 | timeline | docs/roadmap/LEDGER.md:584 |
-| ui-modernisation | docs/roadmap/LEDGER.md:170 |
+| ui-modernisation | docs/roadmap/LEDGER.md:169 |
 | ui-modernisation | docs/roadmap/LEDGER.md:572 |
-| whiteboard | docs/roadmap/LEDGER.md:138 |
+| whiteboard | docs/roadmap/LEDGER.md:137 |
 | whiteboard | docs/roadmap/LEDGER.md:536 |
-| world-class | docs/roadmap/LEDGER.md:193 |
+| world-class | docs/roadmap/LEDGER.md:192 |
 | world-class | docs/roadmap/LEDGER.md:596 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |

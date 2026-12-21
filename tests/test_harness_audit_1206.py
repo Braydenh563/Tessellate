@@ -270,3 +270,14 @@ def test_count_notes_with_a_query_counts_matches_only_and_never_private(ai_clien
     monkeypatch.setattr(search_manager, "retrieve_detailed", lambda *a, **k: hit)
     two = tools.execute_tool(session, "count_notes", {"query": "plain"})
     assert two["count"] == 1  # one match; the connected-only note and the private one are not counted
+
+
+def test_every_memory_row_says_where_it_came_from() -> None:
+    """Per-line provenance (L-chat-847, A3): settled rows say who wrote them, not only a pending one."""
+    from tessellate.api.routes_settings_memory import provenance
+
+    assert provenance("you", False) == "Added by you"
+    assert provenance("atlas", False) == "Suggested by Atlas; you accepted it"
+    assert provenance("mcp:Sketchy", False) == "Suggested by an outside program: Sketchy; you accepted it"
+    assert provenance("", False) == "Saved before sources were kept"
+    assert provenance("atlas", True) == "Suggested by Atlas"
