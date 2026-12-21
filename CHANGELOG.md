@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tests: the six routes no test named (`DELETE /mcp-servers/{name}`, `POST /mcp-servers/{name}/refresh`, `PUT /mcp-servers/{name}/tools`, the blind vote, `POST /models/llama-server/start`, `POST /review/{card_id}/restore`) are each called with a success and a refusal; none was dead (each has a frontend caller).
 - Boards: a freehand stroke's end no longer calls the live-outline helper out of its scope (a ReferenceError on every smoothed stroke); the helper is passed in.
 - Code scanning: the CodeQL alerts of PR 391 are fixed at the cause (an assert with a side effect, two unclosed files, the Offline lock refusal built as a fixed sentence and logged rather than the exception text, dead names and a silent except explained).
 - Documents: word suggestions tune themselves to each writer, on the device. A word taken rises, a word typed past falls, a word taken and put back falls further; small decayed weights (at most 300, each within 4) are kept in the data folder as the `word_tune` preference, and Settings, General, Writing has Reset word suggestions with help and Undo. A simulated user's first-row hit rate rose from 0.25 to 1.0 over eight short sessions (L-documents-314).
