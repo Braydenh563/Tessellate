@@ -24,7 +24,14 @@ def ask(request, session, monkeypatch):
         client = request.getfixturevalue("ai_client")
         return lambda q: stream(client, q, use_tools=True)["text"] + "\n" + prompt_of(fake)
     client = request.getfixturevalue("client")
-    return lambda q: stream(client, q, use_tools=True)["text"]
+    return lambda q: _with_cards(stream(client, q, use_tools=True))
+
+
+def _with_cards(got: dict) -> str:
+    """The answer as the person reads it: its text and the rows of a ranked count's cards ("Work (3)"), which
+    since L-chat-717 carry the per-name counts the lead sentence no longer lists."""
+    cards = [f"{r['label']} ({r['count']})" for e in got.get("panel", []) if e.get("panel") == "ranking" for r in e["rows"]]
+    return got["text"] + ("\n" + "\n".join(cards) if cards else "")
 
 
 def _boards(client) -> None:
