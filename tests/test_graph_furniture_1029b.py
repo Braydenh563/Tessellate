@@ -48,7 +48,7 @@ def _run(script: str):
 
 def test_the_legend_wraps_to_two_rows_and_scrolls_past_them() -> None:
     rule = re.search(r"\.graph-legend-row #graph-legend \{(.*?)\}", LAZY, re.S).group(1)
-    assert "flex-wrap: wrap" in rule and "overflow-y: auto" in rule and "max-height: 5.2em" in rule
+    assert "flex-wrap: wrap" in rule and "overflow-y: auto" in rule and "max-height: calc(2 * max(var(--control-h-lg), var(--target-min)) + 0.4rem)" in rule
     assert "overflow-x: hidden" in rule
     assert not re.search(r"^#graph-legend \{[^}]*nowrap", BOOT_CSS, re.M | re.S), "the one-row rule is gone from boot CSS"
 

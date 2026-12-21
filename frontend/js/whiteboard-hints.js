@@ -72,5 +72,13 @@
     toast(line, "info");
     return line;
   }
-  wbFmtState.hints = { toolHint, hintFor, TOOL_HINTS };
+  //: A tool hint still up is about editing and sat 90px over a slide; presenting drops it with
+  //: the edit chrome (L-ui-modernisation-1369).
+  function dropToolHints() {
+    const lines = Object.keys(TOOL_HINTS).map(hintFor).filter(Boolean);
+    for (const note of document.querySelectorAll(".toast:not(.error)")) {
+      if (lines.some((line) => note.textContent.includes(line))) dismissToast(note);
+    }
+  }
+  wbFmtState.hints = { toolHint, hintFor, TOOL_HINTS, dropToolHints };
 })();

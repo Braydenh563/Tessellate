@@ -559,7 +559,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   font-size: var(--text-base);
-  max-height: 5.2em;
+  max-height: calc(2 * max(var(--control-h-lg), var(--target-min)) + 0.4rem);
   min-height: 0;
   scrollbar-width: thin;
 }
@@ -576,6 +576,15 @@
   10%, 90% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em, var(--ink) calc(100% - 1.1em), transparent); }
   100% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em); }
 }
+/* On a phone the fade is three quarters of a chip deep: 1.1em of a 44px chip row fell in the
+   padding under its words and nothing showed (blind test at 390, L-ui-modernisation-1369: 7 of
+   12 entries, 246px in 94, no cue seen). A second set of keys, as a custom property would be
+   one more token. */
+@keyframes legend-fade-chip {
+  0% { mask-image: linear-gradient(to bottom, var(--ink) calc(100% - var(--target-min) * 0.75), transparent); }
+  10%, 90% { mask-image: linear-gradient(to bottom, transparent, var(--ink) calc(var(--target-min) * 0.75), var(--ink) calc(100% - var(--target-min) * 0.75), transparent); }
+  100% { mask-image: linear-gradient(to bottom, transparent, var(--ink) calc(var(--target-min) * 0.75)); }
+}
 @supports (animation-timeline: scroll()) {
   .graph-legend-row #graph-legend {
     animation: legend-fade linear both;
@@ -590,6 +599,7 @@
   .graph-legend-row #graph-legend {
     max-height: calc(2 * var(--target-min) + 0.4rem);
     scroll-snap-type: y mandatory;
+    animation-name: legend-fade-chip;
   }
   .graph-legend-row #graph-legend > * {
     scroll-snap-align: start;

@@ -189,11 +189,11 @@ def test_names_stand_on_a_plate_and_the_palette_is_calmer():
     assert "gcPlaceLabels(items, discs, lines ?" in canvas
     # L-graph-67: decided in the frame, built by the seating step.
     assert "s.alpha > 0.03);" in canvas and "job.lineless ? null : gcLineGrid(s, job.curvedLinks)" in canvas
-    # Every automatic palette on the map is the calmed one; a chosen colour is not.
+    # Every automatic palette on the map is the categories' ring; a chosen colour is not
+    # (L-ui-modernisation-1369: Tableau ten and Set3 at 78% gave way to the ring L-graph-1806 made).
     graph = with_pieces("graph.js")
-    assert "c.s *= 0.78;" in graph
-    assert "d3.schemeTableau10.concat(d3.schemeSet3)" not in canvas
-    assert graph.count("d3.schemeTableau10.concat(d3.schemeSet3)") == 1  # inside graphCalmScheme
+    assert "return categoryRing(Math.min(Math.max(n, 6), 24));" in graph
+    assert "schemeSet3" not in canvas and "schemeSet3" not in graph
     assert "graphCategoryScale" not in graph and "categoryDotColour" in canvas_text()  # L-ui-modernisation-487: one automatic palette, the rail's
 
 

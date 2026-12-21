@@ -239,6 +239,13 @@
     return (window.d3?.schemeTableau10 || []).slice(0, 10);
   }
 
+  //: A category is its own colour on a map, as in Notes and on the graph (`categoryDotColour`), not the
+  //: palette's next one: Work was blue on the graph and orange on a map (L-ui-modernisation-1369). A boot
+  //: script (notes-list-view.js) holds it, loaded before any board bundle.
+  function wbMapCategoryColour(name) {
+    return categoryDotColour(name);
+  }
+
   //: A grey for "this node has nothing to say under this perspective": a topic
   //: with no note behind it, or a note whose category is unknown. Read off the
   //: stylesheet rather than written here, so it follows the theme: a hard-coded
@@ -287,7 +294,7 @@
         colors.set(node.id, quiet);
         continue;
       }
-      if (!seen.has(name)) seen.set(name, palette[seen.size % palette.length] || quiet);
+      if (!seen.has(name)) seen.set(name, wbMapCategoryColour(name) || quiet);
       colors.set(node.id, seen.get(name));
     }
     return colors;
@@ -356,7 +363,7 @@
       for (const node of index.nodes) {
         const name = facets.get(node.id)?.category;
         if (!name || seen.has(name)) continue;
-        seen.set(name, palette[seen.size % palette.length] || quiet);
+        seen.set(name, wbMapCategoryColour(name) || quiet);
       }
       for (const [name, colour] of seen) rows.push({ label: name, colour });
       rows.push({ label: "No note behind it", colour: quiet });

@@ -6024,9 +6024,12 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   overflow: hidden;
 }
 /* The words keep the widest page's caption as a hidden sizer, so the centred bar and its
-   arrows do not move between pages (L-whiteboard-141, `wbPresentSteady`). */
+   arrows do not move between pages (L-whiteboard-141, `wbPresentSteady`).
+   Read from the start, not centred: centred, the page number sat 58px from
+   its "of 6 · Plan" at 1440, two pieces instead of one phrase; the slack now
+   sits before the caret (L-ui-modernisation-1369). */
 .wb-present-pick-title {
-  text-align: center;
+  text-align: start;
 }
 .wb-present-pick-title::after {
   content: attr(data-widest);
@@ -13565,7 +13568,7 @@ button.ghost.doc-template-choice.wb-template-choice {
 }
 
 /* A new map's offer (`wbRenderMapTemplates`): the map templates as tiles,
-   each its picture over its name on one line, in a row that scrolls. */
+   each its picture over its name on at most two lines, in a row that scrolls. */
 .wb-map-template-tile.ghost {
   display: flex;
   flex: 0 0 5.5rem;
@@ -13592,13 +13595,20 @@ button.ghost.doc-template-choice.wb-template-choice {
   color: var(--ink);
 }
 
+/* Two lines, not one: at one line six of twelve names were cut mid-word
+   ("Pros and c...", "Goal break...", measured 1440, L-ui-modernisation-1369). */
 .wb-map-template-name {
+  display: -webkit-box;
   overflow: hidden;
   font-size: var(--text-xs);
   line-height: 1.3;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  /* A phone's 4.5rem tile is narrower than "breakdown": hyphenated, not clipped. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 /* --- The OCR workspace tool row (INBOX 717). Here rather than in the boot
@@ -14123,25 +14133,30 @@ button.ghost.doc-template-choice.wb-template-choice {
    to the 28px ⋯, which reads as a control whose icon failed to load. An
    unchecked tick now draws the same check a chosen one does, in the muted ink
    and under the pointer in the accent, so the control carries its own glyph
-   and a press turns it from a hint into a fill. */
-.library-card-tick:not(:checked)::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: 0.3em;
-  height: 0.6em;
-  border: solid var(--muted);
-  border-width: 0 2px 2px 0;
-  border-color: var(--muted);
-  opacity: 0.55;
-  transform: translate(-50%, -50%) rotate(45deg);
-}
+   and a press turns it from a hint into a fill.
+   Where there is no hover (a phone) the tick is always shown, so the hint
+   drew a grey check on every row and read as ticked (blind test at 390,
+   L-ui-modernisation-1369): there the box stays empty until pressed. */
+@media (hover: hover) {
+  .library-card-tick:not(:checked)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 0.3em;
+    height: 0.6em;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    border-color: var(--muted);
+    opacity: 0.55;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
 
-.library-card-tick:not(:checked):hover::after,
-.library-card-tick:not(:checked):is(:focus-visible, :has(:focus-visible))::after {
-  border-color: var(--accent);
-  opacity: 1;
+  .library-card-tick:not(:checked):hover::after,
+  .library-card-tick:not(:checked):is(:focus-visible, :has(:focus-visible))::after {
+    border-color: var(--accent);
+    opacity: 1;
+  }
 }
 
 /* --- Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot
@@ -18627,13 +18642,17 @@ input[type="color"].wb-mixed {
    past the left half's 7.5rem; the More menu already carries "Format panel",
    so on a phone the button goes (`wbPhoneCarries` reads this rule). The three
    menu toggles drop their carets and keep only the floor gap, which gives the name the
-   room the carets used (82px before, about 110px). */
+   room the carets used (82px before, about 110px).
+   Present went the same way when it came to the bar (L-ui-modernisation-1369:
+   two rows and 104px again at 390, the right half 236px beside the left's
+   120px in 341); More carries "Present frames" and "Present branches". */
 @media (max-width: 599.98px) {
   .wb-topbar #wb-format-btn,
+  .wb-topbar #wb-present-btn,
   .wb-topbar .wb-menu-toggle .wb-menu-caret {
     display: none;
   }
-  /* The space-1 floor, not 0: Insert, Edit, View, Present and More met edge
+  /* The space-1 floor, not 0: Insert, Edit, View and More met edge
      to edge, each hover fill touching the next (spacing.js, 390 touch). Under
      360 the header's own rule still takes it to 0. */
   .wb-topbar .wb-topbar-right {
@@ -20016,9 +20035,12 @@ input[type="color"].wb-mixed {
 }
 
 /* Presenting the frames (WHITEBOARD_PLAN decision 16): every control but
-   the presentation's own bar steps aside, and the board is a view. A
+   the presentation's own bar steps aside, and the board is a view. The
+   sidebar's rail of tabs came after this list and stayed on every slide
+   (L-ui-modernisation-1369, 1440). A
    board's History (decision 33) is this mode with its own `.wb-present-bar`. */
 #library-view-whiteboard.wb-presenting .wb-topbar,
+#library-view-whiteboard.wb-presenting #wb-sidebar,
 #library-view-whiteboard.wb-presenting .whiteboard-floating-panel:not(.wb-present-bar),
 #library-view-whiteboard.wb-presenting .wb-context,
 #library-view-whiteboard.wb-presenting .wb-map-strip,

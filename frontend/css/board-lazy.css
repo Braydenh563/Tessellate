@@ -198,9 +198,12 @@
     flex: 1 1 0;
     min-width: 0;
   }
+  /* `none`, not a grow of 1: growing, the X split the leftover with the
+     tiles and took half the card, 140px of tiles in 342 at 390 with two shown
+     (L-ui-modernisation-1369). */
   #wb-map-templates-dismiss {
     order: 1;
-    flex: 1 0 auto;
+    flex: none;
   }
   .wb-map-first-hint {
     order: 2;

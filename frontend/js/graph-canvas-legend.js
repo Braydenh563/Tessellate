@@ -157,7 +157,8 @@
       const own = new Map(Object.entries(data.type_colours || {}).map(([name, c]) => [name.toLowerCase(), hex(c)]));
       return (key) => (key === GC_NO_TYPE ? "#9aa1ad" : own.get(String(key).toLowerCase()) || categoryAutoDot(key));
     }
-    return d3.scaleOrdinal(gcRuleDomain(rule, data), graphCalmScheme());
+    const domain = gcRuleDomain(rule, data);
+    return d3.scaleOrdinal(domain, graphCalmScheme(domain.length));
   }
 
   //: One Tab stop for the legend's toggles (audit 1029 G20): seven buttons were
