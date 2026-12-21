@@ -270,7 +270,7 @@ _ASKS_WEB = re.compile(
 
 
 #: The rest of the browser tools earn their schema only when the turn is about a page.
-_BROWSING = re.compile(r"\b(?:browse|browser|web ?page|website|this page|the page|that page|follow (?:the|that|a) link|go back|find .{1,30} on (?:the|that|this) page)\b|https?://", re.I)
+_BROWSING = re.compile(r"\b(?:browse|browser|web ?page|website|this page|the page|that page|follow (?:the|that|a) [\w' -]{0,40}?link|open page|go back|find .{1,30} on (?:the|that|this) page)\b|https?://", re.I)
 
 
 def web_tools_for(question: str) -> list[str]:

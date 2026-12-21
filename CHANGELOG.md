@@ -8,6 +8,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: a title the model writes loses a trailing full stop and starts with a capital, as its prompt asks; measured on a real 1.5B model, which ended one title with a full stop and began another in lower case (L-chat-875).
 - Chat: a turn that asks for the web outright ("Google who won ...", "... Search the internet.") with web search on makes a small model's first round a web search, as an imperative already makes it act; measured on a real 1.5B model, which answered both from memory (L-chat-826).
 - Chat: a citation mark the answer ended inside ("Work [S", a reply cut at its token limit) is taken out at the end of the stream instead of reaching the person; measured on a real 1.5B model (L-general-720).
+- Chat: a request to follow "the sourdough starter link on the open page" is handed the browser's follow, find, read and back tools, not only open (found by the real-model browser eval).
+- Chat: "my twelve most recent notes" lists the newest twelve, newest first; the records reader had read the "most" of "most recent" as the high end of a measure and listed the twelve longest notes (found by the real-model records eval).
 - Chat: "google" used as a verb ("google who won ...", "google it") is an ask for the web, so the web tools stay in a small window's budget and the no-model path searches; the company a note names is not (L-chat-826). The real-model tag-grounding eval reads the current tag-suggestion filter.
 - Entities: calendar words (months, weekdays, today, seasons) and clock times are never kept as a note's entities; a real small model named "October", "Wednesday" and "2pm" (L-graph-119).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
