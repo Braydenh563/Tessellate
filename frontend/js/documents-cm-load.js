@@ -51,8 +51,22 @@
   //: script tags. Reset to null on failure, so a later attempt can retry after
   //: whatever went wrong (a dropped connection on first paint, most likely).
   let docCmLoad = null;
+  //: **An idle callback gets at most 30 ms of an idle period** (L-documents-1340). CodeMirror's parse worker sizes its slice from `timeRemaining()` (up to 50 ms, less 5) and then dispatches the tree, so a long file's background parse was a 51 ms task (41 ms parse, w-docs10 profile). Capped here it parses 25 ms a slice; every idle caller in the app already works in slices, so each just takes more of them. Wrapped once, when the engine loads, because the worker reads the global at call time.
+  const DOC_IDLE_SLICE_MS = 30;
+  function docCapIdleSlices() {
+    const native = window.requestIdleCallback;
+    if (typeof native !== "function" || native.docCapped) return;
+    const capped = (callback, options) => native.call(window, (deadline) => {
+      const end = performance.now() + DOC_IDLE_SLICE_MS;
+      callback({ didTimeout: deadline.didTimeout, timeRemaining: () => Math.max(0, Math.min(deadline.timeRemaining(), end - performance.now())) });
+    }, options);
+    capped.docCapped = true;
+    window.requestIdleCallback = capped;
+  }
+
   function loadCodeMirror() {
-    if (window.CM6) return Promise.resolve(window.CM6);
+    //: Also when another surface (code-colour.js) loaded the bundle first.
+    if (window.CM6) { docCapIdleSlices(); return Promise.resolve(window.CM6); }
     if (docCmBroken) return Promise.resolve(null);
     if (docCmLoad) return docCmLoad;
     docCmLoad = new Promise((resolve, reject) => {
@@ -60,6 +74,7 @@
       script.src = DOC_CM_BUNDLE;
       script.async = true;
       script.addEventListener("load", () => {
+        docCapIdleSlices();
         if (window.CM6) resolve(window.CM6);
         //: Loaded but exporting nothing is a broken build, not a missing file,
         //: and the two want different messages in the console.
@@ -573,6 +588,9 @@
     return docCmHighlightCache;
   }
   const docHistories = new Map();
+  //: About 1,500 lines of code: below it the parse fits the open's task.
+  const DOC_LANGUAGE_DEFER_CHARS = 50000;
+  let docResetCount = 0;
   //: `repaint: false` when the caller repaints the findings itself a frame
   //: later (`openDocument`, through `renderDocTools`): the findings plugin is
   //: rebuilt by `setState` from the same list, and the extra dispatch was a
@@ -581,7 +599,7 @@
   function docCmStateBuilt() {
     docCmApplied.clear();
     docCmChanged("type", `${docFileType().ext}|${docView === "plain"}`);
-    docCmChanged("language", docView === "plain" ? "plain" : docFileType().ext);
+    docCmChanged("language", docCmLanguageKey());
   }
 
   function docResetDocument(text, id = null, { repaint = true } = {}) {
@@ -600,6 +618,9 @@
     const kept = id != null ? docHistories.get(id) : null;
     //: Not kept this session: the stored one, once it is read (INBOX 553(b)).
     if (id != null && !kept) docHistoryRestore(id, text);
+    //: **A long file opens without its grammar** (L-documents-1340): the first Lezer parse of a 5,000-line file ran inside the open's task (51 to 88 ms). Built empty here, the language is one reconfigure a task later, and the parse then runs on its own 20 ms budget and the idle worker's slices.
+    const deferLanguage = text.length > DOC_LANGUAGE_DEFER_CHARS && docView !== "plain";
+    docCmLanguageDeferred = deferLanguage;
     let state = null;
     if (kept && kept.doc === text && field) {
       try {
@@ -607,8 +628,19 @@
       } catch { state = null; }
     }
     docHistoryOwner = id;
+    docResetCount += 1;
     docCmView.setState(state || CM.state.EditorState.create({ doc: text, extensions: docCmExtensions(CM) }));
     docCmStateBuilt();
+    if (deferLanguage) {
+      //: The flag holds until then, so the open's own syncs (`docCmSyncFileType`) see the compartment as what it is and send nothing.
+      const view = docCmView, reset = docResetCount;
+      setTimeout(function docCmLanguageArrives() {
+        if (docCmView !== view || docResetCount !== reset) return; //: another document since: its own build carries its language
+        docCmLanguageDeferred = false;
+        const effects = docCmLanguageEffects(CM);
+        if (effects.length) docCmView.dispatch({ effects });
+      }, 0);
+    }
     //: `docCmExtensions` builds *new* compartments, so everything held in one
     //: has to be said again. Missing this is the "a value that is invalid where
     //: it is used" shape: the view would come back in Source's configuration

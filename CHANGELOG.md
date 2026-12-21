@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Documents: a long code file opens without one long task: past 50,000 characters the editor is built without its grammar, which arrives a task later, and the background parse takes at most 30 ms of an idle period (measured on 8791, 5,000-line .py, 1440, unthrottled, 4 runs each: the open's reset 34 to 46 ms down to 14 to 15, long tasks on a first open in 3 of 4 runs (51 to 69 ms) down to 1 of 4 (51 ms, 1.8 s later)) (L-documents-1340).
 - Documents: autocorrect follows the document's language; a French, German or Spanish document uses its own list, and the English list and dictionary no longer change its words (L-documents-301).
 - Documents: the "anything else I'm missing" audit (L-documents-257) found ten of sixteen word-processor candidates already built; the gaps (find in selection, format painter, document-wide heading styles, tracked changes, drop caps, keep with next, mail merge) are one new LEDGER row with a build order.
 - Diagrams: a drawn diagram in a Chat or Ask reply has a ... menu beside Open as a diagram, and a document's Live diagram one on its corner beside Edit as blocks: Copy as picture, Download as .png or .svg, Copy as Mermaid (measured on 8791: Copy as Mermaid put the fence's text on the clipboard; Download as .svg saved Flow.svg; the three corner controls at x 1083, 1121, 1160, none overlapping) (L-documents-308).
