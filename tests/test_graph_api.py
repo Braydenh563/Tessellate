@@ -524,3 +524,12 @@ def test_a_node_says_when_a_person_last_edited_it(client):
     assert edit.status_code == 200
     node = {n["id"]: n for n in client.get("/graph?slim=1").json()["nodes"]}[a["id"]]
     assert datetime.fromisoformat(node["edited_at"]).tzinfo is not None
+
+
+def test_graph_node_carries_the_full_title_beside_the_short_preview(client):
+    """L-graph-1808: the hover card names a long-titled note in full; the dot keeps its 40-character preview."""
+    long_title = "A very long note title that goes well past forty characters but under the cap"
+    _save(client, f"# {long_title}\n\nbody")
+    node = client.get("/graph").json()["nodes"][0]
+    assert node["title"] == long_title
+    assert len(node["preview"]) <= 40 and node["preview"].endswith("…")

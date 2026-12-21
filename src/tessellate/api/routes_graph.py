@@ -195,10 +195,10 @@ def _words(entry: Entry) -> int:
     return _word_count(manager_text.readable_content(entry))
 
 
-def _note_texts(entries: list) -> dict[int, tuple[str, int]]:
-    """{id: (preview, words)} for these notes, reading only what changed."""
+def _note_texts(entries: list) -> dict[int, tuple[str, int, str]]:
+    """{id: (preview, words, full title)} for these notes, reading only what changed."""
     notebook = str(deps.get_config().data_dir)
-    out: dict[int, tuple[str, int]] = {}
+    out: dict[int, tuple[str, int, str]] = {}
     fresh: dict[tuple[str, int], tuple] = {}
     with _cache_lock:
         memo = dict(_text_memo)
@@ -209,12 +209,12 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int]]:
             out[e.id] = hit[1]
         else:
             if manager.note_is_sealed(e.is_private):
-                out[e.id] = (SEALED_LABEL, 0)
+                out[e.id] = (SEALED_LABEL, 0, SEALED_LABEL)
             elif e.is_private:  # open vault: the count is real, the words are not shown
-                out[e.id] = (SEALED_LABEL, _word_count(manager_text.readable_content(e)))
+                out[e.id] = (SEALED_LABEL, _word_count(manager_text.readable_content(e)), SEALED_LABEL)
             else:  # one read for both numbers
                 text = manager_text.readable_content(e)
-                out[e.id] = (_preview(text), _word_count(text))
+                out[e.id] = (_preview(text), _word_count(text), _preview(text, FULL_TITLE_CHARS))
             if not e.is_private:
                 fresh[key] = (e.updated_at, out[e.id])
                 continue
@@ -233,6 +233,9 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int]]:
 # direction: `core/` is the bottom layer. This says "empty me when the
 # singletons go" without `core` needing to know this file exists.
 deps.register_cache_reset(reset_graph_cache)
+
+
+FULL_TITLE_CHARS = 120
 
 
 def _preview(text: str, length: int = 40) -> str:
@@ -863,6 +866,8 @@ def _note_nodes(session: Session, entries: list, node_ids: set[int]) -> list[dic
             # private note: it decrypts while the vault is open and hands back
             # "Private note: unlock to read it." while it is locked.
             "preview": labels[e.id][0],
+            # The hover card names the note in full (L-graph-1808); the dot keeps the short preview.
+            "title": labels[e.id][2],
             "category": category_names.get(e.category_id, manager.UNCATEGORISED),
             "access_count": e.access_count,
             "pinned": e.pinned,
