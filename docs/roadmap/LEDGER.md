@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
-| general | 0 | 18 | 2 | 4 | 54 | 20 |
-| all | 0 | 88 | 3 | 8 | 235 | 91 |
+| general | 0 | 22 | 2 | 4 | 54 | 24 |
+| all | 0 | 92 | 3 | 8 | 235 | 95 |
 
 ## Dispatch
 
@@ -176,6 +176,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1901** `general` open, M: Notes filter box and Find anything accept different operators: Guide lists is:favourite/private/linked/untagged/review, main search refuses is:private and returns 0 with no notice for is:favourite. Fix: one operator table for both parsers. From w-audit-ui-1221. Evidence: help_topics_core_tail.py:1858; /search?q=is:favourite 0 hits, notices [] with 5 favourites (audit N-4)
 - [ ] **L-general-1902** `general` open, M: Long notes are slow on the server: create 3.6 s, save 1.0-1.5 s, GET 0.67 s, /entries list 1.2 s with one 451k-char note; about 7 ms per 1,000 chars on create. Fix: profile the save path, do per-save work incrementally, cap /insights/day input. From w-audit-ui-1221. Evidence: create 5k 266 ms, 200k 1,435 ms, 450k 3,586 ms; PUT 37/160/489/1,562 ms (audit N-7)
 - [ ] **L-general-1903** `general` open, M: History keeps a full revision per save with no coalescing: 30 saves in 3 s made 31 revisions; at 450k chars a history payload of 462 KB. Fix: coalesce saves in a window, delta-store or cap per note. From w-audit-ui-1221. Evidence: GET /entries/{id}/history items 31 after 30 PUTs (audit N-8)
+- [ ] **L-general-1904** `general` open, S: GET /entries ignores unknown query parameters: ?bin=1 returns every note (real param is deleted=true). Fix: reject unknown params on list routes. From w-audit-ui-1221. Evidence: /entries?bin=1 returned live ids 207,206,205 (audit N-11)
+- [ ] **L-general-1905** `general` open, S: PUT /entries/{id} with properties returns 200 and changes nothing. Fix: refuse unknown body fields or write front matter. From w-audit-ui-1221. Evidence: PUT {properties:{Mood:[fine]}} 200, properties still {} (audit N-16)
+- [ ] **L-general-1906** `general` open, S: Favouriting a row moves it to the top with no announcement or flash; the note leaves under the pointer. From w-audit-ui-1221. Evidence: row 8 clicked, toast list only 'All notes: 207 notes' (audit N-14)
+- [ ] **L-general-1907** `general` open, S: Sidebar resize handle is 11.2x801 px; a pointer target needs 24 px. From w-audit-ui-1221. Evidence: a11ysurfaces 1358: div.sidebar-resize 11.2x801.2 (audit N-15)
 
 ## Owner calls
 
