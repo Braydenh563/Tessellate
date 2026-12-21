@@ -73,7 +73,7 @@ function docProblemsRender() {
   const list = docRun.problemsLog;
   list.replaceChildren();
   if (!found.length) {
-    docRunRow("info", "No problems in this file.", null, list);
+    docRunRow("info", state.doc.length > DOC_CHECK_MAX_CHARS ? `Checking is off above ${DOC_CHECK_MAX_CHARS.toLocaleString("en-US")} characters, so this file was not checked.` : "No problems in this file.", null, list);
     return;
   }
   for (const { d, from } of found.slice(0, DOC_RUN_MAX_ROWS)) {

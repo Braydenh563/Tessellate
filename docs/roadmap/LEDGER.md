@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 0 | 0 | 9 | 5 |
 | chat | 0 | 8 | 1 | 0 | 51 | 9 |
 | whiteboard | 0 | 3 | 0 | 1 | 6 | 3 |
-| documents | 0 | 7 | 0 | 0 | 2 | 7 |
+| documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
 | general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 38 | 2 | 6 | 231 | 40 |
+| all | 0 | 36 | 2 | 6 | 231 | 38 |
 
 ## Dispatch
 
@@ -471,11 +471,7 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-graph-2138** `graph` open, M: Graph first 10 s at 2,000 notes at 4x CPU: 35 long tasks (sum 3.76 s, max 414 ms); 500 notes 12 (1.12 s); first frame 1.73 s; hover p95 67 ms; /graph 1.62 MB; /graph/projection 0.43 s. Remaining graph audit lows and unreached ids (drag, lasso, legend filters, groups, saved views, export, dark theme). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2 summary
 - [ ] **L-whiteboard-2131** `whiteboard` open, M: At 4x CPU a 250-topic map opens in one 966 ms task, a 300-item board in 306 ms, wheel pan up to 249 ms; render visible set first and chunk the rest. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-board B3
 - [ ] **L-whiteboard-2132** `whiteboard` open, M: Board sweeps stale on this head: wbpresent 9 fails, wbframes 1, wbink3 crashes (wbCommandNeeds private), mapstrip 3, wbhistory, wbpdf; Present live region #wb-present-count also holds the picker list; phone new board autofocuses the title; pen-hint toast over Export dialog. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-board B5, B7, B8, index.html:7596
-- [ ] **L-documents-2122** `documents` open, M: 230,000-char document at 4x CPU: keystroke median 90 ms max 173 ms, 8 long tasks 52-102 ms, Ctrl+F 1,000+ matches 880 ms; make findings repaint and match highlight incremental. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F6, t15.js
-- [ ] **L-documents-2125** `documents` open, M: A CRLF or CR code file is rewritten to LF on first edit with no line-ending indicator; keep the detected EOL (EditorState.lineSeparator) and show it in the status bar. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F4; repro POST a py with \r\n, type, GET: LF
-- [ ] **L-documents-2126** `documents` open, M: A code-file search hit has no line: opens at Ln 1 (match at line 6,001 landed at 1) and the snippet is flattened. Add line to code_literal hits and open at it. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F6, search/code_literal.py:52, search.js:54
-- [ ] **L-documents-2127** `documents` open, M: Format does nothing for Python, SQL, YAML, Bash, Go, Rust, C family and says tidy; ten offered types (lua, makefile, perl, powershell, proto, scala, graphql, vue, env, sass, styl) have no highlighting (legacy-modes has most). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F7, F8, documents-code-format.js:595, documents-cm-load.js:176-228
-- [ ] **L-documents-2129** `documents` open, M: Code editor lows: Run ignores breakpoints silently, no notice that checking is off above 200,000 chars, 2,000,000-char refusal offers a Try again that cannot succeed, Python shows only the innermost traceback line, References menu duplicate rows, Python-runner banner shifts layout 61 px, 10,000-line file keystroke 58 ms at 4x. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F9-F12, F14-F16
+- [ ] **L-documents-2122** `documents` open, M: 230,000-char document at 4x CPU: keystroke median 90 ms max 173 ms, 8 long tasks 52-102 ms, Ctrl+F 1,000+ matches 880 ms; make findings repaint and match highlight incremental. w-code2-1221 measured (4x CPU, 230,000-char md, 504 findings, 144 marks on screen): key median 82 ms (3,000-char floor of the same harness 68 ms); no findings 84 ms; .txt 85 ms; mapping the marks instead of rebuilding changed nothing (80 ms), so the cost is native layout, not the findings repaint; Ctrl+F then "the" 700 to 1000 ms (floor 357 ms), JS under 110 ms of it, rest native; the count already stops at 1,000. A trace of style, layout and paint per key is the next step. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F6, t15.js
 - [ ] **L-mindmap-2130** `mindmap` open, M: Typing on a selected map topic fires tool shortcuts (sets pan) and loses the text; a printable key should open the topic in edit. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-board B2, repro new map Root, Enter, Tab, type Child A, Enter, type Child B
 - [ ] **L-ui-modernisation-2133** `ui-modernisation` open, M: Phone targets: notes meta chips 44x24 (about 50) and card More actions 44x32 (13); dashboard digest span[role=link] 15 px tall at all widths; skip link fixed in this session. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-ux F2, F3, F4 (sidebar-resize already L-general-2071)
 - [ ] **L-documents-2560** `documents` open, S: Slash menu: add a Recent group (last used rows first) and check the /calc row's hint text. From L-documents-2124 remainder (w-docs4-1221). Evidence: slash menu has no Recent group; the /calc row hint was not located
@@ -483,3 +479,5 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-2780** `general` open, M: Tasks: drag handle to reorder tasks (a note line move) and a free-text notes field in the details sheet. From owner 2026-12-21, tasks redesign.
 - [ ] **L-general-2781** `general` open, S: Tasks: priority needs !high on a line; a priority picker on the quick-add row and an Atlas and MCP tool for rename, delete and priority. From owner 2026-12-21, tasks redesign.
 - [ ] **L-general-2782** `general` open, M: Goals steps: share the tasks list component (drawn check, row, thin bar, empty state) and collapse the add input behind a quiet + Add a step button (n or Enter expands, Escape or blur-empty collapses). From owner 2026-12-21 via hub 11. Evidence: frontend/js/tasks-view.js taskRow/addLine/projectCard; goals steps list
+- [ ] **L-documents-2580** `documents` open, S: Re-measure the layout shift when a Python file opens without the Python package. From w-code2-1221 from L-documents-2129. Evidence: findings-code F15: a Python-runner banner shifted layout 61 px when it showed; the notice is now a status-bar chip (L-documents-1545), re-measure: editor top 103 to 137 px on opening a py file with the package missing (w-code2-1221, unexplained)
+- [ ] **L-documents-2581** `documents` open, M: Cut the keystroke cost in a 10,000-line code file. From w-code2-1221 from L-documents-2129. Evidence: findings-code F16: 10,000-line file keystroke 58 ms at 4x CPU

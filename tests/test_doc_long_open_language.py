@@ -39,9 +39,9 @@ def _source() -> str:
     view = (JS_DIR / "documents-view.js").read_text(encoding="utf-8")
     limit = re.search(r"const DOC_LANGUAGE_DEFER_CHARS = (\d+);", load)
     assert limit, "the threshold is a named constant"
-    parts = [_fn(load, n) for n in ("docCmStateBuilt", "docResetDocument")]
+    parts = [_fn(load, n) for n in ("docCmStateBuilt", "docEolOf", "docResetDocument")]
     parts += [_fn(view, n) for n in ("docCmViewLanguage", "docCmLanguageKey", "docCmChanged", "docCmLanguageEffects")]
-    return f"const DOC_LANGUAGE_DEFER_CHARS = {limit.group(1)};\n" + "\n".join(parts)
+    return f"const DOC_LANGUAGE_DEFER_CHARS = {limit.group(1)};\nlet docEol = \"\\n\";\n" + "\n".join(parts)
 
 
 DRIVER = r"""

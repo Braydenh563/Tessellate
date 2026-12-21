@@ -158,6 +158,39 @@
       docCmSyncLanguage();
     },
   };
+  //: The legacy stream modes, by extension. `standardSQL` is the mode (`sql` is the factory that makes one: mounting it threw "i is not a function"); `ini` is
+  //: CodeMirror's `properties`; L-documents-2127: Makefile, Environment file and Vue borrow a neighbour's colours (shell, properties, HTML) and GraphQL has no mode and stays plain.
+  const DOC_CM_STREAM = {
+    bash: "shell",
+    sql: "standardSQL",
+    toml: "toml",
+    go: "go",
+    rs: "rust",
+    c: "c",
+    cpp: "cpp",
+    cs: "csharp",
+    java: "java",
+    kt: "kotlin",
+    rb: "ruby",
+    xml: "xml",
+    svg: "xml",
+    swift: "swift",
+    r: "r",
+    ini: "properties",
+    diff: "diff",
+    dockerfile: "dockerFile",
+    vb: "vb",
+    vbs: "vbScript",
+    lua: "lua",
+    pl: "perl",
+    ps1: "powerShell",
+    proto: "protobuf",
+    scala: "scala",
+    sass: "sass",
+    styl: "stylus",
+    makefile: "shell",
+    env: "properties",
+  };
   //: The vendored modes, by the extension `GET /documents/file-types` uses.
   //: Anything not here is plain text, which is the honest answer: several of
   //: the file types this editor opens (csv) have no mode, and a wrong
@@ -194,37 +227,12 @@
       case "html": return CM.html.html();
       case "json": return CM.json.json();
       case "yaml": return CM.yaml.yaml();
-      case "bash": return stream(CM.shell);
-      //: `standardSQL`, the mode: `sql` is the factory that makes one, and
-      //: mounting it threw "i is not a function" from the parser, so opening a
-      //: .sql document failed outright (found by tests/test_code_vscode.py).
-      case "sql": return stream(CM.standardSQL);
-      case "toml": return stream(CM.toml);
-      case "go": return stream(CM.go);
-      case "rs": return stream(CM.rust);
-      case "c": return stream(CM.c);
-      case "cpp": return stream(CM.cpp);
-      case "cs": return stream(CM.csharp);
-      case "java": return stream(CM.java);
-      case "kt": return stream(CM.kotlin);
-      case "rb": return stream(CM.ruby);
-      case "xml": return stream(CM.xml);
-      case "svg": return stream(CM.xml);
-      //: Added with the modes themselves (2026-09-09). `ini` is CodeMirror's
-      //: `properties` mode, which is what that format is called there.
-      case "swift": return stream(CM.swift);
-      case "r": return stream(CM.r);
-      case "ini": return stream(CM.properties);
-      //: Bundled with the editor already (entry.js), so 0 bytes more.
-      case "diff": return stream(CM.diff);
-      case "dockerfile": return stream(CM.dockerFile);
-      case "vb": return stream(CM.vb);
-      case "vbs": return stream(CM.vbScript);
+      case "vue": return CM.html.html();
       //: `php` is a separate lazy file (php.min.js, `docCmParts.loadPhp`), so until it is
       //: loaded this is plain text. **`csv` stays plain on purpose**: a CSV has no syntax to colour, a highlighter
       //: would draw attention to its commas and nothing else, and what it wants is a table view (DOCUMENTS_PLAN).
       case "php": return CM.php ? CM.php.php() : [];
-      default: return [];
+      default: return stream(CM[DOC_CM_STREAM[ext]]);
     }
   }
   //: **The editor's ink, from the app's own tokens.**
@@ -416,8 +424,24 @@
     docCmChanged("language", docCmLanguageKey());
   }
 
+  //: **A file keeps its line ending** (L-documents-2125). The editor's text is LF whatever the file held, so a CRLF or CR file was saved back as LF on the first edit with nothing said. The ending found when the text opens (the commoner of CRLF, lone LF and lone CR; a tie goes to LF) is kept here and written again by `docEolApply` on save and download; the status bar names it when it is not LF.
+  let docEol = "\n";
+  function docEolOf(text) {
+    let crlf = 0, lf = 0, cr = 0;
+    for (const m of String(text).matchAll(/\r\n|\n|\r/g)) m[0] === "\r\n" ? crlf++ : m[0] === "\n" ? lf++ : cr++;
+    return crlf > lf && crlf >= cr ? "\r\n" : cr > lf && cr > crlf ? "\r" : "\n";
+  }
+  function docEolApply(text) {
+    return docEol === "\n" ? text : String(text).replace(/\r\n|\r|\n/g, docEol);
+  }
+  function docEolName() {
+    return docEol === "\r\n" ? "CRLF" : docEol === "\r" ? "CR" : "";
+  }
+
   function docResetDocument(text, id = null, { repaint = true } = {}) {
     const CM = window.CM6;
+    docEol = docEolOf(text);
+    if (docEol !== "\n" || /\r/.test(text)) text = String(text).replace(/\r\n?/g, "\n");
     if (!docCmView || !CM) {
       const surface = docSurface();
       if (surface) surface.text = text;
@@ -569,7 +593,7 @@
   document.addEventListener("typed-words-back", docReopenAfterLock);
 
   //: The file's surface: what other files call (L335).
-  Object.assign(window, { docRedo, warmDocumentEngine, loadCodeMirror, docCmParts, docCmLanguageFor, docTableGridRules, docListGuides, docCmHighlight, docHistories, docResetDocument, docHistoryPersist, docCmViewShown });
+  Object.assign(window, { docRedo, warmDocumentEngine, loadCodeMirror, docCmParts, docCmLanguageFor, docTableGridRules, docListGuides, docCmHighlight, docHistories, docResetDocument, docEolApply, docEolName, docHistoryPersist, docCmViewShown });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [

@@ -61,8 +61,8 @@
  },
  {
   "path": "frontend/vendor/codemirror/build.sh",
-  "sha256": "32873da309b1f499bb7fe3a69ab9a4a90ac4a58c5ad07da6eeed798ca260807d",
-  "size": 3718,
+  "sha256": "a1802bb192a11015eabf171c9a6ad31d6605a1897b59b86fb207e86d74a7f8f2",
+  "size": 3879,
   "library": "CodeMirror 6",
   "version": "packages pinned in codemirror/package.json (view 6.x)",
   "upstream": "https://codemirror.net",
@@ -71,8 +71,8 @@
  },
  {
   "path": "frontend/vendor/codemirror/codemirror.min.js",
-  "sha256": "48084303f13965dd115c3ef97103788068356faedbf71e53b46ddd2a2325a341",
-  "size": 852197,
+  "sha256": "8c0dd40322d89adde46747782e660eb4efee2e54665d56ee14981c263caf8d77",
+  "size": 931941,
   "library": "CodeMirror 6",
   "version": "packages pinned in codemirror/package.json (view 6.x)",
   "upstream": "https://codemirror.net",
@@ -101,8 +101,8 @@
  },
  {
   "path": "frontend/vendor/codemirror/entry.js",
-  "sha256": "de4dee5eda5cfd49c83f8a37f401e21079bdfb548c3e78d63c99a43a313a0365",
-  "size": 3283,
+  "sha256": "4394496ecf93e0978faa4e9c303474dfe3defaaedcd5a6a2da89a358baff4568",
+  "size": 4042,
   "library": "CodeMirror 6",
   "version": "packages pinned in codemirror/package.json (view 6.x)",
   "upstream": "https://codemirror.net",
@@ -791,8 +791,8 @@
  },
  {
   "path": "frontend/vendor/phosphor/Phosphor.woff2",
-  "sha256": "19e49978baac035436c2a035dd6981d1b4f00995bc96e0cc178d430f7e38f1a6",
-  "size": 57120,
+  "sha256": "31d89bf285b8052d71606b8ba68ecb4bfa1a4b3a4b7520931223edccda74c840",
+  "size": 56856,
   "library": "Phosphor Icons",
   "version": "the web font build, regular weight plus a fill-weight subset of the tab-bar icons",
   "upstream": "https://phosphoricons.com",

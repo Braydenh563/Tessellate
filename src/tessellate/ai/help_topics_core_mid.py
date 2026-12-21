@@ -549,7 +549,7 @@ MID_TOPICS: list[dict] = [
             "brackets. Completions and snippets open as you type "
             "(the Code completions topic). HTML, CSS, SCSS, Sass, Stylus and Less have Emmet: type ! or ul>li*3 "
             "and press Enter or Tab; the command palette (Ctrl+K) has Emmet "
-            "wrap and balance inward or outward. Keys: Shift+Alt+F formats, "
+            "wrap and balance inward or outward. Keys: Shift+Alt+F formats or trims, "
             "Ctrl+/ toggles a line comment, Shift+Alt+A a block comment, Alt+Z "
             "wraps long lines, Ctrl+G goes to a line, "
             "F8 and Shift+F8 step through problems, "
