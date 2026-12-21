@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10048, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15332, test files 4635, tests 31295, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10048, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15332, test files 4636, tests 31297, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
 ## Frontend functions (10048)
 
@@ -4141,28 +4141,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `acceptDocAiEdit` | frontend/js/documents-ai.js:494 |
-| `docAiAnswerIsShort` | frontend/js/documents-ai.js:489 |
-| `docAiAskClear` | frontend/js/documents-ai.js:202 |
-| `docAiAskLoad` | frontend/js/documents-ai.js:178 |
-| `docAiAskMenu` | frontend/js/documents-ai.js:262 |
-| `docAiAskRender` | frontend/js/documents-ai.js:156 |
+| `acceptDocAiEdit` | frontend/js/documents-ai.js:500 |
+| `docAiAnswerIsShort` | frontend/js/documents-ai.js:495 |
+| `docAiAskClear` | frontend/js/documents-ai.js:208 |
+| `docAiAskLoad` | frontend/js/documents-ai.js:184 |
+| `docAiAskMenu` | frontend/js/documents-ai.js:268 |
+| `docAiAskRender` | frontend/js/documents-ai.js:162 |
 | `docAiDiffTarget` | frontend/js/documents-ai.js:70 |
-| `docAiMode` | frontend/js/documents-ai.js:149 |
-| `docAiModeChanged` | frontend/js/documents-ai.js:268 |
+| `docAiMode` | frontend/js/documents-ai.js:155 |
+| `docAiModeChanged` | frontend/js/documents-ai.js:274 |
 | `docAiResultEdited` | frontend/js/documents-ai.js:133 |
-| `docAiThreadSet` | frontend/js/documents-ai.js:192 |
+| `docAiThreadSet` | frontend/js/documents-ai.js:198 |
 | `docAiVerb` | frontend/js/documents-ai.js:24 |
-| `docAiVerbChanged` | frontend/js/documents-ai.js:339 |
-| `openDocAiPanel` | frontend/js/documents-ai.js:350 |
-| `pushDocAiUndo` | frontend/js/documents-ai.js:438 |
-| `recordDocAiEditLog` | frontend/js/documents-ai.js:462 |
+| `docAiVerbChanged` | frontend/js/documents-ai.js:345 |
+| `openDocAiPanel` | frontend/js/documents-ai.js:356 |
+| `pushDocAiUndo` | frontend/js/documents-ai.js:444 |
+| `recordDocAiEditLog` | frontend/js/documents-ai.js:468 |
 | `renderDocAiDiff` | frontend/js/documents-ai.js:89 |
-| `runDocAiAsk` | frontend/js/documents-ai.js:217 |
-| `runDocAiEdit` | frontend/js/documents-ai.js:375 |
+| `runDocAiAsk` | frontend/js/documents-ai.js:223 |
+| `runDocAiEdit` | frontend/js/documents-ai.js:381 |
 | `setDocAiProposal` | frontend/js/documents-ai.js:76 |
 | `showDocAiResult` | frontend/js/documents-ai.js:35 |
-| `syncDocAiPanel` | frontend/js/documents-ai.js:285 |
+| `syncDocAiPanel` | frontend/js/documents-ai.js:291 |
 | `toggleDocAiHunk` | frontend/js/documents-ai.js:119 |
 
 ### frontend/js/documents-backlinks.js (8)
@@ -38316,7 +38316,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31295)
+## Tests (31297)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39818,6 +39818,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_dispatch_guards.py | 9 |
 | tests/test_display_title_l1020.py | 2 |
 | tests/test_doc_ai_check.py | 9 |
+| tests/test_doc_ask_mode_persists.py | 2 |
 | tests/test_doc_assist_no_model.py | 5 |
 | tests/test_doc_assist_phase_l127.py | 2 |
 | tests/test_doc_backlinks.py | 18 |
@@ -43359,12 +43360,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:360 |
+| Needs hardware | docs/roadmap/LEDGER.md:359 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:351 |
+| Owner calls | docs/roadmap/LEDGER.md:350 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43547,7 +43548,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:616 |
+| Plan session briefs | docs/roadmap/LEDGER.md:615 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43605,25 +43606,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:73 |
-| chat | docs/roadmap/LEDGER.md:632 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:716 |
+| chat | docs/roadmap/LEDGER.md:631 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:715 |
 | documents | docs/roadmap/LEDGER.md:200 |
-| documents | docs/roadmap/LEDGER.md:656 |
-| general | docs/roadmap/LEDGER.md:266 |
+| documents | docs/roadmap/LEDGER.md:655 |
+| general | docs/roadmap/LEDGER.md:265 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:620 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:728 |
+| graph | docs/roadmap/LEDGER.md:619 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:727 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:223 |
-| mindmap | docs/roadmap/LEDGER.md:668 |
-| timeline | docs/roadmap/LEDGER.md:254 |
-| timeline | docs/roadmap/LEDGER.md:692 |
-| ui-modernisation | docs/roadmap/LEDGER.md:228 |
-| ui-modernisation | docs/roadmap/LEDGER.md:680 |
+| mindmap | docs/roadmap/LEDGER.md:222 |
+| mindmap | docs/roadmap/LEDGER.md:667 |
+| timeline | docs/roadmap/LEDGER.md:253 |
+| timeline | docs/roadmap/LEDGER.md:691 |
+| ui-modernisation | docs/roadmap/LEDGER.md:227 |
+| ui-modernisation | docs/roadmap/LEDGER.md:679 |
 | whiteboard | docs/roadmap/LEDGER.md:191 |
-| whiteboard | docs/roadmap/LEDGER.md:644 |
-| world-class | docs/roadmap/LEDGER.md:259 |
-| world-class | docs/roadmap/LEDGER.md:704 |
+| whiteboard | docs/roadmap/LEDGER.md:643 |
+| world-class | docs/roadmap/LEDGER.md:258 |
+| world-class | docs/roadmap/LEDGER.md:703 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

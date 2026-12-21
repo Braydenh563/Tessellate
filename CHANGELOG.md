@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Document Ask mode is remembered per document across reloads (a per-device list of the newest 100 asked documents); real-model check not run.
 - Documents: stepping through find matches no longer draws the selection bar over the text under the find panel (bar at y=215 before, hidden after, Enter and Ctrl+G); a real selection still shows it.
 - Documents: the code panel (Snippets, Sections, Assistant) has the sidebars' drag handle, arrow keys and double click reset, and remembers its width (320 to 420px on a 100px drag); the suggestions panel shares the one grip builder.
 - Documents: the Suggestions count in the status strip shows a short form (a number, None, Hidden) under 600px; at 360 it was cut to 58 of 89px, now 30 of 30.

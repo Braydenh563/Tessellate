@@ -144,8 +144,14 @@
   });
 
   //: **Ask mode** (L-documents-300): the same input sends a question to `/ai-ask` and the panel shows the
-  //: document's thread. Which mode a document was last in is kept for this session only (a Map, not storage).
-  const docAiModes = new Map();
+  //: document's thread. The documents last left in Ask mode are remembered per device (L-documents-1106), the newest 100.
+  const docAiModes = {
+    get: (id) => (prefs.json("docAiAskDocs", []).includes(id) ? "ask" : undefined),
+    set(id, mode) {
+      const rest = prefs.json("docAiAskDocs", []).filter((x) => x !== id);
+      prefs.set("docAiAskDocs", JSON.stringify(mode === "ask" ? [...rest, id].slice(-100) : rest));
+    },
+  };
   function docAiMode() {
     return $("doc-ai-panel").querySelector('input[name="doc-ai-mode"]:checked')?.value || "edit";
   }
@@ -360,7 +366,7 @@
     if (editRadio) editRadio.checked = true;
     showDocAiResult(null);
     $("doc-ai-status").textContent = "";
-    //: The mode is the document's own for this session; a document not asked about opens on Edit.
+    //: The mode is the document's own, kept across reloads; a document not asked about opens on Edit.
     const mode = docAiModes.get(currentDoc.id) || "edit";
     $("doc-ai-panel").querySelector(`input[name="doc-ai-mode"][value="${mode}"]`).checked = true;
     syncDocAiPanel();
