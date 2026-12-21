@@ -764,6 +764,9 @@ def _only_a_title(view, today: date) -> str:  # noqa: ANN001
     fact (C2). The note is named; it holds nothing more."""
     said = _note_called(view.title)
     day = f" of {_day(view.written, today)}" if view.written and _TIMED.get() else ""
+    if not getattr(view, "titled", True):
+        #: A note with no title is named by its words, never as a title it does not have (audit 1221 C-09).
+        return f"Your note{day} says only “{str(view.title).strip().rstrip('.')}”."
     return f"{said[0].upper() + said[1:]}{day} has only its title so far."
 
 

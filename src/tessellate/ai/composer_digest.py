@@ -731,11 +731,17 @@ def _who_found(name: str, views) -> list:  # noqa: ANN001
 _PRONOUN_LEAD = lazy_compile(r"(?:mine|yours|it|he|she|they|his|hers|its|this|that)\b", re.I)
 
 
+#: A to-do worded as a bare command ("Call her on Sundays."): said alone it has no subject or verb of its own (audit 1221 C-10), so it is quoted under its note.
+_IMPERATIVE_LEAD = lazy_compile(r"^(?:call|ring|text|email|ask|tell|buy|book|pay|send|bring|pick|get|take|check|remind|remember|finish|write|read|visit|meet|collect|cancel|order|renew|return|water|clean|fix)\s+\w+", re.I)
+
+
 def _who_fact(view, s) -> str:  # noqa: ANN001
     """The sentence that names the person, as the person would say it. A line
     that opens on a pronoun ("Mine is called Doug.") has lost the thing it
     was about, so it is quoted under the note it came from (audit 1031 C31)."""
     text = composer_refer.resolved(view, s)
+    if _IMPERATIVE_LEAD.match(text):
+        return f"your note reads “{text.rstrip('.')}”"
     if _PRONOUN_LEAD.match(text):
         said = _your_note(view)
         return f"{said[:1].upper() + said[1:]} says “{text.rstrip('.')}”"
