@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 8 | 0 | 0 | 7 | 8 |
-| chat | 0 | 80 | 0 | 2 | 53 | 80 |
+| chat | 0 | 79 | 0 | 2 | 53 | 79 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 195 | 5 | 11 | 229 | 200 |
+| all | 0 | 194 | 5 | 11 | 229 | 199 |
 
 ## Dispatch
 
@@ -101,7 +101,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-805** `chat` blocked-hardware, M: [low] The native desktop figure is busy when nothing is happening: simulated on the engine's own fake clock for 20 idle minutes it asks to wake 7.3 times a second, spends 28% of the time in an act and 11% warping, moves 321 px a minute and never sleeps. Reduced motion: still, 2 wakes a second. From deep audit ai 2026-12-19, A41, low perf. Evidence: `audit/ai/engine_sim.py` over `src/tessellate/core/overlay/engine.py` (`Engine.update`, pointer parked at 100,100): shares sit 0.50, act 0.28, warp 0.11, stand 0.09, walk 0.02; 1.4 state changes a minute. Simulation only: no window, no real timer. Verified: code (simulation). Fix (the class): A calm setting as the default after the first minutes (acts per 10 minutes, not per minute), and sleep after N idle minutes with a 1 Hz wake; measure real CPU on Windows. Comp worker 2020-12-20: not built. The engine's rest timings (`IDLE_SIT` 10 min, `IDLE_SLEEP` 20 min) are the owner's taken call and its comment says small acts keep going while the person is away, so a calmer default is an owner decision; the real CPU cost needs a Windows desktop with a real timer (the fake-clock simulation cannot show it).
 - [ ] **L-chat-822** `chat` open, L: Blind A and B model comparison with votes, reveal, per-column settings and grouped sample prompts. From BACKLOG audit 2026-12-19, BL-5-5, area chat-ai, impact 2. Evidence: Bench exists (ai/bench.py, frontend/js/model-bench.js:140) but no side by side vote UI (grep Vote A in frontend/js empty)
 - [ ] **L-chat-828** `chat` open, L: Spaced-repetition review queue over notes. From BACKLOG audit 2026-12-19, BL-17-4, area notes, impact 2. Evidence: Quiz and flashcards in chat exist (README, ai/composer_study.py) but no due-date review queue; entry says nothing found
-- [ ] **L-chat-829** `chat` open, M: Opt-in fallback endpoints for chat and agent turns on listed retryable statuses. From BACKLOG audit 2026-12-19, BL-18-5, area harness, impact 2. Evidence: grep fallback_endpoints in src is empty
 - [ ] **L-chat-842** `chat` open, L: Add a Guides feature for long-lived guided material. From BACKLOG audit 2026-12-19, BL-96-4, area chat-ai, impact 3. Evidence: no Guide class in core/database.py
 - [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
 - [ ] **L-chat-858** `chat` open, S: Palette command mode: Ctrl+slash and Open in chat. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-16, area shell-settings, impact 2. Evidence: cmdPaletteAsk frontend/js/palette.js:910 exists; rest not verified
