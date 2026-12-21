@@ -18,6 +18,7 @@
   function nameMarkBuddyChoose(tab, obstacles, near = null, per = 12, visit = false) {
     let best = null;
     let soiled = null;
+    let smallSoiled = null;
     let scored = 0;
     //: The retry at the smaller size (below) sets its own; every other entry starts a new budget.
     if (!nmb.fitting) {
@@ -112,7 +113,10 @@
         kst.nameMarkBuddyIndex = full.index;
         nmb.covers = full.covers;
       }
+      //: The small size's own last resort competes below, measured at that size.
       if (small && !small.words && !["corner"].includes(small.kind) && small.legs !== "peek") return { ...small, fit: NMB_FIT_SCALE };
+      //: Anything else it found is a last resort at that size, and competes below on its words.
+      if (small) smallSoiled = { ...small, fit: NMB_FIT_SCALE };
     }
     //: **Never over words when it can help it**: nothing clean on any edge
     //: (a small window, a page of text), it tucks behind the bottom bar with
@@ -146,15 +150,33 @@
     //: edge and the corner was taken anyway, over Send by 32px
     //: (companionchat.js, 390). Tucked behind the bottom bar, only its eyes
     //: show, over words at worst and never over a control.
-    if (soiled) return soiled;
+    //: **Nothing clean: the fewest words** (the owner's rule, L-ui-modernisation-1360): the covered perch, the clear peeks and the
+    //: corner compete on the words under them, not on the order they were found in.
+    const rest = [...(soiled ? [soiled] : []), ...(smallSoiled ? [smallSoiled] : []), ...fallbacks.filter((spot) => spot.legs === "peek" && clear(spot)), ...(clear(corner) ? [corner] : [])];
+    if (soiled || smallSoiled) return nameMarkBuddyFewest(rest);
     //: None clear: never under a button floating over the page (the list
     //: scrolls out from under it, New note does not), then the least share
     //: of any control hidden.
     const floating = [...document.querySelectorAll(".dock-fab, #scroll-top.visible, .chat-jump-latest:not(.hidden)")].map((el) => nameMarkBuddyShown(el)).filter(Boolean);
     const under = (spot, boxes) => nameMarkBuddyShape(spot.x, spot.y, spot.pose, spot.legs).reduce((sum, p) => sum + boxes.reduce((s, b) => s + Math.max(0, Math.min(p.right, b.right) - Math.max(p.left, b.left)) * Math.max(0, Math.min(p.bottom, b.bottom) - Math.max(p.top, b.top)) / Math.max(1, (b.right - b.left) * (b.bottom - b.top)), 0), 0);
     const harm = (spot) => (under(spot, floating) > 0 ? 100 : 0) + under(spot, over);
-    const tucked = fallbacks.filter((spot) => spot.legs === "peek").sort((a, b) => harm(a) - harm(b))[0];
-    return tucked && nameMarkBuddyHits(corner.x, corner.y, corner.pose, obstacles, corner.legs) ? tucked : corner;
+    const lowest = Math.min(...fallbacks.filter((spot) => spot.legs === "peek").map(harm));
+    const tucked = nameMarkBuddyFewest(fallbacks.filter((spot) => spot.legs === "peek" && harm(spot) <= lowest + 0.05));
+    return nameMarkBuddyFewest([tucked, ...(smallSoiled ? [smallSoiled] : []), ...(clear(corner) ? [corner] : [])].filter(Boolean)) || corner;
+  }
+
+  //: The spot with the fewest words under it, each measured at the size it would take (`spot.fit`, a small perch).
+  function nameMarkBuddyFewest(list) {
+    const words = (spot) => {
+      const own = nmb.scale;
+      if (spot.fit) nmb.scale = spot.fit;
+      try {
+        return nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs);
+      } finally {
+        nmb.scale = own;
+      }
+    };
+    return list.map((spot) => [spot, words(spot)]).sort((a, b) => a[1] - b[1])[0]?.[0];
   }
 
   function nameMarkBuddySpots() {

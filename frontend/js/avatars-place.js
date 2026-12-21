@@ -293,12 +293,6 @@
     if (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H) return false;
     const buddy = document.getElementById("nm-buddy");
     if (buddy && nameMarkBuddyFaceControls(buddy).length) return false;
-    //: **A scroll has put words under it** (L-ui-modernisation-1360): a perch is chosen clear, and a list moves under it.
-    //: Read once per scroll (the `scrollend` look is queued and throttled already), not on every beat; a place you chose stays.
-    if (nmb.wordsAt !== nmbFollow.scrollAt) {
-      nmb.wordsAt = nmbFollow.scrollAt;
-      if (nmb.perch !== "yours" && nameMarkBuddyWordsUnder(nmb.x, nmb.y, nmb.pose, nmb.legs) > NMB_WORDS_PX) return false;
-    }
     return !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(obstacles, nmb.spot) : obstacles, nmb.legs);
   }
 
@@ -328,6 +322,23 @@
     //: A control under the face that the kept boxes did not stop is a sign they are stale: measured afresh.
     if (found.size) nameMarkBuddyIndexReset();
     return [...found].map((el) => el.getBoundingClientRect());
+  }
+
+  //: **A scroll has put words under it** (L-ui-modernisation-1360): a perch is chosen clear and a list moves under it. Read once per
+  //: scroll (the look comes from `scrollend`, queued and throttled already), and the chooser runs again; a place you chose stays.
+  //: True when it has taken the look (moved, or held a moment and asked again).
+  function nameMarkBuddyWordsMove(buddy) {
+    if (nmb.wordsAt === nmbFollow.scrollAt) return false;
+    nmb.wordsAt = nmbFollow.scrollAt;
+    if (nmb.perch === "yours" || nameMarkBuddyWordsUnder(nmb.x, nmb.y, nmb.pose, nmb.legs) <= NMB_WORDS_PX) return false;
+    //: Held a moment (`nmbChurnGate` queues the look again), so the scroll is not spent: the next look reads it afresh.
+    if (!nmbChurnGate("words")) {
+      nmb.wordsAt = -1;
+      return true;
+    }
+    nameMarkBuddyIndexReset();
+    placeNameMarkBuddy(buddy, false, [nmb.x, nmb.y]);
+    return true;
   }
 
   //: The cheap check (a placement's worth of rects, no sampling unless it
@@ -459,6 +470,7 @@
     //: written" left a clear it never measured, the look 150ms on took it, and nothing asked again until the minute's look; and
     //: a face scan that found nothing while the legs hit a control was kept as a clear scan.
     if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) {
+      if (nameMarkBuddyWordsMove(buddy)) return;
       nmb.faceScan = scanned;
       nmb.lastClear = { same, at: performance.now() };
       nmbChurnClear("cover");

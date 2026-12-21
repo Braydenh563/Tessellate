@@ -1138,7 +1138,7 @@ def test_it_never_perches_in_a_run_of_words() -> None:
     assert 'child.closest("p, blockquote, pre, h1, h2, h3, h4, h5, h6")' in walk
     assert '!cs.display.startsWith("inline")' in walk
     choose = _fn("nameMarkBuddyChoose")
-    assert "if (!soiled || perch.score > soiled.score) soiled = perch;" in choose and "if (soiled) return soiled;" in choose
+    assert "if (!soiled || perch.score > soiled.score) soiled = perch;" in choose and "nameMarkBuddyFewest(rest)" in choose  # the last resorts compete on words (L-ui-modernisation-1360), not by order
 
 
 def test_the_lab_keeps_what_you_pick_and_no_cap_is_worn_upright() -> None:
@@ -1260,7 +1260,7 @@ def test_perches_are_top_edges_outside_card_content_and_measured_for_words() -> 
     assert "cb.height > innerHeight * 0.6" in inside and "box.top > cb.top + 6" in inside
     choose = _fn("nameMarkBuddyChoose")
     assert "const words = nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs);" in choose
-    assert choose.index('legs: "peek"') < choose.index("if (soiled) return soiled;")
+    assert choose.index('legs: "peek"') < choose.index("nameMarkBuddyFewest(rest)")
     words = _fn("nameMarkBuddyWordsUnder") + AV[AV.index("  rootWords(root) {") : AV.index("\n  },", AV.index("  rootWords(root) {"))]  # the walk moved to its helper (INBOX 1575)
     assert "seen < 400" in words and "nameMarkBuddyScroller(root)" in words
 
@@ -1453,7 +1453,7 @@ def test_its_last_resort_is_never_the_corner_over_a_control() -> None:
     # (companionchat.js, 390). Tucked behind the bottom bar instead.
     choose = _fn("nameMarkBuddyChoose")
     assert "return soiled || corner;" not in choose
-    assert "nameMarkBuddyHits(corner.x, corner.y, corner.pose, obstacles, corner.legs) ? tucked : corner" in choose
+    assert "...(clear(corner) ? [corner] : [])" in choose and "|| corner;" in choose  # a corner over a control is still never taken
 
 
 def test_the_size_ring_is_not_drawn_in_the_enlarged_view() -> None:
