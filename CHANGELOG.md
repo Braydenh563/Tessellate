@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Writing desk: Continue, Rewrite, Expand and Bullets with no new thoughts send the draft alone, with no empty "new thoughts" heading; a real 1.5B model copied that heading and the draft's label into a Continue, 0 of 3 after (L-documents-307).
 - Notes: a title the model writes loses a trailing full stop and starts with a capital, as its prompt asks; measured on a real 1.5B model, which ended one title with a full stop and began another in lower case (L-chat-875).
 - Chat: a turn that asks for the web outright ("Google who won ...", "... Search the internet.") with web search on makes a small model's first round a web search, as an imperative already makes it act; measured on a real 1.5B model, which answered both from memory (L-chat-826).
 - Chat: a citation mark the answer ended inside ("Work [S", a reply cut at its token limit) is taken out at the end of the stream instead of reaching the person; measured on a real 1.5B model (L-general-720).

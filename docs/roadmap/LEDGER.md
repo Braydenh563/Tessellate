@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 165 | 0 | 0 | 53 | 165 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 42 | 0 | 1 | 2 | 42 |
+| documents | 0 | 43 | 0 | 1 | 2 | 43 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 72 | 5 |
 | general | 0 | 84 | 2 | 4 | 51 | 86 |
-| all | 0 | 359 | 2 | 8 | 229 | 361 |
+| all | 0 | 360 | 2 | 8 | 229 | 362 |
 
 ## Dispatch
 
@@ -302,6 +302,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-318** `documents` open, S: ux-auditor and blind-tester pass over the document editor against the feature matrix (DOCUMENTS_PLAN 27). From L-documents-248.
 - [ ] **L-documents-319** `documents` open, M: Full screen as an app-wide toggle: F11 outside the editor, a top-bar button, the command palette and the View menu, state kept apart from the focus view. From L-documents-258.
 - [ ] **L-documents-1103** `documents` open, S: Show the detected indent in the code status bar and let it be changed per document. From L-documents-281 split. Evidence: documents-code.js docDetectIndent detects; no status-bar indicator or per-document override yet
+- [ ] **L-documents-1542** `documents` open, M: Writing desk Continue keeps the draft word for word: append the model's new writing in code. From L-documents-307 real-model run 2026-12-21. Evidence: Qwen2.5-1.5B: Continue reworded the settled draft in 2 of 3 runs (getting ready to well underway; 14 March to March 14th). Recommendation: ask the model for the new writing only and append it to the draft in code (drafter.CONTINUE, compose and compose_stream, writing-desk.js)
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open
@@ -465,7 +466,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-graph-122** `graph` blocked-hardware, M: Measure graph first draw and wheel-zoom layer flush on a real GPU. From BACKLOG audit 2026-12-19, BL-9-17, area performance, impact 2. Evidence: Hardware row; gcTickSnaps graph-canvas-motion.js:536 built
 - [ ] **L-graph-123** `graph` blocked-hardware, S: Owner hand checks: drag feel, Close in meaning with a real embedding model, hover frame at 2,000 notes on a GPU. From BACKLOG audit 2026-12-19, BL-9-18, area graph, impact 2. Evidence: Owner's device; automated part in graph-handchecks.js
 - [ ] **L-graph-124** `graph` blocked-hardware, S: Check a model polish for Compose into a draft cites every source note. From BACKLOG audit 2026-12-19, BL-9-19, area documents, impact 2. Evidence: Needs a real model
-- [ ] **L-documents-307** `documents` blocked-hardware, S: Judge the writing desk drafts of the five kinds with a real model. From BACKLOG audit 2026-12-19, BL-9-20, area documents, impact 2. Evidence: Needs scratchpad/llama-dev.sh serve and reading drafts
+- [ ] **L-documents-307** `documents` blocked-hardware, S: Judge the writing desk drafts of the five kinds with a real model. From BACKLOG audit 2026-12-19, BL-9-20, area documents, impact 2. Evidence: Needs scratchpad/llama-dev.sh serve and reading drafts 2026-12-21 worker w-model, Qwen2.5-1.5B on llama-server (CPU, not the owner's machine): five kinds read. Draft: one bullet restating the thoughts (3 s). Continue: copied the prompt's CURRENT DRAFT and empty NEW THOUGHTS headings (fixed, 0 of 3 after) and invented a greenhouse; reworded the draft 2 of 3 (L-documents-1542). Rewrite kept every fact (6 s). Expand padded with adjectives, no new facts (10 s). Bullets: two correct bullets (2 s). Left: the same read on a 3B or larger.
 - [ ] **L-graph-125** `graph` blocked-hardware, S: Check map of meaning clusters on real embeddings. From BACKLOG audit 2026-12-19, BL-9-21, area graph, impact 2. Evidence: Needs a notebook embedded by the real model
 - [ ] **L-chat-823** `chat` blocked-hardware, S: Verify prompt prefix reuse: compare prompt_eval_count round 2 against round 1 on a real model. From BACKLOG audit 2026-12-19, BL-11-18, area chat-ai, impact 2. Evidence: Needs a real model; keep_alive 30m set (ollama_client.py:307)
 - [ ] **L-general-690** `general` blocked-hardware, S: Check that an interrupted Ollama model pull resumes on the next pull. From BACKLOG audit 2026-12-19, BL-20-10, area harness, impact 2. Evidence: Needs a real Ollama; re-index half safe by design per entry 2026-12-21 worker w-model: not run; an Ollama pull resume needs Ollama, not present here. Left: the interrupted pull on a real Ollama.
