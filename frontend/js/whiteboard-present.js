@@ -35,6 +35,11 @@
   //: frame deleted or a branch folded mid-run is followed, not remembered.
   function wbPresentSteps() {
     if (!wbIsMap()) {
+      //: A board with no frames is one slide: all of it, fitted (L-whiteboard-1579); an empty board still asks for a frame.
+      if (!wbFramesInOrder().length && wbContentBounds()) {
+        const whole = () => wbContentBounds();
+        return [{ frameId: null, title: () => "Whole board", box: () => whole() && { x: whole().minX, y: whole().minY, w: whole().width, h: whole().height } }];
+      }
       return wbFramesInOrder().map((f) => {
         const frame = () => (wbState.objects || []).find((o) => o.id === f.id);
         return {
@@ -176,6 +181,11 @@
     const k = Math.max(0.1, Math.min(4, (rect.width - side - pad * 2) / w, room / h));
     const cx = box.x + w / 2, cy = box.y + h / 2;
     const target = d3.zoomIdentity.translate((rect.width - side) / 2 - k * cx, pad + room / 2 - k * cy).scale(k);
+    //: A slide that fits at under half size on a portrait phone reads at about 5px (L-whiteboard-1578); a wider screen is the fix that is on offer.
+    if (k < WB_BOARD_PHONE_MIN_SCALE && rect.width <= WB_MAP_PHONE_MAX_WIDTH && rect.height > rect.width && !wbPresent.turnHint) {
+      wbPresent.turnHint = true;
+      toast("Turn your phone sideways to read this slide.");
+    }
     const reduce = reducedMotionWanted();
     const sel = d3.select(container);
     (reduce ? sel : sel.transition().duration(320)).call(wbZoom.transform, target);

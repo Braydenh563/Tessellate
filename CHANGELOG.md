@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
+- Present: a board with no frames presents as one fitted slide (L-whiteboard-1579); a slide that fits under half size on a portrait phone says to turn the phone sideways (L-whiteboard-1578; 390 portrait slide at 0.22).
 - Map PNG and SVG export: topic words centred in the card, not fixed near its top (card 44 px: baseline 22 to 26.9) (L-mindmap-1910; folded-topic line not reproduced, L-mindmap-2190).
 - Map fold chevron names its key (C) in its tooltip; Tab and Enter were already on the add buttons (L-mindmap-55).
 - Map style bar: it opens below the edited topic when above would lie on the topic above it (measured zoom 0.35: overlap with Child 1 gone, bar 228 to 266 under Child 2) (L-mindmap-53).

@@ -136,3 +136,11 @@ def test_a_map_png_centres_topic_words_in_the_card():
     # now 26.9 (one 14px line centred), Z 56px card 35.7.
     export = frontend_text("whiteboard-export.js")
     assert "labelTop = size.h / 2 - ((lines.length - 1) * leading) / 2 + level * 0.35;" in export
+
+
+def test_a_board_with_no_frames_presents_as_one_slide_and_a_small_phone_slide_hints_to_turn():
+    # L-whiteboard-1579 / 1578: measured 1440: 1 step at k 0.83; 390 portrait: k 0.22 and the hint toast.
+    present = frontend_text("whiteboard-present.js")
+    assert "if (!wbFramesInOrder().length && wbContentBounds())" in present
+    assert "Turn your phone sideways to read this slide." in present
+    assert "Add a frame first (Insert, Frame, or F)" in present  # an empty board still asks for one
