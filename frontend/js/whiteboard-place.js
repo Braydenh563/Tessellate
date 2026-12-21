@@ -103,6 +103,19 @@
     return wbClientToBoard((r.left + r.right) / 2, (r.top + r.bottom) / 2);
   }
 
+  //: **The view centre, or the nearest free slot beside it** (L-whiteboard-1582): N then Enter three times put
+  //: three stickies on the same point, each hiding the last. The keyed placements step down and right by one
+  //: grid gap while an item already covers the point, at most ten times, then settle on the last slot.
+  function wbFreeCentre() {
+    let [x, y] = wbViewCentre();
+    const items = wbSelectableItems().filter(([kind, item]) => !(kind === "sketch" && wbIsLinkSketch(item)));
+    for (let step = 0; step < 10 && items.some(([kind, item]) => { const b = wbItemBBox(kind, item); return b && x >= b.minX && x <= b.maxX && y >= b.minY && y <= b.maxY; }); step++) {
+      x += WB_GRID_SPACING;
+      y += WB_GRID_SPACING;
+    }
+    return [x, y];
+  }
+
   // --- Where a placed thing lands (INBOX 664) ---------------------------------
   //
   // One rule for everything put on a board from somewhere else (the Library's
@@ -445,7 +458,7 @@
   }
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbClipboardText, wbOnBoardCopy, wbVisibleCanvasRect, wbNum, wbViewCentre, wbAnchorDelta, wbAnchorPlaced, wbCloneSource, wbCloneConnect, wbRenderCloneGrips, wbLayoutCloneGrips, wbDuplicateSelection, wbCutSelection });
+  Object.assign(window, { wbClipboardText, wbOnBoardCopy, wbVisibleCanvasRect, wbNum, wbViewCentre, wbFreeCentre, wbAnchorDelta, wbAnchorPlaced, wbCloneSource, wbCloneConnect, wbRenderCloneGrips, wbLayoutCloneGrips, wbDuplicateSelection, wbCutSelection });
 })();
 
 // Folded in whole from whiteboard-ctxmenu-wire.js (L-general-111: the boards pack's request count); nothing below runs before this file loads.

@@ -1151,7 +1151,7 @@
     if (focus && focus !== document.body && focus.id !== "whiteboard-container") return false;
     const place = { text: wbCreateTextBox, sticky: wbCreateSticky, frame: wbCreateFrame }[window.currentTool];
     if (place) {
-      const [x, y] = wbViewCentre();
+      const [x, y] = wbFreeCentre();
       place(x, y);
       return true;
     }

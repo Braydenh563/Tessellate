@@ -378,7 +378,7 @@
   //: **A shape tool's Enter places it** (L-whiteboard-96): R then Enter drops a
   //: 160 by 120 shape at the view centre, as N, T and F place theirs.
   async function wbPlaceShapeAtCentre(tool) {
-    const [cx, cy] = wbViewCentre();
+    const [cx, cy] = wbFreeCentre();
     const box = { x: cx - 80, y: cy - 60, w: 160, h: 120 };
     const d = tool === "circle" ? wbEllipseDrawD(box.x, box.y, box.x + box.w, box.y + box.h) : wbClosedShapeD(tool, box);
     if (!d) return;

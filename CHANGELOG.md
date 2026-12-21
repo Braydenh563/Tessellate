@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: N, T, F and a shape tool's Enter place at the view centre or the next free slot, stepping down and right while an item covers it (three stickies at one point to three 72 px apart) (L-whiteboard-1582).
 - Boards: the Export dialog is capped to the window and wider, so its formats take three rows, not four (card 932 to 871 px high at 900, Export button bottom 901 to 885); it already opened on Whole board with nothing selected (L-whiteboard-1581).
 - Boards: choosing a tool from the rail drops the selection, as its key does, so a link drawn after a click on Connector leaves no unrelated shape selected (1 selected to 0) (L-whiteboard-1580).
 - Boards: a link to a drawn circle or curved shape ends on its outline, not at its centre (the edge finder followed only a curve's end, so a circle of two arcs was its own diameter; target 70 px inside the edge to 0) (L-whiteboard-1906).
