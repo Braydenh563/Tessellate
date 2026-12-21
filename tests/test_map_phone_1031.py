@@ -106,3 +106,11 @@ def test_the_phone_frame_fits_only_what_wbmapfitsphone_allows():
     start = WB.index("function wbFrameMapOnOpen(")
     body = WB[start : WB.index("\n}\n", start)]
     assert "scales.centre && wbMapFitsPhone(bounds, wbFreeArea(container), scales.pad)" in body
+
+
+def test_a_new_map_takes_keyboard_focus_on_its_canvas():
+    # L-mindmap-1909: first Tab went to a header button, not the new map.
+    boards = frontend_text("whiteboard-boards.js")
+    start = boards.index("// Selected, so Tab works on the very first")
+    body = boards[start : start + 2200]
+    assert 'getElementById("whiteboard-container")?.focus({ preventScroll: true })' in body
