@@ -32,6 +32,7 @@ from tessellate.ai.composer_digest_sentences import (
     _unlinked, _vary, _your_note,
 )
 from tessellate.ai.composer_digest_members import _subject
+from tessellate.ai.composer_digest_entries import _one_item
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,
@@ -70,8 +71,8 @@ _DID = lazy_compile(r"\b(lab|practical|session|workout|training|game|match|meeti
 _PLANNED = lazy_compile(r"\b(plan|routine|schedule|goals?|budget|timetable|system)\b", re.I)
 #: A note-to-self ("Read chapters 1 to 3 before next week"), said as the
 #: task the person set: what to do, and to what.
-_TASK = lazy_compile(r"^(read|watch|finish|review|revise|redo|practise|practice|learn|write|do|study|listen to)\s+(.+?)(\s+(?:before|by|until|for|on)\s+.+)?$", re.I)
-_DOING = lazy_compile(r"^(?:ask|call|email|text|book|buy|order|check|remember to|pay|send|bring|look up|try|go|get|sort|plan|start)\b", re.I)
+_TASK = lazy_compile(r"^(read|watch|finish|review|revise|redo|practise|practice|learn|write|do|study|listen to)\s+(?!(?:about|for|up|out|on|to|with|at|in|of|over|through|into|down|off|from)\b)(.+?)(\s+(?:before|by|until|for|on)\s+.+)?$", re.I)
+_DOING = lazy_compile(r"^(?:write|study|learn|read|ask|call|email|text|book|buy|order|check|remember to|pay|send|bring|look up|try|go|get|sort|plan|start)\b", re.I)
 #: The note's own asides, dropped when its words are said back (the owner,
 #: 2026-10-11: "You just bought a new gaming mouse ... haha" is "you bought a
 #: gaming mouse"): laughter, emoji, and "just" or "literally" before a verb
@@ -333,7 +334,7 @@ def _subject_facts(members: list[composer.NoteView], names: set[str], subject: s
         if narrow and subject and held and not any(composer._holds(st, about) for st in subject):
             said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
             held = said or held
-        out += asked_part(held, about, subject, asked)
+        out += asked_part(_one_item(held, about, subject, kind), about, subject, asked)
     return out
 
 

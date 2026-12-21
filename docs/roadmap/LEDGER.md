@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 5 | 0 | 0 | 9 | 5 |
-| chat | 0 | 16 | 0 | 0 | 51 | 16 |
+| chat | 0 | 13 | 0 | 0 | 51 | 13 |
 | whiteboard | 0 | 3 | 0 | 1 | 6 | 3 |
 | documents | 0 | 11 | 0 | 0 | 2 | 11 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
 | general | 0 | 8 | 2 | 5 | 57 | 10 |
-| all | 0 | 47 | 3 | 6 | 229 | 50 |
+| all | 0 | 44 | 3 | 6 | 229 | 47 |
 
 ## Dispatch
 
@@ -63,11 +63,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-2230** `chat` open, M: Compare answers do not compare. From audit-1221-composer. Evidence: 'compare Netflix and Spotify' never says 10.99 is cheaper; 'Spanish and Spanish verbs' have no subject in common (C-08)
 - [ ] **L-chat-2231** `chat` open, M: Composer names title-less notes wrongly and emits orphan fragments. From audit-1221-composer. Evidence: Title-less notes named as titles ('Your Easy run 6km before work note has only its title'); orphan fragments without subject or verb ('Call her on Sundays.') (C-09, C-10)
 - [ ] **L-chat-2232** `chat` open, M: Ranking: the defining note does not lead. From audit-1221-composer. Evidence: 'summarize my running notes' leads with shoes, plan fourth; 'key points of Harbor' mixes in an unrelated book (C-11)
-- [ ] **L-chat-2233** `chat` open, M: Bare words and tool names hijack the subject. From audit-1221-composer. Evidence: 'Spanish' read as a language filter; 'statistics' beats the Statistics note; stray 'Show me Statistics' label in answer text (composer_switch.py:108) (C-12)
-- [ ] **L-chat-2234** `chat` open, M: Follow-ons and ordinals over the last answer fail. From audit-1221-composer. Evidence: 'open it' after compare gives an empty body; 'what about his birthday' answers Mum's; 'how much is left' matches the word left; ordinals over the last list still fail (C-13, C-14, re-verifies L-chat-738)
-- [ ] **L-chat-2235** `chat` open, S: Reminder text relative words resolved twice; next week window wrong. From audit-1221-composer. Evidence: 'anything on dentist' vs 'latest on dentist' disagree on the day; 'next week' windows this week; 'planned to remember to' (C-15)
-- [ ] **L-chat-2236** `chat` open, S: Short answers carry the whole list; fall-through copy misleads. From audit-1221-composer. Evidence: 'how much is Netflix' returns the whole list line; Also panel repeats the rest of the same list; fall-through 'five newest notes' and the meaning-search hint on every refusal (C-16, C-17)
-- [ ] **L-chat-2237** `chat` open, M: Composer clause grammar and count/filler contradictions. From audit-1221-composer. Evidence: C-01 set_task clause grammar ('You set yourself about sourdough'), C-02 lead count disagrees with the list, C-03/C-04 filler and 'Nothing yet on' contradicting the note (composer.md)
+- [ ] **L-chat-2420** `chat` open, S: Composer: a later entry of a list note is never the answer. From audit-1221-composer. Evidence: 'how much is the gym' and 'gym' answer 'Netflix 12.99': _subject_facts holds only a note's first two lines, so later list entries are dropped before _one_item
+- [ ] **L-chat-2421** `chat` open, M: Composer: multi-facet lead count disagrees with the grouped list (2237 C-02 to C-04 left). From audit-1221-composer. Evidence: 'what do I know about Lisbon and flights and food': lead says two notes mention Lisbon, list shows one under Lisbon and the other under 'Together'; C-03/C-04 filler and 'Nothing yet on' vs the note not reproduced
 - [ ] **L-chat-2238** `chat` open, M: Adaptive 5: answer defaults learned, when the person keeps asking shorter, longer or plainer the default moves after three alike asks and says so once (undo), plus reminder times suggested from when they act on or snooze reminders. From owner-2026-12-21-adaptive. Evidence: style_asks.py, chat_directives, model picker
 - [ ] **L-chat-2239** `chat` open, L: Interactive forms and artifacts in chat answers (composer and model). From owner 2026-12-21 verbatim: can this be a more active process with the composer to fill out?? like the composer and ai can add form elements the user can fill out and submit. custom forms and other artifacts should be added to the chat composer and ai as well. Evidence: Hub design (standing order 3): the composer and the model emit a declarative form spec (JSON fields: text, long text, date, time, choice, multi-choice, checkbox, number; labels, defaults from notes), never HTML; the chat renders it with the app's form recipes as an inline card; Submit sends the values as the next turn's structured input and runs the matching act (Plan my week: one row per task with a free-day picker and a time, submit creates reminders and a week note; due answers: done or snooze per item). Other artifacts by the same spec: checklist, table, small board. Model on and off parity (CHAT_PLAN decision 75); spec validated server-side; values never run as code. Tests: schema, render, submit act, keyboard, phone.
 

@@ -106,4 +106,5 @@ def answer(ctx: composer_study.Ctx) -> composer_study.Reply | None:
         pick(seed, "sw-where", PHRASES["where"]).format(where=tool.where),
     ))
     label = f"Show me {tool.name}"
-    return composer_study.Reply(f"{text}\n\n{label}", offer={"kind": "open", "surface": tool.surface, "label": label})
+    #: The label is the offer's chip, not a line of the answer (L-chat-2233).
+    return composer_study.Reply(text, offer={"kind": "open", "surface": tool.surface, "label": label})

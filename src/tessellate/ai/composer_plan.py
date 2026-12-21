@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
+from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, question_noise, realise, recognise, study
 from tessellate.ai import open_work, recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
@@ -824,7 +824,7 @@ def _due_reply(ctx: Ctx, text: str, today: date) -> Reply | None:
     if schedule := _SCHEDULE.match(text):
         return _meetings_ahead(ctx, today) if schedule.group("meet") else _due(ctx, ahead_default(today))
     win = window(text, today)
-    leftover = _subject_stems(text, win)
+    leftover = _subject_stems(text, win) - plan_kinds.LIST_STEMS
     kind = {k for k in leftover if k in _KIND_STEMS}
     if kind and leftover == kind and not ctx.open_ids:
         return _meetings_ahead(ctx, today) if {_KIND_OF[k] for k in kind} == {"meeting"} else _kind_due(ctx, _kind_stems(kind), today)
@@ -1009,7 +1009,7 @@ def _asks_due(text: str, today: date) -> bool:
         #: "what was due on 14 November": a named day gone is still a day's dated items (L-chat-472).
         return not lookback(text, today) or _named_day_gone(text, today)
     win = window(text, today)
-    return bool((_SPAN_WORDS.search(text) or _BUSY.match(text)) and win is not None and win[1] >= today and not _written_from(text, today))
+    return bool((_SPAN_WORDS.search(text) or _BUSY.match(text) or plan_kinds.KIND_WINDOW.match(text)) and win is not None and win[1] >= today and not _written_from(text, today))
 
 
 #: The in-my-to-do ask (`_IN_TODO`) names the to-do note (R3-8), not the next two weeks' dated items.

@@ -70,6 +70,11 @@ _SAYS = [
 ]
 
 
+def is_bare(message: str) -> bool:
+    """The message is only a language's name ("Spanish"): a word as likely to be a subject as a filter."""
+    return bool(_SAYS[-1].search(" ".join((message or "").split())))
+
+
 def asked(message: str) -> str:
     """The language a message names as a property of a note, lowercase, or ""."""
     text = " ".join((message or "").split())
