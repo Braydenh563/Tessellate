@@ -1,4 +1,4 @@
-"""Source checks for the docs batch of 2026-12-21 (L-documents-1350 to 1357)."""
+"""Source text: the rule is that a handler, a class or a rule exists in the files; the behaviour was driven in the browser at 390 and 1440 (docs batch of 2026-12-21, L-documents-1350 to 1544)."""
 import re
 from pathlib import Path
 
