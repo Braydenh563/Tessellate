@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10305, frontend ids 3101, CSS sections 559, backend routes 870, backend modules 16098, test files 4950, tests 32539, plan headings 683, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10309, frontend ids 3101, CSS sections 559, backend routes 870, backend modules 16098, test files 4950, tests 32540, plan headings 683, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10305)
+## Frontend functions (10309)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2498,12 +2498,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddySeen` | frontend/js/avatars-ride.js:305 |
 | `nameMarkBuddySway` | frontend/js/avatars-ride.js:107 |
 
-### frontend/js/avatars-shape.js (23)
+### frontend/js/avatars-shape.js (24)
 
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyCoverPoint` | frontend/js/avatars-shape.js:175 |
 | `nameMarkBuddyCovers` | frontend/js/avatars-shape.js:136 |
+| `nameMarkBuddyDenseWords` | frontend/js/avatars-shape.js:507 |
 | `nameMarkBuddyEdges` | frontend/js/avatars-shape.js:337 |
 | `nameMarkBuddyHits` | frontend/js/avatars-shape.js:118 |
 | `nameMarkBuddyIndexReset` | frontend/js/avatars-shape.js:230 |
@@ -2512,7 +2513,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyOrigin` | frontend/js/avatars-shape.js:72 |
 | `nameMarkBuddyOverCanvas` | frontend/js/avatars-shape.js:440 |
 | `nameMarkBuddyPainted` | frontend/js/avatars-shape.js:331 |
-| `nameMarkBuddyPerches` | frontend/js/avatars-shape.js:527 |
+| `nameMarkBuddyPerches` | frontend/js/avatars-shape.js:567 |
 | `nameMarkBuddyResetSize` | frontend/js/avatars-shape.js:42 |
 | `nameMarkBuddyScaleSaved` | frontend/js/avatars-shape.js:18 |
 | `nameMarkBuddyScaled` | frontend/js/avatars-shape.js:76 |
@@ -2520,25 +2521,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyShape` | frontend/js/avatars-shape.js:83 |
 | `nameMarkBuddyShapeAt1` | frontend/js/avatars-shape.js:86 |
 | `nameMarkBuddySizeSelect` | frontend/js/avatars-shape.js:51 |
-| `nameMarkBuddyStances` | frontend/js/avatars-shape.js:509 |
+| `nameMarkBuddyStances` | frontend/js/avatars-shape.js:549 |
 | `nameMarkBuddySurfaceWalk` | frontend/js/avatars-shape.js:275 |
 | `nameMarkBuddyTextBoxes` | frontend/js/avatars-shape.js:195 |
 | `nameMarkBuddyWatchBars` | frontend/js/avatars-shape.js:247 |
 | `nameMarkBuddyWordsUnder` | frontend/js/avatars-shape.js:474 |
 
-### frontend/js/avatars-spots.js (9)
+### frontend/js/avatars-spots.js (12)
 
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyChoose` | frontend/js/avatars-spots.js:18 |
-| `nameMarkBuddyFewest` | frontend/js/avatars-spots.js:170 |
-| `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:192 |
-| `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:239 |
-| `nameMarkBuddySelector` | frontend/js/avatars-spots.js:202 |
-| `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:224 |
-| `nameMarkBuddySpots` | frontend/js/avatars-spots.js:183 |
-| `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:287 |
-| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:337 |
+| `nameMarkBuddyCleanAnywhere` | frontend/js/avatars-spots.js:196 |
+| `nameMarkBuddyFewest` | frontend/js/avatars-spots.js:217 |
+| `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:239 |
+| `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:286 |
+| `nameMarkBuddySelector` | frontend/js/avatars-spots.js:249 |
+| `nameMarkBuddySettle` | frontend/js/avatars-spots.js:172 |
+| `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:271 |
+| `nameMarkBuddySpots` | frontend/js/avatars-spots.js:230 |
+| `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:334 |
+| `nameMarkBuddyWordsAt` | frontend/js/avatars-spots.js:184 |
+| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:384 |
 
 ### frontend/js/avatars-state.js (9)
 
@@ -39946,7 +39950,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32539)
+## Tests (32540)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43428,7 +43432,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_pending_note_rows.py | 5 |
 | tests/test_people_places_filters_199.py | 2 |
 | tests/test_per_model_context_window.py | 8 |
-| tests/test_perch_fit_peek_2029.py | 2 |
+| tests/test_perch_fit_peek_2029.py | 3 |
 | tests/test_perch_owner_1692n.py | 11 |
 | tests/test_perch_soiled_marked_1360.py | 4 |
 | tests/test_perf2_1031.py | 6 |
@@ -45309,12 +45313,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:121 |
+| Needs hardware | docs/roadmap/LEDGER.md:119 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:114 |
+| Owner calls | docs/roadmap/LEDGER.md:112 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45560,7 +45564,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | documents | docs/roadmap/LEDGER.md:71 |
 | documents | docs/roadmap/LEDGER.md:79 |
 | documents | docs/roadmap/LEDGER.md:378 |
-| general | docs/roadmap/LEDGER.md:94 |
+| general | docs/roadmap/LEDGER.md:93 |
 | graph | docs/roadmap/LEDGER.md:54 |
 | graph | docs/roadmap/LEDGER.md:342 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:450 |
@@ -45568,13 +45572,13 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | mindmap | docs/roadmap/LEDGER.md:75 |
 | mindmap | docs/roadmap/LEDGER.md:81 |
 | mindmap | docs/roadmap/LEDGER.md:390 |
-| timeline | docs/roadmap/LEDGER.md:86 |
+| timeline | docs/roadmap/LEDGER.md:85 |
 | timeline | docs/roadmap/LEDGER.md:414 |
 | ui-modernisation | docs/roadmap/LEDGER.md:83 |
 | ui-modernisation | docs/roadmap/LEDGER.md:402 |
 | whiteboard | docs/roadmap/LEDGER.md:67 |
 | whiteboard | docs/roadmap/LEDGER.md:366 |
-| world-class | docs/roadmap/LEDGER.md:88 |
+| world-class | docs/roadmap/LEDGER.md:87 |
 | world-class | docs/roadmap/LEDGER.md:426 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
