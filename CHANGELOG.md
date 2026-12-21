@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: focus mode toggles in half the time (L-documents-310): its custom properties are declared on the tab always, the sidebar override sits under the sidebar's own class and the suggestions grip stays in the page, so a toggle restyles 50 elements, not 2,800 (enter 15.1 to 6.9 ms, exit 18.3 to 7.4, unthrottled).
 - Documents: the first open from the Library is faster (L-documents-302): the Documents tab is laid out in an idle slot after the editor warms, so the press no longer styles it (cold open 291 to 186 ms median, 1440, 60-section document).
 - Decision (L-documents-1341): the Library bundle is not warmed in idle; a cold first Documents open is sped up on intent and by cutting its own cost (L-general-154 stands).
 - Documents: Page view (the ⋯ menu and the palette) sets the text column to the print dialog's paper less its margins and draws a line where each page ends, kept per document, prose only; the lines are a CSS gradient, so typing wakes nothing (measured: Letter, 20 mm margins, text 175.9 mm, page 239.4 mm = 904.8 px, line on pixel row 333 for 333.2 expected; typing long tasks 3 before, 2 after) (L-documents-315).

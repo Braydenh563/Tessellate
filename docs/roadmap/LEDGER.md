@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 15 | 0 | 0 | 7 | 15 |
 | chat | 0 | 155 | 0 | 1 | 55 | 155 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
-| documents | 0 | 18 | 0 | 1 | 3 | 18 |
+| documents | 0 | 17 | 0 | 1 | 3 | 17 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 23 | 0 | 3 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 97 | 3 | 4 | 51 | 100 |
-| all | 0 | 327 | 3 | 9 | 233 | 330 |
+| all | 0 | 326 | 3 | 9 | 233 | 329 |
 
 ## Dispatch
 
@@ -240,7 +240,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-257** `documents` open, M: INBOX 1921 (m.5): "Anything else I'm missing": the (i) matrix answers this; candidates to check include a table of contents block, styles (Title, Heading 1 to 3, . From INBOX 1921 (m.5), owner 2026-12-16. Evidence: "Anything else I'm missing": the (i) matrix answers this; candidates to check include a table of contents block, styles (Title, Heading 1 to 3, Quote) that restyle the whole document, format painter, line and paragraph spacing, text colour and highlight, alignment and justify, special characters, drop caps, find in selection, word count goals, focus and typewriter modes, keep-with-next, comments and track changes, mail merge fields, and spelling language per document.
 - [ ] **L-documents-301** `documents` open, L: Per-language autocorrect lists and non-English grammar rules for documents. From BACKLOG audit 2026-12-19, BL-5-11, area documents, impact 1. Evidence: French, German, Spanish spelling packs built (tests/test_spell_packs_1111.py); grammar stays English and autocorrect lists per language are not built (own text)
 - [ ] **L-documents-308** `documents` open, M: Add figure menu actions to chat and document diagrams. From BACKLOG audit 2026-12-19, BL-96-13, area documents, impact 2. Evidence: no chat figure menu found; diagram-embed.js:685 has export only
-- [ ] **L-documents-310** `documents` open, M: Cut the 14 to 37 ms page reflow when focus mode toggles. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-5, area documents, impact 1. Evidence: contain and content-visibility tried without effect; not in LEDGER; L-documents-238. Measured 2026-12-20 (1440x900, 60-heading doc, trace, unthrottled): enter 4.4-5.9 ms style (about 250 elements, one pass) plus 0.4-0.6 layout; exit 2.0-3.4 style (265 elements) plus 4.0-6.2 layout (root is the whole document, 79 of 510 dirty). 4x throttle is noisy (exit 22-62 ms). Forced passes on enter come from CodeMirror focus() and docProseApplyWidth reads. Tried: coalescing docProseApplyWidth into one rAF (no gain, reverted); contain/content-visibility and :has() removal per L-documents-238. Next: find which selectors make a 250-element recalc cost 3-6 ms
 - [ ] **L-documents-311** `documents` open, L: Own incremental flowchart layout: add a block under 50 ms, pan p95 under 16 ms. From L-documents-305, L-documents-306, owner 2026-12-20 ~09:45Z. Evidence: Owner chose our own incremental layout for flowcharts: add a block to a 40-block flowchart in one task under 50 ms, pan p95 under 16 ms at 1440 and 4x CPU; Mermaid stays for other diagram kinds; Opus design first
 - [ ] **L-documents-1100** `documents` open, M: Screensaver home scene: a richer environment for the companion (props, time of day, the chosen background) beyond the first walk-and-rest slice. From L-documents-265. Evidence: Slice built in L-documents-264: companion walks a floor and rests, plays its idle acts, still kind and reduced motion draw it at rest. Not built: props, scene drawn from the chosen background, activity set.
 - [ ] **L-documents-1101** `documents` open, S: Playwright sweep of the code IDE: create a code file, switch type, assert dialog-large class, 1120 px, one run panel. From worker w-d2a-1220, from L-ui-modernisation-545. Evidence: tests/test_code_ide_b42.py L-documents-278 tests are source-text only; no browser sweep of create and type switch (class, 1120 px, one run panel)
