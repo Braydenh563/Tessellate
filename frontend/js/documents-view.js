@@ -858,8 +858,10 @@ function docCmSyncFileType() {
 //: matching, and every other thing the editor does (undo, find, the findings,
 //: the line numbers, autosave) is untouched. That is the smallest honest
 //: definition, and it is one compartment rather than a fourth surface.
+//: `docCmLanguageDeferred`: a long document's state is built without its grammar, which comes a task later (`docResetDocument`, L-documents-1340).
+let docCmLanguageDeferred = false;
 function docCmViewLanguage(CM) {
-  if (docView === "plain") return [];
+  if (docView === "plain" || docCmLanguageDeferred) return [];
   const ext = docFileType().ext;
   if (ext === "php" && !CM.php) docCmParts.loadPhp();
   return docCmLanguageFor(CM, ext);
@@ -895,8 +897,14 @@ function docCmChanged(name, key) {
   return true;
 }
 
+//: What the language compartment holds: Plain's nothing, a long file's grammar still to come, or the type's grammar.
+function docCmLanguageKey() {
+  if (docView === "plain") return "plain";
+  return docCmLanguageDeferred ? "deferred" : docFileType().ext;
+}
+
 function docCmLanguageEffects(CM) {
-  if (!docCmChanged("language", docView === "plain" ? "plain" : docFileType().ext)) return [];
+  if (!docCmChanged("language", docCmLanguageKey())) return [];
   return [docCmParts.language.reconfigure(docCmViewLanguage(CM))];
 }
 

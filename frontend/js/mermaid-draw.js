@@ -483,13 +483,12 @@
     const key = mermaidCacheKey(theme.key, source);
     const hit = mermaidState.cache.get(key);
     if (hit) return Promise.resolve(hit);
-    return mermaidDisk.get(key).then((kept) => {
-      if (!kept) return mermaidDrawn(source, theme, key, marks);
-      mermaidState.cache.set(key, kept);
-      if (mermaidState.cache.size > MERMAID_CACHE_MAX) mermaidState.cache.delete(mermaidState.cache.keys().next().value);
-      return kept;
-    });
+    //: L-documents-311: a plain flowchart is laid out on this page (documents-flow-layout.js) in the same task, not by the frame, and is
+    //: not kept on disk (laying it out is quicker than reading it back); one it declines, and every other kind, goes on as before.
+    const own = /^\s*(?:%%[^\n]*\n\s*)*(?:flowchart|graph)\b/.test(source) ? lazyScript("/js/documents-flow-layout.js").then(() => window.flowLayout?.draw(source, theme.variables)) : Promise.resolve(null);
+    return own.then((drawn) => (drawn ? mermaidKeep(key, Object.assign(drawn, { key: theme.key })) : mermaidDisk.get(key).then((kept) => (kept ? mermaidKeep(key, kept) : mermaidDrawn(source, theme, key, marks)))));
   }
+  const mermaidKeep = (key, result) => (mermaidState.cache.set(key, result), mermaidState.cache.size > MERMAID_CACHE_MAX && mermaidState.cache.delete(mermaidState.cache.keys().next().value), result);
 
   //: A source neither cache holds, drawn by the frame and kept in both.
   function mermaidDrawn(source, theme, key, marks) {
@@ -513,8 +512,7 @@
         //: A timeline's axis and event lines take the label colour of its slices by Mermaid's own sheet (`.lineWrapper line`: #111111 on the dark ground, white on the light), so the axis was lost in both themes; the theme's line colour stands in, for its arrowhead (a bare path, black) too.
         result.svg = result.svg.replace(/(\.lineWrapper line\{stroke:)#[0-9a-f]{6}(;\})/g, `$1${theme.variables.lineColor}$2`).split('V 4 L6,2 Z"/>').join(`V 4 L6,2 Z" fill="${theme.variables.lineColor}"/>`);
         result.key = theme.key;
-        mermaidState.cache.set(key, result);
-        if (mermaidState.cache.size > MERMAID_CACHE_MAX) mermaidState.cache.delete(mermaidState.cache.keys().next().value);
+        mermaidKeep(key, result);
         mermaidState.bad.delete(source);
         mermaidDisk.put(key, result);
       } else if (!result.transient) {
