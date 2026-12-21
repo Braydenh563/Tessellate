@@ -1217,8 +1217,7 @@
     // with the "no rendered form" explanation, so switching back to a markdown
     // document restores the real one rather than leaving the disabled text.
     button.dataset.docTitle = button.title;
-    //: Always a string: `syncDocFileType` puts it back as is when the file takes this view.
-    button.dataset.docDesc = button.getAttribute("aria-description") || "";
+    button.dataset.docDesc = button.getAttribute("aria-description") || ""; // a string, for syncDocFileType
     button.addEventListener("click", () =>
       setDocView(button.dataset.docViewGroup === "edit" ? lastEditView : button.dataset.docView)
     );

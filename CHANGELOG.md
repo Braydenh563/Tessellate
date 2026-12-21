@@ -6,6 +6,16 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Tests: two lint fixes ruff found on b6264799 (an unused import, a lambda made a def).
 - Documents: the stream-mode table (`DOC_CM_STREAM`) lives inside `docCmLanguageFor`, so a Go, C, SQL, Java, C#, Rust or shell file mounts its colours when the function is lifted alone; the node harness read it as undefined.
+- Tests: the extra-notice mount pin drops pyodide (its card became the `doc-py-chip`, 28b9e69f) and pins the chip's reveal instead.
+- Appearance: the panel's copied Settings rules are regenerated (`scripts/appearance_panel_css.py`), four rules the Settings sheet gained were missing.
+- Tests: the theme button's title reads 'Right-click for more' (the title-length lint, 762be5d0 refused 'for Appearance'); the pin follows.
+- Tests: the pill pin matches `opener.title = named.replace(...)`, the whole name in the tooltip, as 762be5d0 shortened it.
+- Tests: the keep-with-next pin reads the Word paragraph call and its lead-in rule, now in `docWordKeepNext`; intent unchanged.
+- Tests: the completion-scan pin reads the tuned scan's `room` bound (40 tuned, `max` untuned) and the weights argument; it still stops at the rows it shows.
+- Tests: the flat-swap spell test's stub buddy answers `hasAttribute`, which the swap reads for a board move; intent unchanged.
+- Tests: the fold-help count is 56, the MCP Settings fold (84b9526c) being a fold with its own '?'.
+- Tests: the anchor-dot pin's read window for `selectWbTool` covers the INBOX 573 comment line it grew; the dots are still cleared.
+- Tests: the notification-opener pin reads the selection toasts from the lazy `selection-popup.js` where 21977ca8 moved them; intent unchanged.
 - Adapt to me: the registry no longer imports its built-in sources (the route does), which closes the 50-module import cycle.
 - Graph and documents: three single-use graph fit names (the name room, the crowd part's scale, the densest-window finder) live inside `fitGraphToView`, so the shared scope is back under its ratchet; a view button's description is put back as stashed, which keeps `syncDocFileType` at its complexity seed; the one-off `actsheet` sweep is deleted (its contact sheet result is in HISTORY, L-general-562).
 - Tests: the greeting functions are back in `chat_extra` and its note, goal, reminder and board loaders moved to `chat_loaders`, so the composer boundary is back at its cap and `chat_extra` under the 800-line bar.
