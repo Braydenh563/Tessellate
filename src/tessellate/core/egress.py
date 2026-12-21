@@ -415,6 +415,11 @@ def _refuse_if_locked(event: str, args: tuple) -> None:
         raise OfflineLockError(f"Offline lock is on: not connecting to {host}. Turn it off in Settings, Privacy.")
 
 
+def lock_words() -> str:
+    """The sentence for a lookup that failed while the lock is on, or ''. L-general-2214."""
+    return "The Offline lock is on, so web addresses aren't looked up. Turn it off in Settings, Privacy." if _lock_state["on"] else ""
+
+
 def refuse_if_locked(what: str) -> None:
     """For a connection the audit hook cannot see (a child process such as pip or
     docker, or a native client such as curl_cffi): the same refusal, raised before

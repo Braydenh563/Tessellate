@@ -25,7 +25,7 @@ async function followNoteChanges() {
   if (noteChanges.busy || !authToken() || (noteChanges.since && !entriesComplete)) return;
   noteChanges.busy = true;
   try {
-    const body = await apiJson(`/entries/changes?since=${encodeURIComponent(noteChanges.since)}`, { silent: true, headers: { "X-Background": "poll" } });
+    const body = await apiJson(`/entries/changes?since=${encodeURIComponent(noteChanges.since)}`, { silent: true });
     const first = !noteChanges.since;
     noteChanges.since = body.since;
     if (first) return;

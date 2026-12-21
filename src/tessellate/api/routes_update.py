@@ -599,6 +599,12 @@ def _read_release(response, beta: bool):  # noqa: ANN001
     return release, None
 
 
+def _asked_here(manual: bool, request: Request | None) -> bool:
+    """A click on this computer is the person asking; another signed-in device cannot make this computer
+    call GitHub past the switch (L-general-2216)."""
+    return manual and not (request is not None and is_another_device(request))
+
+
 @router.get("/check")
 @egress.labelled("Checking GitHub for a new version")
 def check_for_update(manual: bool = False, request: Request = None) -> dict:  # noqa: RUF013  # None: a direct call has no request
@@ -617,11 +623,7 @@ def check_for_update(manual: bool = False, request: Request = None) -> dict:  # 
     from tessellate.core import deps
 
     config = deps.get_config()
-    # A click on this computer is the person asking; another signed-in device cannot make this
-    # computer call GitHub past the switch (L-general-2216).
-    if manual and request is not None and is_another_device(request):
-        manual = False
-    refusal = _update_check_refused(config, manual)
+    refusal = _update_check_refused(config, _asked_here(manual, request))
     if refusal:
         return refusal
     #: Opt-in beta (OPEN ledger 302): the recent list instead of `latest`,

@@ -346,8 +346,8 @@ _sweep_state = {"last": 0.0}  # a dict, not a rebound global: one place reads an
 
 
 def _token_valid(token: str | None, idle_ttl: int, touch: bool = True) -> bool:
-    """Is this token live? Using it also keeps it alive, unless `touch` is False: a poll the page
-    makes by itself is not the person using the app, or an open tab would never idle out (L-general-2213)."""
+    """Is this token live? Using it also keeps it alive, unless `touch` is False: the page's own
+    `/entries/changes` poll is not the person using the app, or an open tab would never idle out (L-general-2213)."""
     now = time.time()
     with _token_lock:
         entry = _active_tokens.get(token) if token else None
@@ -722,7 +722,6 @@ def require_unlock(
     request: Request,
     config: ConfigManager = Depends(get_config),
     x_auth_token: str | None = Header(default=None),
-    x_background: str | None = Header(default=None),
 ) -> None:
     """Dependency that gates every data route once a password exists.
 
@@ -733,7 +732,7 @@ def require_unlock(
     if _no_password_yet_now(request):
         return  # setup not finished yet, nothing to protect
     idle_ttl = config.get_preference("session_idle_ttl_minutes", _SESSION_IDLE_TTL // 60) * 60
-    if not _token_valid(x_auth_token, idle_ttl, touch=x_background != "poll"):
+    if not _token_valid(x_auth_token, idle_ttl, touch=request.url.path != "/entries/changes"):
         raise HTTPException(status_code=401, detail="The app is locked. Unlock it first.")
 
 

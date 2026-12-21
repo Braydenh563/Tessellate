@@ -238,6 +238,7 @@
       ["Build", health?.source_commit ? health.source_commit.slice(0, 7) : "Not available right now"],
       ["Running since", startedText],
       ["Data folder", health ? `${health.data_dir_writable === false ? "Read-only, so nothing new can be saved" : "Writable"}${health.data_dir_id ? `, notebook ${health.data_dir_id.slice(0, 12)}` : ""}` : "Not available right now"],
+      ...(health?.update_failed ? [["Notebook update", "Did not finish at start. Restart Tessellate; the log has the detail (Settings, Logs)."]] : []),
       ["Companion motion", motion],
     ];
   }

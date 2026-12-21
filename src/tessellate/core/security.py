@@ -26,6 +26,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
+from tessellate.core import egress
 from tessellate.core.json_body_routes import parses_json
 
 # Loopback spellings that all mean this machine. A person who typed
@@ -618,12 +619,7 @@ class SecurityHeadersMiddleware:
                 # policy allows only 'self', data: and blob:), so requiring
                 # CORP costs no load; `same-origin` is the default resource
                 # policy, and the sandbox's runtime files say `cross-origin`.
-                # The clip page is opened by a bookmarklet from another site and reads that page
-                # through `window.opener`; same-origin would sever it (L-general-2212). It runs no
-                # debugger, so it needs no isolation.
-                headers.setdefault(
-                    "Cross-Origin-Opener-Policy", "unsafe-none" if scope.get("path") == "/clip.html" else "same-origin"
-                )
+                headers.setdefault("Cross-Origin-Opener-Policy", "unsafe-none" if scope.get("path") == "/clip.html" else "same-origin")  # clip.html keeps window.opener (L-general-2212)
                 headers.setdefault("Cross-Origin-Embedder-Policy", "require-corp")
                 # Only the network port speaks https (core/lanserve.py), and
                 # it speaks nothing else, so a phone that has seen it once
@@ -972,13 +968,8 @@ def public_addresses(url: str) -> list:
         except ValueError:  # a non-IP sockaddr; nothing to check against
             continue
     if not found:
-        # A lookup that fails is a failed check, never a pass: the one rule
-        # that keeps a resolver outage from opening the hole this closes.
-        from tessellate.core import egress  # local: egress imports nothing from here, but keep this module light
-
-        if egress.offline_lock():  # the lock is why the lookup failed (L-general-2214)
-            raise UnsafeUrl("The Offline lock is on, so web addresses aren't looked up. Turn it off in Settings, Privacy.")
-        raise UnsafeUrl("Couldn't look up that web address.")
+        # A failed lookup is a failed check, never a pass (a resolver outage must not open the hole).
+        raise UnsafeUrl(egress.lock_words() or "Couldn't look up that web address.")  # L-general-2214
     if any(is_internal_address(address) for address in found):
         raise UnsafeUrl("That link points at a local address, so it wasn't opened.")
     return found
