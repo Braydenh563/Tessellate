@@ -55,3 +55,21 @@ def test_a_task_with_no_time_is_a_list_line_not_a_time_question():
     assert plain.args["on_list"] == "buy golf tees" and not plain.args["time_given"]
     timed = commands.parse("add a task: buy golf tees tomorrow at 9", now)
     assert timed.args["time_given"] and "on_list" not in timed.args
+
+
+def test_a_day_a_note_names_is_not_a_window_with_nothing_written():
+    """L-chat-746: 'christmas day' with a note saying 'I have Christmas Day off' is not 'Nothing I found was written on'."""
+    notes = [{"id": 3, "content": "# Schedule\nI have Christmas Day off.", "created_at": "2026-12-03T10:00:00", "tags": []}]
+    for question in ("do I have christmas day off?", "what about christmas day"):
+        text = composer.compose(question, notes, today=TODAY)["text"]
+        assert "Christmas Day off" in text and "Nothing I found was written" not in text, text
+    assert "Nothing I found was written" in composer.compose("anything on friday", notes, today=TODAY)["text"]
+
+
+def test_a_noun_phrase_with_a_participle_is_not_a_diary_line():
+    """L-chat-939: 'Accrued expenses are liabilities' became 'You accrued expenses are liabilities'."""
+    from tessellate.ai import composer_digest_sentences as digest
+
+    assert digest._second_person("Accrued expenses are liabilities") == "Accrued expenses are liabilities"
+    assert digest._second_person("Went to the range") == "you went to the range"
+    assert digest._second_person("Slept 5 hours, felt awful all day") == "you slept 5 hours and felt awful all day"
