@@ -435,7 +435,9 @@
     const rigidEdge = (edge) => {
       const el = edge.el;
       if (!el?.isConnected || !moving.has(`object:${edge.parent.id}`) || !moving.has(`object:${edge.child.id}`)) return false;
-      if (!pointsOnly.test(el.getAttribute("d") || "") || (el._wbHitTwin && !pointsOnly.test(el._wbHitTwin.getAttribute("d") || ""))) return false;
+      //: A carried branch's layer takes every inside line whatever its path, so the text test is skipped
+      //: (L-mindmap-49: 20ms of a 200-topic pick-up at 4x); a compile that fails is redrawn per move.
+      if (!carried && (!pointsOnly.test(el.getAttribute("d") || "") || (el._wbHitTwin && !pointsOnly.test(el._wbHitTwin.getAttribute("d") || "")))) return false;
       rigidEdges.push({ edge, el, at: null, hitAt: null, points: null });
       return true;
     };
