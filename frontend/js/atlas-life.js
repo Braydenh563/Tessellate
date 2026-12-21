@@ -117,20 +117,13 @@
   //: Moods that pick a tail of their own while the lower body is plain (idle or sitting): a curious one hooks it, a shy
   //: one tucks it in, a worried one shivers, a drowsy one curls it under its head.
   atlasTailPick.byMood = { curious: [["hook", 3], ["curl", 1]], confused: [["hook", 2], ["sway", 1]], shy: [["tuck", 1]], worried: [["shiver", 1], ["droop", 1]], sleepy: [["pillow", 2], ["droop", 1]] };
-  //: The angle the tail has turned through at `s` (0 at the root, 1 at the
-  //: tip), in radians, for its state `p` at phase `ph` (`ph2` the second
-  //: wave's) and the slow drift `drift`. Zero at the root, so the root and
-  //: its direction never move; the wave's envelope grows along the length.
-  //: A third, small ripple (`ph3`, on a 1.73s clock no other one shares)
-  //: swings it nearly as one, rising fast from the root (square root) with
-  //: a short wave down it (0.8 radians root to tip): the main waves alone
-  //: can reach their turning points together with their pulls opposed, and
-  //: atlas601-tail.js read the tip held within 0.75px for 850ms on a quiet
-  //: machine that way. Weighted to the tip (s squared) the ripple did next
-  //: to nothing, since the tail curls back on itself and its tip turns about
-  //: a point close by; with as many bends as the main waves it cancelled
-  //: itself along the length. With it, and the stretch on the same clock
-  //: (`atlasTailFrame`), no behaviour holds its tip still over about 0.6s.
+  //: The angle the tail has turned through at `s` (0 root, 1 tip), in radians, for state `p` at phase `ph` (`ph2` the second
+  //: wave's) and the slow `drift`; zero at the root, the envelope growing along the length. A third small ripple (`ph3`, a
+  //: 1.73s clock no other shares) swings it nearly as one, rising fast from the root (square root) with a short wave (0.8
+  //: radians root to tip): the main waves alone can reach their turning points together with their pulls opposed
+  //: (atlas601-tail.js: the tip held within 0.75px for 850ms). Weighted to the tip (s squared) it did next to nothing, the
+  //: tail curling back on itself; with as many bends as the main waves it cancelled itself. With it, and the stretch on the
+  //: same clock (`atlasTailFrame`), no behaviour holds its tip still over about 0.6s.
   function atlasTailBend(s, p, ph, ph2, drift, ph3 = 0, follow = 0) {
     const e = s ** (p.env || 1.5);
     const hook = (p.tip || 0) * Math.max(0, (s - 0.62) / 0.38) ** 2;
@@ -585,21 +578,18 @@
     tail.tick += 1;
     //: The props' own loops, while each is shown (`atlasPropLoops.frame`).
     atlasPropLoops.frame(box, live, tail.tick);
-    //: Resting on the compositor (`atlasTailRest`): nothing to draw while the
-    //: state holds and the act has not run out; the breath and the props
-    //: are all this beat does.
-    //: **The desk window sways the tail whole, awake too** (L744, the owner 2026-11-29): any state rests once settled and holds until the state changes; an act running out draws nothing new there.
+    //: Resting on the compositor (`atlasTailRest`): nothing to draw while the state holds and the act lasts; the breath and the
+    //: props are all this beat does. **The desk window sways the tail whole, awake too** (L744): any state rests once settled.
     const desk = document.body.classList.contains("desk-page");
-    const holds = tail.resting && live && (desk || atlasTailCalm(tail, box)) && atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box) === tail.state && (desk || now < tail.until || atlasTailCalm.resting(box, tail.state));
+    const holds = tail.resting && live && (desk || atlasTailCalm(tail, box)) && atlasTailCalm.same(atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box), tail.state) && (desk || now < tail.until || atlasTailCalm.resting(box, tail.state));
     if (tail.resting && !holds) atlasTailUnrest(tail);
     //: And the chest's breath (`atlasBreathFrame`), at the rate of the moment.
     atlasBreathFrame(box, live);
     atlasBreathFrame.rate(box.atlasBreath, box.closest("#nm-buddy, #desk-pet"), box.dataset.atlasMood, now);
     //: The held loops stay held at rest (`atlasTailCalm.rest.sync` plays them again on input).
     //: Read when `loops` flips or once a second, not every beat (B55: 120 style reads a second through an agent turn).
-    //: **A nap slows the rings** (INBOX 1770): a third of the pace, by the animations' playback rate, which keeps every
-    //: planet where it is (a longer `animation-duration` jumped them up to 50 degrees). Looked at once a second, only
-    //: while napping and for the second after; new loops (the calm hold lifting) are caught by the next look.
+    //: **A nap slows the rings** (INBOX 1770) to a third by playback rate, which keeps every planet where it is (a longer
+    //: `animation-duration` jumped them 50 degrees); looked at once a second while napping and the second after.
     const pace = box.closest("#nm-buddy")?.classList.contains("nmb-act-blanket") ? 1 / 3 : 1;
     if ((pace !== 1 || box.atlasPace) && now - (box.atlasPaceAt || 0) > 1000) {
       box.atlasPaceAt = now;
@@ -935,7 +925,12 @@
   atlasTailCalm.rest.stir = () => [...atlasTailCalm.rest.wake].forEach((fn) => fn());
   //: On the function, not the shared scope (test_global_scope_ratchet): only it reads them.
   //: A float is the idle of a figure in open air (L-general-1778: out of this set it drew every frame at rest, 59 calls a second at 4x).
-  atlasTailCalm.states = new Set(["idle", "float", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy"]);
+  //: The glad states too, a proud `happy`, a delighted `flutter`, the `hem_kick` (L-world-class-1560: out of the set their wag
+  //: path-drew at 30 Hz, 60 paints and 30 layouts a second at rest): a compositor sway of the act's own arc and beat.
+  atlasTailCalm.states = new Set(["idle", "float", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy", "happy", "flutter", "hem_kick"]);
+  atlasTailCalm.glad = new Set(["happy", "flutter", "hem_kick"]);
+  //: A glad hem kick (2.5 s in 12) keeps the rest: each flip woke the tail for its 1.6 s settle (4.7 paints a second).
+  atlasTailCalm.same = (a, b) => a === b || (atlasTailCalm.glad.has(a) && atlasTailCalm.glad.has(b));
   //: **A wake waits `wakeMs`, and none plays what a board gesture holds.** The pointer arriving on a board just before
   //: its wheel woke the rest: about 103 loops played, then the zoom's start paused them, each a restyle of the figure
   //: in the zoom's first step (mapperf, 500 topics: 41 to 60ms with Atlas, 22 to 25 without). The gesture's start
@@ -970,11 +965,12 @@
     const vb = svg.viewBox?.baseVal;
     const [rx, ry] = tail.rest[0];
     if (vb?.width) svg.style.transformOrigin = `${atlasFix(((rx - vb.x) / vb.width) * 100)}% ${atlasFix(((ry - vb.y) / vb.height) * 100)}%`;
-    const deg = atlasFix(Math.min(10, Math.max(4, (p.amp * 180) / Math.PI * 0.6)));
+    const wag = !!globalThis.atlasTailCalm?.glad.has(tail.state); //: its quick beat and wider arc (L-world-class-1560)
+    const deg = atlasFix(Math.min(10, Math.max(4, (p.amp * 180) / Math.PI * 0.6)) * (wag ? 1.6 : 1));
     const at = ([d, k]) => ({ transform: `rotate(${d}deg) scale(${k})` });
     tail.swayKeys = [[0, 1], [deg, 1.015], [0, 1], [-deg, 0.99], [0, 1]];
     tail.sway = svg.animate(tail.swayKeys.map(at), {
-      duration: Math.round(Math.max(2.4, p.period) * 1000), iterations: Infinity, easing: NMB_CURVE.inOut,
+      duration: Math.round(Math.max(wag ? 0.5 : 2.4, p.period) * 1000), iterations: Infinity, easing: NMB_CURVE.inOut,
     });
     //: Settled after the rest began, it starts held with the rest's other loops (L744).
     //: Through `globalThis`: the function is also run on its own, without the rest's table (test_atlas_cover_1587).
