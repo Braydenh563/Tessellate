@@ -274,7 +274,6 @@ def _reminder_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], lis
     coming: list[Event] = []
     overdue: list[Event] = []
     seen: set[tuple[str, datetime]] = set()
-    by_id = {n.get("id"): n for n in ctx.notes}
     for r in ctx.reminders:
         due = r.get("due_at")
         if not isinstance(due, datetime) or r.get("done"):
@@ -285,10 +284,8 @@ def _reminder_events(ctx: Ctx, start: date, end: date) -> tuple[list[Event], lis
             continue
         seen.add(key)
         at = clock_words.clock_time(due)
-        #: The reminder's own note is its link and its citation (owner 2026-12-21: "no card or link to the reminder").
-        src = by_id.get(r.get("entry_id"))
-        title = study.title_of(str(src.get("content") or "")) if src else ""
-        ev = Event(due.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), title, at, str(r.get("priority") or ""), shown=composer_frame.name_of(src) if src else "")
+        src = next((n for n in ctx.notes if n.get("id") == r.get("entry_id")), None)  #: its note is its link and citation (owner 2026-12-21)
+        ev = Event(due.date(), str(r.get("text") or "").strip(), "reminder", r.get("entry_id"), study.title_of(str(src.get("content") or "")) if src else "", at, str(r.get("priority") or ""), shown=composer_frame.name_of(src) if src else "")
         if due.date() < ctx.now.date():
             overdue.append(ev)
         elif start <= due.date() <= end:
@@ -555,23 +552,19 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False, due_only: 
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
-    cites = [{"note_id": e.note_id, "sentence": e.text} for e in found if e.note_id is not None and e.kind in ("note", "reminder")]
-    return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=cites)
+    return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])], cites=[{"note_id": e.note_id, "sentence": e.text} for e in found if e.note_id is not None and e.kind in ("note", "reminder")])
 
 
 def _item_chips(found: list[Event], today: date) -> list[str]:
     """The Next chips an answer's own items give (audit 1028 E67): open the
     first note listed, and set a reminder for the first dated note line. Each
     is a sentence the app acts on; a reminder item already is one."""
-    shown = found[:MAX_ITEMS]
-    named = next((e for e in shown if e.kind in ("note", "reminder") and e.note_id is not None and _chip_title(e.title)), None)
+    named = next((e for e in found[:MAX_ITEMS] if e.kind in ("note", "reminder") and e.note_id is not None and _chip_title(e.title)), None)
     if named is None:
         return []
     title = _chip_title(named.title)
-    if named.kind == "reminder":  #: a reminder is already one: only its note is offered
-        return [f"Open the {title} note"]
     when = "today" if named.day == today else "tomorrow" if named.day == today + timedelta(days=1) else f"on {realise.say_day(named.day, weekday=False)}"
-    return [f"Open the {title} note", f"Remind me about {title} {when}"]
+    return [f"Open the {title} note", *([] if named.kind == "reminder" else [f"Remind me about {title} {when}"])]  #: a reminder is already one
 
 
 def _chip_title(title: str) -> str:
@@ -739,7 +732,6 @@ def _until(ctx: Ctx, subject: str) -> Reply | None:
     #: The shared ranker orders the events by their note (audit 1029 rank 18):
     #: the note titled as the subject, then the one that defines it, keep
     #: their place; reminders and the rest stay in date order.
-    by_id = {n.get("id"): n for n in ctx.notes}
     found = note_rank.lead_by(found, subject, lambda e: by_id.get(e.note_id) or {"content": ""})
     ev = _event_counting_down_to(found, wanted, today)
     if ev is None:

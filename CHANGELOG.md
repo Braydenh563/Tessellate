@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a due answer links each reminder to its note, cites it and offers Open the note (0 links, 0 cites before, 1 and 1 after).
+- Agent popup: the agent glyph is drawn once, in the title (3 before: chip, title, input row).
 - Documents: on a phone (a dock under 600px) Back and the full title are row 1 and the actions row 2; the title is 296px wide at 390 (was 92.8px beside the actions), 226px at 320 (L-documents-1557).
 - Password reset: with no terminal the code is saved to its own owner-only file `reset-code.txt` in the data folder (0600), deleted once used, expired or dead, and never written to server.log; the lock card names the file and opens the data folder (L-general-2215).
 - Notes: the Connections rail's resize handle is a 24px box (was 11.2px) with its 2px line centred on the rail's edge (L-ui-modernisation-2101).

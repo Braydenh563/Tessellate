@@ -5709,12 +5709,6 @@ select {
   margin: 0;
 }
 
-.help-head .atlas-mark-agent {
-  width: var(--control-h-dense);
-  height: var(--control-h-dense);
-  font-size: var(--text-base);
-}
-
 /* Collapsed, it is `.hidden` and renders nothing; open, `wireHelpPopover`
    moves it to <body> and adds `.help-popover`, which brings the padding,
    width cap, scroll and caret. So all this needs is the rhythm between the

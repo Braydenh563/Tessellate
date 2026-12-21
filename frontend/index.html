@@ -645,16 +645,11 @@
   The eyebrow `<h3>` is the recipe `.card h3` already gives every
   panel head in the app, including the agent activity panel this is
   most often confused with, rather than a second heading style for one
-  surface. No icon on the title on purpose: the agent's mark (DESIGN.md,
-  "AI and agent icons") sits two lines below it at `--text-h3` as the input's own
-  affordance (the head's mark is Atlas's face, drawn over its fallback), and repeating
-  one glyph twice inside a 293px card would be the only doubled icon
-  in any dialog here. -->
+  surface. The agent's mark (DESIGN.md, "AI and agent icons") is drawn once,
+  in the title (`pop-glyph`, the popup anatomy recipe); the avatar chip and the
+  input row's copy were dropped (owner, 2026-12-21: the icon "appears 3 times"). -->
       <div class="row space-between command-palette-head dialog-head">
         <div class="row help-head">
-          <!-- The head wears Atlas's own face (atlas.js, `atlasDressMarks`);
-  the icon is what shows until it is drawn. -->
-          <span class="atlas-mark atlas-mark-agent" data-atlas-avatar="28" aria-hidden="true"><i class="ph ph-strategy" aria-hidden="true"></i></span>
           <h3 class="dialog-head-title"><i class="ph ph-strategy pop-glyph" aria-hidden="true"></i>Agent</h3>
           <!-- The one line of description this panel is allowed (standing
   order 6) is the paragraph below; everything longer lives behind
@@ -696,7 +691,6 @@
         </p>
       </div>
       <div class="command-palette-bar">
-        <span class="command-palette-icon"><i class="ph ph-strategy" aria-hidden="true"></i></span>
         <!-- A textarea, not an `<input>`. Reported directly: "the input bar
   in the popup agent isnt multiline". What people actually type at
   this agent is a paragraph, "Make a note: …" with a sentence of
