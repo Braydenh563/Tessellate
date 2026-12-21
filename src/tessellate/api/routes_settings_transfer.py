@@ -693,6 +693,10 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
         except UnicodeDecodeError:
             skipped.append(f"{name}: not a text file")
             continue
+        #: A NUL is binary, and a note's text refuses it (`schemas.not_blank`): L-general-1120.
+        if "\x00" in text:
+            skipped.append(f"{name}: not a text file")
+            continue
         meta, body = _parse_frontmatter(text)
         if not body.strip():
             skipped.append(f"{name}: empty")

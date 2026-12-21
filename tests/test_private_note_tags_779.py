@@ -184,3 +184,17 @@ def test_the_encryption_topic_says_tags_are_sealed_now():
     body = next(t for t in HELP_TOPICS if t["id"] == "encryption")["body"]
     assert "Their tags are sealed the same way" in body
     assert "tags show in the tag list" not in body
+
+
+def _query_ids(client, query: str) -> list[int]:
+    body = client.get("/entries/query", params={"q": query}).json()
+    return [row["id"] for row in body.get("rows") or body.get("entries") or body.get("notes") or []]
+
+
+def test_unlocked_a_private_note_is_still_found_by_its_tag_l_general_1567(signed_in):
+    client = signed_in
+    entry_id = _note(client, private=True)
+    assert entry_id in _query_ids(client, f"tag:{CANARY}")
+    assert entry_id in [row["id"] for row in client.get("/entries").json() if CANARY in row["tags"]]
+    _lock()
+    assert entry_id not in _query_ids(client, f"tag:{CANARY}")
