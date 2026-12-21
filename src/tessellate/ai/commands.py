@@ -490,17 +490,13 @@ _BARE_EVENT = re.compile(
 )
 
 
-#: "add an event dentist Friday 3pm": the calendar's own row, the reminder reader's time and words (L-chat-1670).
 _EVENT_ASK = lazy_compile(r"^(?:please\s+)?(?:add|log|record|put|schedule|create|make)\s+(?:an?\s+)?(?:calendar\s+)?event\s+(?:called\s+|named\s+|for\s+)?(?P<rest>.+)$", re.I)
 
 
 def _event_ask(text: str, now: datetime, locale: str | None) -> dict | None:
-    said = _EVENT_ASK.match(" ".join(text.split()).rstrip(" .!"))
-    if not said:
-        return None
-    rest = said.group("rest")
-    found = _reminder(f"remind me about {rest}", now, locale) or {"text": rest[:1].upper() + rest[1:], "said": rest, "due_at": None, "time_given": False}
-    return {**found, "intent": "event", "ask": "When is the event? Say it again with the day or time, like add an event dentist Friday at 3pm."}
+    rest = (said := _EVENT_ASK.match(" ".join(text.split()).rstrip(" .!"))) and said.group("rest")
+    found = said and (_reminder(f"remind me about {rest}", now, locale) or {"text": rest[:1].upper() + rest[1:], "said": rest, "due_at": None})
+    return {**found, "intent": "event", "ask": "When is the event? Say it again with the day or time, like add an event dentist Friday at 3pm."} if found else None
 
 
 def _bare_event(text: str, now: datetime, locale: str | None) -> dict | None:
@@ -801,10 +797,6 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     if note is not None:
         arguments["note_id"] = note.id
     steps = [{"name": "set_reminder", "arguments": arguments}]
-    if parsed["intent"] == "event":
-        label = f"Add an event {when_said}: {said}"
-        steps = [{"name": "add_event", "arguments": {"text": parsed["text"], "when": due.isoformat(), **{k: v for k, v in reminder_detail.said(parsed).items() if k in ("location", "people")}}}]
-        return {"line": f"{label}.", "card": _card(label, steps)}
     #: A goal's step said with a day is that step's reminder (L-chat-292), so ticking it ticks the step.
     label, steps = (label, steps) if again else goal_acts.reminder_step(session, parsed["text"], due.isoformat(), label, steps)
     card = _card(label, steps, items=[_item(note)] if note is not None else None)
@@ -814,6 +806,20 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     if dupe := _duplicate_of(session, parsed):
         return _add_another(dupe, card)
     return {"line": f"{label}.", "card": card}
+
+
+#: "add an event dentist Friday 3pm": the calendar tool, the reminder reader's time, the place and people said (L-chat-1670).
+def _plan_event(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:  # noqa: ARG001
+    from tessellate.core import deps
+    from tessellate.core.config import user_now
+
+    due = parsed["due_at"]
+    when = due and reminder_when(due, user_now(deps.get_config()).replace(tzinfo=None), bool(parsed.get("clock_unsaid")))
+    label = f"Add an event {when}: {parsed.get('said') or parsed['text']}"
+    return {"line": f"{label}.", "card": _card(label, [{"name": "add_event", "arguments": {"text": parsed["text"], "when": due.isoformat(), **{k: v for k, v in reminder_detail.said(parsed).items() if k in ("location", "people")}}}])} if due else {"line": parsed["ask"]}
+
+
+_REMINDER_PLANS = {"reminder": _plan_reminder, "event": _plan_event}
 
 
 def _add_another(what: str, card: dict) -> dict:
@@ -971,8 +977,8 @@ def _plan_intent(session: Session, parsed: dict, note_ids: list[int] | None) -> 
         into_note = _task_into_note(session, parsed, note_ids)
         if into_note is not None:
             return into_note
-    if intent in ("reminder", "event"):
-        return _plan_reminder(session, parsed, note_ids)
+    if intent in _REMINDER_PLANS:
+        return _REMINDER_PLANS[intent](session, parsed, note_ids)
     if intent in ("complete", "uncomplete", "cancel", "snooze", "reschedule"):
         return _plan_task(session, parsed)
     if intent == "new_note":

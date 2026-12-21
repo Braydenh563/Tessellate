@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 107 | 0 | 2 | 57 | 107 |
+| chat | 0 | 106 | 0 | 2 | 57 | 106 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 280 | 5 | 10 | 236 | 285 |
+| all | 0 | 279 | 5 | 10 | 236 | 284 |
 
 ## Dispatch
 
@@ -174,7 +174,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1383** `chat` open, M: Guide answers open with the topic's first sentence whatever was asked: lead with the sentence that answers the question, for every topic. From chatCD worker 2026-12-20, L-chat-806 follow-up. Evidence: L-chat-806 fixed the five audited questions and the act source labels only
 - [ ] **L-chat-1386** `chat` open, S: [low] Chat act 'add example notes' (adds the sample notebook) so the empty-chat starter can offer it. From greet worker, L-chat-792. Evidence: EMPTY_STARTERS offers 'Write my first note', 'What can you do?', 'How do I get started?'; the ledger's 'Add example notes' chip is not offered because chat answers 'You have no notes yet' to it: chat has no act that adds the sample notebook (routes_entries example-notes offer exists).
 - [ ] **L-chat-1646** `chat` owner-call, S: Default speaking voice: L-chat-862 names Atlas, L-chat-769 and 790 say otherwise; owner call. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_capability speaker change 607a7487 on agent/ci-1220
-- [ ] **L-chat-1652** `chat` open, M: Chat: list my people reads Atlas people with or without a model. From worker chat5, L-chat-1576, 2026-12-21. Evidence: list my people and who are my people say nothing is in the notes or that People is an app tool; Atlas entities (kind person, Entity table) have no read tool or composer answer, so a model-off list needs a list_entities tool with its act, say, card and verifier rows (test_act_parity_l288)
 - [ ] **L-chat-1653** `chat` open, M: Chat: pick-up offer with a model running, and its chips measured in the browser. From worker chat5, L-chat-1603, 2026-12-21. Evidence: plain bullets now walk (chat_service_walk.open_items); still open: a model-on greeting carries no pick-up tip (greeting_events runs only on the composed path, chat_service_offline.py:393), and the Open it, Go through it, Not now chips are tested over the stream, not measured in the browser
 - [ ] **L-chat-1647** `chat` open, S: A bulk export act: export my notes tagged X as a zip, with or without a model (decision 75). From act parity recheck of export_notes, 2026-12-20 (L-general-1765). Evidence: export_notes zips many notes (by tag, category, or all); the only export act, note_export, saves one note, so no act says it in words (test_act_parity_l288)
 - [ ] **L-chat-1648** `chat` open, S: Four leftover composer failures, found while checking hello and slot routing. From agent chatci-1220, 2026-12-20. Evidence: fail at b833bff4 alone: tests/test_composer_cfix_1031.py::test_c42_chat_and_ask_offer_the_same_next_asks (3 cases), tests/test_composer_class_1031.py::test_notes_listed_oldest_first_start_at_the_oldest[sort my notes by date]

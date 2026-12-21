@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: "list my people" (and places, projects, organisations) lists the Atlas names with or without a model, most mentioned first (L-chat-1652, tests/test_list_entities_l1652.py)
 - Chat: "add an event dentist Friday at 3pm" is an act with no model (Confirm adds a calendar event, Undo bins it); the hour-fit rules for persona lines moved into phrasing so the composer boundary is back at 63 (L-chat-1670, tests/test_event_act_l1670.py)
 - Reminders: the Confirm card says the people, place, importance and note it picked up, and "with Docker" is no longer read as a person (tests/test_reminder_detail_card_1109.py)
 - Chat: with one note attached, "when's it", "when's this" and "sum this up" read that note (tests/test_attached_siblings_1221.py)

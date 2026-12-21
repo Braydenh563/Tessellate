@@ -3283,6 +3283,31 @@
     }
    }
   ],
+  "list_entities": [
+   {
+    "args": {
+     "kind": "person"
+    },
+    "result": {
+     "entities": [
+      {
+       "entity_id": 1,
+       "name": "Sam Lee",
+       "kind": "person",
+       "notes": 2
+      },
+      {
+       "entity_id": 2,
+       "name": "Mara",
+       "kind": "person",
+       "notes": 1
+      }
+     ],
+     "kind": "person",
+     "label": "Listed 2 persons the notebook knows"
+    }
+   }
+  ],
   "list_events": [
    {
     "args": {},

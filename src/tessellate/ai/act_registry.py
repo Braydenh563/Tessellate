@@ -129,8 +129,8 @@ class Act:
 _ACTS = (
     Act("reminder", "remind", "set a reminder", "Say what and when; it is set after you confirm. Say add buy stamps to my todo, with no time, to put a checklist line on your Todo note instead.",
         "remind me to call mum on Friday at 9", ("text", "due_at"), "delete_reminder"),
-    Act("event", "add", "add a calendar event", "Say what and when (add an event dentist Friday at 3pm); it is added to the calendar after you confirm, and Undo bins it. Only reminders and events have a time.",
-        "add an event dentist Friday at 3pm", ("text", "due_at"), "delete_reminder"),
+    Act("event", "add", "add a calendar event", "Say what and when; it is added to the calendar after you confirm, and Undo bins it.",
+        "add an event gym Friday 3pm", ("text", "due_at"), "delete_reminder"),
     Act("complete", "complete", "tick off a task", "Names a reminder or a checklist line; it is ticked after you confirm, and asked about if more than one fits. After a list, tick the first one counts from that list.",
         "tick off buy milk", (), "complete_reminder", stem="Tick off "),
     Act("uncomplete", "complete", "untick a task", "Names a ticked reminder or checklist line; it is reopened after you confirm.",
@@ -431,7 +431,7 @@ def guide_topic() -> dict:
                      "with no model running", "undo an act", "things chat does"),
         "badge": {"label": "Chat", "tab": "chat"},
         "body": "Chat does these from one sentence, with no model: " + "; ".join(lines) + "."
-        + " Each waits for Confirm, or type yes; Cancel or no drops it. Undo on the card or Ctrl+Z takes it back. Say add buy milk to today's note to put a bullet in the daily note, or put it in today's note to add a note itself. Board, map, document and skill sentences are under Boards, maps and documents by sentence.",
+        + " Each waits for Confirm, or type yes; Cancel or no drops it. Undo on the card or Ctrl+Z takes it back. Say add buy milk to today's note for a bullet, or put it in today's note for a note. Board, map, document and skill sentences are under Boards, maps and documents by sentence.",
     }
 
 
@@ -539,6 +539,8 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     ("edit_tasks", r"\b(?:tick|check) off the .+ task\b|\bpark the .+ task\b|\badd (?:a )?task\b.+ to the .+ note\b"),
     ("add_event", r"^(?:add|log|record) (?:an? )?(?:calendar )?(?:event|meeting)\b"),
     ("list_events", r"^(?:what|which|list|show)\b.*\b(?:calendar )?events\b"),
+    #: The Atlas names, not the notes that mention them (L-chat-1652); "who is Sam" is the entity card's, not a list.
+    ("list_entities", r"^(?:(?:list|show)(?: me)?|who are|which|what) (?:(?:all|every|the) )?(?:my )?(?:people|persons|friends|colleagues|contacts)(?: (?:do i know|in my notes|i know|are there))?[?.]?$|^(?:list|show)(?: me)? (?:all |the )?(?:my )?(?:places|projects|organi[sz]ations)(?: in my notes)?[?.]?$|^(?:list|show)(?: me)? (?:the )?(?:people|places|projects) (?:in|from) my notes[?.]?$|^which people do i know[?.]?$"),
     ("list_reminders", r"(?!.*\breminders? (?:tab|page|screen|section|feature)\b)\b(?:what|which|list|show)\b.*\b(?:reminders|alarms)\b|^any reminders\b"
      #: "update on my reminders" asks where they stand, not for notes about the word (L-chat-1576).
      r"|^(?:any |an? )?(?:updates?|news|status|rundown|roundup)(?: on| about| with| for| of)? (?:my |the |all my )?(?:reminders|alarms)\b"
@@ -615,7 +617,7 @@ def cued_tool(text: str) -> str | None:
 #: answer drawn in its form by the realiser (`realise.tool_answer`).
 NO_MODEL_READS = frozenset({
     "list_tags", "list_categories", "count_notes", "notebook_overview", "list_reminders",
-    "list_documents", "list_skills", "list_notes", "notebook_structure",
+    "list_documents", "list_skills", "list_notes", "notebook_structure", "list_entities",
 })
 
 #: The Guide topics that already explain an act (decision 59, step 4): a
