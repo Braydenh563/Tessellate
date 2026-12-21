@@ -2159,6 +2159,11 @@ header#top-bar select,
     box-shadow: var(--shadow-sm);
   }
 }
+/* Nor its resting hairline: the writing surface's own edge is the one frame
+   (the ux audit counted four nested edges round the field). */
+#entry-list li.is-editing {
+  border-color: transparent;
+}
 
 /* The note itself should read first; its metadata second. `--text-lg`
    (14.7px), was 1rem (INBOX 446 (5)): at 16px a preview was larger than
