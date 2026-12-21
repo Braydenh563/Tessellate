@@ -36,7 +36,8 @@ NEW = "Day one\nTrain to York\nLunch\nDay two\nWalk the moor\nPub supper\nHome"
 
 def _card(client, fake_ollama, document, content=NEW):
     fake_ollama.calls(("edit_document", {"document_id": document["id"], "content": content}))
-    events = _events(client, "Change Leeds to York and add a pub supper")
+    # Not "change X to Y": L-chat-945's fact-edit reader owns that phrasing before the model is asked.
+    events = _events(client, "Edit the trip plan: Leeds to York, and add a pub supper")
     return next(e for e in events if e["type"] == "confirm")
 
 
