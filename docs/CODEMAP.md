@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10287, frontend ids 3100, CSS sections 559, backend routes 867, backend modules 16020, test files 4933, tests 32465, plan headings 683, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10288, frontend ids 3100, CSS sections 559, backend routes 867, backend modules 16020, test files 4933, tests 32465, plan headings 683, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10287)
+## Frontend functions (10288)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2632,7 +2632,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyWork` | frontend/js/avatars-work.js:59 |
 | `nameMarkBuddyWorkFor` | frontend/js/avatars-work.js:55 |
 
-### frontend/js/avatars-world.js (21)
+### frontend/js/avatars-world.js (22)
 
 | Name | File:line |
 |---|---|
@@ -2656,6 +2656,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:248 |
 | `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:394 |
 | `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:390 |
+| `nameMarkBuddyUnghost` | frontend/js/avatars-world.js:419 |
 | `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:208 |
 
 ### frontend/js/avatars.js (14)
