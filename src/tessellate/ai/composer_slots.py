@@ -21,7 +21,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_doings, composer_lists, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
-from tessellate.ai import composer_named_days
+from tessellate.ai import composer_named_days, composer_covers
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
@@ -1217,6 +1217,8 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     if _pair_subject(q) is not None and _pair(out, q, views, today):
         return True
     if _counted(out, q, views) or _state(out, " ".join(q.lower().split()).rstrip("?.!"), views, today):
+        return True
+    if composer_covers.answer(out, q, views):
         return True
     tokens = q.lower().replace("'s ", " is ").split()
     shaped = _by_words(out, tokens, views, today, q)

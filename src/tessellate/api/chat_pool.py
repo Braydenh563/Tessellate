@@ -16,7 +16,7 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, librarian, neighbours, question_noise
-from tessellate.ai import line_kind
+from tessellate.ai import unit_codes, line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
 from tessellate.api import chat_items, study_sets
@@ -52,7 +52,7 @@ PICTURE_MATCHES = 3
 
 #: The person's abbreviations, learned once per state of the notebook (the
 #: count and the newest edit), not once per question.
-_GLOSSARY: dict[str, object] = {"key": None, "terms": {}}
+_GLOSSARY: dict[str, object] = {"key": None, "terms": {}, "units": {}}
 
 
 def _glossary(session: Session) -> dict[str, str]:
@@ -61,8 +61,13 @@ def _glossary(session: Session) -> dict[str, str]:
     key = (writes(Entry), *chat_pool_repo.glossary_key(session))
     if _GLOSSARY["key"] != key:
         texts = chat_pool_repo.live_texts(session)
-        _GLOSSARY.update(key=key, terms=glossary.learn(texts))
+        _GLOSSARY.update(key=key, terms=glossary.learn(texts), units=unit_codes.learn(texts))
     return _GLOSSARY["terms"]  # type: ignore[return-value]
+
+
+def _units() -> dict[str, list[str]]:
+    """The unit codes by subject word (`ai/unit_codes`, L-chat-741) the last `_glossary` call learned: one pass serves both."""
+    return _GLOSSARY.get("units") or {}  # type: ignore[return-value]
 
 
 def _widened(session: Session, question: str, entries: list, scope: str = "") -> list:
@@ -394,6 +399,8 @@ def _with_holders(session: Session, question: str, entries: list, locale: str | 
     fills the five places with other notes that say number: the person's notes are fetched as well, on the name alone, so a
     denial is made over everything the notebook says of them (round 3, R3-2)."""
     whose = composer_property.subject(question) if composer_property.asked(question) == "phone" else ""
+    #: "study for accounting": the notes that say ACC2100, fetched on the code alone (L-chat-741).
+    whose = whose or " ".join(unit_codes.named(question, _units())[1])
     if not whose:
         return entries
     have = {e.id for e in entries}
@@ -407,8 +414,6 @@ def _records_beside(session: Session, question: str, attached: list, locale: str
     items ride beside it, never in its place (second eye F15)."""
     have = {e.id for e in attached}
     return [e for e in _with_records(session, question, list(attached), locale) if e.id not in have]
-
-
 
 
 def _whole_pool(session: Session, question: str, found: _Found) -> None:
@@ -433,8 +438,6 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
     if recorded := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), holds):
         found.entries, found.scan_left_out = recorded, recorded.left_out
         found.mode, found.connected_ids, found.match_info = mode, set(), {}
-
-
 
 
 def _composer_reads(question: str) -> bool:
