@@ -24,6 +24,7 @@ import zipfile
 from pathlib import Path
 
 from tessellate.core import egress
+from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extra_downloads import _open_url, platform_key, url_allowed
 
 MAX_BYTES = 800 * 1024 * 1024
@@ -109,6 +110,7 @@ def _unpack(kind: str, fetched: Path, binary: str, bin_dir: Path) -> None:
     target.chmod(0o755)
 
 
+@egress.labelled("Downloading the model engine (llama-server) from its pinned release")
 def download() -> dict:
     """Fetch, check the hash, keep the program. Raises `EngineError` with a plain reason; keeps nothing on a miss."""
     if egress.offline_lock():
@@ -186,6 +188,7 @@ def start(model_path: str, wait_seconds: float = 60.0) -> dict:
         proc = subprocess.Popen(  # noqa: S603  # our own downloaded program, no shell, fixed flags
             [str(binary), "--host", "127.0.0.1", "--port", str(port), "-m", str(model)],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
         )
         _state.update(proc=proc, port=port, model=str(model))
     deadline = time.monotonic() + wait_seconds
