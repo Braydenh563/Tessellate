@@ -4095,7 +4095,11 @@ span > .chip {
 .doc-main {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
+  /* The workspace gives its edge to the page: the card's 0.8rem padding on
+     every side, inside a tab page that already has its own, was 26px of frame
+     between the window and the writing (L-ui-modernisation-1369). */
+  padding: var(--space-3);
   min-width: 0;
   /* .doc-sidebar reaches the grid row's full height with an explicit
      height: 100%, which overrides its inherited .card margin-bottom
@@ -4205,13 +4209,27 @@ span > .chip {
      it is *used*, not where it is set, does its damage nowhere near the code
      that caused it. Same 2.3rem the Library toolbar picks, so a control is
      the same size in both places. */
-  /* The control-height family's large step, same as the top bar, the
-     Library head and the whiteboard top bar, measured 38px here beside
-     36px everywhere else. */
-  --control-h: var(--control-h-lg);
+  /* The dense step, the dock contract in DESIGN.md (every control in a dock
+     is 28): the large step made this the one 32px dock, 46px tall with its
+     frame (L-ui-modernisation-1369). */
+  --control-h: var(--control-h-dense);
   gap: var(--space-2);
   flex-wrap: wrap;
   align-items: center;
+}
+/* **The workspace head is a strip, not a box inside the box** (the border
+   budget, DESIGN.md "Surface tiers"): the dock drew its own hairline, fill and
+   radius inside `.doc-main`'s, so the editor sat in two frames and the head
+   took 46px plus a 9.6px margin above the crumbs. Flat, with one divider under
+   it, it is 37px and the card's `gap` is the only space (L-ui-modernisation-1369). */
+.doc-main > .doc-dock {
+  margin-bottom: 0;
+  padding: 0 0 var(--space-2);
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 /* **One height for everything in the row**, declared once, the same rule the

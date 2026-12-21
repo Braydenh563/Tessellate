@@ -5859,8 +5859,7 @@ body.library-media-selecting
 #tab-documents.doc-focus .doc-dock,
 #tab-documents.doc-focus #doc-toolbar,
 #tab-documents.doc-focus #doc-crumbs,
-#tab-documents.doc-focus #doc-statusbar,
-#tab-documents.doc-focus .doc-hint {
+#tab-documents.doc-focus #doc-statusbar {
   display: none;
 }
 
