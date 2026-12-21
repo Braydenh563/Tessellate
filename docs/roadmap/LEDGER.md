@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 120 | 0 | 2 | 57 | 120 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
-| mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
+| mindmap | 0 | 1 | 1 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 73 | 3 |
 | general | 0 | 87 | 4 | 6 | 52 | 91 |
-| all | 0 | 274 | 5 | 11 | 236 | 279 |
+| all | 0 | 273 | 6 | 11 | 236 | 279 |
 
 ## Dispatch
 
@@ -213,7 +213,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1347** `documents` open, S: Run ux-auditor on the compact find panel at the served head (not run by the builder). From agent/findbar-1220. Evidence: no Agent tool in this worker
 
 ## mindmap
-- [ ] **L-mindmap-36** `mindmap` open, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change.
+- [ ] **L-mindmap-36** `mindmap` partly, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost.
 - [ ] **L-mindmap-48** `mindmap` open, M: Mind map drag and pan worst with Atlas on: the idle doc warm and the companion's afterClean retries land in the gesture. From L-mindmap-35 follow-on, worker graph11 2026-12-21. Evidence: mapperf 200 topics 4x after L-mindmap-35: Atlas pan worst 170 to 400 ms vs off 90 to 140, drag median 75 to 110 vs 57 to 63, run-to-run noise 60 to 85 ms pan median on the same code. Profile: the worst frame is libraryWarmDocEngine's idle warm (ensureDocEditor about 180 ms plus a 42 ms forced gBCR) landing in the first pan step, as Atlas on shifts boot later; nameMarkBuddyAfterCleanTask ResizeObserver retries about 20 ms. Tried: holding each warm step while .wb-hand-pan is on; it moved the warm into the later steps and the drag (Atlas pan 73 to 79, drag pick-up 900 to 1050 ms), reverted. Next: start the warm only after the first idle second with no pointer down anywhere, or pace it after a board gesture ends, and trace the drag pick-up with Atlas on.
 
 ## ui-modernisation
