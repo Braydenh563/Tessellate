@@ -12785,9 +12785,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   /* The actions share the title's row now (item 12, below): the Chat title
      that was left 34px for 148px of text when they first did is two lines,
      the name over the model, and ellipsises (item 12's block below). */
+  /* The floor makes the filters wrap under the field rather than crush it
+     (the Images rating select left it 39px wide at 390, L-general-727). */
   .dock .dock-find > .dock-search {
     flex: 1 1 0;
-    min-width: 0;
+    min-width: min(100%, 9rem);
     max-width: none;
     width: auto;
   }
