@@ -163,10 +163,11 @@ function editorOpenMenuByShortcut() {
   //: differently depending on how the menu was opened.
   //: A "/" glued to a word is not a token (`editorTokenAt`: "and/or"), so Insert at the end of "Intro line" left "Intro line/"
   //: and no menu; a space goes in front, as the phone's Insert does (L-documents-1352). `padded` lets Escape take both back.
-  const from = surface.selectionStart;
+  //: A selection is kept, the slash goes after it: Insert over highlighted lines wrote "/" in their place and the text was gone.
+  const from = surface.selectionEnd;
   const before = from === 0 ? "\n" : String(surface.value)[from - 1];
   const pad = /\s/.test(before) ? "" : " ";
-  surface.setRangeText(pad + "/", from, surface.selectionEnd, "end");
+  surface.setRangeText(pad + "/", from, from, "end");
   surface.dispatchEvent(new InputEvent("input", { bubbles: true, data: "/" }));
   editorMenuState.byButton = { surface, from, length: pad.length + 1 };
   return true;
