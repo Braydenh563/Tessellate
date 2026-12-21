@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4849, tests 32173, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10239, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4851, tests 32178, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
-## Frontend functions (10238)
+## Frontend functions (10239)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11225,64 +11225,65 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTakesComments` | frontend/js/whiteboard-comments.js:14 |
 | `wbTakesLink` | frontend/js/whiteboard-comments.js:52 |
 
-### frontend/js/whiteboard-connectors.js (54)
+### frontend/js/whiteboard-connectors.js (55)
 
 | Name | File:line |
 |---|---|
-| `wbAnchorPoint` | frontend/js/whiteboard-connectors.js:226 |
-| `wbAnchorPositions` | frontend/js/whiteboard-connectors.js:211 |
-| `wbApplyLineJumps` | frontend/js/whiteboard-connectors.js:1016 |
-| `wbArrowCandidateAt` | frontend/js/whiteboard-connectors.js:477 |
-| `wbBoundArrowData` | frontend/js/whiteboard-connectors.js:493 |
+| `wbAnchorPoint` | frontend/js/whiteboard-connectors.js:291 |
+| `wbAnchorPositions` | frontend/js/whiteboard-connectors.js:276 |
+| `wbApplyLineJumps` | frontend/js/whiteboard-connectors.js:1081 |
+| `wbArrowCandidateAt` | frontend/js/whiteboard-connectors.js:542 |
+| `wbBoundArrowData` | frontend/js/whiteboard-connectors.js:558 |
 | `wbBoxCenter` | frontend/js/whiteboard-connectors.js:45 |
-| `wbBoxRayIntersection` | frontend/js/whiteboard-connectors.js:342 |
-| `wbClearAnchorHints` | frontend/js/whiteboard-connectors.js:1209 |
-| `wbCubicAt` | frontend/js/whiteboard-connectors.js:865 |
-| `wbCurvePathD` | frontend/js/whiteboard-connectors.js:875 |
-| `wbCurveThroughSegs` | frontend/js/whiteboard-connectors.js:847 |
-| `wbEdgeNormal` | frontend/js/whiteboard-connectors.js:265 |
-| `wbEdgePoint` | frontend/js/whiteboard-connectors.js:85 |
-| `wbElbowCrosses` | frontend/js/whiteboard-connectors.js:720 |
-| `wbElbowDetour` | frontend/js/whiteboard-connectors.js:811 |
-| `wbElbowEnds` | frontend/js/whiteboard-connectors.js:1076 |
-| `wbElbowFloat` | frontend/js/whiteboard-connectors.js:1060 |
-| `wbElbowLeg` | frontend/js/whiteboard-connectors.js:731 |
-| `wbElbowPathD` | frontend/js/whiteboard-connectors.js:826 |
-| `wbElbowRoute` | frontend/js/whiteboard-connectors.js:751 |
-| `wbElbowSide` | frontend/js/whiteboard-connectors.js:714 |
-| `wbEllipseRayIntersection` | frontend/js/whiteboard-connectors.js:297 |
-| `wbForgetLinkItems` | frontend/js/whiteboard-connectors.js:419 |
-| `wbGapEnd` | frontend/js/whiteboard-connectors.js:1143 |
-| `wbGapEnds` | frontend/js/whiteboard-connectors.js:1150 |
-| `wbItemEdgeDir` | frontend/js/whiteboard-connectors.js:127 |
+| `wbBoxRayIntersection` | frontend/js/whiteboard-connectors.js:407 |
+| `wbClearAnchorHints` | frontend/js/whiteboard-connectors.js:1274 |
+| `wbCubicAt` | frontend/js/whiteboard-connectors.js:930 |
+| `wbCurvePathD` | frontend/js/whiteboard-connectors.js:940 |
+| `wbCurveThroughSegs` | frontend/js/whiteboard-connectors.js:912 |
+| `wbEdgeNormal` | frontend/js/whiteboard-connectors.js:330 |
+| `wbEdgePoint` | frontend/js/whiteboard-connectors.js:150 |
+| `wbElbowCrosses` | frontend/js/whiteboard-connectors.js:785 |
+| `wbElbowDetour` | frontend/js/whiteboard-connectors.js:876 |
+| `wbElbowEnds` | frontend/js/whiteboard-connectors.js:1141 |
+| `wbElbowFloat` | frontend/js/whiteboard-connectors.js:1125 |
+| `wbElbowLeg` | frontend/js/whiteboard-connectors.js:796 |
+| `wbElbowPathD` | frontend/js/whiteboard-connectors.js:891 |
+| `wbElbowRoute` | frontend/js/whiteboard-connectors.js:816 |
+| `wbElbowSide` | frontend/js/whiteboard-connectors.js:779 |
+| `wbEllipseRayIntersection` | frontend/js/whiteboard-connectors.js:362 |
+| `wbForgetLinkItems` | frontend/js/whiteboard-connectors.js:484 |
+| `wbGapEnd` | frontend/js/whiteboard-connectors.js:1208 |
+| `wbGapEnds` | frontend/js/whiteboard-connectors.js:1215 |
+| `wbItemEdgeDir` | frontend/js/whiteboard-connectors.js:192 |
 | `wbItemRotation` | frontend/js/whiteboard-connectors.js:31 |
-| `wbJumpSize` | frontend/js/whiteboard-connectors.js:1126 |
-| `wbLineJumpsD` | frontend/js/whiteboard-connectors.js:929 |
-| `wbLinkCandidateAt` | frontend/js/whiteboard-connectors.js:517 |
-| `wbLinkCandidates` | frontend/js/whiteboard-connectors.js:440 |
-| `wbLinkCaps` | frontend/js/whiteboard-connectors.js:602 |
-| `wbLinkEnd` | frontend/js/whiteboard-connectors.js:289 |
-| `wbLinkEndpoints` | frontend/js/whiteboard-connectors.js:529 |
-| `wbLinkGap` | frontend/js/whiteboard-connectors.js:1134 |
-| `wbLinkItem` | frontend/js/whiteboard-connectors.js:423 |
-| `wbLinkPathD` | frontend/js/whiteboard-connectors.js:625 |
-| `wbLinkRouteName` | frontend/js/whiteboard-connectors.js:1105 |
-| `wbLinkShape` | frontend/js/whiteboard-connectors.js:1113 |
-| `wbNearestAnchor` | frontend/js/whiteboard-connectors.js:237 |
+| `wbJumpSize` | frontend/js/whiteboard-connectors.js:1191 |
+| `wbLineJumpsD` | frontend/js/whiteboard-connectors.js:994 |
+| `wbLinkCandidateAt` | frontend/js/whiteboard-connectors.js:582 |
+| `wbLinkCandidates` | frontend/js/whiteboard-connectors.js:505 |
+| `wbLinkCaps` | frontend/js/whiteboard-connectors.js:667 |
+| `wbLinkEnd` | frontend/js/whiteboard-connectors.js:354 |
+| `wbLinkEndpoints` | frontend/js/whiteboard-connectors.js:594 |
+| `wbLinkGap` | frontend/js/whiteboard-connectors.js:1199 |
+| `wbLinkItem` | frontend/js/whiteboard-connectors.js:488 |
+| `wbLinkPathD` | frontend/js/whiteboard-connectors.js:690 |
+| `wbLinkRouteName` | frontend/js/whiteboard-connectors.js:1170 |
+| `wbLinkShape` | frontend/js/whiteboard-connectors.js:1178 |
+| `wbNearestAnchor` | frontend/js/whiteboard-connectors.js:302 |
+| `wbPathFlatSegs` | frontend/js/whiteboard-connectors.js:85 |
 | `wbPathPolyline` | frontend/js/whiteboard-connectors.js:52 |
-| `wbPillRayIntersection` | frontend/js/whiteboard-connectors.js:307 |
-| `wbPointInItem` | frontend/js/whiteboard-connectors.js:465 |
-| `wbPolylineAt` | frontend/js/whiteboard-connectors.js:1086 |
-| `wbPortFractions` | frontend/js/whiteboard-connectors.js:147 |
-| `wbPortsForPath` | frontend/js/whiteboard-connectors.js:179 |
-| `wbResolveLinkEndpoints` | frontend/js/whiteboard-connectors.js:556 |
+| `wbPillRayIntersection` | frontend/js/whiteboard-connectors.js:372 |
+| `wbPointInItem` | frontend/js/whiteboard-connectors.js:530 |
+| `wbPolylineAt` | frontend/js/whiteboard-connectors.js:1151 |
+| `wbPortFractions` | frontend/js/whiteboard-connectors.js:212 |
+| `wbPortsForPath` | frontend/js/whiteboard-connectors.js:244 |
+| `wbResolveLinkEndpoints` | frontend/js/whiteboard-connectors.js:621 |
 | `wbRotatePoint` | frontend/js/whiteboard-connectors.js:37 |
-| `wbSegmentCross` | frontend/js/whiteboard-connectors.js:913 |
-| `wbShaftPoints` | frontend/js/whiteboard-connectors.js:977 |
-| `wbShowAnchorHints` | frontend/js/whiteboard-connectors.js:1173 |
-| `wbSketchIsDrawable` | frontend/js/whiteboard-connectors.js:378 |
-| `wbWaypointInsert` | frontend/js/whiteboard-connectors.js:894 |
-| `wbWithDir` | frontend/js/whiteboard-connectors.js:281 |
+| `wbSegmentCross` | frontend/js/whiteboard-connectors.js:978 |
+| `wbShaftPoints` | frontend/js/whiteboard-connectors.js:1042 |
+| `wbShowAnchorHints` | frontend/js/whiteboard-connectors.js:1238 |
+| `wbSketchIsDrawable` | frontend/js/whiteboard-connectors.js:443 |
+| `wbWaypointInsert` | frontend/js/whiteboard-connectors.js:959 |
+| `wbWithDir` | frontend/js/whiteboard-connectors.js:346 |
 
 ### frontend/js/whiteboard-convert.js (9)
 
@@ -16777,7 +16778,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:14141 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:10581 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4303 |
-| a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:17528 |
+| a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:17542 |
 | a map's levels and a solid fill (MINDMAP_PLAN §14, decisions 38, 39) | frontend/css/library-lazy.css:13231 |
 | a menu is one column: rows, section labels and icons (INBOX 403) | frontend/css/07-whiteboard-misc.css:9016 |
 | a model per feature (Settings, Models) | frontend/css/01-forms-settings.css:5794 |
@@ -16804,7 +16805,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:2017 |
 | assistant message layout | frontend/css/05-sidebars-themes.css:4317 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2981 |
-| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18621 |
+| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18635 |
 | back / forward through pages | frontend/css/00-tokens-shell.css:3305 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2759 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:95 |
@@ -16816,7 +16817,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:9531 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:250 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1391 |
-| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19815 |
+| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19829 |
 | boot splash | frontend/css/00-tokens-shell.css:3327 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1328 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2849 |
@@ -16838,7 +16839,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | document formatting toolbar | frontend/css/05-sidebars-themes.css:2068 |
 | documents tab | frontend/css/04-chat-dock-appearance.css:3905 |
 | documents: outline, live stats, and where the file actually is | frontend/css/05-sidebars-themes.css:2954 |
-| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:18733 |
+| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:18747 |
 | drag to delete (INBOX 660) | frontend/css/library-lazy.css:13294 |
 | duplicate tidy-up | frontend/css/05-sidebars-themes.css:1822 |
 | editing a question in place | frontend/css/05-sidebars-themes.css:373 |
@@ -16882,10 +16883,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: a note's hover card fades and grows from its dot | frontend/css/graph-lazy.css:397 |
 | motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:15194 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
-| motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:18231 |
+| motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:18245 |
 | motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/07-whiteboard-misc.css:15277 |
 | motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/07-whiteboard-misc.css:9498 |
-| motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:18226 |
+| motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:18240 |
 | motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/07-whiteboard-misc.css:14901 |
 | motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/01-forms-settings.css:2629 |
 | motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/07-whiteboard-misc.css:15321 |
@@ -16958,19 +16959,19 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1851 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2015 |
 | status and foot | frontend/css/sketch-pad.css:520 |
-| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19679 |
+| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19693 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2716 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:232 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:908 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5630 |
 | the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:696 |
-| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20271 |
+| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20285 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1639 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1351 |
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2565 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/07-whiteboard-misc.css:5086 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/connections-lazy.css:21 |
-| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:18547 |
+| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:18561 |
 | the Documents editor on a phone (INBOX 430) | frontend/css/07-whiteboard-misc.css:11446 |
 | the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/07-whiteboard-misc.css:11490 |
 | the Graph dock's second row, and the nine pixels that cause it | frontend/css/07-whiteboard-misc.css:14082 |
@@ -16999,7 +17000,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the bar: colours, size and style, the sheet | frontend/css/sketch-pad.css:115 |
 | the block bar (INBOX 421 b) | frontend/css/09-editor.css:1176 |
 | the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:4919 |
-| the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:18129 |
+| the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:18143 |
 | the board's bar takes the floor of the whole touch band, not just 600 | frontend/css/board-lazy.css:827 |
 | the board's context bar, wrapped (`wbUpdateSelectionBar`) | frontend/css/library-lazy.css:17149 |
 | the boot splash: one progress indicator, not two | frontend/css/07-whiteboard-misc.css:8039 |
@@ -17035,7 +17036,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the faded notes card (WORLD_CLASS_PLAN 15, I4) | frontend/css/03-dashboard-widgets.css:4775 |
 | the field: the `.search-field` recipe, Stop only while something is loading | frontend/css/03-dashboard-widgets.css:1079 |
 | the file picker, in the app's own clothes | frontend/css/07-whiteboard-misc.css:14700 |
-| the file type picker (INBOX 1482) | frontend/css/library-lazy.css:18170 |
+| the file type picker (INBOX 1482) | frontend/css/library-lazy.css:18184 |
 | the first steps (first-run.js; the head row, the fold and the bar are | frontend/css/05-sidebars-themes.css:3746 |
 | the flat looks carry no glow on a button | frontend/css/07-whiteboard-misc.css:14291 |
 | the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:12316 |
@@ -17056,7 +17057,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5044 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12727 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7804 |
-| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19841 |
+| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19855 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1643 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1819 |
 | the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:4904 |
@@ -17183,7 +17184,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 430 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 149 |
-| frontend/css/library-lazy.css | 20485 |
+| frontend/css/library-lazy.css | 20499 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/locked-picture-lazy.css | 50 |
 | frontend/css/manual-lazy.css | 178 |
@@ -39338,7 +39339,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32173)
+## Tests (32178)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39701,6 +39702,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_folder_export_130.py | 13 |
 | tests/test_board_gallery_scrolls.py | 1 |
 | tests/test_board_history.py | 15 |
+| tests/test_board_inward_grips.py | 2 |
 | tests/test_board_kind_switch.py | 5 |
 | tests/test_board_leave_flush_1108.py | 3 |
 | tests/test_board_library.py | 25 |
@@ -42024,6 +42026,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_line_gutter_look.py | 7 |
 | tests/test_line_kind_questions_l136.py | 3 |
 | tests/test_link_all_sure.py | 4 |
+| tests/test_link_edge_on_curves.py | 3 |
 | tests/test_link_learning_trace.py | 5 |
 | tests/test_link_offers.py | 16 |
 | tests/test_link_reasons.py | 42 |
@@ -44598,12 +44601,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:185 |
+| Needs hardware | docs/roadmap/LEDGER.md:184 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:176 |
+| Owner calls | docs/roadmap/LEDGER.md:175 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44786,7 +44789,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:414 |
+| Plan session briefs | docs/roadmap/LEDGER.md:413 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44844,27 +44847,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:65 |
-| chat | docs/roadmap/LEDGER.md:430 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:514 |
-| documents | docs/roadmap/LEDGER.md:94 |
-| documents | docs/roadmap/LEDGER.md:127 |
-| documents | docs/roadmap/LEDGER.md:454 |
-| general | docs/roadmap/LEDGER.md:153 |
+| chat | docs/roadmap/LEDGER.md:429 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:513 |
+| documents | docs/roadmap/LEDGER.md:93 |
+| documents | docs/roadmap/LEDGER.md:126 |
+| documents | docs/roadmap/LEDGER.md:453 |
+| general | docs/roadmap/LEDGER.md:152 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:418 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:526 |
+| graph | docs/roadmap/LEDGER.md:417 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:525 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:109 |
-| mindmap | docs/roadmap/LEDGER.md:129 |
-| mindmap | docs/roadmap/LEDGER.md:466 |
-| timeline | docs/roadmap/LEDGER.md:145 |
-| timeline | docs/roadmap/LEDGER.md:490 |
-| ui-modernisation | docs/roadmap/LEDGER.md:134 |
-| ui-modernisation | docs/roadmap/LEDGER.md:478 |
+| mindmap | docs/roadmap/LEDGER.md:108 |
+| mindmap | docs/roadmap/LEDGER.md:128 |
+| mindmap | docs/roadmap/LEDGER.md:465 |
+| timeline | docs/roadmap/LEDGER.md:144 |
+| timeline | docs/roadmap/LEDGER.md:489 |
+| ui-modernisation | docs/roadmap/LEDGER.md:133 |
+| ui-modernisation | docs/roadmap/LEDGER.md:477 |
 | whiteboard | docs/roadmap/LEDGER.md:86 |
-| whiteboard | docs/roadmap/LEDGER.md:442 |
-| world-class | docs/roadmap/LEDGER.md:147 |
-| world-class | docs/roadmap/LEDGER.md:502 |
+| whiteboard | docs/roadmap/LEDGER.md:441 |
+| world-class | docs/roadmap/LEDGER.md:146 |
+| world-class | docs/roadmap/LEDGER.md:501 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

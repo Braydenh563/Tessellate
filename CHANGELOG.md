@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: a link to a drawn circle or curved shape ends on its outline, not at its centre (the edge finder followed only a curve's end, so a circle of two arcs was its own diameter; target 70 px inside the edge to 0) (L-whiteboard-1906).
 - Boards: a selection's corner and edge grips reach outward only, so a press 10 px inside a group's corner moves it instead of resizing it (inward hit reach 12 to 5 px) (L-whiteboard-1905).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
