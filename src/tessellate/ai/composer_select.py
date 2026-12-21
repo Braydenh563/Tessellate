@@ -167,7 +167,7 @@ def superseded(terms: list[str], views: list) -> set[int]:
     return {id(v) for v in views if v.written and v.written < newest and any(_holds(_stem(t), v.words | v.title_words) for t in terms)}
 
 
-def _score(shape: str, terms: list[str], views: list[NoteView], *, carrier: bool = False) -> list[Sentence]:
+def _score(shape: str, terms: list[str], views: list[NoteView], *, carrier: bool = False, wanted: dict | None = None) -> list[Sentence]:
     """Every sentence scored: BM25 over the sentences of the notes found, plus
     the note's title, the question's shape and the note's retrieval rank.
 
@@ -181,8 +181,52 @@ def _score(shape: str, terms: list[str], views: list[NoteView], *, carrier: bool
         return []
     scorer = _Scorer(shape, terms, views, pool, carrier)
     for s in pool:
-        s.score = scorer.score(s)
+        s.score = scorer.score(s) + _meant(wanted, s)
     return [s for s in pool if s.score > 0]
+
+
+#: Meaning is a score of its own, not only a tiebreak among word matches (L-chat-719): a sentence the embedder
+#: rates alike to the question over `MEANING_FLOOR` adds up to `MEANING_GAIN`, so a meaning-only match can lead.
+MEANING_FLOOR, MEANING_GAIN, MEANING_SENTENCES = 0.6, 3.0, 160
+
+
+def _meant(wanted: dict | None, s: Sentence) -> float:
+    cosine = (wanted or {}).get(s.key, 0.0)
+    return MEANING_GAIN * (cosine - MEANING_FLOOR) / (1 - MEANING_FLOOR) if cosine > MEANING_FLOOR else 0.0
+
+
+def _wanted(terms: list[str], views: list[NoteView], embed) -> dict:  # noqa: ANN001
+    """The cosine of the question's subject to each sentence of the notes found (the first `MEANING_SENTENCES`, in
+    retrieval order); empty with no embedder, or when it gives no vectors."""
+    sentences = [s for v in views for s in v.sentences[:8]][:MEANING_SENTENCES]
+    if embed is None or not terms or not sentences:
+        return {}
+    try:
+        vectors = list(embed([" ".join(terms), *[s.text for s in sentences]]))
+    except Exception:  # noqa: BLE001  # no vectors is a state, not an error
+        return {}
+    if len(vectors) != len(sentences) + 1 or vectors[0] is None:
+        return {}
+    return _cosines(vectors, sentences)
+
+
+def _cosines(vectors: list, sentences: list) -> dict:
+    """Cosine of the first vector (the question's subject) to each sentence's vector, by the sentence's key."""
+    ask = [float(x) for x in vectors[0]]
+    norm = math.sqrt(sum(x * x for x in ask)) or 1.0
+    return {
+        s.key: sum(a * float(b) for a, b in zip(ask, v)) / norm / (math.sqrt(sum(float(b) ** 2 for b in v)) or 1.0)
+        for s, v in zip(sentences, vectors[1:]) if v is not None
+    }
+
+
+def meant(shape: str, terms: list[str], views: list[NoteView], embed) -> "_Meaning":  # noqa: ANN001
+    """The meaning of the best sentences, scored by words and by meaning against the question."""
+    wanted = _wanted(terms, views, embed)
+    pool = sorted(_score(shape, terms, views, wanted=wanted), key=lambda s: (-s.score, s.rank, s.order))[:MEANING_POOL]
+    found = _Meaning(pool, embed, {_stem(t) for t in terms})
+    found.wanted = wanted
+    return found
 
 
 class _Scorer:
@@ -354,8 +398,10 @@ def select(
     notes say it. `said` is an earlier answer's text ("tell me more"): a
     sentence it already quoted is left for something new."""
     stems = {_stem(t) for t in terms}
-    views = _covering(stems, views)
-    scored = sorted(_score(shape, terms, views, carrier=carrier), key=lambda s: (-s.score, s.rank, s.order))
+    wanted = getattr(meaning, "wanted", None)
+    kept = _covering(stems, views)
+    views = [v for v in views if v in kept or any((wanted or {}).get(s.key, 0) > MEANING_FLOOR for s in v.sentences)]
+    scored = sorted(_score(shape, terms, views, carrier=carrier, wanted=wanted), key=lambda s: (-s.score, s.rank, s.order))
     if said:
         scored = [s for s in scored if not _was_said(s, said)]
     if not scored:

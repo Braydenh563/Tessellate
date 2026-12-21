@@ -279,19 +279,28 @@ def _last_frame_lead(req: _StreamRequest) -> list[int]:
     return [i for i in chat_service_scope.last_frame(req).get("note_ids") or [] if isinstance(i, int)][:1]
 
 
+def _no_note_attached(req: _StreamRequest) -> str | None:
+    """"This note" with none attached or open: asked, never the week's list. After an answer, "when is it" is a
+    follow-on about what that answer was of (L-chat-1895), so the follow-on reader has it."""
+    from tessellate.ai import composer_this
+
+    if not req.history and composer_this.asks_the_other(req.question or ""):
+        return composer_this.WHICH_ONE
+    if not composer_this.kind(req.question or ""):
+        return None
+    return None if req.history and not req.body.note_ids else composer_this.NOTHING_ATTACHED
+
+
 def _this_note_said(req: _StreamRequest) -> str | None:
     """"When did I make this note?" with one note attached or open: said from
     that note's own record, no other note read (INBOX 1461, `composer_this`)."""
     from tessellate.ai import composer_this
 
     ids = req.body.note_ids or ([req.body.open_note_id] if req.body.open_note_id else []) or _last_frame_lead(req)
-    if not ids and not req.history and composer_this.asks_the_other(req.question or ""):
-        return composer_this.WHICH_ONE
+    if not ids:
+        return _no_note_attached(req)
     if not composer_this.kind(req.question or "") or len(ids) > 1:
         return None
-    if not ids:
-        #: "This note" with none attached or open: asked, never the week's list.
-        return composer_this.NOTHING_ATTACHED
     found = _attached_notes(req.session, ids)
     if not found:
         return None

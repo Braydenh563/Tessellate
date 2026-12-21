@@ -63,3 +63,14 @@ def owed_mine(asked: str, facts: list) -> list:
     """"what do I owe": the facts that say you owe, when any do; any other ask, or none that do, keeps them all (L-chat-1667)."""
     mine = [f for f in facts if _I_OWE.search(f.body)] if _OWE_ASKED.search(asked or "") else []
     return mine or facts
+
+
+_WHY_ASK = lazy_compile(r"^(?:and )?why (?:did|do|am|have|was|were|is|are) (?:i|we|my|our)\b", re.I)
+_REASON = lazy_compile(r"\b(?:because|so that|so i|so we|in order|since|reason|due to|as i|as we|why)\b", re.I)
+
+
+def no_reason(question: str, lines: list[str]) -> list[str]:
+    """"why did I book the car service" when no line says a reason: the answer says the notes do not (L-chat-1668)."""
+    if not _WHY_ASK.match(" ".join((question or "").split())) or _REASON.search(" ".join(lines)):
+        return []
+    return ["Your notes do not say why."] if lines else []

@@ -251,8 +251,9 @@ def test_searxng_only_still_refuses_to_fall_back():
 def test_the_settings_copy_no_longer_calls_searxng_optional():
     from tessellate.api.app import FRONTEND_DIR
 
-    html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
-    block = html.split("Your SearXNG instance", 1)[1][:1600]
+    #: The pane moved out of index.html into its surface; its heading is the second "Your SearXNG instance" (the first is a tab).
+    html = (FRONTEND_DIR / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    block = html.split('<h3 class="inline-h3">Your SearXNG instance', 1)[1][:1600]
     assert "optional, self-hosted" not in block
     assert "recommended" in block.lower()
 

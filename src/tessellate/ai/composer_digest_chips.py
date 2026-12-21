@@ -386,7 +386,7 @@ def filed_beside(asked: str, members: list, views: list) -> dict | None:
         out = _Out()
         out.lines.append(PHRASES["filed_more"].format(topic=_topic(asked, members), count=_count(len(rest)).split()[0], tag=tag))
         for v in rest:
-            line = "You wrote “" + " ".join(x.text.strip() for x in v.sentences[:2]).rstrip(".") + "”."
+            line = "You wrote " + " and ".join("“" + x.text.strip().rstrip(".") + "”" for x in v.sentences[:2]) + "."  # each sentence in its own pair (L-chat-1662)
             out.lines.append(line)
             out.rows.append(_row(line.rstrip("."), Fact(v, v.sentences[0], "", "")))
         return _result(out, "more", asked)

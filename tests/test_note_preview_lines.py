@@ -15,7 +15,8 @@ def test_every_blank_line_after_the_title_goes():
 
 def test_a_clamped_card_collapses_its_blank_lines_and_an_open_one_does_not():
     app = app_js_text()
-    assert 'content.classList.contains("entry-clamped") ? body.replace(' in app
+    # The fold is `foldBlankLines` now (the same regex, named so the "fitted after all" check can reuse it).
+    assert 'content.classList.contains("entry-clamped") ? foldBlankLines(body) : body' in app
     # Opening, closing and the "it fitted after all" check all redraw.
     assert app.count("fillContent();") >= 3
 

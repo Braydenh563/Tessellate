@@ -72,3 +72,23 @@ def test_what_do_i_owe_leads_with_what_you_owe_l1667(client, session, monkeypatc
     assert first.lstrip().lower().startswith("you owe priya 20"), first
     who = _ask(client, session, monkeypatch, "who owes me")[-1]
     assert who.lstrip().lower().startswith("tom owes you 50"), who
+
+
+def test_a_note_is_found_by_its_opening_words_l1666(client, session, monkeypatch):
+    from tessellate.entry import manager
+
+    manager.create_entry(session, "Karen asked me to bring the cake on Friday for the team.")
+    session.commit()
+    got = _ask(client, session, monkeypatch, "what is the note that starts Karen asked me")[-1]
+    assert got.startswith("That is") and "bring the cake" in got and "manager at the cafe" not in got.split("\n")[0], got
+
+
+def test_oldest_note_about_golf_and_december_count_l1665(client, session, monkeypatch):
+    oldest, december = _ask(client, session, monkeypatch, "what is the oldest note about golf", "list notes from December")
+    assert "golf" in oldest.lower() and "Gift ideas" not in oldest, oldest
+    assert "46 notes from December" in december, december
+
+
+def test_a_why_ask_with_no_reason_says_so_l1668(client, session, monkeypatch):
+    got = _ask(client, session, monkeypatch, "why did I book the car service")[-1]
+    assert got.startswith("Car service is booked") and got.rstrip().endswith("Your notes do not say why."), got

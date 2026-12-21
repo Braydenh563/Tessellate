@@ -487,8 +487,8 @@ def _single_close(out: _Out, kind: str, rest: list[Fact], members, question: str
     labels = {f.label for f in rest}
     score = re.search(r"You gave .+? (\d+(?:\.\d+)?) out of", out.lines[0]) if out.lines else None
     if kind == "opinion" and score and {"Loved", "Didn't"} <= labels:
-        #: The verdict the two lines add up to (INBOX 870).
-        out.closing.append(_vary("mixed").format(score=score.group(1)))
+        out.closing.append(_vary("mixed").format(score=score.group(1)))  # the verdict the two lines add up to (INBOX 870)
+    out.closing.extend(composer_digest_cues.no_reason(question, out.lines))
     #: One note chosen from a topic many notes carry is not "the only note"
     #: (second eye F10): the closing counts the notes that hold the topic.
     if len(members) == 1 and kind in ("fact", "opinion") and (only := only_one_line(question)):

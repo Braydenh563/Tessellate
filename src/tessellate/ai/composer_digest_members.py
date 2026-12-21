@@ -241,6 +241,13 @@ def _always_capital(word: str, text: str) -> bool:
 def _as_written(topic: str, members: list[composer.NoteView]) -> str:
     """The topic with each name in the capitals the notes write it in:
     "lisbon" typed small is "Lisbon" (C1: "two notes about lisbon")."""
+    article = re.match(r"(?:the|my|our) (?=\S)", topic)
+    if article and topic.islower():  # "the car" keeps its article small: "The Car" never (L-chat-1662)
+        return article.group(0) + _name_case(topic[article.end():], members)
+    return _name_case(topic, members)
+
+
+def _name_case(topic: str, members: list[composer.NoteView]) -> str:
     #: A name: a word not in the dictionary ("lisbon") or one a title writes
     #: with a capital ("atlas"); "social" in "Complete Social Skills" is neither.
     text = " ".join(f"{v.title} " + " ".join(s.text for s in v.sentences) for v in members)
