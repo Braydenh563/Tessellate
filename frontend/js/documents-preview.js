@@ -298,19 +298,9 @@
       mdFillTocs(preview);
       if (head) preview.prepend(head);
     }
-    if (fm) {
-      //: After the title, which is the document's name rather than part of its
-      //: text, and before the first thing its author wrote.
-      preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
-    }
-    //: An empty page read on a phone was a title over a blank card with nothing saying how to write (L-documents-1351).
-    if (!body.trim() && currentDoc && docView === "rendered") {
-      const edit = Object.assign(document.createElement("button"), { type: "button", className: "ghost small", textContent: "Edit" });
-      edit.addEventListener("click", () => setDocView(lastEditView || "live", { persist: false }));
-      const cue = Object.assign(document.createElement("p"), { className: "muted doc-read-empty", textContent: "Nothing written yet. " });
-      cue.append(edit);
-      preview.append(cue);
-    }
+    //: After the title, which is the document's name rather than part of its text, and before the first thing its author wrote.
+    if (fm) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
+    if (!body.trim() && currentDoc && docView === "rendered") docEmbedFill.readEmpty(preview);
     layerDocWikiLinks(preview);
     imageLayoutRoot(preview);
     docRenderMermaidIn(preview);

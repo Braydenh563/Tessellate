@@ -18,7 +18,10 @@ TAIL_LATE_TOPICS.extend(
                 "to resize it (or Tab to the corner and use the arrow keys). Its Size and alignment button makes it "
                 "small, medium, full width or its original size, puts it left, centre or right, or, in a document, "
                 "removes it (Undo brings it back). A note card and the timeline's note view have the same button and "
-                "corner; a picture set in one place looks the same in all, and the size is kept in the Markdown."
+                "corner; a picture set in one place looks the same in all, and the size is kept in the Markdown. Dragging "
+                "snaps to a quarter, half, three quarters or the whole column (hold Alt for any size). Click a picture to "
+                "select it: Enter or Down opens a line below it, Up a line above, Delete removes it. Wrap, picture left "
+                "or right lets the text flow beside it."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

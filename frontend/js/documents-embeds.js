@@ -253,6 +253,34 @@
       view.focus();
     };
     const controls = imageWireEdit(frame, options, { write, widest, remove });
+    //: A click on the picture selects it (an outline, `:focus` on the frame), and its keys open a text line: Enter or Down
+    //: below, Up above, Delete removes it (L-documents-1355, 1543). The grip and the align button keep their own keys.
+    frame.tabIndex = 0;
+    frame.addEventListener("keydown", (event) => {
+      if (event.target !== frame || event.altKey || event.ctrlKey || event.metaKey) return;
+      const key = event.key;
+      if (!["Enter", "ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft", "Delete", "Backspace"].includes(key)) return;
+      let at;
+      try {
+        at = view.posAtDOM(root());
+      } catch {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (key === "Delete" || key === "Backspace") return remove();
+      const line = view.state.doc.lineAt(at);
+      const above = key === "ArrowUp" || key === "ArrowLeft";
+      if (above) {
+        if (line.number > 1) view.dispatch({ selection: { anchor: view.state.doc.line(line.number - 1).to }, scrollIntoView: true });
+        else view.dispatch({ changes: { from: line.from, insert: "\n" }, selection: { anchor: line.from } });
+      } else if (key !== "Enter" && line.number < view.state.doc.lines) {
+        view.dispatch({ selection: { anchor: view.state.doc.line(line.number + 1).from }, scrollIntoView: true });
+      } else {
+        view.dispatch({ changes: { from: line.to, insert: "\n" }, selection: { anchor: line.to + 1 }, scrollIntoView: true });
+      }
+      view.focus();
+    });
     //: The control that had the keys (the grip, or the align button after its
     //: menu) keeps them after its write redraws the picture.
     const held = docPhase2State.imageRefocus;
@@ -495,6 +523,14 @@
     return parts;
   };
   const SKIP_TAG_CHIPS = "code, pre, a, button, h1, h2, h3, h4, h5, h6, .wiki-link, .doc-tag-chip, .katex, .mermaid";
+  //: An empty page read on a phone was a title over a blank card with nothing saying how to write (L-documents-1351).
+  docEmbedFill.readEmpty = (preview) => {
+    const edit = Object.assign(document.createElement("button"), { type: "button", className: "ghost small", textContent: "Edit" });
+    edit.addEventListener("click", () => setDocView(lastEditView || "live", { persist: false }));
+    const cue = Object.assign(document.createElement("p"), { className: "muted doc-read-empty", textContent: "Nothing written yet. " });
+    cue.append(edit);
+    preview.append(cue);
+  };
   docEmbedFill.tagChips = (root) => {
     const found = [];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

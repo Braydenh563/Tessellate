@@ -16,7 +16,7 @@ def test_phone_card_returns_to_column_one_1350():
 
 def test_empty_read_page_offers_edit_1351():
     js = _t("js/documents-preview.js")
-    assert "doc-read-empty" in js and "Nothing written yet." in js
+    assert "docEmbedFill.readEmpty(preview)" in js and "Nothing written yet." in _t("js/documents-embeds.js")
 
 
 def test_insert_keeps_the_selection_and_esc_takes_the_slash_back_1352_1356():
@@ -30,3 +30,12 @@ def test_keep_case_and_heading_rows_1354():
     js = _t("js/documents-cm-load.js")
     assert "keep-case" in js and "docFindReplaceNext" in js
     assert 'data-md="h1"' in _t("index.html")
+
+
+def test_pictures_snap_select_and_wrap_1355_1543():
+    il = _t("js/image-layout.js")
+    assert "options.wrap = true" in il and "cm-md-figure-wrap" in il and "Wrap, picture left" in il
+    assert "[0.25, 0.5, 0.75, 1]" in il
+    em = _t("js/documents-embeds.js")
+    assert "frame.tabIndex = 0" in em and '"ArrowDown"' in em
+    assert ".cm-md-image-frame:focus" in _t("css/library-lazy.css")

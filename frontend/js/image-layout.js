@@ -34,7 +34,7 @@
   function imageOptions(spec) {
     const parts = String(spec == null ? "" : spec).split("|");
     const name = parts.shift();
-    const options = { name: (name || "").trim(), width: null, align: null, caption: "" };
+    const options = { name: (name || "").trim(), width: null, align: null, wrap: false, caption: "" };
     const caption = [];
     for (const raw of parts) {
       const part = raw.trim();
@@ -49,6 +49,11 @@
       const pair = /^(\d{1,4})x(\d{1,4})$/i.exec(part);
       if (pair) {
         options.width = Number(pair[1]);
+        continue;
+      }
+      //: `wrap` lets the text flow beside a left or right picture (L-documents-1543).
+      if (/^wrap$/i.test(part)) {
+        options.wrap = true;
         continue;
       }
       const align = /^(left|centre|center|right)$/i.exec(part);
@@ -73,10 +78,11 @@
     const now = imageOptions(alt);
     const kept = parts
       .map((part) => part.trim())
-      .filter((part) => part && !/^\d{1,4}(x\d{1,4})?$/i.test(part) && !/^(left|centre|center|right)$/i.test(part));
+      .filter((part) => part && !/^\d{1,4}(x\d{1,4})?$/i.test(part) && !/^(left|centre|center|right|wrap)$/i.test(part));
     const width = "width" in change ? change.width : now.width;
     const align = "align" in change ? change.align : now.align;
-    return [name, ...(width ? [String(Math.round(width))] : []), ...(align ? [align] : []), ...kept].join("|");
+    const wrap = "wrap" in change ? change.wrap : now.wrap;
+    return [name, ...(width ? [String(Math.round(width))] : []), ...(align ? [align] : []), ...(wrap && align && align !== "center" ? ["wrap"] : []), ...kept].join("|");
   }
 
   // IMAGE-LAYOUT-END
@@ -127,6 +133,7 @@
     const figure = document.createElement("span");
     figure.className = "cm-md-figure";
     if (options.align) figure.classList.add(`cm-md-figure-${options.align}`);
+    if (options.wrap && (options.align === "left" || options.align === "right")) figure.classList.add("cm-md-figure-wrap");
     if (img.parentNode) img.replaceWith(figure);
     figure.appendChild(img);
     if (options.caption) {
@@ -167,7 +174,8 @@
     align.addEventListener("click", (event) => {
       event.stopPropagation();
       const box = align.getBoundingClientRect();
-      const pick = (value) => () => host.write({ align: value }, "align");
+      const pick = (value) => () => host.write({ align: value, wrap: false }, "align");
+      const wrapped = (value) => () => host.write({ align: value, wrap: true }, "align");
       //: Sizes as shares of the column (L-documents-253: small, medium, full width), written as pixels in
       //: the alt like the grip's; Original size drops the width. A host without a column has no sizes.
       const size = (share) => () => host.write({ width: share ? Math.max(IMAGE_MIN, Math.round(host.widest() * share)) : null }, "align");
@@ -183,6 +191,8 @@
         makeMenuItem("ph:text-align-center Centre", "In the middle of the column", pick("center")),
         makeMenuItem("ph:text-align-right Right", "On the right", pick("right")),
         makeMenuItem("ph:text-align-justify Inline", "In the line, as written", pick(null)),
+        makeMenuItem("ph:align-left Wrap, picture left", "On the left with the text flowing beside it", wrapped("left")),
+        makeMenuItem("ph:align-right Wrap, picture right", "On the right with the text flowing beside it", wrapped("right")),
         ...(host.remove ? [makeMenuItem("ph:trash Remove picture", "Take it out of the text (Undo brings it back)", () => host.remove())] : []),
       ], "Size and alignment", box.right - 8, box.bottom + 4, align);
     });
@@ -213,6 +223,8 @@
       frame.classList.add("is-resizing");
       const move = (e) => {
         width = Math.max(IMAGE_MIN, Math.min(max, Math.round(start + e.clientX - startX)));
+        //: Near a quarter, half, three quarters or the whole column the width snaps to it (L-documents-1355); Alt drags freely.
+        if (!e.altKey) for (const share of [0.25, 0.5, 0.75, 1]) if (Math.abs(width - max * share) <= max * 0.03) width = Math.max(IMAGE_MIN, Math.round(max * share));
         frame.style.width = `${width}px`;
         frame.dataset.sized = "1";
       };

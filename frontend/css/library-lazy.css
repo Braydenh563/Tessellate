@@ -13105,6 +13105,22 @@ body.printing-doc #doc-preview p,
   box-shadow: var(--shadow-sm);
 }
 
+.cm-md-image-frame:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Wrap (L-documents-1543): a left or right picture the text flows beside. */
+.cm-md-figure.cm-md-figure-wrap {
+  float: left;
+  max-width: 60%;
+  margin: 0 var(--space-4) var(--space-2) 0;
+}
+.cm-md-figure.cm-md-figure-wrap.cm-md-figure-right {
+  float: right;
+  margin: 0 0 var(--space-2) var(--space-4);
+}
+
 .cm-md-image-frame:hover > .cm-md-image-grip,
 .cm-md-image-frame:hover > .cm-md-image-align,
 .cm-md-image-frame:focus-within > .cm-md-image-grip,
