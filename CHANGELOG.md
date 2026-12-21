@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a running or finished quiz, and a flashcard list, take settings follow-ons ("10 more", "make it 4 questions", "harder", "only fill the gap", "in order", "only golf"); the rebuilt header carries `· set ...` so the deck is stable; true or false and multiple choice are said plainly as not written (L-chat-701, 702, 704, 699).
 - Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).
 - Filing: a small model's pick for a note of four words or fewer that the notebook's words say nothing about is held under the unsure line (60), so ask-when-unsure lets the person choose; "i like ai" no longer files to Sketches at 84 (L-general-1541, tests/test_filing_certainty.py).
 - Backup: restoring a plain file that is not a database now says the backup is damaged and leaves the notebook alone, as a gzip already did (L-general-1891); rolling backups are gzipped (L-general-1562, tests/test_backup_gzip.py).
