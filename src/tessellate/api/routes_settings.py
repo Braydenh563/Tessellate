@@ -1071,7 +1071,14 @@ _THIS_COMPUTER_PREFERENCES: dict[str, object] = {
 
 def _refused_elsewhere(request: Request | None, key: str, value: object, current: dict) -> bool:
     """Whether another device is asking to loosen a this-computer setting."""
-    if key not in _THIS_COMPUTER_PREFERENCES or request is None or not is_another_device(request):
+    if request is None or not is_another_device(request):
+        return False
+    return _loosens(key, value, current)
+
+
+def _loosens(key: str, value: object, current: dict) -> bool:
+    """Whether this change would loosen a this-computer setting (any of them, for another device)."""
+    if key not in _THIS_COMPUTER_PREFERENCES:
         return False
     before = current.get(key)
     if value == before:
@@ -1246,6 +1253,10 @@ def _import_skip_reason(request: Request, key: str, value, current: dict, export
         return "only the computer Tessellate runs on can change this"
     if key in _NOT_EXPORTED:
         return "belongs to the computer it came from"
+    #: A file from anyone must not drop the Offline lock or open an outside connection (audit 2026-12-21, H3):
+    #: the switches whose safe value is not "any change is refused" are set by hand in Settings, never by a file.
+    if (key == "searxng_url" or _THIS_COMPUTER_PREFERENCES.get(key) is not None) and _loosens(key, value, current):
+        return "loosens a privacy setting; change it in Settings, Privacy on this computer"
     if key not in exportable:
         return "not a setting this version has"
     try:

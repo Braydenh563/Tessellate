@@ -70,9 +70,14 @@ def _write_file(data_dir: Path, name: str, value: str) -> None:
     # 0600 from the first byte, so the value is never world-readable between
     # the write and a later chmod.
     fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-        handle.write(value)
-    os.replace(temp, path)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(value)
+        os.replace(temp, path)
+    except BaseException:
+        # A half-written secret must not stay beside the real one (audit 2026-12-21, B9).
+        temp.unlink(missing_ok=True)
+        raise
 
 
 def write(data_dir: Path, name: str, value: str) -> bool:

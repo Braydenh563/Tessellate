@@ -15,6 +15,7 @@ from starlette.requests import Request
 from tessellate.api.this_computer import is_another_device, this_computer_only
 
 HOST_ONLY = {
+    "routes_settings_logs": {"/logs"},  # a phone must not erase the record of its own sign-in (audit B11)
     "routes_bench": {"", "/stop"},  # model-heavy, like /pull (L-chat-817)
     "routes_auth_lan": {"/lan-certificate"},  # moved out of routes_auth with its router (L-world-class-914)
     "routes_auth_recovery": {"/recovery-key/save"},

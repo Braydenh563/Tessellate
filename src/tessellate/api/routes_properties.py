@@ -68,7 +68,7 @@ def put_properties(
         raise HTTPException(status_code=422, detail=f"A note holds {MAX_PROPERTIES} properties at most.")
     clean: dict[str, object] = {}
     for key, value in body.properties.items():
-        name = " ".join(str(key).split())[:60]
+        name = " ".join(str(key).replace("\x00", " ").split())[:60]
         if not name or ":" in name:
             raise HTTPException(status_code=422, detail="A property's name can't be empty or hold a colon.")
         if isinstance(value, list):

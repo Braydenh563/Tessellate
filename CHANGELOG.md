@@ -46,6 +46,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Atlas: a glad figure keeps its tail act through the hem kick (`atlasTailPick.same`), so the tail is not re-picked and redrawn twice every 12 s (L-world-class-1562).
 - Boot: the idle warm-up puts a parsed tab page into the page in 8 ms slices and runs its `onSurface` hooks one a slot (a press or a `$` finishes both first); `settings-body.js:go` 4x median 91 to under 30 ms (L-general-1894). The phone sheet closer is `setSidebarSheet.closeOnChoose`, so its load-time ids no longer reach Notes and Chat before they are built.
 - Tests: three stale assertions follow the code (the faded companion leaves the tab order through `nameMarkBuddyDodge.ghost`, not `inert`; `rowMenu` is set in `kebabMenu.fill`; the coarse row-gap rule names `.answer-related-chips`) (L-general-1899).
+- Faster: the chat date recogniser lower-cases plain text in one pass (audit P-2).
+- Fixed: "when does my passport expire" no longer says "That was 20808 days ago" for a note saying "before March" (an open range from 1970 was read as a past day).
+- Composer: "what time is it in Tokyo" and the other world-clock answers read the person's own zone, not the server's (they were out by the difference); the search lock message moves to its own module (audit AI-1).
+- Logs: clearing the log is this-computer only; a failed secret write no longer leaves a half-written temp file (audit B9, B11).
+- MCP: a note an outside client writes or edits is marked as outside text (`source_path` "mcp:name"), so the in-app agent treats a turn that reads it as untrusted (audit H4).
+- MCP stdio server and `tool` CLI: install the connection record and apply the Offline lock, so web tools there obey it (audit H2).
+- Offline lock: a system proxy no longer carries searches out while the receipt says nothing left (one mechanism: the lock bypasses proxies, so the hook sees the real host; the audit's separate refusal of proxy connects was folded into it), and web search and reading say the lock is on instead of a 500 or "couldn't look up that address" (audit H1, H5).
+- Settings import: a settings file can no longer turn off the Offline lock, switch web search on or set a search address; it may still tighten them (audit H3).
+- Requests: a lone surrogate in a JSON string, a NUL in a property name and a NUL in a backup name answer 422 or 404 instead of 500 (audit B2 to B4).
+- Private notes: making a note private clears its filing offer and drops the links to it from every other note's offer, which kept its first line in the database and backups (audit B1).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
 - Graph: `gcDrawComposed` splits its two frame checks into `gcShownAsIs` and `gcWarmLeftToBands` (complexity 84 to 78); the October UX audit notes (scratchpad/audit1005/ux.md, unreferenced, its findings in the plans) retire for the scratchpad cap.

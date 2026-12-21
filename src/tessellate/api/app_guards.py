@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import time
 import uuid
+from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy.exc import StatementError
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -102,6 +103,19 @@ def _register_client_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=422,
             content={"detail": detail, "code": "invalid", "hint": None, "fields": fields},
+        )
+
+    @app.exception_handler(UnicodeEncodeError)
+    @app.exception_handler(PydanticValidationError)
+    async def _surrogate_handler(_request, exc: Exception) -> JSONResponse:
+        """A lone surrogate (`\\ud800`) in a JSON string decodes but can not be written as UTF-8: a refused
+        request, not a server fault (audit 2026-12-21, B2). One handler for every route; a model a route builds from
+        the text (`EntryUpdate`) refuses it as a pydantic error of its own."""
+        error_logger.info("text with a character that can not be stored: %s", exc)
+        return JSONResponse(
+            status_code=422,
+            content={"detail": "That text has a character in it that can not be stored. Take it out and try again.",
+                     "code": "invalid", "hint": None, "fields": []},
         )
 
     @app.exception_handler(OverflowError)

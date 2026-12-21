@@ -28,14 +28,17 @@ def _days_named(view: NoteView, today: date, tense: str) -> list[tuple[date, int
     for fact in factgraph.facts(note):
         if fact.kind != "date" or not fact.when or fact.when[2] != "day":
             continue
+        if _open_start(fact, ahead) or (ahead and told_as_past(content, fact.start)) or _a_schedule_day(content, fact):
+            continue
         day = composer_versus.fact_day(fact, today, tense, content) if ahead else fact.when[0]
-        if ahead and told_as_past(content, fact.start):
-            continue
-        if _a_schedule_day(content, fact):
-            continue
         if day >= today if ahead else day <= today:
             dated.append((day, fact.start))
     return dated
+
+
+def _open_start(fact, ahead: bool) -> bool:  # noqa: ANN001
+    """"before March" is an open range from 1970-01-01; its start is no day the note names (audit 1221 C-05)."""
+    return not ahead and fact.when[0].year <= 1970
 
 
 def _a_schedule_day(content: str, fact) -> bool:  # noqa: ANN001

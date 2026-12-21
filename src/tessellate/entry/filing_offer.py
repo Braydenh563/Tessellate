@@ -24,6 +24,7 @@ import json
 import logging
 import re
 
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LINK_TYPES, Entry
@@ -201,6 +202,21 @@ def keep(session: Session, entry, filed_by: str | None) -> None:  # noqa: ANN001
     value = derive(session, entry, filed_by)
     if value is not None:
         entry.filing_offer = json.dumps(value)
+
+
+def scrub(session: Session, entry_id: int) -> None:
+    """A note turned private: its own offer goes (a title drawn from its text), and no other note's offer keeps
+    a link to it, whose `name` is its first line (audit 2026-12-21, B1)."""
+    from tessellate.core.database import Entry
+
+    session.execute(update(Entry).where(Entry.id == entry_id).values(filing_offer=""))
+    needle = f'"id": {entry_id}'
+    for row in session.scalars(select(Entry).where(Entry.id != entry_id, Entry.filing_offer.contains(needle))):
+        kept = read(row)
+        value = json.loads(row.filing_offer)
+        value["links"] = [link for link in kept["links"] if link["id"] != entry_id]
+        value["dropped"] = [i for i in kept["dropped"] if i != entry_id]
+        row.filing_offer = json.dumps(value)
 
 
 def shown(session: Session, entry, linked_ids: set[int]) -> dict:  # noqa: ANN001

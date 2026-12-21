@@ -44,7 +44,7 @@ from contextvars import ContextVar
 from typing import TextIO
 
 from tessellate.ai import tools, wiring
-from tessellate.core import deps
+from tessellate.core import deps, egress
 
 wiring.register()
 logger = logging.getLogger(__name__)
@@ -428,11 +428,31 @@ def _call_tool(name: str, arguments: dict) -> dict:
         scope = _scope()
         why = mcp_scope.write_refusal(session, scope, name, arguments or {}) if scope is not None else ""
         result = {"error": why} if why else tools.execute_tool(session, name, arguments or {}, agent=_who())
+        if not why and name in tools.WRITE_TOOLS:
+            _stamp_outside_writer(session, arguments or {}, result)
     finally:
         session.close()
     result = _clean_label(result)
     is_error = isinstance(result, dict) and "error" in result
     return {"content": [{"type": "text", "text": json.dumps(result)}], "isError": is_error}
+
+
+def _stamp_outside_writer(session, arguments: dict, result: object) -> None:  # noqa: ANN001
+    """A note an outside client wrote or edited is somebody else's text: say so (`source_path`), so the in-app
+    agent that reads it later treats its turn as holding outside words (`manager.came_from_outside`, audit
+    2026-12-21, H4). Best effort: the tool already ran, and a failure here must not hide its result."""
+    from tessellate.core.database import Entry
+
+    ids = {arguments.get("note_id"), result.get("id") if isinstance(result, dict) else None} - {None}
+    try:
+        for note_id in ids:
+            entry = session.get(Entry, int(note_id)) if str(note_id).isdigit() else None
+            if entry is not None and not entry.source_path:
+                entry.source_path = f"mcp:{_who()}"[:500]
+        session.commit()
+    except Exception:  # noqa: BLE001
+        session.rollback()
+        logger.warning("could not mark a note written by an outside client", exc_info=True)
 
 
 class _Refused(Exception):
@@ -544,13 +564,23 @@ def handle_request(message: dict) -> dict | None:
     return {"jsonrpc": "2.0", "id": msg_id, "result": result}
 
 
+def _start_process() -> None:
+    """State, then the connection record and the Offline lock: this process opens its own sockets (web search,
+    read_url), so the lock the app installs at launch has to be installed here too (audit 2026-12-21, H2)."""
+    deps.init_app_state()
+    egress.install()
+    config = deps.get_config()
+    egress.configure(config.data_dir / egress.LEDGER_NAME)
+    egress.set_offline_lock(bool(config.get_preference("offline_lock", False)))
+
+
 def serve(stdin: TextIO = sys.stdin, stdout: TextIO = sys.stdout) -> None:
     """The stdio loop: one JSON-RPC message per line in, one per line out, 
     MCP's stdio transport, no `Content-Length` framing. A line that isn't
     valid JSON is dropped rather than crashing the server; a client sending
     garbage shouldn't take down an otherwise-working session.
     """
-    deps.init_app_state()
+    _start_process()
     _auth["denied"] = _check_token(os.environ.get(TOKEN_ENV, ""))
     try:
         _serve_lines(stdin, stdout)
@@ -619,7 +649,7 @@ def cli(argv: list[str], out: TextIO) -> int:
     except SystemExit:
         out.write(json.dumps({"error": "usage: tool [NAME] [--args JSON] [--json]"}) + "\n")
         return 2
-    deps.init_app_state()
+    _start_process()
     if not given.name:
         out.write(json.dumps({"tools": _tool_list_payload()}) + "\n")
         return 0
@@ -658,7 +688,7 @@ def run_tool_command(argv: list[str], stdout: TextIO = sys.stdout) -> int:
     parser.add_argument("--json", default="{}", metavar="ARGS", help="the tool's arguments as one JSON object")
     parser.add_argument("--list", action="store_true", help="list the tools this notebook offers, one JSON line each")
     args = parser.parse_args(argv)
-    deps.init_app_state()
+    _start_process()
     denied = _check_token(os.environ.get(TOKEN_ENV, ""))
     if denied:
         print(json.dumps({"error": denied}), file=stdout)

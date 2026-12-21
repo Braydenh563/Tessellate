@@ -41,3 +41,13 @@ def wall() -> datetime:
     """This machine's wall time, naive, as `datetime.now()` gave it."""
     now = _now()
     return now if now.tzinfo is None else now.astimezone().replace(tzinfo=None)
+
+
+def on_users_zone(now: datetime) -> datetime:
+    """`now` is a wall clock in the person's zone with none attached (`user_now`): `astimezone` would read it in
+    the server's zone and put every other city out by the difference (audit 2026-12-21, AI-1)."""
+    if now.tzinfo is not None:
+        return now
+    from tessellate.core.config import loaded_user_now
+
+    return now.replace(tzinfo=loaded_user_now().tzinfo)

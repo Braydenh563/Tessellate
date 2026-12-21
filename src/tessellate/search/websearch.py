@@ -25,18 +25,14 @@ import logging
 import re
 import socket
 import time
-from urllib.parse import (
-    parse_qs,
-    unquote,
-    urljoin,
-    urlparse,
-)
+from urllib.parse import parse_qs, unquote, urljoin, urlparse
 
 import requests
 
 from tessellate.core import egress
 from tessellate.core.logbuffer import safe_value
 from tessellate.core.security import UnsafeUrl, is_internal_address, public_addresses
+from tessellate.search import lock_message
 from tessellate.core import webclip
 from tessellate.search import browser_reads
 from tessellate.core.privacy_http import (  # noqa: F401 - the old names stay importable from here
@@ -363,6 +359,7 @@ def settings_from(config) -> tuple[str, str]:
 
 
 @egress.labelled(lambda query, *a, **k: f"Web search for '{egress.short(query)}'")
+@lock_message.says_when_locked(WebSearchError)
 def search_web(
     query: str,
     limit: int = 5,
@@ -898,6 +895,7 @@ def fetch_readable(url: str) -> dict:
     # (an agent, a pasted URL), so clean it here as well rather than trusting
     # that it was cleaned upstream.
     url = strip_tracking(url)
+    lock_message.check(WebSearchError)
     response, raw = _fetch_page(url)
 
     # Relative links resolve against where the page actually came from
