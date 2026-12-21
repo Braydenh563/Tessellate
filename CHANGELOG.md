@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: every blank line typed in Live keeps its height, so the caret can step through a run of empty lines (they were zero tall after the first).
+- Documents: on a phone the find panel folds Match case, Whole word, Regular expression and the scope entries into one menu whose rows say on or off; collapsed 164 to 111 px, expanded 271 to 218 px at 390; a diagram or code preview no longer keeps the last markdown page's columns class.
 - Document Ask mode is remembered per document across reloads (a per-device list of the newest 100 asked documents); real-model check not run.
 - Documents: stepping through find matches no longer draws the selection bar over the text under the find panel (bar at y=215 before, hidden after, Enter and Ctrl+G); a real selection still shows it.
 - Documents: the code panel (Snippets, Sections, Assistant) has the sidebars' drag handle, arrow keys and double click reset, and remembers its width (320 to 420px on a 100px drag); the suggestions panel shares the one grip builder.
