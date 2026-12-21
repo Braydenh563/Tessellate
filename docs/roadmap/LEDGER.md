@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
 | chat | 0 | 116 | 0 | 2 | 57 | 116 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
-| documents | 0 | 25 | 0 | 1 | 3 | 25 |
+| documents | 0 | 24 | 0 | 1 | 3 | 24 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 289 | 5 | 10 | 236 | 294 |
+| all | 0 | 288 | 5 | 10 | 236 | 293 |
 
 ## Dispatch
 
@@ -219,7 +219,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1106** `documents` open, S: Document Ask mode: remember the mode per document across reloads, and one real-model check of an answer. From docsA2-1220. Evidence: worker report on 4b678212: mode is session memory only; with no model the Ask input is disabled, send path driven by calling runDocAiEdit
 - [ ] **L-documents-1342** `documents` open, M: Documents: with line numbers off the caret cannot go more than two empty lines from text; the live view collapses blank runs. Keep every typed empty line. From owner 2026-12-20. Evidence: CHANGELOG 'one gap however many blank lines were typed'
 - [ ] **L-documents-1343** `documents` open, S: Documents: the snippets sidebar cannot be resized; give it the drag handle other side panels use. From owner 2026-12-20.
-- [ ] **L-documents-1344** `documents` open, S: #doc-prose-count is cut to 50 of 89px at 360. From polish2 measured 2026-12-20.
 - [ ] **L-documents-1345** `documents` open, S: Stepping through find matches opens the selection format popup over the text under the find panel; suppress it while the find panel is open. From owner find bar, agent/findbar-1220. Evidence: documents-cm-load.js docFindPanel; screenshot 1440 dark
 - [ ] **L-documents-1346** `documents` open, S: Phone find panel is tall: tools wrap to two rows under 44px targets; try a one-row tools strip with the scope menu folded. From owner find bar, agent/findbar-1220. Evidence: scratchpad/ui-sweeps/docfindbar.js at 390: collapsed 164px, expanded 271px
 - [ ] **L-documents-1347** `documents` open, S: Run ux-auditor on the compact find panel at the served head (not run by the builder). From agent/findbar-1220. Evidence: no Agent tool in this worker

@@ -19579,6 +19579,17 @@ input[type="color"].wb-mixed {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.doc-prose-short {
+  display: none;
+}
+@media (max-width: 599.98px) {
+  .doc-prose-long {
+    display: none;
+  }
+  .doc-prose-short {
+    display: inline;
+  }
+}
 
 /* Rows are 36px with their own inset, so the 4px between them was 40px a row:
    eleven rows came to 452px, two over the 450px ceiling. */
