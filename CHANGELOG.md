@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph: the zoom strip says in the help panel and its description that the arrow keys move between its buttons (L-graph-1811); L-graph-1809 retired, the map has no zoom percent field (the strip is four buttons, graph-zoom in index.html).
 - Graph: the hover card names a note by its full title (up to 120 characters), not the 40-character dot preview (L-graph-1808).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
