@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 88 | 4 | 5 | 52 | 92 |
-| all | 0 | 286 | 5 | 10 | 236 | 291 |
+| general | 0 | 87 | 4 | 5 | 52 | 91 |
+| all | 0 | 285 | 5 | 10 | 236 | 290 |
 
 ## Dispatch
 
@@ -346,7 +346,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1771** `general` open, S: Note page at 360: a task's checkbox sits below its text. From polish2 measured 2026-12-20. Evidence: 01-forms-settings.css ~1407 scoped to #entry-list
 - [ ] **L-general-1772** `general` open, S: Library at 360: a 41px gap between #library-filters and #library-grid. From polish2 measured 2026-12-20.
 - [ ] **L-general-1773** `general` open, S: UI sweeps: companioninteract read eyes[0]=0 at dx -120 after 160ms once; sample after the gaze settles, not on a timer. From CI 1b7f22e7. Evidence: companioninteract.js 40-52; passed 3 of 3 locally
-- [ ] **L-general-1775** `general` open, M: Notes formatting: capture and edit bars lack what notes can render (headings, numbered list, quote, equation, symbol); one shared bar component, the note bars showing the markdown subset with the rest under More, document-only tools (align, annotate, underline) left to Documents. From owner 2026-12-20. Evidence: index.html data-md: capture and edit bars have bold, italic, link, list, task (strike, highlight, emoji, code, clear on one); only Documents has headings, numbered list, underline, align, sub/sup, equation, symbol, annotate
 - [ ] **L-general-1776** `general` open, S: Phone dock-fab (z 44) over open-menu cards, and the back-to-top button at 390 in the document editor was not reproduced (button never offered in the sweep). From totop agent 2026-12-20. Evidence: tests/test_global_scope_ratchet.py: 5837 names vs cap 5834 at the hub head without this commit; frontend/js/dock-fab z 44 sits over cards at dock-1 on phone
 
 ## Owner calls
