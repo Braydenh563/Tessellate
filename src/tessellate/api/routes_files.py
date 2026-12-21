@@ -150,9 +150,9 @@ def _write_upload(file: UploadFile, destination: Path, sealed: bool) -> int:
             except sealed_files.LooksSealed as exc:
                 destination.unlink(missing_ok=True)
                 raise HTTPException(status_code=415, detail=sealed_files.LOOKS_SEALED_DETAIL) from exc
-    if size == 0:
+    if size == 0:  # nothing to attach (deep audit N-9)
         destination.unlink(missing_ok=True)
-        raise HTTPException(status_code=422, detail="That file is empty, so there is nothing to attach.")
+        raise HTTPException(422, "That file is empty, so there is nothing to attach.")
     return size
 
 
@@ -166,14 +166,11 @@ def upload_file(
         raise HTTPException(status_code=409, detail="Unlock first.")
     suffix = Path(file.filename or "file").suffix[:12].lower()
     if suffix not in ATTACHMENT_SUFFIXES:
-        raise HTTPException(
-            status_code=415,
-            detail=(
-                f"'{suffix or 'that file type'}' can't be attached. "
-                "Images, PDFs, office documents, text and code files are supported, "
-                "video and audio attachments aren't yet."
-            ),
-        )
+        raise HTTPException(415, (
+            f"'{suffix or 'that file type'}' can't be attached. "
+            "Images, PDFs, office documents, text and code files are supported, "
+            "video and audio attachments aren't yet."
+        ))
     uploads_dir: Path = deps.get_config().uploads_dir
     # The folder is created at startup, but it only has to go missing once, 
     # a cleanup tool, a synced or unmounted data directory, a restore that

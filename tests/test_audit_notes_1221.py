@@ -9,11 +9,13 @@ def test_a_binned_neighbour_leaves_the_link_list(client):
     a, b = _note(client, "first note"), _note(client, "second note")
     client.post(f"/entries/{a['id']}/links", json={"target_id": b["id"]})
     assert len(client.get(f"/entries/{a['id']}").json()["links"]) == 1
-    assert client.delete(f"/entries/{b['id']}").status_code in (200, 204)
+    binned = client.delete(f"/entries/{b['id']}")
+    assert binned.status_code in (200, 204)
     assert client.get(f"/entries/{a['id']}").json()["links"] == []
     listed = next(e for e in client.get("/entries").json() if e["id"] == a["id"])
     assert listed["links"] == []
-    assert client.post(f"/entries/{b['id']}/restore").status_code == 200
+    restored = client.post(f"/entries/{b['id']}/restore")
+    assert restored.status_code == 200
     assert len(client.get(f"/entries/{a['id']}").json()["links"]) == 1
 
 
