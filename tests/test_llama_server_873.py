@@ -95,7 +95,8 @@ def test_a_download_that_misses_its_hash_is_not_kept(served):
 def test_a_pinned_download_installs_starts_answers_and_stops(served, tmp_path):
     blob, url, _ = served
     _pin(url, blob)
-    assert llama_server.download()["downloaded"] is True
+    fetched = llama_server.download()
+    assert fetched["downloaded"] is True
     model = tmp_path / "m.gguf"
     model.write_bytes(b"GGUF")
     with pytest.raises(llama_server.EngineError):
@@ -103,8 +104,10 @@ def test_a_pinned_download_installs_starts_answers_and_stops(served, tmp_path):
     up = llama_server.start(str(model), wait_seconds=20)
     healthy = llama_server._healthy(up["port"])
     assert up["running"] and up["port"] and healthy
-    assert llama_server.stop()["running"] is False
-    assert llama_server.remove()["downloaded"] is False
+    stopped = llama_server.stop()
+    assert stopped["running"] is False
+    removed = llama_server.remove()
+    assert removed["downloaded"] is False
 
 
 def test_an_unsafe_pin_is_ignored(served):

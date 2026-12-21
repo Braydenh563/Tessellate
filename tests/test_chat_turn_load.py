@@ -6,7 +6,7 @@ import threading
 import time
 
 from tessellate.ai import personal
-from tessellate.api import chat_extra
+from tessellate.api import chat_extra, chat_loaders
 from tessellate.core import concurrency
 from tessellate.entry import manager
 
@@ -40,7 +40,7 @@ def test_the_newest_notes_pool_is_read_once_until_a_note_changes(session):
     real = chat_extra.chat_pool_repo.newest_notes_with_category
     chat_extra.chat_pool_repo.newest_notes_with_category = lambda *a, **k: (reads.append(1), real(*a, **k))[1]
     try:
-        chat_extra._POOL_MEMO.clear()
+        chat_loaders._POOL_MEMO.clear()
         first = chat_extra._notes(session)
         again = chat_extra._notes(session)
         assert len(reads) == 1 and first == again
