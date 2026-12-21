@@ -18,8 +18,9 @@ import logging
 import os
 import queue
 import subprocess
-import threading
 from collections.abc import Iterable
+
+from tessellate.core import jobs
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +75,7 @@ class McpServer:
             )
         except OSError as exc:
             raise McpError(f"Could not start {self.argv[0]}: {exc.strerror or exc}") from exc
-        threading.Thread(target=self._read, daemon=True).start()
+        jobs.thread(f"mcp-read-{self.name}", self._read)
         self._request("initialize", {"protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": {"name": "tessellate", "version": "1"}})
         self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
