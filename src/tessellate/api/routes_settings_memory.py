@@ -64,6 +64,22 @@ def source_label(source: str | None) -> str:
     return "Suggested by Atlas"
 
 
+def provenance(source: str | None, proposed: bool) -> str:
+    """Where a memory line came from, said on every row, not only a pending one (L-chat-847, A3).
+
+    `you` is a line typed in Settings, `atlas` a suggestion from the app's own
+    turns, `outside` and `mcp:<name>` as `source_label`. A row from before the
+    source was recorded (empty) claims nothing."""
+    source = source or ""
+    if proposed:
+        return source_label(source) if source else "Suggested by Atlas"
+    if source == "you":
+        return "Added by you"
+    if not source:
+        return "Saved before sources were kept"
+    return f"{source_label(source)}; you accepted it"
+
+
 def _preference_out(row) -> dict:  # noqa: ANN001  # a UserPreference
     return {
         "id": row.id,
@@ -77,6 +93,7 @@ def _preference_out(row) -> dict:  # noqa: ANN001  # a UserPreference
         "tier": getattr(row, "tier", "core") or "core",
         "source": getattr(row, "source", "") or "",
         "source_label": source_label(getattr(row, "source", "")),
+        "provenance": provenance(getattr(row, "source", ""), bool(getattr(row, "proposed", False))),
     }
 
 
@@ -156,6 +173,7 @@ def add_memory(body: PreferenceBody, session: Session = Depends(get_session)) ->
         )
 
     row = preferences_repo.add(session, text_)
+    row.source = "you"
     session.commit()
     session.refresh(row)
     return _preference_out(row)
