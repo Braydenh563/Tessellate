@@ -1332,14 +1332,13 @@
   //: which needs the model, so it is disabled with the reason when it is off.
   //: A link's ⋯ is a stub until pressed (`kebabMenu(null)`, as the model cards): built, it was 12 listeners a link.
   function linkKebab(items, named) {
-    const menu = (rows) => kebabMenu(rows, named, { vertical: true });
-    const stub = menu(null);
+    const stub = kebabMenu(null, named, { vertical: true });
     stub.rowMenu = { items, ariaLabel: named };
     rowOn(stub.firstElementChild, "click", (event) => {
+      if (stub.press) return;
       event.stopPropagation();
-      const real = menu(items);
-      stub.replaceWith(real);
-      real.firstElementChild.click();
+      kebabMenu(items, named, { vertical: true, stub });
+      stub.press();
     });
     return stub;
   }

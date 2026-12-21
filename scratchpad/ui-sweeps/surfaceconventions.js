@@ -42,10 +42,10 @@ const { boot } = require('./lib.js');
       const opened = await menuOpen();
       await page.keyboard.press('Escape'); await page.waitForTimeout(400);
       const closed = !(await menuOpen());
-      //: The Library redraws the card when its menu closes: the focus lands on the new card's opener, same label.
-      const back = await page.evaluate(() => document.activeElement?.dataset?.sc513 === '1' || (!document.querySelector('[data-sc513]') && document.activeElement?.getAttribute('aria-label') === window.__sc513));
+      //: The same node, not a redrawn one with the same label (L-ui-modernisation-1367: a stub ⋯ is armed in place).
+      const back = await page.evaluate(() => document.activeElement?.dataset?.sc513 === '1');
       const redrawn = await page.evaluate(() => !document.querySelector('[data-sc513]'));
-      check(`${name}: Enter opens a menu, Escape closes it, focus back on the opener`, opened && closed && back, { opener: opener.slice(0, 40), opened, closed, back, redrawn });
+      check(`${name}: Enter opens a menu, Escape closes it, focus back on the opener`, opened && closed && back && !redrawn, { opener: opener.slice(0, 40), opened, closed, back, redrawn });
     }
     //: 2. Triple-click a paragraph.
     const para = await page.evaluate((sel) => {

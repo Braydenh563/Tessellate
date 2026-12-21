@@ -777,8 +777,11 @@ kebabMenu.rows = (menu, items) => {
 //: `items` null is a stub: the same ⋯ opener (look, label, aria) and no menu, rows, keyboard or escape
 //: wiring. A caller that hears the press itself (the model cards, one click on their pane) swaps in
 //: `kebabMenu(items, label)` then, so the opener stays the one recipe, drawn here.
-function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
-  const wrap = document.createElement("span");
+//: `stub`: arm that stub wrap in place (L-ui-modernisation-1367). Swapping the wrap for a new one left the
+//: focus on a new opener: a screen reader re-announced it and any state on the old node went.
+function kebabMenu(items, ariaLabel, { vertical = false, anchor = null, stub = null } = {}) {
+  const wrap = stub || document.createElement("span");
+  const glyph = vertical ? "ph:dots-three-vertical" : "ph:dots-three";
   wrap.className = "menu-wrap";
 
   const menu = document.createElement("div");
@@ -788,7 +791,7 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   if (ariaLabel) menu.setAttribute("aria-label", ariaLabel);
 
   //: A stub (`kebabMenu(null, label)`) gets no press handler: its owner's delegated listener builds the real menu.
-  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, items && (() => {
+  const press = items && (() => {
     window.objKebabRows?.(menu);
     if (window.matchMedia(PHONE_ACTION_SHEET).matches) {
       openKebabSheet(menu, opener, ariaLabel);
@@ -800,24 +803,18 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
       //: `kebabMenu.beside` is in diagram-library.js, the only file whose menus pass an `anchor`.
       if (anchor) kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener);
     } else closeActionMenus();
-  }));
+  });
+  const opener = stub ? stub.firstElementChild : smallButton(glyph, ariaLabel, press);
+  //: A caller opens an armed stub with `stub.press()`, not `opener.click()`: the browser drops a click()
+  //: on an element whose own click is still being dispatched, which is the press that armed it.
+  if (stub) {
+    opener.addEventListener("click", press);
+    stub.press = press;
+  }
   //: A title is a short name (L-ui-modernisation-600): a long "Actions for ..." stays the accessible name only.
   if (ariaLabel && ariaLabel.length > 40) opener.title = "Actions";
-  //: **A kebab is one glyph, so it is square.** Reported: "all the chat header
-  //: buttons [should] be square, there should be no rectangle single icon
-  //: buttons as that is not consistent with the rest of the application."
-  //: Measured in that header: Fork and Compress 28×28, this opener 43×28, it
-  //: took `.small`'s text padding because the class that squares an icon
-  //: button has to be remembered per button (see the rule's own comment in
-  //: 00-tokens-shell.css) and nobody remembered it here. Set at the source, so
-  //: every ⋯ in the app is square rather than one more thing to remember.
-  //: **One class for every ⋯** (INBOX 722, the owner: "meatball buttons have a
-  //: visible outline, is that consistent with the rest of the app??"). The
-  //: Library's cards and lines drew a resting `--shadow-sm` on a button whose
-  //: fill and edge another rule had already cleared, so the ⋯ read as an
-  //: outlined square there and as a plain glyph everywhere else. The class is
-  //: the one place a surface cannot override: the ghost recipe is written once,
-  //: in 07-whiteboard-misc.css, DESIGN.md's "A ⋯ or ⋮ that opens a menu" row.
+  //: **Square, and one class for every ⋯** (set at the source, INBOX 722): the Library drew a resting shadow on
+  //: its ⋯ when each surface styled its own; the ghost recipe is in 07-whiteboard-misc.css (DESIGN.md's ⋯ row).
   opener.classList.add("icon-only", "kebab-opener");
   opener.setAttribute("aria-haspopup", "menu");
   opener.setAttribute("aria-expanded", "false");
@@ -828,28 +825,16 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
 
   kebabMenu.rows(menu, items);
   wireMenuKeyboard(menu, opener);
-  wrap.append(opener, menu);
+  //: A stub's opener stays put: moving a focused node drops its focus.
+  if (stub) wrap.append(menu);
+  else wrap.append(opener, menu);
   //: What a right-click on the row this menu belongs to opens at the pointer
   //: (`openRowMenu`), and what F2 looks through for Rename: the same items,
   //: so the two ways in cannot disagree about what the row can do.
   wrap.rowMenu = { items, ariaLabel };
-  //: **Every ⋯ menu escapes its container, not just the ones somebody
-  //: remembered.** Reported three times across three surfaces, the documents
-  //: list, the gallery, and then the lightbox, always the same shape: the
-  //: menu is `position: absolute` inside an ancestor that scrolls or paints a
-  //: `backdrop-filter`, and either clips it.
-  //:
-  //: `wireEscapedActionMenu` was written to be opted into "for any menu known
-  //: to live inside a scrolling ancestor", and that is the part that keeps
-  //: failing: which ancestors scroll is not knowable from where the menu is
-  //: built, and a caller added next year will not know either. Opting in
-  //: *here* covers every `kebabMenu` at once, which is every ⋯ in the app.
-  //:
-  //: It is still not folded into `openActionMenu`, deliberately: the chat
-  //: dock's popovers, the selection popup and the whiteboard's context menu
-  //: build `.action-menu` by other routes, none of them are clipped, and
-  //: rewriting what they all share to fix this class is the bigger change
-  //: that function's own comment argues against.
+  //: **Every ⋯ menu escapes its container** (three reports: documents list, gallery, lightbox clipped by a
+  //: scrolling or blurred ancestor): which ancestors scroll is not knowable where a menu is built, so every
+  //: `kebabMenu` opts in here; not folded into `openActionMenu`, whose other menus are never clipped.
   wireEscapedActionMenu(wrap);
   return wrap;
 }

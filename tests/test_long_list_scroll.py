@@ -137,10 +137,26 @@ def test_a_library_cards_menu_rows_are_built_on_its_first_open():
     assert "kebabMenu.rows(menu, items);" in function_body(selects, "kebabMenu")
     assert "kebabMenu.rows = (menu, items) => {" in selects
     # L-general-673: the card holds the stub opener (`kebabMenu(null)`) and `rowMenu`; the grid's one click listener
-    # swaps in the real menu, rows and all, on the first press (still before anything counts the rows).
+    # arms the real menu, rows and all, on the first press (still before anything counts the rows). Armed in place, not
+    # swapped (L-ui-modernisation-1367): the swap left the focus on a new opener after the menu closed.
     library = frontend_text("library.js")
     assert "const stub = kebabMenu(null, label);" in library
     assert "stub.rowMenu = { items: actions, ariaLabel: label };" in library
     wire = library[library.index("libraryCard.records = new WeakMap();") :][:1200]
-    assert "kebabMenu(rec.actions, rec.label)" in wire
-    assert "menu.replaceWith(real);" in wire
+    assert "kebabMenu(rec.actions, rec.label, { stub: menu });" in wire
+    assert "menu.press();" in wire
+    assert "replaceWith" not in wire
+
+
+def test_a_stub_kebab_is_armed_in_place_everywhere():
+    # L-ui-modernisation-1367: every stub ⋯ (Library cards, a link's ⋮, the model cards) keeps its opener node when
+    # its real menu is built, so Escape lands the focus on the node the person pressed; and it opens through
+    # `stub.press()`, since a click() on the element whose click is still dispatching does nothing.
+    body = function_body(read("sheets-selects.js"), "kebabMenu")
+    assert "const wrap = stub || document.createElement(\"span\");" in body
+    assert "stub.press = press;" in body
+    assert "if (stub) wrap.append(menu);" in body
+    for name in ("entry-card.js", "settings-models.js"):
+        text = frontend_text(name)
+        assert "{ stub }" in text or "stub })" in text, name
+        assert "stub.replaceWith(real)" not in text, name
