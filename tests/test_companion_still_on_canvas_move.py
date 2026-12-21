@@ -84,7 +84,7 @@ def test_its_looks_wait_out_a_board_gesture():
     dodge = _head(src, "function nameMarkBuddyDodge(", 12)
     assert re.search(r'nmb\.flight \|\| buddy\.classList\.contains\("nm-buddy-dragging"\) \|\| buddy\.hasAttribute\("data-board-moving"\)', dodge), dodge
     #: And its beat (a placement: 52ms of a pan step in the next profile) counts a board gesture as busy.
-    beat = _head(src, "function nameMarkBuddyBeat(", 6)
+    beat = _head(src, "function nameMarkBuddyBeat(", 30)
     assert 'buddy.hasAttribute("data-board-moving")' in beat.split("const busy")[1].split(";")[0], beat
 
 
