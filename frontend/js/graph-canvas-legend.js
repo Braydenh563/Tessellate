@@ -163,6 +163,12 @@
 
   //: One Tab stop for the legend's toggles (audit 1029 G20): seven buttons were
   //: seven stops before the map. The arrows, Home and End walk them.
+  //: Arrow-key roving, and the phone's one sideways row saying what lies behind its edge (L-graph-2137).
+  function graphLegendWire(legend) {
+    graphLegendRove(legend);
+    edgeFadeWire(legend);
+  }
+
   function graphLegendRove(legend) {
     const items = [...(legend?.querySelectorAll(".legend-toggle") || [])];
     items.forEach((item, index) => (item.tabIndex = index ? -1 : 0));

@@ -576,33 +576,24 @@
   10%, 90% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em, var(--ink) calc(100% - 1.1em), transparent); }
   100% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em); }
 }
-/* On a phone the fade is three quarters of a chip deep: 1.1em of a 44px chip row fell in the
-   padding under its words and nothing showed (blind test at 390, L-ui-modernisation-1369: 7 of
-   12 entries, 246px in 94, no cue seen). A second set of keys, as a custom property would be
-   one more token. */
-@keyframes legend-fade-chip {
-  0% { mask-image: linear-gradient(to bottom, var(--ink) calc(100% - var(--target-min) * 0.75), transparent); }
-  10%, 90% { mask-image: linear-gradient(to bottom, transparent, var(--ink) calc(var(--target-min) * 0.75), var(--ink) calc(100% - var(--target-min) * 0.75), transparent); }
-  100% { mask-image: linear-gradient(to bottom, transparent, var(--ink) calc(var(--target-min) * 0.75)); }
-}
 @supports (animation-timeline: scroll()) {
   .graph-legend-row #graph-legend {
     animation: legend-fade linear both;
     animation-timeline: scroll(self);
   }
 }
-/* **On a phone, two whole rows** (L-graph-68: at 390x844 the chips are
-   `--target-min`, 44 px, so 5.2em showed one row and half of the next, three
-   categories of ten). The bound is two chip rows and their gap, and a scroll
-   stops on a row, so no row is ever shown cut. */
+/* **On a phone, one row that scrolls sideways** (L-graph-2137: at 390x844 with 12 entries the key was
+   two 44 px rows of four, 246 px of content in 94, Research, Travel and Work out of reach behind a fade
+   that covered the lower half of one row; the box and the zoom strip under it took 165 px of a 698 px
+   map). The recipe row (`scroll-row` on `edge-fade`, DESIGN.md): one chip row, the edge fade where more
+   lies behind, the swipe the control. It replaces the earlier two-row vertical scroll. */
 @media (max-width: 819.98px), (pointer: coarse) {
   .graph-legend-row #graph-legend {
-    max-height: calc(2 * var(--target-min) + 0.4rem);
-    scroll-snap-type: y mandatory;
-    animation-name: legend-fade-chip;
-  }
-  .graph-legend-row #graph-legend > * {
-    scroll-snap-align: start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-height: none;
+    animation: none;
   }
 }
 

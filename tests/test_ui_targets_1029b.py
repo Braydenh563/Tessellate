@@ -109,7 +109,7 @@ def test_the_graph_legend_is_one_tab_stop():
     for key in ("ArrowRight", "ArrowLeft", "Home", "End"):
         assert key in body, key
     assert 'tabIndex = ' in body
-    assert 'graphLegendRove(document.getElementById("graph-legend"))' in text
+    assert 'graphLegendWire(document.getElementById("graph-legend"))' in text and "graphLegendRove(legend)" in text
 
 
 def test_a_space_menu_row_and_its_actions_are_the_floor():

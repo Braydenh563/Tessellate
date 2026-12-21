@@ -524,6 +524,14 @@ const GRAPH_FIT_MARGIN = 0.015;
 //: a dot is a disc the size of a button.
 const GRAPH_FIT_MAX_ZOOM = 2.5;
 
+//: The readable floor of a dot-fit. A radial is read whole (`frameTree`, floor 0), so its balance may go down
+//: to the zoom range's own floor (L-graph-2135: at 2,000 notes the balance lifted it to 0.25, 11 of 2,011 in view).
+const GRAPH_FIT_FLOOR = 0.25;
+const GRAPH_WHOLE_FLOOR = 0.05;
+function gcFitFloor(s) {
+  return s.tree?.radial ? GRAPH_WHOLE_FLOOR : GRAPH_FIT_FLOOR;
+}
+
 //: Room for a name beside a dot, in screen pixels, before the drawn names
 //: are measured (`gcBalanceFit`): names keep their size under a zoom.
 const GRAPH_FIT_NAME_PX = 18;
@@ -544,7 +552,7 @@ const GRAPH_FIT_OVER_SHARE = 0.08;
 //: too long to fit is clipped by the same amount on both sides, never on one. The
 //: floor is the fix for "zooms out like crazy": no single outlier can push
 //: the whole map below a still-readable scale.
-function graphFitFrame(box, width, height, insets = null, over = null) {
+function graphFitFrame(box, width, height, insets = null, over = null, floor = GRAPH_FIT_FLOOR) {
   const edge = (o, side) => (o && Number.isFinite(o[side]) ? Math.max(0, o[side]) : 0);
   const freeW = Math.max(1, width - edge(insets, "left") - edge(insets, "right"));
   const freeH = Math.max(1, height - edge(insets, "top") - edge(insets, "bottom"));
@@ -556,7 +564,7 @@ function graphFitFrame(box, width, height, insets = null, over = null) {
     (freeW - 2 * margin - hang("left") - hang("right")) / spanX,
     (freeH - 2 * margin - hang("top") - hang("bottom")) / spanY
   );
-  const k = Math.max(0.25, Math.min(GRAPH_FIT_MAX_ZOOM, raw));
+  const k = Math.max(floor, Math.min(GRAPH_FIT_MAX_ZOOM, raw));
   const cx = edge(insets, "left") + freeW / 2;
   const cy = edge(insets, "top") + freeH / 2;
   return {
@@ -570,7 +578,7 @@ function graphFitFrame(box, width, height, insets = null, over = null) {
 //: `gcFitInsets`) is drawn in about its own centre until they clear, or framed below (or above) the
 //: minimap's band, whichever is larger; left and right stay even either way. A side column is the last
 //: resort, for a map neither clears.
-function graphFitClear(fit, box, width, height, insets, over, nodes, rad) {
+function graphFitClear(fit, box, width, height, insets, over, nodes, rad, floor = GRAPH_FIT_FLOOR) {
   const c = insets?.corner;
   const hits = (f) => nodes.some((n) => {
     const x = f.x + n.x * f.k, y = f.y + n.y * f.k, r = rad(n) * f.k;
@@ -579,11 +587,11 @@ function graphFitClear(fit, box, width, height, insets, over, nodes, rad) {
   if (!c || !nodes?.length || !hits(fit)) return fit;
   const sx = fit.x + fit.k * (box.minX + box.maxX) / 2, sy = fit.y + fit.k * (box.minY + box.maxY) / 2;
   let shrunk = null;
-  for (let k = fit.k * 0.97; k >= 0.25 && !shrunk; k *= 0.97) {
+  for (let k = fit.k * 0.97; k >= floor && !shrunk; k *= 0.97) {
     const f = { k, x: sx - (k * (box.minX + box.maxX)) / 2, y: sy - (k * (box.minY + box.maxY)) / 2 };
     if (!hits(f)) shrunk = f;
   }
-  const side = (s, depth) => graphFitFrame(box, width, height, { ...insets, [s]: Math.max(insets[s] || 0, depth) }, over);
+  const side = (s, depth) => graphFitFrame(box, width, height, { ...insets, [s]: Math.max(insets[s] || 0, depth) }, over, floor);
   const band = c.top < height - c.bottom ? side("top", c.bottom) : side("bottom", height - c.top);
   const best = [shrunk, hits(band) ? null : band].filter(Boolean).sort((a, b) => b.k - a.k)[0];
   return best || (c.left < width - c.right ? side("left", c.right) : side("right", width - c.left));

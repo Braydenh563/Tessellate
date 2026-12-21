@@ -46,10 +46,13 @@ SCRIPT = "\n".join(
     [
         _const(GRAPH, "GRAPH_FIT_MARGIN"),
         _const(GRAPH, "GRAPH_FIT_MAX_ZOOM"),
+        _const(GRAPH, "GRAPH_FIT_FLOOR"),
         _const(GRAPH, "GRAPH_FIT_OVER_SHARE"),
         _function(GRAPH, "graphMinimapFinite"),
         _function(GRAPH, "graphFitFrame"),
         _function(GRAPH, "graphFitClear"),
+        _const(GRAPH, "GRAPH_WHOLE_FLOOR"),
+        _function(GRAPH, "gcFitFloor"),
         _function(CANVAS, "gcBalanceFit"),
         _function(CANVAS, "gcStill"),
         _const(CANVAS, "GC_GLIDE_COST_MS"),
@@ -119,6 +122,7 @@ FRAME = "\n".join(
     [
         _const(GRAPH, "GRAPH_FIT_MARGIN"),
         _const(GRAPH, "GRAPH_FIT_MAX_ZOOM"),
+        _const(GRAPH, "GRAPH_FIT_FLOOR"),
         _const(GRAPH, "GRAPH_FIT_OVER_SHARE"),
         _function(GRAPH, "graphFitFrame"),
         """

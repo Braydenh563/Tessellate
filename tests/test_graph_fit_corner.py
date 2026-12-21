@@ -44,6 +44,7 @@ FIT = "\n".join(
     [
         _const(GRAPH, "GRAPH_FIT_MARGIN"),
         _const(GRAPH, "GRAPH_FIT_MAX_ZOOM"),
+        _const(GRAPH, "GRAPH_FIT_FLOOR"),
         _const(GRAPH, "GRAPH_FIT_OVER_SHARE"),
         _function(GRAPH, "graphFitFrame"),
         _function(GRAPH, "graphFitClear"),
@@ -109,7 +110,7 @@ def test_the_minimap_is_a_corner_for_the_force_fit_and_a_band_for_a_tree():
     ]
     assert 'if (!band && selector === "#graph-minimap")' in insets
     assert "insets.corner = {" in insets
-    assert "graphFitClear(graphFitFrame(box, W, H, insets, over)" in CANVAS
+    assert "graphFitClear(graphFitFrame(box, W, H, insets, over, floor)" in CANVAS
     assert (
         "else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius);"
         in GRAPH
@@ -121,6 +122,7 @@ CENTRE = "\n".join(
     [
         _const(GRAPH, "GRAPH_FIT_MARGIN"),
         _const(GRAPH, "GRAPH_FIT_MAX_ZOOM"),
+        _const(GRAPH, "GRAPH_FIT_FLOOR"),
         _const(GRAPH, "GRAPH_FIT_OVER_SHARE"),
         _function(GRAPH, "graphFitFrame"),
         """

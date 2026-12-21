@@ -1,9 +1,9 @@
 """Source text: the legend's height is CSS over chips the browser lays out; `legend.js` in the agent's
-scratch dir measured it. L-graph-68: on a phone the legend shows whole rows.
+scratch dir measured it. L-graph-68 made the phone legend two whole rows; L-graph-2137 replaced that with one sideways row.
 
 Measured before at 390x844 touch on 2,000 notes: `#graph-legend` 328x67 (max-height 5.2em) over
 chips 44 px tall (`--target-min` on a coarse pointer, 6.4 px apart), so it showed one row of three
-categories and 16 px of the next, cut in half. A coarse or narrow legend is two whole chip rows tall.
+categories and 16 px of the next, cut in half. Then two whole rows (L-graph-68), now one sideways row.
 """
 
 import re
@@ -26,16 +26,20 @@ def _media_blocks(css: str, query: str) -> list[str]:
     return blocks
 
 
-def test_a_touch_legend_is_two_whole_chip_rows_tall() -> None:
+def test_a_touch_legend_is_one_sideways_row() -> None:
+    """L-graph-2137 replaces L-graph-68's two vertical rows: 12 entries were 246 px in 94, three out of reach."""
     blocks = _media_blocks(CSS, "(pointer: coarse)")
     rule = next((b for b in blocks if ".graph-legend-row #graph-legend {" in b), "")
-    assert rule, "no coarse-pointer rule bounds the legend by its chip rows"
+    assert rule, "no coarse-pointer rule sets the legend row"
     body = rule[rule.index(".graph-legend-row #graph-legend {") :]
     body = body[: body.index("}")]
-    assert "max-height: calc(2 * var(--target-min) + 0.4rem);" in body
-    assert "scroll-snap-type: y mandatory;" in body
+    for line in ("flex-wrap: nowrap;", "overflow-x: auto;", "overflow-y: hidden;", "max-height: none;", "animation: none;"):
+        assert line in body, line
+    assert "scroll-snap" not in CSS.split("L-graph-2137")[1].split("The Generate from path")[0]
 
 
-def test_a_scrolled_legend_stops_on_a_whole_row() -> None:
-    blocks = _media_blocks(CSS, "(pointer: coarse)")
-    assert any(re.search(r"\.graph-legend-row #graph-legend > \* \{\s*scroll-snap-align: start;", b) for b in blocks)
+def test_the_legend_is_the_scroll_row_recipe_and_wired() -> None:
+    html = (ROOT / "frontend/surfaces/graph.html").read_text()
+    assert 'id="graph-legend" class="recent edge-fade scroll-row"' in html
+    js = (ROOT / "frontend/js/graph-canvas-legend.js").read_text()
+    assert "edgeFadeWire(legend)" in js and "graphLegendWire(document" in (ROOT / "frontend/js/graph-canvas-render.js").read_text()
