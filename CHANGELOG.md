@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: eval breadth run on a real 3B (llama-server, CPU): the tool-choice, web-search and chat-model evals pass, three bars missed and logged (L-chat-888).
 - Chat: the 25 showcase questions re-captured with the real bge-small embedder (22 of 25 in hybrid mode, 23 answers right; two wrong answers logged as L-chat-1905) (L-chat-874).
 - Chat: the plan, calculate and ask_user eval run on a real 7B (0 of 2 each, row added), and the recalled-fact order (fact before the notes) confirmed: a 7B obeys it 3 of 3, the 1.5B failure is the model (L-chat-919, L-chat-1903).
 - Chat: item cards checked with a real model (Qwen2.5-1.5B, CPU): a reply quoting a cited note's table gets its card (3 cells quoted, note cited, card drawn); `_quoted` needs no tuning (L-chat-656).
