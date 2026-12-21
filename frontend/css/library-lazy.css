@@ -17763,14 +17763,12 @@ input[type="color"].wb-mixed {
   cursor: pointer;
 }
 
-@property --doc-bar-fade {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
+/* The phone code bar's right-edge scroll cue: an opaque layer that grows from
+   short of the edge to the full width while a 28px fade layer sits at the edge,
+   so no custom property is needed (the token budget). */
 @keyframes doc-bar-fade {
-  from { --doc-bar-fade: 28px; }
-  to { --doc-bar-fade: 0px; }
+  from { mask-size: calc(100% - 28px) 100%, 28px 100%; }
+  to { mask-size: 100% 100%, 28px 100%; }
 }
 
 @media (max-width: 599.98px) {
@@ -17787,7 +17785,9 @@ input[type="color"].wb-mixed {
   /* A scroll cue (L-documents-2048): the right edge fades while more keys lie
      past it, driven by the bar's own scroll, so a bar that fits has none. */
   #tab-documents.doc-is-code .doc-phone-bar {
-    mask-image: linear-gradient(to right, CanvasText calc(100% - var(--doc-bar-fade)), transparent);
+    mask-image: linear-gradient(CanvasText, CanvasText), linear-gradient(to right, CanvasText, transparent);
+    mask-repeat: no-repeat;
+    mask-position: left, right;
     animation: doc-bar-fade linear both;
     animation-timeline: scroll(self inline);
   }
