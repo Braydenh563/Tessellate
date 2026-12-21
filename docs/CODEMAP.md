@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4633, tests 31291, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4634, tests 31293, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
 ## Frontend functions (10046)
 
@@ -8569,51 +8569,51 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `panelAdopt` | frontend/js/panel-movable.js:497 |
+| `panelAdopt` | frontend/js/panel-movable.js:492 |
 | `panelApply` | frontend/js/panel-movable.js:284 |
-| `panelChip` | frontend/js/panel-movable.js:965 |
-| `panelClamp` | frontend/js/panel-movable.js:320 |
+| `panelChip` | frontend/js/panel-movable.js:961 |
+| `panelClamp` | frontend/js/panel-movable.js:315 |
 | `panelClampMove` | frontend/js/panel-movable.js:54 |
 | `panelClampSize` | frontend/js/panel-movable.js:60 |
-| `panelCloseBtn` | frontend/js/panel-movable.js:891 |
-| `panelDock` | frontend/js/panel-movable.js:402 |
-| `panelFit` | frontend/js/panel-movable.js:387 |
-| `panelFull` | frontend/js/panel-movable.js:439 |
-| `panelGripDown` | frontend/js/panel-movable.js:750 |
-| `panelGripKey` | frontend/js/panel-movable.js:815 |
-| `panelGripRoom` | frontend/js/panel-movable.js:604 |
-| `panelHeadDown` | frontend/js/panel-movable.js:614 |
-| `panelHeadOf` | frontend/js/panel-movable.js:316 |
-| `panelHeadSettle` | frontend/js/panel-movable.js:875 |
+| `panelCloseBtn` | frontend/js/panel-movable.js:887 |
+| `panelDock` | frontend/js/panel-movable.js:397 |
+| `panelFit` | frontend/js/panel-movable.js:382 |
+| `panelFull` | frontend/js/panel-movable.js:434 |
+| `panelGripDown` | frontend/js/panel-movable.js:745 |
+| `panelGripKey` | frontend/js/panel-movable.js:811 |
+| `panelGripRoom` | frontend/js/panel-movable.js:599 |
+| `panelHeadDown` | frontend/js/panel-movable.js:609 |
+| `panelHeadOf` | frontend/js/panel-movable.js:311 |
+| `panelHeadSettle` | frontend/js/panel-movable.js:871 |
 | `panelId` | frontend/js/panel-movable.js:269 |
-| `panelInset` | frontend/js/panel-movable.js:366 |
+| `panelInset` | frontend/js/panel-movable.js:361 |
 | `panelKeyDelta` | frontend/js/panel-movable.js:194 |
 | `panelLayout` | frontend/js/panel-movable.js:243 |
-| `panelMinHost` | frontend/js/panel-movable.js:861 |
-| `panelMinKey` | frontend/js/panel-movable.js:1061 |
-| `panelMinPlace` | frontend/js/panel-movable.js:952 |
-| `panelMinTray` | frontend/js/panel-movable.js:938 |
-| `panelMinimise` | frontend/js/panel-movable.js:992 |
-| `panelModalSync` | frontend/js/panel-movable.js:917 |
+| `panelMinHost` | frontend/js/panel-movable.js:857 |
+| `panelMinKey` | frontend/js/panel-movable.js:1057 |
+| `panelMinPlace` | frontend/js/panel-movable.js:948 |
+| `panelMinTray` | frontend/js/panel-movable.js:934 |
+| `panelMinimise` | frontend/js/panel-movable.js:988 |
+| `panelModalSync` | frontend/js/panel-movable.js:913 |
 | `panelMovableOn` | frontend/js/panel-movable.js:248 |
 | `panelOf` | frontend/js/panel-movable.js:258 |
 | `panelPinned` | frontend/js/panel-movable.js:144 |
-| `panelPreviewEl` | frontend/js/panel-movable.js:356 |
+| `panelPreviewEl` | frontend/js/panel-movable.js:351 |
 | `panelPushOn` | frontend/js/panel-movable.js:141 |
 | `panelPushSide` | frontend/js/panel-movable.js:153 |
 | `panelPushSync` | frontend/js/panel-movable.js:156 |
-| `panelPushToggle` | frontend/js/panel-movable.js:1071 |
-| `panelReopen` | frontend/js/panel-movable.js:895 |
-| `panelReset` | frontend/js/panel-movable.js:443 |
-| `panelResetSize` | frontend/js/panel-movable.js:457 |
-| `panelRestore` | frontend/js/panel-movable.js:1016 |
+| `panelPushToggle` | frontend/js/panel-movable.js:1067 |
+| `panelReopen` | frontend/js/panel-movable.js:891 |
+| `panelReset` | frontend/js/panel-movable.js:438 |
+| `panelResetSize` | frontend/js/panel-movable.js:452 |
+| `panelRestore` | frontend/js/panel-movable.js:1012 |
 | `panelRestoreOn` | frontend/js/panel-movable.js:191 |
 | `panelSafe` | frontend/js/panel-movable.js:102 |
-| `panelSave` | frontend/js/panel-movable.js:469 |
-| `panelScrimLift` | frontend/js/panel-movable.js:310 |
-| `panelScrimOf` | frontend/js/panel-movable.js:307 |
+| `panelSave` | frontend/js/panel-movable.js:464 |
+| `panelScrimLift` | frontend/js/panel-movable.js:305 |
+| `panelScrimOf` | frontend/js/panel-movable.js:302 |
 | `panelSetIfChanged` | frontend/js/panel-movable.js:183 |
-| `panelShowZone` | frontend/js/panel-movable.js:369 |
+| `panelShowZone` | frontend/js/panel-movable.js:364 |
 | `panelShown` | frontend/js/panel-movable.js:150 |
 | `panelSnapZone` | frontend/js/panel-movable.js:69 |
 | `panelSt` | frontend/js/panel-movable.js:276 |
@@ -8621,11 +8621,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `panelStoreParse` | frontend/js/panel-movable.js:200 |
 | `panelStoreRead` | frontend/js/panel-movable.js:211 |
 | `panelStoreWrite` | frontend/js/panel-movable.js:219 |
-| `panelSync` | frontend/js/panel-movable.js:414 |
-| `panelTitle` | frontend/js/panel-movable.js:864 |
-| `panelUnsnap` | frontend/js/panel-movable.js:407 |
-| `panelWatchOpen` | frontend/js/panel-movable.js:421 |
-| `panelWindowResized` | frontend/js/panel-movable.js:1083 |
+| `panelSync` | frontend/js/panel-movable.js:409 |
+| `panelTitle` | frontend/js/panel-movable.js:860 |
+| `panelUnsnap` | frontend/js/panel-movable.js:402 |
+| `panelWatchOpen` | frontend/js/panel-movable.js:416 |
+| `panelWindowResized` | frontend/js/panel-movable.js:1079 |
 | `panelZoneFor` | frontend/js/panel-movable.js:187 |
 | `panelZoneRect` | frontend/js/panel-movable.js:81 |
 
@@ -38313,7 +38313,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31291)
+## Tests (31293)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42270,6 +42270,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_study_ask_chat_same_692.py | 1 |
 | tests/test_study_cloze_e23.py | 4 |
 | tests/test_study_thin_notes_l395.py | 6 |
+| tests/test_style_attr_selectors.py | 2 |
 | tests/test_style_scale.py | 37 |
 | tests/test_subprocess_no_window.py | 2 |
 | tests/test_subtab_flicker_1213.py | 2 |
