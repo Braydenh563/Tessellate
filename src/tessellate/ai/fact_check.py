@@ -652,11 +652,26 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
     spans = _spans(facts) + _spans(question) + _dated_spans(facts, now)
     if not _dates_kept(prose, f"{facts} {question}", now):
         return False
+    if _denies_facts(prose, facts, question):
+        return False
     if not _spans_tied(prose, facts, now) or not _counts_tied(prose, facts):
         return False
     if not all(_kept(value, noun, counts, every, stated, spans) for value, noun in said):
         return False
     return not needs_figure or _says_asked(said, facts, question, every)
+
+
+_MISS_WORDS = re.compile(r"\b(?:find|found|in your notes|no notes)\b", re.I)
+_FACT_ROW = re.compile(r"^\s*(?:[-*]|\|)", re.M)
+
+
+def _denies_facts(prose: str, facts: str, question: str) -> bool:
+    """A reply that only says nothing was found, over facts that list something (L-chat-761: "I could not find
+    anything in your notes about that." above the week's reminders table). Facts with no list, or a lead that
+    itself says none, leave it to the figures check."""
+    if not _MISS_WORDS.search(prose) or not says_nothing_found(prose, question) or not _FACT_ROW.search(facts):
+        return False
+    return not _NEGATION.search(_SENTENCE.split(facts.strip(), maxsplit=1)[0].lower())
 
 
 _CLAUSE = re.compile(r"[.;!?\n]+")

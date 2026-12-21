@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: with a model up, "when is it" hands the model the reminder and the note's own sentence together (L-chat-760).
 - Chat: a question after a first-person lead-in ("i need to plan this week, what exams are coming up?") is answered from its last clause instead of offered as a journal entry; "actually never mind", "forget it", "scrap that" and "ty" are closers (L-chat-949).
 - Chat: "tell me more" and "go on" no longer name a subject for the next step ("more details on “more”", L-chat-739); "acounting" is read as the notebook's own word before an article split ("a counting", L-chat-747).
 - Chat: "add a task: buy golf tees" with no time is a line on the to-do note, offered when there is none, never "what time" (L-chat-763); a day a note names ("Christmas Day off") is a topic, not an empty window (L-chat-746); "Accrued expenses are liabilities" is no diary line (L-chat-939); a past distance says "41 days ago", no minus sign (L-chat-941).
