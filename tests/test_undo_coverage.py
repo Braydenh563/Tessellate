@@ -536,6 +536,7 @@ EXEMPT: dict[str, str] = {
     "tag-suggest.js:noteTagChoices": "read: asks the model for tag suggestions, shown for review",
     "documents-subpages.js:place": "inverse: the one door for a page's parent; Move under and Move to the top level offer Undo and Redo, which call it with the parent before and after",
     "graph-layout.js:graphUnpinAllNow": "inverse: the one door for Unpin all; its callers (Reset, the More menu) offer Undo, which writes the released rows back",
+    "agent-activity.js:saveAgentRun": "job: records a run as it ends, for the Activity panel's list after a reload (L-chat-1113); deletes nothing, and Remove offers Undo",
     "lag-watch.js:lagFlush": "telemetry: sends lag reports to this app's own log file; nothing of the person's",
     "chat-docs.js:keepUnreadableChatFile": "send: keeps a dropped file the chat cannot read in Library > Files, which says so in its toast; deleting it there is the way back",
     "documents-templates.js:docDropIfUntouched": "purge: bins only a document never written in, so there is nothing to restore",

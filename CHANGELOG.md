@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Activity: the Agent runs tab keeps every run that ended across a reload (new `activity_runs` table, `GET/PUT/DELETE /activity/runs`), with its steps and tool calls; Remove and both Clears delete the kept copy (L-chat-1113; tests/test_activity_runs_860.py reloads the live app: 1 of 1 kept run back, 0 removed ones).
 - Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).
 - No model: Ask's hover names an unanswering server in Settings, Models' own words ("Nothing answered at <url>."); every no-model banner already comes from one builder in one shape, measured at 1440: the Chat line and its Connect button end at x 1321 of 1440 (L-ui-modernisation-492).
 - Appearance: Note text and Code pick a note's face (Same as the app, Serif, Readable, Mono) and the code face (Monospace, Courier New) apart from the app's Font; measured at 1440: the note box reads Georgia with Serif, code reads Courier New, both kept over a reload (L-ui-modernisation-507).

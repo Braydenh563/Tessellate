@@ -126,12 +126,32 @@
   }
 
   //: Takes the runs `match` names out of the list (a run still going is never one), then repaints what counts them.
-  function removeAgentRuns(match) {
+  //: Undo puts each back where it was, in the list and in the server's copy (L-chat-1113).
+  function removeAgentRuns(match, offer = true) {
     const gone = agentRuns.filter((run) => run.state !== "running" && match(run));
+    const at = gone.map((run) => agentRuns.indexOf(run));
     for (const run of gone) {
       run.el.remove();
       agentRuns.splice(agentRuns.indexOf(run), 1);
+      //: And from the server's copy, or the next reload brings it back.
+      apiJson(`/activity/runs/${run.id}`, { method: "DELETE", silent: true }).catch((error) => toast(error.message));
     }
+    repaintRunCount();
+    if (!offer || !gone.length) return;
+    const undo = () => {
+      const list = $("agent-monitor-runs");
+      for (const [index, run] of gone.entries()) {
+        agentRuns.splice(at[index], 0, run);
+        list?.insertBefore(run.el, list.children[at[index]] || null);
+        ActivityKit.saveRun(run);
+      }
+      repaintRunCount();
+    };
+    const said = gone.length === 1 ? `Removed ${gone[0].name}` : `Cleared ${nounCount(gone.length, "run")}`;
+    offerUndo("Remove runs", said, undo, () => removeAgentRuns((run) => gone.includes(run), false));
+  }
+
+  function repaintRunCount() {
     $("activity-count-runs").textContent = String(agentRuns.length);
     $("agent-monitor-empty")?.classList.toggle("hidden", agentRuns.length > 0 || !$("agent-monitor-logs")?.classList.contains("hidden"));
     ActivityKit.statusItem();

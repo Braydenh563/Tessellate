@@ -654,6 +654,30 @@ class JobRunLog(Base):
     logged_at: Mapped[datetime] = mapped_column(DateTime, index=True)
 
 
+class ActivityRun(Base):
+    """One Agent runs row of the Activity panel, kept across a reload (L-chat-1113).
+
+    `JobRunLog` is the History tab's list of server runs; this is the panel's
+    own list as the reader saw it: a chat turn's plan, skill or agent run with
+    its steps and tool calls, which only the browser drew. Written when a run
+    ends and pruned to `core/activity_runs.KEEP_ROWS`.
+    """
+
+    __tablename__ = "activity_runs"
+
+    run_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), default="")
+    #: An agent run is named by the question it answered: sealed with a vault, as `JobRunLog.title`.
+    name: Mapped[str] = mapped_column(SealedTitle(400, locked="A private question"), default="")
+    icon: Mapped[str] = mapped_column(String(40), default="")
+    state: Mapped[str] = mapped_column(String(12), default="done")
+    detail: Mapped[str] = mapped_column(String(400), default="")
+    started: Mapped[float] = mapped_column(Float, default=0.0)
+    ended: Mapped[float] = mapped_column(Float, default=0.0, index=True)
+    #: `[{"text", "state", "tools": [label, ...]}]`, the steps as the row drew them.
+    steps: Mapped[list] = mapped_column(JSON, default=list)
+
+
 class DurableJob(Base):
     """One piece of queued background work that outlives the process
     (WORLD_CLASS_PLAN B2). Written only through `core/jobstore.py`.
