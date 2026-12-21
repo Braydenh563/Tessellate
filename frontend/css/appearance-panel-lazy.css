@@ -358,17 +358,21 @@
   margin-top: var(--space-3);
 }
 #appearance-panel .settings-section > .pane-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
   background: var(--modal-bg-opaque);
 }
+#appearance-panel .settings-section > .pane-tabs > button {
+  flex: none;
+}
 @media (max-width: 599.98px) {
   #appearance-panel .settings-section > .pane-tabs {
     flex-wrap: wrap;
     gap: var(--space-1);
-    /* Wrapped it is 3 to 8 rows (up to 380px of a 679px window at 390), so it scrolls away with the pane
-       instead of sticking over the controls under it; only the dock stays, and a jump stops below that. */
     position: static;
   }
   #appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
