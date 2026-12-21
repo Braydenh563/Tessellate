@@ -22,8 +22,8 @@ from sqlalchemy.orm import Session
 from tessellate.ai import act_registry, setting_asks
 from tessellate.core.lazyre import lazy_compile
 
-INTENTS = frozenset({"board_rename", "board_copy", "note_export", "set_setting", "study_open"})
-OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "set_setting", "open_study"})
+INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open"})
+OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study"})
 
 _LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _BOARD_WORD = r"(?:board|mind ?map|map)"
@@ -38,6 +38,9 @@ _COPY = (
 )
 _EXPORT = lazy_compile(
     rf"{_LEAD}(?:export|download)\s+(?:the |my )?(?P<n>.+?)(?:\s+(?:note|document|doc))?(?:\s+(?:as|to|in)\s+(?:a\s+)?(?P<f>markdown|md|text|txt|pdf|html|word|docx))?$", re.I)
+#: Several notes as one zip (L-chat-1647): by tag, category or topic.
+_EXPORT_MANY = lazy_compile(
+    rf"{_LEAD}(?:(?:export|download|zip up|zip|bundle(?: up)?)\s+(?:all\s+)?(?:of\s+)?(?:the |my )?notes?)\s+(?P<by>tagg?ed|with the tag|in the|in|about|on)\s+(?:the\s+)?[\"“']?(?P<v>.+?)[\"”']?(?:\s+(?:category|tag|topic|folder))?(?:\s+(?:as|to|in|into)\s+(?:a\s+)?(?:zip|zip file|archive|markdown zip))?$", re.I)
 _MARKDOWN = frozenset({"", "markdown", "md", "text", "txt"})
 _STUDY_OPEN = lazy_compile(
     rf"{_LEAD}(?:review|resume|continue|reopen|go back to|pick up)\s+(?:my |the |our |that |last )?(?P<what>[\w' -]{{0,60}}?)\s*(?P<kind>flash\s?-?cards?|decks?|quiz(?:zes)?)(?:\s+again)?$", re.I)
@@ -175,10 +178,26 @@ def _read_board(text: str) -> dict | None:
     return None
 
 
+#: "notes tagged home", slips included: a selection said badly, never a note's title (L-chat-1647).
+_SELECTION = lazy_compile(r"^(?:all\s+)?(?:(?:my|the)\s+)?n\w{2,5}\s+(?:tag\w*|categor\w*|about|with)\b", re.I)
+
+
 def _read_export(text: str) -> dict | None:
     found = _EXPORT.match(text)
     name = _named(found.group("n")) if found else ""
+    if _SELECTION.match(name):
+        return None
     return {"intent": "note_export", "name": name, "format": (found.group("f") or "markdown").lower()} if name else None
+
+
+def _read_export_many(text: str) -> dict | None:
+    found = _EXPORT_MANY.match(text)
+    value = _named(found.group("v")) if found else ""
+    if not value:
+        return None
+    by = found.group("by").lower()
+    key = "tag" if by in ("tagged", "taged", "with the tag") else "category" if by in ("in the", "in") else "topic"
+    return {"intent": "notes_export", key: value}
 
 
 def _read_study(text: str) -> dict | None:
@@ -199,7 +218,7 @@ def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
 
 def read(text: str, reminder) -> dict | None:  # noqa: ANN001
     """The act `text` is, or None. `reminder` reads "remind me to ..." from a sentence."""
-    for reader in (_read_board, _read_export, _read_study, setting_asks.read_act, _toggle, _read_text_size, _read_persona, _read_persona_switch):
+    for reader in (_read_board, _read_export_many, _read_export, _read_study, setting_asks.read_act, _toggle, _read_text_size, _read_persona, _read_persona_switch):
         if found := reader(text):
             return found
     return _read_session(text, reminder)
@@ -247,6 +266,13 @@ def _plan_export(session: Session, parsed: dict, c: dict) -> dict:
         return {"line": why}
     kind, found = held[name]
     return _say(c, f"Export “{name}” as markdown and download it", [{"name": "export_note", "arguments": {"kind": kind, "id": found}}])
+
+
+def _plan_export_many(parsed: dict, c: dict) -> dict:
+    by = next(k for k in ("tag", "category", "topic") if parsed.get(k))
+    value = parsed[by]
+    phrase = {"tag": f"tagged “{value}”", "category": f"in “{value}”", "topic": f"about “{value}”"}[by]
+    return _say(c, f"Export the notes {phrase} as a markdown zip", [{"name": "export_notes", "arguments": {by: value}}])
 
 
 def _persona_names() -> list[str]:
@@ -347,6 +373,8 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
         return _plan_board(session, parsed, c)
     if intent == "note_export":
         return _plan_export(session, parsed, c)
+    if intent == "notes_export":
+        return _plan_export_many(parsed, c)
     if intent == "study_open":
         return _plan_study(session, parsed, c)
     return _plan_setting(parsed, c)
@@ -390,6 +418,18 @@ def _export_note(session: Session, args: dict) -> dict:
         return {"error": "That could not be found."}
     path = f"/documents/{found}/export.md" if kind == "document" else f"/entries/{found}/export.md"
     return {"label": "Started the markdown download", "open": {"kind": "export", "id": found, "path": path}}
+
+
+def _export_notes(session: Session, args: dict) -> dict:
+    """The agent's own zip step, so a typed sentence and the model write the same file (L-chat-1647)."""
+    from tessellate.ai.tools.notebook_actions import _export_notes as zip_notes
+    from tessellate.ai.tools._common import ToolError
+
+    try:
+        done = zip_notes(session, {k: args[k] for k in ("tag", "category", "topic") if args.get(k)})
+    except ToolError as err:
+        return {"error": str(err)}
+    return {"label": f"Saved {done['count']} notes as {done['filename']} in the exports folder"}
 
 
 def _set_server(session: Session, key: str, value) -> dict:  # noqa: ANN001
@@ -440,7 +480,7 @@ def _open_study(session: Session, args: dict) -> dict:
 
 def run_step(session: Session, name: str, args: dict) -> dict:
     """Run one of `OWN_STEPS`; a refusal is `{"error"}`, as every step's."""
-    return {"rename_board": _rename_board, "copy_board": _copy_board, "export_note": _export_note, "set_setting": _set_setting, "open_study": _open_study}[name](session, args)
+    return {"rename_board": _rename_board, "copy_board": _copy_board, "export_note": _export_note, "export_notes": _export_notes, "set_setting": _set_setting, "open_study": _open_study}[name](session, args)
 
 
 __all__ = ["INTENTS", "OWN_STEPS", "SETTINGS", "plan", "read", "run_step", "json"]

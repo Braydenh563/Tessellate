@@ -977,7 +977,8 @@
         //: 0 a direct match, 1 one link away, 2 two (`sourcesByFirstMention`).
         tier: linked.has(entry.id) ? (meta.match_info?.[entry.id]?.type === "connected_2hop" ? 2 : 1) : 0,
         label,
-        snippet: board ? "" : preview(rest),
+        //: The sentence the answer cited from this note leads (L-chat-1651), else the note's own next words.
+        snippet: board ? "" : preview((sentences || []).find((g) => g.note_id === entry.id && !Kit.isItemRow(g) && g.sentence)?.sentence || rest),
         //: The note itself rides along, so the card can show its picture and its
         //: attached files rather than only a line of its text. Reported: "the
         //: sources in the chat responses dont render inline md, images or files."
@@ -1139,6 +1140,12 @@
     return mode && mode !== "none" && fromSearch ? ` · ${SEARCH_MODE_LABELS[mode] || mode}` : "";
   }
 
+  //: Category and date under a card's title, as the Matching records card has them (L-chat-1651): [] or one span.
+  function chatSourceMeta(entry) {
+    const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean).join(" · ");
+    return facts ? [Object.assign(document.createElement("span"), { className: "chat-source-meta muted", textContent: facts })] : [];
+  }
+
   function chatSourcesPanel(input) {
     //: `input.sources` when the caller has already built the list, so the
     //: numbers on these rows are the same numbers the inline citations used.
@@ -1229,7 +1236,7 @@
       title.className = "chat-source-title";
       setLabel(title, `${icons[source.kind] || "ph:note"} ${source.label}`);
       head.append(number, title);
-      card.appendChild(head);
+      card.append(head, ...chatSourceMeta(source.entry));
       //: **A source card is a note preview, and every other note preview in this
       //: app renders.** Reported: *"the sources in the chat responses dont render
       //: inline md, images or files etc."*, the snippet was `textContent`, so a

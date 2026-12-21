@@ -36,6 +36,18 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: with one note attached, "when's it", "when's this" and "sum this up" read that note (tests/test_attached_siblings_1221.py)
 - Chat: "introduce yourself" is read as who are you and answered as Atlas (tests/test_composer_social.py)
 - Extract notes with no model: a short three-subject paragraph (27 words: assignment, gym, golf) now splits into three notes; the subject split starts at 20 words, not 30 (tests/test_split_short_paragraph_1220.py)
+- Companion: the go ends its act without the blend's reads (nmb.goWrote), so a tab switch no longer forces a restyle of the rig inside the shared observer (L-chat-1642).
+- Chat: Go through it walks a note's plain bullet lines when it has no unticked checkbox, and Done ticks the line; the model-on offer and a browser measure are a new row (L-chat-1603).
+- Chat: update on my reminders (and any updates, status of) lists the reminders instead of searching the notes for the word; list my people is a new row (L-chat-1576).
+- Chat: what is the vet's name answers from the note about the vet; a note holding only the word name is no longer a member of the answer (L-chat-1575).
+- Chat: oldest note about X answers from the topic, not the notebook's oldest note (L-chat-1574).
+- Chat: export my notes tagged X as a zip (or in a category, or about a topic) is an act with or without a model; the card names the selection and Confirm saves one markdown zip in the exports folder (L-chat-1647).
+- Template picker measured after the glyph moved inside the name: 12 rows, glyph centred on the name (0px off), no row overflows, at 1280 (list 272px) and 360 (list 332px, page 360 wide); no change needed (L-chat-1606).
+- Find anything: a kind's chip counts every hit the search reaches (35 notes read 35, not 30) when there is a next page; the route's found counts come from the whole ranking (L-chat-1605).
+- Chat: "list my documents by number of words, highest to lowest" and "my documents from most words to fewest" sort the documents instead of answering from nothing; L-chat-1648's four composer failures already pass at head (L-chat-1604).
+- Chat: "show me smth cool" (and something fun, interesting, ...) shows one thing from the notebook by the clock: a note written on this day in an earlier year, the oldest note, or two linked notes; an open-it chip for a title that says note no longer reads "the note about Test table note" (L-chat-1649).
+- Settings, Models: the model bench shows the one model its last report recommends with its scores, Use this one (with Undo) or Not now; nothing switches on a click-less draw (L-chat-1650; the welcome's lost surface, strict xfail removed).
+- Chat: a cited note's card has its title on up to two lines, category and date under it, and the cited sentence as its preview (L-chat-1651; measured at 300px: title 36px for two 18px lines, meta 'Ideas · 3 days ago').
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
 - Ask, no model: a quoted note that says "on Monday" now says the day it meant ("on Monday 2 November", as the Mentions chip shows), and the next chips no longer offer a reminder or the week for a day already past (the day label "Monday 2 November" was read as the coming Monday).
 - First run: the first-steps menu offers Connect a model, and saving the name on the welcome ticks "Your name" at once (L-chat-1440; `tests/test_first_run_472.py`).

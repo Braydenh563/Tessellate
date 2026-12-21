@@ -179,7 +179,8 @@ _INFERRED = (
     ("pinned", re.compile(_ASKING + r".*\bpinn?ed\b.*\bnotes?\b|" + _ASKING + r".*\bnotes?\b.*\bpinn?ed\b", re.I)),
     #: A note's "favourite" is the pin: the one place the notebook keeps them (W10 B31).
     ("pinned", re.compile(_ASKING + r".*\b(?:favou?rite|starred|bookmarked) notes?\b|^(?:what|which|show|list)\b.*\bmy (?:favou?rites|bookmarks|starred)\W*$", re.I)),
-    ("oldest", re.compile(_ASKING + r".*?\b(?:(\d+) )?oldest notes?\b", re.I)),
+    #: "oldest note about pottery" asks the search for a topic, not the notebook's oldest (L-chat-1574).
+    ("oldest", re.compile(_ASKING + r".*?\b(?:(\d+) )?oldest notes?\b(?!(?:\s+i\s+\w+)?\s+(?:about|on|regarding|for|mentioning|containing|with|where|that|from)\b)", re.I)),
     ("todo", re.compile(_ASKING + r".*\b(?:open|unchecked|outstanding)\s+(?:to-?dos?|check ?boxes|tick ?boxes)\b", re.I)),
     ("random", re.compile(_ASKING + r".*\b(?:a|one) (?:random|rando?m) notes?\b", re.I)),
     ("random", _VAGUE_PICK),

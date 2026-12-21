@@ -6291,6 +6291,18 @@ select {
 .bench-row-actions {
   align-self: center;
 }
+/* The one suggested model above the rows (L-chat-1650): the line, then its two buttons, wrapping on a phone. */
+.bench-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.bench-suggestion > p {
+  flex: 1 1 100%;
+  margin: 0;
+}
 @media (max-width: 599.98px) {
   .bench-row {
     grid-template-columns: minmax(0, 1fr);
