@@ -2235,9 +2235,17 @@ button:not(.ghost) > .spinner {
     radial-gradient(700px 500px at 85% 90%, var(--blob-b), transparent 70%),
     var(--page);
 }
+/* One inset on all four sides, and the field and Unlock one height (40, or
+   the 44 touch floor): the card was 13 over the emblem and 21 under the
+   Forgot link (the empty error line's margins), and the field 45 over a 38
+   button (UI pass 2026-12-21). */
 .lock-card {
   width: min(420px, 90vw);
+  padding: var(--space-8);
   text-align: center;
+}
+.lock-card #lock-error:empty {
+  margin-block: 0;
 }
 .lock-card input {
   text-align: center;
@@ -2314,7 +2322,9 @@ button:not(.ghost) > .spinner {
   }
 }
 
-.lock-card #lock-password {
+.lock-card :is(#lock-password, #lock-password-confirm) {
+  block-size: max(var(--target-min), var(--control-h-touch));
+  padding-block: 0;
   font-size: var(--text-body);
 }
 /* The lock card over the network (INBOX 867): the certificate link and its

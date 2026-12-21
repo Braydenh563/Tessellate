@@ -3925,8 +3925,9 @@ span > .chip {
   width: 100%;
   justify-content: center;
   /* 38px under a touch pointer until 2026-10-06 (forgotpw.js, INBOX 663):
-     the lock screen's one action gets a finger's floor like every other. */
-  min-height: var(--target-min);
+     the lock screen's one action gets a finger's floor like every other;
+     as tall as the field over it since 2026-12-21. */
+  min-height: max(var(--target-min), var(--control-h-touch));
 }
 
 /* `.doc-main`, the one other child, rather than `:not(#doc-sidebar)`: a

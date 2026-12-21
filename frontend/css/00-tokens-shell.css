@@ -1801,6 +1801,12 @@ button.scroll-row-arrow[hidden] {
   font-size: var(--text-sm);
   font-family: var(--mono, ui-monospace, monospace);
 }
+/* A paragraph in the shell's own panes takes a scale step, not the browser's
+   1em (13.6 and 14.7px, deaf to density): about 60 in Settings measured so
+   (UI pass 2026-12-21). `:where` keeps it at (0,0,1), so any class still wins. */
+:where(#settings-modal, #tab-library, #tab-dashboard, #tab-reminders, #tab-timeline, #lock-overlay, #onboarding-overlay) p {
+  margin-block: var(--space-3);
+}
 /* The one prose measure applies to block prose, not to inline `.muted` spans. */
 p.muted,
 p.status {

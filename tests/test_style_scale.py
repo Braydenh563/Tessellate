@@ -1370,3 +1370,13 @@ def test_every_px_exception_is_still_there():
         for declaration in PX_SPACING.findall(text):
             seen.add((path.name, " ".join(declaration.split())))
     assert not PX_ALLOWED - seen, PX_ALLOWED - seen
+
+
+def test_a_shell_paragraph_takes_a_scale_step_not_the_browsers_em():
+    """Settings drew about 60 paragraphs on the browser's 1em margin (13.6 and
+    14.7px, deaf to density; UI pass 2026-12-21). The shell panes set one step
+    at (0,0,1), so a paragraph's own class still wins."""
+    rule = re.search(r":where\(([^)]*)\) p \{\s*margin-block: var\(--space-3\);", _stylesheet())
+    assert rule, "the shell paragraph rule is gone"
+    for pane in ("#settings-modal", "#tab-library", "#tab-dashboard", "#lock-overlay", "#onboarding-overlay"):
+        assert pane in rule.group(1), pane

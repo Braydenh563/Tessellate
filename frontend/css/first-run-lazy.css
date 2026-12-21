@@ -29,9 +29,10 @@
   align-items: center;
   gap: var(--space-2) var(--space-3);
 }
+/* A card's title, as every other Home card's (`.card h2`, 16px): it drew 14.7 under the 16px Digest and Recently added (UI pass 2026-12-21). */
 .first-steps-head h2 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-body);
 }
 .first-steps-count {
   font-size: var(--text-sm);
