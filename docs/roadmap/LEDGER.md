@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 18 | 0 | 0 | 54 | 18 |
 | whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
 | documents | 0 | 13 | 0 | 2 | 2 | 13 |
-| mindmap | 0 | 7 | 0 | 0 | 8 | 7 |
+| mindmap | 0 | 6 | 0 | 0 | 8 | 6 |
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
 | general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 72 | 3 | 8 | 235 | 75 |
+| all | 0 | 71 | 3 | 8 | 235 | 74 |
 
 ## Dispatch
 
@@ -116,7 +116,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## mindmap
 - [ ] **L-mindmap-53** `mindmap` open, S: Map style bar covers the topic above the selection. From L-whiteboard-128. Evidence: blind test 2026-12-21: with Child 2 selected the floating style bar covered Child 1 above it
-- [ ] **L-mindmap-54** `mindmap` open, S: Map Edit menu lacks Cut, Copy and Paste. From L-whiteboard-128. Evidence: ux-auditor 2026-12-21: the map Edit menu has no Cut, Copy or Paste, which the board Edit menu and the topic context menu have
 - [ ] **L-mindmap-55** `mindmap` open, S: Map keys for sibling and fold are hard to discover. From L-whiteboard-128. Evidence: blind test 2026-12-21: Enter commits then adds a sibling, learnt only from a toast; C folds, found only in the Keys dialog
 
 ## ui-modernisation
