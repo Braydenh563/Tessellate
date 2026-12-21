@@ -36,4 +36,5 @@ def test_a_wide_dock_is_measured_once() -> None:
 def test_the_perch_look_does_not_repeat_on_an_unchanged_page() -> None:
     look = _body(frontend_text("avatars.js"), "function nameMarkBuddyCheck(")
     assert "nmb.lastClear" in look
-    assert "nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at" in look
+    # L-general-671: the stamp is the content one; an editor's own keys write the page but move no control.
+    assert "nmb.contentAt <= clear.at && nmbFollow.scrollAt <= clear.at" in look

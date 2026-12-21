@@ -433,7 +433,7 @@
     //: a minute, not 600ms, so it still looks once a minute for what changes with no write the page's observers see.
     const idle = nmb.idleLook && performance.now() - nmb.idleLook < 2000;
     nmb.idleLook = 0;
-    if (clear && clear.same === same && performance.now() - clear.at < (idle ? NMB_IDLE_LOOK_MS : 600) && nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
+    if (clear && clear.same === same && performance.now() - clear.at < (idle ? NMB_IDLE_LOOK_MS : 600) && nmb.contentAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
     //: The boxes above are read once and kept; the face is asked of the page as it is drawn now (L-world-class-900).
     //: **A page being written is not scanned** (L-ui-modernisation-367: three scans in the half second after a Library press, 12 to 16
     //: hit tests, the first of each laid out a page still being drawn: 52 to 76ms of forced layout at 4x). Written to in the last 100ms

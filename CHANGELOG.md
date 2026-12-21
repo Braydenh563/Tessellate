@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Typing: the companion no longer rescans the page on every key in an editor (CodeMirror and contenteditable text, counts rewritten as text and hidden tabs are not content), so a 190k-character document at 4x has 5 long tasks in 40 keys, not 10 (L-general-671).
 - Atlas's blink lids stay on the eyes mid-act: the hidden lids' pose now eases after an act's lean as the body's does (pushups, dance, sneeze, skyfloat were 6 to 18 px off, now 1.5 or under; L-general-1779).
 - Boot: unlocking to Dashboard no longer builds the Notes and Chat pages (`$` in startApp and the persona pill), and a persona face is drawn in tasks of its own; 4x CPU, 46 notes, median of 5: blocking time 253 to 154 ms, the fetch continuation 120 ms to under 30 (L-general-1627).
 - Notes: a held note's card shows a "Needs a category" warn mark beside Uncategorised; a tap opens the category menu (L-general-615).

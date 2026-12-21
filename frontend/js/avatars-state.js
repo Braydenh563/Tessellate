@@ -134,6 +134,8 @@
     //: since that frame (`pageAt`, the views observer) or inside
     //: `uiSettlingUntil`, it waits one frame more, six at most.
     pageAt: 0,
+    //: The same stamp for a write that can move a control: not an editor's own text, nor a count rewritten (`nmbContentWrite`).
+    contentAt: 0,
     //: True while `nameMarkBuddyGo` ends the act it wrote over: the hand-over then makes its change without reading (L-chat-1642).
     goWrote: false,
     //: When the layout hook last ran (`nmb.afterLayout`): the frame had laid out every write before it.
