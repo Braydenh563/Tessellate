@@ -38,6 +38,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: the node popup's topic chip reads "Topic personal", not "#personal" (it looked like one more tag) (L-graph-1812).
 - Graph: the zoom strip says in the help panel and its description that the arrow keys move between its buttons (L-graph-1811); L-graph-1809 retired, the map has no zoom percent field (the strip is four buttons, graph-zoom in index.html).
 - Graph: the hover card names a note by its full title (up to 120 characters), not the 40-character dot preview (L-graph-1808).
+- Errors: a bad item in a list names its list and place ("Check the tags (number 2)"), not its index (deep audit N-10).
+- Notes: a binned note no longer leaves a dead link chip on its neighbours, and an empty file is refused as an attachment (deep audit N-5, N-9).
+- Links: a link kind written with capitals or spaces ("SUPPORTS ") is read as the kind, not stored with no kind (deep audit N-6; a real typo still keeps the link and drops the label by decision).
+- Import: a markdown file over the 500,000-character note cap is skipped with that number (it could be made but never saved again), and UTF-16 files with a BOM import (deep audit N-2, N-12).
+- Search and greeting: one note with a long unbroken run (base64, a data URL) no longer freezes the server; `docmeta.prose` scans linearly (100k characters 23 s to under 0.05 s) (deep audit N-1).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
 - Graph: `gcDrawComposed` splits its two frame checks into `gcShownAsIs` and `gcWarmLeftToBands` (complexity 84 to 78); the October UX audit notes (scratchpad/audit1005/ux.md, unreferenced, its findings in the plans) retire for the scratchpad cap.

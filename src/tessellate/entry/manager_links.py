@@ -586,7 +586,9 @@ def links_for_entry(session: Session, entry: Entry) -> list[tuple[EntryLink, Ent
         if other is None:
             other = _across_spaces(session, other_id)
         if other is not None:
-            result.append((link, other))
+            # A binned neighbour shows no chip: its click is a 404 and the graph and connections omit it (deep audit N-5).
+            if not other.is_deleted:
+                result.append((link, other))
         else:
             pending.append((link, other_id))
     stand_ins = sealed_stand_ins(session, {other_id for _link, other_id in pending})

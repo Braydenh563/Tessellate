@@ -1079,11 +1079,11 @@ def links_for_entries_bulk(
     for link in links:
         if link.source_entry_id in id_set:
             other = entries_by_id.get(link.target_entry_id)
-            if other is not None:
+            if other is not None and not other.is_deleted:
                 out.setdefault(link.source_entry_id, []).append((_shown_link(link, other), other))
         if link.target_entry_id in id_set and link.target_entry_id != link.source_entry_id:
             other = entries_by_id.get(link.source_entry_id)
-            if other is not None:
+            if other is not None and not other.is_deleted:
                 out.setdefault(link.target_entry_id, []).append((_shown_link(link, other), other))
     return out
 

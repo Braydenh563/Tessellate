@@ -100,7 +100,11 @@ def preference_value(value: object) -> str:
 
 def label(field: str) -> str:
     """The words for the last part of a field location."""
-    last = field.rsplit(".", 1)[-1]
+    parts = field.split(".")
+    last = parts[-1]
+    if last.isdigit() and len(parts) > 1:
+        # A list item's place is its number, not the noun ("Check the 1": deep audit N-10).
+        return f"{label(parts[-2])} (number {int(last) + 1})"
     return LABELS.get(last) or last.replace("_", " ")
 
 

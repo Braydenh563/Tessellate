@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
 | documents | 0 | 14 | 1 | 2 | 2 | 15 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
-| ui-modernisation | 0 | 4 | 1 | 0 | 25 | 5 |
+| ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
-| general | 0 | 13 | 1 | 5 | 52 | 14 |
-| all | 0 | 71 | 3 | 9 | 225 | 74 |
+| general | 0 | 22 | 1 | 5 | 52 | 23 |
+| all | 0 | 84 | 3 | 9 | 225 | 87 |
 
 ## Dispatch
 
@@ -132,6 +132,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2032** `ui-modernisation` open, M: Status bar items, status-back and the privacy chip keep sentence titles; extend the title ratchet to ternary, template and continuation literals, then shorten what it finds. From L-ui-modernisation-2028 remainder, w-chatui-s-1221. Evidence: status-bar.js:107-227 (shortcutTitle sentences, 42 to 86 chars), navigation.js:996 status-back page names, status-banners.js:34 privacy-chip title; the ratchet (tests/test_ui_recipes.py _long_title_literals) misses ternary branches, template literals and continuation lines (a rough scan finds over 200 literals over 40)
 - [ ] **L-ui-modernisation-2052** `ui-modernisation` open, S: Loading: drive the import bars under a 1.5s hold and measure. From w-uimotion-1221, L-ui-modernisation-1904. Evidence: import report and import-directory waits (app-import.js:253, settings-data.js:540) not driven under a 1.5s hold; the other three surfaces of the row pass
 - [ ] **L-ui-modernisation-2053** `ui-modernisation` open, M: Library list bundle: defer the library-ocr-* files (about 240 KB) behind a stand-in until an image is read. From w-uimotion-1221, L-ui-modernisation-1421. Evidence: frontend/js/app.js:1240 libraryList bundle: 7 library-ocr-*.js files, about 240 KB of 800 KB JS, load on every Library open; 4x first open: ScriptDuration 600ms, RecalcStyle 418ms, 10 long tasks 56-186ms; library-lazy.css is 813 KB
+- [ ] **L-ui-modernisation-2060** `ui-modernisation` open, S: Notes tab: Connections rail stays open on a stale note while the list shows 0 of 60 for a no-match filter. Fix: clear or collapse the rail when its note leaves the filtered list. From w-audit-ui-1221. Evidence: type zzzqqq at 1440: rail 'Note 56 about book / Nothing is joined' at x 1130..1430 (audit H-1)
+- [ ] **L-ui-modernisation-2061** `ui-modernisation` open, S: Tidy badge covers 24% of the broom icon on #notes-tidy. From w-audit-ui-1221. Evidence: button 28x28, badge 24x12, overlap 185 of 784 px2, badge 3px above top (audit H-2)
+- [ ] **L-ui-modernisation-2062** `ui-modernisation` open, S: Phone Settings: #mic-settings-controls row wider than its box (scrollWidth 329 > clientWidth 320). Fix: flex-wrap. From w-audit-ui-1221. Evidence: 390 touch (audit H-3)
+- [ ] **L-ui-modernisation-2063** `ui-modernisation` open, S: Wrong-password message gives no next step: 'That password is wrong.' Fix: 'That password is wrong. Try again, or use Forgot your password.' and select the field text. From w-audit-ui-1221. Evidence: #lock-error, value kept length 14, forgot link 143x32 (audit H-6)
 
 ## timeline
 
@@ -160,6 +164,15 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1899** `general` open, M: Ten tests failed on the w-uimod6 base: fix each at its cause. From w-uimod6-1221 inherited failures (was L-general-1892, renumbered: id taken); recheck on the hub head, several may be fixed. Evidence: test_help_controls (3: guide reply budget), test_complexity lazy import cycle, test_aifix_1031_copy faded companion tab stop, test_entry_writers_whole_1525, test_library_pass2 kebab items, test_shell_audit_1206 second click, test_ux_1031b_writing_ask hit area
 - [ ] **L-general-2041** `general` open, M: More fast-check properties: graph layout invariants, undo store, search highlight. From L-general-558. Evidence: tests/js_props/props.test.js holds three properties; the graph worker layout invariants (no dot or label overlap, centred) need the layout cut out of graph-worker.js like take() does; optional TLA+ model of the event bus and job queue is unstarted
 - [ ] **L-general-2054** `general` open, M: Tesseract and captioning re-run after a restart for pictures that gave nothing (needs a read-and-found-nothing marker). From w-uimotion-1221, L-general-1009. Evidence: src/tessellate/core/ocr.py:1182 (no text: returns, ocr_text stays NULL), media_process.py:84 _due(upload,'ocr',upload.ocr_text), ai/captioning.py; _ASKED is per process, so a text-free picture is read again by Tesseract on the first note save after each restart; docreader.py:99,194 and ocr_private.py:79 treat '' and NULL alike, so a read-nothing marker needs a tri-state
+- [ ] **L-general-2064** `general` open, M: Search ignores OR, | and NOT; 'garden NOT trip' returns more hits than 'garden'. Fix: parse the operators or name them in notices and drop the any-word fallback when a NOT is typed. From w-audit-ui-1221. Evidence: /search on 200-note seed: garden 107, garden OR trip 78, garden NOT trip 126 (>107), -garden alone 0 (audit N-3, findings-notes.md)
+- [ ] **L-general-2065** `general` open, M: Notes filter box and Find anything accept different operators: Guide lists is:favourite/private/linked/untagged/review, main search refuses is:private and returns 0 with no notice for is:favourite. Fix: one operator table for both parsers. From w-audit-ui-1221. Evidence: help_topics_core_tail.py:1858; /search?q=is:favourite 0 hits, notices [] with 5 favourites (audit N-4)
+- [ ] **L-general-2066** `general` open, M: Long notes are slow on the server: create 3.6 s, save 1.0-1.5 s, GET 0.67 s, /entries list 1.2 s with one 451k-char note; about 7 ms per 1,000 chars on create. Fix: profile the save path, do per-save work incrementally, cap /insights/day input. From w-audit-ui-1221. Evidence: create 5k 266 ms, 200k 1,435 ms, 450k 3,586 ms; PUT 37/160/489/1,562 ms (audit N-7)
+- [ ] **L-general-2067** `general` open, M: History keeps a full revision per save with no coalescing: 30 saves in 3 s made 31 revisions; at 450k chars a history payload of 462 KB. Fix: coalesce saves in a window, delta-store or cap per note. From w-audit-ui-1221. Evidence: GET /entries/{id}/history items 31 after 30 PUTs (audit N-8)
+- [ ] **L-general-2068** `general` open, S: GET /entries ignores unknown query parameters: ?bin=1 returns every note (real param is deleted=true). Fix: reject unknown params on list routes. From w-audit-ui-1221. Evidence: /entries?bin=1 returned live ids 207,206,205 (audit N-11)
+- [ ] **L-general-2069** `general` open, S: PUT /entries/{id} with properties returns 200 and changes nothing. Fix: refuse unknown body fields or write front matter. From w-audit-ui-1221. Evidence: PUT {properties:{Mood:[fine]}} 200, properties still {} (audit N-16)
+- [ ] **L-general-2070** `general` open, S: Favouriting a row moves it to the top with no announcement or flash; the note leaves under the pointer. From w-audit-ui-1221. Evidence: row 8 clicked, toast list only 'All notes: 207 notes' (audit N-14)
+- [ ] **L-general-2071** `general` open, S: Sidebar resize handle is 11.2x801 px; a pointer target needs 24 px. From w-audit-ui-1221. Evidence: a11ysurfaces 1358: div.sidebar-resize 11.2x801.2 (audit N-15)
+- [ ] **L-general-2072** `general` open, M: Deep audit ux, docs, code, board, graph agents not run this session (context limit); run them next. Shell H-4 (chat tab switch 334 ms at 4x, worst) belongs on L-general-1107/1778. From w-audit-ui-1221. Evidence: findings-notes.md and findings-shell.md in the worker scratchpad only; ux agent was cancelled mid-run
 
 ## Owner calls
 

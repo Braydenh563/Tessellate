@@ -87,8 +87,17 @@ def read_markdown_upload(file, limit: int) -> tuple[str, str, str]:  # noqa: ANN
     name = file.filename or "note.md"
     if len(raw) > limit:
         return name, "", "larger than 1 MB"
+    #: A UTF-16 file with its BOM (older Windows Notepad's save) is text, not binary (deep audit N-12).
+    codec = "utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8"
     try:
-        text = raw.decode("utf-8")
+        text = raw.decode(codec)
     except UnicodeDecodeError:
         return name, "", "not a text file"
-    return name, text, "not a text file" if "\x00" in text else ""
+    if "\x00" in text:
+        return name, "", "not a text file"
+    from tessellate.api.schemas import MAX_NOTE_CONTENT  # lazy: api imports this module
+
+    # A note over the cap could be made here but never saved again (422 on every edit; deep audit N-2).
+    if len(text) > MAX_NOTE_CONTENT:
+        return name, "", f"longer than {MAX_NOTE_CONTENT:,} characters"
+    return name, text, ""
