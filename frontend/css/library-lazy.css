@@ -17940,7 +17940,8 @@ input[type="color"].wb-mixed {
 :is(.doc-editor, .note-surface) .cm-search .cm-search-toggle[aria-pressed="true"] {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--text);
+  color: var(--accent-text);
+  font-weight: 700;
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-search-glyph {
@@ -17986,8 +17987,16 @@ input[type="color"].wb-mixed {
     inline-size: auto;
   }
 
+  /* Close sits in the field row's corner, so the tools are one row under the field: 159 to 108px at 390 (L-documents-1347). */
   :is(.doc-editor, .note-surface) .cm-search {
-    grid-template-columns: var(--target-min) minmax(0, 1fr);
+    position: relative;
+    grid-template-columns: var(--target-min) minmax(0, 1fr) var(--target-min);
+  }
+
+  :is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search button[name="close"] {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
   }
 
   :is(.doc-editor, .note-surface) .cm-search .cm-search-tools {

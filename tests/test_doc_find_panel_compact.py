@@ -72,7 +72,10 @@ def test_scope_is_one_menu_not_two_buttons():
 
 
 def test_enter_steps_and_escape_closes_through_the_librarys_scopes():
-    body = _panel()
+    # The keys moved out of the panel into docFindKeys (b9e4854f); the panel still wires them.
+    assert "docFindKeys(CM, view, dom, search, replace)" in _panel()
+    start = LOAD.index("function docFindKeys(")
+    body = LOAD[start : LOAD.index("\n  }\n", start)]
     assert "runScopeHandlers(view, event, \"search-panel\")" in body
     assert "CM.search.findPrevious" in body and "CM.search.findNext" in body and "CM.search.replaceNext" in body
     assert "event.shiftKey" in body

@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 13 | 0 | 0 | 7 | 13 |
 | chat | 0 | 120 | 0 | 2 | 57 | 120 |
 | whiteboard | 0 | 8 | 0 | 0 | 6 | 8 |
-| documents | 0 | 14 | 0 | 1 | 3 | 14 |
+| documents | 0 | 13 | 0 | 1 | 3 | 13 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 87 | 4 | 6 | 52 | 91 |
-| all | 0 | 274 | 5 | 11 | 236 | 279 |
+| all | 0 | 273 | 5 | 11 | 236 | 278 |
 
 ## Dispatch
 
@@ -207,7 +207,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1103** `documents` open, S: Show the detected indent in the code status bar and let it be changed per document. From L-documents-281 split. Evidence: documents-code.js docDetectIndent detects; no status-bar indicator or per-document override yet
 - [ ] **L-documents-1104** `documents` open, S: Columns select without a front matter block. Owner call, recommendation: leave it (the properties strip stays hidden without front matter; the Insert properties menu is the way in, and the select appears with it), since showing the strip on every plain document costs a row of height on each. From docsA2-1220. Evidence: HTML export, Word export and print now carry `columns:` (measured in the app on 8791: Read column-count 2, print 2, saved HTML has `main { column-count: 2 }`); renderDocProperties hides the host when no fm
 - [ ] **L-documents-1105** `documents` open, S: Left from the driven checks: a plain https link to an mp4 stays a link in Live and Read (only `![](/media/x.mp4)` and a lone `[](/media/x.mp4)` line make a player; owner call, recommendation: leave it, a remote video is not ours to embed); page 1 of a page.pdf print showed the tab names ("Refs Sig Print me") above the text, not reproduced through the real Export print path. From docsA2-1220. Evidence: driven on 8791 with Playwright: References and the Cite a source picker work (refs list, no-source row), a mirrored print has the number left on page 2 and right on page 3 with none on page 1; signature lines were one line in Read (fixed, 3 lines now)
-- [ ] **L-documents-1347** `documents` open, S: Find panel ux-auditor findings still open (run 2026-12-21 at 1440 and 390, light and dark). Evidence: focus ring on the glyph buttons fixed in this commit; Esc from the options or scope menu leaves the panel open after the menu closes (documents-cm-load.js ~392 returns early in .menu-wrap); the phone panel covers 37.6% of the editor (159 of 423 px, 63% with Replace); toggle pressed state is border-only (background transparent despite the accent-soft rule); Help names neither Ctrl+G nor Shift+Enter
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open Traced 2026-12-20: first pan step median 112 ms on vs 67 off; JS task equal (29 vs 34 ms); the cost is the companion in layerize (16.4 vs 3.0 ms), hit tests (19.5 vs 4.7) and paint lifecycle (25 vs 9) over the first 150 ms; next: contain or content-visibility on its figure, pointer-events none during the gesture, or fewer layers.

@@ -389,7 +389,8 @@
   }
   function docFindKeys(CM, view, dom, search, replace) {
     dom.addEventListener("keydown", (event) => {
-      if (event.target.closest?.(".menu-wrap")) return;
+      //: Only an open menu keeps its own Escape; its opener is in `.menu-wrap` too, and returning for it kept the panel open (L-documents-1347).
+      if (event.target.closest?.(".action-menu")) return;
       if (CM.view.runScopeHandlers(view, event, "search-panel")) return void event.preventDefault();
       if (event.key !== "Enter" || event.isComposing) return;
       if (event.target === search) { event.preventDefault(); (event.shiftKey ? CM.search.findPrevious : CM.search.findNext)(view); }
