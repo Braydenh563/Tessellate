@@ -19,7 +19,7 @@ from tessellate.ai import (
     librarian,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_extra, chat_pinned, chat_recent, chat_unsure, chat_service_walk
+from tessellate.api import chat_extra, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -219,7 +219,11 @@ def _stats_events(stats: dict, question: str = "") -> list[dict]:
     """A counted answer, its chart, its panel, and its one acting offer
     (decision 70), drawn as a link on its line."""
     out = [{"type": "answer", "delta": stats["text"] + _listed_below(stats)}]
-    drawn = _stats_chart(stats)
+    #: Cards carry a ranked count; the bar chart is for a count with no share to draw.
+    cards = chat_ranking.stats_ranking(stats)
+    drawn = None if cards else _stats_chart(stats)
+    if cards is not None:
+        out.append(cards)
     if drawn is not None:
         out.append({"type": "chart", "chart": drawn})
     panel = reply_panel(str(stats.get("kind") or ""), question)

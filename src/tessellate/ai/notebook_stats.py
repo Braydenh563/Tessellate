@@ -43,7 +43,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session, aliased
 
-from tessellate.ai import composer_frame, note_recency, plain_words, spelling
+from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
@@ -444,12 +444,11 @@ def _top_tags(session: Session) -> StatAnswer:
     if not counts:
         return StatAnswer("tags", "You have not tagged any notes yet.")
     top = counts.most_common(TOP_N)
-    listed = ", ".join(f"{tag} ({n})" for tag, n in top)
+    lead = [tag for tag, n in top if n == top[0][1]]
     return StatAnswer(
         "tags",
-        f"Your most-used tags are {listed}. "
-        f"That is across {_plural(len(counts), 'distinct tag')}.",
-        [{"label": tag, "count": n} for tag, n in top],
+        f"Your most-used tags: {stats_ranked.leads(lead, top[0][1], len(rows), 'tag')} That is across {_plural(len(counts), 'distinct tag')}.",
+        stats_ranked.ranked(session, "tag", top, len(rows)),
     )
 
 
@@ -463,12 +462,9 @@ def _top_categories(session: Session) -> StatAnswer:
     ).all()
     if not rows:
         return StatAnswer("categories", "None of your notes are filed in a category yet.")
-    listed = ", ".join(f"{name} ({n})" for name, n in rows)
-    return StatAnswer(
-        "categories",
-        f"The categories with the most notes are {listed}.",
-        [{"label": name, "count": n} for name, n in rows],
-    )
+    total = stats_ranked.total_notes(session)
+    lead = [name for name, n in rows if n == rows[0][1]]
+    return StatAnswer("categories", stats_ranked.leads(lead, rows[0][1], total, "category"), stats_ranked.ranked(session, "category", list(rows), total))
 
 
 def _bottom_categories(session: Session) -> StatAnswer:
@@ -543,12 +539,9 @@ def _notes_per_category(session: Session) -> StatAnswer:
     ).all()
     if not rows:
         return StatAnswer("categories", "None of your notes are filed in a category yet.")
-    listed = ", ".join(f"{name} ({n})" for name, n in rows)
-    return StatAnswer(
-        "categories",
-        f"Notes per category: {listed}.",
-        [{"label": name, "count": n} for name, n in rows],
-    )
+    total = stats_ranked.total_notes(session)
+    return StatAnswer("categories", f"Notes per category: {_plural(len(rows), 'category')} hold {total} notes, {rows[0][0]} the most with {rows[0][1]}.",
+                      stats_ranked.ranked(session, "category", list(rows), total))
 
 
 def _at(window: tuple | None) -> str:

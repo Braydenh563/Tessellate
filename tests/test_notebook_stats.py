@@ -58,7 +58,8 @@ def test_most_common_tags_are_ranked(client):
     assert result.kind == "tags"
     assert [fact["label"] for fact in result.facts][:2] == ["work", "idea"]
     assert result.facts[0]["count"] == 3
-    assert "work (3)" in result.text
+    assert result.text.startswith("Your most-used tags: work leads with 3 of 4 notes."), result.text
+    assert result.facts[0]["share"] == 0.75 and result.facts[0]["ids"], result.facts[0]
 
 
 def test_the_question_can_be_phrased_several_ways(client):
@@ -86,7 +87,9 @@ def test_categories_with_the_most_notes(client):
         session.commit()
         result = notebook_stats.answer("which categories have the most notes", session)
     assert result is not None
-    assert result.facts[0] == {"label": "Work", "count": 2}
+    assert result.text == "Work leads with 2 of 3 notes.", result.text
+    assert {k: result.facts[0][k] for k in ("label", "count", "share")} == {"label": "Work", "count": 2, "share": 0.667}
+    assert len(result.facts[0]["ids"]) == 2 and result.facts[0]["newest"]
 
 
 def test_binned_and_private_notes_are_nobody_s_statistics(client):
@@ -180,7 +183,7 @@ def test_the_chat_route_answers_with_the_count_and_no_model(client):
     reply = client.post("/chat", json={"question": "what are my most common tags"})
     assert reply.status_code == 200, reply.text
     body = reply.json()
-    assert "work (2)" in body["ai_response"]
+    assert "work leads with 2 of 2 notes" in body["ai_response"], body["ai_response"]
     assert body["answered_by"] is None, (
         "no model wrote this sentence, so none may be named under it"
     )

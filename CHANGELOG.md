@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a ranked count (most-used tags, notes per category) draws as a card each with its count, share meter and newest note, opening its notes, and the leader's notes are Matching records in place of "No matching records" (L-chat-717).
+- Chat: the answer to "What should the note say?" or "What should I remind you about?" is the note or the reminder, not a search (L-chat-733); "add a step to the golf goal: practise putting", "mark fix the driver slice as done" (a goal's step), "new document called Report draft" and "change my handicap to 22" each get an act or an honest line instead of a note search (L-chat-732; tests/test_slot_fill_new.py, tests/test_goal_step_phrasings_l732.py).
 - Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).
 - Filing: a small model's pick for a note of four words or fewer that the notebook's words say nothing about is held under the unsure line (60), so ask-when-unsure lets the person choose; "i like ai" no longer files to Sketches at 84 (L-general-1541, tests/test_filing_certainty.py).
 - Backup: restoring a plain file that is not a database now says the backup is damaged and leaves the notebook alone, as a gzip already did (L-general-1891); rolling backups are gzipped (L-general-1562, tests/test_backup_gzip.py).

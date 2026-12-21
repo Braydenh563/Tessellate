@@ -84,7 +84,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, typo_context, utilities
+from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, fact_change, grounding, phrasing, realise, question_noise, typo_context, utilities
 from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _newest_answers, _still_recent, _words, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
@@ -395,11 +395,11 @@ def _unfinished_act(question: str, now: datetime, notes: list[dict]) -> dict | N
     change ("rename my gym log"), which the acts could not read: said with the
     way to say it, never answered by quoting a note that shares a word (E12);
     a tag act that names one note asks which tag (E55)."""
+    if told := fact_change.line(question, now):
+        return {**_result([("template", told)], "none"), "answered": True}
     first = _lead_act_verb(question)
     if first is None:
         return None
-    from tessellate.ai import act_registry
-
     if act_registry.READER is None or act_registry.READER(question, now) is not None:
         return None
     act = act_registry.ACTS.get(_ACT_VERBS[first])
