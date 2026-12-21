@@ -16,8 +16,8 @@ from tessellate.ai import lexical_filing
 from tessellate.entry import manager
 
 HERE = Path(__file__).parent / "fixtures" / "filing"
-BASE = json.loads((HERE / "notes.json").read_text(encoding="utf-8"))
-OWNER = json.loads((HERE / "notes_owner.json").read_text(encoding="utf-8"))
+BASE = json.load((HERE / "notes.json").open(encoding="utf-8"))
+OWNER = json.load((HERE / "notes_owner.json").open(encoding="utf-8"))
 #: Measured over the 60, no model (2026-12-21): leave one out 40 right, 4 wrong; arrival order 41 right, 5 wrong; the rest abstain or are held.
 FLOOR_LEAVE_ONE_OUT = 40
 FLOOR_ARRIVAL = 41
