@@ -4981,10 +4981,6 @@ button.answer-figure-open {
   transition: rotate var(--ui-base) var(--ease-out);
 }
 
-.night-kind-toggle[aria-expanded="true"] > .ph {
-  rotate: 90deg;
-}
-
 .dash-list.night-facts > li.night-fact {
   display: flex;
   align-items: flex-start;

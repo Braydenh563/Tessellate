@@ -113,7 +113,7 @@
     where.type = "button";
     where.className = "ghost disclosure-row";
     where.setAttribute("aria-expanded", "false");
-    where.textContent = "Where is it kept?";
+    setLabel(where, "ph:caret-right Where is it kept?");
     const path = document.createElement("span");
     path.className = "hidden";
     path.textContent = `Your notes live at ${storage.data_dir}.`;

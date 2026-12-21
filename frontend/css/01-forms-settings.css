@@ -686,6 +686,12 @@ button.ghost.disclosure-row {
   font-weight: 500;
   padding-inline: var(--space-2);
 }
+/* The caret turns down when the row is open, for every disclosure (the
+   welcome's "Where is it kept?" had no caret: a bare bar, blind test
+   2026-12-21). */
+button.ghost.disclosure-row[aria-expanded="true"] > .ph-caret-right {
+  rotate: 90deg;
+}
 button.ghost.disclosure-row:hover,
 button.ghost.disclosure-row:is(:focus-visible, :has(:focus-visible)) {
   border-color: transparent;
