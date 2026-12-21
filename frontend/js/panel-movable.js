@@ -289,18 +289,13 @@
     //: docked or resized is put where it is to see what is beside it; at its
     //: default place the dim stays. The panel is still modal (focus, Esc).
     panelScrimLift(panel, st);
-    if (st.w === null) {
-      panel.style.width = panel.style.maxWidth = "";
-    } else {
-      panel.style.width = `${st.w}px`;
-      panel.style.maxWidth = "none";
-    }
-    if (st.h === null) {
-      panel.style.height = panel.style.maxHeight = "";
-    } else {
-      panel.style.height = `${st.h}px`;
-      panel.style.maxHeight = "none";
-    }
+    //: The size is a class too: no stylesheet reads the `style` attribute (L-general-1778, test_style_attr_selectors).
+    panel.classList.toggle("panel-sized-w", st.w !== null);
+    panel.classList.toggle("panel-sized-h", st.h !== null);
+    panel.style.width = st.w === null ? "" : `${st.w}px`;
+    panel.style.maxWidth = st.w === null ? "" : "none";
+    panel.style.height = st.h === null ? "" : `${st.h}px`;
+    panel.style.maxHeight = st.h === null ? "" : "none";
   }
   //: The dimmed layer behind a panel: its `dialog` (the ::backdrop) or the
   //: fixed overlay that holds it.
@@ -784,6 +779,7 @@
       panel.style.width = `${c.w}px`;
       panel.style.height = `${c.h}px`;
       panel.style.maxWidth = panel.style.maxHeight = "none";
+      panel.classList.add("panel-sized-w", "panel-sized-h");
       //: One read per axis, once the size has moved enough to tell.
       const sw = c.w - rect.width;
       const sh = c.h - rect.height;

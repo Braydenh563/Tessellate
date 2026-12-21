@@ -8,6 +8,9 @@ function survey() {
   for (const el of document.querySelectorAll(sel)) {
     const r = el.getBoundingClientRect();
     if (r.width <= 1 || r.height <= 1 || el.closest('.visually-hidden')) continue;
+    // A closed <details> keeps its content's boxes but renders and hit-tests none of it (the reminder form under "More options"): not a visible control. Its summary is.
+    const fold = el.closest('details:not([open])');
+    if (fold && !(el.tagName === 'SUMMARY' && el.parentElement === fold)) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.pointerEvents === 'none' || el.disabled) continue;
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;

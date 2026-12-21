@@ -524,7 +524,7 @@
     $("mcp-oauth-head").classList.toggle("hidden", !requests.length);
     list.replaceChildren(...requests.map(mcpSignInRow));
     clearTimeout(settingsControlState.signInPoll);
-    if (list.offsetParent) settingsControlState.signInPoll = setTimeout(renderMcpSignIns, 4000);
+    if (list.checkVisibility()) settingsControlState.signInPoll = setTimeout(renderMcpSignIns, 4000);
   }
 
   function mcpSignInRow(request) {

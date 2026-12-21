@@ -109,6 +109,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_groups", "router", LOCKED, "/entries /groups"),
     Row("routes_conversations", "router", LOCKED, "/conversations"),
     Row("routes_chat_folders", "router", LOCKED, "/chat-folders"),  # the chat sidebar's folders (L-chat-300)
+    Row("routes_conversation_forks", "router", LOCKED, "/conversations"),  # a fork and the tree of forks (L-chat-1654)
     Row("routes_documents", "router", LOCKED, "/documents"),
     Row("routes_duplicates", "router", LOCKED, "/duplicates"),
     Row("routes_tidy", "router", LOCKED, "/tidy"),

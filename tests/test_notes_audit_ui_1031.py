@@ -157,7 +157,8 @@ def test_the_bin_has_an_address_and_the_palette_opens_the_bin_itself():
 def test_a_template_date_is_written_in_words():
     """N24: "Oct 31, 2026", not the numeric locale date, in a template and the "/" menu."""
     ask = with_pieces("capture-ask.js")
-    assert "stampDate(now)" in ask and 'month: "short", day: "numeric", year: "numeric"' in ask
+    #: `noteTemplateText` (the `stampDate(now)` call) moved from capture-ask-late.js into editor.js, so the pack the "/" menu lives in carries no -late file for it.
+    assert 'month: "short", day: "numeric", year: "numeric"' in ask
     assert "stampDate(now)" in frontend_text("editor.js")
     assert "now.toLocaleDateString()" not in ask
 

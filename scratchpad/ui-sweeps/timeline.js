@@ -118,13 +118,15 @@ const check = (label, ok, detail) => {
         ? (document.querySelector('header#top-bar')?.getBoundingClientRect().bottom ?? 0)
         : scroller.getBoundingClientRect().top;
       const heads = [...document.querySelectorAll('.timeline-bucket-head')]
-        .map((hd) => ({ t: hd.getBoundingClientRect().top, text: hd.textContent.trim().slice(0, 18) }))
-        .filter((hd) => hd.t >= top - 2 && hd.t < top + 160)
+        .map((hd) => ({ t: hd.getBoundingClientRect().top, b: hd.getBoundingClientRect().bottom, text: hd.textContent.trim().slice(0, 18) }))
+        //: A head the next bucket is pushing out (its top above the box, its foot still in view) is pinned: a scroll that
+        //: lands there read the next head's 42px as a gap (L-ui-modernisation-1365).
+        .filter((hd) => hd.b > top + 1 && hd.t < top + 160)
         .sort((a, b) => a.t - b.t);
       return {
         which: box === scroller ? '#timeline-scroll' : 'page',
         scrolled: box.scrollTop - before,
-        gap: heads.length ? Math.round(heads[0].t - top) : 9999,
+        gap: heads.length ? Math.max(0, Math.round(heads[0].t - top)) : 9999,
         text: heads.length ? heads[0].text : '(none)',
       };
     });

@@ -454,7 +454,7 @@ def build_conversational_messages(
     persona_prompt: str | None = None,
     mode: str | None = None,
     images: list[str] | None = None,
-    context: str = "",
+    context: str = "", pinned: list[dict] | None = None,  # pinned: L-chat-1462
 ) -> list[dict]:
     """Prompt for a message that isn't about the notebook.
 
@@ -478,7 +478,7 @@ def build_conversational_messages(
     messages = [
         {
             "role": "system",
-            "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}",
+            "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}{fence.pinned_block([note_for_prompt(n, can_fetch=False) for n in pinned or []])}",
         }
     ]
     messages.extend(history_messages(history))
@@ -1138,15 +1138,10 @@ def generate_title(text: str, model_manager: ModelManager, ollama: OllamaClient)
         "leading '#'. It must actually describe what this specific note "
         "says, not a generic label like 'Quick note'."
     )
-    reply = ollama.chat(
-        model_manager.utility_model(),
-        [
-            {"role": "system", "content": system},
-            {"role": "user", "content": text},
-        ],
-    )
-    title = reply["content"].strip().strip("\"'").lstrip("#").strip()
-    return title[:GENERATED_TITLE_MAX_CHARS].strip()
+    reply = ollama.chat(model_manager.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": text}])
+    #: The prompt's rules kept by the app: a 1.5B ended a title with "." and began one in lower case (L-chat-875).
+    title = reply["content"].strip().strip("\"'").lstrip("#").strip()[:GENERATED_TITLE_MAX_CHARS].strip().rstrip(".,;:!").strip()
+    return title[:1].upper() + title[1:]
 
 
 def generate_link_reason(source_text: str, target_text: str, model_manager: ModelManager, ollama: OllamaClient) -> str:

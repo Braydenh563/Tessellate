@@ -12,12 +12,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache, wraps
 from tessellate.ai import (
-    composer,
-    composer_ahead,
-    composer_ask,
-    composer_frame,
-    composer_property,
-    composer_subject,
+    composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject,
     factgraph, filed_name,
     realise,
     recognise as recogniser, recognise_questions,
@@ -163,8 +158,7 @@ VOICES: dict[str, dict[str, str | tuple[str, ...]]] = {
         #: same", the owner, 2026-10-25).
         "only_note": ("It's your only note on that so far.",
                       "That is the only note you have on it so far.",
-                      "So far this is your only note on it.",
-                      "You have just the one note on that so far."),
+                      "So far this is your only note on it."),
         "only_one": ("It's your only note on {topic} so far.",
                      "That is the only note you have on {topic} so far.",
                      "So far this is your only note on {topic}.",
@@ -656,7 +650,7 @@ _ASKED = lazy_compile(r"^(?:what|what's|whats|when|who|whom|whose|how|how's|do|d
 #: whatever is open where it was asked, with no subject of its own.
 _THIS = lazy_compile(
     r"^(?:(?:can|could) you |please )?(?:"
-    r"(?:summari[sz]e|sum up|recap|give me the gist of|what(?:'s| is| are) the (?:gist|main points) of)"
+    r"(?:summari[sz]e|sum up|sum (?:this|it)(?: note| page)? up|recap|give me the gist of|what(?:'s| is| are) the (?:gist|main points) of)"
     r"(?: (?:this|it|these|this note|the note|this page|this category|what(?:'s| is| i have) open))?"
     r"|what(?:'s| is) (?:this|it) (?:note |page )?about|what does (?:this|it)(?: note| page)? say|tl;? ?dr"
     #: Every demonstrative is the open note (audit 1030 Z54): "what is this",
@@ -1144,6 +1138,8 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
         text = f"{text[:found.start]}{said}{text[found.end:]}"
     return text
 
+
+composer_answer.PIN_WEEKDAYS.append(_pin_weekdays)
 
 _COPULA_PAST = {"is": "was", "are": "were", "am": "was", "'s": " was", "'re": " were"}
 

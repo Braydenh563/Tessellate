@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_items
+from tessellate.ai import activity, composer_items, composer_records, composer_show
 
 log = logging.getLogger(__name__)
 
@@ -123,12 +123,21 @@ def _panel(items: list[dict]) -> dict:
     return {"type": "panel", "panel": "open_items", "items": items}
 
 
+def _find_asked(text: str, inside: re.Match | None) -> re.Match | None:
+    """The find frame the text matches. "list my documents by number of words, highest to lowest" is a sort of the
+    kind, the records reader's, not a find (L-chat-1604)."""
+    asked = _FIND.match(text) or _bare(text) or _shown(text)
+    if asked and not inside and composer_records._SORT.search(text) and _kind_said(asked.group("rest")):
+        return None
+    return asked
+
+
 def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, str] | None:
     """(the kind named, the words to search) of a find question, or None when it is not one. `titled`: the
     question names a kind and a title ("find the document Test Document"), which the open act answers with its
     own "I found no document called" line (`api/chat_extra`, which reads it with `open_acts`)."""
     inside = _SEARCH_IN.match(text)
-    asked = _FIND.match(text) or _bare(text) or _shown(text)
+    asked = _find_asked(text, inside)
     if not (inside or asked) or len(text) > 160 or activity._window(text, today) or _HELD.search(text):
         return None
     if titled:
@@ -634,6 +643,7 @@ def surprised(session: Session, typed: str, now: datetime) -> str | None:
     return f"Here is one of your {len(pool)} notes and documents, picked at random:\n\n- {_name(kind, ident, title)}"
 
 
+
 def not_a_list(typed: str) -> bool:
     """"A random board" (one picked) or "notes with a table" (a content filter, `composer_holding`): never the
     records list of the kind named."""
@@ -720,7 +730,7 @@ def listed(session: Session, typed: str, now: datetime, titled: bool = False, *,
     if (holding := composer_holding.answer(session, typed)) is not None:
         return holding
     today = now.date()
-    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), surprised(session, typed, now), about(session, typed)):
+    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), surprised(session, typed, now), composer_show.show_something(session, typed, now), about(session, typed)):
         if said is not None:
             return [{"type": "answer", "delta": said}]
     return find(session, typed, today, titled) if finds else None

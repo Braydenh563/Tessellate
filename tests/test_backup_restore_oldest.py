@@ -21,11 +21,12 @@ def _db(path, value):
 
 
 def _value(path):
-    con = sqlite3.connect(path)
-    try:
-        return con.execute("SELECT v FROM t").fetchone()[0]
-    finally:
-        con.close()
+    with backup.readable(path) as plain:
+        con = sqlite3.connect(plain)
+        try:
+            return con.execute("SELECT v FROM t").fetchone()[0]
+        finally:
+            con.close()
 
 
 def test_restoring_the_oldest_backup_at_the_retention_count_keeps_it(tmp_path):

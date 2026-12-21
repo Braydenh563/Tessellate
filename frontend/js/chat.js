@@ -468,6 +468,7 @@ function mountChatActionsMenu() {
         { label: "ph:pencil-simple Rename this chat", group: "chat", run: () => renameCurrentConversation() },
         { label: "ph:ghost Private chat", group: "chat", run: () => chatPrivateToggle() },
         { label: "ph:git-branch Fork this chat", group: "chat", title: $("chat-fork")?.title, run: click("chat-fork") },
+        { label: "ph:tree-view Forks of this chat", group: "chat", run: () => chatForks("tree", chatConv?.id) },
         {
           label: "ph:arrows-in Compress the earlier messages",
           group: "chat",

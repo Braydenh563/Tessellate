@@ -78,3 +78,17 @@ def split_into_sections(text: str) -> list[str]:
         end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
         sections.append(text[match.start() : end].strip())
     return [section for section in sections if section]
+
+
+def read_markdown_upload(file, limit: int) -> tuple[str, str, str]:  # noqa: ANN001  # a Starlette UploadFile
+    """(name, text, why it is refused): a file over `limit` bytes, one that is not UTF-8 and one holding a NUL
+    (binary; a note's text refuses it, `schemas.not_blank`: L-general-1120) are passed over."""
+    raw = file.file.read(limit + 1)
+    name = file.filename or "note.md"
+    if len(raw) > limit:
+        return name, "", "larger than 1 MB"
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return name, "", "not a text file"
+    return name, text, "not a text file" if "\x00" in text else ""

@@ -61,11 +61,8 @@ function autoGrow(el) {
   // measurement taken while invisible is meaningless, and the right place to
   // say so is here, once, rather than at every call site that might run early.
   //
-  // `offsetParent` is null for a display:none element and for any element
-  // inside one, which is exactly the condition. (It is also null for
-  // position:fixed elements: none of the app's autogrow boxes are fixed, and
-  // the cost of being wrong would be one un-resized box, not a collapsed one.)
-  if (el.offsetParent === null) {
+  // False inside display:none, the condition; reads no layout (L-ui-modernisation-505).
+  if (!el.checkVisibility()) {
     // Marked so the box gets its size the moment it becomes visible, instead
     // of waiting for a focus that may never come.
     el.dataset.autogrowPending = "1";
@@ -77,11 +74,10 @@ function autoGrow(el) {
   // Reset first: without it the height only ever ratchets upwards, because
   // scrollHeight is measured against the height already set.
   el.style.height = "auto";
-  const limit = autoGrowLimit(el);
   // **A height somebody dragged to is a floor, not just a ceiling.** Driven in
   // a browser: dragging the composer taller stored the new height and then
   // snapped the box straight back to one line, because this took
-  // `min(scrollHeight, limit)` and an empty box has a scrollHeight of one row.
+  // `min(scrollHeight, limit)` (autoGrowLimit) and an empty box has a scrollHeight of one row.
   // The setting was saved and instantly undone, which is worse than not
   // offering the drag at all.
   //
@@ -109,12 +105,12 @@ function autoGrow(el) {
   //: A drag may exceed the automatic ceiling (that is what the drag is for),
   //: but not the window: past this the conversation above is gone entirely.
   const dragLimit = Math.round(window.innerHeight * COMPOSER_DRAG_MAX_VIEWPORT);
-  const auto = Math.min(el.scrollHeight, viewportLimit);
+  const nat = el.scrollHeight, inp = autoGrowInputs(el);
+  const auto = Math.min(nat, viewportLimit);
   //: **INBOX 37: an empty box is pinned to its CSS floor, not measured.**
-  //: Reported with a screenshot: Reminders' Magic add field taller than its
-  //: own Add button on the owner's desktop shell; measured 44/44 (equal) in
-  //: this sandbox's headless Chromium, on the bundled system font, in light
-  //: mode. `el.scrollHeight` on an *empty* box is still a function of the
+  //: Reminders' Magic add field was taller than its Add button on the owner's
+  //: desktop shell (44/44 here, in headless Chromium's bundled font).
+  //: `el.scrollHeight` on an *empty* box is still a function of the
   //: rendered line box, which is a function of the actual font in use, and
   //: that is exactly what differs: a fallback font before a webfont has
   //: finished loading, a heavier weight dark mode's own stylesheet may pick,
@@ -138,14 +134,13 @@ function autoGrow(el) {
       //: what was in it" still holds: scrollHeight at height:auto is the
       //: empty box's own size, not the old text's.
       ? Math.max(parseFloat(getComputedStyle(el).minHeight) || 0, auto)
-      : Math.min(el.scrollHeight, limit);
+      : Math.min(nat, autoGrowLimit(el));
   el.style.height = `${next}px`;
-  const overflows = el.scrollHeight > next;
   //: What this height was measured against, read while the layout the
   //: `scrollHeight` above just flushed is still clean (see `autoGrowVisible`).
   el._autoGrownValue = el.value;
-  el._autoGrownFor = autoGrowInputs(el);
-  el.style.overflowY = overflows ? "auto" : "hidden";
+  el._autoGrownFor = inp;
+  el.style.overflowY = nat > next ? "auto" : "hidden";
   el._autoGrownTrimmed = false;
   // What this function chose, so a later resize can be told apart from a drag
   // by the user: the two are indistinguishable to a ResizeObserver otherwise.
@@ -209,12 +204,12 @@ function autoGrowInputs(el) {
 //: already the height `autoGrow` would give it. So every check is read first,
 //: in one pass (one layout for all of them), and only the boxes that were
 //: measured while hidden or whose inputs changed are grown, after it.
-//: `root` narrows the walk to what was just shown: each box's `offsetParent` forces a layout,
+//: `root` narrows the walk to what was just shown: each box's `offsetParent` forced a layout,
 //: 5 to 11ms of the first Notes press at 5,000 notes for boxes in sections that stayed hidden (L603).
 function autoGrowVisible(root = document) {
   const due = [];
   for (const box of root.querySelectorAll("textarea.autogrow")) {
-    if (box.classList.contains("note-surface-mirror") || box.offsetParent === null) continue;
+    if (box.classList.contains("note-surface-mirror") || !box.checkVisibility()) continue;
     if (
       box.dataset.autogrowPending ||
       box._autoGrownValue !== box.value ||
@@ -428,7 +423,6 @@ function initComposerResize() {
     toast("Composer height reset.");
   });
 
-  if (typeof ResizeObserver !== "function") return;
   // The observer used to re-run autoGrow on every size change, including
   // the ones the grabber drag itself was making: autoGrow reset the height,
   // the drag set it again, the observer fired again (reported: "it just

@@ -106,6 +106,9 @@
 .select-option.select-face-mono {
   font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
 }
+.select-option.select-face-courier {
+  font-family: "Courier New", Courier, "Liberation Mono", monospace;
+}
 .select-option.select-face-arial {
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -3061,6 +3064,10 @@ body.notebook-locked #toast-box {
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
+/* Hover or Alt reads it again (L-general-1767); clicks still pass through. */
+#toast-box.is-yielding.is-peek > .toast.toast {
+  opacity: 1;
+}
 .toast {
   /* Opaque, never the glass card (INBOX 1306): the map read through it. */
   background: var(--modal-bg-opaque);
@@ -3412,6 +3419,9 @@ mark.global-find-hit.global-find-current {
     max-height: none;
     border-radius: 0;
     border-width: 0;
+    /* The head's Guide and close buttons sat in the notch (y 13 to 57 under an inset of 47 or 59,
+       iphone1011.js sheets settings; L-ui-modernisation-1361). */
+    padding-top: calc(var(--card-pad-y) + env(safe-area-inset-top, 0px));
   }
 }
 .modal-body {
@@ -6287,6 +6297,18 @@ select {
 .bench-row-actions {
   align-self: center;
 }
+/* The one suggested model above the rows (L-chat-1650): the line, then its two buttons, wrapping on a phone. */
+.bench-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.bench-suggestion > p {
+  flex: 1 1 100%;
+  margin: 0;
+}
 @media (max-width: 599.98px) {
   .bench-row {
     grid-template-columns: minmax(0, 1fr);
@@ -6678,4 +6700,31 @@ select {
 /* No lines to show: the empty state takes the list's place, not an empty bar. */
 .log-none {
   display: none;
+}
+
+/* The underline over a corrected word (Brief 94): a button over the word for five seconds; a click puts
+   the word back. In an eager sheet because autocorrect runs on every page (it sat in library-lazy.css,
+   which Reminders never loads, and fell unstyled into the page's flow). */
+.autocorrect-mark {
+  position: fixed;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding-right: 0;
+  padding-left: 0;
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.autocorrect-mark:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.autocorrect-mark:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }

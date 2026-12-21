@@ -823,10 +823,17 @@
    target stops below both (`scroll-margin-top`), not under them. The same
    opaque ground as the dock, for the same reason. */
 #settings-modal .settings-section > .pane-tabs {
+  /* One line that scrolls sideways: every group has a tab in its own words (L-general-569), up to 13. */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
   background: var(--modal-bg-opaque);
+}
+#settings-modal .settings-section > .pane-tabs > button {
+  flex: none;
 }
 /* On a phone a row of eight words wrapped to three lines (140px, a fifth of
    the 679px window, measured at 390 on Data) and it is sticky, so it shows the

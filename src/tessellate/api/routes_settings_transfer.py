@@ -683,15 +683,9 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
     known = _already_imported(session)
     already = 0
     for file in files:
-        raw = file.file.read(MAX_IMPORT_BYTES + 1)
-        name = file.filename or "note.md"
-        if len(raw) > MAX_IMPORT_BYTES:
-            skipped.append(f"{name}: larger than 1 MB")
-            continue
-        try:
-            text = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            skipped.append(f"{name}: not a text file")
+        name, text, refusal = importer.read_markdown_upload(file, MAX_IMPORT_BYTES)
+        if refusal:
+            skipped.append(f"{name}: {refusal}")
             continue
         meta, body = _parse_frontmatter(text)
         if not body.strip():

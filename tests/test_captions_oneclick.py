@@ -104,6 +104,19 @@ def own_helper(monkeypatch, tmp_path):
     captions._sessions.clear()
 
 
+def _start(client):
+    """`start` answers while the helper loads (L-general-579); these tests are about the child, so wait for it."""
+    import time
+
+    body = client.post("/voice/captions/start").json()
+    session = captions.get(body["id"])
+    for _ in range(500):
+        if session is None or not session.warming:
+            break
+        time.sleep(0.02)
+    return body
+
+
 def _post_all(client, sid, pcm):
     out = []
     for i in range(0, len(pcm), CHUNK):
@@ -118,7 +131,7 @@ def test_one_start_runs_the_whole_thing_through_the_app_s_own_child(client, own_
     status = client.get("/voice/status").json()["captions"]
     assert status["available"] is True and status["starts_on_first_use"] is True
     assert captions_process.url() == ""
-    sid = client.post("/voice/captions/start").json()["id"]
+    sid = _start(client)["id"]
     assert captions_process.url().startswith("http://127.0.0.1:")
     _post_all(client, sid, fake.tone_words([2, 3, 4, 5]) + b"\x00\x00" * 16000)
     done = client.post(f"/voice/captions/{sid}/stop").json()
@@ -129,7 +142,7 @@ def test_an_install_with_the_variable_set_never_starts_a_child(client, own_helpe
     server = fake.serve()
     try:
         monkeypatch.setenv("TESSELLATE_CAPTIONS_URL", f"http://127.0.0.1:{server.server_address[1]}")
-        sid = client.post("/voice/captions/start").json()["id"]
+        sid = _start(client)["id"]
         assert captions_process.url() == "" and captions_process._proc is None
         client.post(f"/voice/captions/{sid}/stop")
     finally:
@@ -137,7 +150,7 @@ def test_an_install_with_the_variable_set_never_starts_a_child(client, own_helpe
 
 
 def test_a_child_killed_mid_session_is_restarted_for_the_next_window(client, own_helper):
-    sid = client.post("/voice/captions/start").json()["id"]
+    sid = _start(client)["id"]
     first = captions_process.url()
     captions_process._proc.kill()
     captions_process._proc.wait()
@@ -149,7 +162,7 @@ def test_a_child_killed_mid_session_is_restarted_for_the_next_window(client, own
 def test_the_helper_stops_when_its_last_session_ends_after_the_idle_wait(client, own_helper, monkeypatch):
     armed = []
     monkeypatch.setattr(captions_process.threading, "Timer", lambda delay, fn: armed.append(delay) or _NoTimer())
-    sid = client.post("/voice/captions/start").json()["id"]
+    sid = _start(client)["id"]
     client.post(f"/voice/captions/{sid}/stop")
     assert armed == [captions_process.IDLE_STOP_SECONDS]
     assert captions_process.url(), "still up inside the wait"
@@ -186,7 +199,7 @@ def test_without_both_rows_start_is_a_sentence_not_a_crash(client, monkeypatch):
 
 
 def test_removing_or_reinstalling_a_row_stops_the_helper_first(client, own_helper, monkeypatch):
-    sid = client.post("/voice/captions/start").json()["id"]
+    sid = _start(client)["id"]
     client.post(f"/voice/captions/{sid}/stop")
     assert captions_process.url()
     monkeypatch.setattr(extras, "removal_locked", lambda extra: "")
@@ -197,7 +210,7 @@ def test_removing_or_reinstalling_a_row_stops_the_helper_first(client, own_helpe
 
 
 def test_a_row_is_not_changed_while_captions_are_running(client, own_helper, monkeypatch):
-    sid = client.post("/voice/captions/start").json()["id"]
+    sid = _start(client)["id"]
     for extra_id in ("captions", "captionmodel"):
         ok, message = extras.remove(extra_id)
         assert ok is False and "Stop live captions" in message
@@ -208,7 +221,7 @@ def test_a_row_is_not_changed_while_captions_are_running(client, own_helper, mon
 def test_the_app_stops_the_helper_when_it_quits(client, own_helper):
     from tessellate.api import app as app_module
 
-    sid = client.post("/voice/captions/start").json()["id"]
+    sid = _start(client)["id"]
     client.post(f"/voice/captions/{sid}/stop")
     assert captions_process.url()
     source = Path(app_module.__file__).read_text(encoding="utf-8")

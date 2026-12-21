@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from tests._help_text import help_chat_text, help_more_text
 
+import html as html_lib
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -2582,7 +2583,6 @@ def test_a_fold_head_with_a_help_is_full_width_with_its_help_at_the_end() -> Non
 #: The pane rule (DESIGN.md, "A group of settings folded away"): a pane with this many
 #: `.settings-group`s or more folds every one and has a jump row.
 FOLD_PANE_MIN_GROUPS = 3
-JUMP_ROW_MAX_TABS = 8
 FOLD_EXEMPT_MAX = 5
 
 
@@ -2636,11 +2636,30 @@ def test_a_settings_pane_with_three_groups_folds_every_one() -> None:
     assert len(keys) == len(set(keys)), "a fold key is used twice"
 
 
+def _fold_heads(body: str) -> list[tuple[list[str], str]]:
+    """Each folding group of a pane, in page order: the selectors a jump tab may aim at it with, and the title in its summary
+    (a count chip and a help button are not part of the title)."""
+    heads = []
+    for m in re.finditer(r'<details\b[^>]*\bclass="[^"]*\bsettings-group\b[^"]*"[^>]*>(?:(?!</details>).)*?<summary[^>]*>.*?</summary>', body, flags=re.S):
+        tag = re.match(r"<details[^>]*>", m.group(0)).group(0)
+        if "data-fold-exempt=" in tag:
+            continue
+        key, ident = re.search(r'data-fold-key="([^"]+)"', tag), re.search(r'\bid="([^"]+)"', tag)
+        sels = ([f'[data-fold-key="{key.group(1)}"]'] if key else []) + ([f"#{ident.group(1)}"] if ident else [])
+        summary = re.search(r"<summary[^>]*>(.*?)</summary>", m.group(0), flags=re.S).group(1)
+        summary = re.sub(r'<span class="pop-count".*?</span>|<button.*?</button>', "", summary, flags=re.S)
+        heads.append((sels, html_lib.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", summary))).strip()))
+    return heads
+
+
 def test_every_folding_settings_pane_has_a_jump_row() -> None:
     """The owner, 2026-12-13: "why do some settings have quick nav bars at the
     top and others dont?" Every pane the rule above folds has the one
-    `.pane-tabs` recipe: a tab per group, at most eight, each naming a fold
-    that exists; it sticks under the pane's dock and a jump stops below both."""
+    `.pane-tabs` recipe; it sticks under the pane's dock and a jump stops below both.
+
+    And 2026-12-16 (L-general-569): "the settings quick nav bars dont always match or cover all the titles of
+    sections in their page". The row names **every** section title on the pane, in order, in the same words:
+    no cap (the row wraps), no shortened label, no section left out."""
     for name, body in _settings_panes().items():
         groups = _top_level_groups(body)
         navs = re.findall(r'<nav class="tabs-line popup-kinds pane-tabs[^"]*" id="([a-z-]+)"[^>]*>(.*?)</nav>', body, flags=re.S)
@@ -2648,13 +2667,19 @@ def test_every_folding_settings_pane_has_a_jump_row() -> None:
             assert not navs, f"{name} has a jump row but fewer than {FOLD_PANE_MIN_GROUPS} groups"
             continue
         assert len(navs) == 1, f"{name} has {len(navs)} jump rows"
-        folds = [g for g in groups if "data-fold-exempt=" not in g]
-        tabs = re.findall(r"<button[^>]*data-target=(['\"])(.*?)\1", navs[0][1])
-        assert min(len(folds), JUMP_ROW_MAX_TABS) == len(tabs) or (len(folds) > JUMP_ROW_MAX_TABS and len(tabs) == JUMP_ROW_MAX_TABS), (
-            f"{name}: {len(tabs)} tabs for {len(folds)} groups"
+        tabs = re.findall(r"<button[^>]*data-target=(['\"])(.*?)\1[^>]*>(.*?)</button>", navs[0][1], flags=re.S)
+        heads = _fold_heads(body)
+        assert len(heads) == len([g for g in groups if "data-fold-exempt=" not in g]), f"{name}: a fold head was not read"
+        got = []
+        for _quote, target, inner in tabs:
+            label = html_lib.unescape(re.sub(r"<[^>]+>", "", re.sub(r'<span class="pop-count".*?</span>', "", inner, flags=re.S))).strip()
+            got.append((target.replace("'", '"'), label))
+        want = [(sels, title) for sels, title in heads]
+        assert [label for _t, label in got] == [title for _s, title in want], (
+            f"{name}: the jump row says {[label for _t, label in got]}, the sections say {[title for _s, title in want]}"
         )
-        for _quote, target in tabs:
-            assert target in body.replace("'", '"') or target.replace('"', "'") in body, f"{name}: {target} is not in the pane"
+        for (target, _label), (sels, title) in zip(got, want):
+            assert target in sels, f"{name}: the tab for {title!r} aims at {target}, not {sels}"
     #: The rules moved to the Settings lazy sheet (boot CSS budget); what they hold is unchanged.
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
@@ -2662,6 +2687,8 @@ def test_every_folding_settings_pane_has_a_jump_row() -> None:
     assert "scroll-margin-top: calc(var(--pane-stick-h" in css
     panes_js = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
     assert '"--pane-dock-h"' in panes_js and '"--pane-stick-h"' in panes_js
+    #: L-general-569: a fold a script draws gets its tab from the folds on the page, before the row is wired.
+    assert panes_js.index("    syncPaneTabs();") < panes_js.index('const tabs = () => [...nav.querySelectorAll("button[data-target]")];', panes_js.index("function ensurePaneTabs"))
 
 
 def test_every_inverse_scaled_grip_sets_its_own_anchor():
@@ -7035,7 +7062,7 @@ def test_a_pane_tab_row_names_sections_that_exist() -> None:
     assert {"skills-tabs", "tasks-tabs", "tools-tabs", "appearance-tabs"} <= {name for name, _ in navs}
     for name, inner in navs:
         buttons = re.findall(r"<button[^>]*data-target=(['\"])(.*?)\1[^>]*>(.*?)</button>", inner, flags=re.S)
-        assert 2 <= len(buttons) <= JUMP_ROW_MAX_TABS, name
+        assert len(buttons) >= 2, name
         for _quote, target, body in buttons:
             assert 'class="ph ph-' in body and "pop-tab-glyph" in body, f"{name}: a tab without a glyph"
             if target.startswith("#"):
@@ -7048,6 +7075,25 @@ def test_a_pane_tab_row_names_sections_that_exist() -> None:
     assert "function ensurePaneTabs(box)" in controls and "  ensurePaneTabs(box);" in controls
     activity = html[html.index('id="activity-tabs"') : html.index('id="activity-running"')]
     assert activity.count("pop-tab-glyph") == 3 and activity.count("pop-count") == 3
+
+
+def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
+    """L-general-569 (the owner, 2026-12-16: the quick nav "dont always match or
+    cover all the titles of sections in their page like on the appearences page").
+    The markup names up to eight groups in short words; `syncPaneTabs` runs as the
+    row is wired, sets each tab's word to its group's heading, adds a tab for a
+    group the markup left out (Your data 13, Account 11) and keeps the row in the
+    page's order, and the settings row scrolls sideways rather than wrapping to
+    four sticky lines. The sweep that opens every pane and compares the words is
+    the measurement; this holds the wiring."""
+    panes = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
+    # Two builds of this row met in a merge (w-general6 and w-perf11); the one kept is the inner `syncPaneTabs`.
+    wire = panes[panes.index("function ensurePaneTabs(box)") :]
+    assert "function syncPaneTabs()" in wire
+    assert wire.index("    syncPaneTabs();") < wire.index("const tabs = () =>")
+    css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
+    rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
+    assert "flex-wrap: nowrap" in rule and "overflow-x: auto" in rule
 
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:

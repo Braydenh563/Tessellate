@@ -219,7 +219,7 @@ def test_a_computed_layout_glides_from_where_the_notes_were_and_new_ones_fade_in
 
 def test_topic_hulls_belong_to_the_force_layout_and_a_tree_fits_at_0_4():
     assert '|| s.tree || graphColourMode() !== "topic"' in CANVAS
-    assert "const fit = radial || whole || both >= 0.4 ? both : (width - 20) / spanX;" in GRAPH  # the arc moved to `arcFrame` (lane AF)
+    assert "const fit = radial || whole || both >= 0.4 ? both : (width - 20 - over) / spanX;" in GRAPH  # the arc moved to `arcFrame` (lane AF); `over` keeps the names that overhang the right edge in (L-graph-1800)
     assert "gcTweenFromPrior(s, nodes, prior);" in CANVAS
 
 

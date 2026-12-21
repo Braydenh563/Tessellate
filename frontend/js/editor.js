@@ -383,53 +383,25 @@ function skillCommands() {
     editorSplice(surface, start, surface.selectionEnd, text);
   };
   const commands = [];
+  const row = (id, group, icon, label, hint, keywords, text = label) =>
+    ({ id, primary: true, group, icon, label, hint, keywords, run: insert(text) });
   //: `name` or `name: question`, one per line, which is what `textToInputs`
   //: in app.js parses. Only the name goes in the braces.
   const inputs = (document.getElementById("skill-inputs")?.value || "")
     .split("\n")
     .map((line) => line.split(":")[0].trim())
     .filter(Boolean);
-  for (const name of inputs) {
-    commands.push({
-      id: `skill-input-${name}`,
-      primary: true,
-      group: "Answers you will be asked for",
-      //: The same rule as the board row above: an icon, not a typed glyph.
-      icon: "ph:chat-teardrop-text",
-      label: `{{${name}}}`,
-      hint: "the answer goes here",
-      keywords: ["input", "placeholder", "ask", "variable", name],
-      run: insert(`{{${name}}}`),
-    });
-  }
+  //: The same rule as the board row above: an icon, not a typed glyph.
+  for (const name of inputs) commands.push(row(`skill-input-${name}`, "Answers you will be asked for", "ph:chat-teardrop-text", `{{${name}}}`, "the answer goes here", ["input", "placeholder", "ask", "variable", name]));
   //: The checked tools, not the whole catalogue: a step naming a tool this
   //: skill is not allowed to use is a step that cannot run.
   const tools = [...document.querySelectorAll("#skill-tool-list input:checked")].map((box) => box.value);
-  for (const tool of tools) {
-    commands.push({
-      id: `skill-tool-${tool}`,
-      primary: true,
-      group: "Tools this skill may use",
-      icon: "ph:wrench",
-      label: tool,
-      hint: "name it in a step",
-      keywords: ["tool", "use", tool],
-      run: insert(tool),
-    });
-  }
+  for (const tool of tools) commands.push(row(`skill-tool-${tool}`, "Tools this skill may use", "ph:wrench", tool, "name it in a step", ["tool", "use", tool]));
   //: An empty menu with no explanation reads as a broken menu. This row says
   //: where the two lists come from, and pressing it does nothing rather than
   //: writing a word nobody asked for.
   if (!commands.length) {
-    commands.push({
-      id: "skill-nothing-yet",
-      primary: true,
-      group: "Nothing to offer yet",
-      icon: "ph:info", label: "Add an input or tick a tool",
-      hint: "then they appear here",
-      keywords: ["input", "tool", "help", "empty"],
-      run: () => {},
-    });
+    commands.push({ ...row("skill-nothing-yet", "Nothing to offer yet", "ph:info", "Add an input or tick a tool", "then they appear here", ["input", "tool", "help", "empty"]), run: () => {} });
   }
   return commands;
 }
@@ -698,6 +670,25 @@ function editorBlockRows(context) {
 //: by the lazy file that owns those surfaces (whiteboard.js
 //: `WB_EDITOR_CONTEXT_ROWS`), so the lists cost the boot nothing.
 const EDITOR_CONTEXT_ROWS = {};
+
+//: **More variables, and fields** (L-world-class-22). `{{title}}` is the
+//: Capture title field's text, `{{weekday}}` the day's name, `{{space}}` the
+//: space the window is in (empty under All spaces). `${Label}` is a prompted
+//: field, the documents' `${Name}` (`docSectionFill`) for a note: asked for
+//: once and filled at every place it stands (`noteTemplateForUse`). Here, not in capture-ask-late.js: the "/" menu's template preview is its caller in every pack that carries editor.js, and the two Capture-box packs list this file for it.
+function noteTemplateText(raw, clipboard = "[clipboard]", fields = {}) {
+  const now = new Date();
+  return String(raw || "")
+    .replace(/\{\{?date\}\}?/g, stampDate(now))
+    .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() }))
+    //: One brace or two, as {date} is: the Journal's `{weekday}` came out as written from the "/" menu.
+    .replace(/\{\{?weekday\}\}?/g, now.toLocaleDateString(undefined, { weekday: "long" }))
+    .replaceAll("{{title}}", document.getElementById("entry-title")?.value.trim() || "")
+    .replaceAll("{{space}}", activeSpaceId() === SPACE_ALL ? "" : (spacesCache.find((space) => space.id === activeSpaceId())?.name || ""))
+    .replaceAll("{{clipboard}}", clipboard)
+    //: Last, so an answer is text and never a variable.
+    .replace(/\$\{([^}]+)\}/g, (whole, label) => (Object.hasOwn(fields, label.trim()) ? fields[label.trim()] : whole));
+}
 
 function editorCommands(context) {
   if (context === "chat") return chatCommands();

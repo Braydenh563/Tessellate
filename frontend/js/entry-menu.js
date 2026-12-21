@@ -497,7 +497,7 @@
     const row = noteRowFor(id) || document.querySelector(`li[data-id="${id}"]`);
     const content = row?.querySelector(".entry-content");
     if (!content) return;
-    const more = row.querySelector(".entry-more");
+    const more = row.querySelector(".entry-more:not([hidden])");
     if (more && more.textContent === "Show more") more.click();
     await content.fillWhole?.();
     const spans = [...content.querySelectorAll(".note-heading")];

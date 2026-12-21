@@ -935,7 +935,8 @@
   //: Every waker, now: input, or the desk window leaving its rest (desk-companion.js `show`).
   atlasTailCalm.rest.stir = () => [...atlasTailCalm.rest.wake].forEach((fn) => fn());
   //: On the function, not the shared scope (test_global_scope_ratchet): only it reads them.
-  atlasTailCalm.states = new Set(["idle", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy"]);
+  //: A float is the idle of a figure in open air (L-general-1778: out of this set it drew every frame at rest, 59 calls a second at 4x).
+  atlasTailCalm.states = new Set(["idle", "float", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy"]);
   //: **A wake waits `wakeMs`, and none plays what a board gesture holds.** The pointer arriving on a board just before
   //: its wheel woke the rest: about 103 loops played, then the zoom's start paused them, each a restyle of the figure
   //: in the zoom's first step (mapperf, 500 topics: 41 to 60ms with Atlas, 22 to 25 without). The gesture's start

@@ -60,3 +60,11 @@ def test_the_goal_and_findings_labels_give_way_before_the_type_picker():
     labels = _rule(base, "#doc-goal-label,\n#doc-prose-count")
     for decl in ("min-width: 0", "overflow: hidden", "text-overflow: ellipsis", "white-space: nowrap"):
         assert decl in labels, decl
+
+
+def test_the_suggestions_count_has_a_short_form_on_a_phone():
+    """L-documents-1344: "No suggestions" was cut to 58 of its 89px at 360; a phone shows the short form."""
+    css = (CSS / "library-lazy.css").read_text(encoding="utf-8")
+    assert re.search(r"@media \(max-width: 599.98px\) \{\s*\.doc-prose-long \{\s*display: none;", css)
+    js = (CSS.parent / "js" / "documents-prose-check.js").read_text(encoding="utf-8")
+    assert '"doc-prose-short"' in js and '"None"' in js

@@ -384,7 +384,7 @@
     //: Pictures and files waiting for Save are the first lazy file (the desk's window has it too);
     //: the colour dots, the bell, Draw and the tag suggestions are the second (the app's alone).
     Promise.all([lazyScript("/js/attach-accept.js"), lazyScript("/js/capture-stage.js")]).then((ok) => ok.every(Boolean) && mountCaptureStage());
-    lazyScript("/js/capture-card-more.js").then((ok) => ok && mountCaptureExtras());
+    Promise.all([lazyScript("/js/sheets-selects-late.js"), lazyScript("/js/capture-card-more.js")]).then((ok) => ok.every(Boolean) && mountCaptureExtras());
   }
 
   function showCaptureCard(from) {

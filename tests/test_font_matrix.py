@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._app_js import index_html_text
+from tests._app_js import frontend_text, index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 SWEEPS = ROOT / "scratchpad/ui-sweeps"
@@ -59,7 +59,7 @@ def test_a_menu_row_cuts_its_words_inside_its_padding_and_titles_them():
     css = _css("07-whiteboard-misc.css")
     assert re.search(r"\.menu-item,\s*\.menu-item > \.menu-item-words \{\s*min-width: 0;\s*\}", css)
     assert re.search(r"\.menu-item \.ph-text \{\s*min-width: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;\s*\}", css)
-    js = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
+    js = frontend_text("sheets-selects.js")
     assert js.count('menuRowFits(button, item.title || "");') == 2, "both menu builders"
     body = js[js.index("function menuRowFits(") : js.index("function kebabMenu(")]
     assert "words.scrollWidth > words.clientWidth" in body

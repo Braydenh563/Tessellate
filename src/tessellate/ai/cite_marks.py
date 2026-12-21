@@ -23,6 +23,9 @@ from tessellate.ai.composer_read import NoteView, Sentence
 _MARK = re.compile(r"[ \t]?(?:\[S(\d{0,3})\]|\(S(\d{1,3})\))")
 #: What may still turn into a mark at the end of a delta.
 _PARTIAL = re.compile(r"[ \t]?[\[(](?:S\d{0,3})?$")
+#: A mark the answer ended inside (a reply cut at its token limit, "Work [S"):
+#: it can never close, so the end of the stream takes it out.
+_UNCLOSED = re.compile(r"[ \t]?[\[(]S\d{0,3}")
 #: The answer's words before a mark, kept to find its sentence afterwards.
 TAIL_CHARS = 48
 
@@ -63,6 +66,8 @@ class MarkScrubber:
 
     def flush(self) -> str:
         held, self._held = self._held, ""
+        if _UNCLOSED.fullmatch(held):
+            held = ""
         self.said += held
         return held
 

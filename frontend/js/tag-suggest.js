@@ -410,6 +410,8 @@ async function openNoteTagPopover(entry, anchor) {
   });
   document.addEventListener("pointerdown", outside, true);
   document.body.appendChild(panel);
+  //: A redraw that replaced the chip closes it (L-ui-modernisation-1363).
+  new IntersectionObserver(() => anchor.isConnected || closeNoteTagPopover({ restoreFocus: true })).observe(anchor);
   noteTagPop = { panel, anchor, outside, entryId: entry.id };
   anchor.setAttribute("aria-expanded", "true");
   wireHelpPopover(help, helpBody);

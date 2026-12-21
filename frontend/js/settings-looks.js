@@ -121,8 +121,8 @@
         "bg-intensity": whole(20, 100),
         radius: whole(0, 22),
         bgArt: onOff,
-        "read-leading": oneOf(["tight", "normal", "roomy"]),
-        "read-measure": oneOf(["narrow", "standard", "wide"]),
+        "read-leading": oneOf(["tight", "normal", "roomy"]), "read-measure": oneOf(["narrow", "standard", "wide"]),
+        "note-font": oneOf(["app", "serif", "readable", "mono"]), "code-font": oneOf(["mono", "courier"]),
       };
     }
 

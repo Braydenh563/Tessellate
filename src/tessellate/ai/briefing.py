@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 from datetime import date, datetime, time, timedelta
 
@@ -76,7 +77,7 @@ def due_slot(now: datetime, frequency: str, at: time, last: str) -> datetime | N
     return slot if done is None or slot > done else None
 
 
-def _lines(session, slot: datetime, since: datetime) -> list[str]:  # noqa: ANN001
+def _lines(session, slot: datetime, since: datetime, changed_label: str = "since the last briefing") -> list[str]:  # noqa: ANN001
     """The briefing's own lines: what is due, what is overdue, what changed."""
     day_start = datetime.combine(slot.date(), time.min)
     #: A reminder's time is the wall clock it was set on, read without its zone (as `composer_plan` reads it).
@@ -104,15 +105,30 @@ def _lines(session, slot: datetime, since: datetime) -> list[str]:  # noqa: ANN0
 
         names = [activity._note_name(e.content) for e in changed[:5]]  # noqa: SLF001
         more = f", and {len(changed) - 5} more" if len(changed) > 5 else ""
-        out += [f"**Notes changed since the last briefing:** {len(changed)}", "- " + "; ".join(names) + more]
+        out += [f"**Notes changed {changed_label}:** {len(changed)}", "- " + "; ".join(names) + more]
     return out or ["Nothing is due and no notes changed."]
 
 
-def compose(session, slot: datetime, since: datetime) -> tuple[str, str]:  # noqa: ANN001
+#: A bare request in Chat ("brief me", "give me a briefing", "my morning briefing"); "brief me on X" is a summary of X.
+_ASKED = re.compile(r"^(?:(?:hey |ok |okay )?(?:please )?(?:can|could) you |please )?(?:brief me|(?:give|show|write|do) me (?:a|my|the) (?:(?:quick|morning|daily) )*(?:briefing|brief)|(?:a|my|the)? ?(?:(?:quick|morning|daily) )*briefing)(?: please| now| today)?$")
+
+
+def asked(message: str) -> bool:
+    """Whether the whole message asks for the briefing and names no subject."""
+    text = " ".join(re.sub(r"[^a-z ]", " ", str(message or "").lower()).split())
+    return bool(_ASKED.match(text))
+
+
+def on_request(session, now: datetime) -> str:  # noqa: ANN001
+    """The briefing for `now`, as the chat's own answer: what is due and overdue, and the notes changed in the last day."""
+    return compose(session, now, now - timedelta(days=1), "in the last day")[1]
+
+
+def compose(session, slot: datetime, since: datetime, changed_label: str = "since the last briefing") -> tuple[str, str]:  # noqa: ANN001
     """(title, markdown body) of the briefing for `slot`."""
     #: The day by hand: `%-d` is not a strftime code on Windows. No "Good morning": the time is the person's choice.
     day = f"{slot:%A} {slot.day} {slot:%B}"
-    return f"Briefing, {day}", "\n".join([f"Here is {day}.", ""] + _lines(session, slot, since))
+    return f"Briefing, {day}", "\n".join([f"Here is {day}.", ""] + _lines(session, slot, since, changed_label))
 
 
 def write_if_due(now: datetime, config=None, db=None) -> bool:  # noqa: ANN001

@@ -362,10 +362,15 @@ function glideStrip(strip) {
       const m = new DOMMatrix(getComputedStyle(strip, "::before").transform);
       from = { x: at.x + m.e, y: at.y + m.f, w: at.w * m.a, h: at.h * m.d };
     }
-    //: Read before the writes: after them the read paid a style pass (3 to 30ms at a tab switch).
-    const tokens = getComputedStyle(strip);
-    const ms = parseFloat(tokens.getPropertyValue("--ui-slow")) * 1000;
-    return { next, from, ms, ease: tokens.getPropertyValue("--ease-in-out").trim() || "ease-in-out" };
+    //: Read and animated before the writes, in the observer's read phase: a pseudo-element `animate` settles
+    //: style, and in the write phase that settle paid for the batch's other writers (L-general-568).
+    if (from && window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype) {
+      const tokens = getComputedStyle(strip);
+      const ms = parseFloat(tokens.getPropertyValue("--ui-slow")) * 1000;
+      glided?.cancel();
+      if (ms) glided = strip.animate([{ transform: `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})` }, { transform: "none" }], { duration: ms, easing: tokens.getPropertyValue("--ease-in-out").trim() || "ease-in-out", pseudoElement: "::before" });
+    }
+    return next;
   };
   const draw = (seen) => {
     if (seen === false) return;
@@ -374,17 +379,9 @@ function glideStrip(strip) {
       at = null;
       return;
     }
-    const { next, from, ms, ease } = seen;
-    //: Animate BEFORE the writes: `animate` on a pseudo-element settles style, and after the `--glide-*` writes
-    //: that was a pass over every inheriting descendant (L-world-class-952). Not `getAnimations`: also a pass.
-    if (from && ms && window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype) {
-      glided?.cancel();
-      const lift = `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})`;
-      glided = strip.animate([{ transform: lift }, { transform: "none" }], { duration: ms, easing: ease, pseudoElement: "::before" });
-    }
-    for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${next[k]}px`);
+    for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${seen[k]}px`);
     if (!strip.classList.contains("has-glide")) strip.classList.add("has-glide");
-    at = next;
+    at = seen;
   };
   const place = (move) => draw(measure(move));
   strip.glide = place;
@@ -1566,47 +1563,6 @@ function reminderMadeUndo(reminder) {
     loadReminders();
   };
   pushUndo("Added a reminder", call(`/reminders/${reminder.id}`, "DELETE"), call(`/reminders/${reminder.id}/restore`, "POST"));
-}
-
-function revealReminderMore() { const more = document.getElementById("reminder-more"); if (more) more.open = true; } // "More options" holds the manual pickers (L-ui-modernisation-603)
-
-async function addReminder(text, dueValue, entryId = null, opts = {}) {
-  if (!text || !dueValue) {
-    //: Names the one that is missing (not an error: an expected condition).
-    toast(!text && !dueValue ? "A reminder needs text and a due time." : !text ? "Write what to be reminded of." : "Pick a due time for this reminder.");
-    return false;
-  }
-  //: **The time is checked before the request** (1031 SH13: a past time went
-  //: to the server and came back a 422 in the console). The server's own
-  //: minute of slack and its sentence; the callers already say what a thrown
-  //: error says.
-  if (!opts.event && new Date(dueValue).getTime() < Date.now() - 60000) {
-    throw new Error("That reminder's due time is in the past. Pick a time that hasn't happened yet.");
-  }
-  const made = await apiJson("/reminders", {
-    method: "POST",
-    body: JSON.stringify({
-      text,
-      due_at: new Date(dueValue).toISOString(),
-      entry_id: entryId,
-      document_id: opts.documentId ?? null,
-      priority: opts.priority || "normal",
-      recurring: opts.recurring || "none", ...opts.event,
-    }),
-  });
-  // Asked here, when a reminder actually lands, and not on first load, a
-  // permission prompt with no context is refused by default, and a refusal is
-  // close to permanent (§36C).
-  askNotificationPermission();
-  reminderMadeUndo(made);
-  toast(opts.event ? "Event added." : "Reminder set.");
-  //: The card's reminder chip (INBOX 309) reads a cached count, and this is
-  //: the moment that count became wrong. Dropped rather than adjusted: the
-  //: next render asks, and a number kept in step by hand is a number that
-  //: eventually is not.
-  if (entryId != null) reminderCountsCache.delete(Number(entryId));
-  loadReminders();
-  return true;
 }
 
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.
