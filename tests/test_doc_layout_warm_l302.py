@@ -1,7 +1,4 @@
-"""Source text: whether a frame paints between two synchronous DOM steps needs a real browser frame clock, which pytest has none of.
-
-L-documents-302: the Documents tab is laid out in an idle slot, so the first open does not style it.
-"""
+"""Source text: the idle-slot warm-up is a scheduling choice with no observable output in a test client. L-documents-302: the Documents tab is laid out in an idle slot, so the first open does not style it."""
 
 from pathlib import Path
 from tests._app_js import frontend_text
