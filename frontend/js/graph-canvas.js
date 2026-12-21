@@ -1221,8 +1221,7 @@
 
   function gcNodeSprite(colour, radiusPx, hub) {
     const r = Math.max(2, Math.round(radiusPx));
-    const skin = GC.s.gcTokens.skin;
-    const key = `${colour}|${r}|${hub ? 1 : 0}|${GC.s.gcTokens.card}|${skin}`;
+    const { skin, card } = GC.s.gcTokens, key = `${colour}|${r}|${hub ? 1 : 0}|${card}|${skin}`;
     let sprite = gcSpriteCache.get(key);
     if (sprite) return sprite;
     if (gcSpriteCache.size > 600) gcSpriteCache.clear();

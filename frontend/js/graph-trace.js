@@ -728,10 +728,10 @@ const GRAPH_COLOUR_RULES = ["category", "cluster", "topic", "kind", "type", "age
 //: INBOX 430, View > Size: what a node's size says. Connections (the default)
 //: is `4 + 2*sqrt(degree)`, GRAPH_PLAN §5 Phase 1; length is the note's words,
 //: on a log scale so a 3,000-word note is not a moon beside a 30-word one;
-//: recency halves every 30 days since it was last edited; none is one size.
-//: Every rule stays in the same [4, 18] band, so the labels, the hit test and
-//: the fit's padding need no second case.
-const GRAPH_SIZE_RULES = ["connections", "length", "recency", "views", "none"]; //: views: times opened (L-graph-117), log scale to 50.
+//: recency halves every 30 days since it was last edited; views is times opened
+//: (L-graph-117), log scale to 50; none is one size. Every rule stays in the same
+//: [4, 18] band, so the labels, the hit test and the fit's padding need no second case.
+const GRAPH_SIZE_RULES = ["connections", "length", "recency", "views", "none"];
 
 function graphSizeMode() {
   const value = document.getElementById("graph-size")?.value;

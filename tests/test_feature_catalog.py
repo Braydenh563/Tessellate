@@ -80,6 +80,7 @@ SCRIPTS = (
     #: The equation editor, lazy behind `LAZY_MODULES.mathEditor`: the Ctrl+K
     #: Insert equation row in app-features.js calls `openMathEditor`, defined here.
     "math-editor.js",
+    "contacts.js",  # Library, Contacts (L-general-747)
     #: The Statistics page (Brief 89), lazy behind `LAZY_MODULES.statistics`.
     "statistics.js",
     #: The palette's timer, stopwatch, counts and templates (Brief 89),
