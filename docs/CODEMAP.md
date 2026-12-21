@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4633, tests 31291, plan headings 676, app scripts 44, boot scripts 59, script files 651.
+Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4633, tests 31291, plan headings 676, app scripts 44, boot scripts 59, script files 652.
 
 ## Frontend functions (10046)
 
@@ -44,18 +44,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1065 |
 | `chipWords` | frontend/js/app.js:1060 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1401 |
+| `ensureModule` | frontend/js/app.js:1402 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:740 |
 | `initAuth` | frontend/js/app.js:753 |
-| `installStandIns` | frontend/js/app.js:1587 |
-| `lazyAssetStamp` | frontend/js/app.js:1358 |
-| `lazyScript` | frontend/js/app.js:1376 |
+| `installStandIns` | frontend/js/app.js:1589 |
+| `lazyAssetStamp` | frontend/js/app.js:1359 |
+| `lazyScript` | frontend/js/app.js:1377 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:712 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1433 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1434 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:949 |
@@ -72,7 +72,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:802 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1339 |
+| `whenScriptsLoaded` | frontend/js/app.js:1340 |
 
 ### frontend/js/prefs.js (9)
 
@@ -219,18 +219,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachmentObjectUrl` | frontend/js/lightbox.js:14 |
 | `captionCredit` | frontend/js/lightbox.js:33 |
 
-### frontend/js/selection.js (27)
+### frontend/js/selection.js (24)
 
 | Name | File:line |
 |---|---|
 | `appendSelectionToNote` | frontend/js/selection.js:80 |
 | `bookmarkKind` | frontend/js/selection.js:418 |
-| `clampSelectionMenu` | frontend/js/selection.js:623 |
+| `clampSelectionMenu` | frontend/js/selection.js:510 |
 | `clippingMarkdown` | frontend/js/selection.js:20 |
 | `dialogHead` | frontend/js/selection.js:105 |
 | `fieldSelection` | frontend/js/selection.js:458 |
-| `hideSelectionPopup` | frontend/js/selection.js:614 |
-| `initSelectionPopup` | frontend/js/selection.js:799 |
+| `hideSelectionPopup` | frontend/js/selection.js:501 |
+| `initSelectionPopup` | frontend/js/selection.js:612 |
 | `noteFieldPickButton` | frontend/js/selection.js:331 |
 | `pickEntryDialog` | frontend/js/selection.js:297 |
 | `pickerDialog` | frontend/js/selection.js:131 |
@@ -240,15 +240,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `pickerNoteAbout` | frontend/js/selection.js:290 |
 | `remindFromSelection` | frontend/js/selection.js:431 |
 | `saveSelectionAsNote` | frontend/js/selection.js:30 |
-| `selectionIsActionable` | frontend/js/selection.js:735 |
-| `selectionMenuItems` | frontend/js/selection.js:503 |
-| `selectionNoteId` | frontend/js/selection.js:496 |
-| `selectionPointInRange` | frontend/js/selection.js:864 |
-| `selectionPopup` | frontend/js/selection.js:605 |
-| `selectionRestoreOnContextMenu` | frontend/js/selection.js:873 |
+| `selectionIsActionable` | frontend/js/selection.js:548 |
+| `selectionPointInRange` | frontend/js/selection.js:677 |
+| `selectionPopup` | frontend/js/selection.js:492 |
+| `selectionRestoreOnContextMenu` | frontend/js/selection.js:686 |
 | `selectionSource` | frontend/js/selection.js:10 |
-| `showSelectionPopupAt` | frontend/js/selection.js:659 |
-| `syncSelectionPopup` | frontend/js/selection.js:749 |
+| `syncSelectionPopup` | frontend/js/selection.js:562 |
 | `wrapFieldSelection` | frontend/js/selection.js:484 |
 
 ### frontend/js/row-window.js (15)
@@ -9192,6 +9189,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `savedFinds` | frontend/js/search.js:731 |
 | `syncFinderStar` | frontend/js/search.js:663 |
 | `wireFinder` | frontend/js/search.js:673 |
+
+### frontend/js/selection-popup.js (3)
+
+| Name | File:line |
+|---|---|
+| `selectionMenuItems` | frontend/js/selection-popup.js:14 |
+| `selectionNoteId` | frontend/js/selection-popup.js:7 |
+| `showSelectionPopupAt` | frontend/js/selection-popup.js:116 |
 
 ### frontend/js/semantic-notice.js (4)
 
