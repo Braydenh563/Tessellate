@@ -211,8 +211,10 @@
   display: block;
   max-width: 100%;
   min-height: 0;
-  margin: 0;
-  padding: 0;
+  /* The title line is 17px tall: the 24px floor (WCAG 2.5.8, tests/test_target_size_lint_c559.py) comes from
+     padding the button 4px above and below and pulling the margin back, so the row keeps its height. */
+  margin: -0.25rem 0;
+  padding: 0.25rem 0;
   border: 0;
   border-radius: 0;
   background: none;
