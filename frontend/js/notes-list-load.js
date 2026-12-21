@@ -1,22 +1,6 @@
 // notes-list-load.js: notes list paging and entry loading, out of notes-list.js (L-world-class-914 size cap).
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
-//: **What `GET /entries?lean=true` leaves out** (L-general-2209): each field that holds its schema default.
-//: `fillEntryDefaults` puts them back, so a row has the same shape here as from a full response;
-//: tests/test_entries_lean.py keeps this table equal to `EntryOut`'s defaults.
-const ENTRY_DEFAULTS = {"link_reason": null, "content_truncated": false, "gist": "", "word_count": null, "tasks_open": null, "tasks_done": null, "wiki_linked": null, "heading_count": null, "content_hash": "", "properties": {}, "note_type": null, "title": null, "also_in": [], "groups": [], "suggested_tags": [], "suggested_tag_reasons": {}, "discarded_tags": [], "tag_suggest_off": false, "access_count": 0, "last_opened_at": null, "edited_at": null, "parent_id": null, "pinned": false, "pinned_context": false, "colour": null, "user_filed": false, "is_private": false, "is_draft": false, "is_board": false, "board_kind": null, "kind": null, "kind_source": null, "kind_ref": null, "map_topic": false, "source_url": null, "source_title": null, "source_path": "", "source_kind": "", "source_label": "", "workspace_id": "default", "deleted_at": null, "archived_at": null, "links": [], "links_total": null, "attachments": [], "documents": [], "dates": [], "filed_by": null, "filing_state": "done", "similar": null, "filing_offer": null, "wiki_rename": null};
-
-function fillEntryDefaults(rows) {
-  for (const row of rows) {
-    for (const key in ENTRY_DEFAULTS) {
-      if (key in row) continue;
-      const value = ENTRY_DEFAULTS[key];
-      row[key] = value !== null && typeof value === "object" ? (Array.isArray(value) ? [] : {}) : value;
-    }
-  }
-  return rows;
-}
-
 function skeletonRemember(container) {
   const rows = [...container.children].filter((el) => !el.classList.contains("skeleton"));
   //: The mean, not the first row: a group's heading would make every one short.
@@ -235,8 +219,8 @@ async function _loadEntries() {
     const want = first ? ENTRIES_FIRST_PAGE : Math.min(1000, Math.max(ENTRIES_PAGE_SIZE, total - offset));
     if (!first) await notesListIdle();
     if (generation !== _entriesLoadGeneration) return; // superseded while it waited
-    const response = await api(`/entries?limit=${want}${after}&preview=300&lean=true`);
-    const page = fillEntryDefaults(await response.json());
+    const response = await api(`/entries?limit=${want}${after}&preview=300`);
+    const page = await response.json();
     if (generation !== _entriesLoadGeneration) return; // superseded mid-load
 
     allEntries = first ? page : allEntries.concat(page);

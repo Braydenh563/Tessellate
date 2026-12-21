@@ -10,9 +10,6 @@ from __future__ import annotations
 
 import re
 
-from fastapi import Response
-from fastapi.responses import JSONResponse
-
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_gist, filing_certainty
@@ -276,10 +273,3 @@ def similar_out(found: tuple | None) -> SimilarOut | None:
         return None
     other, score = found
     return SimilarOut(id=other.id, preview=manager_text.preview(other.content), similarity=round(score, 2))
-
-
-def lean_response(rows: list[EntryOut], carried: Response) -> JSONResponse:
-    """`rows` as JSON without each field that holds its schema default (`GET /entries?lean=true`,
-    L-general-2209), keeping the headers the route set on `carried` (total, next cursor)."""
-    body = [row.model_dump(mode="json", exclude_defaults=True) for row in rows]
-    return JSONResponse(body, headers={k: v for k, v in carried.headers.items() if k.lower() != "content-length"})

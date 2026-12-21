@@ -444,11 +444,6 @@ def list_entries(
     #: for search and the card body still asks for. `content_truncated` marks
     #: a clipped row; `content_hash` stays the whole text's.
     preview: int = Query(default=0, ge=0, le=ENTRIES_PREVIEW_MAX),
-    #: **Leave out each field that holds its default** (audit-1221-perf P-7, L-general-2209): 48 fields a
-    #: row, about 40 of them `false`, `null`, `[]` or `""` on most notes, was 2.19 MB raw at 1,200 notes.
-    #: The notes list sends it and puts the defaults back in `fillEntryDefaults` (notes-list-load.js), so
-    #: every row a surface reads has the same shape either way; a test keeps the two tables equal.
-    lean: bool = Query(default=False),
     session: Session = Depends(get_session),
 ) -> list[EntryOut]:
     """Normal list, the recycle bin when ?deleted=true, the archive when
@@ -480,10 +475,7 @@ def list_entries(
         boards=boards, limit=limit, offset=offset, cursor=cursor,
     )
     response.headers["X-Total-Count"] = str(total)
-    rows = entry_out.previewed(entry_out.to_out_bulk(session, entries), preview)
-    if lean:
-        return entry_out.lean_response(rows, response)  # type: ignore[return-value]
-    return rows
+    return entry_out.previewed(entry_out.to_out_bulk(session, entries), preview)
 
 
 @router.get("/query")
