@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15821, test files 4856, tests 32185, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15822, test files 4857, tests 32186, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
 ## Frontend functions (10238)
 
@@ -18077,7 +18077,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15821)
+## Backend modules (15822)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21765,17 +21765,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `answer` | src/tessellate/ai/composer_most_named.py:54 |
 | `asks` | src/tessellate/ai/composer_most_named.py:50 |
 
-### src/tessellate/ai/composer_named_days.py (7)
+### src/tessellate/ai/composer_named_days.py (8)
 
 | Name | File:line |
 |---|---|
-| `_a_schedule_day` | src/tessellate/ai/composer_named_days.py:41 |
-| `_best_dated_title` | src/tessellate/ai/composer_named_days.py:86 |
+| `_a_schedule_day` | src/tessellate/ai/composer_named_days.py:44 |
+| `_best_dated_title` | src/tessellate/ai/composer_named_days.py:89 |
 | `_days_named` | src/tessellate/ai/composer_named_days.py:15 |
-| `ago_note` | src/tessellate/ai/composer_named_days.py:73 |
-| `gone_by` | src/tessellate/ai/composer_named_days.py:61 |
-| `said_as_event` | src/tessellate/ai/composer_named_days.py:79 |
-| `told_as_past` | src/tessellate/ai/composer_named_days.py:53 |
+| `_open_start` | src/tessellate/ai/composer_named_days.py:39 |
+| `ago_note` | src/tessellate/ai/composer_named_days.py:76 |
+| `gone_by` | src/tessellate/ai/composer_named_days.py:64 |
+| `said_as_event` | src/tessellate/ai/composer_named_days.py:82 |
+| `told_as_past` | src/tessellate/ai/composer_named_days.py:56 |
 
 ### src/tessellate/ai/composer_names.py (5)
 
@@ -39352,7 +39353,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32185)
+## Tests (32186)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42562,6 +42563,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_open_context_b10.py | 13 |
 | tests/test_open_document_failure_d35.py | 1 |
 | tests/test_open_note_lag_1667.py | 4 |
+| tests/test_open_range_not_ago_c05.py | 1 |
 | tests/test_open_scan.py | 11 |
 | tests/test_open_scan_tests_ac.py | 1 |
 | tests/test_open_tasks_682.py | 1 |

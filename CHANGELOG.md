@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Fixed: "when does my passport expire" no longer says "That was 20808 days ago" for a note saying "before March" (an open range from 1970 was read as a past day).
 - Composer: "what time is it in Tokyo" and the other world-clock answers read the person's own zone, not the server's (they were out by the difference); the search lock message moves to its own module (audit AI-1).
 - Logs: clearing the log is this-computer only; a failed secret write no longer leaves a half-written temp file (audit B9, B11).
 - MCP: a note an outside client writes or edits is marked as outside text (`source_path` "mcp:name"), so the in-app agent treats a turn that reads it as untrusted (audit H4).
