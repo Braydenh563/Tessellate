@@ -152,6 +152,19 @@ def ranked(
     return {"items": rows}
 
 
+@router.get("/connection")
+def connection(session: Session = Depends(get_session)) -> dict:
+    """The day's forgotten connection: two old, unlinked notes about one thing (L-general-697)."""
+    from tessellate.ai import forgotten_connection
+    from tessellate.core import clock as clock_module
+
+    found = forgotten_connection.pick(session, clock_module.today())
+    if found is None:
+        return {"pair": None}
+    older, newer, similarity = found
+    return {"pair": [_card(session, older), _card(session, newer)], "similarity": round(similarity, 2)}
+
+
 @router.get("/near/{entry_id}")
 def near(entry_id: int, limit: int = Query(default=resurface.DAILY, ge=1, le=20),
          session: Session = Depends(get_session)) -> dict:

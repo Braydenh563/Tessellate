@@ -29,6 +29,7 @@ LISTY_CALLS = {"list", "sorted", "all", "_to_out_bulk", "scalars"}
 
 #: Unpaged list routes, each with why its size is bounded (2026-10-05).
 BOUNDED = {
+    "/resurface/connection": "the day's one pair of notes, always two cards or none",
     "/read/fold-check": "the folds a search box asked about, cut at 40 pairs by the route",
     "/files/readings": "one file's readings: a caption, two OCR texts and its page reads, bounded by the file's page count",
     "/reminders/{reminder_id}/brief": "a reminder's last notes, cut at BRIEF_NOTES (5)",
