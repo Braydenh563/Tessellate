@@ -1498,8 +1498,10 @@ def _locked_refusal(what: str) -> str:
     with a word about the connection (L-general-2214). A sentence, or ''."""
     try:
         egress.refuse_if_locked(what)
-    except egress.OfflineLockError as error:
-        return str(error)
+    except egress.OfflineLockError:
+        # A fixed sentence built here, not the exception's text: nothing raised reaches a client.
+        _logger.info("offline lock refused %s", what)
+        return f"Offline lock is on: {what} needs the internet. Turn it off in Settings, Privacy."
     return ""
 
 
