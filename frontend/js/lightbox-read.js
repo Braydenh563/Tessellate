@@ -319,7 +319,8 @@
         },
         {
           label: "ph:sparkle Read text with AI",
-          title: "Read the text in this image with a vision model",
+          title: "Read the text with a vision model",
+          description: "Read the text in this image with a vision model",
           //: The response carries both readings, so the panel is rebuilt from the
           //: whole row rather than from the field this call happened to write:
           //: re-reading with a model used to drop a Tesseract reading that was
@@ -350,7 +351,8 @@
       if (!modelStatus || modelStatus.tesseract_available !== false) {
         items.push({
           label: "ph:scan Read text (Tesseract OCR)",
-          title: "Read the text in this image with Tesseract, a fast local tool, no AI model involved",
+          title: "Read the text with Tesseract",
+          description: "Read the text in this image with Tesseract, a fast local tool, no AI model involved",
           run: run("read text", "Reading…", "/ocr", (it, u) => {
             Object.assign(it, lightboxReadingsFor(u));
           }),
@@ -369,7 +371,8 @@
       if (/\.(png|jpe?g|gif|webp|bmp|pdf)$/i.test(item.filename || "")) {
         items.push({
           label: "ph:selection-all See text on the page",
-          title: "Open this file beside the text read from it, page by page",
+          title: "Open the file beside its text",
+          description: "Open this file beside the text read from it, page by page",
           run: async () => {
             //: `close` is this lightbox's own dismiss (defined further down in
             //: `openLightbox`, hoisted and initialised long before any menu row

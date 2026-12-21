@@ -658,7 +658,8 @@ function libraryDocsNewMount() {
       b.id = "library-docs-today";
       b.type = "button";
       b.className = "ghost small";
-      b.title = "Open today's document, or start it from the Daily template";
+      b.title = "Open or start today's document";
+      b.setAttribute("aria-description", "Open today's document, or start it from the Daily template");
       setLabel(b, "ph:calendar-check Today");
       b.addEventListener("click", async () => {
         await ensureModule("library");

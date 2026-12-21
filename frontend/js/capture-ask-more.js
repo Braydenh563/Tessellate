@@ -48,7 +48,8 @@ function renderCaptureDocuments(documents) {
       captureDocuments.delete(id);
       renderCaptureDocuments();
     });
-    chipEl.title = "Don't attach this note to that document after all";
+    chipEl.title = "Do not attach this note";
+    chipEl.setAttribute("aria-description", "Don't attach this note to that document after all");
     box.appendChild(chipEl);
   }
   renderCaptureDocumentAdder();

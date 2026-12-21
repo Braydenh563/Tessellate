@@ -1553,7 +1553,8 @@
     borderInput.step = "1";
     borderInput.value = String(pngPrefs.border);
     borderInput.setAttribute("aria-label", "Border width, board units, round the picture");
-    borderInput.title = "Space round the picture, in board units; 0 is none";
+    borderInput.title = "Space round the picture";
+    borderInput.setAttribute("aria-description", "Space round the picture, in board units; 0 is none");
     borderInput.addEventListener("change", () => {
       pngPrefs.border = Math.max(0, Math.min(100, Math.round(Number(borderInput.value) || 0)));
       borderInput.value = String(pngPrefs.border);

@@ -339,7 +339,8 @@ function renderBookmarkGroupChips() {
   const fresh = chip("ph:folder-plus New folder", null, false, () => LinkShelf.newFolder(bookmarkScope.group && !bookmarkScope.group.includes("/") ? bookmarkScope.group : ""));
   fresh.classList.add("bookmark-new-folder");
   fresh.removeAttribute("aria-pressed");
-  fresh.title = "Make a folder (inside the open one, when a top folder is open)";
+  fresh.title = "Make a folder";
+  fresh.setAttribute("aria-description", "Make a folder (inside the open one, when a top folder is open)");
   //: Tags after the groups: a link carries several, so a tag filters across groups (one at a time, like a group).
   const tagCounts = new Map();
   for (const b of bookmarksCache) for (const tag of b.tags || []) tagCounts.set(tag.toLowerCase(), { tag, n: (tagCounts.get(tag.toLowerCase())?.n || 0) + 1 });

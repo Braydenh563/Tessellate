@@ -247,7 +247,8 @@ docDebugView.parts = {
     add.placeholder = "Add an expression to watch";
     add.setAttribute("aria-label", "Add an expression to watch");
     //: 815: a JavaScript watch is worked out over the paused values, not stepped (api/run_sandbox.py `evaluate`), so the limit is said where it is typed.
-    add.title = "A watch reads the values at this stop. In JavaScript it does not call your own functions or change the program.";
+    add.title = "Read values at this stop";
+    add.setAttribute("aria-description", "A watch reads the values at this stop. In JavaScript it does not call your own functions or change the program.");
     add.spellcheck = false;
     add.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || !add.value.trim()) return;

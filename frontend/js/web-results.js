@@ -117,7 +117,8 @@
           {
             group: "read",
             label: "ph:book-open-text Read here",
-            title: "Read this page as text, inside Tessellate",
+            title: "Read this page as text",
+            description: "Read this page as text, inside Tessellate",
             run: () => openWebReader(result.url),
           },
           {
@@ -135,7 +136,8 @@
           {
             group: "ask",
             label: "ph:chat-circle Ask Atlas about this",
-            title: "Let Atlas fetch this page and answer about it",
+            title: "Let Atlas fetch and answer about it",
+            description: "Let Atlas fetch this page and answer about it",
             run: () => askAboutPage(result.url, result.title),
           },
           {

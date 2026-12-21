@@ -428,7 +428,7 @@ function wbNewMenuMount() {
   const wrap = kebabMenu([
     { label: "ph:note-pencil Whiteboard", title: "An empty canvas you arrange by hand", run: afterBoards(() => wbNewUntitledBoard()) },
     { label: "ph:tree-structure Mind map", title: "Topics branching from one central idea", run: afterBoards(() => wbNewUntitledBoard("map")) },
-    { label: "ph:squares-four From a template", title: "Kanban, planning and decision boards, and map shapes", run: afterBoards(() => createNewBoard("board", { reveal: true })) },
+    { label: "ph:squares-four From a template", title: "Boards and map templates", description: "Kanban, planning and decision boards, and map shapes", run: afterBoards(() => createNewBoard("board", { reveal: true })) },
   ], "Other ways to start a board");
   const opener = wrap.querySelector(":scope > button");
   const menu = wrap.querySelector(":scope > .action-menu");
@@ -439,7 +439,8 @@ function wbNewMenuMount() {
   opener.classList.remove("icon-only", "ghost");
   opener.classList.add("split-button-caret");
   setLabel(opener, "ph:caret-down");
-  opener.title = "More ways to start: a mind map or a template";
+  opener.title = "More ways to start";
+  opener.setAttribute("aria-description", "More ways to start: a mind map or a template");
   slot.replaceChildren(wrap);
 }
 

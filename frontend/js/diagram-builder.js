@@ -235,7 +235,8 @@
       block.setAttribute("role", "treeitem");
       block.setAttribute("aria-level", String(level));
       block.setAttribute("aria-label", `Kept line: ${item.line}`);
-      block.title = "Blocks cannot edit this line. It stays in the source where it is.";
+      block.title = "Blocks cannot edit this line";
+      block.setAttribute("aria-description", "Blocks cannot edit this line. It stays in the source where it is.");
       const lock = icon("ph-lock-simple dgm-kept-icon");
       block.append(el("div", "dgm-card"));
       block.firstChild.append(lock, el("code", "dgm-label", item.line));
@@ -258,7 +259,8 @@
     const card = el("div", "dgm-card");
     const grip = el("span", "dgm-grip");
     grip.dataset.objGrip = "";
-    grip.title = "Drag to move it, or onto another block to connect it";
+    grip.title = "Drag to move or connect";
+    grip.setAttribute("aria-description", "Drag to move it, or onto another block to connect it");
     grip.append(icon("ph-dots-six-vertical"));
     const label = el("span", "dgm-label", text);
     label.title = text;

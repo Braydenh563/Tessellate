@@ -1415,12 +1415,12 @@ function pushUndo(label, undo, redo) {
 //: for the dashboard's ⋯. `onDone(verdict, result)` lets the surface replace
 //: the line; a confirmed insight is drawn with no pair.
 const INSIGHT_VERDICT_ITEMS = [
-  { verdict: "confirm", label: "ph:check Confirm", title: "This is right: say it as a fact from now on" },
-  { verdict: "dismiss", label: "ph:x Not right", title: "Not right: never show this or anything like it again" },
+  { verdict: "confirm", label: "ph:check Confirm", title: "Right: say it as a fact", description: "This is right: say it as a fact from now on" },
+  { verdict: "dismiss", label: "ph:x Not right", title: "Not right: never show this again", description: "Not right: never show this or anything like it again" },
 ];
 
 //: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
-const INSIGHT_DONE_ITEM = { verdict: "done", label: "ph:check-circle Done", title: "This plan is finished: stop saying it is open" };
+const INSIGHT_DONE_ITEM = { verdict: "done", label: "ph:check-circle Done", title: "Finished: stop saying it is open", description: "This plan is finished: stop saying it is open" };
 
 function insightVerdictItems({ rule, confirmed } = {}) {
   const base = confirmed ? [] : INSIGHT_VERDICT_ITEMS;

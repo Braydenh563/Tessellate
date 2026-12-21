@@ -177,7 +177,7 @@
       insightSend(pattern, verdict)
         .then(() => renderDashSubmessage())
         .catch((error) => toast(error.message, true));
-    const items = insightVerdictItems(pattern).map((item) => ({ label: item.label, title: item.title, run: () => send(item.verdict) }));
+    const items = insightVerdictItems(pattern).map((item) => ({ label: item.label, title: item.title, description: item.description, run: () => send(item.verdict) }));
     if (!pattern.confirmed_id) {
       if (items.length) bit.appendChild(kebabMenu(items, "Is this pattern right?"));
       return;

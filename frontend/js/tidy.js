@@ -236,6 +236,7 @@
         const done = insightVerdictItems(pattern).map((item) => ({
           label: item.label,
           title: item.title,
+          description: item.description,
           run: () =>
             insightSend(pattern, item.verdict)
               .then(redraw)
@@ -440,7 +441,8 @@
       box.checked = !!review.auto;
       const words = document.createElement("span");
       words.textContent = "Apply automatically";
-      label.title = "Run this review after each note is filed; every run is listed below with its Undo";
+      label.title = "Run this review after each note is filed";
+      label.setAttribute("aria-description", "Run this review after each note is filed; every run is listed below with its Undo");
       box.addEventListener("change", async () => {
         const result = await apiJson("/tidy/auto", { method: "PUT", body: JSON.stringify({ key: review.key, on: box.checked }) }).catch((e) => {
           toast(e.message, true);

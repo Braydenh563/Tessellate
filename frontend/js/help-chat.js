@@ -570,7 +570,8 @@ function renderHelpChatMenu() {
         //: Every topic Atlas answers from, as one page (manual.js, 25c).
         {
           label: "ph:book-open-text Open the manual",
-          title: "Every help topic on one page: search it, read it through or print it",
+          title: "Every help topic on one page",
+          description: "Every help topic on one page: search it, read it through or print it",
           run: () => lazyScript("/js/manual.js").then((ok) => ok && openManual()),
         },
       ],
