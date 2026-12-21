@@ -114,3 +114,18 @@ def test_locking_the_vault_rebuilds_a_private_notes_label(client, session, build
         assert _node(client, note["id"])["preview"] == "Private note"
     finally:
         vault.close()
+
+
+def test_a_note_with_a_saved_link_carries_has_refs_only_then(client, builds):
+    """L-graph-127: the key is absent until a bookmark is attached, and the cache rebuilds on attaching."""
+    from tessellate.repo import bookmarks
+
+    note = client.post("/entries", json={"content": "one note"}).json()
+    assert "has_refs" not in _node(client, note["id"])
+    with deps.get_db().session() as session:
+        mark, _ = bookmarks.create(session, url="https://example.com/a", title="A")
+        bookmarks.attach_to_entry(session, note["id"], mark.id)
+        session.commit()
+    assert _node(client, note["id"])["has_refs"] is True
+    slim = next(n for n in client.get("/graph?slim=1").json()["nodes"] if n["id"] == note["id"])
+    assert slim["has_refs"] is True

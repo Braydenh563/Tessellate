@@ -16,6 +16,7 @@ from tessellate.core.database import (
     Entity,
     EntityMention,
     Entry,
+    EntryBookmark,
     NoteType,
     WhiteboardObject,
 )
@@ -230,6 +231,15 @@ def attachments_on(session: Session, node_ids, limit: int) -> list[Attachment]:
 def attached_note_ids(session: Session) -> set[int]:
     """Notes that carry at least one file."""
     return set(session.scalars(select(Attachment.entry_id).distinct()))
+
+
+def referenced_note_ids(session: Session) -> set[int]:
+    """Notes with at least one saved link attached (their References)."""
+    return set(session.scalars(select(EntryBookmark.entry_id).distinct()))
+
+
+def fingerprint_references(session: Session):
+    return session.execute(select(EntryBookmark.entry_id).distinct().order_by(EntryBookmark.entry_id))
 
 
 def fingerprint_notes(session: Session):

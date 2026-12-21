@@ -335,8 +335,8 @@ function gcKeepStraight(s, nodes) {
       s.layoutKind === "force"
         ? null
         : layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, width, height, gcTess.info(visibleEdges), gcWorkerParams(s));
-    //: The Map of meaning draws its links faintly, with each note's nearest by meaning under them.
-    if (s.tree?.map) s.tree.links = graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
+    //: The Map of meaning draws its links faintly, nearest by meaning under them; Matrix, Timeline and Subway (`useLinks`) the notebook's own, in their own shape.
+    if (s.tree?.map || s.tree?.useLinks) s.tree.links = s.tree.useLinks ? visibleEdges.map((e) => ({ ...e })) : graphLate.mapLinks(visibleEdges, new Set(visibleNodes.map((n) => n.id)));
 
     // A note already on screen keeps the spot it had settled into, so a legend
     // toggle or a slider change does not replay the whole "explode outward"

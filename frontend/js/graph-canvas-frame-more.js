@@ -370,7 +370,7 @@
     const items = [], seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX); // only the ranked head becomes items (L-graph-97)
     const rooms = beside ? null : gcLabelRooms(f, seatable, drawn);
     for (const node of seatable) {
-      const text = GC.gcLabelText(node, s, rooms && rooms.get(node));
+      let text = GC.gcLabelText(node, s, rooms && rooms.get(node));
       // `measureText` is cheap but not free at a few hundred labels a frame,
       // and the answer only changes when the text or the zoom does. The zoom
       // is only a scale: see `gcLabelWidth` for why that is not a re-measure.
@@ -379,10 +379,13 @@
         node._labelSize = size;
         node._labelWidth = GC.gcLabelWidth(text, size);
       }
+      const seat = beside && s.tree.treemap?.length ? GC.gcTreemapSeat(s, node, size, padX) : null;
+      if (seat === false) continue;
+      if (seat) text = node._labelText;
       const width = node._labelWidth;
-      const x = beside ? node.x + gcDotR(node, s) + 7 : node.x;
+      const x = seat ? seat.x : beside ? node.x + gcDotR(node, s) + 7 : node.x;
       const y = beside ? node.y : node.y + gcDotR(node, s) + 13;
-      const left = (beside ? x : x - width / 2) - padX;
+      const left = seat ? seat.left : (beside ? x : x - width / 2) - padX;
       const rank = labelRank(node);
       if (rank < 2) book.labelsPriority += 1;
       //: **Where else the name may go** when its own place is taken. Under the
@@ -410,7 +413,7 @@
         text,
         x,
         y,
-        align: beside ? "left" : "center",
+        align: seat ? seat.align : beside ? "left" : "center",
         alts,
         landmark: landmarkIds.has(node.id),
         plated: plate && landmarkIds.has(node.id),
@@ -446,12 +449,9 @@
       // context is scaled by k, and a fixed font size would make labels grow
       // with the map until three of them filled the card.
       ctx.font = `500 ${size}px ${GC.s.gcTokens.font}`;
-      // A tree's rows are 34px apart, so a label under the node lands on the
-      // next row's; beside it is the only place it fits. The web spreads in two
-      // dimensions and reads better with the label under the dot. (Radial and
-      // arc labels are centred under the node here rather than rotated onto the
-      // spoke, which is the one place this renderer is visibly plainer than the
-      // SVG one: recorded in GRAPH_PLAN.md's "Built" section.)
+      // A tree's rows are 34px apart, so a label under the node lands on the next row's; beside it is the only
+      // place it fits. The web reads better with the label under the dot. (Radial and arc labels are centred
+      // under the node rather than rotated onto the spoke: GRAPH_PLAN.md's "Built" section.)
       //: **The Map of meaning is a web, not rows** (L-graph-86, the owner: the map "is hard to read"):
       //: beside its dot, a name had that one place, and 5 of 15 on 41 notes found it taken.
       const beside = Boolean(s.tree) && !s.tree.map && !s.tree.radial && (!s.tree.arc || s.tree.vertical);

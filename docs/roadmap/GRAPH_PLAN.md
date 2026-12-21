@@ -630,3 +630,14 @@ INBOX 1400 and 1306, measured with `gm.js` (numbers in `graph-1026.md` (git hist
 - Hub crossings: built 2026-11-12, moved to HISTORY.md ("Moved from the plans, 2026-11-12 (graph-plan session)").
 - Balance pass riding the layer paint: the owner said no 2026-11-12; parked in BACKLOG.md §9.
 - Incremental crossing count: built 2026-11-12, moved to HISTORY.md ("Moved from the plans, 2026-11-12 (graph-plan session)").
+
+## Design brief: the Subway layout (L-graph-116, 2026-12-20)
+
+- **What it is:** a picker entry `subway` (graph-subway.js, `gcLayouts.subway`, the hooks Matrix and Timeline already use). Hidden from the picker until it works.
+- **Lines:** the eight biggest categories are lines, the rest one grey "Other" line. Each line's notes are ordered by a greedy chain (start at the best-linked, then the best-linked unvisited neighbour, else the next best-linked), so linked notes are neighbours on their line.
+- **Stations on a grid:** a line fills a block of grid cells (22 px) as a snake, row by row, turning at the ends, so the coloured line is horizontal and vertical runs with rounded corners; blocks are shelf-packed biggest first, two cells apart. Every note has its own cell: no overlap by construction.
+- **Edges:** each link is one horizontal run, one 45 degree run and one horizontal (or vertical) run, corners rounded (radius 8 px); `tree.path`, `box`, `dist` as the Matrix hooks.
+- **Interchanges:** a station whose links reach two or more other lines gets a ring.
+- **Deterministic:** all ties by id; the same notebook is the same map.
+- **Limits:** a link routes straight over any station in between (no avoidance); lines are categories, not true shortest paths.
+- **Check:** pure tests (cells unique, on the grid, a line's order, routes only horizontal, vertical or 45 degrees), then a sweep at 40, 500 and 2,000 notes (no task over 200 ms beyond the shared edge-layer draw).

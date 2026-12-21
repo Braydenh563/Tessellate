@@ -729,6 +729,7 @@ def _payload_key(session: Session, similarity: bool, include_maps: bool, include
     feed(categories_repo.id_names(session))
     feed(relations_repo.columns(session, ordered=True))
     feed(graph_layers.fingerprint_attachments(session))
+    feed(graph_layers.fingerprint_references(session))
     feed(graph_layers.fingerprint_map_objects(session))
     digest.update(repr(sorted(relation_types.kinds(session).items())).encode())
     config = deps.get_config()
@@ -845,7 +846,7 @@ def _note_nodes(session: Session, entries: list, node_ids: set[int]) -> list[dic
     #: Each note's label and word count, read once per version (`_note_texts`).
     labels = _note_texts(entries)
     type_of = graph_layers.note_types_of(session, node_ids)
-    return [
+    nodes = [
         {
             "id": e.id,
             "kind": "note",
@@ -905,6 +906,12 @@ def _note_nodes(session: Session, entries: list, node_ids: set[int]) -> list[dic
         }
         for e in entries
     ]
+    #: A note with a saved link attached (its References) says so; the key is left out when false (L-graph-127).
+    with_refs = graph_layers.referenced_note_ids(session)
+    for node in nodes:
+        if node["id"] in with_refs:
+            node["has_refs"] = True
+    return nodes
 
 
 def _link_edges(session: Session, node_ids: set[int], taken: set[frozenset[int]]) -> list[dict]:

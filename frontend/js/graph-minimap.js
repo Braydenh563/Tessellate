@@ -273,12 +273,20 @@ graphMinimapPaint.arcs = (edgesGroup, arcLinks, toMini) => {
   }
 };
 
+//: A layout that draws its own links (Matrix, Timeline, Subway: `tree.miniPath`) as paths, at most 600.
+graphMinimapPaint.paths = (edgesGroup, tree, toMini) => {
+  if (edgesGroup.dataset.kind !== "own") edgesGroup.replaceChildren();
+  edgesGroup.dataset.kind = "own";
+  const stride = Math.max(1, Math.ceil(tree.links.length / 600));
+  const shown = tree.links.filter((l, i) => i % stride === 0 && l.source && l.target && Number.isFinite(l.source.x) && Number.isFinite(l.target.x));
+  const paths = graphMinimapChildren(edgesGroup, shown.length, "path", "graph-minimap-edge");
+  for (let i = 0; i < paths.length; i++) graphMinimapSet(paths[i], "d", tree.miniPath(shown[i], toMini));
+};
+
 //: The straight links of the other layouts, at most 600 of them.
 graphMinimapPaint.lines = (edgesGroup, nodes, toMini) => {
-  if (edgesGroup.dataset.kind === "arc") {
-    edgesGroup.replaceChildren();
-    edgesGroup.dataset.kind = "";
-  }
+  if (["arc", "own"].includes(edgesGroup.dataset.kind)) edgesGroup.replaceChildren();
+  edgesGroup.dataset.kind = "";
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const pairs = graphMinimapEdgePairs();
   const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));
@@ -378,7 +386,10 @@ function graphMinimapPaint() {
   //: than drawn to the origin, which is the obvious way for this to produce a
   //: starburst out of the top-left corner.
   const edgesGroup = document.getElementById("graph-minimap-edges");
-  if (edgesGroup && arcs) {
+  const own = typeof gcTab !== "undefined" && gcTab.tree?.miniPath ? gcTab.tree : null;
+  if (edgesGroup && own) {
+    graphMinimapPaint.paths(edgesGroup, own, toMini);
+  } else if (edgesGroup && arcs) {
     graphMinimapPaint.arcs(edgesGroup, arcLinks, toMini);
   } else if (edgesGroup) {
     graphMinimapPaint.lines(edgesGroup, nodes, toMini);
