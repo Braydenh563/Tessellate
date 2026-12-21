@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10140, frontend ids 3053, CSS sections 559, backend routes 823, backend modules 15475, test files 4771, tests 31757, plan headings 677, app scripts 44, boot scripts 59, script files 660.
+Counts: frontend functions 10138, frontend ids 3053, CSS sections 559, backend routes 823, backend modules 15475, test files 4771, tests 31757, plan headings 677, app scripts 44, boot scripts 59, script files 660.
 
-## Frontend functions (10140)
+## Frontend functions (10138)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1271,20 +1271,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAboutSelection` | frontend/js/editor-selection-bar.js:494 |
-| `editorChoiceDialog` | frontend/js/editor-selection-bar.js:518 |
+| `askAboutSelection` | frontend/js/editor-selection-bar.js:493 |
+| `editorChoiceDialog` | frontend/js/editor-selection-bar.js:517 |
 | `editorCloseOrphans` | frontend/js/editor-selection-bar.js:408 |
-| `editorFinishFence` | frontend/js/editor-selection-bar.js:579 |
-| `editorPeopleMatches` | frontend/js/editor-selection-bar.js:619 |
+| `editorFinishFence` | frontend/js/editor-selection-bar.js:578 |
+| `editorPeopleMatches` | frontend/js/editor-selection-bar.js:618 |
 | `editorSurfaceGone` | frontend/js/editor-selection-bar.js:404 |
 | `isEditorSurface` | frontend/js/editor-selection-bar.js:366 |
 | `selectionBarElement` | frontend/js/editor-selection-bar.js:159 |
 | `selectionBarHide` | frontend/js/editor-selection-bar.js:240 |
 | `selectionBarShow` | frontend/js/editor-selection-bar.js:248 |
 | `selectionBarSync` | frontend/js/editor-selection-bar.js:370 |
-| `selectionContextFrom` | frontend/js/editor-selection-bar.js:442 |
-| `selectionContextSource` | frontend/js/editor-selection-bar.js:475 |
-| `selectionOffsets` | frontend/js/editor-selection-bar.js:452 |
+| `selectionContextFrom` | frontend/js/editor-selection-bar.js:434 |
+| `selectionContextSource` | frontend/js/editor-selection-bar.js:474 |
+| `selectionOffsets` | frontend/js/editor-selection-bar.js:444 |
 
 ### frontend/js/editor-inline-ai.js (13)
 
@@ -1748,7 +1748,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toolPreviewPanel` | frontend/js/answer-tools.js:116 |
 | `toolTouchedRow` | frontend/js/answer-tools.js:211 |
 
-### frontend/js/app-features.js (15)
+### frontend/js/app-features.js (13)
 
 | Name | File:line |
 |---|---|
@@ -1756,9 +1756,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `featureCommandRows` | frontend/js/app-features.js:260 |
 | `notificationsUnreadSaid` | frontend/js/app-features.js:349 |
 | `paletteAbouts` | frontend/js/app-features.js:30 |
-| `paletteCaptureRows` | frontend/js/app-features.js:645 |
 | `paletteCommands` | frontend/js/app-features.js:357 |
-| `paletteFilterRows` | frontend/js/app-features.js:327 |
 | `paletteKeys` | frontend/js/app-features.js:16 |
 | `paletteRowParts` | frontend/js/app-features.js:725 |
 | `popupToolMaths` | frontend/js/app-features.js:291 |

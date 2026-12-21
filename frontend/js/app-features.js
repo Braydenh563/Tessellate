@@ -323,8 +323,8 @@ function renderToolShortcutList(list) {
   }
 }
 
-//: The palette's filter rows: the fastest route to "the notes I mean" without remembering the operator syntax (`paletteCommands`).
-function paletteFilterRows() {
+//: The palette's filter rows (a property of `paletteCommands`, not a shared name): the fastest route to "the notes I mean" without remembering the operator syntax (`paletteCommands`).
+paletteCommands.filterRows = function () {
   return [
     ["ph:star Show favourites", "is:favourite"],
     ["ph:tag Show untagged notes", "is:untagged"],
@@ -336,7 +336,7 @@ function paletteFilterRows() {
     about: `The notes list, filtered to ${query}.`,
     act: () => showNotesFilter(query),
   }));
-}
+};
 
 //: **The palette's registry, and the Quick access row that reads it** (boot diet
 //: 3, 2026-11-01): `paletteCommands` and the dashboard's Quick access draw were
@@ -527,7 +527,7 @@ function paletteCommands() {
     { label: "ph:stack Board layers", reveal: "board-layers", keywords: "order front back paint sidebar", about: "The open board's layers: what sits in front, hide and lock." },
     { label: "ph:globe Browse the web in Chat", reveal: "chat-web-search", keywords: "web search online internet turn on off", about: "Chat's Web switch: search the web here, opt-in." },
     // Filters as commands: the fastest route to "the notes I mean", no operator syntax to remember.
-    ...paletteFilterRows(),
+    ...paletteCommands.filterRows(),
     { label: "ph:trash Open the bin", reveal: "library-bin", keywords: "bin trash deleted binned restore recover", about: "Everything you threw away, in the Library, ready to restore." }, //: UX-08: places Ctrl+K could not reach (tests/test_palette_synonyms.py).
     { label: "ph:archive Archived notes", reveal: "library-archived", keywords: "archive archived shelved hidden put away", about: "Notes you archived, in the Library, out of the notes list." },
     { label: "ph:question Questions your notes ask", reveal: "notes-questions", keywords: "questions open questions", about: "The open questions found in your notes." },
@@ -584,7 +584,7 @@ function paletteCommands() {
       { label: "ph:x-square Clear the selection", keywords: "deselect untick clear selection none", about: "Unticks every row.", keys: "Esc", act: () => openSelectionScope()?.clear() },
       { label: "ph:trash Delete what is selected", keywords: "delete remove selected ticked rows bin", about: "The ticked rows, with the same confirm or Undo as the bar's Delete.", keys: "Delete", act: () => openSelectionScope()?.remove() },
     ] : []),
-    ...paletteCaptureRows(),
+    ...paletteCommands.captureRows(),
     { label: "ph:text-aa Count words", keywords: "word count characters letters reading time selection length", about: "Words, characters and reading time of the selected text, or of the editor.", act: () => { const caught = { ...paletteCaughtNow() }; ensureModule("utilities").then(() => countSelection(caught)); } },
     { label: "ph:translate Translate this", keywords: "translate translation spanish french german italian portuguese language offline selection passage", about: "The selected passage into another language, offline (a package).", act: () => { const caught = { ...paletteCaughtNow() }; ensureModule("translate").then(() => translateCaught(caught)); } },
     { label: "ph:activity Activity", keywords: "running jobs stop background model unload memory agent runs", about: "Every job running now, with Stop, and the agent's runs.", act: () => openActivity("running") },
@@ -642,13 +642,13 @@ paletteCommands.groups = () => {
 };
 
 //: The rows that bring words in by ear or by paste (libr-1011 1220, L-general-704, L-general-708), apart from `paletteCommands` so it stays within its line seed.
-function paletteCaptureRows() {
+paletteCommands.captureRows = function () {
   return [
     { label: "ph:quotes Paste a highlight", about: "A passage with its address and title, saved as a quote note.", keywords: "paste highlight quote passage source url clipping cite", act: () => pasteHighlight() },
     { label: "ph:microphone Record a thought", quick: "record-thought", keywords: "record thought voice note speak dictate say microphone quick idea transcribe", about: "Say it, and it is written down and filed as a note, on this computer. Run it again to stop.", act: () => recordThought() },
     { label: "ph:closed-captioning Live captions", quick: "captions", keywords: "live captions subtitles transcribe speech microphone listen real time stop", about: "Write what the microphone hears as you go, on this computer. Run it again to stop and save a note.", act: () => toggleLiveCaptions() },
   ];
-}
+};
 
 //: **Quick access** (INBOX 461; the owner of the Start something row: "make
 //: this a quick access section ... what is there can be default"). Up to

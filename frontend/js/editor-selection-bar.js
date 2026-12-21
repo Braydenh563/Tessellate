@@ -427,14 +427,6 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && selectionBarState.textarea) selectionBarHide();
 });
 
-//: How much text either side of the selection travels with it. Enough that a
-//: pronoun in the selection ("why does *it* do that?") has an antecedent, and
-//: small enough that a selection made in a 40,000-character document does not
-//: quietly become the whole document, the harness budgets tool *results*
-//: (§R5 item 4) but the question itself is not a tool result, so nothing else
-//: would bound this.
-const SELECTION_CONTEXT_MARGIN = 240;
-
 //: Where the selection sits, in a form the model can be told about and the
 //: app can re-check later. `line`/`column` are 1-based because that is what
 //: every editor in the world shows the user, and the number is going into a
@@ -450,6 +442,13 @@ function selectionContextFrom(textarea) {
 }
 
 function selectionOffsets(textarea, start, end) {
+  //: How much text either side of the selection travels with it. Enough that a
+  //: pronoun in the selection ("why does *it* do that?") has an antecedent, and
+  //: small enough that a selection made in a 40,000-character document does not
+  //: quietly become the whole document, the harness budgets tool *results*
+  //: (§R5 item 4) but the question itself is not a tool result, so nothing else
+  //: would bound this.
+  const SELECTION_CONTEXT_MARGIN = 240;
   const value = textarea.value;
   const text = value.slice(start, end);
   const upToCaret = value.slice(0, end);

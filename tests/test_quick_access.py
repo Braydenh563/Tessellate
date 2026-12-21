@@ -147,7 +147,8 @@ def test_an_act_row_is_a_tile_only_when_it_opts_in_with_quick():
     assert 'quick: "captions"' in row and "act: () => toggleLiveCaptions()" in row
     stats = panes[panes.index('label: "ph:chart-bar Statistics"') :].split("\n", 1)[0]
     assert 'quick: "statistics"' in stats and "act: () => openStatistics()" in stats
-    assert len(re.findall(r'\bquick: "', panes)) == 2
+    # Record a thought opted in too (L-general-708), so three acts are tiles.
+    assert len(re.findall(r'\bquick: "', panes)) == 3
 
 
 def test_the_row_draws_from_the_command_catalogue_not_a_list_of_its_own():
