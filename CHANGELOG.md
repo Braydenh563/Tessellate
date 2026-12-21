@@ -16209,3 +16209,4 @@ condensed record of what each one delivered.
 - Composer: a superlative over a table in a note reads the column: "which car is the cheapest" says the lowest price (Corolla, 7400), not the first row; a size word never reads a price column (new composer_tabular) (L-chat-749)
 - Composer: a summary keeps the shape and subject asked: "in 3 bullet points" (or two, four) is that many bullets round the matching notes, and "everything about money" is the Money category and tag, all three notes, before any word match (L-chat-750)
 - Composer: a bare "what's next?" is the agenda (the next two weeks, then the next dated item), not an unplaced "I did not catch what it was after" (L-chat-741 class).
+- Tooltips: the 186 JS-built titles over 40 characters are now short names with the sentence in `aria-description` (the title-length baseline is empty); the notes list skeleton draws through `showSkeletons` (L-ui-modernisation-620, 510).
