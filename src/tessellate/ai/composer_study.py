@@ -21,13 +21,17 @@ import re
 
 from tessellate.ai import composer_cards, composer_frame, composer_rank, filed_name, realise, recognise, study
 from tessellate.ai import composer_compose as compose
+from tessellate.ai import composer_quiz_set as quiz_set
 from tessellate.ai.composer_decks import (
+    _FLASH_LIST,
+    over,
     _RETRY,
     _continue_quiz,
     _flashcards,
     _last_header,
     _retry_quiz,
     _save_quiz,
+    settings,
     _start_quiz,
     saving,
     deck_text_titled as deck_text_titled,
@@ -58,6 +62,8 @@ def owns(question: str, history: list[dict]) -> bool:
     if (found is not None and found[0] in ("quiz", "flash")) or composer_cards.owns(question, history):
         return True
     last = str((history or [{}])[-1].get("answer") or "") if history else ""
+    if quiz_set.parse(question) is not None and (over(last) or _FLASH_LIST.search(last)):
+        return True
     if "Quiz finished" in last:
         return bool(_RETRY.match(question.strip())) or saving(question, last)
     return _last_header(last) is not None
@@ -75,6 +81,8 @@ def _answer(ctx: Ctx) -> Reply | None:
     question, brief, detail = _length_ask(ctx)
     if saving(question, ctx.last_answer):
         return _save_quiz(ctx)
+    if got := settings(ctx, match):
+        return got
     found = None if _retrying(ctx, question) else match(question)
     if found:
         kind, topic, count = found

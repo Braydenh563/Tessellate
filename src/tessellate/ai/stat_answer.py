@@ -3,7 +3,10 @@ reader that `notebook_stats` itself asks, `activity`, can build one without impo
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+
+from tessellate.core.database import Entry
 
 
 @dataclass(frozen=True)
@@ -57,3 +60,36 @@ class StatAnswer:
     def measures(self) -> list[Measure]:
         """The counts in `facts`, as `Measure`s of this answer's kind."""
         return [Measure(self.kind, int(f["count"]), source_of(self.kind, f)) for f in self.facts if isinstance(f.get("count"), int)]
+
+
+def _visible(query, archived: bool = False):
+    """Live notes only: binned and private notes are nobody's statistics, and
+    an archived note is in no count unless the question asks for archived
+    ones (`archived=True`, "how many archived notes").
+
+    Private notes are excluded for the reason the rest of the app excludes
+    them: a count that changes when a note is made private is a count that
+    leaks what is in it.
+    """
+    #: `is_board` too: a mind map is an `Entry` whose text is its title, and
+    #: "how many notes do I have" counted it (the Notes list does not).
+    query = query.where(Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.is_board.is_(False))
+    return query if archived else query.where(Entry.archived_at.is_(None))
+
+
+def _tags_of(raw: str) -> list[str]:
+    try:
+        parsed = json.loads(raw or "[]")
+    except (ValueError, TypeError):
+        return []
+    return [str(tag).strip() for tag in parsed if str(tag).strip()] if isinstance(parsed, list) else []
+
+
+def _plural(n: int, word: str) -> str:
+    #: "10 categorys" was said in the overview (INBOX 801's NOTEBOOK STATS).
+    #: "0 distinct tags" was said of nothing: none is "no", then the plural.
+    if n == 1:
+        return f"{n} {word}"
+    if n == 0:
+        return f"no {_plural(2, word)[2:]}"
+    return f"{n} {word[:-1]}ies" if word.endswith("y") and word[-2:-1] not in "aeiou" else f"{n} {word}s"

@@ -258,11 +258,11 @@ class FollowOn:
 
 def _named_notes(answer: str) -> list[str]:
     """The notes an earlier composed answer named, in the order it named
-    them: its bold names, less the bold words that are not a note's."""
+    them: its bold names, less the bold words that are not a note's, labels ("**Also:**") too (L-chat-738)."""
     fixed = {value.strip("* ") for value in PHRASES.values()}
     names: list[str] = []
     for name in _BOLD.findall(answer or ""):
-        if name not in fixed and name not in names:
+        if name not in fixed and name not in names and not name.endswith(":"):
             names.append(name)
     return names
 
@@ -407,7 +407,7 @@ def _follow_ordinal(text: str, previous: str, last: dict, turns: list[dict]) -> 
     ordinal = _ORDINAL.search(text)
     if not ordinal:
         return _NOT_THIS
-    names = _named_notes(str(last.get("answer") or "")) or composer_follow_rank.one_listed(str(last.get("answer") or ""))
+    names = _named_notes(said := str(last.get("answer") or "")) or composer_follow_rank.one_listed(said) or composer_follow_rank.items_said(said)
     index = _ORDINALS[ordinal.group(1).lower()]
     if names and (index == -1 or index < len(names)):
         resolved = text[: ordinal.start()] + f"“{names[index]}”" + text[ordinal.end():]

@@ -3,7 +3,8 @@ working. `renderGraphCanvas` marks `#graph-stats` busy from 400 ms until the
 data is in, and a thin accent line runs under the count. Measured in Chromium
 with `/graph` held 1.5 s: no line at 200 ms, `aria-busy="true"` and the
 `graph-reloading` animation (background 40% x 2px) at 700 ms, both gone once
-the map was in."""
+the map was in. Since 2026-12-21 the line moves with the indeterminate bar's
+own `progress-sweep` (DESIGN.md, "Loading, one family"), a 35% x 2px hairline."""
 
 from pathlib import Path
 from tests._js_scope import canvas_text
@@ -24,7 +25,7 @@ def test_a_slow_reload_marks_the_count_busy_and_clears_it():
 
 
 def test_the_line_is_thin_and_holds_still_for_less_motion():
-    assert '#graph-stats[aria-busy="true"]' in CSS and "40% 2px" in CSS
-    assert "@keyframes graph-reloading" in CSS
+    assert '#graph-stats[aria-busy="true"]' in CSS and "35% 2px" in CSS
+    assert "animation: progress-sweep" in CSS
     reduced = CSS[CSS.index(':root[data-motion="reduced"] #graph-stats[aria-busy="true"]') :]
     assert "animation: none" in reduced[: reduced.index("}")]

@@ -922,7 +922,7 @@ const DEFAULT_SHORTCUTS = {
   //: and, more to the point, it is in the cheat sheet, which is where somebody
   //: looks for what an app can do. The other two ways are the placeholder on
   //: every editing surface and the menu itself (editor.js).
-  editorMenu: { keys: "Ctrl+/", label: "Blocks and commands, where you are writing" },
+  editorMenu: { keys: "Ctrl+/", label: "Blocks and commands where you are writing; the command bar anywhere else" },
   // --- added when the section was expanded (reported: "expand the keyboard
   // shortcuts section in settings") ---------------------------------------
   //

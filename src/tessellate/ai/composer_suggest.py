@@ -261,22 +261,25 @@ def pending_kind(history: list[dict]) -> str:
     last = history[-1]
     kind = open_ended(str(last.get("question") or ""))
     answer = " ".join(str(last.get("answer") or "").split())
+    #: "What should the note say?" (L-chat-733): the next turn is the note's words.
+    if kind in ("new", "reminder") and answer == " ".join(_DETAIL[kind].split()):
+        return kind
     return kind if kind in _SLOT_KINDS and answer in {" ".join(t.split()) for t in _WHICH[kind]} else ""
 
 
-def fill_slot(question: str, history: list[dict], notes: list[tuple[int, str]]) -> str | None:
-    """The act `question` completes, said whole ("Pin note 12"), when it answers the
-    note Atlas just asked for: the reply fills the act's slot before any routing.
-    `notes` are `(id, title)` pairs. None when the reply is its own request."""
-    kind = pending_kind(history)
-    if not kind or open_ended(question) or "?" in question:
+def _detail_slot(kind: str, question: str) -> str | None:
+    """The reply to "What should the note say?" as a note or reminder command (L-chat-733); a reply that is its
+    own command or ask is routed as one, anything else is the words."""
+    said = " ".join(question.split())
+    if not said or _ASKING.match(said) or re.match(rf"^(?:{'|'.join(_VERB_KIND)}|show|open|find|delete|pin)\b", said, re.I):
         return None
-    name = reference(question)
-    if not name or len(name.split()) > 8:
-        return None
-    #: A reply that is itself a command ("delete the boiler note") is routed as one.
-    if re.match(rf"^(?:{'|'.join(_VERB_KIND)})\b", name, re.I) and len(name.split()) > 2:
-        return None
+    if kind == "reminder":
+        return f"remind me {said if re.match(r'to ', said, re.I) else 'to ' + said}"
+    return f"note: {said}"
+
+
+def _named_slot(kind: str, name: str, notes: list[tuple[int, str]]) -> str:
+    """The act on the note a reply names: its id when the title is exact, else its words."""
     key = " ".join(name.lower().split())
     exact = [i for i, title in notes if " ".join(title.lower().split()) == key]
     verb = _VERB_FOR[kind]
@@ -286,6 +289,24 @@ def fill_slot(question: str, history: list[dict], notes: list[tuple[int, str]]) 
     if len(exact) == 1:
         return f"{verb} the note about {next(t for i, t in notes if i == exact[0])}"
     return f"{verb} the note about {name}"
+
+
+def fill_slot(question: str, history: list[dict], notes: list[tuple[int, str]]) -> str | None:
+    """The act `question` completes, said whole ("Pin note 12"), when it answers the
+    note Atlas just asked for: the reply fills the act's slot before any routing.
+    `notes` are `(id, title)` pairs. None when the reply is its own request."""
+    kind = pending_kind(history)
+    if not kind or open_ended(question) or "?" in question:
+        return None
+    if kind in ("new", "reminder"):
+        return _detail_slot(kind, question)
+    name = reference(question)
+    if not name or len(name.split()) > 8:
+        return None
+    #: A reply that is itself a command ("delete the boiler note") is routed as one.
+    if re.match(rf"^(?:{'|'.join(_VERB_KIND)})\b", name, re.I) and len(name.split()) > 2:
+        return None
+    return _named_slot(kind, name, notes)
 
 
 def _pick(options: list, question: str, seed: str):  # noqa: ANN001, ANN202

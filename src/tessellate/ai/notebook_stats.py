@@ -34,7 +34,6 @@ from __future__ import annotations
 
 import contextvars
 import difflib
-import json
 import re
 import sys
 from collections import Counter
@@ -43,9 +42,9 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session, aliased
 
-from tessellate.ai import composer_frame, note_recency, plain_words, spelling
+from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
-from tessellate.ai.stat_answer import StatAnswer
+from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
 from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
 from tessellate.entry import manager
 from tessellate.entry import private_board
@@ -54,41 +53,6 @@ from tessellate.entry import private_board
 #: nobody reads in a chat bubble, and the next question ("show me all of
 #: them") has the Library for an answer.
 TOP_N = 10
-
-
-
-
-def _visible(query, archived: bool = False):
-    """Live notes only: binned and private notes are nobody's statistics, and
-    an archived note is in no count unless the question asks for archived
-    ones (`archived=True`, "how many archived notes").
-
-    Private notes are excluded for the reason the rest of the app excludes
-    them: a count that changes when a note is made private is a count that
-    leaks what is in it.
-    """
-    #: `is_board` too: a mind map is an `Entry` whose text is its title, and
-    #: "how many notes do I have" counted it (the Notes list does not).
-    query = query.where(Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.is_board.is_(False))
-    return query if archived else query.where(Entry.archived_at.is_(None))
-
-
-def _tags_of(raw: str) -> list[str]:
-    try:
-        parsed = json.loads(raw or "[]")
-    except (ValueError, TypeError):
-        return []
-    return [str(tag).strip() for tag in parsed if str(tag).strip()] if isinstance(parsed, list) else []
-
-
-def _plural(n: int, word: str) -> str:
-    #: "10 categorys" was said in the overview (INBOX 801's NOTEBOOK STATS).
-    #: "0 distinct tags" was said of nothing: none is "no", then the plural.
-    if n == 1:
-        return f"{n} {word}"
-    if n == 0:
-        return f"no {_plural(2, word)[2:]}"
-    return f"{n} {word[:-1]}ies" if word.endswith("y") and word[-2:-1] not in "aeiou" else f"{n} {word}s"
 
 
 # --- the questions -----------------------------------------------------------
@@ -221,6 +185,7 @@ def looks_like_a_question_about_the_notebook(message: str) -> bool:
         or re.search(r"\b(?:compare|versus|vs\.?)\b.*\b(?:this|last|previous)\s+(?:week|month|year)\b", text)
         or re.search(r"^what (?:are|were) (?:my |the )?(?:main |biggest |top |common |recurring )?(?:themes|topics|subjects|areas)\b", text)
         or stats_is_subject(text)
+        or re.search(r"\bmost (?:common |frequent |popular )?(?:topics|subjects|themes)\b|\b(?:top|commonest) (?:topics|subjects|themes)\b", text)
         #: The ask the composer itself offers ("which was my busiest month") names no note (L-chat-337).
         or re.search(r"\b(?:busiest|most active)\s+(?:month|week|year)\b|\bwhich\s+(?:month|week|year)\b.*\b(?:most|busiest)\b", text)
         or re.search(r"\b(?:how many|number of|count of|total) links\b", text)
@@ -444,12 +409,11 @@ def _top_tags(session: Session) -> StatAnswer:
     if not counts:
         return StatAnswer("tags", "You have not tagged any notes yet.")
     top = counts.most_common(TOP_N)
-    listed = ", ".join(f"{tag} ({n})" for tag, n in top)
+    lead = [tag for tag, n in top if n == top[0][1]]
     return StatAnswer(
         "tags",
-        f"Your most-used tags are {listed}. "
-        f"That is across {_plural(len(counts), 'distinct tag')}.",
-        [{"label": tag, "count": n} for tag, n in top],
+        f"Your most-used tags: {stats_ranked.leads(lead, top[0][1], len(rows), 'tag')} That is across {_plural(len(counts), 'distinct tag')}.",
+        stats_ranked.ranked(session, "tag", top, len(rows)),
     )
 
 
@@ -463,12 +427,9 @@ def _top_categories(session: Session) -> StatAnswer:
     ).all()
     if not rows:
         return StatAnswer("categories", "None of your notes are filed in a category yet.")
-    listed = ", ".join(f"{name} ({n})" for name, n in rows)
-    return StatAnswer(
-        "categories",
-        f"The categories with the most notes are {listed}.",
-        [{"label": name, "count": n} for name, n in rows],
-    )
+    total = stats_ranked.total_notes(session)
+    lead = [name for name, n in rows if n == rows[0][1]]
+    return StatAnswer("categories", stats_ranked.leads(lead, rows[0][1], total, "category"), stats_ranked.ranked(session, "category", list(rows), total))
 
 
 def _bottom_categories(session: Session) -> StatAnswer:
@@ -543,12 +504,9 @@ def _notes_per_category(session: Session) -> StatAnswer:
     ).all()
     if not rows:
         return StatAnswer("categories", "None of your notes are filed in a category yet.")
-    listed = ", ".join(f"{name} ({n})" for name, n in rows)
-    return StatAnswer(
-        "categories",
-        f"Notes per category: {listed}.",
-        [{"label": name, "count": n} for name, n in rows],
-    )
+    total = stats_ranked.total_notes(session)
+    return StatAnswer("categories", f"Notes per category: {_plural(len(rows), 'category')} hold {total} notes, {rows[0][0]} the most with {rows[0][1]}.",
+                      stats_ranked.ranked(session, "category", list(rows), total))
 
 
 def _at(window: tuple | None) -> str:
@@ -1511,6 +1469,8 @@ _LATER_RULES = (
     #: "what are the main themes in my notes" asks the same, not for the word "themes" (L-chat-485).
     #: Only when the notes are named: a bare "what are my main themes" is the notebook's overview (z17).
     (lambda t: _asks(t, r"\b(?:main|common|recurring|biggest|key) (?:themes|topics|subjects)\b", r"\bnotes\b"), _top_subjects),
+    #: "most common topics" with no notes named is the same question (L-chat-716); "main themes" alone stays the overview (z17).
+    (lambda t: _asks(t, r"\b(?:most|top|commonest) (?:common |frequent |popular )?(?:topics|subjects|themes)\b|\bmost (?:common|frequent|popular) (?:topics|subjects|themes)\b"), _top_subjects),
     (lambda t: _asks(t, r"\bwords?\b|word count|wordcount", r"\bhow many|\btotal|\bwritten|\bcount") and not _names_a_thing(t), _word_count),
     (lambda t: _asks(t, r"longest|biggest|largest", r"\bnotes?\b"), _longest_notes),
     (lambda t: _asks(t, r"shortest|smallest", r"\bnotes?\b"), _shortest_notes),

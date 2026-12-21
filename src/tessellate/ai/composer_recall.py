@@ -53,12 +53,26 @@ _BROAD = lazy_compile(
 _WINDOW_NOUN = lazy_compile(r"\b(weekend|week|month|year|fortnight)\b", re.I)
 
 
+def _named_in_notes(p: Plan, views: list[NoteView]) -> bool:
+    """"am I working on christmas day?" with a note that says "Christmas Day off": the day is named in a note, so it
+    is the subject, not a window with nothing written in it (L-chat-746)."""
+    named = (p.window_phrase or "").strip().lower()
+    if p.kind == "recall" or not named or any(_in_window(v, p.window) for v in views):
+        return False
+    if not any(re.search(rf"\b{re.escape(named)}\b", str(v.note.get("content") or ""), re.I) for v in views):
+        return False
+    p.window, p.terms = None, list(dict.fromkeys([*p.terms, *named.split()]))
+    return True
+
+
 def window_as_topic(p: Plan, views: list[NoteView]) -> bool:
     """Whether the window's noun is a note's title word ("plans for the weekend"
     with a note called "Weekend plans", R3-20). The title is then the subject:
     the window is dropped and the noun searched as a word, so no note written
     in the window is not "nothing". Ahead, not behind ("last week" with a
     "Weekly review" is a recall), and the word itself, not its stem."""
+    if _named_in_notes(p, views):
+        return True
     noun = _WINDOW_NOUN.search(p.window_phrase or "")
     if not (noun and p.window and p.terms and p.kind != "recall") or re.match(r"(?:the )?last\b", p.window_phrase, re.I):
         return False
@@ -205,7 +219,7 @@ def _recall_window(out: _Answer, p: Plan, views: list[NoteView], question: str, 
     wrote = bool(_WROTE_VERB.search(question or ""))
     #: A board or a mind map is made, not written: it is no "note" in the count.
     inside = sorted(
-        (v for v in views if _in_window(v, p.window, mentions=not wrote) and str(v.note.get("kind") or "note") not in ("board", "map")),
+        (v for v in views if _in_window(v, p.window, mentions=not wrote) and v.kind not in ("board", "map")),
         key=lambda v: (_last_day(v), -v.rank), reverse=True,
     )
     said = said or window_said(_as_typed(p.window_phrase, question), p.window)

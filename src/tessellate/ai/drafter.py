@@ -18,6 +18,7 @@ from collections.abc import Iterator
 
 from tessellate.ai import presets
 from tessellate.ai import librarian, offline
+from tessellate.ai.drafter_continue import ContinueStream, appends, continued
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -98,12 +99,12 @@ TITLE_PROMPT = (
 #: text would be a coin toss with the user's writing on it.
 CONTINUE = (
     "Carry on from where the draft below stops, in the same voice.\n"
-    "- Return the COMPLETE piece: what is already there, unchanged, word for "
-    "word, followed by the new writing.\n"
-    "- Do not rewrite, reorder, summarise or tidy anything that is already "
-    "written. The user's wording is settled.\n"
+    "- Write only the new writing that comes next. Do not repeat, rewrite, "
+    "reorder or summarise anything already written: the app keeps the draft "
+    "word for word and adds your writing after it.\n"
     "- Use their facts only. Do not invent details, examples, or numbers."
 )
+
 
 REWRITE = (
     "Rewrite the draft below so it says the same things in a different "
@@ -360,6 +361,8 @@ def compose(
     if not text:
         # An empty reply must not wipe the draft the user already has.
         return (draft or ""), reply.get("thinking")
+    if appends(kind, draft):
+        return continued(draft, text), reply.get("thinking")
     return text, reply.get("thinking")
 
 
@@ -402,18 +405,17 @@ def compose_stream(
 
     model = model_manager.chat_model()
     messages = build_messages(thoughts, draft, instruction, kind, tone, length, sources)
-    pieces: list[str] = []
     thinking: list[str] = []
+    reply = ContinueStream(draft, appends(kind, draft))
     try:
         for piece in ollama.chat_stream(model, messages):
             thought = piece.get("thinking_delta")
             if thought:
                 thinking.append(thought)
                 yield {"type": "thinking", "text": thought}
-            delta = piece.get("content_delta")
-            if delta:
-                pieces.append(delta)
-                yield {"type": "delta", "text": delta}
+            step = reply.step(piece.get("content_delta"))
+            if step:
+                yield {"type": "delta", "text": step}
     except OllamaError as error:
         # The liveness check above passed, so this is not "Ollama is not
         # running" and must not say so: the librarian's own message for a
@@ -428,7 +430,7 @@ def compose_stream(
         }
         return
 
-    text = "".join(pieces).strip()
+    text = reply.finished()
     yield {
         "type": "done",
         # An empty reply must not wipe the draft the user already has, the

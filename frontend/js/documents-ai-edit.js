@@ -42,10 +42,7 @@
     list.replaceChildren();
     empty.classList.add("hidden");
     dialog.showModal();
-    const li = document.createElement("li");
-    li.className = "muted";
-    li.textContent = "Loading…";
-    list.appendChild(li);
+    list.appendChild(loadingLine("Loading the edit history…", "li"));
     try {
       const entries = await apiJson(`/documents/${currentDoc.id}/ai-edit-log`);
       list.replaceChildren();

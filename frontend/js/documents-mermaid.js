@@ -548,6 +548,10 @@
         ensureModule("mermaid").then((ok) => {
           if (!ok) return;
           docPhase2State.mermaidReady = true;
+          //: Copy or save the picture (L-documents-308), beside Edit as blocks and Save to Library.
+          const menu = wrap.querySelector(".md-mermaid-menu") || wrap.appendChild(mermaidFill.menu(this.source, null, currentDoc?.title));
+          menu.classList.add("md-mermaid-edit");
+          menu.addEventListener("mousedown", (event) => event.stopPropagation());
           mermaidFill(figure, this.source, (result) => {
             if (result.svg) view.requestMeasure();
             else view.dispatch({ effects: recheck.of(this.source) });

@@ -328,10 +328,8 @@
     //: **It looks before it steps aside** (Brief 88, N8): the first look that finds a popup over it turns its eyes to
     //: the popup, a beat that costs no layout (the box is already read), and lets go when it has gone.
     if (over && !buddy.classList.contains("nmb-dodge")) nameMarkBuddyDodge.glance(hit);
+    if (buddy.classList.contains("nmb-dodge") !== over) nameMarkBuddyDodge.ghost(buddy, over);
     buddy.classList.toggle("nmb-dodge", over);
-    //: Faded to a ghost, it is not a place the keyboard may stop either: a
-    //: face nobody can see took Tab and left focus on nothing (AI3).
-    buddy.toggleAttribute("inert", over);
     if (!over) return;
     if (!nmb.pinned) queueNameMarkBuddyCheck();
     //: Looked at again while it is faded, so it fades back as soon as it has
@@ -339,6 +337,26 @@
     clearTimeout(nmbDodgeTimer);
     nmbDodgeTimer = setTimeout(nameMarkBuddyDodge, 500);
   }
+  //: Faded to a ghost, it is not a place the keyboard may stop either: a face nobody can see took Tab and left focus on
+  //: nothing (AI3). **Not `inert`** (L-general-1786): it is inherited, so each toggle restyled all 930 parts drawn inside
+  //: the face (11 to 17ms at 1x, frames of 92ms at 4x on a tab switch). Its controls leave the tab order and the
+  //: accessibility tree instead, and the CSS takes their pointer (`#nm-buddy.nmb-dodge`, characters-lazy.css).
+  nameMarkBuddyDodge.ghost = function nameMarkBuddyDodgeGhost(buddy, over) {
+    for (const el of buddy.querySelectorAll("button, a[href], input, select, textarea, [tabindex]")) {
+      if (over) {
+        if (!el.hasAttribute("data-nmb-tab")) el.setAttribute("data-nmb-tab", el.getAttribute("tabindex") ?? "");
+        el.tabIndex = -1;
+        el.setAttribute("aria-hidden", "true");
+        if (el === document.activeElement) el.blur();
+      } else if (el.hasAttribute("data-nmb-tab")) {
+        const was = el.getAttribute("data-nmb-tab");
+        if (was === "") el.removeAttribute("tabindex");
+        else el.setAttribute("tabindex", was);
+        el.removeAttribute("data-nmb-tab");
+        el.removeAttribute("aria-hidden");
+      }
+    }
+  };
   //: Its box from where it was put (the shape's union), as long as it stands or sits still: only a walk in
   //: flight (a running animation) has moved from `nmb.x, y`, and a settled page has the rect for the asking.
   nameMarkBuddyDodge.box = function nameMarkBuddyDodgeBox(face) {

@@ -53,7 +53,9 @@ def test_only_denied_shows_the_line(permission, shown):
     script = f"""
 globalThis.window = globalThis;
 globalThis.Notification = {{ permission: {json.dumps(permission)} }};
-const line = {{ hidden: true, classList: {{ toggle(c, on) {{ line.hidden = on; }} }} }};
+//: The Reminders line gained an x and a notifOff pref (owner, 2026-12-21); the probe has neither set.
+globalThis.prefs = {{ get: () => false }};
+const line = {{ hidden: true, querySelector: () => null, classList: {{ toggle(c, on) {{ line.hidden = on; }} }} }};
 globalThis.document = {{ querySelectorAll: () => [line] }};
 {fn}
 syncNotifBlocked();

@@ -570,7 +570,7 @@
           //: Seen only while its fold is open, which is while it loads.
           const note = document.createElement("p");
           note.className = "muted wb-lib-note";
-          note.textContent = "Loading…";
+          setLabel(note, "ph:spin Loading shapes…");
           wbLibGroup(list, `set:${s.key}`, s.name, [], { open: false, extra: note, count: s.count });
         }
       }
@@ -599,7 +599,7 @@
           if (!loaded) {
             note = document.createElement("p");
             note.className = "muted wb-lib-note";
-            note.textContent = wbLibFolds.get(`set:${s.key}`) ? "Loading…" : `${s.count} shapes from draw.io, each with its own connection points.`;
+            setLabel(note, wbLibFolds.get(`set:${s.key}`) ? "ph:spin Loading shapes…" : `${s.count} shapes from draw.io, each with its own connection points.`);
           }
           wbLibGroup(list, `set:${s.key}`, s.name, all.filter((e) => e.group === `set:${s.key}`), { open: false, extra: note, count: s.count });
         }

@@ -3381,9 +3381,9 @@ summary.small.icon-button {
    work it represents does, on a fast connection or a slow one. */
 .boot-splash-progress {
   width: 11rem;
-  height: 0.3rem;
+  height: var(--space-2);
   border-radius: var(--radius-pill);
-  background: var(--border);
+  background: var(--surface-3);
   overflow: hidden;
 }
 /* Full width, scaled down, rather than a growing width (INBOX 308, the

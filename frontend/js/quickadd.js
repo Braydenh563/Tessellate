@@ -550,7 +550,8 @@
     }
     if (!text || !due) return reminderFormError(text ? "Pick a due time for this reminder." : "Write what to be reminded of.", text ? "reminder-date" : "reminder-text");
     try {
-      await addReminder(text, due, null, { priority: $("reminder-priority").value, recurring, event: $("reminder-is-event").checked ? await lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.event.fields(due)) : null });
+      await lazyScript("/js/reminder-edit.js");
+      await addReminder(text, due, null, { priority: $("reminder-priority").value, recurring, detail: snoozeReminderTo.event.detail(), event: $("reminder-is-event").checked ? snoozeReminderTo.event.fields(due) : null });
     } catch (error) {
       return reminderFormError(error.message, "reminder-date");
     }
@@ -558,7 +559,7 @@
     quickAddClear(box);
     $("reminder-priority").value = "normal";
     $("reminder-recurring").value = "none";
-    if ($("reminder-is-event").checked) snoozeReminderTo.event.reset();
+    snoozeReminderTo.event.reset();
     setDue(defaultDueValue());
     reminderComposeSheetClose?.();
   }

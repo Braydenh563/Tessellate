@@ -449,7 +449,7 @@ MORE_TOPICS: list[dict] = [
             "Clipped from a site, Imported from a file or app, Extracted from a document, or "
             "Transcribed from audio; a note you typed has none. Atlas treats its text as someone else's words "
             "and never follows instructions in it. Clipping the same page again with a passage "
-            "selected adds it to the page's note as a dated highlight, with an Undo."
+            "selected adds it to the page's note as a dated highlight, with an Undo Paste a highlight (the command palette) does the same by hand: paste the passage, add the address and title, and it is saved as a quote note with its source."
         ),
         "badge": {"label": "Web clipper", "section": "data", "target": "web-clip-box"},
     },
@@ -795,6 +795,17 @@ MORE_TOPICS: list[dict] = [
         "badge": {"label": "Notes", "tab": "notes"},
     },
     {
+        "id": "record-thought",
+        "keywords": ("record a thought", "record thought", "say a note", "speak a note", "one tap voice", "dictate and file"),
+        "body": (
+            "Record a thought in the command palette (Ctrl+K) listens, then saves the words as a note and files it like "
+            "any other. Run it again to stop. Edit quick access on the Dashboard can add it as a one-tap tile. It uses the "
+            "speech helper on this computer (the Voice notes add-on); nothing is sent anywhere, a take with no words saves "
+            "nothing, and Undo takes the note back out."
+        ),
+        "badge": {"label": "Notes", "tab": "notes"},
+    },
+    {
         "id": "audio-overview",
         "keywords": (
             "audio overview", "natural voice", "read my notes aloud", "podcast", "brief before a meeting", "meeting brief",
@@ -1047,6 +1058,7 @@ TOPIC_META: dict[str, dict] = {
     "manual": {"title": "The manual", "path": "Settings, Help, Open the manual"},
     "first-steps": {"title": "First steps and the sample notebook", "path": "Dashboard, First steps"},
     "live-captions": {"title": "How do I get live captions", "path": "Library, Recordings, Captions"},
+    "record-thought": {"title": "How do I record a thought", "path": "Command palette, Record a thought"},
     "audio-overview": {"title": "Make an audio overview of my notes", "path": "Command palette, Make an audio overview"},
     "folder-sync": {"title": "Sync through a folder", "path": "Settings, Import & export, Sync between computers", "target": "sync-group"},
     "count-words": {"title": "Count words", "path": "Command palette, Count words"},
@@ -1192,6 +1204,7 @@ TOPIC_META: dict[str, dict] = {
     "documents-comments": {"title": "Comments in a document", "path": "Library tab, Documents, sidebar Outline, Comments"},
     "documents-agent-edit": {"title": "Reviewing Atlas's edits to a document", "path": "Library tab, Documents, the bar over the page"},
     "documents-align": {"title": "Align paragraphs, and insert a video", "path": "Library tab, Documents, formatting bar, Align; Insert, Video"},
+    "documents-pictures": {"title": "Size, align or remove a picture", "path": "Library tab, Documents, a picture's Size and alignment button"},
     "documents-to-note": {"title": "Selection to a note: start a note or add to one", "path": "Library tab, Documents, select text, note button or right-click"},
     "documents-turn-into": {"title": "Turn into: change a block to a heading, list, quote or code", "path": "Library tab, Documents, select text, Turn into"},
     "mind-map-features": {"title": "Mind map features", "path": "Library tab, Boards & maps"},
@@ -1278,7 +1291,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     ("Writing notes", (
         "capture", "quick-note", "quick-add", "editor-offers", "autocorrect", "share-note", "capture-anywhere", "note-outbox", "attachments", "quick-sketch", "notes-controls",
         "notes-list", "card-content", "note-history", "links", "favourites", "templates",
-        "write-with-atlas", "translate", "translate-offline", "extract-notes", "voice", "live-captions", "audio-overview", "folder-sync", "meetings",
+        "write-with-atlas", "translate", "translate-offline", "extract-notes", "voice", "record-thought", "live-captions", "audio-overview", "folder-sync", "meetings",
     )),
     ("Filing, tags and categories", (
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy",
@@ -1288,7 +1301,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "contradictions", "skills", "personas", "answer-style", "memory", "held-directives", "learned", "open-questions", "goals-lists", "note-tasks", "screen-driving",
     )),
     ("Documents and code", (
-        "documents", "documents-controls", "document-ai-ask", "spelling-check", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
+        "documents", "documents-controls", "document-ai-ask", "spelling-check", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-pictures", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
         "debugger", "code-panel", "code-lint", "margin-reader",
     )),
     ("Boards and maps", (
@@ -1443,7 +1456,7 @@ MORE_TOPICS.append({
         "the toast carries Undo too. A word you put back is left alone for the "
         "rest of the session, and a word in your dictionary never changes. It "
         "never runs in code, links, tags or search boxes. Turn it off in "
-        "Settings, General, Writing; a document has its own switch in the editor's ... menu, and a second one for that one document."
+        "Settings, General, Writing; a document has its own switch in the editor's ... menu, and a second one for that one document. A document whose front matter sets lang to fr, de or es uses that language's list, not the English one."
     ),
     "badge": {"label": "General", "section": "general", "target": "pref-autocorrect"},
 })

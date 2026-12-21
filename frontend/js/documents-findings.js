@@ -625,10 +625,8 @@
     }
   }
 
-  //: The grip, built once and moved with the panel: the sidebars' handle
-  //: (`.sidebar-resize`, the same role, keys and double click), on the panel's
-  //: leading edge because the panel grows away from the text, as the web panel's
-  //: does in chat.
+  //: The grip, built once and moved with the panel: the sidebars' handle, on the
+  //: panel's leading edge because the panel grows away from the text.
   let docProseGrip = null;
 
   //: One grip for a panel on the editor's right (L-documents-1343): drag left widens; `apply(px)` clamps, stores, returns the width.
@@ -646,9 +644,7 @@
       const step = event.shiftKey ? 40 : 12;
       const current = panel().getBoundingClientRect().width;
       const to = { ArrowLeft: current + step, ArrowRight: current - step, Home: def }[event.key];
-      if (to === undefined) return;
-      event.preventDefault();
-      apply(to);
+      if (to !== undefined) apply(to, event.preventDefault());
     });
     handle.addEventListener("dblclick", () => apply(def));
     return handle;

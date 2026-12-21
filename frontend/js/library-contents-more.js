@@ -448,13 +448,28 @@ function noteAnyImage(entry) {
 function libraryWarmDocEngine() {
     if (libraryWarmDocEngine.done) return;
     libraryWarmDocEngine.done = true;
+    const libraryWarmQuiet = libraryWarmDocEngine.quiet;
     //: One bundle url, the one `ensureModule` asks for (L-general-143), so the first open is a cache hit and no file is asked twice.
     const bytes = [...lazyBundleRuns(LAZY_MODULES.library).map((run) => run.url), "/vendor/codemirror/codemirror.min.js"];
     //: Then, once every file has settled, the evaluation in a later idle slot: the editor's 80 ms and the documents file's 130 ms
     //: stop landing on the first open (documents.js `warmDocumentEngine` keeps its own phone and data-saving guard).
     //: The file-type table last: `loadDocuments` awaits it before the list, so a cold one was a serial fetch in the click.
     //: One idle slot per step (L-documents-239): the four steps ran as one 222ms slice at 4x, and a press after the Library tab queued behind it.
-    const idle = (run) => new Promise((go) => (window.requestIdleCallback || setTimeout)(() => go(run())));
+    //: **A step waits for the hands to be still** (L-mindmap-48): no button held and no press, wheel or key for
+    //: `libraryWarmQuiet.quietMs`. An idle slot is only the frame's spare time; ensureDocEditor's 180 ms at 4x in one landed in
+    //: the first step of a map pan opened from the Library, and holding it only while a pan ran moved it into the drag.
+    const later = window.requestIdleCallback || setTimeout;
+    const idle = (run) => new Promise((go) => {
+      const tryRun = () => {
+        const since = performance.now() - libraryWarmQuiet.at;
+        //: A press whose release never came (it left the window) stops holding after five seconds.
+        const wait = libraryWarmQuiet.down && since < 5000 ? libraryWarmQuiet.quietMs : libraryWarmQuiet.quietMs - since;
+        if (wait > 0) setTimeout(() => later(tryRun), wait);
+        else go(run());
+      };
+      later(tryRun);
+    });
+    libraryWarmQuiet.listen(true);
     //: `settled` resolves when the last step has run, so a sweep that counts listeners can tell this one-time warm (about 600 listeners) from growth (leaks.js).
     libraryWarmDocEngine.settled = Promise.all(bytes.map((file) => fetch(file, { priority: "low" }).catch(() => 0))).then(
       () => new Promise((done) => setTimeout(async () => {
@@ -476,8 +491,23 @@ function libraryWarmDocEngine() {
         }
         done();
       }, 1000))
-    ).catch(() => {});
+    ).catch(() => {}).finally(() => libraryWarmQuiet.listen(false));
 }
+//: The hands the warm waits on: presses held (`down`) and the last press, release, wheel or key (`at`).
+libraryWarmDocEngine.quiet = {
+  quietMs: 800,
+  down: 0,
+  at: 0,
+  kinds: ["pointerdown", "pointerup", "pointercancel", "wheel", "keydown"],
+  mark(e) {
+    libraryWarmDocEngine.quiet.at = performance.now();
+    if (e.type === "pointerdown") libraryWarmDocEngine.quiet.down++;
+    else if (e.type === "pointerup" || e.type === "pointercancel") libraryWarmDocEngine.quiet.down = Math.max(0, libraryWarmDocEngine.quiet.down - 1);
+  },
+  listen(on) {
+    for (const type of libraryWarmDocEngine.quiet.kinds) document[on ? "addEventListener" : "removeEventListener"](type, libraryWarmDocEngine.quiet.mark, { capture: true, passive: true });
+  },
+};
 if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4) {
   if ($("tab-library")?.classList.contains("hidden") === false) (window.requestIdleCallback || setTimeout)(libraryWarmDocEngine);
   else for (const type of ["pointerover", "focusin"]) warmOnFirst(type, "#tab-btn-library, #tab-library", libraryWarmDocEngine);

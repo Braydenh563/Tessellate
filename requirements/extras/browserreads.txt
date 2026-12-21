@@ -2,7 +2,7 @@ certifi==2026.11.20 \
     --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f \
     --hash=sha256:af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e
     # via
-    #   -c /tmp/memorymap-pip-constraints-8ro81a4w.txt
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
     #   curl-cffi
 cffi==2.1.1 \
     --hash=sha256:046bfc24911b37851ee1b51aab8bffe713d89c68c6a057b09484ce9fd5f69b4e \
@@ -139,8 +139,8 @@ curl-cffi==0.17.1 \
     --hash=sha256:f8bd3063ff7d1585df91f04ae562fb4d14a7ecb2266636b2e557756d7b432f78 \
     --hash=sha256:ff04c638ce020e3b2925184f83aa7ef8039557b94c0e3dacf39cc6040a59f254
     # via
-    #   -c /tmp/memorymap-pip-constraints-8ro81a4w.txt
-    #   -r /dev/stdin
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -r /tmp/tmprsv_t1no/browserreads.in
 pycparser==3.12 ; implementation_name != 'PyPy' \
     --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e \
     --hash=sha256:f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6

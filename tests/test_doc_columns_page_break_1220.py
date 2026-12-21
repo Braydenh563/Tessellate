@@ -137,3 +137,16 @@ def test_live_draws_the_page_break_as_a_decoration():
     assert "docPageBreakPlugin" in src and "cm-page-break" in src
     live = (JS / "documents-live-table.js").read_text(encoding="utf-8")
     assert "docColumnsField.pageBreak(CM)" in live
+
+
+def test_html_export_sets_the_body_in_the_documents_columns() -> None:
+    """L-documents-1104: `columns: 2` reaches the saved page as CSS on `main`; measured in the app (htmlCols true, print column-count 2)."""
+    export = (JS / "documents-export.js").read_text(encoding="utf-8")
+    assert "docExportColumnsCss(docText())" in export and "main { column-count: \" + count" in export
+    assert "docColumnsApply.ofText" in (JS / "documents-columns.js").read_text(encoding="utf-8")
+
+
+def test_a_line_ending_in_two_spaces_is_a_break_in_read() -> None:
+    """L-documents-1105: the signature block ends its lines in two spaces; Read joined them into one line (measured: no br)."""
+    tabs = (JS / "navigation-tabs.js").read_text(encoding="utf-8")
+    assert '.replace(/ {2} /g, "<br>")' in tabs

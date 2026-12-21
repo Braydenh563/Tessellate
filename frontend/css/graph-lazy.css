@@ -212,15 +212,12 @@
 
 /* A slow reload of a map already shown (audit 1029 G30, `renderGraphCanvas`):
    a thin accent line runs under the count from 400 ms until the data is in.
+   The indeterminate bar's own sweep (`progress-sweep`, DESIGN.md "How far it
+   has got"), drawn as a hairline because it underlines words.
    Less motion: the line holds still. */
 #graph-stats[aria-busy="true"] {
-  background: linear-gradient(90deg, transparent, var(--accent), transparent) -40% 100% / 40% 2px no-repeat;
-  animation: graph-reloading 1.2s linear infinite;
-}
-@keyframes graph-reloading {
-  to {
-    background-position: 140% 100%;
-  }
+  background: linear-gradient(var(--accent) 0 0) -60% 100% / 35% 2px no-repeat;
+  animation: progress-sweep 1.4s var(--ease-out) infinite;
 }
 :where(:root[data-motion="reduced"]) #graph-stats[aria-busy="true"] {
   animation: none;

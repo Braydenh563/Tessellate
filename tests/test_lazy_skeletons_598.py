@@ -42,8 +42,10 @@ def test_a_slow_surface_names_itself_with_the_ring_by_400ms():
     late = int(re.search(r"const TAB_SKELETON_NAME_MS = (\d+);", nav).group(1))
     assert late <= 400
     body = _block(nav, "function tabPlaceholder(page, on) {")
-    assert 'setLabel(status, `ph:spin Opening ${spec.name}…`)' in body
-    assert 'setAttribute("role", "status")' in body
+    # The ring, the words and role=status come from the loading family's `loadingLine` (2026-12-21); its fade
+    # is held to TAB_SKELETON_NAME_MS so the outline shows first.
+    assert "loadingLine(`Opening ${spec.name}…`)" in body
+    assert "animationDelay: `${TAB_SKELETON_NAME_MS}ms`" in body
 
 
 def test_the_opening_status_is_centred_in_the_lists_area_not_the_dock_row():

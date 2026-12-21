@@ -381,6 +381,8 @@ def _ics_event(session: Session, reminder, stamp: str) -> list[str]:
         f"DTSTART:{_ics_time(reminder.due_at)}",
         f"DTEND:{_ics_time(reminder.end_at if reminder.kind == 'event' and reminder.end_at else reminder.due_at + timedelta(minutes=15))}",
         f"SUMMARY:{_ics_text(reminder.text)}",
+        # The import tells an event's real end from a reminder's 15 minute stand-in by this (L-timeline-1720).
+        f"X-TESSELLATE-KIND:{(reminder.kind or 'reminder').upper()}",
         f"PRIORITY:{_ICS_PRIORITY.get(reminder.priority, 5)}",
     ]
     opening = " ".join(filter(None, (reminder.description, _event_details(session, reminder))))
@@ -485,7 +487,7 @@ def _outlook_time(value: datetime) -> str:
 def _past_and_open(event: ics_import.IcsReminder) -> bool:
     """A one-off event already gone by that was never ticked off: a calendar
     archive's history, not something to be reminded of."""
-    return not event.done and event.recurring == "none" and event.due_at.replace(tzinfo=timezone.utc) < utcnow() - timedelta(minutes=1)
+    return not event.done and event.recurring == "none" and (event.event_end or event.due_at).replace(tzinfo=timezone.utc) < utcnow() - timedelta(minutes=1)
 
 
 #: A plain `def`, run in the threadpool: the parse and one row per event ran

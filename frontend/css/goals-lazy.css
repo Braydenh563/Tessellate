@@ -39,11 +39,6 @@
   overflow-wrap: anywhere;
 }
 
-.goal-bar {
-  width: 100%;
-  height: var(--space-2);
-  accent-color: var(--accent);
-}
 
 .goal-items {
   display: grid;

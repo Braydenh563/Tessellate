@@ -229,7 +229,7 @@ _ACTS = (
         "link Paris to Rome on the Trips mind map", ("a", "b", "map"), "drop_board_link"),
     Act("make_diagram", "create", "draw a tree of new notes", "Names a root and what hangs under it; a note for each is made and laid out as a tree on the whiteboard after you confirm, and Undo takes the cards off and bins the notes.",
         "draw a diagram of Trips with Paris, Rome and Oslo", ("root", "children"), "delete_board_item"),
-    Act("make_document", "create", "write a document", "Names the title and gives the text after a colon (write a document called Harbor report: the findings); it is saved after you confirm, and Undo bins it. With no text, Chat says writing one needs a model.",
+    Act("make_document", "create", "write a document", "Names the title and gives the text after a colon (write a document called Harbor report: the findings); it is saved after you confirm, and Undo bins it. With no text, “write” says writing one needs a model, and “new document called Harbor report” makes it empty.",
         "write a document called Harbor report: Findings for the harbor", ("title", "body"), "delete_document"),
     Act("make_skill", "add", "save a skill", "Names the skill and what it does (save a skill called Weekly tidy that tidies my notes); it is saved after you confirm, and Undo deletes it.",
         "save a skill called Weekly tidy that tidies my notes", ("name", "prompt"), "delete_skill"),
@@ -366,6 +366,13 @@ _APP_VERB = lazy_compile(
 )
 
 
+#: "lock the app": the padlock is the page's own button, so chat says where it is (L-chat-948).
+_LOCK_APP = lazy_compile(
+    r"^(?:(?:and|then|please|can you|could you|would you|just)\s+)*lock\s+(?:(?:down|up)\s+)?(?:the\s+|my\s+)?(?:app|application|tessellate|memorymap|notebook|notes|everything)\b(?:\s+(?:now|please|again))?\W*$",
+    re.IGNORECASE,
+)
+
+
 def app_verb(text: str) -> str | None:
     """The app verb a sentence opens with ("archive the scarecrow joke"), or
     None. A question about the verb ("how do I archive a note?") does not open
@@ -373,6 +380,8 @@ def app_verb(text: str) -> str | None:
     found = _APP_VERB.match(" ".join(str(text or "").split()))
     if found:
         return found.group("verb").lower()
+    if _LOCK_APP.match(" ".join(str(text or "").split())):
+        return "lock"
     #: Emptying a whole calendar or list is not an act here (composer_calendar).
     return "clear" if composer_calendar.bulk(text) else None
 
@@ -381,6 +390,8 @@ def app_verb_line(verb: str) -> str:
     """Where an app verb is done, in one line."""
     if verb == "clear":
         return composer_calendar.CLEAR_LINE
+    if verb == "lock":
+        return "I cannot lock the app from chat. Press the padlock at the top of the window, or pick Lock Tessellate in the command palette (it needs a password set in Settings)."
     where = {
         "restore": "open the Bin, or the Archive, and use Restore on the note",
         "split": "open the note and use Split in its menu",

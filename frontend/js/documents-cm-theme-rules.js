@@ -607,7 +607,6 @@
       ".cm-md-gap-major": { lineHeight: "var(--space-9)" },
       ".cm-md-gap-minor": { lineHeight: "var(--space-8)" },
       ".cm-md-gap-tight": { lineHeight: "var(--space-4)" },
-      ".cm-md-gap-extra": { lineHeight: "0" },
       //: The callout's kind, in the place its `[!note]` marker was. Set in
       //: `em` so it tracks the editor's own type scale, and in the muted ink
       //: because it labels the block rather than being part of what it says.

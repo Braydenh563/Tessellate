@@ -105,6 +105,25 @@
   overflow-wrap: anywhere;
 }
 
+/* A ranked count's card is a button: the stat card's ground, left-aligned, with the shared hover and focus. */
+.reply-rank {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-md);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reply-rank:hover {
+  background: var(--surface-3);
+}
+
+.reply-rank:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* The small charts: a spark line, a meter, two bars. Each fills by a
    transform from the left once the panel is drawn (`is-drawn`), so nothing
    lays out (`replyFillMeters` sets each one's scale); `--ui-slow` is 0 with

@@ -28,6 +28,8 @@ _MAKE = lazy_compile(
     rf"{_LEAD}(?:(?:make|create|start|set up|add|set|i want|i need)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:new\s+)?goal(?:\s+(?:called|named|to|for))?|new goal:?)\s+{_Q}(?P<name>.+?){_QE}"
     r"(?:\s+(?:with|having)\s+(?:the\s+)?(?:steps?|items?|tasks?)\s+(?P<steps>.+?))?\W*$", re.I)
 _ADD = lazy_compile(rf"{_LEAD}add\s+(?:a\s+|the\s+)?(?:(?:step|item)\s+)?(?:called\s+)?{_Q}(?P<step>.+?){_QE}\s+(?:to|onto|on)\s+{_G}\W*$", re.I)
+#: "add a step to the golf goal: practise putting" (L-chat-732): the step after the colon.
+_ADD_COLON = lazy_compile(rf"{_LEAD}add\s+(?:a\s+|an\s+)?(?:step|item|task)\s+(?:to|onto|on)\s+{_G}\s*:\s*{_Q}(?P<step>.+?){_QE}\W*$", re.I)
 _TICK = lazy_compile(
     rf"{_LEAD}(?P<verb>tick(?:\s+off)?|check\s+off|cross\s+off|untick|un-tick|uncheck)\s+(?:the\s+)?(?:step\s+)?{_Q}(?P<step>.+?){_QE}\s+(?:on|in|from|of|for)\s+{_G}\W*$", re.I)
 _MARK = lazy_compile(rf"{_LEAD}mark\s+(?:the\s+)?(?:step\s+)?{_Q}(?P<step>.+?){_QE}\s+(?:as\s+)?(?P<state>done|complete|finished|not done)\s+(?:on|in|for)\s+{_G}\W*$", re.I)
@@ -93,6 +95,8 @@ def read(text: str) -> dict | None:
         return setting
     if found := _MAKE.match(said):
         return {"intent": "make_goal", "name": found.group("name").strip()[:120], "steps": _steps(found.group("steps") or "")}
+    if found := _ADD_COLON.match(said):
+        return {"intent": "goal_step", "goal": found.group("g").strip(), "step": found.group("step").strip()}
     if found := _ADD.match(said):
         return {"intent": "goal_step", "goal": found.group("g").strip(), "step": found.group("step").strip()}
     if found := _TICK.match(said):
@@ -224,6 +228,34 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
             return {"line": f"“{title}” is a goal, not a list."}
         return _card(c, f"Delete the {goal.kind} “{title}”", {"action": "delete", "goal": str(goal.id)})
     return _plan_tick(session, goal, parsed, c)
+
+
+def or_step(session, parsed: dict, planned: dict, c) -> dict:  # noqa: ANN001
+    """A task plan that found no task, or a goal's step when the words name one (L-chat-732)."""
+    if "card" not in planned and str(planned.get("line") or "").startswith("I found no"):
+        return step_anywhere(session, parsed, c) or planned
+    return planned
+
+
+def step_anywhere(session, parsed: dict, c: dict) -> dict | None:  # noqa: ANN001
+    """"mark fix the driver slice as done" where the words are a goal's step, not a task (L-chat-732): the one
+    open (or, to reopen, ticked) step of any goal whose text says so, as the tick card. None when no step fits
+    or two goals share it, so the task reader's own line stands."""
+    from sqlalchemy import select
+
+    from tessellate.repo import goals
+    from tessellate.core.database import Goal
+
+    want = " ".join(str(parsed.get("about") or "").lower().split()).strip(" .")
+    if not want or parsed.get("kind") == "reminder":
+        return None
+    reopen = parsed.get("intent") == "uncomplete"
+    rows = [(g, i) for g in session.scalars(select(Goal)) for i in goals.items_of(session, g.id) if bool(i.done_at) == reopen]
+    hits = [r for r in rows if r[1].text.lower() == want] or [r for r in rows if want in r[1].text.lower()]
+    if len(hits) != 1:
+        return None
+    goal, item = hits[0]
+    return _card(c, f"{'Untick' if reopen else 'Tick off'} “{item.text[:50]}” on the goal “{goal.title[:50]}”", {"action": "untick" if reopen else "tick", "goal": str(goal.id), "item": item.text})
 
 
 _KIND_TAIL = lazy_compile(r"^(?:my\s+|the\s+|our\s+)?(?P<name>.+?)\s+(?P<kind>list|checklist|goal)$", re.I)

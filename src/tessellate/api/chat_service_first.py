@@ -279,23 +279,39 @@ def _last_frame_lead(req: _StreamRequest) -> list[int]:
     return [i for i in chat_service_scope.last_frame(req).get("note_ids") or [] if isinstance(i, int)][:1]
 
 
+def _this_note_ids(req: _StreamRequest) -> tuple[list, bool]:
+    """The note "this note" means (attached, open, else the last answer's lead) and whether one is attached or open."""
+    attached = bool(req.body.note_ids or req.body.open_note_id)
+    return req.body.note_ids or ([req.body.open_note_id] if req.body.open_note_id else []) or _last_frame_lead(req), attached
+
+
 def _this_note_said(req: _StreamRequest) -> str | None:
     """"When did I make this note?" with one note attached or open: said from
     that note's own record, no other note read (INBOX 1461, `composer_this`)."""
     from tessellate.ai import composer_this
 
-    ids = req.body.note_ids or ([req.body.open_note_id] if req.body.open_note_id else []) or _last_frame_lead(req)
+    ids, attached = _this_note_ids(req)
     if not ids and not req.history and composer_this.asks_the_other(req.question or ""):
         return composer_this.WHICH_ONE
     if not composer_this.kind(req.question or "") or len(ids) > 1:
         return None
+    if not attached and composer_this.asks_when_it_is(req.question or ""):
+        return None  # "when is it" after an answer follows that answer's subject; only a note attached or open is "it" (L-chat-982)
     if not ids:
         #: "This note" with none attached or open: asked, never the week's list.
         return composer_this.NOTHING_ATTACHED
     found = _attached_notes(req.session, ids)
-    if not found:
-        return None
-    now, entry = user_now(deps.get_config()), found[0]
+    return _this_note_answer(req, found[0]) if found else None
+
+
+def _this_note_answer(req: _StreamRequest, entry) -> str | None:  # noqa: ANN001
+    """The attached note's own record said, unless it names a day and "when is it" asks for that day."""
+    from tessellate.ai import composer_this
+    from tessellate.ai import when as when_words
+
+    now = user_now(deps.get_config())
+    if composer_this.asks_when_it_is(req.question or "") and any(re.search(r"\d", p) for _s, _e, p in when_words.find(entry.content or "")):
+        return None  # a note that names a day answers "when is it" with that day (open_note_answer), not with when it was written
     return composer_this.answer(req.question, entry.content or "", *composer_this.local(now, entry.created_at, entry.edited_at), now.date())
 
 

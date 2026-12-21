@@ -8,7 +8,8 @@ from __future__ import annotations
 from datetime import datetime
 from sqlalchemy import Boolean, ForeignKey, Integer, JSON, Float, String, Text, UniqueConstraint, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
-from tessellate.core.database_base import Base, DateTime, PermanentIds, SealedText, SealedTitle, WorkspaceMixin, stamp
+from tessellate.core.packed_payload import PackedJSON
+from tessellate.core.database_base import Base, DateTime, PermanentIds, SealedJSON, SealedText, SealedTitle, WorkspaceMixin, stamp
 
 
 class Document(Base, WorkspaceMixin, PermanentIds):
@@ -410,7 +411,9 @@ class WhiteboardNode(Base, WorkspaceMixin, PermanentIds):
     locked: Mapped[bool] = mapped_column(Boolean, default=False)
     #: A comment thread on the card (WHITEBOARD_PLAN decision 17), a JSON list
     #: of `{id, text, at}`; a sketch and an object keep theirs in their data.
-    comments: Mapped[list | None] = mapped_column(JSON(none_as_null=True), default=None)
+    #: Sealed with the card's note or its board (L-whiteboard-204): stored as
+    #: JSON text either way, so the column's stored form did not change.
+    comments: Mapped[list | None] = mapped_column(SealedJSON(), default=None)
     #: Hidden from the board by the Layers tab's eye (WHITEBOARD_PLAN decision
     #: 27): drawn nowhere, exported nowhere, skipped by search and the Tab
     #: walk. A column here because a card has no data blob; a sketch and an
@@ -654,6 +657,30 @@ class JobRunLog(Base):
     logged_at: Mapped[datetime] = mapped_column(DateTime, index=True)
 
 
+class ActivityRun(Base):
+    """One Agent runs row of the Activity panel, kept across a reload (L-chat-1113).
+
+    `JobRunLog` is the History tab's list of server runs; this is the panel's
+    own list as the reader saw it: a chat turn's plan, skill or agent run with
+    its steps and tool calls, which only the browser drew. Written when a run
+    ends and pruned to `core/activity_runs.KEEP_ROWS`.
+    """
+
+    __tablename__ = "activity_runs"
+
+    run_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), default="")
+    #: An agent run is named by the question it answered: sealed with a vault, as `JobRunLog.title`.
+    name: Mapped[str] = mapped_column(SealedTitle(400, locked="A private question"), default="")
+    icon: Mapped[str] = mapped_column(String(40), default="")
+    state: Mapped[str] = mapped_column(String(12), default="done")
+    detail: Mapped[str] = mapped_column(String(400), default="")
+    started: Mapped[float] = mapped_column(Float, default=0.0)
+    ended: Mapped[float] = mapped_column(Float, default=0.0, index=True)
+    #: `[{"text", "state", "tools": [label, ...]}]`, the steps as the row drew them.
+    steps: Mapped[list] = mapped_column(JSON, default=list)
+
+
 class DurableJob(Base):
     """One piece of queued background work that outlives the process
     (WORLD_CLASS_PLAN B2). Written only through `core/jobstore.py`.
@@ -766,5 +793,5 @@ class AuditLog(Base):
     #: Whole values because `events.replay` rebuilds a note by applying each
     #: `after` in order, and a diff would need every earlier event to be
     #: present and correct to mean anything at all.
-    payload: Mapped[dict | None] = mapped_column(JSON, default=None)
+    payload: Mapped[dict | None] = mapped_column(PackedJSON, default=None)  # long strings compressed (L-general-1571)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)

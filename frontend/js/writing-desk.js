@@ -269,7 +269,7 @@
       return;
     }
     status.classList.remove("error");
-    status.textContent = "Saving…";
+    setLabel(status, "ph:spin Saving…");
     const tags = $("draft-tags")
       .value.split(",")
       .map((t) => t.trim())

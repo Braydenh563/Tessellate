@@ -101,8 +101,8 @@ def test_an_elsewhere_item_says_the_word_it_holds(session):
     assert item["reason"] == "Mentions “visa”"
 
 
-def test_the_panel_draws_the_reason_beside_the_chip():
+def test_the_panel_says_each_reason_once_above_its_notes():
     from tests._app_js import all_js_text
 
     js = all_js_text()
-    assert 'mutedSpan("answer-related-why", item.reason)' in js
+    assert 'mutedSpan("answer-related-why", reason)' in js

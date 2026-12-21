@@ -1081,9 +1081,64 @@ kbd {
 .status.busy {
   color: var(--warn);
 }
+/* The one wait with no shape (DESIGN.md, "Loading, one family"; `loadingLine`,
+   app.js): the ring and its words, centred in the area, arriving after a beat
+   so a load that is in by --motion-slow never flashes it. */
+.loading-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: calc(var(--target-min) * 2);
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  list-style: none;
+  animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
+}
+/* The one progress bar (DESIGN.md, "How far it has got"): every <progress>
+   is this, and a surface sets its width and margins only. Native, it was the
+   browser's 14.7px grey #efefef track in both themes beside 8, 6.4 and 4px
+   variants of its own. Without a value it is indeterminate: an accent band
+   crosses the track; reduced motion rests the band and breathes it (the
+   spinner's override, 02-chat-graph.css). */
 progress {
-  accent-color: var(--accent);
+  appearance: none;
+  display: block;
   width: 100%;
+  block-size: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  color: var(--accent);
+  background: var(--surface-3);
+}
+progress::-webkit-progress-bar {
+  background: transparent;
+}
+progress::-webkit-progress-value {
+  background: currentColor;
+  border-radius: inherit;
+}
+progress::-moz-progress-bar {
+  background: currentColor;
+  border-radius: inherit;
+}
+progress:indeterminate {
+  background: linear-gradient(currentColor 0 0) 50% 0 / 35% 100% no-repeat, var(--surface-3);
+  animation: progress-sweep 1.4s var(--ease-out) infinite;
+}
+progress:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+@keyframes progress-sweep {
+  from {
+    background-position: -60% 100%, 0 0;
+  }
+  to {
+    background-position: 160% 100%, 0 0;
+  }
 }
 /* --- chat panel: answer and raw records side by side --------------------- */
 .chat-grid {
@@ -1406,8 +1461,10 @@ input.md-task-inline:disabled,
    through, as a document's rendered view draws it (09-editor.css). The
    selector outranks the list's own tick recipe (`.entry-list ... input
    [type="checkbox"]`, 07-whiteboard-misc.css), which drew it as a 28px
-   accent slab: this box is a mark at the text's size, not a target. */
-#entry-list .entry-content .entry-task > input[type="checkbox"]:disabled {
+   accent slab: this box is a mark at the text's size, not a target. Scoped
+   by `.entry-list`, not `#entry-list`: the note page's list is
+   `.note-page-list`, where the box kept the 44px slab at 360 (L-general-1771). */
+.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled {
   width: 1.125rem;
   height: 1.125rem;
   min-width: 0;
@@ -1418,7 +1475,7 @@ input.md-task-inline:disabled,
   cursor: default;
   pointer-events: none;
 }
-#entry-list .entry-content .entry-task > input[type="checkbox"]:disabled:checked {
+.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled:checked {
   background: var(--muted);
   border-color: var(--muted);
 }
@@ -3398,6 +3455,13 @@ mark.global-find-hit.global-find-current {
 }
 /* Settings is fully opaque unless glass is on (06-timeline-dialogs.css floors it at 30%): its groups are a
    4% ink tint, and the sticky filter row paints the same tint over the same base to hide rows scrolling under it. */
+/* Closed Settings stays rendered but skipped (L-general-1108): `display: none` threw away 4,000 elements'
+   style and layout, so each open restyled ~400 and each close detached them (4x CPU: open style 120-186 to
+   73-109ms, close 95-123 to 68-102ms). Hidden and unhittable as before; `.hidden` leaves this one alone. */
+#settings-modal.hidden {
+  content-visibility: hidden;
+  visibility: hidden;
+}
 #settings-modal .modal-card {
   /* Wider than a plain dialog: a two-column pane whose fields (a backend
      picker beside its address and Connect) were clipping their own values
@@ -6075,9 +6139,6 @@ select {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-}
-.model-progress {
-  width: 100%;
 }
 .model-progress-text {
   font-size: var(--text-xs);

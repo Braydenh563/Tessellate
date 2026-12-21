@@ -66,7 +66,7 @@ const getComputedStyle = () => ({ font: "16px x", minHeight: "44px" });
 const document = { getElementById: () => null };
 const style = { _h: "", get height() { return this._h; }, set height(v) { writes.push("h:" + v); this._h = v; }, overflowY: "" };
 const el = {
-  value: "", scrollHeight: 60, offsetWidth: 600, offsetParent: {}, dataset: {}, style, id: "chat-input",
+  value: "", scrollHeight: 60, offsetWidth: 600, offsetParent: {}, checkVisibility: () => true, dataset: {}, style, id: "chat-input",
   classList: { contains: () => false },
 };
 %SRC%

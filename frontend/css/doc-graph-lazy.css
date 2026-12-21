@@ -18,6 +18,7 @@
 
 .md-graph-pending::before {
   content: "Drawing the graph";
+  animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards;
 }
 
 .dg-title {

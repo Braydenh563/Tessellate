@@ -33,10 +33,12 @@ def test_a_note_cards_task_line_is_a_box_not_brackets():
     #: The break after the task stays in the text the next flush renders.
     assert 'buffer.push("");' in body
     css = (CSS / "01-forms-settings.css").read_text(encoding="utf-8")
-    box = _rule(css, '#entry-list .entry-content .entry-task > input[type="checkbox"]:disabled')
+    box = _rule(css, '.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled')
     # 1.125rem since the target floor (audit 1031 class 28, test_ux_1031_targets).
     assert "min-height: 0" in box and "width: 1.125rem" in box
     assert "line-through" in _rule(css, ".entry-task:has(> input:checked)")
+    # Not `#entry-list`: the note page's list is `.note-page-list` (L-general-1771).
+    assert '#entry-list .entry-content .entry-task' not in css
 
 
 def test_the_empty_states_atlas_offer_has_no_floating_rule():
