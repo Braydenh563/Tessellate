@@ -3837,7 +3837,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 
 @media (min-width: 600px) and (pointer: fine) {
-.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:where(:not(.card > .row.space-between.dialog-head > .row, .command-palette-card.panel-movable-on[style*="height"] > :is(.command-palette-results, .command-palette-intro):not(.hidden))) {
+.doc-prose-panel .doc-prose-tools .doc-prose-tool.ghost.small:where(:not(.card > .row.space-between.dialog-head > .row, .command-palette-card.panel-movable-on.panel-sized-h > :is(.command-palette-results, .command-palette-intro):not(.hidden))) {
   flex: none;
 }
 }

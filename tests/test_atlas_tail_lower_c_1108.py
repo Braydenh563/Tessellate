@@ -108,6 +108,9 @@ def test_the_resting_states_re_read_on_their_timer_and_the_calm_ones_rest_on_the
     assert set(LOWERS) <= set(got["rests"]), "else a spell never ends: the rig re-reads the state only on this timer"
     assert {"coil", "ripple_calm", "pool", "heavy"} <= set(got["calm"])
     assert not {"billow", "flutter", "hem_kick", "spiral"} & set(got["calm"]), "the lively ones keep the frame loop"
+    # L-general-1778: a resting state outside the calm set runs the tail every frame at rest ("float": 59 calls a
+    # second at 4x). Only the lively ones may keep the frame loop; "curl" is spelled "lie" before it gets here.
+    assert set(got["rests"]) - set(got["calm"]) <= {"happy", "billow", "flutter", "hem_kick", "spiral", "curl"}
 
 
 def test_the_moods_pick_the_tails() -> None:

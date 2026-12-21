@@ -188,7 +188,11 @@
     //: The controls the look found under the drawn face count for the chooser's pick as well as for a kept spot (L-general-117).
     const fb = nmb.faceBoxes;
     const extra = fb && fb.tab === tab && fb.key === `${innerWidth}x${innerHeight}` && performance.now() - fb.at < NMB_FACE_BOXES_MS ? fb.boxes : [];
-    if (!restored) return nameMarkBuddyChoose(tab, [...obstacles, ...extra], near);
+    const all = [...obstacles, ...extra];
+    if (!restored) {
+      const kept = near ? null : nameMarkBuddyTabPick(tab, all);
+      return kept || nameMarkBuddyKeepPick(tab, nameMarkBuddyChoose(tab, all, near));
+    }
     //: **Your spot is judged by what the look judges** (L-general-113, the owner: the companion "stuck moving a little left to right ... getting larger
     //: and then smaller"). The look (`nameMarkBuddyCheck`) also counts a control found under the drawn face (the chat box under a seated figure) and
     //: keeps its box in `nmb.faceBoxes`; the beat judged the spot by the kept boxes alone, called it clear, put it back where the look had just
@@ -196,7 +200,34 @@
     //: clear place along its edge is not rested on over a control: it is kept (it comes back when the page lets it) and the chooser takes the cat.
     const yours = [...nameMarkBuddyYoursObstacles(obstacles, restored), ...extra];
     const aside = nameMarkBuddyStepAside(restored, yours);
-    return K.nameMarkBuddyHits(aside.x, aside.y, aside.pose, yours, aside.legs) ? nameMarkBuddyChoose(tab, [...obstacles, ...extra], near) : aside;
+    return K.nameMarkBuddyHits(aside.x, aside.y, aside.pose, yours, aside.legs) ? nameMarkBuddyChoose(tab, all, near) : aside;
+  }
+  //: **A tab's pick is kept for the tab** (L-general-1786, measured at 4x CPU: the looks tripled a tab switch's style and script
+  //: cost). The window's perch had a control under the face on Library, the chooser ran there (145 to 964 ms), and on the next
+  //: tab the cat went back: every switch chose afresh. The pick is kept per tab, window size and size setting, and taken again
+  //: while its edge is where it was and it covers nothing: one hit test and one words test instead of a search. A pick over
+  //: words (the last resort) is never kept, so the chooser tries again for better.
+  function nameMarkBuddyTabPick(tab, obstacles) {
+    const memo = nmb.tabPicks?.[tab];
+    if (!memo || memo.key !== `${innerWidth}x${innerHeight}@${nmb.scale || 1}`) return null;
+    const spot = memo.spot;
+    const edge = spot.edge;
+    if (!edge?.el?.isConnected) return null;
+    const box = edge.el.getBoundingClientRect();
+    if (Math.abs((edge.type === "under" ? box.bottom : box.top) - (edge.type === "side" ? edge.top : edge.y)) > 1) return null;
+    const saved = nmb.scale;
+    if (spot.fit) nmb.scale = spot.fit;
+    try {
+      if (K.nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs)) return null;
+      if (K.nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) > K.NMB_WORDS_PX) return null;
+    } finally {
+      nmb.scale = saved;
+    }
+    return spot;
+  }
+  function nameMarkBuddyKeepPick(tab, spot) {
+    if (spot && !spot.words && spot.edge) (nmb.tabPicks ||= {})[tab] = { key: `${innerWidth}x${innerHeight}@${nmb.scale || 1}`, spot };
+    return spot;
   }
 
   //: The person has stayed: it takes its place on this tab out of sight and
