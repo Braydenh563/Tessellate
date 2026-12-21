@@ -44466,7 +44466,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | After KG1 to KG9 | docs/roadmap/GRAPH_PLAN.md:509 |
 | After the bugs: the parity programme (the owner, 2026-10-10) | docs/ROADMAP.md:132 |
 | Agent drives the screen, 2026-12-20 (L-chat-990, the owner: border, cancel, audit log) | docs/roadmap/CHAT_PLAN.md:1886 |
-| Asked for by the owner, 2026-12-13 | docs/roadmap/BACKLOG.md:669 |
+| Asked for by the owner, 2026-12-13 | docs/roadmap/BACKLOG.md:673 |
 | Audio in the notebook: the architecture decided 2026-09-21, built through 28.5 | docs/roadmap/WORLD_CLASS_PLAN.md:1823 |
 | Audit, 2026-09-13 night (INBOX 209: "poke holes in this application") | docs/roadmap/WORLD_CLASS_PLAN.md:759 |
 | B1 The event log: every change is a fact, the tables are views | docs/roadmap/WORLD_CLASS_PLAN.md:470 |
@@ -44477,8 +44477,8 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | B6 Local-first sync (L; events-sync) | docs/roadmap/WORLD_CLASS_PLAN.md:623 |
 | B7 The API contract | docs/roadmap/WORLD_CLASS_PLAN.md:646 |
 | B8 Extensions | docs/roadmap/WORLD_CLASS_PLAN.md:654 |
-| Blocked hardware, parked 2026-11-30 | docs/roadmap/BACKLOG.md:639 |
-| Blocked hardware, parked 2026-12-06 | docs/roadmap/BACKLOG.md:645 |
+| Blocked hardware, parked 2026-11-30 | docs/roadmap/BACKLOG.md:643 |
+| Blocked hardware, parked 2026-12-06 | docs/roadmap/BACKLOG.md:649 |
 | Brief L-mindmap-46: boundaries as frames, a sticky on a topic (2026-12-20) | docs/roadmap/MINDMAP_PLAN.md:1799 |
 | Brief, L-general-695: the janitor's second category | docs/roadmap/WORLD_CLASS_PLAN.md:3180 |
 | Bugs | docs/roadmap/CHAT_PLAN.md:769 |
@@ -44500,7 +44500,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Built: Phase 9 | docs/roadmap/UI_MODERNISATION_PLAN.md:534 |
 | Built: items 1, 3, 4 and 5 | docs/roadmap/UI_MODERNISATION_PLAN.md:260 |
 | Composer decisions, taken with the owner, 2026-10-06 | docs/roadmap/CHAT_PLAN.md:741 |
-| Contact book (owner idea, 2026-11-11; backlog, "not a necessary feature right now or any time soon") | docs/roadmap/BACKLOG.md:509 |
+| Contact book (owner idea, 2026-11-11; backlog, "not a necessary feature right now or any time soon") | docs/roadmap/BACKLOG.md:511 |
 | Counts | docs/roadmap/LEDGER.md:7 |
 | D1 Dashboard (M, Sonnet after a Fable/Opus design pass) | docs/roadmap/WORLD_CLASS_PLAN.md:285 |
 | D10 Documents and PDFs (L, see DOCUMENTS_PLAN.md; add PDF annotation as | docs/roadmap/WORLD_CLASS_PLAN.md:402 |
@@ -44559,14 +44559,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Design requests | docs/roadmap/CHAT_PLAN.md:820 |
 | Design requests | docs/roadmap/DOCUMENTS_PLAN.md:1221 |
 | Design requests | docs/roadmap/UI_MODERNISATION_PLAN.md:902 |
-| Device and model checks left from the UI modernisation session (2026-11-12) | docs/roadmap/BACKLOG.md:539 |
-| Device and owner checks from the UI modernisation plan (2026-11-14) | docs/roadmap/BACKLOG.md:609 |
-| Device and owner checks from the chat plan (2026-11-14) | docs/roadmap/BACKLOG.md:579 |
-| Device and owner checks from the mindmap plan (2026-11-12) | docs/roadmap/BACKLOG.md:555 |
+| Device and model checks left from the UI modernisation session (2026-11-12) | docs/roadmap/BACKLOG.md:541 |
+| Device and owner checks from the UI modernisation plan (2026-11-14) | docs/roadmap/BACKLOG.md:613 |
+| Device and owner checks from the chat plan (2026-11-14) | docs/roadmap/BACKLOG.md:583 |
+| Device and owner checks from the mindmap plan (2026-11-12) | docs/roadmap/BACKLOG.md:559 |
 | Direction, 2026-10-10 (Fable orchestrating): the thesis, the policies, the tracks | docs/ROADMAP.md:26 |
 | Dispatch | docs/roadmap/LEDGER.md:22 |
 | Expert audit, 2026-10-10 | docs/roadmap/BACKLOG.md:433 |
-| Fable whole-app review (owner-named, 2026-11-10; parked 2026-11-12, L-general-31) | docs/roadmap/BACKLOG.md:545 |
+| Fable whole-app review (owner-named, 2026-11-10; parked 2026-11-12, L-general-31) | docs/roadmap/BACKLOG.md:547 |
 | Feature matrix against everyday mind-map tools (L-whiteboard-128, 2026-12-21) | docs/roadmap/MINDMAP_PLAN.md:1803 |
 | Feature matrix against everyday whiteboard tools (L-whiteboard-128, 2026-12-21) | docs/roadmap/WHITEBOARD_PLAN.md:1412 |
 | Found by an agent while measuring something else (2026-09-08, graph) | docs/roadmap/CHAT_PLAN.md:580 |
@@ -44594,22 +44594,22 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | I9 What the notebook learned: one place to see, edit, delete and switch it all off | docs/roadmap/WORLD_CLASS_PLAN.md:1198 |
 | Ideas | docs/roadmap/CHAT_PLAN.md:864 |
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
-| In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
-| Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
-| Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
+| In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:553 |
+| Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
+| Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:185 |
+| Needs hardware | docs/roadmap/LEDGER.md:187 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:176 |
-| Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
+| Owner calls | docs/roadmap/LEDGER.md:177 |
+| Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
-| Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
-| Parked from LEDGER, 2026-12-06 | docs/roadmap/BACKLOG.md:651 |
-| Parked from LEDGER, 2026-12-12 | docs/roadmap/BACKLOG.md:657 |
-| Parked from LEDGER, 2026-12-13 | docs/roadmap/BACKLOG.md:663 |
+| Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
+| Parked from LEDGER, 2026-12-06 | docs/roadmap/BACKLOG.md:655 |
+| Parked from LEDGER, 2026-12-12 | docs/roadmap/BACKLOG.md:661 |
+| Parked from LEDGER, 2026-12-13 | docs/roadmap/BACKLOG.md:667 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:543 |
 | Phase 11: the phone, done properly | docs/roadmap/UI_MODERNISATION_PLAN.md:554 |
@@ -44643,7 +44643,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Phases 0 to 2: built 2026-09-09 | docs/roadmap/DOCUMENTS_PLAN.md:119 |
 | Phases 0 to 6: built | docs/roadmap/UI_MODERNISATION_PLAN.md:243 |
 | Phases, each with the gate it is finished against | docs/roadmap/MINDMAP_PLAN.md:1235 |
-| Placed (last 20, newest first) | docs/roadmap/INBOX.md:206 |
+| Placed (last 20, newest first) | docs/roadmap/INBOX.md:38 |
 | Placed from Brief 40, 2026-10-10 (research and placement) | docs/roadmap/BACKLOG.md:427 |
 | Placed from Brief 40, 2026-10-10 (the phone over HTTPS) | docs/roadmap/WORLD_CLASS_PLAN.md:2182 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/CHAT_PLAN.md:1697 |
@@ -44651,9 +44651,9 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/GRAPH_PLAN.md:586 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/MINDMAP_PLAN.md:1735 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/WHITEBOARD_PLAN.md:1227 |
-| Placed from IDEAS.md, 2026-11-14 | docs/roadmap/BACKLOG.md:597 |
-| Placed from IDEAS.md, 2026-11-21 | docs/roadmap/BACKLOG.md:567 |
-| Placed from IDEAS.md, 2026-11-30 | docs/roadmap/BACKLOG.md:633 |
+| Placed from IDEAS.md, 2026-11-14 | docs/roadmap/BACKLOG.md:601 |
+| Placed from IDEAS.md, 2026-11-21 | docs/roadmap/BACKLOG.md:571 |
+| Placed from IDEAS.md, 2026-11-30 | docs/roadmap/BACKLOG.md:637 |
 | Placed from INBOX 561 (2026-10-17) | docs/roadmap/TIMELINE_PLAN.md:205 |
 | Placed from INBOX 904 (the owner, 2026-10-17) | docs/roadmap/BACKLOG.md:463 |
 | Placed from INBOX, 2026-09-09 | docs/roadmap/CHAT_PLAN.md:578 |
@@ -44786,9 +44786,9 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:414 |
+| Plan session briefs | docs/roadmap/LEDGER.md:416 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
-| Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
+| Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
 | Rules for the whole plan | docs/roadmap/UI_MODERNISATION_PLAN.md:50 |
 | Section 8's two cheap additions: **built 2026-10-05**, see | docs/roadmap/TIMELINE_PLAN.md:135 |
@@ -44797,8 +44797,8 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Start of the next PR (the owner, 2026-10-12, "log everything I've mentioned") | docs/roadmap/BACKLOG.md:445 |
 | Steps | docs/roadmap/UI_MODERNISATION_PLAN.md:790 |
 | Steps | docs/roadmap/WORLD_CLASS_PLAN.md:1463 |
-| Sweeps still failing after two measured runs, L-world-class-413, 2026-11-22 | docs/roadmap/BACKLOG.md:621 |
-| Sweeps triaged as real but not fixed, L-world-class-413, 2026-11-21 | docs/roadmap/BACKLOG.md:615 |
+| Sweeps still failing after two measured runs, L-world-class-413, 2026-11-22 | docs/roadmap/BACKLOG.md:625 |
+| Sweeps triaged as real but not fixed, L-world-class-413, 2026-11-21 | docs/roadmap/BACKLOG.md:619 |
 | Tasks, 2026-12-20 (L-general-992, the owner: build tasks beyond checklists) | docs/roadmap/WORLD_CLASS_PLAN.md:3175 |
 | The 2026-10-12 sweep: everything said and not done, so nothing is missed | docs/roadmap/BACKLOG.md:451 |
 | The assistant catalogue, 2026-10-10 | docs/roadmap/CHAT_PLAN.md:898 |
@@ -44817,7 +44817,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | The thesis | docs/ROADMAP.md:39 |
 | The tracks, in order (each a brief; the agent model in brackets) | docs/ROADMAP.md:113 |
 | The two bars that are not docks (added by direct instruction) | docs/roadmap/UI_MODERNISATION_PLAN.md:475 |
-| Timeline, parked 2026-11-12 | docs/roadmap/BACKLOG.md:561 |
+| Timeline, parked 2026-11-12 | docs/roadmap/BACKLOG.md:565 |
 | Traps that have each cost real time | docs/ROADMAP.md:266 |
 | Vector index: sqlite-vec when the notebook outgrows brute force (owner question, 2026-11-11, INBOX 1733) | docs/roadmap/BACKLOG.md:505 |
 | Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/CHAT_PLAN.md:1681 |
@@ -44837,34 +44837,34 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | What is left, 2026-09-24 (INBOX 399: "what is left in the world class plan??") | docs/roadmap/WORLD_CLASS_PLAN.md:769 |
 | What was deliberately left out | docs/roadmap/WORLD_CLASS_PLAN.md:1314 |
 | What was wrong, and is fixed this session | docs/roadmap/WORLD_CLASS_PLAN.md:947 |
-| Whiteboard, parked 2026-11-13 | docs/roadmap/BACKLOG.md:585 |
-| Whiteboard, parked 2026-11-14 | docs/roadmap/BACKLOG.md:591 |
+| Whiteboard, parked 2026-11-13 | docs/roadmap/BACKLOG.md:589 |
+| Whiteboard, parked 2026-11-14 | docs/roadmap/BACKLOG.md:595 |
 | Why the app feels "off" even where each screen is fine | docs/roadmap/WORLD_CLASS_PLAN.md:54 |
-| World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:533 |
+| World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:535 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:65 |
-| chat | docs/roadmap/LEDGER.md:430 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:514 |
+| chat | docs/roadmap/LEDGER.md:432 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:516 |
 | documents | docs/roadmap/LEDGER.md:94 |
-| documents | docs/roadmap/LEDGER.md:127 |
-| documents | docs/roadmap/LEDGER.md:454 |
-| general | docs/roadmap/LEDGER.md:153 |
+| documents | docs/roadmap/LEDGER.md:128 |
+| documents | docs/roadmap/LEDGER.md:456 |
+| general | docs/roadmap/LEDGER.md:154 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:418 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:526 |
-| llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:109 |
-| mindmap | docs/roadmap/LEDGER.md:129 |
-| mindmap | docs/roadmap/LEDGER.md:466 |
-| timeline | docs/roadmap/LEDGER.md:145 |
-| timeline | docs/roadmap/LEDGER.md:490 |
-| ui-modernisation | docs/roadmap/LEDGER.md:134 |
-| ui-modernisation | docs/roadmap/LEDGER.md:478 |
+| graph | docs/roadmap/LEDGER.md:420 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:528 |
+| llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
+| mindmap | docs/roadmap/LEDGER.md:110 |
+| mindmap | docs/roadmap/LEDGER.md:130 |
+| mindmap | docs/roadmap/LEDGER.md:468 |
+| timeline | docs/roadmap/LEDGER.md:146 |
+| timeline | docs/roadmap/LEDGER.md:492 |
+| ui-modernisation | docs/roadmap/LEDGER.md:135 |
+| ui-modernisation | docs/roadmap/LEDGER.md:480 |
 | whiteboard | docs/roadmap/LEDGER.md:86 |
-| whiteboard | docs/roadmap/LEDGER.md:442 |
-| world-class | docs/roadmap/LEDGER.md:147 |
-| world-class | docs/roadmap/LEDGER.md:502 |
+| whiteboard | docs/roadmap/LEDGER.md:444 |
+| world-class | docs/roadmap/LEDGER.md:148 |
+| world-class | docs/roadmap/LEDGER.md:504 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

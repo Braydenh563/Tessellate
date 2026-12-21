@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 8 | 0 | 0 | 8 | 8 |
 | chat | 0 | 18 | 0 | 0 | 54 | 18 |
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
-| documents | 0 | 13 | 0 | 2 | 2 | 13 |
+| documents | 0 | 13 | 1 | 2 | 2 | 14 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
-| general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 84 | 3 | 8 | 235 | 87 |
+| general | 0 | 14 | 2 | 5 | 54 | 16 |
+| all | 0 | 84 | 4 | 9 | 235 | 88 |
 
 ## Dispatch
 
@@ -105,6 +105,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1554** `documents` open, S: Documents on a phone: Find is the 4th item of the ... menu and the find panel wraps to 3 rows, about 270 of 844px. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: 390x844 touch, Ctrl+F equivalent via menu
 - [ ] **L-documents-1555** `documents` open, S: Code editor on a phone: the line-number gutter takes about 75 of 354px; the symbol bar mixes light and solid blue keys; Python shows twice in the footer. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: 390x844, a Python file
 - [ ] **L-documents-1556** `documents` open, M: Documents: document-wide heading styles (one font, size and colour for every H1 to H3 of a document). From split from L-documents-1544, w-docs11 2026-12-21. Evidence: Built from 1544: Replace in selection and a format painter. Left: document-wide heading styles (needs a place in the frontmatter or page setup, print and export parity). Tracked changes by a person stays L-size and rides on the comments model; drop caps, keep with next and mail merge are left unless asked (owner-call if wanted).
+- [ ] **L-documents-1908** `documents` partly, S: Documents: keep with next as an on-screen setting (paragraph or heading stays with the next block), not only in print. From DOCUMENTS_PLAN section 27 feature matrix, triage 2026-12-21. Evidence: docs/roadmap/DOCUMENTS_PLAN.md:1467; print stylesheet breaks after headings, no on-screen setting
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware.
@@ -181,6 +182,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
 - [ ] **L-chat-1896** `chat` open, L: MCP consume half: call an outside MCP server's tools from the agent. From L-chat-847 split 2026-12-21. Evidence: Consuming an outside MCP server means the app spawning or dialling a program the person names and passing its tool results to the model (taint, consent cards, per-tool allow list, network egress). mcp_server.py's header records that this needs a trust model the owner has not decided; no code can pick it. Recommendation: stdio only, each server listed in Settings with its tools off by default, every call a confirm card, results tainted like web reads. Hub 10 2026-12-21, owner gave full permission to decide: recommendation taken (stdio only, each server listed in Settings with its tools off by default, every call a confirm card, results tainted like web reads).
 - [ ] **L-documents-1557** `documents` owner-call, S: Phone document dock: two decisions disagree on the title's row (INBOX 1717 one row, L-world-class-132 its own row). From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: 390: #doc-title 77px ('Audit pr') beside the actions; INBOX 1717 pins an 8rem name basis under 600 of dock (test_zoom_wrap_1717), L-world-class-132 wanted Back and the title on their own row; the active tab already names the doc
+- [ ] **L-general-1900** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
 
 ## Needs hardware
 

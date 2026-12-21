@@ -504,6 +504,8 @@ Audited 2026-12-19 (4 entries): the body moved to HISTORY.md ("Moved from the pl
 
 ## Vector index: sqlite-vec when the notebook outgrows brute force (owner question, 2026-11-11, INBOX 1733)
 
+Audited 2026-12-21: open, owner-call; LEDGER L-general-1900.
+
 Vectors are float32 blobs in the notebook's SQLite file (`EmbeddingRecord`, `search/chunks.py`), compared by numpy on every search. That is fast at today's sizes. When a notebook reaches the hundreds of thousands of notes or chunks (measure search p95 first), add sqlite-vec (MIT or Apache-2.0, a SQLite extension): the index lives in the same file, so backup, restore, the private vault and one lock stay as they are. A separate vector database (Chroma, Qdrant, LanceDB) is not taken: a second store to back up, encrypt and keep in step.
 
 ## Contact book (owner idea, 2026-11-11; backlog, "not a necessary feature right now or any time soon")
@@ -543,6 +545,8 @@ Audited 2026-12-19 (5 entries): the body moved to HISTORY.md ("Moved from the pl
 ---
 
 ## Fable whole-app review (owner-named, 2026-11-10; parked 2026-11-12, L-general-31)
+
+Audited 2026-12-21: done; the owner named Fable 2026-12-20 and the audits are LEDGER rows (HISTORY, L-general-760).
 
 The owner named Fable 5.2 for one task: a read-only review and deep dive of the whole app, in a session of its own. It is parked here, not run, because the UI modernisation session runs at tier `pro` (no Opus or Fable agents; CLAUDE.md standing order 4 and section 8). **Run:** in a fresh `max`-tier session the owner opens for it; the `deep-audit` skill's per-surface agents are the shape, findings to one file under `docs/roadmap/agent-remaining/`, each finding then a LEDGER row.
 
