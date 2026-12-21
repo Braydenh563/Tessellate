@@ -346,7 +346,7 @@ function openLibraryCreatePicker() {
   const text = document.createElement("p");
   text.className = "muted library-create-sub";
   text.textContent = "Pick what to make, or bring a file in. It opens ready to use.";
-  const { quick, field } = libraryCreateQuickNote(() => close());
+  const { quick, field } = bulkUpdateLibraryLinks.quickNote(() => close());
   const list = document.createElement("ul");
   list.className = "rich-picker-list library-create-list";
   list.setAttribute("role", "list");

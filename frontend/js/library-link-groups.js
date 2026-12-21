@@ -501,7 +501,7 @@ function bookmarkSiteSection(host, total) {
 //: **A note typed right here** (L-general-713): the field is the search field's well, and Enter saves what is in it
 //: as a note through the same door as the quick note, with that note's toast and Undo (`announceSavedNote`), so a
 //: thought needs no trip to the Notes tab. A refusal keeps the words in the field.
-function libraryCreateQuickNote(close) {
+bulkUpdateLibraryLinks.quickNote = function (close) {
   const quick = document.createElement("form");
   quick.className = "search-field library-create-quick";
   const mark = document.createElement("i");
@@ -530,4 +530,4 @@ function libraryCreateQuickNote(close) {
     }
   });
   return { quick, field };
-}
+};

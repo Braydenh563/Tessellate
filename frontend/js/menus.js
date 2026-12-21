@@ -218,9 +218,10 @@
     if (name) title.setAttribute("aria-label", name);
     //: A list that delegates its keys (the Library's grid) passes no `open`.
     if (open) title.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      open();
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        open();
+      }
     });
     return title;
   }

@@ -97,7 +97,6 @@ const LIBRARY_EMPTY_SAYS = {
 };
 
 //: What the grid's delegated listeners need of a card: its item, and the rows and name of its ⋯ menu.
-const libraryCardRecords = new WeakMap();
 function libraryCard(item) {
   // An `<article>` rather than a `<button>`: the card carries its own ⋯ menu,
   // and a button inside a button is invalid markup that browsers resolve by
@@ -251,8 +250,7 @@ function libraryCard(item) {
 
   const actions = withLibraryCopyActions(libraryActions(item), item.kind, item.title, item.id);
   //: **A card holds no listeners and no menu** (L-general-673: 8 listeners and a prebuilt `.action-menu` a card). Its
-  //: ⋯ is the stub opener (`kebabMenu(null)`), swapped for the real menu on the first press (`libraryGridWire`,
-  //: below); `rowMenu` keeps the rows for a right-click and F2 before that.
+  //: ⋯ is the stub opener (`kebabMenu(null)`), swapped for the real menu on the first press (the `onSurface` wire below); `rowMenu` keeps the rows for a right-click and F2 before that.
   const label = `Actions for ${item.title}`;
   if (actions.length) {
     const stub = kebabMenu(null, label);
@@ -260,7 +258,7 @@ function libraryCard(item) {
     stub.classList.add("library-card-menu");
     card.appendChild(stub);
   }
-  libraryCardRecords.set(card, { item, actions, label });
+  libraryCard.records.set(card, { item, actions, label });
   card.dataset.stopKey = libraryKeyOf(item);
   setLibraryCardStop(card, false);
   return card;
@@ -339,13 +337,14 @@ document.addEventListener("documents-undone", () => {
   if ($("library-grid")?.offsetParent) loadLibrary();
 });
 //: `onSurface`: a bare `$` here built the whole Library page (589 elements) at the load of a Documents open.
-onSurface("library", () => libraryGridWire($("library-grid")));
 //: **One set of listeners for every card** (L-general-673; the focus stop, the press, the tick, the title's keys and the
 //: ⋯). A press on the tick or the ⋯ is that control's own and never opens the card, as the listeners it replaces stopped it.
-function libraryGridWire(grid) {
+libraryCard.records = new WeakMap();
+onSurface("library", () => {
+  const grid = $("library-grid");
   grid.addEventListener("click", (event) => {
     const card = event.target.closest?.(".library-card");
-    const rec = card && libraryCardRecords.get(card);
+    const rec = card && libraryCard.records.get(card);
     if (!rec) return;
     const menu = event.target.closest(".library-card-menu");
     if (menu || event.target.closest(".library-card-tick")) {
@@ -364,11 +363,11 @@ function libraryGridWire(grid) {
     openLibraryItem(rec.item);
   });
   grid.addEventListener("change", (event) => {
-    const rec = libraryCardRecords.get(event.target.closest?.(".library-card"));
+    const rec = libraryCard.records.get(event.target.closest?.(".library-card"));
     if (rec && event.target.classList.contains("library-card-tick")) toggleLibrarySelection(rec.item, event.target.checked);
   });
   grid.addEventListener("keydown", (event) => {
-    const rec = libraryCardRecords.get(event.target.closest?.(".library-card"));
+    const rec = libraryCard.records.get(event.target.closest?.(".library-card"));
     if (!rec || !event.target.classList.contains("card-open") || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
     openLibraryItem(rec.item);
@@ -382,7 +381,7 @@ function libraryGridWire(grid) {
     setLibraryCardStop(card, true);
     grid.dataset.stopKey = card.dataset.stopKey || "";
   });
-}
+});
 
 // Each kind opens where it is actually worked on. The Library finds things; it
 // is not a fifth editor.

@@ -6,7 +6,7 @@ PICKER = frontend_text("library-link-groups.js") + frontend_text("library-create
 
 
 def _picker() -> str:
-    start = PICKER.index("function libraryCreateQuickNote(close)")
+    start = PICKER.index("bulkUpdateLibraryLinks.quickNote = function (close)")
     return PICKER[start:] + PICKER[PICKER.index("function openLibraryCreatePicker()") :]
 
 
@@ -19,7 +19,7 @@ def test_the_picker_has_a_field_that_saves_a_note_with_the_quick_notes_toast_and
     # The Undo is announceSavedNote's own (pushEntryCreateUndo), as for every other saved note.
     assert "announceSavedNote(result.saved)" in body
     assert "card.append(head, text, quick, list);" in body
-    assert "libraryCreateQuickNote(() => close())" in body
+    assert "bulkUpdateLibraryLinks.quickNote(() => close())" in body
 
 
 def test_an_empty_field_saves_nothing_and_a_refusal_keeps_the_words():

@@ -272,10 +272,6 @@
   function widenLogList(list, older, sig, token, pinned) {
     const step = () => {
       if (token !== logWidenToken) return;
-      if (!older.length) {
-        logWidening = false;
-        return;
-      }
       const chunk = older.splice(Math.max(0, older.length - LOG_CHUNK_ROWS));
       const head = list.firstElementChild;
       const anchor = head?.classList.contains("log-earlier") ? head.nextSibling : head;

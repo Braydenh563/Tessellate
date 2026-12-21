@@ -139,6 +139,6 @@ def test_a_library_cards_menu_rows_are_built_on_its_first_open():
     library = frontend_text("library.js")
     assert "const stub = kebabMenu(null, label);" in library
     assert "stub.rowMenu = { items: actions, ariaLabel: label };" in library
-    wire = library[library.index("function libraryGridWire(grid)") :][:1200]
+    wire = library[library.index("libraryCard.records = new WeakMap();") :][:1200]
     assert "kebabMenu(rec.actions, rec.label)" in wire
     assert "menu.replaceWith(real);" in wire

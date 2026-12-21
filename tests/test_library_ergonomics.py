@@ -44,7 +44,7 @@ def test_the_grid_always_has_one_stop_and_it_follows_the_focus():
     assert "ensureLibraryGridStop(grid);" in LIBRARY
     ensure = _function("ensureLibraryGridStop")
     assert "grid.dataset.stopKey" in ensure
-    # The grid wires its listeners once (libraryGridWire, L-general-673), so the focus one is on `grid`, not `$("library-grid")`.
+    # The grid wires its listeners once (the `onSurface` wire after libraryCard, L-general-673), so the focus one is on `grid`, not `$("library-grid")`.
     listener = LIBRARY[LIBRARY.index('grid.addEventListener("focusin"') :][:600]
     assert 'setLibraryCardStop(open.closest(".library-card"), false)' in listener
     assert "setLibraryCardStop(card, true)" in listener

@@ -1,10 +1,10 @@
 # Code map
 
-Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10045, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15348, test files 4638, tests 31299, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10043, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15348, test files 4638, tests 31299, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
-## Frontend functions (10045)
+## Frontend functions (10043)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -166,43 +166,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterMenuExit` | frontend/js/menus.js:593 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1298 |
-| `buildMenuItemButton` | frontend/js/menus.js:1204 |
+| `afterMenuExit` | frontend/js/menus.js:594 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1299 |
+| `buildMenuItemButton` | frontend/js/menus.js:1205 |
 | `cardOpener` | frontend/js/menus.js:211 |
 | `closeActionMenus` | frontend/js/menus.js:131 |
 | `closeActionMenusAfterScroll` | frontend/js/menus.js:70 |
 | `closeActionMenusOnScroll` | frontend/js/menus.js:60 |
-| `docBacklinkContext` | frontend/js/menus.js:1053 |
+| `docBacklinkContext` | frontend/js/menus.js:1054 |
 | `dragFlag` | frontend/js/menus.js:33 |
-| `dropMenuFromTopLayer` | frontend/js/menus.js:754 |
-| `escapeAndCapMenu` | frontend/js/menus.js:642 |
-| `escapeMenuIfClipped` | frontend/js/menus.js:541 |
-| `escapeMenuInto` | frontend/js/menus.js:739 |
-| `escapeMenuToBody` | frontend/js/menus.js:563 |
-| `fitActionMenuInWindow` | frontend/js/menus.js:265 |
-| `focusMenuItem` | frontend/js/menus.js:409 |
-| `historyActorLabel` | frontend/js/menus.js:1468 |
-| `isEditConflict` | frontend/js/menus.js:1463 |
-| `liftMenuToTopLayer` | frontend/js/menus.js:744 |
-| `menuClippingAncestor` | frontend/js/menus.js:423 |
-| `menuExitMs` | frontend/js/menus.js:600 |
-| `menuFocusAnchor` | frontend/js/menus.js:1235 |
-| `menuFocusSettle` | frontend/js/menus.js:1242 |
-| `menuFoot` | frontend/js/menus.js:231 |
-| `menuLeftFor` | frontend/js/menus.js:439 |
-| `menuSidePlan` | frontend/js/menus.js:244 |
+| `dropMenuFromTopLayer` | frontend/js/menus.js:755 |
+| `escapeAndCapMenu` | frontend/js/menus.js:643 |
+| `escapeMenuIfClipped` | frontend/js/menus.js:542 |
+| `escapeMenuInto` | frontend/js/menus.js:740 |
+| `escapeMenuToBody` | frontend/js/menus.js:564 |
+| `fitActionMenuInWindow` | frontend/js/menus.js:266 |
+| `focusMenuItem` | frontend/js/menus.js:410 |
+| `historyActorLabel` | frontend/js/menus.js:1469 |
+| `isEditConflict` | frontend/js/menus.js:1464 |
+| `liftMenuToTopLayer` | frontend/js/menus.js:745 |
+| `menuClippingAncestor` | frontend/js/menus.js:424 |
+| `menuExitMs` | frontend/js/menus.js:601 |
+| `menuFocusAnchor` | frontend/js/menus.js:1236 |
+| `menuFocusSettle` | frontend/js/menus.js:1243 |
+| `menuFoot` | frontend/js/menus.js:232 |
+| `menuLeftFor` | frontend/js/menus.js:440 |
+| `menuSidePlan` | frontend/js/menus.js:245 |
 | `nearestScrollParent` | frontend/js/menus.js:187 |
-| `openActionMenu` | frontend/js/menus.js:295 |
-| `placeEscapedMenu` | frontend/js/menus.js:472 |
-| `promptSegmentField` | frontend/js/menus.js:1523 |
-| `refitOpenMenu` | frontend/js/menus.js:287 |
-| `restoreEscapedMenu` | frontend/js/menus.js:607 |
-| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:588 |
-| `sizeEscapedSelect` | frontend/js/menus.js:702 |
-| `wireEscapedActionMenu` | frontend/js/menus.js:762 |
-| `wireEscapedMenuResize` | frontend/js/menus.js:1038 |
-| `wireMenuKeyboard` | frontend/js/menus.js:1111 |
+| `openActionMenu` | frontend/js/menus.js:296 |
+| `placeEscapedMenu` | frontend/js/menus.js:473 |
+| `promptSegmentField` | frontend/js/menus.js:1524 |
+| `refitOpenMenu` | frontend/js/menus.js:288 |
+| `restoreEscapedMenu` | frontend/js/menus.js:608 |
+| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:589 |
+| `sizeEscapedSelect` | frontend/js/menus.js:703 |
+| `wireEscapedActionMenu` | frontend/js/menus.js:763 |
+| `wireEscapedMenuResize` | frontend/js/menus.js:1039 |
+| `wireMenuKeyboard` | frontend/js/menus.js:1112 |
 
 ### frontend/js/menus-help.js (3)
 
@@ -456,12 +456,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fillPersonaMark` | frontend/js/chat-model-panel.js:98 |
 | `loadResponseModes` | frontend/js/chat-model-panel.js:42 |
 | `personaOptions` | frontend/js/chat-model-panel.js:115 |
-| `renderChatContextMeter` | frontend/js/chat-model-panel.js:279 |
-| `renderChatTurnCount` | frontend/js/chat-model-panel.js:305 |
-| `renderChatUsage` | frontend/js/chat-model-panel.js:262 |
+| `renderChatContextMeter` | frontend/js/chat-model-panel.js:269 |
+| `renderChatTurnCount` | frontend/js/chat-model-panel.js:295 |
+| `renderChatUsage` | frontend/js/chat-model-panel.js:252 |
 | `renderModelSpec` | frontend/js/chat-model-panel.js:28 |
 | `setResponseMode` | frontend/js/chat-model-panel.js:75 |
-| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:254 |
+| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:244 |
 
 ### frontend/js/chat-progress.js (12)
 
@@ -7222,25 +7222,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `libraryMetaProperty` | frontend/js/library-bulk.js:164 |
 | `libraryMetaTags` | frontend/js/library-bulk.js:42 |
 
-### frontend/js/library-cards.js (15)
+### frontend/js/library-cards.js (14)
 
 | Name | File:line |
 |---|---|
 | `activityDetailText` | frontend/js/library-cards.js:81 |
 | `activitySettingValue` | frontend/js/library-cards.js:65 |
-| `closeBinnedReader` | frontend/js/library-cards.js:516 |
-| `ensureLibraryGridStop` | frontend/js/library-cards.js:331 |
-| `flashLibraryItem` | frontend/js/library-cards.js:568 |
-| `libraryCard` | frontend/js/library-cards.js:101 |
-| `libraryGridWire` | frontend/js/library-cards.js:345 |
+| `closeBinnedReader` | frontend/js/library-cards.js:515 |
+| `ensureLibraryGridStop` | frontend/js/library-cards.js:329 |
+| `flashLibraryItem` | frontend/js/library-cards.js:567 |
+| `libraryCard` | frontend/js/library-cards.js:100 |
 | `libraryTitleAndPreview` | frontend/js/library-cards.js:17 |
-| `openBinnedNote` | frontend/js/library-cards.js:487 |
-| `openLibraryItem` | frontend/js/library-cards.js:389 |
-| `refreshLibraryPhrase` | frontend/js/library-cards.js:649 |
-| `refreshLibraryServerSearch` | frontend/js/library-cards.js:620 |
-| `runLibrarySearch` | frontend/js/library-cards.js:664 |
-| `setLibraryCardStop` | frontend/js/library-cards.js:327 |
-| `syncLibraryFilterButton` | frontend/js/library-cards.js:706 |
+| `openBinnedNote` | frontend/js/library-cards.js:486 |
+| `openLibraryItem` | frontend/js/library-cards.js:388 |
+| `refreshLibraryPhrase` | frontend/js/library-cards.js:648 |
+| `refreshLibraryServerSearch` | frontend/js/library-cards.js:619 |
+| `runLibrarySearch` | frontend/js/library-cards.js:663 |
+| `setLibraryCardStop` | frontend/js/library-cards.js:325 |
+| `syncLibraryFilterButton` | frontend/js/library-cards.js:705 |
 
 ### frontend/js/library-contents-more.js (10)
 
@@ -7341,7 +7340,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopLibraryImagesPoll` | frontend/js/library-docs-images.js:447 |
 | `syncLibraryDocsSelectbar` | frontend/js/library-docs-images.js:316 |
 
-### frontend/js/library-link-groups.js (14)
+### frontend/js/library-link-groups.js (13)
 
 | Name | File:line |
 |---|---|
@@ -7353,7 +7352,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `deleteBookmarkGroup` | frontend/js/library-link-groups.js:141 |
 | `emptyBookmarkGroups` | frontend/js/library-link-groups.js:79 |
 | `filterBookmarks` | frontend/js/library-link-groups.js:397 |
-| `libraryCreateQuickNote` | frontend/js/library-link-groups.js:504 |
 | `manageBookmarkGroups` | frontend/js/library-link-groups.js:148 |
 | `pushBookmarksPutUndo` | frontend/js/library-link-groups.js:10 |
 | `renameBookmarkGroup` | frontend/js/library-link-groups.js:114 |
@@ -9542,26 +9540,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `activeLogContainer` | frontend/js/settings-log.js:174 |
 | `browserLogRecords` | frontend/js/settings-log.js:39 |
 | `cachedLogNode` | frontend/js/settings-log.js:86 |
-| `clearLogs` | frontend/js/settings-log.js:498 |
-| `closeLogs` | frontend/js/settings-log.js:467 |
+| `clearLogs` | frontend/js/settings-log.js:494 |
+| `closeLogs` | frontend/js/settings-log.js:463 |
 | `logMatchesFilters` | frontend/js/settings-log.js:52 |
 | `logRecordText` | frontend/js/settings-log.js:167 |
 | `logRow` | frontend/js/settings-log.js:96 |
 | `logRowSignature` | frontend/js/settings-log.js:82 |
-| `logTerminalParts` | frontend/js/settings-log.js:298 |
-| `logTerminalRow` | frontend/js/settings-log.js:305 |
-| `logTerminalTraceRow` | frontend/js/settings-log.js:328 |
-| `renderCopyLogsLabel` | frontend/js/settings-log.js:479 |
+| `logTerminalParts` | frontend/js/settings-log.js:294 |
+| `logTerminalRow` | frontend/js/settings-log.js:301 |
+| `logTerminalTraceRow` | frontend/js/settings-log.js:324 |
+| `renderCopyLogsLabel` | frontend/js/settings-log.js:475 |
 | `renderLogGap` | frontend/js/settings-log.js:23 |
 | `renderLogList` | frontend/js/settings-log.js:219 |
 | `renderLogSharedUI` | frontend/js/settings-log.js:185 |
-| `renderLogTerminal` | frontend/js/settings-log.js:335 |
-| `renderLogs` | frontend/js/settings-log.js:434 |
+| `renderLogTerminal` | frontend/js/settings-log.js:331 |
+| `renderLogs` | frontend/js/settings-log.js:430 |
 | `scrollLogToBottom` | frontend/js/settings-log.js:178 |
 | `serverLogRecord` | frontend/js/settings-log.js:48 |
-| `setLogLive` | frontend/js/settings-log.js:352 |
-| `startLogStream` | frontend/js/settings-log.js:364 |
-| `stopLogStream` | frontend/js/settings-log.js:423 |
+| `setLogLive` | frontend/js/settings-log.js:348 |
+| `startLogStream` | frontend/js/settings-log.js:360 |
+| `stopLogStream` | frontend/js/settings-log.js:419 |
 | `widenLogList` | frontend/js/settings-log.js:272 |
 
 ### frontend/js/settings-looks.js (8)
