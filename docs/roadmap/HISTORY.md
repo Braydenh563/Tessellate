@@ -58,6 +58,10 @@ that answers "has this been done?" before anyone starts.
 
 - **Built:** the host thread given up on after the 10 s wait closes its window without firing ready (Windows and X11), `_on_event_inner` drops events once stopped, `_apply` returns on a torn-down runner; a no answer from the app window returns the saved look even after an Atlas fallback start. Tests: `test_overlay_late_start_114.py`, `test_desk_look_fallback_114.py`, `test_overlay_x11.py`. Not verified on Windows (blocked-hardware row).
 
+## Moved from the plans, 2026-12-21 (LEDGER L-whiteboard-1575)
+
+- Done (branch claude/w-boards2-1221): a turned shape's frame, grips, rotate stem and ports ride its turn (`wbSketchFrame` in `whiteboard-groups.js`, read as `wbItemBBox.frame`/`.turned`); resize runs along the frame's axes and keeps `turned`; turn, flip and group turn keep `turned` current (`wbSketchSetD`'s third argument). Test `tests/test_wb_rotated_frame_1575.py`. Anchors stored on a shape turned before this change were fractions of its axis-aligned box and now resolve in the frame, so a link end on such a shape can move; not verified on a real board with old links. The row was not in this checkout's LEDGER, so there was nothing to close.
+
 ## Moved from the plans, 2026-12-20 (LEDGER L-general-1763)
 
 ### Source-pin tests re-pointed (L-general-1763, built)
@@ -57290,6 +57294,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-whiteboard-1575** `whiteboard` open, M: Board: a rotated object's selection frame, resize handles, rotate knob and connector anchors turn with it (a rotated frame, not the axis-aligned bounds). From owner 2026-12-21. Evidence: screenshot: a rotated rectangle on a board keeps an axis-aligned selection box, handles, rotate knob and link arrows Built: Rotated frame, handles and anchors follow the turn (w-boards2 06056d98)
 - [x] **L-general-1777** `general` open, M: Boot JS gzip total 103 bytes over its cap after the three worker merges: win the bytes back (for example clip q server-side in routes_read instead of in quickadd.js and app-palette.js). From w-general7-1221 merge of general1, 2, 4. Evidence: tests/test_static_compression.py: scripts total 250553 gzipped, cap 250450 (103 over); per-file gz growth vs 581ba91a: app.js +150 (held capture draft), dash-art.js +51 (583), menus.js +46 (554), quickadd.js +29 (1123 clip), dashboard.js +17; comments are stripped at serve time so only code counts; dash-night.js is lazy Built: Boot gzip 247349 of 250450 after the w-boot and w-general7 merges (hub, 2026-12-21)
 - [x] **L-general-1781** `general` open, S: Quick set and dock menus fade out on close (leave fade held by the boot gzip cap). From owner 2026-12-21, remgap b8493886. Evidence: remgap's toggle handler (is-leaving, 150ms settle) measured opacity 1 to 0 over ~100ms, but costs 31 gzip bytes over TOTAL_CAP (250478 vs 250450, head 250447); the handler is saved at agent/remgap-1221 b8493886; waits for w-boot-1221 headroom Built: remgap's close handler landed after w-boot freed 3,127 gzip bytes; tests/test_details_menu_leave.py passes without its xfail
 - [x] **L-chat-1655** `chat` open, M: Enlarged companion card clips a speech bubble with a Set a reminder button. From owner 2026-12-21. Evidence: frontend/js/avatars-lines.js nameMarkSay, bubble 675 to 931 vs card 544 to 896 Built: avatars-lines.js nameMarkSay fitInCard: bubble 632 to 888 inside card 544 to 896 (1440 wide), 362 to 618 in 274 to 626 (900 wide); tests/test_say_bubble_in_card_1655.py

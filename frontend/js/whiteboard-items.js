@@ -333,12 +333,10 @@
       toast("This shape has no turn to take back: it is upright, or was resized or turned before its angle was kept.");
       return;
     }
-    const box = wbPathBBox(parsed.d);
-    if (!box) return;
+    //: About the frame's centre, so the shape stands up where its frame was.
+    const c = wbItemBBox.frame(sketch)?.centre || wbBoxCenter(wbPathBBox(parsed.d) || { minX: 0, minY: 0, maxX: 0, maxY: 0 });
     const before = WB_KIND_INFO.sketch.payload(sketch);
-    const d = wbTransformPathD(parsed.d, {
-      rotate: -turned, anchorX: (box.minX + box.maxX) / 2, anchorY: (box.minY + box.maxY) / 2,
-    });
+    const d = wbTransformPathD(parsed.d, { rotate: -turned, anchorX: c.x, anchorY: c.y });
     await wbSaveSketchProps(sketch, { d, turned: 0 });
     wbPushUndo({ action: "move", kind: "sketch", id: sketch.id, before });
     wbScheduleRender();
@@ -668,11 +666,13 @@
   }
 
   //: A sketch's `d` written into its data without saving it (a group drag's end).
-  function wbSketchSetD(sketch, d) {
+  //: `turn` (optional) maps the kept angle to its new value, for a path that was turned or mirrored: the shape's frame reads it (`wbSketchFrame`).
+  function wbSketchSetD(sketch, d, turn = null) {
     const parsed = wbSketchParsedData(sketch);
     if (!parsed) return;
     wbFmtState.inkMore?.follow(parsed, d, wbPathBBox);
     parsed.d = d;
+    if (turn) parsed.turned = ((turn(parsed.turned || 0) % 360) + 360) % 360;
     sketch.data = JSON.stringify(parsed);
   }
 

@@ -12,4 +12,6 @@ CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "board-lazy
 
 
 def test_closed_sidebar_sizes_to_its_tabs():
-    assert ".wb-sidebar:has(>.hidden) {\n  bottom: auto;\n}" in CSS
+    # The rule also lifts the panel's min-height (L-whiteboard-1573), so the pin is the declaration inside it.
+    rule = CSS.split(".wb-sidebar:has(>.hidden) {", 1)[1].split("}", 1)[0]
+    assert "bottom: auto;" in rule

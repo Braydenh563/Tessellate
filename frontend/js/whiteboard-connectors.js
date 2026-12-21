@@ -165,10 +165,12 @@
       }
       if (own.length) return own;
     }
+    //: A turned shape's ports are read off its upright path, so they ride its frame.
+    const upright = wbItemBBox.frame(item)?.d0 ?? parsed.d;
     const cached = wbPortCache.get(item.id);
-    if (cached && cached.d === parsed.d) return cached.ports;
-    const ports = wbPortsForPath(parsed.d, WB_FILLABLE_SHAPES.has(parsed.shape)) || WB_FIXED_ANCHORS;
-    wbPortCache.set(item.id, { d: parsed.d, ports });
+    if (cached && cached.d === upright) return cached.ports;
+    const ports = wbPortsForPath(upright, WB_FILLABLE_SHAPES.has(parsed.shape)) || WB_FIXED_ANCHORS;
+    wbPortCache.set(item.id, { d: upright, ports });
     return ports;
   }
 
@@ -207,11 +209,10 @@
 
   //: An item's connection points, in board space, rotated with it.
   function wbAnchorPositions(kind, item) {
-    const box = wbItemBBox(kind, item);
+    const { box, rot } = wbItemBBox.turned(kind, item);
     if (!box) return [];
     const w = box.maxX - box.minX, h = box.maxY - box.minY;
     const c = wbBoxCenter(box);
-    const rot = wbItemRotation(kind, item);
     return wbPortFractions(kind, item).map((a) => {
       //: A port may carry a pixel offset from its place in the box (`dx`, `dy`; draw.io's `points` offsets).
       const pt = wbRotatePoint({ x: box.minX + a.x * w + (Number(a.dx) || 0), y: box.minY + a.y * h + (Number(a.dy) || 0) }, c, rot);
@@ -224,10 +225,10 @@
   //: changed (a box corner on an ellipse) keeps its end where it was.
   function wbAnchorPoint(kind, item, anchor) {
     if (!anchor || !Number.isFinite(anchor.x) || !Number.isFinite(anchor.y)) return null;
-    const box = wbItemBBox(kind, item);
+    const { box, rot } = wbItemBBox.turned(kind, item);
     if (!box) return null;
     const pt = { x: box.minX + anchor.x * (box.maxX - box.minX) + (Number(anchor.dx) || 0), y: box.minY + anchor.y * (box.maxY - box.minY) + (Number(anchor.dy) || 0) };
-    return wbRotatePoint(pt, wbBoxCenter(box), wbItemRotation(kind, item));
+    return wbRotatePoint(pt, wbBoxCenter(box), rot);
   }
 
   //: The nearest of the 8 fixed points to a board-coordinate click, or `null`
@@ -462,9 +463,8 @@
   //: the pointer crossed in and out of the unrotated box while visibly over
   //: (or off) the rotated card, so the hints came and went with every move.
   function wbPointInItem(kind, item, x, y, tol = 0) {
-    const box = wbItemBBox(kind, item);
+    const { box, rot } = wbItemBBox.turned(kind, item);
     if (!box) return false;
-    const rot = wbItemRotation(kind, item);
     const p = rot ? wbRotatePoint({ x, y }, wbBoxCenter(box), -rot) : { x, y };
     return p.x >= box.minX - tol && p.x <= box.maxX + tol && p.y >= box.minY - tol && p.y <= box.maxY + tol;
   }
