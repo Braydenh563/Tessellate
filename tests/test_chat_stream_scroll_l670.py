@@ -24,7 +24,7 @@ const grab = (name) => { const at = src.indexOf("function " + name + "(");
   let depth = 0, i = src.indexOf("{", at);
   for (let j = i; j < src.length; j++) { if (src[j] === "{") depth++; if (src[j] === "}" && --depth === 0) return src.slice(at, j + 1); } };
 const scrollEdgeLastState = new WeakMap();
-let frames = 0, now = 1000, scrollEdgeFrame = 0;
+let frames = 0, now = 1000, scrollEdgeFrame = 0; const scrollEdgePending = new Set();
 const requestAnimationFrame = () => { frames++; return 1; }, setTimeout = () => 0;
 const performance = { now: () => now }, document = {};
 const markScrollEdge = () => {}, markTabBarRecede = () => {};
@@ -54,3 +54,33 @@ def test_the_chat_pin_marks_the_region_before_it_writes_scrolltop():
     pin = body[body.index("function keepAtBottom") :]
     pin = pin[: pin.index("\n}\n")]
     assert pin.index("element.dataset.appScrollAt") < pin.index("scrollTop = element.scrollHeight"), pin
+
+
+TWO_IN_ONE_FRAME = r"""
+(() => {
+const src = require("fs").readFileSync(process.argv[1], "utf8");
+const grab = (name) => { const at = src.indexOf("function " + name + "(");
+  let depth = 0, i = src.indexOf("{", at);
+  for (let j = i; j < src.length; j++) { if (src[j] === "{") depth++; if (src[j] === "}" && --depth === 0) return src.slice(at, j + 1); } };
+const scrollEdgeLastState = new WeakMap(); const scrollEdgePending = new Set();
+let scrollEdgeFrame = 0, frame = null;
+const requestAnimationFrame = (f) => { frame = f; return 1; }, setTimeout = (f) => f();
+const performance = { now: () => 0 }, document = {};
+const marked = [];
+const markScrollEdge = (r) => marked.push(r.name), markTabBarRecede = () => {};
+const region = (name) => ({ name, nodeType: 1, closest: () => null, dataset: {} });
+eval(grab("onScrollEdge") + `
+  onScrollEdge({ target: region("editor") }); onScrollEdge({ target: region("page") }); frame();
+  console.log(JSON.stringify(marked));`);
+})();
+"""
+
+
+def test_every_region_that_scrolled_in_one_frame_is_measured():
+    # A note editor typing past its cap scrolls itself and the page in one
+    # frame; only the first was measured, so the sub-tab strip over the page
+    # never took its opaque ground and the card printed through it (390px).
+    out = subprocess.run(
+        ["node", "-e", TWO_IN_ONE_FRAME, str(JS / "shell-reminders.js")], capture_output=True, text=True, check=True
+    )
+    assert json.loads(out.stdout) == ["editor", "page"]

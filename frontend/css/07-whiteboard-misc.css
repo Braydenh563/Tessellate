@@ -5859,8 +5859,7 @@ body.library-media-selecting
 #tab-documents.doc-focus .doc-dock,
 #tab-documents.doc-focus #doc-toolbar,
 #tab-documents.doc-focus #doc-crumbs,
-#tab-documents.doc-focus #doc-statusbar,
-#tab-documents.doc-focus .doc-hint {
+#tab-documents.doc-focus #doc-statusbar {
   display: none;
 }
 
@@ -10791,14 +10790,15 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   width: 100%;
 }
 
-/* One inset for anything typed into (a value field and a slider keep their own look, INBOX 1694 c): one fill, one radius, one
+/* One inset for anything typed into (a value field, a slider and a document's title keep their own look, INBOX 1694 c;
+   the title is the page's heading, filled only on hover and focus, L-ui-modernisation-1369): one fill, one radius, one
    height, and the same quiet edge as the search field beside it (INBOX 621:
    a bordered sort select next to an edgeless field was two answers again).
    Three of these (search, the select opener, the native select behind it)
    drew three radii while sitting side by side. The Ask composer and the
    chat strip are bars too (INBOX 813: one bar select), so their pickers take
    the same inset at their own bar's height rather than a form field's edge. */
-.dock input:not([type="checkbox"]):not([type="radio"]):not(.search-field-input, .value-field-input, [type="range"]),
+.dock input:not([type="checkbox"]):not([type="radio"]):not(.search-field-input, .value-field-input, .doc-title-input, [type="range"]),
 .dock select:not(.select-native-hidden):not(.dock-native-hidden),
 .dock .select-shell > .select-opener,
 .ask-composer .select-shell > .select-opener,
