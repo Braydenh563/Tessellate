@@ -290,7 +290,9 @@
       //: there, the copy's style reads and clone landed between two moves of the pass): look again in a second.
       //: A spell resting (L-general-438) keeps its own keyframes running, so the figure is never still: asked each
       //: second, `still` was a style flush a second for the spell's minutes. Its class is looked at, not its animations.
-      if (/\bnmb-act-/.test(buddy.className) || !f.still(buddy) || document.documentElement.hasAttribute("data-atlas-pass")) f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000);
+      //: Nor under a board's pan or zoom (`data-board-moving`, L-mindmap-35): each slice's style reads flushed the frame the
+      //: gesture had just dirtied (mapperf 200 topics at 4x, Atlas on: 190 ms of a pan in `copy`); the gesture holds the loops.
+      if (/\bnmb-act-/.test(buddy.className) || buddy.hasAttribute("data-board-moving") || !f.still(buddy) || document.documentElement.hasAttribute("data-atlas-pass")) f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000);
       else f.prepare(buddy);
     };
     const retry = () => (f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000));

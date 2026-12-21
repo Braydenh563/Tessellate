@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10109, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15352, test files 4662, tests 31392, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10110, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15352, test files 4663, tests 31396, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
-## Frontend functions (10109)
+## Frontend functions (10110)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2038,28 +2038,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasTune` | frontend/js/atlas-geo.js:634 |
 | `atlasTurnAbout` | frontend/js/atlas-geo.js:560 |
 
-### frontend/js/atlas-life.js (18)
+### frontend/js/atlas-life.js (19)
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:1069 |
-| `atlasCornerCovered` | frontend/js/atlas-life.js:560 |
-| `atlasFrameBudget` | frontend/js/atlas-life.js:508 |
-| `atlasIdleTimed` | frontend/js/atlas-life.js:504 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1379 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1354 |
+| `ATLAS_MOVING` | frontend/js/atlas-life.js:502 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:1071 |
+| `atlasCornerCovered` | frontend/js/atlas-life.js:562 |
+| `atlasFrameBudget` | frontend/js/atlas-life.js:510 |
+| `atlasIdleTimed` | frontend/js/atlas-life.js:506 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1381 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1356 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:382 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
-| `atlasTailCalm` | frontend/js/atlas-life.js:711 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:1005 |
+| `atlasTailCalm` | frontend/js/atlas-life.js:713 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:1007 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
-| `atlasTailFrame` | frontend/js/atlas-life.js:563 |
+| `atlasTailFrame` | frontend/js/atlas-life.js:565 |
 | `atlasTailKit` | frontend/js/atlas-life.js:255 |
 | `atlasTailPick` | frontend/js/atlas-life.js:456 |
-| `atlasTailRest` | frontend/js/atlas-life.js:964 |
+| `atlasTailRest` | frontend/js/atlas-life.js:966 |
 | `atlasTailShape` | frontend/js/atlas-life.js:222 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:983 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:985 |
 
 ### frontend/js/atlas-looks.js (4)
 
@@ -2568,25 +2569,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyAdoptScroller` | frontend/js/avatars-travel.js:110 |
-| `nameMarkBuddyAloft` | frontend/js/avatars-travel.js:410 |
-| `nameMarkBuddyBoardMoves` | frontend/js/avatars-travel.js:221 |
+| `nameMarkBuddyAloft` | frontend/js/avatars-travel.js:415 |
+| `nameMarkBuddyBoardMoves` | frontend/js/avatars-travel.js:224 |
 | `nameMarkBuddyCanvasAt` | frontend/js/avatars-travel.js:194 |
 | `nameMarkBuddyCanvasScale` | frontend/js/avatars-travel.js:213 |
-| `nameMarkBuddyCanvasZoom` | frontend/js/avatars-travel.js:239 |
-| `nameMarkBuddyCrossfade` | frontend/js/avatars-travel.js:506 |
-| `nameMarkBuddyFlies` | frontend/js/avatars-travel.js:489 |
-| `nameMarkBuddyGait` | frontend/js/avatars-travel.js:479 |
-| `nameMarkBuddyLegsNow` | frontend/js/avatars-travel.js:260 |
-| `nameMarkBuddyLimbs` | frontend/js/avatars-travel.js:601 |
-| `nameMarkBuddyMoveTo` | frontend/js/avatars-travel.js:265 |
+| `nameMarkBuddyCanvasZoom` | frontend/js/avatars-travel.js:244 |
+| `nameMarkBuddyCrossfade` | frontend/js/avatars-travel.js:511 |
+| `nameMarkBuddyFlies` | frontend/js/avatars-travel.js:494 |
+| `nameMarkBuddyGait` | frontend/js/avatars-travel.js:484 |
+| `nameMarkBuddyLegsNow` | frontend/js/avatars-travel.js:265 |
+| `nameMarkBuddyLimbs` | frontend/js/avatars-travel.js:606 |
+| `nameMarkBuddyMoveTo` | frontend/js/avatars-travel.js:270 |
 | `nameMarkBuddyObserver` | frontend/js/avatars-travel.js:12 |
 | `nameMarkBuddyOnBoard` | frontend/js/avatars-travel.js:210 |
-| `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:541 |
-| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:648 |
-| `nameMarkBuddyTuck` | frontend/js/avatars-travel.js:253 |
+| `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:546 |
+| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:653 |
+| `nameMarkBuddyTuck` | frontend/js/avatars-travel.js:258 |
 | `nameMarkBuddyWatch` | frontend/js/avatars-travel.js:51 |
-| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:636 |
-| `nmbArmKeys` | frontend/js/avatars-travel.js:585 |
+| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:641 |
+| `nmbArmKeys` | frontend/js/avatars-travel.js:590 |
 
 ### frontend/js/avatars-views.js (12)
 
@@ -13247,21 +13248,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:1675 |
-| `dragging` | frontend/js/whiteboard.js:1068 |
-| `handleWbZoom` | frontend/js/whiteboard.js:274 |
-| `highlighterBlend` | frontend/js/whiteboard.js:1695 |
-| `openWhiteboardBoard` | frontend/js/whiteboard.js:1340 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:1587 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:1455 |
-| `renderWhiteboard` | frontend/js/whiteboard.js:883 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1511 |
-| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1319 |
-| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1248 |
+| `addBoardToNote` | frontend/js/whiteboard.js:1677 |
+| `dragging` | frontend/js/whiteboard.js:1070 |
+| `handleWbZoom` | frontend/js/whiteboard.js:276 |
+| `highlighterBlend` | frontend/js/whiteboard.js:1697 |
+| `openWhiteboardBoard` | frontend/js/whiteboard.js:1342 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:1589 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:1457 |
+| `renderWhiteboard` | frontend/js/whiteboard.js:885 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1513 |
+| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1321 |
+| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1250 |
 | `wbEndPanShield` | frontend/js/whiteboard.js:257 |
-| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1304 |
-| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1266 |
-| `wbShowCanvasView` | frontend/js/whiteboard.js:1252 |
+| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1306 |
+| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1268 |
+| `wbShowCanvasView` | frontend/js/whiteboard.js:1254 |
 | `wbZoomFilter` | frontend/js/whiteboard.js:77 |
 
 ### frontend/js/wiki-peek.js (1)
@@ -38427,7 +38428,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31392)
+## Tests (31396)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38604,6 +38605,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_blink_both_eyes_1644.py | 3 |
 | tests/test_atlas_blink_settling_1110.py | 2 |
 | tests/test_atlas_blink_typing_397.py | 2 |
+| tests/test_atlas_board_flat_mm35.py | 4 |
 | tests/test_atlas_breath_687.py | 9 |
 | tests/test_atlas_carry_and_holds_1589.py | 3 |
 | tests/test_atlas_composite_1101.py | 5 |

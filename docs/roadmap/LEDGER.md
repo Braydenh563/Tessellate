@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 120 | 0 | 2 | 57 | 120 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
-| mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
+| mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 73 | 3 |
 | general | 0 | 87 | 4 | 6 | 52 | 91 |
-| all | 0 | 274 | 5 | 11 | 236 | 279 |
+| all | 0 | 275 | 5 | 11 | 236 | 280 |
 
 ## Dispatch
 
@@ -215,6 +215,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open Traced 2026-12-20: first pan step median 112 ms on vs 67 off; JS task equal (29 vs 34 ms); the cost is the companion in layerize (16.4 vs 3.0 ms), hit tests (19.5 vs 4.7) and paint lifecycle (25 vs 9) over the first 150 ms; next: contain or content-visibility on its figure, pointer-events none during the gesture, or fewer layers. Tried 2026-12-21 (mapperf.js, 200 topics, 4x, BUDDY=atlas, INJECT_CSS): pan median 61 to 76 ms with the companion vs 43 off; `#nm-buddy{contain:layout style}`, `{contain:layout style paint}` and `{visibility:hidden}` all stayed at 60 to 62, `content-visibility:auto` worse (140), so the cost is not the `#nm-buddy` box or its style scope; run-to-run noise at 4x is about 15 ms, trace the layerize of the atlas figure's children next. Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change.
 - [ ] **L-mindmap-36** `mindmap` open, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change.
+- [ ] **L-mindmap-48** `mindmap` open, M: Mind map drag and pan worst with Atlas on: the idle doc warm and the companion's afterClean retries land in the gesture. From L-mindmap-35 follow-on, worker graph11 2026-12-21. Evidence: mapperf 200 topics 4x after L-mindmap-35: Atlas pan worst 170 to 400 ms vs off 90 to 140, drag median 75 to 110 vs 57 to 63, run-to-run noise 60 to 85 ms pan median on the same code. Profile: the worst frame is libraryWarmDocEngine's idle warm (ensureDocEditor about 180 ms plus a 42 ms forced gBCR) landing in the first pan step, as Atlas on shifts boot later; nameMarkBuddyAfterCleanTask ResizeObserver retries about 20 ms. Tried: holding each warm step while .wb-hand-pan is on; it moved the warm into the later steps and the drag (Atlas pan 73 to 79, drag pick-up 900 to 1050 ms), reverted. Next: start the warm only after the first idle second with no pointer down anywhere, or pace it after a board gesture ends, and trace the drag pick-up with Atlas on.
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-469** `ui-modernisation` open, M: Companion act restyle: the act's pose props and the pinned list :is() rules make each act a 450 to 928 element restyle that nameMarkBuddyBlend forces. From owner lag log 2026-12-13, item 1. Evidence: avatars-work.js nameMarkBuddyBlend getAnimations read after change(): UpdateLayoutTree 928 el 87-502ms at 4x (traced); act pose props on .nm-atlas (atlas-lazy.css:1286) restyle ~450 el; list :is() rules pinned by tests/test_atlas_shape.py:253,472 cost 4640 attempts per 5 restyles each

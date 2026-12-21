@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Mind map pan with the Atlas companion on (200 topics, 4x CPU): pan median 67 ms to 58 to 60 (off: 45 to 57); the flat figure waits out a board gesture, the board mark holds from the press to the gesture end, the rig asks five times a second under a gesture, and the frame budget finds the figure by id (L-mindmap-35)
 - Graph at 2,000 notes re-measured at 4x CPU: the tab return is one or two long tasks (was six to eight) and is closed (L-graph-128); the first visit (15 tasks, was 59) and search keys (1x: one 53 ms task) are left to a GPU-backed canvas, as most of what remains is the software canvas upload (L-graph-110, L-graph-129)
 - Reminders: the "Notifications are blocked" line has a close x (the closable notice recipe) that hides it on this device; Settings, Notifications keeps its line, and the help says a site cannot get past a browser or system block.
 - Graph: a note's hover card fades and grows from its dot (the menus' way in, `--ui-base` and `--ui-slow`, eased out) and fades out over `--ui-exit`, where it faded in alone over 120 ms and vanished at once; opacity and scale only, composited.

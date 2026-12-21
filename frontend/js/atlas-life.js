@@ -497,7 +497,8 @@
   //: already on sheds to the rest (`atlasTailCalm.rest.shed`, for the visit, as lite is): the loops hold as under "still",
   //: and the first input plays them. A machine that runs the full figure well never sees either.
   const atlasBudget = { at: 0, last: null, born: 0 };
-  const ATLAS_MOVING = '#nm-buddy.nmb-walking, #nm-buddy[class*="nmb-act-"]';
+  //: By id and class, not a selector list (L-mindmap-35: a list has no id fast path; 34 ms of a 200-topic pan at 4x).
+  const ATLAS_MOVING = (b = document.getElementById("nm-buddy")) => !!b && /\bnmb-(walking\b|act-)/.test(b.className);
   //: Nobody is at the figure and its mode does not hold the loops: what a "mains" or "always" figure costs the page at idle.
   //: **Never under "still"** (companionperf, CI: atlas idle +0.290 ms a frame against 0.2): the first two quiet seconds of a still figure are
   //: not at rest yet, and timing them put a frame loop in the idle window; a figure that will rest in a moment is not timed.
@@ -513,7 +514,7 @@
     //: next one a minute back, so a walk that began after it ran unmeasured (L-world-class-771: 49.7 fps at 4x, lite not engaged).
     //: An idle one is timed only while it is not resting (above); the lite set judges the walk once, the idle look twice.
     const lite = root.hasAttribute("data-atlas-lite");
-    const idle = !document.querySelector(ATLAS_MOVING);
+    const idle = !ATLAS_MOVING();
     if (idle ? !atlasIdleTimed() : lite) return;
     //: The entrance's five seconds run from the figure's first frame, not from the first look at it moving.
     const wait = Math.max(0, 5000 - (now - atlasBudget.born));
@@ -523,7 +524,7 @@
       if (document.hidden || document.querySelector("#nm-buddy.nm-buddy-dragging")) return;
       //: A frame counts while the figure moves (or idles). **A look ends when that does** (companionperf, CI 0f37f1b69: atlas
       //: idle +0.265 ms a frame against 0.2): the entrance's act ended mid-look and the loop ran on into the rest's quiet.
-      const on = idle ? atlasIdleTimed() : !!document.querySelector(ATLAS_MOVING);
+      const on = idle ? atlasIdleTimed() : !!ATLAS_MOVING();
       if (run.last && on) {
         run.n += 1;
         run.sum += t - run.last;
