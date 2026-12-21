@@ -157,11 +157,6 @@ function graphCalmScheme() {
   return graphCalmSchemeCache;
 }
 
-function graphCategoryScale(categories) {
-  //: One automatic palette for every surface (L-ui-modernisation-487): the rail's `categoryAutoDot`, so Travel is the same colour on the rail, the map and the constellation.
-  return (name) => categoryDotColour(name);
-}
-
 async function renderGraph() {
   const visit = renderGraph.visit === true; // taken before any early return
   renderGraph.visit = false;

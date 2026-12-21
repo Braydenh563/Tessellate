@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 17 | 0 | 0 | 7 | 17 |
+| graph | 0 | 16 | 0 | 0 | 7 | 16 |
 | chat | 0 | 116 | 0 | 2 | 57 | 116 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 289 | 5 | 10 | 236 | 294 |
+| all | 0 | 288 | 5 | 10 | 236 | 293 |
 
 ## Dispatch
 
@@ -67,8 +67,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-128** `graph` open, M: Cut the Graph tab return at 2,000 notes: first-fit zoom events, minimap frame and old-picture redraw. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-6, area graph, impact 2. Evidence: Two attempts: tasks 1,270 to 1,104 ms; six to eight tasks of 112 to 312 ms at 4x remain; L-graph-20 G29
 - [ ] **L-graph-129** `graph` open, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms.
 - [ ] **L-graph-130** `graph` open, M: Tessellation: rare camera overshoot after a layout switch, and the minimap band leaves the cells off-centre. From L-graph-94 follow-up. Evidence: 1280x800, 40 notes, force to Tessellation: 1 run in 14 still ends at k 0.83 (cells under the toolbar), cause not found: not fitCheck set before frameTree (dropped now), not the force worker's fits, not a second transition on the svg. Also the treemap and tessellation band leaves the minimap's width empty on the left (270 left vs 80 right at 1280x800) instead of centring in the canvas less the corner.
-- [ ] **L-graph-132** `graph` open, S: Graph: after the hover details are closed (x or Esc), hovering the same node again must not reopen them until the pointer has been on another node. From owner 2026-12-20.
-- [ ] **L-graph-133** `graph` open, M: Graph: automatic category colours collide (Communication, Fitness, Sketches, Social Connections the same red); give evenly spaced, theme-safe distinct hues in order. From owner 2026-12-20. Evidence: owner screenshot: 15 categories on about 4 hues
+- [ ] **L-graph-134** `graph` open, S: Automatic category colours repeat after 12 categories: win about 40 gzip bytes elsewhere, then add the second ring. From L-graph-133 follow-up. Evidence: frontend/js/notes-list-view.js CATEGORY_AUTO_COLOURS: a second ring of 6 shifted hexes (#5a71e8 #a88031 #15954b #e232c5 #1c80c7 #8a8a14, each over 3:1) costs 39 gz bytes; total cap 250450 has 5 spare
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
