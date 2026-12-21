@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 166 | 0 | 0 | 51 | 166 |
+| chat | 0 | 167 | 0 | 0 | 51 | 167 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 43 | 0 | 1 | 2 | 43 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 72 | 5 |
 | general | 0 | 84 | 2 | 4 | 51 | 86 |
-| all | 0 | 361 | 2 | 8 | 227 | 363 |
+| all | 0 | 362 | 2 | 8 | 227 | 364 |
 
 ## Dispatch
 
@@ -249,6 +249,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
 - [ ] **L-chat-1540** `chat` open, M: A question that names a note and asks two prices ('From my shop prices note, what do the bicycle and the helmet cost?') is taken by the records reader and lists every money note instead of searching for the named one; tests/test_item_cards_evals.py fails with 0 cited notes. From w-model 2026-12-20, L-chat-656 eval. Evidence: Reproduced without a model: composer_records.parse gives table notes, join money, subject empty; the answer is 'Two notes, newest first:' listing the dentist note too, search mode none. Without the 'From my X note,' prefix, or with one item, keyword search finds the note
 - [ ] **L-chat-1543** `chat` open, S: Grounding guard keeps a reply that restates only the question's own facts, such as a time. From L-general-720 held directive eval 2026-12-21. Evidence: Qwen2.5-1.5B: a reply giving only the asked time in 24-hour form (15:30) is swapped by the grounding guard for the app's Today you wrote answer, which has no time; eval 1 of 3, probes 2 of 4
+- [ ] **L-chat-1544** `chat` open, M: A forced round on llama-server can come back as prose: tool_choice required is not held for Qwen2.5, so the web-first rule misses; recommendation: on prose in a forced round, hold it back and retry with the call prefilled or a schema-constrained request. From w-model 2026-12-21. Evidence: Qwen2.5-1.5B on llama-server --jinja: direct tool_choice required requests 1 of 3 calls (prose first); /chat/stream web eval 1 of 5 on 579006c0a, the forced rounds streamed 550 prose tokens and were cut at the reply cap; 3 of 5 on an earlier run
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
