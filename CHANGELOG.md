@@ -11,6 +11,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Reminders: the form (More options) and a reminder's edit carry details, a place, people and an importance for any reminder, not only an event; the Guide and the Reminders help say so (L-general-1565, tests/test_reminder_form_1565.py).
 - Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).
 - Filing: a small model's pick for a note of four words or fewer that the notebook's words say nothing about is held under the unsure line (60), so ask-when-unsure lets the person choose; "i like ai" no longer files to Sketches at 84 (L-general-1541, tests/test_filing_certainty.py).
+- Editor: type @ before a name in a note, a document or the chat box to pick a person Atlas has found (L-general-748).
+- Notes: Paste a highlight (command palette) takes a passage with its address and title and saves it as a quote note with its source (L-general-704).
+- Quick access: Record a thought (palette row and a tile you can add) records, transcribes on this computer and files the words as a note; run it again to stop (L-general-708).
+- Notes: a task line on the note page draws its box at the text size, 44px to 18px at 360 (L-general-1771).
 - Backup: restoring a plain file that is not a database now says the backup is damaged and leaves the notebook alone, as a gzip already did (L-general-1891); rolling backups are gzipped (L-general-1562, tests/test_backup_gzip.py).
 - Notes: a card's category chip menu leads with why the note is there ("Filed from your words, 59% sure", "You filed it here", "Waiting for a category") and "Not right? Move it", reachable by touch and keyboard (L-general-615, partly: a visible waiting badge on the card is left).
 - Atlas: the eased looks a board gesture held (a crossfade mid-way) play on when it ends while the figure still rests, not frozen until input (L-general-1780; tests/test_companion_rest_w14.py).

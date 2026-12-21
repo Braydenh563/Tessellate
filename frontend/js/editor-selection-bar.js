@@ -612,3 +612,20 @@ editorFinishFence.takeBack = (textarea) => {
   for (; undone > 0; undone -= 1) CM.commands.redo(textarea.view);
   return false;
 };
+
+//: **At-mention** (L-general-748): the people the notebook already knows (entities of kind person, found in notes),
+//: by name or alias, most named first. Read when the first "@" is typed (the next key finds the names) and again
+//: after a minute; a name picked is written as "@Name " and stays plain text, as a person typing it would have.
+function editorPeopleMatches(needle) {
+  const state = editorPeopleMatches;
+  if (Date.now() - (state.at || 0) > 60000) {
+    state.at = Date.now();
+    apiJson("/entities").then((rows) => {
+      state.rows = (Array.isArray(rows) ? rows : []).filter((row) => row.kind === "person" && row.name);
+    }, () => {});
+  }
+  const query = (needle || "").trim().toLowerCase();
+  return (state.rows || [])
+    .filter((row) => !query || [row.name, ...(row.aliases || [])].some((name) => String(name).toLowerCase().includes(query)))
+    .map((row) => ({ icon: "ph:user", label: row.name, about: `${row.notes} ${row.notes === 1 ? "note" : "notes"}`, markdown: `@${row.name} ` }));
+}
