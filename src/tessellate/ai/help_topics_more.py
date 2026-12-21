@@ -728,7 +728,7 @@ MORE_TOPICS: list[dict] = [
             "2. Write a note, 3. Ask your notes, with a bar showing how many are done. The name is typed in its tile and saved by Enter or by leaving the field. Each is ticked "
             "when it is done, and none of them needs an AI model: Ask answers from your notes' own "
             "words, and saving your first note offers Ask about it beside "
-            "Saved. The caret folds the steps to one line. The card's ... menu holds Try a sample notebook, which adds eight example notes, tagged "
+            "Saved. The caret folds the steps to one line. The card's ... menu holds Connect a model, which opens Settings, Models, and Try a sample notebook, which adds eight example notes, tagged "
             "sample-notebook, to explore (ask \"where is the spare key?\", see two "
             "linked notes in the Graph); it is offered until you write your own "
             "first note. Remove the sample notes moves them all to the bin, where "

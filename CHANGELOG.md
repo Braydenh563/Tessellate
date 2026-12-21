@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
+- First run: the first-steps menu offers Connect a model, and saving the name on the welcome ticks "Your name" at once (L-chat-1440; `tests/test_first_run_472.py`).
 - Reminders: "with Name" is read as a person only after a word that says people meet ("fix the bug with Docker" is not), and the Confirm card names the people, place and importance it picked up (L-chat-1560; `tests/test_reminder_detail_750.py`).
 - Chat memory: the archive tier is read when the question asks for the archive by name, and `save_user_preference` takes a tier (core, recall, archive) (L-chat-1463; `tests/test_memory_tiers_l845.py`).
 - Chat: a pinned note rides a conversational (non-notebook) turn too, clipped to its budget, so small talk and "what can you do" keep the pins (L-chat-1462; `tests/test_pinned_context_l846.py`).
