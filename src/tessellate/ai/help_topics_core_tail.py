@@ -166,7 +166,7 @@ TAIL_TOPICS.extend(
                 "presenting keys",
                 "hide the presentation bar",
                 "present outline",
-                "highlight while presenting",
+                "highlight while presenting", "speaker notes", "presenter view", "presentation timer",
             ),
             "body": (
                 "The laser pointer turns your cursor into a dot while you present a board or a map. Press L, or the pointer button in the "
@@ -178,7 +178,7 @@ TAIL_TOPICS.extend(
                 "to a small handle (kept in this browser), and the cursor hides over the slide until you move it. "
                 "The slide is a view: nothing on the slide can be moved, picked or edited, and no handles or connection dots show. "
                 "A soft outline marks what the pointer or Tab is on; O turns the outline off or on, as does the bar's outline button, "
-                "and the choice is kept in this browser."
+                "and the choice is kept in this browser. Speaker notes: N, or the note button in the bar, opens the presenter view in the corner: a box for this page's notes (kept on the frame, saved when you click away), the title of the next page and a timer you click to restart. A page's menu, Speaker notes, starts presenting there with the box open. Maps have no pages, so no notes."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

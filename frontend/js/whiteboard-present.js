@@ -40,7 +40,7 @@
       return wbFramesInOrder().map((f) => {
         const frame = () => (wbState.objects || []).find((o) => o.id === f.id);
         return {
-          title: () => wbFrameTitle(frame()),
+          frameId: f.id, title: () => wbFrameTitle(frame()),
           box: () => {
             const now = frame();
             return now ? { x: now.x, y: now.y - 28, w: now.width, h: now.height + 28 } : null;
@@ -77,7 +77,7 @@
     toggleWhiteboardFullscreen(true);
     wbPresentLaserButton();
     document.getElementById("wb-present-ring")?.setAttribute("aria-pressed", String(wbPresentRingOn()));
-    host.classList.add("wb-presenting");
+    host.classList.add("wb-presenting"); wbStartPresenting.notes.start();
     const folded = wbPresentFolded();
     wbPresentApplyFold(folded);
     host.addEventListener("pointermove", wbPresentCursorWake);
@@ -144,6 +144,7 @@
     const held = document.activeElement;
     wbPresentCaption(at, steps);
     wbPresentSteady(held, at, steps);
+    wbStartPresenting.notes.sync(at, steps);
     //: **The page number, typeable** (INBOX 1694 b, value-field.js): a small field before the page picker, "2" then
     //: "of 5 · Title". Type a number and Enter to go there; Escape puts it back. Built on a presentation's first step,
     //: removed with it; the picker beside it is the list of every page with its title.
@@ -164,15 +165,16 @@
     const box = steps[at].box();
     const container = wbInstances.container();
     const rect = container.getBoundingClientRect();
+    const side = wbStartPresenting.notes.room(rect.width); // the presenter panel's strip
     const pad = Math.min(48, rect.width * 0.05);
     //: And the bar keeps its own strip at the foot, so it never sits on the frame.
     const bar = document.getElementById("wb-present-bar");
     const foot = bar ? bar.offsetHeight + 16 : 0;
     const w = Math.max(1, box.w), h = Math.max(1, box.h);
     const room = rect.height - pad * 2 - foot;
-    const k = Math.max(0.1, Math.min(4, (rect.width - pad * 2) / w, room / h));
+    const k = Math.max(0.1, Math.min(4, (rect.width - side - pad * 2) / w, room / h));
     const cx = box.x + w / 2, cy = box.y + h / 2;
-    const target = d3.zoomIdentity.translate(rect.width / 2 - k * cx, pad + room / 2 - k * cy).scale(k);
+    const target = d3.zoomIdentity.translate((rect.width - side) / 2 - k * cx, pad + room / 2 - k * cy).scale(k);
     const reduce = reducedMotionWanted();
     const sel = d3.select(container);
     (reduce ? sel : sel.transition().duration(320)).call(wbZoom.transform, target);
@@ -414,6 +416,7 @@
   function wbStopPresenting() {
     if (!wbPresent) return;
     const { wasFull, camera, focus, cursor } = wbPresent;
+    wbStartPresenting.notes.end();
     wbPresentRingAt(null);
     wbPresent = null;
     wbPresentLaser(false);
@@ -569,6 +572,7 @@
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     //: A number being typed in the bar's page field keeps its own keys (value-field.js).
     if (event.target.closest?.(".value-field")) return;
+    if (event.target.id === "wb-present-notes-text") return wbStartPresenting.notes.key(event);
     const step = {
       ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, Enter: 1,
       ArrowLeft: -1, ArrowUp: -1, PageUp: -1,
@@ -610,6 +614,7 @@
     else if (event.key === "l" || event.key === "L") wbPresentLaser();
     else if (event.key === "h" || event.key === "H") wbPresentFold();
     else if (event.key === "o" || event.key === "O") wbPresentRingToggle();
+    else if (event.key === "n" || event.key === "N") wbStartPresenting.notes.toggle();
     else if (event.key === "Home") wbPresentShow(0);
     else if (event.key === "End") wbPresentShow(wbPresent.steps.length - 1);
     else if (step) wbPresentShow(wbPresent.at + step);
@@ -633,6 +638,7 @@
     else if (button.id === "wb-present-end") wbStopPresenting();
     else if (button.id === "wb-present-laser") wbPresentLaser();
     else if (button.id === "wb-present-ring") wbPresentRingToggle();
+    else if (button.id === "wb-present-notes-btn") wbStartPresenting.notes.toggle();
     else if (button.id === "wb-study-show") wbMapStudyShow();
     else if (button.id === "wb-study-knew") wbMapStudyMark(true);
     else if (button.id === "wb-study-missed") wbMapStudyMark(false);

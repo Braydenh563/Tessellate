@@ -20063,6 +20063,46 @@ input[type="color"].wb-mixed {
     border-radius: var(--radius);
   }
 }
+/* The presenter view (L-general-727): notes, the next page and a timer in the top-right corner. It carries .wb-present-bar so the presenting sheet keeps it, then takes its own place. */
+.wb-present-notes {
+  left: auto;
+  right: var(--space-4);
+  top: var(--space-4);
+  bottom: auto;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(22rem, calc(100% - 2 * var(--space-4)));
+  padding: var(--space-3);
+}
+.wb-present-notes.hidden {
+  display: none;
+}
+.wb-present-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.wb-present-next-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.wb-present-timer {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.wb-present-notes-text {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font-size: var(--text-sm);
+}
 .wb-present-count {
   /* Fixed, so the arrows beside it never move between pages (INBOX K32). */
   flex: none;
