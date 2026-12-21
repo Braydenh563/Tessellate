@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor: the selection bar goes under the last selected line when it cannot sit above (L-documents-2046).
 - Code editor: Ctrl+Shift+[ and ] fold and unfold (foldKeymap already bound; the row was stale) (L-documents-2050).
 - Documents: a new document titled with a known extension (hello.js) takes that type (L-documents-2049).
 - Code editor: indent guides were already built (cm-indent-nN line classes, documents-cm-theme-rules.js:211); the row was stale (L-documents-2042).
