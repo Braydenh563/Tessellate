@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
 | chat | 0 | 116 | 0 | 2 | 57 | 116 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
-| documents | 0 | 18 | 0 | 1 | 3 | 18 |
+| documents | 0 | 17 | 0 | 1 | 3 | 17 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 282 | 5 | 10 | 236 | 287 |
+| all | 0 | 281 | 5 | 10 | 236 | 286 |
 
 ## Dispatch
 
@@ -209,7 +209,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-310** `documents` open, M: Cut the 14 to 37 ms page reflow when focus mode toggles. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-5, area documents, impact 1. Evidence: contain and content-visibility tried without effect; not in LEDGER; L-documents-238. Measured 2026-12-20 (1440x900, 60-heading doc, trace, unthrottled): enter 4.4-5.9 ms style (about 250 elements, one pass) plus 0.4-0.6 layout; exit 2.0-3.4 style (265 elements) plus 4.0-6.2 layout (root is the whole document, 79 of 510 dirty). 4x throttle is noisy (exit 22-62 ms). Forced passes on enter come from CodeMirror focus() and docProseApplyWidth reads. Tried: coalescing docProseApplyWidth into one rAF (no gain, reverted); contain/content-visibility and :has() removal per L-documents-238. Next: find which selectors make a 250-element recalc cost 3-6 ms
 - [ ] **L-documents-311** `documents` open, L: Own incremental flowchart layout: add a block under 50 ms, pan p95 under 16 ms. From L-documents-305, L-documents-306, owner 2026-12-20 ~09:45Z. Evidence: Owner chose our own incremental layout for flowcharts: add a block to a 40-block flowchart in one task under 50 ms, pan p95 under 16 ms at 1440 and 4x CPU; Mermaid stays for other diagram kinds; Opus design first
 - [ ] **L-documents-1100** `documents` open, M: Screensaver home scene: a richer environment for the companion (props, time of day, the chosen background) beyond the first walk-and-rest slice. From L-documents-265. Evidence: Slice built in L-documents-264: companion walks a floor and rests, plays its idle acts, still kind and reduced motion draw it at rest. Not built: props, scene drawn from the chosen background, activity set.
-- [ ] **L-documents-1101** `documents` open, S: Playwright sweep of the code IDE: create a code file, switch type, assert dialog-large class, 1120 px, one run panel. From worker w-d2a-1220, from L-ui-modernisation-545. Evidence: tests/test_code_ide_b42.py L-documents-278 tests are source-text only; no browser sweep of create and type switch (class, 1120 px, one run panel)
 - [ ] **L-documents-312** `documents` open, M: Screensaver home scene: a richer environment for the companion (props, time of day, the chosen background) beyond the first walk-and-rest slice. From L-documents-265. Evidence: Slice built in L-documents-264: companion walks a floor and rests, plays its idle acts, still kind and reduced motion draw it at rest. Not built: props, scene drawn from the chosen background, activity set.
 - [ ] **L-documents-318** `documents` open, S: ux-auditor and blind-tester pass over the document editor against the feature matrix (DOCUMENTS_PLAN 27). From L-documents-248.
 - [ ] **L-documents-1103** `documents` open, S: Show the detected indent in the code status bar and let it be changed per document. From L-documents-281 split. Evidence: documents-code.js docDetectIndent detects; no status-bar indicator or per-document override yet
