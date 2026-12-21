@@ -551,18 +551,29 @@
   function nameMarkBuddyBeat() {
     nmb.placeTimer = 0;
     const buddy = document.getElementById("nm-buddy");
-    if (!buddy || nmb.pinned || nmb.away || nmb.visit) return;
+    //: **Which guard answered is kept** (L-general-1560: CI once left it floating on nothing for a whole visit, not reproduced):
+    //: `nmb.beatLog` holds the last eight skips, `[ms, guard]`. A skip that leaves its perch lost (`nmb.glue.lost`) asks again
+    //: in a few seconds, so no guard here can leave it floating until the next tab switch.
+    const skip = (why, again = true) => {
+      (nmb.beatLog ||= []).push([Math.round(performance.now()), why]);
+      if (nmb.beatLog.length > 8) nmb.beatLog.shift();
+      if (again && nmb.glue?.lost && !nmb.pinned && !nmb.placeTimer && buddy) nmb.placeTimer = setTimeout(nameMarkBuddyBeat, 3000);
+    };
+    if (!buddy) return;
+    if (nmb.pinned) return skip("pinned", false);
+    if (nmb.away || nmb.visit) return skip(nmb.away ? "away" : "visit");
     //: A board pan or zoom under it is busy too: a placement reads the page, inside the gesture's frames (mapperf); a poof (L-general-113). And while the size grip is held (`nmb-sizing`, as `nameMarkBuddyCheck` waits): a beat that stepped it aside mid-pull moved the figure out from under the pointer (companionlife "size drag": the whole companion went 486 to 863).
     const busy = buddy.matches(".nm-buddy-dragging, .nmb-walking, .nmb-poofing, .nmb-sizing") || buddy.hasAttribute("data-board-moving")
       || nameMarkBuddyMenuOpen() || buddy.classList.contains("nmb-think") || nameMarkBuddyBehindCover();
     if (busy || document.hidden) {
+      skip(document.hidden ? "hidden" : "busy", false);
       nameMarkBuddyQueuePlace();
       return;
     }
     //: Not while it is out of your sight (INBOX 1673): owed, and looked at when it is seen.
     if (nmb.outOfSight) {
       nmb.owed = "beat";
-      return;
+      return skip("out of sight", false);
     }
     //: **Looked after a frame has drawn** (INBOX 1560, the owner's lag log:
     //: `nameMarkBuddyBeat` 156ms, 98 of it forced layout). A timer lands between

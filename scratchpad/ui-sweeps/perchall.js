@@ -229,7 +229,10 @@ function verdict(r, label = "") {
     if (only && !only.includes(s.label)) continue;
     await s.go(page);
     await page.waitForTimeout(WAIT);
+    const before = fails;
     row(s.label, await measure(page));
+    //: A failing step prints the guards the companion's beat last answered with (L-general-1560).
+    if (fails > before) console.log(`     beat guards: ${await page.evaluate(() => JSON.stringify(nmb.beatLog || []))}`);
     if (process.env.SHOT) await page.screenshot({ path: `${require("./lib.js").OUT}/perchall-${W}-${s.label.replace(/[^a-z]+/gi, "_")}.png` });
   }
   // The re-perch: a sub-tab switch inside the Library, a resize, and the
