@@ -47,7 +47,7 @@ from urllib.parse import urlparse
 import requests
 
 from tessellate.ai import captions_process
-from tessellate.core import activity, sealed_files
+from tessellate.core import activity, jobs, sealed_files
 
 logger = logging.getLogger("tessellate.captions")
 
@@ -404,7 +404,7 @@ def _warm(session: "Session") -> None:
         finally:
             session.warming = False
 
-    threading.Thread(target=run, name="captions-warm", daemon=True).start()
+    jobs.thread("captions-warm", run)
 
 
 def _post(url: str, pcm: bytes, audio_ctx: int) -> str:

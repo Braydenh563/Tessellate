@@ -12,12 +12,6 @@ from sqlalchemy.orm import Session
 from tessellate.ai import activity
 
 
-def _name(kind: str, ident: int, title: str) -> str:
-    from tessellate.ai.composer_kinds import _name as named
-
-    return named(kind, ident, title)
-
-
 #: "show me smth cool": one thing from the notebook, never a question back (L-chat-1649).
 _SHOW_SOMETHING = re.compile(
     r"^(?:(?:please|pls|can you|could you)\s+)*(?:show|give|get|find|pick|tell) me (?:smth|something|somethin|sumthing)"
@@ -52,7 +46,7 @@ def show_something(session: Session, typed: str, now: datetime) -> str | None:
     by_id = {e.id: e for e in notes}
 
     def named(e) -> str:
-        return _name("note", e.id, activity._title_of(e.content))
+        return activity._link("note", e.id, activity._title_of(e.content))
 
     if angle == "day":
         e = same_day[tick % len(same_day)]

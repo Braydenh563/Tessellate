@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10115, frontend ids 3045, CSS sections 559, backend routes 822, backend modules 15379, test files 4697, tests 31496, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10115, frontend ids 3045, CSS sections 559, backend routes 822, backend modules 15378, test files 4697, tests 31496, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
 ## Frontend functions (10115)
 
@@ -41,38 +41,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `apiJson` | frontend/js/app.js:479 |
 | `apiPagedList` | frontend/js/app.js:435 |
 | `authToken` | frontend/js/app.js:166 |
-| `chip` | frontend/js/app.js:1082 |
-| `chipWords` | frontend/js/app.js:1077 |
+| `chip` | frontend/js/app.js:1081 |
+| `chipWords` | frontend/js/app.js:1076 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1418 |
+| `ensureModule` | frontend/js/app.js:1417 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
-| `hideBootSplash` | frontend/js/app.js:750 |
-| `initAuth` | frontend/js/app.js:763 |
-| `installStandIns` | frontend/js/app.js:1604 |
-| `lazyAssetStamp` | frontend/js/app.js:1375 |
-| `lazyScript` | frontend/js/app.js:1393 |
+| `hideBootSplash` | frontend/js/app.js:749 |
+| `initAuth` | frontend/js/app.js:762 |
+| `installStandIns` | frontend/js/app.js:1603 |
+| `lazyAssetStamp` | frontend/js/app.js:1374 |
+| `lazyScript` | frontend/js/app.js:1392 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
-| `lockNow` | frontend/js/app.js:722 |
+| `lockNow` | frontend/js/app.js:721 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1450 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1449 |
 | `purgeLockedContent` | frontend/js/app.js:687 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
-| `refreshActiveTab` | frontend/js/app.js:966 |
+| `refreshActiveTab` | frontend/js/app.js:965 |
 | `refuseStagedUrls` | frontend/js/app.js:219 |
 | `resumeWithoutPassword` | frontend/js/app.js:563 |
-| `setBusy` | frontend/js/app.js:1113 |
-| `setLabel` | frontend/js/app.js:1027 |
-| `settingsModalOpen` | frontend/js/app.js:1071 |
+| `setBusy` | frontend/js/app.js:1112 |
+| `setLabel` | frontend/js/app.js:1026 |
+| `settingsModalOpen` | frontend/js/app.js:1070 |
 | `settleLockPrompt` | frontend/js/app.js:574 |
 | `show` | frontend/js/app.js:161 |
 | `showLockScreen` | frontend/js/app.js:590 |
-| `smallButton` | frontend/js/app.js:1139 |
-| `spinnerEl` | frontend/js/app.js:1105 |
+| `smallButton` | frontend/js/app.js:1138 |
+| `spinnerEl` | frontend/js/app.js:1104 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
-| `startApp` | frontend/js/app.js:812 |
+| `startApp` | frontend/js/app.js:811 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1356 |
+| `whenScriptsLoaded` | frontend/js/app.js:1355 |
 
 ### frontend/js/prefs.js (9)
 
@@ -4916,7 +4916,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDocProseDock` | frontend/js/documents-findings.js:685 |
+| `applyDocProseDock` | frontend/js/documents-findings.js:682 |
 | `docClipboardMenuItems` | frontend/js/documents-findings.js:430 |
 | `docCodeSideGrip` | frontend/js/documents-findings.js:658 |
 | `docEditorMenuAtPoint` | frontend/js/documents-findings.js:363 |
@@ -4947,7 +4947,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTableGripMenu` | frontend/js/documents-findings.js:477 |
 | `docTableMenuAtPoint` | frontend/js/documents-findings.js:387 |
 | `docTableTab` | frontend/js/documents-findings.js:66 |
-| `toggleDocProseDock` | frontend/js/documents-findings.js:717 |
+| `toggleDocProseDock` | frontend/js/documents-findings.js:714 |
 
 ### frontend/js/documents-focus.js (32)
 
@@ -17243,7 +17243,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/export.ics` | GET | `export_ics` | src/tessellate/api/routes_reminders.py:423 |
 | `/export/backup` | GET | `export_backup` | src/tessellate/api/routes_settings_transfer.py:56 |
 | `/export/board-folder` | POST | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:343 |
-| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:855 |
+| `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:851 |
 | `/export/folder` | GET | `export_notebook_folder` | src/tessellate/api/routes_import.py:312 |
 | `/export/json` | GET | `export_json` | src/tessellate/api/routes_settings_transfer.py:80 |
 | `/export/markdown` | GET | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:224 |
@@ -17343,7 +17343,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/import/app/batches/{batch_id}` | DELETE | `drop_batch` | src/tessellate/api/routes_import.py:148 |
 | `/import/app/batches/{batch_id}` | POST | `add_to_batch` | src/tessellate/api/routes_import.py:126 |
 | `/import/directory` | POST | `import_directory` | src/tessellate/api/routes_settings_transfer.py:618 |
-| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:749 |
+| `/import/document` | POST | `import_document` | src/tessellate/api/routes_settings_transfer.py:745 |
 | `/import/markdown` | POST | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:638 |
 | `/import/reports/{report_id}` | GET | `import_report_page` | src/tessellate/api/routes_import.py:303 |
 | `/improve` | POST | `improve_writing` | src/tessellate/api/routes_entries.py:367 |
@@ -17854,7 +17854,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15379)
+## Backend modules (15378)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22078,13 +22078,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `follow` | src/tessellate/ai/composer_shift.py:142 |
 | `frame_window` | src/tessellate/ai/composer_shift.py:86 |
 
-### src/tessellate/ai/composer_show.py (3)
+### src/tessellate/ai/composer_show.py (2)
 
 | Name | File:line |
 |---|---|
-| `_name` | src/tessellate/ai/composer_show.py:15 |
-| `_show_pool` | src/tessellate/ai/composer_show.py:27 |
-| `show_something` | src/tessellate/ai/composer_show.py:37 |
+| `_show_pool` | src/tessellate/ai/composer_show.py:21 |
+| `show_something` | src/tessellate/ai/composer_show.py:31 |
 
 ### src/tessellate/ai/composer_shown.py (3)
 
@@ -31647,7 +31646,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ImportDirectoryRequest` | src/tessellate/api/routes_settings_transfer.py:447 |
 | `_check_upload` | src/tessellate/api/routes_settings_transfer.py:265 |
 | `_copy_into` | src/tessellate/api/routes_settings_transfer.py:295 |
-| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:831 |
+| `_create_document_notes` | src/tessellate/api/routes_settings_transfer.py:827 |
 | `_export_rows` | src/tessellate/api/routes_settings_transfer.py:45 |
 | `_exported_created` | src/tessellate/api/routes_settings_transfer.py:390 |
 | `_finish_directory_import` | src/tessellate/api/routes_settings_transfer.py:546 |
@@ -31668,11 +31667,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `build_markdown_export` | src/tessellate/api/routes_settings_transfer.py:155 |
 | `export_backup` | src/tessellate/api/routes_settings_transfer.py:57 |
 | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:344 |
-| `export_csv` | src/tessellate/api/routes_settings_transfer.py:856 |
+| `export_csv` | src/tessellate/api/routes_settings_transfer.py:852 |
 | `export_json` | src/tessellate/api/routes_settings_transfer.py:82 |
 | `export_markdown` | src/tessellate/api/routes_settings_transfer.py:225 |
 | `import_directory` | src/tessellate/api/routes_settings_transfer.py:619 |
-| `import_document` | src/tessellate/api/routes_settings_transfer.py:750 |
+| `import_document` | src/tessellate/api/routes_settings_transfer.py:746 |
 | `import_markdown` | src/tessellate/api/routes_settings_transfer.py:640 |
 | `write_markdown_notes` | src/tessellate/api/routes_settings_transfer.py:175 |
 
