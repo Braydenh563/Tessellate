@@ -17395,7 +17395,20 @@ input[type="color"].wb-mixed {
 .wb-sketch-resize-handle {
   stroke: transparent;
   stroke-width: 14px;
+  --wb-grip-in: 7px;
 }
+/* The reach goes outward only (L-whiteboard-1905): the transparent stroke put
+   12 px of hit area inside the box, so a press 10 px in from a corner resized
+   the group instead of moving it. The clip takes the stroke off the inner
+   sides; the grip's own 5 px stay. Hit testing honours clip-path. */
+.wb-sketch-resize-handle[data-handle="nw"] { clip-path: inset(0 var(--wb-grip-in) var(--wb-grip-in) 0); }
+.wb-sketch-resize-handle[data-handle="ne"] { clip-path: inset(0 0 var(--wb-grip-in) var(--wb-grip-in)); }
+.wb-sketch-resize-handle[data-handle="se"] { clip-path: inset(var(--wb-grip-in) 0 0 var(--wb-grip-in)); }
+.wb-sketch-resize-handle[data-handle="sw"] { clip-path: inset(var(--wb-grip-in) var(--wb-grip-in) 0 0); }
+.wb-sketch-resize-handle[data-handle="n"] { clip-path: inset(0 0 var(--wb-grip-in) 0); }
+.wb-sketch-resize-handle[data-handle="s"] { clip-path: inset(var(--wb-grip-in) 0 0 0); }
+.wb-sketch-resize-handle[data-handle="e"] { clip-path: inset(0 0 0 var(--wb-grip-in)); }
+.wb-sketch-resize-handle[data-handle="w"] { clip-path: inset(0 var(--wb-grip-in) 0 0); }
 .wb-sketch-rotate-handle {
   stroke: transparent;
   stroke-width: 12px;
@@ -17409,6 +17422,7 @@ input[type="color"].wb-mixed {
 @media (pointer: coarse) {
   .wb-sketch-resize-handle {
     stroke-width: 34px;
+    --wb-grip-in: 17px;
   }
   .wb-sketch-rotate-handle {
     stroke-width: 32px;
