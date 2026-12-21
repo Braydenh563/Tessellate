@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Money change: a single figure whose month is still to come reads "due in January", not "stayed at £45 since January 2027" (L-chat-1901).
 - Ask: "is X due by <date>" is judged as a deadline claim (Yes or No lead; "due" is no longer a stem the note must hold) (L-chat-1900).
 - Chat phone strip: the attach buttons take the mode group's order, so they draw after it as they are tabbed (they were drawn first and tabbed last; mode and attach order 2 and 2, was 2 and -1) (L-chat-1897).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.

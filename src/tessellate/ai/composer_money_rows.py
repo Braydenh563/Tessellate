@@ -315,7 +315,12 @@ def _change(ask: Ask, rows: list, sign: str, today: date) -> str:
             return _money(abs(moved), sign)
         path = " to ".join(f"{_money(v, sign)} ({_month(m, today)})" for m, v in steps)
         how = "no change" if not moved else f"{'up' if moved > 0 else 'down'} {_money(abs(moved), sign)}{' in all' if len(steps) > 2 else ''}"
-        lines.append(f"Your {cat} went from {path}: {how}." if len(steps) > 1 else f"Your {cat} has stayed at {_money(steps[0][1], sign)} since {_month(steps[0][0], today)}.")
+        if len(steps) > 1:
+            lines.append(f"Your {cat} went from {path}: {how}.")
+        elif steps[0][0] > today:  # a month still to come is when it falls due, not when it began
+            lines.append(f"Your {cat} is {_money(steps[0][1], sign)}, due in {_month(steps[0][0], today)}; nothing earlier to compare.")
+        else:
+            lines.append(f"Your {cat} has stayed at {_money(steps[0][1], sign)} since {_month(steps[0][0], today)}.")
     return "\n".join(lines)
 
 

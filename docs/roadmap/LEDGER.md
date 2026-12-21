@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 8 | 0 | 0 | 8 | 8 |
-| chat | 0 | 16 | 0 | 0 | 54 | 16 |
+| chat | 0 | 15 | 0 | 0 | 54 | 15 |
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
 | documents | 0 | 13 | 0 | 2 | 2 | 13 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
 | general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 82 | 3 | 8 | 235 | 85 |
+| all | 0 | 81 | 3 | 8 | 235 | 84 |
 
 ## Dispatch
 
@@ -78,7 +78,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1111** `chat` open, M: Inferred commands: say which was picked, offer the others, and chain several tools in one answer. From L-chat-855 remainder, w-composer3 2026-12-20. Evidence: L-chat-855 gave every command a sentence (tests/test_slash_parity_855.py); the owner's 2026-10-12 words also ask that a phrase that could mean several commands offers them as chips and says which it picked, and that a question needing several tools runs them in order, each result in its own panel, tied together in the prose
 - [ ] **L-chat-1112** `chat` open, L: Creation commands: the ones with no act yet, the in and tagged suffixes, and the created card. From L-chat-856 remainder, w-composer3 2026-12-20. Evidence: L-chat-856 built twelve making commands as sentence commands (tests/test_slash_make_856.py). Not built, each needing an act or parser that does not exist with no model (probed 2026-12-20): /journal and /daily (open today's journal: no such act), /idea, /template, /clip <url>, /dictate, /sheet, /event, /skill (make_skill is not reached by 'make a skill called'), /folder; the suffixes 'in <category>' and 'tagged <tag>' on a new note (read as part of the title); a blank document with no model; 'create a board' with no name (searched as a question); the made object as a clickable card and /undo
 - [ ] **L-chat-1894** `chat` open, M: [high] Seven owner asks the corpus measures wrong: a best score answered with spending, follow-ups, study-for, an exams question read as a journal entry, never mind, and two list follow-ons. From w-chat12-1221. Evidence: tests/test_owner_asks_1104.py strict-xfail per miss, measured 2026-12-21 at 20 of 31: 'what's my best golf score' answers with golf spending; 'do I need to follow up on anything?' says All clear over the Follow ups note; 'what do I need to study for accounting' gives the checklist line; F-14 'what exams are coming up?' is read as a journal entry; 'actually never mind' gets the clarify line; 'and the second one?' and 'which is newest?' lose the list they follow
-- [ ] **L-chat-1901** `chat` open, S: Money change over time reads a due month as a start date in the future. From w-realmodel L-chat-993 2026-12-21. Evidence: R9 seed, no model: 'how has my rent changed over time' says 'Your rent has stayed at £45 since January 2027': the allotment rent (due in January) read as a start date in the future
 - [ ] **L-chat-1902** `chat` open, M: Eleven composer tests red on the hub head (did I book, highest quote, two-turn when is it). From w-realmodel 2026-12-21. Evidence: Fail at 99444190 (before this branch's commits) and on the branch, serial: test_composer_slots_1029 'did I book the {p} follow-up' x6 (answers the raw checklist, not 'Not yet'), test_composer_r9_tally_1109::test_highest_quote_is_never_the_total_row, test_composer_r9_follow_1109 'when is it / about the doctor|concert' x4; CI Tests red on 99444190
 
 ## whiteboard
