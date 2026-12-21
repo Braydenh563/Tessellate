@@ -485,7 +485,8 @@
 
   document.addEventListener("mm-model-gate", syncDraftGate);
   syncDraftGate();
-  onSurface("notes", () => { draftGate.off = null; syncDraftGate(); });
+  //: The writing guides picker fills when the notes surface opens (L-chat-842).
+  onSurface("notes", () => { draftGate.off = null; syncDraftGate(); fillGuideSelect($("draft-guide")); });
 
   //: A note the draft is written from: the adder and the Tray (INBOX 1696 n).
   //: Here, not at boot: a gesture in the open room reaches it (the stand-in loads it).

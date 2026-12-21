@@ -261,8 +261,7 @@
         );
       }
       //: The one note it made or changed, a press away (L-chat-1112); a board or document opens by itself (`open_target`).
-      const note = made?.note_ids?.length === 1 && !made.refs?.length ? made.note_ids[0] : null;
-      if (note != null) row.appendChild(smallButton("Open", "Open the note", () => flashEntry(note)));
+      if (made?.note_ids?.length === 1 && !made.refs?.length) row.appendChild(smallButton("Open", "Open the note", () => flashEntry(made.note_ids[0])));
       if (said) {
         card.setAttribute("role", "group");
         card.setAttribute("aria-label", summary);
