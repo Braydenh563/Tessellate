@@ -695,9 +695,6 @@
         //: once from the font the topic is showing it in, before the label.
         const glyph = topic.glyph;
         const textLeft = glyph ? 34 : 14;
-        if (glyph) {
-          parts.push(`<image href="${glyph}" x="14" y="${labelTop - 13}" width="16" height="16" />`);
-        }
         //: In the map's own face when it has one (§13e's remainder): the file is
         //: the second place a map's text is drawn, and a serif map exported in
         //: sans-serif is two pictures of one map.
@@ -710,6 +707,12 @@
         //: a letter fitted 14px words, so a 22px root title ran on one line past
         //: its box and was cut ("Export colours lig"). 0.55em a letter, as a text box.
         const lines = wbSvgWrapLines(box + (place ? `${place} ` : "") + icon + wbMapLabel(obj), size.w - 28 - (textLeft - 14), 4, level * 0.55);
+        //: Centred in the card when nothing else (a picture, a callout) fixes where the words start (L-mindmap-1910: they sat at the top of every box).
+        const leading = Math.round(level * 1.2);
+        if (!topic.pictureBox && callout?.wordsY == null) labelTop = size.h / 2 - ((lines.length - 1) * leading) / 2 + level * 0.35;
+        if (glyph) {
+          parts.push(`<image href="${glyph}" x="14" y="${labelTop - 13}" width="16" height="16" />`);
+        }
         parts.push(wbSvgText(lines, textLeft, labelTop, {
           fontSize: level, fill: topicPaint?.ink || "#1f2430", lineHeight: Math.round(level * 1.2),
           fontFamily: wbMapFontStack() || "sans-serif",

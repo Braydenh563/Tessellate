@@ -129,3 +129,10 @@ def test_the_fold_chevron_names_its_key_beside_tab_and_enter_on_the_strip():
     assert '"Expand this branch (C)" : "Collapse this branch (C)"' in node
     strip = frontend_text("whiteboard-map-strip.js")
     assert "(Tab)" in strip and "(Enter)" in strip
+
+
+def test_a_map_png_centres_topic_words_in_the_card():
+    # L-mindmap-1910: baseline was fixed at 22 in every card; measured 44px card
+    # now 26.9 (one 14px line centred), Z 56px card 35.7.
+    export = frontend_text("whiteboard-export.js")
+    assert "labelTop = size.h / 2 - ((lines.length - 1) * leading) / 2 + level * 0.35;" in export
