@@ -207,7 +207,10 @@
       //: rim, not its centre (the owner, 2026-11-03: "the links visible go to the
       //: centre and not the edge of the nodes"). Each end is pulled in toward the
       //: curve's control point, which is the curve's own direction at that end.
-      gcEdgePath(ctx, a, b, curved && !s.tree, null, (node, toward) => gcDrawEdgeHover.rim(node, toward, k, s.dotScale));
+      //: The same curve, bowed to the same side, as the line it lights (owner,
+      //: 2026-12-21: on the map of meaning a hovered link drew straight over a
+      //: curved one). A plain tree has `continue`d above; the map draws curves.
+      gcEdgePath(ctx, a, b, curved, edge._side, (node, toward) => gcDrawEdgeHover.rim(node, toward, k, s.dotScale));
       ctx.stroke();
     }
     ctx.globalAlpha = 1;

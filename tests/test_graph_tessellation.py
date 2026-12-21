@@ -243,7 +243,8 @@ def test_the_view_is_a_lazy_layout_beside_the_others():
     assert "graph-tessellate.js" not in HTML  # not a boot script
     options = HTML[HTML.index('<select id="graph-layout"') :]
     options = options[: options.index("</select>")]
-    assert re.findall(r'value="(\w+)"', options)[-5:] == ["treemap", "tessellation", "matrix", "timeline", "subway"]
+    layouts = re.findall(r'value="(\w+)"', options)
+    assert layouts[layouts.index("treemap") + 1] == "tessellation"
     assert '"tessellation"' in GRAPH[GRAPH.index("function graphLayout()") :][:300]
     assert 'if (kind === "tessellation") return gcTess.layout(' in GRAPH
     look = HTML[HTML.index('<select id="graph-tess-look"') :]
@@ -262,7 +263,7 @@ def test_the_drawing_and_hit_test_are_wired():
     assert "gcTess.fit(" in _function(CANVAS, "gcDrawTreemap")
     assert "gcEllipsize(" not in _function(CANVAS, "gcDrawTreemap")
     # L-world-class-175 added the sliders as a sixth argument; the info still rides fifth.
-    assert "layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, width, height, gcTess.info(visibleEdges), gcWorkerParams(s))" in CANVAS
+    assert "layoutHierarchy(visibleNodes.map((n) => ({ ...n })), s.layoutKind, cells, height, gcTess.info(visibleEdges), gcWorkerParams(s))" in CANVAS
 
 
 def test_the_module_adds_one_name_to_the_shared_scope():

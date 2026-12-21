@@ -194,12 +194,15 @@ $("graph-search").addEventListener("input", graphSearchTyped);
 
 //: L-graph-112: a phone's toolbar leaves the box about 100 px, which cut "Highlight notes" short
 //: (97 px of text beside the field's own padding). One word fits; the label read aloud is unchanged.
-const graphSearchNarrow = window.matchMedia("(max-width: 600px)");
-function graphSearchPlaceholder() {
-  $("graph-search").placeholder = graphSearchNarrow.matches ? "Highlight" : "Highlight notes";
-}
-graphSearchNarrow.addEventListener("change", graphSearchPlaceholder);
-graphSearchPlaceholder();
+//: Wrapped: nothing else calls them (the global-name ratchet).
+(() => {
+  const graphSearchNarrow = window.matchMedia("(max-width: 600px)");
+  function graphSearchPlaceholder() {
+    $("graph-search").placeholder = graphSearchNarrow.matches ? "Highlight" : "Highlight notes";
+  }
+  graphSearchNarrow.addEventListener("change", graphSearchPlaceholder);
+  graphSearchPlaceholder();
+})();
 
 //: GRAPH_PLAN 514: what each new control redraws. The kinds of node are a fetch (renderGraph),
 //: the drawing ones a frame, the local ones a fetch of their own surface.

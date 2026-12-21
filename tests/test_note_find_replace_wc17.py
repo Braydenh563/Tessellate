@@ -23,7 +23,7 @@ def test_a_note_box_carries_the_search_panel_and_its_chords():
     #: One implementation with L-world-class-127 (test_note_find_replace_127.py): the panel and the engine's own keymap
     #: for the edit box and the graph's note popup, Ctrl+H on the replace field.
     extensions = _between(DOCS, "function noteSurfaceExtensions(", "\n  }\n")
-    assert "CM.search.search({ top: true })" in extensions
+    assert "docCmSearch(CM)" in extensions
     assert "CM.search.searchKeymap" in extensions
     assert 'key: "Mod-h"' in extensions
     assert "openSearchPanel" in extensions and "input[name=replace]" in extensions

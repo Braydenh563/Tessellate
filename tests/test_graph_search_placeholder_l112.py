@@ -16,11 +16,11 @@ HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 def test_the_placeholder_is_one_word_under_600px_and_follows_the_width():
     start = SEARCH.index("function graphSearchPlaceholder(")
-    body = SEARCH[start : SEARCH.index("\n}\n", start)]
+    body = SEARCH[start : SEARCH.index("\n  }\n", start)]
     assert 'graphSearchNarrow.matches ? "Highlight" : "Highlight notes"' in body
     assert 'window.matchMedia("(max-width: 600px)")' in SEARCH
     assert 'graphSearchNarrow.addEventListener("change", graphSearchPlaceholder);' in SEARCH
-    assert re.search(r"^graphSearchPlaceholder\(\);$", SEARCH, re.M), "set at load, not only on a change"
+    assert re.search(r"^  graphSearchPlaceholder\(\);$", SEARCH, re.M), "set at load, not only on a change"
 
 
 def test_the_name_read_aloud_stays_whole():

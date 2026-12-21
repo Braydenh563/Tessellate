@@ -28,15 +28,14 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is no
 
 def _run(words_shown: int, whole_words: int) -> list[str]:
     block = re.search(r"^const noteClampFit = new ResizeObserver\(.*?^\}\);", CARDS, re.S | re.M)
-    may = re.search(r"^function noteWholeMayFit\(.*?^\}", CARDS, re.S | re.M)
-    assert block and may
+    # noteWholeMayFit lives inside the observer's callback (the global-name ratchet), so the block carries it.
+    assert block and "  function noteWholeMayFit(target) {" in block.group(0)
     script = f"""
 const log = [];
 let callback = null;
 globalThis.ResizeObserver = class {{ constructor(fn) {{ callback = fn; }} unobserve() {{ log.push("unobserve"); }} observe() {{}} }};
 // Four lines of 20 px are the clamp's room; the preview shown takes three of them.
 globalThis.getComputedStyle = () => ({{ lineHeight: "20px", getPropertyValue: () => "4" }});
-{may.group(0)}
 {block.group(0)}
 callback([{{ target: {{
   isConnected: true, clientHeight: 60, scrollHeight: 60, wholeWords: {whole_words},

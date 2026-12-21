@@ -8,7 +8,10 @@ def test_long_press_arms_a_touch_marquee():
     assert "function wbArmLongPress(e)" in js
     assert "wbArmLongPress(e);" in js
     # The zoom's own touchmove is swallowed once the press has held, so the same finger draws.
-    assert 'window.addEventListener("touchmove", lp.block, { capture: true, passive: false })' in js
+    # Passive since 70b62b23: stopImmediatePropagation needs no preventDefault, and a passive
+    # listener keeps the page's scroll off the main thread.
+    assert 'window.addEventListener("touchmove", lp.block, { capture: true, passive: true })' in js
+    assert "lp.block = (ev) => ev.stopImmediatePropagation();" in js
     assert "}, 450);" in js
 
 

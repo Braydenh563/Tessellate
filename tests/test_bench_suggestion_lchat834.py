@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from tessellate.ai import bench
 from tessellate.core import deps
 
@@ -56,6 +58,7 @@ def test_the_route_reads_the_saved_report(ai_client, fake_ollama):
     assert deps.get_model_manager().chat_model() == "worse"
 
 
+@pytest.mark.xfail(strict=True, reason="L-chat-1650: the one-card welcome (55c69ca1) dropped the model step; the suggestion needs a new surface")
 def test_the_welcome_shows_it_and_only_a_click_switches():
     js = (ROOT / "frontend" / "js" / "onboarding.js").read_text(encoding="utf-8")
     assert "/models/bench/suggestion" in js

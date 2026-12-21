@@ -721,7 +721,7 @@
 
     //: Mermaid `mindmap` in and a frame out (L-whiteboard-151) join the functions of whiteboard-interchange.js (size cap); both exist by now, it loads first.
     //: Guarded so the parser above also loads on its own (its test runs this file alone in node).
-    if (window.wbMermaidKind && window.wbExportMermaid) {
+    if (globalThis.wbMermaidKind && globalThis.wbExportMermaid) {
       //: A Mermaid `mindmap` as the flowchart graph the import places (L-whiteboard-151): indentation is the depth, each
       //: node a box joined to its parent, the root a circle, laid out left to right. `id((words))`, `id[words]`, `id(words)`
       //: and bare words are read; icon and class lines carry no topic. The map's own import is the server's
@@ -774,6 +774,7 @@
       };
     }
 
-    Object.assign((window.WbInterchangeKit = window.WbInterchangeKit || { state: {} }), { wbMermaidTimelineParse, wbImportMermaidTimeline });
+    //: `globalThis`, not `window`: the folded timeline runs inside the node tests' pure slice of the interchange (beab5321).
+    Object.assign((globalThis.WbInterchangeKit = globalThis.WbInterchangeKit || { state: {} }), { wbMermaidTimelineParse, wbImportMermaidTimeline });
   })();
 })();

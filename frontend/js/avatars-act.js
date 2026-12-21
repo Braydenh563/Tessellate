@@ -620,6 +620,15 @@
       nmb.timer = 0;
     }
     nmb.cat.load();
+    //: **Its mind and its far ways are here before the first far move** (L-general-1766: the first tab change moved it 735px
+    //: before the first tick had asked for `companionMenu`; with no plan or travel player it walked, and the file's run
+    //: stalled the page 70 to 150 ms mid-walk, which drew as a 30 to 50px jump). Fetched once, on an idle moment.
+    if (!nmb.mind && !nmb.menuAsked) {
+      nmb.menuAsked = true;
+      const ask = () => ensureModule("companionMenu");
+      if (window.requestIdleCallback) requestIdleCallback(ask, { timeout: 3000 });
+      else setTimeout(ask, 400);
+    }
     const buddy = document.getElementById("nm-buddy");
     nameMarkBuddyState(buddy);
     if (acting || !buddy || document.hidden || (nameMarkBuddyStill() && !nmb.fadeComes()) || (buddy.classList.contains("nmb-sleep") && !nmb.absent)) return;

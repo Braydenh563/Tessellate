@@ -72,7 +72,7 @@ def test_the_time_is_the_lines_last_fact_everywhere():
     # The imported file's chip goes before it, not after (since L-general-13
     # one provenance chip carries the file, the page, the document section
     # and the recording).
-    assert "meta.insertBefore(provenance, date);" in cards
+    assert "meta.insertBefore(provenance, before);" in cards and "sourceProvenanceChip(entry, meta, date);" in cards
     # One auto margin on the phone's line (the time's), not two: two split the
     # room and moved the time on every card.
     phone = sheets(*FORMER_10)

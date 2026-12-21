@@ -46,4 +46,4 @@ def test_a_zoom_step_leaves_the_tiny_marks_to_the_settle():
     marks wait; the settle's full cull, 250ms after the last step, sets them.
     """
     body = _cull_body()
-    assert re.search(r'if \(!unlessDrawn && el\.classList\.contains\("wb-tiny"\) !== tiny\) el\.classList\.toggle\("wb-tiny", tiny\)', body)
+    assert re.search(r'if \(!unlessDrawn && el\.classList\.contains\("wb-tiny"\) !== tiny\) \{? ?el\.classList\.toggle\("wb-tiny", tiny\)', body)

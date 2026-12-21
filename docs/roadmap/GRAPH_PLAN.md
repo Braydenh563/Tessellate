@@ -639,5 +639,5 @@ INBOX 1400 and 1306, measured with `gm.js` (numbers in `graph-1026.md` (git hist
 - **Edges:** each link is one horizontal run, one 45 degree run and one horizontal (or vertical) run, corners rounded (radius 8 px); `tree.path`, `box`, `dist` as the Matrix hooks.
 - **Interchanges:** a station whose links reach two or more other lines gets a ring.
 - **Deterministic:** all ties by id; the same notebook is the same map.
-- **Limits:** a link routes straight over any station in between (no avoidance); lines are categories, not true shortest paths.
+- **Routes (L-graph-1510):** a link steps half a cell at 45 degrees into the channels on the cell edges and runs along them, so it never crosses a station; line names sit in a band over their block that routes keep out of; up to 1,200 links a channel search keeps them in the gutters between blocks. Subway sits under the picker's More: clear at 40 notes, crowded at 500.
 - **Check:** pure tests (cells unique, on the grid, a line's order, routes only horizontal, vertical or 45 degrees), then a sweep at 40, 500 and 2,000 notes (no task over 200 ms beyond the shared edge-layer draw).

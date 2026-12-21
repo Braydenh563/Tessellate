@@ -27,3 +27,15 @@ function featureModelState(row) {
     ? `Its own model: ${row.model}`
     : `Inherited: ${row.inherits}`;
 }
+
+//: The Settings pane's draw of the per-feature model rows (statusSettings and settingsControls bundles carry this file).
+function renderFeatureModels(status) {
+  featureModelRows = status.feature_models || [];
+  featureModelNames = (status.installed_models || []).map((m) => m.name);
+  featureModelFollow = status.feature_model_follow || featureModelFollow;
+  syncFeatureModelSelects();
+  //: The rows themselves are Settings' own, drawn by settings-controls.js:
+  //: `renderSettings` runs only while the window is open, and the window
+  //: awaits that file before it shows.
+  renderFeatureModelRows(status);
+}

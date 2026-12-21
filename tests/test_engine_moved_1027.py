@@ -107,10 +107,14 @@ def test_a_plain_write_of_the_switch_is_not_an_answer(client, hf_cache):
     assert client.get("/preferences").json()["semantic_engine_moved"] == {"vectors": "kept", "download": "about 130 MB"}
 
 
-def test_the_notice_and_the_welcome_card_use_the_server_s_words():
+def test_the_notice_uses_the_server_s_words():
+    # The welcome card's offer went with the one-card welcome (55c69ca1); the
+    # notice now gets `moved` from /models/status through status-settings.js.
     js = (ROOT / "frontend" / "js" / "semantic-notice.js").read_text(encoding="utf-8")
     assert "function semanticQuestionText(moved)" in js
     assert "The search engine moved." in js
     assert "nothing is embedded again" in js
-    assert "prefs.semantic_engine_moved" in js
+    assert "function semanticOffer(offered, moved)" in js
+    status_js = (ROOT / "frontend" / "js" / "status-settings.js").read_text(encoding="utf-8")
+    assert "semanticOffer(Boolean(status.semantic_offer), status.semantic_engine_moved)" in status_js
     assert chr(0x2014) not in js

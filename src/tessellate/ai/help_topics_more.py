@@ -724,7 +724,7 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "A new notebook opens on one welcome card: what Tessellate is, where your notes live, your name, and on a fresh setup Make a recovery key; "
             "Get started closes it and a note offers the tour, which is never started for you. Settings holds regional choices such as week start and date order. "
-            "Then the Dashboard shows First steps, a card titled Three steps to a working notebook with a checklist: 1. Your name, "
+            "A new notebook's Dashboard shows First steps once the welcome closes, a card titled Three steps to a working notebook with a checklist: 1. Your name, "
             "2. Write a note, 3. Ask your notes, with a bar showing how many are done. The name is typed in its tile and saved by Enter or by leaving the field. Each is ticked "
             "when it is done, and none of them needs an AI model: Ask answers from your notes' own "
             "words, and saving your first note offers Ask about it beside "

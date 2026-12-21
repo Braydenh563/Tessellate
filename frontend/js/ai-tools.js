@@ -272,18 +272,6 @@ async function applyFeatureModel(key, name, step = true) {
   }
 }
 
-function renderFeatureModels(status) {
-  featureModelRows = status.feature_models || [];
-  featureModelNames = (status.installed_models || []).map((m) => m.name);
-  featureModelFollow = status.feature_model_follow || featureModelFollow;
-  syncFeatureModelSelects();
-  //: The rows themselves are Settings' own, drawn by settings-controls.js:
-  //: `renderSettings` runs only while the window is open, and the window
-  //: awaits that file before it shows.
-  renderFeatureModelRows(status);
-}
-
-
 //: The menu row every surface uses to reach the picker above. One label, one
 //: place, so the three surfaces cannot drift apart in wording.
 function featureModelMenuItem(key) {

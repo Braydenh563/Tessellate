@@ -278,7 +278,7 @@
            Settings already went. The header keeps the three that act on the
            window itself: notifications, theme, Settings. -->
       <button id="theme-btn" data-shortcut="toggleTheme" class="ghost small icon-only" title="Toggle light/dark" aria-label="Toggle light or dark theme"><i class="ph ph-circle-half" aria-hidden="true"></i></button>
-      <!-- App-wide full screen (L-documents-319): the browser's, or the desktop window's. Shown once one of them can (`appFullscreenSync`, wiring.js); the editor's own button is `#doc-focus-fullscreen` and shares only the state. -->
+      <!-- App-wide full screen (L-documents-319): the browser's, or the desktop window's. Shown once one of them can (`appFsState.sync`, app-fullscreen.js); the editor's own button is `#doc-focus-fullscreen` and shares only the state. -->
       <button id="fullscreen-btn" class="ghost small icon-only hidden" type="button" title="Full screen (F11)" aria-label="Full screen" aria-pressed="false"><i class="ph ph-arrows-out" aria-hidden="true"></i></button>
       <button id="settings-btn" data-shortcut="settings" class="ghost small icon-only" title="Settings" aria-label="Settings"><i class="ph ph-gear" aria-hidden="true"></i></button>
       </span>
@@ -3736,7 +3736,7 @@ Link to another note with [[its first few words]]."></textarea>
         arrow on it (Undo puts it back).
         Arrows walk the days, Page Up and Page Down the months, T is today,
         Enter or Space opens the day (from a Day view, in the feed). Your country's public holidays, read from your browser's region, are named in each day's head and listed above the agenda. Double-click a day or an hour,
-        or press Add or N, to add a reminder or an event there (an event is a meeting note, with a reminder at its start).
+        or press Add or N, to add a reminder or an event there (an event is a reminder with an end, a place and people).
   </p>
   <p>Kinds chooses which kinds of thing the journal shows. Options sets the bucket size, the bands and how far back to show.</p>
 </div>
@@ -4057,23 +4057,22 @@ Link to another note with [[its first few words]]."></textarea>
  scrolled inside the panel). The Options sections carry their own
  '?' for the rest. -->
           <p class="muted">
-            <strong>Drag a note to move it.</strong> Double-click to pin it in
-            place, and again to let it go.
+            <strong>Drag a note to move it.</strong> Double-click to pin it; again
+            to let it go.
           </p>
           <ul class="muted">
-            <li><strong>Hover a note</strong> to see its dates, links and tags
+            <li><strong>Hover a note</strong> for its dates, links and tags
               (move onto the card to use it); click it to edit.</li>
             <li><strong>Hold Alt and drop one note onto another</strong> to link them.
               Double-click empty space to add a note; Private seals it.</li>
             <li><strong>Select several</strong>: Shift-click, or Shift-drag a box (on touch, hold, then drag).</li>
             <li><strong>Trace</strong> shows how any two notes connect.</li>
             <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
-            <li>Solid lines are links you made, dashed trains of thought, dotted similar notes.</li>
-            <li>A bigger dot has more links. Click a legend colour to hide it.</li>
-            <li>Layouts other than Organic stay still; the ? by Options, Layout says what each shows.</li>
+            <li>Solid lines are your links, dashed trains of thought, dotted similar notes.</li>
+            <li>A bigger dot has more links; a small dark spot on it means the note has references. Click a legend colour to hide it.</li>
+            <li>Layouts other than Organic stay still; Layout's ? says what each is.</li>
             <li>In Treemap and Tessellation a category's name bar selects its notes (double-click zooms, right-click for more; C steps).</li>
-            <li>To draw a map yourself, use <strong>mind map</strong>
-              in the toolbar.</li>
+            <li>Draw your own with <strong>mind map</strong> in the toolbar.</li>
           </ul>
         </div>
         <!-- The display options, on the dock-menu recipe (INBOX 41: "the
@@ -4123,7 +4122,7 @@ Link to another note with [[its first few words]]."></textarea>
               aria-label="What Layout, Shape, Colour and Size do">
               <p>Layout is how the notes are placed: Force lets links pull them together, Tree, Radial and Arc lay them out from one note, Treemap boxes them by category, and Tessellation gives every note a cell of a tiled plane (under Look, Cells size by links and Hexes are one size).</p>
               <p>Shape is Force's own: Organic follows the links, Clusters gathers each category, Galaxy puts the best-connected notes in the middle.</p>
-              <p>Colour paints the dots by category, topic, note type, age, tag or another rule; Size makes a dot bigger for more connections, a longer note or a more recent one; a small dark spot on it means the note has references.</p>
+              <p>Colour paints the dots by category, topic, note type, age, tag or another rule; Size makes a dot bigger for more connections, a longer note or a more recent one.</p>
               <p>Match strength appears while Similarity (under Show) is on: raise it to keep only the closest matches.</p>
             </div>
             <div class="graph-option-row">
@@ -4149,7 +4148,11 @@ Link to another note with [[its first few words]]."></textarea>
                 <option value="tessellation">Tessellation</option>
                 <option value="matrix">Matrix</option>
                 <option value="timeline">Timeline</option>
-                <option value="subway">Subway</option>
+                <!-- L-graph-1510: Subway is clear at 40 notes and crowded at 500, so it sits under More until
+ it reads well at that size (decision on the LEDGER row). -->
+                <optgroup label="More">
+                  <option value="subway">Subway</option>
+                </optgroup>
               </select>
             </div>
             <div class="help-body hidden" id="graph-layout-help" role="dialog"
@@ -4159,7 +4162,7 @@ Link to another note with [[its first few words]]."></textarea>
               <p>Treemap sizes categories by their links; Tessellation makes each note a cell, named when the name fits.</p>
               <p>Matrix lists the notes down and across by category, a filled square where two are linked; past 300 notes it groups by category.</p>
               <p>Timeline puts the notes left to right by when they were made, with links as arcs above.</p>
-              <p>Subway draws each category as a coloured line, each note a station, links at straight or 45 degree angles.</p>
+              <p>Subway draws each category as a coloured line, each note a station, links at straight or 45 degree angles around the stations and names. It is under More: clear on a small notebook, crowded past a few hundred notes.</p>
             </div>
             <!-- Q31: the Tessellation view's two looks; shown under that layout only
  (`setGraphPhysicsEnabled`). -->
@@ -5205,7 +5208,7 @@ Link to another note with [[its first few words]]."></textarea>
               <p>A .csv or .tsv file adds Grid: the file as a table of cells you type in. Tab and the arrow keys move between cells, Enter moves down, and Alt+Enter breaks a line inside a cell. Add row, Add column, Delete row and Delete column act on the cell you are in. Click a column's name to sort the view (A to Z, Z to A, then the file's own order); the view never changes the file, but a column's ⋯ menu has Sort the file, which rewrites the rows and can be undone. Filters adds a box under each name that hides the rows without that text, and Header row says whether row 1 is the header (kept for this document). Drag the edge of a column to resize it, or focus the edge and press Left or Right (Home resets it). Pasting text with tabs and line breaks fills cells from the one you are in, adding rows and columns as needed. Every edit is a change to the text, so Ctrl+Z undoes it, and Escape goes back to the text.</p>
               <p>A diagram (.mmd) opens the builder: blocks on one side, the picture on the other. Picture gives the drawing the room, List gives the blocks list the room, and Source is the text. Add puts a block in, Connect to… draws an arrow, and a drag on the picture reorders the blocks because the picture lays itself out. Shift, Ctrl or Cmd and click picks several blocks; Shift and drag on empty space picks the ones it touches; a press on empty space or Escape lets go of them. Expand, at the end of the diagram's toolbar, opens the diagram full screen with the same saving; Collapse or Escape returns to the document where you left it. Save as SVG or PNG, Copy as picture and Copy as Mermaid are under More for this diagram. In another document, type /diagram, or write a diagram's title in double square brackets after an exclamation mark to show one you already have.</p>
               <p>Vim keys, in the ⋯ menu (not on a touch screen), gives the editor Vim's modes and keys in code and in documents. Esc is Normal, i inserts, v selects, dd deletes a line, and colon commands such as :w work. It is off until you turn it on, and the bar shows the mode (NORMAL, INSERT or VISUAL) while it is on.</p>
-              <p>Find and replace (Ctrl+F, the magnifier, or Find and replace in the ⋯ menu on a phone) opens the editor's search: every match is marked, Enter goes to the next and Shift+Enter to the previous, Replace all is one undo step, and Esc closes it. To change a word across every document, use Replace in every document in the ⋯ menu.</p>
+              <p>Find and replace (Ctrl+F, the magnifier, or Find and replace in the ⋯ menu on a phone) opens the editor's search as a small panel at the top right: every match is marked, Enter goes to the next and Shift+Enter to the previous, the arrow at its left opens Replace, the Aa, ab and .* buttons set match case, whole word and regular expression, Replace all is one undo step, and Esc closes it. To change a word across every document, use the panel's ⋯ menu.</p>
               <p>The type button in the foot (Markdown, Python and so on) opens the list of file types, Documents, Data and Code, with a filter field; Markdown is the rich text editor. The ⋯ menu holds Connections, History, Replace in
                 every document, Copy app link, Paste special, Model for this feature, Extract
                 notes and Map the headings; the downloads (.md, .html, slides (each heading starts one), with images,

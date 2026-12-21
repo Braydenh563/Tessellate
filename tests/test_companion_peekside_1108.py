@@ -21,7 +21,9 @@ def test_peekside_is_an_act_for_a_leaning_figure_on_a_side_edge() -> None:
 
 def test_peekside_ends_by_emerging_never_a_pop() -> None:
     act = _fn("nameMarkBuddyAct")
-    assert 'if ((was === "peek" || was === "peekside") && act !== "emerge" && !nameMarkBuddyStill()) act = act || "emerge";' in act
+    # L-general-1764: both peek exits share `nameMarkBuddyPeekExit`; the same rule.
+    assert 'act = nameMarkBuddyPeekExit(was, act, ["peek", "peekside"], "emerge");' in act
+    assert 'if (from.includes(was) && act !== back && !nameMarkBuddyStill()) return act || back;' in AV
 
 
 def test_peekside_slides_sideways_against_the_panel_edge_unclipped() -> None:

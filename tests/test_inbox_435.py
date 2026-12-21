@@ -67,7 +67,11 @@ def test_an_unfiled_note_offers_one_tap_categories():
     code = app_js_text()
     settle = code[code.index("function settleCaptureStatus(status"):]
     settle = settle[: settle.index("\n}\n")]
-    assert "status.suggestions" in settle and "moveNotesToCategory([status.id], name)" in settle
+    # INBOX 434 made the toast and the line share `filingChoices`; the line still offers each as one tap.
+    assert "filingChoices(status)" in settle
+    choices = code[code.index("function filingChoices(status)"):]
+    choices = choices[: choices.index("\n}\n")]
+    assert "status.suggestions" in choices and "moveNotesToCategory([status.id], name)" in choices
     assert 'status.filed_by === "words"' in code
 
 

@@ -103,7 +103,10 @@ def test_the_sketch_draws_only_while_attended_and_wakes_on_the_card():
     sketch = SOURCE[SOURCE.index("const sketch = (p) =>") : SOURCE.index("artInstance = live ? new p5(sketch, holder)")]
     assert "let attendUntil = performance.now() + ART_SETTLE_MS;" in sketch
     draw = sketch[sketch.index("p.draw = () => {") :]
-    assert "performance.now() > attendUntil" in draw[:400] and "rest();" in draw[:400]
+    # L-general-1764 moved the clock check into `artShouldRest` (complexity ratchet); same rule.
+    rule = SOURCE[SOURCE.index("function artShouldRest(") :][:300]
+    assert "performance.now() > attendUntil" in rule
+    assert "artShouldRest(" in draw[:400] and "attendUntil)" in draw[:400] and "rest();" in draw[:400]
     assert "!glide && !fade" in draw[:400], "a glide or a fade in hand keeps the loop"
     for event in ("pointerenter", "pointermove", "focusin", "touchstart"):
         assert f'"{event}"' in sketch

@@ -24,7 +24,7 @@ needs_node = pytest.mark.skipif(NODE is None, reason="node is not installed")
 def _run(body: str):
     script = "\n".join(
         [
-            "globalThis.window = globalThis;",
+            "globalThis.window = globalThis; window.gcLayouts = {};",
             (JS / "graph-subway.js").read_text(encoding="utf-8"),
             """
 function build(n, cats) {

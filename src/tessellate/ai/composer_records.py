@@ -314,7 +314,9 @@ def _sort(text: str, src: Source) -> tuple[str, str]:
         #: A range leads with the end it starts at ("from highest to lowest" is descending).
         way = "desc" if said.startswith(("desc", "z to", "high", "big")) or _HIGH.match(said.removeprefix("from ").removeprefix("the ")) else "asc" if said else ""
         if col:
-            return col, way or ("asc" if src.columns[col].type in ("text", "word") else "desc")
+            #: A sort with no direction reads a name or a date from the start (a-z, oldest first, as "list my notes by date" does
+            #: in `composer_lists`) and a count from the top; the widening of `_SORT` (L-chat-708) had sent "sort my notes by date" here, newest first.
+            return col, way or ("asc" if src.columns[col].type in ("text", "word", "date") else "desc")
     return "", ""
 
 

@@ -39,7 +39,7 @@ def test_a_dropped_file_name_seeds_the_alt() -> None:
 
 
 def test_a_repaint_updates_the_img_alt() -> None:
-    assert '.attr("alt", d.data.alt || d.data.name || d.data.title || "Picture")' in ITEMS.split("function wbPaintObject", 1)[-1] or ITEMS.count('d.data.alt || d.data.name') >= 2
+    assert '.attr("alt", d.data.alt || d.data.name || d.data.title || "Picture")' in ITEMS.split("function wbPaintObject", 1)[-1] or '.attr("alt", [d.data.alt, d.data.name, d.data.title].find(Boolean) || "Picture")' in ITEMS.split("function wbPaintObject", 1)[-1]
 
 
 def test_library_tile_is_named_from_its_content_not_a_label() -> None:

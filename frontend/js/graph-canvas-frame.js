@@ -603,6 +603,24 @@
     return target - box.left;
   }
 
+  //: **The cells are sized to the width the minimap's corner leaves** (L-graph-1501: Tessellation sat 2.2 to
+  //: 2.7% right of centre where its box met the corner, `gcWholeShift`). The box fills the height of the free
+  //: map; when the corner reaches into that height, the layout's width is cut so the centred box clears the
+  //: corner's far edge on both sides, and nothing has to move off centre. Returns the layout's width (the
+  //: given one when the corner is clear or the cut would leave under half of it).
+  function gcTreemapWidth(width, height, ins) {
+    const c = ins && ins.corner;
+    if (!c) return width;
+    const [l, r, t, b] = [ins.left || 0, ins.right || 0, ins.top || 0, ins.bottom || 0];
+    const fw = width - l - r, fh = height - t - b;
+    const k = (fh - 20) / height;
+    const [top, bottom] = [t + (fh - height * k) / 2, t + (fh + height * k) / 2];
+    if (!(k > 0) || c.top >= bottom || c.bottom <= top) return width;
+    const reach = c.left - l < width - r - c.right ? c.right - l : width - r - c.left;
+    const room = fw - 2 * Math.max(0, reach);
+    return room / k >= width * 0.5 ? Math.min(width, room / k) : width;
+  }
+
   //: **A treemap name stays in its own group** (L-graph-99: 8 of 10 names crossed their group's right border,
   //: worst 154 px, so a note looked filed in the neighbour). A name is set beside its dot; when the group's
   //: right edge cannot hold it, it flips to the dot's left, else it is cut to the wider side, else it is left
@@ -627,5 +645,5 @@
     return { x, left: x - padX, align: "left" };
   }
 
-  Object.assign(GC, { gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
+  Object.assign(GC, { gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
 })();

@@ -801,7 +801,7 @@
       row.append(key, value, remove);
       host.appendChild(row);
     }
-    docColumnsPropsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, entry: docFrontmatterEntry, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
+    docColumnsField.propsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, entry: docFrontmatterEntry, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
     docPropsTypeRows(host, fm);
     docPropsAddRow(host);
   }

@@ -1139,8 +1139,8 @@ TAIL_TOPICS.extend(
                 "first press of Replace all asks and the second does it; the "
                 "toast's Undo takes every document back at once. A pattern that "
                 "does not read says so before anything runs. The find panel "
-                "(Ctrl+F) has All documents and Replace in all beside its match "
-                "count: they open these with what you typed, its replacement and its options. Go to a heading (Ctrl+K) lists the headings: type a few letters, press Enter."
+                "(Ctrl+F) floats at the editor's top right: the arrow opens Replace, and Aa, ab and .* set Match case, Whole word and Regular expression. "
+                "Its ... menu has Find in all documents and Replace in all documents: they open these with what you typed, its replacement and its options. Go to a heading (Ctrl+K) lists the headings: type a few letters, press Enter."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1474,14 +1474,15 @@ TAIL_TOPICS.extend(
                 "and the selection bar can Pin, Unpin, Tag, Link together, Link to one, Unlink (all undoable) or make"
                 " a Mind map of them, built from their links, "
                 "with Open on the notice that follows. Options (the gear) opens with View: Layout"
-                " (Force, Tree, Radial, Arc, Treemap, Tessellation, Matrix, Timeline or Subway; Tessellation in Cells or Hexes), "
-                "Shape (Organic, Clusters or Galaxy; Force's own, dimmed elsewhere), Colour, Size, Match "
+                " (Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway), "
+                "Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Colour, Size, Match "
                 "strength (with Similarity on: higher is closer), Trace (click a start, then an end; click "
                 "again to unpick it), and Legend, which hides the key. Then Physics (Unpin all, "
                 "Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls has the rest),"
                 " the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
                 "Unwritten links, Hide unlinked), Display (Labels, Label backgrounds, Curved links, "
-                "Cluster glow, Arrows, Fit on view change), a playable Time filter, Groups that colour notes matching some words, the minimap's position, size and fold, and Reset, which restores the layout, colours, "
+                "Cluster glow, Arrows, Fit on view change), a Time filter you can play, Groups that paint notes matching some words one "
+                "colour, the minimap's position, size and fold, and Reset, which restores the layout, colours, "
                 "physics, switches, time filter and minimap, keeping groups and saved views. Saved "
                 "views keep the layout, filters and position under a name."
             ),
@@ -1881,7 +1882,7 @@ TAIL_TOPICS.extend(
                 "to select it: the bar that appears has Select all, Open, Restore "
                 "(for binned items), More (tags, category or a property for the notes ticked), Delete and Done, and Documents and the gallery "
                 "have bars of their own, each with a More menu for tags, a category or a property on what is ticked (one Undo). New (a whiteboard or a mind map), Map from "
-                "notes and Import outline sit on Boards & maps; Images takes uploads of pictures and PDFs. Create's picker saves a note typed in its top field on Enter, and Undo takes it back."
+                "notes and Import outline sit on Boards & maps; Images takes uploads of pictures and PDFs."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1909,7 +1910,7 @@ TAIL_TOPICS.extend(
                 "press Alt and an arrow on it (Undo puts it back); the arrows walk the days, Page Up and "
                 "Page Down the months, T is today, Enter or Space opens the day (from a Day view, in the "
                 "feed); double-click a day or an hour, or press Add or N, to add a reminder or an event (a "
-                "meeting note) there. Below a tablet's width the calendar is the month's "
+                "reminder with an end) there. Below a tablet's width the calendar is the month's "
                 "rows as a list. Pick the time bucket (Auto, Day, Week, Month or Year; Auto takes the "
                 "finest one that keeps the headers few and filled: days for a few weeks of notes, weeks "
                 "for a year, months for several years), what rows are grouped by (Category, Tag, Thread, "

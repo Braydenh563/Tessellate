@@ -23,7 +23,7 @@ needs_node = pytest.mark.skipif(NODE is None, reason="node is not installed")
 def _run(body: str):
     script = "\n".join(
         [
-            "globalThis.window = globalThis;",
+            "globalThis.window = globalThis; window.gcLayouts = {};",
             (JS / "graph-timeline.js").read_text(encoding="utf-8"),
             """
 const DAY = 86400000, T0 = Date.UTC(2024, 0, 1);

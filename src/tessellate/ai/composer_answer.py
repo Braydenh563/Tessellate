@@ -104,6 +104,8 @@ class _Answer:
         #: opener that promised their own words (`t`).
         self.shift = True
         self.verbatim = False
+        #: Inside quote marks (“ to ”): the words are the note's, a weekday in them is not pinned (`q`).
+        self.marked = False
 
     def opened_with(self, text: str) -> bool:
         """Whether the answer the turn before gave began with `text`."""
@@ -155,6 +157,8 @@ class _Answer:
             #: An opener that promises the person's own words ("You wrote: ",
             #: "Here is how you put it: ") is kept to: what follows it, to the
             #: next line, is quoted as written, never shifted.
+            if text.endswith("“") or text.endswith("”"):
+                self.marked = text.endswith("“")
             if "\n" in text:
                 self.verbatim = False
             if _CLAIMS_WORDS.search(text):
@@ -303,6 +307,16 @@ class _Answer:
         text = s.text if shown is None else shown
         kind = "picture" if s.kind.startswith("picture") else "quote"
         shifted = None if kind == "picture" else self._shifted(s, text)
+        if kind == "quote" and s.kind in ("prose", "item", "task") and not self.marked:
+            #: "on Monday" in a note written Wednesday 4 November is "on Monday 2 November" said now:
+            #: the day the Mentions chip shows, by the one resolver (owner, 2026-12-21).
+            from tessellate.ai.composer_digest_sentences import _pin_weekdays  # noqa: PLC0415 (a cycle at load)
+
+            note_day = self.views[s.note_id].written
+            if note_day and self.today:
+                said = _pin_weekdays(shifted or text, note_day, self.today, [])
+                if said != (shifted or text):
+                    shifted = said
         if shifted:
             self.parts.append(("shifted", shifted, s.note_id, text))
             original, text = text, shifted

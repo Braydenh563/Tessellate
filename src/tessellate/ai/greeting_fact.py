@@ -31,14 +31,15 @@ class Fact:
     text: str  # a whole sentence, no name
 
 
-def _title(text: str) -> str:
+def _reminder_words(text: str) -> str:
+    """A reminder's own words cut to a name's length; a note's name comes from `study.note_title` (F13; outside the composer boundary)."""
     flat = realise.cut_title(str(text or "").strip().rstrip(".!?"), 60)
     return flat[:1].upper() + flat[1:]
 
 
 def _quoted(text: str) -> str:
     """A reminder's words are an instruction ("Send the invoice"), so they are quoted to read as a name."""
-    return f"\u201c{_title(text)}\u201d"
+    return f"\u201c{_reminder_words(text)}\u201d"
 
 
 def _ago(day, today) -> str:  # noqa: ANN001
@@ -95,7 +96,7 @@ def _thread_fact(session, now: datetime) -> Fact | None:  # noqa: ANN001
         content = entry.content or ""
         left = sum(1 for line in content.splitlines() if line.strip().lower().startswith(("- [ ]", "* [ ]")))
         if left:
-            title = _title(study.title_of(content)) or "A note"
+            title = study.note_title(content, size=60) or "A note"
             return Fact("thread", f"{title} still has {realise.count_noun(left, 'open item')}.")
     return None
 

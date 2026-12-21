@@ -42,5 +42,5 @@ def test_a_missing_row_is_skipped_not_thrown():
     """Review 5907752577: rows are found by label, so a renamed one was
     `undefined` and `buildMenuItemButton(undefined)` threw, emptying the menu."""
     body = _assembly()
-    assert "[select, ...manage].filter(Boolean)" in body and "if (move) menu.appendChild(" in body
+    assert "select, ...manage].filter(Boolean)" in body and "if (move) menu.appendChild(" in body
     assert "[connections, headings, ...connect].filter(Boolean)" in body

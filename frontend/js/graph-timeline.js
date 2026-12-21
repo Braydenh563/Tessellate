@@ -180,7 +180,8 @@
     return `notes run left to right by when they were made, ${tl.unit === "year" ? "by year" : "by month"}; links arc above. Notes made close together stack in rows.`;
   }
 
-  (window.gcLayouts ||= {}).timeline = {
+  //: `gcLayouts` is graph-matrix.js's, which lazy-entries.js loads first: one shared name, not one per layout.
+  window.gcLayouts.timeline = {
     layout: (nodes) => hooks(layoutTimeline(nodes)),
     line: (s) => timelineLine(s && s.tree),
   };

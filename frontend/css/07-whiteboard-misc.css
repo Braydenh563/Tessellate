@@ -5935,13 +5935,12 @@ body.library-media-selecting
    ground (no blur on a panel this size, the same reason the page's card has
    none here), and the page gives up the room it takes instead of sitting
    under it. On a phone it is the full width less the gutters. The grip is
-   not offered here, but the width it set stays: `--doc-prose-w`
-   lives on the tab page, so the panel and the page's padding read the same
-   number, held to half the window so the page keeps the larger share. It
-   used to live on the panel, where the padding's `var()` of it was invalid
-   at computed-value time and quietly computed to 0 (measured: the strip ran
-   under the panel), so this mode had fallen back to a fixed 20rem. */
-#tab-documents.doc-focus {
+   not offered here, but the width it set stays: `--doc-prose-w` lives on
+   the tab page, so the panel and the page's padding read one number, held
+   to half the window. Declared on the tab always: under the class, each
+   toggle restyled its 2,800 descendants (L-documents-310). */
+#tab-documents {
+  --doc-focus-sidebar-w: min(20rem, 40vw);
   --doc-focus-prose-w: min(var(--doc-prose-w), 50vw);
   /* Where the side panels start: the floating dock's top inset, its height
      (a control and its own padding) and a gutter. It was a control and two
@@ -5975,7 +5974,7 @@ body.library-media-selecting
    covered it, the 820 line being the phone's); below 820 the suggestions
    take 40vw, not half, so the page keeps 280px or more. */
 @media (max-width: 819.98px) {
-  #tab-documents.doc-focus {
+  #tab-documents {
     --doc-focus-prose-w: min(var(--doc-prose-w), 40vw);
   }
 }
@@ -5993,13 +5992,11 @@ body.library-media-selecting
    column, held to 40vw so the page keeps the larger share; the sidebar's own
    grip and fold toggle mean nothing in a panel that opens and closes from the
    dock, so neither is offered, and a sidebar folded to its rail on the page
-   still opens whole here (this chain reads (1,3,0), above the rail's
+   still opens whole here (its class chain reads (1,2,0), above the rail's
    (1,1,0)). On a phone it is the window's width less its gutters, over the
    page. */
-#tab-documents.doc-focus {
-  --doc-focus-sidebar-w: min(20rem, 40vw);
-}
-#tab-documents.doc-focus.doc-focus-sidebar .doc-sidebar > * {
+#tab-documents .doc-sidebar.doc-sbf > * {
+  transform: none;
   opacity: 1;
   pointer-events: auto;
   visibility: visible;
@@ -12799,7 +12796,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .wb-sidebar .wb-side-section .wb-library-list,
   .wb-sidebar .wb-layers-tree,
   .wb-sidebar .wb-outline-tree {
-    flex: 1 0 auto;
+    flex: none;
     overflow-y: visible;
   }
 }
@@ -15227,12 +15224,6 @@ input[type="file"]:active::file-selector-button {
    transition-delay and removed with the class: an `:nth-child` rule here marked the list positional for good, and
    every row filled into it afterwards restyled the rows below (L-general-160). */
 .sheet-overlay .sheet-card { transition: transform var(--ui-exit) var(--ease-out); }
-
-/* Focus mode opens the documents sidebar whole as its own panel, folded on
-   the page or not; its rows are where they belong there. */
-#tab-documents.doc-focus.doc-focus-sidebar .doc-sidebar > * {
-  transform: none;
-}
 
 /* --- band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) ---
    The phase ends "Touch targets 44px", and most of that band was already built
