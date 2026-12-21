@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Study cards: a term needs one to four words and a description of four or more (five to turn it round) that does not hold the term, and a slot label (Lecturer, Room, Due) is a fact, not a term, so "Name the term described as: Dr Helen Marsh" is no longer asked (L-chat-950; tests/test_study_card_quality_950.py).
 - Chat: a reminder's day is said as "due", not "written on" ("Submit database assignment 2, due on 23 November"; L-chat-735, tests/test_reminder_due_735.py).
 - Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).
 - No model: Ask's hover names an unanswering server in Settings, Models' own words ("Nothing answered at <url>."); every no-model banner already comes from one builder in one shape, measured at 1440: the Chat line and its Connect button end at x 1321 of 1440 (L-ui-modernisation-492).
