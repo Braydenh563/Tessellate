@@ -42,7 +42,7 @@ def _list_entities(session: Session, args: dict) -> dict:
 ENTITY_SPECS = [
     ToolSpec(
         "list_entities",
-        "The people, places, projects and organisations the notes mention, most mentioned first; kind narrows it.",
+        "The people, places, projects and organisations your notes mention. Most mentioned first; kind narrows it.",
         {"type": "object", "properties": {"kind": {"type": "string", "enum": list(ENTITY_KINDS)}}, "required": []},
         _list_entities,
     ),
