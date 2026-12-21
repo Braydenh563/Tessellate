@@ -131,7 +131,8 @@ OPENERS = {
     "chat-turn.js": ['go: { open: "conversation", id: fork.id }'],
     #: Save an answer (ask-compose.js) or a chat (quick-note.js, e4b220e) as a document.
     "ask-compose.js": ['go: { open: "doc", id: doc.id }'],
-    "wiring.js": ['go: { open: "conversation", id: fork.id }'],
+    #: L-chat-1654 moved the fork toast from wiring.js into chat-forks.js; the opener is unchanged.
+    "chat-forks.js": ['go: { open: "conversation", id: fork.id }'],
     "palette.js": ['go: { open: "conversation", id: conversation.id }'],
     "library-skills-docs.js": ['go: { open: "doc", id: made[0].id }'],
     "chat-docs.js": ['go: { tab: "library", media: "files" }'],
