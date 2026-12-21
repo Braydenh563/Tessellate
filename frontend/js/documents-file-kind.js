@@ -384,6 +384,8 @@
       if (event.target.closest(".doc-dock-menu-check")) return;
       if (!event.target.closest(".menu-item") || event.target.closest(".has-submenu")) return;
       menu.open = false;
+      //: The flyout is on `<body>`, so closing the details left it drawn over the dialog the row opened (L-documents-1353).
+      closeActionMenus();
       return;
     }
     if (menu.contains(event.target)) return;
