@@ -19,7 +19,7 @@ CSS = (CSS_DIR / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 def test_both_panels_give_up_room_from_600():
     assert "@media (min-width: 600px) {\n  #tab-documents.doc-focus:has(#doc-prose-panel:not(.hidden)) .doc-main {" in CSS
     assert "@media (min-width: 600px) {\n  #tab-documents.doc-focus.doc-focus-sidebar .doc-main {" in CSS
-    assert "@media (max-width: 819.98px) {\n  #tab-documents.doc-focus {\n    --doc-focus-prose-w: min(var(--doc-prose-w), 40vw);" in CSS
+    assert "@media (max-width: 819.98px) {\n  #tab-documents {\n    --doc-focus-prose-w: min(var(--doc-prose-w), 40vw);" in CSS
 
 
 def test_both_panels_span_the_window_only_below_600():

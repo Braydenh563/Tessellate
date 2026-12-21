@@ -3,8 +3,8 @@ B72, the owner: "I wanna be able to double click on a date and be able to add an
 event and set a reminder").
 
 A double click on a day (or an hour), the head's Add and N open one sheet with
-the day filled: a reminder, or an event saved as a meeting note with a reminder
-at its start. The day and time it opens with are `timelineCalAddStart`'s, and
+the day filled: a reminder, or an event, a kind-"event" reminder with an end, a
+place and people (L-timeline-1525). The day and time it opens with are `timelineCalAddStart`'s, and
 what the words' chips read moves them (`timelineCalAddFields`), so the saved due
 day is the cell's unless the words name another.
 """
@@ -76,6 +76,7 @@ def test_every_door_opens_the_one_sheet():
     assert 'lazyScript("/js/timeline-cal-add.js")' in _fn("timelineCalAdd", CAL)
     assert "openSheet(" in _fn("timelineCalAddOpen"), "the sheet recipe (DESIGN.md), not a hand-built dialog"
     sheet = ADD
-    assert '"/reminders"' in sheet and '"/meetings"' in sheet, "a reminder, or an event as a meeting note"
+    # Intent moved (L-timeline-1525): an event is a reminder kind, no longer a meeting note, so the sheet never posts to /meetings.
+    assert '"/reminders"' in sheet and '"/meetings"' not in sheet, "a reminder, or an event as a reminder of kind event"
     assert "quickAddAttach(" in sheet, "the words read as quick add's chips"
-    assert "reminderMadeUndo(" in sheet and "pushRoutePairUndo(" in sheet, "every add is on the undo bar"
+    assert "reminderMadeUndo(" in sheet and "addReminder(" in sheet, "every add is on the undo bar"
