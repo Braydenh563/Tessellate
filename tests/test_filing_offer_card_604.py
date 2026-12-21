@@ -16,7 +16,8 @@ def test_a_wrapped_gallery_line_is_refolded_and_the_chip_overlay_spares_its_halv
     exceeded its width. And a real click at the centre of a take half hit the chip's own `::after` overlay (desktop
     only; the rule sat in the touch media query), so nothing was taken."""
     js = app_js_text()
-    assert "meta.scrollWidth > meta.clientWidth || wrapped(meta)" in js
+    #: `cut(meta)` (note-cards.js) is where a wrapped line counts as over: scrollWidth alone never says so.
+    assert "t.scrollWidth > t.clientWidth) || wrapped(meta)" in js
     assert "chips[chips.length - 1].offsetTop > chips[0].offsetTop" in js
     css = Path("frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
     at = css.index("\n.entry-meta > .chip.suggested-tag::after {\n  content: none;")

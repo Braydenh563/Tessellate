@@ -83,5 +83,6 @@ def test_the_graph_hover_hint_does_not_call_a_click_an_open() -> None:
 
 
 def test_the_graph_topic_chip_is_not_styled_as_a_tag() -> None:
-    text = with_pieces("graph.js")
-    assert 'chip(`ph:circles-three ${topic.name}`, "topic", ' in text
+    #: Now in graph-popup-more.js and worded "Topic personal" with the `#` cut (L-graph-1812), still the "topic" kind and never a tag's.
+    text = with_pieces("graph-popup-more.js")
+    assert 'chip(`ph:circles-three Topic ${String(topic.name).replace(/^#/, "")}`, "topic", ' in text
