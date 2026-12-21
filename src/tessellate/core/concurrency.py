@@ -14,6 +14,7 @@ that is still exhausted after `POOL_TIMEOUT` is a busy notebook, 503 with
 
 from __future__ import annotations
 
+import functools
 import threading
 from collections.abc import AsyncIterator
 
@@ -73,6 +74,25 @@ async def holding(slot: TurnSlot, lines: AsyncIterator[str]) -> AsyncIterator[st
             yield line
     finally:
         slot.release()
+
+
+#: Turns that may be in their retrieval (`chat_service._prepare`) at once (L-general-2206). It is CPU work in
+#: Python, so every turn past the second only took the interpreter from the other requests: 4 concurrent
+#: chats made `GET /statistics` 2.4 s (idle 0.04 s) at 1,200 notes. The rest wait their turn; a turn's
+#: model time is outside the gate, so a slow model does not hold it.
+PREP_SLOTS = 2
+_prep = threading.BoundedSemaphore(PREP_SLOTS)
+
+
+def prepping(function):  # noqa: ANN001, ANN201
+    """`function` run inside the retrieval gate (`PREP_SLOTS` at a time; the others wait)."""
+
+    @functools.wraps(function)
+    def gated(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+        with _prep:
+            return function(*args, **kwargs)
+
+    return gated
 
 
 def apply_worker_limit() -> None:

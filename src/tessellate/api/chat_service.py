@@ -34,7 +34,7 @@ from tessellate.ai import (
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
 from tessellate.api import chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives, writing_guides
-from tessellate.core import activity, deps, model_gate, private_turn, question_seal
+from tessellate.core import activity, concurrency, deps, model_gate, private_turn, question_seal
 from tessellate.core.config import user_now
 from tessellate.search import chunks as search_chunks
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _grounding_candidates
@@ -56,6 +56,7 @@ from tessellate.api.chat_service_slash import _guarded_slash_lines
 from tessellate.api.chat_service_first import _early_events, _no_model_events, _plain_events, _pre_answer_events, _act_events, _act_planned_events, _forced_notes, _BULK_DELETE, _this_note_said, _extra_events, _own_window, _charted, _this_note_events, _app_first_events, _quiz_turn, _first_events, _starter_events, _spoken_act, _exact_note_events, _note_tool_read, _follow_up, _tools_provider  # noqa: F401
 
 
+@concurrency.prepping
 def _prepare(
     session: Session,
     question: str,

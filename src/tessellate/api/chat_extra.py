@@ -18,6 +18,7 @@ from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout
 from tessellate.core import deps
+from tessellate.core.database import Category, Entry, writes
 from tessellate.core.config import user_now
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -33,8 +34,20 @@ def _shaped(rows: list[tuple]) -> list[dict]:
             for i, c, made, cat, gone, draft, tags, edited in rows]
 
 
+#: The newest-notes rows, kept until a note or a category changes (L-general-2206): a turn reads this pool in up to
+#: three answer shapes (`notebook_events`, `money_events`, the digest), each a 400-note query, and four concurrent
+#: chats at 1,200 notes made `GET /statistics` 2.4 s. Rows, not the shaped dicts, so no caller can change what the next
+#: turn reads.
+_POOL_MEMO: dict = {}
+
+
 def _notes(session: Session) -> list[dict]:
-    return _shaped(chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT))
+    key = (str(session.get_bind().url), writes(Entry), writes(Category))
+    rows = _POOL_MEMO.get("rows")
+    if _POOL_MEMO.get("key") != key or rows is None:
+        rows = chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT)
+        _POOL_MEMO.update(key=key, rows=rows)
+    return _shaped(rows)
 
 
 def _older_open(session: Session, pool: list[dict]):  # noqa: ANN202
