@@ -224,5 +224,6 @@ def test_hr23_the_log_list_draws_the_newest_window_and_offers_the_rest():
     js = with_pieces("settings.js")
     body = js[js.index("function renderLogList()") :][:1800]
     assert "LOG_WINDOW" in js and "visible.slice(-cap)" in body, body
-    assert "earlier record" in body, "the rest is one press away"
-    assert "list.dataset.window" in body, "no new top-level state (global-scope ratchet)"
+    # The "earlier" row is built by `earlierLogRow` since L-general-1626 (the append path replaces it too).
+    assert "earlierLogRow(" in body and "earlier record" in js, "the rest is one press away"
+    assert "list.dataset.window" in js[js.index("function earlierLogRow") :][:500], "no new top-level state (global-scope ratchet)"
