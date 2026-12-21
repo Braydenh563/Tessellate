@@ -396,20 +396,32 @@ def _proxy_endpoints() -> set[tuple[str, int]]:
     return found
 
 
+_PROXY_REFUSAL = "Offline lock is on: not connecting through a proxy. Turn it off in Settings, Privacy."
+
+
+def _refuse_proxy(event: str, host: object, args: tuple) -> None:
+    """A connect to a proxy the environment names, or the lookup of its name, starts a request this hook cannot
+    follow (audit 2026-12-21, H1); a numeric lookup is parsed here and asks no resolver."""
+    if not isinstance(host, str):
+        return
+    if event == "socket.connect":
+        address = args[1] if len(args) > 1 else ()
+        if len(address) > 1 and (host.lower(), address[1]) in _proxy_endpoints():
+            raise OfflineLockError(_PROXY_REFUSAL)
+    elif not _is_address(host) and host.lower() in {name for name, _ in _proxy_endpoints()}:
+        raise OfflineLockError(_PROXY_REFUSAL)
+
+
 def _refuse_if_locked(event: str, args: tuple) -> None:
     host = None
     if event == "socket.connect":
         address = args[1] if len(args) > 1 else None
         host = address[0] if isinstance(address, tuple) and address else None
-        if isinstance(host, str) and len(address) > 1 and (host.lower(), address[1]) in _proxy_endpoints():
-            raise OfflineLockError("Offline lock is on: not connecting through a proxy. Turn it off in Settings, Privacy.")
     elif args:
         host = args[0]
     if isinstance(host, bytes):
         host = host.decode("ascii", "replace")
-    if event != "socket.connect" and isinstance(host, str) and not _is_address(host) and host.lower() in {h for h, _ in _proxy_endpoints()}:
-        # A proxy named by host: its lookup is the start of a request this hook cannot follow.
-        raise OfflineLockError("Offline lock is on: not connecting through a proxy. Turn it off in Settings, Privacy.")
+    _refuse_proxy(event, host, args)
     if isinstance(host, str) and host and scope_of(host) == "internet":
         raise OfflineLockError(f"Offline lock is on: not connecting to {host}. Turn it off in Settings, Privacy.")
 

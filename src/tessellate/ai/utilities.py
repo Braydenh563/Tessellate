@@ -811,13 +811,13 @@ def _clock(text: str, now: datetime) -> list[tuple]:
         place = match.group("place").strip()
         several = SEVERAL_ZONES.get(" ".join(place.replace(".", "").lower().split()))
         if several:
-            base = now.astimezone(timezone.utc)
+            base = clock.on_users_zone(now).astimezone(timezone.utc)
             times = ", ".join(f"{_hm(base.astimezone(ZoneInfo(z)), twelve)} in {city}" for city, z in several)
             return [("computed", f"{_place_said(place)} has several time zones. It is {times}."),
                     ("computed", "\nRead from this computer's clock; name a state or city for one of them.")]
         place = place_name_for(place) or place
         zone = zone_for(place)
-        there = now.astimezone(ZoneInfo(zone))
+        there = clock.on_users_zone(now).astimezone(ZoneInfo(zone))
         return [("computed", f"It's {_hm(there, twelve)}{_other_day(there, now)} in {_where(place, zone)} ({_zone_said(there)})."),
                 ("computed", f"\nRead as {zone}, from this computer's clock.")]
     if _CLOCK.match(text):
