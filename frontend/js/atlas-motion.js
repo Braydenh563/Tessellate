@@ -1,12 +1,9 @@
-//: **One blink of a layered figure** (INBOX 540): the lid a third down,
-//: two thirds down, then shut, held, and back up through the same frames:
-//: 120ms down, 40 held, 160 up, or a drowsy 380, 520 and 520 (`slow`).
-//: Each frame is a root of its own (`lidf-1`, `lidf-2`, the lids), drawn
-//: whole, so only their opacity changes, by a CSS animation the class
-//: `atl-blinking` starts (`atl-blink-f1` and the rest, the CSS): the
-//: compositor runs it, and nothing is laid out or painted for a blink. A
-//: later frame lies over an earlier one and its skin covers the earlier
-//: lid's edge, so the frames stack as the lid comes down. Strokes never
+//: **One blink of a layered figure** (INBOX 540): the lid a third down, two thirds down, then shut, held, and back up
+//: through the same frames: 120ms down, 40 held, 160 up, or a drowsy 380, 520 and 520 (`slow`). Each frame is a root of its
+//: own (`lidf-1`, `lidf-2`, the lids), drawn whole, so only their opacity changes, by a CSS animation the class
+//: `atl-blinking` starts (`atl-blink-f1` and the rest, the CSS): the compositor runs it, and nothing is laid out or painted
+//: for a blink. A later frame lies over an earlier one and its skin covers the earlier lid's edge, so the frames stack as
+//: the lid comes down. Strokes never
 //: change width.
 (() => {
   function atlasBlink(box, slow = false, waited = 0) {

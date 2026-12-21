@@ -714,10 +714,9 @@
 
   //: The middle step: the proposal, as text, with a name beside it.
   //:
-  //: Its own dialog rather than `promptDialog` because the thing being reviewed
-  //: is a block of lines, not a value: a single-line input for a twenty-line
-  //: outline would make the one step that exists for reading it the one step
-  //: that cannot show it.
+  //: Its own dialog rather than `promptDialog` because the thing being reviewed is a block of lines, not a value: a
+  //: single-line input for a twenty-line outline would make the one step that exists for reading it the one step that
+  //: cannot show it.
   function wbReviewMapProposal(proposal) {
     return new Promise((resolve) => {
       const overlay = document.createElement("div");
