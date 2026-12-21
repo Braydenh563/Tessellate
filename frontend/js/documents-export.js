@@ -534,7 +534,7 @@ main { max-width: none; margin: 0; }
         const marks = setup.numbers && docPrintMarginBoxes() && !setup.firstPage;
         sheet.dataset.mirror = String(setup.mirror);
         sheet.querySelector(".doc-print-page-head").textContent = marks ? (currentDoc?.title || "Title") : "";
-        sheet.querySelector(".doc-print-page-foot").textContent = marks ? docPrintExtraControls.formats[setup.format].sample : "";
+        sheet.querySelector(".doc-print-page-foot").textContent = marks ? docPrintExtraControls.formats[setup.numberFormat].sample : "";
       }
       const extra = docPrintExtraControls(setup, () => paintSheet());
       const numbers = document.createElement("label");

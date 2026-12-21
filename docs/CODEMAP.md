@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10115, frontend ids 3046, CSS sections 559, backend routes 821, backend modules 15352, test files 4667, tests 31409, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10115, frontend ids 3046, CSS sections 559, backend routes 821, backend modules 15352, test files 4668, tests 31411, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
 ## Frontend functions (10115)
 
@@ -38435,7 +38435,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31409)
+## Tests (31411)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40022,6 +40022,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_paste.py | 15 |
 | tests/test_doc_perf_l130_131.py | 8 |
 | tests/test_doc_print_dialog_l246.py | 2 |
+| tests/test_doc_print_number_format_318.py | 2 |
 | tests/test_doc_properties.py | 10 |
 | tests/test_doc_prose_panel_fit.py | 4 |
 | tests/test_doc_recording_embed.py | 3 |
