@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph: switching layout at 2,000 notes no longer blocks the page: a bucket of more than 4,000 dashes is stroked solid at the dash's coverage (Radial 5.4 s of long tasks to 0.48 s, Arc 5.2 s to none at 1x; Arc 17.8 s to 1.8 s at 4x), and the thin line under the count shows from the moment the layout changes (L-graph-2134).
 - Documents: on a phone (a dock under 600px) Back and the full title are row 1 and the actions row 2; the title is 296px wide at 390 (was 92.8px beside the actions), 226px at 320 (L-documents-1557).
 - Password reset: with no terminal the code is saved to its own owner-only file `reset-code.txt` in the data folder (0600), deleted once used, expired or dead, and never written to server.log; the lock card names the file and opens the data folder (L-general-2215).
 - Notes: the Connections rail's resize handle is a 24px box (was 11.2px) with its 2px line centred on the rail's edge (L-ui-modernisation-2101).

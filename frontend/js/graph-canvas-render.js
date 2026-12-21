@@ -220,7 +220,7 @@ function gcKeepStraight(s, nodes) {
     gcSpawnWorker(s);
     const data = await (endpoint === "/graph?slim=1" ? fetchDashGraph(true).then(structuredClone) : apiJson(endpoint)).then(graphFill).catch(() => null);
     clearTimeout(slow);
-    stats?.removeAttribute("aria-busy");
+    if (stats && !stats.dataset.layoutBusy) stats.removeAttribute("aria-busy"); //: a layout switch holds it to its own end (navigation-scroll.js)
     s.refitPending = false;
     if (!data) {
       GC.gcArriving(s, false);

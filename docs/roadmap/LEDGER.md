@@ -8,26 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 9 | 0 |
+| graph | 0 | 7 | 0 | 0 | 9 | 7 |
 | chat | 0 | 14 | 0 | 0 | 51 | 14 |
-| whiteboard | 0 | 1 | 0 | 1 | 6 | 1 |
-| documents | 0 | 1 | 0 | 1 | 2 | 1 |
-| mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 1 | 1 | 0 | 26 | 2 |
+| whiteboard | 0 | 5 | 0 | 1 | 6 | 5 |
+| documents | 0 | 25 | 1 | 1 | 3 | 26 |
+| mindmap | 0 | 4 | 0 | 0 | 8 | 4 |
+| ui-modernisation | 0 | 10 | 2 | 0 | 26 | 12 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 6 | 2 | 5 | 56 | 8 |
-| all | 0 | 24 | 3 | 7 | 228 | 27 |
-| graph | 0 | 8 | 0 | 0 | 8 | 8 |
-| chat | 0 | 31 | 0 | 0 | 55 | 31 |
-| whiteboard | 0 | 4 | 0 | 2 | 6 | 4 |
-| documents | 0 | 24 | 1 | 2 | 2 | 25 |
-| mindmap | 0 | 6 | 0 | 0 | 8 | 6 |
-| ui-modernisation | 0 | 9 | 1 | 0 | 25 | 10 |
-| timeline | 0 | 0 | 0 | 0 | 6 | 0 |
-| world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 31 | 1 | 5 | 56 | 32 |
-| all | 0 | 114 | 3 | 9 | 230 | 117 |
+| general | 0 | 22 | 2 | 5 | 56 | 24 |
+| all | 0 | 88 | 5 | 7 | 229 | 93 |
 
 ## Dispatch
 
@@ -66,11 +56,11 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-129** `graph` blocked-hardware, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms. Worker visual2 2026-12-21 (gsearch.js, 2,000 notes, 1x, typing 'note 1', 3 runs each, idle box): long tasks 6/3/3 (max 81, sums 399/180/155 ms) before L-graph-1506's sort keys, 2/0/2 (max 77, sums 114/0/130) after; 4x unchanged, 9 to 10 tasks of 100 to 300 ms. What is left is the key's own frame (gcDraw, 664 ms over a 6-key profile, drawImage 158 ms self on this box's software raster, L-general-531) and a seating's first step (gcLabelItems with gcLabelRooms, about 45 ms); the 50 ms target needs a measure on a GPU canvas. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
 - [ ] **L-graph-1807** `graph` open, M: Graph on a phone: zoom strip on the New note line, one row less of furniture. From w-uipass-canvas, L-ui-modernisation-1369. Evidence: gphone.js 390x844 light, 40 notes: legend row 346x104 at bottom 117px, zoom strip 198x54 on its own line at bottom 57px, New note FAB 110x44 at y730 (graph-box ends 765); bottom furniture covers about 230 of the 729px panel. Zoom on the FAB's line (left, at 360 and up) would give back 54px; needs the FAB and zoom on one baseline, which the box edge (FAB 9px past it) makes a design call, so not done in the pass
 - [ ] **L-graph-1810** `graph` open, M: Phone graph node popup takes 61% of the viewport; make it a sheet with a peek height. From w-uipass-canvas, L-ui-modernisation-1369 (ux-auditor). Evidence: 390: node popup covers 61% of the viewport height
-- [ ] **L-graph-2134** `graph` open, M: Graph layout switch at 2,000 notes blocks the main thread at 1x CPU (Radial 17 long tasks, sum 5.6 s, max 522 ms; Tree 23, 4.7 s) with no busy indicator. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2-02
 - [ ] **L-graph-2135** `graph` open, M: Radial and Arc open at the zoom floor (k=0.25) showing only the centre while Fit reaches k=0.047; open at fit. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2-01
 - [ ] **L-graph-2136** `graph` open, M: Matrix layout: caption overlaps column headers and the grid uses about 600 of 1,430 px. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2-04
 - [ ] **L-graph-2137** `graph` open, M: Phone 390 px at 2,000 notes: overlays cover about 45% of the map; legend hides Research, Travel, Work with no scroll cue. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2-05
 - [ ] **L-graph-2138** `graph` open, M: Graph first 10 s at 2,000 notes at 4x CPU: 35 long tasks (sum 3.76 s, max 414 ms); 500 notes 12 (1.12 s); first frame 1.73 s; hover p95 67 ms; /graph 1.62 MB; /graph/projection 0.43 s. Remaining graph audit lows and unreached ids (drag, lasso, legend filters, groups, saved views, export, dark theme). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2 summary
+- [ ] **L-graph-2600** `graph` open, M: Graph layout switch: the first whole frame of Tree after Radial is one 690 ms task. From w-graph3-1221, row 2134. Evidence: radial to tree switch at 2,000 notes, 1x: one 690 ms task with no script in it (profile: raster of one wide solid edge stroke on the visible canvas, painted whole not in bands); graphlayoutswitch.js
 
 ## chat
 - [ ] **L-chat-805** `chat` blocked-hardware, M: [low] The native desktop figure is busy when nothing is happening: simulated on the engine's own fake clock for 20 idle minutes it asks to wake 7.3 times a second, spends 28% of the time in an act and 11% warping, moves 321 px a minute and never sleeps. Reduced motion: still, 2 wakes a second. From deep audit ai 2026-12-19, A41, low perf. Evidence: `audit/ai/engine_sim.py` over `src/tessellate/core/overlay/engine.py` (`Engine.update`, pointer parked at 100,100): shares sit 0.50, act 0.28, warp 0.11, stand 0.09, walk 0.02; 1.4 state changes a minute. Simulation only: no window, no real timer. Verified: code (simulation). Fix (the class): A calm setting as the default after the first minutes (acts per 10 minutes, not per minute), and sleep after N idle minutes with a 1 Hz wake; measure real CPU on Windows. Comp worker 2020-12-20: not built. The engine's rest timings (`IDLE_SIT` 10 min, `IDLE_SLEEP` 20 min) are the owner's taken call and its comment says small acts keep going while the person is away, so a calmer default is an owner decision; the real CPU cost needs a Windows desktop with a real timer (the fake-clock simulation cannot show it). Checked 2026-12-21 (w-hw-chat): Re-read: the engine simulation (fake clock) is all that runs off a desktop, and it is already the measurement above; the fix's acceptance is real CPU of the Windows desk window, and the calm default is a design call for the owner.

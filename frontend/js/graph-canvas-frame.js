@@ -292,6 +292,18 @@
     return [...at].sort((x, y) => x - y).map((i) => s.edges[i]);
   }
 
+  //: **A bucket of too many dashes is stroked solid at the dash's own coverage** (L-graph-2134). The raster expands
+  //: every dash of every line, and a band's clip does not shorten that: 2,000 notes in Radial put one dashed
+  //: filing stroke of 270 ms into each of 17 bands (4.6 s of 5.4 s, profiled). `onScreen` is the bucket's lines
+  //: end to end in map pixels; past `GC_DASH_MAX` dashes the pattern is texture under a pixel of the line's own
+  //: weight, so the same ink goes down as a solid line at on / (on + off).
+  const GC_DASH_MAX = 4000;
+
+  function gcDashPlan(dash, onScreen) {
+    if (!dash || onScreen / (dash[0] + dash[1]) <= GC_DASH_MAX) return { dash, cover: 1 };
+    return { dash: null, cover: dash[0] / (dash[0] + dash[1]) };
+  }
+
   function gcDrawEdges(f) {
     const { s, ctx, k, over, layer, hl, view, fadeStep, curvedLinks, scoreFor } = f;
     // --- edges -------------------------------------------------------------
@@ -365,9 +377,10 @@
       const into = similar ? simBuckets : buckets;
       let bucket = into.get(key);
       if (!bucket) {
-        bucket = { style, level, tint: edge._tint, path: new Path2D(), quiet };
+        bucket = { style, level, tint: edge._tint, path: new Path2D(), quiet, len: 0 };
         into.set(key, bucket);
       }
+      bucket.len += Math.abs(a.x - b.x) + Math.abs(a.y - b.y); //: world units, the dash count's measure (`gcDashPlan`)
       if (similar && scoreFor != null && (a.id === scoreFor || b.id === scoreFor)) {
         // From the note in focus towards its match, whichever end is which.
         const [from, to] = a.id === scoreFor ? [a, b] : [b, a];
@@ -402,11 +415,13 @@
       //: read"): the floor above drew it as strong as the strongest tie, 0.56 against 0.56.
       alpha *= s.tree?.map ? (bucket.quiet ? 0.3 : 0.6) : 1;
       //: An arrowed link thins from its source half to its target half.
-      gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!style.dash);
-      ctx.setLineDash(style.dash ? style.dash.map((v) => v / k) : []);
+      const plan = gcDashPlan(style.dash, bucket.len * k);
+      alpha *= plan.cover;
+      gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!plan.dash);
+      ctx.setLineDash(plan.dash ? plan.dash.map((v) => v / k) : []);
       ctx.stroke(bucket.path);
       if (bucket.wide) {
-        gcSetStroke(ctx, s, style.width * widthScale * 1.25, k, alpha, !!style.dash);
+        gcSetStroke(ctx, s, style.width * widthScale * 1.25, k, alpha, !!plan.dash);
         ctx.stroke(bucket.wide);
         GC.gcFillSparks(ctx, bucket, alpha);
       }
