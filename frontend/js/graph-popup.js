@@ -111,10 +111,8 @@ function graphPopupShows(node) {
 async function openGraphPopup(event, node) {
   event.stopPropagation();
   if (graphPopupId !== node.id && !(await graphPopupMayLeave())) return;
-  const prevId = graphPopupId;
   graphPopupId = node.id;
   graphLate.popupDragged = false;
-  if (graphPopupId !== prevId) graphLate.sheetFull = false;
   //: The open note wears the focus ring (graph-canvas.js `openId`).
   if (typeof gcTab !== "undefined" && gcTab.canvas) gcRequestDraw(gcTab);
   const popup = $("graph-popup");
@@ -602,9 +600,7 @@ const graphLate = {
   //: The popup's own placement (INBOX 1413): `popupDragged` once the head has
   //: moved it (it then stays where put until closed), `popupDrag` the live gesture.
   popupDragged: false,
-  popupDrag: null,
-  //: A phone's sheet opens at a peek; true once its grow button has opened it to full height (L-graph-1810).
-  sheetFull: false,
+  popupDrag: null, sheetFull: false, // sheetFull: a phone's sheet is a peek until its grow button opens it (L-graph-1810)
   //: An edge resize is under way (`placeGraphPopup` waits it out).
   sizing: false,
 };

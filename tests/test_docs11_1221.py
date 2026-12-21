@@ -66,13 +66,12 @@ def test_tabs_and_crumbs_share_one_row_and_python_banner_is_a_chip_1545():
 
 def test_phone_graph_zoom_shares_the_new_note_line_1807():
     css = re.sub(r"\s+", " ", _t("css/03-dashboard-widgets.css"))
-    i = css.index("@media (min-width: 360px) and (max-width: 599.98px) { #tab-graph:has(.dock-fab) .graph-zoom { right: auto; left: var(--space-3); bottom: var(--space-1);")
-    assert ".graph-legend-row { bottom: calc(" in css[i : i + 600]
+    i = css.index("#tab-graph:has(.dock-fab) .graph-zoom { right: auto; left: var(--space-3); bottom: clamp(var(--space-1), calc((343px - 100vw) * 1000)")
+    assert ".graph-legend-row { bottom: clamp( calc(" in css[i : i + 700]
 
 
 def test_phone_node_sheet_opens_at_a_peek_1810():
     more = _t("js/graph-popup-more.js")
-    assert "graphLate.sheetFull ? 0.75 : 0.45" in more and 'classList.add("hidden")' in more
+    assert "(full ? 0.75 : 0.45)" in more and "graphLate.popupDragged = graphLate.sheetFull = false" in more
     assert 'id="graph-popup-grow"' in _t("index.html")
     assert "graphLate.sheetFull = !graphLate.sheetFull" in _t("js/graph.js")
-    assert "sheetFull = false" in _t("js/graph-popup.js")
