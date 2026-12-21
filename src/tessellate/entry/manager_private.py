@@ -413,6 +413,7 @@ def _scrub_derived(session: Session, entry_id: int) -> None:
         .values(reason="")
     )
     _scrub_pair_payloads(session, entry_id)
+    importlib.import_module("tessellate.entry.filing_offer").scrub(session, entry_id)
 
 
 def _scrub_pair_payloads(session: Session, entry_id: int) -> None:
