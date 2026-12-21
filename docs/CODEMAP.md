@@ -446,12 +446,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fillPersonaMark` | frontend/js/chat-model-panel.js:98 |
 | `loadResponseModes` | frontend/js/chat-model-panel.js:42 |
 | `personaOptions` | frontend/js/chat-model-panel.js:119 |
-| `renderChatContextMeter` | frontend/js/chat-model-panel.js:269 |
-| `renderChatTurnCount` | frontend/js/chat-model-panel.js:295 |
-| `renderChatUsage` | frontend/js/chat-model-panel.js:252 |
+| `renderChatContextMeter` | frontend/js/chat-model-panel.js:270 |
+| `renderChatTurnCount` | frontend/js/chat-model-panel.js:297 |
+| `renderChatUsage` | frontend/js/chat-model-panel.js:253 |
 | `renderModelSpec` | frontend/js/chat-model-panel.js:28 |
 | `setResponseMode` | frontend/js/chat-model-panel.js:75 |
-| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:244 |
+| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:245 |
 
 ### frontend/js/chat-progress.js (12)
 
@@ -479,7 +479,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatHeadIsAtlas` | frontend/js/chat-agent.js:346 |
 | `chatHeadKey` | frontend/js/chat-agent.js:351 |
 | `chatPositions` | frontend/js/chat-agent.js:99 |
-| `clearDraftTarget` | frontend/js/chat-agent.js:854 |
+| `clearDraftTarget` | frontend/js/chat-agent.js:855 |
 | `dropChatBubble` | frontend/js/chat-agent.js:299 |
 | `fillGuideSelect` | frontend/js/chat-agent.js:701 |
 | `followBottom` | frontend/js/chat-agent.js:39 |
@@ -491,24 +491,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `notebookCard` | frontend/js/chat-agent.js:232 |
 | `paintAssistantAvatar` | frontend/js/chat-agent.js:392 |
 | `paintAssistantHeads` | frontend/js/chat-agent.js:408 |
-| `paintDraftStepBack` | frontend/js/chat-agent.js:930 |
+| `paintDraftStepBack` | frontend/js/chat-agent.js:931 |
 | `paintUserMarks` | frontend/js/chat-agent.js:270 |
-| `paneWordCount` | frontend/js/chat-agent.js:870 |
-| `pushDraftUndo` | frontend/js/chat-agent.js:893 |
-| `putDraftBack` | frontend/js/chat-agent.js:919 |
+| `paneWordCount` | frontend/js/chat-agent.js:871 |
+| `pushDraftUndo` | frontend/js/chat-agent.js:894 |
+| `putDraftBack` | frontend/js/chat-agent.js:920 |
 | `renderDraftSources` | frontend/js/chat-agent.js:773 |
 | `renderDraftTarget` | frontend/js/chat-agent.js:841 |
 | `renderDraftVersions` | frontend/js/chat-agent.js:805 |
 | `repaintAssistantAvatars` | frontend/js/chat-agent.js:399 |
 | `restoreDraftLocally` | frontend/js/chat-agent.js:742 |
 | `saveDraftLocally` | frontend/js/chat-agent.js:720 |
-| `setDraftStatus` | frontend/js/chat-agent.js:862 |
+| `setDraftStatus` | frontend/js/chat-agent.js:863 |
 | `showWaiting` | frontend/js/chat-agent.js:604 |
 | `sourceHost` | frontend/js/chat-agent.js:678 |
 | `syncChatJumpLatest` | frontend/js/chat-agent.js:147 |
 | `thinkingFold` | frontend/js/chat-agent.js:305 |
 | `thinkingPaint` | frontend/js/chat-agent.js:319 |
-| `updateDraftCount` | frontend/js/chat-agent.js:876 |
+| `updateDraftCount` | frontend/js/chat-agent.js:877 |
 | `userMarkSeed` | frontend/js/chat-agent.js:259 |
 
 ### frontend/js/chat-attach.js (48)
@@ -1002,28 +1002,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyFeatureModel` | frontend/js/ai-tools.js:253 |
-| `applyPalette` | frontend/js/ai-tools.js:788 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:720 |
-| `featureModelChoiceLabel` | frontend/js/ai-tools.js:245 |
-| `featureModelMenuItem` | frontend/js/ai-tools.js:277 |
-| `featureModelRow` | frontend/js/ai-tools.js:239 |
+| `applyFeatureModel` | frontend/js/ai-tools.js:256 |
+| `applyPalette` | frontend/js/ai-tools.js:792 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:724 |
+| `featureModelChoiceLabel` | frontend/js/ai-tools.js:248 |
+| `featureModelMenuItem` | frontend/js/ai-tools.js:280 |
+| `featureModelRow` | frontend/js/ai-tools.js:242 |
 | `fillModelSelect` | frontend/js/ai-tools.js:60 |
-| `flushUiState` | frontend/js/ai-tools.js:587 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:757 |
-| `mirroredUiKeys` | frontend/js/ai-tools.js:523 |
-| `placeChatModelPanel` | frontend/js/ai-tools.js:163 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:741 |
+| `flushUiState` | frontend/js/ai-tools.js:591 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:761 |
+| `mirroredUiKeys` | frontend/js/ai-tools.js:527 |
+| `placeChatModelPanel` | frontend/js/ai-tools.js:166 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:745 |
 | `renderChatActiveModelBadge` | frontend/js/ai-tools.js:88 |
-| `saveUiState` | frontend/js/ai-tools.js:583 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:668 |
-| `syncFeatureModelSelects` | frontend/js/ai-tools.js:311 |
+| `saveUiState` | frontend/js/ai-tools.js:587 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:672 |
+| `syncFeatureModelSelects` | frontend/js/ai-tools.js:314 |
 | `taskElapsed` | frontend/js/ai-tools.js:31 |
-| `uiStateFingerprint` | frontend/js/ai-tools.js:570 |
-| `uiStatePayload` | frontend/js/ai-tools.js:557 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:709 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:636 |
-| `wireFeatureModelSelects` | frontend/js/ai-tools.js:379 |
+| `uiStateFingerprint` | frontend/js/ai-tools.js:574 |
+| `uiStatePayload` | frontend/js/ai-tools.js:561 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:713 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:640 |
+| `wireFeatureModelSelects` | frontend/js/ai-tools.js:383 |
 
 ### frontend/js/phone-dock-folding.js (11)
 
@@ -1682,53 +1682,53 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addAssistantBubble` | frontend/js/answer-kit.js:861 |
-| `agentRunStep` | frontend/js/answer-kit.js:1568 |
-| `agentRunTitle` | frontend/js/answer-kit.js:1546 |
-| `agentRunTool` | frontend/js/answer-kit.js:1600 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:1520 |
-| `applyPlanMode` | frontend/js/answer-kit.js:1538 |
-| `askKey` | frontend/js/answer-kit.js:1422 |
-| `askableQuotes` | frontend/js/answer-kit.js:1423 |
+| `addAssistantBubble` | frontend/js/answer-kit.js:863 |
+| `agentRunStep` | frontend/js/answer-kit.js:1570 |
+| `agentRunTitle` | frontend/js/answer-kit.js:1548 |
+| `agentRunTool` | frontend/js/answer-kit.js:1602 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:1522 |
+| `applyPlanMode` | frontend/js/answer-kit.js:1540 |
+| `askKey` | frontend/js/answer-kit.js:1424 |
+| `askableQuotes` | frontend/js/answer-kit.js:1425 |
 | `assistantLabel` | frontend/js/answer-kit.js:390 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:1410 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:1412 |
 | `chatHistoryToSend` | frontend/js/answer-kit.js:344 |
-| `chatKeptPagesRow` | frontend/js/answer-kit.js:1094 |
+| `chatKeptPagesRow` | frontend/js/answer-kit.js:1096 |
 | `chatMessageActions` | frontend/js/answer-kit.js:395 |
-| `chatScrollToEnd` | frontend/js/answer-kit.js:800 |
-| `chatSourceMeta` | frontend/js/answer-kit.js:1150 |
-| `chatSourcesFrom` | frontend/js/answer-kit.js:923 |
-| `chatSourcesPanel` | frontend/js/answer-kit.js:1155 |
-| `chatToolSources` | frontend/js/answer-kit.js:1034 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:1352 |
-| `followupChain` | frontend/js/answer-kit.js:1455 |
-| `followupParent` | frontend/js/answer-kit.js:1449 |
-| `followupStrip` | frontend/js/answer-kit.js:1398 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:1472 |
-| `livingInterval` | frontend/js/answer-kit.js:666 |
-| `messageMetaLine` | frontend/js/answer-kit.js:489 |
+| `chatScrollToEnd` | frontend/js/answer-kit.js:802 |
+| `chatSourceMeta` | frontend/js/answer-kit.js:1152 |
+| `chatSourcesFrom` | frontend/js/answer-kit.js:925 |
+| `chatSourcesPanel` | frontend/js/answer-kit.js:1157 |
+| `chatToolSources` | frontend/js/answer-kit.js:1036 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:1354 |
+| `followupChain` | frontend/js/answer-kit.js:1457 |
+| `followupParent` | frontend/js/answer-kit.js:1451 |
+| `followupStrip` | frontend/js/answer-kit.js:1400 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:1474 |
+| `livingInterval` | frontend/js/answer-kit.js:668 |
+| `messageMetaLine` | frontend/js/answer-kit.js:490 |
 | `metaItem` | frontend/js/answer-kit.js:455 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1502 |
-| `paintNamedHead` | frontend/js/answer-kit.js:841 |
-| `paintPersonaAvatar` | frontend/js/answer-kit.js:829 |
-| `progressFadeIn` | frontend/js/answer-kit.js:690 |
-| `progressLine` | frontend/js/answer-kit.js:698 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:1483 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1376 |
-| `renderFollowups` | frontend/js/answer-kit.js:1361 |
-| `restoreChatPosition` | frontend/js/answer-kit.js:785 |
-| `rewriteAnswerWith` | frontend/js/answer-kit.js:647 |
-| `savedPersona` | frontend/js/answer-kit.js:825 |
-| `sourceLines` | frontend/js/answer-kit.js:910 |
-| `sourcesByFirstMention` | frontend/js/answer-kit.js:1067 |
-| `sourcesFoundBy` | frontend/js/answer-kit.js:1142 |
-| `startPlannedRun` | frontend/js/answer-kit.js:1497 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1504 |
+| `paintNamedHead` | frontend/js/answer-kit.js:843 |
+| `paintPersonaAvatar` | frontend/js/answer-kit.js:831 |
+| `progressFadeIn` | frontend/js/answer-kit.js:692 |
+| `progressLine` | frontend/js/answer-kit.js:700 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:1485 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1378 |
+| `renderFollowups` | frontend/js/answer-kit.js:1363 |
+| `restoreChatPosition` | frontend/js/answer-kit.js:787 |
+| `rewriteAnswerWith` | frontend/js/answer-kit.js:649 |
+| `savedPersona` | frontend/js/answer-kit.js:827 |
+| `sourceLines` | frontend/js/answer-kit.js:912 |
+| `sourcesByFirstMention` | frontend/js/answer-kit.js:1069 |
+| `sourcesFoundBy` | frontend/js/answer-kit.js:1144 |
+| `startPlannedRun` | frontend/js/answer-kit.js:1499 |
 | `streamChat` | frontend/js/answer-kit.js:36 |
 | `streamChatEvents` | frontend/js/answer-kit.js:80 |
-| `toolPhaseVerb` | frontend/js/answer-kit.js:680 |
-| `userMarkEl` | frontend/js/answer-kit.js:812 |
-| `verificationRow` | frontend/js/answer-kit.js:1558 |
-| `webPageContextBlock` | frontend/js/answer-kit.js:655 |
+| `toolPhaseVerb` | frontend/js/answer-kit.js:682 |
+| `userMarkEl` | frontend/js/answer-kit.js:814 |
+| `verificationRow` | frontend/js/answer-kit.js:1560 |
+| `webPageContextBlock` | frontend/js/answer-kit.js:657 |
 
 ### frontend/js/answer-tools.js (14)
 
@@ -2899,14 +2899,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `filedByText` | frontend/js/capture-save.js:253 |
+| `filedByText` | frontend/js/capture-save.js:255 |
 | `filingChoices` | frontend/js/capture-save.js:131 |
-| `filingOutcomeText` | frontend/js/capture-save.js:206 |
-| `heldOffline` | frontend/js/capture-save.js:286 |
+| `filingOutcomeText` | frontend/js/capture-save.js:208 |
+| `heldOffline` | frontend/js/capture-save.js:288 |
 | `offerJumpToNewNote` | frontend/js/capture-save.js:9 |
-| `saveEntry` | frontend/js/capture-save.js:302 |
-| `saveEntryAsDraft` | frontend/js/capture-save.js:429 |
-| `settleCaptureStatus` | frontend/js/capture-save.js:163 |
+| `saveEntry` | frontend/js/capture-save.js:304 |
+| `saveEntryAsDraft` | frontend/js/capture-save.js:431 |
+| `settleCaptureStatus` | frontend/js/capture-save.js:164 |
 | `watchFiling` | frontend/js/capture-save.js:49 |
 
 ### frontend/js/capture-stage.js (11)
@@ -3611,11 +3611,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyPreview` | frontend/js/diagram-ai.js:443 |
-| `ask` | frontend/js/diagram-ai.js:383 |
-| `askKind` | frontend/js/diagram-ai.js:403 |
+| `applyPreview` | frontend/js/diagram-ai.js:444 |
+| `ask` | frontend/js/diagram-ai.js:384 |
+| `askKind` | frontend/js/diagram-ai.js:404 |
 | `build` | frontend/js/diagram-ai.js:333 |
-| `compareThem` | frontend/js/diagram-ai.js:552 |
+| `compareThem` | frontend/js/diagram-ai.js:553 |
 | `copyOf` | frontend/js/diagram-ai.js:304 |
 | `counts` | frontend/js/diagram-ai.js:324 |
 | `dgaAdd` | frontend/js/diagram-ai.js:45 |
@@ -3636,16 +3636,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dgaText` | frontend/js/diagram-ai.js:18 |
 | `dgaUnused` | frontend/js/diagram-ai.js:35 |
 | `dgaWords` | frontend/js/diagram-ai.js:152 |
-| `discard` | frontend/js/diagram-ai.js:436 |
+| `discard` | frontend/js/diagram-ai.js:437 |
 | `docOf` | frontend/js/diagram-ai.js:316 |
 | `draw` | frontend/js/diagram-ai.js:318 |
 | `el` | frontend/js/diagram-ai.js:308 |
 | `hues` | frontend/js/diagram-ai.js:305 |
-| `lint` | frontend/js/diagram-ai.js:476 |
-| `show` | frontend/js/diagram-ai.js:417 |
-| `showKind` | frontend/js/diagram-ai.js:463 |
-| `versions` | frontend/js/diagram-ai.js:491 |
-| `wire` | frontend/js/diagram-ai.js:574 |
+| `lint` | frontend/js/diagram-ai.js:477 |
+| `show` | frontend/js/diagram-ai.js:418 |
+| `showKind` | frontend/js/diagram-ai.js:464 |
+| `versions` | frontend/js/diagram-ai.js:492 |
+| `wire` | frontend/js/diagram-ai.js:575 |
 
 ### frontend/js/diagram-bar.js (9)
 
@@ -3931,14 +3931,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `build` | frontend/js/diagram-library.js:64 |
+| `build` | frontend/js/diagram-library.js:65 |
 | `compact` | frontend/js/diagram-library.js:13 |
 | `flow` | frontend/js/diagram-library.js:32 |
-| `hist` | frontend/js/diagram-library.js:241 |
+| `hist` | frontend/js/diagram-library.js:242 |
 | `idleLine` | frontend/js/diagram-library.js:14 |
-| `lazyKebab` | frontend/js/diagram-library.js:207 |
+| `lazyKebab` | frontend/js/diagram-library.js:208 |
 | `make` | frontend/js/diagram-library.js:24 |
-| `shelf` | frontend/js/diagram-library.js:111 |
+| `shelf` | frontend/js/diagram-library.js:112 |
 | `tileOf` | frontend/js/diagram-library.js:50 |
 
 ### frontend/js/diagram-minimap.js (2)
@@ -4595,15 +4595,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCodeSymbols` | frontend/js/documents-code-tools.js:8 |
-| `docDebugAct` | frontend/js/documents-code-tools.js:634 |
-| `docDebugBegin` | frontend/js/documents-code-tools.js:604 |
-| `docDebugBreaks` | frontend/js/documents-code-tools.js:672 |
-| `docDebugEnded` | frontend/js/documents-code-tools.js:622 |
-| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:707 |
-| `docDebugKey` | frontend/js/documents-code-tools.js:662 |
-| `docDebugOn` | frontend/js/documents-code-tools.js:571 |
-| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:696 |
-| `docDebugStopped` | frontend/js/documents-code-tools.js:591 |
+| `docDebugAct` | frontend/js/documents-code-tools.js:636 |
+| `docDebugBegin` | frontend/js/documents-code-tools.js:606 |
+| `docDebugBreaks` | frontend/js/documents-code-tools.js:674 |
+| `docDebugEnded` | frontend/js/documents-code-tools.js:624 |
+| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:709 |
+| `docDebugKey` | frontend/js/documents-code-tools.js:664 |
+| `docDebugOn` | frontend/js/documents-code-tools.js:573 |
+| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:698 |
+| `docDebugStopped` | frontend/js/documents-code-tools.js:593 |
 | `docDefinitionsOf` | frontend/js/documents-code-tools.js:289 |
 | `docFindInDocuments` | frontend/js/documents-code-tools.js:380 |
 | `docGoToDefinition` | frontend/js/documents-code-tools.js:333 |
@@ -4613,7 +4613,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docPyWarm` | frontend/js/documents-code-tools.js:513 |
 | `docPythonDefines` | frontend/js/documents-code-tools.js:278 |
 | `docReferencesOf` | frontend/js/documents-code-tools.js:253 |
-| `docRenameSymbol` | frontend/js/documents-code-tools.js:728 |
+| `docRenameSymbol` | frontend/js/documents-code-tools.js:730 |
 | `docRunKeys` | frontend/js/documents-code-tools.js:461 |
 | `docRunPythonReady` | frontend/js/documents-code-tools.js:477 |
 | `docRunSelectFrame` | frontend/js/documents-code-tools.js:522 |
@@ -4962,14 +4962,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docBlankPlaceholder` | frontend/js/documents-file-kind.js:100 |
-| `docDetectIndent` | frontend/js/documents-file-kind.js:602 |
+| `docDetectIndent` | frontend/js/documents-file-kind.js:604 |
 | `docFileType` | frontend/js/documents-file-kind.js:66 |
 | `docMaxChars` | frontend/js/documents-file-kind.js:76 |
-| `docMenuDone` | frontend/js/documents-file-kind.js:342 |
+| `docMenuDone` | frontend/js/documents-file-kind.js:344 |
 | `docTypeChoose` | frontend/js/documents-file-kind.js:84 |
 | `docTypeMount` | frontend/js/documents-file-kind.js:107 |
 | `docTypeSync` | frontend/js/documents-file-kind.js:149 |
-| `foldDocMenuGroup` | frontend/js/documents-file-kind.js:447 |
+| `foldDocMenuGroup` | frontend/js/documents-file-kind.js:449 |
 | `loadDocFileTypes` | frontend/js/documents-file-kind.js:53 |
 | `syncDocFileType` | frontend/js/documents-file-kind.js:174 |
 
@@ -6478,22 +6478,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `gcFilterChip` | frontend/js/graph-canvas-legend.js:32 |
 | `gcLegendEdgeKey` | frontend/js/graph-canvas-legend.js:360 |
-| `gcLegendSizeKey` | frontend/js/graph-canvas-legend.js:408 |
+| `gcLegendSizeKey` | frontend/js/graph-canvas-legend.js:409 |
 | `gcLinkKindHidden` | frontend/js/graph-canvas-legend.js:23 |
 | `gcLinkKindRows` | frontend/js/graph-canvas-legend.js:48 |
 | `gcRenderFilterChips` | frontend/js/graph-canvas-legend.js:61 |
 | `gcRuleDomain` | frontend/js/graph-canvas-legend.js:139 |
 | `gcRuleKey` | frontend/js/graph-canvas-legend.js:120 |
 | `gcRuleScale` | frontend/js/graph-canvas-legend.js:146 |
-| `gcSkinColour` | frontend/js/graph-canvas-legend.js:605 |
-| `graphApplySkin` | frontend/js/graph-canvas-legend.js:598 |
+| `gcSkinColour` | frontend/js/graph-canvas-legend.js:606 |
+| `graphApplySkin` | frontend/js/graph-canvas-legend.js:599 |
 | `graphLegendRove` | frontend/js/graph-canvas-legend.js:166 |
 | `graphRenderLegend` | frontend/js/graph-canvas-legend.js:183 |
-| `graphRenderStats` | frontend/js/graph-canvas-legend.js:436 |
-| `graphRestat` | frontend/js/graph-canvas-legend.js:495 |
-| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:587 |
-| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:503 |
-| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:530 |
+| `graphRenderStats` | frontend/js/graph-canvas-legend.js:437 |
+| `graphRestat` | frontend/js/graph-canvas-legend.js:496 |
+| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:588 |
+| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:504 |
+| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:531 |
 
 ### frontend/js/graph-canvas-motion.js (40)
 
@@ -7649,28 +7649,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `ocrApplyFind` | frontend/js/library-ocr-readers.js:391 |
-| `ocrCan` | frontend/js/library-ocr-readers.js:236 |
-| `ocrChooseReader` | frontend/js/library-ocr-readers.js:274 |
-| `ocrFindMarkRegion` | frontend/js/library-ocr-readers.js:368 |
-| `ocrFindShowCurrent` | frontend/js/library-ocr-readers.js:418 |
-| `ocrFindStep` | frontend/js/library-ocr-readers.js:447 |
-| `ocrIsLocal` | frontend/js/library-ocr-readers.js:229 |
+| `ocrApplyFind` | frontend/js/library-ocr-readers.js:390 |
+| `ocrCan` | frontend/js/library-ocr-readers.js:235 |
+| `ocrChooseReader` | frontend/js/library-ocr-readers.js:273 |
+| `ocrFindMarkRegion` | frontend/js/library-ocr-readers.js:367 |
+| `ocrFindShowCurrent` | frontend/js/library-ocr-readers.js:417 |
+| `ocrFindStep` | frontend/js/library-ocr-readers.js:446 |
+| `ocrIsLocal` | frontend/js/library-ocr-readers.js:228 |
 | `ocrLoadReadersNow` | frontend/js/library-ocr-readers.js:4 |
-| `ocrLocalName` | frontend/js/library-ocr-readers.js:247 |
-| `ocrReadImage` | frontend/js/library-ocr-readers.js:459 |
-| `ocrReadRange` | frontend/js/library-ocr-readers.js:636 |
-| `ocrReader` | frontend/js/library-ocr-readers.js:222 |
-| `ocrReaderName` | frontend/js/library-ocr-readers.js:262 |
-| `ocrReaderNameFor` | frontend/js/library-ocr-readers.js:251 |
-| `ocrRefusedPress` | frontend/js/library-ocr-readers.js:207 |
-| `ocrRegionPage` | frontend/js/library-ocr-readers.js:305 |
-| `ocrRevealRegionsForPage` | frontend/js/library-ocr-readers.js:333 |
-| `ocrShowReadPages` | frontend/js/library-ocr-readers.js:599 |
-| `ocrSyncCanRead` | frontend/js/library-ocr-readers.js:182 |
-| `ocrSyncMoreMenu` | frontend/js/library-ocr-readers.js:531 |
-| `ocrSyncReaderButton` | frontend/js/library-ocr-readers.js:134 |
-| `ocrWireRegionJump` | frontend/js/library-ocr-readers.js:313 |
+| `ocrLocalName` | frontend/js/library-ocr-readers.js:246 |
+| `ocrReadImage` | frontend/js/library-ocr-readers.js:458 |
+| `ocrReadRange` | frontend/js/library-ocr-readers.js:635 |
+| `ocrReader` | frontend/js/library-ocr-readers.js:221 |
+| `ocrReaderName` | frontend/js/library-ocr-readers.js:261 |
+| `ocrReaderNameFor` | frontend/js/library-ocr-readers.js:250 |
+| `ocrRefusedPress` | frontend/js/library-ocr-readers.js:206 |
+| `ocrRegionPage` | frontend/js/library-ocr-readers.js:304 |
+| `ocrRevealRegionsForPage` | frontend/js/library-ocr-readers.js:332 |
+| `ocrShowReadPages` | frontend/js/library-ocr-readers.js:598 |
+| `ocrSyncCanRead` | frontend/js/library-ocr-readers.js:181 |
+| `ocrSyncMoreMenu` | frontend/js/library-ocr-readers.js:530 |
+| `ocrSyncReaderButton` | frontend/js/library-ocr-readers.js:133 |
+| `ocrWireRegionJump` | frontend/js/library-ocr-readers.js:312 |
 
 ### frontend/js/library-ocr-reads.js (16)
 
@@ -45034,12 +45034,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:166 |
+| Needs hardware | docs/roadmap/LEDGER.md:165 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:157 |
+| Owner calls | docs/roadmap/LEDGER.md:156 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45222,7 +45222,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:386 |
+| Plan session briefs | docs/roadmap/LEDGER.md:385 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45280,27 +45280,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:60 |
-| chat | docs/roadmap/LEDGER.md:402 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:486 |
+| chat | docs/roadmap/LEDGER.md:401 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:485 |
 | documents | docs/roadmap/LEDGER.md:89 |
 | documents | docs/roadmap/LEDGER.md:103 |
-| documents | docs/roadmap/LEDGER.md:426 |
-| general | docs/roadmap/LEDGER.md:123 |
+| documents | docs/roadmap/LEDGER.md:425 |
+| general | docs/roadmap/LEDGER.md:122 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:390 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:498 |
+| graph | docs/roadmap/LEDGER.md:389 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:497 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:96 |
 | mindmap | docs/roadmap/LEDGER.md:105 |
-| mindmap | docs/roadmap/LEDGER.md:438 |
-| timeline | docs/roadmap/LEDGER.md:116 |
-| timeline | docs/roadmap/LEDGER.md:462 |
+| mindmap | docs/roadmap/LEDGER.md:437 |
+| timeline | docs/roadmap/LEDGER.md:115 |
+| timeline | docs/roadmap/LEDGER.md:461 |
 | ui-modernisation | docs/roadmap/LEDGER.md:109 |
-| ui-modernisation | docs/roadmap/LEDGER.md:450 |
+| ui-modernisation | docs/roadmap/LEDGER.md:449 |
 | whiteboard | docs/roadmap/LEDGER.md:83 |
-| whiteboard | docs/roadmap/LEDGER.md:414 |
-| world-class | docs/roadmap/LEDGER.md:118 |
-| world-class | docs/roadmap/LEDGER.md:474 |
+| whiteboard | docs/roadmap/LEDGER.md:413 |
+| world-class | docs/roadmap/LEDGER.md:117 |
+| world-class | docs/roadmap/LEDGER.md:473 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

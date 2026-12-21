@@ -62,7 +62,7 @@
         "title",
         docGrammarError
           ? `The grammar checker could not start: ${docGrammarError}`
-          : "Grammar and style rules, checked on this computer by Harper"
+          : "Checked on this computer by Harper"
       );
     }
     const kindsOff = (prefsCache && prefsCache.prose_kinds_off) || [];

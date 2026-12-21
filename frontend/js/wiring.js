@@ -1179,8 +1179,8 @@ function renderPlanToggle() {
   button.setAttribute("aria-pressed", planModeOn);
   button.classList.toggle("active", planModeOn);
   button.title = planModeOn
-    ? "Plan mode is on, your next message is planned first, and the steps are shown before anything touches your notes. Click to turn off."
-    : `Plan mode: plan the request first, ${aiNameNow()} draws the steps and shows them before it starts`;
+    ? "Plan mode is on: click to turn off"
+    : `Plan mode: ${aiNameNow()} shows the steps first`;
 }
 
 onSurface("chat", () => {

@@ -514,8 +514,8 @@
     //: dropped its own icon), fixed the same way.
     setLabel(button, filtering ? `ph:copy Copy ${shown} shown` : "ph:copy Copy all");
     button.title = filtering
-      ? "Copies only the records the filters are showing"
-      : "Copies every record in this list, tracebacks included";
+      ? "Copies only the shown records"
+      : "Copies every record, tracebacks too";
   }
 
   // Jump straight from "something failed while I was elsewhere" to the failures

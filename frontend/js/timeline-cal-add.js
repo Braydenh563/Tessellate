@@ -86,7 +86,7 @@
     });
     for (const [kind, label, surface, hint] of [["reminder", "Reminder", "reminder", "Call the dentist at 3pm"], ["event", "Event", "meeting", "Lunch with Sam at 1pm"]]) {
       const tab = Object.assign(document.createElement("button"), { type: "button", textContent: label });
-      tab.title = kind === "event" ? "An event on the day, with an end, a place and people" : "A reminder at the day and time";
+      tab.title = kind === "event" ? "An event, with an end, place and people" : "A reminder at the day and time";
       tab.setAttribute("role", "tab");
       tab.dataset.addKind = kind;
       tab.id = `timeline-cal-add-tab-${kind}`;

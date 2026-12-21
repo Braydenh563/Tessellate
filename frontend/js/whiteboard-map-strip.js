@@ -603,7 +603,7 @@
           dash.setAttribute("aria-pressed", on ? "true" : "false");
           const glyph = dash.querySelector("i");
           if (glyph) glyph.className = on ? "ph ph-rectangle-dashed" : "ph ph-line-segment";
-          dash.title = on ? "Draw the line into this topic solid again" : "Dash the line into this topic";
+          dash.title = on ? "Draw the line solid again" : "Dash the line into this topic";
         }
         //: The label's look rows, on the line menu; they read the stored look.
         const size = document.getElementById("wb-map-label-size");
@@ -625,8 +625,8 @@
           const glyph = arrow.querySelector("i");
           if (glyph) glyph.className = on ? "ph ph-arrow-right" : "ph ph-minus";
           arrow.title = on
-            ? "Take the arrowhead off the line into this topic"
-            : "Put an arrowhead on the line into this topic";
+            ? "Take the arrowhead off the line"
+            : "Put an arrowhead on the line";
         }
       }
       wbSyncMapStripColour(node);
@@ -652,8 +652,8 @@
       const index = wbMapIndex();
       const isRoot = !(node.parent_id != null && index.byId.has(node.parent_id));
       colour.title = isRoot
-        ? "Topic colour: a trunk colours its own card, each branch under it keeps its own"
-        : "Branch colour: it carries down to everything under this topic";
+        ? "Topic colour: this card only"
+        : "Branch colour: carries down";
       const effective = wbMapColors(index).get(node.id);
       if (effective && /^#[0-9a-f]{6}$/i.test(effective)) colour.value = effective;
     }

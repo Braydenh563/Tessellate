@@ -138,8 +138,11 @@ function renderChatActiveModelBadge() {
   badge.title = !name
     ? ""
     : missing
-      ? `${name} is set for chat but is not installed: click to pick a model you have`
-      : `${aiNameNow()} is answering with ${name}: click for what it is and what it can do`;
+      ? `${shortModelName(name)}: not installed`
+      : `${aiNameNow()} answers with ${shortModelName(name)}`;
+  badge.setAttribute("aria-description", !name ? "" : missing
+    ? `${name} is set for chat but is not installed: click to pick a model you have`
+    : `${aiNameNow()} is answering with ${name}: click for what it is and what it can do`);
 }
 
 //: **What this model actually is.** Asked for: "in chat I want more details in
@@ -367,8 +370,9 @@ function syncFeatureModelSelects() {
     select.title = modelStatus?.ollama_running === false
       ? `No model is connected. ${row.label} would use ${row.overridden ? row.model : row.inherits}.`
       : row.overridden
-      ? `${row.label} runs on ${row.model}, its own choice. The same setting as Settings, Models.`
-      : `${row.label} runs on ${row.inherits}, inherited. The same setting as Settings, Models.`;
+      ? `${row.label}: ${row.model}`
+      : `${row.label}: ${row.inherits}, inherited`;
+    select.setAttribute("aria-description", "The same setting as Settings, Models.");
   }
 }
 

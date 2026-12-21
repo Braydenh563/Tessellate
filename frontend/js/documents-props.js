@@ -581,7 +581,7 @@
       const key = document.createElement("span");
       key.className = "doc-prop-key";
       key.textContent = field.name;
-      key.title = `A field of the ${type} type, not written in this document yet`;
+      key.title = `A ${type} field, not written yet`;
       const value = document.createElement("div");
       value.className = "doc-prop-value";
       const kind = field.kind;
@@ -782,7 +782,7 @@
       const key = document.createElement("span");
       key.className = "doc-prop-key";
       key.textContent = entry.key;
-      key.title = `The ${entry.key} property, written in this document's frontmatter`;
+      key.title = `Written in this document's frontmatter`;
       const value = document.createElement("div");
       value.className = "doc-prop-value";
       if (entry.kind === "list") {

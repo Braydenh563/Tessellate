@@ -495,11 +495,12 @@
 
   function matchReasonBadge(info, scored = true) {
     if (!info || !Kit.MATCH_REASON_LABEL[info.type]) return null;
-    const { text, title } = Kit.MATCH_REASON_LABEL[info.type](info);
+    const { text, title, detail } = Kit.MATCH_REASON_LABEL[info.type](info);
     const badge = document.createElement("span");
     badge.className = `chip result-reason-chip result-reason-${info.type}`;
     setLabel(badge, scored ? text : text.replace(/\d+% similar/, "Similar"));
     badge.title = title;
+    if (detail) badge.setAttribute("aria-description", detail);
     return badge;
   }
 

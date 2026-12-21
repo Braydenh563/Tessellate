@@ -151,7 +151,7 @@
       const approximate = model.size_source !== "measured";
       const span = document.createElement("span");
       span.textContent = `${approximate ? `~${String(model.size).replace(/^~/, "")}` : model.size} on disk`;
-      span.title = approximate ? "The download size we shipped. It turns exact once the model is installed." : "Measured on this computer.";
+      span.title = approximate ? "Shipped size; exact once installed" : "Measured on this computer.";
       facts.push(span);
     }
     if (model.ram_gb) {

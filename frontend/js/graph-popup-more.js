@@ -442,8 +442,8 @@ function graphPopupActionList(entry) {
       icon: "path",
       word: tracingFrom ? "Trace to here" : "Trace from here",
       title: tracingFrom
-        ? "Trace to here: find how this note connects to the one you started from"
-        : "Trace from here: start tracing a path from this note",
+        ? "Trace to here: find the connection"
+        : "Trace from here: start a path",
       run: async () => {
         if (!(await closeGraphPopup())) return;
         setTraceEnd(tracingFrom ? "to" : "from", entry.id);
@@ -488,7 +488,7 @@ function graphPopupActionList(entry) {
       icon: pinned ? "push-pin-slash" : "push-pin",
       word: pinned ? "Unpin" : "Pin in place",
       short: pinned ? "Unpin" : "Pin",
-      title: pinned ? "Let this note move with the map again" : "Hold this note where it is (double-click a dot does the same)",
+      title: pinned ? "Let this note move with the map again" : "Hold this note (double-click works too)",
       pressed: pinned,
       run: () => {
         gcTogglePin(mapNode);

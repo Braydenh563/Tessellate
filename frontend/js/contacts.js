@@ -285,7 +285,7 @@
       },
       {
         label: page.is_private ? "ph:lock-simple-open Make ordinary" : "ph:lock-simple Make private",
-        title: page.is_private ? "Keep it unsealed again" : "Seal it with your password, as a private note is",
+        title: page.is_private ? "Keep it unsealed again" : "Seal it with your password",
         run: async () => {
           if (!(await ensureVaultOpen())) return;
           const done = await contactCall(`/contacts/${page.id}/privacy`, "POST", { private: !page.is_private }, page.is_private ? "Contact made ordinary." : "Contact made private.");

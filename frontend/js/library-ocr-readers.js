@@ -49,8 +49,7 @@ async function ocrLoadReadersNow() {
       : "AI vision model";
     second.title = has ? ocrReaders.ocr_model : "";
     second.title = has
-      ? "The general vision model, rather than the dedicated page reader. Worth "
-        + "trying when a page is a photograph or a diagram more than a document."
+      ? "General vision model: try photos"
       : ocrReaders.ocr_reason || "";
   }
   if (tess) {
@@ -60,8 +59,8 @@ async function ocrLoadReadersNow() {
     tess.disabled = !ready;
     tess.textContent = ready ? "Tesseract (fast, on-page positions)" : "Tesseract (not installed)";
     tess.title = ready
-      ? "No model needed, on this computer, and it says where each block sits."
-      : "Not ready yet. Install Tesseract from this menu.";
+      ? "No model; says where each block sits"
+      : "Not ready: install Tesseract here";
   }
   //: **RapidOCR, a choice** (INBOX 717, the owner: "does the ocr worspace give
   //: rapidocr as an alternative??"). Installed: its trade-off in one line.
@@ -73,7 +72,7 @@ async function ocrLoadReadersNow() {
     rapid.disabled = !rapidReady;
     rapid.textContent = rapidReady ? "RapidOCR (English and Chinese, nothing else to install)" : "RapidOCR, not installed";
     rapid.title = rapidReady
-      ? "Reads on this computer with no model and nothing else to install. Its models read English and Chinese, so the language setting does not apply."
+      ? "No model; English and Chinese only"
       : "Install RapidOCR in Settings, Packages.";
   }
   $("ocr-rapidocr-missing")?.classList.toggle("hidden", rapidReady || !ocrReaders.engine);
@@ -561,7 +560,7 @@ function ocrSyncMoreMenu(canEdit = ocrUi.more.canEdit, canAdd = ocrUi.more.canAd
         ...extra,
         {
           label: "ph:pencil-simple Edit the text",
-          title: canEdit ? "Correct the text by hand" : "Nothing to edit yet, or this is a document read page by page",
+          title: canEdit ? "Correct the text by hand" : "Nothing to edit yet",
           disabled: !canEdit,
           group: "text",
           run: () => ocrOpenEdit(),

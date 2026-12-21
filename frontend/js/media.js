@@ -267,7 +267,7 @@ function replaceMissingMedia(img) {
   note.className = "media-missing-note";
   note.textContent = "no longer in this notebook";
   gone.append(note);
-  gone.title = `${name || "This image"} was removed. The note still mentions it.`;
+  gone.title = `${name || "This image"} was removed`;
   img.replaceWith(gone);
 }
 

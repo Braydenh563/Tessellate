@@ -290,8 +290,8 @@
       if (!label) (label = document.createElement("span")).className = "lock-toggle-label", button.append(label);
       label.textContent = on ? "Private on" : "Private";
       button.title = on
-        ? "This note will be private: sealed, and kept out of search and Atlas. Press to keep it readable."
-        : "Press to make this one note private: sealed, and kept out of search and Atlas.";
+        ? "Private: press to keep it readable"
+        : "Press to make this note private";
     },
     ask(button = $("entry-private")) {
       if (!button) return {};

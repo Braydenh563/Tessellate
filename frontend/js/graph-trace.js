@@ -424,7 +424,7 @@ function renderTraceReadout(result) {
       chip.append(swatch, label);
       chip.title =
         index === 0
-          ? "The shortest route: the one the map draws solid by default"
+          ? "The shortest route, drawn solid"
           : "Another way these two notes connect";
       chip.addEventListener("click", () => selectTraceRoute(index));
       switcher.appendChild(chip);

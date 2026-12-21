@@ -113,9 +113,9 @@ function docTypeItems(onPick) {
     label: `ph:${type.icon || "file-code"} ${type.label}`,
     title:
       type.ext === "md"
-        ? "Markdown (.md): the rich text editor, formatted as you type"
+        ? "Markdown (.md): the rich editor"
         : type.ext === "mmd"
-          ? "Diagram (.mmd): the Diagram builder, saved as a Mermaid file"
+          ? "Diagram (.mmd): the builder"
           : `${type.label} (.${type.ext})`,
     group: type.group || "Code",
     run: () => onPick(type.ext),

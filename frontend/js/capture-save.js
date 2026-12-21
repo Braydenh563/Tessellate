@@ -140,7 +140,8 @@ function filingChoices(status) {
     choices.push({
       icon: "ph:folders",
       label: `File ${topic} notes into ${rule} from now on`,
-      title: `Notes that read as ${topic} file themselves into ${rule}. Settings, Background tasks lists this rule and can stop it.`,
+      title: `Files ${topic} notes into ${rule}`,
+      detail: `Notes that read as ${topic} file themselves into ${rule}. Settings, Background tasks lists this rule and can stop it.`,
       done: `Filed under “${rule}”. ${topic} notes go there from now on.`,
       run: async () => {
         await setPreference("sensitive_filing", { ...(prefsCache.sensitive_filing || {}), [topic]: rule });
@@ -194,6 +195,7 @@ function settleCaptureStatus(status, from = filedByText({ filing_state: "pending
         line.querySelector(".jump-to-note")?.remove();
         text.nodeValue = choice.done;
       });
+      if (choice.detail) pick.setAttribute("aria-description", choice.detail);
       pick.classList.add("capture-suggest");
       line.appendChild(pick);
     }

@@ -148,7 +148,7 @@ function setGraphPhysicsEnabled(layoutKind) {
       ? {
           "graph-gravity": "How strongly notes pull together",
           "graph-spread": "How far apart linked notes sit",
-          "graph-link-force": "How hard each link pulls its two notes together",
+          "graph-link-force": "How hard each link pulls",
         }[id]
       : why;
     // The labels are separate elements, so they need the attribute too or the
@@ -167,7 +167,7 @@ function setGraphPhysicsEnabled(layoutKind) {
   const shape = $("graph-shape");
   if (shape) {
     shape.disabled = !applies;
-    shape.title = applies ? "How the force layout arranges itself" : "Shape applies to the Force layout only: pick Force under Layout to use it.";
+    shape.title = applies ? "How the force layout arranges itself" : "Force layout only: pick Force first";
     $("graph-shape-row")?.classList.toggle("is-disabled", !applies);
     const label = $("graph-shape-label");
     if (label) label.title = applies ? "" : shape.title;

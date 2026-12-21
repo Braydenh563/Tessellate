@@ -671,8 +671,8 @@
       const warming = modelStatus && modelStatus.embedding_ready === false;
       const filing = chip(warming ? "ph:spin Search model loading…" : "ph:spin Filing…", "filing");
       filing.title = warming
-        ? "The search model is loading so this note can be filed. It's already saved."
-        : "Atlas is deciding where this note goes. It's already saved.";
+        ? "Loading the search model. Already saved"
+        : "Atlas is filing it. Already saved";
       meta.appendChild(filing);
       //: Any pending card is watched, not only the one just saved: a note
       //: left filing when the app closed, or listed after a reload, would
@@ -936,7 +936,7 @@
         //: A words filing is only this low once an edit took its words away (L-general-616).
         chip(`ph:warning ${entry.filing_state === "words" ? "Words" : "AI"} ${entry.ai_confidence}%: check this`, "review")
       : null;
-    if (confidenceChip) confidenceChip.title = entry.filing_state === "words" ? "The words this note was filed on have changed, so the category is worth a look." : confidenceHint;
+    if (confidenceChip) confidenceChip.title = entry.filing_state === "words" ? "Edited since filing: check category" : confidenceHint;
     // Flash the badge once when this note's confidence just changed (user request); the category when the score is in its tooltip.
     const flashed = confidenceChip || categoryChip;
     if (flashed && entry.id === flashConfidenceId) {
@@ -1108,7 +1108,7 @@
         publishDraft(entry);
       });
       draftChip.title =
-        "This is a draft, click to publish it as a proper note. It stays where it is either way; only the Drafts filter changes.";
+        "A draft: click to publish it";
       meta.insertBefore(draftChip, meta.firstChild);
     }
     sourceProvenanceChip(entry, meta, date);
@@ -1383,7 +1383,7 @@
     //: which presses it rather than carrying a second copy of the toggle.
     const button = smallButton(
       "ph:star",
-      entry.pinned ? "Remove from Favourites" : "Add to Favourites (also floats it to the top)",
+      entry.pinned ? "Remove from Favourites" : "Add to Favourites (floats to top)",
       async () => {
         const was = Boolean(entry.pinned);
         //: Flipped at once and put back if the server refuses (L-ui-modernisation-333: the star took 0.7 to
@@ -1391,7 +1391,7 @@
         const show = (on) => {
           button.classList.toggle("is-favourite", on);
           button.setAttribute("aria-pressed", on);
-          button.title = on ? "Remove from Favourites" : "Add to Favourites (also floats it to the top)";
+          button.title = on ? "Remove from Favourites" : "Add to Favourites (floats to top)";
         };
         show(!was);
         try {

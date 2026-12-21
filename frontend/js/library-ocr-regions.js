@@ -75,7 +75,7 @@ function ocrRenderRegions(body) {
   const readBtn = $("ocr-read-page");
   if (readBtn) {
     readBtn.title = ocrWorkspaceRegions.length
-      ? "Read again: replaces the reading shown here"
+      ? "Read again, replacing this reading"
       : "Transcribe what you are looking at";
     readBtn.removeAttribute("aria-disabled");
     ocrSyncCanRead();
@@ -140,13 +140,13 @@ function ocrRenderRegions(body) {
         : shortModelName(String(shown.label || "").replace(/^Read by /, "")) || ocrReaderName()
       : ocrReaderName();
     source.appendChild(document.createTextNode(` · ${by}`));
-    source.title = `Read by ${by}. Change the reader above, or the model in Settings.`;
+    source.title = `Read by ${by}`;
   } else if (body.source === "tesseract") {
     const name = ocrReaderNameFor("tesseract");
     const local = ocrLocalName();
     source.appendChild(document.createTextNode(` · ${local === "Tesseract" ? name.replace(/^Tesseract ?/, "") || "default language" : local}`));
     source.title = local === "Tesseract"
-      ? `Read by ${name}. Change the language in the line below the toolbar.`
+      ? `Read by ${name}`
       : `Read by ${local}.`;
   }
   source.hidden = false;
@@ -339,7 +339,7 @@ function ocrRenderRegions(body) {
     text.spellcheck = false;
     text.title = hasText
       ? "Click to correct what was read"
-      : "Nothing has been transcribed from this page yet, use Read this page";
+      : "Nothing read yet: use Read this page";
     text.addEventListener("input", () => {
       const found = ocrWorkspaceRegions.find((item) => item.index === region.index);
       if (found) found.text = text.textContent;
@@ -369,7 +369,7 @@ function ocrRenderRegions(body) {
       chipWords(label, who ? `Figures · ${who}` : "Figures");
       label.title = region.caption_model
         ? `Described by ${region.caption_model}`
-        : "What this page's figures, charts and diagrams show";
+        : "What its figures and diagrams show";
       //: `sentence`, not `body`, `body` is this function's own parameter, and
       //: shadowing it here would silently rebind it for everything below.
       const sentence = document.createElement("span");

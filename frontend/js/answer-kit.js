@@ -452,7 +452,7 @@
   // tooltip, can be styled by what it *is* rather than by where it sits, and a
   // new field added later cannot silently change the meaning of the separator
   // beside it.
-  function metaItem(text, { title = "", kind = "", icon = "" } = {}) {
+  function metaItem(text, { title = "", detail = "", kind = "", icon = "" } = {}) {
     const item = document.createElement("span");
     item.className = `msg-meta-item${kind ? ` msg-meta-${kind}` : ""}`;
     if (icon) {
@@ -470,6 +470,7 @@
     }
     item.appendChild(document.createTextNode(text));
     if (title) item.title = title;
+    if (detail) item.setAttribute("aria-description", detail);
     return item;
   }
 
@@ -527,7 +528,8 @@
           `Notes + question: ~${compactTokens(c.notes)} tok`
         : "";
       const meter = metaItem(`${fill}%`, {
-        title:
+        title: `${approx}${fill}% of the context window`,
+        detail:
           `${approx}${compactTokens(inTok)} of this model's ${compactTokens(stats.context_tokens)} ` +
           "context window was used by this turn." +
           (fill >= 80
@@ -586,9 +588,9 @@
       row.appendChild(
         metaItem(usedTools ? "Agent" : "Ask", {
           icon: usedTools ? "ph:strategy" : "ph:sparkle",
-          title: usedTools
-            ? `Answered in Agent mode, ${aiNameNow()} could use tools.`
-            : "Answered in Ask mode, read-only, no tools used.",
+          ...(usedTools
+            ? { title: "Answered in Agent mode", detail: `Answered in Agent mode, ${aiNameNow()} could use tools.` }
+            : { title: "Answered in Ask mode", detail: "Answered in Ask mode, read-only, no tools used." }),
           kind: "mode",
         })
       );
@@ -1623,7 +1625,8 @@
     // now (search_manager.graph_expansion carries it through).
     connected: (info) => ({
       text: info.reason ? `ph:link Linked (${info.reason})` : "ph:link Linked to a match",
-      title: info.reason
+      title: "Linked to a match",
+      detail: info.reason
         ? `This note didn't match your question, it's here because it's linked to one that did: ${info.reason}.`
         : "This note didn't match your question, it's here because it is linked to one that did.",
     }),
@@ -1633,13 +1636,15 @@
     // connection; both look as bright as a match.
     connected_2hop: (info) => ({
       text: info.reason ? `ph:link Two steps away (${info.reason})` : "ph:link Two steps from a match",
-      title: info.reason
+      title: "Two steps from a match",
+      detail: info.reason
         ? `This note is linked to a note that's linked to a match, not to the match itself: ${info.reason}.`
         : "This note is linked to a note that's linked to a match, not to the match itself, weaker evidence than a direct connection.",
     }),
     semantic: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar`,
-      title: `Matched by meaning, not exact words, ${Math.round(info.score * 100)}% cosine similarity to your question.`,
+      title: `Matched by meaning, ${Math.round(info.score * 100)}%`,
+      detail: `Matched by meaning, not exact words, ${Math.round(info.score * 100)}% cosine similarity to your question.`,
     }),
     keyword: (info) => ({
       text: `ph:magnifying-glass Matched “${info.terms.join("”, “")}”`,
@@ -1647,7 +1652,8 @@
     }),
     hybrid: (info) => ({
       text: `ph:target ${Math.round(info.score * 100)}% similar · “${info.terms.join("”, “")}”`,
-      title: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the word(s) “${info.terms.join(", ")}”.`,
+      title: `Matched by meaning and words`,
+      detail: `Matched both by meaning (${Math.round(info.score * 100)}% similarity) and by the word(s) “${info.terms.join(", ")}”.`,
     }),
   };
   //: The answer's foot row (CHAT_PLAN B2) is its own lazy file: a self-contained observer, fetched with the first answer.

@@ -296,10 +296,10 @@ function syncEmbeddingPickerState(offline) {
     option.textContent = note;
   }
   picker.title = down
-    ? "Ollama is not running, so there are no embedding models to choose from"
+    ? "Ollama is not running"
     : usingOllama
       ? "The model used for semantic search"
-      : "Only used when the backend above is set to Ollama. The built-in one is in use";
+      : "Only used with the Ollama backend";
   const apply = $("embedding-apply");
   if (!apply) return;
   //: **Enabled for the built-in choice too.** It was disabled whenever
@@ -309,7 +309,7 @@ function syncEmbeddingPickerState(offline) {
   apply.disabled = usingOllama && down;
   apply.title = usingOllama
     ? "Re-read every note with this model"
-    : "Switch to the built-in model and re-read every note with it";
+    : "Switch to built-in and re-read all";
 }
 
 //: The profile box's count (moved from settings-panes.js, L611: its callers are here).

@@ -668,7 +668,7 @@ function syncFinderStar() {
   button.firstElementChild?.classList.toggle("star-fill", on);
   button.setAttribute("aria-pressed", String(on));
   button.setAttribute("aria-label", on ? "Remove this saved search" : "Save this search");
-  button.title = on ? "Remove this saved search from the Notes sidebar" : "Save this search to the Notes sidebar";
+  button.title = on ? "Remove this saved search" : "Save this search to the Notes sidebar";
 }
 
 function wireFinder() {

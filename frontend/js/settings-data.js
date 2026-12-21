@@ -444,7 +444,7 @@
         item.name,
       ].filter(Boolean).join(" · ");
       facts.append(detail);
-      facts.title = item.checked ? "Opened and read back after it was written" : "Not opened and read back";
+      facts.title = item.checked ? "Read back after writing" : "Not opened and read back";
       li.appendChild(facts);
       list.appendChild(li);
     }

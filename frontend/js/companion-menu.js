@@ -365,7 +365,7 @@
     items.push({
       group: "settings",
       label: lively ? "ph:speaker-slash Quieter" : "ph:speaker-high Livelier",
-      title: lively ? "Reduce actions: off. It only blinks and looks, and still answers you" : "Reduce actions: fewer. It waves and gestures now and then again",
+      title: lively ? "Reduce actions: off" : "Reduce actions: fewer",
       //: Answers in its own voice: the row only relabelled itself, which read as nothing happening.
       run: async () => {
         await choose("avatar-buddy-actions", lively ? "off" : "fewer");

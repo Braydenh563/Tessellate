@@ -272,8 +272,8 @@ function syncAgentOpenNoteToggle() {
   //: wrapping it, so the title repeats it in full.
   text.textContent = subject ? `Use this ${word}: ${subject.label}` : "Nothing open to use";
   label.title = subject
-    ? `Send this ${word}, ${subject.label}, with what you ask, so the agent works on it`
-    : "Open a note, a document, a board or a mind map first, then the agent can work on it";
+    ? `Send this ${word} with what you ask`
+    : "Open a note or board first";
 }
 
 // Opened and closed by `runShortcut("askAgent")`, see DEFAULT_SHORTCUTS.
@@ -483,8 +483,8 @@ function renderCmdPaletteMenu() {
         {
           label: "ph:chat-circle-text Open in chat",
           title: saved
-            ? "Keep this conversation and carry on in the Chat tab"
-            : "Ask the agent something first, then this can carry on in Chat",
+            ? "Carry on in the Chat tab"
+            : "Ask the agent something first",
           disabled: !saved,
           run: () => (saved ? cmdPaletteSaveAsChat({ open: true }) : undefined),
         },
@@ -492,7 +492,7 @@ function renderCmdPaletteMenu() {
           label: "ph:floppy-disk Save as chat",
           title: saved
             ? "Keep this conversation in the Chat tab"
-            : "Ask the agent something first, then this can keep the conversation",
+            : "Ask the agent something first",
           disabled: !saved,
           run: () => (saved ? cmdPaletteSaveAsChat() : undefined),
         },
@@ -848,7 +848,7 @@ function agentRenderChips() {
         state: item.state,
         progress: item.progress,
         error: item.error,
-        title: `${name}: held in this window until you send, nothing is saved to the app before that`,
+        title: `${name}: held until you send`,
         removeTitle: `Remove “${name}” (nothing was saved)`,
         onRemove: item.state === "uploading" ? null : () => agentUnstage(item),
       }),

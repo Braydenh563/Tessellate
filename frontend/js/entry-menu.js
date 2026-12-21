@@ -73,8 +73,8 @@
         : {
             label: entry.is_private ? "ph:lock-open Make readable" : "ph:lock Make private",
             title: entry.is_private
-              ? "Decrypt this note so search and Atlas can use it again"
-              : "Encrypt this note at rest, and keep it out of search and Atlas",
+              ? "Decrypt: search and Atlas can use it"
+              : "Encrypt, and keep out of search",
             run: () => toggleEntryPrivacy(entry),
           },
       {
@@ -122,7 +122,7 @@
       },
       {
         label: off ? "ph:text-aa Proofread" : "ph:sparkle Improve writing",
-        title: off ? "Spelling and capitals put right with no model; rewording needs one" : "Proofread or rewrite this note with AI",
+        title: off ? "Fixes spelling and capitals, no model" : "Proofread or rewrite this note with AI",
         run: async () => {
           if (!(await openNoteEditor(entry.id))) return;
           // The edit textarea now exists, improve it in place.
@@ -137,7 +137,7 @@
         // is free; writing one costs a real model call, so it's this
         // separate, on-request action rather than something automatic.
         label: off ? "ph:text-h Title from its words" : entry.title ? "ph:sparkle Regenerate title" : "ph:sparkle Generate title",
-        title: off ? "A title taken from the note's first sentence, with no model" : "Write a short title for this note with AI",
+        title: off ? "Title from its first sentence, no model" : "Write a short title with AI",
         run: () => generateEntryTitle(entry),
       }]),
       ...(entry.title
@@ -174,8 +174,8 @@
       ...(entry.is_private ? [] : [{
         label: entry.pinned_context ? "ph:push-pin-slash Stop keeping in chat" : "ph:push-pin Keep in every chat",
         title: entry.pinned_context
-          ? "Chat and agent turns no longer carry this note unless they find it"
-          : "Every chat and agent turn carries the start of this note, until you stop it (three at most)",
+          ? "Chat no longer carries this note"
+          : "Every chat carries its start",
         run: () => toggleKeptInChat(entry),
       }]),
       {

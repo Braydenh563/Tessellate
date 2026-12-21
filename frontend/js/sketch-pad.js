@@ -623,7 +623,7 @@
   function paintWells() {
     S.el.wellInk.style.background = S.ink;
     S.el.wellFill.style.background = S.fill;
-    S.el.wellInk.title = `Ink colour ${S.ink}: lines, text, fill and outlines`;
+    S.el.wellInk.title = `Ink colour ${S.ink}`;
     S.el.wellFill.title = `Fill colour ${S.fill}: the inside of shapes`;
     const current = (S.well === "fill" ? S.fill : S.ink).toLowerCase();
     for (const b of S.root.querySelectorAll(".sp-swatch")) {
@@ -640,7 +640,7 @@
     if (!S.el.keep) return;
     const known = SWATCHES.some(([c]) => c.toLowerCase() === current) || S.recent.some((c) => c.toLowerCase() === current);
     S.el.keep.setAttribute("aria-disabled", String(known));
-    S.el.keep.title = known ? "Save colour: this colour is already a swatch" : `Save colour ${current}`;
+    S.el.keep.title = known ? "Already a swatch" : `Save colour ${current}`;
   }
 
   function keepColour() {

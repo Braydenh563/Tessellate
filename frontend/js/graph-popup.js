@@ -93,7 +93,7 @@ function renderGraphPopupHeader(entry, node) {
   confidence.classList.toggle("hidden", !hasConfidence);
   if (hasConfidence) {
     confidence.textContent = `${entry.ai_confidence}% sure`;
-    confidence.title = `Atlas's estimate that this is the right category: ${entry.ai_confidence}%`;
+    confidence.title = `Atlas's estimate: ${entry.ai_confidence}%`;
   }
 
   const category = $("graph-popup-category");

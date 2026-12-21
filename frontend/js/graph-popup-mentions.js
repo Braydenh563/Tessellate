@@ -37,7 +37,7 @@ function graphMentionChip(entry, m, redraw) {
   name.textContent = m.title;
   chipEl.append(mark, name);
   chipEl.setAttribute("aria-label", `Link from ${m.title}`);
-  chipEl.title = m.linkable === false ? m.why || "This name can't be written as a [[link]]." : `Turn the words in “${m.title}” into a link to this note`;
+  chipEl.title = m.linkable === false ? m.why || "Can't be written as a link" : `Link the words “${m.title}” here`;
   if (m.linkable === false) chipEl.setAttribute("aria-disabled", "true");
   return chipEl;
 }

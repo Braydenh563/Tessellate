@@ -202,7 +202,7 @@
       suggestion.onChange = () => {
         const none = suggestion.skipped.size >= suggestion.hunks.length && suggestion.hunks.length > 0;
         allowButton.disabled = none;
-        allowButton.title = none ? "Every change is skipped: decline it instead" : "Save the kept changes";
+        allowButton.title = none ? "All skipped: decline it instead" : "Save the kept changes";
         inEditor?.refresh();
       };
       suggestion.onChange();

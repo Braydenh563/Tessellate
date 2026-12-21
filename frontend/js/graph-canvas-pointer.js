@@ -625,7 +625,7 @@
       gcRequestDraw(s, true);
     }
     if (!node && !edge && !plate && s.tree && (s.tree.treemap || s.tree.titleAt)) {
-      const title = gcTitleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
+      const title = gcTitleAt(x, y, s) + (band ? ". Click selects, double-click frames" : "");
       if (s.canvas.title !== title) s.canvas.title = title;
     }
     if (id !== s.hoveredId || edge !== s.hoverEdge) {
@@ -640,7 +640,7 @@
       // applies.
       //: On the tab a note answers with its hover card (`gcHoverCardFrame`),
       //: so the native tooltip is only the pane's.
-      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? (s.tree && s.tree.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection") : plate ? gcPlateTitle(plate, s) : gcTitleAt(x, y, s) + (band ? ". Click to select its notes, double-click to frame it, right-click for more" : "");
+      s.canvas.title = node ? (s.size === "full" ? "" : GC.gcTooltip(node, s)) : edge ? (s.tree && s.tree.edgeTitle ? s.tree.edgeTitle(edge) : "Click to see this connection") : plate ? gcPlateTitle(plate, s) : gcTitleAt(x, y, s) + (band ? ". Click selects, double-click frames" : "");
       gcRequestDraw(s, true);
     }
   }

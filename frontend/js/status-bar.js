@@ -731,7 +731,7 @@ new MutationObserver((all) => {
 //: starters stay open and only say, on hover, what is answered how.
 function syncAgentPaletteAvailability() {
   const input = document.getElementById("command-palette-input");
-  if (input) input.title = aiIsOff() ? "No model: acts and readings from your notes" : "";
+  if (input) input.title = aiIsOff() ? "No model: acts and readings only" : "";
 }
 
 //: **How the last answer went, on the AI dot** (WORLD_CLASS_PLAN, Placed

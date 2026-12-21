@@ -221,7 +221,7 @@
       docToggleIcon(button, on, "ph-drop-half-bottom", "ph-drop-half");
       button.title = on
         ? "Show the whole document again"
-        : "Fade everything except the paragraph the caret is in";
+        : "Fade all but the current paragraph";
     }
     const CM = window.CM6;
     if (docCmView && CM && docCmParts.reading) {
@@ -238,8 +238,8 @@
       button.setAttribute("aria-pressed", String(on));
       docToggleIcon(button, on, "ph-arrows-in-line-vertical", "ph-arrows-down-up");
       button.title = on
-        ? "Let the page scroll the way it normally does"
-        : "Keep the line you are typing on in the middle of the pane";
+        ? "Scroll the page normally"
+        : "Keep the typing line centred";
     }
     if (on && docCmView && window.CM6) {
       const { EditorView } = window.CM6.view;
@@ -475,7 +475,7 @@
       button.setAttribute("aria-pressed", String(on));
       button.title = on
         ? "Leave focus mode (Esc or F11)"
-        : "Focus mode: hide everything but the page (F11)";
+        : "Focus mode: the page only (F11)";
       button.setAttribute("aria-label", button.title);
       const icon = button.querySelector("i");
       if (icon) icon.className = on ? "ph ph-corners-in" : "ph ph-corners-out";
