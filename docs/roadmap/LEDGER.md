@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
-| general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 84 | 3 | 8 | 235 | 87 |
+| general | 0 | 18 | 2 | 4 | 54 | 20 |
+| all | 0 | 88 | 3 | 8 | 235 | 91 |
 
 ## Dispatch
 
@@ -172,6 +172,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1894** `general` open, M: The idle warm-up's tab page insert is one 70 to 100 ms task at 4x after unlock. From w-general15 L-general-1627 remainder. Evidence: bootlongtasks 4x, 46 notes, after 1627: settings-body.js go median 76 ms (76, 76, 69, 102, 84); profile: surfaceBuild's insert (appendChild of the Notes or Chat fragment) 91 ms of the warm slot; other hooks under 7 ms each. Fix (the class): insert a tab page in pieces across idle slots, or keep it parsed and insert on intent
 - [ ] **L-general-1898** `general` open, S: Settings open/close: panel-movable IntersectionObserver callback is the first reader of the restyle (92-101ms forced). From w-general16-1221, row 557 re-measure (was L-general-1892, renumbered: id taken). Evidence: 4x CPU, 1280x752: panel-movable.js IntersectionObserver callback (panelPushSync/panelModalSync) forced style 101ms on Settings open and 92ms on Escape (sweep scratchpad w/p557.js)
 - [ ] **L-general-1899** `general` open, M: Ten tests failed on the w-uimod6 base: fix each at its cause. From w-uimod6-1221 inherited failures (was L-general-1892, renumbered: id taken); recheck on the hub head, several may be fixed. Evidence: test_help_controls (3: guide reply budget), test_complexity lazy import cycle, test_aifix_1031_copy faded companion tab stop, test_entry_writers_whole_1525, test_library_pass2 kebab items, test_shell_audit_1206 second click, test_ux_1031b_writing_ask hit area
+- [ ] **L-general-1900** `general` open, M: Search ignores OR, | and NOT; 'garden NOT trip' returns more hits than 'garden'. Fix: parse the operators or name them in notices and drop the any-word fallback when a NOT is typed. From w-audit-ui-1221. Evidence: /search on 200-note seed: garden 107, garden OR trip 78, garden NOT trip 126 (>107), -garden alone 0 (audit N-3, findings-notes.md)
+- [ ] **L-general-1901** `general` open, M: Notes filter box and Find anything accept different operators: Guide lists is:favourite/private/linked/untagged/review, main search refuses is:private and returns 0 with no notice for is:favourite. Fix: one operator table for both parsers. From w-audit-ui-1221. Evidence: help_topics_core_tail.py:1858; /search?q=is:favourite 0 hits, notices [] with 5 favourites (audit N-4)
+- [ ] **L-general-1902** `general` open, M: Long notes are slow on the server: create 3.6 s, save 1.0-1.5 s, GET 0.67 s, /entries list 1.2 s with one 451k-char note; about 7 ms per 1,000 chars on create. Fix: profile the save path, do per-save work incrementally, cap /insights/day input. From w-audit-ui-1221. Evidence: create 5k 266 ms, 200k 1,435 ms, 450k 3,586 ms; PUT 37/160/489/1,562 ms (audit N-7)
+- [ ] **L-general-1903** `general` open, M: History keeps a full revision per save with no coalescing: 30 saves in 3 s made 31 revisions; at 450k chars a history payload of 462 KB. Fix: coalesce saves in a window, delta-store or cap per note. From w-audit-ui-1221. Evidence: GET /entries/{id}/history items 31 after 30 PUTs (audit N-8)
 
 ## Owner calls
 
