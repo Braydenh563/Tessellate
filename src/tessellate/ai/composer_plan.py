@@ -89,7 +89,9 @@ _LEFT = lazy_compile(
     #: "what tasks do I have", "what needs doing", "my tasks" (R9-8).
     r"|what\s+(?:tasks?|to-?dos?|chores|jobs)\s+(?:do i have|have i got|are there|are open|are left)(?:\s+(?:open|left|outstanding|to do))?"
     r"|which\s+(?:of\s+)?(?:my\s+)?(?:tasks|to-?dos|items|chores)\s+(?:are|is)\s+(?:still\s+)?(?:open|left|outstanding|unfinished|undone)"
-    r"|what\s+needs\s+(?:doing|to be done|done)|(?:show|list)\s+(?:me\s+)?my\s+(?:tasks|to-?dos)|my\s+(?:tasks|to-?dos))\W*$", re.I)
+    r"|what\s+needs\s+(?:doing|to be done|done)|(?:show|list)\s+(?:me\s+)?my\s+(?:tasks|to-?dos)|my\s+(?:tasks|to-?dos)"
+    #: "what are my tasks" listed reminders (L-chat-2227): tasks are the notes' checklist lines.
+    r"|what(?:'s| is| are)\s+(?:all\s+)?(?:of\s+)?(?:my|the)\s+(?:open\s+|current\s+)?(?:tasks|to-?dos))\W*$", re.I)
 _WHEN_IS = lazy_compile(rf"^{_LEAD}when(?:'s|’s| is| are| was)\s+(?:my |the |our |this |that )?(?P<t>.+?)\W*$", re.I)
 #: The other ways to ask when a thing is: "what date is my exam", "when do I
 #: have my exam", "what day is the lab".

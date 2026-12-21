@@ -600,9 +600,18 @@ _NO_HANDLER = lazy_compile(
 )
 
 
+#: A question that opens in Spanish, French, German or Italian (L-chat-2226): "quién es alice" searched the notes for "quién".
+_FOREIGN = lazy_compile(
+    r"^(?:[¿¡]|(?:quién|quien|qué|cómo|dónde|cuándo|cuál|cuánto|cuántos|cuántas|por qué|où|pourquoi|qui est|qu'est-ce|wer ist|wo ist|warum|wann ist|chi è|dov'è|perché)\b)",
+    re.I,
+)
+
+
 def _other_kind(text: str) -> str | None:
     if _NO_HANDLER.match(text):
         return "no_handler"
+    if _FOREIGN.match(text):
+        return "foreign"
     if _DIE.match(text) or _COIN.match(text) or _PICK.match(text):
         return "chance"
     if _TRANSLATE.match(text):
@@ -1000,6 +1009,7 @@ _ANSWERERS = {
     "translate": lambda ask: [("phrase", "utility_translate")],
     "generate": lambda ask: [("phrase", "utility_generate")],
     "no_handler": lambda ask: [("phrase", "utility_no_handler")],
+    "foreign": lambda ask: [("phrase", "utility_foreign")],
     "web": lambda ask: [("phrase", "utility_web_on" if web_on() else "utility_web_off")],
 }
 

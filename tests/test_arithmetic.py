@@ -86,3 +86,11 @@ def test_act_lines_with_no_handler_say_so_not_unrelated_notes(question):
     result = composer.compose(question, [])
     assert result["shape"] == "utility"
     assert result["text"].startswith("That is not something I can do from chat.")
+
+
+@pytest.mark.parametrize("question", ["quién es alice", "¿dónde está mi pasaporte?", "wer ist Alice", "où est le passeport"])
+def test_a_question_in_another_language_says_the_composer_reads_english_only(question):
+    """L-chat-2226: it answered 'nothing in these notes about quién'."""
+    result = composer.compose(question, [])
+    assert result["shape"] == "utility"
+    assert "English only" in result["text"]
