@@ -51,7 +51,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
+  /* One dense control height with the message actions and the Next chips
+     (29, 28 and 24px before, chatpass 1440). */
+  min-height: var(--control-h-dense);
+  padding: 0 var(--space-2);
   font-size: var(--text-sm);
 }
 /* A finger's quiet chip is `--target-min` tall (28.6 px at 390 before, audit chatfoot L5). */

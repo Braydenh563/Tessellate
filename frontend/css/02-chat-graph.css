@@ -50,6 +50,21 @@
   box-sizing: border-box;
   max-width: 82%;
 }
+/* A phone answer takes the whole column: at 82% of a 364px pane it was 288px
+   and its foot chips clipped to "S..." (chatpass sweep, 390 dark). */
+@media (max-width: 599.98px) {
+  .msg.assistant {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+/* Turns read as pairs: a question sits nearer its own answer than the answer
+   before it. Measured before at 1440: 40px either way; at 390 touch the answer
+   to the next question was 10px against 8px from a question's action row to
+   its answer. */
+#chat-messages > .msg.assistant + .msg.user {
+  margin-top: var(--space-6);
+}
 /* The step timeline is the bubble's real content column. */
 .agent-steps {
   min-width: 0;

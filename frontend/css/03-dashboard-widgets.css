@@ -2354,6 +2354,11 @@ header#top-bar select,
   margin-top: var(--space-4);
 }
 
+/* The Next chips are the answer foot's dense height on a desktop (24px beside
+   28px foot chips before, chatpass 1440). */
+.chat-followups .chip-interactive {
+  min-height: var(--control-h-dense);
+}
 /* The Next chips (a quiz's Hint, Skip, Stop) are a finger's target on a phone:
    24px tall at 390 before, the touch floor now (L-chat-306). */
 @media (max-width: 819.98px), (pointer: coarse) {
