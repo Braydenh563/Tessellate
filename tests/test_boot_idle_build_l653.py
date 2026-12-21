@@ -15,7 +15,7 @@ def test_the_persona_pill_does_not_build_the_chat_page_to_find_its_slot():
     pill = PANEL[PANEL.index("personaOptions.pill = function chatVoicePill"):]
     first = pill[: pill.index("const persona")]
     assert 'document.getElementById("chat-voice-slot")' in first and '$("chat-voice-slot")' not in pill
-    # Chat's own build paints it again, so a pill skipped while Chat is unbuilt is not lost.
+    # Chat's own build paints the pill again, so one left out before Chat exists still appears.
     assert 'onSurface("chat", paint)' in PANEL
 
 
