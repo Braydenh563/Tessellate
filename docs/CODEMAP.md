@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10051, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15332, test files 4638, tests 31303, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10051, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15332, test files 4638, tests 31304, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
 ## Frontend functions (10051)
 
@@ -38319,7 +38319,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31303)
+## Tests (31304)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39835,7 +39835,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_citations.py | 7 |
 | tests/test_doc_code_side_resize.py | 2 |
 | tests/test_doc_columns.py | 2 |
-| tests/test_doc_columns_page_break_1220.py | 11 |
+| tests/test_doc_columns_page_break_1220.py | 12 |
 | tests/test_doc_commands.py | 3 |
 | tests/test_doc_comments.py | 4 |
 | tests/test_doc_compare_other.py | 2 |

@@ -144,3 +144,9 @@ def test_html_export_sets_the_body_in_the_documents_columns() -> None:
     export = (JS / "documents-export.js").read_text(encoding="utf-8")
     assert "docExportColumnsCss(docText())" in export and "main { column-count: \" + count" in export
     assert "docColumnsApply.ofText" in (JS / "documents-columns.js").read_text(encoding="utf-8")
+
+
+def test_a_line_ending_in_two_spaces_is_a_break_in_read() -> None:
+    """L-documents-1105: the signature block ends its lines in two spaces; Read joined them into one line (measured: no br)."""
+    tabs = (JS / "navigation-tabs.js").read_text(encoding="utf-8")
+    assert '.replace(/ {2} /g, "<br>")' in tabs
