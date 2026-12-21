@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a citation mark the answer ended inside ("Work [S", a reply cut at its token limit) is taken out at the end of the stream instead of reaching the person; measured on a real 1.5B model (L-general-720).
 - Chat: "google" used as a verb ("google who won ...", "google it") is an ask for the web, so the web tools stay in a small window's budget and the no-model path searches; the company a note names is not (L-chat-826). The real-model tag-grounding eval reads the current tag-suggestion filter.
 - Entities: calendar words (months, weekdays, today, seasons) and clock times are never kept as a note's entities; a real small model named "October", "Wednesday" and "2pm" (L-graph-119).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
