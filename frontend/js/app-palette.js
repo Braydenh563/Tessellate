@@ -595,7 +595,9 @@
     //: 5: the place these words name in full, one or many ("reminder" is Go to
     //: Reminders), before every act and note that only mentions it (L-ui-
     //: modernisation-32: the chat acts tied it at 4 and list position won).
-    const place = row.tab ? label.replace(/^go to /, "") : "";
+    //: An "Open X" row names its place too: "settings" is Open settings, not
+    //: Settings, Models first by list position (blind test 2026-12-21).
+    const place = row.tab ? label.replace(/^go to /, "") : !row.help && label.startsWith("open ") ? label.slice(5) : "";
     if (place && (place === phrase || place === `${phrase}s` || `${place}s` === phrase)) return 5;
     if (label.startsWith(phrase) || label.includes(` ${phrase}`)) return 4;
     if (label.includes(phrase)) return 3;
