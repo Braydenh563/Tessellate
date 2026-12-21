@@ -1799,3 +1799,23 @@ Gantt, audio notes (as a recording link), rainbow every level and the legend are
 ### Brief L-mindmap-46: boundaries as frames, a sticky on a topic (2026-12-20)
 
 Decision taken by hub 7 (no free frames on a map): dress the map with what the layout already owns. **Boundary**: `data.boundary_fill` (a palette name, default the branch colour) tints the shape at 0.18 instead of 0.08; the label becomes a chip (rounded rect behind the text); "Box this branch" is the topic menu's and the selection bar's row (the old "Draw a boundary round this branch" wording), with "Fill the boundary" a colour row beside Label. **Sticky**: `data.sticky` (up to 200 characters) is a paper note drawn beside its topic (a part of the topic's card, so it moves with it, is outside the layout so tidy keeps it, and `wbBuildExportSvg` draws it). Add and change from the topic menu ("Add a sticky note…"). Help, the Guide's mind map topic and `tests/test_manual_parity.py` move in the same commit. Measure: a map with one boxed branch and one sticky, number of sticky rects in the export SVG and its box clear of the topic's.
+
+## Feature matrix against everyday mind-map tools (L-whiteboard-128, 2026-12-21)
+
+Same passes as WHITEBOARD_PLAN's matrix. Open findings are LEDGER rows.
+
+| Feature | State | Where |
+| --- | --- | --- |
+| Child and sibling by keyboard | built | Tab, Enter; five topics typed without a click; discoverability L-mindmap-55 |
+| Collapse | built | C folds, a count badge and chevron, kept over a reload |
+| Focus on a branch | built | F |
+| Drag to reorder | built | `map-drag`; C above A gave 310/380/450 order |
+| Outline | built | outline tab with rename and keys |
+| Themes and looks | built | `map-theme`, How this map looks |
+| Radial, tidy, notes, marks | built | layout picker, tidy, topic notes and marks |
+| Presentation | built | one branch at a time, "3 of 3", Esc leaves |
+| Export | built, broken PNG | markdown, OPML, FreeMind, text, Mermaid, XMind, PNG; PNG mismatch L-mindmap-52 |
+| Context menu by keyboard | broken | Shift+F10 menu ignores arrows, L-mindmap-50 |
+| Focus on a new map | partial | L-mindmap-51 |
+| Style bar placement | flawed | covers the topic above, L-mindmap-53 |
+| Edit menu parity | partial | no Cut, Copy, Paste, L-mindmap-54 |

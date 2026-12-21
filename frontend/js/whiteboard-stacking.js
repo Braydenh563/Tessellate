@@ -344,6 +344,18 @@
     return wbMultiSelection.size > 1 && wbMultiSelection.has(wbMultiKey(kind, id));
   }
 
+  //: A drag's first frame: a press on a grouped item that is not yet selected takes its group first, as the click
+  //: would, so the drag carries the whole group (L-whiteboard-128 blind test: one member left the rest behind).
+  //: Ctrl held is the one-item move, as it is for a map branch.
+  function wbDragStartsBulk(kind, id, sourceEvent) {
+    const key = wbMultiKey(kind, id);
+    if (!wbMultiSelection.has(key) && !(sourceEvent?.ctrlKey || sourceEvent?.metaKey)) {
+      const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
+      if (item && wbGroupChain(item).length) wbHandleItemClick(kind, id, { shiftKey: false });
+    }
+    return wbDragIsBulkMove(kind, id);
+  }
+
   //: Every other multi-selected member's position/shape at the *start* of a
   //: bulk drag, so each frame recomputes from one fixed baseline instead of
   //: compounding a per-frame delta onto an already-moved value (the exact bug
@@ -673,5 +685,5 @@
   //: The file's surface: what other files call (L286).
   //: A nudge burst moves the chrome the same way (`wbNudgeInPlace`), through this export, not a new global.
   wbApplyBulkMove.chrome = wbTranslateSelectionChrome;
-  Object.assign(window, { wbStackBand, wbStackCompare, wbStackOrder, wbStackNewZ, wbStackRanks, wbPlaceSketchBands, wbSetZOrder, wbZOrderStepPeers, wbItemHidden, wbNamedLayerFlag, wbStepSelectionZOrder, wbWriteZ, wbSendSelectionZOrder, wbDragIsBulkMove, wbCaptureBulkMoveOrigin, wbBulkMoveElement, wbApplyBulkMove });
+  Object.assign(window, { wbStackBand, wbStackCompare, wbStackOrder, wbStackNewZ, wbStackRanks, wbPlaceSketchBands, wbSetZOrder, wbZOrderStepPeers, wbItemHidden, wbNamedLayerFlag, wbStepSelectionZOrder, wbWriteZ, wbSendSelectionZOrder, wbDragIsBulkMove, wbDragStartsBulk, wbCaptureBulkMoveOrigin, wbBulkMoveElement, wbApplyBulkMove });
 })();

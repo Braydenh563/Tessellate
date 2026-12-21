@@ -1108,7 +1108,7 @@ function dragging(event, d) {
     const step = wbTouchSlopStep(d._gesture, event);
     if (!step) return;
     if (d._bulkOrigin === undefined) {
-      d._bulkOrigin = wbDragIsBulkMove("node", d.id)
+      d._bulkOrigin = wbDragStartsBulk("node", d.id, event.sourceEvent)
         ? wbCaptureBulkMoveOrigin(wbMultiKey("node", d.id))
         : null;
     }

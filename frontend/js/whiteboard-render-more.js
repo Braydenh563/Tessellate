@@ -85,7 +85,7 @@ renderWhiteboard.parts.wbSketchDragMove = function wbSketchDragMove(event, d) {
   // here rather than "start" (see its own comment) specifically so
   // a zero-movement click never reaches this at all.
   if (d._bulkOrigin === undefined) {
-    d._bulkOrigin = wbDragIsBulkMove("sketch", d.id)
+    d._bulkOrigin = wbDragStartsBulk("sketch", d.id, event.sourceEvent)
       ? wbCaptureBulkMoveOrigin(wbMultiKey("sketch", d.id))
       : null;
   }
