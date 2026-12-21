@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Ledger: L-general-1778 leftovers filed as L-general-1781 to 1784 (the tab-switch companion look, the companion's threefold switch cost, renderLogs and the focus button, the desktop-size dashboard frames)
 - Panels: a sized or docked panel is marked by a class, not matched by its inline width or height (L-general-1778: no stylesheet reads the `style` attribute, so inline style writes, hundreds a second from the companion, skip that check)
 - Companion: a floating figure at rest rests its tail like a standing one (L-general-1778: `atlasTailFrame` 19 to 59 frame calls a second at 4x CPU, now none; its calm beat runs on timers)
 - Reminders: the "Notifications are blocked" line has a close x (the closable notice recipe) that hides it on this device; Settings, Notifications keeps its line, and the help says a site cannot get past a browser or system block.
