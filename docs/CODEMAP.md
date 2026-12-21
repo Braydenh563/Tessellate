@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15834, test files 4852, tests 32182, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15835, test files 4854, tests 32184, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
 ## Frontend functions (10238)
 
@@ -18077,7 +18077,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15834)
+## Backend modules (15835)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26048,11 +26048,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_vector_cosine` | src/tessellate/ai/question_meaning.py:51 |
 | `guess_kind` | src/tessellate/ai/question_meaning.py:58 |
 
-### src/tessellate/ai/question_need.py (1)
+### src/tessellate/ai/question_need.py (2)
 
 | Name | File:line |
 |---|---|
 | `ask_after_need` | src/tessellate/ai/question_need.py:14 |
+| `reach_as_number` | src/tessellate/ai/question_need.py:23 |
 
 ### src/tessellate/ai/question_noise.py (55)
 
@@ -39385,7 +39386,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32182)
+## Tests (32184)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40367,6 +40368,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_compose_1026.py | 20 |
 | tests/test_composer_confirm_1029.py | 9 |
 | tests/test_composer_connected_l339.py | 2 |
+| tests/test_composer_contacts_869.py | 1 |
 | tests/test_composer_context_leak_1108.py | 3 |
 | tests/test_composer_conversations_1729.py | 6 |
 | tests/test_composer_copy_1212b.py | 4 |
@@ -40579,6 +40581,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_review_1668.py | 13 |
 | tests/test_composer_route_688.py | 21 |
 | tests/test_composer_router_1219.py | 14 |
+| tests/test_composer_scripts_1107.py | 1 |
 | tests/test_composer_seven_1026.py | 15 |
 | tests/test_composer_short_facts.py | 2 |
 | tests/test_composer_shorter_repeat_l750.py | 1 |

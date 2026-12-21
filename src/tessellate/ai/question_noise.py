@@ -334,7 +334,7 @@ def drop_filler(text: str) -> str:
     ("errrmmm. hi test test" is "hi test test"), and without the asides at its
     ends ("erm, recent notes ig"); as typed when nothing else is left ("hmm"
     alone is a turn of its own). `ai/noise_asides` holds both passes; "I need to ..., what ...?" is its question (`question_need`)."""
-    return question_need.ask_after_need(noise_asides.drop_filler(text))
+    return question_need.reach_as_number(question_need.ask_after_need(noise_asides.drop_filler(text)))
 
 
 #: A courtesy closing a request ("hide the companion, thanks", "gym routine thank you"). Plain words in a
