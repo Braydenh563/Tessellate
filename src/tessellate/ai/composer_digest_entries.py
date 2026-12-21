@@ -7,7 +7,7 @@ from tessellate.ai import composer
 from tessellate.ai.composer_digest_sentences import Fact
 
 #: A list entry is a line of a few words, bulleted or not ("Netflix 12.99").
-_ENTRY_WORDS = 8
+_ENTRY_WORDS = 3
 
 
 def _one_item(held: list[Fact], about: set[str], subject: set[str], kind: str) -> list[Fact]:
