@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 6 | 0 | 0 | 7 | 6 |
+| graph | 0 | 4 | 0 | 0 | 7 | 4 |
 | chat | 0 | 80 | 0 | 2 | 53 | 80 |
 | whiteboard | 0 | 3 | 0 | 0 | 6 | 3 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 6 | 1 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 189 | 6 | 11 | 229 | 195 |
+| all | 0 | 187 | 6 | 11 | 229 | 193 |
 
 ## Dispatch
 
@@ -53,8 +53,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## graph
 - [ ] **L-graph-110** `graph` open, M: [low] First visit to the graph at 2,000 notes keeps the main thread busy for the whole settle. From deep audit graph 2026-12-19, G-14, low perf. Evidence: m1.js, fresh page, 2,000 notes: 4x throttle 59 long tasks over 30 s, sum 6,933 ms, max 517 ms (TBT over 50 ms about 3,980 ms); 1x 9 long tasks, sum 943 ms, max 299 ms (m1 with CPU=1) and 7 tasks / 577 ms in m32.js (profile: GC 156 ms, `drawImage` 87 ms, `gcLabelText` 42 ms). Tick work in the worker is not the cost; main-thread draws per tick are. Tree switch costs one 395 ms task at 1x, almost all `drawImage` (software canvas, L-general-531). Verified: A first visit never blocks input over 100 ms; draw once per few ticks while alpha is high.. Fix (the class): Cap settle draws at 4 per second above alpha 0.3 and skip label seating while settling. Worker graph9 2026-12-21: built the hot-draw cap (alpha over 0.3, draw cost over 8 ms: one draw per 250 ms, `gcTickDraw`); the unit test passes, the 2,000-note long-task count at 4x is not re-measured, and label seating while settling is not skipped. Worker graph10 2026-12-21: re-measured (gprobe 4x, 2,000 notes, 30 s, three runs): 13/15/15 long tasks, sum 1,390/1,441/1,459 ms, max 348/178/322 (was 59, 6,933, 517). Trace of the visit: canvas Commit 364 ms and drawImage 306 ms (this box rasters canvas in software), GC 280, style 180; script spread with no task-sized hotspot (gcPaintNodes 67, gcDraw 54, gcCollectNodes 45 self). Label seating while settling not skipped: L-graph-1505's A/B of that made the visit worse. Recommendation: keep as blocked-hardware; re-measure on a GPU-backed canvas before more work.
-- [ ] **L-graph-117** `graph` open, M: Galaxy skin: notes as stars sized by access count over the existing layout. From BACKLOG audit 2026-12-19, BL-9-8, area graph, impact 1. Evidence: Only the force shape named galaxy exists (graph-forces-worker.js:293), not an access-count skin
-- [ ] **L-graph-118** `graph` open, M: Sea chart skin with a parchment palette token pair. From BACKLOG audit 2026-12-19, BL-9-9, area graph, impact 1. Evidence: No such skin in frontend/js/graph*.js
 - [ ] **L-graph-129** `graph` open, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms.
 - [ ] **L-graph-1505** `graph` open, M: L-graph-110 follow-up: first visit at 2,000 notes is dominated by single frames, not the settle (cap on settle draws did not help). From perf worker 2026-12-20. Evidence: A/B 1x first visit, 4 alternating runs each on a loaded 4-core box: baseline sums 377/554/495/264 ms max 92-143; with draws capped at 4 a second and no seating above alpha 0.3 sums 741/529/437/499 max 160-246 (worse, reverted). Tasks seen by profile: first gcDraw 281 ms, minimap init 221 ms (applyMinimapPosition), atomic gcLabelItems slice 159 ms (not sliceable, 16 ms budget ignored), gcDrawLight 50 to 115 ms each. Next: slice gcLabelItems, defer minimap init.
 - [ ] **L-graph-1506** `graph` open, M: L-graph-129 follow-up: search frame still 60 to 150 ms at 1x after the kept names. From perf worker 2026-12-20. Evidence: CDP profile of typing 'note 1' at 2,000 notes: gcSeatLabels inclusive 880 of 1084 ms (gcLabelItems 698, gcLabelText 367 self) before; 658 total after the kept names. Remaining: gcLabelItems 83, gcLabelRooms 40, scan 51, clashes 28 self. Wall-clock long tasks stayed 6 to 9 over 50 ms (max 130 to 210, noisy: load 4). Next: skip seating for a highlight-only change (names unchanged) and reuse the kept seating.

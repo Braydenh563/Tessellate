@@ -349,7 +349,7 @@
       ok: get("--ok", "#2f9e6b"),
       warn: get("--warn", "#c98a17"),
       ink: get("--ink", "#1b1f2a"),
-      card: get("--card", "#ffffff"),
+      card: get("--card", "#ffffff"), skin: document.documentElement.dataset.graphSkin || "",
       font: get("--ui-font", "system-ui, sans-serif"),
       //: The hover's two durations are the stylesheet's motion tokens (Brief
       //: 100, DESIGN.md "Motion"), so the canvas eases with the rest of the
@@ -1220,7 +1220,8 @@
 
   function gcNodeSprite(colour, radiusPx, hub) {
     const r = Math.max(2, Math.round(radiusPx));
-    const key = `${colour}|${r}|${hub ? 1 : 0}|${GC.s.gcTokens.card}`;
+    const skin = GC.s.gcTokens.skin;
+    const key = `${colour}|${r}|${hub ? 1 : 0}|${GC.s.gcTokens.card}|${skin}`;
     let sprite = gcSpriteCache.get(key);
     if (sprite) return sprite;
     if (gcSpriteCache.size > 600) gcSpriteCache.clear();
@@ -1236,8 +1237,8 @@
     //: **Calmer** (INBOX 443 (1)): the bloom reached 1.2 radii past a hub at
     //: 24% and 0.7 past a leaf at 16%, so on 30 dots the glows overlapped into a
     //: haze. Now 0.8 and 0.45 radii at 15% and 9%; a hub is still told by the
-    //: wider, stronger one, and the hover lights the halo back up.
-    const glow = hub ? Math.round(r * 0.8) + 3 : Math.round(r * 0.45) + 2;
+    //: wider, stronger one, and the hover lights the halo back up. A star's (L-graph-117) is its light, wider and brighter.
+    const glow = skin === "sky" ? Math.round(r * (hub ? 1.6 : 1.1)) + 3 : hub ? Math.round(r * 0.8) + 3 : Math.round(r * 0.45) + 2;
     const ring = Math.max(1, Math.round(r * 0.18));
     const half = r + ring + glow + 1;
     const size = half * 2;
@@ -1248,7 +1249,7 @@
     if (gcHexToRgb(colour)) {
       const bloom = c.createRadialGradient(half, half, r * 0.9, half, half, half);
       const rgb = gcHexToRgb(colour).join(", ");
-      bloom.addColorStop(0, `rgba(${rgb}, ${hub ? 0.15 : 0.09})`);
+      bloom.addColorStop(0, `rgba(${rgb}, ${skin === "sky" ? (hub ? 0.45 : 0.3) : hub ? 0.15 : 0.09})`);
       bloom.addColorStop(1, `rgba(${rgb}, 0)`);
       c.fillStyle = bloom;
       c.beginPath();
@@ -1259,7 +1260,7 @@
     c.beginPath();
     c.arc(half, half, r + ring, 0, Math.PI * 2);
     c.fill();
-    gcPaintCore(c, half, r, colour);
+    gcPaintCore(c, half, r, GC.gcSkinColour(colour, skin));
     sprite = { canvas, half };
     gcSpriteCache.set(key, sprite);
     return sprite;

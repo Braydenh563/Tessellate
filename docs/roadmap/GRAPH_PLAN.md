@@ -94,6 +94,15 @@ the map's node graph, so the three cannot disagree.
   detection stays in `/graph/structure` and is cached per notebook
   version; a `?since=` cursor makes the payload incremental for big
   notebooks.
+- **Skins (decision 4.5, L-graph-117, 118, 2026-12-21).** A skin is a
+  Display choice, not a layout: Plain, Night sky, Sea chart (`#graph-skin`).
+  Each is a rule in the colour file (`05-sidebars-themes.css`, keyed on the root's
+  `data-graph-skin`) that sets the canvas's own `--card`, `--ink`, `--muted`, `--accent`, so no
+  second palette lives in the script and both maps (tab and pane) follow.
+  Category colours stay (a star is its colour two thirds to white with a
+  wider glow; a sea mark a third toward the ink), so the legend still reads.
+  Night sky sets Size to Views (`access_count`, log scale) once when picked;
+  the person can change it after. Same in both themes.
 
 ## 5. Phases
 

@@ -6174,3 +6174,10 @@ button.ghost.doc-template-choice[aria-checked="true"] {
 .wb-map-boundary[data-fill="violet"] { --wb-boundary: #9b63e9; }
 .wb-map-boundary[data-fill="pink"] { --wb-boundary: #ce5591; }
 .wb-map-sticky-text { fill: #2b2a1f; }
+
+/* Graph skins (L-graph-117, 118; GRAPH_PLAN decision 4.5): the canvas reads its tokens off the box, the same in
+   both themes, so a skin is the box's ground and the four tokens the canvas draws with (graph-canvas-legend.js). */
+:root[data-graph-skin="sky"] :is(#graph-box, #graph-pane-box) { background: radial-gradient(120% 120% at 50% 0%, #1b2a5a, transparent 60%), #0b1430; }
+:root[data-graph-skin="sea"] :is(#graph-box, #graph-pane-box) { background: radial-gradient(120% 120% at 50% 40%, #f8eed6, transparent 70%), #f2e4c4; }
+:root[data-graph-skin="sky"] :is(#graph-box, #graph-pane-box) canvas { --card: #0b1430; --ink: #e3e9ff; --muted: #93a0c8; --accent: #a8bbff; }
+:root[data-graph-skin="sea"] :is(#graph-box, #graph-pane-box) canvas { --card: #f2e4c4; --ink: #3f2c17; --muted: #7d6446; --accent: #1f5f80; }

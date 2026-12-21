@@ -401,6 +401,7 @@
     connections: "Bigger dot, more links",
     length: "Bigger dot, longer note",
     recency: "Bigger dot, edited more recently",
+    views: "Bigger dot, opened more often",
   };
 
   function gcLegendSizeKey() {
@@ -590,5 +591,38 @@
     if (event.isTrusted && box.checked && GRAPH_SHOW_NONE[box.id] && before === shown()) toast(GRAPH_SHOW_NONE[box.id], "info");
   }
 
-  Object.assign(GC, { gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, graphLegendRove, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
+  //: **Skins** (L-graph-117, 118; GRAPH_PLAN decision 4.5): Plain, Night sky (notes as stars, sized by how often
+  //: each is opened) or Sea chart (ink on parchment). A skin sets the canvas tokens on the box (05-sidebars-themes.css),
+  //: read as a theme change is; on the root, so the side pane's map wears it too. Night sky sets Size to Views once.
+  function graphApplySkin() {
+    const skin = $("graph-skin")?.value;
+    if (skin === "sky" || skin === "sea") document.documentElement.dataset.graphSkin = skin;
+    else delete document.documentElement.dataset.graphSkin;
+    GC.gcThemeChanged();
+  }
+  //: A star's core is its colour two thirds toward white; a sea chart's mark its colour a third toward the ink.
+  function gcSkinColour(colour, skin) {
+    const rgb = skin ? GC.gcHexToRgb(colour) : null;
+    if (!rgb) return colour;
+    const ink = skin === "sea" ? GC.gcHexToRgb(GC.s.gcTokens.ink) || [63, 44, 23] : [255, 255, 255];
+    const share = skin === "sea" ? 0.33 : 0.66;
+    return `#${rgb.map((v, i) => Math.round(v + (ink[i] - v) * share).toString(16).padStart(2, "0")).join("")}`;
+  }
+  (() => {
+    const skin = $("graph-skin");
+    if (!skin) return;
+    skin.value = ["sky", "sea"].includes(prefs.get("graph-skin", null)) ? prefs.get("graph-skin", null) : "plain";
+    graphApplySkin();
+    skin.addEventListener("change", () => {
+      prefs.set("graph-skin", skin.value);
+      const size = $("graph-size");
+      if (skin.value === "sky" && size && !graphLate.applying && size.value !== "views") {
+        size.value = "views";
+        size.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      graphApplySkin();
+    });
+  })();
+
+  Object.assign(GC, { gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
 })();

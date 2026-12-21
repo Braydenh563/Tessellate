@@ -730,7 +730,7 @@ const GRAPH_COLOUR_RULES = ["category", "cluster", "topic", "kind", "type", "age
 //: recency halves every 30 days since it was last edited; none is one size.
 //: Every rule stays in the same [4, 18] band, so the labels, the hit test and
 //: the fit's padding need no second case.
-const GRAPH_SIZE_RULES = ["connections", "length", "recency", "none"];
+const GRAPH_SIZE_RULES = ["connections", "length", "recency", "views", "none"]; //: views: times opened (L-graph-117), log scale to 50.
 
 function graphSizeMode() {
   const value = document.getElementById("graph-size")?.value;
@@ -744,6 +744,7 @@ function graphSizeRadius(node, degree, low = 4, high = 18, maxDegree = 0) {
     const words = Math.max(0, Number(node.words) || 0);
     return low + (high - low) * Math.min(1, Math.log1p(words) / Math.log1p(2000));
   }
+  if (mode === "views") return low + (high - low) * Math.min(1, Math.log1p(Math.max(0, Number(node.access_count) || 0)) / Math.log1p(50));
   if (mode === "recency") {
     const at = Date.parse(node.updated_at || node.created_at || "");
     const days = Number.isFinite(at) ? Math.max(0, (Date.now() - at) / 86400000) : Infinity;
