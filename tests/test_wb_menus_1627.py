@@ -27,7 +27,7 @@ def test_the_menus_that_scrolled_have_submenus():
     paste = _submenu("wb-edit-menu", "ph:clipboard-text Paste in other ways")
     for cmd in ("paste-special", "paste-into-shape", "paste-no-comments"):
         assert f'data-wb-cmd="{cmd}"' in paste
-    assert 'data-wb-cmd="paste" ' in _menu("wb-edit-menu").split("Paste in other ways")[0]
+    assert 'data-wb-cmd="paste"' in _menu("wb-edit-menu").split("Paste in other ways")[0]
     diagram = _submenu("wb-insert-menu", "ph:flow-arrow Diagram")
     assert 'data-wb-cmd="insert-diagram"' in diagram and 'data-wb-cmd="import-diagram"' in diagram
     shapes = _submenu("wb-insert-menu", "ph:shapes Shapes and icons")
