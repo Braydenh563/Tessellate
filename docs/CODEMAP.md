@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10127, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15443, test files 4739, tests 31637, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10127, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15444, test files 4739, tests 31637, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10127)
 
@@ -17892,7 +17892,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15443)
+## Backend modules (15444)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23640,23 +23640,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `rival_score` | src/tessellate/ai/filing_evidence.py:62 |
 | `subject_topics` | src/tessellate/ai/filing_evidence.py:29 |
 
-### src/tessellate/ai/filing_first.py (13)
+### src/tessellate/ai/filing_first.py (14)
 
 | Name | File:line |
 |---|---|
 | `First` | src/tessellate/ai/filing_first.py:85 |
-| `_checkbox_lines` | src/tessellate/ai/filing_first.py:119 |
-| `_fold` | src/tessellate/ai/filing_first.py:133 |
-| `_home` | src/tessellate/ai/filing_first.py:184 |
-| `_kept_in` | src/tessellate/ai/filing_first.py:155 |
-| `_lead_words` | src/tessellate/ai/filing_first.py:138 |
-| `_linked_from` | src/tessellate/ai/filing_first.py:172 |
-| `_named_by` | src/tessellate/ai/filing_first.py:145 |
-| `_opened_by` | src/tessellate/ai/filing_first.py:167 |
-| `_opens_a_topic` | src/tessellate/ai/filing_first.py:179 |
-| `file_first` | src/tessellate/ai/filing_first.py:208 |
+| `_checkbox_lines` | src/tessellate/ai/filing_first.py:123 |
+| `_fold` | src/tessellate/ai/filing_first.py:137 |
+| `_home` | src/tessellate/ai/filing_first.py:188 |
+| `_is_study_meeting` | src/tessellate/ai/filing_first.py:119 |
+| `_kept_in` | src/tessellate/ai/filing_first.py:159 |
+| `_lead_words` | src/tessellate/ai/filing_first.py:142 |
+| `_linked_from` | src/tessellate/ai/filing_first.py:176 |
+| `_named_by` | src/tessellate/ai/filing_first.py:149 |
+| `_opened_by` | src/tessellate/ai/filing_first.py:171 |
+| `_opens_a_topic` | src/tessellate/ai/filing_first.py:183 |
+| `file_first` | src/tessellate/ai/filing_first.py:212 |
 | `kind_of` | src/tessellate/ai/filing_first.py:93 |
-| `read_first` | src/tessellate/ai/filing_first.py:189 |
+| `read_first` | src/tessellate/ai/filing_first.py:193 |
 
 ### src/tessellate/ai/filing_noise.py (5)
 

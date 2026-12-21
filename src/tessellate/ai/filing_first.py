@@ -107,13 +107,17 @@ def kind_of(content: str) -> str | None:
         return "spending"
     if recognise_units.says_bill(text):
         return "bill"
-    if _MEETING.search(text) and (_STUDY_SETTING.search(text) or _GROUP_AT_LIBRARY.search(text)):
+    if _is_study_meeting(text):
         return "study meeting"
     if len(text.split()) <= EVENT_WORDS and _DATED.search(text) and _CLOCK.search(text):
         return "event"
     if _URL.search(text) and len(_URL.sub(" ", text).split()) <= LINK_WORDS:
         return "link"
     return None
+
+
+def _is_study_meeting(text: str) -> bool:
+    return bool(_MEETING.search(text) and (_STUDY_SETTING.search(text) or _GROUP_AT_LIBRARY.search(text)))
 
 
 def _checkbox_lines(text: str) -> int:
