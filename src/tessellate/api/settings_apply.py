@@ -236,6 +236,35 @@ def _validated_preference(key: str, value):  # noqa: ANN001, ANN202
     return check(value) if check else value
 
 
+def _apply_runtime_preference(key: str, value) -> None:
+    """The model, search and egress side effects of one preference key."""
+    if key == "semantic_auto_install":
+        # The ask-once question is settled only by a write that says so
+        # (`answered`, routes_settings.update_preferences, L-world-class-943).
+        if value:
+            # A yes starts the download now, as a visible task, rather than
+            # at the next save: reset the "not allowed" state, embed once,
+            # then fill the notes saved while the question was open.
+            service = deps.get_embeddings()
+            service.reset_failure_state()
+            from tessellate.ai import embeddings
+            from tessellate.core import jobs
+
+            jobs.enqueue(
+                "embed-warm", embeddings.warm_then_backfill, service, deps.get_db().session, name="search by meaning"
+            )
+    if key == "warm_search_model_at_launch" and value:
+        # Switched on mid-session: load it now rather than at the next
+        # launch. Idempotent, so a model already warm costs nothing.
+        from tessellate.ai import embeddings
+
+        embeddings.start_warmup(deps.get_embeddings(), deps.get_db().session)
+    if key == "offline_lock":
+        from tessellate.core import egress
+
+        egress.set_offline_lock(bool(value))
+
+
 def _apply_preference(config, session: Session, key: str, value) -> None:
     """One validated preference written, with the side effects its key carries."""
     value = _validated_preference(key, value)
@@ -273,31 +302,7 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
         from tessellate.search import query as search_query
 
         search_query.configure_before(bool(value))
-    if key == "semantic_auto_install":
-        # The ask-once question is settled only by a write that says so
-        # (`answered`, routes_settings.update_preferences, L-world-class-943).
-        if value:
-            # A yes starts the download now, as a visible task, rather than
-            # at the next save: reset the "not allowed" state, embed once,
-            # then fill the notes saved while the question was open.
-            service = deps.get_embeddings()
-            service.reset_failure_state()
-            from tessellate.ai import embeddings
-            from tessellate.core import jobs
-
-            jobs.enqueue(
-                "embed-warm", embeddings.warm_then_backfill, service, deps.get_db().session, name="search by meaning"
-            )
-    if key == "warm_search_model_at_launch" and value:
-        # Switched on mid-session: load it now rather than at the next
-        # launch. Idempotent, so a model already warm costs nothing.
-        from tessellate.ai import embeddings
-
-        embeddings.start_warmup(deps.get_embeddings(), deps.get_db().session)
-    if key == "offline_lock":
-        from tessellate.core import egress
-
-        egress.set_offline_lock(bool(value))
+    _apply_runtime_preference(key, value)
     if key in _QUIET_PREFERENCE_KEYS:
         return
     manager.log_action(session, "edited", "preferences", detail=_preference_detail(key, value))
