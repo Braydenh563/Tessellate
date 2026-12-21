@@ -506,6 +506,14 @@
   //: **An arc is framed as if the minimap were not there, until the drawing would meet it** (L-graph-92:
   //: with the minimap open the row shifted 235 px right, 450 against 215). A side inset only when the
   //: unshifted drawing's box overlaps the minimap's corner. Moved here from `frameTree` for file size.
+  //: The widest name a tree draws, in screen px: its dot's gap plus the cut name at the label size (L-graph-1800).
+  function gcTreeNameWidth(s) {
+    if (!s.tree || s.tree.map || s.tree.radial || s.tree.arc) return 0;
+    let widest = 0;
+    for (const n of s.nodes) widest = Math.max(widest, GC.gcLabelWidth(GC.gcLabelText(n, s) || "", 12));
+    return widest ? widest + 14 : 0;
+  }
+
   function gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own) {
     const inside = (w, h, ins) => ({ w: Math.max(1, w - ins.left - ins.right), h: Math.max(1, h - ins.top - ins.bottom) });
     let ins = own ? gcFitInsets(gcTab, false) : null;
@@ -549,6 +557,6 @@
     } else graphGlide(svg, zoomBehavior, "transform", [framed], 700).on("end", balance);
   }
 
-  Object.assign(GC, { gcBalanceArc, gcFrameArc, gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
+  Object.assign(GC, { gcBalanceArc, gcFrameArc, gcTreeNameWidth, gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
   Object.assign(window, { graphPaneRerender });
 })();

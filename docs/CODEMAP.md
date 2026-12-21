@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4633, tests 31291, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10047, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4634, tests 31293, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
-## Frontend functions (10046)
+## Frontend functions (10047)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6447,15 +6447,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcQuadAt` | frontend/js/graph-canvas-overlays.js:84 |
 | `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:603 |
 
-### frontend/js/graph-canvas-pane.js (13)
+### frontend/js/graph-canvas-pane.js (14)
 
 | Name | File:line |
 |---|---|
 | `gcArriving` | frontend/js/graph-canvas-pane.js:402 |
 | `gcBalanceArc` | frontend/js/graph-canvas-pane.js:466 |
-| `gcFrameArc` | frontend/js/graph-canvas-pane.js:509 |
+| `gcFrameArc` | frontend/js/graph-canvas-pane.js:517 |
 | `gcReveal` | frontend/js/graph-canvas-pane.js:427 |
 | `gcRevealAfterBalance` | frontend/js/graph-canvas-pane.js:415 |
+| `gcTreeNameWidth` | frontend/js/graph-canvas-pane.js:510 |
 | `graphPaneColour` | frontend/js/graph-canvas-pane.js:184 |
 | `graphPaneDocumentNote` | frontend/js/graph-canvas-pane.js:320 |
 | `graphPaneEnsure` | frontend/js/graph-canvas-pane.js:162 |
@@ -6709,7 +6710,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `arcFrame` | frontend/js/graph-layout.js:539 |
 | `arcPath` | frontend/js/graph-layout.js:514 |
-| `fillTracePickers` | frontend/js/graph-layout.js:698 |
+| `fillTracePickers` | frontend/js/graph-layout.js:701 |
 | `frameTree` | frontend/js/graph-layout.js:587 |
 | `graphGroupNode` | frontend/js/graph-layout.js:180 |
 | `graphLayout` | frontend/js/graph-layout.js:92 |
@@ -6724,14 +6725,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hierarchyPath` | frontend/js/graph-layout.js:496 |
 | `layoutHierarchy` | frontend/js/graph-layout.js:344 |
 | `layoutTreemap` | frontend/js/graph-layout.js:278 |
-| `pickTraceEnd` | frontend/js/graph-layout.js:739 |
+| `pickTraceEnd` | frontend/js/graph-layout.js:742 |
 | `radialRings` | frontend/js/graph-layout.js:240 |
 | `replyLoops` | frontend/js/graph-layout.js:260 |
 | `setGraphPhysicsEnabled` | frontend/js/graph-layout.js:124 |
-| `setTracePanelOpen` | frontend/js/graph-layout.js:705 |
-| `traceHint` | frontend/js/graph-layout.js:775 |
-| `traceLabel` | frontend/js/graph-layout.js:794 |
-| `unpickTraceEnd` | frontend/js/graph-layout.js:782 |
+| `setTracePanelOpen` | frontend/js/graph-layout.js:708 |
+| `traceHint` | frontend/js/graph-layout.js:778 |
+| `traceLabel` | frontend/js/graph-layout.js:797 |
+| `unpickTraceEnd` | frontend/js/graph-layout.js:785 |
 
 ### frontend/js/graph-minimap.js (20)
 
@@ -38313,7 +38314,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31291)
+## Tests (31293)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40499,6 +40500,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_touch_drag_point.py | 3 |
 | tests/test_graph_trace_panel_chips.py | 3 |
 | tests/test_graph_trace_unpick.py | 6 |
+| tests/test_graph_tree_fit_names_1800.py | 2 |
 | tests/test_graph_tree_fit_race_94.py | 3 |
 | tests/test_graph_tree_names_l96.py | 2 |
 | tests/test_graph_tree_refit_1213.py | 2 |
