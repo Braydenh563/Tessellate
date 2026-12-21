@@ -47,8 +47,8 @@ def names(question: str, inside: set[str], written: set[str]) -> set[str]:
 
 
 #: A "when" asked of a habit, in the present: "when do I play golf", "what time does Sam train".
-#: "when does my lease end" asks for a date, not a habit's weekdays: what ends, expires or falls due has a day of its own.
-HABIT_WHEN = lazy_compile(r"\s*(?:when|what time|what days?|which days?)\s+(?:do|does)\s(?!.*\b(?:end|ends|expire|expires|finish|finishes|renew|renews|run out|runs out|lapse|lapses)\W*$)", re.I)
+#: "when does my lease end" asks for a date, not a habit's weekdays: what ends, expires, starts or falls due has a day of its own.
+HABIT_WHEN = lazy_compile(r"\s*(?:when|what time|what days?|which days?)\s+(?:do|does)\s(?!.*\b(?:end|ends|expire|expires|finish|finishes|renew|renews|run out|runs out|lapse|lapses|start|starts|begin|begins|arrive|arrives|depart|departs|launch|launches)\W*$)", re.I)
 
 
 class WhenCue:

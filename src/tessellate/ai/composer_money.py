@@ -99,7 +99,7 @@ _NOT_DONE = lazy_compile(_PLANNED.pattern + r"|\bbudget\w*|\blimits?\b|\baim\w*|
 #: A balance still owed, said beside the total so it is not mistaken as missed.
 _STILL_DUE = lazy_compile(r"\b(?:due|unpaid|balance|haven't paid|not paid)\b", re.I)
 #: A note is a spending note when its title or text says so.
-_SPENDING = lazy_compile(r"\b(?:spen[dt]\w*|expenses?|costs?|paid|bought|purchases?|bills?|receipts?|shop\w*)\b", re.I)
+_SPENDING = lazy_compile(r"\b(?:spen[dt]\w*|expenses?|costs?|paid|bought|purchases?|bills?|receipts?|shop\w*|subscriptions?)\b", re.I)
 _DATE_TAIL = lazy_compile(r"(?<!\s)\s+(?:on|in|at|from|for)\s+.*$", re.I)
 
 
@@ -161,7 +161,24 @@ def _moved(clause: str, said: list) -> bool:
 def _read(text: str, dimension: str = "money") -> list:
     """The measures of one dimension in `text`, left to right: money is read
     by the same reader as a distance or a stretch of time."""
-    return [m for m in recognise.measures(text) if m[0] == dimension]
+    found = [m for m in recognise.measures(text) if m[0] == dimension]
+    return found or (_bare_amounts(text) if dimension == "money" else [])
+
+
+#: A figure written without a currency sign: "Paid electricity 84.20", "Netflix 10.99", "Rent 950 due".
+_BARE = lazy_compile(r"(?<![\w$£€¥.,:/-])(\d{1,3}(?:,\d{3})*|\d+)(\.\d{2})?(?![\w.,:/%-]*\d)(?!\s?(?:st|nd|rd|th|am|pm|%|km|kg|mins?|hours?|days?|weeks?|months?|years?)\b)", re.I)
+#: What makes a bare whole number money: the clause is about paying or a price.
+_PRICE_WORD = lazy_compile(r"\b(?:rent|paid|pay|cost|costs|bill|price|fee|fees|subscription|premium|insurance|mortgage|spent|bought)\b", re.I)
+
+
+def _bare_amounts(text: str) -> list:
+    """Money written with no sign (audit 1221 C-07): two decimals ("84.20") is a price anywhere; a whole
+    number only in a clause that says paying or price. Read only when the clause holds no signed amount."""
+    out = []
+    for m in _BARE.finditer(text):
+        if m.group(2):
+            out.append(recognise.Measure("money", float(m.group(1).replace(",", "") + (m.group(2) or "")), "", m.start(), m.end()))
+    return out
 
 
 def _clause_items(view, sentence, refunds: bool, dimension: str = "money") -> list[Item]:  # noqa: ANN001
