@@ -81,12 +81,19 @@ _READERS: tuple[tuple[str, re.Pattern, Callable[[re.Match], tuple[str, str]]], .
 def notes_of(session) -> list[dict]:  # noqa: ANN001  # a SQLAlchemy session
     """The newest notes, as the composer reads them, for what they say of
     the person ("I live in Perth"): a fact is in whichever note it is in."""
+    from tessellate.core.database import Entry, writes
     from tessellate.entry import manager
 
-    return [
-        {"id": e.id, "content": e.content or "", "created_at": e.created_at, "category": "", "tags": []}
-        for e in manager.list_entries(session, limit=400)
-    ]
+    #: Kept until a note changes (L-general-2206): every composed turn read the newest 400 notes whole, and
+    #: four concurrent chats at 1,200 notes made other requests wait seconds. Tuples, so no caller edits the memo.
+    key = (str(session.get_bind().url), writes(Entry))
+    if _NOTES_MEMO.get("key") != key:
+        rows = tuple((e.id, e.content or "", e.created_at) for e in manager.list_entries(session, limit=400))
+        _NOTES_MEMO.update(key=key, rows=rows)
+    return [{"id": i, "content": c, "created_at": made, "category": "", "tags": []} for i, c, made in _NOTES_MEMO["rows"]]
+
+
+_NOTES_MEMO: dict = {}
 
 
 def birthday(notes: Iterable[dict], now: datetime) -> str | None:

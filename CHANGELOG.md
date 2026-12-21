@@ -23,6 +23,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Map PNG: a folded non-root topic keeps its line to its parent, now pinned by a node test (L-mindmap-2190; the blind test's missing line did not reproduce).
 - Companion: a tuck behind the bottom bar stays where it was chosen (it was clamped 14 px higher, over words) and a fitted companion is re-chosen at its own size instead of flipping between 0.75 and 1 every 3 s; Library scroll 101 at 1093x614: 768 px of words settled, now 57; 7 bad of 38 perches, now 6 (L-ui-modernisation-2029).
 - Screensaver: the companion uses the room, walking to the rug (lies down), the lamp (reads) and the window (looks out) from the existing walk-and-rest loop; reduced motion and the still kind stay at rest (L-general-562).
+- Boot: the characters bundle is loaded as runs of at most eight files, so it evaluates as separate tasks (median 43 to 33 ms at 4x CPU) (L-world-class-2073).
+- Chat: a turn reads the newest-notes pool once per write and retrieval runs two turns at a time; /statistics beside 4 chats 2.4 to 1.3 s (L-general-2206).
+- Graph projection and the duplicates scan are rebuilt in the background after a write; a duplicate group sends at most 20 notes and its real count (L-general-2210).
 - Screensaver: the companion's home gains a room, a window whose sky follows the hour, a rug and a lamp that lights at dusk and night, all on the page's tokens with no loop (L-documents-312, L-general-562).
 - Chat: a table in the last answer is a working set with kind, id and number columns: "which is the longest", "how many words in total", "only the documents", "the average" run over it, model off and on (L-chat-1905).
 - Chat: the composer and the AI add a contact and log a call, meeting or message against one, each a card that waits for Confirm over the one `edit_contacts` tool (model on and off), Undo takes it back, a private contact is left alone (L-chat-1908).

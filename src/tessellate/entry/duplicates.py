@@ -330,6 +330,11 @@ def _groups(n: int, blocks) -> tuple[list[int], dict[int, float]]:  # noqa: ANN0
 #: on the audit's notebook (ARCH-11).
 GROUP_TEXT_CHARS = 1000
 
+#: How many of a group's notes one response carries (L-general-2210, audit P-9: one group of 1,200 near-identical
+#: notes was 1.1 MB gzipped). The merge takes at most 20 ids (`MergeBody`), so a longer list was never usable
+#: whole; `count` says how many notes the group really holds.
+GROUP_ENTRIES_MAX = 20
+
 
 def find_duplicates(
     session: Session, threshold: float = DEFAULT_THRESHOLD
@@ -369,6 +374,7 @@ def find_duplicates(
         groups.append(
             {
                 "similarity": round(top[group], 3),
+                "count": len(members),
                 "entries": [
                     {
                         "id": m.id,
@@ -376,7 +382,7 @@ def find_duplicates(
                         "created_at": m.created_at.isoformat(),
                         "tags": m.tags,
                     }
-                    for m in sorted(members, key=lambda m: m.id)
+                    for m in sorted(members, key=lambda m: m.id)[:GROUP_ENTRIES_MAX]
                 ],
             }
         )

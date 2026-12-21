@@ -612,12 +612,17 @@ const screensaverArm = (() => {
 //: **A bundle's scripts in one request** (here, not in app.js: its gzip cap) (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
 //: One url per unbroken run of `/js/` files (a vendor file between two runs must run between them, so it splits the
 //: run) naming the files and a hash of their stamps (the cache key); one already loaded stays out of it.
+//: **A run is at most `LAZY_RUN_MAX` files (in lazyBundleRuns)** (L-world-class-2073): the characters bundle's 26 files were one script that evaluated
+//: in one long task (43 to 65 ms median at 4x CPU, over the 50 ms bar). Runs of eight evaluate as separate tasks, in order.
 function lazyBundleRuns(files) {
   const runs = [];
+  const LAZY_RUN_MAX = 8;
   let cur = [];
   for (const f of [...files, ""]) {
-    if (f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f)) cur.push(f);
-    else if (cur.length) (runs.push(cur), (cur = []));
+    if (f.startsWith("/js/") && f.endsWith(".js") && !lazyFileLoads.has(f)) {
+      cur.push(f);
+      if (cur.length === LAZY_RUN_MAX) (runs.push(cur), (cur = []));
+    } else if (cur.length) (runs.push(cur), (cur = []));
   }
   return runs.filter((js) => js.length >= 4).map((js) => {
     let h = 0;
