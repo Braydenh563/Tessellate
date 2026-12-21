@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 116 | 0 | 2 | 57 | 116 |
+| chat | 0 | 113 | 0 | 2 | 57 | 113 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 289 | 5 | 10 | 236 | 294 |
+| all | 0 | 286 | 5 | 10 | 236 | 291 |
 
 ## Dispatch
 
@@ -158,7 +158,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1461** `chat` open, M: Chats older than the newest 40 are recalled by words only; give past chats a stored embedding index if that bites. From L-chat-838 follow-up. Evidence: ai/chat_recall.py RECENT_CHATS; on-the-fly vectors, no index
 - [ ] **L-chat-1466** `chat` open, M: First-run model suggestion with no bench report: bench the installed models on the example notes, or offer Test my models from the welcome. From L-chat-834 build, 2026-12-20. Evidence: src/tessellate/ai/bench.py:suggestion needs a finished report; a fresh notebook has none (bench.too_few needs filed notes)
 - [ ] **L-chat-1467** `chat` open, M: Agent event tools (add_event, list_events) need an event store first: decide whether a dated Reminder or a new table is the model. From L-chat-827 build, 2026-12-20. Evidence: src/tessellate/core/database.py has no event or calendar model (a dated item is a Reminder; ics export is routes_reminders.py:414)
-- [ ] **L-chat-1462** `chat` open, S: Carry pinned notes into conversational (non-notebook) chat turns. From L-chat-846 build. Evidence: src/tessellate/ai/librarian.py build_conversational_messages: no notes, so a pinned note does not ride a non-notebook message
 - [ ] **L-chat-1463** `chat` open, S: Let the agent read archived memories when the person asks, and choose a tier when it proposes one. From L-chat-845 build. Evidence: src/tessellate/ai/memory.py recalled_for; no tool reads the archive tier
 - [ ] **L-chat-1464** `chat` open, S: Real-model check that pinned notes and recalled memories change an answer (scratchpad/llama-dev.sh, pytest -m evals). From L-chat-845/846 build. Evidence: every provider test runs a fake transport
 - [ ] **L-chat-1642** `chat` open, M: Companion blend reads after the go's writes inside the RO callback (forced restyle 77 ms at 4x). From L-chat-992 (c), viewer builder 2026-12-20. Evidence: avatars-go.js:6-28 nameMarkBuddyGo writes (Limbs, Travel, Tilt) then nameMarkBuddyAct('') reaches nameMarkBuddyBlend (avatars-work.js:299), whose getAnimations and getComputedStyle reads force a style recalc of the rig inside the shared RO callback: 3 UpdateLayoutTree of 77 ms each (232 ms) at 4x, 2586x1530 dsf 2, tab switches with a poof running; fix is to read before the writes or skip the ease when this fn wrote, tests companionblend
@@ -576,8 +575,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-chat-923** `chat` blocked-hardware, S: Open the app on an iPad and an Android tablet and check the chat input and Send with the keyboard up. From BACKLOG audit 2026-12-19, BL-device-and-owner-74, area mobile, impact 2. Evidence: Headless touch at four tablet sizes showed no overflow; L841b
 - [ ] **L-chat-925** `chat` blocked-hardware, L: Run the 26 built-in skills and 78 fixture cases on a real model, quiet machine, and write skill_rates.json. From BACKLOG audit 2026-12-19, BL-device-and-owner-76, area chat-ai, impact 2. Evidence: Needs hours of a quiet machine; L830b, L849b, L250b
 - [ ] **L-chat-1560** `chat` open, S: The reminder Confirm card shows the fields it picked up, and 'with Name' reads a person only. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: the Confirm card shows the words and time only; 'fix the bug with Docker' reads Docker as a person
-- [ ] **L-chat-1561** `chat` open, S: A formal hello (good morning, good afternoon) no longer keeps the welcome: test red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_composer_remark_1749.py::test_a_formal_hello_keeps_the_welcome[good morning|Good afternoon]
-- [ ] **L-chat-1562** `chat` open, S: A miss answers with a bare nothing in the notes: test red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_chat_measures_l219.py::test_no_miss_is_a_bare_nothing_in_the_notes
 - [ ] **L-chat-1563** `chat` owner-call, S: L-chat-715 wording call: the date in 'as you told me on' is the day the insight was confirmed, and the eval requires the clause. From L-chat-715, worker chatB2 2026-12-20. Evidence: composer_body.py:774 _confirmed_lead; tests/_composer_eval.py:211 requires ', as you told me on '
 - [ ] **L-general-767** `general` blocked-hardware, M: Watch package-download progress and the splash Minimise and Close on a real Windows 11 install. From BACKLOG audit 2026-12-19, BL-device-and-owner-77, area desktop-packaging, impact 3. Evidence: installer.iss writes pending-extras.txt; tests/test_installer_progress_l587.py is fake only; L587b
 - [ ] **L-general-768** `general` blocked-hardware, S: Print the manual on paper, check iOS zoom on the name field and record real-model eval rates. From BACKLOG audit 2026-12-19, BL-device-and-owner-78, area shell-settings, impact 1. Evidence: tests/test_manual_print_output.py covers a Chromium PDF; needs a printer, an iPhone and a model; L915b, L974b, L975b

@@ -19,7 +19,7 @@ from tessellate.ai import (
     librarian,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_extra, chat_recent, chat_unsure, chat_service_walk
+from tessellate.api import chat_extra, chat_pinned, chat_recent, chat_unsure, chat_service_walk
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -435,6 +435,7 @@ def _conversational_messages(req: _StreamRequest, prepared: dict, ollama_running
         persona_prompt=req.persona_prompt,
         mode=req.mode,
         images=req.images,
+        pinned=chat_pinned.notes_for_prompt(req.session),
         #: Decision 75: the capability line reaches the model as a fact.
         context="\n".join(
             part

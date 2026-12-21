@@ -111,3 +111,19 @@ def test_an_old_database_without_the_column_upgrades_to_false(tmp_path) -> None:
     command.upgrade(_config(db), "head")
     with sqlite3.connect(db) as con:
         assert con.execute("SELECT pinned_context FROM entries WHERE content = 'old note'").fetchall() == [(0,)]
+
+
+def test_a_pinned_note_rides_a_conversational_message_too() -> None:
+    """L-chat-1462: a message that is not about the notebook still carries the pinned notes, clipped."""
+    pinned = [{"id": 7, "content": "my allergies: penicillin " + "x" * 5000, "pinned": True, "category": "General"}]
+    messages = librarian.build_conversational_messages("hello there", "smalltalk", pinned=pinned)
+    system = messages[0]["content"]
+    assert "penicillin" in system and "pinned" in system.lower()
+    assert len(system) < len(librarian.build_conversational_messages("hello there", "smalltalk")[0]["content"]) + 1_200
+    assert "penicillin" not in librarian.build_conversational_messages("hello there", "smalltalk")[0]["content"]
+
+
+def test_the_conversational_turn_reads_the_pinned_notes(client, session):
+    pinned = _made(client, "my allergies: penicillin and shellfish")
+    _pin(client, pinned)
+    assert [n["id"] for n in chat_pinned.notes_for_prompt(session)] == [pinned]
