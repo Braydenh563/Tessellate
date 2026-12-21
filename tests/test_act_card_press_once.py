@@ -26,4 +26,5 @@ def test_confirm_and_undo_pass_their_row_so_both_buttons_lock():
 
 def test_focus_goes_to_what_is_left_after_confirm_and_cancel():
     assert 'document.getElementById("chat-input")?.focus()' in BODY
-    assert "refocus()" in BODY
+    #: The confirm path focuses what is left on the card inline (ask-compose.js line budget), else the composer.
+    assert "(card.querySelector(\"button\") || document.getElementById(\"chat-input\"))?.focus()" in BODY
