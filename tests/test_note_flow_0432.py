@@ -437,9 +437,11 @@ process.stdout.write(JSON.stringify([t({ user_filed: true, ai_confidence: 80 }),
 
 def test_a_waiting_note_says_so_on_its_card() -> None:
     """L-general-615: a held or unsure note's card read "Uncategorised" like any other; it now carries a Needs a category chip."""
-    src = _read("notes-list.js")
-    start = src.index("function entryNeedsReview(entry) {")
-    helper = src[start : src.index("\n}\n", src.index("function needsCategoryChip(entry) {")) + 3]
+    rule = _read("notes-list.js")
+    card = _read("entry-card.js")
+    start = rule.index("function entryNeedsReview(entry) {")
+    at = card.index("function needsCategoryChip(entry) {")
+    helper = rule[start : rule.index("\n}\n", start) + 3] + card[at : card.index("return flag;", at)] + "return flag; }\n"
     code = "const REVIEW_THRESHOLD = 60; const picked = [];\n" \
         "function chip(label, cls, run) { return { label, cls, run, title: '' }; }\n" \
         "function chooseNoteCategory(ids, cur) { picked.push([ids, cur]); }\n" + helper + """
@@ -456,5 +458,4 @@ process.stdout.write(JSON.stringify([out, picked]));
     assert res.returncode == 0, res.stderr[-800:]
     label = "ph:folder-simple Needs a category"
     assert json.loads(res.stdout) == [[label, None, None, None, None, label], [[[7], "Uncategorised"]]]
-    card = _read("entry-card.js")
     assert "const flag = confidenceChip || (options.actions && needsCategoryChip(entry));" in card, "the card places it beside the category"
