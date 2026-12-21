@@ -87,12 +87,12 @@ pillow==13.0.0 \
     --hash=sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b \
     --hash=sha256:ffea6b2986a797c84b6d1d27d4f43e0b83c73fc16281a930891cd237cf0d08fe
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
-    #   -r /tmp/tmpm7pnigfx/ocr.in
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -r /tmp/tmprsv_t1no/ocr.in
     #   pytesseract
 pytesseract==0.3.13 \
     --hash=sha256:4bf5f880c99406f52a3cfc2633e42d9dc67615e69d8a509d74867d3baddb5db9 \
     --hash=sha256:7a99c6c2ac598360693d83a416e36e0b33a67638bb9d77fdcac094a3589d4b34
     # via
-    #   -c /tmp/memorymap-pip-constraints-mrttvrb2.txt
-    #   -r /tmp/tmpm7pnigfx/ocr.in
+    #   -c /tmp/memorymap-pip-constraints-rehlwlnw.txt
+    #   -r /tmp/tmprsv_t1no/ocr.in

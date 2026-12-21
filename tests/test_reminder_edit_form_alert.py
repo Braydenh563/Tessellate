@@ -26,8 +26,8 @@ def test_the_form_has_an_alert_select_with_a_no_alert_choice():
     assert 'alertSelect.title = "Alert"' in form
     assert '[0, "No alert"]' in form
     #: The alert select sits with the other fields (one row of equal height), then the buttons.
-    assert "[dueInput, prioritySelect, recurringSelect, alertSelect]" in form
-    assert "wrap.append(textInput, fields, row)" in form
+    assert "[dueInput, prioritySelect, recurringSelect, alertSelect, importanceSelect]" in form
+    assert "wrap.append(textInput, fields, descriptionInput, placeInput, peopleInput, row)" in form
 
 
 def test_save_sends_the_alert_and_undo_puts_the_old_one_back():
@@ -47,7 +47,7 @@ def test_every_field_in_the_edit_row_takes_one_height_and_no_margin():
     #: that sets the shared height is what keeps it so; a field added outside
     #: it, or a margin on one, is what would bring the step back.
     form = _form()
-    loop = re.search(r"for \(const field of \[dueInput, prioritySelect, recurringSelect, alertSelect\]\) \{(.*?)\n    \}", form, re.S)
+    loop = re.search(r"for \(const field of \[dueInput, prioritySelect, recurringSelect, alertSelect, importanceSelect\]\) \{(.*?)\n    \}", form, re.S)
     assert loop, "the shared-height loop is gone"
     #: L193: the one shared height grows to the touch target on a phone (44 at 390, still 32 at 1440).
     assert 'field.style.height = "max(var(--control-h), var(--target-min))"' in loop.group(1)

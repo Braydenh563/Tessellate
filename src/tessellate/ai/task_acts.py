@@ -20,7 +20,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import meaning, task_times
+from tessellate.ai import meaning, recognise_reminders, task_times
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
 from tessellate.core.lazyre import lazy_compile
 
@@ -437,7 +437,7 @@ def read_snooze(text: str, resolve) -> dict | None:  # noqa: ANN001
     read = _task_found("reschedule" if verb in ("reschedule", "move") else "snooze", about, said)
     #: "by a week" adds to the reminder's own time and a day with no clock keeps its time of day (L-chat-946); the plan reads both.
     by = bool(re.search(r"\sby\s+" + re.escape(said_when) + r"$", found.group("rest").strip(" .,"), re.IGNORECASE)) if said_when else False
-    return {**read, "due_at": due, "said": said_when, "by": by, "day_only": task_times.day_only(said_when)} if read else None
+    return {**read, "due_at": due, "said": said_when, "by": by, "day_only": recognise_reminders.day_only(said_when)} if read else None
 
 
 # --- matching ---------------------------------------------------------------------------------

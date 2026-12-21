@@ -79,7 +79,7 @@ globalThis.performance = { now: () => t };
 """
         % (json.dumps(holds), json.dumps(hidden), json.dumps(moving or idle), json.dumps(moving), json.dumps(moving or idle))
         + re.search(r"^const atlasBudget = .*;$", LIFE, re.M).group(0)
-        + re.search(r"^const ATLAS_MOVING = .*;$", LIFE, re.M).group(0)
+        + re.search(r"^const ATLAS_MOVING = .*?;(?=\s*//|$)", LIFE, re.M).group(0)
         + _fn(LIFE, "atlasIdleTimed")
         + _fn(LIFE, "atlasFrameBudget")
         + r"""
@@ -186,7 +186,7 @@ globalThis.requestAnimationFrame = (fn) => queue.push(fn);
 globalThis.performance = { now: () => t };
 """
         + re.search(r"^const atlasBudget = .*;$", LIFE, re.M).group(0)
-        + re.search(r"^const ATLAS_MOVING = .*;$", LIFE, re.M).group(0)
+        + re.search(r"^const ATLAS_MOVING = .*?;(?=\s*//|$)", LIFE, re.M).group(0)
         + _fn(LIFE, "atlasIdleTimed")
         + _fn(LIFE, "atlasFrameBudget")
         + r"""

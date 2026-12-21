@@ -2,17 +2,7 @@
 
 from __future__ import annotations
 
-import re
 from datetime import datetime, timezone
-
-from tessellate.core.lazyre import lazy_compile
-
-#: A time said with a clock, a part of the day or a length of hours or minutes; anything else is a day.
-_CLOCKED = lazy_compile(r"\d\s*(?:am|pm|a\.m\.|p\.m\.)|\d:\d\d|\bat\s+\d|\b(?:noon|midday|midnight|morning|afternoon|evening|tonight|night|now|o'?clock|hours?|hrs?|minutes?|mins?)\b", re.IGNORECASE)
-
-
-def day_only(said: str) -> bool:
-    return not _CLOCKED.search(said)
 
 
 def own_time(item_due: datetime, due: datetime, parsed: dict, now) -> datetime:  # noqa: ANN001

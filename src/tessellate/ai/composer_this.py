@@ -50,6 +50,15 @@ def kind(question: str) -> str:
     return next((name for name, pattern in _KINDS if pattern.match(asked)), "")
 
 
+#: "when is it", "when's this note": the note's own date if it holds one, else when it was written (L-chat-982, L-chat-1221).
+_WHEN_IT = re.compile(rf"^when(?:'s| is) {_THIS}$", re.I)
+
+
+def asks_when_it_is(question: str) -> bool:
+    """Whether the question is "when is it" about the note itself, not "when did I write it"."""
+    return bool(_WHEN_IT.match(" ".join(re.sub(r"[?.!]+", " ", question or "").split())))
+
+
 def _day(moment: datetime | None, today: date) -> str:
     if moment is None:
         return ""

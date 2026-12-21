@@ -651,3 +651,26 @@ _STATS_SUBJECT = re.compile(
 
 def stats_is_subject(text: str) -> bool:
     return bool(_STATS_SUBJECT.match(text.strip().rstrip("?!. ")))
+
+
+# --- a part of the day asked about ("am I free tomorrow evening") ---
+_DAY_PART = lazy_compile(r"\b(morning|afternoon|evening|night|tonight)\b", re.I)
+_CLOCK_TIME = lazy_compile(r"\b(\d{1,2})(?::(\d\d))?\s?(am|pm)\b", re.I)
+#: Hours (24-hour, night runs past midnight) each part of the day covers.
+_PART_HOURS = {"morning": (5, 12), "afternoon": (12, 17), "evening": (17, 22), "night": (18, 29), "tonight": (18, 29)}
+
+
+def day_part(text: str) -> str:
+    """The part of the day a question names ("morning", "evening", "night"), "" for none."""
+    found = _DAY_PART.search(text)
+    return found.group(1).lower() if found else ""
+
+
+def in_day_part(text: str, part: str) -> bool:
+    """Whether a line's clock time falls in `part`; a line with no clock time could be any, so it counts."""
+    clock = _CLOCK_TIME.search(text)
+    if clock is None:
+        return True
+    hour = int(clock.group(1)) % 12 + (12 if clock.group(3).lower() == "pm" else 0)
+    low, high = _PART_HOURS[part]
+    return low <= hour < high or low <= hour + 24 < high

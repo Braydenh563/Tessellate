@@ -9,12 +9,12 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Path, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import question_seal
 from tessellate.core.database import ActivityRun
 from tessellate.core.deps import get_session
+from tessellate.repo import activity_runs
 
 router = APIRouter(prefix="/activity/runs", tags=["activity"])
 
@@ -51,7 +51,7 @@ def _row(run: ActivityRun) -> dict:
 @router.get("")
 def list_runs(limit: int = Query(KEEP_ROWS, ge=1, le=500), session: Session = Depends(get_session)) -> dict:
     """The kept runs, oldest first: the order the panel appends them in."""
-    rows = session.scalars(select(ActivityRun).order_by(ActivityRun.ended.desc()).limit(limit)).all()
+    rows = activity_runs.newest(session, limit)
     return {"runs": [_row(run) for run in reversed(rows)]}
 
 
@@ -60,13 +60,10 @@ def keep_run(body: RunIn, run_id: str = RunId, session: Session = Depends(get_se
     """Keep one ended run, then prune to the newest `KEEP_ROWS`."""
     # An agent run is named by the question: stored as a question is (L-general-960).
     name = question_seal.seal(session, body.name, question_seal.TURN_HIDDEN) if body.kind == "agent" else body.name
-    session.merge(ActivityRun(
+    activity_runs.keep(session, ActivityRun(
         run_id=run_id, kind=body.kind, name=name, icon=body.icon, state=body.state, detail=body.detail,
         started=body.started, ended=body.ended, steps=[step.model_dump() for step in body.steps],
-    ))
-    session.flush()
-    keep = select(ActivityRun.run_id).order_by(ActivityRun.ended.desc()).limit(KEEP_ROWS)
-    session.execute(delete(ActivityRun).where(ActivityRun.run_id.not_in(keep)))
+    ), KEEP_ROWS)
     session.commit()
     return {"ok": True}
 
@@ -74,6 +71,6 @@ def keep_run(body: RunIn, run_id: str = RunId, session: Session = Depends(get_se
 @router.delete("/{run_id}")
 def remove_run(run_id: str = RunId, session: Session = Depends(get_session)) -> dict:
     """Remove this run, or Clear finished and Clear failed, one id at a time."""
-    session.execute(delete(ActivityRun).where(ActivityRun.run_id == run_id))
+    activity_runs.remove(session, run_id)
     session.commit()
     return {"ok": True}

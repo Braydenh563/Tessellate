@@ -64,6 +64,9 @@ VERDICT = {
     # the recogniser, and nothing here becomes a date, window or quantity.
     "frontend/js/documents-prose-check.js": "not a reader (moved from documents.js in the L335 split): the spellcheck's unit mask, which skips the unit straight after a number (10 min, 5 km) so it is not marked as a misspelling",
     # 2026-10-30 (audit 1029 C21): the slot answerer's day and unit names.
+    # 2026-12-21 (CI repair): masks added by the L-chat-742..768 merges, judged.
+    "src/tessellate/ai/composer_chips.py": "not a reader: `_DATED` is a mask that tells a line naming a day (so a routine is not one) and `_DIARY` a mask for a diary opening; neither turns a word into a date, window or quantity, the chips' days are read by recognise",
+    "src/tessellate/ai/phrasing.py": "not a reader: `NIGHT` is a mask over the assistant's own persona lines (which are true only late); it reads none of the person's words into a date, window or quantity",
     "src/tessellate/ai/composer_aboutme.py": "not a reader: `_NOTE_ANCHOR`, `_SELF` and `_BYE` are masks that tell a question about the person's own notes, a question about the assistant (its age) and a goodbye ('see you tomorrow') from a lookup; they turn no word into a value, recognise reads every window",
     "src/tessellate/ai/composer_read.py": "not a reader: `_WEEKDAYS` and `_MONTH_INDEX` are a mask that keeps day and month names out of a who answer's names, and `_written` reads back the route's own written stamp, never the person's words; recognise reads every window",
     "src/tessellate/ai/composer_slots.py": "not a reader: _WEEKDAYS matches a question's day to a note's written weekday and _UNITS lists a unit's spellings so the note's figure is quoted as written; days are found and judged by recognise (find, names_a_day)",
