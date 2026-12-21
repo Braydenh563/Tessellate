@@ -144,15 +144,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlasAboutThing` | frontend/js/note-cards.js:587 |
-| `entryCardControlWrites` | frontend/js/note-cards.js:605 |
-| `entryCardControls` | frontend/js/note-cards.js:599 |
-| `entryListSetStop` | frontend/js/note-cards.js:626 |
-| `fitNoteMetas` | frontend/js/note-cards.js:462 |
-| `fitNoteMetasDue` | frontend/js/note-cards.js:454 |
+| `askAtlasAboutThing` | frontend/js/note-cards.js:590 |
+| `entryCardControlWrites` | frontend/js/note-cards.js:608 |
+| `entryCardControls` | frontend/js/note-cards.js:602 |
+| `entryListSetStop` | frontend/js/note-cards.js:629 |
+| `fitNoteMetas` | frontend/js/note-cards.js:466 |
+| `fitNoteMetasDue` | frontend/js/note-cards.js:458 |
 | `libraryListsBoard` | frontend/js/note-cards.js:244 |
 | `loadMapBoardIndex` | frontend/js/note-cards.js:179 |
-| `makeUnlinkAccessible` | frontend/js/note-cards.js:639 |
+| `makeUnlinkAccessible` | frontend/js/note-cards.js:642 |
 | `mapBoardById` | frontend/js/note-cards.js:207 |
 | `mapBoardRows` | frontend/js/note-cards.js:233 |
 | `mapBoardTitled` | frontend/js/note-cards.js:219 |
@@ -160,8 +160,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `mapCountLabel` | frontend/js/note-cards.js:69 |
 | `mapPreview` | frontend/js/note-cards.js:32 |
 | `noteClampRefit` | frontend/js/note-cards.js:324 |
-| `noteRowGlance` | frontend/js/note-cards.js:661 |
-| `showNoteInGraph` | frontend/js/note-cards.js:580 |
+| `noteRowGlance` | frontend/js/note-cards.js:664 |
+| `showNoteInGraph` | frontend/js/note-cards.js:583 |
 
 ### frontend/js/menus.js (37)
 

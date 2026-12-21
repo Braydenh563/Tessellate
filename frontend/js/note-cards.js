@@ -393,6 +393,10 @@ noteMetaFit.text = (meta, more) => [...meta.children].map((el) => (el === more ?
 //: A line's kept fit is good while the sizing key, its card's view and its words are the same (L-general-1114).
 noteMetaFit.keyOf = (meta, key) => key + meta.parentElement?.parentElement?.className;
 noteMetaFit.keptFor = (meta, more, key) => meta.fitKept?.key === noteMetaFit.keyOf(meta, key) && meta.fitKept.text === noteMetaFit.text(meta, more) && meta.fitKept;
+//: A replayed line folds as it already shows: its tags, its " · edited" and its worded facts are as kept.
+noteMetaFit.asWas = ({ folds, fold, icons, kept, edited }, iconNow) => folds.every((el) => el.hidden === fold.includes(el))
+  && (!kept.edited || kept.edited.hidden === (edited === kept.edited))
+  && iconNow.length === icons.length && icons.every((el) => iconNow.includes(el));
 noteMetaFit.measure = (line, right, before) => {
   const { meta, more, folds } = line;
   const fitAt = meta.clientWidth;
@@ -542,8 +546,7 @@ function fitNoteMetas(metas) {
   for (const line of replays) {
     const { meta, more, folds, fold, icons, kept } = line;
     const iconNow = [...meta.querySelectorAll(":scope > .is-icon")];
-    if (folds.every((el) => el.hidden === fold.includes(el)) && (!kept.edited || kept.edited.hidden === (line.edited === kept.edited))
-      && iconNow.length === icons.length && icons.every((el) => iconNow.includes(el))) continue;
+    if (noteMetaFit.asWas(line, iconNow)) continue;
     for (const el of folds) if (el.hidden !== fold.includes(el)) el.hidden = fold.includes(el);
     if (kept.edited) kept.edited.hidden = line.edited === kept.edited;
     for (const el of iconNow) if (!icons.includes(el)) el.classList.remove("is-icon");

@@ -210,7 +210,7 @@
  "navigation.js::<arrow>#45": 28,
  "navigation.js::openHistoryEntry#0": 38,
  "navigation.js::renderMarkdown#0": 70,
- "note-cards.js::fitNoteMetas#0": 32,
+ "note-cards.js::fitNoteMetas#0": 30,
  "notes-list-load.js::_loadEntries#0": 29,
  "notes-list-view.js::renderEntries#0": 44,
  "notes-list.js::appendInlineRun#0": 58,
