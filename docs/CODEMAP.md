@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10129, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15443, test files 4739, tests 31635, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10130, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15443, test files 4739, tests 31635, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
-## Frontend functions (10129)
+## Frontend functions (10130)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1904,17 +1904,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `drawAskChart` | frontend/js/ask-chart.js:392 |
 | `renderAskChart` | frontend/js/ask-chart.js:376 |
 
-### frontend/js/ask-compose.js (36)
+### frontend/js/ask-compose.js (37)
 
 | Name | File:line |
 |---|---|
 | `actItemList` | frontend/js/ask-compose.js:145 |
-| `announceAskFoot` | frontend/js/ask-compose.js:1535 |
+| `announceAskFoot` | frontend/js/ask-compose.js:1538 |
 | `applyThemeSteps` | frontend/js/ask-compose.js:170 |
 | `askAiOffCause` | frontend/js/ask-compose.js:39 |
 | `askAnswerFrom` | frontend/js/ask-compose.js:50 |
 | `askAnswerMenu` | frontend/js/ask-compose.js:626 |
-| `askAsOf` | frontend/js/ask-compose.js:1548 |
+| `askAsOf` | frontend/js/ask-compose.js:1551 |
 | `askBeginChart` | frontend/js/ask-compose.js:975 |
 | `askFromNotesFold` | frontend/js/ask-compose.js:930 |
 | `askKeepAsDocument` | frontend/js/ask-compose.js:735 |
@@ -1922,10 +1922,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `askKeptTitle` | frontend/js/ask-compose.js:730 |
 | `askNextInHand` | frontend/js/ask-compose.js:857 |
 | `askPreAnswerCard` | frontend/js/ask-compose.js:920 |
-| `askQuestion` | frontend/js/ask-compose.js:1001 |
+| `askQuestion` | frontend/js/ask-compose.js:1004 |
+| `askRevealResults` | frontend/js/ask-compose.js:1002 |
 | `askShowSearching` | frontend/js/ask-compose.js:988 |
-| `askStatusBusy` | frontend/js/ask-compose.js:1473 |
-| `askStatusText` | frontend/js/ask-compose.js:1603 |
+| `askStatusBusy` | frontend/js/ask-compose.js:1476 |
+| `askStatusText` | frontend/js/ask-compose.js:1606 |
 | `citationVerdictRow` | frontend/js/ask-compose.js:597 |
 | `digestOffer` | frontend/js/ask-compose.js:468 |
 | `drawWhyTrail` | frontend/js/ask-compose.js:838 |
@@ -1935,14 +1936,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderActCard` | frontend/js/ask-compose.js:190 |
 | `renderAskBoth` | frontend/js/ask-compose.js:909 |
 | `renderAskFollowups` | frontend/js/ask-compose.js:861 |
-| `renderAskHint` | frontend/js/ask-compose.js:1510 |
+| `renderAskHint` | frontend/js/ask-compose.js:1513 |
 | `renderAskInsights` | frontend/js/ask-compose.js:784 |
-| `renderAskTrail` | frontend/js/ask-compose.js:1629 |
+| `renderAskTrail` | frontend/js/ask-compose.js:1632 |
 | `renderAskUseAi` | frontend/js/ask-compose.js:55 |
 | `renderAskWhy` | frontend/js/ask-compose.js:808 |
-| `renderChatMeta` | frontend/js/ask-compose.js:1370 |
+| `renderChatMeta` | frontend/js/ask-compose.js:1373 |
 | `renderWebSources` | frontend/js/ask-compose.js:323 |
-| `setAsking` | frontend/js/ask-compose.js:1612 |
+| `setAsking` | frontend/js/ask-compose.js:1615 |
 | `wireAskUseAi` | frontend/js/ask-compose.js:73 |
 
 ### frontend/js/ask-digest.js (2)

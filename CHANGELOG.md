@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Ask on a phone: an answer that ends in the screen's lower half is brought up once written (its text at 510 to 585 of 844 at 390, was 766 and cut by the bar) (L-ui-modernisation-1369, chatpass blind test).
 - Chat on a phone: choosing a chat or pressing + closes the Conversations drawer, as choosing a category does (it stayed open over the new chat); the delete prompt names the chat ("Delete the chat “Kyoto trip”?", was "Delete this saved chat?") (L-ui-modernisation-1369, chatpass blind test).
 - Capture card: its status line is the foot's spacer, not a row of its own, so the card is 27px shorter with no blank band under the colours (292 to 265px at 1440, 383 to 356 at 390; L-ui-modernisation-1369, chatpass).
 - Ask: the head says "Atlas, model" once, as chat does, and the follow-on label reads "Next:" in chat's case and colour, not "NEXT:" (L-ui-modernisation-1369, chatpass). The model picker's live test seeds 24 models, so the 600px window still has to scroll the menu.

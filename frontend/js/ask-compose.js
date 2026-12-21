@@ -997,6 +997,9 @@
     $("ai-answer-grounding").replaceChildren();
     $("ai-answer-grounding").classList.add("hidden");
   }
+  //: An answer that ends in the screen's lower half is brought up once written: on a phone it sat at 766 of 844,
+  //: and while the results opened the tab had only 15px to scroll (chatpass blind test).
+  const askRevealResults = (el = $("chat-results")) => el.getBoundingClientRect().top > innerHeight / 2 && el.scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
 
   async function askQuestion(preset) {
     const status = $("ask-status");
@@ -1354,7 +1357,7 @@
       // Every exit path, including Stop and an error: a caret still blinking on
       // an answer that stopped arriving is worse than never showing one.
       answerBox.classList.remove("is-streaming", "is-generating");
-      progress?.remove();
+      progress?.remove(); askRevealResults();
       setBusy($("retry-btn"), false);
       askController = null;
       matchReasonBadge.reveal();
