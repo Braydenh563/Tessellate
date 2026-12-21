@@ -83,7 +83,9 @@
     const off = !root && (vals.display === "none" || cs.opacity === "0") && !src.closest(ATLAS_FLAT_SERVERS);
     return { vals, css, off };
   };
-  //: The copy of a subtree, its styles inline, in slices of `ATLAS_FLAT_SLICE_MS` (a scroll's frames go between them).
+  //: The copy of a subtree, its styles inline, in slices of `ATLAS_FLAT_SLICE_MS` (a scroll's frames go between them), each in a
+  //: frame's rAF: a timer slice was a new task, whose clock moved every running animation, so its first read restyled 582
+  //: to 1,209 elements, 122 to 444 ms forced over 8 tab visits at 4x (L-general-1110); in the frame it is the frame's own.
   //: With `keep` (the figure, not the defs) each element's style is kept in `f.styles` and read again only when the
   //: watch marked it or an ancestor (`f.dirty`) or one of its animations moved: a hold just after the rest woke (a
   //: pointer, then a wheel) reads a few dozen elements, not 926.
@@ -110,7 +112,7 @@
     let t = performance.now();
     for (let i = 0; i < from.length; i += 1) {
       if (performance.now() - t > ATLAS_FLAT_SLICE_MS) {
-        await new Promise((go) => setTimeout(go, 0));
+        await new Promise((go) => afterFrames(go, 1));
         if (f.version !== version) return null;
         t = performance.now();
       }

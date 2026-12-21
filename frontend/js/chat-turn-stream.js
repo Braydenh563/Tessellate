@@ -150,6 +150,9 @@
     // Handlers for the limit, the thinking and answer text, and each tool call.
     onStreamTools(t) {
       const { question, status, bubble, recordsHolder, timeline, toolEvents, touchedItems, clearPending } = t;
+      //: Written only when it changes: rewriting the same words a delta made a new text node each time, and the status
+      //: sits inside `.chat-dock`, whose `:has()` rules then restyled the dock on every streamed frame (L-general-1561).
+      const statusTo = (text) => status.textContent !== text && (status.textContent = text);
       return {
         onLimit: () => {
           // Out of rounds with tools still in flight. Only remembered here: the
@@ -163,7 +166,7 @@
           //: Reasoning is still waiting, as far as the reader is concerned:
           //: `streamChat` sets the "thinking" phase (dots) before this runs, so
           //: a turn that thinks *after* writing goes back to dots.
-          status.textContent = "The model is thinking…";
+          statusTo("The model is thinking…");
           chatScrollToEnd();
         },
         onAnswer: (delta) => {
@@ -171,7 +174,7 @@
           t.draft?.remove(); // the model's first words replace the composed draft (L-chat-59)
           t.draft = null;
           timeline.answer(delta);
-          status.textContent = "The model is writing…";
+          statusTo("The model is writing…");
           chatScrollToEnd();
         },
         onAnswerFinal: (event) => event.text && timeline.hasAnswer() && timeline.replaceAnswer(event.text), // the server's trimmed or one-line-lead text stands (L-chat-641)
@@ -224,7 +227,7 @@
           if (event.ok && event.tool === "web_search") drawAnswerPanels(timeline.holder, [{ web: event.sources }]);
           //: A browser tool opened or moved the page: the web panel shows the same page the model reads.
           if (event.ok && /^https?:\/\//.test(event.panel_url || "") && event.tool !== "browser_read") ensureModule("webClip").then(() => { toggleWebPanel(true); openWebReader(event.panel_url); });
-          status.textContent = "The model is making changes…";
+          statusTo("The model is making changes…");
           chatScrollToEnd();
         },
       };

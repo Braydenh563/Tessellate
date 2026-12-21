@@ -326,7 +326,9 @@ function initScrollTopButton() {
     //: settle the page a press has just shown (101ms of style on a Library
     //: press at 4x, INBOX 1534). Chat never shows the button (`NO_SCROLL_TOP_TABS`),
     //: so it has no "jump to the newest" mode and measures no distance from the bottom.
-    const scrollTop = target && scrolled.has(target) ? target.scrollTop : 0;
+    //: Nor does a tab that never shows it read at all: Chat's pane scrolls on every streamed block, and the read
+    //: laid out the growing answer a second time a frame (3.5 s of a 12k-character stream at 4x, L-general-1561).
+    const scrollTop = target && !NO_SCROLL_TOP_TABS.has(tab) && scrolled.has(target) ? target.scrollTop : 0;
     //: The dashboard shows it sooner (the owner: "no back to top button appears on the dashboard??"): its first widget sits
     //: at y=613 under the hero, so 400px was barely one screen in; 200px is chat's figure.
     //: The document editor shows it after about one screen of scroll.

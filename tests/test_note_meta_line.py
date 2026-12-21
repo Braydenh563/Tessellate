@@ -32,6 +32,13 @@ def _css(name: str) -> str:
     return (CSS_DIR / name).read_text(encoding="utf-8")
 
 
+
+def _fit_text() -> str:
+    """The fit and the helpers it measures and decides with (`noteMetaFit.measure`, `.decide`, L-general-1114)."""
+    cards = _read("note-cards.js")
+    body = cards[cards.index("noteMetaFit.key = ") :]
+    return body[: body.index("\n}\n", body.index("function fitNoteMetas("))]
+
 def test_the_line_never_wraps():
     css = "\n".join(_css(n) for n in ("01-forms-settings.css", "05-sidebars-themes.css", "07-whiteboard-misc.css"))
     rules = re.findall(r"\n\.entry-meta\.note-meta \{([^}]*)\}", css)
@@ -142,9 +149,7 @@ def test_the_edited_suffix_goes_before_any_fact_loses_its_words():
     # icon while " · edited", which the time's title also says, kept its place.
     # The suffix goes first on any width, as the phone rule already had it
     # (UX-13), and a line that hid it is refitted when it widens.
-    cards = _read("note-cards.js")
-    body = cards[cards.index("function fitNoteMetas(") :]
-    body = body[: body.index("\n}\n")]
+    body = _fit_text()
     assert ':scope > .entry-date > .entry-edited[hidden]' in body, "a hidden suffix brings the line back to a refit"
     first_fold = body.index("for (let i = line.folds.length - 1")
     assert body.index("line.edited") < first_fold, "the suffix is counted before any tag folds"
@@ -155,8 +160,22 @@ def test_the_category_folds_to_its_dot_before_the_atlas_offer_loses_its_words():
     """L-ui-modernisation-454: on a 273px card (tagoffer scenario, Connections rail off) the offer was a 24px
     icon beside a 104px "Uncategorised"; the category now folds after the other facts and before the last ones
     (offer 24 to 105px, category 104 to 24px), and keeps its own aria-label."""
-    cards = _read("note-cards.js")
-    body = cards[cards.index("function fitNoteMetas(") :]
-    body = body[: body.index("\n}\n")]
+    body = _fit_text()
     assert "words.splice(lastAt < 0 ? words.length : lastAt, 0," in body and ":scope > .chip.category > .ph-text" in body
     assert '!el.matches(".category[aria-label]")' in body, "the category keeps its richer name"
+
+
+def test_a_refit_replays_the_kept_widths_without_measuring_again():
+    """L-general-1114: a view switch refitted 22 to 41 fitted lines by showing every tag again and measuring, a forced
+    style and layout of the list (327 to 425 ms over 6 switches at 4x). Chips do not wrap, so a line's widths are kept
+    and a new width is one read; kept only while the window, fonts, the root's look, the list's view and the line's own
+    words (not its "+N", which the fit rewrites) are the same."""
+    body = _fit_text()
+    fit = body[body.index("function fitNoteMetas(") :]
+    assert fit.index("replays.push(") < fit.index('meta.classList.add("is-measuring")'), "a kept line is decided before any reset"
+    # the kept-fit check moved into noteMetaFit.keptFor (complexity ratchet); it still compares the line's words
+    assert "noteMetaFit.keptFor(meta, more, key)" in fit and "noteMetaFit.key()" in fit
+    assert "noteMetaFit.text(meta, more)" in body[body.index("noteMetaFit.keptFor = ") :]
+    key = body[body.index("noteMetaFit.key = ") : body.index("noteMetaFit.text = ")]
+    assert "innerWidth" in key and "document.fonts" in key and "root.attributes" in key
+    assert "el === more" in body[body.index("noteMetaFit.text = ") :], "the +N the fit writes is not part of the words"

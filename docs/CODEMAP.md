@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10237, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4847, tests 32166, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4849, tests 32173, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
-## Frontend functions (10237)
+## Frontend functions (10238)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -144,15 +144,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlasAboutThing` | frontend/js/note-cards.js:535 |
-| `entryCardControlWrites` | frontend/js/note-cards.js:553 |
-| `entryCardControls` | frontend/js/note-cards.js:547 |
-| `entryListSetStop` | frontend/js/note-cards.js:574 |
-| `fitNoteMetas` | frontend/js/note-cards.js:393 |
-| `fitNoteMetasDue` | frontend/js/note-cards.js:385 |
+| `askAtlasAboutThing` | frontend/js/note-cards.js:587 |
+| `entryCardControlWrites` | frontend/js/note-cards.js:605 |
+| `entryCardControls` | frontend/js/note-cards.js:599 |
+| `entryListSetStop` | frontend/js/note-cards.js:626 |
+| `fitNoteMetas` | frontend/js/note-cards.js:462 |
+| `fitNoteMetasDue` | frontend/js/note-cards.js:454 |
 | `libraryListsBoard` | frontend/js/note-cards.js:244 |
 | `loadMapBoardIndex` | frontend/js/note-cards.js:179 |
-| `makeUnlinkAccessible` | frontend/js/note-cards.js:587 |
+| `makeUnlinkAccessible` | frontend/js/note-cards.js:639 |
 | `mapBoardById` | frontend/js/note-cards.js:207 |
 | `mapBoardRows` | frontend/js/note-cards.js:233 |
 | `mapBoardTitled` | frontend/js/note-cards.js:219 |
@@ -160,8 +160,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `mapCountLabel` | frontend/js/note-cards.js:69 |
 | `mapPreview` | frontend/js/note-cards.js:32 |
 | `noteClampRefit` | frontend/js/note-cards.js:324 |
-| `noteRowGlance` | frontend/js/note-cards.js:609 |
-| `showNoteInGraph` | frontend/js/note-cards.js:528 |
+| `noteRowGlance` | frontend/js/note-cards.js:661 |
+| `showNoteInGraph` | frontend/js/note-cards.js:580 |
 
 ### frontend/js/menus.js (37)
 
@@ -480,41 +480,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `assistantAvatar` | frontend/js/chat-agent.js:370 |
-| `cardTextPreview` | frontend/js/chat-agent.js:590 |
-| `chatHeadIsAtlas` | frontend/js/chat-agent.js:344 |
-| `chatHeadKey` | frontend/js/chat-agent.js:349 |
+| `assistantAvatar` | frontend/js/chat-agent.js:372 |
+| `cardTextPreview` | frontend/js/chat-agent.js:592 |
+| `chatHeadIsAtlas` | frontend/js/chat-agent.js:346 |
+| `chatHeadKey` | frontend/js/chat-agent.js:351 |
 | `chatPositions` | frontend/js/chat-agent.js:99 |
-| `clearDraftTarget` | frontend/js/chat-agent.js:841 |
-| `dropChatBubble` | frontend/js/chat-agent.js:297 |
+| `clearDraftTarget` | frontend/js/chat-agent.js:843 |
+| `dropChatBubble` | frontend/js/chat-agent.js:299 |
 | `followBottom` | frontend/js/chat-agent.js:39 |
 | `followReleased` | frontend/js/chat-agent.js:27 |
-| `isImageCardUrl` | frontend/js/chat-agent.js:582 |
+| `isImageCardUrl` | frontend/js/chat-agent.js:584 |
 | `keepAtBottom` | frontend/js/chat-agent.js:123 |
 | `nestedTakesWheelUp` | frontend/js/chat-agent.js:33 |
 | `noteChatPosition` | frontend/js/chat-agent.js:104 |
-| `notebookCard` | frontend/js/chat-agent.js:230 |
-| `paintAssistantAvatar` | frontend/js/chat-agent.js:390 |
-| `paintAssistantHeads` | frontend/js/chat-agent.js:406 |
-| `paintDraftStepBack` | frontend/js/chat-agent.js:917 |
-| `paintUserMarks` | frontend/js/chat-agent.js:268 |
-| `paneWordCount` | frontend/js/chat-agent.js:857 |
-| `pushDraftUndo` | frontend/js/chat-agent.js:880 |
-| `putDraftBack` | frontend/js/chat-agent.js:906 |
-| `renderDraftSources` | frontend/js/chat-agent.js:760 |
-| `renderDraftTarget` | frontend/js/chat-agent.js:828 |
-| `renderDraftVersions` | frontend/js/chat-agent.js:792 |
-| `repaintAssistantAvatars` | frontend/js/chat-agent.js:397 |
-| `restoreDraftLocally` | frontend/js/chat-agent.js:729 |
-| `saveDraftLocally` | frontend/js/chat-agent.js:707 |
-| `setDraftStatus` | frontend/js/chat-agent.js:849 |
-| `showWaiting` | frontend/js/chat-agent.js:602 |
-| `sourceHost` | frontend/js/chat-agent.js:676 |
+| `notebookCard` | frontend/js/chat-agent.js:232 |
+| `paintAssistantAvatar` | frontend/js/chat-agent.js:392 |
+| `paintAssistantHeads` | frontend/js/chat-agent.js:408 |
+| `paintDraftStepBack` | frontend/js/chat-agent.js:919 |
+| `paintUserMarks` | frontend/js/chat-agent.js:270 |
+| `paneWordCount` | frontend/js/chat-agent.js:859 |
+| `pushDraftUndo` | frontend/js/chat-agent.js:882 |
+| `putDraftBack` | frontend/js/chat-agent.js:908 |
+| `renderDraftSources` | frontend/js/chat-agent.js:762 |
+| `renderDraftTarget` | frontend/js/chat-agent.js:830 |
+| `renderDraftVersions` | frontend/js/chat-agent.js:794 |
+| `repaintAssistantAvatars` | frontend/js/chat-agent.js:399 |
+| `restoreDraftLocally` | frontend/js/chat-agent.js:731 |
+| `saveDraftLocally` | frontend/js/chat-agent.js:709 |
+| `setDraftStatus` | frontend/js/chat-agent.js:851 |
+| `showWaiting` | frontend/js/chat-agent.js:604 |
+| `sourceHost` | frontend/js/chat-agent.js:678 |
 | `syncChatJumpLatest` | frontend/js/chat-agent.js:147 |
-| `thinkingFold` | frontend/js/chat-agent.js:303 |
-| `thinkingPaint` | frontend/js/chat-agent.js:317 |
-| `updateDraftCount` | frontend/js/chat-agent.js:863 |
-| `userMarkSeed` | frontend/js/chat-agent.js:257 |
+| `thinkingFold` | frontend/js/chat-agent.js:305 |
+| `thinkingPaint` | frontend/js/chat-agent.js:319 |
+| `updateDraftCount` | frontend/js/chat-agent.js:865 |
+| `userMarkSeed` | frontend/js/chat-agent.js:259 |
 
 ### frontend/js/chat-attach.js (48)
 
@@ -811,8 +811,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `scrollTopTargetEl` | frontend/js/navigation-scroll.js:113 |
 | `scrollingPage` | frontend/js/navigation-scroll.js:57 |
 | `spacingPx` | frontend/js/navigation-scroll.js:258 |
-| `syncScrollLock` | frontend/js/navigation-scroll.js:438 |
-| `zoomWheelDelta` | frontend/js/navigation-scroll.js:456 |
+| `syncScrollLock` | frontend/js/navigation-scroll.js:440 |
+| `zoomWheelDelta` | frontend/js/navigation-scroll.js:458 |
 
 ### frontend/js/router.js (12)
 
@@ -6650,35 +6650,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcYield` | frontend/js/graph-canvas-render.js:531 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:181 |
 
-### frontend/js/graph-canvas-scene.js (25)
+### frontend/js/graph-canvas-scene.js (26)
 
 | Name | File:line |
 |---|---|
-| `gcComposeBase` | frontend/js/graph-canvas-scene.js:452 |
-| `gcDimLayer` | frontend/js/graph-canvas-scene.js:352 |
-| `gcDragBlit` | frontend/js/graph-canvas-scene.js:508 |
-| `gcDragStill` | frontend/js/graph-canvas-scene.js:492 |
-| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:516 |
-| `gcDrawLight` | frontend/js/graph-canvas-scene.js:663 |
+| `gcBands` | frontend/js/graph-canvas-scene.js:244 |
+| `gcComposeBase` | frontend/js/graph-canvas-scene.js:461 |
+| `gcDimLayer` | frontend/js/graph-canvas-scene.js:361 |
+| `gcDragBlit` | frontend/js/graph-canvas-scene.js:517 |
+| `gcDragStill` | frontend/js/graph-canvas-scene.js:501 |
+| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:525 |
+| `gcDrawLight` | frontend/js/graph-canvas-scene.js:672 |
 | `gcEl` | frontend/js/graph-canvas-scene.js:18 |
 | `gcExportPng` | frontend/js/graph-canvas-scene.js:89 |
 | `gcHighlight` | frontend/js/graph-canvas-scene.js:43 |
-| `gcHoverBox` | frontend/js/graph-canvas-scene.js:374 |
-| `gcHoverLayerHide` | frontend/js/graph-canvas-scene.js:325 |
-| `gcHoverLayerPaint` | frontend/js/graph-canvas-scene.js:400 |
+| `gcHoverBox` | frontend/js/graph-canvas-scene.js:383 |
+| `gcHoverLayerHide` | frontend/js/graph-canvas-scene.js:334 |
+| `gcHoverLayerPaint` | frontend/js/graph-canvas-scene.js:409 |
 | `gcLayerBand` | frontend/js/graph-canvas-scene.js:227 |
-| `gcLightFrame` | frontend/js/graph-canvas-scene.js:651 |
-| `gcOverCanvas` | frontend/js/graph-canvas-scene.js:331 |
+| `gcLightFrame` | frontend/js/graph-canvas-scene.js:660 |
+| `gcOverCanvas` | frontend/js/graph-canvas-scene.js:340 |
 | `gcPaintLayer` | frontend/js/graph-canvas-scene.js:162 |
 | `gcRestBuild` | frontend/js/graph-canvas-scene.js:200 |
-| `gcSceneWarm` | frontend/js/graph-canvas-scene.js:276 |
+| `gcSceneWarm` | frontend/js/graph-canvas-scene.js:285 |
 | `gcSearchOver` | frontend/js/graph-canvas-scene.js:32 |
-| `gcShownAsIs` | frontend/js/graph-canvas-scene.js:247 |
+| `gcShownAsIs` | frontend/js/graph-canvas-scene.js:256 |
 | `gcVisibleAtTime` | frontend/js/graph-canvas-scene.js:76 |
-| `gcWarmCurrent` | frontend/js/graph-canvas-scene.js:239 |
-| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:299 |
-| `gcWarmLeftToBands` | frontend/js/graph-canvas-scene.js:255 |
-| `gcWarmStep` | frontend/js/graph-canvas-scene.js:261 |
+| `gcWarmCurrent` | frontend/js/graph-canvas-scene.js:248 |
+| `gcWarmFinish` | frontend/js/graph-canvas-scene.js:308 |
+| `gcWarmLeftToBands` | frontend/js/graph-canvas-scene.js:264 |
+| `gcWarmStep` | frontend/js/graph-canvas-scene.js:270 |
 
 ### frontend/js/graph-canvas-select.js (20)
 
@@ -39337,7 +39338,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32166)
+## Tests (32173)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39532,7 +39533,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_face_inherit_1591.py | 6 |
 | tests/test_atlas_fade_1107.py | 5 |
 | tests/test_atlas_fem_1696.py | 4 |
-| tests/test_atlas_flat_251.py | 13 |
+| tests/test_atlas_flat_251.py | 14 |
 | tests/test_atlas_frame_reads.py | 11 |
 | tests/test_atlas_idle_cost_1031.py | 11 |
 | tests/test_atlas_idle_frames_95.py | 9 |
@@ -39994,6 +39995,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_stop_done_w1.py | 9 |
 | tests/test_chat_stop_keeps_queue.py | 3 |
 | tests/test_chat_stray_keys.py | 2 |
+| tests/test_chat_stream_floor_1561.py | 3 |
 | tests/test_chat_stream_scope.py | 1 |
 | tests/test_chat_stream_scroll_l670.py | 3 |
 | tests/test_chat_tab_has_ai9.py | 2 |
@@ -41471,6 +41473,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_arc_minimap_l1500.py | 5 |
 | tests/test_graph_arc_minimap_l91_92.py | 5 |
 | tests/test_graph_attachment_click.py | 2 |
+| tests/test_graph_band_pixels_1778.py | 2 |
 | tests/test_graph_cache_single_flight_626.py | 3 |
 | tests/test_graph_centrality_slot.py | 3 |
 | tests/test_graph_clearance_corridor_1029.py | 2 |
@@ -42389,7 +42392,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_memberships.py | 18 |
 | tests/test_note_menu_groups_129.py | 4 |
 | tests/test_note_meta_born_508.py | 5 |
-| tests/test_note_meta_line.py | 10 |
+| tests/test_note_meta_line.py | 11 |
 | tests/test_note_offer_calendar.py | 3 |
 | tests/test_note_offers.py | 14 |
 | tests/test_note_open_cap_467.py | 3 |
@@ -44595,12 +44598,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:188 |
+| Needs hardware | docs/roadmap/LEDGER.md:185 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:179 |
+| Owner calls | docs/roadmap/LEDGER.md:176 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44783,7 +44786,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:418 |
+| Plan session briefs | docs/roadmap/LEDGER.md:414 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44841,27 +44844,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:65 |
-| chat | docs/roadmap/LEDGER.md:434 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:518 |
+| chat | docs/roadmap/LEDGER.md:430 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:514 |
 | documents | docs/roadmap/LEDGER.md:94 |
 | documents | docs/roadmap/LEDGER.md:127 |
-| documents | docs/roadmap/LEDGER.md:458 |
+| documents | docs/roadmap/LEDGER.md:454 |
 | general | docs/roadmap/LEDGER.md:153 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:422 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:530 |
+| graph | docs/roadmap/LEDGER.md:418 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:526 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:109 |
 | mindmap | docs/roadmap/LEDGER.md:129 |
-| mindmap | docs/roadmap/LEDGER.md:470 |
+| mindmap | docs/roadmap/LEDGER.md:466 |
 | timeline | docs/roadmap/LEDGER.md:145 |
-| timeline | docs/roadmap/LEDGER.md:494 |
+| timeline | docs/roadmap/LEDGER.md:490 |
 | ui-modernisation | docs/roadmap/LEDGER.md:134 |
-| ui-modernisation | docs/roadmap/LEDGER.md:482 |
+| ui-modernisation | docs/roadmap/LEDGER.md:478 |
 | whiteboard | docs/roadmap/LEDGER.md:86 |
-| whiteboard | docs/roadmap/LEDGER.md:446 |
+| whiteboard | docs/roadmap/LEDGER.md:442 |
 | world-class | docs/roadmap/LEDGER.md:147 |
-| world-class | docs/roadmap/LEDGER.md:506 |
+| world-class | docs/roadmap/LEDGER.md:502 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
