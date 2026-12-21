@@ -210,7 +210,9 @@ def test_the_split_half_has_its_own_find():
     ide = frontend_text("documents-ide.js")
     at = ide.index("function docIdeToggleSplit")
     body = ide[at : at + 4500]
-    assert "CM.search.search({ top: true })" in body and "...CM.search.searchKeymap" in body
+    #: The compact find panel (57280ff9) moved `CM.search.search` into the shared `docCmSearch`; the half still installs it and the search keymap.
+    assert "docCmSearch(CM, { scopes: true })" in body and "...CM.search.searchKeymap" in body
+    assert "CM.search.search({ top: true" in frontend_text("documents-cm-load.js")
 
 
 def test_the_find_panel_says_which_match_it_is_on():
@@ -218,7 +220,8 @@ def test_the_find_panel_says_which_match_it_is_on():
     text = frontend_text("documents-cm-load.js")
     at = text.index("function docSearchCountText")
     assert "`${at} of ${n}`" in text[at : at + 1100]
-    assert "!update.docChanged && !update.selectionSet" in text
+    #: The rebuilt panel (57280ff9) redraws on a query, an edit or a selection move, which is the same rule stated positively.
+    assert "asked || update.docChanged || update.selectionSet" in text
 
 
 def test_a_breakpoint_change_is_announced_and_the_marker_is_named():
