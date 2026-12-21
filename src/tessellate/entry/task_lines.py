@@ -138,3 +138,28 @@ def add(text: str, words: str, under: tuple[int, str] | None = None) -> str:
         lines.insert(boxes[-1][0] + 1, f"- [ ] {words}")
         return "\n".join(lines)
     return (text or "").rstrip("\n") + f"\n\n- [ ] {words}"
+
+
+def rename(text: str, line: int, words: str, new: str) -> str:
+    """The task's words changed; its box, its place and a `#someday` on it stay."""
+    number, found = _find(text, line, words)
+    said = _one_line(new)
+    if not said:
+        raise ValueError("A task needs some words.")
+    parked = " #someday" if _SOMEDAY.search(found.group(4)) else ""
+    return _rewritten(text, number, f"{found.group(1)}{found.group(2)}[{found.group(3)}] {said}{parked}")
+
+
+def remove(text: str, line: int, words: str) -> str:
+    """The task's line and the boxes indented under it; the rest of the note as it was."""
+    number, found = _find(text, line, words)
+    depth = _indent(found.group(1))
+    last = number
+    for later, box in _boxes(text):
+        if later > number:
+            if _indent(box.group(1)) <= depth:
+                break
+            last = later
+    lines = text.split("\n")
+    del lines[number : last + 1]
+    return "\n".join(lines)
