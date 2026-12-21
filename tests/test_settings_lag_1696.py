@@ -110,7 +110,8 @@ def test_persona_faces_are_drawn_after_the_rows_have_painted():
 def test_job_lines_read_layout_only_for_a_running_job():
     body = _function(JS / "settings.js", "refreshJobRuns")
     line = next(row for row in body.splitlines() if "const running" in row)
-    assert line.index("jobRunning") < line.index("offsetParent"), line
+    #: The layout read is `checkVisibility()` since it replaced `offsetParent`; it still comes after the running check.
+    assert line.index("jobRunning") < line.index("checkVisibility"), line
 
 
 def test_a_scroll_over_the_page_reads_no_layout():

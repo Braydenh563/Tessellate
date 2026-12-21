@@ -15,7 +15,6 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import logging
-import threading
 
 from fastapi import Request
 
@@ -79,9 +78,9 @@ async def guard(request: Request):  # noqa: ANN201
         _log.info("%s %s passed its %s s deadline", request.method, request.url.path, seconds)
         event.set()
 
-    timer = threading.Timer(seconds, expire)
-    timer.daemon = True
-    timer.start()
+    from tessellate.core import jobs  # the request path imports this before the pool exists
+
+    timer = jobs.timer(seconds, expire)
     watcher = asyncio.ensure_future(_watch(request, event))
     _current.set(event)
     try:

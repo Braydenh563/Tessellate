@@ -83,7 +83,7 @@
     nmbFollow.poll = g ? setInterval(() => {
       if (document.hidden || nmbFollow.frame || nmbFollow.pollWait || performance.now() < (window.uiSettlingUntil || 0)) return;
       nmbFollow.pollSkip = (nmbFollow.pollSkip || 0) + 1;
-      if (nmb.pageAt <= nmbFollow.pollAt && nmbFollow.pollSkip % 4) return;
+      if (nmb.contentAt <= nmbFollow.pollAt && nmbFollow.pollSkip % 4) return;
       nmbFollow.pollWait = 1;
       nmb.afterClean(() => {
         nmbFollow.pollWait = 0;

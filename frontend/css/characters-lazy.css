@@ -2751,9 +2751,12 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 /* Unseen but for a blink (L-ui-modernisation-201): the lids' `rotate` as the
    head attends ran on the main thread every frame, at opacity 0. Hidden, they
    take each new place at once; blinking, they ease as before (and a blink
-   waits out the face's own move, atlas-motion.js `atlasBlink.settling`). */
+   waits out the face's own move, atlas-motion.js `atlasBlink.settling`).
+   Not `.atl-pose` (L-general-1779): an act's keyframes move the lean every
+   frame and the body's pose eases after it, so lids that snapped to the
+   lean blinked 2 to 18 px off the eyes; they now trail it as the body does. */
 #nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow),
-#nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow) * { transition: none; }
+#nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow) *:not(.atl-pose) { transition: none; }
 
 /* **The lids wear the head's transform inside the body's pose, as the head does** (owner 2026-12-07 and again 2026-12-21,
    "some of the blinks are still off and to the right"): the head layer is pose, then `.atl-head`; the lids' layer had the

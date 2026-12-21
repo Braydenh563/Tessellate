@@ -808,7 +808,8 @@ async function initAuth() {
 
 function startApp() {
   //: Put the draft back from memory after an unlock (L-general-1119); `input` re-saves it.
-  const draftBox = $("entry-content");
+  //: Not `$`: on a boot to any other tab it built the whole Notes page here, 64 ms at 4x (L-general-1627); an unbuilt box holds no draft.
+  const draftBox = document.getElementById("entry-content");
   if (draftBox?.held && !draftBox.value) { draftBox.value = draftBox.held; draftBox.dispatchEvent(new Event("input")); }
   if (draftBox) draftBox.held = "";
   // Whatever the shell was last saying about being unable to reach the server

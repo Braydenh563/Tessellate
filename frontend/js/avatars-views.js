@@ -20,6 +20,12 @@
     queueNameMarkBuddyCheck();
     nameMarkBuddyQueuePlace();
   }
+  const NMB_NOT_CONTENT = "#nm-buddy, .cm-editor, [contenteditable]:not([contenteditable='false'])";
+  const nmbContentMoved = (r) => r.type === "childList" && !r.target.closest?.(NMB_NOT_CONTENT)
+    && [...r.addedNodes, ...r.removedNodes].some((n) => n.nodeType === 1) && !r.target.closest?.(".tab-page.hidden");
+  //: L-general-671: a key in a 190k-character document wrote the page, so the look's "clear a moment ago" guard and the glued
+  //: poll's skip both read every keystroke as a page that changed, and each look scanned again (472 ms of 7.4 s at 4x).
+  const nmbContentWrite = (r) => (r.type === "attributes" ? !r.target.closest?.(NMB_NOT_CONTENT) : nmbContentMoved(r));
   let nmbContentLook = 0;
   let nmbContentLookAt = 0;
   function nameMarkBuddyContentLook() {
@@ -37,11 +43,15 @@
       nmb.covers = null;
       if (nmb.flight) nmb.warmCovers();
       nmb.pageAt = performance.now();
+      if (records.some(nmbContentWrite)) nmb.contentAt = nmb.pageAt;
       //: **Content added or removed moves controls under a perched figure** (perchall.js "content grew": a list filled a
       //: scrolling section, so no size changed and no size observer fired; a card title slid under the companion on the status
       //: bar and was found only on the next beat, 5s later). A look is queued for it, at most one in 300 ms (the throttle
-      //: keeps a streaming list to a few looks a second); the figure's own nodes are not content.
-      if (records.some((r) => r.type === "childList" && !r.target.closest?.("#nm-buddy"))) nameMarkBuddyContentLook();
+      //: keeps a streaming list to a few looks a second); the figure's own nodes are not content. Nor is an editor's
+      //: text (L-general-671): CodeMirror redraws its lines and cursor on every key, so a 190k-character document typed
+      //: in took a full look (a box per control) every 300 ms at 4x; an editor that grows is the size observer's. A count
+      //: or status rewritten as text is a typed character too, and a hidden tab's build is under nothing.
+      if (records.some(nmbContentMoved)) nameMarkBuddyContentLook();
       for (const r of records) {
         const el = r.target;
         //: A typed character (INBOX 1766) dirties the page like a node does; it is not a view changing.

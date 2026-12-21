@@ -38,6 +38,15 @@ def test_hidden_lids_still_take_their_place_at_once():
     assert re.search(r"\.atl-layer-lids:not\(\.atl-blinking, \.atl-blinking-slow\)[^{]*\{ transition: none; \}", CSS)
 
 
+def test_hidden_lids_pose_trails_the_body_lean_as_the_body_does():
+    """L-general-1779: an act's keyframes move `--atl-lean` every frame and the body's `.atl-pose` eases after it, so
+    hidden lids whose pose snapped to the lean blinked 10 px off in pushups, 6 in dance, 7 in sneeze, 18 in skyfloat
+    (Playwright, eye centres through getScreenCTM, against the stand baseline); with the pose easing as the body's,
+    1.5 px or under."""
+    m = re.search(r"\.atl-layer-lids:not\(\.atl-blinking, \.atl-blinking-slow\) (\S+) \{ transition: none; \}", CSS)
+    assert m and m.group(1) == "*:not(.atl-pose)", "the hidden lids' pose must keep the body's easing"
+
+
 def test_head_lag_spring_ends_a_running_blink():
     """The lag's rotate turns the head and hair layers only, never the lids' root: a blink already running when the
     spring starts left the lids up to 7px off the eyes (L-ui-modernisation-393, 3 of 36 samples)."""

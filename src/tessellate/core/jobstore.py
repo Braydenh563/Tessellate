@@ -51,6 +51,7 @@ the job. With no app database (a script, most tests) nothing is recorded.
 from __future__ import annotations
 
 import importlib
+import inspect
 import json
 import logging
 import os
@@ -118,6 +119,9 @@ ACTIVE_STATES = ("queued", "running")
 
 #: This process's name on the rows it leases. The pid for a person reading
 #: the table, a random tail because pids are reused.
+#: On every row (L-general-1631): raise it when a handler's arguments change meaning; older apps leave newer rows queued.
+SCHEMA_VERSION = 1
+
 OWNER = f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
 
 _MAX_TEXT = 300
@@ -248,6 +252,15 @@ def resolve(kind: str):  # noqa: ANN201
 # -- the writes ---------------------------------------------------------------
 
 
+def _space_of(kind: str, args: tuple, kwargs: dict) -> str | None:
+    """The space its handler's `workspace_id` argument names, else None: notebook-wide work (a re-index, a pull)."""
+    try:
+        value = kwargs.get("workspace_id") or inspect.signature(resolve(kind)).bind_partial(*args, **kwargs).arguments.get("workspace_id")
+    except (TypeError, ValueError, ImportError, AttributeError, LookupError):
+        return None
+    return str(value)[:40] if value else None
+
+
 def record(kind: str, args: tuple, kwargs: dict, name: str = "", dedupe_key: object = None, db=None) -> int | None:  # noqa: ANN001
     """Remember a queued job. Returns its row id, or None when it is not
     remembered (no database, arguments that are not data, a failed write)."""
@@ -263,7 +276,9 @@ def record(kind: str, args: tuple, kwargs: dict, name: str = "", dedupe_key: obj
         from tessellate.core.database import DurableJob
 
         with db.session() as session:
+            space = _space_of(kind, args, kwargs)
             row = DurableJob(kind=kind, name=_clip(name)[:200], payload=payload, dedupe_key=key, state="queued")
+            row.schema_version, row.workspace_id = SCHEMA_VERSION, space
             session.add(row)
             session.commit()
             job_id = int(row.id)
@@ -442,6 +457,14 @@ def set_forget(callback) -> None:  # noqa: ANN001
 _stop_running = lambda kind, name, job_id: (False, "It had already finished.")  # noqa: E731
 
 
+_start_timer = None  #: `jobs.timer`, set by `core/jobs.py` as `_forget` is (no import cycle)
+
+
+def set_timer(callback) -> None:  # noqa: ANN001
+    global _start_timer
+    _start_timer = callback
+
+
 def set_stop_running(callback) -> None:  # noqa: ANN001
     global _stop_running
     _stop_running = callback
@@ -560,6 +583,9 @@ def _triage_active(session, now, counts: dict) -> tuple[list, float | None]:  # 
     to_run: list[tuple[int, str, str, str, str | None]] = []
     rows = list(session.scalars(select(DurableJob).where(DurableJob.state.in_(ACTIVE_STATES)).order_by(DurableJob.id)))
     for row in rows:
+        if (row.schema_version or 1) > SCHEMA_VERSION:  # a newer app's arguments: left for that app, untouched
+            counts["newer"] += 1
+            continue
         held, wait = _standing_lease(row, now)
         if held:
             if wait is not None:
@@ -605,7 +631,7 @@ def resume(db=None, enqueue=None) -> dict:  # noqa: ANN001
     in so this module never names the pool. Returns counts by outcome.
     """
     db = _database(db)
-    counts = {"resumed": 0, "gave_up": 0, "waiting": 0, "unknown": 0}
+    counts = {"resumed": 0, "gave_up": 0, "waiting": 0, "unknown": 0, "newer": 0}
     if db is None or enqueue is None:
         return counts
     try:
@@ -640,9 +666,7 @@ def _schedule(delay: float, db, enqueue) -> None:  # noqa: ANN001
     with _timer_lock:
         if _timer is not None:
             _timer.cancel()
-        _timer = threading.Timer(delay, resume, kwargs={"db": db, "enqueue": enqueue})
-        _timer.daemon = True
-        _timer.start()
+        _timer = _start_timer(delay, resume, db=db, enqueue=enqueue) if _start_timer else None
 
 
 def stop() -> None:
@@ -708,23 +732,28 @@ def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
 
 
-def list_jobs(db=None, limit: int = 50, labels: dict[str, str] | None = None) -> list[dict]:  # noqa: ANN001
+def list_jobs(db=None, limit: int = 50, labels: dict[str, str] | None = None, workspace: str | None = None) -> list[dict]:  # noqa: ANN001
     """The work in hand first (oldest first, the order it will run), then
     the most recent endings, at most `limit` rows in all. `labels` is the
-    pool's wording per kind (`jobs.LABELS`)."""
+    pool's wording per kind (`jobs.LABELS`). `workspace`: that space's and notebook-wide rows ("all", None: every row)."""
     db = _database(db)
     if db is None:
         return []
     labels = labels or {}
     try:
-        from sqlalchemy import select
+        from sqlalchemy import or_, select, true
 
         from tessellate.core.database import DurableJob
 
+        mine = (
+            or_(DurableJob.workspace_id.is_(None), DurableJob.workspace_id == workspace)
+            if workspace and workspace != "all"
+            else true()
+        )
         with db.session() as session:
             active = list(
                 session.scalars(
-                    select(DurableJob).where(DurableJob.state.in_(ACTIVE_STATES)).order_by(DurableJob.id).limit(limit)
+                    select(DurableJob).where(DurableJob.state.in_(ACTIVE_STATES), mine).order_by(DurableJob.id).limit(limit)
                 )
             )
             room = max(0, limit - len(active))
@@ -732,7 +761,7 @@ def list_jobs(db=None, limit: int = 50, labels: dict[str, str] | None = None) ->
                 list(
                     session.scalars(
                         select(DurableJob)
-                        .where(DurableJob.state.notin_(ACTIVE_STATES))
+                        .where(DurableJob.state.notin_(ACTIVE_STATES), mine)
                         .order_by(DurableJob.id.desc())
                         .limit(room)
                     )

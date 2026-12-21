@@ -140,7 +140,7 @@ def test_the_wisps_drift_box_holds_each_drawing_and_moves_with_its_loops() -> No
 MOTION = unwrapped_whole(ROOT / "frontend" / "js" / "atlas-motion.js")
 LIDS_STILL = (
     "#nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow),\n"
-    "#nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow) * { transition: none; }"
+    "#nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow) *:not(.atl-pose) { transition: none; }"
 )
 
 

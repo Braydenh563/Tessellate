@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from sqlalchemy.orm import Session
 from tessellate.ai.tools._common import ToolError, _clip
-from tessellate.core import deps
+from tessellate.core import deps, jobs
 
 def _web_search(session: Session, args: dict) -> dict:
     """Only offered to the model when the user has opted in (the agent
@@ -52,8 +52,6 @@ def prefetch_web(calls: list[tuple[str, dict]]) -> None:
     Nothing here raises: a failed fetch is simply not cached, and the real
     call meets the same failure and reports it the ordinary way.
     """
-    from concurrent.futures import ThreadPoolExecutor
-
     from tessellate.search import websearch
 
     config = deps.get_config()
@@ -71,7 +69,7 @@ def prefetch_web(calls: list[tuple[str, dict]]) -> None:
         except Exception:  # noqa: BLE001  # the real call reports it
             logging.getLogger(__name__).debug("one: the real call reports it", exc_info=True)
 
-    with ThreadPoolExecutor(max_workers=min(PREFETCH_WORKERS, len(calls))) as pool:
+    with jobs.executor(min(PREFETCH_WORKERS, len(calls)), "web-prefetch") as pool:
         list(pool.map(one, calls))
 
 
