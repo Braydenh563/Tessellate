@@ -103,3 +103,12 @@ def test_a_quote_skips_a_frontmatter_block_and_a_line_with_no_words() -> None:
     assert day_digest._first_line("---\ntitle: never closed\nbody") == "title: never closed"
     assert day_digest._first_line("# Title only") == "Title only"
     assert day_digest._first_line("---\n---\n") == ""
+
+
+def test_a_very_long_one_line_note_is_named_from_its_start_only():
+    """L-general-2100: the name reads the first 4,000 characters, never splitting the whole note."""
+    from tessellate.ai import day_digest
+
+    note = "alpha beta gamma delta epsilon zeta eta theta " * 10_000
+    assert day_digest._head(note) == "alpha beta gamma delta epsilon zeta…"
+    assert len(note) > 400_000 > day_digest.HEAD_SCAN_CHARS

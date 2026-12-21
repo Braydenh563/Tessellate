@@ -94,8 +94,15 @@ def tag_stems(tag: str) -> set[str]:
 def _said(own: str, tag: str) -> list[str]:
     """The note's own spellings of the tag's words ("stats" for #statistics)."""
     wanted = tag_stems(tag)
-    said = [word for word in re.findall(r"[a-z0-9]+", own.lower()) if (folded := tokens(word)) and stem(folded[0]) in wanted]
-    return list(dict.fromkeys(said))[:2]
+    said: list[str] = []
+    #: Each distinct word once, first seen first, and no more once two are found: a 450k-character note
+    #: folded every one of its 60,000 words per tag, 0.5 s a save (L-general-2100).
+    for word in dict.fromkeys(re.findall(r"[a-z0-9]+", own.lower())):
+        if (folded := tokens(word)) and stem(folded[0]) in wanted:
+            said.append(word)
+            if len(said) == 2:
+                break
+    return said
 
 
 #: A feeling said in the first person ("felt anxious all morning"): the lexicon
