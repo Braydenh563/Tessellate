@@ -150,6 +150,9 @@ def _write_upload(file: UploadFile, destination: Path, sealed: bool) -> int:
             except sealed_files.LooksSealed as exc:
                 destination.unlink(missing_ok=True)
                 raise HTTPException(status_code=415, detail=sealed_files.LOOKS_SEALED_DETAIL) from exc
+    if size == 0:
+        destination.unlink(missing_ok=True)
+        raise HTTPException(status_code=422, detail="That file is empty, so there is nothing to attach.")
     return size
 
 
