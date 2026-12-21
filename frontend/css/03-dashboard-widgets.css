@@ -858,6 +858,9 @@ header#top-bar select,
   cursor: pointer;
   font-weight: 600;
   margin: var(--space-3) 0;
+  /* A fold head is a control: 40px on touch was under the 44 every other
+     control keeps (Library's Background workers at 390, UI pass 2026-12-21). */
+  min-block-size: var(--target-min);
 }
 
 /* A labelled box in a dialog, used by the "what does this skill need?" form. */
