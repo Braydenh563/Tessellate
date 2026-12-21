@@ -126,15 +126,12 @@ const DASH_DEFAULT_WIDE = ["art"];
 //: **What a dashboard nobody has arranged shows** (INBOX 393: "I lose trust
 //: in ... applications with poor ui design"). Every widget used to be on by
 //: default: measured, 23 cards on a fresh dashboard, most of them empty-state
-//: sentences on a new notebook, which reads as a demo of widgets rather than
-//: a place to start. A fresh layout shows these nine, in this order: what is
-//: due, what is new, what is kept, a box to write in, then the work and the
-//: look back. The other fourteen are one press away under Widgets. Only a
-//: layout that has never been saved is affected; any saved choice wins.
-const DASH_DEFAULT_SHOWN = [
-  "digest", "art", "capture", "recent-notes", "reminders", "pinned",
-  "documents", "boards", "heatmap", "on-this-day", "week",
-];
+//: sentences on a new notebook. Then eleven; the owner, 2026-12-21
+//: (L-ui-modernisation-511), cut it to four: the constellation across the top
+//: (`DASH_DEFAULT_WIDE`), then today's digest, what is recent and what is due
+//: in one row. The rest are one press away under Widgets. Only a layout that
+//: has never been saved is affected; any saved choice, hidden or shown, wins.
+const DASH_DEFAULT_SHOWN = ["art", "digest", "recent-notes", "reminders"];
 
 //: Widgets added after the dashboard shipped that start switched off. The
 //: owner asked for a dashboard with less on it (INBOX 270), so a new widget is
