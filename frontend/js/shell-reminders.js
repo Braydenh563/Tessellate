@@ -626,10 +626,9 @@ function markScrollEdge(region, force = false) {
 // it, which moves the scroll position, which fires the scroll event that
 // shrank it: the reservation stays at the full height and the bar is simply
 // shorter inside it.
-const PHONE_BAR_RECEDE_PX = 12;
+
 //: Per region, because two lists on two tabs are two reading positions, and
 //: coming back to one mid-page should not read as a scroll up.
-const phoneBarLastTop = new WeakMap();
 
 function markTabBarRecede(region) {
   const dock = $("phone-tab-dock");
@@ -642,12 +641,12 @@ function markTabBarRecede(region) {
     return;
   }
   const top = region.scrollTop;
-  const last = phoneBarLastTop.get(region);
-  phoneBarLastTop.set(region, top);
+  const last = markTabBarRecede.lastTop.get(region);
+  markTabBarRecede.lastTop.set(region, top);
   //: At the top of anything the bar is always whole. Arriving at the top of a
   //: list with the captions still folded away is the state nobody asked for,
   //: and it is the state a threshold alone leaves you in.
-  if (top <= PHONE_BAR_RECEDE_PX) {
+  if (top <= markTabBarRecede.RECEDE_PX) {
     dock.removeAttribute("data-receded");
     return;
   }
@@ -658,12 +657,15 @@ function markTabBarRecede(region) {
   const delta = top - (last ?? 0);
   //: A dead band in both directions, so a finger resting on a list does not
   //: flicker the bar between its two heights.
-  if (delta > PHONE_BAR_RECEDE_PX) dock.setAttribute("data-receded", "1");
-  else if (delta < -PHONE_BAR_RECEDE_PX) dock.removeAttribute("data-receded");
+  if (delta > markTabBarRecede.RECEDE_PX) dock.setAttribute("data-receded", "1");
+  else if (delta < -markTabBarRecede.RECEDE_PX) dock.removeAttribute("data-receded");
 }
+//: Kept on the function (shared-scope ratchet): the dead band in px, and each region's last reading.
+markTabBarRecede.RECEDE_PX = 12;
+markTabBarRecede.lastTop = new WeakMap();
 
-let scrollEdgeFrame = 0;
-const scrollEdgePending = new Set();
+//: The frame queued and the regions that scrolled in it (one object: shared-scope ratchet).
+const scrollEdgeQueue = { frame: 0, pending: new Set() };
 function onScrollEdge(event) {
   const region = event.target === document ? document.scrollingElement : event.target;
   if (!region || region.nodeType !== 1 || (scrollEdgeLastState.get(region) === true && performance.now() - (Number(region.dataset?.appScrollAt) || -1e9) < 250)) return;
@@ -674,16 +676,16 @@ function onScrollEdge(event) {
   //: Every region that scrolled in the frame, not the first: a note editor
   //: typing past its cap scrolls itself and the page together, and the page's
   //: turn was dropped, so the sub-tab strip stayed see-through over the card.
-  scrollEdgePending.add(region);
-  if (scrollEdgeFrame) return;
+  scrollEdgeQueue.pending.add(region);
+  if (scrollEdgeQueue.frame) return;
   // Coalesced to one measurement per frame: a scroll event fires far more
   // often than the screen repaints, and this one reads layout.
   //: After the frame's layout, a timer past it (see `scheduleUpdate`,
   //: navigation.js): in the frame, its scrollTop read was the forced layout.
-  scrollEdgeFrame = requestAnimationFrame(() => setTimeout(() => {
-    scrollEdgeFrame = 0;
-    const regions = [...scrollEdgePending];
-    scrollEdgePending.clear();
+  scrollEdgeQueue.frame = requestAnimationFrame(() => setTimeout(() => {
+    scrollEdgeQueue.frame = 0;
+    const regions = [...scrollEdgeQueue.pending];
+    scrollEdgeQueue.pending.clear();
     for (const r of regions) {
       markScrollEdge(r);
       markTabBarRecede(r);

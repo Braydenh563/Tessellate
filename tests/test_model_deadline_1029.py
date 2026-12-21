@@ -7,6 +7,7 @@ request has no response object to close and only the socket can end it.
 
 from __future__ import annotations
 
+import traceback
 import json
 import socket
 import threading
@@ -328,7 +329,11 @@ def test_the_tensions_route_answers_while_the_backend_probe_is_still_held(app_st
     held = _HeldProbe()
     deps.override_ai(ollama=held)
     readied = []
-    deps.get_embeddings().is_ready = lambda: readied.append(1) or True
+    # Counted only from the route: the after-unlock tidy warm-up (L-general-1112) reads the same
+    # flag on its own thread, and that read is not the route running past its probe.
+    deps.get_embeddings().is_ready = lambda: readied.extend(
+        1 for f in traceback.extract_stack() if f.filename.endswith("routes_entries_relations.py")
+    ) or True
     api = TestClient(create_app())
     try:
         for _ in range(2):

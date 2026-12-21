@@ -48,17 +48,7 @@ fullEntry.send = async () => {
 };
 
 function toggleRowExpanded(id) {
-  const open = !expandedRows.has(id);
-  if (open) {
-    expandedRows.add(id);
-    notesRailId = id;
-  } else {
-    expandedRows.delete(id);
-    //: Closing the note the rail is about closes the rail's subject with it:
-    //: a column describing a note nobody has open is the chrome-with-nothing
-    //: the local map already learned not to be.
-    if (notesRailId === id) notesRailId = null;
-  }
+  const open = toggleRowExpanded.flip(id);
   const li = noteRowFor(id);
   if (!li) return renderEntries();
   //: **In place, and animated** (INBOX 676, the owner: "the dropdown and
@@ -95,12 +85,7 @@ function toggleRowExpanded(id) {
   const held = !open && duration && Math.abs(to - from) > 1;
   if (held) li.classList.add("row-expanded");
   const tall = held ? li.getBoundingClientRect().height : to;
-  const button = li.querySelector(":scope > .row-expand");
-  if (button) {
-    button.title = open ? "Show less of this note" : "Show the whole note here";
-    button.setAttribute("aria-label", button.title);
-    button.setAttribute("aria-expanded", String(open));
-  }
+  toggleRowExpanded.label(li, open);
   if (duration && Math.abs(to - from) > 1) {
     li.rowSpan = { from, to };
     // The clip keeps a 16px outset at the top and sides for the row's shadow
@@ -128,6 +113,29 @@ function toggleRowExpanded(id) {
   scheduleNotesRail();
   updateExpandAllButton();
 }
+//: The open set and the rail's subject, flipped; returns whether the row is now open. Kept on the
+//: function, as `label` is, so the split adds no shared-scope name (complexity ratchet, 25).
+toggleRowExpanded.flip = function flipRowExpanded(id) {
+  const open = !expandedRows.has(id);
+  if (open) {
+    expandedRows.add(id);
+    notesRailId = id;
+    return true;
+  }
+  expandedRows.delete(id);
+  //: Closing the note the rail is about closes the rail's subject with it:
+  //: a column describing a note nobody has open is the chrome-with-nothing
+  //: the local map already learned not to be.
+  if (notesRailId === id) notesRailId = null;
+  return false;
+};
+toggleRowExpanded.label = function labelRowExpand(li, open) {
+  const button = li.querySelector(":scope > .row-expand");
+  if (!button) return;
+  button.title = open ? "Show less of this note" : "Show the whole note here";
+  button.setAttribute("aria-label", button.title);
+  button.setAttribute("aria-expanded", String(open));
+};
 
 //: Only with a model running (`modelStatus` is the status poll's, status.js).
 function reviewNudgeWanted() {

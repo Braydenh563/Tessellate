@@ -45,7 +45,8 @@ def _source() -> str:
 
 
 DRIVER = r"""
-let docCmLanguageDeferred = false, docResetCount = 0, docHistoryOwner = null, docView = "live";
+docCmLanguageKey.deferred = false;
+let docResetCount = 0, docHistoryOwner = null, docView = "live";
 const docCmApplied = new Map(), docHistories = new Map(), log = [];
 const docFileType = () => ({ ext: "py" });
 const docHistoryRestore = () => {}, docSetLiveDecorations = () => {}, docCmRepaintFindings = () => {}, docFoldMarkedCallouts = () => {};

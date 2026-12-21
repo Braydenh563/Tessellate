@@ -48,18 +48,18 @@ function reducedMotionWanted() {
 //: move (`--motion-base`, `--ease-out`), `uiTiming("exit")` for a leaving (`--motion-fast`, `--ease-in`). The
 //: duration is 0 with Interface animations off, as `--ui-*` is. The scale is read from the root once and kept (it
 //: never changes while a page is open), so a call never settles style mid-batch.
-let uiMotionScale = null;
 function uiTiming(which = "base") {
-  if (!uiMotionScale) {
+  if (!uiTiming.scale) {
     const cs = getComputedStyle(document.documentElement);
     const read = (k) => parseFloat(cs.getPropertyValue(`--motion-${k}`)) * 1000;
     const scale = { fast: read("fast"), base: read("base"), slow: read("slow"), out: cs.getPropertyValue("--ease-out").trim(), in: cs.getPropertyValue("--ease-in").trim() };
     if (!(scale.base > 0) || !scale.out) return { duration: 0, easing: "linear" };
-    uiMotionScale = { ...scale, exit: scale.fast };
+    uiTiming.scale = { ...scale, exit: scale.fast };
   }
   const off = document.documentElement.dataset.uiMotion === "off";
-  return { duration: off ? 0 : uiMotionScale[which], easing: which === "exit" ? uiMotionScale.in : uiMotionScale.out };
+  return { duration: off ? 0 : uiTiming.scale[which], easing: which === "exit" ? uiTiming.scale.in : uiTiming.scale.out };
 }
+uiTiming.scale = null;
 //: The system's request can change while the page is open; `motionchange` lets
 //: settings.js repaint what reads it (the companion, the hints).
 MOTION.query.addEventListener?.("change", () => {

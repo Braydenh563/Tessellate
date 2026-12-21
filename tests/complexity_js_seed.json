@@ -2,7 +2,7 @@
  "ai-tools.js::syncFeatureModelSelects#0": 26,
  "answer-kit.js::<arrow>#4": 74,
  "answer-kit.js::<arrow>#55": 30,
- "answer-kit.js::chatSourcesFrom#0": 65,
+ "answer-kit.js::chatSourcesFrom#0": 50,
  "answer-kit.js::messageMetaLine#0": 39,
  "answer-kit.js::streamChatEvents#0": 33,
  "answer-tools.js::toolChip#0": 33,

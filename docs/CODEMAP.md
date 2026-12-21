@@ -22,7 +22,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `reducedMotionWanted` | frontend/js/theme-boot.js:43 |
-| `uiTiming` | frontend/js/theme-boot.js:52 |
+| `uiTiming` | frontend/js/theme-boot.js:51 |
 
 ### frontend/js/settings-body.js (3)
 
@@ -650,44 +650,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:879 |
-| `curtainShell` | frontend/js/shell-reminders.js:1680 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1589 |
+| `clipText` | frontend/js/shell-reminders.js:881 |
+| `curtainShell` | frontend/js/shell-reminders.js:1682 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1591 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:445 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:482 |
 | `glideStrip` | frontend/js/shell-reminders.js:340 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1704 |
-| `loadReminders` | frontend/js/shell-reminders.js:974 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1706 |
+| `loadReminders` | frontend/js/shell-reminders.js:976 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:554 |
-| `markTabBarRecede` | frontend/js/shell-reminders.js:634 |
-| `notePreviewText` | frontend/js/shell-reminders.js:914 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1522 |
-| `onScrollEdge` | frontend/js/shell-reminders.js:667 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1348 |
-| `presetDate` | frontend/js/shell-reminders.js:1410 |
-| `previewBlocks` | frontend/js/shell-reminders.js:906 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1644 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1543 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1390 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1531 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1385 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1079 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1071 |
-| `reminderItem` | frontend/js/shell-reminders.js:1161 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1568 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1555 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1365 |
+| `markTabBarRecede` | frontend/js/shell-reminders.js:633 |
+| `notePreviewText` | frontend/js/shell-reminders.js:916 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1524 |
+| `onScrollEdge` | frontend/js/shell-reminders.js:669 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1350 |
+| `presetDate` | frontend/js/shell-reminders.js:1412 |
+| `previewBlocks` | frontend/js/shell-reminders.js:908 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1646 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1545 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1392 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1533 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1387 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1081 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1073 |
+| `reminderItem` | frontend/js/shell-reminders.js:1163 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1570 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1557 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1367 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
-| `safeMdSlice` | frontend/js/shell-reminders.js:793 |
-| `setDue` | frontend/js/shell-reminders.js:1459 |
+| `safeMdSlice` | frontend/js/shell-reminders.js:795 |
+| `setDue` | frontend/js/shell-reminders.js:1461 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:889 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1473 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:891 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1475 |
 | `syncEdgeFade` | frontend/js/shell-reminders.js:454 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1465 |
-| `syncScrollEdges` | frontend/js/shell-reminders.js:733 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1467 |
+| `syncScrollEdges` | frontend/js/shell-reminders.js:735 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
 | `tabBarRead` | frontend/js/shell-reminders.js:252 |
@@ -695,12 +695,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1403 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1485 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1126 |
-| `wikiLinkLabel` | frontend/js/shell-reminders.js:840 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:866 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:857 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1405 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1487 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1128 |
+| `wikiLinkLabel` | frontend/js/shell-reminders.js:842 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:868 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:859 |
 
 ### frontend/js/markdown.js (34)
 
@@ -5960,21 +5960,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCmApplySpellcheck` | frontend/js/documents-view.js:482 |
-| `docCmChanged` | frontend/js/documents-view.js:893 |
+| `docCmChanged` | frontend/js/documents-view.js:892 |
 | `docCmDrawFor` | frontend/js/documents-view.js:800 |
 | `docCmEditorName` | frontend/js/documents-view.js:465 |
 | `docCmExtensions` | frontend/js/documents-view.js:336 |
 | `docCmGutter` | frontend/js/documents-view.js:935 |
 | `docCmKeymap` | frontend/js/documents-view.js:166 |
 | `docCmLanguageEffects` | frontend/js/documents-view.js:906 |
-| `docCmLanguageKey` | frontend/js/documents-view.js:901 |
+| `docCmLanguageKey` | frontend/js/documents-view.js:900 |
 | `docCmRepaintFindings` | frontend/js/documents-view.js:671 |
 | `docCmSpellcheck` | frontend/js/documents-view.js:470 |
 | `docCmSyncFileType` | frontend/js/documents-view.js:833 |
 | `docCmSyncGutter` | frontend/js/documents-view.js:921 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:873 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:872 |
 | `docCmUpdate` | frontend/js/documents-view.js:494 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:863 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:862 |
 | `docFenceGutterOn` | frontend/js/documents-view.js:917 |
 | `docFindingsPlugin` | frontend/js/documents-view.js:612 |
 | `docGuardGlobalShortcuts` | frontend/js/documents-view.js:766 |
@@ -8372,16 +8372,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `fullEntry` | frontend/js/notes-lazy.js:15 |
-| `liveQueryBar` | frontend/js/notes-lazy.js:254 |
-| `loadSemanticEntries` | frontend/js/notes-lazy.js:284 |
-| `noMatchHint` | frontend/js/notes-lazy.js:240 |
-| `nudgeReviewQueue` | frontend/js/notes-lazy.js:138 |
-| `nudgeUntaggedNotes` | frontend/js/notes-lazy.js:163 |
-| `paintSearchWhy` | frontend/js/notes-lazy.js:227 |
-| `refreshNoteSearchWhy` | frontend/js/notes-lazy.js:181 |
-| `reviewNudgeWanted` | frontend/js/notes-lazy.js:133 |
+| `liveQueryBar` | frontend/js/notes-lazy.js:262 |
+| `loadSemanticEntries` | frontend/js/notes-lazy.js:292 |
+| `noMatchHint` | frontend/js/notes-lazy.js:248 |
+| `nudgeReviewQueue` | frontend/js/notes-lazy.js:146 |
+| `nudgeUntaggedNotes` | frontend/js/notes-lazy.js:171 |
+| `paintSearchWhy` | frontend/js/notes-lazy.js:235 |
+| `refreshNoteSearchWhy` | frontend/js/notes-lazy.js:189 |
+| `reviewNudgeWanted` | frontend/js/notes-lazy.js:141 |
 | `toggleRowExpanded` | frontend/js/notes-lazy.js:50 |
-| `undoDraft` | frontend/js/notes-lazy.js:323 |
+| `undoDraft` | frontend/js/notes-lazy.js:331 |
 
 ### frontend/js/notes-list-late.js (2)
 
