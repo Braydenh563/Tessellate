@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 115 | 0 | 2 | 57 | 115 |
+| chat | 0 | 114 | 0 | 2 | 57 | 114 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 288 | 5 | 10 | 236 | 293 |
+| all | 0 | 287 | 5 | 10 | 236 | 292 |
 
 ## Dispatch
 
@@ -171,7 +171,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1221** `chat` open, S: Attached-note siblings: when's it, when's this, sum this up, tldr. From worker misc 2026-12-20, L-chat-982. Evidence: 'when's it' and 'when's this' with one note attached answer 'I did not catch what'; 'sum this up' and 'tldr' with a history answer about the prior answer
 - [ ] **L-chat-1222** `chat` open, S: Sticky create returns 422 in test_answers_read_every_kind_1213. From worker misc 2026-12-20, found while testing L-chat-982. Evidence: tests/test_answers_read_every_kind_1213.py: creating a sticky returns 422 (data.sticky), 1 failed 5 errors at base
 - [ ] **L-chat-1223** `chat` open, S: test_an_answer_is_still_graded fails on the quiz right-frame wording. From worker misc 2026-12-20, found while testing L-chat-982. Evidence: tests/test_composer_dog2_1025.py::test_an_answer_is_still_graded: right-frame 'That is the one.' does not match the test regex; fails with composer_decks.py at the pre-1101 version too
-- [ ] **L-chat-1224** `chat` open, S: Identity ask 'introduce yourself' is not read as who are you. From worker misc 2026-12-20, found while closing L-chat-862. Evidence: 'introduce yourself' answers 'I did not catch what introduce yourself was after' (tests/test_composer_social.py identity asks)
 - [ ] **L-chat-1574** `chat` open, M: Oldest note about X: the inferred slash pattern ignores the topic. From chatCD worker 2026-12-20. Evidence: src/tessellate/ai/slash.py _INFERRED
 - [ ] **L-chat-1575** `chat` open, M: what is the vet's name answers from the Wifi note. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962
 - [ ] **L-chat-1576** `chat` open, M: update on my reminders and list my people answer negatively though records exist. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962

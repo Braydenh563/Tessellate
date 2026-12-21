@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: "introduce yourself" is read as who are you and answered as Atlas (tests/test_composer_social.py)
 - Extract notes with no model: a short three-subject paragraph (27 words: assignment, gym, golf) now splits into three notes; the subject split starts at 20 words, not 30 (tests/test_split_short_paragraph_1220.py)
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
 - CI leg 2 red on 1b7f22e7 fixed at its causes: the folded Mermaid timeline writes through `globalThis` so the draw.io and Mermaid node tests load again (57 tests); the short-window board sidebar lists are `flex: none` again (a boot CSS pass had made them grow); 79 persona greeting lines that claimed the sun, stars, tea or meals say only the hour (L-chat-767); the greeting fact names a note through `composer_frame.note_title` (F13); the vendor manifest matches the subset icon font; four tests follow intents that moved (the art rest check in `artShouldRest`, the words filer's own line with no model, `sensitive_filing` edited as a list, the six-part composed greeting)
