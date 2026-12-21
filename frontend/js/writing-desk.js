@@ -101,6 +101,11 @@
     draftController = null;
     setDraftBusy(false);
 
+    landDraft({ done, streamed, started, draft, thoughts, written, thought, thinking });
+  }
+
+  //: What a finished pass does to the page: the draft lands, the thinking folds, and the status says what happened.
+  function landDraft({ done, streamed, started, draft, thoughts, written, thought, thinking }) {
     const finished = done && typeof done.draft === "string" ? done.draft : streamed;
     //: A composed pass (no model) has no delta to take the undo point at.
     const composed = done?.by === "composer";
