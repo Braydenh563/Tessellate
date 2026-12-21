@@ -44,27 +44,37 @@ def _free(ctx: Ctx, text: str) -> Reply | None:
         return None
     start, end, said = win
     found, overdue = plan.events(ctx, start, end)
-    usual = plan.usually_on(ctx, start, found) if start == end else []
+    usual = plan._habit_events(ctx, start, end, found)  # noqa: SLF001
     #: "am I free on 18 December" is a yes or no question: it opens on No before the day's items, Yes before an empty day
     #: (L-chat-483); "do I have time" is not, a dated item can leave time.
     yes_no = bool(_AM_I_FREE.match(text))
     part = _PART.search(text)
     span = plan._range_words(start, end, said, today)  # noqa: SLF001
-    if found and yes_no and part and start == end and not any(_in_part(e.text, part.group(1).lower()) for e in found):
-        #: "am I free on Thursday night" with only a 2pm item: the asked part of the day is free (L-chat-942).
-        reply = plan._due(ctx, win)  # noqa: SLF001
-        head = f"Yes, nothing is dated on the {part.group(1).lower().replace('tonight', 'night')} of {span}, so you look free then."
-        return Reply(f"{head} The day has other items:\n" + reply.text.split("\n", 1)[-1].lstrip("\n"), asks=reply.asks) if reply is not None else Reply(head)
+    if yes_no and start == end and _free_part(found, part):
+        return _free_then(ctx, win, part.group(1).lower(), span)
     if found or usual:
-        reply = plan._due(ctx, win)  # noqa: SLF001
-        if reply is not None and yes_no and found:
-            return dataclasses.replace(reply, text=f"No. {reply.text}")
-        if reply is not None and not found:
-            #: Only routines fall on the day: free, with the routines said after.
-            routines = reply.text.split("\n", 1)[-1]
-            return dataclasses.replace(reply, text=f"{'Yes, nothing' if yes_no else 'Nothing'} is dated {span}, so you look free.\n{routines}")
-        return reply
+        return _verdict(plan._due(ctx, win), yes_no, bool(found), span)  # noqa: SLF001
     return Reply(f"{'Yes, nothing' if yes_no else 'Nothing'} is dated {span}, so you look free.")
+
+
+def _free_part(found: list, part) -> bool:  # noqa: ANN001
+    """Dated items, none in the part of the day asked about."""
+    return bool(found and part and not any(_in_part(e.text, part.group(1).lower()) for e in found))
+
+
+def _verdict(reply: Reply | None, yes_no: bool, dated: bool, span: str) -> Reply | None:
+    """The day's reply with its verdict: No before dated items; free before routines alone, which are only what usually happens."""
+    if reply is None or dated:
+        return dataclasses.replace(reply, text=f"No. {reply.text}") if reply is not None and yes_no else reply
+    routines = reply.text.split("\n", 1)[-1]
+    return dataclasses.replace(reply, text=f"{'Yes, nothing' if yes_no else 'Nothing'} is dated {span}, so you look free.\n{routines}")
+
+
+def _free_then(ctx: Ctx, win: tuple, part: str, span: str) -> Reply:
+    """"am I free on Thursday night" with only a 2pm item: the asked part of the day is free (L-chat-942)."""
+    reply = plan._due(ctx, win)  # noqa: SLF001
+    head = f"Yes, nothing is dated on the {part.replace('tonight', 'night')} of {span}, so you look free then."
+    return Reply(f"{head} The day has other items:\n" + reply.text.split("\n", 1)[-1].lstrip("\n"), asks=reply.asks) if reply is not None else Reply(head)
 
 
 def _first(ctx: Ctx) -> Reply | None:

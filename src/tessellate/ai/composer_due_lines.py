@@ -70,3 +70,13 @@ def merge(reminders: list, notes: list) -> list:
         seen.add(key)
         kept.append(e)
     return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.at, e.text.lower()))
+
+
+def usually_lines(habits: list) -> list[str]:
+    """A day's routines under their own heading: a habit is what usually happens, never that date's item (L-chat-942)."""
+    return ["", "Usually:", *(h.line() for h in habits)] if habits else []
+
+
+def only_usually(span: str, habits: list) -> str:
+    """A day with only routines on it: nothing is dated, and the routines follow."""
+    return "\n".join([f"Nothing is dated {span}.", *usually_lines(habits)])
