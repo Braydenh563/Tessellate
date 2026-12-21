@@ -238,5 +238,5 @@ def test_a_notebook_where_every_note_matches_holds_no_pair_list():
         groups = duplicates.find_duplicates(session)
         _cur, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
-    assert len(groups) == 1 and len(groups[0]["entries"]) > 1150
+    assert len(groups) == 1 and groups[0]["count"] > 1150
     assert peak < 40e6, f"{peak / 1e6:.0f} MB"

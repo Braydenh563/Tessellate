@@ -55,13 +55,38 @@ def found_for(session: Session, now) -> list:  # noqa: ANN001
 @event.listens_for(Session, "after_commit")
 def _after_commit(session) -> None:  # noqa: ANN001
     global _worker  # noqa: PLW0603
-    if "key" not in MEMO or getattr(_here, "warming", False):
+    if getattr(_here, "warming", False) or not _asked():
         return
     with _lock:
         #: A commit that wrote nothing (every read request ends in one) moves no total and builds nothing.
-        if _worker is not None or writes_total() == MEMO["key"][1]:
+        total = writes_total()
+        if _worker is not None or total == _scheduled_for.get("total"):
             return
+        _scheduled_for["total"] = total
         _worker = jobs.thread("remarks-warm", _warm)
+
+
+#: The notebook's write total the last scheduled build was for.
+_scheduled_for: dict = {}
+
+
+def _asked() -> bool:
+    """Whether any page has asked for something this worker keeps warm (L-general-2210): the dashboard's
+    remarks, the graph's projection or the duplicates scan. A notebook that never opened them is never built for."""
+    from tessellate.api import routes_duplicates, routes_graph
+
+    return "key" in MEMO or "projection" in routes_graph._cache or "key" in routes_duplicates._GROUPS_MEMO
+
+
+def _warm_others(session: Session) -> None:
+    """Rebuild the graph projection and the duplicates scan, when they were asked for, so the first visit
+    after a save reads them (cold at 1,200 notes: 924 ms and 430 ms)."""
+    from tessellate.api import routes_duplicates, routes_graph, routes_graph_projection
+
+    if "projection" in routes_graph._cache:
+        routes_graph_projection.graph_projection(session, routes_graph_projection.MAX_PROJECTED)
+    if "key" in routes_duplicates._GROUPS_MEMO:
+        routes_duplicates._groups(session, routes_duplicates._GROUPS_MEMO["key"][2])
 
 
 def _warm() -> None:
@@ -77,12 +102,10 @@ def _warm() -> None:
                 break
             seen = writes_total()
         config = deps.get_config()
-        if "key" not in MEMO:
-            return
-        if config.get_preference("personal_wording", True) is False:
-            return
         with deps.get_db().session() as session:
-            found_for(session, user_now(config))
+            if "key" in MEMO and config.get_preference("personal_wording", True) is not False:
+                found_for(session, user_now(config))
+            _warm_others(session)
     except Exception as exc:  # noqa: BLE001  # top of a worker thread; the route builds it itself if this failed
         logger.warning("remarks not warmed: %s", exc)
     finally:

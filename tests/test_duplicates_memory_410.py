@@ -35,7 +35,7 @@ def test_scan_memory_does_not_follow_the_pair_count(session):
         _current, peak = tracemalloc.get_traced_memory()
     finally:
         tracemalloc.stop()
-    assert len(groups) == 1 and len(groups[0]["entries"]) == notes
+    assert len(groups) == 1 and groups[0]["count"] == notes
     # One tuple, two ints, a float and a dict slot a pair was about 240 bytes:
     # about 110 MB here. The notes and one block of the product cost under 35 MB.
     assert peak < 60 * 1024 * 1024, peak

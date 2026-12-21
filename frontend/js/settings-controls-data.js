@@ -66,7 +66,7 @@
 
       const head = document.createElement("p");
       head.className = "muted";
-      head.textContent = `${nounCount(group.entries.length, "note")} · ${Math.round(group.similarity * 100)}% alike`;
+      head.textContent = `${nounCount(group.count || group.entries.length, "note")} · ${Math.round(group.similarity * 100)}% alike`;
       card.appendChild(head);
 
       // Every note ticked by default: the whole point is merging the group.
