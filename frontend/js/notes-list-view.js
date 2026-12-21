@@ -465,7 +465,6 @@ function renderEntries(appendOnly = false) {
         noteWindow.reuse = null;
         applyEntryListTabOrder(list);
         if (noteEngine.landOnFirst) noteEngine.landOnFirstNote(list);
-        if (window.closeStrayNoteTagPopover) closeStrayNoteTagPopover();
         ensureCardCounts(list, _entriesLoadGeneration);
         // Expand-all reads the rendered rows, and `applyNotesViewMode` runs
         // at the *top* of this function, when the list is empty: refreshed

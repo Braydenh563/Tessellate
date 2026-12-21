@@ -9,5 +9,5 @@ def test_help_popover_is_measured_by_its_layout_size():
     js = app_js_text()
     body = js[js.index("function placeHelpPopover("):]
     body = body[: body.index("--help-caret-x")]
-    assert "const box = { width: panel.offsetWidth, height: panel.offsetHeight };" in body
+    assert "const bw = panel.offsetWidth, bh = panel.offsetHeight;" in body
     assert "panel.getBoundingClientRect()" not in body

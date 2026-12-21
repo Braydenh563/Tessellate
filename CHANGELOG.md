@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Timeline: a bucket's date stays pinned until the next date arrives (the feed's gap and the head's 6px margin sat outside its sticky range, leaving up to 42px with no head: 19 of 196 scroll offsets at 1024, now 0 mid-scroll; L-ui-modernisation-1365).
 - Popovers: a help popover is placed by its layout size, so a re-place during the open grow no longer leaves one that opens upward 3 to 7px low (the citation peek at 1440x600; L-ui-modernisation-1362).
 - Notes: a list redraw that replaces a note's + Tag chip closes the Add tags popover and puts focus on the new chip, instead of leaving it floating at the page corner (L-ui-modernisation-1363).
 - Settings: on a phone the sheet's head (Guide and close) sits below the notch instead of inside it (iphone1011 sheets settings, 390 and 430; L-ui-modernisation-1361).

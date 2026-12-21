@@ -5,9 +5,6 @@ from __future__ import annotations
 from tests._app_js import app_js_text
 
 
-def test_the_note_list_closes_a_popover_whose_opener_it_replaced():
+def test_the_tag_popover_watches_its_opener_and_closes_when_it_is_replaced():
     js = app_js_text()
-    stray = js[js.index("function closeStrayNoteTagPopover()"):]
-    stray = stray[: stray.index("\n}\n")]
-    assert "!noteTagPop.anchor.isConnected" in stray and "restoreFocus: true" in stray
-    assert "if (window.closeStrayNoteTagPopover) closeStrayNoteTagPopover();" in js
+    assert "new IntersectionObserver(() => anchor.isConnected || closeNoteTagPopover({ restoreFocus: true })).observe(anchor);" in js
