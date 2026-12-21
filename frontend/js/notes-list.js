@@ -88,7 +88,9 @@ function restoreFocusTo(target) {
 function heldNoteControl() {
   const el = document.activeElement;
   const li = el?.closest?.("#entry-list > li[data-id]");
-  return li && { id: li.dataset.id, cls: [...el.classList].filter((t) => !t.startsWith("is-")).join(".") };
+  //: A word half typed in a row's field (a tag not yet entered) goes with it: the rebuilt field was empty (L-general-746).
+  const typed = el.matches("input[type=text]") ? el.value : "";
+  return li && { id: li.dataset.id, cls: [...el.classList].filter((t) => !t.startsWith("is-")).join("."), typed };
 }
 
 function restoreNoteControl(held) {
@@ -97,7 +99,9 @@ function restoreNoteControl(held) {
     const li = noteRowFor(held.id);
     //: Else the row itself (Save changes closed its form), which a script may focus.
     if (li && !li.hasAttribute("tabindex")) li.tabIndex = -1;
-    return (held.cls && li?.querySelector(`.${held.cls}`)) || li;
+    const control = held.cls && li?.querySelector(`.${held.cls}`);
+    if (held.typed && control?.matches("input[type=text]") && !control.value) control.value = held.typed;
+    return control || li;
   });
 }
 

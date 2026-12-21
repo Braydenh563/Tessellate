@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes: a list redraw while a tag is half typed in a note's form keeps the field focused and its words; it was rebuilt empty and Enter went to the page (L-general-746)
 - Filing: beside the category, the filed notice offers a title for a note with no heading, up to two related notes with a link type and the words they share, and a long note's gist; each is one tap, and nothing is written untaken (L-general-604).
 - Filing: a note filed by meaning also goes into a second category when two categories fit almost equally (within 0.04, both confident); undoing the filer takes both away, and one you take off stays off (L-general-695, tests/test_janitor_second_category_695.py).
 - Notes: a note waiting for a category (held or never filed) shows Needs a category beside its category chip; one tap opens the Move sheet, and the chip menu's first row says why a note is where it is (L-general-615, tests/test_note_flow_0432.py).
