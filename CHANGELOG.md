@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Guide: topics for what a note is, what a board is and how to make a note private, so those questions open on their own answer (L-chat-2223).
 - Act cards: Confirm and Cancel lock on the first press, a 409 reads as "already done", and focus moves to Undo or the composer instead of BODY (L-chat-2222, L-chat-2225).
 - Act-shaped lines Atlas cannot do (make a board, make a note private, share, forget, delete my account) answer with one plain line instead of unrelated notes (L-chat-2221).
 - Calculator: division by zero and huge powers get a plain refusal, `what is sqrt(16)`, spaced thousands (`1 000 + 5`) and exponents (`3.5e3 + 1`) are worked out instead of falling to the web nudge (L-chat-2220).

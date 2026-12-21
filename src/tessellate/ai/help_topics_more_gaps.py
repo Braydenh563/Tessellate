@@ -334,3 +334,45 @@ GAPS_TOPICS.append({
     "badge": {"label": "Documents", "tab": "documents"},
 })
 GAPS_META["document-columns"] = {"title": "Columns and page breaks", "path": "A document, Insert, Columns and Page break; Properties, columns"}
+
+
+#: L-chat-2223: the three concepts the Guide had no topic for, so "what is a note" and "how do I make a note
+#: private" open on the answer, not on Capture or Board history.
+GAPS_TOPICS.extend([
+    {
+        "id": "what-is-note",
+        "keywords": ("what is a note", "what are notes", "what's a note", "whats a note", "what is a notebook", "explain notes", "what do notes hold"),
+        "body": (
+            "A note is one piece of writing in your notebook: a title, a body, tags and a category, with links to other notes. "
+            "Add one from Capture or the New note button, or just say it in Chat. Notes are saved on this computer; "
+            "the AI files them (tags and category) and Atlas answers from them. Documents and boards are separate kinds "
+            "of item in Library, and a private note is sealed with your password."
+        ),
+        "badge": {"label": "Notes", "tab": "notes"},
+    },
+    {
+        "id": "what-is-board",
+        "keywords": ("what is a board", "what are boards", "what's a board", "whats a board", "explain boards", "what is a mind map", "what is a whiteboard"),
+        "body": (
+            "A board is a pannable canvas in Library, Boards & maps: sticky notes, freehand sketches, shapes and note cards "
+            "together, joined by connectors. Press New board to start a blank one or pick a template. "
+            "A board is not a note: it has its own history, and a note card on a board still opens the real note."
+        ),
+        "badge": {"label": "Library", "tab": "library"},
+    },
+    {
+        "id": "private-note",
+        "keywords": ("make a note private", "make note private", "make it private", "make private"),
+        "body": (
+            "Open the note's menu and pick Make private: the note is sealed with your vault password and leaves search, "
+            "the graph, the timeline, exports and Atlas until you open it again. Make readable takes it back. "
+            "To keep many notes private, use a private space (Private spaces). Atlas cannot make a note private from Chat; use the menu."
+        ),
+        "badge": {"label": "Account & security", "section": "account"},
+    },
+])
+GAPS_META.update({
+    "what-is-note": {"title": "What a note is", "path": "Capture"},
+    "what-is-board": {"title": "What a board is", "path": "Library, Boards & maps"},
+    "private-note": {"title": "Making a note private", "path": "The note's menu, Make private"},
+})
