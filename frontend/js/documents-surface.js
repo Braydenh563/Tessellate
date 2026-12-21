@@ -1217,6 +1217,7 @@
     // with the "no rendered form" explanation, so switching back to a markdown
     // document restores the real one rather than leaving the disabled text.
     button.dataset.docTitle = button.title;
+    button.dataset.docDesc = button.getAttribute("aria-description") || "";
     button.addEventListener("click", () =>
       setDocView(button.dataset.docViewGroup === "edit" ? lastEditView : button.dataset.docView)
     );

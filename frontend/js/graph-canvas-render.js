@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_ADD_ALPHA, gcAdditionHolds, gcAutoFitDone, gcCachedPositions, gcDupTitles, gcEnsureCanvas, gcHubSpokeMin, gcIsNote, gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcMarkLeaving, gcPruneSimilarity, gcRadius, gcReadTokens, gcRenderFilterChips, gcRequestDraw, gcResize, gcRuleKey, gcRuleScale, gcSelectionChanged, gcSetAutoFitDone, gcShape, gcSimilarityCutoff, gcSpawnWorker, gcStartWorker, gcStop, gcTab, gcTreeFrameNodes, gcTweenFromPrior, gcWorkerParams, gcWorldFor, graphLegendRove, graphRenderLegend, graphRenderStats, graphRestat, graphSyncTimeSlider } = GC;
+  const { GC_ADD_ALPHA, gcAdditionHolds, gcAutoFitDone, gcCachedPositions, gcDupTitles, gcEnsureCanvas, gcHubSpokeMin, gcIsNote, gcLegendEdgeKey, gcLegendSizeKey, gcLinkKindHidden, gcMarkLeaving, gcPruneSimilarity, gcRadius, gcReadTokens, gcRenderFilterChips, gcRequestDraw, gcResize, gcRuleKey, gcRuleScale, gcSelectionChanged, gcSetAutoFitDone, gcShape, gcSimilarityCutoff, gcSpawnWorker, gcStartWorker, gcStop, gcTab, gcTreeFrameNodes, gcTweenFromPrior, gcWorkerParams, gcWorldFor, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphSyncTimeSlider } = GC;
 
   // --- the render ------------------------------------------------------------------
 
