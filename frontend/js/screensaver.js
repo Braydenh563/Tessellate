@@ -20,14 +20,26 @@
   };
   const still = () => AvatarKit.nameMarkMotionStill();
 
-  //: One step of the day: walk to a new spot, stand there a while, again. Not while the window is hidden.
+  //: What the companion does at each prop (L-general-562, the activity set): lies on the rug, reads by the lamp, looks out of the window. The acts are the app's own (avatars-acts.js), so their look, cooldown and ease-back are not remade here.
+  const USES = { rug: "lie", lamp: "read", window: "look" };
+  //: Where a prop's centre is from the figure's own centre (the figure's translate is from there), kept inside the walk's bounds.
+  function propX(name, bounds) {
+    const box = layer.querySelector(`.screensaver-${name}`)?.getBoundingClientRect();
+    return box ? Math.round(Math.min(bounds.max, Math.max(bounds.min, box.left + box.width / 2 - layer.clientWidth / 2))) : null;
+  }
+
+  //: One step of the day: walk to a prop and use it (or to a free spot), stand there a while, again. Not while the window is hidden.
   function screensaverStep(figure, buddy, bounds) {
     timer = 0;
     if (!layer || document.hidden) return;
     const at = Number(figure.dataset.x || 0);
-    const to = Math.round(bounds.min + Math.random() * (bounds.max - bounds.min));
+    //: Two steps in three go to a prop other than the one it is at.
+    const names = Object.keys(USES).filter((name) => name !== figure.dataset.use);
+    const use = Math.random() < 0.67 ? names[Math.floor(Math.random() * names.length)] : "";
+    const spot = use ? propX(use, bounds) : null;
+    const to = spot ?? Math.round(bounds.min + Math.random() * (bounds.max - bounds.min));
     const dx = to - at;
-    if (Math.abs(dx) < 80) return void (timer = setTimeout(() => screensaverStep(figure, buddy, bounds), 1500));
+    if (Math.abs(dx) < 40) return void (timer = setTimeout(() => screensaverStep(figure, buddy, bounds), 1500));
     const way = dx > 0 ? "1" : "-1";
     AvatarKit.nameMarkBuddyWay(buddy, way);
     buddy.dataset.turn = dx > 0 ? "r" : "l";
@@ -40,7 +52,13 @@
       delete buddy.dataset.turn;
       walk.commitStyles?.();
       walk = null;
-      timer = setTimeout(() => screensaverStep(figure, buddy, bounds), REST_MS[0] + Math.random() * (REST_MS[1] - REST_MS[0]));
+      const stay = REST_MS[0] + Math.random() * (REST_MS[1] - REST_MS[0]);
+      if (spot === null) delete figure.dataset.use;
+      else {
+        figure.dataset.use = use;
+        nameMarkBuddyAct(USES[use], stay - 800);
+      }
+      timer = setTimeout(() => screensaverStep(figure, buddy, bounds), stay);
     };
   }
 

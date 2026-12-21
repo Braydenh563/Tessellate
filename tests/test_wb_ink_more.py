@@ -192,7 +192,7 @@ def test_a_move_or_a_stretch_leaves_the_kept_points_to_the_box_mapping():
 def test_the_width_control_and_every_path_change_reach_the_ink_helpers():
     board = frontend_text("whiteboard.js")
     fmt = frontend_text("whiteboard-format.js")
-    assert "wbFmtState.inkMore.rebuild(" in fmt
+    assert "wbFmtState.inkMore?.rebuild(" in fmt  # optional since the ink bundle is lazy (L-whiteboard-145): absent means no ink stroke to rebuild
     for name in ("function wbSketchSetD", "function wbSketchSetProps", "async function wbSaveSketchProps"):
         body = board[board.index(name) :][:900]
         assert "inkMore?.follow(" in body, name

@@ -169,5 +169,22 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
+        #: L-documents-314: documents-complete.js, the `word_tune` preference.
+        {
+            "id": "word-suggestions-learn",
+            "keywords": (
+                "word suggestions", "suggestions learn", "learns my words", "wrong word suggested",
+                "reset word suggestions", "stop suggesting a word", "tunes itself", "adapts to me",
+            ),
+            "body": (
+                "The grey word that finishes what you are typing in a document learns from you, on this "
+                "device only. A word you take with Tab moves up, a word you type past moves down, and a "
+                "word you take and then put back (Backspace or Ctrl+Z) moves down further. The small "
+                "weights fade as you write and stay bounded, so old habits do not stick. Settings, General, "
+                "Writing shows how many words it has learned, and Reset word suggestions forgets them all "
+                "(Undo brings them back)."
+            ),
+            "badge": {"label": "General", "section": "general", "target": "pref-word-tune-reset"},
+        },
     ]
 )

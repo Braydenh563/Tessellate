@@ -40,7 +40,7 @@
       if (years) y += 1;
       else if (++m > 11) { m = 0; y += 1; }
     }
-    if (!ticks.length) ticks.push({ t: lo, x: xOf(lo), label: `${MONTHS[start.getUTCMonth()]} ${y}`, major: true });
+    if (!ticks.length) ticks.push({ t: lo, x: xOf(lo), label: `${MONTHS[start.getUTCMonth()]} ${start.getUTCFullYear()}`, major: true });
     return { unit: years ? "year" : "month", ticks };
   }
 

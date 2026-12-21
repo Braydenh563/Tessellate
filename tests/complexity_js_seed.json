@@ -326,7 +326,7 @@
  "whiteboard-sketch-text.js::wbLayoutShapeLabel#0": 28,
  "whiteboard-sketch-text.js::wbPaintShapeLabel#0": 27,
  "whiteboard-stacking.js::wbApplyBulkMove#0": 45,
- "whiteboard-strokes.js::<arrow>#5": 37,
+ "whiteboard-strokes.js::<arrow>#5": 34,
  "whiteboard-style.js::wbFillContextBar#0": 50,
  "whiteboard-templates.js::wbBoardThumbSpec#0": 52,
  "whiteboard-textedit.js::wbApplyHistoryEntry#0": 70,

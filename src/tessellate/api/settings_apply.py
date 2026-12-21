@@ -122,6 +122,7 @@ _QUIET_PREFERENCE_KEYS = frozenset(
         "status_bar_clock",
         "console_view_intro_seen",
         "tray_hide_explained",
+        "word_tune",
     }
 )
 

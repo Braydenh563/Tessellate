@@ -105,5 +105,9 @@ def test_the_gallery_file_is_in_both_bundles_that_call_it() -> None:
     assert '"/js/boards-gallery.js"' in gallery and "libraryList" in gallery, "its list code is library.js"
     app = _text("app.js")
     library = re.search(r"\n  library: \[(.*?)\],\n", app, re.S).group(1)
-    assert '"/js/boards-gallery.js"' in library, "the board code calls the gallery, so every bundle that carries it carries the gallery"
-
+    # Moved (L-whiteboard-145): a file another module loads alone changes the library bundle's url, so the Library's
+    # warm fetch and the board's script were two urls and 308 KB came down twice on the first Boards open.
+    assert '"/js/boards-gallery.js"' not in library, "the gallery loads alone (boardsGallery), so the library bundle's url must not depend on it"
+    entries = _text("lazy-entries.js")
+    boards = re.search(r"\n  boards: \[(.*?)\],\n", entries, re.S).group(1)
+    assert '"/js/boards-gallery.js"' in boards, "the board code calls the gallery, so the boards bundle carries it"
