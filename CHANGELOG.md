@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Errors: a bad item in a list names its list and place ("Check the tags (number 2)"), not its index (deep audit N-10).
 - Notes: a binned note no longer leaves a dead link chip on its neighbours, and an empty file is refused as an attachment (deep audit N-5, N-9).
 - Links: a link kind written with capitals or spaces ("SUPPORTS ") is read as the kind, not stored with no kind (deep audit N-6; a real typo still keeps the link and drops the label by decision).
 - Import: a markdown file over the 500,000-character note cap is skipped with that number (it could be made but never saved again), and UTF-16 files with a BOM import (deep audit N-2, N-12).
