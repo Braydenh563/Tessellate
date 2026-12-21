@@ -837,7 +837,7 @@
   //: N, a double click and the head's Add: the add sheet, its own lazy file
   //: (timeline-cal-add.js), since most visits to the calendar add nothing.
   function timelineCalAdd(key, hour = null) {
-    return lazyScript("/js/timeline-cal-add.js").then((ok) => ok && timelineCalAddOpen(key, hour));
+    return Promise.all([lazyScript("/js/shell-reminders-late.js"), lazyScript("/js/timeline-cal-add.js")]).then((oks) => oks.every(Boolean)).then((ok) => ok && timelineCalAddOpen(key, hour));
   }
 
   // --- Drag to reschedule (decision 16) ---------------------------------------

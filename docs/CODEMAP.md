@@ -743,19 +743,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `arrowNavTarget` | frontend/js/navigation.js:212 |
-| `backgroundWriteFailed` | frontend/js/navigation.js:1891 |
-| `chatMidStream` | frontend/js/navigation.js:1823 |
+| `backgroundWriteFailed` | frontend/js/navigation.js:1882 |
+| `chatMidStream` | frontend/js/navigation.js:1814 |
 | `closeNavHistoryMenu` | frontend/js/navigation.js:912 |
-| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1853 |
+| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1844 |
 | `entryLabel` | frontend/js/navigation.js:1035 |
 | `goToTabHistory` | frontend/js/navigation.js:1130 |
-| `hasUnsavedWork` | frontend/js/navigation.js:1802 |
-| `hideClosedDockMenuLists` | frontend/js/navigation.js:1550 |
-| `insideClosedDetails` | frontend/js/navigation.js:1613 |
+| `hasUnsavedWork` | frontend/js/navigation.js:1793 |
+| `hideClosedDockMenuLists` | frontend/js/navigation.js:1541 |
+| `insideClosedDetails` | frontend/js/navigation.js:1604 |
 | `loadSurface` | frontend/js/navigation.js:1345 |
 | `mdAppLinkRow` | frontend/js/navigation.js:388 |
-| `menuOfOpener` | frontend/js/navigation.js:1635 |
-| `menuRowsOf` | frontend/js/navigation.js:1620 |
+| `menuOfOpener` | frontend/js/navigation.js:1626 |
+| `menuRowsOf` | frontend/js/navigation.js:1611 |
 | `mermaidSoon` | frontend/js/navigation.js:378 |
 | `openHistoryEntry` | frontend/js/navigation.js:1202 |
 | `openNavHistoryMenu` | frontend/js/navigation.js:950 |
@@ -764,7 +764,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paintTabHistory` | frontend/js/navigation.js:983 |
 | `placeDockMenuInWindow` | frontend/js/navigation.js:1416 |
 | `recordTabVisit` | frontend/js/navigation.js:1076 |
-| `recordingLive` | frontend/js/navigation.js:1830 |
+| `recordingLive` | frontend/js/navigation.js:1821 |
 | `renderMarkdown` | frontend/js/navigation.js:405 |
 | `restoreSettingsScroll` | frontend/js/navigation.js:1181 |
 | `restoreTimelineView` | frontend/js/navigation.js:1190 |
@@ -773,8 +773,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stepTabHistory` | frontend/js/navigation.js:1120 |
 | `surfaceRecovered` | frontend/js/navigation.js:1323 |
 | `tabLabel` | frontend/js/navigation.js:1022 |
-| `usageCount` | frontend/js/navigation.js:1896 |
-| `usageFlush` | frontend/js/navigation.js:1900 |
+| `usageCount` | frontend/js/navigation.js:1887 |
+| `usageFlush` | frontend/js/navigation.js:1891 |
 | `watchDockMenuPlacement` | frontend/js/navigation.js:1478 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
 

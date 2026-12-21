@@ -1523,18 +1523,9 @@ document.addEventListener(
     //: the timeline's folded view segment past the edge at 390, the reminder
     //: presets over the Open, All and Done chips). Shown before anything here
     //: measures it.
-    list.hidden = !menu.open;
-    if (!menu.open) {
-      // Closed: put an escaped list back where it lives in the DOM (a no-op
-      // if it was never escaped) and drop this open's inline cap, so the
-      // next open starts from the stylesheet's own numbers, not a stale one.
-      restoreEscapedMenu(list);
-      list.style.maxHeight = "";
-      list.style.overflowY = "";
-      menu.classList.remove("doc-dock-menu-up");
-      menu._placementWatch?.disconnect();
-      return;
-    }
+    //: Closing waits out the fade (`.is-leaving`, 150ms); a reopen inside it keeps the list.
+    if (!menu.open) return setTimeout(() => { if (menu.open) return; list.hidden = true; restoreEscapedMenu(list); list.style.maxHeight = list.style.overflowY = ""; menu.classList.remove("doc-dock-menu-up", "is-leaving"); menu._placementWatch?.disconnect(); }, 150, menu.classList.add("is-leaving"));
+    list.hidden = false;
     if (isDockKebab) {
       placeDockMenuInWindow(menu, list);
       watchDockMenuPlacement(menu, list);
