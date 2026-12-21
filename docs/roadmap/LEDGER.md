@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 3 | 1 | 0 | 25 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
-| general | 0 | 13 | 1 | 5 | 52 | 14 |
-| all | 0 | 76 | 3 | 9 | 225 | 79 |
+| general | 0 | 12 | 1 | 5 | 52 | 13 |
+| all | 0 | 75 | 3 | 9 | 225 | 78 |
 
 ## Dispatch
 
@@ -164,7 +164,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1894** `general` open, M: The idle warm-up's tab page insert is one 70 to 100 ms task at 4x after unlock. From w-general15 L-general-1627 remainder. Evidence: bootlongtasks 4x, 46 notes, after 1627: settings-body.js go median 76 ms (76, 76, 69, 102, 84); profile: surfaceBuild's insert (appendChild of the Notes or Chat fragment) 91 ms of the warm slot; other hooks under 7 ms each. Fix (the class): insert a tab page in pieces across idle slots, or keep it parsed and insert on intent
 - [ ] **L-general-1899** `general` open, M: Ten tests failed on the w-uimod6 base: fix each at its cause. From w-uimod6-1221 inherited failures (was L-general-1892, renumbered: id taken); recheck on the hub head, several may be fixed. Evidence: test_help_controls (3: guide reply budget), test_complexity lazy import cycle, test_aifix_1031_copy faded companion tab stop, test_entry_writers_whole_1525, test_library_pass2 kebab items, test_shell_audit_1206 second click, test_ux_1031b_writing_ask hit area
 - [ ] **L-general-2041** `general` open, M: More fast-check properties: graph layout invariants, undo store, search highlight. From L-general-558. Evidence: tests/js_props/props.test.js holds three properties; the graph worker layout invariants (no dot or label overlap, centred) need the layout cut out of graph-worker.js like take() does; optional TLA+ model of the event bus and job queue is unstarted
-- [ ] **L-general-2054** `general` open, M: Tesseract and captioning re-run after a restart for pictures that gave nothing (needs a read-and-found-nothing marker). From w-uimotion-1221, L-general-1009. Evidence: src/tessellate/core/ocr.py:1182 (no text: returns, ocr_text stays NULL), media_process.py:84 _due(upload,'ocr',upload.ocr_text), ai/captioning.py; _ASKED is per process, so a text-free picture is read again by Tesseract on the first note save after each restart; docreader.py:99,194 and ocr_private.py:79 treat '' and NULL alike, so a read-nothing marker needs a tri-state
 
 ## Owner calls
 

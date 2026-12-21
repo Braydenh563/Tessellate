@@ -118,6 +118,8 @@ def test_extract_and_store_does_nothing_when_no_text_was_found(app_state, sessio
     session.close()
 
     monkeypatch.setattr(ocr, "extract_text", lambda path: "")
+    #: No reader on this machine: nothing was read, so nothing is stored (L-general-2054 keeps this case NULL).
+    monkeypatch.setattr(ocr, "tesseract_available", lambda: False)
     ocr.extract_and_store(upload_id, tmp_path / "b.png")
 
     from tessellate.core import deps
@@ -125,6 +127,28 @@ def test_extract_and_store_does_nothing_when_no_text_was_found(app_state, sessio
     with deps.get_db().session() as check:
         reloaded = check.get(MediaUpload, upload_id)
         assert reloaded.ocr_text is None
+
+
+def test_a_picture_read_with_no_text_is_stored_empty_and_not_read_again(app_state, session, monkeypatch, tmp_path):
+    """L-general-2054: Tesseract found nothing, so the row is "" (read), not NULL (unread); a second pass,
+    as after a restart, does not run Tesseract again."""
+    from tessellate.core import deps
+    from tessellate.core.database import MediaUpload
+
+    upload = MediaUpload(filename="e.png", original_name="e.png")
+    session.add(upload)
+    session.commit()
+    session.refresh(upload)
+    upload_id = upload.id
+    session.close()
+    reads = []
+    monkeypatch.setattr(ocr, "extract_text", lambda path: reads.append(1) or "")
+    monkeypatch.setattr(ocr, "tesseract_available", lambda: True)
+    ocr.extract_and_store(upload_id, tmp_path / "e.png")
+    ocr.extract_and_store(upload_id, tmp_path / "e.png")
+    assert reads == [1]
+    with deps.get_db().session() as check:
+        assert check.get(MediaUpload, upload_id).ocr_text == ""
 
 
 def test_a_reading_made_while_the_background_pass_ran_stands(app_state, session, monkeypatch, tmp_path):
