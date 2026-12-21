@@ -9931,15 +9931,17 @@ Every other embed in this editor draws an *object* through the renderer
   max-height: min(22rem, 45vh);
 }
 /* The note edit form is the note's own writing surface, so its field takes
-   the window's height less the chrome above and the foot below (29rem,
-   measured at 1440x900 and 390x844), never less than the shared cap: 352px
-   was 20% of a 1440 window (L-ui-modernisation-1369). */
+   the window's height less the chrome above and the foot below (32rem,
+   measured at 1440x900: at 29rem the card ran 11px past the list, so the
+   stuck foot sat on the formatting bar), never less than the shared cap:
+   352px was 20% of a 1440 window (L-ui-modernisation-1369). */
 .note-edit-surface .note-surface-stretch .cm-editor .cm-scroller {
-  max-height: max(min(22rem, 45vh), 100dvh - 29rem);
+  max-height: max(min(22rem, 45vh), 100dvh - 32rem);
 }
 .note-edit-foot {
   position: sticky;
   bottom: 0;
+  background: inherit; /* stuck over the text, it is the card's own ground, not a see-through row */
   z-index: var(--layer-stuck);
   padding-block: var(--space-2);
 }
