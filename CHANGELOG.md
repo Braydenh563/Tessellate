@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes: Tidy's count badge sits above the broom, not on it (overlap 45 to 0 px2 at 1440); the four sidebars' and the Web panel's resize handle is itself a 24px target, was 11.2 (L-ui-modernisation-2061, L-general-2071).
 - Phone Settings: the microphone's switch rows no longer bleed 9px past their box (scrollWidth 329 over 320 at 390, now 320 over 320) (L-ui-modernisation-2062).
 - Notes: the Connections rail hides when its note is filtered out of the list (no-match filter left it open on a stale note; hidden and 0px wide after, back on clearing) (L-ui-modernisation-2060).
 - Lock screen: a wrong password says "That password is wrong. Try again, or use Forgot your password." (server and the short-password check), the field stays selected (L-ui-modernisation-2063).
