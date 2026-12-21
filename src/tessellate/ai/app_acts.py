@@ -497,14 +497,14 @@ def _open_study(session: Session, args: dict) -> dict:
 def _seed_examples(session: Session, args: dict) -> dict:
     from fastapi import HTTPException
 
-    from tessellate.api import routes_help
+    from tessellate.api import sample_seed
 
     try:
-        made = routes_help.add_sample_notebook(session)
+        made = sample_seed.add_samples(session)
     except HTTPException:
         return {"error": "The example notes are already in your notebook."}
     ids = [int(i) for i in made["ids"]]
-    cats = routes_help.config_categories()
+    cats = sample_seed.config_categories()
     return {"label": f"Added {made['created']} example notes", "undo": {"tool": "unseed_examples", "arguments": {"ids": ids, "categories": cats}}, "ids": ids}
 
 

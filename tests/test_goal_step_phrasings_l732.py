@@ -44,6 +44,8 @@ def test_new_document_called_makes_an_empty_titled_document(session):
 def test_a_fact_change_by_name_is_told_how_to_say_it():
     from tessellate.ai import composer
 
-    line = composer._unfinished_act("change my handicap to 22", NOW, [])  # noqa: SLF001
-    assert line and "handicap" in line["text"] and "like this:" in line["text"], line
+    # "change my handicap to 22" is an act now (fact_edit, L-chat-945): the line is for what no act reads.
+    assert composer._unfinished_act("change my handicap to 22", NOW, []) is None  # noqa: SLF001
+    line = composer._unfinished_act("change my title to Foo", NOW, [])  # noqa: SLF001
+    assert line and "title" in line["text"] and "like this:" in line["text"], line
     assert composer._unfinished_act("change Bluegum-5G to 6G in the wifi note", NOW, []) is None  # noqa: SLF001

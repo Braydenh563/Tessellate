@@ -7,16 +7,15 @@ import hashlib
 import json
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from tessellate.ai import chat_directives, help_chat
 from tessellate.ai.provider import ProviderError
-from tessellate.api import chat_held, routes_entries
+from tessellate.api import chat_held, sample_seed
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.api.schemas import EntryCreate
 from tessellate.core import activity, deps
 from tessellate.core.deps import get_session
 from tessellate.entry import manager, sample_notebook
@@ -173,47 +172,19 @@ def ask_stream(body: AskBody, session: Session = Depends(get_session)) -> Stream
     )
 
 
-#: Offered once per notebook, not per browser: kept with the notebook's own
-#: preferences, so a second window or device does not offer it again.
-SAMPLE_ADDED_KEY = "sample_notebook_added"
-#: The categories the sample made, so Remove takes those away too.
-SAMPLE_CATEGORIES_KEY = "sample_notebook_categories"
-
-
 @router.get("/sample-notebook")
 def sample_notebook_state(session: Session = Depends(get_session)) -> dict:
     """How many sample notes are here, and whether they were ever added."""
     return {
         "live": len(sample_notebook.live_samples(session)),
-        "added": bool(deps.get_config().get_preference(SAMPLE_ADDED_KEY, False)),
+        "added": bool(deps.get_config().get_preference(sample_seed.SAMPLE_ADDED_KEY, False)),
     }
 
 
 @router.post("/sample-notebook", status_code=201)
 def add_sample_notebook(session: Session = Depends(get_session)) -> dict:
-    """The sample notes (WORLD_CLASS_PLAN 25c), each saved the way a typed
-    note is (`routes_entries.create_entry`: its dates, its [[links]], its
-    search index), with its category named so nothing waits on a model."""
-    if sample_notebook.live_samples(session):
-        raise HTTPException(status_code=409, detail="The sample notes are already in this notebook.")
-    before = sample_notebook.category_ids(session)
-    ids = []
-    for note in sample_notebook.SAMPLE_NOTES:
-        body = EntryCreate(
-            content=note["content"],
-            category=note["category"],
-            tags=[*note["tags"], sample_notebook.SAMPLE_TAG],
-        )
-        ids.append(routes_entries.create_entry(body=body, session=session).id)
-    config = deps.get_config()
-    config.set_preference(SAMPLE_ADDED_KEY, True)
-    config.set_preference(SAMPLE_CATEGORIES_KEY, sorted(sample_notebook.category_ids(session) - before))
-    return {"created": len(ids), "ids": ids}
-
-
-def config_categories() -> list[int]:
-    """The categories the last sample added made (kept for its Remove and the chat act's Undo)."""
-    return list(deps.get_config().get_preference(SAMPLE_CATEGORIES_KEY, []) or [])
+    """The sample notes (WORLD_CLASS_PLAN 25c); the seeding lives in `sample_seed`, which the chat act shares."""
+    return sample_seed.add_samples(session)
 
 
 @router.delete("/sample-notebook")
@@ -223,6 +194,6 @@ def remove_sample_notebook(session: Session = Depends(get_session)) -> dict:
     for entry in samples:
         manager.soft_delete_entry(session, entry)
     config = deps.get_config()
-    dropped = sample_notebook.drop_emptied_categories(session, config.get_preference(SAMPLE_CATEGORIES_KEY, []) or [])
-    config.set_preference(SAMPLE_CATEGORIES_KEY, [])
+    dropped = sample_notebook.drop_emptied_categories(session, config.get_preference(sample_seed.SAMPLE_CATEGORIES_KEY, []) or [])
+    config.set_preference(sample_seed.SAMPLE_CATEGORIES_KEY, [])
     return {"binned": len(samples), "ids": [entry.id for entry in samples], "categories_removed": dropped}

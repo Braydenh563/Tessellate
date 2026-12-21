@@ -99,9 +99,12 @@ def read(text: str) -> dict | None:
     if found := _MAKE.match(said):
         name, when = goal_asks.split_name(found.group("name"))
         return {"intent": "make_goal", "name": name[:120], "steps": _steps(found.group("steps") or ""), **({"when": when} if when else {})}
-    if found := _ADD_COLON.match(said):
-        return {"intent": "goal_step", "goal": found.group("g").strip(), "step": found.group("step").strip()}
-    if found := _ADD.match(said):
+    return _read_step(said)
+
+
+def _read_step(said: str) -> dict | None:
+    """The step, tick, finish or delete act in `said`, or None."""
+    if (found := _ADD_COLON.match(said)) or (found := _ADD.match(said)):
         return {"intent": "goal_step", "goal": found.group("g").strip(), "step": found.group("step").strip()}
     if found := _TICK.match(said):
         return {"intent": "goal_tick", "goal": found.group("g").strip(), "step": found.group("step").strip(), "done": not found.group("verb").lower().startswith(("un", "uncheck"))}

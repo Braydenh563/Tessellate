@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10176, frontend ids 3057, CSS sections 559, backend routes 826, backend modules 15579, test files 4798, tests 31902, plan headings 677, app scripts 44, boot scripts 59, script files 662.
+Counts: frontend functions 10176, frontend ids 3057, CSS sections 559, backend routes 826, backend modules 15582, test files 4798, tests 31902, plan headings 677, app scripts 44, boot scripts 59, script files 662.
 
 ## Frontend functions (10176)
 
@@ -17197,8 +17197,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/answer-verdicts` | GET | `count_answer_verdicts` | src/tessellate/api/routes_learned.py:150 |
 | `/apply` | POST | `apply_update` | src/tessellate/api/routes_update.py:759 |
 | `/apply/status` | GET | `apply_status` | src/tessellate/api/routes_update.py:848 |
-| `/ask` | POST | `ask` | src/tessellate/api/routes_help.py:107 |
-| `/ask/stream` | POST | `ask_stream` | src/tessellate/api/routes_help.py:133 |
+| `/ask` | POST | `ask` | src/tessellate/api/routes_help.py:106 |
+| `/ask/stream` | POST | `ask_stream` | src/tessellate/api/routes_help.py:132 |
 | `/audit` | DELETE | `clear_audit_log` | src/tessellate/api/routes_settings_audit.py:299 |
 | `/audit` | GET | `audit_log` | src/tessellate/api/routes_settings_audit.py:40 |
 | `/audit/export.csv` | GET | `audit_export_csv` | src/tessellate/api/routes_settings_audit.py:101 |
@@ -17684,9 +17684,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/runs/{run_id}` | GET | `run_state` | src/tessellate/api/routes_studio.py:110 |
 | `/runs/{run_id}/facts` | GET | `run_facts` | src/tessellate/api/routes_night.py:92 |
 | `/runs/{run_id}/stop` | POST | `stop_run` | src/tessellate/api/routes_studio.py:119 |
-| `/sample-notebook` | DELETE | `remove_sample_notebook` | src/tessellate/api/routes_help.py:219 |
-| `/sample-notebook` | GET | `sample_notebook_state` | src/tessellate/api/routes_help.py:183 |
-| `/sample-notebook` | POST | `add_sample_notebook` | src/tessellate/api/routes_help.py:192 |
+| `/sample-notebook` | DELETE | `remove_sample_notebook` | src/tessellate/api/routes_help.py:190 |
+| `/sample-notebook` | GET | `sample_notebook_state` | src/tessellate/api/routes_help.py:175 |
+| `/sample-notebook` | POST | `add_sample_notebook` | src/tessellate/api/routes_help.py:184 |
 | `/sampling` | GET | `sampling_settings` | src/tessellate/api/routes_models.py:876 |
 | `/sampling` | PUT | `save_sampling_settings` | src/tessellate/api/routes_models.py:924 |
 | `/seed-examples` | POST | `seed_example_entries` | src/tessellate/api/routes_entries.py:520 |
@@ -17779,7 +17779,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/today-line` | GET | `today_line` | src/tessellate/api/routes_insights.py:494 |
 | `/tools` | GET | `list_tools` | src/tessellate/api/routes_chat_meta.py:165 |
 | `/tools/execute` | POST | `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:198 |
-| `/topics` | GET | `topics` | src/tessellate/api/routes_help.py:76 |
+| `/topics` | GET | `topics` | src/tessellate/api/routes_help.py:75 |
 | `/transcribe` | POST | `transcribe` | src/tessellate/api/routes_voice.py:131 |
 | `/turned-down` | GET | `list_turned_down` | src/tessellate/api/routes_tags.py:127 |
 | `/turned-down/offer-again` | POST | `offer_tag_again` | src/tessellate/api/routes_tags.py:150 |
@@ -17967,7 +17967,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15579)
+## Backend modules (15582)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24000,29 +24000,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `learn` | src/tessellate/ai/glossary.py:88 |
 | `spells` | src/tessellate/ai/glossary.py:42 |
 
-### src/tessellate/ai/goal_acts.py (19)
+### src/tessellate/ai/goal_acts.py (20)
 
 | Name | File:line |
 |---|---|
-| `_card` | src/tessellate/ai/goal_acts.py:144 |
-| `_goal` | src/tessellate/ai/goal_acts.py:121 |
-| `_link_target` | src/tessellate/ai/goal_acts.py:172 |
-| `_plan_finish` | src/tessellate/ai/goal_acts.py:155 |
-| `_plan_link` | src/tessellate/ai/goal_acts.py:189 |
-| `_plan_make` | src/tessellate/ai/goal_acts.py:148 |
-| `_plan_set` | src/tessellate/ai/goal_acts.py:204 |
-| `_plan_tick` | src/tessellate/ai/goal_acts.py:162 |
+| `_card` | src/tessellate/ai/goal_acts.py:147 |
+| `_goal` | src/tessellate/ai/goal_acts.py:124 |
+| `_link_target` | src/tessellate/ai/goal_acts.py:175 |
+| `_plan_finish` | src/tessellate/ai/goal_acts.py:158 |
+| `_plan_link` | src/tessellate/ai/goal_acts.py:192 |
+| `_plan_make` | src/tessellate/ai/goal_acts.py:151 |
+| `_plan_set` | src/tessellate/ai/goal_acts.py:207 |
+| `_plan_tick` | src/tessellate/ai/goal_acts.py:165 |
 | `_read_link` | src/tessellate/ai/goal_acts.py:76 |
 | `_read_set` | src/tessellate/ai/goal_acts.py:56 |
-| `_step_of` | src/tessellate/ai/goal_acts.py:131 |
+| `_read_step` | src/tessellate/ai/goal_acts.py:105 |
+| `_step_of` | src/tessellate/ai/goal_acts.py:134 |
 | `_steps` | src/tessellate/ai/goal_acts.py:85 |
 | `_term_of` | src/tessellate/ai/goal_acts.py:68 |
-| `append_to_list` | src/tessellate/ai/goal_acts.py:271 |
-| `or_step` | src/tessellate/ai/goal_acts.py:240 |
-| `plan` | src/tessellate/ai/goal_acts.py:214 |
+| `append_to_list` | src/tessellate/ai/goal_acts.py:274 |
+| `or_step` | src/tessellate/ai/goal_acts.py:243 |
+| `plan` | src/tessellate/ai/goal_acts.py:217 |
 | `read` | src/tessellate/ai/goal_acts.py:90 |
-| `reminder_step` | src/tessellate/ai/goal_acts.py:293 |
-| `step_anywhere` | src/tessellate/ai/goal_acts.py:247 |
+| `reminder_step` | src/tessellate/ai/goal_acts.py:296 |
+| `step_anywhere` | src/tessellate/ai/goal_acts.py:250 |
 
 ### src/tessellate/ai/goal_asks.py (5)
 
@@ -31138,21 +31139,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `forget` | src/tessellate/api/routes_hello.py:201 |
 | `unlock` | src/tessellate/api/routes_hello.py:286 |
 
-### src/tessellate/api/routes_help.py (11)
+### src/tessellate/api/routes_help.py (10)
 
 | Name | File:line |
 |---|---|
-| `AskBody` | src/tessellate/api/routes_help.py:34 |
-| `HistoryTurn` | src/tessellate/api/routes_help.py:27 |
-| `_haystack` | src/tessellate/api/routes_help.py:72 |
-| `_slim` | src/tessellate/api/routes_help.py:68 |
-| `add_sample_notebook` | src/tessellate/api/routes_help.py:193 |
-| `ask` | src/tessellate/api/routes_help.py:108 |
-| `ask_stream` | src/tessellate/api/routes_help.py:134 |
-| `config_categories` | src/tessellate/api/routes_help.py:214 |
-| `remove_sample_notebook` | src/tessellate/api/routes_help.py:220 |
-| `sample_notebook_state` | src/tessellate/api/routes_help.py:184 |
-| `topics` | src/tessellate/api/routes_help.py:77 |
+| `AskBody` | src/tessellate/api/routes_help.py:33 |
+| `HistoryTurn` | src/tessellate/api/routes_help.py:26 |
+| `_haystack` | src/tessellate/api/routes_help.py:71 |
+| `_slim` | src/tessellate/api/routes_help.py:67 |
+| `add_sample_notebook` | src/tessellate/api/routes_help.py:185 |
+| `ask` | src/tessellate/api/routes_help.py:107 |
+| `ask_stream` | src/tessellate/api/routes_help.py:133 |
+| `remove_sample_notebook` | src/tessellate/api/routes_help.py:191 |
+| `sample_notebook_state` | src/tessellate/api/routes_help.py:176 |
+| `topics` | src/tessellate/api/routes_help.py:76 |
 
 ### src/tessellate/api/routes_hf_token.py (4)
 
@@ -32432,6 +32432,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `run_sandbox_python` | src/tessellate/api/run_sandbox.py:238 |
 | `start_run_job` | src/tessellate/api/run_sandbox.py:359 |
 
+### src/tessellate/api/sample_seed.py (2)
+
+| Name | File:line |
+|---|---|
+| `add_samples` | src/tessellate/api/sample_seed.py:20 |
+| `config_categories` | src/tessellate/api/sample_seed.py:36 |
+
 ### src/tessellate/api/schemas.py (15)
 
 | Name | File:line |
@@ -32452,22 +32459,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `known_note_colour` | src/tessellate/api/schemas.py:83 |
 | `not_blank` | src/tessellate/api/schemas.py:16 |
 
-### src/tessellate/api/settings_apply.py (13)
+### src/tessellate/api/settings_apply.py (14)
 
 | Name | File:line |
 |---|---|
-| `_apply_preference` | src/tessellate/api/settings_apply.py:239 |
+| `_apply_preference` | src/tessellate/api/settings_apply.py:268 |
+| `_apply_runtime_preference` | src/tessellate/api/settings_apply.py:239 |
 | `_preference_detail` | src/tessellate/api/settings_apply.py:135 |
-| `_validated_backup_copy_dir` | src/tessellate/api/settings_apply.py:385 |
+| `_validated_backup_copy_dir` | src/tessellate/api/settings_apply.py:390 |
 | `_validated_birthday` | src/tessellate/api/settings_apply.py:209 |
 | `_validated_context_windows` | src/tessellate/api/settings_apply.py:166 |
 | `_validated_currency_rates` | src/tessellate/api/settings_apply.py:186 |
-| `_validated_export_dir` | src/tessellate/api/settings_apply.py:364 |
+| `_validated_export_dir` | src/tessellate/api/settings_apply.py:369 |
 | `_validated_preference` | src/tessellate/api/settings_apply.py:222 |
 | `_validated_quick_access` | src/tessellate/api/settings_apply.py:41 |
 | `_validated_quick_tints` | src/tessellate/api/settings_apply.py:64 |
-| `_validated_templates` | src/tessellate/api/settings_apply.py:338 |
-| `_wake_autonomous` | src/tessellate/api/settings_apply.py:306 |
+| `_validated_templates` | src/tessellate/api/settings_apply.py:343 |
+| `_wake_autonomous` | src/tessellate/api/settings_apply.py:311 |
 | `register_validator` | src/tessellate/api/settings_apply.py:29 |
 
 ### src/tessellate/api/study_sets.py (9)
