@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph on a phone: the node sheet opens at a peek (314px, 37% of the screen, was 467px) with a Show more button for full height; Open, Link and the menu stay pinned (L-graph-1810).
 - Graph on a phone (360 to 599): the zoom strip stands at the map's bottom-left on the New note button's line and the legend steps down with it, about 51px of furniture back (L-graph-1807).
 - Documents: dock order measured (prose and code share slots, Run closes the row) and the phone debug lane stays 44px so the first Run moves nothing; no change (L-documents-2055, L-documents-2056).
 - Documents: the tabs and the heading trail share one row (editor 644 to 673px at 1440) and the missing Python runner is a status-bar chip, not a 59px banner above the code (L-documents-1545).

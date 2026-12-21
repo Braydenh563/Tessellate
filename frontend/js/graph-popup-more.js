@@ -25,15 +25,23 @@ function placeGraphPopup() {
   //: app's own 600px one, spelled the same way as in the stylesheet.
   if (window.matchMedia("(max-width: 599.98px)").matches) {
     popup.classList.add("graph-popup-sheet");
-    // Three quarters of the map: enough to read the note, and the map it
-    // came from stays visible above it so the sheet has an origin.
-    popup.style.maxHeight = `${Math.max(160, Math.round(room * 0.75))}px`;
+    // A peek (45% of the map) until the grow button opens it to three quarters: the map it came from stays
+    // visible above it so the sheet has an origin (L-graph-1810: it took 55 to 61% of the screen on open).
+    const grow = $("graph-popup-grow");
+    grow.classList.remove("hidden");
+    grow.setAttribute("aria-expanded", String(graphLate.sheetFull));
+    const word = graphLate.sheetFull ? "Show less" : "Show more";
+    grow.setAttribute("aria-label", word);
+    grow.title = word;
+    grow.firstElementChild.className = `ph ph-caret-${graphLate.sheetFull ? "down" : "up"}`;
+    popup.style.maxHeight = `${Math.max(160, Math.round(room * (graphLate.sheetFull ? 0.75 : 0.45)))}px`;
     popup.style.left = "0px";
     const sheet = popup.getBoundingClientRect();
     popup.style.top = `${Math.max(0, Math.round(room - sheet.height))}px`;
     return;
   }
   popup.classList.remove("graph-popup-sheet");
+  $("graph-popup-grow").classList.add("hidden");
   // Never taller than the room it has, beyond that its body scrolls inside
   // it and the action dock stays pinned at its foot (the CSS's sticky row).
   popup.style.maxHeight = `${graphPopupCap(room, graphLate.popupDragged)}px`;
