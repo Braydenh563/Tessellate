@@ -105,7 +105,8 @@ def test_the_cache_is_read_on_a_first_draw_and_written_at_rest():
 
 def test_the_map_arrives_over_a_fade_the_reader_can_see():
     reveal = _fn("gcReveal")
-    assert 'opacity calc(var(--ui-slow) * 2) var(--ease-out)' in reveal
+    # One of the three interface durations since the 2026-12-21 motion pass (it was twice --ui-slow).
+    assert 'opacity var(--ui-slow) var(--ease-out)' in reveal
 
 
 @needs_node
@@ -375,7 +376,7 @@ def test_the_first_map_waits_on_a_soft_placeholder_and_cuts_with_less_motion():
     assert "if (!data.nodes.length) gcArriving(s, false);" in render
     reveal = _fn("gcReveal")
     assert "gcArriving(s, false);" in reveal
-    assert 'gcStill() ? "none" : "opacity calc(var(--ui-slow) * 2) var(--ease-out)"' in reveal
+    assert 'gcStill() ? "none" : "opacity var(--ui-slow) var(--ease-out)"' in reveal
     arriving = _fn("gcArriving")
     assert 'box.classList.remove("graph-arriving"), 6000' in arriving
     assert "#graph-box.graph-arriving::after {\n  opacity: 1;" in CSS_LAZY

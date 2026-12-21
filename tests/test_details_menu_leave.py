@@ -22,7 +22,7 @@ def test_a_details_menu_leaves_on_the_shared_exit_timing() -> None:
     assert "display: flex;" in block, "the closed list's display: none must be held while it fades"
     assert "pointer-events: none;" in block
     # New names: the entry's finished ui-fade and ui-grow animations are reused by name, and ran at once.
-    assert "ui-fade-out var(--ui-exit)" in block and "ui-shrink var(--ui-exit)" in block
+    assert "ui-fade-out var(--ui-fast)" in block and "ui-shrink var(--ui-fast)" in block
     assert "@keyframes ui-fade-out" in css and "@keyframes ui-shrink" in css
     assert ".doc-dock-menu.is-leaving:not([open])::details-content {\n  content-visibility: visible;" in css
 

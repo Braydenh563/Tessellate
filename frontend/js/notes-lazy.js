@@ -66,15 +66,23 @@ function toggleRowExpanded(id) {
   //: was a full list redraw: a new row in one frame (49.6 to 237.8px) and a
   //: new chevron, so its glyph could not turn. The row is the same DOM open
   //: or closed (CSS hides what a closed row does not show), so the class
-  //: alone is the change. The height runs from where the row *is*, read
-  //: before the previous animation is cancelled, so a second press mid-way
-  //: turns back from there instead of snapping; what the change reveals
-  //: fades in over the same time. `--ui-slow` is the Interface animations
-  //: switch's token: 0s with it off, and then nothing animates.
-  const from = li.getBoundingClientRect().height;
+  //: alone is the change. **It moves on the compositor** (the motion pass,
+  //: 2026-12-21; it animated `height`, about 21 layouts a press): the row
+  //: takes its new size at once, an opening row is revealed by a `clip-path`
+  //: that runs from its old bottom edge down, and the rows below slide from
+  //: where they were by `translate`. It starts from where the row *looks* to
+  //: end, read before the previous animation is cancelled, so a second press
+  //: mid-way turns back from there instead of snapping; what the change
+  //: reveals fades in over the same time. `uiTiming("slow")` is 0 with
+  //: Interface animations off, and then nothing animates.
+  const running = li.getAnimations().find((a) => a.id === "row");
+  const p = running && li.rowSpan ? running.effect.getComputedTiming().progress : null;
+  const from = p != null ? li.rowSpan.from + (li.rowSpan.to - li.rowSpan.from) * p : li.getBoundingClientRect().height;
   const parts = [...li.querySelectorAll(":scope > :not(.row-expand, .entry-title)")];
   const seen = parts.map((el) => (el.getAnimations().length ? +getComputedStyle(el).opacity : 0));
-  for (const el of [li, ...parts]) for (const a of el.getAnimations()) if (a.id === "row") a.cancel();
+  const below = [];
+  for (let n = li.nextElementSibling; n && below.length < 40; n = n.nextElementSibling) below.push(n);
+  for (const el of [li, ...parts, ...below]) for (const a of el.getAnimations()) if (a.id === "row") a.cancel();
   li.classList.toggle("row-expanded", open);
   //: An opened-out row shows the whole note: its card fills itself in place (`fillWhole`, entry-card.js), so its
   //: Show more stays bound to the text it shows and a list redraw does not cut the opening short (INBOX 1525 review).
@@ -86,11 +94,21 @@ function toggleRowExpanded(id) {
     button.setAttribute("aria-expanded", String(open));
   }
   const to = li.getBoundingClientRect().height;
-  const style = getComputedStyle(li);
-  const duration = parseFloat(style.getPropertyValue("--ui-slow")) * 1000 || 0;
-  const easing = style.getPropertyValue("--ease-in-out").trim() || "ease-in-out";
+  const { duration, easing } = uiTiming("slow");
   if (duration && Math.abs(to - from) > 1) {
-    li.animate({ height: [`${from}px`, `${to}px`], overflow: ["hidden", "hidden"] }, { id: "row", duration, easing });
+    li.rowSpan = { from, to };
+    //: The ring and the shadow stay drawn: the clip reaches past every edge but the bottom.
+    // The clip keeps a 16px outset at the top and sides for the row's shadow
+    // and focus ring, none at the bottom: its bottom runs from the growth to 0
+    // so the visible edge moves exactly with the rows below (same distance,
+    // same curve), and the row's own bottom border never shows through them.
+    const edge = "-16px";
+    if (to > from) li.animate({ clipPath: [`inset(${edge} ${edge} ${to - from}px ${edge})`, `inset(${edge} ${edge} 0px ${edge})`] }, { id: "row", duration, easing });
+    const fold = window.innerHeight + Math.abs(to - from);
+    for (const n of below) {
+      if (n.getBoundingClientRect().top > fold) break;
+      n.animate({ translate: [`0 ${from - to}px`, "0 0"] }, { id: "row", duration, easing });
+    }
     parts.forEach((el, i) => el.animate({ opacity: [seen[i], 1] }, { id: "row", duration, easing }));
   }
   scheduleNotesRail();

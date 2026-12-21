@@ -73,7 +73,10 @@ def test_a_toggle_animates_the_row_in_place():
     # runs and a second press can turn back from wherever the first got to.
     assert ".animate(" in toggle
     assert "getBoundingClientRect().height" in toggle
-    assert "--ui-slow" in toggle, "the interface motion token, so the switch turns it off"
+    # The token through `uiTiming` since the 2026-12-21 motion pass (0 with the switch off, as `--ui-slow` is).
+    assert 'uiTiming("slow")' in toggle, "the interface motion token, so the switch turns it off"
+    # The compositor's: a clip and the rows below by translate, never the row's height (21 layouts a press).
+    assert "height: [" not in toggle and "clipPath" in toggle and "translate: [" in toggle
     assert "renderEntries()" in toggle  # only when the row is not on screen
     assert toggle.count("renderEntries()") == 1
 

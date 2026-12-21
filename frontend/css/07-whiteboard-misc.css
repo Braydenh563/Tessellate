@@ -406,7 +406,7 @@ textarea.drag-over {
   z-index: var(--layer-sheet);
   padding: var(--space-4);
   box-shadow: var(--shadow-md);
-  animation: slide-up var(--ui-slow) ease-out;
+  animation: slide-up var(--ui-slow) var(--ease-out);
   /* **Opaque, and `.glass` is exactly why it has to be said here.** This
      panel carries `card glass`, which is a translucent background, measured
      on the Chat tab at `alpha 0.62`. It is `position: fixed` over the chat
@@ -478,7 +478,7 @@ textarea.drag-over {
    bottom and shrank back on close). The 18rem of padding the open panel gave each tab's scroller is gone: the panel
    floats over the corner and the page keeps its layout and scroll height (tests/test_floating_panel_room_1122.py). */
 .monitor-log-item {
-  animation: fade-in var(--ui-slow) ease-out;
+  animation: fade-in var(--ui-slow) var(--ease-out);
   border-left: 3px solid var(--accent);
   padding-left: var(--space-3);
 }
@@ -14225,7 +14225,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      control's measured resting shadow; a transparent zero shadow is what a
      control that has none should compose with. */
   --just-saved-rest: 0 0 transparent;
-  animation: just-saved-ring var(--motion-slow) ease-out;
+  animation: just-saved-ring var(--ui-slow) var(--ease-out);
 }
 
 :where(:root[data-motion="reduced"]) .just-saved {
@@ -14526,7 +14526,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   --menu-origin-x: 100%;
   --menu-origin-y: 0%;
   transform-origin: var(--menu-origin-x) var(--menu-origin-y);
-  animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-spring) 1ms;
+  animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-out) 1ms;
 }
 
 /* Flipped upward, so it grows out of the bottom of the button instead. */
@@ -15122,7 +15122,7 @@ input[type="file"]:active::file-selector-button {
      before. The rest is `button`'s own list (the press, 01-forms-settings.css). */
   :root .has-glide > button,
   :root .has-glide > [role="group"] > button {
-    transition: color var(--ui-slow) var(--ease-in-out), background-color var(--ui-fast) var(--ease-out),
+    transition: color var(--ui-slow) var(--ease-out), background-color var(--ui-fast) var(--ease-out),
       scale var(--ui-fast) var(--ease-out), outline-color var(--ui-fast) var(--ease-out);
   }
 }
@@ -15223,7 +15223,6 @@ input[type="file"]:active::file-selector-button {
 /* The stagger (`--ui-step` apart for the first eight, then together) is set by clearSkeletons as an inline
    transition-delay and removed with the class: an `:nth-child` rule here marked the list positional for good, and
    every row filled into it afterwards restyled the rows below (L-general-160). */
-.sheet-overlay .sheet-card { transition: transform var(--ui-exit) var(--ease-out); }
 
 /* --- band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) ---
    The phase ends "Touch targets 44px", and most of that band was already built
@@ -15435,7 +15434,7 @@ input[type="file"]:active::file-selector-button {
    what stands on it rises a step (`--space-2`) from a touch smaller over
    `--ui-slow`, both `--ease-out`, both the compositor's; a sheet rises from
    its own bottom edge. **Leaving takes the same path back, faster**
-   (`--ui-exit`): the scrim fades, the card sinks the step, and `display`
+   (`--ui-fast` on `--ease-in`): the scrim fades, the card sinks the step, and `display`
    holds for that long (`allow-discrete`) with no pointer on it, so nothing
    behind waits on a click. A dialog removed from the page rather than
    hidden simply goes. `:where()` so the recipe is zero-weight: a dialog with
@@ -15464,11 +15463,11 @@ input[type="file"]:active::file-selector-button {
 :where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay).hidden {
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--ui-exit) var(--ease-out), display var(--ui-exit) allow-discrete;
+  transition: opacity var(--ui-fast) var(--ease-in), display var(--ui-fast) linear allow-discrete;
   & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) {
     translate: 0 var(--space-2);
     scale: 0.985;
-    transition: translate var(--ui-exit) var(--ease-out), scale var(--ui-exit) var(--ease-out);
+    transition: translate var(--ui-fast) var(--ease-in), scale var(--ui-fast) var(--ease-in);
   }
 }
 
@@ -15483,7 +15482,7 @@ input[type="file"]:active::file-selector-button {
    path (the opener again, Escape, a press outside, `closeActionMenus`) is
    one class, `.hidden`, so the exit is CSS and none of them changed:
    `display` is transitioned as a discrete property, so the menu stays drawn
-   for `--ui-exit` while it fades and shrinks back toward its opener, taking
+   for `--ui-fast` on `--ease-in` while it fades and shrinks back toward its opener, taking
    no press. The transition is on the closed state only, so opening runs
    none (the grow above is an animation that starts late on purpose). A menu
    moved to the body goes home after the exit (`afterMenuExit`, menus.js),
@@ -15495,18 +15494,21 @@ input[type="file"]:active::file-selector-button {
   opacity: 0;
   scale: 0.96;
   pointer-events: none;
-  transition: opacity var(--ui-exit) var(--ease-out), scale var(--ui-exit) var(--ease-out),
-    display var(--ui-exit) linear allow-discrete;
+  transition: opacity var(--ui-fast) var(--ease-in), scale var(--ui-fast) var(--ease-in),
+    display var(--ui-fast) linear allow-discrete;
 }
 
 /* **The way out** (a sheet used to vanish in one frame, where a menu fades).
-   `openSheet` adds `.sheet-leaving` and removes the overlay once --ui-exit
+   `openSheet` adds `.sheet-leaving` and removes the overlay once --ui-fast
    has run (`close` reads the computed duration, so it is 0 and the removal is
    at once with Interface animations off). Opacity and a short drop only: no
    layout. It takes no press while it leaves. */
-.sheet-overlay { transition: opacity var(--ui-exit) var(--ease-out); }
-
-.sheet-overlay.sheet-leaving { opacity: 0; pointer-events: none; }
+.sheet-overlay.sheet-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ui-fast) var(--ease-in);
+  & .sheet-card { transition: transform var(--ui-fast) var(--ease-in); }
+}
 
 
 
@@ -16532,7 +16534,7 @@ html[data-other-device] [data-this-computer="hide"] {
 }
 
 #entry-list li.row-enter {
-  animation: row-enter var(--ui-slow) ease-out;
+  animation: row-enter var(--ui-slow) var(--ease-out);
 }
 
 /* Help's rows do not animate their hover (C25, the owner: "scrolling on the

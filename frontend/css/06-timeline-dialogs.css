@@ -2426,7 +2426,7 @@
   background: var(--muted);
   /* The knob travels on the spring curve, one small overshoot at the end of
      the track, the way a physical switch settles; its colour does not. */
-  transition: transform var(--motion-base) var(--ease-spring), background-color var(--motion-base) var(--ease-out);
+  transition: transform var(--motion-base) var(--ease-out), background-color var(--motion-base) var(--ease-out);
 }
 /* Hover says it is interactive before it is clicked, the other half of
    "this is a control, not a gap". */

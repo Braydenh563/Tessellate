@@ -19,7 +19,8 @@ What the rules allow:
 
 - a duration from `--motion-fast`, `--motion-base` or `--motion-slow`, or an
   off switch below one millisecond (the reduced-motion blankets);
-- a curve from `--ease-out`, `--ease-in-out` or `--ease-spring`, or `linear`
+- a curve from `--ease-out`, `--ease-in`, `--ease-in-out` or `--ease-spring`, or `linear`
+  (the interface itself names only the first two: tests/test_ui_recipes.py)
   and `steps()` for something that moves at a constant rate;
 - never `transition: all`, which animates properties nobody chose, layout
   ones included.
@@ -134,7 +135,7 @@ def test_every_transition_curve_is_a_token():
         or (prop == "transition" and _curveless(value))
     ]
     assert not offenders, (
-        "A transition's curve is `--ease-out`, `--ease-in-out` or "
+        "A transition's curve is `--ease-out`, `--ease-in`, `--ease-in-out` or "
         "`--ease-spring` (00-tokens-shell.css), or `linear`:\n" + "\n".join(offenders)
     )
 
@@ -209,7 +210,9 @@ def test_the_reduced_motion_blankets_stop_transitions_outright():
 # motion. These hold the shape; `scratchpad/ui-sweeps/motion1005.js` measures
 # it in a browser.
 
-UI_TOKENS = ("--ui-fast", "--ui-base", "--ui-slow", "--ui-exit", "--ui-step")
+#: `--ui-exit` was merged into `--ui-fast` on 2026-12-21: an exit is the fast
+#: duration on `--ease-in`, so the curve, not a fourth token, says "leaving".
+UI_TOKENS = ("--ui-fast", "--ui-base", "--ui-slow", "--ui-step")
 JS_DIR = CSS_DIR.parent / "js"
 #: The recipes the switch governs. A reduced-motion block that names one of
 #: them would be gating the polish by the media query again.
@@ -255,7 +258,7 @@ def test_the_interface_tokens_resolve_against_the_switch():
         # Exit and stagger had a plain twin (`--motion-exit`, `--motion-step`) that
         # nothing outside the switch read; L-ui-modernisation-262 merged each into
         # its `--ui-*` name, so those two hold the scale's step themselves.
-        on = r"var\(--motion-[a-z]+\)" if token not in ("--ui-exit", "--ui-step") else r"\d+(?:\.\d+)?m?s;"
+        on = r"var\(--motion-[a-z]+\)" if token != "--ui-step" else r"\d+(?:\.\d+)?m?s;"
         assert re.search(rf"{token}:\s*{on}", text), f"{token} is not a motion token when on"
         assert re.search(rf"{token}:\s*0s;", off.group(1)), f"{token} is not zero when off"
 
@@ -361,7 +364,7 @@ def test_every_interface_transition_runs_on_the_switch():
                     offenders.append(f"{path.name}:{line}: {flat[:70]}")
     assert not offenders, (
         "An interface transition reads `--motion-*`, which Interface animations "
-        "cannot turn off; use `--ui-fast`, `--ui-base`, `--ui-slow` or `--ui-exit`:\n"
+        "cannot turn off; use `--ui-fast`, `--ui-base` or `--ui-slow`:\n"
         + "\n".join(offenders)
     )
 

@@ -3546,7 +3546,7 @@ button.answer-figure-open {
 .msg {
   box-shadow: var(--shadow-hair);
   line-height: 1.55;
-  animation: msg-in var(--ui-slow) ease-out;
+  animation: msg-in var(--ui-slow) var(--ease-out);
 }
 
 /* Give the two voices real visual identity rather than two grey boxes.

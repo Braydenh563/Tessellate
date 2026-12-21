@@ -365,10 +365,9 @@ function glideStrip(strip) {
     //: Read and animated before the writes, in the observer's read phase: a pseudo-element `animate` settles
     //: style, and in the write phase that settle paid for the batch's other writers (L-general-568).
     if (from && window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype) {
-      const tokens = getComputedStyle(strip);
-      const ms = parseFloat(tokens.getPropertyValue("--ui-slow")) * 1000;
+      const { duration, easing } = uiTiming("slow");
       glided?.cancel();
-      if (ms) glided = strip.animate([{ transform: `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})` }, { transform: "none" }], { duration: ms, easing: tokens.getPropertyValue("--ease-in-out").trim() || "ease-in-out", pseudoElement: "::before" });
+      if (duration) glided = strip.animate([{ transform: `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})` }, { transform: "none" }], { duration, easing, pseudoElement: "::before" });
     }
     return next;
   };

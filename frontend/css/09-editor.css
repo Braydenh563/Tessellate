@@ -1299,7 +1299,7 @@ sheet-host[hidden] {
    popovers"; an action sheet "originates from the element that initiates
    the action". A menu, a dock menu and a help popover fade in and grow from
    0.96 to full size out of the corner nearest their opener over `--ui-base`;
-   a menu closes back the same way, faster, over `--ui-exit`.
+   a menu closes back the same way, faster, over `--ui-fast` on `--ease-in`.
    **Opacity and scale, and the scale starts 1ms late, which is the point.**
    `openActionMenu` and its siblings (menus.js) measure the menu in the same
    turn they show it, to flip it, escape a clipping box or place it on

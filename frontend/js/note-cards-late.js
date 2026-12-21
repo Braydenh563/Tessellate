@@ -20,8 +20,8 @@ async function binNoteWithUndo(entry) {
   //: reduced motion, so there nothing plays. Script, not a class: the boot
   //: sheet is at its cap.
   const leaving = rows[at];
-  const leaveMs = leaving ? parseFloat(getComputedStyle(leaving).getPropertyValue("--ui-slow")) * 1000 || 0 : 0;
-  const faded = leaveMs ? leaving.animate([{ opacity: 1 }, { opacity: 0 }], { duration: leaveMs, easing: "ease-in", fill: "forwards" }).finished.catch(() => {}) : null;
+  const leave = uiTiming("exit");
+  const faded = leaving && leave.duration ? leaving.animate([{ opacity: 1 }, { opacity: 0 }], { ...leave, fill: "forwards" }).finished.catch(() => {}) : null;
   await api(`/entries/${entry.id}`, { method: "DELETE" });
   await faded;
   await refreshEntries([entry.id]);

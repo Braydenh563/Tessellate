@@ -18181,7 +18181,7 @@ input[type="color"].wb-mixed {
   width: 1.15em;
   height: 1.15em;
   vertical-align: calc(-0.12em + var(--ph-ink-dy));
-  transition: transform var(--ui-base) var(--ease-spring);
+  transition: transform var(--ui-base) var(--ease-out);
 }
 .ui-pm::before,
 .ui-pm::after {

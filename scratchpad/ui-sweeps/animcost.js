@@ -27,6 +27,17 @@
 //
 //   BASE=http://127.0.0.1:8808 node scratchpad/ui-sweeps/animcost.js
 //
+// MODE=app: the whole interface instead of the splash (the 2026-12-21 motion
+// pass, docs/DESIGN.md "Two curves, three durations"). It clicks every tab
+// twice, opens and closes settings, the palette and a kebab menu three times,
+// expands a notes row four times and raises three toasts, and reports the
+// layouts and long tasks of each step (CDP counters and a longtask observer),
+// every duration and curve that ran (document.getAnimations() each frame),
+// any animation of a layout property, and the loops left running per tab.
+// REDUCED=1 emulates prefers-reduced-motion; OUT=<file> keeps the json.
+//
+//   MODE=app BASE=http://127.0.0.1:8781 node scratchpad/ui-sweeps/animcost.js
+//
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:8808';
 const HOLD_MS = 3200;      // longer than the 2.4s crawl
@@ -106,6 +117,8 @@ async function once(browser, { control }) {
   };
 }
 
+if (process.env.MODE === 'app') return void appMotion();
+
 (async () => {
   const browser = await chromium.launch();
   const out = { animated: [], control: [] };
@@ -158,3 +171,85 @@ async function once(browser, { control }) {
   }
   console.log('  0 findings');
 })();
+
+const { boot } = require('./lib.js');
+const LAYOUT = new Set(['width','height','min-width','max-width','min-height','max-height','top','right','bottom','left','inset','margin','padding','margin-top','margin-bottom','margin-left','margin-right','padding-top','padding-bottom','padding-left','padding-right','margin-inline','margin-block','padding-inline','padding-block','block-size','inline-size','grid-template-rows','grid-template-columns','flex-basis','font-size','line-height','border-width','gap']);
+async function appMotion() {
+  const fs = require('fs');
+  const { browser, page } = await boot(process.env.REDUCED ? { reducedMotion: 'reduce' } : {});
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  await page.evaluate(async () => {
+    if (document.querySelectorAll('#entry-list li').length < 10) for (let i = 0; i < 24; i++) await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: `Motion probe ${i}\n\nA line about topic ${i % 5}, with enough words to wrap once or twice in a row of the notes list.`, defer_filing: true }) });
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(800);
+  if (await page.isVisible('#lock-password').catch(() => false)) { await page.fill('#lock-password', 'testpassword123'); await page.click('#lock-submit'); }
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => {
+    window.__lt = []; window.__anims = new Map();
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt.push(e.duration); }).observe({ type: 'longtask', buffered: false });
+    const grab = () => {
+      for (const a of document.getAnimations()) {
+        if (window.__anims.has(a)) continue;
+        let props = [];
+        if (a.transitionProperty) props = [a.transitionProperty];
+        else try { props = [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k).filter((x) => !['offset','easing','composite','computedOffset'].includes(x))))]; } catch (e) {}
+        const t = a.effect?.getTiming?.() || {};
+        const el = a.effect?.target;
+        window.__anims.set(a, { kind: a.constructor.name, name: a.animationName || a.transitionProperty || a.id || '', props, dur: t.duration, easing: t.easing, iter: t.iterations, el: el ? (el.id ? '#' + el.id : el.tagName.toLowerCase() + '.' + [...el.classList].slice(0, 2).join('.')) : '' });
+      }
+      requestAnimationFrame(grab);
+    };
+    grab();
+  });
+  const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+  const steps = [];
+  const step = async (name, fn) => {
+    await page.evaluate(() => { window.__lt.length = 0; });
+    const a = await metrics();
+    try { await fn(); } catch (e) { steps.push({ name, error: String(e).slice(0, 120) }); return; }
+    await page.waitForTimeout(450);
+    const b = await metrics();
+    const lt = await page.evaluate(() => window.__lt.slice());
+    steps.push({ name, layouts: b.LayoutCount - a.LayoutCount, recalcs: b.RecalcStyleCount - a.RecalcStyleCount, layoutMs: +((b.LayoutDuration - a.LayoutDuration) * 1000).toFixed(1), longTasks: lt.length, longMs: Math.round(lt.reduce((s, x) => s + x, 0)) });
+  };
+  for (const round of [1, 2]) for (const t of ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders', 'notes']) await step(`tab ${t} r${round}`, () => page.click(`#tab-btn-${t}`));
+  const loopsByTab = {};
+  for (const t of ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'reminders']) {
+    await page.click(`#tab-btn-${t}`); await page.waitForTimeout(1200);
+    loopsByTab[t] = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && (a.effect?.getTiming?.().iterations === Infinity)).map((a) => (a.animationName || a.transitionProperty || a.id || '?') + '@' + (a.effect?.target?.id || String(a.effect?.target?.className?.baseVal ?? a.effect?.target?.className).split(' ')[0])));
+  }
+  for (let i = 0; i < 3; i++) {
+    await step('settings open', () => page.click('#settings-btn'));
+    await step('settings close', () => page.keyboard.press('Escape'));
+  }
+  for (let i = 0; i < 3; i++) {
+    await step('palette open', () => page.keyboard.press('Control+k'));
+    await step('palette close', () => page.keyboard.press('Escape'));
+  }
+  await page.click('#tab-btn-notes'); await page.waitForTimeout(500);
+  for (let i = 0; i < 3; i++) {
+    await step('kebab open', async () => { const b = page.locator('#tab-notes [aria-haspopup="menu"]:visible').first(); await b.click({ timeout: 2000 }); });
+    await step('kebab close', () => page.keyboard.press('Escape'));
+  }
+  await page.evaluate(() => { notesViewMode = 'rows'; applyNotesViewMode(); }); await page.waitForTimeout(600);
+  for (let i = 0; i < 4; i++) await step('row expand', async () => { await page.locator('#entry-list li .row-expand').first().click({ timeout: 2000 }); });
+  for (let i = 0; i < 3; i++) await step('toast', () => page.evaluate((n) => toast(`Probe ${n}`), i));
+  await page.waitForTimeout(500);
+  const anims = await page.evaluate(() => [...window.__anims.values()]);
+  const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => ({ name: a.animationName || a.transitionProperty || a.id, iter: a.effect?.getTiming?.().iterations, el: a.effect?.target?.className?.baseVal ?? a.effect?.target?.className })));
+  await browser.close();
+  const sum = (k, f = () => true) => steps.filter(f).reduce((s, x) => s + (x[k] || 0), 0);
+  const layoutAnims = anims.filter((a) => a.props.some((p) => LAYOUT.has(p)));
+  const iface = anims.filter((a) => a.iter !== Infinity);
+  const out = {
+    steps, totals: { layouts: sum('layouts'), layoutMs: +sum('layoutMs').toFixed(1), longTasks: sum('longTasks'), longMs: sum('longMs') },
+    distinctDurations: [...new Set(iface.map((a) => a.dur))].sort((x, y) => x - y),
+    distinctEasings: [...new Set(iface.map((a) => a.easing))],
+    animationsSeen: anims.length, layoutAnims, runningAtEnd: running.length, loopsByTab, runningLoops: running.filter((r) => r.iter === null || r.iter === Infinity).slice(0, 30),
+    oneShot: iface.map((a) => `${a.kind} ${a.name} ${a.dur} ${a.easing} ${a.el}`).filter((v, i, s) => s.indexOf(v) === i),
+  };
+  if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out, null, 1));
+  console.log(JSON.stringify({ ...out.totals, durations: out.distinctDurations, easings: out.distinctEasings, layoutAnims: layoutAnims.length, seen: anims.length, runningAtEnd: out.runningAtEnd, loops: Object.fromEntries(Object.entries(loopsByTab).map(([k, v]) => [k, v.length])), errors: steps.filter((s) => s.error).map((s) => s.name + ': ' + s.error) }));
+}

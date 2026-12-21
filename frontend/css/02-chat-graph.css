@@ -81,7 +81,7 @@
 .agent-steps > *,
 .chat-sources > *,
 .agent-step-group-body > * {
-  animation: step-enter var(--motion-slow) ease-out both;
+  animation: step-enter var(--ui-slow) var(--ease-out) both;
 }
 /* The one exception the rule above must make for itself: the pending
    indicator is *moved* to the end of the column on every delta
@@ -1783,7 +1783,7 @@ kbd {
   animation: shimmer 2s ease-in-out infinite;
 }
 .art-holder > canvas:not(.art-veil) {
-  transition: opacity calc(var(--ui-slow) * 2) var(--ease-out);
+  transition: opacity var(--ui-slow) var(--ease-out);
 }
 @starting-style {
   .art-holder > canvas:not(.art-veil) {
@@ -1812,7 +1812,7 @@ kbd {
   inset: 0;
   opacity: 1;
   pointer-events: none;
-  transition: opacity calc(var(--ui-slow) * 1.5) var(--ease-in-out);
+  transition: opacity var(--ui-slow) var(--ease-out);
 }
 .art-holder > .art-veil.is-leaving {
   opacity: 0;

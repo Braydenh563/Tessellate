@@ -2158,7 +2158,7 @@ button:not(.ghost) > .spinner {
 }
 /* Flash the confidence badge once when it changes after a re-evaluation. */
 .badge-flash {
-  animation: badge-flash 1.1s ease-out 1;
+  animation: badge-flash 1.1s var(--ease-out) 1;
 }
 @keyframes badge-flash {
   0% {
@@ -3091,7 +3091,7 @@ body.notebook-locked #toast-box {
   animation: toast-in var(--ui-slow) var(--ease-out);
 }
 .toast.is-leaving {
-  animation: toast-out var(--ui-exit) var(--ease-out) forwards;
+  animation: toast-out var(--ui-fast) var(--ease-in) forwards;
   pointer-events: none;
 }
 /* The fade is CSS; the travel is `toastStack` (status.js), which moves an
@@ -3290,7 +3290,7 @@ mark.global-find-hit.global-find-current {
   outline: 3px solid transparent;
   outline-offset: 2px;
   border-radius: var(--radius);
-  animation: flash-outline 2.6s ease-out;
+  animation: flash-outline 2.6s var(--ease-out);
 }
 /* Reduced motion still gets the highlight, it just doesn't animate away. */
 :where(:root[data-motion="reduced"]) .entry-list li.flash,

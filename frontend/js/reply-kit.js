@@ -1122,9 +1122,9 @@
       for (const block of answer.children) {
         block.animate(still ? [{ opacity: 0 }, {}] : [{ opacity: 0, translate: "0 4px" }, {}], {
           id: "reply-reveal",
-          duration: still ? 120 : 200,
+          duration: uiTiming(still ? "fast" : "base").duration,
           delay: still ? 0 : Math.min(step++, 8) * REPLY_REVEAL_STEP,
-          easing: "ease-out",
+          easing: uiTiming().easing,
           fill: "backwards",
         });
       }
