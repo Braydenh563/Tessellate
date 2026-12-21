@@ -29,6 +29,7 @@ from sqlalchemy import Text, select, type_coerce
 from sqlalchemy.orm import Session
 
 from tessellate.core import sealed_files, sync_state
+from tessellate.core.database_base import note_private
 from tessellate.core.database import (
     Attachment,
     Document,
@@ -137,6 +138,9 @@ def _canvas(session: Session, board: Entry) -> dict[str, list[dict]]:
         for row in session.scalars(select(model).where(model.board_id == board.id).order_by(model.id)):
             record = export_folder._row(row, _ROW_LEFT_OUT)  # noqa: SLF001  # the export's one row shape
             if board.is_private and model in SEALED:
+                record.update(raw(session, model, row.id))
+            elif model is WhiteboardNode and note_private(session, row.entry_id):
+                # A public board's card on a private note: its thread goes as stored, sealed (L-whiteboard-1577).
                 record.update(raw(session, model, row.id))
             rows.append(record)
         out[key] = rows

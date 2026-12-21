@@ -49,7 +49,7 @@
       //: Ctrl held means the topic travels alone, and is read here because
       //: that is the frame the decision is made in.
       d._dragAlone = Boolean(event.sourceEvent?.ctrlKey || event.sourceEvent?.metaKey);
-      d._bulkOrigin = wbDragIsBulkMove("object", d.id)
+      d._bulkOrigin = wbDragIsBulkMove.starts("object", d.id, event.sourceEvent)
         ? wbCaptureBulkMoveOrigin(wbMultiKey("object", d.id))
         : wbMapBranchDragOrigin(d, d._dragAlone) || wbFrameDragOrigin(d, d._dragAlone);
       if (d._bulkOrigin?.branchOf === d.id) wbMapDragLayer.open(d._bulkOrigin, d, this.closest(".wb-object"));

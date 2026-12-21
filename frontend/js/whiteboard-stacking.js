@@ -344,6 +344,19 @@
     return wbMultiSelection.size > 1 && wbMultiSelection.has(wbMultiKey(kind, id));
   }
 
+  //: A drag's first frame: a press on a grouped item that is not yet selected takes its group first, as the click
+  //: would, so the drag carries the whole group (L-whiteboard-128 blind test: one member left the rest behind).
+  //: Ctrl held is the one-item move, as it is for a map branch.
+  function wbDragStartsBulk(kind, id, sourceEvent) {
+    const key = wbMultiKey(kind, id);
+    if (!wbMultiSelection.has(key) && !(sourceEvent?.ctrlKey || sourceEvent?.metaKey)) {
+      const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
+      if (item && wbGroupChain(item).length) wbHandleItemClick(kind, id, { shiftKey: false });
+    }
+    return wbDragIsBulkMove(kind, id);
+  }
+  wbDragIsBulkMove.starts = wbDragStartsBulk; //: a property, not a new global (ranked row 37a)
+
   //: Every other multi-selected member's position/shape at the *start* of a
   //: bulk drag, so each frame recomputes from one fixed baseline instead of
   //: compounding a per-frame delta onto an already-moved value (the exact bug
@@ -435,7 +448,9 @@
     const rigidEdge = (edge) => {
       const el = edge.el;
       if (!el?.isConnected || !moving.has(`object:${edge.parent.id}`) || !moving.has(`object:${edge.child.id}`)) return false;
-      if (!pointsOnly.test(el.getAttribute("d") || "") || (el._wbHitTwin && !pointsOnly.test(el._wbHitTwin.getAttribute("d") || ""))) return false;
+      //: A carried branch's layer takes every inside line whatever its path, so the text test is skipped
+      //: (L-mindmap-49: 20ms of a 200-topic pick-up at 4x); a compile that fails is redrawn per move.
+      if (!carried && (!pointsOnly.test(el.getAttribute("d") || "") || (el._wbHitTwin && !pointsOnly.test(el._wbHitTwin.getAttribute("d") || "")))) return false;
       rigidEdges.push({ edge, el, at: null, hitAt: null, points: null });
       return true;
     };

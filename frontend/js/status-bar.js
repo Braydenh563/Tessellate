@@ -713,7 +713,11 @@ function syncModelGatedControls(status = modelStatus) {
 //: cover, a question waiting for a dialog to close), each given the whole batch: one observer where three more each queued
 //: a record per mutation (L-general-523). `hook` and `records` still see node changes only.
 const bodyNodesAdded = { hook: null, records: [], watch: [] };
-new MutationObserver((records) => {
+//: A board's own layers never hold a dialog, an overlay, a select or a model-gated control, and an open adds every card
+//: there: the scans below were 94 ms of a 300-item board's open at 4x CPU (L-whiteboard-180).
+new MutationObserver((all) => {
+  const records = all.filter((r) => !r.target.closest?.(".wb-html-layer, .wb-svg-layer"));
+  if (!records.length) return;
   const nodes = records.every((r) => r.type === "childList") ? records : records.filter((r) => r.type === "childList");
   for (const each of bodyNodesAdded.watch) each(records);
   if (!nodes.length) return;

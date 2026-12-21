@@ -1408,3 +1408,23 @@ Glass and text shadow are built (`whiteboard-effects.js`); SVG image styles are 
 ## Placed from W34, 2026-11-11 (gap5: open board rows, sized)
 
 - **Drawings interleaved with cards (L; wbdog-1026:17).** The drawings are one SVG layer under the card layer, so a drawing never paints over a card: Bring to front on a shape, line or pen stroke under a card, or Send to back on a card over one, changes nothing seen, and a drawing made after a card lands under it (41 of 45 x 3 expectation checks). First step: give each item a stored `z` and draw strokes and cards from one sorted list; put the stored shape in "Decisions made" first. Check: a 300-item board paints in the same frame time as before.
+
+## Feature matrix against everyday whiteboard tools (L-whiteboard-128, 2026-12-21)
+
+Call-site grep in `frontend/js`, then a `ux-auditor` and a `blind-tester` pass on a running build (1366x800 and 1440x900). Open findings are LEDGER rows.
+
+| Feature | State | Where |
+| --- | --- | --- |
+| Align and distribute | built | `whiteboard-arrange.js`; align-top took tops 332/372/492 to 332; distribute gave equal 15 px gaps |
+| Snapping guides | built | `whiteboard-guides.js`; a 4 px miss snapped to y 332 |
+| Grouping | built, fixed here | Ctrl+G, `whiteboard-groups.js`; a press-drag on an unselected member moved it alone, now takes the group (`wbDragStartsBulk`); corner hit area L-whiteboard-1905 |
+| Locking | built | Ctrl+Shift+L, `whiteboard-locks.js`; a locked shape did not move or delete |
+| Layers | built | `whiteboard-library-layers.js`, named layers tab |
+| Templates | built, broken tiles | gallery on a new board, `wbTemplatePick`; blank tiles L-whiteboard-1584 |
+| Connectors that follow and reroute | built | orthogonal routing around shapes; a moved shape took its link (5 to 3 segments); arrowhead at a circle's centre L-whiteboard-1906, stray selection L-whiteboard-1580 |
+| Presentation | built | `whiteboard-present.js`; real fullscreen not seen headless |
+| Export | built | PNG (155 ms, 1120x1100), JPG, WebP, SVG, PDF; default and height L-whiteboard-1581 |
+| Keyboard placement | built, flawed | R or N then Enter, arrow nudge; items stack on one point L-whiteboard-1582 |
+| Resizable and dockable panels | missing | Format panel fixed, L-whiteboard-1583; tools dock from View |
+| Target sizes | partial | Format switches 32x18, L-whiteboard-1585 |
+| Toolbar learnability | partial | shapes button opens line styles, L-whiteboard-1586; toasts over dialogs L-whiteboard-1587 |

@@ -473,7 +473,7 @@ function libraryWarmDocEngine() {
     });
     libraryWarmQuiet.listen(true);
     //: `settled` resolves when the last step has run, so a sweep that counts listeners can tell this one-time warm (about 600 listeners) from growth (leaks.js).
-    libraryWarmDocEngine.settled = Promise.all(bytes.map((file) => fetch(file, { priority: "low" }).catch(() => 0))).then(
+    libraryWarmDocEngine.settled = Promise.all(bytes.map(lazyFiles.fetchWarm)).then(
       () => new Promise((done) => setTimeout(async () => {
         await idle(() => ensureModule("library"));
         if (!(await idle(() => window.warmDocumentEngine()))) return done();

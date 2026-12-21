@@ -17,6 +17,7 @@ Settings line says private items stay unreadable.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import uuid
 from datetime import datetime, timezone
@@ -263,6 +264,8 @@ class Apply:
                 settings = _plain(settings, self.both[0]) if self.both is not None else None
                 if settings is None:
                     return None
+        else:
+            canvas = self._opened_threads(canvas)
         return None if canvas is None or content is None else (canvas, content, settings)
 
     def board(self, item: dict) -> str:
@@ -319,6 +322,25 @@ class Apply:
                 rows.append({**row, **opened})
             out[key] = rows
         return out
+
+    def _opened_threads(self, canvas: dict) -> dict | None:
+        """A public board's cards on private notes carry their threads sealed
+        (L-whiteboard-1577): opened with the sender's key, sealed here again by
+        the flush as the note is private; without both keys the board waits."""
+        nodes = []
+        for row in canvas.get("nodes") or []:
+            thread = row.get("comments")
+            if isinstance(thread, str) and crypto.is_encrypted(thread):
+                opened = _plain(thread, self.both[0]) if self.both is not None else None
+                try:
+                    thread = json.loads(opened) if opened is not None else None
+                except ValueError:
+                    thread = None
+                if not isinstance(thread, list):
+                    return None
+                row = {**row, "comments": thread}
+            nodes.append(row)
+        return {**canvas, "nodes": nodes}
 
     # --- files -----------------------------------------------------------------
 

@@ -421,7 +421,10 @@ window.addEventListener("pointermove", (e) => {
     if (!el) return;
     wbTrashSetHot(false);
     el.classList.remove("hidden");
-    wbTrash.rect = el.getBoundingClientRect();
+    //: Its box as the next frame lays it out, not a layout forced now (L-mindmap-49: 11ms of a 200-topic
+    //: pick-up at 4x); until then nothing is over it.
+    wbTrash.rect = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    new IntersectionObserver(([entry], io) => { io.disconnect(); if (wbTrash.rect) wbTrash.rect = entry.boundingClientRect; }).observe(el);
   }
   const r = wbTrash.rect;
   const pad = 8;
@@ -1105,7 +1108,7 @@ function dragging(event, d) {
     const step = wbTouchSlopStep(d._gesture, event);
     if (!step) return;
     if (d._bulkOrigin === undefined) {
-      d._bulkOrigin = wbDragIsBulkMove("node", d.id)
+      d._bulkOrigin = wbDragIsBulkMove.starts("node", d.id, event.sourceEvent)
         ? wbCaptureBulkMoveOrigin(wbMultiKey("node", d.id))
         : null;
     }

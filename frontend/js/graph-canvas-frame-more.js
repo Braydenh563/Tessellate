@@ -342,22 +342,18 @@
       return x >= 0 && x <= s.dims.w && y >= 0 && y <= s.dims.h;
     };
     const links = (node) => (s.adj.get(node.id) || { size: 0 }).size;
-    const ranked = drawn.filter((node) => !node._dim && links(node) >= 2 && seen(node)).sort((a, b) => links(b) - links(a));
+    //: Each note's link count is read once (L-graph-1506: the sort read it at every comparison, 2,000 notes in view).
+    const ranked = drawn.filter((node) => !node._dim && seen(node)).map((node) => [node, links(node)]).filter((e) => e[1] >= 2).sort((a, b) => b[1] - a[1]);
     //: A note as well linked as the tenth is a landmark too: which of a tie is "the tenth" is only the order.
-    const floor = ranked.length > GC_LABEL_LANDMARK_HUBS ? links(ranked[GC_LABEL_LANDMARK_HUBS - 1]) : 0;
-    const landmarkIds = new Set(ranked.filter((node, i) => i < GC_LABEL_LANDMARK_HUBS || links(node) >= floor).map((node) => node.id));
-    const hits = labelled.reduce((n, node) => n + (labelRank(node) === 1 ? 1 : 0), 0);
+    const floor = ranked.length > GC_LABEL_LANDMARK_HUBS ? ranked[GC_LABEL_LANDMARK_HUBS - 1][1] : 0;
+    const landmarkIds = new Set(ranked.filter((e, i) => i < GC_LABEL_LANDMARK_HUBS || e[1] >= floor).map((e) => e[0].id));
+    //: Each name's sort key is read once, not at each comparison (L-graph-1506: 2,000 search hits read it 44,000 times).
+    const keyed = labelled.map((node) => ({ node, rank: labelRank(node), mark: landmarkIds.has(node.id) ? 0 : 1, links: links(node) }));
+    const hits = keyed.reduce((n, key) => n + (key.rank === 1 ? 1 : 0), 0);
     const forceHits = hits <= GC_LABEL_FORCE_MAX;
-    labelled.sort((a, b) => {
-      const rank = labelRank(a) - labelRank(b);
-      if (rank) return rank;
-      //: The landmarks in view claim their space first (L-general-170).
-      const mark = Number(landmarkIds.has(b.id)) - Number(landmarkIds.has(a.id));
-      if (mark) return mark;
-      const degreeA = (s.adj.get(a.id) || { size: 0 }).size;
-      const degreeB = (s.adj.get(b.id) || { size: 0 }).size;
-      return degreeB - degreeA;
-    });
+    //: The landmarks in view claim their space first (L-general-170), then the best-connected.
+    keyed.sort((a, b) => a.rank - b.rank || a.mark - b.mark || b.links - a.links);
+    keyed.forEach((key, i) => (labelled[i] = key.node));
     book.labelsWanted = labelled.length;
     book.labelsPriority = 0;
     const padX = 4 / k;

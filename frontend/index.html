@@ -4188,13 +4188,7 @@ Link to another note with [[its first few words]]."></textarea>
                 <option value="hexes">Hexes</option>
               </select>
             </div>
-            <!-- INBOX 693 (the owner: "different preferred shapes or ways of
- structuring the force graph"): how the Force layout arranges
- itself, not another layout. Only the forces change; graph.js
- saves it and re-lays the map out from where it stands.
- `graph-physics` for its dimmed state under the other layouts
- (`setGraphPhysicsEnabled`): Shape is the Force layout's own,
- like the sliders, and the boot CSS has no bytes to spare. -->
+            <!-- INBOX 693: how the Force layout arranges itself; dimmed under other layouts (`setGraphPhysicsEnabled`). -->
             <div class="graph-option-row graph-physics" id="graph-shape-row">
               <label for="graph-shape" id="graph-shape-label">Shape</label>
               <select id="graph-shape" class="ghost small" aria-labelledby="graph-shape-label"
@@ -4234,6 +4228,7 @@ Link to another note with [[its first few words]]."></textarea>
                 <option value="connections">Connections</option>
                 <option value="length">Length</option>
                 <option value="recency">Recency</option>
+                <option value="views">Views</option>
                 <option value="none">None</option>
               </select>
             </div>
@@ -4468,7 +4463,17 @@ Link to another note with [[its first few words]]."></textarea>
                 <li>Fit on view change: the map is framed again when you change layout or resize.</li>
                 <li>Text fade: to the right, names stay visible from further out on a big map.</li>
                 <li>Link thickness: how thick the lines are.</li>
+                <li>Skin: Plain, Night sky (notes as stars, sized by how often each is opened) or Sea chart (ink on parchment).</li>
               </ul>
+            </div>
+            <div class="graph-option-row" id="graph-skin-row">
+              <label for="graph-skin" id="graph-skin-label">Skin</label>
+              <select id="graph-skin" class="ghost small" aria-labelledby="graph-skin-label"
+                title="The map's colours">
+                <option value="plain">Plain</option>
+                <option value="sky">Night sky</option>
+                <option value="sea">Sea chart</option>
+              </select>
             </div>
             <div class="graph-toggle-grid">
               <label class="graph-option-row tools-toggle" title="Show note names" aria-description="Show names for the best-connected notes, more as you zoom in (off = a name only when you hover)">

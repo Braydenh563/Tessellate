@@ -252,6 +252,8 @@ class SealedJSON(SealedText):
     back as it lies (a replayed log state) is stored as it is. While the vault
     is locked a sealed thread reads as none."""
 
+    cache_ok = True
+
     def process_bind_param(self, value, dialect):
         if value is None or isinstance(value, str):
             return super().process_bind_param(value, dialect) if value is not None else None

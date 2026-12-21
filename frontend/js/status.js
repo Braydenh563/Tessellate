@@ -1014,8 +1014,10 @@ document.addEventListener("focusin", (e) => toastYield(e.target));
 //: L-general-1767: hover or Alt draws a dimmed toast whole; clicks pass through.
 {
   const peek = (on) => $("toast-box")?.classList.toggle("is-peek", on);
+  //: No toast, no read: the box's rect forced a layout on every move of every drag (L-mindmap-49, 8 to 10ms of a 4x pick-up).
   document.addEventListener("pointermove", ({ clientX: x, clientY: y }) => {
-    const r = $("toast-box")?.getBoundingClientRect();
+    if (!$("toast-box")?.childElementCount) return $("toast-box")?.classList.contains("is-peek") && peek(false);
+    const r = $("toast-box").getBoundingClientRect();
     peek(r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
   });
   for (const k of ["keydown", "keyup"]) document.addEventListener(k, (e) => e.key === "Alt" && peek(k === "keydown"));

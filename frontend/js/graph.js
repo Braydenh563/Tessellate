@@ -1087,6 +1087,7 @@ const GRAPH_DEFAULTS = {
   "graph-size": "connections",
   //: The Force layout's Shape (L-graph-57: Reset left it where it was and said the map was on its defaults).
   "graph-shape": "organic",
+  "graph-skin": "plain",
   "graph-gravity": "50",
   "graph-spread": "50",
   "graph-link-force": "50",

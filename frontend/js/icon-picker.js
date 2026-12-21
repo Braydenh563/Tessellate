@@ -90,7 +90,7 @@
   //: worker's copy). Asked for when this file loads, so it is usually in by the
   //: time the panel has opened; a failed fetch (the file gone) is asked again next time.
   iconPickerState.loadEmoji = () => {
-    iconPickerState.loading ||= fetch("/vendor/emoji/emoji.json")
+    iconPickerState.loading ||= api("/vendor/emoji/emoji.json", { silent: true })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data) => {
         iconPickerState.data = data;
