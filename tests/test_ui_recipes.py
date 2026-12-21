@@ -6697,6 +6697,10 @@ def _sheet_rule(sheet: str, selector: str) -> str:
 def test_a_growing_field_has_one_cap_and_every_composer_uses_it() -> None:
     cap = _sheet_rule("library-lazy.css", ".note-composer .note-surface-stretch .cm-editor .cm-scroller")
     assert "max-height: min(22rem, 45vh)" in cap
+    # The note edit form is a writing surface: the window's height less its chrome, never
+    # less than the shared cap (352px was 20% of a 1440x900 window; 388 with this, the card ending at the list's foot).
+    note = _sheet_rule("library-lazy.css", ".note-edit-surface .note-surface-stretch .cm-editor .cm-scroller")
+    assert "max-height: max(min(22rem, 45vh), 100dvh - 32rem)" in note
     # The per-id rule is the case-fix this replaced; it must not return.
     assert "#capture .note-surface-stretch" not in (_SHEETS / "library-lazy.css").read_text(encoding="utf-8")
 

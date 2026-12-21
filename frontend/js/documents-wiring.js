@@ -854,7 +854,7 @@
   // growing to fill the card exactly as before, because nothing about a CSS
   // resize tells a flex *parent* to stop growing to fit it. The freed space
   // used to be trapped inside #doc-panes, below the now-shorter textarea and
-  // above .doc-hint: dead space in the middle of the card instead of at its
+  // above the status bar: dead space in the middle of the card instead of at its
   // bottom, where a person would expect it. There's no CSS-only fix: nothing
   // short of a user dragging the handle can tell us the textarea's size is no
   // longer meant to track the flex layout, so this is the one place app.js

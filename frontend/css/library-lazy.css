@@ -8724,11 +8724,15 @@ input.doc-title-input::placeholder {
   box-shadow: none;
 }
 
+/* `:not(#doc-sidebar)`, the belt's own selector (04-chat-dock-appearance.css): as
+   `:not(.sidebar-panel)` it lost on specificity, the card sat in an implicit second
+   track behind a 0px one and its 16px gap, and the page's gutters at 390 were 29px
+   left and 13px right (L-ui-modernisation-1369, the ux audit). */
 @media (max-width: 819.98px) {
 .doc-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-.doc-layout > :not(.sidebar-panel) {
+.doc-layout > :not(#doc-sidebar) {
     grid-column: 1;
   }
 }
@@ -9930,9 +9934,18 @@ Every other embed in this editor draws an *object* through the renderer
 .wb-comments-box {
   max-height: min(22rem, 45vh);
 }
+/* The note edit form is the note's own writing surface, so its field takes
+   the window's height less the chrome above and the foot below (32rem,
+   measured at 1440x900: at 29rem the card ran 11px past the list, so the
+   stuck foot sat on the formatting bar), never less than the shared cap:
+   352px was 20% of a 1440 window (L-ui-modernisation-1369). */
+.note-edit-surface .note-surface-stretch .cm-editor .cm-scroller {
+  max-height: max(min(22rem, 45vh), 100dvh - 32rem);
+}
 .note-edit-foot {
   position: sticky;
   bottom: 0;
+  background: inherit; /* stuck over the text, it is the card's own ground, not a see-through row */
   z-index: var(--layer-stuck);
   padding-block: var(--space-2);
 }

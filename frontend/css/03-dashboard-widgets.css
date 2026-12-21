@@ -2144,12 +2144,21 @@ header#top-bar select,
   padding: 0.8rem 1rem;
 }
 
+/* A card being edited (`.is-editing`, note-edit-panels.js) keeps its resting
+   edge: the writing surface inside draws the focus ring, and the card's accent
+   edge 27px outside it was a second blue frame (L-ui-modernisation-1369, the
+   border budget). A class, not `:has()`, so a row shell still matches nothing. */
 @media (hover: hover) {
-  #entry-list li:where(:not(.row-shell)):hover,
-  #entry-list li:where(:not(.row-shell)):is(:focus-visible, :has(:focus-visible)) {
+  #entry-list li:where(:not(.row-shell, .is-editing)):hover,
+  #entry-list li:where(:not(.row-shell, .is-editing)):is(:focus-visible, :has(:focus-visible)) {
     border-color: var(--accent);
     box-shadow: var(--shadow-sm);
   }
+}
+/* Nor its resting hairline: the writing surface's own edge is the one frame
+   (the ux audit counted four nested edges round the field). */
+#entry-list li.is-editing {
+  border-color: transparent;
 }
 
 /* The note itself should read first; its metadata second. `--text-lg`

@@ -604,7 +604,7 @@ ${textarea.value}`));
     const surface = document.createElement("div");
     surface.className = "note-composer note-edit-surface";
     surface.append(titleInput, meta, textarea, toolbarEl);
-    li.append(surface, marginHost, chipsHost, foot);
+    li.append(surface, marginHost, chipsHost, foot); li.classList.add("is-editing"); // no accent edge (03 css); a redraw drops it
     //: The editor's offers (quickadd.js `noteOffersAttach`): a form
     //: opened before the bundle loads has none rather than an error.
     if (typeof noteOffersAttach === "function") noteOffersAttach(textarea, { after: surface, category: categorySelect, entryId: entry.id });
