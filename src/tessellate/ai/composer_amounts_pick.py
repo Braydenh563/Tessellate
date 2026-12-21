@@ -40,7 +40,9 @@ def _yes_no(ctx: Ctx, found: re.Match) -> Reply | None:
 
 def _best(ctx: Ctx, found: re.Match) -> Reply | None:
     wanted = set(study.content_stems(found.group("noun")))
-    notes = [n for n in ctx.notes if wanted and wanted <= set(study.content_stems(composer_frame.note_title(n))) and len(_rows(n)) >= 2]
+    titled = [n for n in ctx.notes if wanted and wanted <= set(study.content_stems(composer_frame.note_title(n)))]
+    #: Several notes named for the noun ("Lisbon trip", "Tokyo trip") make "cheapest trip" a question about the notes, not one note's lines.
+    notes = titled if len(titled) == 1 and len(_rows(titled[0])) >= 2 else []
     rows = _rows(notes[0]) if notes else []
     if len(rows) < 2:
         return None
