@@ -50,3 +50,32 @@ def test_every_surface_reads_the_one_setting() -> None:
     assert "docColumnsField.headings(preview, fm)" in (JS / "documents-preview.js").read_text(encoding="utf-8")
     assert "docColumnsField.headings.css(docText())" in (JS / "documents-export.js").read_text(encoding="utf-8")
     assert "docColumnsField.headings.word(text" in (JS / "documents-word.js").read_text(encoding="utf-8")
+
+
+def test_keep_with_next_reads_three_values_and_defaults_to_headings() -> None:
+    """L-documents-2035: the pure reader of `keep-with-next`; a typo is the default, not a silent off."""
+    node = shutil.which("node")
+    if not node:  # pragma: no cover
+        pytest.skip("node is not available")
+    script = _region() + (
+        "\nconst k = (v) => docKeepOf(v === null ? [] : [{ key: 'keep-with-next', value: { text: v } }]);"
+        "\nconsole.log(JSON.stringify([k(null), k('off'), k(' Lead-ins '), k('sometimes')]));"
+    )
+    res = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60, check=False)
+    assert res.returncode == 0, res.stderr
+    assert json.loads(res.stdout) == ["headings", "off", "lead-ins", "headings"]
+
+
+def test_keep_with_next_reaches_read_print_and_word() -> None:
+    cols = COLUMNS_JS.read_text(encoding="utf-8")
+    assert 'head.style.breakAfter = "auto"' in cols and 'p.style.breakAfter = "avoid"' in cols
+    assert "keepNext: false" in cols
+    assert "keepNext: Boolean(ctx.leadIns)" in (JS / "documents-word.js").read_text(encoding="utf-8")
+    assert '"keep-with-next"' in (JS / "documents-props.js").read_text(encoding="utf-8")
+
+
+def test_no_file_calls_the_columns_files_private_names() -> None:
+    """`docColumnsApply` lives inside documents-columns.js's closure; the HTML and Word exports called it bare and threw
+    ReferenceError (measured: "Couldn't write the Word file: docColumnsApply is not defined"). They go through `docColumnsField`."""
+    for name in ("documents-export.js", "documents-word.js", "documents-preview.js", "documents-props.js"):
+        assert "docColumnsApply" not in (JS / name).read_text(encoding="utf-8"), name

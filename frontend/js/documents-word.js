@@ -232,7 +232,7 @@
       const picture = await docWordBlob.diagram(code.textContent);
       if (picture) diagrams.set(code.closest("pre"), picture);
     }
-    const ctx = { mode: "", revision: 1, date: new Date().toISOString(), marks: typeof docSuggestParse === "function" ? docSuggestParse(text) : [], seen: 0, pictures, diagrams, holder, footnotes: {}, lists: 0, lines: marked.split("\n"), langs: new Set() };
+    const ctx = { mode: "", revision: 1, date: new Date().toISOString(), marks: typeof docSuggestParse === "function" ? docSuggestParse(text) : [], seen: 0, pictures, diagrams, holder, footnotes: {}, lists: 0, lines: marked.split("\n"), langs: new Set(), leadIns: docColumnsField.headings.keepLeadIns(text) };
     const children = docWordBlocks(D, holder, 0, ctx);
     const levels = Array.from({ length: 9 }, (_, level) => ({
       level,
@@ -254,7 +254,7 @@
       numbering: { config: [{ reference: "mm-numbered", levels }] },
       footnotes: ctx.footnotes,
       features: { updateFields: Boolean(ctx.toc) },
-      sections: docWordSections(D, children, docColumnsApply.ofText(text)).map((section) => ({ ...section, properties: { ...section.properties, ...docWordPage(D, setup) } })),
+      sections: docWordSections(D, children, docColumnsField.apply.ofText(text)).map((section) => ({ ...section, properties: { ...section.properties, ...docWordPage(D, setup) } })),
     });
     return D.Packer.toBlob(doc);
   }
@@ -541,7 +541,7 @@
       if (el.classList.contains("md-math-block")) {
         out.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [docWordBlob.math(D, el)] }));
       } else if (DOC_WORD_HEADINGS[tag]) out.push(new D.Paragraph({ heading: D.HeadingLevel[DOC_WORD_HEADINGS[tag]], children: docWordRuns(D, el, {}, ctx) }));
-      else if (tag === "p") out.push(new D.Paragraph({ children: docWordRuns(D, el, {}, ctx) }));
+      else if (tag === "p") out.push(new D.Paragraph({ keepNext: Boolean(ctx.leadIns) && /:\s*$/.test(el.textContent), children: docWordRuns(D, el, {}, ctx) }));
       else if (tag === "hr") out.push(new D.Paragraph({ thematicBreak: true, children: [] }));
       else if (tag === "pre" && ctx.diagrams?.has(el)) {
         const { alt, ...picture } = ctx.diagrams.get(el);

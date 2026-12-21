@@ -776,7 +776,7 @@
     docPropsLookRow(host, fm);
     for (const entry of fm.entries) {
       //: The look row owns these two keys: a second, plain text field for each would be two ways to say one thing.
-      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key.startsWith("heading-")) continue;
+      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key.startsWith("heading-") || entry.key === "keep-with-next") continue;
       const row = document.createElement("div");
       row.className = "doc-prop-row";
       const key = document.createElement("span");
