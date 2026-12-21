@@ -46,6 +46,10 @@ class IcsReminder:
     #: import updates rather than duplicates.
     own_id: int | None = None
     problem: str = ""
+    #: What the calendar says about the event (L-general-1566): DESCRIPTION, LOCATION and ATTENDEE.
+    description: str = ""
+    location: str = ""
+    people: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -172,6 +176,14 @@ def _apply(event: IcsReminder, name: str, params: dict[str, str], value: str, lo
         event.recurring = recognise_reminders.stored_repeat(value.strip().upper()) or "none"
     elif name == "STATUS":
         event.done = value.strip().upper() == "COMPLETED"
+    elif name == "DESCRIPTION":
+        event.description = _unescape(value).strip()
+    elif name == "LOCATION":
+        event.location = " ".join(_unescape(value).split())
+    elif name == "ATTENDEE":
+        #: The name the calendar shows (`CN`), else the address before its "@".
+        who = params.get("CN") or value.strip().removeprefix("mailto:").removeprefix("MAILTO:").split("@")[0]
+        event.people.append(who.strip('" '))
     elif name == "UID":
         event.own_id = _own_id(value.strip())
 

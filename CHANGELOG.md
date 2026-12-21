@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- A calendar import reads an event's description, place and attendees into the reminder; a private note is still found by its tag while unlocked, now tested (L-general-1566, 1567).
 - The unsaved capture draft leaves localStorage when the app locks and comes back from memory after unlock; quick-add and palette reads clip text to the route's 2000-character limit instead of a silent 422 (L-general-1119, 1123).
 - A category merge with a bad target says "category to merge into" (not a tag name), and a NUL in a category name or an imported markdown file is refused (L-general-1120, 1121).
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
