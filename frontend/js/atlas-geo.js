@@ -25,10 +25,8 @@ const ATLAS_MOODS = {
   smirk: { words: "pleased with itself", cue: "rest" },
 };
 
-const ATLAS_SVG_NS = "http://www.w3.org/2000/svg";
-
 function atlasMake(tag, attrs, parent) {
-  const el = document.createElementNS(ATLAS_SVG_NS, tag);
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [key, value] of Object.entries(attrs || {})) el.setAttribute(key, String(value));
   if (parent) parent.appendChild(el);
   return el;

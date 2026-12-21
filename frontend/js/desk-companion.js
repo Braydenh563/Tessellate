@@ -255,6 +255,31 @@
   }
   const hideRow = () => item("Hide for 10 minutes", "timer", () => leave(() => ask("snooze")));
 
+  //: The top remark the in-app click asks for too (`GET /insights/remarks`, L-general-1103): one line at the head of the
+  //: click menu, with its action when it has one. Stays out of the menu when the answer is slow, empty, or the
+  //: "Say something from your notes" switch is off, so a click never waits long or says nothing twice.
+  async function topRemark() {
+    if (locked || nameMarkBuddyActOff("remark")) return [];
+    try {
+      const slow = new Promise((resolve) => setTimeout(resolve, 1200, null));
+      const got = await Promise.race([call("/insights/remarks").then((r) => (r.ok ? r.json() : null)), slow]);
+      const top = (got?.remarks || []).find((r) => r.text);
+      if (!top) return [];
+      const rows = [note(top.text)];
+      const act = top.act;
+      if (act?.label && act.due_at) {
+        rows.push(item(act.label, "bell-ringing", async () => {
+          const made = await call("/reminders", "POST", { text: act.text, due_at: act.due_at, entry_id: act.entry_id }).catch(() => null);
+          if (made?.ok) leave(() => null);
+          else { refusal = "That reminder did not save."; openMenu(menuKind); }
+        }));
+      }
+      return rows;
+    } catch (e) {
+      return [];
+    }
+  }
+
   //: The row `keepOpen` redraws the menu for: the focus goes back to it, not to the first row.
   let refocus = "";
   async function openMenu(kind) {
@@ -305,7 +330,8 @@
       open.push(item("Open Tessellate", "arrow-square-out", () => leave(() => ask("open_app"))));
       const withFigure = companionRows(motion);
       withFigure.push(hideRow());
-      rows = groups(capture, open, withFigure);
+      const remark = overlay ? await topRemark() : [];
+      rows = groups(remark, capture, open, withFigure);
     }
     if (refusal) rows.unshift(note(refusal));
     refusal = "";

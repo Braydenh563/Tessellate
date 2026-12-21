@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10163, frontend ids 3061, CSS sections 559, backend routes 837, backend modules 15566, test files 4746, tests 31703, plan headings 677, app scripts 44, boot scripts 59, script files 660.
+Counts: frontend functions 10166, frontend ids 3061, CSS sections 559, backend routes 837, backend modules 15566, test files 4749, tests 31718, plan headings 677, app scripts 44, boot scripts 59, script files 660.
 
-## Frontend functions (10163)
+## Frontend functions (10166)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1996,38 +1996,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasArmHand` | frontend/js/atlas-geo.js:582 |
-| `atlasArmPath` | frontend/js/atlas-geo.js:576 |
-| `atlasArmSegs` | frontend/js/atlas-geo.js:566 |
-| `atlasFix` | frontend/js/atlas-geo.js:90 |
-| `atlasFoot` | frontend/js/atlas-geo.js:310 |
-| `atlasGroup` | frontend/js/atlas-geo.js:48 |
-| `atlasHand` | frontend/js/atlas-geo.js:308 |
-| `atlasHemTip` | frontend/js/atlas-geo.js:593 |
-| `atlasLimbShaped` | frontend/js/atlas-geo.js:320 |
-| `atlasLimbTo` | frontend/js/atlas-geo.js:314 |
-| `atlasLimbWidth` | frontend/js/atlas-geo.js:478 |
-| `atlasLook` | frontend/js/atlas-geo.js:429 |
-| `atlasLookReason` | frontend/js/atlas-geo.js:433 |
-| `atlasMake` | frontend/js/atlas-geo.js:30 |
-| `atlasMirror` | frontend/js/atlas-geo.js:453 |
-| `atlasMirrorPoints` | frontend/js/atlas-geo.js:306 |
-| `atlasPaw` | frontend/js/atlas-geo.js:466 |
-| `atlasPivot` | frontend/js/atlas-geo.js:42 |
-| `atlasScalePath` | frontend/js/atlas-geo.js:413 |
-| `atlasSegsAt` | frontend/js/atlas-geo.js:95 |
-| `atlasSegsCut` | frontend/js/atlas-geo.js:142 |
-| `atlasSmooth` | frontend/js/atlas-geo.js:176 |
-| `atlasSpecks` | frontend/js/atlas-geo.js:332 |
-| `atlasStem` | frontend/js/atlas-geo.js:196 |
-| `atlasStemEdge` | frontend/js/atlas-geo.js:324 |
-| `atlasStemSides` | frontend/js/atlas-geo.js:63 |
-| `atlasTaper` | frontend/js/atlas-geo.js:342 |
-| `atlasTipShape` | frontend/js/atlas-geo.js:238 |
-| `atlasTorsoEdge` | frontend/js/atlas-geo.js:537 |
-| `atlasTorsoFlank` | frontend/js/atlas-geo.js:108 |
-| `atlasTune` | frontend/js/atlas-geo.js:634 |
-| `atlasTurnAbout` | frontend/js/atlas-geo.js:560 |
+| `atlasArmHand` | frontend/js/atlas-geo.js:580 |
+| `atlasArmPath` | frontend/js/atlas-geo.js:574 |
+| `atlasArmSegs` | frontend/js/atlas-geo.js:564 |
+| `atlasFix` | frontend/js/atlas-geo.js:88 |
+| `atlasFoot` | frontend/js/atlas-geo.js:308 |
+| `atlasGroup` | frontend/js/atlas-geo.js:46 |
+| `atlasHand` | frontend/js/atlas-geo.js:306 |
+| `atlasHemTip` | frontend/js/atlas-geo.js:591 |
+| `atlasLimbShaped` | frontend/js/atlas-geo.js:318 |
+| `atlasLimbTo` | frontend/js/atlas-geo.js:312 |
+| `atlasLimbWidth` | frontend/js/atlas-geo.js:476 |
+| `atlasLook` | frontend/js/atlas-geo.js:427 |
+| `atlasLookReason` | frontend/js/atlas-geo.js:431 |
+| `atlasMake` | frontend/js/atlas-geo.js:28 |
+| `atlasMirror` | frontend/js/atlas-geo.js:451 |
+| `atlasMirrorPoints` | frontend/js/atlas-geo.js:304 |
+| `atlasPaw` | frontend/js/atlas-geo.js:464 |
+| `atlasPivot` | frontend/js/atlas-geo.js:40 |
+| `atlasScalePath` | frontend/js/atlas-geo.js:411 |
+| `atlasSegsAt` | frontend/js/atlas-geo.js:93 |
+| `atlasSegsCut` | frontend/js/atlas-geo.js:140 |
+| `atlasSmooth` | frontend/js/atlas-geo.js:174 |
+| `atlasSpecks` | frontend/js/atlas-geo.js:330 |
+| `atlasStem` | frontend/js/atlas-geo.js:194 |
+| `atlasStemEdge` | frontend/js/atlas-geo.js:322 |
+| `atlasStemSides` | frontend/js/atlas-geo.js:61 |
+| `atlasTaper` | frontend/js/atlas-geo.js:340 |
+| `atlasTipShape` | frontend/js/atlas-geo.js:236 |
+| `atlasTorsoEdge` | frontend/js/atlas-geo.js:535 |
+| `atlasTorsoFlank` | frontend/js/atlas-geo.js:106 |
+| `atlasTune` | frontend/js/atlas-geo.js:632 |
+| `atlasTurnAbout` | frontend/js/atlas-geo.js:558 |
 
 ### frontend/js/atlas-life.js (18)
 
@@ -2071,7 +2071,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasMicroMay` | frontend/js/atlas-micro.js:91 |
 | `atlasMicroPick` | frontend/js/atlas-micro.js:55 |
 | `atlasMicroPlay` | frontend/js/atlas-micro.js:105 |
-| `atlasMicroStart` | frontend/js/atlas-micro.js:323 |
+| `atlasMicroStart` | frontend/js/atlas-micro.js:325 |
 | `atlasMicroTick` | frontend/js/atlas-micro.js:304 |
 
 ### frontend/js/atlas-motion.js (14)
@@ -2080,18 +2080,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `atlasBlink` | frontend/js/atlas-motion.js:12 |
 | `atlasBlinkMay` | frontend/js/atlas-motion.js:58 |
-| `atlasBlinkStart` | frontend/js/atlas-motion.js:207 |
-| `atlasBlinkTick` | frontend/js/atlas-motion.js:82 |
-| `atlasLowerState` | frontend/js/atlas-motion.js:243 |
-| `atlasMotionOK` | frontend/js/atlas-motion.js:273 |
-| `atlasProbeWatch` | frontend/js/atlas-motion.js:323 |
-| `atlasRigAttach` | frontend/js/atlas-motion.js:281 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:616 |
-| `atlasRigGesture` | frontend/js/atlas-motion.js:374 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:572 |
-| `atlasRigRead` | frontend/js/atlas-motion.js:339 |
-| `atlasRigSpring` | frontend/js/atlas-motion.js:404 |
-| `atlasRigWake` | frontend/js/atlas-motion.js:427 |
+| `atlasBlinkStart` | frontend/js/atlas-motion.js:208 |
+| `atlasBlinkTick` | frontend/js/atlas-motion.js:84 |
+| `atlasLowerState` | frontend/js/atlas-motion.js:244 |
+| `atlasMotionOK` | frontend/js/atlas-motion.js:274 |
+| `atlasProbeWatch` | frontend/js/atlas-motion.js:324 |
+| `atlasRigAttach` | frontend/js/atlas-motion.js:282 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:617 |
+| `atlasRigGesture` | frontend/js/atlas-motion.js:375 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:573 |
+| `atlasRigRead` | frontend/js/atlas-motion.js:340 |
+| `atlasRigSpring` | frontend/js/atlas-motion.js:405 |
+| `atlasRigWake` | frontend/js/atlas-motion.js:428 |
 
 ### frontend/js/atlas-parts.js (25)
 
@@ -2890,14 +2890,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `filedByText` | frontend/js/capture-save.js:251 |
-| `filingChoices` | frontend/js/capture-save.js:129 |
-| `filingOutcomeText` | frontend/js/capture-save.js:204 |
-| `heldOffline` | frontend/js/capture-save.js:284 |
+| `filedByText` | frontend/js/capture-save.js:253 |
+| `filingChoices` | frontend/js/capture-save.js:131 |
+| `filingOutcomeText` | frontend/js/capture-save.js:206 |
+| `heldOffline` | frontend/js/capture-save.js:286 |
 | `offerJumpToNewNote` | frontend/js/capture-save.js:9 |
-| `saveEntry` | frontend/js/capture-save.js:300 |
-| `saveEntryAsDraft` | frontend/js/capture-save.js:425 |
-| `settleCaptureStatus` | frontend/js/capture-save.js:161 |
+| `saveEntry` | frontend/js/capture-save.js:302 |
+| `saveEntryAsDraft` | frontend/js/capture-save.js:429 |
+| `settleCaptureStatus` | frontend/js/capture-save.js:163 |
 | `watchFiling` | frontend/js/capture-save.js:49 |
 
 ### frontend/js/capture-stage.js (11)
@@ -3283,16 +3283,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkViewerNear` | frontend/js/companion-menu.js:562 |
 | `openNameMarkViewer` | frontend/js/companion-menu.js:35 |
 
-### frontend/js/companion-remark.js (6)
+### frontend/js/companion-remark.js (8)
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyRemark` | frontend/js/companion-remark.js:62 |
-| `nameMarkRemarkAct` | frontend/js/companion-remark.js:36 |
-| `nameMarkRemarkAsk` | frontend/js/companion-remark.js:118 |
+| `nameMarkBuddyFiled` | frontend/js/companion-remark.js:69 |
+| `nameMarkBuddyRemark` | frontend/js/companion-remark.js:85 |
+| `nameMarkRemarkAct` | frontend/js/companion-remark.js:50 |
+| `nameMarkRemarkAsk` | frontend/js/companion-remark.js:141 |
 | `nameMarkRemarkMay` | frontend/js/companion-remark.js:31 |
 | `nameMarkRemarkPick` | frontend/js/companion-remark.js:26 |
-| `nameMarkRemarkShow` | frontend/js/companion-remark.js:94 |
+| `nameMarkRemarkShow` | frontend/js/companion-remark.js:117 |
+| `nameMarkSayChip` | frontend/js/companion-remark.js:37 |
 
 ### frontend/js/companion-settings.js (15)
 
@@ -3488,48 +3490,49 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dateFieldShift` | frontend/js/date-field.js:12 |
 | `dateFieldWire` | frontend/js/date-field.js:47 |
 
-### frontend/js/desk-companion.js (38)
+### frontend/js/desk-companion.js (39)
 
 | Name | File:line |
 |---|---|
 | `$` | frontend/js/desk-companion.js:20 |
-| `announceSaved` | frontend/js/desk-companion.js:429 |
+| `announceSaved` | frontend/js/desk-companion.js:455 |
 | `ask` | frontend/js/desk-companion.js:58 |
 | `call` | frontend/js/desk-companion.js:48 |
 | `cardHeight` | frontend/js/desk-companion.js:166 |
 | `companionRows` | frontend/js/desk-companion.js:238 |
-| `createNote` | frontend/js/desk-companion.js:419 |
-| `deskApiJson` | frontend/js/desk-companion.js:409 |
-| `deskClip` | frontend/js/desk-companion.js:448 |
-| `deskOrder` | frontend/js/desk-companion.js:468 |
+| `createNote` | frontend/js/desk-companion.js:445 |
+| `deskApiJson` | frontend/js/desk-companion.js:435 |
+| `deskClip` | frontend/js/desk-companion.js:474 |
+| `deskOrder` | frontend/js/desk-companion.js:494 |
 | `doFigure` | frontend/js/desk-companion.js:210 |
 | `draw` | frontend/js/desk-companion.js:76 |
 | `figure` | frontend/js/desk-companion.js:219 |
 | `fit` | frontend/js/desk-companion.js:126 |
 | `groups` | frontend/js/desk-companion.js:235 |
 | `hideRow` | frontend/js/desk-companion.js:256 |
-| `hitRow` | frontend/js/desk-companion.js:482 |
+| `hitRow` | frontend/js/desk-companion.js:508 |
 | `host` | frontend/js/desk-companion.js:57 |
 | `item` | frontend/js/desk-companion.js:181 |
-| `keepOpen` | frontend/js/desk-companion.js:351 |
-| `leave` | frontend/js/desk-companion.js:365 |
+| `keepOpen` | frontend/js/desk-companion.js:377 |
+| `leave` | frontend/js/desk-companion.js:391 |
 | `note` | frontend/js/desk-companion.js:201 |
-| `noteStatus` | frontend/js/desk-companion.js:392 |
-| `openCompanion` | frontend/js/desk-companion.js:325 |
-| `openMenu` | frontend/js/desk-companion.js:260 |
-| `openNoteCard` | frontend/js/desk-companion.js:397 |
-| `openPanel` | frontend/js/desk-companion.js:374 |
+| `noteStatus` | frontend/js/desk-companion.js:418 |
+| `openCompanion` | frontend/js/desk-companion.js:351 |
+| `openMenu` | frontend/js/desk-companion.js:285 |
+| `openNoteCard` | frontend/js/desk-companion.js:423 |
+| `openPanel` | frontend/js/desk-companion.js:400 |
 | `panelHeight` | frontend/js/desk-companion.js:145 |
-| `plain` | frontend/js/desk-companion.js:457 |
+| `plain` | frontend/js/desk-companion.js:483 |
 | `probe` | frontend/js/desk-companion.js:89 |
-| `rest` | frontend/js/desk-companion.js:381 |
-| `runSearch` | frontend/js/desk-companion.js:522 |
-| `searchEmpty` | frontend/js/desk-companion.js:510 |
+| `rest` | frontend/js/desk-companion.js:407 |
+| `runSearch` | frontend/js/desk-companion.js:548 |
+| `searchEmpty` | frontend/js/desk-companion.js:536 |
 | `seed` | frontend/js/desk-companion.js:68 |
 | `separator` | frontend/js/desk-companion.js:195 |
 | `show` | frontend/js/desk-companion.js:106 |
 | `toggle` | frontend/js/desk-companion.js:228 |
 | `token` | frontend/js/desk-companion.js:45 |
+| `topRemark` | frontend/js/desk-companion.js:261 |
 
 ### frontend/js/desk-frames.js (14)
 
@@ -38849,7 +38852,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31703)
+## Tests (31718)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39618,6 +39621,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_fall_split_1463.py | 3 |
 | tests/test_companion_far_201.py | 7 |
 | tests/test_companion_far_rest_l367.py | 3 |
+| tests/test_companion_filed_say_l1103.py | 4 |
 | tests/test_companion_go_blend_lchat1642.py | 3 |
 | tests/test_companion_hangwalk_1698.py | 2 |
 | tests/test_companion_head_box_l367.py | 2 |
@@ -40256,6 +40260,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_own_companion_1684.py | 16 |
 | tests/test_desk_page_globals_l744.py | 1 |
 | tests/test_desk_pet_lid_l744.py | 2 |
+| tests/test_desk_remark_l1103.py | 4 |
 | tests/test_desk_search_enter_inflight_1111.py | 3 |
 | tests/test_desk_search_rows_l804.py | 2 |
 | tests/test_desk_snooze_tray_ui44.py | 8 |
@@ -40748,6 +40753,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_fence_scrub.py | 4 |
 | tests/test_fence_stored_names.py | 4 |
 | tests/test_field_clear.py | 10 |
+| tests/test_figures_pause_l1103.py | 7 |
 | tests/test_file_drop.py | 9 |
 | tests/test_file_editing.py | 20 |
 | tests/test_file_read_tasks.py | 6 |
@@ -44004,12 +44010,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:263 |
+| Needs hardware | docs/roadmap/LEDGER.md:262 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:254 |
+| Owner calls | docs/roadmap/LEDGER.md:253 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44192,7 +44198,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:505 |
+| Plan session briefs | docs/roadmap/LEDGER.md:504 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44250,25 +44256,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:64 |
-| chat | docs/roadmap/LEDGER.md:521 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:605 |
+| chat | docs/roadmap/LEDGER.md:520 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:604 |
 | documents | docs/roadmap/LEDGER.md:146 |
-| documents | docs/roadmap/LEDGER.md:545 |
+| documents | docs/roadmap/LEDGER.md:544 |
 | general | docs/roadmap/LEDGER.md:200 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:509 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:617 |
+| graph | docs/roadmap/LEDGER.md:508 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:616 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:167 |
-| mindmap | docs/roadmap/LEDGER.md:557 |
+| mindmap | docs/roadmap/LEDGER.md:556 |
 | timeline | docs/roadmap/LEDGER.md:190 |
-| timeline | docs/roadmap/LEDGER.md:581 |
+| timeline | docs/roadmap/LEDGER.md:580 |
 | ui-modernisation | docs/roadmap/LEDGER.md:171 |
-| ui-modernisation | docs/roadmap/LEDGER.md:569 |
+| ui-modernisation | docs/roadmap/LEDGER.md:568 |
 | whiteboard | docs/roadmap/LEDGER.md:139 |
-| whiteboard | docs/roadmap/LEDGER.md:533 |
+| whiteboard | docs/roadmap/LEDGER.md:532 |
 | world-class | docs/roadmap/LEDGER.md:194 |
-| world-class | docs/roadmap/LEDGER.md:593 |
+| world-class | docs/roadmap/LEDGER.md:592 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

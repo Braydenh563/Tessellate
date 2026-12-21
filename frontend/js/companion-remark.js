@@ -32,14 +32,24 @@
     return (day.day !== today || day.n < NMB_REMARK_DAILY) && now - (keyAt || 0) >= NMB_REMARK_KEY_QUIET_MS;
   }
 
-  //: A dated plan's reminder, offered on the bubble itself and made on a press.
-  function nameMarkRemarkAct(bubble, act) {
-    if (!bubble || !act) return;
+  //: One press on the bubble itself, its own row under the text (L-general-444: inline, the chip ran on from the full
+  //: stop and its height pushed the last line down); `.nm-say-acts` gives the gap and takes the pointer the bubble ignores.
+  function nameMarkSayChip(bubble, label, press) {
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = "ghost small nm-say-act";
-    chip.textContent = act.label;
-    chip.addEventListener("click", async () => {
+    chip.textContent = label;
+    chip.addEventListener("click", () => press(chip));
+    const row = document.createElement("span");
+    row.className = "nm-say-acts";
+    row.appendChild(chip);
+    bubble.appendChild(row);
+  }
+
+  //: A dated plan's reminder, offered on the bubble itself and made on a press.
+  function nameMarkRemarkAct(bubble, act) {
+    if (!bubble || !act) return;
+    nameMarkSayChip(bubble, act.label, async (chip) => {
       chip.disabled = true;
       try {
         const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify({ text: act.text, due_at: act.due_at, entry_id: act.entry_id }) });
@@ -50,12 +60,25 @@
         toast(error.message || voiceLine("failed", "make that reminder"), true);
       }
     });
-    //: Its own row under the text (L-general-444: inline, the chip ran on from the full stop and its height
-    //: pushed the last line down); `.nm-say-acts` gives the gap and takes the pointer the bubble ignores.
-    const row = document.createElement("span");
-    row.className = "nm-say-acts";
-    row.appendChild(chip);
-    bubble.appendChild(row);
+  }
+
+  //: After a save (L-general-1103): once the note is filed, the figure says where, with Move (the category sheet the
+  //: card's Move uses). Only for a filing somebody or something decided; a stand-in, a wait or a failure is the
+  //: composer line's and the toast's to say. Quiet when the figure is off, asleep, being dragged, in a menu or on a
+  //: hidden page, and under the "Say something from your notes" switch.
+  function nameMarkBuddyFiled(status, entryId) {
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy?.isConnected || document.hidden || !status?.category || !entryId || status.is_draft) return false;
+    if (status.filing_state === "pending" || status.filing_state === "standin" || status.filing_state === "failed" || status.filed_by === "none") return false;
+    if (buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-sleep")) return false;
+    if (nameMarkBuddyActOff("remark") || window.nameMarkBuddyMenuOpen?.()) return false;
+    nameMarkSay(buddy, `Filed under “${status.category}”.`, 9000);
+    const bubble = buddy.querySelector(".nm-say");
+    nameMarkSayChip(bubble, "Move", () => {
+      bubble.remove();
+      chooseNoteCategory([entryId], status.category);
+    });
+    return true;
   }
 
   //: Given a buddy it is a poke's answer (`nameMarkRemarkAsk`); with none, the unprompted remark.
@@ -137,5 +160,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { nameMarkBuddyRemark });
+  Object.assign(window, { nameMarkBuddyFiled, nameMarkBuddyRemark });
 })();
