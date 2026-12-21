@@ -520,13 +520,22 @@ def _call(name, arguments):
     ]}}]}))
 
 
+def _schema_refused():
+    from tests.fakes_http import FakeResponse
+
+    return FakeResponse(status=400, text="Cannot use response_format")
+
+
 def test_a_forced_round_that_comes_back_as_prose_is_asked_once_more(monkeypatch, app_state, openai_client, capture_post):
     """Measured on Qwen2.5-3B (H4): one forced round answered in prose with
     `tool_choice: "required"` on the request. A reply that neither claims nor
     announces anything was the turn's answer; now it is asked once more, with
-    the call required again, and the call it then makes is run."""
+    the call required again, and the call it then makes is run. The server
+    here refuses the provider's call-schema ask (L-chat-1544), the case this
+    re-prompt is left for."""
     capture_post.queue.extend([
         _prose("Oat milk and eggs, noted."),
+        _schema_refused(),
         _call("create_note", '{"content": "buy oat milk and eggs"}'),
         _prose("Saved."),
     ])
@@ -536,17 +545,19 @@ def test_a_forced_round_that_comes_back_as_prose_is_asked_once_more(monkeypatch,
     sent = [request["json"] for request in capture_post.sent]
     assert ran == [] and [e["name"] for e in events if e.get("type") == "confirm"] == ["create_note"]  # parked for consent (owner, 2026-11-10)
     assert sent[0].get("tool_choice") == "required"
-    assert sent[1].get("tool_choice") == "required", "the retry is forced again"
-    assert "tool_choice" not in sent[2], "and only the retry"
-    assert agent.FORCED_PROSE_NUDGE in [m.get("content") for m in sent[1]["messages"]]
+    assert "response_format" in sent[1], "the provider's schema ask, refused"
+    assert sent[2].get("tool_choice") == "required", "the retry is forced again"
+    assert "tool_choice" not in sent[3], "and only the retry"
+    assert agent.FORCED_PROSE_NUDGE in [m.get("content") for m in sent[2]["messages"]]
     assert "Saved." in "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
 
 
 def test_the_forced_re_prompt_is_made_once_not_in_a_loop(monkeypatch, app_state, openai_client, capture_post):
-    capture_post.queue.extend([_prose("Noted."), _prose("Noted again."), _prose("Still prose.")])
+    capture_post.queue.extend([_prose("Noted."), _schema_refused(), _prose("Noted again."), _schema_refused(),
+                               _prose("Still prose.")])
     monkeypatch.setattr(agent.tools, "execute_tool", lambda *a, **k: {"id": 1})
     events = list(agent.run_agent(_Session(), "Make a note: buy oat milk", [], _SmallModels(), openai_client))
-    assert len(capture_post.sent) == 2
+    assert len(capture_post.sent) == 4, "two forced rounds, each with its refused schema ask"
     assert "Noted again." in "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
 
 

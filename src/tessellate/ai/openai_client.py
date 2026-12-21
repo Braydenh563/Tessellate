@@ -48,7 +48,7 @@ from urllib.parse import urlparse, urlunparse
 # `requests` with redirects held to the configured address (§12, S6).
 from tessellate.ai import provider_http as requests
 
-from tessellate.ai import ollama_client, sampling
+from tessellate.ai import forced_call, ollama_client, sampling
 from tessellate.ai.provider import (
     Provider,
     ProviderError,
@@ -897,24 +897,6 @@ class OpenAICompatClient(Provider):
         choices = payload.get("choices") or []
         return ((choices[0] or {}).get("delta") if choices else None) or {}
 
-    def _settle_calls(self, buckets: dict[int, dict], content: str, tools: list[dict]) -> tuple[list[dict], list[dict], str]:
-        """(calls, raw calls, text left over) once the stream ends."""
-        raw_calls = self._buckets_to_raw_calls(buckets)
-        calls = normalise_tool_calls(raw_calls)
-        clean = content
-        if not calls:
-            # Nothing structured: the text may itself be the call. Anything
-            # still gated was never shown, so removing it costs the user
-            # nothing.
-            recovered, clean = extract_text_tool_calls(content, offered_tool_names(tools))
-            if recovered:
-                calls = recovered
-                raw_calls = [
-                    {"function": {"name": c["name"], "arguments": c["arguments"]}}
-                    for c in recovered
-                ]
-        return calls, raw_calls, clean
-
     def chat_tools_stream(
         self,
         model: str,
@@ -939,6 +921,8 @@ class OpenAICompatClient(Provider):
         content = ""       # everything the model wrote, gated or not
         thinking = ""
         shown = False      # did any prose actually reach the caller?
+        #: A forced round's prose waits: it is shown only if the call schema ask finds no call (L-chat-1544).
+        forced, unshown = tool_choice == "required" and bool(tools), ""
         buckets: dict[int, dict] = {}
         started = time.monotonic()
         last: dict = {}
@@ -948,7 +932,7 @@ class OpenAICompatClient(Provider):
 
                 def emit(piece: dict) -> Iterator[dict]:
                     """Route one splitter piece, gating candidate tool-call text."""
-                    nonlocal content, thinking, shown
+                    nonlocal content, thinking, shown, unshown
                     if "thinking_delta" in piece:
                         thinking += piece["thinking_delta"]
                         yield piece
@@ -956,7 +940,9 @@ class OpenAICompatClient(Provider):
                     chunk = piece["content_delta"]
                     content += chunk
                     visible = gate.feed(chunk)
-                    if visible:
+                    if visible and forced:
+                        unshown += visible
+                    elif visible:
                         shown = True
                         yield {"content_delta": visible}
 
@@ -987,9 +973,11 @@ class OpenAICompatClient(Provider):
             yield from self.chat_tools_stream(model, messages, tools, mode)
             return
 
-        calls, raw_calls, clean = self._settle_calls(buckets, content, tools)
+        calls, raw_calls, clean = forced_call.settle_round(
+            self, self._buckets_to_raw_calls(buckets), content, tools, forced, model, messages, mode
+        )
         # An unparsed `<tool_call>` block in the held text is markup, not prose (L-general-65).
-        held = drop_tool_call_blocks(gate.flush())
+        held = unshown + drop_tool_call_blocks(gate.flush())
         if held and not calls:
             # Gated text that turned out to be ordinary prose (a short answer
             # that merely started with "{"). Show it rather than lose it.
