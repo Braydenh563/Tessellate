@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Ask: the reply to "What should the note say?" after a bare "new note" is the note's text, not a search (L-chat-733, the new-note slot; snooze slot left open).
 - Ask: "ok back to the trip, who's going?" reads as "who's going for the trip?" and no longer ends "No note mentions back" (L-chat-737, part; `composer_topic_switch`, 5 tests).
 - Chat: opt-in `fallback_endpoints` preference (up to three base urls, held to the local-only lock) tried in order when the main backend answers 429, 500, 502, 503 or 504; the api key is never sent to them (L-chat-829; two tests in test_providers.py).
 - Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).

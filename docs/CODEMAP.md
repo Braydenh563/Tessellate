@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10124, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15424, test files 4729, tests 31604, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10124, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15424, test files 4730, tests 31607, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10124)
 
@@ -25647,12 +25647,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_cited_titles` | src/tessellate/ai/reading.py:479 |
 | `_day_phrase` | src/tessellate/ai/reading.py:596 |
 | `_follow_made` | src/tessellate/ai/reading.py:651 |
-| `_follow_other` | src/tessellate/ai/reading.py:696 |
+| `_follow_other` | src/tessellate/ai/reading.py:703 |
 | `_follow_place` | src/tessellate/ai/reading.py:456 |
-| `_follow_pronoun` | src/tessellate/ai/reading.py:713 |
+| `_follow_pronoun` | src/tessellate/ai/reading.py:720 |
 | `_follow_referent` | src/tessellate/ai/reading.py:488 |
-| `_follow_same` | src/tessellate/ai/reading.py:722 |
-| `_follow_slot` | src/tessellate/ai/reading.py:677 |
+| `_follow_same` | src/tessellate/ai/reading.py:729 |
+| `_follow_slot` | src/tessellate/ai/reading.py:681 |
 | `_joined` | src/tessellate/ai/reading.py:449 |
 | `_known` | src/tessellate/ai/reading.py:127 |
 | `_leaned_on` | src/tessellate/ai/reading.py:670 |
@@ -25662,7 +25662,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_read_act` | src/tessellate/ai/reading.py:299 |
 | `_read_dated` | src/tessellate/ai/reading.py:285 |
 | `_read_question` | src/tessellate/ai/reading.py:311 |
-| `_redate` | src/tessellate/ai/reading.py:739 |
+| `_redate` | src/tessellate/ai/reading.py:746 |
 | `_reminder_slots` | src/tessellate/ai/reading.py:174 |
 | `_repeat_slots` | src/tessellate/ai/reading.py:185 |
 | `_resolving` | src/tessellate/ai/reading.py:220 |
@@ -38582,7 +38582,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31604)
+## Tests (31607)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42097,6 +42097,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_read_headings_1102.py | 2 |
 | tests/test_reading.py | 15 |
 | tests/test_reading_pick_d45.py | 6 |
+| tests/test_reading_slot_l733.py | 3 |
 | tests/test_reading_tokens_1108.py | 4 |
 | tests/test_readings_f10.py | 3 |
 | tests/test_readme_freshness.py | 8 |

@@ -674,6 +674,10 @@ def _leaned_on(turns: list[dict] | None, now: datetime) -> list[dict]:
     return [t for t in turns if _turn_read(str(t["text"]), now).intent not in ("smalltalk", "unknown")]
 
 
+_BARE_NEW = re.compile(r"^\s*(?:a |make a |add a |create a |write a |start a )?(?:new )?note[.!]?\s*$", re.I)
+_ASKING = re.compile(r"^\s*(?:what|when|where|who|why|how|which|show|find|open|list|do|did|is|are|can|tell)\b", re.I)
+
+
 def _follow_slot(raw: str, turn: dict, now: datetime) -> str | None:
     """"Friday at 3" after "remind me to call the dentist", which was asked
     for its time (decision 50): the reminder with the time said, when the
@@ -681,6 +685,9 @@ def _follow_slot(raw: str, turn: dict, now: datetime) -> str | None:
     from tessellate.ai import commands
 
     before = str(turn["text"])
+    #: A bare "new note" asked "What should the note say?": the reply is its text (L-chat-733).
+    if _BARE_NEW.match(before) and not raw.rstrip().endswith("?") and not _ASKING.match(raw):
+        return f"note: {raw.strip()}"
     waiting = commands.read(before, now)
     if not waiting or waiting["intent"] != "reminder" or waiting.get("time_given"):
         return None
