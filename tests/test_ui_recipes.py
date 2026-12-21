@@ -9462,3 +9462,99 @@ def test_a_find_panel_is_the_compact_recipe() -> None:
             assert "createPanel: (view) => docFindPanel(" in text
             continue
         assert "CM.search.search({ top: true })" not in text, f"{path.name}: use docCmSearch(CM)"
+
+
+def _progress_classes() -> set[str]:
+    """Every class a <progress> wears: in the HTML, and in JS after createElement("progress")."""
+    found: set[str] = set()
+    pages = [ROOT / "frontend/index.html", *sorted((ROOT / "frontend/surfaces").glob("*.html"))]
+    for page in pages:
+        for match in re.finditer(r'<progress\b[^>]*\bclass="([^"]+)"', page.read_text(encoding="utf-8")):
+            found.update(match.group(1).split())
+    for path in JS:
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r'(?:const|let)?\s*([\w.]+) = document\.createElement\("progress"\);', text):
+            near = text[match.end() : match.end() + 400]
+            named = re.search(re.escape(match.group(1)) + r'\.className = "([^"]+)"', near)
+            if named:
+                found.update(named.group(1).split())
+    return found - {"hidden"}
+
+
+def test_every_progress_bar_is_the_one_recipe():
+    """DESIGN.md, "How far it has got" (the owner, 2026-12-21: "the loading bars and stuff should be consistent
+    app wide"). One <progress> rule draws every bar: no surface restyles its height, track, fill or radius, no
+    second set of progress pseudo-elements, and no hand-built progressbar (the first steps' span did)."""
+    forms = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
+    base = forms[forms.index("\nprogress {") :][:1400]
+    for needle in ("appearance: none", "block-size: var(--space-2)", "var(--radius-pill)", "background: var(--surface-3)",
+                   "progress::-webkit-progress-value", "progress::-moz-progress-bar", "progress:indeterminate {",
+                   "animation: progress-sweep"):
+        assert needle in base, needle
+    chat = (ROOT / "frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
+    assert ':root[data-motion="reduced"]:not([data-progress-motion="always"]) progress:indeterminate,' in chat
+    classes = _progress_classes()
+    assert {"task-progress", "install-progress", "first-steps-progress", "att-chip-bar"} <= classes, classes
+    banned = re.compile(r"(?:^|;)\s*(height|block-size|appearance|accent-color|background(?:-color)?|border-radius)\s*:")
+    offenders = []
+    for path in CSS:
+        css = path.read_text(encoding="utf-8")
+        if path.name != "01-forms-settings.css" and re.search(r"::-(?:webkit|moz)-progress-", css):
+            offenders.append(f"{path.name}: progress pseudo-element")
+        for selector, body in _rules(css):
+            last = [part.strip().split()[-1] for part in selector.split(",") if part.strip()]
+            if any(re.search(r"\." + re.escape(c) + r"(?![\w-])", tail) for c in classes for tail in last):
+                if banned.search(body):
+                    offenders.append(f"{path.name}: {selector}")
+    assert not offenders, offenders
+    hand_built = [p.name for p in JS if '"progressbar"' in p.read_text(encoding="utf-8")]
+    assert not hand_built, hand_built
+
+
+def test_a_wait_is_the_loading_family_and_arrives_after_a_beat():
+    """DESIGN.md, "Loading, one family" (the owner, 2026-12-21). A wait with no shape is `loadingLine` (the ring
+    and what is coming, centred, a polite status) or, on a status line that later says the result, the ring in its
+    label; never bare "Loading…" words. A placeholder and a loading line arrive after --motion-slow, so a fast load
+    never flashes one (the skeleton's every animation list carries the delayed fade, reduced motion included)."""
+    app = (ROOT / "frontend/js/app.js").read_text(encoding="utf-8")
+    helper = app[app.index("function loadingLine(") :][:400]
+    assert 'el.className = "loading-line"' in helper and 'setAttribute("role", "status")' in helper
+    assert "setLabel(el, `ph:spin ${label}`)" in helper
+    forms = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
+    rule = forms[forms.index(".loading-line {") :][:500]
+    for needle in ("justify-content: center", "align-items: center",
+                   "animation: ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards"):
+        assert needle in rule, needle
+    chat = (ROOT / "frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
+    delayed = "ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards"
+    for selector, body in _rules(chat):
+        if re.search(r"\.skeleton\s*$", selector.split(",")[0].strip()) and "animation:" in body:
+            assert delayed in body, selector
+    bare = re.compile(r'(?:textContent|innerText|\.value)\s*=\s*["`\']Loading')
+    offenders = [f"{p.name}:{text[: m.start()].count(chr(10)) + 1}" for p in JS
+                 for text in [p.read_text(encoding="utf-8")] for m in bare.finditer(text)]
+    assert not offenders, offenders
+
+
+def test_no_surface_keeps_its_own_loading_motion():
+    """DESIGN.md, "Loading, one family": a wait moves with the family's own keyframes (`spinner-turn`,
+    `spinner-pulse`, `progress-sweep`, `shimmer`, `ui-fade`), never a per-surface copy. The graph's reload line and
+    the OCR engine dot had their own sweep and pulse; a picture placeholder's words arrive after the same beat."""
+    css = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "frontend/css").glob("*.css")}
+    every = "\n".join(css.values())
+    for gone in ("graph-reloading", "ocr-dot-pulse"):
+        assert f"@keyframes {gone}" not in every, gone
+    graph = css["graph-lazy.css"]
+    assert "animation: progress-sweep" in graph[graph.index('#graph-stats[aria-busy="true"] {') :][:300]
+    library = css["library-lazy.css"]
+    assert "animation: spinner-pulse" in library[library.index(".ocr-engine-dot.is-busy {") :][:200]
+    delayed = "ui-fade var(--motion-base) var(--ease-out) var(--motion-slow) backwards"
+    for name, selector in (("mermaid-lazy.css", ".md-mermaid-pending::before {"),
+                           ("doc-graph-lazy.css", ".md-graph-pending::before {")):
+        assert delayed in css[name][css[name].index(selector) :][:200], selector
+    # A wait's words name what is coming and carry the ring: no "ph:spin Loading…" with no noun, and no
+    # "Searching…" / "Saving…" written as plain text (the auditor's finding, 2026-12-21).
+    plain = re.compile(r'(?:"ph:spin Loading…"|textContent\s*=\s*"(?:Searching|Saving|Loading)…")')
+    offenders = [f"{p.name}:{text[: m.start()].count(chr(10)) + 1}" for p in JS
+                 for text in [p.read_text(encoding="utf-8")] for m in plain.finditer(text)]
+    assert not offenders, offenders

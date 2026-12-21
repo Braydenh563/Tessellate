@@ -13,7 +13,7 @@ async function openConnections(kind, id, subject) {
   const list = $("connections-list");
   const status = $("connections-status");
   status.classList.remove("error");
-  status.textContent = "Loading…";
+  setLabel(status, "ph:spin Loading connections…");
   list.replaceChildren();
   $("connections-subject").textContent = subject || "";
   overlay.classList.remove("hidden");

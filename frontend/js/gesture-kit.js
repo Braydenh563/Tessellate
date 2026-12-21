@@ -352,7 +352,7 @@
     $("extract-commit").disabled = true;
     const status = $("extract-status");
     status.classList.remove("error");
-    status.textContent = "Saving…";
+    setLabel(status, "ph:spin Saving…");
     try {
       const result = await apiJson("/entries/extract/commit", {
         method: "POST",

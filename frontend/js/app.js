@@ -1103,6 +1103,16 @@ function spinnerEl() {
   return el;
 }
 
+//: The one wait with no shape to draw (DESIGN.md, "Loading, one family"): the ring and what is coming, centred in
+//: the area it stands in, after a beat so a fast load never flashes it. A list with a known shape uses showSkeletons.
+function loadingLine(label, tag = "p") {
+  const el = document.createElement(tag);
+  el.className = "loading-line";
+  el.setAttribute("role", "status");
+  setLabel(el, `ph:spin ${label}`);
+  return el;
+}
+
 //: A busy button: disabled, `aria-busy`, the ring first. `label` swaps the words meanwhile; off puts back exactly what was there. Idempotent.
 function setBusy(button, busy, label = null) {
   if (!button) return;

@@ -578,14 +578,15 @@ const categoryRing = (() => {
     return rings.get(n);
   };
 })();
-const CATEGORY_NONE_DOT = "#7b8189"; // the ring's lightness, all but no chroma
-let categoryCount = 0; // the categories with a place in the ring (`loadCategories`)
+//: `count`: the categories with a place in the ring (`loadCategories`).
 const categoryAutoDot = (name) => {
+  const CATEGORY_NONE_DOT = "#7b8189"; // the ring's lightness, all but no chroma
   if (name === "Uncategorised") return CATEGORY_NONE_DOT;
   const rank = categoryMeta.get(name)?.rank;
-  if (rank != null) return categoryRing(Math.max(categoryCount, rank + 1))[rank];
+  if (rank != null) return categoryRing(Math.max(categoryAutoDot.count, rank + 1))[rank];
   return categoryRing(12)[Array.from(`${name}`).reduce((h, c) => h * 31 + c.charCodeAt() >>> 0, 0) % 12];
 };
+categoryAutoDot.count = 0;
 function categoryColour(name, automatic = null) {
   const chosen = categoryMeta.get(name)?.colour;
   if (chosen) return Object.hasOwn(CATEGORY_PALETTE, chosen) ? CATEGORY_PALETTE[chosen] : chosen;
@@ -618,13 +619,13 @@ async function loadCategories() {
   //: The ring's places, in the order the categories were made; Uncategorised is grey, not a place.
   const placed = rows.filter((r) => r.name !== "Uncategorised").sort((a, b) => a.id - b.id);
   placed.forEach((r, i) => r.rank = i);
-  const wasCount = categoryCount;
-  categoryCount = placed.length;
+  const wasCount = categoryAutoDot.count;
+  categoryAutoDot.count = placed.length;
   for (const row of rows) if (!categoryMeta.has(row.name)) categoryMeta.set(row.name, row);
   renderSidebar();
   //: Only when a colour moved: this runs after every category change, and the map and the dashboard
   //: redraw when told. A category made or removed moves the ring, so that counts as a move.
-  if (categoryCount !== wasCount || rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null))) categoryColoursChanged();
+  if (categoryAutoDot.count !== wasCount || rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null))) categoryColoursChanged();
 }
 
 //: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft

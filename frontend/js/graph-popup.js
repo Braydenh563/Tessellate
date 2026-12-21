@@ -132,9 +132,10 @@ async function openGraphPopup(event, node) {
   $("graph-popup-confidence").classList.add("hidden");
   $("graph-popup-category").classList.add("hidden");
   $("graph-popup-info").textContent = "";
-  $("graph-popup-content").value = "Loading…";
+  $("graph-popup-content").value = "";
+  $("graph-popup-content").placeholder = "Loading the note…";
   $("graph-popup-tags").value = "";
-  graphPopupClean = { content: "Loading…", tags: "" };
+  graphPopupClean = { content: "", tags: "", loading: true };
   syncGraphPopupSave();
   popup.classList.remove("hidden");
 
@@ -148,13 +149,14 @@ async function openGraphPopup(event, node) {
   const entry = await apiJson(`/entries/${node.id}?open=1`).catch(() => null);
   if (!entry || graphPopupId !== node.id) {
     if (graphPopupId === node.id) {
-      $("graph-popup-content").value = "";
+      $("graph-popup-content").placeholder = "";
       status.textContent = "Couldn't load this note.";
       status.classList.add("error");
     }
     return;
   }
   $("graph-popup-content").value = entry.content;
+  $("graph-popup-content").placeholder = "";
   $("graph-popup-tags").value = (entry.tags || []).join(", ");
   //: `hash`: the text this popup opened on, sent back as `base_hash` on Save (L-graph-33).
   graphPopupClean = { content: entry.content, tags: (entry.tags || []).join(", "), hash: entry.content_hash };

@@ -302,22 +302,20 @@ function tabPlaceholder(page, on) {
       Object.assign(ph.style, { display: "grid", gridTemplateRows: spec.rows, gap: "var(--space-4)" });
       ph.appendChild(tabSkeletonDock());
       spec.build((style, bars) => ph.appendChild(tabSkeletonPiece(style, bars)));
-      const status = document.createElement("p");
-      status.className = "muted tab-ph-status";
-      status.setAttribute("role", "status");
+      //: The loading family's line (`loadingLine`, DESIGN.md "Loading, one family"), on a pill so the words
+      //: read over the outline, and its fade held to TAB_SKELETON_NAME_MS: the outline first, then the name.
+      const status = loadingLine(`Opening ${spec.name}…`);
+      status.classList.add("tab-ph-status");
       //: Centred in the last row, the list's own area (L-ui-modernisation-1368): it sat in the dock row, a
       //: bar under the top bar (`inset-inline` on a grid child shrank it to 545px at the left, 1440).
-      Object.assign(status.style, { position: "absolute", inset: "0", gridColumn: "1 / -1", gridRow: "-2 / -1", justifySelf: "center", alignSelf: "center", margin: "0", padding: "var(--space-3) var(--space-5)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-pill)", pointerEvents: "none", display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--text-sm)", opacity: "0", transition: "opacity var(--motion-base) var(--ease-out)" });
-      setLabel(status, `ph:spin Opening ${spec.name}…`);
+      Object.assign(status.style, { position: "absolute", inset: "0", gridColumn: "1 / -1", gridRow: "-2 / -1", justifySelf: "center", alignSelf: "center", minBlockSize: "0", padding: "var(--space-3) var(--space-5)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-pill)", pointerEvents: "none", animationDelay: `${TAB_SKELETON_NAME_MS}ms` });
       ph.appendChild(status);
-      ph.dataset.late = String(setTimeout(() => (status.style.opacity = "1"), TAB_SKELETON_NAME_MS));
     }
     page.prepend(ph);
     page.classList.add("tab-loading");
     return;
   }
   if (!ph) return;
-  clearTimeout(Number(ph.dataset.late));
   page.classList.replace("tab-loading", "tab-revealing");
   ph.classList.add("tab-placeholder-leaving");
   setTimeout(() => {

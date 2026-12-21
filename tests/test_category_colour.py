@@ -343,4 +343,4 @@ def test_uncategorised_is_grey_and_the_ring_counts_the_others():
         assert _contrast(grey, ground) >= 3.0, ground
     assert 'name === "Uncategorised") return CATEGORY_NONE_DOT' in text
     assert "categoryMeta.get(name)?.rank" in text and "placed.forEach((r, i) => r.rank = i)" in text
-    assert "categoryCount = placed.length" in text
+    assert "categoryAutoDot.count = placed.length" in text

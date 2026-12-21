@@ -455,14 +455,14 @@ function libraryWarmDocEngine() {
     //: The file-type table last: `loadDocuments` awaits it before the list, so a cold one was a serial fetch in the click.
     //: One idle slot per step (L-documents-239): the four steps ran as one 222ms slice at 4x, and a press after the Library tab queued behind it.
     //: **A step waits for the hands to be still** (L-mindmap-48): no button held and no press, wheel or key for
-    //: `WARM_QUIET_MS`. An idle slot is only the frame's spare time; ensureDocEditor's 180 ms at 4x in one landed in
+    //: `libraryWarmQuiet.quietMs`. An idle slot is only the frame's spare time; ensureDocEditor's 180 ms at 4x in one landed in
     //: the first step of a map pan opened from the Library, and holding it only while a pan ran moved it into the drag.
     const later = window.requestIdleCallback || setTimeout;
     const idle = (run) => new Promise((go) => {
       const tryRun = () => {
         const since = performance.now() - libraryWarmQuiet.at;
         //: A press whose release never came (it left the window) stops holding after five seconds.
-        const wait = libraryWarmQuiet.down && since < 5000 ? WARM_QUIET_MS : WARM_QUIET_MS - since;
+        const wait = libraryWarmQuiet.down && since < 5000 ? libraryWarmQuiet.quietMs : libraryWarmQuiet.quietMs - since;
         if (wait > 0) setTimeout(() => later(tryRun), wait);
         else go(run());
       };
@@ -493,8 +493,8 @@ function libraryWarmDocEngine() {
     ).catch(() => {}).finally(() => libraryWarmQuiet.listen(false));
 }
 //: The hands the warm waits on: presses held (`down`) and the last press, release, wheel or key (`at`).
-const WARM_QUIET_MS = 800;
 const libraryWarmQuiet = {
+  quietMs: 800,
   down: 0,
   at: 0,
   kinds: ["pointerdown", "pointerup", "pointercancel", "wheel", "keydown"],

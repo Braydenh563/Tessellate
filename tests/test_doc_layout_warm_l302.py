@@ -35,11 +35,11 @@ def test_the_warm_class_is_invisible_out_of_flow_and_unclickable():
 
 def test_each_warm_step_waits_for_still_hands_l_mindmap_48():
     """L-mindmap-48: the warm's 180 ms editor step landed in the first frame of a map pan opened from the Library.
-    Each idle step now waits until no button is held and nothing was pressed, wheeled or typed for WARM_QUIET_MS,
+    Each idle step now waits until no button is held and nothing was pressed, wheeled or typed for libraryWarmQuiet.quietMs,
     and the listeners that tell it go when the warm is done."""
     js = frontend_text("library-contents-more.js")
     warm = _warm()
-    assert "libraryWarmQuiet.down" in warm and "WARM_QUIET_MS - since" in warm
+    assert "libraryWarmQuiet.down" in warm and "libraryWarmQuiet.quietMs - since" in warm
     assert "libraryWarmQuiet.listen(true)" in warm and ".finally(() => libraryWarmQuiet.listen(false))" in js
     quiet = js[js.index("const libraryWarmQuiet = {") :].split("\n};\n", 1)[0]
     for kind in ("pointerdown", "pointerup", "pointercancel", "wheel", "keydown"):
