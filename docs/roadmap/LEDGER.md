@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 5 | 0 | 0 | 9 | 5 |
 | chat | 0 | 14 | 0 | 0 | 51 | 14 |
 | whiteboard | 0 | 3 | 0 | 1 | 6 | 3 |
-| documents | 0 | 9 | 0 | 1 | 2 | 9 |
+| documents | 0 | 8 | 0 | 1 | 2 | 8 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
 | ui-modernisation | 0 | 2 | 1 | 0 | 26 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 6 | 2 | 5 | 56 | 8 |
-| all | 0 | 41 | 3 | 7 | 228 | 44 |
+| all | 0 | 40 | 3 | 7 | 228 | 43 |
 
 ## Dispatch
 
@@ -90,7 +90,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## documents
 - [ ] **L-documents-2122** `documents` open, M: 230,000-char document at 4x CPU: keystroke median 90 ms max 173 ms, 8 long tasks 52-102 ms, Ctrl+F 1,000+ matches 880 ms; make findings repaint and match highlight incremental. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F6, t15.js
-- [ ] **L-documents-2123** `documents` open, S: Mermaid label with <img onerror> reaches the SVG intact; only the CSP stops it. Strip tags with the Markdown sanitizer before the SVG and mermaidInlineForExport. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F7
 - [ ] **L-documents-2124** `documents` open, S: Docs polish: phone dock chip #doc-prose 40x44 and unlabelled Edit/Read buttons; slash menu repeated names (Quote x2, Columns, /calc hint) and no recent group; grammar findings explain only by native title (no keyboard route). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-docs F8, F9, F12
 - [ ] **L-documents-2125** `documents` open, M: A CRLF or CR code file is rewritten to LF on first edit with no line-ending indicator; keep the detected EOL (EditorState.lineSeparator) and show it in the status bar. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F4; repro POST a py with \r\n, type, GET: LF
 - [ ] **L-documents-2126** `documents` open, M: A code-file search hit has no line: opens at Ln 1 (match at line 6,001 landed at 1) and the snippet is flattened. Add line to code_literal hits and open at it. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-code F6, search/code_literal.py:52, search.js:54
