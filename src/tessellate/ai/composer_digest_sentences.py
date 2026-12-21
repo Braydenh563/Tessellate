@@ -14,6 +14,7 @@ from functools import lru_cache, wraps
 from tessellate.ai import (
     composer,
     composer_ahead,
+    composer_answer,
     composer_ask,
     composer_frame,
     composer_property,
@@ -1144,6 +1145,8 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
         text = f"{text[:found.start]}{said}{text[found.end:]}"
     return text
 
+
+composer_answer.PIN_WEEKDAYS.append(_pin_weekdays)
 
 _COPULA_PAST = {"is": "was", "are": "were", "am": "was", "'s": " was", "'re": " were"}
 
