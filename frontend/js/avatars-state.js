@@ -163,6 +163,10 @@
     //: after the frame found whatever the app had written since (a list drawn, a tab's classes) and laid it out.
     afterClean(fn, tries = 6, snap = fn, calm = 0) {
       afterFrames(() => {
+        //: A page still arriving (`uiSettlingUntil`) is dirty to the end of that window: one timer to its end, not a
+        //: frame and two size-observer passes a try (L-chat-1643: 22 of 28 retries a 14-switch run were this).
+        const settling = (window.uiSettlingUntil || 0) - performance.now();
+        if (settling > 0 && tries > 1) return void setTimeout(nmb.afterClean, settling, fn, tries - 1, snap, calm);
         const frame = performance.now();
         (nmb.afterLayout || setTimeout)(function nameMarkBuddyAfterCleanTask() {
           const dirty = nmb.pageAt > frame || performance.now() < (window.uiSettlingUntil || 0);

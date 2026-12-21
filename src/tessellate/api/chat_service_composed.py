@@ -163,7 +163,7 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     suggested = ask_chips.lift(str(result.get("text") or ""))
     if suggested:
         result["next"] = list(dict.fromkeys([*suggested, *(result.get("next") or [])]))
-    result["next"] = chat_chips.continue_chips(result, req.question or "", req.history, current, today, _composer_voice(), _says_cannot)
+    result["next"] = chat_chips.continue_chips(result, req.question or "", req.history, current, today, _composer_voice(), _says_cannot, chat_chips.week_reader(req.session))
     return result, follow, current, older
 
 

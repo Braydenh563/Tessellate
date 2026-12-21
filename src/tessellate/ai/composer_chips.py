@@ -191,6 +191,13 @@ def week_chips(frame: dict, today: str, said: str = "") -> list[str]:
     return [WEEK_CHIP] if cited and not is_routine(said) and any(d > today for d in (frame or {}).get("dates") or []) else []
 
 
+def week_days(frame: dict, today):  # noqa: ANN001, ANN201
+    """The Monday and Sunday WEEK_CHIP asks after (`composer_shift.week_of`), for the api's trial of it."""
+    from tessellate.ai import composer_shift
+
+    return composer_shift.week_of(frame, today)
+
+
 def frame_chips(frame: dict, notes: list[dict], text: str, today: str = "") -> list[str]:
     """The next questions the turn's own frame opens, in the order a person would ask them: the
     person's other facts, the lead note's other facts, a coming day (a reminder), then the rows

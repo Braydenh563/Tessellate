@@ -506,8 +506,8 @@
     if (!box.isConnected || document.hidden || box.classList.contains("atl-off")) return;
     const now = performance.now();
     const buddy = rig.host && rig.host.id === "nm-buddy" ? rig.host : null;
-    if (rig.reads && (now < (globalThis.uiSettlingUntil || 0) || (!!buddy && nameMarkBuddyBehindCover()))) {
-      if (rig.dirty) atlasRigWake.look.soon(rig, 100);
+    if (rig.reads && (now < globalThis.uiSettlingUntil || (!!buddy && nameMarkBuddyBehindCover()))) {
+      if (rig.dirty) atlasRigWake.look.soon(rig, Math.max(100, (globalThis.uiSettlingUntil || 0) - now)); //: at the settling's end, not every 100ms (L-chat-1643)
       return;
     }
     const live = atlasMotionOK(box);
