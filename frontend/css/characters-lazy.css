@@ -1060,7 +1060,7 @@
 
 .nm-atlas.atl-layer-tail { transform-origin: 34px 60px; will-change: transform; }
 
-.nm-atlas.atl-layer-lids { transform-origin: 31px 37px; opacity: 0; will-change: opacity; transform: translate(calc(var(--atl-lean-dir) * 0.9px), var(--atl-head-y)) rotate(calc(var(--atl-tilt) + var(--atl-lean-dir) * 4deg)) scale(calc(var(--atl-tune-head) * var(--atl-head-k))); scale: var(--atl-open); transition: rotate var(--motion-slow) var(--ease-out); }
+.nm-atlas.atl-layer-lids { transform-origin: 31px 37px; opacity: 0; will-change: opacity; scale: var(--atl-open); }
 
 /* A blink (atlas.js, `atlasBlink`): each frame of the lid shown from when
    the lid reaches it on the way down until it passes it on the way up,
@@ -2740,7 +2740,6 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .atl-lw-wisps { transform-origin: 31px 60px; will-change: rotate; }
 
-.nm-atlas.atl-layer-lids .atl-head { transform: none; }
 
 /* The blink's lids (atlas.js, `atlasLids`, INBOX 540): skin swept down
    over each eye, its lower edge the eye's own lower curve with a fine lash
@@ -2754,12 +2753,14 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow),
 #nm-buddy:not(.nmb-act-hide) .nm-atlas.atl-layer-lids:not(.atl-blinking, .atl-blinking-slow) * { transition: none; }
 
-/* **The lids glide with the head** (owner 2026-12-07, "some blinks look off centred to the right"): the head's
-   `transform` eases over three slow steps in the companion (the rule at `.atl-head` below), the lids' root
-   snapped to each new lean, so a lean that changed during a blink left the lids 3px (40% of an eye) off
-   the eyes until the head caught up. The root eases its `transform` with the head's own timing; the
-   `rotate` ease stays. tests/test_atlas_lids_follow.py. */
-#nm-buddy .nm-atlas.atl-layer-lids { transition: rotate var(--motion-slow) var(--ease-out), transform calc(var(--motion-slow) * 3) var(--ease-in-out); }
+/* **The lids wear the head's transform inside the body's pose, as the head does** (owner 2026-12-07 and again 2026-12-21,
+   "some of the blinks are still off and to the right"): the head layer is pose, then `.atl-head`; the lids' layer had the
+   head's transform on its root, outside the pose, so a pose that turns or leans the body (every act that is not a stand:
+   the matrices do not commute) left the blink's lids 2 to 6 px off the eyes (an eye is 7 px wide), while at rest, the
+   only place the first fix measured, the pose is the identity and the two agree. The transform is now on the lids' own
+   `.atl-head`, in the same place in the chain, and eases on the head's own timing (`rotate` as the root's did). A lean
+   that changes during a blink still carries the lids with the head. tests/test_atlas_lids_follow.py. */
+#nm-buddy .nm-atlas.atl-layer-lids .atl-head { transition: rotate var(--motion-slow) var(--ease-out), transform calc(var(--motion-slow) * 3) var(--ease-in-out); }
 
 .nm-atlas.atl-layer-lids:not(.atl-layer-lidf).atl-blinking { animation: atl-blink-f3 320ms linear; }
 
@@ -2777,7 +2778,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 @keyframes atl-blink-slow-f3 { 0%, 20.56%, 69.72%, 100% { opacity: 0; } 21.41%, 68.87% { opacity: 1; } }
 
-#nm-buddy.nmb-think .atl-layer-lids { rotate: 8deg; }
+#nm-buddy.nmb-think .atl-layer-lids .atl-head { rotate: 8deg; }
 
 /* An act that moves the head (a look, a yawn, the music bob) would leave
    a blink a few px off it; the lids sit the act out. */
@@ -4099,7 +4100,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 /* L-general-806: a sleepy mood on a figure that is up (a nap or a lie just ended, the mood stays sleepy until the
    minute's tick) keeps its open eye, with the drowsy lids; the shut eye is for the sleeping and the acts that shut it. */
 #nm-buddy:not(:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie, .nmb-act-blanket, .nmb-act-cardnap, .nmb-act-yawn)) .nm-atlas[data-atlas-mood="sleepy"] {
-  --atl-open: 1; --atl-doze: 0; --atl-lid: 0.08; --atl-low: 0.14;
+  --atl-open: 1; --atl-doze: 0; --atl-lid: 0; --atl-low: 0.06;
 }
 
 /* Just woken (avatars.js, `nmb-groggy`, 5s): eyes open with a soft
@@ -4108,7 +4109,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    under 30% closed). Poked again while waking (`nmb-pout`): sleepy-annoyed,
    a squint, brows knit, a small pout. Poked a third time (`nmb-grumpy`,
    30s, then a pout on the way back): unimpressed, a set mouth. */
-#nm-buddy.nmb-groggy .nm-atlas { --atl-lid: 0.08; --atl-low: 0.1; --atl-ps: 0.86; --atl-py: 1px; --atl-brow-y: 0px; }
+#nm-buddy.nmb-groggy .nm-atlas { --atl-lid: 0; --atl-low: 0.06; --atl-ps: 0.86; --atl-py: 1px; --atl-brow-y: 0px; }
 
 #nm-buddy:is(.nmb-pout, .nmb-grumpy) .nm-atlas {
   --atl-open: 1; --atl-happy: 0; --atl-squeeze: 0; --atl-shut: 0; --atl-doze: 0; --atl-hearteye: 0;
@@ -4117,7 +4118,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   --atl-cheek: 0.35;
 }
 
-#nm-buddy.nmb-pout .nm-atlas { --atl-lid: 0.08; --atl-low: 0.14; --atl-knit: 9deg; --atl-brow-y: 0.6px; --atl-m-frown: 1; --atl-tilt: 5deg; }
+#nm-buddy.nmb-pout .nm-atlas { --atl-lid: 0; --atl-low: 0.06; --atl-knit: 9deg; --atl-brow-y: 0.6px; --atl-m-frown: 1; --atl-tilt: 5deg; }
 
 #nm-buddy.nmb-grumpy .nm-atlas { --atl-lid: 0.02; --atl-lid-r: 10deg; --atl-low: 0.12; --atl-knit: 14deg; --atl-brow-y: 0.9px; --atl-m-set: 1; --atl-cheek: 0.1; }
 
@@ -4212,7 +4213,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-drowsy .nm-atlas {
   --atl-halo-o: 0.75; --atl-glow: 0.85; --atl-crest: 5deg;
   --atl-open: 1; --atl-happy: 0; --atl-squeeze: 0; --atl-hearteye: 0;
-  --atl-lid: 0.08; --atl-lid-r: 0deg; --atl-low: 0.14;
+  --atl-lid: 0; --atl-lid-r: 0deg; --atl-low: 0.06;
   --atl-px: -0.6px; --atl-py: 1.6px; --atl-ps: 0.8;
   --atl-brow-y: -0.3px; --atl-knit: -7deg; --atl-bl-y: 0px; --atl-br-y: 0px; --atl-bl-r: 0deg; --atl-br-r: 0deg;
   --atl-m-smile: 0; --atl-m-grin: 0; --atl-m-big: 0; --atl-m-laugh: 0; --atl-m-o: 0; --atl-m-hmm: 0;
