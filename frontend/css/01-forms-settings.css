@@ -1406,8 +1406,10 @@ input.md-task-inline:disabled,
    through, as a document's rendered view draws it (09-editor.css). The
    selector outranks the list's own tick recipe (`.entry-list ... input
    [type="checkbox"]`, 07-whiteboard-misc.css), which drew it as a 28px
-   accent slab: this box is a mark at the text's size, not a target. */
-#entry-list .entry-content .entry-task > input[type="checkbox"]:disabled {
+   accent slab: this box is a mark at the text's size, not a target. Scoped
+   by `.entry-list`, not `#entry-list`: the note page's list is
+   `.note-page-list`, where the box kept the 44px slab at 360 (L-general-1771). */
+.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled {
   width: 1.125rem;
   height: 1.125rem;
   min-width: 0;
@@ -1418,7 +1420,7 @@ input.md-task-inline:disabled,
   cursor: default;
   pointer-events: none;
 }
-#entry-list .entry-content .entry-task > input[type="checkbox"]:disabled:checked {
+.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled:checked {
   background: var(--muted);
   border-color: var(--muted);
 }
