@@ -306,12 +306,17 @@
       const r = el.getBoundingClientRect();
       const x0 = r.left - box.left, x1 = r.right - box.left, y0 = r.top - box.top, y1 = r.bottom - box.top;
       if (r.width < 4 || r.height < 4 || x1 <= 0 || x0 >= box.width || y1 <= 0 || y0 >= box.height) continue;
-      const tall = r.height >= box.height * 0.5 && r.width < box.width * 0.6;
-      if (tall) {
-        if (x0 + x1 < box.width) sides.left = Math.max(sides.left, x1);
-        else sides.right = Math.min(sides.right, x0);
-      } else if (y0 + y1 < box.height) sides.top = Math.max(sides.top, y1);
-      else sides.bottom = Math.min(sides.bottom, y0);
+      //: The edge it hugs, then the cut that loses the least canvas: a short
+      //: rail at the left is a left cut (a band across the top would have
+      //: taken 282px at 1440x900, L-whiteboard-1574), a bar across the top a
+      //: top cut, a tall panel its side.
+      const cuts = [
+        [x0 + x1 < box.width ? x1 * box.height : Infinity, () => (sides.left = Math.max(sides.left, x1))],
+        [x0 + x1 >= box.width ? (box.width - x0) * box.height : Infinity, () => (sides.right = Math.min(sides.right, x0))],
+        [y0 + y1 < box.height ? y1 * box.width : Infinity, () => (sides.top = Math.max(sides.top, y1))],
+        [y0 + y1 >= box.height ? (box.height - y0) * box.width : Infinity, () => (sides.bottom = Math.min(sides.bottom, y0))],
+      ];
+      cuts.reduce((a, b) => (b[0] < a[0] ? b : a))[1]();
     }
     area.top = sides.top;
     area.bottom = sides.bottom;

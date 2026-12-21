@@ -326,8 +326,9 @@
       }
     }
     if (shown && (id !== shown._for || s.hoveredId != null || gcKeyboardId(s) != null)) shown._lingerAt = null;
-    //: A closed card stays closed while its note is still the one pointed at.
-    if (s._cardOff != null && s._cardOff !== id) s._cardOff = null;
+    //: A closed card stays closed until another note is pointed at: empty map between does not
+    //: bring it back (L-graph-132, owner 2026-12-20).
+    if (s._cardOff != null && id != null && s._cardOff !== id) s._cardOff = null;
     const node = id != null && s.byId ? s.byId.get(id) : null;
     const popup = document.getElementById("graph-popup");
     const show = node && !node.isGroup && !s.dragNode && !s.panning && !s.intro && (!popup || popup.classList.contains("hidden")) && gcHoverCardOn(s) && s._cardOff == null;
