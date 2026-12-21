@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 1 | 6 | 3 |
 | documents | 0 | 25 | 1 | 1 | 3 | 26 |
 | mindmap | 0 | 3 | 0 | 0 | 8 | 3 |
-| ui-modernisation | 0 | 10 | 2 | 0 | 26 | 12 |
+| ui-modernisation | 0 | 9 | 2 | 0 | 26 | 11 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 22 | 2 | 5 | 56 | 24 |
-| all | 0 | 85 | 5 | 7 | 229 | 90 |
+| all | 0 | 84 | 5 | 7 | 229 | 89 |
 
 ## Dispatch
 
@@ -137,7 +137,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2061** `ui-modernisation` open, S: Tidy badge covers 24% of the broom icon on #notes-tidy. From w-audit-ui-1221. Evidence: button 28x28, badge 24x12, overlap 185 of 784 px2, badge 3px above top (audit H-2)
 - [ ] **L-ui-modernisation-2062** `ui-modernisation` open, S: Phone Settings: #mic-settings-controls row wider than its box (scrollWidth 329 > clientWidth 320). Fix: flex-wrap. From w-audit-ui-1221. Evidence: 390 touch (audit H-3)
 - [ ] **L-ui-modernisation-2063** `ui-modernisation` open, S: Wrong-password message gives no next step: 'That password is wrong.' Fix: 'That password is wrong. Try again, or use Forgot your password.' and select the field text. From w-audit-ui-1221. Evidence: #lock-error, value kept length 14, forgot link 143x32 (audit H-6)
-- [ ] **L-ui-modernisation-2133** `ui-modernisation` open, M: Phone targets: notes meta chips 44x24 (about 50) and card More actions 44x32 (13); dashboard digest span[role=link] 15 px tall at all widths; skip link fixed in this session. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-ux F2, F3, F4 (sidebar-resize already L-general-2071)
 
 ## timeline
 
