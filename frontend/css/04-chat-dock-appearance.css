@@ -6229,7 +6229,7 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
    quiet text's look and gains an underline under the pointer. */
 button.manage-cat-count {
   height: auto;
-  min-height: 0;
+  min-height: 1.5rem;
   padding: 0;
   border: 0;
   background: none;
