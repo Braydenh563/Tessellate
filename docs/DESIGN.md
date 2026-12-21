@@ -1239,6 +1239,14 @@ isolation; checked across all five call sites before touching any of them,
 it is the app's actual (if quiet) convention for this one action family,
 not drift, leave it alone rather than "fixing" it to Phosphor.
 
+**Icon sizes are one scale** (L-ui-modernisation-1381): 0.85em for a menu
+or select caret, 1.15em for an icon beside text (Phosphor's optical size, on
+every `.ph`), 1.25em for a larger one, 2.6rem for an empty state's or a drop
+zone's glyph, or a type token (`--text-*`). Any rule that sizes a `.ph`, an
+`*-icon` or a caret takes one of these; `tests/test_icon_size_tokens.py`
+refuses another number. Literals, not four new tokens: the token count only
+falls (`tests/test_style_scale.py`).
+
 **The AI and the agent: one glyph per meaning** (INBOX 723, the owner:
 "make sure all the icons for the ai are consistent. also can you use a better
 icon for the agent?? i dont like the robot"). Before: five glyphs for the AI
