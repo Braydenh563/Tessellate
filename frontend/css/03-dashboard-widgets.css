@@ -3846,6 +3846,21 @@ button.answer-figure-open {
   }
 }
 
+/* **The zoom strip on the New note's line** (L-graph-1807, the row's design call): from 360 up the strip (198px) and the
+   button (110px) share the foot's width, so the strip stands at the map's bottom-left corner, one `--space-1` above its
+   edge, where the button's own line is, and the legend steps down onto the line the strip left. Under 360 they would
+   overlap, so the stacked rules above hold. The strip's left follows the legend's and the button's own gutter. */
+@media (min-width: 360px) and (max-width: 599.98px) {
+  #tab-graph:has(.dock-fab) .graph-zoom {
+    right: auto;
+    left: var(--space-3);
+    bottom: var(--space-1);
+  }
+  #tab-graph:has(.dock-fab) .graph-legend-row {
+    bottom: calc(var(--target-min) + var(--space-1) * 3 + 2px + var(--space-2));
+  }
+}
+
 /* Segmented Controls (replaces native radio buttons) */
 /* --- the two radio-backed segmented bars ------------------------------------
    `#doc-ai-verb` (Edit / Write / Remove, in the document assistant) and

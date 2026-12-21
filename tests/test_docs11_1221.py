@@ -62,3 +62,10 @@ def test_tabs_and_crumbs_share_one_row_and_python_banner_is_a_chip_1545():
     assert 'id="doc-py-chip"' in html
     tools = _t("js/documents-code-tools.js")
     assert 'revealFeature("extra-row", "pyodide")' in tools
+
+
+def test_phone_graph_zoom_shares_the_new_note_line_1807():
+    css = re.sub(r"\s+", " ", _t("css/03-dashboard-widgets.css"))
+    i = css.index("@media (min-width: 360px) and (max-width: 599.98px) { #tab-graph:has(.dock-fab) .graph-zoom { right: auto; left: var(--space-3); bottom: var(--space-1);")
+    assert ".graph-legend-row { bottom: calc(" in css[i : i + 600]
+
