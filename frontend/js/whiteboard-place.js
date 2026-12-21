@@ -97,18 +97,12 @@
     return Number.isFinite(n) ? n : fallback;
   }
 
-  //: The middle of what the canvas shows, in board units.
-  function wbViewCentre() {
+  //: The middle of what the canvas shows, in board units. With `free` (L-whiteboard-1582) it steps down and right
+  //: by a grid gap while an item covers the point, at most ten times: N then Enter three times no longer stack.
+  function wbViewCentre(free) {
     const r = wbVisibleCanvasRect();
-    return wbClientToBoard((r.left + r.right) / 2, (r.top + r.bottom) / 2);
-  }
-
-  //: **The view centre, or the nearest free slot beside it** (L-whiteboard-1582): N then Enter three times put
-  //: three stickies on the same point, each hiding the last. The keyed placements step down and right by one
-  //: grid gap while an item already covers the point, at most ten times, then settle on the last slot.
-  function wbFreeCentre() {
-    let [x, y] = wbViewCentre();
-    const items = wbSelectableItems().filter(([kind, item]) => !(kind === "sketch" && wbIsLinkSketch(item)));
+    let [x, y] = wbClientToBoard((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    const items = free ? wbSelectableItems().filter(([kind, item]) => !(kind === "sketch" && wbIsLinkSketch(item))) : [];
     for (let step = 0; step < 10 && items.some(([kind, item]) => { const b = wbItemBBox(kind, item); return b && x >= b.minX && x <= b.maxX && y >= b.minY && y <= b.maxY; }); step++) {
       x += WB_GRID_SPACING;
       y += WB_GRID_SPACING;
@@ -458,7 +452,7 @@
   }
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbClipboardText, wbOnBoardCopy, wbVisibleCanvasRect, wbNum, wbViewCentre, wbFreeCentre, wbAnchorDelta, wbAnchorPlaced, wbCloneSource, wbCloneConnect, wbRenderCloneGrips, wbLayoutCloneGrips, wbDuplicateSelection, wbCutSelection });
+  Object.assign(window, { wbClipboardText, wbOnBoardCopy, wbVisibleCanvasRect, wbNum, wbViewCentre, wbAnchorDelta, wbAnchorPlaced, wbCloneSource, wbCloneConnect, wbRenderCloneGrips, wbLayoutCloneGrips, wbDuplicateSelection, wbCutSelection });
 })();
 
 // Folded in whole from whiteboard-ctxmenu-wire.js (L-general-111: the boards pack's request count); nothing below runs before this file loads.

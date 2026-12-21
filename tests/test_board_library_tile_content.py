@@ -1,4 +1,6 @@
-"""L-whiteboard-1584: a library tile shows its thumbnail and its name (it was a hidden-text-only 87x10 box)."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-whiteboard-1584: a library tile shows its thumbnail and its name (it was a hidden-text-only 87x10 box)."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

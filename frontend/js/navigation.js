@@ -1717,8 +1717,7 @@ document.addEventListener("keydown", (event) => {
   if (list.matches(".doc-dock-menu-list")) {
     const details = list.closest("details") || list._escapedHome?.parent;
     if (!details?.open) return;
-  } else if (!list.matches(".action-menu:not(.hidden)") && (!list.id || !document.querySelector(`[aria-controls="${list.id}"][aria-expanded="true"]`))) {
-    //: An open pointer menu (a topic's right-click or Shift+F10) has no id or controlling button to look up, but it is open: its rows take the arrows (L-mindmap-1908).
+  } else if (!(list.matches(".action-menu:not(.hidden)") || document.querySelector(`[aria-controls="${list.id}"]:not([aria-controls=""])[aria-expanded="true"]`))) {
     return;
   }
   const rows = menuRowsOf(list);

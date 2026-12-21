@@ -1,4 +1,6 @@
-"""L-whiteboard-1580: a rail click that leaves Select drops the selection, as the tool keys do."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-whiteboard-1580: a rail click that leaves Select drops the selection, as the tool keys do."""
 from pathlib import Path
 
 SRC = (Path(__file__).resolve().parents[1] / "frontend/js/whiteboard-render.js").read_text()

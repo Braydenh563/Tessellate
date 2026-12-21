@@ -449,7 +449,6 @@
     const name = document.createElement("span");
     name.className = "wb-lib-name";
     name.textContent = entry.name;
-    tile.title = entry.name;
     tile.append(wbLibThumb(entry), name);
     const rest = [kindWord, entry.set, entry.favourite ? "favourite" : ""].filter(Boolean).join(", "); if (rest) tile.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: `, ${rest}` }));
     if (entry.favourite) {

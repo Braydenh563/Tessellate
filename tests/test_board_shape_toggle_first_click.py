@@ -1,4 +1,6 @@
-"""L-whiteboard-1586: the first press on the Shapes button opens the shapes, not a tool nobody chose."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-whiteboard-1586: the first press on the Shapes button opens the shapes, not a tool nobody chose."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

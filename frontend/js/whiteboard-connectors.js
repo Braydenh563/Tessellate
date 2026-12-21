@@ -79,71 +79,6 @@
     return segs;
   }
 
-  //: `wbPathPolyline` with the curves followed, for finding where a line meets an outline (L-whiteboard-1906): it
-  //: keeps only a curve's end, so a circle drawn as two half arcs came out as its own diameter and a link
-  //: ended at the centre. Cubics and arcs are sampled; the ports still read the coarse version.
-  function wbPathFlatSegs(d) {
-    const tokens = (d || "").match(/[MLCHVAZmlchvaz]|-?\d*\.?\d+(?:[eE]-?\d+)?/g);
-    if (!tokens) return [];
-    const segs = [];
-    let i = 0, px = 0, py = 0, sx = 0, sy = 0, cmd = "";
-    const num = () => parseFloat(tokens[i++]);
-    const lineTo = (x, y) => { segs.push([px, py, x, y]); px = x; py = y; };
-    const cubic = (x1, y1, x2, y2, x, y) => {
-      const x0 = px, y0 = py;
-      for (let k = 1; k <= 12; k++) {
-        const t = k / 12, u = 1 - t;
-        lineTo(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y);
-      }
-    };
-    //: SVG's endpoint arc (appendix F.6.5) turned into a centre and sampled.
-    const arc = (rx, ry, rot, large, sweep, x, y) => {
-      rx = Math.abs(rx); ry = Math.abs(ry);
-      if (!rx || !ry || (x === px && y === py)) { lineTo(x, y); return; }
-      const phi = (rot * Math.PI) / 180, cp = Math.cos(phi), sp = Math.sin(phi);
-      const dx = (px - x) / 2, dy = (py - y) / 2;
-      const x1 = cp * dx + sp * dy, y1 = -sp * dx + cp * dy;
-      const lam = (x1 * x1) / (rx * rx) + (y1 * y1) / (ry * ry);
-      if (lam > 1) { rx *= Math.sqrt(lam); ry *= Math.sqrt(lam); }
-      const sq = Math.max(0, (rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1) / (rx * rx * y1 * y1 + ry * ry * x1 * x1));
-      const k0 = (large === sweep ? -1 : 1) * Math.sqrt(sq);
-      const cx1 = (k0 * rx * y1) / ry, cy1 = (-k0 * ry * x1) / rx;
-      const cx = cp * cx1 - sp * cy1 + (px + x) / 2, cy = sp * cx1 + cp * cy1 + (py + y) / 2;
-      const ang = (ux, uy, vx, vy) => Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
-      const t1 = ang(1, 0, (x1 - cx1) / rx, (y1 - cy1) / ry);
-      let dt = ang((x1 - cx1) / rx, (y1 - cy1) / ry, (-x1 - cx1) / rx, (-y1 - cy1) / ry);
-      if (!sweep && dt > 0) dt -= 2 * Math.PI;
-      if (sweep && dt < 0) dt += 2 * Math.PI;
-      const n = Math.max(6, Math.ceil(Math.abs(dt) / (Math.PI / 12)));
-      for (let k = 1; k <= n; k++) {
-        const t = t1 + (dt * k) / n;
-        lineTo(cp * rx * Math.cos(t) - sp * ry * Math.sin(t) + cx, sp * rx * Math.cos(t) + cp * ry * Math.sin(t) + cy);
-      }
-      px = x; py = y;
-    };
-    while (i < tokens.length) {
-      if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
-      if (i >= tokens.length && cmd !== "Z" && cmd !== "z") break;
-      switch (cmd) {
-        case "M": px = num(); py = num(); sx = px; sy = py; cmd = "L"; break;
-        case "m": px += num(); py += num(); sx = px; sy = py; cmd = "l"; break;
-        case "L": lineTo(num(), num()); break;
-        case "l": { const x = px + num(); lineTo(x, py + num()); break; }
-        case "H": lineTo(num(), py); break;
-        case "h": lineTo(px + num(), py); break;
-        case "V": lineTo(px, num()); break;
-        case "v": lineTo(px, py + num()); break;
-        case "C": { const a = num(), b = num(), c = num(), e = num(), x = num(); cubic(a, b, c, e, x, num()); break; }
-        case "c": { const a = px + num(), b = py + num(), c = px + num(), e = py + num(), x = px + num(); cubic(a, b, c, e, x, py + num()); break; }
-        case "A": { const rx = num(), ry = num(), rot = num(), lg = num(), sw = num(), x = num(); arc(rx, ry, rot, lg, sw, x, num()); break; }
-        case "a": { const rx = num(), ry = num(), rot = num(), lg = num(), sw = num(), x = px + num(); arc(rx, ry, rot, lg, sw, x, py + num()); break; }
-        case "Z": case "z": lineTo(sx, sy); cmd = ""; break;
-        default: i += 1;
-      }
-    }
-    return segs;
-  }
-
   //: Where a line from an item's centre toward (towardX, towardY) leaves the
   //: item: on its rotated border for a card or text box, on its own outline
   //: for a drawn shape.
@@ -153,7 +88,7 @@
     const c = wbBoxCenter(box);
     if (kind === "sketch") {
       const parsed = typeof item._dragLiveD === "string" ? { d: item._dragLiveD } : wbSketchParsedData(item);
-      const segs = parsed ? wbPathFlatSegs(parsed.d) : [];
+      const segs = parsed ? wbPathPolyline.flat(parsed.d) : [];
       const dx = towardX - c.x, dy = towardY - c.y;
       if (segs.length && (dx || dy)) {
         // Ray c + t·(dx,dy), t ≥ 0, against each segment; nearest hit wins.

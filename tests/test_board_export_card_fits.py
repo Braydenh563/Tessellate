@@ -1,4 +1,6 @@
-"""L-whiteboard-1581: the export dialog fits the window and opens on the whole board with nothing selected."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-whiteboard-1581: the export dialog fits the window and opens on the whole board with nothing selected."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

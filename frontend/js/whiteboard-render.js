@@ -437,9 +437,7 @@ async function initWhiteboard() {
   // the toggle button's own icon/active-state and the arrow-style control's
   // relevance can both key off it without drifting apart.
   const WB_SHAPE_TOOLS = new Set(["line", "arrow", "rect", "circle", "triangle", "diamond", ...Object.keys(WB_MORE_SHAPES)]);
-  //: What a plain click on the toggle (not the caret) selects; null until a shape has been picked, so the first click
-  //: opens the list of shapes rather than the line-style bar of a tool nobody chose (L-whiteboard-1586).
-  let lastShapeTool = null;
+  let lastShapeTool = null; // what a plain click on the toggle selects; null until one is picked (L-whiteboard-1586)
   const shapeToggle = document.getElementById("wb-shape-toggle");
   const shapeToggleIcon = document.getElementById("wb-shape-toggle-icon");
   const shapeMenu = document.getElementById("wb-shape-menu");
@@ -508,11 +506,8 @@ async function initWhiteboard() {
   if (toolGroup) {
     toolGroup.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-tool]");
-      if (!btn) return;
-      //: The same rule the tool keys follow (whiteboard-menus-keys.js): leaving Select drops the selection, so a
-      //: link drawn after a click on the rail does not leave an unrelated shape selected (L-whiteboard-1580).
-      if (btn.dataset.tool !== "select" && btn.dataset.tool !== window.currentTool) clearWbSelection();
-      selectWbTool(btn.dataset.tool);
+      //: Leaving Select drops the selection, as the tool keys do (L-whiteboard-1580).
+      if (btn) { if (btn.dataset.tool !== "select" && btn.dataset.tool !== window.currentTool) clearWbSelection(); selectWbTool(btn.dataset.tool); }
     });
   }
 

@@ -1,4 +1,6 @@
-"""L-mindmap-51: the template dialog opens on the Mind map tab from a map, and a tab press leaves the name field ready."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-mindmap-51: the template dialog opens on the Mind map tab from a map, and a tab press leaves the name field ready."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

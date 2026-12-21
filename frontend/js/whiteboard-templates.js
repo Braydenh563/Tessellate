@@ -595,10 +595,8 @@
     };
     //: A tab strip's keys: the arrows move the choice and the focus together.
     const pick = (value, { focus = false } = {}) => {
-      kind = value;
-      fill();
+      kind = value; fill(); // a press on a tab leaves the name field ready, as opening does (L-mindmap-51)
       if (focus) tabs.querySelector(`[data-value="${value}"]`)?.focus();
-      //: A press on a tab leaves the name field ready, as the dialog's opening does (L-mindmap-51).
       else if (!nameField.dataset.typed) { nameField.focus(); nameField.select(); }
     };
     for (const tab of tabs.querySelectorAll("[role='tab']")) tab.onclick = () => pick(tab.dataset.value);

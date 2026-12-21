@@ -1,4 +1,6 @@
-"""L-whiteboard-1585: the Format panel's switches sit in a label held to the 24 px target."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-whiteboard-1585: the Format panel's switches sit in a label held to the 24 px target."""
 import re
 from pathlib import Path
 

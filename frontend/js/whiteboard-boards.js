@@ -461,7 +461,7 @@
     //: dialog (`wbOpenTemplateGallery`, whiteboard-library.js, in the same
     //: bundle as this file).
     if (typeof wbOpenTemplateGallery === "function") {
-      const picked = await wbOpenTemplateGallery(preset || (!reveal && typeof wbIsMap === "function" && wbIsMap() ? "map" : wbRememberedBoardKind()));
+      const picked = await wbOpenTemplateGallery(preset || (!reveal && wbIsMap() ? "map" : wbRememberedBoardKind()));
       if (!picked) return;
       await showCanvas();
       try {

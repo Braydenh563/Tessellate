@@ -1,4 +1,6 @@
-"""L-whiteboard-1905: a sketch grip's hit reach goes outward only."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-whiteboard-1905: a sketch grip's hit reach goes outward only."""
 import re
 from pathlib import Path
 

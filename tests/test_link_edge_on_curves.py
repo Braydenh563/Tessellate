@@ -1,4 +1,7 @@
-"""L-whiteboard-1906: a link meets a circle's outline, not its centre."""
+"""Source text: the flattener runs in node on the extracted function, the call site is a string check.
+
+L-whiteboard-1906: a link meets a circle's outline, not its centre.
+"""
 import json
 import shutil
 import subprocess
@@ -6,12 +9,14 @@ from pathlib import Path
 
 import pytest
 
-SRC = (Path(__file__).resolve().parents[1] / "frontend/js/whiteboard-connectors.js").read_text()
+JS = Path(__file__).resolve().parents[1] / "frontend/js"
+SRC = (JS / "whiteboard-connectors.js").read_text()
+SHAPES = (JS / "whiteboard-shapes.js").read_text()
 
 
-def _fn(name: str) -> str:
-    start = SRC.index(f"  function {name}(")
-    return SRC[start : SRC.index("\n  }\n", start) + 5]
+def _fn() -> str:
+    start = SHAPES.index("wbPathPolyline.flat = function")
+    return SHAPES[start : SHAPES.index("\n};\n", start) + 4]
 
 
 def _flat(d: str):
@@ -19,7 +24,7 @@ def _flat(d: str):
     if not node:
         pytest.skip("node is not installed")
     out = subprocess.run(
-        [node, "-e", _fn("wbPathFlatSegs") + f"console.log(JSON.stringify(wbPathFlatSegs({json.dumps(d)})));"],
+        [node, "-e", "const wbPathPolyline = () => 0;" + _fn() + f"console.log(JSON.stringify(wbPathPolyline.flat({json.dumps(d)})));"],
         capture_output=True, text=True, check=True,
     )
     return json.loads(out.stdout)
@@ -40,4 +45,4 @@ def test_a_cubic_is_sampled_not_chorded():
 
 
 def test_the_ray_helper_uses_the_flat_version():
-    assert "wbPathFlatSegs(parsed.d)" in SRC
+    assert "wbPathPolyline.flat(parsed.d)" in SRC

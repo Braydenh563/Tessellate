@@ -1,4 +1,6 @@
-"""L-mindmap-1908: an open pointer menu (no id, no controlling button) takes ArrowDown, ArrowUp, Home and End."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-mindmap-1908: an open pointer menu (no id, no controlling button) takes ArrowDown, ArrowUp, Home and End."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

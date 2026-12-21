@@ -1,4 +1,6 @@
-"""L-mindmap-54: Cut, Copy and Paste are in a map's Edit menu (surface both, no board-only mark)."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-mindmap-54: Cut, Copy and Paste are in a map's Edit menu (surface both, no board-only mark)."""
 import re
 from pathlib import Path
 

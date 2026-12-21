@@ -1,4 +1,6 @@
-"""L-whiteboard-1583: the board's Format panel opts in to panelMovable (move, resize, dock)."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-whiteboard-1583: the board's Format panel opts in to panelMovable (move, resize, dock)."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

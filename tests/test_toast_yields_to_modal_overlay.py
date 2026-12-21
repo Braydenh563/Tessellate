@@ -1,4 +1,6 @@
-"""L-whiteboard-1587: a toast steps aside for an open modal overlay dialog's fields, not only its buttons."""
+"""Source text: the behaviour needs a laid-out browser; measured there, the source is pinned here.
+
+L-whiteboard-1587: a toast steps aside for an open modal overlay dialog's fields, not only its buttons."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
