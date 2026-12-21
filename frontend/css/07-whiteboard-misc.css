@@ -15311,6 +15311,20 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
+/* A wide touch screen (a tablet, 1440 under a coarse pointer) has the
+   finger's 44px floor too: Edit and Read stood 36px (w34-sweeps.js
+   coarse-targets, L-ui-modernisation-1364), so the well drops its padding and
+   its buttons take --target-min as they do below 820. */
+@media (pointer: coarse) and (min-width: 820px) {
+  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) {
+    padding: 0;
+  }
+  #tab-documents :is(#doc-view-seg, #doc-diagram-seg) > button {
+    min-height: var(--target-min);
+    min-width: var(--target-min);
+  }
+}
+
 /* The rail's sideways name is what the sidebar folded into: it comes in as
    the contents go, rather than being there before they have left. */
 .sidebar-collapsed > .sidebar-rail-name {
