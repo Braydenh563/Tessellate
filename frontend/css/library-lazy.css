@@ -383,6 +383,15 @@
   pointer-events: auto;
 }
 
+/* The stars and flag a card carries, beside its menu button (L-general-727). */
+.library-image-marks {
+  align-self: center;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
 @media (hover: none) {
 .library-image-actions {
     opacity: 1;

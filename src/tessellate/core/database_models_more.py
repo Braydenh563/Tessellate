@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 from sqlalchemy import Boolean, ForeignKey, Integer, JSON, Float, String, Text, UniqueConstraint, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
+from tessellate.core.photo_marks import PhotoMarks
 from tessellate.core.database_base import _OWN_PRIVATE, _SEALED_BY_OWNER, Base, DateTime, PermanentIds, SealedText, SealedTitle, WorkspaceMixin, stamp
 
 
@@ -507,7 +508,7 @@ class WhiteboardObject(Base, WorkspaceMixin, PermanentIds):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, onupdate=stamp)
 
 
-class MediaUpload(Base, WorkspaceMixin, PermanentIds):
+class MediaUpload(PhotoMarks, Base, WorkspaceMixin, PermanentIds):
     """Every file `/media/upload` has ever produced: an image pasted or
     dropped into a *note's* own markdown, unlike a whiteboard image object
     (`WhiteboardObject`), had no row tracking it at all: nothing could list

@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import bounds, paging, svg_upload
+from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
 from tessellate.api.downloads import sealed_aware, unsealed
 from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
 from tessellate.api.entry_out import to_out
@@ -199,6 +200,8 @@ def upload_file(
         mime=file.content_type or "application/octet-stream",
         size=size,
     )
+    photo_stamp(attachment, destination)
+    session.commit()
     #: **A document says what it is without being asked.** An image gets
     #: Tesseract and a caption on background threads the moment it lands; an
     #: attachment got neither, so every row in the Files sub-tab was a
@@ -265,7 +268,7 @@ def download_file(
     return sealed_aware(path, media_type=mime, headers=headers, filename=attachment.filename, request_range=range)
 
 
-class AttachmentGalleryOut(BaseModel):
+class AttachmentGalleryOut(PhotoFactsOut):
     """One note's own file, shaped for the Library's Images/Files gallery: 
     not `MediaUploadOut`: an `Attachment` has never been OCR'd, captioned, or
     read by a vision model (those are `MediaUpload`-only features, see that
@@ -382,6 +385,7 @@ def list_attachment_gallery(
     return [
         AttachmentGalleryOut(
             id=attachment.id,
+            **photo_of(attachment),
             pages_read=pages_read.get(attachment.id, 0),
             url=f"/files/{attachment.id}",
             original_name=attachment.filename,
@@ -467,6 +471,7 @@ def _attachment_out(session: Session, attachment: Attachment) -> AttachmentGalle
     entry = uploads_repo.note_of(session, attachment.entry_id)
     return AttachmentGalleryOut(
         id=attachment.id,
+        **photo_of(attachment),
         url=f"/files/{attachment.id}",
         original_name=attachment.filename,
         mime=attachment.mime or "application/octet-stream",
@@ -1275,6 +1280,7 @@ def upload_media(
     #: `board`: a picture placed on a board or map. It is not listed in the
     #: Library and nothing reads it until Save to Library (K18).
     upload = uploads_repo.create_upload(session, stored_name, original_name, size, board and not direct)
+    photo_stamp(upload, destination)
     session.commit()
     session.refresh(upload)
     # OCR, captioning and vision OCR (core/media_process.py) all run on a
@@ -1296,7 +1302,7 @@ def upload_media(
     return out
 
 
-class MediaUploadOut(BaseModel):
+class MediaUploadOut(PhotoFactsOut):
     id: int
     url: str
     original_name: str
@@ -1447,6 +1453,7 @@ def list_media(
     return [
         MediaUploadOut(
             id=u.id,
+            **photo_of(u),
             pages_read=media_pages_read.get(u.id, 0),
             used_by=used.get(u.filename, []),
             usage_incomplete=usage_incomplete,
@@ -1568,6 +1575,7 @@ def media_meta(filename: str, session: Session = Depends(get_session)) -> MediaU
         raise HTTPException(status_code=409, detail="Unlock first.")
     return MediaUploadOut(
         id=upload.id,
+        **photo_of(upload),
         url=f"/media/{upload.filename}",
         original_name=upload.original_name,
         ocr_text=upload.ocr_text or "",

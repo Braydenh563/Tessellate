@@ -113,6 +113,9 @@ const LIBRARY_MEDIA_SORTS = {
       sensitivity: "base",
     }),
   largest: (a, b) => (Number(b.size_bytes) || 0) - (Number(a.size_bytes) || 0),
+  //: By the owner's stars, then the camera's date taken (L-general-727); a picture with neither goes last.
+  rating: (a, b) => (b.rating || 0) - (a.rating || 0) || String(b.date_taken || "").localeCompare(String(a.date_taken || "")),
+  taken: (a, b) => (!a.date_taken - !b.date_taken) || String(b.date_taken || "").localeCompare(String(a.date_taken || "")),
   custom: libraryCustomCmp("media", (row) => `${row._isImage && !row._isAttachment ? "image" : "file"}:${row.id}`),
 };
 
@@ -140,6 +143,7 @@ onDomReady(() => onSurface("library", () => {
   document
     .getElementById("library-media-read")
     ?.addEventListener("change", () => filterLibraryImagesGallery());
+  document.getElementById("library-media-marks")?.addEventListener("change", () => filterLibraryImagesGallery());
   //: `change`, not `click`: the checkbox sits inside its own label, so a press
   //: on the words fires a click on both and a click handler would toggle twice.
   document.getElementById("library-media-origins")?.addEventListener("change", (event) => {
@@ -1099,7 +1103,10 @@ filterLibraryImagesGallery.steps = {
     rows.splice(menuRows.findIndex((row) => row.text), 0, { label: "ph:text-aa Text and description", items: menuRows.filter((row) => row.text) });
     //: The picture itself on the clipboard (INBOX 1775); the right-click on a tile opens this same menu (obj-ref.js).
     if (image._isImage) rows.unshift({ label: "ph:image Copy image", title: `Copy “${image.original_name}” as a picture`, run: () => attachmentAction("copy-image", { url: image.url, name: image.original_name }) });
+    rows.splice(1, 0, ...filterLibraryImagesGallery.marks(image));
     const menu = kebabMenu(rows, `More actions for “${image.original_name}”`);
+    //: What is marked shows on the card without opening the menu: the stars, and a flag.
+    actions.append(...filterLibraryImagesGallery.marks.badge(image));
     actions.append(menu);
 
     // **Labelled, and separated.** Reported directly: "I feel the image
@@ -1567,6 +1574,48 @@ filterLibraryImagesGallery.ofKind = () => {
     //: The Images half of the same idea: which kind of picture is part of
     //: which pictures this sub-tab shows, so it is applied with the kind and
     //: the sort still runs over what is left.
-    .filter((i) => libraryMediaKind === "files" || libraryImageOriginsOn.has(libraryImageOrigin(i)));
+    .filter((i) => libraryMediaKind === "files" || libraryImageOriginsOn.has(libraryImageOrigin(i)))
+    .filter(filterLibraryImagesGallery.marked);
   return ofKind;
+};
+
+//: **Rating (0 to 5) and a flag** on a picture or file (L-general-727), kept on its row and shown on its card.
+//: The filter is part of *which files this sub-tab shows*, like the read filter, so it is not stored.
+filterLibraryImagesGallery.marked = (i) => {
+  const mark = $("library-media-marks")?.value || "all";
+  if (mark === "flagged") return Boolean(i.flagged);
+  if (mark === "rated") return (i.rating || 0) > 0;
+  if (mark === "unrated") return !i.rating;
+  return mark === "top" ? (i.rating || 0) >= 4 : true;
+};
+filterLibraryImagesGallery.marks = (image) => {
+  const put = (body) => apiJson(`${image._isAttachment ? "/files" : "/media"}/${image.id}/mark`, { method: "PUT", body: JSON.stringify(body) });
+  const send = async (body) => {
+    const before = { rating: image.rating || 0, flagged: Boolean(image.flagged) };
+    const apply = async (to) => {
+      const done = await put(to);
+      Object.assign(image, { rating: done.rating, flagged: done.flagged });
+      filterLibraryImagesGallery();
+    };
+    try {
+      await apply(body);
+      pushUndo("Change the mark", () => apply(before), () => apply(body));
+    } catch (err) {
+      toast(err.message, true);
+    }
+  };
+  const stars = (n) => `${"★".repeat(n)}${"☆".repeat(5 - n)}`;
+  const rate = [0, 1, 2, 3, 4, 5].map((n) => ({ label: n ? `${stars(n)} ${n} ${n === 1 ? "star" : "stars"}` : "No rating", run: () => send({ rating: n }) }));
+  return [
+    { label: image.rating ? `ph:star Rating: ${image.rating} of 5` : "ph:star Rate", items: rate },
+    { label: image.flagged ? "ph:flag Remove the flag" : "ph:flag Flag", run: () => send({ flagged: !image.flagged }) },
+  ];
+};
+filterLibraryImagesGallery.marks.badge = (image) => {
+  if (!image.rating && !image.flagged) return [];
+  const span = document.createElement("span");
+  span.className = "library-image-marks";
+  span.textContent = `${"★".repeat(image.rating || 0)}${image.flagged ? " ⚑" : ""}`.trim();
+  span.title = [image.rating ? `${image.rating} of 5 stars` : "", image.flagged ? "Flagged" : ""].filter(Boolean).join(", ");
+  return [span];
 };

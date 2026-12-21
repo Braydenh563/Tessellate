@@ -51,6 +51,16 @@
       return;
     }
 
+    if (row.kind === "photo") {
+      const line = document.createElement("p");
+      line.className = "timeline-row-body";
+      line.textContent = row.snippet || "Taken on this day.";
+      detail.appendChild(line);
+      actions.appendChild(smallButton("ph:image Open the picture", "View this picture", () => openLightbox([{ filename: row.title, url: row.url, getUrl: () => row.url, takenAt: row.whenIso, addedAt: row.writtenAt || "" }], 0)));
+      detail.appendChild(actions);
+      return;
+    }
+
     if (row.kind === "goal") {
       const line = document.createElement("p");
       line.className = "timeline-row-body";

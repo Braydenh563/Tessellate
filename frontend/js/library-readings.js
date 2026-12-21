@@ -32,6 +32,9 @@ function libraryLightboxItems(images) {
     ...lightboxReadingsFor(i),
     addedAt: i.created_at || "",
     busy: MediaBusy.keyOf(i),
+    takenAt: i.date_taken || "",
+    lat: i.gps_lat,
+    lon: i.gps_lon,
   }));
 }
 

@@ -1873,7 +1873,7 @@ TAIL_TOPICS.extend(
         },
         {
             "id": "library-controls",
-            "keywords": ("sub-tab", "subtab", "sort the library", "select all", "boards and maps"),
+            "keywords": ("sub-tab", "subtab", "sort the library", "select all", "boards and maps", "rate a picture", "flag a picture", "date taken"),
             "body": (
                 "The sub-tabs are plain words with a line under the one you are on (Notes and the document sidebar draw theirs the same way): All (everything you have made), "
                 "Documents, Boards & maps, Images, Files, Skills, Bookmarks and "
@@ -1882,7 +1882,7 @@ TAIL_TOPICS.extend(
                 "to select it: the bar that appears has Select all, Open, Restore "
                 "(for binned items), More (tags, category or a property for the notes ticked), Delete and Done, and Documents and the gallery "
                 "have bars of their own, each with a More menu for tags, a category or a property on what is ticked (one Undo). New (a whiteboard or a mind map), Map from "
-                "notes and Import outline sit on Boards & maps; Images takes uploads of pictures and PDFs. Create's picker saves a note typed in its top field on Enter, and Undo takes it back."
+                "notes and Import outline sit on Boards & maps; Images takes uploads of pictures and PDFs. Create's picker saves a note typed in its top field on Enter, and Undo takes it back. A picture's date taken and place are read from its EXIF and shown under it in the viewer; a card's menu rates it 0 to 5 stars or flags it, the filter beside the search shows only flagged or rated ones, and the sort can put the highest rated or the latest taken first."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

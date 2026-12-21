@@ -109,7 +109,7 @@
   function timelineCalUrl(first, last) {
     const utc = (key, time) => new Date(`${key}T${time}`).toISOString().slice(0, 19);
     const kinds = timelineCal.only ? [timelineCal.only] : timelineKindChoice();
-    const kind = kinds.length < TIMELINE_KINDS.length ? `&kind=${kinds.join(",")}` : "";
+    const kind = kinds.length < TIMELINE_KINDS.length || kinds.includes("photo") ? `&kind=${kinds.join(",")}` : "";
     return `/timeline?scale=day&group=${$("timeline-group").value}&start=${utc(first, "00:00:00")}`
       + `&end=${utc(last, "23:59:59")}&tz=${-new Date().getTimezoneOffset()}&limit=1000&also=true${kind}`;
   }
@@ -599,6 +599,7 @@
     if (row.also) return "ph:arrow-bend-down-right";
     if (row.kind === "reminder") return row.event ? "ph:calendar-check" : "ph:bell-simple";
     if (row.kind === "goal") return "ph:target";
+    if (row.kind === "photo") return "ph:camera";
     if (row.placedBy === "meeting") return "ph:users-three";
     if (row.kind === "document") return "ph:file-text";
     if (row.kind === "board") return "ph:graph";
@@ -685,6 +686,7 @@
       switchTab("notes");
       return showNotesSection("goals", { focus: true });
     }
+    if (row.kind === "photo") return openLightbox([{ filename: row.title, url: row.url, getUrl: () => row.url, takenAt: row.whenIso, addedAt: row.writtenAt || "" }], 0);
     if (row.kind === "document") {
       switchTab("documents");
       return openDocument(row.id);

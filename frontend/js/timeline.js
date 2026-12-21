@@ -183,6 +183,7 @@ function timelineRow(entry) {
     //: Kind-specific facts, carried rather than fetched: a reminder row says
     //: whether it is done, and a document row what kind of file it is.
     done: entry.done ?? null,
+    url: entry.url || "",
     priority: entry.priority || "",
     fileType: entry.file_type || "",
     entryId: entry.entry_id ?? null,
@@ -295,6 +296,8 @@ const TIMELINE_KINDS = [
   { key: "reminder", label: "Reminders", glyph: "ph-alarm" },
   //: An open goal with a target day, on that day (L-timeline-15).
   { key: "goal", label: "Goals", glyph: "ph-target" },
+  //: A picture on the day its EXIF says it was taken; off until chosen, so a camera roll cannot bury the notes (L-general-727).
+  { key: "photo", label: "Photos", glyph: "ph-camera" },
 ];
 const TIMELINE_KIND_GLYPHS = Object.fromEntries(
   TIMELINE_KINDS.map((kind) => [kind.key, kind.glyph])
@@ -307,6 +310,7 @@ const TIMELINE_KIND_NAMES = {
   document: "Document",
   reminder: "Reminder",
   goal: "Goal",
+  photo: "Photo",
 };
 const TIMELINE_KINDS_STORE = "timeline-kinds";
 //: Set the first time the reader picks kinds with Goals in the list: a choice stored before it
@@ -336,7 +340,7 @@ function timelineKindChoice() {
   //: Never empty. A feed with every kind switched off is a blank tab whose
   //: cause is four chips the reader cannot see the state of from the rows, so
   //: the last one cannot be turned off (the chip disables itself, see below).
-  return kept.length ? kept : TIMELINE_KINDS.map((kind) => kind.key);
+  return kept.length ? kept : TIMELINE_KINDS.map((kind) => kind.key).filter((key) => key !== "photo");
 }
 
 function timelineIsDailyNote(row) {
@@ -436,7 +440,9 @@ function syncTimelineKindsLabel(chosen = timelineKindChoice()) {
   const words = TIMELINE_KINDS.filter((kind) => chosen.includes(kind.key)).map((kind) =>
     kind.label.toLowerCase()
   );
-  label.textContent = `Kinds: ${all ? "all" : words.join(", ")}`;
+  //: Photos are off until chosen, so the usual five read as "all but photos", not as a list of five.
+  const usual = !all && chosen.length === TIMELINE_KINDS.length - 1 && !chosen.includes("photo");
+  label.textContent = `Kinds: ${all ? "all" : usual ? "all but photos" : words.join(", ")}`;
   const button = $("timeline-kinds-btn");
   if (button) {
     button.title = all
@@ -603,7 +609,7 @@ function timelineQuery() {
   //: kinds is a longer URL saying nothing, and the endpoint's own default is
   //: the same four.
   const kinds = timelineKindChoice();
-  if (kinds.length < TIMELINE_KINDS.length) url += `&kind=${kinds.join(",")}`;
+  if (kinds.length < TIMELINE_KINDS.length || kinds.includes("photo")) url += `&kind=${kinds.join(",")}`;
   return url;
 }
 

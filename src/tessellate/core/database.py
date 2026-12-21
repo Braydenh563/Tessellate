@@ -47,6 +47,7 @@ from sqlalchemy.orm import (
 from sqlalchemy.orm.attributes import flag_modified
 
 from tessellate.core.packed_vector import PackedVector
+from tessellate.core.photo_marks import PhotoMarks
 
 from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers and tests read them here)
     Base,
@@ -1209,7 +1210,7 @@ class StagedEmbedding(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class Attachment(Base, WorkspaceMixin, PermanentIds):
+class Attachment(PhotoMarks, Base, WorkspaceMixin, PermanentIds):
     """A file the user attached to an entry. The bytes live in
     the uploads/ folder under a random stored_name; the original
     filename is kept for downloads."""
