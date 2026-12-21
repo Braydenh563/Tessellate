@@ -186,8 +186,16 @@ class _Answer:
         return self
 
     def asked(self, text: str) -> _Answer:
-        self.parts.append(("asked", text))
+        self.parts.append(("asked", self._as_written(text)))
         return self
+
+    def _as_written(self, text: str) -> str:
+        """The question's lower-case name as the notes write it ("james clear" is "James Clear"), when a note holds it so
+        (the most capitalised spelling when they differ; L-chat-939)."""
+        if not text or text != text.lower() or " " not in text.strip():
+            return text
+        spelt = {m.group(0) for v in self.views.values() for m in re.finditer(rf"\b{re.escape(text)}\b", str(v.note.get("content") or ""), re.I)}
+        return max(sorted(spelt), key=lambda w: sum(c.isupper() for c in w)) if spelt and text not in spelt else text
 
     def term(self, text: str, holder: NoteView) -> _Answer:
         """A word of the notes, as written there: a name or a thread that
@@ -285,9 +293,14 @@ class _Answer:
         """The sentence said to the person who wrote it (decision 33): "I
         went" as "you went", a plan whose day has passed in the past tense.
         None when nothing changes or the sentence is not the person's prose."""
-        if not self.shift or s.kind not in ("prose", "item", "task") or self.verbatim:
+        if s.kind not in ("prose", "item", "task") or self.verbatim:
             return None
         note = self.views[s.note_id]
+        #: "Her birthday party is 19 December" quoted alone has no "her": the note's title is who (L-chat-939).
+        if note.titled and (named := composer_subject.with_antecedent(text, note.title)) != text:
+            return named
+        if not self.shift:
+            return None
         shifted = realise.shift_person(text)
         #: "Slept 5 hours, felt awful all day." is the writer's doing: "You slept ..." (L-chat-482).
         shifted = composer_subject.give_subject(shifted) if s.kind == "prose" else shifted

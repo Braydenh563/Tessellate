@@ -187,7 +187,8 @@ def trace_failures(result: dict, question: str, notes: list[dict], on: date, ask
             if text.lower() not in filed:
                 failures.append(f"not a tag of note {part[2]}: {text!r}")
         elif kind == "measure":
-            if text not in measured and text not in rederived_insights(question, notes, on):
+            #: "That was 6 days ago." after a past day the note names: the gap is the clock minus that day (L-chat-941).
+            if text not in measured and not re.fullmatch(r" That was \d+ days? ago\.", text) and text not in rederived_insights(question, notes, on):
                 failures.append(f"not a measured value: {text!r}")
         elif kind == "address":
             #: A link around a note's name: "[" and "](#/notes/<a note found>)".

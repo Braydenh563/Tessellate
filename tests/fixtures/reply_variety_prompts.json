@@ -213,5 +213,15 @@
   "fucking hell",
   "this sucks",
   "ugh this is useless"
+ ],
+ "unsure": [
+  "idk",
+  "I dunno",
+  "not sure",
+  "no clue",
+  "i don't know",
+  "I'm not sure",
+  "dunno",
+  "IDK"
  ]
 }

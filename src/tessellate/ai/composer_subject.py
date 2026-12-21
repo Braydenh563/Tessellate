@@ -75,6 +75,18 @@ def subjectless(text: str) -> bool:
     return not (nx and not did(nx.group(1)) and nx.group(1).lower() not in FUNCTION_WORDS)
 
 
+_THIRD_LEAD = re.compile(r"(?:her|his|their|she|he|they|hers|him|them)\b", re.I)
+
+
+def with_antecedent(text: str, title: str) -> str:
+    """A sentence that opens on a third-person pronoun, quoted away from the sentence before it, with the
+    note's title in front as who it is about ("Jess: Her birthday party is 19 December."); any other as written."""
+    title = (title or "").strip(" :;,.")
+    if not title or not _THIRD_LEAD.match(text.lstrip()):
+        return text
+    return f"{title}: {text}"
+
+
 def as_you(text: str) -> str:
     """A note's own past-tense start said as "you ...": "Rung mum" is "you rang mum" (the participle is the
     British note-taker's short form, never the you-form)."""

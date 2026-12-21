@@ -125,7 +125,7 @@ def trace(remark: dict, notes: list[dict], on: date, *, answer_phrases: bool = F
             if text not in [r["text"] for r in REMINDERS]:
                 failures.append(f"not a reminder's words: {text!r}")
         elif kind == "measure":
-            if text not in values:
+            if text not in values and not re.fullmatch(r" That was \d+ days? ago\.", text):  # a past day's gap (L-chat-941)
                 failures.append(f"not a measured value: {text!r}")
         elif kind in ("asked", "reading"):
             pass  # the question's own words, or how it was read; held by the find eval's caller

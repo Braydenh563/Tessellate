@@ -4,9 +4,11 @@ Pure lookups over the fact graph; `composer_body`, `composer_slots`, `composer_d
 
 from __future__ import annotations
 
+import re
 from datetime import date
 
 from tessellate.ai import composer_versus, recognise as rec, recognise_questions
+from tessellate.ai.composer_ask import _holds
 from tessellate.ai.composer_read import NoteView
 
 
@@ -54,3 +56,37 @@ def told_as_past(content: str, at: int) -> bool:
     start = max(content.rfind(m, 0, at) for m in (". ", "! ", "? ", "\n")) + 1
     stops = [i for i in (content.find(m, at) for m in (". ", "! ", "? ", "\n")) if i >= 0]
     return recognise_questions.told_as_past(content[start: min(stops) if stops else len(content)])
+
+
+def gone_by(view: NoteView, sentence, today: date) -> int:  # noqa: ANN001
+    """How many days ago the one day `sentence` names was, when every day it names is behind `today`; 0 otherwise.
+    A "when is it" whose answer has passed says so (L-chat-941: "when is my mid sem" gave 14 Dec on 20 Dec)."""
+    inside = lambda found: [d for d, at in found if sentence.start <= at < sentence.end]  # noqa: E731
+    past = inside(_days_named(view, today, "past"))
+    return (today - max(past)).days if past and not inside(_days_named(view, today, "future")) and max(past) < today else 0
+
+
+def ago_note(out, lead, shape: str, broad: bool) -> None:  # noqa: ANN001
+    """Say "That was N days ago." after a when-answer whose day has passed (L-chat-941)."""
+    if shape == "when" and not broad and out.today and (ago := gone_by(out.views[lead.note_id], lead, out.today)):
+        out.m(f" That was {ago} day{'s' if ago != 1 else ''} ago.")
+
+
+def said_as_event(question: str, best, stems, holds) -> bool:  # noqa: ANN001
+    """True when "when did I start X" has its answer in a sentence of `best` ("Started playing X in March"), not in the note's day."""
+    if not re.search(r"\b(?:start|begin)\b", question, re.I):
+        return False
+    return any(re.search(r"\b(?:start(?:ed)?|began|begun)\b", s.text, re.I) and any(holds(t, {w.lower() for w in re.findall(r"\w+", s.text)}) for t in stems) for s in best.sentences)
+
+
+def _best_dated_title(stems: set, views_list: list):  # noqa: ANN202
+    """The dated note whose name holds every stem, the better-ranked on a tie;
+    None when no note's name holds them all."""
+    best, hits = None, 0
+    for view in views_list:
+        if view.written is None or not view.titled:
+            continue
+        held = sum(1 for t in stems if _holds(t, view.title_words | view.filed_words))
+        if held > hits or (held == hits and held and best is not None and view.rank < best.rank):
+            best, hits = view, held
+    return best if best is not None and hits >= len(stems) else None

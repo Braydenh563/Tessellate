@@ -124,7 +124,20 @@ def _all_notes(session: Session) -> list[Entry]:
 
 
 def _name_of(entry: Entry) -> str:
-    return composer_frame.note_title(entry.content) or "Untitled"
+    """The note's title, or for a title-less one its opening noun phrase: "Stats exam", not the whole sentence (L-chat-941)."""
+    name = composer_frame.note_title(entry.content) or "Untitled"
+    return re.split(r"\s+(?:is|are|was|on|at|in|will)\s+|[,:;.]|\s+\d", name, maxsplit=1)[0] if len(name) > 40 or " is " in name else name
+
+
+def _says_day(content: str, d: date) -> bool:
+    """Whether the note writes the day itself ("12 January", "January 12"): an event day, not the day it was written."""
+    month = d.strftime("%B")
+    return bool(re.search(rf"\b{d.day}(?:st|nd|rd|th)?\s+(?:of\s+)?{month[:3]}|\b{month[:3]}[a-z]*\.?\s+{d.day}\b", content or "", re.I))
+
+
+def _is_or_was(name: str, d: date, today: date) -> str:
+    """"Stats exam is 22 days away" ahead; "Mid sem was 6 days ago" once it has passed."""
+    return f"{name} {'is' if d >= today else 'was'} {_ahead(d, today)}"
 
 
 def _amounts(entry: Entry) -> dict[str, tuple[str, float]]:
@@ -293,8 +306,10 @@ def _events(session: Session, history: list[dict]) -> list[tuple[str, date]]:
         if not frame.get("dates") or not frame.get("note_ids"):
             continue
         found = _notes(session, frame["note_ids"][:1])
-        if found:
-            seen[datetime.strptime(frame["dates"][0], "%Y-%m-%d").date()] = _name_of(found[0])
+        day = datetime.strptime(frame["dates"][0], "%Y-%m-%d").date() if found else None
+        #: A day the note does not write is the day it was written, never an event to count to (L-chat-941).
+        if found and _says_day(found[0].content, day):
+            seen[day] = _name_of(found[0])
     return [(name, d) for d, name in seen.items()]
 
 
@@ -302,7 +317,7 @@ def _dates_answer(question: str, events: list[tuple[str, date]], today: date) ->
     ordered = sorted(events, key=lambda e: e[1])
     if _UNTIL.search(question) and events:
         name, d = events[-1]
-        return f"{name} is {_ahead(d, today)}, on {_day(d, today)}."
+        return f"{_is_or_was(name, d, today)}, on {_day(d, today)}."
     if len(ordered) < 2 or not (_FIRST.search(question) or _BETWEEN.search(question) or _WHICH.match(question)):
         return None
     if _BETWEEN.search(question):
