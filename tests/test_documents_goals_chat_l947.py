@@ -27,7 +27,7 @@ def _ask(client, text):
 
 
 def test_a_blank_titled_document_is_an_act_and_needs_no_model(client, session):
-    parsed = acts.parse("create a document called Exam plan", NOW)
+    parsed = acts.parse("new document called Exam plan", NOW)
     assert parsed == {"intent": "make_document", "title": "Exam plan", "body": ""}
     planned = acts.preview(session, parsed)
     assert planned["card"]["label"] == "Make the blank document “Exam plan”"
