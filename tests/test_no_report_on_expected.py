@@ -44,7 +44,7 @@ def test_nothing_to_compress_is_not_an_error():
 
 def test_a_reminder_with_a_field_left_empty_is_not_an_error():
     # Found by the same crawl: Add on the empty Reminders form.
-    body = _function((JS / "shell-reminders.js").read_text(encoding="utf-8"), "async function addReminder(")
+    body = _function((JS / "shell-reminders-late.js").read_text(encoding="utf-8"), "async function addReminder(")
     assert '"A reminder needs text and a due time."' in body
     assert '"Write what to be reminded of."' in body and '"Pick a due time for this reminder."' in body
     assert "toast(!text && !dueValue" in body and ", true)" not in body.split("toast(!text")[1].split("\n")[0]

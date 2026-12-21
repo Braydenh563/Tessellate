@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4633, tests 31291, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4633, tests 31291, plan headings 676, app scripts 44, boot scripts 59, script files 651.
 
 ## Frontend functions (10046)
 
@@ -647,19 +647,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `onOtherDevice` | frontend/js/skills-boot.js:69 |
 | `refuseOnOtherDevice` | frontend/js/skills-boot.js:77 |
 
-### frontend/js/shell-reminders.js (54)
+### frontend/js/shell-reminders.js (52)
 
 | Name | File:line |
 |---|---|
-| `addReminder` | frontend/js/shell-reminders.js:1573 |
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
 | `clipText` | frontend/js/shell-reminders.js:873 |
-| `curtainShell` | frontend/js/shell-reminders.js:1715 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1624 |
+| `curtainShell` | frontend/js/shell-reminders.js:1674 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1583 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:449 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:486 |
 | `glideStrip` | frontend/js/shell-reminders.js:340 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1739 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1698 |
 | `loadReminders` | frontend/js/shell-reminders.js:968 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:558 |
 | `markTabBarRecede` | frontend/js/shell-reminders.js:638 |
@@ -669,7 +668,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openCalendarPage` | frontend/js/shell-reminders.js:1342 |
 | `presetDate` | frontend/js/shell-reminders.js:1404 |
 | `previewBlocks` | frontend/js/shell-reminders.js:900 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1679 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1638 |
 | `refreshReminderDefaults` | frontend/js/shell-reminders.js:1537 |
 | `relativeWhen` | frontend/js/shell-reminders.js:1384 |
 | `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1525 |
@@ -681,7 +680,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `reminderPutUndoably` | frontend/js/shell-reminders.js:1549 |
 | `reminderTarget` | frontend/js/shell-reminders.js:1359 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
-| `revealReminderMore` | frontend/js/shell-reminders.js:1571 |
 | `safeMdSlice` | frontend/js/shell-reminders.js:787 |
 | `setDue` | frontend/js/shell-reminders.js:1453 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
@@ -8252,10 +8250,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `categoryMenuItems` | frontend/js/notes-list-view-late.js:4 |
-| `propQuery` | frontend/js/notes-list-view-late.js:42 |
-| `wireCategoryDropTarget` | frontend/js/notes-list-view-late.js:23 |
-| `wireSidebarRowKeys` | frontend/js/notes-list-view-late.js:248 |
+| `categoryMenuItems` | frontend/js/notes-list-view-late.js:45 |
+| `propQuery` | frontend/js/notes-list-view-late.js:83 |
+| `wireCategoryDropTarget` | frontend/js/notes-list-view-late.js:64 |
+| `wireSidebarRowKeys` | frontend/js/notes-list-view-late.js:8 |
 
 ### frontend/js/notes-rail-spy.js (6)
 
@@ -9760,6 +9758,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `sharedIntakeAsk` | frontend/js/shared-intake.js:66 |
 | `sharedIntakeInstalled` | frontend/js/shared-intake.js:62 |
 | `takeSharedIntake` | frontend/js/shared-intake.js:72 |
+
+### frontend/js/shell-reminders-late.js (2)
+
+| Name | File:line |
+|---|---|
+| `addReminder` | frontend/js/shell-reminders-late.js:6 |
+| `revealReminderMore` | frontend/js/shell-reminders-late.js:4 |
 
 ### frontend/js/shortcut-run.js (5)
 

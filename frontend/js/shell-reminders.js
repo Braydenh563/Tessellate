@@ -1568,47 +1568,6 @@ function reminderMadeUndo(reminder) {
   pushUndo("Added a reminder", call(`/reminders/${reminder.id}`, "DELETE"), call(`/reminders/${reminder.id}/restore`, "POST"));
 }
 
-function revealReminderMore() { const more = document.getElementById("reminder-more"); if (more) more.open = true; } // "More options" holds the manual pickers (L-ui-modernisation-603)
-
-async function addReminder(text, dueValue, entryId = null, opts = {}) {
-  if (!text || !dueValue) {
-    //: Names the one that is missing (not an error: an expected condition).
-    toast(!text && !dueValue ? "A reminder needs text and a due time." : !text ? "Write what to be reminded of." : "Pick a due time for this reminder.");
-    return false;
-  }
-  //: **The time is checked before the request** (1031 SH13: a past time went
-  //: to the server and came back a 422 in the console). The server's own
-  //: minute of slack and its sentence; the callers already say what a thrown
-  //: error says.
-  if (!opts.event && new Date(dueValue).getTime() < Date.now() - 60000) {
-    throw new Error("That reminder's due time is in the past. Pick a time that hasn't happened yet.");
-  }
-  const made = await apiJson("/reminders", {
-    method: "POST",
-    body: JSON.stringify({
-      text,
-      due_at: new Date(dueValue).toISOString(),
-      entry_id: entryId,
-      document_id: opts.documentId ?? null,
-      priority: opts.priority || "normal",
-      recurring: opts.recurring || "none", ...opts.event,
-    }),
-  });
-  // Asked here, when a reminder actually lands, and not on first load, a
-  // permission prompt with no context is refused by default, and a refusal is
-  // close to permanent (§36C).
-  askNotificationPermission();
-  reminderMadeUndo(made);
-  toast(opts.event ? "Event added." : "Reminder set.");
-  //: The card's reminder chip (INBOX 309) reads a cached count, and this is
-  //: the moment that count became wrong. Dropped rather than adjusted: the
-  //: next render asks, and a number kept in step by hand is a number that
-  //: eventually is not.
-  if (entryId != null) reminderCountsCache.delete(Number(entryId));
-  loadReminders();
-  return true;
-}
-
 // Magic Add (`magicAddReminder`) is quickadd.js's, with the chips.
 
 // The old Wave O poller is gone: a stray setInterval beside the rewritten
