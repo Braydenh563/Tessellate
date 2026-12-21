@@ -2,7 +2,7 @@
 
 The document find panel is one compact floating widget (owner bug, 2026-12-20): at 1500px the library's
 panel wrapped onto three rows (about 270px), the current match drew two boxes and an outline.
-Source text: the panel is built by `docFindPanel` (documents-cm-load.js), laid out by library-lazy.css."""
+Source text: the panel is built by `docFindPanel` (documents-find-panel.js), laid out by library-lazy.css."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LOAD = (ROOT / "frontend/js/documents-cm-load.js").read_text(encoding="utf-8")
+LOAD = (ROOT / "frontend/js/documents-find-panel.js").read_text(encoding="utf-8")
 VIEW = (ROOT / "frontend/js/documents-view.js").read_text(encoding="utf-8")
 THEME = (ROOT / "frontend/js/documents-cm-theme.js").read_text(encoding="utf-8")
 WIRING = (ROOT / "frontend/js/documents-wiring.js").read_text(encoding="utf-8")
@@ -48,9 +48,11 @@ def test_collapsed_row_has_chevron_field_count_step_toggles_scope_close_in_that_
 
 def test_replace_row_follows_with_replace_then_replace_all():
     body = _panel()
-    order = ['field("replace"', 'docFindButton("replace-one"', 'docFindButton("replace-all"']
-    at = [body.index(word) for word in order]
-    assert at == sorted(at) and body.index("close])") < at[0] or body.index('docFindButton("close"') < at[1]
+    # The Replace and Replace all buttons moved into docFindReplaceRow (the 100-line cap); the panel still places the row after the field.
+    start = LOAD.index("function docFindReplaceRow(")
+    row = LOAD[start : LOAD.index("\n  }\n", start)]
+    at = [row.index('docFindButton("replace-one"'), row.index('docFindButton("replace-all"')]
+    assert at == sorted(at) and 'field("replace"' in body and "docFindReplaceRow(" in body
     assert "[chevron, search, tools, replace, acts]" in body
 
 
@@ -77,7 +79,7 @@ def test_enter_steps_and_escape_closes_through_the_librarys_scopes():
     start = LOAD.index("function docFindKeys(")
     body = LOAD[start : LOAD.index("\n  }\n", start)]
     assert "runScopeHandlers(view, event, \"search-panel\")" in body
-    assert "CM.search.findPrevious" in body and "CM.search.findNext" in body and "CM.search.replaceNext" in body
+    assert "CM.search.findPrevious" in body and "CM.search.findNext" in body and "docFindReplaceNext" in body
     assert "event.shiftKey" in body
 
 

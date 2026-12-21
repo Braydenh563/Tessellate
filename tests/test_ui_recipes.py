@@ -3073,7 +3073,7 @@ def test_code_diagnostics_are_drawn_in_the_apps_ink() -> None:
     #: out of documents.js on 2026-09-24), joined.
     docs = "\n".join(
         (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
-        for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-cm.js", "documents-cm-theme.js", "documents-cm-theme-rules.js")
+        for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-find-panel.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-cm.js", "documents-cm-theme.js", "documents-cm-theme-rules.js")
     )
     theme = docs.split("function docCmChromeRules() {", 1)[1]
     for selector in (
@@ -9468,7 +9468,7 @@ def test_a_find_panel_is_the_compact_recipe() -> None:
     js = ROOT / "frontend" / "js"
     for path in sorted(js.glob("*.js")):
         text = path.read_text(encoding="utf-8")
-        if path.name == "documents-cm-load.js":
+        if path.name == "documents-find-panel.js":
             assert "createPanel: (view) => docFindPanel(" in text
             continue
         assert "CM.search.search({ top: true })" not in text, f"{path.name}: use docCmSearch(CM)"

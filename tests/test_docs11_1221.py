@@ -27,7 +27,7 @@ def test_insert_keeps_the_selection_and_esc_takes_the_slash_back_1352_1356():
 
 
 def test_keep_case_and_heading_rows_1354():
-    js = _t("js/documents-cm-load.js")
+    js = _t("js/documents-find-panel.js")
     assert "keep-case" in js and "docFindReplaceNext" in js
     assert 'data-md="h1"' in _t("index.html")
 
@@ -42,7 +42,7 @@ def test_pictures_snap_select_and_wrap_1355_1543():
 
 
 def test_find_in_selection_and_format_painter_1544():
-    cm = _t("js/documents-cm-load.js")
+    cm = _t("js/documents-find-panel.js")
     assert 'name="in-selection"' in cm or '"in-selection"' in cm and "scope?.from" in cm
     cmds = _t("js/documents-commands.js")
     assert 'id: "format-copy"' in cmds and 'id: "format-paste"' in cmds

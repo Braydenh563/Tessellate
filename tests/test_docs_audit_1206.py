@@ -74,7 +74,7 @@ def test_the_find_panel_speaks_the_apps_words_and_refuses_a_bad_pattern():
     and a bare 24x24 "×"; "(alpha" with Regexp said nothing and set no aria-invalid. findprobe.js at 1440 after:
     "Next | Previous | All | Match case | Regular expression | Whole word | ... | Replace all", the close button
     "Close find" 28x28, and "Not a valid pattern" with aria-invalid="true" until the pattern parses."""
-    cm = _read("documents-cm-load.js")
+    cm = _read("documents-find-panel.js")
     #: The words are the compact panel's own labels now (docFindPanel), no longer the library's phrase table.
     panel = cm[cm.index("function docFindToggles(") : cm.index("function docFindPanel(")] + cm[cm.index("function docFindPanel(") :]
     for word in ('"Aa", "Match case"', '".*", "Regular expression"', '"ab", "Whole word"', '"close", "Close find"'.replace('"close", ', 'docFindButton("close", ')):

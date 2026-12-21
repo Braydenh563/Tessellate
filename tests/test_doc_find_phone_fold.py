@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_the_phone_folds_the_options_into_a_state_labelled_menu():
-    js = (ROOT / "frontend/js/documents-cm-load.js").read_text(encoding="utf-8")
+    js = (ROOT / "frontend/js/documents-find-panel.js").read_text(encoding="utf-8")
     assert '"on" : "off"' in js and "cm-search-fold" in js
     css = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
     phone = css[css.index("@media (max-width: 599.98px)", css.index(".cm-search-fold")) :]
