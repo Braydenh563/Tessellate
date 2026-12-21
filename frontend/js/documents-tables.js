@@ -761,6 +761,30 @@
     return hidden;
   }
 
+  //: **Chart this table** (L-general-727): the column of labels (the first) and each column of numbers become a
+  //: mermaid `xychart-beta` fence inserted below the table, so the chart is plain markdown the document already
+  //: renders. The first number column is bars, the rest lines; rows with no number (a formula total) are left out.
+  //: Null when there is nothing to draw. A property of the parse, like `.at`: the shared scope has no room.
+  docTableParse.chart = (context) => {
+    const [head, ...all] = docTableValues(context.table);
+    const num = (v) => (/^[-+]?\d/.test(String(v).replace(/[,\s$]/g, "")) && Number.isFinite(Number(String(v).replace(/[,\s$%]/g, ""))) ? Number(String(v).replace(/[,\s$%]/g, "")) : null);
+    const cols = head.map((_, c) => c).filter((c) => c > 0 && all.some((row) => num(row[c]) !== null));
+    const body = all.filter((row) => cols.some((c) => num(row[c]) !== null));
+    if (!cols.length || !body.length) return null;
+    const q = (t) => `"${String(t).replace(/["|]/g, "'")}"`;
+    const names = cols.map((c) => head[c] || `Column ${c + 1}`);
+    const lines = [
+      "```mermaid", "xychart-beta", `    title ${q(names.join(", "))}`,
+      `    x-axis [${body.map((row, i) => q(row[0] || `Row ${i + 1}`)).join(", ")}]`,
+      `    y-axis ${q(cols.length === 1 ? names[0] : "Value")}`,
+      ...cols.map((c, i) => `    ${i ? "line" : "bar"} [${body.map((row) => num(row[c]) ?? 0).join(", ")}]`),
+      "```",
+    ];
+    const { text, table } = context;
+    const next = text[table.to] === "\n" && text[table.to + 1] && text[table.to + 1] !== "\n";
+    return [{ from: table.to, to: table.to, insert: `\n\n${lines.join("\n")}${next ? "\n" : ""}` }];
+  };
+
   // DOC-TABLE-END
 
   //: The file's whole surface: what documents.js and documents-cm.js call.

@@ -7,9 +7,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import datetime
-from sqlalchemy import select
 from sqlalchemy.orm import Session
-from tessellate.core.database import Attachment, Entry, MediaUpload
+from tessellate.core.database import MediaUpload
+from tessellate.repo import timeline as repo_timeline
 from tessellate.core.media_gc import sealed_only
 
 
@@ -22,12 +22,7 @@ def _in_window(at: datetime, since, until, on, today_here: str) -> bool:  # noqa
 
 def candidates(session: Session, since, until, on, today_here: str) -> list[tuple]:  # noqa: ANN001
     """(taken, id, row) for each shown picture in the window; a note's private or binned file is left out."""
-    shown = list(session.query(MediaUpload).filter(MediaUpload.date_taken.isnot(None), MediaUpload.board_only.is_(False)))
-    files = session.execute(
-        select(Attachment).join(Entry, Attachment.entry_id == Entry.id).where(
-            Attachment.date_taken.isnot(None), Entry.is_deleted == False, Entry.is_private == False  # noqa: E712
-        )
-    ).scalars()
+    shown, files = repo_timeline.photo_rows(session)
     rows = [(m.date_taken.replace(tzinfo=None), m.id, m) for m in shown] + [(a.date_taken.replace(tzinfo=None), -a.id, a) for a in files]
     return [row for row in rows if _in_window(row[0], since, until, on, today_here)]
 

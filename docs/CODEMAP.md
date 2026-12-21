@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10163, frontend ids 3061, CSS sections 559, backend routes 837, backend modules 15565, test files 4745, tests 31699, plan headings 677, app scripts 44, boot scripts 59, script files 660.
+Counts: frontend functions 10163, frontend ids 3061, CSS sections 559, backend routes 837, backend modules 15566, test files 4746, tests 31703, plan headings 677, app scripts 44, boot scripts 59, script files 660.
 
 ## Frontend functions (10163)
 
@@ -5810,16 +5810,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docBlockMoveCommand` | frontend/js/documents-tablemenu.js:789 |
-| `docBlockMoveEdit` | frontend/js/documents-tablemenu.js:584 |
-| `docBlockMoveRun` | frontend/js/documents-tablemenu.js:771 |
-| `docMoveBlocks` | frontend/js/documents-tablemenu.js:539 |
-| `docRangeMoveEdit` | frontend/js/documents-tablemenu.js:731 |
-| `docTableCommand` | frontend/js/documents-tablemenu.js:216 |
-| `docTableCommandRun` | frontend/js/documents-tablemenu.js:522 |
-| `docTableGripsPlugin` | frontend/js/documents-tablemenu.js:258 |
-| `docTableMenu` | frontend/js/documents-tablemenu.js:239 |
-| `docTableMenuItems` | frontend/js/documents-tablemenu.js:225 |
+| `docBlockMoveCommand` | frontend/js/documents-tablemenu.js:791 |
+| `docBlockMoveEdit` | frontend/js/documents-tablemenu.js:586 |
+| `docBlockMoveRun` | frontend/js/documents-tablemenu.js:773 |
+| `docMoveBlocks` | frontend/js/documents-tablemenu.js:541 |
+| `docRangeMoveEdit` | frontend/js/documents-tablemenu.js:733 |
+| `docTableCommand` | frontend/js/documents-tablemenu.js:218 |
+| `docTableCommandRun` | frontend/js/documents-tablemenu.js:524 |
+| `docTableGripsPlugin` | frontend/js/documents-tablemenu.js:260 |
+| `docTableMenu` | frontend/js/documents-tablemenu.js:241 |
+| `docTableMenuItems` | frontend/js/documents-tablemenu.js:227 |
 
 ### frontend/js/documents-tables.js (32)
 
@@ -17964,7 +17964,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15565)
+## Backend modules (15566)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -32384,9 +32384,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_in_window` | src/tessellate/api/timeline_photos.py:16 |
 | `candidates` | src/tessellate/api/timeline_photos.py:23 |
-| `density` | src/tessellate/api/timeline_photos.py:45 |
-| `page` | src/tessellate/api/timeline_photos.py:35 |
-| `place` | src/tessellate/api/timeline_photos.py:53 |
+| `density` | src/tessellate/api/timeline_photos.py:40 |
+| `page` | src/tessellate/api/timeline_photos.py:30 |
+| `place` | src/tessellate/api/timeline_photos.py:48 |
 
 ### src/tessellate/api/timeline_span.py (4)
 
@@ -38085,7 +38085,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `tagged` | src/tessellate/repo/tags.py:292 |
 | `turned_down_on` | src/tessellate/repo/tags.py:318 |
 
-### src/tessellate/repo/timeline.py (7)
+### src/tessellate/repo/timeline.py (8)
 
 | Name | File:line |
 |---|---|
@@ -38093,6 +38093,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `day_counts` | src/tessellate/repo/timeline.py:68 |
 | `names_a_date_between` | src/tessellate/repo/timeline.py:56 |
 | `page_of` | src/tessellate/repo/timeline.py:17 |
+| `photo_rows` | src/tessellate/repo/timeline.py:77 |
 | `space_names` | src/tessellate/repo/timeline.py:35 |
 | `visible_notes` | src/tessellate/repo/timeline.py:22 |
 | `with_first_mention` | src/tessellate/repo/timeline.py:39 |
@@ -38848,7 +38849,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31699)
+## Tests (31703)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40481,6 +40482,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_statusbar_one_row.py | 5 |
 | tests/test_doc_surface.py | 7 |
 | tests/test_doc_table_calc.py | 1 |
+| tests/test_doc_table_chart.py | 4 |
 | tests/test_doc_table_manage.py | 4 |
 | tests/test_doc_tables.py | 5 |
 | tests/test_doc_tabs_d52.py | 11 |

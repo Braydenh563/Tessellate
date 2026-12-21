@@ -299,7 +299,7 @@ HELP_TOPICS: list[dict] = [
             "Flowchart, or any Mermaid diagram: sequence, class, state, ER, Gantt, pie, "
             "mind map, timeline and the rest) draws as a picture in Read and Live, chat and Ask replies, "
             "prints and the HTML export; press "
-            "it in Live to edit its text, and a block Mermaid cannot read stays as code with the reason under it. Download "
+            "it in Live to edit its text, and a block Mermaid cannot read stays as code with the reason under it. A table's menu has Chart this table. Download "
             "as and Print open one dialog (PDF, Word, HTML, Markdown, plain text) with the page and style beside a "
             "preview; Ctrl+P reuses it; a code file prints "
             "as monospaced code with line numbers. In Live, in a note's edit box "
