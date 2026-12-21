@@ -1,4 +1,6 @@
-"""L-whiteboard-2132: Present's live region, the phone new board, the export dialog over a tool hint."""
+"""Source text: The board's Present caption, phone title focus and export hint run in a lazy whiteboard bundle that needs a browser; the sweeps (wbpresent, wbframes) drive them.
+
+L-whiteboard-2132: Present's live region, the phone new board, the export dialog over a tool hint."""
 from pathlib import Path
 
 JS = Path("frontend/js")

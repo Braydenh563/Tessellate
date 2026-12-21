@@ -1470,15 +1470,13 @@
     //: Opened from a map branch's menu (the branch is the selection): the dialog says so.
     const heading = branch ? "Export this branch" : "Export this board";
     const hasSelection = wbMultiSelection.size > 0 || Boolean(wbSelectedItem);
-    const isMap = wbIsMap();
-    const formats = WB_EXPORT_FORMATS.filter((f) => (!f.map || isMap) && (!f.board || !isMap));
+    const isMap = wbIsMap(), formats = WB_EXPORT_FORMATS.filter((f) => (!f.map || isMap) && (!f.board || !isMap));
     let format = formats[0];
     //: The whole board when nothing is selected (audit 1028 U48): "On screen" put "(view)" in a first export's
     //: file name and cut off what was past the edge; it stays one press away.
     let scope = hasSelection ? "selection" : "whole";
 
-    //: A tool hint still up sat over the dialog (L-whiteboard-2132); it is about editing, so the dialog drops it.
-    wbFmtState.hints?.dropToolHints();
+    wbFmtState.hints?.dropToolHints(); //: a tool hint still up sat over the dialog (L-whiteboard-2132)
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay wb-export-overlay";
     overlay.setAttribute("role", "dialog");

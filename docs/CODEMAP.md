@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10273, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4930, tests 32442, plan headings 683, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10275, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4929, tests 32440, plan headings 683, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10273)
+## Frontend functions (10275)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11919,19 +11919,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBoardRowsFromSvg` | frontend/js/whiteboard-interchange.js:505 |
 | `wbBoardSvgMetadata` | frontend/js/whiteboard-interchange.js:304 |
 | `wbBoardToMermaid` | frontend/js/whiteboard-interchange.js:36 |
-| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1186 |
+| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1178 |
 | `wbCardTitleForExport` | frontend/js/whiteboard-interchange.js:753 |
-| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1181 |
-| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1169 |
-| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1175 |
-| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1158 |
-| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1230 |
-| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1294 |
+| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1173 |
+| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1161 |
+| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1167 |
+| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1150 |
+| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1222 |
+| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1286 |
 | `wbDrawioBox` | frontend/js/whiteboard-interchange.js:867 |
 | `wbDrawioCells` | frontend/js/whiteboard-interchange.js:822 |
 | `wbDrawioModelCells` | frontend/js/whiteboard-interchange.js:844 |
 | `wbDrawioPlace` | frontend/js/whiteboard-interchange.js:874 |
-| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1252 |
+| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1244 |
 | `wbExportDrawio` | frontend/js/whiteboard-interchange.js:789 |
 | `wbExportMermaid` | frontend/js/whiteboard-interchange.js:772 |
 | `wbExportOutline` | frontend/js/whiteboard-interchange.js:800 |
@@ -11941,7 +11941,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbImportMermaid` | frontend/js/whiteboard-interchange.js:597 |
 | `wbImportMermaidSequence` | frontend/js/whiteboard-interchange.js:700 |
 | `wbImportText` | frontend/js/whiteboard-interchange.js:972 |
-| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1239 |
+| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1231 |
 | `wbMermaidCap` | frontend/js/whiteboard-interchange.js:664 |
 | `wbMermaidClassParse` | frontend/js/whiteboard-interchange.js:398 |
 | `wbMermaidFrameOf` | frontend/js/whiteboard-interchange.js:760 |
@@ -11952,9 +11952,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMermaidSequenceParse` | frontend/js/whiteboard-interchange.js:458 |
 | `wbMermaidStateParse` | frontend/js/whiteboard-interchange.js:333 |
 | `wbOpenImportDialog` | frontend/js/whiteboard-interchange.js:806 |
-| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1195 |
-| `wbPdf` | frontend/js/whiteboard-interchange.js:1311 |
-| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1274 |
+| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1187 |
+| `wbPdf` | frontend/js/whiteboard-interchange.js:1303 |
+| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1266 |
 | `wbThumbBoardId` | frontend/js/whiteboard-interchange.js:1048 |
 | `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1069 |
 | `wbThumbMark` | frontend/js/whiteboard-interchange.js:1052 |
@@ -12818,19 +12818,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMenusKeydownPart4` | frontend/js/whiteboard-menus-keys.js:155 |
 | `wbOpenItemMenuByKey` | frontend/js/whiteboard-menus-keys.js:146 |
 
-### frontend/js/whiteboard-menus.js (10)
+### frontend/js/whiteboard-menus.js (12)
 
 | Name | File:line |
 |---|---|
 | `wbFocusMenuFirst` | frontend/js/whiteboard-menus.js:5 |
-| `wbInitMenus` | frontend/js/whiteboard-menus.js:802 |
+| `wbInitMenus` | frontend/js/whiteboard-menus.js:810 |
 | `wbInitMenusPart1` | frontend/js/whiteboard-menus.js:17 |
 | `wbInitMenusPart2` | frontend/js/whiteboard-menus.js:163 |
 | `wbInitMenusPart3` | frontend/js/whiteboard-menus.js:299 |
 | `wbInitMenusPart4` | frontend/js/whiteboard-menus.js:449 |
-| `wbInitMenusPart5` | frontend/js/whiteboard-menus.js:785 |
+| `wbInitMenusPart5` | frontend/js/whiteboard-menus.js:793 |
+| `wbMapSiblingKey` | frontend/js/whiteboard-menus.js:641 |
+| `wbMapTypeKey` | frontend/js/whiteboard-menus.js:657 |
 | `wbMenusKeydownPart1` | frontend/js/whiteboard-menus.js:489 |
-| `wbMenusKeydownPart2` | frontend/js/whiteboard-menus.js:639 |
+| `wbMenusKeydownPart2` | frontend/js/whiteboard-menus.js:670 |
 | `wbOpenMenuByArrow` | frontend/js/whiteboard-menus.js:8 |
 
 ### frontend/js/whiteboard-navigator.js (15)
@@ -13005,29 +13007,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbFramesInOrder` | frontend/js/whiteboard-present.js:15 |
-| `wbGenerateMapFromNotes` | frontend/js/whiteboard-present.js:676 |
-| `wbLaserLeave` | frontend/js/whiteboard-present.js:411 |
-| `wbLaserTrail` | frontend/js/whiteboard-present.js:387 |
+| `wbGenerateMapFromNotes` | frontend/js/whiteboard-present.js:674 |
+| `wbLaserLeave` | frontend/js/whiteboard-present.js:409 |
+| `wbLaserTrail` | frontend/js/whiteboard-present.js:385 |
 | `wbPresentApplyFold` | frontend/js/whiteboard-present.js:116 |
 | `wbPresentCaption` | frontend/js/whiteboard-present.js:192 |
 | `wbPresentCursorWake` | frontend/js/whiteboard-present.js:101 |
 | `wbPresentFold` | frontend/js/whiteboard-present.js:121 |
 | `wbPresentFolded` | frontend/js/whiteboard-present.js:112 |
-| `wbPresentLaser` | frontend/js/whiteboard-present.js:350 |
-| `wbPresentLaserButton` | frontend/js/whiteboard-present.js:341 |
-| `wbPresentRingAt` | frontend/js/whiteboard-present.js:494 |
-| `wbPresentRingEl` | frontend/js/whiteboard-present.js:487 |
-| `wbPresentRingFollow` | frontend/js/whiteboard-present.js:517 |
-| `wbPresentRingItems` | frontend/js/whiteboard-present.js:481 |
-| `wbPresentRingOn` | frontend/js/whiteboard-present.js:471 |
-| `wbPresentRingToggle` | frontend/js/whiteboard-present.js:475 |
-| `wbPresentRingWalk` | frontend/js/whiteboard-present.js:537 |
+| `wbPresentLaser` | frontend/js/whiteboard-present.js:348 |
+| `wbPresentLaserButton` | frontend/js/whiteboard-present.js:339 |
+| `wbPresentRingAt` | frontend/js/whiteboard-present.js:492 |
+| `wbPresentRingEl` | frontend/js/whiteboard-present.js:485 |
+| `wbPresentRingFollow` | frontend/js/whiteboard-present.js:515 |
+| `wbPresentRingItems` | frontend/js/whiteboard-present.js:479 |
+| `wbPresentRingOn` | frontend/js/whiteboard-present.js:469 |
+| `wbPresentRingToggle` | frontend/js/whiteboard-present.js:473 |
+| `wbPresentRingWalk` | frontend/js/whiteboard-present.js:535 |
 | `wbPresentShow` | frontend/js/whiteboard-present.js:130 |
 | `wbPresentSteps` | frontend/js/whiteboard-present.js:36 |
-| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:722 |
+| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:720 |
 | `wbStartPresenting` | frontend/js/whiteboard-present.js:54 |
-| `wbStopPresenting` | frontend/js/whiteboard-present.js:416 |
-| `wbViewOnlyGate` | frontend/js/whiteboard-present.js:454 |
+| `wbStopPresenting` | frontend/js/whiteboard-present.js:414 |
+| `wbViewOnlyGate` | frontend/js/whiteboard-present.js:452 |
 
 ### frontend/js/whiteboard-render.js (5)
 
@@ -39787,7 +39789,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32442)
+## Tests (32440)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44598,7 +44600,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_text_more.py | 11 |
 | tests/test_wb_text_tab.py | 6 |
 | tests/test_wb_thumb_ground_122.py | 2 |
-| tests/test_wb_thumb_idle_2131.py | 2 |
 | tests/test_wb_tiny_grips.py | 3 |
 | tests/test_wb_tool_height_l40.py | 1 |
 | tests/test_wb_tool_hints.py | 4 |
@@ -45129,12 +45130,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:190 |
+| Needs hardware | docs/roadmap/LEDGER.md:191 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:182 |
+| Owner calls | docs/roadmap/LEDGER.md:183 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45317,7 +45318,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:406 |
+| Plan session briefs | docs/roadmap/LEDGER.md:407 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45375,28 +45376,28 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:65 |
-| chat | docs/roadmap/LEDGER.md:422 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:506 |
+| chat | docs/roadmap/LEDGER.md:423 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:507 |
 | documents | docs/roadmap/LEDGER.md:83 |
-| documents | docs/roadmap/LEDGER.md:89 |
-| documents | docs/roadmap/LEDGER.md:124 |
-| documents | docs/roadmap/LEDGER.md:446 |
-| general | docs/roadmap/LEDGER.md:148 |
+| documents | docs/roadmap/LEDGER.md:90 |
+| documents | docs/roadmap/LEDGER.md:125 |
+| documents | docs/roadmap/LEDGER.md:447 |
+| general | docs/roadmap/LEDGER.md:149 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:410 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:518 |
+| graph | docs/roadmap/LEDGER.md:411 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:519 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
-| mindmap | docs/roadmap/LEDGER.md:117 |
-| mindmap | docs/roadmap/LEDGER.md:126 |
-| mindmap | docs/roadmap/LEDGER.md:458 |
-| timeline | docs/roadmap/LEDGER.md:141 |
-| timeline | docs/roadmap/LEDGER.md:482 |
-| ui-modernisation | docs/roadmap/LEDGER.md:128 |
-| ui-modernisation | docs/roadmap/LEDGER.md:470 |
+| mindmap | docs/roadmap/LEDGER.md:118 |
+| mindmap | docs/roadmap/LEDGER.md:127 |
+| mindmap | docs/roadmap/LEDGER.md:459 |
+| timeline | docs/roadmap/LEDGER.md:142 |
+| timeline | docs/roadmap/LEDGER.md:483 |
+| ui-modernisation | docs/roadmap/LEDGER.md:129 |
+| ui-modernisation | docs/roadmap/LEDGER.md:471 |
 | whiteboard | docs/roadmap/LEDGER.md:79 |
-| whiteboard | docs/roadmap/LEDGER.md:434 |
-| world-class | docs/roadmap/LEDGER.md:143 |
-| world-class | docs/roadmap/LEDGER.md:494 |
+| whiteboard | docs/roadmap/LEDGER.md:435 |
+| world-class | docs/roadmap/LEDGER.md:144 |
+| world-class | docs/roadmap/LEDGER.md:495 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

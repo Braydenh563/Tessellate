@@ -5,7 +5,6 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Dashboard: the digest lines' links are 44px touch targets on a phone (were 15px tall; the row stays 44px); a note card's chips and More actions were already 44px targets by overhang (L-ui-modernisation-2133).
-- Boards: the one-time board thumbnail draw waits for an idle slice instead of landing under the first pan (wheel long-task sum 484 to 416 ms at 4x CPU; the 250-topic map's open task, ~940 ms at 4x, is unchanged) (L-whiteboard-2131).
 - Boards: Present's page is announced once instead of reading the whole page list, a new whiteboard on a phone no longer opens the keyboard on its title, and Export clears a tool hint off the dialog; six stale board sweeps refreshed (L-whiteboard-2132).
 - Mind map: typing a letter on a selected topic starts its name instead of firing a tool key; c, f and m keep fold, focus and move under, Shift+C is text (L-mindmap-2130).
 - Documents: on a phone (a dock under 600px) Back and the full title are row 1 and the actions row 2; the title is 296px wide at 390 (was 92.8px beside the actions), 226px at 320 (L-documents-1557).
