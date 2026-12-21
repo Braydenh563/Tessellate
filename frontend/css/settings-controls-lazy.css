@@ -829,10 +829,9 @@
    target stops below both (`scroll-margin-top`), not under them. The same
    opaque ground as the dock, for the same reason. */
 #settings-modal .settings-section > .pane-tabs {
-  /* One line that scrolls sideways: every group has a tab in its own words (L-general-569), up to 13. */
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  /* Every group has a tab in its own words (L-general-569), up to 13: the row wraps to a second line
+     rather than scrolling, because nothing in Settings scrolls sideways (INBOX 622). */
+  flex-wrap: wrap;
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);

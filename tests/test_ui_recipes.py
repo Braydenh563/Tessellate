@@ -7083,8 +7083,8 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     The markup names up to eight groups in short words; `syncPaneTabs` runs as the
     row is wired, sets each tab's word to its group's heading, adds a tab for a
     group the markup left out (Your data 13, Account 11) and keeps the row in the
-    page's order, and the settings row scrolls sideways rather than wrapping to
-    four sticky lines. The sweep that opens every pane and compares the words is
+    page's order, and the settings row wraps (it never scrolls sideways, INBOX 622;
+    on a phone it is not sticky). The sweep that opens every pane and compares the words is
     the measurement; this holds the wiring."""
     panes = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
     # Two builds of this row met in a merge (w-general6 and w-perf11); the one kept is the inner `syncPaneTabs`.
@@ -7093,7 +7093,9 @@ def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
     assert wire.index("    syncPaneTabs();") < wire.index("const tabs = () =>")
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
-    assert "flex-wrap: nowrap" in rule and "overflow-x: auto" in rule
+    # The row wraps instead of scrolling: INBOX 622 (nothing in Settings scrolls sideways, held by
+    # test_settings_no_sideways) is the owner's older decision and L-general-569 offered "or a two-line row".
+    assert "flex-wrap: wrap" in rule and "overflow-x" not in rule
 
 
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
