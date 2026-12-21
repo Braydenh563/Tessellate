@@ -368,7 +368,6 @@ function renderEntries(appendOnly = false) {
   // places that can clear the box: a reason for a query nobody typed is
   // worse than no reason at all.
   if (!noteSearch && noteSearchWhy.size) noteSearchWhy.clear();
-  const empty = $("empty-message");
   const noMatch = $("no-match-message");
   //: A redraw rebuilds the open edit form, and the caret in it went with the old one: filing's refresh
   //: just after a capture left the form with nothing focused and its editor never mounted (notes.spec.js:61
@@ -381,6 +380,10 @@ function renderEntries(appendOnly = false) {
       && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
     focusBodyAfterRender = editing;
   }
+  //: Any other control of a row (the tag field, a button) is put back by the draw itself, not by its
+  //: callers: a page of a full read painted while the person was typing a tag, and the read had looked
+  //: for the focus before they clicked Edit (L-general-746, 1 of 16 notes.spec.js runs).
+  const carried = !grown && focusBodyAfterRender !== editing ? heldNoteControl() : null;
   const keep = grown ? null : resetNoteList(list);
   // Re-applied on every render, not just on a click: `replaceChildren`
   // above leaves the class alone, but a later render that rebuilt the <ul>
@@ -418,13 +421,9 @@ function renderEntries(appendOnly = false) {
   // Say how many matched out of how many there are. Without it a filter that
   // hides most of the notebook looks identical to a notebook that's nearly
   // empty, and there's no signal that a filter is even active.
-  const total = draftsOnly
-    ? allEntries.filter((e) => e.is_draft).length
-    : favouritesOnly
-      ? allEntries.filter((e) => e.pinned && noteListed(e)).length
-      : activeCategory
-        ? allEntries.filter((e) => (e.category === activeCategory || (e.also_in || []).includes(activeCategory)) && noteListed(e)).length
-        : allEntries.filter(noteListed).length;
+  const inView = draftsOnly ? (e) => e.is_draft : favouritesOnly ? (e) => e.pinned && noteListed(e)
+    : activeCategory ? (e) => (e.category === activeCategory || (e.also_in || []).includes(activeCategory)) && noteListed(e) : noteListed;
+  const total = allEntries.filter(inView).length;
   //: Meaning search holds only its answer in `allEntries`: the notebook's size is what it was before.
   const outOf = noteSemanticLoaded() && noteEngine.fullTotal ? noteEngine.fullTotal : total;
   $("entries-heading-label").textContent =
@@ -439,7 +438,7 @@ function renderEntries(appendOnly = false) {
   // Distinguish "empty notebook" from "filter matched nothing".
   //: A meaning-search answer with no rows is "nothing matched", never an empty notebook (L-ui-modernisation-324).
   const notebookEmpty = allEntries.length === 0 && !noteSemanticLoaded();
-  empty.classList.toggle("hidden", !notebookEmpty);
+  $("empty-message").classList.toggle("hidden", !notebookEmpty);
   noMatch.classList.toggle("hidden", notebookEmpty || visible.length > 0);
   noMatchHint(noMatch);
 
@@ -474,6 +473,7 @@ function renderEntries(appendOnly = false) {
       settled: () => ensureCardCounts(list, _entriesLoadGeneration),
     }
   );
+  restoreNoteControl(carried);
 }
 
 // --- note-list keyboard navigation (ROADMAP Tier 3 §30a / BACKLOG §16) ------------

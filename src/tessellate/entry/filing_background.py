@@ -19,6 +19,7 @@ from tessellate.core import deps, jobruns, jobs
 from tessellate.core.database import Entry, impersonate_workspace
 from tessellate.entry import app_import, duplicates, filing_retry, manager, manager_text, tag_suggestions
 from tessellate.entry.filing_late import LateFiling as _LateFiling
+from tessellate.repo import memberships
 from tessellate.search import search_manager
 
 logger = logging.getLogger("tessellate.api.entries")
@@ -105,6 +106,31 @@ def _settle_filed_entry(session, entry, entry_id: int, late, category, confidenc
         run.say(f"Filed in {category or 'no category'} {how}.")
         run.result = f"note {entry_id} filed in {category or 'no category'} {how}"
     return run
+
+
+def file_second_category(session: Session, entry: Entry, text: str, run=None) -> str | None:  # noqa: ANN001
+    """A near-tie second category for a note just filed by meaning (L-general-695), as the
+    filer's own `filed` event, so undoing the filer takes both away together."""
+    try:
+        name = janitor.second_category(session, entry, text, deps.get_embeddings())
+    except Exception:
+        logger.warning("the second category check failed; the note keeps its one", exc_info=True)
+        return None
+    if not name:
+        return None
+    category = manager.get_or_create_category(session, name, workspace_id=manager.entry_space(entry))
+    before = memberships.entry_also_ids(session, entry.id)
+    if category.id in before:
+        return None
+    memberships.set_entry_also_ids(session, entry, before + [category.id])
+    manager.log_action(
+        session, "filed", "entry", entry.id, f"also filed under {name} by meaning",
+        payload={"before": {"also_in": before}, "after": {"also_in": memberships.entry_also_ids(session, entry.id)}},
+        actor=manager.FILING_ACTOR,
+    )
+    if run is not None:
+        run.say(f"Also filed in {name}.")
+    return name
 
 
 def _embed_and_tidy(session, entry, entry_id: int, filed_by, run) -> None:
@@ -214,6 +240,8 @@ def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
                 if (getattr(entry, "filing_state", "") or "") != "pending":
                     return
                 run = _settle_filed_entry(session, entry, entry_id, late, category, confidence, filed_by)
+                if filed_by == "semantic-match":
+                    file_second_category(session, entry, text, run)
                 # **Suggestions in the same commit as the settled state.**
                 # Kept after it, a reader polling `/entries/{id}/filing`
                 # saw the note settled and read `suggested_tags` as []

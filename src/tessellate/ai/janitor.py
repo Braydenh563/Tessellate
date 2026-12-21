@@ -27,7 +27,7 @@ import json
 import logging
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy import func, select
@@ -104,6 +104,12 @@ SYSTEM_PROMPT = (
 class CentroidMatch:
     name: str
     similarity: float
+    #: The near ties (L-general-695): confident centroids within `SECOND_MARGIN` of this one, closest first.
+    also: list["CentroidMatch"] = field(default_factory=list)
+
+
+#: A second category is a near tie, not a runner up (WORLD_CLASS_PLAN "Brief, L-general-695").
+SECOND_MARGIN = 0.04
 
 
 @dataclass
@@ -183,33 +189,15 @@ def categorise(
     (re-evaluate, adding context, the agent's own notes, extraction) keeps
     what it gets, and a short wait there would swap the model's answer for
     a weaker guess for good."""
-    # **The model decides when there is a model.** This used to run the other
-    # way round: a confident centroid match, then nearest neighbours, and the
-    # chat model only if both declined, which meant that in an established
-    # notebook the AI was almost never consulted at all: there is nearly
-    # always *some* category whose vectors sit close to a new note. Reported
-    # directly, and the complaint is the right one: "what's the point of
-    # having an ai managed notebook if it is filed inaccurately and I need to
-    # manually fix it". Vector similarity answers "what does this most
-    # resemble", which is not the same question as "where does this belong", 
-    # a note about a bug in a work project resembles every other code note
-    # more than it resembles the rest of "Work", and gets filed accordingly.
-    #
-    # The semantic paths below are kept exactly as they were, because they are
-    # still the right answer for the case they were really written for: no
-    # chat model running, where the alternative is Uncategorised. `_ask_llm`
-    # already reports that case as method 'none' (it returns early when
-    # `ollama.is_running()` is false, and on any model error or unparseable
-    # reply), so "the model had nothing useful to say" and "there is no model"
-    # collapse into the same fallback here without a second availability
-    # check.
-    # The order is a preference, defaulting to the model. Asking the model
-    # first buys accuracy and costs a round-trip on every single capture,
-    # which on a slow local model is felt immediately, so anyone who would
-    # rather have the instant save can have the old order back without giving
-    # up the AI entirely (the model still decides everything the vectors
-    # decline). Flagged as a real latency change when it shipped; this is the
-    # honest fix for it, rather than reverting the accuracy for everyone.
+    # **The model decides when there is a model.** It used to run the other way round (centroid, then
+    # neighbours, the model only when both declined), so an established notebook almost never asked it:
+    # "what's the point of having an ai managed notebook if it is filed inaccurately". Resemblance is
+    # not belonging: a bug note in a work project resembles every code note more than it does "Work".
+    # The semantic paths stay as they were for the case they were written for, no chat model, where
+    # `_ask_llm` reports method 'none' (not running, an error, an unparseable reply) and falls through.
+    # The order is a preference (`ai_first_filing`, default the model): the model's round-trip is felt
+    # on every capture with a slow local model, so the instant save can be had back without giving up
+    # the model for everything the vectors decline.
     if not deps.get_config().get_preference("ai_first_filing", True):
         semantic = _unless_held(content, _semantic_category(
             session, content, embeddings, exclude_entry_id=exclude_entry_id
@@ -534,14 +522,35 @@ def _best_centroid_match(
         [labelled.rows[groups == i].mean(axis=0) for i in range(len(order))]
     )
 
-    best: CentroidMatch | None = None
-    for name, centroid in zip(order, centroids):
-        if excluded and name in excluded:
-            continue
-        similarity = cosine_similarity(note_vector, centroid.astype("float32"))
-        if best is None or similarity > best.similarity:
-            best = CentroidMatch(name=name, similarity=similarity)
+    return _with_near_ties(sorted(
+        (CentroidMatch(name=name, similarity=cosine_similarity(note_vector, centroid.astype("float32")))
+         for name, centroid in zip(order, centroids) if not (excluded and name in excluded)),
+        key=lambda m: -m.similarity,
+    ))
+
+
+def _with_near_ties(scored: list[CentroidMatch]) -> CentroidMatch | None:
+    """The best of `scored` (closest first), carrying the confident ones within `SECOND_MARGIN` of it."""
+    if not scored:
+        return None
+    best = scored[0]
+    best.also = [m for m in scored[1:] if m.similarity >= CONFIDENT_MATCH and best.similarity - m.similarity <= SECOND_MARGIN]
     return best
+
+
+def second_category(session: Session, entry: Entry, text: str, embeddings: EmbeddingService) -> str | None:
+    """The one further category for a note just filed by meaning, or None (L-general-695).
+
+    Only when the best centroid is still the note's category and confident, and only a near tie: a
+    category the person corrects notes like this out of has no vote, and one they took off this
+    very note (`learning.refused_also`) is never put back."""
+    excluded = learning.excluded_categories(session, text)
+    match = _best_centroid_match(session, text, embeddings, exclude_entry_id=entry.id, excluded=excluded)
+    primary = session.get(Category, entry.category_id) if entry.category_id else None
+    if match is None or primary is None or match.name != primary.name or match.similarity < CONFIDENT_MATCH:
+        return None
+    refused = learning.refused_also(session, entry.id)
+    return next((m.name for m in match.also if m.name not in refused), None)
 
 
 def _knn_match(

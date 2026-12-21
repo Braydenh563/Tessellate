@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import learning
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
@@ -95,7 +96,11 @@ def set_also_in(entry_id: int, body: AlsoInBody, session: Session = Depends(get_
     space = manager.entry_space(entry)
     named = [n.strip()[: manager.MAX_CATEGORY_LENGTH] for n in body.categories if n and n.strip()]
     categories = [manager.get_or_create_category(session, name, workspace_id=space) for name in dict.fromkeys(named)]
+    before = memberships.for_one(session, entry)[0]
     kept = memberships.set_also_in(session, entry, categories)
+    #: Taken off by hand: the filer never puts it back on this note (L-general-695).
+    for name in sorted(set(before) - set(kept)):
+        learning.record(session, kind="also_refused", subject={"entry_id": entry.id}, from_value=name)
     manager.log_action(session, "edited", "entry", entry.id, "also in: " + (", ".join(kept) or "none"))
     session.commit()
     return {"id": entry.id, "also_in": kept}

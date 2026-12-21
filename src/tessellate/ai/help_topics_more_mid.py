@@ -414,8 +414,9 @@ MID_TOPICS.extend(
                 "renames it or deletes it (the notes are kept). In the Notes box, "
                 "group:\"Trip plans\" shows one group's notes. A note keeps the "
                 "one category it is filed under and can also sit in others: the "
-                "same chip menu's Also file under puts it in more categories, "
-                "which only you set. It then shows under each one in the sidebar "
+                "same chip menu's Also file under puts it in more categories. "
+                "Filing by meaning adds one more itself only when two categories "
+                "fit almost equally; take it off and it stays off. It then shows under each one in the sidebar "
                 "and in a category filter, search, Ask and exports."
             ),
             "badge": {"label": "Notes", "tab": "notes"},

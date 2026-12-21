@@ -53,6 +53,7 @@ from tessellate.core.database import (
     logged_thread, utcnow,
 )
 from tessellate.core.database_models_more import AuditLog
+from tessellate.repo import memberships
 
 #: A person pressed something. The default, and the honest description of
 #: every row written before this module existed.
@@ -94,16 +95,10 @@ def acting_as(actor: str):
         _actor.reset(token)
 
 
-#: **An outside agent, named** (WORLD_CLASS_PLAN H4). A coding agent or a
-#: desktop assistant writing to the notebook through the MCP server or the
-#: HTTP API is neither the person nor Atlas, and filing its change under
-#: either would make the activity panel's "who did this" wrong in the one
-#: case it matters most: something the person did not do and did not ask
-#: the app's own model to do. `agent:<what>@<who>`: `<what>` is the tool it
-#: called, or `api` for a plain HTTP write; `<who>` is the name the client
-#: gave (MCP's `clientInfo.name`, or the `X-MemoryMap-Agent` header).
-#: Self-declared, so it is attribution and not authentication: anyone able
-#: to write already holds the session's token.
+#: **An outside agent, named** (WORLD_CLASS_PLAN H4): an MCP or HTTP client is neither the person nor
+#: Atlas, and the activity panel's "who did this" matters most there. `agent:<what>@<who>`: the tool it
+#: called (or `api`) and the name it gave (MCP `clientInfo.name`, or the `X-MemoryMap-Agent` header).
+#: Self-declared, so attribution, not authentication: anyone able to write already holds the token.
 ACTOR_AGENT_PREFIX = "agent:"
 _AGENT_NAME = re.compile(r"[^A-Za-z0-9 ._-]+")
 _agent: ContextVar[str] = ContextVar("memorymap_event_agent", default="")
@@ -503,13 +498,9 @@ COMPACT_AFTER_DAYS = 90
 #: their values. A note edited twice in 2024 and not since would otherwise
 #: have no readable history at all, which is a surprise rather than a saving.
 #:
-#: Five rather than twenty, which is what this was first written as, because
-#: `EntryRevision` already keeps the last `manager.MAX_REVISIONS` (twenty)
-#: versions of every note whatever their age, and the sheet lists those too.
-#: Keeping twenty here as well would have meant the log holding a second copy
-#: of the same twenty versions for ever, which is the growth this exists to
-#: stop. Measured on 150 notes edited 40 times each: twenty kept collapsed
-#: nothing at all, five took the payloads from 9.89 MB to 1.46 MB.
+#: Five, not twenty: `EntryRevision` already keeps `manager.MAX_REVISIONS` (twenty) versions of every
+#: note, so twenty here would be a second copy for ever. Measured on 150 notes edited 40 times each:
+#: twenty kept collapsed nothing, five took the payloads from 9.89 MB to 1.46 MB.
 COMPACT_KEEP_LAST = 5
 
 #: Entities folded per commit, so the write lock is held for a few of them at a time.
@@ -819,7 +810,7 @@ def changed(before: dict, after: dict) -> dict:
 #: The entry fields an undo may put back. Not `is_private`: taking a note out
 #: of the vault is decrypting it, which needs the key and the person, and no
 #: bulk undo should do it on their behalf.
-_UNDOABLE_ENTRY_FIELDS = ("content", "tags", "category_id", "is_deleted", "deleted_at", "archived_at")
+_UNDOABLE_ENTRY_FIELDS = ("content", "tags", "category_id", "is_deleted", "deleted_at", "archived_at", "also_in")
 
 
 def _undone_ids(session: Session, since_id: int) -> set[int]:
@@ -970,6 +961,8 @@ def _write_fields(session: Session, entry: Entry, target: dict[str, Any]) -> Non
             setattr(entry, key, datetime.fromisoformat(value) if value else None)
         elif key == "is_deleted":
             entry.is_deleted = bool(value)
+        elif key == "also_in":  # the filer's second category (L-general-695)
+            memberships.set_entry_also_ids(session, entry, [int(i) for i in value or []])
         else:
             setattr(entry, key, value)
 
@@ -977,7 +970,8 @@ def _write_fields(session: Session, entry: Entry, target: dict[str, Any]) -> Non
 def _restore_entry(session: Session, entry: Entry, target: dict[str, Any], live: list[AuditLog], actors: list[str]) -> int | None:
     """Write the fields back and record the `restored` event; its id, so a
     redo can name it."""
-    was = entry_state(entry)
+    state = lambda: entry_state(entry) | ({"also_in": memberships.entry_also_ids(session, entry.id)} if "also_in" in target else {})  # noqa: E731
+    was = state()
     _write_fields(session, entry, target)
     with acting_as(ACTOR_USER):
         row = record(
@@ -986,7 +980,7 @@ def _restore_entry(session: Session, entry: Entry, target: dict[str, Any], live:
             "entry",
             entry.id,
             detail=f"undid {len(live)} change(s) by {', '.join(actors)}"[:200],
-            payload={**changed(was, entry_state(entry)), "undid": [row.id for row in live]},
+            payload={**changed(was, state()), "undid": [row.id for row in live]},
         )
     if row is None:
         return None

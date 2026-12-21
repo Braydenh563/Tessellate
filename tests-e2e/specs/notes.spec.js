@@ -157,6 +157,28 @@ test("a redraw of the list leaves the tags field focused at once and its list sh
   await expect(page.locator(".tag-suggest:not(.hidden)")).toHaveCount(1);
 });
 
+// The draw carries the row's control itself (L-general-746): a page of a full
+// read painted while a tag was half typed, and the read had looked for the
+// focus before Edit was pressed, so the rebuilt field was empty and unfocused
+// and Enter went to the page (1 of 16 runs of the held-answers specs).
+test("a redraw while a tag is half typed keeps the field, its words and the keyboard", async ({ page }) => {
+  await openApp(page);
+  const id = await captureNote(page, `Tag half ${Date.now()}: book the boiler service`);
+  const row = await noteRow(page, id);
+  await row.locator('button[aria-label^="Edit this note"]').click();
+  await row.locator(".note-edit-tag-input").click();
+  await page.keyboard.insertText("plum");
+  const kept = await page.evaluate(async () => {
+    await renderEntries();
+    const el = document.activeElement;
+    return [el?.classList.contains("note-edit-tag-input") ?? false, el?.value];
+  });
+  expect(kept).toEqual([true, "plum"]);
+  await page.keyboard.insertText("bing");
+  await page.keyboard.press("Enter");
+  await expect(row.locator(".note-edit-tags")).toContainText("plumbing");
+});
+
 // And the guard above keeps the list itself: a press in an empty tags field,
 // with the tags slow to come, still opens it once they do.
 test("a press in an empty tags field shows the tags already used", async ({ page }) => {
