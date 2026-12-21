@@ -260,18 +260,20 @@
   //: `thresholdPx` of the item's border, so the end sits there as a fraction of the box (read back by `wbAnchorPoint`,
   //: turned with the item). Further in, `null` still means a floating end.
   wbItemBBox.edgeAnchor = (kind, item, px, py, thresholdPx) => {
-    const box = wbItemBBox(kind, item);
+    const { box, rot } = wbItemBBox.turned(kind, item);
     if (!box) return null;
     const w = box.maxX - box.minX, h = box.maxY - box.minY;
     if (w <= 0 || h <= 0) return null;
-    const q = wbRotatePoint({ x: px, y: py }, wbBoxCenter(box), -wbItemRotation(kind, item));
+    const q = wbRotatePoint({ x: px, y: py }, wbBoxCenter(box), -rot);
     const fx = (q.x - box.minX) / w, fy = (q.y - box.minY) / h;
     const sides = [[Math.abs(q.y - box.minY), "t"], [Math.abs(box.maxY - q.y), "b"], [Math.abs(q.x - box.minX), "l"], [Math.abs(box.maxX - q.x), "r"]];
     const [dist, side] = sides.reduce((a, b) => (b[0] < a[0] ? b : a));
     const inBand = side === "t" || side === "b" ? fx >= 0 && fx <= 1 : fy >= 0 && fy <= 1;
     if (dist > thresholdPx || !inBand) return null;
     const clamp = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
-    return side === "t" ? { x: clamp(fx), y: 0 } : side === "b" ? { x: clamp(fx), y: 1 } : side === "l" ? { x: 0, y: clamp(fy) } : { x: 1, y: clamp(fy) };
+    const at = side === "t" ? { x: clamp(fx), y: 0 } : side === "b" ? { x: clamp(fx), y: 1 } : side === "l" ? { x: 0, y: clamp(fy) } : { x: 1, y: clamp(fy) };
+    //: On a turned shape the fraction is of its frame (L-whiteboard-1576), as its ports are.
+    return kind === "sketch" && wbSketchFrame(item) ? { ...at, f: 1 } : at;
   };
 
   // --- Getting around a board bigger than the screen -------------------------
@@ -733,5 +735,20 @@
     const f = kind === "sketch" ? wbSketchFrame(item) : null;
     return f ? { box: f.box, rot: f.turned } : { box: wbItemBBox(kind, item), rot: wbItemRotation(kind, item) };
   };
+  //: L-whiteboard-1576: a turned shape's ports are fractions of its frame and say so (`f`), so a link picks them up
+  //: marked (kept per port list, so a cached list stays one object).
+  const wbFramedPortLists = new WeakMap();
+  function wbItemFramedPorts(item, ports) {
+    if (!wbSketchFrame(item)) return ports;
+    if (!wbFramedPortLists.has(ports)) wbFramedPortLists.set(ports, ports.map((q) => ({ ...q, f: 1 })));
+    return wbFramedPortLists.get(ports);
+  }
+  //: The box a link's end reads: an unmarked anchor on a turned shape was stored on the path's box before
+  //: L-whiteboard-1575, so it is read there and the end stays put.
+  function wbAnchorBox(kind, item, anchor) {
+    return kind === "sketch" && !anchor.f && wbSketchFrame(item) ? { box: wbItemBBox(kind, item), rot: 0 } : wbItemBBox.turned(kind, item);
+  }
+  wbItemBBox.framedPorts = wbItemFramedPorts;
+  wbItemBBox.anchorBox = wbAnchorBox;
   Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbMapFrameScales, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
 })();

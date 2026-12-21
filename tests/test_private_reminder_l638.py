@@ -91,7 +91,7 @@ DISPOSITION = {
     "recordings": "private_files.seal",
     "reminders": "text stays (fires while locked); search row and audit words go (L-general-638)",
     "tensions": "set_private blanks the reason, keeps the status (L-general-1010)",
-    "whiteboard_nodes": "OPEN L-whiteboard-204 (L-general-1105 decided: seal in place): comments stay in the clear until built",
+    "whiteboard_nodes": "a card's thread sealed in place with its note or its board (L-whiteboard-204)",
 }
 
 

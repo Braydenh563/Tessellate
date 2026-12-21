@@ -50,7 +50,7 @@ from tessellate.core.database import (
     WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
-    utcnow,
+    logged_thread, utcnow,
 )
 from tessellate.core.database_models_more import AuditLog
 
@@ -741,7 +741,7 @@ def node_state(node: WhiteboardNode) -> dict:
         "rotation": node.rotation,
         "group_id": node.group_id,
         "locked": bool(node.locked),
-        "comments": node.comments,
+        "comments": logged_thread(node),
         "hidden": bool(node.hidden),
     }
 

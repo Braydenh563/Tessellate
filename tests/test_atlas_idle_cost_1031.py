@@ -72,12 +72,12 @@ const root = { setAttribute(k) { attrs.add(k); }, hasAttribute(k) { return attrs
 let t = 1000;
 let queue = [];
 globalThis.atlasTailCalm = { rest: { on: false, shed: false, holds: () => %s, quiet: () => true, stir() { this.stirred = true; } } };
-globalThis.document = { documentElement: root, hidden: %s, querySelector: (sel) => (sel.includes("dragging") ? null : sel.includes("nmb-walking") ? (%s ? {} : null) : %s ? {} : null) };
+globalThis.document = { documentElement: root, hidden: %s, querySelector: (sel) => (sel.includes("dragging") ? null : %s ? {} : null), getElementById: () => (%s ? { className: "nmb-walking" } : %s ? { className: "" } : null) };
 globalThis.setTimeout = (fn) => fn();
 globalThis.requestAnimationFrame = (fn) => queue.push(fn);
 globalThis.performance = { now: () => t };
 """
-        % (json.dumps(holds), json.dumps(hidden), json.dumps(moving), json.dumps(moving or idle))
+        % (json.dumps(holds), json.dumps(hidden), json.dumps(moving or idle), json.dumps(moving), json.dumps(moving or idle))
         + re.search(r"^const atlasBudget = .*;$", LIFE, re.M).group(0)
         + re.search(r"^const ATLAS_MOVING = .*;$", LIFE, re.M).group(0)
         + _fn(LIFE, "atlasIdleTimed")
@@ -180,7 +180,7 @@ const root = { setAttribute(k) { attrs.add(k); }, hasAttribute(k) { return attrs
 let t = 1000, moving = true, frames = 0;
 const queue = [];
 globalThis.atlasTailCalm = { rest: { on: false, shed: false, holds: () => true, quiet: () => true, stir() {} } };
-globalThis.document = { documentElement: root, hidden: false, querySelector: (sel) => (sel.includes("dragging") ? null : moving ? {} : null) };
+globalThis.document = { documentElement: root, hidden: false, querySelector: (sel) => (sel.includes("dragging") ? null : moving ? {} : null), getElementById: () => (moving ? { className: "nmb-walking" } : null) };
 globalThis.setTimeout = (fn) => fn();
 globalThis.requestAnimationFrame = (fn) => queue.push(fn);
 globalThis.performance = { now: () => t };

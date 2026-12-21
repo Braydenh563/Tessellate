@@ -218,10 +218,15 @@
   //: restyled every frame of a 500-topic pan (worst step 35 to 42ms off, 94 to 103ms on); the carried rule holds them.
   //: Atlas's loops are held and played by script at rest (atlas-life.js, `atlasTailCalm.rest`), which outranks the
   //: CSS hold: the gesture counts as rest there, and its start and end run the rest's wakers (mapperf, 500 topics).
-  function nameMarkBuddyBoardMoves() {
+  //: **Held to the gesture's end** (L-mindmap-35): d3's `end` (`wbEndPanShield`) passes `true`; until it comes the mark
+  //: stays 4 s past the last frame, not 250 ms. At 4x a press's first move came 380 ms after it, the mark lapsed between,
+  //: and a queued perch check read every control on the board (mapperf 200 topics, Atlas on: 90 ms at the press).
+  function nameMarkBuddyBoardMoves(end) {
+    if (end === true && !nameMarkBuddyBoardMoves.on) return;
+    nameMarkBuddyBoardMoves.on = end !== true;
     const buddy = document.getElementById("nm-buddy");
     //: An attribute no rule keys on, not a class: a class on #nm-buddy restyled the whole figure (15 to 28ms a toggle).
-    if (buddy && !buddy.hasAttribute("data-board-moving")) {
+    if (end !== true && buddy && !buddy.hasAttribute("data-board-moving")) {
       buddy.setAttribute("data-board-moving", "");
       //: The CSS hold on a name mark's loops keys on the mark itself, so the restyle is its few parts (08-consistency.css);
       //: not Atlas's face, whose loops its rest holds (the class restyled the whole face for nothing).
@@ -233,7 +238,7 @@
       buddy?.removeAttribute("data-board-moving");
       buddy?.querySelector(".name-mark:not(.atl-face)")?.classList.remove("nm-board-held");
       window.atlasTailCalm?.rest.soon();
-    }, 250);
+    }, nameMarkBuddyBoardMoves.on ? 4000 : 250);
   }
   //: From the board's zoom (whiteboard.js, `wbZoomFrameWork`).
   function nameMarkBuddyCanvasZoom(k) {

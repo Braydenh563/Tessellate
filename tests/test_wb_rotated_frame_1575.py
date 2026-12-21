@@ -35,16 +35,18 @@ def _run() -> dict:
         _fn("whiteboard-connectors.js", "wbRotatePoint"),
         _fn("whiteboard-connectors.js", "wbBoxCenter"),
         _fn("whiteboard-groups.js", "wbSketchFrame"),
+        _fn("whiteboard-groups.js", "wbItemFramedPorts"),
+        _fn("whiteboard-groups.js", "wbAnchorBox"),
         _fn("whiteboard-connectors.js", "wbAnchorPositions"),
         _fn("whiteboard-connectors.js", "wbAnchorPoint"),
     ]
     script = (
-        "const wbFrameCache = new Map();\n"
+        "const wbFrameCache = new Map(), wbFramedPortLists = new WeakMap();\n"
         "const wbItemBBox = {}, wbItemRotation = () => 0;\n"
         "const wbPortFractions = () => [{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1},{x:0.5,y:0}];\n"
         "const wbSketchParsedData = (s) => JSON.parse(s.data);\n"
         + "\n".join(parts)
-        + "\nwbItemBBox.turned = (k, i) => { const f = wbSketchFrame(i); return { box: f.box, rot: f.turned }; };\n"
+        + "\nwbItemBBox.frame = wbSketchFrame;\nwbItemBBox.framedPorts = wbItemFramedPorts;\nwbItemBBox.anchorBox = wbAnchorBox;\nwbItemBBox.turned = (k, i) => { const f = wbSketchFrame(i); return { box: f.box, rot: f.turned }; };\n"
         + """
 const d = "M300 300 L500 300 L500 400 L300 400 Z";
 const turned = wbTransformPathD(d, { rotate: 30, anchorX: 400, anchorY: 350 });
@@ -53,7 +55,7 @@ const f = wbSketchFrame(sk);
 console.log(JSON.stringify({
   centre: f.centre, local: f.local, box: f.box,
   ports: wbAnchorPositions("sketch", sk).map((p) => [p.x, p.y]),
-  point: wbAnchorPoint("sketch", sk, { x: 0.5, y: 0 }),
+  point: wbAnchorPoint("sketch", sk, { x: 0.5, y: 0, f: 1 }),  // marked as a frame port (L-whiteboard-1576)
   upright: wbSketchFrame({ id: 2, data: JSON.stringify({ d }) }),
 }));
 """

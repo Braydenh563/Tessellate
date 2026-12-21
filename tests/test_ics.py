@@ -160,3 +160,58 @@ def test_description_place_and_people_come_in_from_a_calendar_l_general_1566(cli
     got = next(r for r in client.get("/reminders").json() if r["text"] == "Planning")
     assert got["description"] == "Bring the draft, please" and got["location"] == "Room 4"
     assert got["people"] == ["Sam Lee", "priya"], got
+
+
+def _event_ics(*lines: str) -> str:
+    return "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", *lines, "END:VEVENT", "END:VCALENDAR"])
+
+
+def _by_text(client, text: str) -> dict:
+    return next(r for r in client.get("/reminders?limit=1000").json() if r["text"] == text)
+
+
+def test_a_calendars_end_time_makes_an_event_l_timeline_1720(client):
+    body = _event_ics("SUMMARY:Workshop", "DTSTART:20301005T140000Z", "DTEND:20301005T160000Z", "LOCATION:Hall B")
+    assert _upload(client, body).status_code == 200
+    got = _by_text(client, "Workshop")
+    assert got["kind"] == "event" and got["end_at"].startswith("2030-10-05T16:00"), got
+    assert got["location"] == "Hall B"
+
+
+def test_no_end_or_an_end_at_the_start_stays_a_reminder_l_timeline_1720(client):
+    for name, end in (("Call", None), ("Ping", "DTEND:20301005T140000Z")):
+        lines = ["SUMMARY:" + name, "DTSTART:20301005T140000Z"] + ([end] if end else [])
+        assert _upload(client, _event_ics(*lines)).status_code == 200
+        got = _by_text(client, name)
+        assert got["kind"] == "reminder" and got["end_at"] is None, got
+
+
+def test_all_day_ends_are_exclusive_l_timeline_1720(client):
+    one = _event_ics("SUMMARY:Holiday", "DTSTART;VALUE=DATE:20301005", "DTEND;VALUE=DATE:20301006")
+    three = _event_ics("SUMMARY:Retreat", "DTSTART;VALUE=DATE:20301005", "DTEND;VALUE=DATE:20301008")
+    for body in (one, three):
+        assert _upload(client, body).status_code == 200
+    assert _by_text(client, "Holiday")["kind"] == "reminder"
+    retreat = _by_text(client, "Retreat")
+    assert retreat["kind"] == "event" and retreat["end_at"].startswith("2030-10-07"), retreat
+
+
+def test_a_round_trip_tells_a_real_end_from_the_stand_in_l_timeline_1720(client):
+    start = (SUITE_NOW.replace(microsecond=0, second=0) + timedelta(days=3)).isoformat()
+    short_end = (SUITE_NOW.replace(microsecond=0, second=0) + timedelta(days=3, minutes=15)).isoformat()
+    for text, extra in (("Plain", {}), ("Stand-up", {"kind": "event", "end_at": short_end})):
+        made = client.post("/reminders", json={"text": text, "due_at": start, **extra})
+        assert made.status_code == 201, made.text
+    exported = client.get("/reminders/export.ics").text
+    for row in client.get("/reminders?limit=1000").json():
+        client.delete(f"/reminders/{row['id']}")
+    assert len(_upload(client, exported).json()["added"]) == 2
+    assert _by_text(client, "Plain")["kind"] == "reminder"
+    standup = _by_text(client, "Stand-up")
+    assert standup["kind"] == "event" and standup["end_at"] is not None, standup
+    # An export written before the kind was named: its own UID and the 15 minute stand-in read as a reminder.
+    old = "\r\n".join(line for line in exported.split("\r\n") if not line.startswith("X-TESSELLATE-KIND"))
+    for row in client.get("/reminders?limit=1000").json():
+        client.delete(f"/reminders/{row['id']}")
+    _upload(client, old)
+    assert _by_text(client, "Plain")["kind"] == "reminder"

@@ -161,17 +161,17 @@
         if (held && held.d === parsed.d && held.own === parsed.ports) return held.ports;
         const ports = own.map((q) => (q.perimeter ? wbFmtState.drawMore?.snapToOutline(q, parsed.d) || q : q));
         wbPortCache.set(item.id, { d: parsed.d, own: parsed.ports, ports });
-        return ports;
+        return wbItemBBox.framedPorts(item, ports);
       }
-      if (own.length) return own;
+      if (own.length) return wbItemBBox.framedPorts(item, own);
     }
     //: A turned shape's ports are read off its upright path, so they ride its frame.
     const upright = wbItemBBox.frame(item)?.d0 ?? parsed.d;
     const cached = wbPortCache.get(item.id);
-    if (cached && cached.d === upright) return cached.ports;
+    if (cached && cached.d === upright) return wbItemBBox.framedPorts(item, cached.ports);
     const ports = wbPortsForPath(upright, WB_FILLABLE_SHAPES.has(parsed.shape)) || WB_FIXED_ANCHORS;
     wbPortCache.set(item.id, { d: upright, ports });
-    return ports;
+    return wbItemBBox.framedPorts(item, ports);
   }
 
   //: Pure (node-tested): the ports of a path as fractions of its box, or null
@@ -225,7 +225,7 @@
   //: changed (a box corner on an ellipse) keeps its end where it was.
   function wbAnchorPoint(kind, item, anchor) {
     if (!anchor || !Number.isFinite(anchor.x) || !Number.isFinite(anchor.y)) return null;
-    const { box, rot } = wbItemBBox.turned(kind, item);
+    const { box, rot } = wbItemBBox.anchorBox(kind, item, anchor);
     if (!box) return null;
     const pt = { x: box.minX + anchor.x * (box.maxX - box.minX) + (Number(anchor.dx) || 0), y: box.minY + anchor.y * (box.maxY - box.minY) + (Number(anchor.dy) || 0) };
     return wbRotatePoint(pt, wbBoxCenter(box), rot);

@@ -48,8 +48,9 @@ MAX_ITEMS = 50
 KINDS = ("document", "board", "file")
 #: A board's rows, in the order the export folder writes them.
 CANVAS = (("nodes", WhiteboardNode), ("sketches", WhiteboardSketch), ("objects", WhiteboardObject))
-#: The columns a private owner seals (as `database._SEALED_COLUMNS` has them).
-SEALED = {Document: ("title", "content", "threads"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",)}
+#: The columns a private board seals (as `database._SEALED_COLUMNS` has them).
+SEALED = {Document: ("title", "content", "threads"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",),
+          WhiteboardNode: ("comments",)}  # a card's thread (L-whiteboard-204)
 _ROW_LEFT_OUT = {"workspace_id", "board_id", "created_at"}
 
 
