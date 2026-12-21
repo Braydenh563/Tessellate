@@ -27,3 +27,38 @@ def test_a_named_event_is_still_offered_a_reminder():
     note = {"id": 4, "content": "# Jess's party\n\nSaturday 2 January at the beach."}
     chips = composer_chips.frame_chips({"note_ids": [4], "dates": ["2027-01-02"], "ask": "x"}, [note], "Jess's party is on 2 January.", TODAY)
     assert "Remind me about Jess's party the day before" in chips, chips
+
+
+def _next(client, session, monkeypatch, content):
+    from tessellate.entry import manager
+    from tests._clock import pin_clock
+    from tests._seed_chat8 import NOW
+    from tests.test_chat_quiz_route_l283 import _chat
+
+    pin_clock(monkeypatch, NOW)
+    manager.create_entry(session, content, category_name="Personal", tags=["party"])
+    session.commit()
+    done = _chat(client, "when is jess's party")
+    return [c for e in done.get("done", []) + done.get("grounding", []) for c in e.get("next", [])]
+
+
+def test_no_chip_names_a_note_about_x(client, session, monkeypatch):
+    chips = _next(client, session, monkeypatch, "# Jess's party\n\nJess's party is on 2 January 2027 at the beach.")
+    assert "Remind me about Jess's party the day before" in chips, chips
+    assert not [c for c in chips if "note about" in c], chips
+
+
+
+def test_a_weekly_routine_is_offered_no_reminder_and_no_week(client, session, monkeypatch):
+    """"when do I play golf" is a habit: no coming day to remind of and no week to build on (L-chat-756)."""
+    from tessellate.entry import manager
+    from tests._clock import pin_clock
+    from tests._seed_chat8 import NOW
+    from tests.test_chat_quiz_route_l283 import _chat
+
+    pin_clock(monkeypatch, NOW)
+    manager.create_entry(session, "# Golf\n\nI play golf Saturday at 9am.", category_name="Personal", tags=["golf"])
+    session.commit()
+    done = _chat(client, "when do I play golf")
+    chips = [c for e in done.get("done", []) + done.get("grounding", []) for c in e.get("next", [])]
+    assert not [c for c in chips if c.startswith(("Remind me", "What else is on that"))], chips

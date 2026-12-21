@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a weekly routine ("I play golf Saturday at 9am") is offered no "Remind me the day before" and no "What else is on that week?" chip, L-chat-756.
 - Chat: "which category has the fewest notes", "how many links are there" and "how many words is <document>" are answered (a document outranks a same-named note for the count), L-chat-744.
 - Chat: "Which is higher?" is offered only where the answer holds figures to compare, and a mood or diary title gets no "Remind me the day before" chip, L-chat-756 (partly).
 - Notes: the "Around this note" toggle's text sits on the card's text edge (it was 7.4px in), L-chat-714.
