@@ -270,7 +270,8 @@ def stand_ins_source() -> str:
     """Every stand-in row: app.js's `LAZY_ENTRY_POINTS`, then lazy-entries.js's."""
     app = APP_JS.read_text(encoding="utf-8")
     extra = LAZY_ENTRIES.read_text(encoding="utf-8")
-    return _block(app, "const LAZY_ENTRY_POINTS = {", "\n};\n") + "\n" + _block(extra, "installStandIns({", "\n});\n")
+    #: lazy-entries.js calls `installStandIns` more than once (the selection popup's two, then the big table, then one-liners).
+    return _block(app, "const LAZY_ENTRY_POINTS = {", "\n};\n") + "\n" + "\n".join(re.findall(r"^installStandIns\(\{.*?\}\);$", extra, re.M | re.S))
 
 
 #: documents.js and the pieces split out of it that hold part of the editor's

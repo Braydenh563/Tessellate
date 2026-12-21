@@ -7,12 +7,15 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.core.deps import get_session
 from tessellate.repo import contacts
+
+#: One page of the contacts list; the app's own list reads further pages until `X-Total-Count` is met.
+CONTACTS_PAGE_SIZE = 500
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
 
@@ -62,10 +65,18 @@ class InteractionUpdate(BaseModel):
 
 
 @router.get("")
-def list_contacts(q: str = Query(default="", max_length=200), session: Session = Depends(get_session)) -> dict:
-    """`{contacts, total}`: every contact in the space by name; `q` keeps those whose words hold it."""
+def list_contacts(
+    response: Response,
+    q: str = Query(default="", max_length=200),
+    limit: int = Query(default=CONTACTS_PAGE_SIZE, ge=1, le=CONTACTS_PAGE_SIZE),
+    offset: int = Query(default=0, ge=0),
+    session: Session = Depends(get_session),
+) -> dict:
+    """`{contacts, total}`: the contacts in the space by name, one page of them; `q` keeps those whose words hold it.
+    `X-Total-Count` is how many match, so a caller that wants all of them pages until it has them."""
     rows = contacts.listing(session, q)
-    return {"contacts": rows, "total": contacts.count(session)}
+    response.headers["X-Total-Count"] = str(len(rows))
+    return {"contacts": rows[offset : offset + limit], "total": contacts.count(session)}
 
 
 @router.post("", status_code=201)

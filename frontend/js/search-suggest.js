@@ -144,8 +144,9 @@
     bookmarks: "#bookmark-list .bookmark-title",
     recordings: "#recordings-list .recording-title",
     skills: "#library-skills-section .skill-card-title",
+    contacts: "#contacts-list .contacts-row-name",
   };
-  const SEARCH_SUGGEST_ABOUT = { documents: "Document", boards: "Board", library: "Library item", bookmarks: "Bookmark", recordings: "Recording", skills: "Skill", images: "File" };
+  const SEARCH_SUGGEST_ABOUT = { documents: "Document", boards: "Board", library: "Library item", bookmarks: "Bookmark", recordings: "Recording", skills: "Skill", contacts: "Contact", images: "File" };
   const searchSuggestSeenTitles = new Map();
 
   function searchSuggestListTitles(scope) {

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextvars
 import functools
+import logging
 import math
 import re
 from collections import Counter
@@ -20,6 +21,8 @@ from tessellate.ai import realise
 from tessellate.ai.composer_ask import SYNONYM_WEIGHT, _alternatives, _holds, _stem, _words
 from tessellate.ai.composer_read import NoteView, Sentence, _cue
 from tessellate.core.lazyre import lazy_compile
+
+_LOG = logging.getLogger(__name__)
 
 
 #: At most this many quoted points in one answer. Six is about what reads as an
@@ -204,6 +207,7 @@ def _wanted(terms: list[str], views: list[NoteView], embed) -> dict:  # noqa: AN
     try:
         vectors = list(embed([" ".join(terms), *[s.text for s in sentences]]))
     except Exception:  # noqa: BLE001  # no vectors is a state, not an error
+        _LOG.debug("the meaning score is skipped: the embedder gave no vectors", exc_info=True)
         return {}
     if len(vectors) != len(sentences) + 1 or vectors[0] is None:
         return {}

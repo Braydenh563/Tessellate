@@ -1476,7 +1476,7 @@ TAIL_TOPICS.extend(
                 " a Mind map of them, built from their links, "
                 "with Open on the notice that follows. Options (the gear) opens with View: Layout"
                 " (Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway), "
-                "Shape (Organic, Clusters or Galaxy; Force only), Skin (Night sky or Sea chart), Colour, Size, Match "
+                "Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin (Night sky or Sea chart), Colour, Size, Match "
                 "strength (with Similarity on: higher is closer), Trace (click a start, then an end), "
                 "and Legend, which hides the key. Then Physics (Unpin all, "
                 "Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls has the rest),"

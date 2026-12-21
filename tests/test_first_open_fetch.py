@@ -12,7 +12,8 @@ def test_the_librarys_first_arrival_fetches_the_rest_of_the_bundle_and_the_edito
     tail = _tail()
     assert "lazyBundleRuns(LAZY_MODULES.library)" in tail  # one url, the one ensureModule asks for (L-general-143)
     assert '"/vendor/codemirror/codemirror.min.js"' in tail
-    assert 'priority: "low"' in tail
+    # The low-priority fetch is `lazyFiles.fetchWarm` now (f8504e2c, L-whiteboard-145: one shared fetch a script can wait on).
+    assert "lazyFiles.fetchWarm" in tail and 'fetch(file, { priority: "low" })' in frontend_text("lazy-entries.js")
     assert "requestIdleCallback" in tail
     assert "lazyScript" not in tail.split("if (!navigator", 1)[1]  # the fetch itself runs nothing
 
@@ -21,7 +22,7 @@ def test_the_editor_is_evaluated_in_a_later_idle_slot_once_the_bundle_is_in():
     # Why this test was added: the first step only filled the cache; the evaluation (documents.js, then the
     # editor's 80 ms) still landed on the click, so the second step runs it in idle, after the bytes.
     tail = _tail()
-    assert tail.index("fetch(") < tail.index('ensureModule("library")') < tail.index("warmDocumentEngine()")
+    assert tail.index("lazyFiles.fetchWarm") < tail.index('ensureModule("library")') < tail.index("warmDocumentEngine()")
     assert "Promise.all" in tail  # after every fetch has settled, so evaluation never competes with the network
 
 
