@@ -555,7 +555,8 @@
     ["ph:bug", "Debug", () => docPanelToggle("debug")],
     ["ph:test-tube", "Tests", () => docPanelToggle("tests")],
   ];
-  const anchor = document.querySelector('[data-click-proxy="doc-code-format"]');
+  //: After Assistant, before Find: Snippets, Format and Assistant are the menu's first code rows (L-documents-2081), these follow them.
+  const anchor = document.querySelector('[data-click-proxy="doc-find-toggle"]');
   for (const [icon, label, act] of DOC_CODE_PHONE_ROWS) {
     const row = document.createElement("button");
     //: Debug and Tests have no other visible control on any screen (L-documents-222), so they are not phone-only.

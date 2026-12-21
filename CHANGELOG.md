@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: on a phone a code document's ⋯ menu leads with Snippets, Format and Assistant (Tab presses 3, 4 and 5 from the menu button; Format was the 11th and Assistant the 12th), then Go to line, Go to symbol, Debug and Tests; the help says where they are (L-documents-2081).
 - Library: the list's boot JS is 560,256 bytes (was 756,024; gzipped 191,338, was 258,065): the reader's six files (regions, pages, workspace, readers, tools, edit) load on the first read or reader open, through stand-ins for openOcrWorkspace, openPageReader, ocrLoadPage, ocrOfferBinUndo, ocrBinField, ocrCleanLoops and analyseMediaRow (L-ui-modernisation-2053).
 - Notes: the Connections rail's resize handle is a 24px box (was 11.2px) with its 2px line centred on the rail's edge (L-ui-modernisation-2101).
 - Notes: a 450k-character note creates in 3.4 s (was 7.8: word counts in one pass), saves in 0.5 s (was 1.0: each distinct word folded once per tag) and lists in 0.05 s (was 0.36: tag reasons remembered at any length); the day digest names a note from its first 4,000 characters (L-general-2100).
