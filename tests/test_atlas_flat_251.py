@@ -239,6 +239,15 @@ def test_the_hold_swaps_and_releases_and_the_css_takes_the_parts_out() -> None:
     assert "atlasTailCalm.flat?.soon(" in sync and "atlasTailCalm.flat?.lapse()" in sync
 
 
+def test_the_copy_slices_in_a_frame_not_a_timer() -> None:
+    """L-general-1110: a `setTimeout` slice was a new task, whose clock moved every running animation on the page, so
+    each slice's first style read restyled 582 to 1,209 elements (122 to 444 ms forced over 8 tab visits at 4x). A slice
+    in the frame's rAF reads at the frame's own clock: 7 to 28 elements, 41 to 85 ms."""
+    copy = _block(LIFE, "atlasTailCalm.flat.copy = ", "atlasTailCalm.flat.draw = ")
+    assert "afterFrames(go, 1)" in copy
+    assert "setTimeout(go" not in copy and "afterLayout" not in copy
+
+
 def test_the_quiet_flags_are_read_by_no_drawn_rule() -> None:
     """`flat.quiet` skips `data-nmb-far` and `data-atl-tail`: a rule that drew from either would leave the picture stale."""
     css = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend" / "css").glob("*.css"))
