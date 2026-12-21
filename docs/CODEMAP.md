@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10180, frontend ids 3058, CSS sections 559, backend routes 826, backend modules 15591, test files 4806, tests 31938, plan headings 677, app scripts 44, boot scripts 59, script files 662.
+Counts: frontend functions 10181, frontend ids 3058, CSS sections 559, backend routes 826, backend modules 15591, test files 4806, tests 31938, plan headings 677, app scripts 44, boot scripts 59, script files 663.
 
-## Frontend functions (10180)
+## Frontend functions (10181)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -45,19 +45,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1077 |
 | `chipWords` | frontend/js/app.js:1072 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1425 |
+| `ensureModule` | frontend/js/app.js:1426 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:747 |
 | `initAuth` | frontend/js/app.js:760 |
-| `installStandIns` | frontend/js/app.js:1612 |
-| `lazyAssetStamp` | frontend/js/app.js:1382 |
-| `lazyScript` | frontend/js/app.js:1400 |
+| `installStandIns` | frontend/js/app.js:1613 |
+| `lazyAssetStamp` | frontend/js/app.js:1383 |
+| `lazyScript` | frontend/js/app.js:1401 |
 | `loadingLine` | frontend/js/app.js:1109 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:719 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1457 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1458 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:961 |
@@ -74,7 +74,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:809 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1363 |
+| `whenScriptsLoaded` | frontend/js/app.js:1364 |
 
 ### frontend/js/prefs.js (9)
 
@@ -4302,34 +4302,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docAiFindings` | frontend/js/documents-check-ai.js:55 |
 | `openDocDictionary` | frontend/js/documents-check-ai.js:139 |
 
-### frontend/js/documents-cm-load.js (26)
+### frontend/js/documents-cm-load.js (16)
 
 | Name | File:line |
 |---|---|
 | `docCapIdleSlices` | frontend/js/documents-cm-load.js:56 |
-| `docCmHighlight` | frontend/js/documents-cm-load.js:575 |
+| `docCmHighlight` | frontend/js/documents-cm-load.js:354 |
 | `docCmLanguageFor` | frontend/js/documents-cm-load.js:165 |
-| `docCmSearch` | frontend/js/documents-cm-load.js:547 |
-| `docCmStateBuilt` | frontend/js/documents-cm-load.js:634 |
-| `docCmViewShown` | frontend/js/documents-cm-load.js:731 |
-| `docFindButton` | frontend/js/documents-cm-load.js:361 |
-| `docFindEl` | frontend/js/documents-cm-load.js:354 |
-| `docFindFolder` | frontend/js/documents-cm-load.js:387 |
-| `docFindIcon` | frontend/js/documents-cm-load.js:362 |
-| `docFindKeys` | frontend/js/documents-cm-load.js:405 |
-| `docFindPanel` | frontend/js/documents-cm-load.js:415 |
-| `docFindScopeMenu` | frontend/js/documents-cm-load.js:378 |
-| `docFindToggles` | frontend/js/documents-cm-load.js:363 |
-| `docHistoryPersist` | frontend/js/documents-cm-load.js:713 |
-| `docHistoryRestore` | frontend/js/documents-cm-load.js:696 |
+| `docCmStateBuilt` | frontend/js/documents-cm-load.js:413 |
+| `docCmViewShown` | frontend/js/documents-cm-load.js:510 |
+| `docHistoryPersist` | frontend/js/documents-cm-load.js:492 |
+| `docHistoryRestore` | frontend/js/documents-cm-load.js:475 |
 | `docListGuides` | frontend/js/documents-cm-load.js:313 |
-| `docLockPurged` | frontend/js/documents-cm-load.js:768 |
+| `docLockPurged` | frontend/js/documents-cm-load.js:547 |
 | `docRedo` | frontend/js/documents-cm-load.js:20 |
-| `docReopenAfterLock` | frontend/js/documents-cm-load.js:783 |
-| `docResetDocument` | frontend/js/documents-cm-load.js:640 |
-| `docSearchCountText` | frontend/js/documents-cm-load.js:334 |
+| `docReopenAfterLock` | frontend/js/documents-cm-load.js:562 |
+| `docResetDocument` | frontend/js/documents-cm-load.js:419 |
 | `docTableGridRules` | frontend/js/documents-cm-load.js:254 |
-| `docWatchLock` | frontend/js/documents-cm-load.js:735 |
+| `docWatchLock` | frontend/js/documents-cm-load.js:514 |
 | `loadCodeMirror` | frontend/js/documents-cm-load.js:67 |
 | `warmDocumentEngine` | frontend/js/documents-cm-load.js:34 |
 
@@ -4932,6 +4922,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `foldDocMenuGroup` | frontend/js/documents-file-kind.js:444 |
 | `loadDocFileTypes` | frontend/js/documents-file-kind.js:53 |
 | `syncDocFileType` | frontend/js/documents-file-kind.js:174 |
+
+### frontend/js/documents-find-panel.js (11)
+
+| Name | File:line |
+|---|---|
+| `docCmSearch` | frontend/js/documents-find-panel.js:229 |
+| `docFindButton` | frontend/js/documents-find-panel.js:36 |
+| `docFindEl` | frontend/js/documents-find-panel.js:29 |
+| `docFindFolder` | frontend/js/documents-find-panel.js:62 |
+| `docFindIcon` | frontend/js/documents-find-panel.js:37 |
+| `docFindKeys` | frontend/js/documents-find-panel.js:80 |
+| `docFindPanel` | frontend/js/documents-find-panel.js:133 |
+| `docFindReplaceRow` | frontend/js/documents-find-panel.js:92 |
+| `docFindScopeMenu` | frontend/js/documents-find-panel.js:53 |
+| `docFindToggles` | frontend/js/documents-find-panel.js:38 |
+| `docSearchCountText` | frontend/js/documents-find-panel.js:9 |
 
 ### frontend/js/documents-findings.js (32)
 

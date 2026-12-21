@@ -15,7 +15,7 @@ CSS = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
 
 
 def _keys() -> str:
-    return (ROOT / "frontend/js/documents-cm-load.js").read_text(encoding="utf-8").split("function docFindKeys(", 1)[1].split("\n  }\n", 1)[0]
+    return (ROOT / "frontend/js/documents-find-panel.js").read_text(encoding="utf-8").split("function docFindKeys(", 1)[1].split("\n  }\n", 1)[0]
 
 
 def test_only_an_open_menu_keeps_escape_from_the_panel() -> None:

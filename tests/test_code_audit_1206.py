@@ -212,12 +212,12 @@ def test_the_split_half_has_its_own_find():
     body = ide[at : at + 4500]
     #: The compact find panel (57280ff9) moved `CM.search.search` into the shared `docCmSearch`; the half still installs it and the search keymap.
     assert "docCmSearch(CM, { scopes: true })" in body and "...CM.search.searchKeymap" in body
-    assert "CM.search.search({ top: true" in frontend_text("documents-cm-load.js")
+    assert "CM.search.search({ top: true" in frontend_text("documents-find-panel.js")
 
 
 def test_the_find_panel_says_which_match_it_is_on():
     """L-documents-161: the panel read "4 matches" and never "2 of 4"."""
-    text = frontend_text("documents-cm-load.js")
+    text = frontend_text("documents-find-panel.js")
     at = text.index("function docSearchCountText")
     assert "`${at} of ${n}`" in text[at : at + 1100]
     #: The rebuilt panel (57280ff9) redraws on a query, an edit or a selection move, which is the same rule stated positively.
