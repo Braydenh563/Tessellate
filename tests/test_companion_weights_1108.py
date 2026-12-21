@@ -124,3 +124,47 @@ def test_the_app_factor_reproduces_the_seeded_hours() -> None:
     }
     table = [len([a for a in seeded_hour(s, h, "app")["acts"] if a in reach]) for h in HOURS for s in APP_SEEDS]
     assert abs(statistics.mean(app) - statistics.mean(table)) <= TOLERANCE, (app, table)
+
+
+#: L-general-685 (hub decision 2026-12-21: only acts the floor Mind can pick). The six acts the Mind showed 5 hours
+#: over the table, and facepalm (12 against 8), over the twelve seeded hours (four hours, three seeds): hours in which
+#: the act shows, the Mind's against the table's, within 4 both ways. Measured before: sniff, shrug, self_hug, meditate,
+#: lift_weights, beanbag over; meditate 11 against 5. After: meditate 9 against 5, lift_weights 10 against 7, none more than 4 off.
+RARE_SEVEN = ("sniff", "shrug", "self_hug", "meditate", "lift_weights", "lounge_beanbag", "facepalm")
+#: Floor acts still over the table by more than 4 hours (the Mind's pick rate, L-general-685 left them); this may only shrink.
+STILL_OVER = frozenset({"act.stretch"})
+
+
+def test_the_rare_acts_show_in_as_many_hours_as_the_table() -> None:
+    by = catalogue.by_desk_name()
+    mind = [_desk_hour(s, h) for h in HOURS for s in SEEDS]
+    table = [seeded_hour(s, h, "desk")["acts"] for h in HOURS for s in SEEDS]
+    bad = {}
+    for name in RARE_SEVEN:
+        act = by[name]["id"]
+        seen, wanted = sum(act in hr for hr in mind), sum(act in hr for hr in table)
+        if abs(seen - wanted) > 4:
+            bad[name] = (seen, wanted)
+    assert bad == {}, bad
+    over = {a for a in {e["id"] for e in by.values()} if sum(a in hr for hr in mind) - sum(a in hr for hr in table) > 4}
+    assert over <= STILL_OVER, over
+
+
+def test_meditate_stays_rare_across_many_seeds() -> None:
+    """Not one seed's luck: over 20 seeds the Mind starts meditate at most 5 times in four hours on average (4.0 measured;
+    1.2 was 5.2 and the base about 8), so the rarity weighing is what holds it, not a draw."""
+    extras.register()
+    starts = []
+    for seed in range(1, 21):
+        n = 0
+        for hour in HOURS:
+            rng, mind, t = random.Random(seed * 31 + hour), bh.Mind(0.0), 0.0
+            while t < 3600.0:
+                h = int(hour + t / 3600.0) % 24
+                mind.tick(t, h)
+                name = mind.pick(rng, t, "walk", h)
+                mind.did(name, t)
+                n += name == "meditate"
+                t += rng.uniform(*bh.ACTIVITIES[name].seconds) + 1.0
+        starts.append(n)
+    assert statistics.mean(starts) <= 5.0, starts

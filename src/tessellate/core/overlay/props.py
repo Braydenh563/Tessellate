@@ -92,7 +92,7 @@ PROP_ACTS: dict[str, tuple[Spec, bh.Activity, float]] = {
     "lift_weights": (
         Spec("dumbbell", 2.0, 4, "strain", (0.28, 0.2)),
         _act("wave", (8.0, 14.0), ((0, 1, 1, 0), (0.1, 1, 1.03, 0), (0.3, 1, 0.97, 0), (0.5, 1, 1.03, 0), (0.7, 1, 0.97, 0), (0.9, 1, 1.02, 0), (1, 1, 1, 0)), (("play", -0.3),), "proud"),
-        2,
+        0.8,  # the catalogue's weight (act.lift_weights), not 2: it showed in 12 of 12 seeded hours against the table's 7
     ),
     "sip_tea": (
         Spec("cup", 1.0, 4, "content", (0.14, 0.62)),
