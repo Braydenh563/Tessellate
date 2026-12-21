@@ -1350,3 +1350,29 @@ def test_every_px_exception_is_still_there():
         for declaration in PX_SPACING.findall(text):
             seen.add((path.name, " ".join(declaration.split())))
     assert not PX_ALLOWED - seen, PX_ALLOWED - seen
+
+
+#: The rem values under the first --space-* step (0.25rem): sub-step nudges
+#: (a chip's 0.1rem lift, a 0.15rem inner pad) that are drawing geometry, so
+#: the density setting does not move them.
+SUB_STEP = {0.05, 0.1, 0.15}
+
+
+def test_an_on_scale_gap_is_a_token_not_a_literal():
+    """L-ui-modernisation-484: 458 on-scale rem literals (0.4rem x105, 0.25rem
+    x103, ...) sat in margin, padding and gap, so the density setting never
+    moved them; the scale test above accepted them because they were on the
+    scale. A gap on the scale is `var(--space-N)`; calc/min/max/clamp mix a
+    length with a measurement and are read by the scale test only."""
+    found: Counter = Counter()
+    for declaration in SPACING.findall(_stylesheet()):
+        if re.search(r"\b(?:calc|min|max|clamp)\(", declaration):
+            continue
+        for raw in VALUE.findall(declaration):
+            size = abs(float(raw))
+            if size and size not in SUB_STEP and size not in ALLOWED:
+                found[size] += 1
+    assert not found, (
+        "These margin/padding/gap values are rem literals, not --space-* steps:\n  "
+        + "\n  ".join(f"{size}rem: used {n}x" for size, n in sorted(found.items()))
+    )

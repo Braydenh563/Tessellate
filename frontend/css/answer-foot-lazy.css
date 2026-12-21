@@ -185,7 +185,7 @@
 }
 
 .skill-budget {
-  margin-top: 0.4rem;
+  margin-top: var(--space-2);
   font-size: var(--text-sm);
 }
 

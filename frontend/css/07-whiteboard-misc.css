@@ -1610,7 +1610,7 @@ html.is-farewell {
   gap: var(--space-3);
   /* 1rem, matching .settings-group's own margin-bottom: the app-wide
      rhythm between one block of Settings content and the next. */
-  margin-top: 1rem;
+  margin-top: var(--space-6);
   margin-bottom: var(--space-5);
 }
 .memory-add input {
@@ -2245,7 +2245,7 @@ dialog[data-panel-moved]::backdrop {
    `.dash-list-text`'s flex column, which reads wrong for a pill. */
 .dash-list-file-chip {
   align-self: flex-start;
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 /* A widget row is now two lines tall, so the single-line ellipsis the list
    carried has to go, it clipped the title and hid the preview entirely. */
@@ -3757,7 +3757,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 .doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary),
 .doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool),
 .doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool) {
-  padding: 0.25rem 0.4rem;
+  padding: var(--space-1) var(--space-2);
   background: none;
   border: 1px solid transparent;
 }
