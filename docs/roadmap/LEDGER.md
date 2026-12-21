@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 1 | 1 | 0 | 6 | 2 |
 | ui-modernisation | 0 | 13 | 1 | 2 | 25 | 14 |
-| timeline | 0 | 1 | 0 | 0 | 6 | 1 |
+| timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 184 | 6 | 11 | 230 | 190 |
+| all | 0 | 183 | 6 | 11 | 230 | 189 |
 
 ## Dispatch
 
@@ -187,7 +187,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1367** `ui-modernisation` open, S: Library card redraws on menu close; notekeys chip steps stale. From L-ui-modernisation-513 sweep, worker w-uimod4-1221 2026-12-21. Evidence: surfaceconventions.js at 1440: the Library card's kebab opener is a new element after Escape closes its menu (redrawn true; Notes, Documents and Chat keep theirs); the focus lands on the redrawn card's opener with the same label, so the user sees no loss, but a screen reader re-announces and any state on the old node is dropped. Also notekeys.js step 'Tab to category chip' matches the old label ': change'; the chip now reads 'Category X: show notes, move or manage' and opens a menu, not the chooser sheet: the sweep needs its two steps rewritten
 
 ## timeline
-- [ ] **L-timeline-30** `timeline` open, S: Companion on Timeline: hanging from the top bar it covers a day button of the day strip. From perchall at 1440x900, worker e2eb 2026-12-20. Evidence: Two of two full local runs (deepflows seed): timeline hang/hang on the top bar at 364,39 reads over button.ghost.small, a .timeline-day button of the day strip (strip box 360,121 1058x44, button top 125.4). A probe at rest found the hang shape ending at y 120 and the seven day buttons inside nmb.covers, so nameMarkBuddyHits (4px gap) passes while the sweep sees over 2px of overlap: the drawn shape at the sweep's read is longer than the one the placement used. CI passed perchall on 579646a, so the seed's week matters. Worker graph9 2026-12-21: perchall ONLY=timeline at 1440x900 on a fresh deepflows seed PASSES (hang on header#top-bar, gap 0, no control covered); not reproduced, left open.
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.

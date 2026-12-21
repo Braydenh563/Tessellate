@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Timeline: the companion hanging from the top bar was re-measured clear of the day strip (shape bottom 120, buttons from 125) in 11 of 11 runs at 1440x900; closed as not reproduced (L-timeline-30).
 - Graph: the first frame after a settle at 2,000 notes leaves a part-way rest layer to its bands instead of finishing it at once; first-visit long tasks went from sums 252 to 306 ms (max 127 to 137) to 159 to 218 ms (max 57 to 81) over three runs (L-graph-1505).
 - Graph: a search keystroke at 2,000 notes reads each name's sort keys once instead of at every comparison; at 1x, typing 'note 1' went from 12 long tasks over three runs (max 81 ms) to 4 (max 77) (L-graph-1506, L-graph-129)
 - Graph: two skins under Display, Night sky (notes as stars, a pale core and a wide glow, sized by how often each is opened through a new Size rule, Views) and Sea chart (ink on parchment); a skin sets the canvas's own tokens on the box (no new tokens), the same in both themes, and Reset puts Plain back. Measured on 61 notes: ground rgb(11, 20, 48) and rgb(242, 228, 196), dots 4 to 18 px by views (L-graph-117, L-graph-118)
