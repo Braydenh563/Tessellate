@@ -163,7 +163,14 @@ def test_the_document_dock_gives_its_name_up_before_its_tools():
     #: The save state leaves the row below 820, not 600 (wrapzoom 2026-11-11: at 768 the
     #: dock is 652px and the state's 64px made a second row); test_wrapzoom_docs_1111 pins it.
     assert re.search(r"@container docdock \(max-width: 819\.98px\)\s*\{[^@]*?\.doc-dock-status\s*\{\s*display: none;", lazy)
-    assert re.search(r"@container docdock \(max-width: 599\.98px\)\s*\{\s*#tab-documents \.doc-dock > \.doc-dock-identity\s*\{\s*flex-basis: 8rem;", lazy)
+    #: Intent moved (owner, 2026-12-21, L-documents-1557): under 600 of dock the name no
+    #: longer asks for a one-row 8rem basis; Back and the full title are row 1 (93px at 390
+    #: became 296px) and the actions row 2. The 8rem basis stays for 600 to 1100 only.
+    assert not re.search(r"@container docdock \(max-width: 599\.98px\)\s*\{\s*#tab-documents \.doc-dock > \.doc-dock-identity\s*\{\s*flex-basis: 8rem;", lazy)
+    assert re.search(r"@container docdock \(max-width: 599\.98px\)\s*\{\s*#tab-documents \.doc-dock > \.doc-dock-identity\s*\{\s*flex: 1 0 100%;", lazy)
+    assert lazy.rindex("flex: 1 0 100%;") > lazy.index("@container docdock (max-width: 1099.98px)"), "after the 1100 rule, which would win at equal specificity"
+    phone = re.sub(r"/\*.*?\*/", "", (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8"), flags=re.S)
+    assert re.search(r"#tab-documents \.doc-dock > \.doc-dock-identity\s*\{\s*flex: 1 0 100%;\s*min-width: 0;\s*order: -1;", phone), "the identity row comes first"
 
 
 def test_code_document_tools_fold_into_the_kebab_by_the_docks_own_width():

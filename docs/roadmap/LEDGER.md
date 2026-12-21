@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 9 | 0 |
 | chat | 0 | 14 | 0 | 0 | 51 | 14 |
 | whiteboard | 0 | 1 | 0 | 1 | 6 | 1 |
-| documents | 0 | 2 | 0 | 1 | 2 | 2 |
+| documents | 0 | 1 | 0 | 1 | 2 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 1 | 1 | 0 | 26 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 7 | 2 | 5 | 56 | 9 |
-| all | 0 | 26 | 3 | 7 | 228 | 29 |
+| general | 0 | 6 | 2 | 5 | 56 | 8 |
+| all | 0 | 24 | 3 | 7 | 228 | 27 |
 
 ## Dispatch
 
@@ -113,7 +113,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2206** `general` open, M: Concurrent chat retrieval starves other requests. From audit-1221-perf. Evidence: 4 concurrent chats make GET /statistics 3.5 s and /search 400 ms; 8 chats 8.4 s (idle 80 ms) (P-4); fix P-1/P-3 then cap turn prep
 - [ ] **L-general-2209** `general` open, M: Boot list payload carries 48 fields per note. From audit-1221-perf. Evidence: Boot fetches /entries?limit=1000 = 2.19 MB raw (121 KB gz) at 1,200 notes; JSON parse 38-116 ms (P-7)
 - [ ] **L-general-2210** `general` open, L: First dashboard or graph visit after a save pays a recompute; duplicates group uncapped. From audit-1221-perf. Evidence: Cold after a write at 1,200 notes: /graph/projection 924 ms, /insights/remarks 400 ms, /tidy 250 ms, /duplicates 430 ms (P-8); /duplicates one group of 1,200 full entries 1.1 MB gz (P-9)
-- [ ] **L-general-2215** `general` open, S: Owner 2026-12-21: write the code to its own owner-only file (0600), deleted after use, never to server.log (supersedes the worker note below). Reset code is written to server.log in the data dir when stderr is not a terminal (low, security). From deep-audit-extras. Evidence: reset_code.py:105 prints to stderr; run: POST /auth/reset-code -> where log, server.log in data dir Worker w-core3-1221 2026-12-21: owner call. The log is the delivery channel by design (reset_code.py:84 `stderr_is_terminal` -> answer "log", tests/test_reset_code.py:146 the open-logs flow), so a desktop launch has no other place to show the code; the code is six digits, single-use, ten minutes, kept only as a hash in memory, but its line stays in server.log after it expires and a redirected file cannot be edited in place. Choices: keep (document), or deliver it in the reset dialog from a local-only route instead of the log.
 
 ## Owner calls
 
@@ -121,7 +120,6 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
-- [ ] **L-documents-1557** `documents` open, S: Owner 2026-12-21: the title gets its own row (Back and full title on row 1, actions on row 2); retire the INBOX 1717 one-row basis under 600. Phone document dock: two decisions disagree on the title's row (INBOX 1717 one row, L-world-class-132 its own row). From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: 390: #doc-title 77px ('Audit pr') beside the actions; INBOX 1717 pins an 8rem name basis under 600 of dock (test_zoom_wrap_1717), L-world-class-132 wanted Back and the title on their own row; the active tab already names the doc
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
 
 ## Needs hardware

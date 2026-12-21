@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import logging
 import os
-import sys
 from pathlib import Path
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -414,7 +413,7 @@ def request_reset_code(request: Request, session: Session = Depends(get_session)
     if _get_user(session) is None:
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
     try:
-        expires_in = reset_code.issue()
+        expires_in = reset_code.issue(get_config().data_dir)
     except reset_code.TooSoon as soon:
         raise HTTPException(
             status_code=429,
@@ -423,48 +422,28 @@ def request_reset_code(request: Request, session: Session = Depends(get_session)
         ) from None
     if reset_code.stderr_is_terminal():
         return {"expires_in": expires_in, "where": "terminal"}
-    return {"expires_in": expires_in, "where": "log", "log_file": _stderr_log_name()}
-
-
-def _stderr_log_name() -> str:
-    """The file name (never the path) the code went to when there is no terminal."""
-    name = Path(str(getattr(sys.stderr, "name", ""))).name
-    if name.endswith(".log"):
-        return name
-    # A shell redirect (`2> server.log`) leaves the stream named "<stderr>"; the descriptor knows the file.
-    try:
-        name = Path(os.readlink("/proc/self/fd/2")).name
-    except OSError:
-        name = ""
-    if name.endswith(".log"):
-        return name
-    from tessellate.core import maintenance
-
-    logs = sorted(maintenance.logs_dir(get_config().data_dir).glob("launcher-*.log"), key=lambda f: f.stat().st_mtime)
-    return logs[-1].name if logs else "desktop-stdio.log"
+    return {"expires_in": expires_in, "where": "file", "file": reset_code.CODE_FILE}
 
 
 @router.post("/reset-code/open-logs")
 def open_reset_code_logs(request: Request) -> dict:
-    """Open the logs folder for the lock card when the code went to a log file.
+    """Open the data folder for the lock card when the code went to its file.
 
     This computer only, the same guard as the code. It opens a file manager
     window and answers `ok` and nothing else, so no path leaks to a locked page.
     """
     _refuse_unless_this_computer(request)
     from tessellate.api.routes_files import reveal_folder
-    from tessellate.core import maintenance
-
-    folder = maintenance.logs_dir(get_config().data_dir)
+    folder = get_config().data_dir
     try:
-        reveal_folder(folder, "the launcher logs")
+        reveal_folder(folder, "the data folder")
     except HTTPException:
         # reveal_folder's detail names the path; a locked page gets a fixed line.
-        logging.getLogger("tessellate.auth").warning("couldn't open the launcher logs at %s", folder)
+        logging.getLogger("tessellate.auth").warning("couldn't open the data folder at %s", folder)
         #: 503, not 500: no file manager here is the environment, not a fault
         #: of the server (audit 1030 Y13).
         raise HTTPException(
-            status_code=503, detail="Couldn't open the logs folder. Look in the logs folder inside your data folder."
+            status_code=503, detail="Couldn't open the data folder. Look for reset-code.txt in your data folder."
         ) from None
     return {"ok": True}
 
