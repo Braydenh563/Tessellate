@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: dock order measured (prose and code share slots, Run closes the row) and the phone debug lane stays 44px so the first Run moves nothing; no change (L-documents-2055, L-documents-2056).
 - Documents: the tabs and the heading trail share one row (editor 644 to 673px at 1440) and the missing Python runner is a status-bar chip, not a 59px banner above the code (L-documents-1545).
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Capture hotkey: the X11 grab raised a TypeError restoring Xlib's error handler on the real libX11 (the fake hid it); it is typed as a pointer now, and a test runs the real grab, key press, clash and release against Xvfb (L-general-1100).

@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 3 | 0 | 0 | 8 | 3 |
 | chat | 0 | 31 | 0 | 0 | 55 | 31 |
 | whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
-| documents | 0 | 13 | 1 | 2 | 2 | 14 |
+| documents | 0 | 11 | 1 | 2 | 2 | 12 |
 | mindmap | 0 | 5 | 0 | 0 | 8 | 5 |
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 32 | 1 | 5 | 56 | 33 |
-| all | 0 | 95 | 3 | 9 | 230 | 98 |
+| all | 0 | 93 | 3 | 9 | 230 | 96 |
 
 ## Dispatch
 
@@ -113,8 +113,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-2049** `documents` open, S: Documents: the empty-state New document offers a type, or reads the extension. From L-documents-1907 blind-tester 2026-12-21. Evidence: blind-tester: with zero documents the empty-state New document asks only a title, no type caret; titling it hello.js gives a .md doc
 - [ ] **L-documents-2050** `documents` open, S: Code editor: Ctrl+Shift+[ and ] fold and unfold, as other editors do. From L-documents-1907 blind-tester 2026-12-21. Evidence: blind-tester: Ctrl+Shift+[ and ] silently outdent/indent the line (VS Code fold keys); fold is Ctrl+Alt+[ and ]
 - [ ] **L-documents-2051** `documents` open, M: Code editor: phone gutter over long lines, edit lost on leaving within 1s, stale status counts, Ctrl+H from Find. From L-documents-1907 blind-tester 2026-12-21. Evidence: blind-tester at 390: a 600-character line scrolls the editor sideways about 5000px with the line number drawn over the code; gutter not opaque or sticky; leaving within 1s of typing lost the first edit (doc reopened empty); status counts stale for 1-2s after Alt+Down; Ctrl+H in the Find field does not open Replace; unconfirmed: two inline-style CSP errors in one run
-- [ ] **L-documents-2055** `documents` open, M: Documents dock: measure the visible button order of prose and code docks (seg, format, AI, snippets, run) in the running app and align them if they differ. From L-documents-1547 split. Evidence: tests: prose dock Edit/Read, Formatting, AI edit, Sections; code Format, Assistant, Snippets, Run
-- [ ] **L-documents-2056** `documents` open, S: Code editor on a phone: the gutter takes 89 of 354px; decide whether the empty debug lane may shrink until a breakpoint exists. From L-documents-1555. Evidence: 390x844 Python file: gutters are 89 of 354px (debug lane 44 touch floor by L-documents-286, lint 15, line numbers 17, fold 13)
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
