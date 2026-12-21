@@ -44,7 +44,7 @@ from contextvars import ContextVar
 from typing import TextIO
 
 from tessellate.ai import tools, wiring
-from tessellate.core import deps
+from tessellate.core import deps, egress
 
 wiring.register()
 logger = logging.getLogger(__name__)
@@ -544,13 +544,23 @@ def handle_request(message: dict) -> dict | None:
     return {"jsonrpc": "2.0", "id": msg_id, "result": result}
 
 
+def _start_process() -> None:
+    """State, then the connection record and the Offline lock: this process opens its own sockets (web search,
+    read_url), so the lock the app installs at launch has to be installed here too (audit 2026-12-21, H2)."""
+    deps.init_app_state()
+    egress.install()
+    config = deps.get_config()
+    egress.configure(config.data_dir / egress.LEDGER_NAME)
+    egress.set_offline_lock(bool(config.get_preference("offline_lock", False)))
+
+
 def serve(stdin: TextIO = sys.stdin, stdout: TextIO = sys.stdout) -> None:
     """The stdio loop: one JSON-RPC message per line in, one per line out, 
     MCP's stdio transport, no `Content-Length` framing. A line that isn't
     valid JSON is dropped rather than crashing the server; a client sending
     garbage shouldn't take down an otherwise-working session.
     """
-    deps.init_app_state()
+    _start_process()
     _auth["denied"] = _check_token(os.environ.get(TOKEN_ENV, ""))
     try:
         _serve_lines(stdin, stdout)
@@ -619,7 +629,7 @@ def cli(argv: list[str], out: TextIO) -> int:
     except SystemExit:
         out.write(json.dumps({"error": "usage: tool [NAME] [--args JSON] [--json]"}) + "\n")
         return 2
-    deps.init_app_state()
+    _start_process()
     if not given.name:
         out.write(json.dumps({"tools": _tool_list_payload()}) + "\n")
         return 0
@@ -658,7 +668,7 @@ def run_tool_command(argv: list[str], stdout: TextIO = sys.stdout) -> int:
     parser.add_argument("--json", default="{}", metavar="ARGS", help="the tool's arguments as one JSON object")
     parser.add_argument("--list", action="store_true", help="list the tools this notebook offers, one JSON line each")
     args = parser.parse_args(argv)
-    deps.init_app_state()
+    _start_process()
     denied = _check_token(os.environ.get(TOKEN_ENV, ""))
     if denied:
         print(json.dumps({"error": denied}), file=stdout)
