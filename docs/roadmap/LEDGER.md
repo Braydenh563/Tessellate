@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 289 | 5 | 10 | 236 | 294 |
+| general | 0 | 90 | 4 | 5 | 52 | 94 |
+| all | 0 | 288 | 5 | 10 | 236 | 293 |
 
 ## Dispatch
 
@@ -341,7 +341,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1571** `general` open, M: Stop writing a note's whole body into audit_log payloads twice over: store a revision id or a hash, not the text, where entry_revisions already holds it. From L-general-763 measurement 2026-12-20. Evidence: audit_log is 45.6% of a 27 MB scratch notebook; payloads 8.5 MB hold note bodies in created.after (2.8 MB), edited before/after (3.8 MB), revised.before (1.9 MB) that entries and entry_revisions already hold; core/events.py compact keeps the newest 5 events per entity whole; ARCHITECTURE.md standing decisions
 - [ ] **L-general-1760** `general` open, S: An owner-shaped filing set as a test with a floor: label about 60 notes in the owner's own style and run them leave one out and in arrival order. From L-general-608 close, 2026-12-20. Evidence: tests/test_filing_online_eval.py and test_filing_accuracy.py use the 120-note fixture, written tidy; the audit's 69 owner-shaped notes (short, lower case, mixed topics) are not in the repo, so nothing holds a floor on notes written the way the owner writes
 - [ ] **L-general-1441** `general` open, S: test_forced_layout_1667 fails on the integration branch: avatars.js release handler pin. From chatD 2026-12-20, on hub head 579646a3. Evidence: tests/test_forced_layout_1667.py: two tests fail on 579646a3 looking for 'const release = (event) => {' in frontend/js/avatars.js, which is not there
-- [ ] **L-general-1767** `general` open, S: Toasts: a dimmed yielding toast cannot be brought back; reveal it on hover or a key. From owner 2026-12-20. Evidence: 01-forms-settings.css:3059, status.js:1021 toastYield
 - [ ] **L-general-1768** `general` open, M: Manage categories multi-select: a highlight glitch as each row is selected; Uncategorised closes the panel instead of toggling; no Select all or Deselect all. From owner 2026-12-20.
 - [ ] **L-general-1769** `general` open, S: Rows view at 768: hovering hides '+ Tag' under the action strip. From polish2 measured 2026-12-20. Evidence: 07-whiteboard-misc.css ~12592
 - [ ] **L-general-1770** `general` open, S: Tasks dock at 360: 'New project' wraps; .dock-actions has a 101px margin-left. From polish2 measured 2026-12-20.

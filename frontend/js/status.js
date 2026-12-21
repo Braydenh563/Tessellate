@@ -1048,6 +1048,17 @@ function toastYield(target = document.activeElement) {
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
+//: A dimmed toast can be read again (L-general-1767): the pointer over it, or Alt held, draws it whole; clicks still pass through to the control under it.
+{
+  const peek = (on) => $("toast-box")?.classList.toggle("is-peek", on);
+  document.addEventListener("pointermove", (e) => {
+    const box = $("toast-box");
+    if (!box?.classList.contains("is-yielding")) return peek(false);
+    peek([...box.children].some((t) => { const r = t.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }));
+  }, { passive: true });
+  document.addEventListener("keydown", (e) => e.key === "Alt" && peek(true));
+  document.addEventListener("keyup", (e) => e.key === "Alt" && peek(false));
+}
 
 //: **A toast never sits over a Settings switch on a phone** (L-general-94, owner 2026-12-01): at 390 the
 //: toast stands on the bottom of the window, where Settings' last switches scroll to, and a tap on its
