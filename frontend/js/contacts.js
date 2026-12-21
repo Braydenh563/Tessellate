@@ -87,11 +87,27 @@
     return li;
   }
 
+  // Pages of 500 until the matching count is met (X-Total-Count), so a long list is never cut at the first page.
+  async function contactPages(q) {
+    const rows = [];
+    let body = null;
+    let want = Infinity;
+    while (rows.length < want) {
+      const res = await api(`/contacts?limit=500&offset=${rows.length}${q ? `&q=${encodeURIComponent(q)}` : ""}`, { silent: true });
+      body = await res.json();
+      const page = body.contacts || [];
+      want = Number(res.headers.get("X-Total-Count")) || page.length;
+      if (!page.length) break;
+      rows.push(...page);
+    }
+    return { contacts: rows, total: body ? body.total : 0 };
+  }
+
   async function renderContacts() {
     const list = $("contacts-list");
     if (!list) return;
     const q = ($("contacts-search")?.value || "").trim();
-    const body = await apiJson(`/contacts${q ? `?q=${encodeURIComponent(q)}` : ""}`, { silent: true }).catch(() => null);
+    const body = await contactPages(q).catch(() => null);
     if (!body) {
       list.replaceChildren(contactsEmpty("failed"));
       return;

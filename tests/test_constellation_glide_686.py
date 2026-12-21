@@ -166,7 +166,8 @@ def test_the_constellation_has_a_light_well_and_fades_between_themes():
     assert "reducedMotionWanted()" in body and 'uiMotion === "off"' in body
     css = _front_css("02-chat-graph.css")
     veil = css[css.index(".art-holder > .art-veil {"):].split("}", 1)[0]
-    assert "transition: opacity calc(var(--ui-slow)" in veil
+    #: The motion scale made the fade the slow token itself (it was one and a half times it): still a token, so off means instant.
+    assert "transition: opacity var(--ui-slow)" in veil or "transition: opacity calc(var(--ui-slow)" in veil
 
 
 # A theme change keeps the constellation's shape and height (INBOX 838).

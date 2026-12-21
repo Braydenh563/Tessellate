@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-EDITORS = ["undo-store.js", "documents-code.js", "documents-code-indent.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js", "documents.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js"]
+EDITORS = ["undo-store.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js", "documents.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js"]
 APP = (JS / "app.js").read_text(encoding="utf-8")
 
 
@@ -32,9 +32,9 @@ def test_the_library_tab_takes_the_list_bundle():
     modules = _table("LAZY_MODULES")
     #: The list's own stylesheet rides with it (library-lazy.css's header).
     #: library-links.js (the Links tab's folders and cards) is list-only too.
-    #: media-busy.js: the busy mark every media-reading card shares, list-only too.
+    #: value-field.js: carries media-busy.js (folded in), the busy mark every media-reading card shares, list-only too.
     #: undo-store.js since DX11 (audit 1102): a purge from the list forgets the item's stored history.
-    assert re.search(r'libraryList: \[("/css/library-lazy\.css", )?("/js/undo-store\.js", )?("/js/media-busy\.js", )?("/js/library-[a-z-]+\.js", )*"/js/library\.js"(, "/js/library-[a-z-]+\.js")*\]', modules)
+    assert re.search(r'libraryList: \[("/css/library-lazy\.css", )?("/js/undo-store\.js", )?("/js/value-field\.js", )?("/js/library-[a-z-]+\.js", )*"/js/library\.js"(, "/js/library-[a-z-]+\.js")*\]', modules)
     library = re.search(r"\n  library: \[(.*?)\]", modules, re.S).group(1)
     assert '"/js/library.js"' in library, "the whole surface still includes the list"
 

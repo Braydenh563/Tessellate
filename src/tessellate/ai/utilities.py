@@ -130,7 +130,7 @@ _ADJECTIVES = r"(?:(?!" + _NOT_AN_ADJECTIVE + r")[\w'-]+ ){0,3}?"
 #: ("give me my schedule" is the notebook's, not a request to write one).
 _GENERATE = lazy_compile(
     r"^(?:(?:help me|i need you to|i want you to|i'd like you to) )?(?:"
-    r"(?:" + "|".join(re.escape(v) for v in GENERATIVE_VERBS) + r") (?:me |us )?(?:(?:an?|some) )?" + _ADJECTIVES + r"(?:" + _THING + r")\b"
+    r"(?:" + "|".join(re.escape(v) for v in GENERATIVE_VERBS) + r") (?:me |us )?(?:(?:an?|some) )?" + _ADJECTIVES + r"(?:" + _THING + r")\b(?! (?:bigger|larger|smaller|big|small|huge|tiny|size)\b)"  # "make the text bigger" sizes the text, writes nothing
     r"|(?:give me|get me|i need|i want|i'd like) (?:an?|some) " + _ADJECTIVES + r"(?:" + _THING + r")\b)",
     re.I,
 )

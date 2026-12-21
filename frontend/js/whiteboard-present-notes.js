@@ -24,7 +24,7 @@
   }
 
   //: The timer is a chain of timeouts, not an interval: it stops when the presentation does and wakes nothing at rest.
-  function start() {
+  function notesStart() {
     document.getElementById("wb-present-notes-btn")?.classList.toggle("hidden", wbIsMap());
     wbPresent.startedAt = Date.now();
     apply(!wbIsMap() && prefs.get(KEY, "0") === "1");
@@ -33,7 +33,10 @@
       const secs = Math.max(0, Math.floor((Date.now() - wbPresent.startedAt) / 1000));
       const label = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
       const el = document.getElementById("wb-present-timer");
-      if (el && el.textContent !== label) el.textContent = label;
+      if (el && el.textContent !== label) {
+        el.textContent = label;
+        el.setAttribute("aria-label", `Presentation timer, ${label}`); // the visible words stay inside the name (WCAG 2.5.3)
+      }
       wbPresent.timer = setTimeout(tick, 1000);
     };
     tick();
@@ -48,8 +51,8 @@
     wbInstances.container()?.focus?.({ preventScroll: true });
   }
 
-  function end() {
-    save();
+  function notesEnd() {
+    notesSave();
     clearTimeout(wbPresent?.timer);
     panel()?.classList.add("hidden");
     document.getElementById("wb-present-notes-btn")?.setAttribute("aria-pressed", "false");
@@ -62,7 +65,7 @@
 
   function toggle(open = !isOpen(), focus = false) {
     if (!wbPresent || wbIsMap()) return;
-    if (!open) save();
+    if (!open) notesSave();
     prefs.set(KEY, open ? "1" : "0");
     apply(open);
     //: The frame gives up or takes back the strip.
@@ -71,11 +74,11 @@
   }
 
   //: Fills the panel for a step: the page's notes and the next page's title.
-  function sync(at, steps) {
+  function notesSync(at, steps) {
     const text = document.getElementById("wb-present-notes-text");
     const next = document.getElementById("wb-present-next-title");
     if (!text || !next) return;
-    save();
+    notesSave();
     const frame = frameAt(at);
     text.value = frame?.data?.notes || "";
     wbPresent.notesFor = frame?.id ?? null;
@@ -83,7 +86,7 @@
   }
 
   //: Writes the box back to the frame it was filled from (not the one now shown), as one Undo step.
-  function save() {
+  function notesSave() {
     const text = document.getElementById("wb-present-notes-text");
     if (!wbPresent || !text || wbPresent.notesFor == null) return;
     const frame = (wbState.objects || []).find((o) => o.id === wbPresent.notesFor);
@@ -96,14 +99,17 @@
   }
 
   document.addEventListener("focusout", (event) => {
-    if (event.target?.id === "wb-present-notes-text") save();
+    if (event.target?.id === "wb-present-notes-text") notesSave();
   });
   document.addEventListener("click", (event) => {
     if (!wbPresent || !event.target.closest?.("#wb-present-timer")) return;
     wbPresent.startedAt = Date.now();
-    document.getElementById("wb-present-timer").textContent = "0:00";
+    const timer = document.getElementById("wb-present-timer");
+    timer.textContent = "0:00";
+    timer.setAttribute("aria-label", "Presentation timer, 0:00");
   });
 
   //: The page menu's Speaker notes row (whiteboard-library.js) calls `toggle` on a started presentation.
-  wbStartPresenting.notes = { start, end, room, sync, save, toggle, key };
+  //: The inner names carry `notes` so the load-order lint (test_lazy_order_1530), which reads names across files, never takes a bare `save` or `end` for another file's.
+  wbStartPresenting.notes = { start: notesStart, end: notesEnd, room, sync: notesSync, save: notesSave, toggle, key };
 })();

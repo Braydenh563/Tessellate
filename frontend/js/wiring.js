@@ -22,7 +22,7 @@ reflectOnlineState();
 
 //: status-chip-says (L-world-class-104)
 for (const chip of [$("power-saver-indicator"), $("offline-indicator")]) {
-  chip?.addEventListener("click", () => toast(chip.title, "info"));
+  chip?.addEventListener("click", () => toast(chip.getAttribute("aria-description") || chip.title, "info"));
   chip?.addEventListener("keydown", (e) => e.key === "Enter" && chip.click());
 }
 
@@ -540,6 +540,8 @@ function openGlobalFind(opts = {}) {
   if (reach) reach.hidden = !($("tab-documents") && !$("tab-documents").classList.contains("hidden"));
   bar.classList.remove("hidden");
   const input = $("global-find-input");
+  //: The lens is made on first use, not shipped in index.html (the boot page's element cap).
+  if (!input.previousElementSibling) input.before(Object.assign(document.createElement("i"), { className: "ph ph-magnifying-glass search-field-icon", ariaHidden: "true" }));
   input.focus();
   input.select();
   if (input.value) globalFindRun(input.value);

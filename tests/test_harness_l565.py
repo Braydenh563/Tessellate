@@ -45,7 +45,7 @@ def _destructive_calls(client) -> dict[str, dict]:
     note = _note(client, "delete me please", category="Junk", tags=["oldtag"])
     _note(client, "another one", category="Other")
     document = _document(client)
-    reminder = client.post("/reminders", json={"text": "Call mum", "due_at": "2026-12-21T09:00:00"})
+    reminder = client.post("/reminders", json={"text": "Call mum", "due_at": "2099-12-21T09:00:00"})
     assert reminder.status_code in (200, 201), reminder.text
     return {
         "delete_note": {"note_id": note["id"]},

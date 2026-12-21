@@ -77,5 +77,6 @@ def test_the_ask_foot_chips_keep_their_hit_area_in_a_lazy_sheet_not_the_boot_one
     lazy = (CSS / "ask-compose-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"\.answer-related-chip \{\s*overflow: visible;", lazy)
     coarse = lazy[lazy.index("@media (pointer: coarse)"):]
-    assert ".answer-related," in coarse and ".ask-followups" in coarse and "row-gap: calc(var(--target-min) - 1.5rem)" in coarse
+    #: L-chat-1656 grouped the related chips by reason: the row gap moved from `.answer-related` to each group's `.answer-related-chips`.
+    assert ".answer-related-chips," in coarse and ".ask-followups" in coarse and "row-gap: calc(var(--target-min) - 1.5rem)" in coarse
     assert (CSS / "writing-desk-lazy.css").exists()

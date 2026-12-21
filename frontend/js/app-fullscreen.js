@@ -23,8 +23,9 @@
     button.setAttribute("aria-pressed", String(full));
     button.title = full ? "Leave full screen (F11)" : "Full screen (F11)";
     button.setAttribute("aria-label", full ? "Leave full screen" : "Full screen");
-    const icon = button.querySelector("i");
-    if (icon) icon.className = full ? "ph ph-arrows-in" : "ph ph-arrows-out";
+    //: The glyph is made here, not shipped in index.html (the boot page's element cap).
+    const icon = button.querySelector("i") || button.appendChild(Object.assign(document.createElement("i"), { ariaHidden: "true" }));
+    icon.className = full ? "ph ph-arrows-in" : "ph ph-arrows-out";
   }
 
   //: Asks the desktop window; says whether there is one. The editor's button asks it too.

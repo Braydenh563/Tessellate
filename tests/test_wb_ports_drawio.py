@@ -116,6 +116,7 @@ def test_the_nearest_outline_point_is_found_between_the_samples():
 def test_a_perimeter_port_is_found_again_after_a_resize_and_keeps_its_offset():
     script = (
         "const wbFmtState = { drawMore: null }; const wbPortCache = new Map();"
+        "const wbItemBBox = { frame: () => null, framedPorts: (item, ports) => ports };"  # an unframed item (whiteboard-groups.js, L-whiteboard-1576)
         "const WB_FIXED_ANCHORS = []; const WB_FILLABLE_SHAPES = new Set(); const wbTableCells = () => [];"
         "let parsed = { d: 'M 0 0', shape: 'x', ports: [{ x: 1, y: 0.3, perimeter: true, dx: 5 }] };"
         "const wbSketchParsedData = () => parsed;"

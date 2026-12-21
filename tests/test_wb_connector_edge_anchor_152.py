@@ -24,7 +24,7 @@ def test_edge_anchor_values():
     fn = re.search(r"  wbItemBBox\.edgeAnchor = .*?\n  };\n", GROUPS, re.S).group(0)
     prog = (
         "const box={minX:400,minY:300,maxX:600,maxY:400};"
-        "function wbItemBBox(){return box;} const wbBoxCenter=()=>({x:500,y:350}), wbItemRotation=()=>0, wbRotatePoint=(p)=>p;"
+        "function wbItemBBox(){return box;} const wbBoxCenter=()=>({x:500,y:350}), wbItemRotation=()=>0, wbRotatePoint=(p)=>p, wbSketchFrame=()=>null; wbItemBBox.turned=(k,i)=>({box,rot:0});"  # an unframed item (L-whiteboard-1576)
         + fn
         + "console.log(JSON.stringify([wbItemBBox.edgeAnchor('o',{},466,301,16),wbItemBBox.edgeAnchor('o',{},601,325,16),wbItemBBox.edgeAnchor('o',{},500,350,16),wbItemBBox.edgeAnchor('o',{},500,280,16)]));"
     )

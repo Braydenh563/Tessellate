@@ -62,11 +62,15 @@ def _money_figures(text: str) -> list:
     return [m for m in recognise.measures(text) if m[0] == "money"]
 
 
+_LABELLED = re.compile(r"^\W*[^:\d]{1,40}:\s*[$£€]?\d[\d,.]*\s*$")
+
+
 def _amount_elsewhere(what: str, notes: Iterable[dict], own: dict) -> bool:
-    """Whether a note other than `own` has a line naming `what` with an amount the money reader can read."""
+    """Whether a note other than `own` has a line naming `what` with an amount the money reader can read,
+    or a budget line ("Groceries: 400"), which it reads as budgeted (L-chat-498)."""
     word = re.compile(rf"\b{re.escape(what.rstrip('s'))}", re.I)
     return any(
-        n is not own and any(word.search(line) and _money_figures(line) for line in str(n.get("content") or "").splitlines())
+        n is not own and any(word.search(line) and (_money_figures(line) or _LABELLED.search(line)) for line in str(n.get("content") or "").splitlines())
         for n in notes
     )
 

@@ -56,8 +56,11 @@ def _lines(session, words: list[str]) -> list[tuple]:  # noqa: ANN001
 
     found = []
     for entry in session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False)).order_by(Entry.updated_at.desc())):
+        heading = {w.casefold() for w in re.findall(r"\w+", next((ln for ln in (entry.content or "").split("\n") if ln.strip()), ""))}
+        #: "the boiler pressure" in a note titled "Boiler" is its line "Pressure 1.5 bar": the title says the leading words.
+        asked = [words, *(words[k:] for k in range(1, len(words)) if {w.casefold() for w in words[:k]} <= heading)]
         for number, line in enumerate((entry.content or "").split("\n")):
-            if (hit := _stated(line, words)):
+            if any((hit := _stated(line, ask)) for ask in asked):
                 found.append((entry, number, line, hit))
                 break
     return found

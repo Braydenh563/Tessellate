@@ -434,7 +434,7 @@
     if (id != null && !kept) docHistoryRestore(id, text);
     //: **A long file opens without its grammar** (L-documents-1340): the first Lezer parse of a 5,000-line file ran inside the open's task (51 to 88 ms). Built empty here, the language is one reconfigure a task later, and the parse then runs on its own 20 ms budget and the idle worker's slices.
     const deferLanguage = text.length > DOC_LANGUAGE_DEFER_CHARS && docView !== "plain";
-    docCmLanguageKey.deferred = deferLanguage;
+    docCmLanguageKey.grammarLate = deferLanguage;
     let state = null;
     if (kept && kept.doc === text && field) {
       try {
@@ -450,7 +450,7 @@
       const view = docCmView, reset = docResetCount;
       setTimeout(function docCmLanguageArrives() {
         if (docCmView !== view || docResetCount !== reset) return; //: another document since: its own build carries its language
-        docCmLanguageKey.deferred = false;
+        docCmLanguageKey.grammarLate = false;
         const effects = docCmLanguageEffects(CM);
         if (effects.length) docCmView.dispatch({ effects });
       }, 0);

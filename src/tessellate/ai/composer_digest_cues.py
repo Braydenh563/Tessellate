@@ -14,6 +14,8 @@ from tessellate.core.lazyre import lazy_compile
 #: sentence holding a figure, never the goals' "$5,000" (L-chat-612).
 DONE_HOW_MUCH = lazy_compile(r"\bhow much (?:did|do|does|have|can|could) (?:i|you|we) (?!(?:spend|spent|pay|paid|save|saved|earn|earned|owe|cost|charge|lend|lent|borrow|give|gave|make|made|get|got)\b)[a-z]+\b(?!.*\b(?:on|for)\b)", re.I)
 MEASURE = re.compile(r"\d")
+#: "how much data do I get" asks a quantity of a thing that is not money, so a rate ("45 a month", L-chat-1893) is not its answer.
+MEASURED_NOUN = lazy_compile(r"\bhow much (?:data|storage|memory|ram|space|bandwidth|disk|water|milk|flour|sugar|salt|rice|fuel|petrol|oil|sleep|time|weight)\b", re.I)
 
 
 def ahead_of(view) -> bool:  # noqa: ANN001
@@ -45,7 +47,8 @@ def names(question: str, inside: set[str], written: set[str]) -> set[str]:
 
 
 #: A "when" asked of a habit, in the present: "when do I play golf", "what time does Sam train".
-HABIT_WHEN = lazy_compile(r"\s*(?:when|what time|what days?|which days?)\s+(?:do|does)\s", re.I)
+#: "when does my lease end" asks for a date, not a habit's weekdays: what ends, expires or falls due has a day of its own.
+HABIT_WHEN = lazy_compile(r"\s*(?:when|what time|what days?|which days?)\s+(?:do|does)\s(?!.*\b(?:end|ends|expire|expires|finish|finishes|renew|renews|run out|runs out|lapse|lapses)\W*$)", re.I)
 
 
 class WhenCue:

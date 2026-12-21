@@ -5,7 +5,15 @@
 //: The line under the greeting that names the notebook's one true fact (L-chat-954), from the greeting's
 //: cache; hidden while there is nothing true to say.
 refreshAiGreeting.paintFact = function () {
-  const el = $("dash-fact");
+  //: Made on first use, not shipped in index.html (the boot page's element cap).
+  const sub = $("dash-submessage");
+  let el = $("dash-fact");
+  if (!el && sub) {
+    el = document.createElement("p");
+    el.id = "dash-fact";
+    el.className = "dash-fact";
+    sub.before(el);
+  }
   if (!el) return;
   el.textContent = prefs.json("greetingCache", null)?.fact || "";
   el.hidden = !el.textContent;

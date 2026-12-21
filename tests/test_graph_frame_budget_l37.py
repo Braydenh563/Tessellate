@@ -46,7 +46,7 @@ def test_a_vendored_library_never_goes_into_the_bundle_and_runs_first():
         "const calls = []; const lazyFileLoads = new Map(); const lazyAssetStamp = () => '';\n"
         "const lazyScript = (f) => (calls.push(f), Promise.resolve(true));\n"
         + region
-        + "\nlazyFiles(['/vendor/d3/d3.min.js', '/js/a.js', '/js/b.js', '/js/c.js', '/js/d.js']);\n"
+        + "\nlazyFiles.warm = new Map();  // the Library's warm fetches a script waits on (L-whiteboard-145); none here\nlazyFiles(['/vendor/d3/d3.min.js', '/js/a.js', '/js/b.js', '/js/c.js', '/js/d.js']);\n"
         "console.log(JSON.stringify(calls));"
     )
     assert out[0] == "/vendor/d3/d3.min.js"

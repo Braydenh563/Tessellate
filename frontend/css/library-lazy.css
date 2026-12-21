@@ -9957,7 +9957,7 @@ Every other embed in this editor draws an *object* through the renderer
 .note-edit-foot {
   position: sticky;
   bottom: 0;
-  background: inherit; /* stuck over the text, it is the card's own ground, not a see-through row */
+  /* The ground when stuck is the scroll-state recipe's (07-whiteboard-misc.css), a card one without it (L-ui-modernisation-1489). */
   z-index: var(--layer-stuck);
   padding-block: var(--space-2);
 }

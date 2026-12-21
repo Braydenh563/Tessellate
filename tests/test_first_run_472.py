@@ -86,14 +86,13 @@ def test_every_library_empty_state_has_a_title_and_one_sentence():
 
 
 def test_chat_suggestions_with_no_model_go_to_ask():
-    """With no model the Chat box is disabled, but its "Try asking" chips
-    still sent, and a model-less chat answered "I couldn't find any saved
-    notes" over a notebook that had some. They ask in Notes, Ask instead,
-    which answers from the notes without a model."""
+    """INBOX 472: with no model the Chat chips sent to a chat that answered "I couldn't find any saved notes" over a
+    notebook that had some, so they went to Notes, Ask. L-chat-773 moved that intent: Chat answers from the notes with no
+    model too (decision 75), so the chip stays on the page the person chose and asks there, model or none."""
     js = frontend_text("sheets-selects.js")
     body = js.split("async function loadChatSuggestions(")[1].split("\nfunction ")[0]
-    assert "aiIsOff()" in body and 'showNotesSection("ask")' in body
-    assert body.index("aiIsOff()") < body.index("sendChatMessage(question)")
+    assert "sendChatMessage(question)" in body
+    assert "aiIsOff()" not in body and 'showNotesSection("ask")' not in body
 
 
 def test_first_run_surfaces_take_turns():

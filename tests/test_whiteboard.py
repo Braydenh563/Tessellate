@@ -537,6 +537,8 @@ def test_a_text_object_round_trips_with_its_own_style(board_client):
         #: inside it (INBOX 715, the board templates); None on a plain text.
         "tint": None,
         "hint": None,
+        # A frame's speaker notes (L-general-727); None on a plain text.
+        "notes": None,
         # And with the sticky note's corner flap, per note (INBOX 792).
         "fold": None,
         # Added with the reference node caption (INBOX 904 B38); None until set.

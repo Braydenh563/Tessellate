@@ -131,11 +131,12 @@ _FRAME_SHAPES = lazy_compile(
 )
 
 
+#: "item" is the ordinal follow-on's own frame ("what is the second item in Garden"), never a topic (L-chat-621).
 _FRAME_WORDS = frozenset(
     _stem_plain(w)
     for w in """total sum plus overall whole altogether notebook theme themes him her them myself yourself ourselves
     more less sooner later further farther right now ingredient ingredients contents details information
-    new brief valid name schedule appointment""".split()
+    new brief valid name schedule appointment item items""".split()
 )
 
 

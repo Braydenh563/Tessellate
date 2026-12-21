@@ -279,7 +279,7 @@
            window itself: notifications, theme, Settings. -->
       <button id="theme-btn" data-shortcut="toggleTheme" class="ghost small icon-only" title="Toggle light/dark" aria-label="Toggle light or dark theme"><i class="ph ph-circle-half" aria-hidden="true"></i></button>
       <!-- App-wide full screen (L-documents-319): the browser's, or the desktop window's. Shown once one of them can (`appFsState.sync`, app-fullscreen.js); the editor's own button is `#doc-focus-fullscreen` and shares only the state. -->
-      <button id="fullscreen-btn" class="ghost small icon-only hidden" type="button" title="Full screen (F11)" aria-label="Full screen" aria-pressed="false"><i class="ph ph-arrows-out" aria-hidden="true"></i></button>
+      <button id="fullscreen-btn" class="ghost small icon-only hidden" type="button" title="Full screen (F11)" aria-label="Full screen" aria-pressed="false"></button>
       <button id="settings-btn" data-shortcut="settings" class="ghost small icon-only" title="Settings" aria-label="Settings"><i class="ph ph-gear" aria-hidden="true"></i></button>
       </span>
       <span class="header-cluster header-cluster-end">
@@ -1401,7 +1401,6 @@
       <div class="dash-hero-text">
         <p class="dash-wordmark">Tessellate</p>
         <h2 id="dash-greeting" class="dash-greeting"></h2>
-        <p id="dash-fact" class="dash-fact" hidden></p>
         <p id="dash-submessage" class="dash-submessage"></p>
       </div>
       <!-- INBOX 675: at the Focused view the hero's one action and a glance
@@ -6664,7 +6663,10 @@ Link to another note with [[its first few words]]."></textarea>
   `#wb-canvas-view` below. -->
     <div id="wb-boards-landing">
       <section class="card glass">
-        <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: eleven controls in a `.row.space-between` whose only structure was the order they were written in: search, sort, the Cards/Rows switch, two create buttons, refresh and "?" all as siblings of the title. The same four zones every Library head now uses: identity: the title find: search (the Maps/Boards/All chips below stay: they are the visible filter, the Everything sub-tab's own recipe) arrange: one sort select, one view segment actions: New (whiteboard or mind map), then refresh and help Ids are unchanged, so whiteboard.js needs no rewiring. "Mind map" is a row of the New menu, one step from the dock and named in it: a mind map reachable only by opening the board dialog and changing a control inside it is one nobody finds. -->
+        <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** The four zones every Library head uses: identity: the title; find: search (the
+  Maps/Boards/All chips below stay: the visible filter); arrange: one sort select, one view segment; actions: New (whiteboard
+  or mind map), refresh, help. Ids unchanged, so whiteboard.js needs no rewiring. "Mind map" is a row of the New menu: one
+  reachable only by changing a control inside the board dialog is one nobody finds. -->
         <div class="dock" data-dock-name="library-boards" role="toolbar"
           aria-label="Boards &amp; maps controls">
           <div class="dock-identity">
@@ -6736,7 +6738,11 @@ Link to another note with [[its first few words]]."></textarea>
               aria-label="Choose an OPML, FreeMind, XMind, Markdown or plain-text outline to import as a mind map"
               title="Import a mind map file">
             <button id="library-boards-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload" data-fold-narrow><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-            <!-- **The ⋯ this dock never had**, and the two things it holds. The owner: "the ui at the top of the boards and maps subtab dock is broken and miss wrapped. remember responsive design!" Measured: the actions zone was 730px of six labelled buttons, which sits on one row at 1440 and drops to a row of its own at 1024 and 820. `Map from notes…` and `Import outline…` are the two secondary ways to start a map (New board and New mind map are the two primary ones), which is rule 5's case exactly: a verb used sometimes lives in the menu. It also gives `foldDockArrange` (phone-shell.js) the destination it looks for, `:scope > .dock-actions > .dock-more > .dock-menu-list`. Without one this dock was the only Phase 8 dock that could not fold its arrange zone below 1100, so the sort select and the view switch stayed in the row at every width while every other dock's folded away. Last in the zone: the grammar's utility order is refresh, help, more (`tests/test_dock_grammar.py`). -->
+            <!-- **The ⋯ this dock never had** (the owner: "the ui at the top of the boards and maps subtab dock is broken and miss wrapped").
+  The actions zone was 730px of six labelled buttons and dropped to its own row at 1024 and 820. `Map from notes…` and `Import
+  outline…` are the secondary ways to start a map (rule 5: a verb used sometimes lives in the menu). It also gives
+  `foldDockArrange` (phone-shell.js) its `:scope > .dock-actions > .dock-more > .dock-menu-list`, so this dock folds its arrange
+  zone below 1100 like the others. Last in the zone: refresh, help, more (`tests/test_dock_grammar.py`). -->
             <details class="doc-dock-menu dock-menu dock-more" id="library-boards-more">
               <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
               <div class="doc-dock-menu-list dock-menu-list">
@@ -6840,21 +6846,10 @@ Link to another note with [[its first few words]]."></textarea>
           <button type="button" id="wb-map-templates-dismiss" class="ghost small icon-only dialog-head-btn" title="No thanks: start from the root" aria-label="Hide the template suggestions"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
         <div class="wb-map-templates-row edge-fade scroll-row" id="wb-map-template-row"></div>
-        <!-- **The first-open hint** (MINDMAP_PLAN §12.5, "the empty map says
-  how to start"). One line, under the offer above it, saying the two
-  things the audit found nobody discovers by accident: that a topic
-  carries a ring of its own, and that the same two edits are a key.
-
-  Shown once for this browser, not once per map: the flag is
-  `wbMapFirstHintDone` and `wbSyncMapTemplates` writes it the moment
-  a map has more than its root, so the second map anyone opens is
-  not told again what the first one taught.
-
-  Inside the offer's card rather than a second card under it: two
-  floating notes stacked over one canvas is the clutter this section
-  is against, and both have the same moment (a map that is still
-  just its root). The card is a column, so it is its own line under
-  the template tiles, which is where the decision asks for it. -->
+        <!-- **The first-open hint** (MINDMAP_PLAN §12.5, "the empty map says how to start"): one line under the offer, saying what the
+  audit found nobody discovers by accident: a topic has a ring, and the same two edits are a key. Shown once per browser
+  (`wbMapFirstHintDone`, written by `wbSyncMapTemplates` once a map has more than its root). Inside the offer's card, not a
+  second floating note: both share one moment, and stacked notes over one canvas are the clutter this section is against. -->
         <p class="wb-map-first-hint muted" id="wb-map-first-hint" hidden>Click a topic for its ring of actions, or press Tab to add one under it.</p>
       </div>
       <!-- **A map is never a dead end** (MINDMAP_PLAN.md §12.0). Reported:
@@ -6945,21 +6940,10 @@ Link to another note with [[its first few words]]."></textarea>
       <!-- What the empty board says once its card is closed or turned off (audit 1028 B34): one line, gone with the first thing drawn. -->
       <p id="wb-empty-cue" class="muted empty-line wb-empty-cue hidden">An empty board. Press ? for keys and controls.</p>
     </div>
-    <!-- **One top bar, not two corner panels.** Reported, in the user's own
-  words: "the panels always clash", "blocky, bulky", "I'd rather use
-  OneNote, draw.io or Microsoft Whiteboard". The board picker
-  (top-left), the library/look/board panel (top-right), the back button
-  (top-centre) and the properties panel (mid-right) were four separately
-  draggable, separately wrapping boxes sharing one edge, and every fix
-  so far had been a measured offset between two of them. Every
-  whiteboard app the user named has the same answer: one strip across
-  the top carrying navigation on the left and the board-level actions on
-  the right, with the rarely-used look/export/clear controls behind a
-  single menu. Nothing here is draggable any more, a panel that cannot
-  move cannot be moved onto another one.
-
-  Same ids throughout, so every listener in whiteboard.js is unchanged;
-  only `#wb-board-menu-toggle`/`#wb-board-menu` are new. -->
+    <!-- **One top bar, not two corner panels** (the user: "the panels always clash", "blocky, bulky"). The board picker, the
+  library/look/board panel, the back button and the properties panel were four draggable, wrapping boxes sharing one edge. Every
+  whiteboard app the user named uses one strip: navigation left, board actions right, look/export/clear behind one menu. Nothing
+  here is draggable. Same ids, so whiteboard.js is unchanged; only `#wb-board-menu-toggle`/`#wb-board-menu` are new. -->
     <div class="wb-topbar card glass" id="wb-topbar" data-panel-id="topbar">
       <div class="wb-topbar-left">
         <button id="wb-back-to-boards" class="ghost small" type="button" title="Back to the board list"><i class="ph ph-arrow-left ph-lead" aria-hidden="true"></i> <span class="wb-back-label">Boards</span></button>
@@ -7110,7 +7094,11 @@ Link to another note with [[its first few words]]."></textarea>
         <div class="wb-board-menu-wrap">
           <button class="ghost small wb-menu-toggle" type="button" data-wb-menu-toggle title="View options" aria-description="How the board looks and which panels are open" aria-haspopup="true" aria-expanded="false" aria-controls="wb-view-menu"><i class="ph ph-eye wb-menu-icon" aria-hidden="true"></i><span class="wb-menu-label">View</span><i class="ph ph-caret-down wb-menu-caret" aria-hidden="true"></i></button>
           <div id="wb-view-menu" class="wb-board-menu wb-menu-two-col hidden" role="menu" aria-label="View">
-            <!-- **Two columns, groups parted by a hairline** (the map's View menu measured 785px, 20 rows under four printed heads; a board's 706px; the mapviewmenu sweep's ceiling is 450). What is open and how you look at it on the left (Panels, Zoom), the ground and the map on the right (Canvas, Map); one column below 600. The history: INBOX 793, the owner: "the view and board dropdown menus ... need a bit of a redesign"). It was two columns of rows with mixed shapes (a switch, a select, a button, a key) and a Panels group printed twice. Now Panels (what is open: switches), Canvas (the ground you draw on: background, grid, snap, sticky corners) and Zoom (rows with their keys right-aligned), every row one height and one inset, an icon leading each. A map's own group sits under Canvas and is hidden on a whiteboard. -->
+            <!-- **Two columns, groups parted by a hairline** (the map's View menu measured 785px, 20 rows under four printed heads; the
+  mapviewmenu sweep's ceiling is 450; INBOX 793, the owner: "the view and board dropdown menus ... need a bit of a redesign").
+  What is open and how you look on the left (Panels, Zoom), the ground and the map on the right (Canvas, Map); one column below
+  600. Every row one height and one inset, an icon leading each, Zoom's keys right-aligned. A map's own group sits under Canvas
+  and is hidden on a whiteboard. -->
             <div class="wb-menu-col">
             <div class="wb-menu-section" role="group" aria-label="Panels">
               <div class="wb-menu-row" id="wb-workspaces" title="Workspaces" aria-description="Save which panels are open and switch between saved layouts"><span><i class="ph ph-layout ph-lead" aria-hidden="true"></i>Workspaces</span></div>
@@ -7140,7 +7128,7 @@ Link to another note with [[its first few words]]."></textarea>
               <div class="wb-menu-row">
                 <span><i class="ph ph-palette ph-lead" aria-hidden="true"></i>Background</span>
                 <span class="wb-menu-controls">
-                  <input type="color" id="wb-bg-color-picker" aria-label="Canvas background colour" title="Board background colour" aria-description="This board's background colour, kept with the board on every device; PNG and SVG exports keep it too" value="#1b1f2c" class="wb-color-picker">
+                  <input type="color" id="wb-bg-color-picker" aria-label="Canvas background colour" title="Canvas background colour" aria-description="This board's background colour, kept with the board on every device; PNG and SVG exports keep it too" value="#1b1f2c" class="wb-color-picker">
                   <button id="wb-bg-color-reset" class="ghost small icon-button" type="button" title="Reset the background colour" aria-label="Reset the background colour to the theme default"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
                   <button id="wb-bg-image" class="ghost small icon-button" type="button" title="Set a background image" aria-label="Set a background image"><i class="ph ph-image" aria-hidden="true"></i></button>
                 </span>
@@ -7331,24 +7319,11 @@ Link to another note with [[its first few words]]."></textarea>
         </button>
         </div>
       </div>
-      <!-- **A map is not a whiteboard** (MINDMAP_PLAN.md §12.0, the owner:
-  "the mindmap needs to be more specialised and targeted controls,
-  yes it is built off the whiteboard but it isn't the whiteboard").
-
-  Same dock, same `.wb-tool-section` recipe, same delegated click
-  listener: what changes is which sections are in it.
-  `wbSyncMapChrome` hides every `data-wb-surface="board"` section on a
-  map (the pen, the highlighter, the eraser, the fill, the six shapes,
-  the sticky, the free text box and the image: measured at 22 tool
-  buttons on a map before this, of which 13 could not do anything a
-  map understands) and hides these two on a board. Move, Connect
-  (a cross-link between two topics is exactly a link between two
-  objects, which is how the tree endpoint reads them) and Edit are
-  shared, so they carry no marker.
-
-  These are the gestures that were keys and nothing else. Tab and
-  Enter build a map without the mouse and always will, but a key you
-  were told about once in a toast is not a control. -->
+      <!-- **A map is not a whiteboard** (MINDMAP_PLAN.md §12.0, the owner: "the mindmap needs to be more specialised and targeted
+  controls"). Same dock, `.wb-tool-section` recipe and delegated listener; `wbSyncMapChrome` hides every
+  `data-wb-surface="board"` section on a map (22 tool buttons, 13 of which a map cannot use) and these two on a board. Move,
+  Connect and Edit are shared and carry no marker. These are gestures that were keys only: a key told once in a toast is not a
+  control. -->
       <!-- **One door per action** (MINDMAP_PLAN §12.5, INBOX 200: "the way the
   controls are available, what controls and tools are available and
   where"). This section held three adds and this one held a fold, a
@@ -7393,19 +7368,10 @@ Link to another note with [[its first few words]]."></textarea>
           <p>This rail is the map itself: a new trunk, focus on one branch, the layout and a tidy. Every ring slot is also a key, so Tab adds a topic under the selected one, Enter one beside it, C folds, Delete removes, Shift and C connects, and Shift and F10 opens the topic's own menu.</p>
         </div>
       </div>
-      <!-- **Layout, moved out of the top bar** (MINDMAP_PLAN §12.1 item 1, and
-  INBOX 183: "the mindmap top bar controls breach the topbar and
-  overflow off the edge on the right"). Measured on a map at 1024x768
-  before the move: `#wb-topbar` scrollWidth 1176 against clientWidth
-  981, with eight children past the right edge of the window, the
-  furthest at x=1143. These two are the widest map-only controls in
-  that bar and they belong with the other things that shape the map
-  rather than with the things that name the board.
-
-  The picker stays a `<select>` rather than becoming a fourth ▾ menu:
-  it is a one-of-four choice with a current value to report, which is
-  what a select is for, and the section label above it says Layout in
-  the same voice as Topic and Branch. -->
+      <!-- **Layout, moved out of the top bar** (MINDMAP_PLAN §12.1 item 1, INBOX 183: "the mindmap top bar controls breach the topbar
+  and overflow off the edge"). At 1024x768 `#wb-topbar` scrollWidth was 1176 against clientWidth 981. These are the widest
+  map-only controls and belong with what shapes the map, not what names the board. The picker stays a `<select>`: a
+  one-of-four choice with a current value to report. -->
       <div class="wb-tool-section" data-wb-surface="map" role="group" aria-label="Layout">
         <span class="wb-tool-section-label" title="Map layout" aria-description="How the map arranges itself, and laying it out again">Layout</span>
         <div class="wb-tool-section-row">
@@ -7590,7 +7556,10 @@ Link to another note with [[its first few words]]."></textarea>
         </button>
         </div>
       </div>
-      <!-- **The ink swatch, the last group** (WHITEBOARD_PLAN.md decision 1). Reported as §2 item 2: "the colour of the ink you are about to draw is not visible anywhere on the strip." It was only ever in the properties drawer, which is shut by default and is a different surface from the tool you are holding, so the rail could show a pen as active and say nothing at all about what that pen would draw. A real `<input type="color">`, not a button that forwards a click to one: the native picker is the only colour picker this app has, and Chromium shows no picker for a control that is not rendered, so a swatch that clicked an input inside a shut panel would open nothing. It is the drawing colour outright since Phase 2 removed the properties drawer that used to hold a second copy of it, and it carries no key of its own: it is the pen's colour, not a tool. `data-wb-surface="board"` for the same reason the pen and the shapes carry it: a map's colours are the branch colour and the node fill, both of which the map's own strip and rings already own. -->
+      <!-- **The ink swatch, the last group** (WHITEBOARD_PLAN.md decision 1): the colour about to be drawn was only in the properties
+  drawer, so the rail showed a pen as active and not what it would draw. A real `<input type="color">` (the native picker is
+  the app's only one, and Chromium opens none for an input in a shut panel). It is the drawing colour outright and has no key of
+  its own. `data-wb-surface="board"`, like the pen: a map's colours belong to its own strip and rings. -->
       <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Ink">
         <span class="wb-tool-section-label" title="Ink colour" aria-description="The colour the pen, the shapes and the lines draw with">Ink</span>
         <div class="wb-tool-section-row">
@@ -7649,7 +7618,7 @@ Link to another note with [[its first few words]]."></textarea>
     <aside id="wb-present-notes" class="whiteboard-floating-panel wb-present-bar wb-present-notes card glass hidden" aria-label="Presenter view">
       <div class="wb-present-notes-head">
         <span id="wb-present-next-title" class="wb-present-next-title"></span>
-        <button type="button" id="wb-present-timer" class="ghost small wb-present-timer" title="Time since it began; click to restart" aria-label="Presentation timer">0:00</button>
+        <button type="button" id="wb-present-timer" class="ghost small wb-present-timer" title="Time since it began; click to restart" aria-label="Presentation timer, 0:00">0:00</button>
       </div>
       <textarea id="wb-present-notes-text" class="wb-present-notes-text" rows="6" maxlength="4000" placeholder="Notes for this page. Only you see them while presenting." aria-label="Speaker notes for this page"></textarea>
     </aside>
@@ -7982,27 +7951,12 @@ Link to another note with [[its first few words]]."></textarea>
       <span id="wb-stroke-width-badge" class="wb-stroke-width-badge hidden"></span>
     </div>
 
-    <!-- **The node edit strip** (MINDMAP_PLAN.md §12.1 item 2, §12.5, and
-  §13b). It stands in the selection bar's place on a map node rather
-  than beside it: two bars above one node overlap, and the board's bar
-  offers duplicate, copy style and z-order, none of use to a topic.
-
-  **Five controls, not fourteen** (§13b, the owner: the map's tools
-  "dont show themselves how id expect"). One flat run of fourteen
-  glyphs measured 959.4px for a topic 95px wide. All fourteen stay,
-  behind three named doors (Text, Shape, Line) that label every
-  control with a word; the colour well and "back to the branch" stay
-  on the bar.
-
-  Recipes, not a fourth kind of popover: each door is the board menu
-  bar's own `.wb-board-menu-wrap` plus `[data-wb-menu-toggle]` and a
-  `.wb-board-menu` written in markup (DESIGN.md's recipe index, "a menu
-  bar over a canvas"), which is the recipe for a menu whose rows are
-  not all commands. `wbStampMenuRoles` stamps the ARIA and
-  `wireMenuKeyboard` gives it the arrows at boot, both by class, and
-  `escapeAndCapMenu` keeps it inside the window; every id below is the
-  id the control already had, so every listener in whiteboard.js is
-  untouched. Positioned by `wbUpdateSelectionBar`, which owns both. -->
+    <!-- **The node edit strip** (MINDMAP_PLAN.md §12.1 item 2, §13b). It takes the selection bar's place on a map node: two bars
+  over one node overlap, and the board's bar (duplicate, copy style, z-order) is no use to a topic. **Five controls, not
+  fourteen**: a flat run of fourteen glyphs measured 959px for a 95px topic, so all fourteen sit behind three labelled doors
+  (Text, Shape, Line); the colour well and "back to the branch" stay on the bar. Each door is the board menu bar's own
+  `.wb-board-menu-wrap` recipe (DESIGN.md), stamped by `wbStampMenuRoles`; ids are the controls' old ids, so whiteboard.js
+  listeners are untouched. Positioned by `wbUpdateSelectionBar`. -->
     <div id="wb-map-strip" class="wb-map-strip card glass hidden" role="toolbar" aria-label="Topic" data-no-select-enhance>
       <input type="color" id="wb-map-strip-color" class="wb-color-picker" aria-label="Topic colour" title="Topic colour">
       <!-- **The text size, on the bar, one press** (INBOX 610: "resizing the
@@ -8218,22 +8172,10 @@ Link to another note with [[its first few words]]."></textarea>
       <span class="wb-map-radial-caption" aria-hidden="true" data-rest="Tab adds a child, Enter one beside, C folds, Delete removes"></span>
     </div>
 
-    <!-- **The link radial** (MINDMAP_PLAN.md §12.1 item 4 and §12.5): the same
-  ring, on the line rather than on the topic. A tree edge has no row of
-  its own (it *is* `parent_id`), so every slot here writes to the child,
-  which is the end with exactly one incoming line.
-
-  **Three slots, the ones that are not a look.** It carried eight, and
-  five of them were the same edit as a control in the topic strip: the
-  dash, the colour (both write `data.color` on the child) and the three
-  line shapes. §12.5's rule is one place per action and the strip is
-  where a look is set, so the shapes moved there as one picker and the
-  line ring kept what is genuinely the line's own: which way it points,
-  its label, and cutting it.
-
-  Right-click or hold the line. Coggle also opens the colour wheel on a
-  plain left-click; that is deliberately not copied, see the comment on
-  `wbWireMapEdgeGestures`. -->
+    <!-- **The link radial** (MINDMAP_PLAN.md §12.1 item 4, §12.5): the topic's ring, on the line. A tree edge is `parent_id`, so every slot
+  writes to the child. **Three slots, the ones that are not a look**: the dash, colour and line shapes were the same edit as a
+  control in the topic strip (one place per action), so the ring keeps the line's own: its direction, its label, cutting it.
+  Right-click or hold the line; a left-click colour wheel is deliberately not copied (see `wbWireMapEdgeGestures`). -->
     <div id="wb-map-link-radial" class="wb-map-radial wb-map-radial-triad hidden" role="toolbar" aria-label="What you can do with this line">
       <button type="button" id="wb-link-reverse" class="ghost small wb-map-radial-slot" title="Reverse the line" aria-description="Turn the line around: the topic below becomes the one above" aria-label="Reverse: turn this line around"><span class="wb-map-radial-face"><i class="ph ph-swap" aria-hidden="true"></i><span class="wb-map-radial-name">Reverse</span></span></button>
       <button type="button" id="wb-link-label" class="ghost small wb-map-radial-slot" title="Label this line" aria-label="Label this line"><span class="wb-map-radial-face"><i class="ph ph-tag" aria-hidden="true"></i><span class="wb-map-radial-name">Label</span></span></button>
@@ -8891,21 +8833,10 @@ Link to another note with [[its first few words]]."></textarea>
   view now, so this is images only. -->
   <div id="library-view-media" class="library-view-section hidden">
     <section class="card glass">
-      <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: two rows.
-  A `.row.space-between` head carrying Upload, refresh and "?", and a
-  `.library-toolbar` under it carrying search, the read filter, sort
-  and the preview/type switch, so the one thing that acts on the
-  whole gallery (Upload) sat a row away from everything that chooses
-  what the gallery shows, and the title had three buttons pinned
-  beside it for no reason but that they arrived first.
-
-  One row, the four zones every Library head now uses:
-  identity: the title, which `setLibraryMediaKind` swaps between
-  "Images" and "Files"
-  find: search, then the read filter (Files only)
-  arrange: one sort select, one view segment (Files only)
-  actions: Upload, refresh, help
-  Ids are unchanged, so library.js needs no rewiring. -->
+      <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** One row of the four zones every Library head uses, where there were two (Upload
+  sat a row from everything that chooses what the gallery shows): identity: the title, which `setLibraryMediaKind` swaps between
+  "Images" and "Files"; find: search, then the read filter (Files only); arrange: one sort select, one view segment (Files
+  only); actions: Upload, refresh, help. Ids unchanged, so library.js needs no rewiring. -->
       <div class="dock" data-dock-name="library-media" role="toolbar"
         aria-label="Gallery controls">
         <div class="dock-identity">
@@ -9995,7 +9926,6 @@ Link to another note with [[its first few words]]."></textarea>
        the same input. -->
   <div id="global-find-bar" class="global-find-bar hidden" role="search" aria-label="Find on this page">
     <div class="search-field global-find-field">
-      <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
       <input id="global-find-input" type="search" class="search-field-input" placeholder="Find on this page" aria-label="Find on this page">
     </div>
     <span id="global-find-count" class="muted global-find-count" aria-live="polite"></span>

@@ -45,7 +45,7 @@ def _source() -> str:
 
 
 DRIVER = r"""
-docCmLanguageKey.deferred = false;
+docCmLanguageKey.grammarLate = false;
 let docResetCount = 0, docHistoryOwner = null, docView = "live";
 const docCmApplied = new Map(), docHistories = new Map(), log = [];
 const docFileType = () => ({ ext: "py" });

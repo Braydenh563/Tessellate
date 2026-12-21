@@ -61,10 +61,16 @@ def test_the_perch_outlasts_the_spell_and_it_comes_down_after() -> None:
         t += 0.5
         e.update(t)
         assert e.perch == WIN, "still up on the window while the spell runs"
+    # It comes down once the spell and the visit are over. A walker may climb a window again afterwards (the idle acts L-general-1647
+    # and the nod-off of 4f5e7b4e moved this seed's later choices), so the claim is that it reaches the floor, not where it is 300 s on.
+    down = False
     for _ in range(1200):
         t += 0.25
         e.update(t)
-    assert e.perch is None and e.y == FLOOR
+        if e.perch is None and e.y == FLOOR:
+            down = True
+            break
+    assert down
 
 
 def test_a_floater_keeps_its_spell_on_the_floor() -> None:

@@ -25,14 +25,15 @@ def test_the_panel_and_its_button_exist_and_are_named():
 
 def test_notes_live_on_the_frame_and_are_one_undo_step():
     assert "frame.data = { ...frame.data, notes: value || undefined }" in JS
-    assert re.search(r'wbPushUndo\(\{ action: "move", kind: "object", id: frame\.id', JS.split("function save")[1])
+    assert re.search(r'wbPushUndo\(\{ action: "move", kind: "object", id: frame\.id', JS.split("function notesSave")[1])
     assert "const MAX = 4000;" in JS and 'maxlength="4000"' in HTML
 
 
 def test_n_toggles_it_and_the_text_box_keeps_its_own_keys():
-    assert 'event.key === "n" || event.key === "N") wbStartPresenting.notes.toggle()' in PRESENT
+    # The letters became a lookup (54559259, the complexity ratchet): `n` still toggles the notes, matched case-blind.
+    assert "n: () => wbStartPresenting.notes.toggle()" in PRESENT and "letters[event.key.toLowerCase()]" in PRESENT
     assert 'event.target.id === "wb-present-notes-text") return wbStartPresenting.notes.key(event)' in PRESENT
-    assert "function end() {\n    save();" in JS  # ending saves what was typed
+    assert "function notesEnd() {\n    notesSave();" in JS  # ending saves what was typed
     assert 'prefs.set(KEY, open ? "1" : "0")' in JS
     assert "setInterval" not in JS  # a chain of timeouts: nothing wakes at rest
 

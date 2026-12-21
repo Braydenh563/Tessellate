@@ -44,7 +44,8 @@ def test_the_slide_hides_the_cursor_at_rest_and_never_shows_an_items_hover_curso
 def test_the_bar_folds_to_a_handle_by_h_or_its_caret_and_the_choice_is_kept():
     assert 'id="wb-present-fold"' in HTML and 'title="Hide the bar (H)"' in HTML
     assert re.search(r'<button[^>]*id="wb-present-handle"[^>]*class="[^"]*wb-present-bar[^"]*hidden"', HTML)
-    assert 'event.key === "h" || event.key === "H") wbPresentFold()' in JS
+    # The letters became a lookup (54559259, the complexity ratchet): `h` still calls the fold, matched case-blind.
+    assert "h: () => wbPresentFold()" in JS and "letters[event.key.toLowerCase()]" in JS
     assert 'prefs.set(WB_PRESENT_FOLD_KEY, folded ? "1" : "0")' in JS
     assert "wbPresentApplyFold(wbPresentFolded())" in JS.replace("const folded = wbPresentFolded();\n    wbPresentApplyFold(folded)", "wbPresentApplyFold(wbPresentFolded())")
 
@@ -66,4 +67,4 @@ def test_the_fold_and_the_handle_name_the_bar_they_show_and_hide():
 
 def test_the_letter_keys_leave_ctrl_cmd_and_alt_to_the_browser():
     head = JS[JS.index('window.addEventListener("keydown", (event) => {'):]
-    assert head.index("if (event.ctrlKey || event.metaKey || event.altKey) return;") < head.index('event.key === "h"')
+    assert head.index("if (event.ctrlKey || event.metaKey || event.altKey) return;") < head.index("const letters = {")  # the letters' lookup (54559259) replaced the `event.key === "h"` branch

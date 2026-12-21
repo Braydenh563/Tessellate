@@ -31,6 +31,7 @@ from tessellate.ai.composer_digest_sentences import (
     _note_called, _pin, _second_person, _span, _spans, _title_only,
     _unlinked, _vary, _your_note,
 )
+from tessellate.ai.composer_digest_members import _subject
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,
@@ -1544,6 +1545,8 @@ _HISTORY_ASKED = lazy_compile(r"\bhistory of\b|\bhow (?:has|have|did) .+ (?:gone
 
 
 def _overview(out: _Out, question: str, members, facts, today: date, kind: str) -> None:  # noqa: ANN001
+    if _HISTORY_ASKED.search(question):
+        members, facts = _filed_first(question, members, facts)
     if kind == "overview" and (_HISTORY_ASKED.search(question) or not _defined(question, members)) and not _GOING.search(question) and not _COUNT_ASKED.search(question) and _storied(out, question, _chosen_members(question, members, kind), facts, today):
         return
     members, facts = _definer_first(question, members, facts)
@@ -1710,6 +1713,12 @@ def _title_is_subject(f: Fact, stems: set[str]) -> bool:
     "Dentist bill" is a note about a bill, so a line on the dentist can beat it."""
     return bool(stems and f.view.titled and all(composer._holds(st, f.view.title_words) for st in stems)  # noqa: SLF001
                 and not {w for w in f.view.title_words if not composer._holds(w, stems)} - _HEADING_EXTRA)  # noqa: SLF001
+
+
+def _filed_first(question: str, members: list, facts: list) -> tuple[list, list]:
+    """A course is the notes filed under its subject when two or more are; a note that only uses the word is not in it (L-chat-993)."""
+    filed = composer_overview.filed_under(set(_subject(question)), members, composer._holds)  # noqa: SLF001
+    return (filed, [f for f in facts if f.view in filed]) if filed else (members, facts)
 
 
 def _chosen_members(question: str, members, kind: str):  # noqa: ANN001

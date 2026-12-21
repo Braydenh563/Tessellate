@@ -75,7 +75,7 @@ def test_swap_everywhere_replaces_an_icon_path_in_every_copy_keeping_place_and_p
         "const a=sk('M10 10 L30 10 L30 30 L10 30 Z',{id:1}), b=sk('M100 100 L200 100 L200 200 L100 200 Z',{id:2,o:{fill:'#0a0'}});"
         "let saved=0,gestures=0;"
         "const wbStickerCopies=()=>[{kind:'sketch',item:a},{kind:'sketch',item:b}];"
-        "const pickIconOrEmoji=async()=>({kind:'icon',value:'heart'});"
+        "const pickIconOrEmoji=(o)=>o.onPick({kind:'icon',value:'heart'});"  # answers through onPick (L-ui-modernisation-1377)
         "const wbLoadIcons=async()=>({heart:'M0 0 L4 0 L4 2 L0 2 Z'});"
         "const wbSketchData=(s)=>JSON.parse(s.data);"
         "const wbPathBBox=(d)=>{const n=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number);const xs=n.filter((_,i)=>i%2==0),ys=n.filter((_,i)=>i%2==1);return{minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};};"
