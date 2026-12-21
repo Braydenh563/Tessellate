@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 3 | 2 | 0 | 25 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 10 | 2 | 5 | 56 | 12 |
-| all | 0 | 33 | 4 | 9 | 227 | 37 |
+| general | 0 | 9 | 2 | 5 | 56 | 11 |
+| all | 0 | 32 | 4 | 9 | 227 | 36 |
 
 ## Dispatch
 
@@ -116,7 +116,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2072** `general` open, M: Deep audit ux, docs, code, board, graph agents not run this session (context limit); run them next. Shell H-4 (chat tab switch 334 ms at 4x, worst) belongs on L-general-1107/1778. From w-audit-ui-1221. Evidence: findings-notes.md and findings-shell.md in the worker scratchpad only; ux agent was cancelled mid-run
 - [ ] **L-general-2201** `general` open, M: Pin the SearXNG image by digest and verify the install tarball sha256 and requirements hashes. From audit-1221-core. Evidence: searxng_docker.py:40 IMAGE searxng/searxng:latest unpinned; searxng_install.py:80,240 tarball _download has no sha256, pip requirements unhashed
 - [ ] **L-general-2206** `general` open, M: Concurrent chat retrieval starves other requests. From audit-1221-perf. Evidence: 4 concurrent chats make GET /statistics 3.5 s and /search 400 ms; 8 chats 8.4 s (idle 80 ms) (P-4); fix P-1/P-3 then cap turn prep
-- [ ] **L-general-2209** `general` open, M: Boot list payload carries 48 fields per note. From audit-1221-perf. Evidence: Boot fetches /entries?limit=1000 = 2.19 MB raw (121 KB gz) at 1,200 notes; JSON parse 38-116 ms (P-7)
 - [ ] **L-general-2210** `general` open, L: First dashboard or graph visit after a save pays a recompute; duplicates group uncapped. From audit-1221-perf. Evidence: Cold after a write at 1,200 notes: /graph/projection 924 ms, /insights/remarks 400 ms, /tidy 250 ms, /duplicates 430 ms (P-8); /duplicates one group of 1,200 full entries 1.1 MB gz (P-9)
 - [ ] **L-general-2215** `general` open, S: Reset code is written to server.log in the data dir when stderr is not a terminal (low, security). From deep-audit-extras. Evidence: reset_code.py:105 prints to stderr; run: POST /auth/reset-code -> where log, server.log in data dir
 - [ ] **L-general-2150** `general` open, M: Pin pip requirements for the SearXNG install with hashes (image digest and source tree sha256 are done). From w-core2-1221 audit 2201. Evidence: searxng_install.py, docs requirements
