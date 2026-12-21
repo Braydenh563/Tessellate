@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 111 | 0 | 2 | 57 | 111 |
+| chat | 0 | 110 | 0 | 2 | 57 | 110 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 284 | 5 | 10 | 236 | 289 |
+| all | 0 | 283 | 5 | 10 | 236 | 288 |
 
 ## Dispatch
 
@@ -149,7 +149,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
 - [ ] **L-chat-1603** `chat` open, M: Pick-up walk: plain-bullet notes say no open items, no offer with a model running, and the chips are unmeasured in the browser. From L-chat-700, worker chatB3 2026-12-20. Evidence: api/chat_service_walk.py open_items reads '- [ ]' lines only; composed answers and greetings carry the offer, a model-on Chat turn has no tip; chips tested over the stream, not in the browser
-- [ ] **L-chat-1605** `chat` open, S: Find anything kind counts cap at the first page of results. From L-chat-724, worker chatB3 2026-12-20. Evidence: finder chip counts come from the first ranked page (about 31 hits), so a kind's count caps near 30
 - [ ] **L-chat-1606** `chat` open, S: Measure the template picker row after the glyph moved inside the name. From L-chat-720, worker chatB3 2026-12-20. Evidence: note-templates.js noteTemplateRow: the glyph moved inside the name after the boot CSS cap; not measured in the browser, nor the picker at 360 px
 - [ ] **L-chat-1440** `chat` open, S: First run: the first-steps card offers a model connection and ticks the name live. From L-chat-956 build, chatD 2026-12-20. Evidence: 55c69ca1 took Download a starter model and Connect a model off the welcome (frontend/js/onboarding.js); Bring notes in, the sample notebook and the tour are on the first-steps menu (frontend/js/first-run.js:192-198), a model is not; after the name is saved on the welcome the card ticks '1. Your name' only after a reload
 - [ ] **L-chat-1109** `chat` open, S: The reminder Confirm card shows the fields it picked up, and 'with Name' reads a person only. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: the Confirm card shows the words and time only; 'fix the bug with Docker' reads Docker as a person
