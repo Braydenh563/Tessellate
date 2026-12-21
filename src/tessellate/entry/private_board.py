@@ -12,7 +12,7 @@ from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session, object_session
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 
-from tessellate.core.database import Entry, WhiteboardObject, WhiteboardSketch, seal_row, unseal_row
+from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch, note_private, seal_row, unseal_row
 from tessellate.core.database_models_more import AuditLog
 
 
@@ -95,6 +95,7 @@ def seal_plain_settings(session: Session) -> int:
 def _board_items(session: Session, board_id: int) -> list:
     rows: list = list(session.scalars(select(WhiteboardSketch).where(WhiteboardSketch.board_id == board_id)))
     rows += list(session.scalars(select(WhiteboardObject).where(WhiteboardObject.board_id == board_id)))
+    rows += list(session.scalars(select(WhiteboardNode).where(WhiteboardNode.board_id == board_id)))  # their threads (L-whiteboard-204)
     return rows
 
 
@@ -131,7 +132,8 @@ def unseal_board_items(session: Session, entry: Entry, key: bytes) -> None:
     session.flush()
     unseal_row(entry)
     for item in _board_items(session, entry.id):
-        unseal_row(item)
+        if not (isinstance(item, WhiteboardNode) and note_private(session, item.entry_id)):  # a private note's card stays sealed
+            unseal_row(item)
     _item_log(session, entry.id, key, seal=False)
     _settings_log(session, entry.id, key, seal=False)
 
@@ -158,6 +160,53 @@ def _item_log(session: Session, board_id: int, key: bytes, *, seal: bool) -> Non
                 changed[side] = {**state, "data": crypto.decrypt(key, data)}
         if changed:
             row.payload = {**payload, **changed}
+    cards = whiteboard_repo.logged_rows_on(session, ["whiteboard_node"], board_id)
+    _thread_log(session, cards, key, seal=seal, board_id=board_id)
+
+
+def _thread_log(session: Session, rows: list, key: bytes, *, seal: bool, board_id: int | None = None) -> None:
+    """A card's logged states carry its thread (L-whiteboard-204): sealed as one
+    string with the card and opened with it. Opening a board's log leaves a
+    private note's card sealed."""
+    from tessellate.core import crypto
+
+    for row in rows:
+        payload = row.payload if isinstance(row.payload, dict) else None
+        changed = {}
+        for side in ("before", "after"):
+            state = (payload or {}).get(side)
+            if not isinstance(state, dict) or (board_id is not None and state.get("board_id") != board_id):
+                continue
+            thread = state.get("comments")
+            if seal and isinstance(thread, list) and thread:
+                changed[side] = {**state, "comments": crypto.encrypt(key, json.dumps(thread))}
+            elif not seal and isinstance(thread, str) and crypto.is_encrypted(thread):
+                if board_id is not None and note_private(session, state.get("entry_id")):
+                    continue
+                try:
+                    changed[side] = {**state, "comments": json.loads(crypto.decrypt(key, thread))}
+                except (crypto.DecryptionError, ValueError):
+                    continue
+        if changed:
+            row.payload = {**payload, **changed}
+
+
+def seal_card_threads(session: Session, entry: Entry, key: bytes, *, seal: bool) -> None:
+    """The note turned private or ordinary: the threads of the cards that show
+    it, and their logged states, follow it (L-whiteboard-204; L-general-1105:
+    sealed in place, never blanked). A card on a private board stays sealed."""
+    from tessellate.repo import whiteboard as whiteboard_repo
+
+    session.flush()
+    cards = list(session.scalars(select(WhiteboardNode).where(WhiteboardNode.entry_id == entry.id)))
+    for card in cards:
+        if seal:
+            seal_row(card, every_column=True)
+        elif not note_private(session, card.board_id):
+            unseal_row(card)
+    open_ids = [card.id for card in cards if seal or not note_private(session, card.board_id)]
+    if open_ids:
+        _thread_log(session, whiteboard_repo.events_of(session, "whiteboard_node", open_ids), key, seal=seal)
 
 
 

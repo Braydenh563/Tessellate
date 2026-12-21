@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Board privacy: a card's comment thread is sealed in place when its note or its board turns private, in the table, the board's log and a folder sync, re-keyed by a key rotation and read back by every reader while the vault is open; opened again when both are ordinary (L-whiteboard-204).
 - Graph: the force fit at 1280x800 under the minimap re-measured on 51 notes, 5 of 5 runs clear of #graph-minimap and centred (fill 0.97 to 1.01); closed as not reproduced (L-graph-1804).
 - Board: a link stored on a turned shape before its frame turned with it keeps its end (an unmarked anchor is read on the path's box; ports and edge points on a turned shape are marked as frame fractions), and a multi-selection's member outlines turn with their shapes and compose with a group turn; measured on a 200x100 rectangle at 30 degrees: the old end at 400,256.7 as stored, member outline rotate(30 400 350) at 204x104 (L-whiteboard-1576)
 - Category colours: a second ring of six shifted hues follows the picker's twelve, so eighteen categories get eighteen automatic colours before any repeats, each over 3:1 on every ground (L-graph-134; boot scripts 247,183 bytes gzip of the 250,450 cap).

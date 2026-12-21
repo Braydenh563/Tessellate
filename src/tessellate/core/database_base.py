@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import zlib
 from datetime import datetime, timezone
@@ -174,6 +175,11 @@ class SealOrHide(SealMe):
     placeholder, not a failed turn."""
 
 
+class SealedList(list):
+    """A list `SealedJSON` encrypts on the way in: `SealMe` for a card's
+    comment thread, which is a list, not text (L-whiteboard-204)."""
+
+
 class SealedWriteRefused(RuntimeError):
     """A sealed row was written while no key is loaded: refused rather than
     stored in the clear."""
@@ -220,6 +226,29 @@ class SealedText(TypeDecorator):
             return crypto.decrypt(key, value)
         except crypto.DecryptionError:
             return self.locked
+
+
+class SealedJSON(SealedText):
+    """A card's comment thread (L-whiteboard-204, L-general-1105: sealed in
+    place, never blanked): a JSON list as text, sealed as `SealedText` seals
+    text, so the key rotation re-keys it with the rest. A sealed string written
+    back as it lies (a replayed log state) is stored as it is. While the vault
+    is locked a sealed thread reads as none."""
+
+    def process_bind_param(self, value, dialect):
+        if value is None or isinstance(value, str):
+            return super().process_bind_param(value, dialect) if value is not None else None
+        text_value = json.dumps(list(value))
+        return super().process_bind_param(SealMe(text_value) if isinstance(value, SealedList) else text_value, dialect)
+
+    def process_result_value(self, value, dialect):
+        opened = super().process_result_value(value, dialect)
+        if not opened:
+            return None
+        try:
+            return json.loads(opened)
+        except ValueError:
+            return None
 
 
 class SealedTitle(SealedText):
