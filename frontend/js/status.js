@@ -735,41 +735,6 @@ function agentActivityNotice(message, { isError = false, kind = "task", detail =
   else toast(message, isError);
 }
 
-//: **An answer that finished while its panel was shut** (the owner,
-//: 2026-09-23: "if an AI response is started in the popup agent or the Atlas
-//: guide and the user closes the panel before it finishes, post a
-//: notification"). Closing either panel never stopped the run, the answer was
-//: still written into a transcript nobody could see, and nothing said it had
-//: arrived. Called by both panels at the end of a turn, only when that panel
-//: is closed at that moment: a panel that is open is its own notice.
-//:
-//: The action is plain data because notifications live in localStorage: the
-//: panel's name and the answer's id, which `reopenAnswerPanel` turns back
-//: into "open the panel on that answer". After a reload the transcript is
-//: gone and the id finds nothing, so it opens the panel and stops there.
-const ANSWER_PANEL_NAMES = { agent: "Popup agent", guide: "Atlas" };
-
-function reopenAnswerPanel({ panel, answer } = {}) {
-  let list = null;
-  if (panel === "agent") {
-    surfaceBuild("palette");
-    if (cmdPaletteOverlay.classList.contains("hidden")) toggleAgentPalette();
-    list = cmdPaletteResults;
-  } else if (panel === "guide") {
-    openHelpChat();
-    list = $("help-chat-messages");
-  }
-  if (!list || !answer) return;
-  const row = [...list.querySelectorAll("[data-answer-id]")].find((el) => el.dataset.answerId === answer);
-  if (!row) return;
-  //: The list's own scrollTop, never `scrollIntoView`, which walks every
-  //: scrolling ancestor and moves the page under the panel (DESIGN.md's
-  //: recipe for a list that says where you are). After a frame, because the
-  //: guide's sheet is built by the call above and has no size until then.
-  requestAnimationFrame(() => {
-    list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top;
-  });
-}
 
 function renderAgentActivityMode() {
   const select = $("notif-activity-mode");
@@ -1011,13 +976,10 @@ document.addEventListener("keydown", (e) => lockFieldWants(e)?.focus(), true);
 //: Tab stop under it on six tabs). Fades and lets clicks through until focus
 //: moves off it; focus inside the toast itself never counts, nor the body
 //: (the first-Tab reset focuses it, and its box covers every toast).
-//: A lasting toast (no timer: a question kept up until it is answered) also
-//: steps aside for the buttons of the form or section being worked in: at
-//: 1280 by 720 the search-by-meaning question sat on the composer's Save
-//: and Save as draft for as long as it went unanswered (E2E first-run,
-//: 2026-10-27), and the dialog's too: the search-by-meaning question sat on
-//: the import preview's Import press (E2E import, 2026-11-01). Checked again
-//: when a toast arrives over a focused control.
+//: A lasting toast (no timer: a question kept up until answered) also steps
+//: aside for the buttons of the form or dialog being worked in (E2E first-run
+//: 2026-10-27, import 2026-11-01: it sat on Save and on the preview's Import).
+//: Checked again when a toast arrives over a focused control.
 function toastYield(target = document.activeElement) {
   const box = $("toast-box");
   //: Nothing focused: the open sheet is still where the work is. On CI the focus never reached the import preview, so the box was never measured (E2E import, 2026-11-02: no class at all).
@@ -1048,16 +1010,14 @@ function toastYield(target = document.activeElement) {
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
-//: A dimmed toast can be read again (L-general-1767): the pointer over it, or Alt held, draws it whole; clicks still pass through to the control under it.
+//: L-general-1767: hover or Alt draws a dimmed toast whole; clicks pass through.
 {
   const peek = (on) => $("toast-box")?.classList.toggle("is-peek", on);
-  document.addEventListener("pointermove", (e) => {
-    const box = $("toast-box");
-    if (!box?.classList.contains("is-yielding")) return peek(false);
-    peek([...box.children].some((t) => { const r = t.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }));
-  }, { passive: true });
-  document.addEventListener("keydown", (e) => e.key === "Alt" && peek(true));
-  document.addEventListener("keyup", (e) => e.key === "Alt" && peek(false));
+  document.addEventListener("pointermove", ({ clientX: x, clientY: y }) => {
+    const r = $("toast-box")?.getBoundingClientRect();
+    peek(r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  });
+  for (const k of ["keydown", "keyup"]) document.addEventListener(k, (e) => e.key === "Alt" && peek(k === "keydown"));
 }
 
 //: **A toast never sits over a Settings switch on a phone** (L-general-94, owner 2026-12-01): at 390 the

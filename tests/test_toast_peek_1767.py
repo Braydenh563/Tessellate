@@ -1,4 +1,4 @@
-"""L-general-1767 (owner): a dimmed, yielding toast could not be read again."""
+"""Source text: the reveal is pointer and key behaviour measured in the app. L-general-1767 (owner): a dimmed, yielding toast could not be read again."""
 
 from tests._app_js import app_js_text
 from tests._css_paths import css_text

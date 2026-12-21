@@ -1,4 +1,4 @@
-"""L-general-1768 (owner): Manage categories multi-select."""
+"""Source text: the repaint and toggle are DOM behaviour measured in the running app. L-general-1768 (owner): Manage categories multi-select."""
 
 from tests._app_js import app_js_text
 

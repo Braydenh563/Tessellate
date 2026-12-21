@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10047, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4637, tests 31296, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10048, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4637, tests 31296, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
-## Frontend functions (10047)
+## Frontend functions (10048)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -883,96 +883,95 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `speakText` | frontend/js/media.js:278 |
 | `startMicLevelMeter` | frontend/js/media.js:193 |
 
-### frontend/js/status.js (86)
+### frontend/js/status.js (85)
 
 | Name | File:line |
 |---|---|
 | `agentActivityNotice` | frontend/js/status.js:717 |
 | `agentActivityQuiet` | frontend/js/status.js:709 |
 | `announcedReminders` | frontend/js/status.js:37 |
-| `appStackIsNewer` | frontend/js/status.js:1570 |
+| `appStackIsNewer` | frontend/js/status.js:1530 |
 | `armReminderTimer` | frontend/js/status.js:497 |
 | `askNotificationPermission` | frontend/js/status.js:357 |
-| `boardHistoryActive` | frontend/js/status.js:1535 |
+| `boardHistoryActive` | frontend/js/status.js:1495 |
 | `checkDueReminders` | frontend/js/status.js:563 |
 | `closeNotifications` | frontend/js/status.js:329 |
-| `dismissToast` | frontend/js/status.js:943 |
+| `dismissToast` | frontend/js/status.js:908 |
 | `dismissedNotificationIds` | frontend/js/status.js:195 |
 | `forcedReadIds` | frontend/js/status.js:150 |
 | `forcedUnreadIds` | frontend/js/status.js:119 |
-| `infoOff` | frontend/js/status.js:882 |
-| `insightSend` | frontend/js/status.js:1468 |
-| `insightVerdictItems` | frontend/js/status.js:1463 |
-| `integrityWords` | frontend/js/status.js:1400 |
+| `infoOff` | frontend/js/status.js:847 |
+| `insightSend` | frontend/js/status.js:1428 |
+| `insightVerdictItems` | frontend/js/status.js:1423 |
+| `integrityWords` | frontend/js/status.js:1360 |
 | `isNotificationUnread` | frontend/js/status.js:174 |
-| `jobsRunning` | frontend/js/status.js:1809 |
+| `jobsRunning` | frontend/js/status.js:1769 |
 | `keepToastAction` | frontend/js/status.js:298 |
-| `lockFieldWants` | frontend/js/status.js:999 |
-| `noteDamagedNotebook` | frontend/js/status.js:1404 |
+| `lockFieldWants` | frontend/js/status.js:964 |
+| `noteDamagedNotebook` | frontend/js/status.js:1364 |
 | `notificationsMuted` | frontend/js/status.js:694 |
 | `notificationsReadAt` | frontend/js/status.js:106 |
 | `notify` | frontend/js/status.js:438 |
-| `offerUndo` | frontend/js/status.js:1477 |
+| `offerUndo` | frontend/js/status.js:1437 |
 | `openLanPanel` | frontend/js/status.js:645 |
 | `openReminderList` | frontend/js/status.js:544 |
 | `paintReminderList` | frontend/js/status.js:532 |
 | `paintTitle` | frontend/js/status.js:471 |
-| `paintUndoDoor` | frontend/js/status.js:1672 |
-| `performRedo` | frontend/js/status.js:1591 |
-| `performRedoNow` | frontend/js/status.js:1622 |
-| `performUndo` | frontend/js/status.js:1585 |
-| `performUndoNow` | frontend/js/status.js:1597 |
-| `plainHttpError` | frontend/js/status.js:1136 |
+| `paintUndoDoor` | frontend/js/status.js:1632 |
+| `performRedo` | frontend/js/status.js:1551 |
+| `performRedoNow` | frontend/js/status.js:1582 |
+| `performUndo` | frontend/js/status.js:1545 |
+| `performUndoNow` | frontend/js/status.js:1557 |
+| `plainHttpError` | frontend/js/status.js:1096 |
 | `playReminderChime` | frontend/js/status.js:400 |
 | `pollReminders` | frontend/js/status.js:526 |
 | `primeReminderAudio` | frontend/js/status.js:373 |
-| `pushEntryPutUndo` | frontend/js/status.js:1510 |
-| `pushUndo` | frontend/js/status.js:1433 |
+| `pushEntryPutUndo` | frontend/js/status.js:1470 |
+| `pushUndo` | frontend/js/status.js:1393 |
 | `recordNotification` | frontend/js/status.js:91 |
 | `rememberAnnounced` | frontend/js/status.js:45 |
 | `reminderNoticeKey` | frontend/js/status.js:191 |
-| `renderAgentActivityMode` | frontend/js/status.js:774 |
+| `renderAgentActivityMode` | frontend/js/status.js:739 |
 | `renderNotifMuteToggle` | frontend/js/status.js:230 |
 | `renderNotificationBadge` | frontend/js/status.js:210 |
-| `renderUndoBar` | frontend/js/status.js:1654 |
-| `renderWebSearchToggle` | frontend/js/status.js:1841 |
-| `reopenAnswerPanel` | frontend/js/status.js:752 |
-| `resetStatusCadence` | frontend/js/status.js:1761 |
-| `sayChatModelChosen` | frontend/js/status.js:1729 |
-| `scheduleUndoBar` | frontend/js/status.js:1646 |
+| `renderUndoBar` | frontend/js/status.js:1614 |
+| `renderWebSearchToggle` | frontend/js/status.js:1801 |
+| `resetStatusCadence` | frontend/js/status.js:1721 |
+| `sayChatModelChosen` | frontend/js/status.js:1689 |
+| `scheduleUndoBar` | frontend/js/status.js:1606 |
 | `setForcedReadIds` | frontend/js/status.js:159 |
 | `setForcedUnreadIds` | frontend/js/status.js:128 |
 | `setTitleCount` | frontend/js/status.js:478 |
 | `setTitleView` | frontend/js/status.js:483 |
-| `settingsOpen` | frontend/js/status.js:1777 |
-| `settleUndoFromToast` | frontend/js/status.js:1498 |
+| `settingsOpen` | frontend/js/status.js:1737 |
+| `settleUndoFromToast` | frontend/js/status.js:1458 |
 | `startReminderWatch` | frontend/js/status.js:656 |
 | `storedNotifications` | frontend/js/status.js:78 |
-| `surfaceHistory` | frontend/js/status.js:1552 |
+| `surfaceHistory` | frontend/js/status.js:1512 |
 | `syncNotifBlocked` | frontend/js/status.js:347 |
-| `toast` | frontend/js/status.js:1225 |
-| `toastAction` | frontend/js/status.js:1375 |
-| `toastActionButton` | frontend/js/status.js:1354 |
-| `toastActions` | frontend/js/status.js:1345 |
-| `toastAtTop` | frontend/js/status.js:798 |
-| `toastClear` | frontend/js/status.js:1069 |
-| `toastCloseButton` | frontend/js/status.js:964 |
-| `toastHold` | frontend/js/status.js:953 |
-| `toastHost` | frontend/js/status.js:1103 |
-| `toastLayout` | frontend/js/status.js:812 |
-| `toastLift` | frontend/js/status.js:1086 |
-| `toastLive` | frontend/js/status.js:802 |
-| `toastMark` | frontend/js/status.js:888 |
-| `toastMerge` | frontend/js/status.js:855 |
-| `toastName` | frontend/js/status.js:1202 |
-| `toastProgress` | frontend/js/status.js:1309 |
-| `toastReduced` | frontend/js/status.js:900 |
-| `toastStack` | frontend/js/status.js:904 |
-| `toastYield` | frontend/js/status.js:1021 |
+| `toast` | frontend/js/status.js:1185 |
+| `toastAction` | frontend/js/status.js:1335 |
+| `toastActionButton` | frontend/js/status.js:1314 |
+| `toastActions` | frontend/js/status.js:1305 |
+| `toastAtTop` | frontend/js/status.js:763 |
+| `toastClear` | frontend/js/status.js:1029 |
+| `toastCloseButton` | frontend/js/status.js:929 |
+| `toastHold` | frontend/js/status.js:918 |
+| `toastHost` | frontend/js/status.js:1063 |
+| `toastLayout` | frontend/js/status.js:777 |
+| `toastLift` | frontend/js/status.js:1046 |
+| `toastLive` | frontend/js/status.js:767 |
+| `toastMark` | frontend/js/status.js:853 |
+| `toastMerge` | frontend/js/status.js:820 |
+| `toastName` | frontend/js/status.js:1162 |
+| `toastProgress` | frontend/js/status.js:1269 |
+| `toastReduced` | frontend/js/status.js:865 |
+| `toastStack` | frontend/js/status.js:869 |
+| `toastYield` | frontend/js/status.js:983 |
 | `toggleNotificationMute` | frontend/js/status.js:246 |
 | `unreadNotifications` | frontend/js/status.js:204 |
-| `voiceLine` | frontend/js/status.js:1208 |
-| `whenText` | frontend/js/status.js:1196 |
+| `voiceLine` | frontend/js/status.js:1168 |
+| `whenText` | frontend/js/status.js:1156 |
 
 ### frontend/js/status-banners.js (10)
 
@@ -2941,41 +2940,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stored` | frontend/js/capture.js:16 |
 | `token` | frontend/js/capture.js:23 |
 
-### frontend/js/categories-panel.js (31)
+### frontend/js/categories-panel.js (32)
 
 | Name | File:line |
 |---|---|
-| `categoryColourName` | frontend/js/categories-panel.js:962 |
-| `chooseCategorySheet` | frontend/js/categories-panel.js:599 |
-| `chooseNoteCategory` | frontend/js/categories-panel.js:873 |
-| `colourCategoriesFromPanel` | frontend/js/categories-panel.js:489 |
-| `createCategoryFromPanel` | frontend/js/categories-panel.js:572 |
-| `deleteCategoriesFromPanel` | frontend/js/categories-panel.js:450 |
-| `deleteCategoryFromPanel` | frontend/js/categories-panel.js:650 |
-| `drawCategoryTidy` | frontend/js/categories-panel.js:295 |
-| `drawManageCategoryFooter` | frontend/js/categories-panel.js:416 |
-| `drawManageCategoryRows` | frontend/js/categories-panel.js:183 |
-| `dropEmptyCategory` | frontend/js/categories-panel.js:945 |
-| `foldSide` | frontend/js/categories-panel.js:1171 |
-| `manageCatHead` | frontend/js/categories-panel.js:157 |
-| `mergeCategoriesFromPanel` | frontend/js/categories-panel.js:537 |
-| `mergeCategoryFromPanel` | frontend/js/categories-panel.js:632 |
-| `moveNotesToCategory` | frontend/js/categories-panel.js:914 |
-| `offerCategoryUndo` | frontend/js/categories-panel.js:1059 |
+| `categoryColourName` | frontend/js/categories-panel.js:954 |
+| `chooseCategorySheet` | frontend/js/categories-panel.js:591 |
+| `chooseNoteCategory` | frontend/js/categories-panel.js:865 |
+| `colourCategoriesFromPanel` | frontend/js/categories-panel.js:481 |
+| `createCategoryFromPanel` | frontend/js/categories-panel.js:564 |
+| `deleteCategoriesFromPanel` | frontend/js/categories-panel.js:442 |
+| `deleteCategoryFromPanel` | frontend/js/categories-panel.js:642 |
+| `drawCategoryTidy` | frontend/js/categories-panel.js:289 |
+| `drawManageCategoryFooter` | frontend/js/categories-panel.js:409 |
+| `drawManageCategoryRows` | frontend/js/categories-panel.js:178 |
+| `dropEmptyCategory` | frontend/js/categories-panel.js:937 |
+| `foldSide` | frontend/js/categories-panel.js:1163 |
+| `manageCatHead` | frontend/js/categories-panel.js:153 |
+| `manageShown` | frontend/js/categories-panel.js:271 |
+| `mergeCategoriesFromPanel` | frontend/js/categories-panel.js:529 |
+| `mergeCategoryFromPanel` | frontend/js/categories-panel.js:624 |
+| `moveNotesToCategory` | frontend/js/categories-panel.js:906 |
+| `offerCategoryUndo` | frontend/js/categories-panel.js:1051 |
 | `openManageCategories` | frontend/js/categories-panel.js:22 |
-| `pickCategoryColour` | frontend/js/categories-panel.js:1019 |
-| `refreshAfterCategoryChange` | frontend/js/categories-panel.js:1069 |
-| `renameCategory` | frontend/js/categories-panel.js:802 |
-| `restoreCategoryMoves` | frontend/js/categories-panel.js:850 |
-| `saveCategoryColour` | frontend/js/categories-panel.js:1011 |
-| `showCategoryNotes` | frontend/js/categories-panel.js:357 |
-| `sidebarEmptyRows` | frontend/js/categories-panel.js:1129 |
-| `sidebarFoldSet` | frontend/js/categories-panel.js:1094 |
-| `sidebarFoldsWire` | frontend/js/categories-panel.js:1107 |
-| `splitCategoryFromPanel` | frontend/js/categories-panel.js:678 |
-| `swatchPicker` | frontend/js/categories-panel.js:964 |
-| `syncManageSelection` | frontend/js/categories-panel.js:278 |
-| `wireManageCategoryKeys` | frontend/js/categories-panel.js:378 |
+| `pickCategoryColour` | frontend/js/categories-panel.js:1011 |
+| `refreshAfterCategoryChange` | frontend/js/categories-panel.js:1061 |
+| `renameCategory` | frontend/js/categories-panel.js:794 |
+| `restoreCategoryMoves` | frontend/js/categories-panel.js:842 |
+| `saveCategoryColour` | frontend/js/categories-panel.js:1003 |
+| `showCategoryNotes` | frontend/js/categories-panel.js:351 |
+| `sidebarEmptyRows` | frontend/js/categories-panel.js:1121 |
+| `sidebarFoldSet` | frontend/js/categories-panel.js:1086 |
+| `sidebarFoldsWire` | frontend/js/categories-panel.js:1099 |
+| `splitCategoryFromPanel` | frontend/js/categories-panel.js:670 |
+| `swatchPicker` | frontend/js/categories-panel.js:956 |
+| `syncManageSelection` | frontend/js/categories-panel.js:272 |
+| `wireManageCategoryKeys` | frontend/js/categories-panel.js:372 |
 
 ### frontend/js/chat-agent-late.js (5)
 
@@ -10083,12 +10083,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `embeddingToastDue` | frontend/js/status-embedding.js:22 |
 | `nudgeEmbeddingProblem` | frontend/js/status-embedding.js:32 |
 
-### frontend/js/status-late.js (4)
+### frontend/js/status-late.js (5)
 
 | Name | File:line |
 |---|---|
 | `insightLine` | frontend/js/status-late.js:6 |
 | `insightVerdicts` | frontend/js/status-late.js:45 |
+| `reopenAnswerPanel` | frontend/js/status-late.js:89 |
 | `settleNotification` | frontend/js/status-late.js:30 |
 | `taskEndingWords` | frontend/js/status-late.js:67 |
 

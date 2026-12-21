@@ -1,4 +1,4 @@
-"""L-general-1775 (owner): the note bar (capture and edit are one strip) offers what notes render."""
+"""Source text: the bar is static markup. L-general-1775 (owner): the note bar (capture and edit are one strip) offers what notes render."""
 
 from pathlib import Path
 

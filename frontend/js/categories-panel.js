@@ -34,9 +34,9 @@
       label: "Manage categories",
       name: "categories",
       onClose: () => { manageCategoriesRedraw = null; },
-      build: (card, close) => {
+      build: (card) => {
         card.classList.add("manage-cat-card");
-        manageCatHead(card, close);
+        manageCatHead(card);
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
         sub.textContent = "Rename, merge, split or delete categories. Your notes are always kept.";
@@ -91,21 +91,18 @@
           hideSuggest: false,
           tidy: tidy || { merges: [], empty: [] },
         };
-        //: Select all / Deselect all (L-general-1768): every row the filter shows.
-        const selectAll = smallButton("Select all", "Select every category shown", () => {
-          const shown = [...list.querySelectorAll(".manage-cat-row")].map((r) => r.dataset.category);
-          const every = shown.length && shown.every((n) => state.selected.has(n));
-          for (const n of shown) every ? state.selected.delete(n) : state.selected.add(n);
+        state.allButton = smallButton("Select all", "Select every category shown", () => {
+          const all = manageShown(list), every = all.every((n) => state.selected.has(n));
+          all.forEach((n) => state.selected[every ? "delete" : "add"](n));
           syncManageSelection(list, footer, state);
         });
-        state.allButton = selectAll;
         tools.append(search, ...manageListControls({
           sortKey: "manage-categories-sort",
           state,
           rareLabel: "Empty",
           rareTitle: "Show only the categories with no notes",
           redraw,
-        }), selectAll, create);
+        }), state.allButton, create);
         const suggest = document.createElement("div");
         suggest.className = "manage-suggest hidden";
         suggest.setAttribute("role", "region");
@@ -124,8 +121,7 @@
         footer.className = "manage-cat-footer hidden";
         footer.setAttribute("role", "region");
         footer.setAttribute("aria-label", "Selected categories");
-        state.footer = footer;
-        card.append(sub, helpBody, tools, manageScroll(suggest, list), footer);
+        card.append(sub, helpBody, tools, manageScroll(suggest, list), (state.footer = footer));
         initHelpToggles(card);
         function redraw() {
           drawManageCategoryRows(list, footer, state);
@@ -143,7 +139,7 @@
             list.querySelector(".manage-cat-main")?.focus();
           }
         });
-        wireManageCategoryKeys(list, state, redraw);
+        wireManageCategoryKeys(list, state);
         redraw();
         //: After the sheet's own first-button focus, which would land on the '?'.
         const start = focusName ? list.querySelector(`[data-category="${CSS.escape(focusName)}"] > .manage-cat-main`) : null;
@@ -154,7 +150,7 @@
 
   //: The doc-ai head built into the sheet's own head: the '?' goes beside the
   //: title, and the Close moves into the icon group as a ghost icon.
-  function manageCatHead(card, close) {
+  function manageCatHead(card) {
     const head = card.querySelector(".sheet-head");
     if (!head) return;
     head.classList.add("dialog-head");
@@ -177,7 +173,6 @@
     if (closeButton) actions.appendChild(closeButton);
     head.querySelector(".sheet-title")?.after(help);
     head.appendChild(actions);
-    void close;
   }
 
   function drawManageCategoryRows(list, footer, state) {
@@ -273,12 +268,11 @@
     syncManageSelection(list, footer, state);
   }
 
-  //: A selection change repaints in place (L-general-1768): redrawing every
-  //: row on each click replaced the hovered element and flashed its highlight.
+  const manageShown = (list) => [...list.querySelectorAll(".manage-cat-row")].map((r) => r.dataset.category);
   function syncManageSelection(list, footer, state) {
     for (const r of list.querySelectorAll(".manage-cat-row")) r.setAttribute("aria-selected", String(state.selected.has(r.dataset.category)));
-    const shown = [...list.querySelectorAll(".manage-cat-row")].map((r) => r.dataset.category);
-    if (state.allButton) setLabel(state.allButton, shown.length && shown.every((n) => state.selected.has(n)) ? "Deselect all" : "Select all");
+    const shown = manageShown(list);
+    setLabel(state.allButton, shown.length && shown.every((n) => state.selected.has(n)) ? "Deselect all" : "Select all");
     drawManageCategoryFooter(footer, state, () => drawManageCategoryRows(list, footer, state));
   }
 
@@ -375,7 +369,7 @@
   //: The grid's keys, on the list so they survive every redraw. They act from
   //: a row's first cell, `.manage-cat-main`, the one stop of the grid; the ⋯
   //: cell keeps its own keys (its menu stops them) bar Left, which comes back.
-  function wireManageCategoryKeys(list, state, redraw) {
+  function wireManageCategoryKeys(list, state) {
     list.addEventListener("keydown", (event) => {
       if (!event.target.matches?.(".manage-cat-main")) return;
       const row = event.target.closest("[data-category]");
@@ -398,8 +392,7 @@
       else if (event.key === "ArrowRight") row.querySelector(".manage-cat-menu > button")?.focus();
       else if (event.key === " ") {
         if (meta) {
-          if (state.selected.has(meta.name)) state.selected.delete(meta.name);
-          else state.selected.add(meta.name);
+          state.selected[state.selected.has(meta.name) ? "delete" : "add"](meta.name);
           syncManageSelection(list, state.footer, state);
         }
       } else if (event.key === "Enter") showCategoryNotes(row.dataset.category);
@@ -416,7 +409,6 @@
   function drawManageCategoryFooter(footer, state, redraw) {
     footer.replaceChildren();
     const picked = [...state.selected].filter((name) => categoryMeta.has(name));
-    //: Uncategorised can be ticked (Select all) but is never merged, deleted or coloured.
     const names = picked.filter((name) => name !== "Uncategorised");
     footer.classList.toggle("hidden", picked.length === 0);
     if (!picked.length) return;

@@ -1,4 +1,4 @@
-"""L-general-1774 (owner): a trusted network's Stop trusting and Forget sit at the row's right edge."""
+"""Source text: the row layout is CSS only; the measured numbers live in the sweep. L-general-1774 (owner): a trusted network's Stop trusting and Forget sit at the row's right edge."""
 
 from pathlib import Path
 
