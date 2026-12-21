@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 14 | 1 | 2 | 25 | 15 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
-| general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 184 | 5 | 10 | 229 | 189 |
+| general | 0 | 58 | 4 | 5 | 52 | 62 |
+| all | 0 | 184 | 5 | 9 | 229 | 189 |
 
 ## Dispatch
 
@@ -259,7 +259,6 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
-- [ ] **L-general-1125** `general` owner-call, S: Add a blocking Radon D ratchet step to complexity.yml: CI definitions are the owner's to edit. Recommendation: add it as written. From L-general-1104 merge, hub 9. Evidence: step text on agent/g2c-1220 commit 58856b74, .github/workflows/complexity.yml line 39; radon finds 0 D-grade functions today
 - [ ] **L-general-1647** `general` owner-call, S: Owner call: the fidget gate holds six table acts (bounce, wiggle, sway, little_dance, wave_idle, shake_off) 4 or more hours under the table. From L-general-685. Evidence: Measured 2026-12-20 (twelve seeded hours): the table picks these six 17 an hour all told; FIDGET_GAP lets the Mind start at most two an hour of all seven fidgets (tests/test_overlay_rest_1670.py test_fidgets_are_at_most_two_an_hour, owner INBOX 1670), so each is seen in 0 to 5 of 12 hours against the table's 8 to 11. L-general-685 keeps the gate (decision: engine behaviour stays) and exempts them by class in tests/test_companion_weights_1108.py (_not_the_mind_s_to_place, with the two presence spells). Decide: lower the table's w for the six, or let the gate follow the catalogue.
 
 ## Needs hardware
