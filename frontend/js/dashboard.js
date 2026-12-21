@@ -46,6 +46,7 @@ const DASH_WIDGETS = {
   //: information" for this month (`GET /most-opened`, a day-by-day open log),
   //: and the filings waiting for a person (`GET /review-queue`).
   "most-opened": { title: "ph:eye Most opened this month", description: "The ten notes you opened most in the last thirty days.", render: (...args) => renderMostOpenedWidget(...args) },
+  cards: { title: "ph:cards Cards due", description: "How many review cards are due, with the way into the review.", render: null }, // drawn by dashboard-cards.js, no new global name
   review: { title: "ph:checks Filings to check", description: "Notes Atlas was unsure where to file, and notes left Uncategorised, to accept or move.", render: (...args) => renderReviewWidget(...args) },
   "most-linked": { title: "ph:link Most-linked notes", description: "The notes with the most connections, the hubs of your notebook.", render: (...args) => renderMostLinkedWidget(...args) },
   "top-tags": { title: "ph:tag Top tags", description: "Your most-used tags, ranked by how many notes carry them.", render: (...args) => renderTopTagsWidget(...args) },
@@ -138,7 +139,7 @@ const DASH_DEFAULT_SHOWN = ["art", "digest", "recent-notes", "reminders"];
 //: offered in the picker rather than appended to every existing dashboard.
 //: Applied only while a saved layout has never seen the widget: once anybody
 //: adds it, or saves a layout with it hidden, the saved layout decides.
-const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals"];
+const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals", "cards"];
 
 //: **The popup tools as widgets** (INBOX 1558, the owner: "cant add the timer,
 //: calculator, converter, stopwatch etc"). A widget draws the tool itself, not

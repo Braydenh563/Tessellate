@@ -29,6 +29,22 @@
     return cardEdit && !cardEdit.offsetParent ? { label: "ph:pencil-simple Edit", title: "Edit this note", run: () => openNoteEditor(entry.id) } : null;
   }
 
+  //: L-chat-2054: the note's question and answer cards join the review queue (`POST /review/notes`, due now); Undo drops them.
+  async function addToReview(entry) {
+    closeActionMenus();
+    const body = JSON.stringify({ note_ids: [entry.id] });
+    try {
+      const made = await apiJson("/review/notes", { method: "POST", body });
+      if (!made.added) return toast("Nothing new to add: this note has no questions and answers, or they are all in the queue.");
+      let ids = made.card_ids;
+      toast(`${nounCount(made.added, "card")} added to your review.`);
+      pushUndo("Add to review", async () => { await apiJson("/review/drop", { method: "POST", body: JSON.stringify({ card_ids: ids }) }); },
+        async () => { ids = (await apiJson("/review/notes", { method: "POST", body })).card_ids; });
+    } catch (error) {
+      toast(error.message, true);
+    }
+  }
+
   function fillEntryMenu(menu, entry) {
     // The note's own actions; the assembly at the end picks them into
     // decision 64's four groups by label.
@@ -310,6 +326,11 @@
           inlineAction = inlineActionIs(entry.id, "remind") ? null : { id: entry.id, kind: "remind" };
           renderEntries();
         },
+      },
+      {
+        label: "ph:cards Add to review",
+        title: "Ask this note's questions again just before you would forget", description: "Put this note's questions and answers in your review, asked again just before you would forget them",
+        run: () => addToReview(entry),
       },
       { label: "ph:paperclip Attach a file", run: () => attachFileTo(entry) },
       { label: "ph:images-square Attach from Library", run: () => attachFromLibrary(entry) },

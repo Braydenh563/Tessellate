@@ -228,7 +228,7 @@ HELP_TOPICS: list[dict] = [
             "composed from your notes (what you wrote today or last, worded a little differently each visit and every few minutes), what is due and a pattern your notes show (a subject you "
             "keep writing about, a busy week; Tidy lists them), a search box, the Quick access tiles "
             "and widgets. Widgets include reminders, recent notes, stats, your streak, "
-            "Most opened this month and Filings to check. The Digest widget is your day "
+            "Most opened this month, Filings to check and Cards due (off until you add it). The Digest widget is your day "
             "with no AI: what is due, open questions, what changed since "
             "yesterday and topics gone quiet, each line a count or a quote that "
             "opens its note. With a model running and Save power off, it rewords the counted lines once the page has shown, and only where every number and link stays the same; quotes are never reworded. The Digest's week, on request, is written by Atlas or, with no model, composed from your notes: what you made, edited and binned, what is overdue and coming. Customise, beside the search box, has Edit "

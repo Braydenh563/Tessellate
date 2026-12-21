@@ -77,7 +77,8 @@ REVIEW_QUEUE: dict = {
         "Press Ctrl+K and choose Review due cards. Each card is a question your notes already answer, shown with the "
         "answer hidden; press Show answer, then Again, Hard, Good or Easy. Again brings it back in ten minutes, and the "
         "others space it further out each time you get it right (one day, three days, then longer). Add a category's "
-        "notes from the list at the foot of the sheet. Nothing leaves this computer: the app keeps only when each card "
+        "notes from the list at the foot of the sheet, or put one note in with Add to review in its menu (Undo takes "
+        "them out). The Cards due widget on the Dashboard counts what is due and opens the sheet. Nothing leaves this computer: the app keeps only when each card "
         "is next due, and reads the words from the note, so a binned or private note drops out of the queue."
     ),
 }
