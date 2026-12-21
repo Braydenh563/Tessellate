@@ -85,34 +85,55 @@
     //: (eyes over the page, on every tab, clear of controls) or the hang/bar at the smaller size, and keeps
     //: the tab's perch only when neither is clear. A visit (`visit`) is the one thing that goes to the tab's own.
     const settling = !!best && !visit && !nmb.fitting && ["dock", "card", "under"].includes(best.kind);
-    if (best && !settling) return best;
+    //: **Already fitted, a clean spot keeps its size** (L-ui-modernisation-1360: at 0.75 the pass below is skipped, so a spot
+    //: clean only at that size came back with no `fit` and `nameMarkBuddyMoveTo` grew it to full size over words: 943px on the
+    //: Library card). The size it was found at travels with it, as the pass below tags one.
+    const kept = (spot) => (spot && !nmb.fitting && (nmb.scale || 1) < nameMarkBuddyScaleSaved() - 0.01 ? { ...spot, fit: nmb.scale } : spot);
+    if (best && !settling) return kept(best);
     //: **Smaller where space is small** (the owner, 2026-09-27: "size and
     //: proportion depend on the perch; it scales down where space is small
     //: and never overlaps text"). Nothing clean at its own size: the same
     //: search at `NMB_FIT_SCALE`, and a clean edge found so is taken with
     //: that size (`spot.fit`, applied by `nameMarkBuddyMoveTo`, eased).
-    if (!settling && !nmb.fitting && (nmb.scale || 1) > NMB_FIT_SCALE + 0.05) {
-      const saved = nmb.scale || 1;
-      nmb.fitting = true;
-      nmb.scale = NMB_FIT_SCALE;
-      let small = null;
-      //: Each size's walk is kept and put back (B57: a throw's landing walked 600 elements three times in flight).
-      const full = { index: kst.nameMarkBuddyIndex, covers: nmb.covers };
-      const fit = nmb.fitIndex?.tab === tab ? nmb.fitIndex : null;
-      try {
-        kst.nameMarkBuddyIndex = fit ? fit.index : null;
-        nmb.covers = fit ? fit.covers : null;
-        nmb.budget.until = performance.now() + nmb.budget.fitMs;
-        nmb.budget.left = nmb.budget.fitHits;
-        small = nameMarkBuddyChoose(tab, obstacles, near, per, visit);
-      } finally {
-        nmb.scale = saved;
-        nmb.fitting = false;
-        nmb.fitIndex = kst.nameMarkBuddyIndex ? { tab, index: kst.nameMarkBuddyIndex, covers: nmb.covers } : null;
-        kst.nameMarkBuddyIndex = full.index;
-        nmb.covers = full.covers;
+    //: **A resting cat with no tuck takes the small size too** (L-ui-modernisation-1360, Library at 1093x614 with 52 notes: no tuck,
+    //: the card won at full size over 1,080px of words while the same spot is clean at `NMB_FIT_SCALE`): the pass runs after the tuck fails.
+    const smaller = (last) => {
+      if (nmb.fitting || (nmb.scale || 1) <= NMB_FIT_SCALE + 0.05) return null;
+      {
+        const saved = nmb.scale || 1;
+        nmb.fitting = true;
+        nmb.scale = NMB_FIT_SCALE;
+        let small = null;
+        //: Each size's walk is kept and put back (B57: a throw's landing walked 600 elements three times in flight).
+        const full = { index: kst.nameMarkBuddyIndex, covers: nmb.covers };
+        const fit = nmb.fitIndex?.tab === tab ? nmb.fitIndex : null;
+        try {
+          kst.nameMarkBuddyIndex = fit ? fit.index : null;
+          nmb.covers = fit ? fit.covers : null;
+          nmb.budget.until = performance.now() + nmb.budget.fitMs;
+          nmb.budget.left = nmb.budget.fitHits;
+          //: The last resort (no tuck) gets the first search's own budget, one more bounded search, not the short one.
+          if (last) {
+            nmb.budget.until = performance.now() + nmb.budget.ms;
+            nmb.budget.left = nmb.budget.hits;
+          }
+          small = nameMarkBuddyChoose(tab, obstacles, near, per, visit);
+        } finally {
+          nmb.scale = saved;
+          nmb.fitting = false;
+          nmb.fitIndex = kst.nameMarkBuddyIndex ? { tab, index: kst.nameMarkBuddyIndex, covers: nmb.covers } : null;
+          kst.nameMarkBuddyIndex = full.index;
+          nmb.covers = full.covers;
+        }
+        if (small && !small.words && !["corner"].includes(small.kind) && small.legs !== "peek") return { ...small, fit: NMB_FIT_SCALE };
       }
-      if (small && !small.words && !["corner"].includes(small.kind) && small.legs !== "peek") return { ...small, fit: NMB_FIT_SCALE };
+      return null;
+    };
+    if (!settling) {
+      //: The short budget ran out before the small size's clean edge (Library, 52 notes: 80 hits spent on the card's words, the
+      //: clean place found at 180): one more pass at the first search's own budget, only when the short one found nothing.
+      const small = smaller() || smaller(true);
+      if (small) return small;
     }
     //: **Never over words when it can help it**: nothing clean on any edge
     //: (a small window, a page of text), it tucks behind the bottom bar with
@@ -129,7 +150,9 @@
       const fits = (spot) => spot.legs === "peek" && !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs) && nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX;
       const tuck = pool.find((spot) => !nmb.rectHits(spot.x, spot.y, obstacles) && fits(spot)) || pool.find(fits);
       kst.nmbCoverCache = null;
-      return tuck || nmb.windowFit(tab, obstacles) || best;
+      const found = tuck || nmb.windowFit(tab, obstacles);
+      if (found) return kept(found);
+      return smaller(true) || kept(best);
     }
     const corner = { kind: "corner", pose: "stand", legs: "", x: innerWidth - NMB_GUTTER - NMB_W, y: (bottom ? bottom.top : innerHeight) - NMB_FEET - NMB_GUTTER };
     fallbacks.push(corner);

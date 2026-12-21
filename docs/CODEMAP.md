@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4792, tests 31858, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10151, frontend ids 3053, CSS sections 559, backend routes 826, backend modules 15526, test files 4792, tests 31861, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
 ## Frontend functions (10151)
 
@@ -2534,13 +2534,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyChoose` | frontend/js/avatars-spots.js:18 |
-| `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:169 |
-| `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:216 |
-| `nameMarkBuddySelector` | frontend/js/avatars-spots.js:179 |
-| `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:201 |
-| `nameMarkBuddySpots` | frontend/js/avatars-spots.js:160 |
-| `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:264 |
-| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:314 |
+| `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:192 |
+| `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:239 |
+| `nameMarkBuddySelector` | frontend/js/avatars-spots.js:202 |
+| `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:224 |
+| `nameMarkBuddySpots` | frontend/js/avatars-spots.js:183 |
+| `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:287 |
+| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:337 |
 
 ### frontend/js/avatars-state.js (9)
 
@@ -38783,7 +38783,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31858)
+## Tests (31861)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42143,7 +42143,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_people_places_filters_199.py | 2 |
 | tests/test_per_model_context_window.py | 8 |
 | tests/test_perch_owner_1692n.py | 11 |
-| tests/test_perch_soiled_marked_1360.py | 3 |
+| tests/test_perch_soiled_marked_1360.py | 6 |
 | tests/test_perf2_1031.py | 6 |
 | tests/test_perf3_1031.py | 7 |
 | tests/test_perf3_graph_1031.py | 4 |
