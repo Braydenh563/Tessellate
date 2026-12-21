@@ -279,7 +279,13 @@ on in at by for from to with about of until till since during after before aroun
 without into onto through towards upon off up out per via next last this today tomorrow tonight yesterday now soon
 due worth not very so quite still already also early late open closed done finished ready important essential useful
 easy hard difficult good bad great likely possible necessary different similar available complete incomplete confirmed
-cancelled canceled booked moved scheduled planned
+cancelled canceled booked moved scheduled planned allowed permitted required forbidden banned optional mandatory
+included excluded free
+""".split())
+#: A label that names a slot of a fact ("Lecturer: Dr Helen Marsh", "Room: B104"), never a term to define.
+_FACT_LABELS = frozenset("""
+lecturer tutor teacher professor instructor coordinator room venue location campus address phone email due date time
+deadline price cost fee weighting weight grade mark format duration length day days
 """.split())
 _WHEN_WORDS = re.compile(
     r"^(?:\d|(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?s?\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b)", re.I)
@@ -299,6 +305,13 @@ def _names_a_kind(body: str, verb: str = "is") -> bool:
         return False
     #: "going well", "running late": a gerund and almost nothing after it is a state.
     return not (first.endswith("ing") and len(first) > 4 and len(words) <= 3)
+
+
+def _describes(term: str, body: str, words: int = 4) -> bool:
+    """A card needs a term of one to four words and a description of `words` or more that does not contain the
+    term; "Lecturer: Dr Helen Marsh" is a fact, not a definition (L-chat-950). The turned-round card (a
+    description guessed back to its term) asks five: "a program in execution" defines, but is too short to guess."""
+    return term.lower() not in _FACT_LABELS and 1 <= len(term.split()) <= 4 and len(clean(body).split()) >= words and term.lower() not in clean(body).lower()
 
 
 def _answer_text(body: str) -> str:
@@ -325,6 +338,8 @@ def _definition(sentence: str) -> tuple[str, str, str] | None:
         return None
     if verb in ("is the", "is a", "is an"):
         body = verb.split(" ", 1)[1] + " " + body
+    if not _describes(term, body):
+        return None
     return term, ("are" if verb == "are" else "is"), body
 
 
@@ -336,7 +351,7 @@ def _define_cards(sentence: str, where: str) -> list[Card]:
     answer = _answer_text(body)
     frame = _define_frame(term, verb)
     cards = [Card(frame, answer, "define", where)]
-    if len(content_stems(body)) >= 3 and len(body.split()) <= 24:
+    if len(content_stems(body)) >= 3 and len(body.split()) <= 24 and _describes(term, body, 5):
         cards.append(Card(_pick(term, _TERM_Q).format(b=body.rstrip(".")), term, "term", where))
     return cards
 
@@ -381,7 +396,7 @@ def _colon_cards(sec: Section, where: str) -> list[Card]:
             continue
         term, body = _trim_term(colon.group("term")), colon.group("body")
         stressed = line.lstrip().startswith(("-", "*", "+")) or "**" in line
-        if _term_ok(term) and (stressed or body[0].islower()) and not re.match(r"^\d", body) and _names_a_kind(body):
+        if _term_ok(term) and (stressed or body[0].islower()) and not re.match(r"^\d", body) and _names_a_kind(body) and _describes(term, body):
             out.append(Card(_define_frame(term, "is"), _answer_text(body), "define", where))
     return out
 
