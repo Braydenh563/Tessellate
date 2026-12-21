@@ -21,7 +21,7 @@ def clip_words(text: object, limit: int) -> str:
     flat = _flat(text)
     if len(flat) <= limit:
         return flat
-    cut = flat[: max(1, limit - 1)]
+    cut = flat[: max(0, limit - 1)]  # limit 1 leaves the ellipsis alone: one more character broke the limit
     if flat[len(cut)] != " ":
         space = cut.rfind(" ")
         if space > 0:
