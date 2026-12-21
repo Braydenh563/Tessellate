@@ -7,7 +7,7 @@ notebook's own categories and notes, no model:
 
 * **the opening**: the first word, or a short "Label:" lead, is a category's name (or its
   singular), or the word at least two of that category's notes open with ("Decided" in Decisions);
-* **the kind**, read from the note's shape (checklist, contact, spending line, bill, recipe, link, journal
+* **the kind**, read from the note's shape (checklist, contact, spending line, bill, recipe, link, study meeting, journal
   line, quotation, dated event), filed in the category the notebook keeps for that kind, by name (a link where it keeps that
   site's links), never a new one.
 
@@ -54,6 +54,15 @@ _DATED = re.compile(rf"\b(?:{_DAY})\b", re.I)
 _CLOCK = re.compile(r"\b\d{1,2}(?::\d{2})?\s?(?:am|pm)\b|\b\d{1,2}:\d{2}\b", re.I)
 #: A dated line (a day or a date and a clock time) of at most this many words is an event; longer, and the words are the note.
 EVENT_WORDS = 10
+#: A meeting note (a meeting, an agenda) that also names a study setting files with study, not Work (owner 2026-12-21,
+#: L-general-1000): a study group or uni meeting, or a group meeting at the library. Read from words the note holds.
+_MEETING = re.compile(r"\b(?:meeting|meet|agenda|catch ?up)\b", re.I)
+_STUDY_SETTING = re.compile(
+    r"\b(?:study group|uni|university|campus|lecture|lectures|tutorial|tutorials|tutor|assignment|assignments|semester|"
+    r"classmates?|group project|group assignment)\b",
+    re.I,
+)
+_GROUP_AT_LIBRARY = re.compile(r"\bgroup\b(?=.*\blibrary\b)|\blibrary\b(?=.*\bgroup\b)", re.I | re.S)
 _QUOTE = re.compile(r'^\s*["“].{3,}["”]\.?\s*$', re.S)
 
 #: The category names a notebook keeps each kind in, best first. A kind with none of them
@@ -68,6 +77,7 @@ HOMES = {
     "journal": ("personal", "journal", "diary", "life", "feelings"),
     "quote": ("quotes", "quotations", "sayings"),
     "event": ("calendar", "events", "appointments", "schedule", "diary"),
+    "study meeting": ("courses & study", "study", "courses", "education", "uni", "university", "school", "learning"),
 }
 
 
@@ -97,6 +107,8 @@ def kind_of(content: str) -> str | None:
         return "spending"
     if recognise_units.says_bill(text):
         return "bill"
+    if _MEETING.search(text) and (_STUDY_SETTING.search(text) or _GROUP_AT_LIBRARY.search(text)):
+        return "study meeting"
     if len(text.split()) <= EVENT_WORDS and _DATED.search(text) and _CLOCK.search(text):
         return "event"
     if _URL.search(text) and len(_URL.sub(" ", text).split()) <= LINK_WORDS:

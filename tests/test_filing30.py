@@ -19,16 +19,17 @@ from tessellate.entry import manager
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "filing30.json").read_text(encoding="utf-8"))
 #: Measured on this fixture: 13 of 30 before `filing_first` and `filing_noise` (the audit had 14), 22 after,
-#: 26 with an interview read as Career, uni as Education, a bill kind and a price a night read as a stay.
-#: The 4 left: 3 sensitive notes held for the person (decision 6: a birthday, a tax link, a hospital stay)
-#: and 1 wrong (Work for a study meeting). The row's target was 24; a change ships only when this rises.
-FLOOR = 26
+#: 26 with an interview read as Career, uni as Education, a bill kind and a price a night read as a stay,
+#: 28 once a study group or uni meeting (a meeting word beside a study setting) files with study, not Work (owner
+#: 2026-12-21, L-general-1000). The 2 left are sensitive notes held for the person (decision 6: a tax link, a
+#: hospital stay). A change ships only when this rises.
+FLOOR = 28
 
 
 #: The notes filed one after another into a notebook the person filed by hand (the app: its notes are
 #: `user_filed`, each saved note joins the corpus before the next is read), L-general-1001. The app
 #: measured 24 of 30 here against 26 of the same notes read all at once over auto-filed seeds; 26 once the price a night, the verb book and a rival of everyday words stopped costing the lead.
-FLOOR_CUMULATIVE = 26
+FLOOR_CUMULATIVE = 28
 
 
 def _file_all(session, by_hand: bool = False, cumulative: bool = False) -> list[tuple[str, str, str, int, str]]:
@@ -97,3 +98,21 @@ def test_a_note_left_unfiled_that_the_words_would_now_file_says_it_waits(app_sta
     assert (status["filed_by"], status["category"]) == ("none", manager.UNCATEGORISED)
     assert status["suggestions"][0] == "Courses & Study"
     assert status["waits_why"] == lexical_filing.NOT_SURE_WHY == "Not sure where this goes, so it waits for you to choose."
+
+
+def test_a_study_meeting_files_with_study_and_a_work_meeting_stays_work():
+    """L-general-1000 (owner 2026-12-21): the meeting word beside a study setting is a study meeting; the rest are not."""
+    from tessellate.ai import filing_first
+
+    study = (
+        "Study group meeting Tuesday 5pm, agenda: past papers",
+        "Uni tutorial meeting moved to Thursday, agenda attached",
+        "Meeting with group Monday 4pm library level 2. Agenda: split the ratio section, pick a slides template.",
+    )
+    work = (
+        "Meeting with the client Monday 4pm. Agenda: Q3 budget, hiring plan, launch date for the new pricing",
+        "Team meeting agenda: sprint review, retro, release notes for the August build and the staffing gaps",
+        "Group chat with the library about overdue books",
+    )
+    assert [filing_first.kind_of(t) for t in study] == ["study meeting"] * 3
+    assert [filing_first.kind_of(t) for t in work] == [None] * 3
