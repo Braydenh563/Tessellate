@@ -68,7 +68,7 @@
     const r = el?.isConnected && el.getBoundingClientRect();
     return r && r.top > 0 && r.top < innerHeight - 40 && r.width > 0 ? r : null;
   };
-  function nameMarkBuddyNotice(x, y, now, salient = "") {
+  function nameMarkBuddyNotice(x, y, now, salient = "", rest = false) {
     const buddy = document.getElementById("nm-buddy");
     //: A pan's pointer is the board's (`nameMarkBuddyBoardMoves`): each sample aimed and leaned it, and the eased looks repainted the figure through the gesture.
     if (!buddy || nameMarkBuddyStill() || document.hidden || buddy.classList.contains("nm-buddy-dragging") || buddy.hasAttribute("data-board-moving")) return;
@@ -128,7 +128,9 @@
     if (nmb.grumpyUntil > now) return;
     const t = nmb.target;
     const wait = (now < nmb.groggyUntil ? 1500 : 700) * (0.75 + Math.random() * 0.5);
-    if (!loud && !near && t && (Math.hypot(x - t[0], y - t[1]) < 80 || now - nmb.targetAt < wait)) return;
+    //: A pointer that has come to rest is looked at whatever the last look was (L-chat-1381): the 80px and wait rules
+    //: keep a moving pointer from re-aiming every sample, and left a resting one outside 160px read stale.
+    if (!loud && !near && !rest && t && (Math.hypot(x - t[0], y - t[1]) < 80 || now - nmb.targetAt < wait)) return;
     nmb.target = [x, y];
     nmb.targetAt = now;
     nameMarkBuddyAim([x, y], near);
@@ -391,6 +393,8 @@
     nmb.pointer = [event.clientX, event.clientY];
     nmb.mouse = event.pointerType === "mouse";
     const now = Date.now();
+    clearTimeout(nmb.restTimer);
+    nmb.restTimer = setTimeout(() => nmb.pointer && nameMarkBuddyNotice(nmb.pointer[0], nmb.pointer[1], Date.now(), "", true), 350);
     if (now - nmb.lastInput > 1000) nameMarkBuddyAwake();
     if (!document.getElementById("nm-buddy")) return;
     nameMarkBuddyPointer.mark();

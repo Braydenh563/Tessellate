@@ -656,7 +656,7 @@ _ASKED = lazy_compile(r"^(?:what|what's|whats|when|who|whom|whose|how|how's|do|d
 #: whatever is open where it was asked, with no subject of its own.
 _THIS = lazy_compile(
     r"^(?:(?:can|could) you |please )?(?:"
-    r"(?:summari[sz]e|sum up|recap|give me the gist of|what(?:'s| is| are) the (?:gist|main points) of)"
+    r"(?:summari[sz]e|sum up|sum (?:this|it)(?: note| page)? up|recap|give me the gist of|what(?:'s| is| are) the (?:gist|main points) of)"
     r"(?: (?:this|it|these|this note|the note|this page|this category|what(?:'s| is| i have) open))?"
     r"|what(?:'s| is) (?:this|it) (?:note |page )?about|what does (?:this|it)(?: note| page)? say|tl;? ?dr"
     #: Every demonstrative is the open note (audit 1030 Z54): "what is this",

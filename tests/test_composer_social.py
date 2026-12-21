@@ -118,7 +118,7 @@ def test_what_can_you_do_is_the_overview(client):
     assert "**Work things out:**" in out["text"]
 
 
-@pytest.mark.parametrize("question", ["who are you?", "what are you?", "what is your name?"])
+@pytest.mark.parametrize("question", ["who are you?", "what are you?", "what is your name?", "introduce yourself"])
 def test_the_identity_lines_speak_as_atlas_never_as_its_assistant(client, question):
     """L-chat-862: one voice across the identity asks, with and without a model's name in them."""
     out = _ask(client, question, notes_only=True, use_tools=False)

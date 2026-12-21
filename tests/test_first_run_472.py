@@ -216,3 +216,10 @@ def test_a_first_run_asks_only_the_welcome_and_the_recovery_offer():
     assert "firstRun.fresh" in console_intro.split("firstRunTurn(")[0]
     update = frontend_text("update-dialogs.js").split("async function askUpdateChoiceOnce()")[1].split("\n}\n")[0]
     assert "firstRun.fresh" in update.split('firstRunTurn(ask, "updates")')[0]
+
+
+def test_the_first_steps_menu_offers_a_model_and_the_welcome_ticks_the_name_live():
+    """L-chat-1440: a model connection is on the first-steps menu, and saving the name on the welcome redraws the card
+    (it ticked "Your name" only after a reload)."""
+    assert 'openSettingsModal("models")' in frontend_text("first-run.js").split("function firstStepsMenuItems")[1].split("\n}\n")[0]
+    assert "renderFirstStepsLazy()" in frontend_text("onboarding.js").split("async function saveOnboardingName")[1].split("\n}\n")[0]

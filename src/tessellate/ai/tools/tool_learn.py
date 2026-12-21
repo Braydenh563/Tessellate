@@ -77,7 +77,8 @@ def _save_user_preference(session: Session, args: dict) -> dict:
     # the prompt, and the chat and Settings both show it as waiting for an
     # answer. The model is told plainly that it is not in force yet, so it does
     # not go on to behave as though it were.
-    row = UserPreference(content=pref, active=False, proposed=True, source=_common.proposer())
+    tier = str(args.get("tier") or "core")
+    row = UserPreference(content=pref, active=False, proposed=True, source=_common.proposer(), tier=tier if tier in memory.TIERS else "core")
     session.add(row)
     session.commit()
     session.refresh(row)
