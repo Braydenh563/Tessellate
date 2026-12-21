@@ -7,6 +7,7 @@ import re
 from collections import Counter
 from datetime import date
 from tessellate.core.lazyre import lazy_compile
+from tessellate.ai.composer_chips import is_routine
 from tessellate.ai import (
     composer,
     composer_ask, composer_chip_subject, composer_frame,
@@ -630,3 +631,23 @@ def only_one_line(question: str) -> str:
     if not asks_for_a_topic(question) or len(_scored_members(_subject(question), views)) > 1:
         return ""
     return PHRASES["only_note"] if len(views) <= 1 else "Of the notes I read, just the one note mentions that."
+
+
+_DECISION_ASK = lazy_compile(r"\b(?:decid\w*|chose|choose|choice|pick\w*|settle\w*|going with|landed|plans?|plan(?:ned|ning)|conclu\w+|verdict|outcome|result|agree\w*)\b", re.I)
+
+
+def say_routine(out, lead, today, second_person, from_source, row) -> bool:  # noqa: ANN001
+    """"I play golf Saturday at 9am" is a routine: said as written, never
+    resolved to a day gone or a day ahead (L-chat-752)."""
+    if not is_routine(lead.body):
+        return False
+    said = second_person(lead.body.strip().rstrip("."))
+    out.lines.append(from_source(lead.view, said[:1].upper() + said[1:], today))
+    out.rows.append(row(said, lead))
+    return True
+
+
+def unasked_decision(rest: list, question: str) -> list:
+    """A decision line under an answer that was not about a decision ("what do
+    I owe Tom") is another question's answer (L-chat-753)."""
+    return [f for f in rest if f.label != "Where you landed" or _DECISION_ASK.search(question)]

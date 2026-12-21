@@ -450,7 +450,7 @@ def _follow_correction(text: str, previous: str, last: dict, turns: list[dict]) 
 def _follow_length(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     if not _LENGTH.match(text):
         return _NOT_THIS
-    shorter = text.lstrip().lower().startswith(("shorter", "briefer", "briefly", "in short", "tl;dr", "tldr", "summarise that", "summarize that", "less"))
+    shorter = bool(re.match(r"\s*(?:(?:make it|say it|be|can you be) )?(?:shorter|briefer|briefly|in short|tl;?dr|summari[sz]e that|less)\b", text, re.I))
     base = _without_length(previous)
     return FollowOn(f"briefly, {base}" if shorter else f"{base.rstrip('?.!')} in detail?", previous, "", "length", str(last.get("prefer") or ""))
 

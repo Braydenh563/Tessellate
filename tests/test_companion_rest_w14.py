@@ -245,6 +245,32 @@ process.stdout.write(JSON.stringify({ board: run(true), rest: run(false) }));
     }
 
 
+@needs_node
+def test_a_gesture_ending_at_rest_plays_the_held_eased_looks() -> None:
+    """L-general-1780: the looks held under a gesture (a transition mid-crossfade) stayed paused after the gesture ended while
+    the figure was still resting, until real input. `rest.sync` with the board clear plays them; the loops stay held."""
+    code = (
+        "const atlasTailCalm = { rest: {} };\nlet board = true;\n"
+        "atlasTailCalm.resting = () => true;\n"
+        + _block(LIFE, "atlasTailCalm.rest.sync = (box, state) => {", "//: Typing in a field is not")
+        + """
+const mk = (kind) => ({ kind, playState: "running", transitionProperty: kind === "ease" ? "rotate" : undefined,
+  effect: { getComputedTiming: () => ({ iterations: kind === "loop" ? Infinity : 1 }) },
+  pause() { this.playState = "paused"; }, play() { this.playState = "running"; } });
+const anims = [mk("loop"), mk("ease")];
+const host = { className: "", hasAttribute: (a) => a === "data-board-moving" && board, getAnimations: () => anims };
+const box = { closest: () => host };
+atlasTailCalm.rest.sync(box, "idle");
+const held = anims.map((a) => a.playState);
+board = false; atlasTailCalm.rest.sync(box, "idle");
+process.stdout.write(JSON.stringify({ held, after: anims.map((a) => a.playState) }));
+"""
+    )
+    run = subprocess.run(["node", "-e", code], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr[-1500:]
+    assert json.loads(run.stdout) == {"held": ["paused", "paused"], "after": ["paused", "running"]}
+
+
 def test_a_wake_waits_a_moment_and_does_not_play_what_a_board_gesture_holds() -> None:
     """The pointer arriving just before a wheel woke the rest: about 103 loops played, then paused by the zoom's start,
     each a restyle of the figure in the zoom's first step (mapperf, 500 topics: 41 to 60ms with Atlas, 22 to 25

@@ -1,5 +1,9 @@
-"""L-documents-302: the Documents tab is laid out in an idle slot, so the first open does not style it."""
+"""Source text: whether a frame paints between two synchronous DOM steps needs a real browser frame clock, which pytest has none of.
 
+L-documents-302: the Documents tab is laid out in an idle slot, so the first open does not style it.
+"""
+
+from pathlib import Path
 from tests._app_js import frontend_text
 
 
@@ -23,7 +27,7 @@ def test_it_runs_after_the_engine_and_only_while_the_tab_is_hidden_and_once():
 
 
 def test_the_warm_class_is_invisible_out_of_flow_and_unclickable():
-    css = open("frontend/css/library-lazy.css", encoding="utf-8").read()
+    css = Path("frontend/css/library-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index("#tab-documents.doc-layout-warm") :].split("}", 1)[0]
     for declaration in ("position: fixed", "visibility: hidden", "pointer-events: none"):
         assert declaration in rule
