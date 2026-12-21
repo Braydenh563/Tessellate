@@ -449,13 +449,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `fillPersonaMark` | frontend/js/chat-model-panel.js:98 |
 | `loadResponseModes` | frontend/js/chat-model-panel.js:42 |
-| `personaOptions` | frontend/js/chat-model-panel.js:115 |
-| `renderChatContextMeter` | frontend/js/chat-model-panel.js:265 |
-| `renderChatTurnCount` | frontend/js/chat-model-panel.js:291 |
-| `renderChatUsage` | frontend/js/chat-model-panel.js:248 |
+| `personaOptions` | frontend/js/chat-model-panel.js:119 |
+| `renderChatContextMeter` | frontend/js/chat-model-panel.js:269 |
+| `renderChatTurnCount` | frontend/js/chat-model-panel.js:295 |
+| `renderChatUsage` | frontend/js/chat-model-panel.js:252 |
 | `renderModelSpec` | frontend/js/chat-model-panel.js:28 |
 | `setResponseMode` | frontend/js/chat-model-panel.js:75 |
-| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:240 |
+| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:244 |
 
 ### frontend/js/chat-progress.js (12)
 
@@ -43712,12 +43712,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:274 |
+| Needs hardware | docs/roadmap/LEDGER.md:275 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:265 |
+| Owner calls | docs/roadmap/LEDGER.md:266 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |

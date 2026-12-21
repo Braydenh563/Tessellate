@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boot: unlocking to Dashboard no longer builds the Notes and Chat pages (`$` in startApp and the persona pill), and a persona face is drawn in tasks of its own; 4x CPU, 46 notes, median of 5: blocking time 253 to 154 ms, the fetch continuation 120 ms to under 30 (L-general-1627).
 - Notes: a held note's card shows a "Needs a category" warn mark beside Uncategorised; a tap opens the category menu (L-general-615).
 - Tests: a frontend complexity ratchet (scripts/complexity_js.py, a dependency-free lexer that matches ESLint 10.1 `complexity` on the fixture and 331 of 336 offenders; tests/test_complexity_js.py, seed of the 336 functions over 25, entryItem 188), replacing the branch count that folded nested functions into their parent at 60; in the gate.sh lint set (L-general-668).
 - Background jobs: a durable job row records the app version that wrote it and its space; an older app leaves a newer row queued instead of running it, `/jobs` and its stream show a space its own and the notebook-wide jobs, and every timer and thread pool now comes from `core/jobs.py` (migration c7e2a9d4f1b3, with a down path; L-general-1631; tests/test_jobs_schema_space_1631.py).

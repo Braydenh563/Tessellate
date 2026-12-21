@@ -109,7 +109,11 @@ function fillPersonaMark(holder, name, size = 20) {
   //: draws it for the assistant's name. The chat's reply label keeps the
   //: live logo, so the app's mark and Atlas's face both stay in the app.
   //: The faces arrive after the page (`afterCharacters`, lazy-entries.js).
-  afterCharacters(() => holder.replaceChildren(nameMark(name === aiNameNow() ? "Atlas" : name, size)), () => plainHead(holder, name));
+  const seed = name === aiNameNow() ? "Atlas" : name;
+  //: A face is drawn in a task of its own and cut up in the next (`nameMark` part "draw", as `paintUserMarks`): in
+  //: the caller's task, the pill's mark was 64 ms at 4x inside Chat's idle build (L-general-1627). A cached face skips the draw.
+  const fill = () => holder.replaceChildren(nameMark(seed, size));
+  afterCharacters(() => (seed === "Atlas" ? fill() : setTimeout(() => (nameMark(seed, size, "draw"), setTimeout(fill)))), () => plainHead(holder, name));
 }
 
 function personaOptions() {
@@ -163,9 +167,8 @@ function personaOptions() {
 //: A property of `personaOptions`, not a global of its own (`tests/test_global_scope_ratchet.py`).
 personaOptions.pill = function chatVoicePill() {
   //: Not `$`: for the unbuilt Chat page's id it builds the whole page, 103 ms at 4x inside the Notes build's idle slot (L-general-653); Chat's own build paints again (`onSurface("chat", paint)`).
-  const slot = document.getElementById("chat-voice-slot");
-  const persona = $("persona-select");
-  const length = $("response-mode-select");
+  //: All three are Chat's; `$` for the selects ran before the slot's check and built Chat at boot all the same (L-general-1627: 52 ms at 4x).
+  const [slot, persona, length] = ["chat-voice-slot", "persona-select", "response-mode-select"].map((id) => document.getElementById(id));
   if (!slot || !persona || !length || !persona.options.length) return;
   const pick = (select, value) => () => {
     if (select.value === value) return;
