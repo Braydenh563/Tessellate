@@ -234,8 +234,9 @@ def _create_document(session: Session, args: dict) -> dict:
     content = str(args.get("content") or "")
     if not title:
         raise ToolError("A document needs a title.")
-    if not content.strip():
-        # A titled empty document is the shape of a model that called the tool
+    if not content.strip() and not args.get("blank"):
+        # `blank` is set only by the typed act ("create a document called X"), never by a model: the
+        # user asked for the empty page, so there is nothing to write first. A titled empty document is the shape of a model that called the tool
         # to announce its intention. Refusing is what makes it write first.
         raise ToolError(
             "A document needs its text in `content`, write the document, then "
@@ -248,7 +249,7 @@ def _create_document(session: Session, args: dict) -> dict:
         )
     if bad := mermaid_check.refusal(content):
         raise ToolError(bad)
-    document = Document(title=title, content=content)
+    document = Document(title=title, content="" if args.get("blank") else content)
     session.add(document)
     session.flush()
     manager.log_action(session, "created", "document", document.id, title[:80])

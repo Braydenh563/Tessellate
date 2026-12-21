@@ -16,9 +16,10 @@ from __future__ import annotations
 import difflib
 import re
 
+from tessellate.ai import goal_asks
 from tessellate.core.lazyre import lazy_compile
 
-INTENTS = frozenset({"goal_link", "goal_set", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete"})
+INTENTS = frozenset({"goal_link", "goal_set", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_progress"})
 
 _LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _Q = "[“\"]?"
@@ -89,10 +90,13 @@ def read(text: str) -> dict | None:
     said = " ".join((text or "").split())
     if linked := _read_link(said):
         return linked
+    if asked := goal_asks.read_progress(said):
+        return asked
     if setting := _read_set(said):
         return setting
     if found := _MAKE.match(said):
-        return {"intent": "make_goal", "name": found.group("name").strip()[:120], "steps": _steps(found.group("steps") or "")}
+        name, when = goal_asks.split_name(found.group("name"))
+        return {"intent": "make_goal", "name": name[:120], "steps": _steps(found.group("steps") or ""), **({"when": when} if when else {})}
     if found := _ADD.match(said):
         return {"intent": "goal_step", "goal": found.group("g").strip(), "step": found.group("step").strip()}
     if found := _TICK.match(said):
@@ -139,8 +143,9 @@ def _card(c: dict, label: str, arguments: dict) -> dict:
 
 def _plan_make(parsed: dict, c: dict) -> dict:
     steps = parsed["steps"]
-    label = f"Make the goal “{parsed['name']}”" + (f" with {len(steps)} step{'' if len(steps) == 1 else 's'}: {', '.join(steps)}" if steps else "")
-    return _card(c, label, {"action": "make_goal", "goal": parsed["name"], "items": steps})
+    due = goal_asks.target_date(parsed.get("when") or "", c["today"]()) if parsed.get("when") else ""
+    label = f"Make the goal “{parsed['name']}”" + (f" with {len(steps)} step{'' if len(steps) == 1 else 's'}: {', '.join(steps)}" if steps else "") + (f", target {due}" if due else "")
+    return _card(c, label, {"action": "make_goal", "goal": parsed["name"], "items": steps, **({"target_date": due} if due else {})})
 
 
 def _plan_finish(goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001
@@ -213,6 +218,8 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     if refusal:
         return refusal
     title = goal.title[:50]
+    if intent == "goal_progress":
+        return {"line": goal_asks.progress_line(session, goal)}
     if intent == "goal_set":
         return _plan_set(goal, parsed, c)
     if intent == "goal_step":
@@ -234,8 +241,11 @@ def append_to_list(session, parsed: dict, c: dict) -> dict | None:  # noqa: ANN0
     None when the place names no kind, or no such list: a note answers then, by its title (L-chat-730)."""
     from sqlalchemy import select
 
+    from tessellate.ai import doc_acts
     from tessellate.core.database import Goal
 
+    if document := doc_acts.append_by_title(session, parsed, None, c):
+        return document
     named = _KIND_TAIL.match((parsed.get("about") or "").strip())
     if not named:
         return None

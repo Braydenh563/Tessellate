@@ -52,6 +52,21 @@ def _document(session, wanted: str):  # noqa: ANN001, ANN202
     return by_title[name], None
 
 
+def append_by_title(session, parsed: dict, note_ids, c: dict) -> dict | None:  # noqa: ANN001
+    """"add skills to my resume": the one document titled exactly that comes before notes that mention the word, when
+    no note has that title line (L-chat-947). None otherwise."""
+    from tessellate.ai.task_acts import note_called
+    from tessellate.core.database import Document
+
+    wanted = str(parsed.get("about") or "").strip().lower()
+    if note_ids or not wanted:
+        return None
+    rows = [d for d in session.query(Document).filter(Document.is_private.is_(False), Document.deleted_at.is_(None)) if (d.title or "").strip().lower() == wanted]
+    if len(rows) != 1 or note_called(session, wanted) is not None:
+        return None
+    return plan(session, {"intent": "doc_append", "name": rows[0].title, "text": parsed.get("content") or ""}, c)
+
+
 def _card(c: dict, label: str, document, content: str) -> dict:  # noqa: ANN001
     return {"line": c["confirm"](label), "card": c["card"](label, [{"name": "edit_document", "arguments": {"document_id": document.id, "content": content}}])}
 

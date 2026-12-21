@@ -60,6 +60,10 @@ def _unarticled(text: str) -> str:
     return re.sub(r"^(?:the|my|a|an)\s+", "", text, flags=re.I)
 
 
+#: "my" and one to four words, the last not a plural ("my tasks", "my notes" are lists, not titles) or a question word.
+_OWN_TITLE = re.compile(r"^my\s+(?:(?!(?:about|everything|anything|all|what|where|how|who|when|why|which|more|less)\b)[\w'-]+\s+){0,3}(?![\w'-]*(?<!s)s\b)[\w'-]+$", re.I)
+
+
 def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str = "") -> bool:
     """A bare phrase that is a topic or a question, not a title: "find passport", "open everything about X"."""
     if kind == "note" and re.match(r"(?:about|where|which|that|mentioning)\b", rest, re.I):
@@ -68,6 +72,8 @@ def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str =
         return True  # "open note 12", "open my passport note": the note act's, with its number and its follow-ons
     if kind is not None or quoted:
         return not rest
+    if _OWN_TITLE.match(rest) and verb in _OPEN_VERBS:
+        return False  # "open my resume": a title said with "my", looked up in documents and notes before any note's words (L-chat-947)
     return not rest or verb in ("find", "show me") or bool(_TOPIC.match(rest))
 
 
