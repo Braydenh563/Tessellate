@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 8 | 0 | 0 | 7 | 8 |
+| graph | 0 | 10 | 0 | 0 | 7 | 10 |
 | chat | 0 | 72 | 0 | 2 | 53 | 72 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 183 | 5 | 11 | 229 | 188 |
+| all | 0 | 184 | 5 | 11 | 229 | 189 |
 
 ## Dispatch
 
@@ -59,6 +59,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-1505** `graph` open, M: L-graph-110 follow-up: first visit at 2,000 notes is dominated by single frames, not the settle (cap on settle draws did not help). From perf worker 2026-12-20. Evidence: A/B 1x first visit, 4 alternating runs each on a loaded 4-core box: baseline sums 377/554/495/264 ms max 92-143; with draws capped at 4 a second and no seating above alpha 0.3 sums 741/529/437/499 max 160-246 (worse, reverted). Tasks seen by profile: first gcDraw 281 ms, minimap init 221 ms (applyMinimapPosition), atomic gcLabelItems slice 159 ms (not sliceable, 16 ms budget ignored), gcDrawLight 50 to 115 ms each. Next: slice gcLabelItems, defer minimap init.
 - [ ] **L-graph-1506** `graph` open, M: L-graph-129 follow-up: search frame still 60 to 150 ms at 1x after the kept names. From perf worker 2026-12-20. Evidence: CDP profile of typing 'note 1' at 2,000 notes: gcSeatLabels inclusive 880 of 1084 ms (gcLabelItems 698, gcLabelText 367 self) before; 658 total after the kept names. Remaining: gcLabelItems 83, gcLabelRooms 40, scan 51, clashes 28 self. Wall-clock long tasks stayed 6 to 9 over 50 ms (max 130 to 210, noisy: load 4). Next: skip seating for a highlight-only change (names unchanged) and reuse the kept seating.
 - [ ] **L-graph-134** `graph` open, S: Automatic category colours repeat after 12 categories: win about 40 gzip bytes elsewhere, then add the second ring. From L-graph-133 follow-up. Evidence: frontend/js/notes-list-view.js CATEGORY_AUTO_COLOURS: a second ring of 6 shifted hexes (#5a71e8 #a88031 #15954b #e232c5 #1c80c7 #8a8a14, each over 3:1) costs 39 gz bytes; total cap 250450 has 5 spare
+- [ ] **L-graph-1807** `graph` open, M: Graph on a phone: zoom strip on the New note line, one row less of furniture. From w-uipass-canvas, L-ui-modernisation-1369. Evidence: gphone.js 390x844 light, 40 notes: legend row 346x104 at bottom 117px, zoom strip 198x54 on its own line at bottom 57px, New note FAB 110x44 at y730 (graph-box ends 765); bottom furniture covers about 230 of the 729px panel. Zoom on the FAB's line (left, at 360 and up) would give back 54px; needs the FAB and zoom on one baseline, which the box edge (FAB 9px past it) makes a design call, so not done in the pass
+- [ ] **L-graph-1808** `graph` open, S: Graph hover card: full title, not the 40-character preview. From w-uipass-canvas, L-ui-modernisation-1369. Evidence: ghover.js 1440 dark: the hover card title is the node's 40-character preview (routes_graph._preview), so a long title wraps to two lines ending in 'pl...'; the full title is not on the node
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned. Measured 2026-12-20 (Qwen2.5-1.5B Q4_K_M, CPU; tests/test_item_cards_evals.py, 8a4e10e): 0 cited notes, and not the model's fault: the question is misrouted to the records reader before any model runs (L-chat-1540). Left: rerun once L-chat-1540 is fixed.
