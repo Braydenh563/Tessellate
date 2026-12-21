@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
-| world-class | 0 | 2 | 0 | 0 | 64 | 2 |
+| world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 35 | 2 | 6 | 231 | 37 |
+| all | 0 | 34 | 2 | 6 | 231 | 36 |
 
 ## Dispatch
 
@@ -89,7 +89,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute. Checked 2026-12-21 (w-hw-world): Needs the Windows repaint timing on real hardware; Chromium here has no Windows compositor. No Windows host or Windows browser in this Linux sandbox (Chromium, Firefox, WebKit only), so it cannot be run here.
 - [ ] **L-world-class-1024** `world-class` blocked-hardware, M: Evaluate Kokoro-82M via kokoro-onnx as a second natural read-aloud voice. From BACKLOG audit 2026-12-19, BL-world-class-plan-68, area chat-ai, impact 2. Evidence: docs/ARCHITECTURE.md:1842 says no code yet; grep of src for kokoro finds nothing; not in LEDGER Blocked (worker g2bleft 2026-12-20): needs the kokoro-onnx model download and a listening comparison with Piper on real hardware; not available to a worker. Checked 2026-12-21 (w-hw-world): No Kokoro code yet and quality is judged by ear; not runnable here.
 - [ ] **L-world-class-2442** `world-class` open, M: Cut the first forced layout in shell-reminders.js. From w-perf3-1221, L-world-class-2073 remainder. Evidence: shell-reminders.js evaluation 38 ms with 15 ms forced style and layout in a 62 ms frame at 641 ms (4x, 1,200 notes); the forced layout is the size of the boot DOM, so it falls with L-general-780
-- [ ] **L-world-class-2074** `world-class` open, L: Adaptive 1: How it adapts to you, one Settings page listing every learned thing (filing corrections and boosts, dismissed suggestions, What it remembers, held answer style, learned writing style, companion likes, items 2-5 below), each with why, edit, remove, reset, plus one Adapt to me switch that stops learning and ignores what was learned; private notes never feed it; Guide topic and manual parity. From owner-2026-12-21-adaptive. Evidence: learning.py corrections/live_dismissals/revive_dismissals/boosts, memory.py, style_asks chat_directives, L-documents-2680
 
 ## general
 - [ ] **L-general-553** `general` owner-call, S: Dashboard and Notes tab press forced layout (65 to 102ms in the owner's log) not reproduced at 1280x752; needs the owner's trace stack. From owner lag log 2026-12-13, item 2. Evidence: scratchpad probe tabclick.js at 1280x752 and 1000x752, 4x: #tab-btn-dashboard and #tab-btn-notes onclick forced 0ms (graph tab fixed in 1b3ddee72)
