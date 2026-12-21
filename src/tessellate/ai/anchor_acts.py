@@ -47,14 +47,14 @@ def read(text: str) -> dict | None:
     }
 
 
-def settle(session: Session, parsed: dict, now: datetime) -> dict:
+def settle(session: Session, parsed: dict, now: datetime, ask_when=None) -> dict:  # noqa: ANN001
     """`parsed` with `due_at` set from the note's own time, or `ask` saying why it cannot be."""
     from tessellate.core.database import Entry, EntryDate
 
     anchor = parsed["anchor"]
     what = anchor["what"].casefold()
     if anchor.get("day"):
-        return _settle_day(session, parsed, anchor, now)
+        return _settle_day(session, parsed, anchor, now, ask_when)
     offset = timedelta(minutes=anchor["minutes"])
     #: One convention: `EntryDate.at` is the writer's wall clock with no zone
     #: (`entry/manager.py`), so `now` and each row are read that way before they meet.
@@ -81,7 +81,7 @@ def settle(session: Session, parsed: dict, now: datetime) -> dict:
 _DAY_HOUR = 9
 
 
-def _settle_day(session: Session, parsed: dict, anchor: dict, now: datetime) -> dict:
+def _settle_day(session: Session, parsed: dict, anchor: dict, now: datetime, ask_when=None) -> dict:  # noqa: ANN001
     """"the day before jess's party": the first date still ahead in a note naming the thing (every word of it), minus the length, at 9am; asks when it finds none."""
     from tessellate.core.database import Entry, EntryDate
 
@@ -104,6 +104,7 @@ def _settle_day(session: Session, parsed: dict, anchor: dict, now: datetime) -> 
             if due > now and all(n.search(low) for n in named):
                 ahead.append(due)
     if not ahead:
-        return {**parsed, "anchor": None, "time_given": False}  # no "ask": the caller (`commands`) words the question
+        ask = {"ask": ask_when(parsed)} if ask_when else {}  # the caller (`commands`) words it: importing `commands` here was a cycle
+        return {**parsed, "anchor": None, "time_given": False, **ask}
     due = min(ahead)
     return {**parsed, "anchor": None, "due_at": due, "time_given": True, "said": f"{parsed['said']} ({anchor['phrase']}, {due:%A} {due.day} {due:%B})"}

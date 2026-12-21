@@ -777,7 +777,7 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     from tessellate.core.config import user_now
 
     if parsed.get("anchor"):
-        parsed = _settled(session, parsed, user_now(deps.get_config()).replace(tzinfo=None))
+        parsed = anchor_acts.settle(session, parsed, user_now(deps.get_config()).replace(tzinfo=None), ask_when_for)
     due = parsed["due_at"]
     if due is None:
         return {"line": parsed.get("ask", _ASK_WHAT_AND_WHEN)}
@@ -1059,12 +1059,6 @@ def _confirm(label: str) -> str:
 
 #: Names the act it starts ("set a reminder"): an Ask turn runs it in place now (L-chat-392), so this line is all that says which act it is (INBOX 1668).
 _ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."
-
-
-def _settled(session, parsed: dict, now: datetime) -> dict:  # noqa: ANN001
-    """The anchored reminder with its date found, or with the one question a missing date asks."""
-    done = anchor_acts.settle(session, parsed, now)
-    return done if done.get("due_at") or done.get("ask") else {**done, "ask": ask_when_for(parsed)}
 
 
 def ask_when_for(parsed: dict) -> str:
