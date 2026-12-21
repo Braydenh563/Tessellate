@@ -23,6 +23,12 @@ _IMPORTANT = re.compile(
     re.I,
 )
 _NAME = r"[A-Z][a-z]+(?:\s[A-Z][a-z]+)?"
+#: "with Name" is a person only after a word that says people meet (L-chat-1560): "fix the bug with Docker" names a tool.
+_MEETS = re.compile(
+    r"\b(?:call|ring|phone|meet\w*|lunch|dinner|breakfast|brunch|coffee|drinks?|appointment|catch(?:ing)? up|chat|talk|sync|"
+    r"interview|visit|see|date|walk|session|dentist|doctor|catch-up|stand-?up|1:1|one-to-one|party|dance|play|go|visit)\b",
+    re.I,
+)
 _PEOPLE = re.compile(rf"\bwith ({_NAME}(?:(?:,\s*|\s+and\s+|,\s*and\s+){_NAME})*)")
 
 
@@ -76,10 +82,18 @@ def split(text: str) -> tuple[str, dict]:
     if said := _IMPORTANT.search(text):
         found["importance"] = (said.group(1) or said.group(2)).lower()
         text = _IMPORTANT.sub("", text, count=1)
-    if who := _PEOPLE.search(text):
+    if (who := _PEOPLE.search(text)) and _MEETS.search(text[: who.start()]):
         found["people"] = as_list(who.group(1))
         text = _PEOPLE.sub("", text, count=1)
     return re.sub(r"\s+", " ", text).strip(" ,;"), found
+
+
+def clause(args: dict) -> str:
+    """What a Confirm card says of the fields a reminder picked up: " with Sam, at Main street, marked critical" ("" when none)."""
+    bits = [f"with {', '.join(as_list(args['people']))}" if as_list(args.get("people")) else "",
+            f"at {str(args['location']).strip()}" if str(args.get("location") or "").strip() else "",
+            f"marked {importance_of(args['importance'])}" if importance_of(args.get("importance")) != "normal" else ""]
+    return f" ({', '.join(b for b in bits if b)})" if any(bits) else ""
 
 
 def stored_edit(said: dict) -> dict:

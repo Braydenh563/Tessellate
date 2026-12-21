@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 112 | 0 | 2 | 57 | 112 |
+| chat | 0 | 111 | 0 | 2 | 57 | 111 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 285 | 5 | 10 | 236 | 290 |
+| all | 0 | 284 | 5 | 10 | 236 | 289 |
 
 ## Dispatch
 
@@ -573,7 +573,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-chat-922** `chat` blocked-hardware, M: Run the composer with a real embedder, a screen reader and a de-DE locale. From BACKLOG audit 2026-12-19, BL-device-and-owner-73, area chat-ai, impact 2. Evidence: Real 1.5B driven at seven widths; needs an embedding GGUF, NVDA or VoiceOver; L821b, L842b
 - [ ] **L-chat-923** `chat` blocked-hardware, S: Open the app on an iPad and an Android tablet and check the chat input and Send with the keyboard up. From BACKLOG audit 2026-12-19, BL-device-and-owner-74, area mobile, impact 2. Evidence: Headless touch at four tablet sizes showed no overflow; L841b
 - [ ] **L-chat-925** `chat` blocked-hardware, L: Run the 26 built-in skills and 78 fixture cases on a real model, quiet machine, and write skill_rates.json. From BACKLOG audit 2026-12-19, BL-device-and-owner-76, area chat-ai, impact 2. Evidence: Needs hours of a quiet machine; L830b, L849b, L250b
-- [ ] **L-chat-1560** `chat` open, S: The reminder Confirm card shows the fields it picked up, and 'with Name' reads a person only. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: the Confirm card shows the words and time only; 'fix the bug with Docker' reads Docker as a person
 - [ ] **L-chat-1563** `chat` owner-call, S: L-chat-715 wording call: the date in 'as you told me on' is the day the insight was confirmed, and the eval requires the clause. From L-chat-715, worker chatB2 2026-12-20. Evidence: composer_body.py:774 _confirmed_lead; tests/_composer_eval.py:211 requires ', as you told me on '
 - [ ] **L-general-767** `general` blocked-hardware, M: Watch package-download progress and the splash Minimise and Close on a real Windows 11 install. From BACKLOG audit 2026-12-19, BL-device-and-owner-77, area desktop-packaging, impact 3. Evidence: installer.iss writes pending-extras.txt; tests/test_installer_progress_l587.py is fake only; L587b
 - [ ] **L-general-768** `general` blocked-hardware, S: Print the manual on paper, check iOS zoom on the name field and record real-model eval rates. From BACKLOG audit 2026-12-19, BL-device-and-owner-78, area shell-settings, impact 1. Evidence: tests/test_manual_print_output.py covers a Chromium PDF; needs a printer, an iPhone and a model; L915b, L974b, L975b
