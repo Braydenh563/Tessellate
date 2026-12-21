@@ -1072,9 +1072,54 @@ def _snippet(body: str, terms: list[str], width: int = 160) -> str:
 
 def _flag_filters(asked) -> tuple[list[str], list[str]]:
     """`is:` and `has:` as the flag words the index row carries."""
-    wanted_is = [value.lower() for value in asked.filters.get("is", [])]
+    wanted_is = [value.lower() for value in asked.filters.get("is", []) if value.lower() not in query_understanding.IS_DERIVED]
     wanted_has = [value.lower() for value in asked.filters.get("has", [])]
     return wanted_is, wanted_has
+
+
+#: A note whose filing nobody has decided on (the Notes filter's `is:review`, `entryNeedsReview` in notes-list.js).
+REVIEW_THRESHOLD = 50
+
+
+def _derived_is(session: Session, rows: list, asked) -> list:  # noqa: ANN001
+    """`is:linked`, `untagged`, `untitled`, `review` and `private`, the words the Notes filter box takes that no index flag
+    carries (L-general-2065). Private notes are never indexed, so `private` leaves nothing and the notice says why."""
+    wanted = {value.lower() for value in asked.filters.get("is", [])} & set(query_understanding.IS_DERIVED)
+    if not wanted:
+        return rows
+    if "private" in wanted:
+        return []
+    if "untagged" in wanted:
+        rows = [row for row in rows if not (row["tags"] or "").strip()]
+    if "untitled" in wanted:
+        rows = [row for row in rows if not (row["title"] or "").strip()]
+    notes = [row for row in rows if row["kind"] in search_index.ENTRY_KINDS]
+    if "linked" in wanted:
+        linked = _has_ids(session, "link", [row["ref_id"] for row in notes])
+        rows = [row for row in rows if row["ref_id"] in linked]
+    if "review" in wanted:
+        due = _review_ids(session, [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS])
+        rows = [row for row in rows if row["ref_id"] in due]
+    return rows
+
+
+def _review_ids(session: Session, entry_ids: list[int]) -> set[int]:
+    """Which of these notes' filings are unsure or left in Uncategorised and nobody has settled."""
+    if not entry_ids:
+        return set()
+    from tessellate.core.database import Category  # noqa: PLC0415
+
+    found = session.execute(
+        select(Entry.id, Entry.ai_confidence, Category.name, Entry.user_filed, Entry.is_draft, Entry.filing_state)
+        .outerjoin(Category, Entry.category_id == Category.id)
+        .where(Entry.id.in_(entry_ids))
+    )
+    return {
+        entry_id
+        for entry_id, confidence, category, user_filed, is_draft, state in found
+        if not (user_filed or is_draft or state == "pending")
+        and (0 < (confidence or 0) < REVIEW_THRESHOLD or category in (None, "Uncategorised"))
+    }
 
 
 def _has_attachment_ids(session: Session, entry_ids: list[int]) -> set[int]:
@@ -1323,7 +1368,7 @@ def _filter_rows(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     """The rows that also carry the `is:`, `has:` and `tag:` the query named,
     less those carrying a `-tag:`, `-kind:`, `-is:` or `-title:` it ruled out."""
     wanted_is, wanted_has = _flag_filters(asked)
-    rows = _by_flags_and_title(rows, asked, wanted_is)
+    rows = _derived_is(session, _by_flags_and_title(rows, asked, wanted_is), asked)
     if wanted_has:
         rows = _having(session, rows, wanted_has)
     rows = _without_categories(session, _by_tag_count(_by_group(session, _by_category(session, rows, asked), asked), asked), asked)

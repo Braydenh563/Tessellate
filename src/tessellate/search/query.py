@@ -297,10 +297,14 @@ _OPERATOR_NAMES = {
 #: the app calls things elsewhere ("Favourites" is the pin; a file is an
 #: attachment), so the name a person reads in the app works as typed.
 IS_VALUES = ("pinned", "archived", "done", "open", "urgent", "draft", "clipped", "deleted")
+#: The `is:` words the Notes filter box also takes (`NOTE_FLAGS` in notes-list.js; tests/test_search_is_words_2065.py keeps the
+#: two in step). They are answered from the notes and their links, not from an index flag (`engine._derived_is`); `private`
+#: is known so it can say private notes are not searched, instead of "No filter called".
+IS_DERIVED = ("linked", "untagged", "untitled", "review", "private")
 HAS_VALUES = ("file", "image", "link", "reminder", "highlight")
 _VALUE_ALIASES = {
     "is": {
-        "favourite": "pinned", "favorite": "pinned", "favourites": "pinned", "starred": "pinned",
+        "favourite": "pinned", "favorite": "pinned", "favourites": "pinned", "starred": "pinned", "drafts": "draft",
         "bin": "deleted", "binned": "deleted", "trashed": "deleted",
     },
     "has": {
@@ -309,7 +313,7 @@ _VALUE_ALIASES = {
         "highlights": "highlight",
     },
 }
-_KNOWN_VALUES = {"is": IS_VALUES, "has": HAS_VALUES}
+_KNOWN_VALUES = {"is": (*IS_VALUES, *IS_DERIVED), "has": HAS_VALUES}
 #: Prefixes that look like `name:value` and are not filters.
 _NOT_OPERATORS = frozenset({"http", "https", "mailto", "ftp", "file", "www", "tel", "sms", "re", "fwd"})
 _UNKNOWN_OPERATOR = lazy_compile(r'(?<!\S)([A-Za-z][A-Za-z-]{1,24}):(?=[A-Za-z0-9"])\S*')
@@ -528,6 +532,8 @@ def operator_notices(remainder: str, filters: dict[str, list[str]]) -> list[str]
             near = close_names.closest(value, list(known))
             hint = f"Did you mean {key}:{near}?" if near else f"Try {', '.join(f'{key}:{word}' for word in known[:4])}."
             notices.append(f"No filter called {key}:{value}. {hint}")
+    if "private" in (value.lower() for value in filters.get("is", [])):
+        notices.append("Private notes are not searched here, by design. Open the Notes tab and type is:private in its filter.")
     for match in _UNKNOWN_OPERATOR.finditer(remainder):
         name = match.group(1).lower()
         if name not in _NOT_OPERATORS:

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 4 | 1 | 0 | 25 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 29 | 1 | 5 | 56 | 30 |
-| all | 0 | 89 | 3 | 9 | 230 | 92 |
+| general | 0 | 28 | 1 | 5 | 56 | 29 |
+| all | 0 | 88 | 3 | 9 | 230 | 91 |
 
 ## Dispatch
 
@@ -160,7 +160,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2041** `general` open, M: More fast-check properties: graph layout invariants, undo store, search highlight. From L-general-558. Evidence: tests/js_props/props.test.js holds three properties; the graph worker layout invariants (no dot or label overlap, centred) need the layout cut out of graph-worker.js like take() does; optional TLA+ model of the event bus and job queue is unstarted
 - [ ] **L-general-2054** `general` open, M: Tesseract and captioning re-run after a restart for pictures that gave nothing (needs a read-and-found-nothing marker). From w-uimotion-1221, L-general-1009. Evidence: src/tessellate/core/ocr.py:1182 (no text: returns, ocr_text stays NULL), media_process.py:84 _due(upload,'ocr',upload.ocr_text), ai/captioning.py; _ASKED is per process, so a text-free picture is read again by Tesseract on the first note save after each restart; docreader.py:99,194 and ocr_private.py:79 treat '' and NULL alike, so a read-nothing marker needs a tri-state
 - [ ] **L-general-2064** `general` open, M: Search ignores OR, | and NOT; 'garden NOT trip' returns more hits than 'garden'. Fix: parse the operators or name them in notices and drop the any-word fallback when a NOT is typed. From w-audit-ui-1221. Evidence: /search on 200-note seed: garden 107, garden OR trip 78, garden NOT trip 126 (>107), -garden alone 0 (audit N-3, findings-notes.md)
-- [ ] **L-general-2065** `general` open, M: Notes filter box and Find anything accept different operators: Guide lists is:favourite/private/linked/untagged/review, main search refuses is:private and returns 0 with no notice for is:favourite. Fix: one operator table for both parsers. From w-audit-ui-1221. Evidence: help_topics_core_tail.py:1858; /search?q=is:favourite 0 hits, notices [] with 5 favourites (audit N-4)
 - [ ] **L-general-2066** `general` open, M: Long notes are slow on the server: create 3.6 s, save 1.0-1.5 s, GET 0.67 s, /entries list 1.2 s with one 451k-char note; about 7 ms per 1,000 chars on create. Fix: profile the save path, do per-save work incrementally, cap /insights/day input. From w-audit-ui-1221. Evidence: create 5k 266 ms, 200k 1,435 ms, 450k 3,586 ms; PUT 37/160/489/1,562 ms (audit N-7)
 - [ ] **L-general-2067** `general` open, M: History keeps a full revision per save with no coalescing: 30 saves in 3 s made 31 revisions; at 450k chars a history payload of 462 KB. Fix: coalesce saves in a window, delta-store or cap per note. From w-audit-ui-1221. Evidence: GET /entries/{id}/history items 31 after 30 PUTs (audit N-8)
 - [ ] **L-general-2070** `general` open, S: Favouriting a row moves it to the top with no announcement or flash; the note leaves under the pointer. From w-audit-ui-1221. Evidence: row 8 clicked, toast list only 'All notes: 207 notes' (audit N-14)
