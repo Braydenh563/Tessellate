@@ -140,7 +140,10 @@ function renderSearchEngineHealth(status) {
           : "last search matched by meaning and keywords"
     );
   }
-  el.textContent = `Search engine: ${engine}: ${parts.join(", ")}`;
+  const line = `Search engine: ${engine}: ${parts.join(", ")}`;
+  //: A waiting state carries the ring beside its words, never the amber alone (L-ui-modernisation-1373).
+  if (cls === "busy") setLabel(el, `ph:spin ${line}`);
+  else el.textContent = line;
   el.className = `status ${cls}`;
 }
 

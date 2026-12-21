@@ -1110,7 +1110,8 @@ function loadingLine(label, tag = "p") {
   const el = document.createElement(tag);
   el.className = "loading-line";
   el.setAttribute("role", "status");
-  setLabel(el, `ph:spin ${label}`);
+  //: Words a task after insertion: a live region announces a change, not a node born full (1374).
+  setTimeout(() => setLabel(el, `ph:spin ${label}`), 0);
   return el;
 }
 

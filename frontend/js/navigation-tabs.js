@@ -313,9 +313,11 @@ function tabPlaceholder(page, on) {
     }
     page.prepend(ph);
     page.classList.add("tab-loading");
+    page.setAttribute("aria-busy", "true");
     return;
   }
   if (!ph) return;
+  page.removeAttribute("aria-busy");
   page.classList.replace("tab-loading", "tab-revealing");
   ph.classList.add("tab-placeholder-leaving");
   setTimeout(() => {
