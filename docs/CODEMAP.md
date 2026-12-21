@@ -868,20 +868,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setZoom` | frontend/js/settings-panes.js:848 |
 | `watchOverlays` | frontend/js/settings-panes.js:486 |
 
-### frontend/js/media.js (10)
+### frontend/js/media.js (9)
 
 | Name | File:line |
 |---|---|
 | `closeSketch` | frontend/js/media.js:106 |
 | `hideSketchOverlay` | frontend/js/media.js:114 |
 | `highlighterWidth` | frontend/js/media.js:48 |
-| `keptAsLockedPicture` | frontend/js/media.js:388 |
+| `keptAsLockedPicture` | frontend/js/media.js:278 |
 | `openSketch` | frontend/js/media.js:91 |
-| `replaceMissingMedia` | frontend/js/media.js:342 |
+| `replaceMissingMedia` | frontend/js/media.js:232 |
 | `saveSketch` | frontend/js/media.js:122 |
 | `sketchHost` | frontend/js/media.js:67 |
-| `speakText` | frontend/js/media.js:278 |
-| `startMicLevelMeter` | frontend/js/media.js:193 |
+| `speakText` | frontend/js/media.js:168 |
 
 ### frontend/js/status.js (86)
 
@@ -7863,11 +7862,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `meaningVocab` | frontend/js/meaning.js:101 |
 | `meaningWords` | frontend/js/meaning.js:42 |
 
-### frontend/js/media-late.js (1)
+### frontend/js/media-late.js (2)
 
 | Name | File:line |
 |---|---|
 | `micAudioConstraints` | frontend/js/media-late.js:10 |
+| `startMicLevelMeter` | frontend/js/media-late.js:49 |
 
 ### frontend/js/meetings-recordings-more.js (20)
 

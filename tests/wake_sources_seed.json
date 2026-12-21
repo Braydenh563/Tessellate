@@ -88,7 +88,7 @@
  "library-render.js::resize-observer": 1,
  "library-selectbars.js::mutation-observer": 1,
  "markdown.js::raf": 1,
- "media.js::raf": 2,
+ "media-late.js::raf": 2,
  "meetings.js::raf": 4,
  "menus.js::mutation-observer": 2,
  "menus.js::raf": 0,
