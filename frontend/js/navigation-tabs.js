@@ -305,9 +305,9 @@ function tabPlaceholder(page, on) {
       const status = document.createElement("p");
       status.className = "muted tab-ph-status";
       status.setAttribute("role", "status");
-      //: In the middle of the dock, the one place on every surface the outline
-      //: leaves empty, so it never sits over a tile or the canvas.
-      Object.assign(status.style, { position: "absolute", insetInline: "0", top: "0", height: "calc(var(--target-min) + var(--space-4))", margin: "0", pointerEvents: "none", display: "flex", justifyContent: "center", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--text-sm)", opacity: "0", transition: "opacity var(--motion-base) var(--ease-out)" });
+      //: Centred in the last row, the list's own area (L-ui-modernisation-1368): it sat in the dock row, a
+      //: bar under the top bar (`inset-inline` on a grid child shrank it to 545px at the left, 1440).
+      Object.assign(status.style, { position: "absolute", inset: "0", gridColumn: "1 / -1", gridRow: "-2 / -1", justifySelf: "center", alignSelf: "center", margin: "0", padding: "var(--space-3) var(--space-5)", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius-pill)", pointerEvents: "none", display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--text-sm)", opacity: "0", transition: "opacity var(--motion-base) var(--ease-out)" });
       setLabel(status, `ph:spin Opening ${spec.name}…`);
       ph.appendChild(status);
       ph.dataset.late = String(setTimeout(() => (status.style.opacity = "1"), TAB_SKELETON_NAME_MS));
