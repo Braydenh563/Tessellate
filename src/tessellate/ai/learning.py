@@ -48,6 +48,7 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import adapt
 from tessellate.core.database import LIKE_ESCAPE, like_escape
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.logbuffer import safe_value
@@ -259,13 +260,17 @@ def record(
         payload=payload,
         actor="user",
     )
+    if adapt.ignoring():  # Adapt to me is off: nothing is learned (the row is built, not kept)
+        return _as_correction(row)
     session.add(row)
     session.flush()
     return _as_correction(row)
 
 
-def corrections(session: Session, kind: str | None = None, limit: int = 500) -> list[Correction]:
+def corrections(session: Session, kind: str | None = None, limit: int = 500, *, unfiltered: bool = False) -> list[Correction]:
     """Corrections, oldest first, optionally of one kind.
+
+    With Adapt to me off this reads none (`unfiltered=True` is Settings, Adapt to me listing what is kept).
 
     Oldest first because every reader of these is building a history ("you
     have moved three of these"), and a history reads forwards.
@@ -284,6 +289,8 @@ def corrections(session: Session, kind: str | None = None, limit: int = 500) -> 
     authority, so the Python check below still runs; SQL only decides which
     rows are worth reading.
     """
+    if adapt.ignoring() and not unfiltered:
+        return []
     query = select(AuditLog).where(AuditLog.action == "correction")
     if kind is not None:
         narrowed = AuditLog.detail.like(f"{like_escape(kind)}:%", escape=LIKE_ESCAPE)
@@ -319,9 +326,11 @@ DISMISSAL_KINDS = (
 )
 
 
-def _live_dismissal_rows(session: Session) -> list[AuditLog]:
+def _live_dismissal_rows(session: Session, unfiltered: bool = False) -> list[AuditLog]:
     """Every dismissal still in force, as rows (not `Correction`s: clearing
     edits the row)."""
+    if adapt.ignoring() and not unfiltered:
+        return []
     query = select(AuditLog).where(
         AuditLog.action == "correction",
         or_(*[AuditLog.detail.like(f"{like_escape(kind)}:%", escape=LIKE_ESCAPE) for kind in DISMISSAL_KINDS]),
@@ -339,12 +348,12 @@ def dismissal_counts(session: Session) -> dict[str, int]:
     return counts
 
 
-def live_dismissals(session: Session) -> list[tuple[int, str, dict]]:
+def live_dismissals(session: Session, unfiltered: bool = False) -> list[tuple[int, str, dict]]:
     """Every dismissal in force as `(row id, kind, payload)`, oldest first
     (Settings, Data lists them one by one)."""
     return [
         (row.id, str(_payload(row).get("kind") or ""), _payload(row))
-        for row in _live_dismissal_rows(session)
+        for row in _live_dismissal_rows(session, unfiltered)
         if str(_payload(row).get("kind") or "") in DISMISSAL_KINDS
     ]
 
@@ -357,7 +366,7 @@ def revive_dismissals(session: Session, only: set[int] | None = None) -> list[in
     (`restore_dismissals`) and nothing is lost to a mis-click. Returns the ids
     marked."""
     marked: list[int] = []
-    for row in _live_dismissal_rows(session):
+    for row in _live_dismissal_rows(session, True):
         payload = dict(_payload(row))
         if str(payload.get("kind") or "") not in DISMISSAL_KINDS or (only is not None and row.id not in only):
             continue
@@ -494,7 +503,7 @@ def boosts(session: Session, kind: str) -> dict[tuple, float]:
         raise ValueError(f"unknown boost family {kind!r}; known: {sorted(FAMILIES)}")
     from tessellate.ai.facts import runner_enabled
 
-    if not runner_enabled("corrections"):
+    if adapt.ignoring() or not runner_enabled("corrections"):
         # Switched off means the corrections are kept and inert (I9). The rows
         # stay, `corrections()` still reads them, and only the thing that
         # *changes behaviour* stops, which is the difference between pausing a

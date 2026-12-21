@@ -25,7 +25,7 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import directive_scope, librarian
+from tessellate.ai import adapt, directive_scope, librarian
 from tessellate.core import private_turn
 
 #: How much of the memory stream may ride along with the persona.
@@ -74,8 +74,8 @@ def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
     #: The conversation's own held directives ride on the persona (`directive_scope.prompt_line`):
     #: a private chat keeps them too, since they were said in it.
     base = " ".join(s for s in ((persona_prompt or librarian.DEFAULT_PERSONA).strip(), directive_scope.prompt_line()) if s)
-    if private_turn.active():
-        #: A private chat reads nothing it was taught (INBOX 1481).
+    if private_turn.active() or adapt.ignoring():
+        #: A private chat reads nothing it was taught (INBOX 1481); nor does a notebook with Adapt to me off.
         return base
     try:
         from sqlalchemy import select
@@ -113,7 +113,7 @@ def recalled_for(session: Session, question: str) -> str:
 
     Active, answered facts only: an archived one is sent only when the question asks for the archive and a proposal is not yet a fact. A private chat reads
     nothing it was taught, as the persona's memory stream does not (INBOX 1481)."""
-    if private_turn.active() or not (question or "").strip():
+    if private_turn.active() or adapt.ignoring() or not (question or "").strip():
         return ""
     try:
         from sqlalchemy import select

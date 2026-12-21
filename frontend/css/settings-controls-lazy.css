@@ -913,3 +913,37 @@
 #settings-modal details.settings-group[data-fold-key][open] {
   padding-bottom: var(--space-6);
 }
+
+/* Adapt to me (L-world-class-2074): one row per learned thing, its words and why at the left, its menu at the right. */
+.adapt-source {
+  margin-block-start: var(--space-4);
+}
+.adapt-source-head {
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.adapt-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "text acts" "why acts";
+  column-gap: var(--space-3);
+  align-items: center;
+}
+.adapt-item > .menu-wrap,
+.adapt-item > button {
+  grid-area: acts;
+}
+.adapt-text {
+  grid-area: text;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.adapt-why {
+  grid-area: why;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.adapt-edit {
+  grid-area: text;
+  min-width: 0;
+}
