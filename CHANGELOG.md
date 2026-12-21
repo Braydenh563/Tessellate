@@ -6,7 +6,6 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Chat: a turn reads the newest-notes pool once per write and retrieval runs two turns at a time; /statistics beside 4 chats 2.4 to 1.3 s (L-general-2206).
 - Graph projection and the duplicates scan are rebuilt in the background after a write; a duplicate group sends at most 20 notes and its real count (L-general-2210).
-- Notes list: boot fetches lean rows (fields at their default left out, put back by the page): 1,200 notes 1.03 MB to 0.40 MB raw (L-general-2209).
 - Screensaver: the companion's home gains a room, a window whose sky follows the hour, a rug and a lamp that lights at dusk and night, all on the page's tokens with no loop (L-documents-312, L-general-562).
 - Long-title ratchet now reads the whole expression a title is given (ternary branches, template literals, continued lines); 167 found, 5 shortened, 163 frozen in the baseline (L-ui-modernisation-2082, remainder L-ui-modernisation-2260).
 - Property tests for the graph collision force (nothing moves unless dots touch; radius-weighted momentum is conserved) and the search highlight (every character kept, only searched words marked) (L-general-2083).

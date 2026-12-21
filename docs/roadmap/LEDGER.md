@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 3 | 2 | 0 | 25 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 9 | 2 | 5 | 56 | 11 |
-| all | 0 | 32 | 4 | 9 | 227 | 36 |
+| general | 0 | 10 | 2 | 5 | 56 | 12 |
+| all | 0 | 33 | 4 | 9 | 227 | 37 |
 
 ## Dispatch
 
@@ -118,6 +118,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2215** `general` open, S: Reset code is written to server.log in the data dir when stderr is not a terminal (low, security). From deep-audit-extras. Evidence: reset_code.py:105 prints to stderr; run: POST /auth/reset-code -> where log, server.log in data dir
 - [ ] **L-general-2150** `general` open, M: Pin pip requirements for the SearXNG install with hashes (image digest and source tree sha256 are done). From w-core2-1221 audit 2201. Evidence: searxng_install.py, docs requirements
 - [ ] **L-general-2100** `general` open, M: Long notes: remaining server cost after the word-cache fix: save's SQL/FTS write, /entries list payload, cap /insights/day input (from L-general-2066). From w-auditfix-1221. Evidence: profile of a 450k-char save: SQL writes ~1.7 s, GET /entries 0.34 s with one such note
+- [ ] **L-general-2209** `general` open, M: Boot list payload carries 48 fields per note. From audit-1221-perf. Evidence: Boot fetches /entries?limit=1000 = 2.19 MB raw (121 KB gz) at 1,200 notes; JSON parse 38-116 ms (P-7) Worker w-perf3-1221 2026-12-21: BUILT AND REVERTED. `GET /entries?lean=true` (fields at their default left out) cut 1,200 notes preview=300 limit=1000 from 1,034,002 to 396,002 bytes raw (gz 34,084 to 30,571, parse 6.8 to 1.7 ms at 1x), but putting the defaults back on the page cost 9 ms at 1x (about 36 ms at 4x, notes-list-load.js `Response.json.then` median 46 to 67 ms in bootlongtasks), more than the parse saved. A prototype default (`Object.setPrototypeOf(row, defaults)`, 0.1 ms) is free but 87 `{...entry}` spreads and any `=== null` test would read undefined: needs an audit of every entry reader first. Gz size is what crosses the wire and it barely moves.
 - [ ] **L-general-2440** `general` open, M: Cut the CPU of one composed chat turn and the stats week review under load. From w-perf3-1221, L-general-2206 remainder. Evidence: 4 concurrent chats still make GET /statistics 1.3 s at 1,200 notes (idle 0.03 s): one composed turn is 0.6 s of Python warm (cProfile: _stream_prepare 0.53 s, _app_first_events 0.46 s), the rest of the load is week_review in notebook_stats
 - [ ] **L-general-2441** `general` open, S: Memoise the tidy proposals per write. From w-perf3-1221, L-general-2210 remainder. Evidence: GET /tidy-proposals 250 ms at 1,200 notes every call (_meaning_alike has no memo); not warmed after a write
 
