@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+
+- Faster start: the Notes and Chat pages are no longer built inside the first layout (1,408 fewer elements at one second; the longest 4x boot task median 243 to 195 ms).
 - Settings: a pane switch records its history entry without the browser saving 580 controls' form state on the click frame (the controls carry `autocomplete="off"`; pushState 13 to 15 ms at 4x), so the switch is median 178 to 134 ms at 4x CPU (3 runs each, 21 panes twice; setswitch sweep).
 - Search fields: the Finder, Settings, Find on this page, the board find, Ask history, the Web panel, the widget, template, graph-group, outline, OCR, learned and tool filters are the one `.search-field` well with its magnifier (one box, the ring on the well, icon centred within 0.01px); a lint refuses a bare `input[type=search]` (L-ui-modernisation-486).
 - Tooltips: 354 long titles in the main page, 26 in Settings and 7 in the OCR page are a short name with the sentence as the description, and the Timeline's 'meant' dates likewise (title-length baseline 574 to 186).
