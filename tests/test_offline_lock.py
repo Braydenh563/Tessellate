@@ -61,3 +61,25 @@ def test_the_preference_turns_the_lock_on_and_back_off(client):
 def test_the_receipt_lists_what_runs_only_on_a_press(client):
     rows = client.get("/privacy/receipt").json()["on_request"]
     assert len(rows) >= 4 and all(r["label"] and r["reaches"] for r in rows)
+
+
+def test_locked_refuses_a_connect_to_the_proxy_the_environment_names(monkeypatch):
+    """A loopback proxy is this computer, yet the request goes on through it (audit 2026-12-21, H1)."""
+    server = socket.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(1)
+    port = server.getsockname()[1]
+    try:
+        monkeypatch.setenv("HTTPS_PROXY", f"http://127.0.0.1:{port}")
+        egress.set_offline_lock(True)
+        with pytest.raises(egress.OfflineLockError):
+            socket.create_connection(("127.0.0.1", port), timeout=0.5)
+        monkeypatch.delenv("HTTPS_PROXY")
+        monkeypatch.delenv("https_proxy", raising=False)
+        monkeypatch.delenv("HTTP_PROXY", raising=False)
+        monkeypatch.delenv("http_proxy", raising=False)
+        monkeypatch.delenv("ALL_PROXY", raising=False)
+        monkeypatch.delenv("all_proxy", raising=False)
+        socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
+    finally:
+        server.close()

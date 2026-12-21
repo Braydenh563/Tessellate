@@ -40,6 +40,7 @@ import functools
 import ipaddress
 import json
 import logging
+import os
 import socket
 import sys
 import threading
@@ -49,6 +50,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 #: The file under the data folder that carries the totals across launches.
 LEDGER_NAME = "egress-ledger.json"
@@ -377,15 +379,37 @@ def offline_lock() -> bool:
     return _lock_state["on"]
 
 
+def _proxy_endpoints() -> set[tuple[str, int]]:
+    """The (host, port) of every proxy the environment names: a connect to one carries the request on to a
+    host this hook never sees (audit 2026-12-21, H1)."""
+    found: set[tuple[str, int]] = set()
+    for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+        raw = os.environ.get(name) or os.environ.get(name.lower())
+        if not raw:
+            continue
+        try:
+            parts = urlsplit(raw if "//" in raw else f"http://{raw}")
+            if parts.hostname:
+                found.add((parts.hostname.lower(), parts.port or (443 if parts.scheme == "https" else 8080 if parts.scheme.startswith("http") else 1080)))
+        except ValueError:
+            continue
+    return found
+
+
 def _refuse_if_locked(event: str, args: tuple) -> None:
     host = None
     if event == "socket.connect":
         address = args[1] if len(args) > 1 else None
         host = address[0] if isinstance(address, tuple) and address else None
+        if isinstance(host, str) and len(address) > 1 and (host.lower(), address[1]) in _proxy_endpoints():
+            raise OfflineLockError("Offline lock is on: not connecting through a proxy. Turn it off in Settings, Privacy.")
     elif args:
         host = args[0]
     if isinstance(host, bytes):
         host = host.decode("ascii", "replace")
+    if event != "socket.connect" and isinstance(host, str) and not _is_address(host) and host.lower() in {h for h, _ in _proxy_endpoints()}:
+        # A proxy named by host: its lookup is the start of a request this hook cannot follow.
+        raise OfflineLockError("Offline lock is on: not connecting through a proxy. Turn it off in Settings, Privacy.")
     if isinstance(host, str) and host and scope_of(host) == "internet":
         raise OfflineLockError(f"Offline lock is on: not connecting to {host}. Turn it off in Settings, Privacy.")
 

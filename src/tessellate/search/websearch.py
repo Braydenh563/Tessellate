@@ -19,6 +19,7 @@ DuckDuckGo rather than breaking search entirely.
 from __future__ import annotations
 
 import sys
+import functools
 import html
 import ipaddress
 import logging
@@ -362,7 +363,24 @@ def settings_from(config) -> tuple[str, str]:
     )
 
 
+LOCK_SENTENCE = "The Offline lock is on, so nothing can be fetched from the internet. Turn it off in Settings, Privacy."
+
+
+def _says_when_locked(function):  # noqa: ANN001, ANN202
+    """The lock's refusal inside a request as the sentence a person can act on, not a 500 (audit 2026-12-21, H5)."""
+
+    @functools.wraps(function)
+    def wrapped(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+        try:
+            return function(*args, **kwargs)
+        except egress.OfflineLockError as exc:
+            raise WebSearchError(LOCK_SENTENCE, reason="offline_lock") from exc
+
+    return wrapped
+
+
 @egress.labelled(lambda query, *a, **k: f"Web search for '{egress.short(query)}'")
+@_says_when_locked
 def search_web(
     query: str,
     limit: int = 5,
@@ -898,6 +916,8 @@ def fetch_readable(url: str) -> dict:
     # (an agent, a pasted URL), so clean it here as well rather than trusting
     # that it was cleaned upstream.
     url = strip_tracking(url)
+    if egress.offline_lock():
+        raise WebSearchError(LOCK_SENTENCE, reason="offline_lock")
     response, raw = _fetch_page(url)
 
     # Relative links resolve against where the page actually came from
