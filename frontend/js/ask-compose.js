@@ -209,10 +209,11 @@
     if (event.state === "cancelled" || event.state === "undone") return void holder.appendChild(toolChip(`ph:${event.state === "undone" ? "check" : "x"} ${event.notice}`));
     const card = document.createElement("div");
     card.className = "tool-confirm";
-    const run = (steps, then) =>
-      apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null }) })
-        .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result))))
-        .catch((error) => toast(error.message, true));
+    const refocus = () => (card.querySelector("button") || document.getElementById("chat-input"))?.focus(); // a settled card never drops focus to BODY (L-chat-2222)
+    const lock = (row, on) => row?.querySelectorAll("button").forEach((button) => (button.disabled = on)); // a second press posted again: 409 (L-chat-2225)
+    const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null }) })
+        .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), refocus()))
+        .catch((error) => (error.status === 409 ? card.replaceWith(toolChip("ph:check That was already done.")) : (lock(row, false), toast(error.message, true)))));
     const line = (label, ...more) => {
       const text = document.createElement("p");
       setLabel(text, label);
@@ -256,7 +257,7 @@
               if (action) settleUndoFromToast(action);
               chatHistoryToSend.settle(card, event, "undone");
               card.replaceWith(toolChip("ph:arrow-counter-clockwise Undone."));
-            })
+            }, row)
           )
         );
       }
@@ -287,11 +288,12 @@
             chatHistoryToSend.settle(card, event, "done", { made: result.made });
             done(result.summary, result.undo, event.steps, false, false, result.open ? null : result.made);
             chatOpenActTarget(result.open);
-          }),
+          }, row),
         false),
         smallButton("Cancel", "Don't do this", () => {
           chatHistoryToSend.settle(card, event, "cancelled");
           card.replaceWith(toolChip("ph:x Cancelled: nothing was changed."));
+          document.getElementById("chat-input")?.focus();
         })
       );
       //: The line above the card already says the change (L57: the bubble read it twice); the label stays on the group for a screen reader.

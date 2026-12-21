@@ -38,6 +38,9 @@ from tessellate.core.security import LOOPBACK_HOSTS
 PREF = "mcp_oauth_clients"
 SCOPES = ("notes:read", "notes:write")
 MAX_REGISTERED = 50
+#: At most this many registrations a minute (L-general-2202): each one rewrites preferences.json.
+REGISTER_PER_MINUTE = 10
+_register_times: list[float] = []
 MAX_PENDING = 20
 PENDING_PER_CLIENT = 3
 REQUEST_SECONDS = 600.0
@@ -101,6 +104,12 @@ def _redirects(body: dict) -> list[str]:
 def register(body: dict) -> dict:
     """RFC 7591: a public client and its redirect addresses."""
     uris = _redirects(body)
+    now = _now()
+    with _lock:
+        _register_times[:] = [t for t in _register_times if now - t < 60]
+        if len(_register_times) >= REGISTER_PER_MINUTE:
+            raise OAuthError("temporarily_unavailable", "Too many registrations just now. Try again in a minute.")
+        _register_times.append(now)
     row = {
         "client_id": "tsl_oc_" + secrets.token_urlsafe(16),
         "client_name": mcp_clients.clean_name(body.get("client_name") or "") or urlsplit(uris[0]).hostname or "An app",
@@ -306,3 +315,4 @@ def reset() -> None:
     with _lock:
         _pending.clear()
         _codes.clear()
+        _register_times.clear()

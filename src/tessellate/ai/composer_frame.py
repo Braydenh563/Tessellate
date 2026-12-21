@@ -27,8 +27,7 @@ from tessellate.core.lazyre import lazy_compile
 from collections import Counter
 from dataclasses import dataclass, field
 
-from tessellate.ai import composer_casing, composer_threads, realise
-from tessellate.core import cjk
+from tessellate.ai import composer_casing, composer_threads, note_words_cache, realise
 
 #: A group leads as "the closest" only when its notes score this far above
 #: every note outside it; nearer than that, no group is closer than another.
@@ -213,21 +212,12 @@ def plain_snippet(content: str | None, limit: int = 60) -> str:
     return cut[: cut.rfind(" ")].rstrip(" ,;:-") + "…" if " " in cut else cut + "…"
 
 
-#: `[^\W_]` is exactly `str.isalnum` (letters and digits, not the underscore); a
-#: compiled search per token is a quarter faster than `any(c.isalnum() ...)`.
-_HAS_ALNUM = lazy_compile(r"[^\W_]").search
-
-
 def note_words(content: str | None) -> int:
     """How many words a note has: its tokens that hold a letter or a digit, so
     a list dash is not one, and not its title line, which names the note
     rather than says anything in it. The one counter for "how long is this
     note", "which is longer" and "your longest note" (audit 1030 Z10)."""
-    body = re.sub(r"\A\s*#{1,6}[ \t][^\n]*", "", str(content or ""))
-    #: A script with no spaces counts by character, as every other count does (N15).
-    if cjk.has(body):
-        return cjk.word_count(body)
-    return sum(1 for token in body.split() if _HAS_ALNUM(token))
+    return note_words_cache.count(str(content or ""))
 
 
 _SAID_IN_A_FRAME = []

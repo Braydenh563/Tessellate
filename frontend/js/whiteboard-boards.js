@@ -580,6 +580,9 @@
         //: the visible canvas size is neither constant nor known until it is
         //: actually measured).
         if (root) wbCenterOn(wbItemBBox("object", root), { animate: false });
+        //: Focus follows the selection (L-mindmap-1909): the new-map dialog hands focus back to the
+        //: header, and Tab there walks the header, not the map the toast says Tab grows.
+        document.getElementById("whiteboard-container")?.focus({ preventScroll: true });
         //: One line and an action (U41, the owner 2026-11-03): the typing keys are in the Guide's map keys topic.
         toast(`Mind map "${board.title}" created. Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { action: ["All keys", () => askAtlas("Mind map keys and controls")] });
       } else {

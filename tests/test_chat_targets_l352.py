@@ -34,3 +34,10 @@ def test_the_jump_pill_and_the_chat_title_reach_the_floor():
     """Source text: the heights are stylesheet facts; the sweep measures 44 on a phone in a browser."""
     assert "min-block-size: var(--target-min)" in _rule("02-chat-graph.css", ".chat-jump-latest")
     assert "line-height: var(--target-min)" in _rule("04-chat-dock-appearance.css", ".chat-toolbar #chat-title")
+
+
+def test_the_reply_badge_is_painted_24px_and_the_touch_floor_on_touch():
+    """L-chat-2224: measured 173x20 and 148x20 (touch); now 24 and 44 high (`scratchpad` probe, 1440 and 390 touch)."""
+    css = (CSS / "reply-kit-lazy.css").read_text(encoding="utf-8")
+    assert "button.reply-by.chip.item-label {\n  min-block-size: 1.5rem;" in css
+    assert "@media (pointer: coarse) {\n  button.reply-by.chip.item-label {\n    min-block-size: var(--target-min);" in css

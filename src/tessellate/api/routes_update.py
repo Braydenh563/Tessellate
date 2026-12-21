@@ -46,7 +46,7 @@ from pydantic import BaseModel
 
 from tessellate.core import egress, update_verify
 from tessellate import __version__
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import is_another_device, this_computer_only
 
 router = APIRouter(prefix="/update", tags=["system"])
 logger = logging.getLogger("tessellate.update")
@@ -599,9 +599,15 @@ def _read_release(response, beta: bool):  # noqa: ANN001
     return release, None
 
 
+def _asked_here(manual: bool, request: Request | None) -> bool:
+    """A click on this computer is the person asking; another signed-in device cannot make this computer
+    call GitHub past the switch (L-general-2216)."""
+    return manual and not (request is not None and is_another_device(request))
+
+
 @router.get("/check")
 @egress.labelled("Checking GitHub for a new version")
-def check_for_update(manual: bool = False) -> dict:
+def check_for_update(manual: bool = False, request: Request = None) -> dict:  # noqa: RUF013  # None: a direct call has no request
     """Is a newer release on GitHub than the one running right now?
 
     Moved here from app.py (was inline) so it lives alongside the rest of
@@ -617,7 +623,7 @@ def check_for_update(manual: bool = False) -> dict:
     from tessellate.core import deps
 
     config = deps.get_config()
-    refusal = _update_check_refused(config, manual)
+    refusal = _update_check_refused(config, _asked_here(manual, request))
     if refusal:
         return refusal
     #: Opt-in beta (OPEN ledger 302): the recent list instead of `latest`,

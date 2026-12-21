@@ -143,6 +143,10 @@ def _safety_copy_before_migrating(cfg, current: tuple[str, ...], db_path: Path) 
         _logger.warning("Could not take a safety copy before migrating", exc_info=True)
 
 
+#: Whether this start's schema update did not finish; read by `/health`.
+update_state = {"failed": False}
+
+
 def _ensure_alembic_baseline(db_path: Path) -> None:
     """Make Alembic aware of this exact database, without ever running DDL
     against one that doesn't need it.
@@ -252,6 +256,7 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
             logging.getLogger("alembic").setLevel(saved_alembic_level)
     except Exception:  # noqa: BLE001  # see docstring: never fatal to startup
         _logger.warning("Alembic baseline/upgrade step failed", exc_info=True)
+        update_state["failed"] = True  # `/health` says so and the page tells the person (L-general-2203)
 
 
 class DatabaseManager(IndexesMixin):

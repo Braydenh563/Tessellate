@@ -330,7 +330,8 @@ def test_python_without_the_runtime_shows_run_disabled_and_one_prompt():
     body = code[code.index("async function docRunSyncAvailability") :]
     body = body[: body.index("\n}\n")]
     assert "run.disabled = !ready;" in body and "doc-code-run-why" not in body
-    assert 'extraNoticeMount(card, "pyodide", { fresh: true })' in body
+    # L-documents-1545: the banner became a status-bar chip.
+    assert 'extraNoticeMount(card, "pyodide"' not in body and '$("doc-py-chip")' in body
 
 
 def test_debug_is_a_mode_of_the_protocol_for_three_languages():

@@ -256,6 +256,10 @@ PHRASES: dict[str, str] = {
     # A utility the app cannot do (decision 41): said, never guessed.
     "utility_weather": "The weather is not something this app knows, and nothing leaves this computer to look it up.",
     "utility_translate": "Translating needs a model: connect one in Settings and the Writing room translates. Without one, select the passage and pick Translate this in the command palette (an offline package).",
+    "utility_sum_refused_zero": "That divides by zero, which has no answer.",
+    "utility_sum_refused_large": "That is too large for me to work out. I keep to answers under a quadrillion.",
+    "utility_foreign": "Without a model I read English only, so I cannot search for that. Ask it in English, or connect a model in Settings, Models.",
+    "utility_no_handler": "That is not something I can do from chat. I can search, count, list and set reminders, and rename, tag, pin, link, move or delete a note.",
     "utility_generate": "Writing that needs a model: connect one in Settings, Models. Until then I can find what your notes already say about it.",
     "utility_web_off": "Web search is off, so I only read your notes. Turn it on with the Web button beside the chat box, or in Settings, Web search.",
     "utility_web_on": "Yes: web search is on, in Agent mode. Say what to look up, for example: search the web for train times to Perth.",

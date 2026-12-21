@@ -17,6 +17,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from tessellate.core import egress
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.search import searxng_manager, websearch
 from tessellate.search.searxng_manager import (
@@ -37,7 +38,9 @@ from tessellate.search.searxng_settings import ensure_settings
 # implementation is picked up exactly as it was when this was one file.
 
 CONTAINER_NAME = "memorymap-searxng"
-IMAGE = "searxng/searxng:latest"
+# Pinned by digest (L-general-2201): `latest` would run whatever the registry holds today.
+# To move it: fetch the index digest of searxng/searxng:latest and put it here.
+IMAGE = "searxng/searxng@sha256:2b47da01dfc34514f5ccd2f1e20e0577393ab357647e1aeeef3154b8b34275e7"
 
 # `docker info` against a stopped daemon is quick to fail, but give it room on
 # a cold Docker Desktop rather than calling a slow start "not running".
@@ -218,6 +221,7 @@ def _start_docker(data_dir: Path) -> dict:
         if result.returncode != 0:
             raise SearxngError(_reason(result, "Couldn't start the existing container."))
     else:
+        egress.refuse_if_locked("Fetching the SearXNG image")  # docker run pulls it in a child process
         result = searxng_manager._run(
             [
                 "docker", "run", "-d",

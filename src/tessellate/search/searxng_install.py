@@ -416,6 +416,10 @@ def install_source(data_dir: Path, on_ready=None) -> None:
     the user to babysit the longest wait in the app, and the second press
     was the step people missed.
     """
+    try:
+        egress.refuse_if_locked("Installing SearXNG")  # pip runs in a child process the audit hook cannot see
+    except egress.OfflineLockError as error:
+        raise SearxngError(str(error)) from error
     with _install_lock:
         if _install_state["running"]:
             raise SearxngError("An install is already running.")

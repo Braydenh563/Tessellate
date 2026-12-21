@@ -92,6 +92,19 @@ def test_ensure_alembic_baseline_never_raises_on_bad_path(tmp_path):
     _ensure_alembic_baseline(bad_path)  # must not raise
 
 
+def test_a_failed_update_is_reported_by_health(tmp_path, client):
+    """L-general-2203: swallowed at start, but the page is told."""
+    from tessellate.core import database_manager
+
+    database_manager.update_state["failed"] = False  # an earlier test's bad path set it
+    assert client.get("/health").json()["update_failed"] is False
+    _ensure_alembic_baseline(tmp_path / "does" / "not" / "exist" / "db.sqlite")
+    try:
+        assert client.get("/health").json()["update_failed"] is True
+    finally:
+        database_manager.update_state["failed"] = False
+
+
 def test_ensure_alembic_baseline_does_not_evict_the_app_s_own_log_handler(tmp_path):
     """Reported directly: the Settings -> Logs viewer showed nothing but
     Alembic's own plugin-registration lines, forever, after startup.

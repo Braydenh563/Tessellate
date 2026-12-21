@@ -22,6 +22,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: the Word and HTML exports threw "docColumnsApply is not defined" (the columns reader is private to its file); both now go through docColumnsField (L-documents-2035).
 - Documents: keep with next as a setting (headings, headings and colon lines, off) honoured by Read with columns, print, HTML and Word (L-documents-2035).
 - Documents: document-wide heading styles, a headings row in the properties (heading-font, heading-size, heading-color) shared by Read, print, HTML and Word (L-documents-1556).
+- Composer without a model: a question in Spanish, French, German or Italian says it reads English only instead of searching for "quién" (L-chat-2226); "what are my tasks" lists the notes' checklist items, not reminders (L-chat-2227).
+- Answer badge ("written without an AI model") is painted 24px high, 44px on touch (was 20, measured 1440 and 390 touch) (L-chat-2224).
+- Guide: topics for what a note is, what a board is and how to make a note private, so those questions open on their own answer (L-chat-2223).
+- Act cards: Confirm and Cancel lock on the first press, a 409 reads as "already done", and focus moves to Undo or the composer instead of BODY (L-chat-2222, L-chat-2225).
+- Act-shaped lines Atlas cannot do (make a board, make a note private, share, forget, delete my account) answer with one plain line instead of unrelated notes (L-chat-2221).
+- Calculator: division by zero and huge powers get a plain refusal, `what is sqrt(16)`, spaced thousands (`1 000 + 5`) and exponents (`3.5e3 + 1`) are worked out instead of falling to the web nudge (L-chat-2220).
+- Offline lock: now refuses the SearXNG image pull, source install, extras installs and browser page reads, names itself in web-address errors; SearXNG image is pinned by digest (L-general-2200, 2201, 2211, 2214, 2217).
+- OAuth client registration is rate limited; manual update check is for this computer only; a background note poll no longer keeps an idle session alive; the clip page keeps its opener (L-general-2202, 2216, 2213, 2212).
+- A failed schema update shows in /health and Settings, About; read_url and browser_open with an untyped query wait for a card; Statistics caches word counts; chat fold reads batched (L-general-2203, 2204, 2205, 2207, 2208).
+- Graph on a phone: the node sheet opens at a peek (314px, 37% of the screen, was 467px) with a Show more button for full height; Open, Link and the menu stay pinned (L-graph-1810).
+- Graph on a phone (360 to 599): the zoom strip stands at the map's bottom-left on the New note button's line and the legend steps down with it, about 51px of furniture back (L-graph-1807).
+- Documents: dock order measured (prose and code share slots, Run closes the row) and the phone debug lane stays 44px so the first Run moves nothing; no change (L-documents-2055, L-documents-2056).
+- Documents: the tabs and the heading trail share one row (editor 644 to 673px at 1440) and the missing Python runner is a status-bar chip, not a 59px banner above the code (L-documents-1545).
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Property tests for the undo diff range and graph cooling rate (graph layout and search highlight left as L-general-2083) (L-general-2041).
 - OCR: a picture Tesseract read and found nothing in is stored as empty, so a restart does not read it again (L-general-2054).
@@ -36,6 +49,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Code editor: Ctrl+Shift+[ and ] fold and unfold (foldKeymap already bound; the row was stale) (L-documents-2050).
 - Documents: a new document titled with a known extension (hello.js) takes that type (L-documents-2049).
 - Code editor: indent guides were already built (cm-indent-nN line classes, documents-cm-theme-rules.js:211); the row was stale (L-documents-2042).
+- Present: a board with no frames presents as one fitted slide (L-whiteboard-1579); a slide that fits under half size on a portrait phone says to turn the phone sideways (L-whiteboard-1578; 390 portrait slide at 0.22).
+- Map PNG and SVG export: topic words centred in the card, not fixed near its top (card 44 px: baseline 22 to 26.9) (L-mindmap-1910; folded-topic line not reproduced, L-mindmap-2190).
+- Map fold chevron names its key (C) in its tooltip; Tab and Enter were already on the add buttons (L-mindmap-55).
+- Map style bar: it opens below the edited topic when above would lie on the topic above it (measured zoom 0.35: overlap with Child 1 gone, bar 228 to 266 under Child 2) (L-mindmap-53).
+- New map: keyboard focus lands on the canvas, so the first Tab adds a branch (was a header button; measured: active element whiteboard-container, nodes 1 to 2 after Tab) (L-mindmap-1909).
+- Map on a phone: a map that reads fitted (fit scale 0.5 or more) now opens fitted and centred; a wide template keeps the 1:1 frame on its root (L-mindmap-52; measured 390x844: 3-topic map content 77 to 277 of 372 px, Project plan unchanged at 1:1).
 - Capture hotkey: the X11 grab raised a TypeError restoring Xlib's error handler on the real libX11 (the fake hid it); it is typed as a pointer now, and a test runs the real grab, key press, clash and release against Xvfb (L-general-1100).
 - Titles: the OCR box toggle, Describe button and the filing menu's keep row are names now; the toggle's reason is shown on a press, the category sits in the row's description (L-ui-modernisation-2028).
 - Notes list and phone bar touch targets re-measured at 390 touch: chips and card kebab draw 24 and 32px but hit 44px (elementFromPoint, the FE-14 overhang), phone-more 78x56, chat tab bottom 844 of 844; no change needed, guarded by tests/test_chip_target.py and test_entry_menu_target_phone.py (L-ui-modernisation-1893).
@@ -110,6 +129,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: the last answer's lines are the working set for "sort them by date", "which is latest", "how many of them are about X", "total them", "the second one" and "compare them", with model on and off reading the same lines (L-chat-738, slice 1).
 - Composer: "what is my best golf score" reads the shot rounds (lowest wins at golf), "do I need to follow up on anything" with nothing open searches the notes instead of saying All clear, "I need to ..., what exams are coming up?" answers its question, and "which is newest" after a list names the latest day that has come in it (L-chat-1894; 30 of 31 owner asks, the floor).
 - Composer: a table superlative ("which quote was highest") skips a Total row, so the sum is never named as the biggest quote (L-chat-1902; the other ten reds there pass at this head).
+- Chat: eval breadth run on a real 3B (llama-server, CPU): the tool-choice, web-search and chat-model evals pass, three bars missed and logged (L-chat-888).
+- Chat: the 25 showcase questions re-captured with the real bge-small embedder (22 of 25 in hybrid mode, 23 answers right; two wrong answers logged as L-chat-1905) (L-chat-874).
+- Chat: the plan, calculate and ask_user eval run on a real 7B (0 of 2 each, row added), and the recalled-fact order (fact before the notes) confirmed: a 7B obeys it 3 of 3, the 1.5B failure is the model (L-chat-919, L-chat-1903).
+- Chat: item cards checked with a real model (Qwen2.5-1.5B, CPU): a reply quoting a cited note's table gets its card (3 cells quoted, note cited, card drawn); `_quoted` needs no tuning (L-chat-656).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
 - Graph: `gcDrawComposed` splits its two frame checks into `gcShownAsIs` and `gcWarmLeftToBands` (complexity 84 to 78); the October UX audit notes (scratchpad/audit1005/ux.md, unreferenced, its findings in the plans) retire for the scratchpad cap.

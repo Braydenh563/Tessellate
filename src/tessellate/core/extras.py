@@ -50,7 +50,7 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import extra_downloads, jobs, ocr, parse_guard
+from tessellate.core import egress, extra_downloads, jobs, ocr, parse_guard
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
     EXTRAS,
@@ -1454,7 +1454,7 @@ def start(extra_id: str, reinstall: bool = False, auto: bool = False) -> tuple[b
     extra = EXTRAS_BY_ID.get(extra_id)
     if extra is None:
         return False, "No such extra."
-    refused = _install_refusal(extra, reinstall)
+    refused = _install_refusal(extra, reinstall) or _locked_refusal(extra.label)
     if refused:
         return False, refused
     _release_captions_helper(extra)
@@ -1490,6 +1490,17 @@ def _release_captions_helper(extra: Extra) -> None:
     before they are replaced or removed. It starts again on the next use."""
     for hook in _RELEASE_HOOKS.get(extra.id, ()):
         hook()
+
+
+def _locked_refusal(what: str) -> str:
+    """The Offline lock refuses an install before pip or a download starts: pip is a child
+    process the connect hook cannot see (L-general-2211), and a download would only fail
+    with a word about the connection (L-general-2214). A sentence, or ''."""
+    try:
+        egress.refuse_if_locked(what)
+    except egress.OfflineLockError as error:
+        return str(error)
+    return ""
 
 
 def _install_refusal(extra: Extra, reinstall: bool) -> str:
@@ -1595,6 +1606,8 @@ def start_bulk(action: str, ids: list[str] | None = None, bundle: str = "") -> t
         return False, "Choose at least one package."
     if any(extra_id not in EXTRAS_BY_ID for extra_id in wanted):
         return False, "No such extra."
+    if action != "uninstall" and egress.offline_lock():
+        return False, _locked_refusal("Installing packages")
     ordered = list(dict.fromkeys(wanted))
     with _lock:
         if _busy():

@@ -600,7 +600,7 @@ const graphLate = {
   //: The popup's own placement (INBOX 1413): `popupDragged` once the head has
   //: moved it (it then stays where put until closed), `popupDrag` the live gesture.
   popupDragged: false,
-  popupDrag: null,
+  popupDrag: null, sheetFull: false, // sheetFull: a phone's sheet is a peek until its grow button opens it (L-graph-1810)
   //: An edge resize is under way (`placeGraphPopup` waits it out).
   sizing: false,
 };
