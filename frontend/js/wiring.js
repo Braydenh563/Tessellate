@@ -1389,9 +1389,17 @@ onSurface("reminders", () => {
   $("reminder-add").addEventListener("click", reminderComposeAdd); // quickadd.js
   $("reminders-new")?.addEventListener("click", openReminderCompose);
   $("reminder-clear-done").addEventListener("click", () => loadReminders.act("clear"));
+  //: The filter is remembered, as the Library's sort and the Timeline's view are
+  //: (L-timeline-1721): Done picked, then a reload, came back on Open. A jump to one
+  //: reminder (`flashReminder`) shows All without saving it, so it is not kept.
+  let keptFilter = null;
+  try { keptFilter = prefs.get("reminder-filter", null); } catch { /* a private window */ }
+  if (["open", "all", "done"].includes(keptFilter)) reminderFilter = keptFilter;
   for (const button of document.querySelectorAll("#reminder-filter button")) {
+    setActiveChoice(button, button.dataset.filter === reminderFilter);
     button.addEventListener("click", () => {
       reminderFilter = button.dataset.filter;
+      try { prefs.set("reminder-filter", reminderFilter); } catch { /* a private window */ }
       for (const b of document.querySelectorAll("#reminder-filter button")) {
         setActiveChoice(b, b === button);
       }
