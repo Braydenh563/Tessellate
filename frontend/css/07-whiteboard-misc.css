@@ -12972,8 +12972,15 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
     flex: 1 1 100%;
     order: -1;
   }
-  .chat-dock .chat-composer:has(> .note-picker) > #mic-chat {
+  .chat-dock .chat-composer:has(> .note-picker) > #chat-emoji {
     margin-inline-start: auto;
+  }
+}
+/* A phone's own keyboard has emoji, and the box needs the width: the smiley
+   goes below 600, and "/" Emoji and the chords stay (L-ui-modernisation-1382). */
+@media (max-width: 599.98px) {
+  .chat-composer > #chat-emoji {
+    display: none;
   }
 }
 

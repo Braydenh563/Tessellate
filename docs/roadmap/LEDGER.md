@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 4 | 0 | 0 | 6 | 4 |
 | documents | 0 | 13 | 0 | 1 | 2 | 13 |
 | mindmap | 0 | 1 | 1 | 0 | 6 | 2 |
-| ui-modernisation | 0 | 24 | 1 | 0 | 25 | 25 |
+| ui-modernisation | 0 | 23 | 1 | 0 | 25 | 24 |
 | timeline | 0 | 1 | 0 | 0 | 6 | 1 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 47 | 4 | 3 | 52 | 51 |
-| all | 0 | 151 | 6 | 5 | 229 | 157 |
+| all | 0 | 150 | 6 | 5 | 229 | 156 |
 
 ## Dispatch
 
@@ -165,7 +165,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1374** `ui-modernisation` open, S: Loading: a status line inserted with its words may not be announced; add the words after insertion or use a standing region. From ux-auditor, w-uipass-loading 2026-12-21. Evidence: loadingLine and tabPlaceholder insert a role=status node already holding its words; live regions are announced reliably only when text changes inside an existing region
 - [ ] **L-ui-modernisation-1378** `ui-modernisation` open, S: Note types: choose and show an icon. From owner-2026-12-21-icons. Evidence: database.py:1045 NoteType.icon stored and PATCHable (routes_properties.py:67); note-properties.js:170 Note types sheet has no icon choice and draws none
 - [ ] **L-ui-modernisation-1379** `ui-modernisation` open, M: Categories: an icon of their own, chosen from the one picker. From owner-2026-12-21-icons. Evidence: database.py:505 Category has colour, no icon; Manage categories (categories-panel.js) offers colour only
-- [ ] **L-ui-modernisation-1382** `ui-modernisation` open, S: Chat composer: emoji and symbol insert from the one picker. From owner-2026-12-21-icons. Evidence: chat composer: no pickIconOrEmoji caller in chat*.js (grep); the chord Ctrl+; works only in notes and documents
 
 ## timeline
 - [ ] **L-timeline-30** `timeline` open, S: Companion on Timeline: hanging from the top bar it covers a day button of the day strip. From perchall at 1440x900, worker e2eb 2026-12-20. Evidence: Two of two full local runs (deepflows seed): timeline hang/hang on the top bar at 364,39 reads over button.ghost.small, a .timeline-day button of the day strip (strip box 360,121 1058x44, button top 125.4). A probe at rest found the hang shape ending at y 120 and the seven day buttons inside nmb.covers, so nameMarkBuddyHits (4px gap) passes while the sweep sees over 2px of overlap: the drawn shape at the sweep's read is longer than the one the placement used. CI passed perchall on 579646a, so the seed's week matters. Worker graph9 2026-12-21: perchall ONLY=timeline at 1440x900 on a fresh deepflows seed PASSES (hang on header#top-bar, gap 0, no control covered); not reproduced, left open.
