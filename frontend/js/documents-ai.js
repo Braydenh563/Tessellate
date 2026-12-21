@@ -292,6 +292,7 @@
     const asking = docAiMode() === "ask";
     //: Ask has no verbs, no proposal and no Apply: only the thread, the question and the one button.
     $("doc-ai-verb").classList.toggle("hidden", asking);
+    $("doc-ai-guide-row")?.classList.toggle("hidden", asking);
     $("doc-ai-ask-block").classList.toggle("hidden", !asking);
     //: What the gated controls say when no model is connected follows the mode (`syncModelGatedControls` reads it each pass).
     $("doc-ai-instruction").dataset.needsModel = asking ? "Asking Atlas needs a model" : "Rewriting with Atlas needs a model";
@@ -353,6 +354,8 @@
     }
   }
 
+  //: The writing guides an edit can follow (L-chat-842), read at each open so one saved in Settings is
+  //: there; the choice is kept while the page is, since a document is written to one form.
   function openDocAiPanel() {
     if (!currentDoc) return;
     const box = docSurface();
@@ -370,6 +373,7 @@
     const mode = docAiModes.get(currentDoc.id) || "edit";
     $("doc-ai-panel").querySelector(`input[name="doc-ai-mode"][value="${mode}"]`).checked = true;
     syncDocAiPanel();
+    fillGuideSelect($("doc-ai-guide"));
     if (mode === "ask") {
       docAiAskMenu();
       docAiAskLoad();
@@ -414,7 +418,7 @@
       const body = await apiJson(`/documents/${currentDoc.id}/ai-edit`, {
         method: "POST",
         signal: docAiController.signal,
-        body: JSON.stringify({ instruction, selection, verb }),
+        body: JSON.stringify({ instruction, selection, verb, guides: $("doc-ai-guide")?.value ? [$("doc-ai-guide").value] : [] }),
       });
       showDocAiResult(body.revised);
       status.textContent = body.message || "Read it over, then accept or cancel.";

@@ -33,7 +33,7 @@ from tessellate.ai import (
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
 from tessellate.api import chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
-from tessellate.ai import chat_directives
+from tessellate.ai import chat_directives, writing_guides
 from tessellate.core import activity, deps, model_gate, private_turn, question_seal
 from tessellate.core.config import user_now
 from tessellate.search import chunks as search_chunks
@@ -162,7 +162,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
         "style": prepared["style"],
         "profile": prepared["profile"],
         "history": [turn.model_dump(exclude_none=True) for turn in body.history],
-        "persona_prompt": _resolve_persona(body.persona, session, None if body.persona_asked else body.question),
+        "persona_prompt": writing_guides.for_turn(_resolve_persona(body.persona, session, None if body.persona_asked else body.question), body.guides, ollama, model_manager),
     }
     ai_response, ai_thinking = _chat_reply(
         body, prepared, model_manager, ollama, mode, images, image_context, shared, conversational
@@ -540,7 +540,7 @@ def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = No
     #: surface's answer without knowing features exist.
     model_manager = one_turn_models(body, _feature_for(body))
     history = [turn.model_dump(exclude_none=True) for turn in body.history]
-    persona_prompt = _resolve_persona(body.persona, session, None if body.persona_asked else body.question)
+    persona_prompt = writing_guides.for_turn(_resolve_persona(body.persona, session, None if body.persona_asked else body.question), body.guides, ollama, model_manager)
     mode = _resolve_mode(body.mode)
     images_raw, images, image_context = seen or _chat_images(session, body, model_manager, ollama)
     use_tools = body.use_tools if body.use_tools is not None else bool(deps.get_config().get_preference("tools_enabled", True))

@@ -13,7 +13,7 @@ import re
 import tempfile
 from datetime import datetime, time, timedelta
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
-from tessellate.ai import drafter, utilities, vision_ocr
+from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
 from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, syntaxcheck
 from tessellate.core.config import user_now
 from tessellate.core.database import (
@@ -153,6 +153,7 @@ class AiEditBody(BaseModel):
     #: instruction (or the selection alone) describes, leaving everything
     #: else exactly as written.
     verb: Literal["edit", "write", "remove"] = "edit"
+    guides: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=3)  # writing guides by name (L-chat-842)
 
 
 #: How much of a document's opening the list view gets. Long enough for three
@@ -1162,7 +1163,7 @@ def ai_edit(
     into the file would be the single most destructive thing in the app.
     """
     document = _existing(session, document_id)
-    instruction = body.instruction.strip()
+    instruction = writing_guides.with_guides(body.instruction.strip(), body.guides, deps.get_config()) if body.instruction.strip() else ""
     selection = body.selection.strip()
     target = selection or document.content
 

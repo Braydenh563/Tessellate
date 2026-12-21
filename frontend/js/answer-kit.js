@@ -88,7 +88,7 @@
     documentIds,
     fileIds,
     mediaFileIds,
-    boardIds,
+    boardIds, guides,
     skill,
     skillInputs,
     skillFromStep,
@@ -184,12 +184,12 @@
     if (documentIds?.length) body.document_ids = documentIds;
     if (fileIds?.length) body.file_ids = fileIds;
     if (mediaFileIds?.length) body.media_file_ids = mediaFileIds;
-    //: A mind map attached by hand (MINDMAP_PLAN.md §5 item 11). Its own
-    //: field, not folded into `note_ids`, because a board's `content` is the
-    //: single line `# My map`, sent as a note the model would get a heading
-    //: and be told it was a map. `_attached_boards` (routes_chat.py) turns the
-    //: id into the outline instead.
+    //: A mind map attached by hand (MINDMAP_PLAN.md §5 item 11). Its own field, not folded
+    //: into `note_ids`, because a board's `content` is the single line `# My map`, sent as
+    //: a note the model would get a heading and be told it was a map.
+    //: `_attached_boards` (routes_chat.py) turns the id into the outline instead.
     if (boardIds?.length) body.board_ids = boardIds;
+    if (guides?.length) body.guides = guides; // L-chat-842: by name; the server owns what each says.
     // Running a skill sends its name, not its prompt: the server owns what a
     // skill is, the steps, the values, the tools it may use, so the two
     // definitions can't drift apart.

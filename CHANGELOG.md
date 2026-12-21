@@ -148,6 +148,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: meaning is a score, not a tiebreak: a sentence the embedder rates alike to the question can lead (a "golf" ask finds the putter note), and the notes a question's words miss are embedded too; "what is the note that starts ..." finds a note by its opening words; a "why did I ..." ask says when the notes give no reason; "the car" stays small; a "what do I know" list quotes each sentence in its own pair.
 - Composer: "what is due" also names due-worded items past the window under "Due later", and "what do I owe" leads with what you owe, not what Tom owes you.
 - Composer: "who is X" leads with who and says each fact once (no "named beside" from one note); "and the pay?" reads "29.50 an hour"; "how far am I from my savings goal" and "did I run faster" answer from the notes; "what are my recent notes" lists notes, not Guide text; a casual "whatcha doing" takes the hello path (L-chat-1893, 1660, 1661, 1664, 1659, 1658; tests/test_composer_battery_1105.py, owner asks 26 of 31 from 23).
+- Writing guides: Assignment, LaTeX, Diagram and Meeting notes come built in, your own in Settings, Skills; Chat offers one when a request fits, and the doc AI panel and the writing room pick one (L-chat-842).
+
+- Settings, Models: Built-in, a chat model the app runs itself. The Built-in model bundle in Settings, Packages installs the runner (llama-cpp-python) and a pinned Qwen2.5 0.5B Instruct file; the app starts it on the first question, lifts its text tool calls into real ones, and stops it after 15 idle minutes (L-chat-873).
+
+- Settings, Models, Test my models: Compare two, blind. Two models answer one prompt as A and B in a random order, each column with its own answer length and instruction, with grouped sample prompts; a vote reveals which was which and adds to a kept tally (L-chat-822).
+
 - Chat: /idea, /template, /event, /skill, /folder, /clip, /journal, /daily, /dictate and /undo, each also said in words; "tagged X" and "in <category>" at the end of a new note set its tags and category; a blank document and an unnamed board open where they are made with no model; a made note's done card has Open (L-chat-1112).
 
 - Chat, no model: a sentence that could be two commands says which it ran and offers the other to tap, and a question asking for several lists ("show my open todos and my pinned notes", "what did I write today and what's due") runs each command in order, each under its own head. Closes L-chat-1111.

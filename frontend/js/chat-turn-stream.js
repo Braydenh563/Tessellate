@@ -29,6 +29,7 @@
         fileIds: sentFiles,
         mediaFileIds: sentMediaFiles,
         boardIds: sentBoards,
+        guides: [...chatGuides.attached],
         skill: opts.skill,
         skillInputs: opts.skillInputs,
         skillFromStep: opts.skillFromStep,

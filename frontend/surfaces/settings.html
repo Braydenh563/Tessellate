@@ -1123,6 +1123,7 @@
             <nav class="tabs-line popup-kinds pane-tabs" id="skills-tabs" aria-label="Skills sections">
               <button type="button" data-target='[data-fold-key="skills-list"]'><i class="ph ph-lightning pop-tab-glyph ph-lead" aria-hidden="true"></i>Your skills<span class="pop-count" id="skills-count">0</span></button>
               <button type="button" data-target='[data-fold-key="skills-add"]' data-focus="skill-name"><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add your own</button>
+              <button type="button" data-target='[data-fold-key="skills-guides"]' data-focus="guide-name"><i class="ph ph-article pop-tab-glyph ph-lead" aria-hidden="true"></i>Writing guides</button>
               <button type="button" data-target='[data-fold-key="skills-share"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
             </nav>
             <div class="help-body hidden" id="settings-skills-help" role="dialog" aria-label="About skills">
@@ -1255,6 +1256,29 @@
               <button id="skill-add" class="small">Add skill</button>
               <button id="skill-cancel" class="ghost small hidden">Cancel edit</button>
               <span id="skill-status" class="status"></span>
+            </div>
+            </details>
+            <!-- Writing guides (L-chat-842): a format contract for one answer, attached
+                 in the chat or the document AI panel, never on by itself. Saved as the
+                 `writing_guides` preference, so Settings' history undoes a save. -->
+            <details class="settings-group settings-fold" id="guide-fold" data-fold-key="skills-guides">
+            <summary><h3 class="inline-h3">Writing guides</h3></summary>
+            <p class="muted">A writing guide sets the form of one answer: attach it in Chat or in a document's AI panel.</p>
+            <ul id="guide-list" class="entry-list"></ul>
+            <input id="guide-name" aria-label="Guide name" type="text" maxlength="40" placeholder="Name (e.g. Lab report)">
+            <input id="guide-when" aria-label="When it applies" type="text" maxlength="200"
+              placeholder="Words that suggest it, with commas: lab report, experiment">
+            <textarea id="guide-body" aria-label="What the guide asks for" rows="3" maxlength="2000"
+              placeholder="How the answer should be laid out"></textarea>
+            <textarea id="guide-examples" aria-label="Examples of the form" rows="2" maxlength="2000"
+              placeholder="Examples of the form (optional)"></textarea>
+            <label class="check-row" for="guide-use-examples">
+              <input id="guide-use-examples" type="checkbox">
+              <span>Send the examples too: better on small models, and they take more room</span>
+            </label>
+            <div class="row settings-row-spaced-6">
+              <button id="guide-save" class="ghost small">Save guide</button>
+              <span id="guide-status" class="status"></span>
             </div>
             </details>
             <details class="settings-group settings-fold" id="skill-share" data-fold-key="skills-share">
