@@ -17773,7 +17773,7 @@ input[type="color"].wb-mixed {
   /* A scroll cue (L-documents-2048): the right edge fades while more keys lie
      past it, driven by the bar's own scroll, so a bar that fits has none. */
   #tab-documents.doc-is-code .doc-phone-bar {
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--doc-bar-fade)), transparent);
+    mask-image: linear-gradient(to right, CanvasText calc(100% - var(--doc-bar-fade)), transparent);
     animation: doc-bar-fade linear both;
     animation-timeline: scroll(self inline);
   }
