@@ -119,6 +119,7 @@
   /\]\([^)\n]*\)/g, // a markdown link's destination
   /^\[[^\]\n]+\]:\s*\S+/gm, // a reference link's definition
   /<\/?[A-Za-z][^>\n]*>/g, // an html tag
+  /^[ \t]*:::[^\n]*$/gm, // a column fence (`:::columns`, `:::column`, `:::`) is syntax: it showed 7 spelling marks while the caret was inside (L-documents-1354)
   /\[\[[^\]\n]{0,99}\]\]/g, // a note link, not prose
   //: A callout's own marker. `> [!note]` is syntax, and the space before its
   //: "!" was being reported as a space before punctuation on every callout in

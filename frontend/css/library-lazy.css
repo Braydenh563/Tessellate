@@ -17889,6 +17889,13 @@ input[type="color"].wb-mixed {
   font-weight: 700;
 }
 
+:is(.doc-editor, .note-surface) .cm-search .cm-search-keep {
+  inline-size: auto;
+  padding-inline: var(--space-2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
 :is(.doc-editor, .note-surface) .cm-search .cm-search-glyph {
   font-family: var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
   font-size: var(--text-xs);

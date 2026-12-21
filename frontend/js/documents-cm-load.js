@@ -394,7 +394,7 @@
       if (CM.view.runScopeHandlers(view, event, "search-panel")) return void event.preventDefault();
       if (event.key !== "Enter" || event.isComposing) return;
       if (event.target === search) { event.preventDefault(); (event.shiftKey ? CM.search.findPrevious : CM.search.findNext)(view); }
-      else if (event.target === replace) { event.preventDefault(); CM.search.replaceNext(view); }
+      else if (event.target === replace) { event.preventDefault(); dom.docFindReplaceNext(); }
     });
   }
   function docFindPanel(view, CM, { scopes = false } = {}) {
@@ -432,10 +432,30 @@
     close.addEventListener("click", () => CM.search.closeSearchPanel(view));
     const tools = docFindEl("span", { className: "cm-search-tools" }, [count, step("prev", "Previous match", "caret-up", CM.search.findPrevious), step("next", "Next match", "caret-down", CM.search.findNext), ...buttons, ...(scopes ? [docFindScopeMenu(CM, view)] : []), fold, close]);
     const one = docFindButton("replace-one", "Replace", [document.createTextNode("Replace")]);
-    one.addEventListener("click", () => CM.search.replaceNext(view));
+    //: **Keep case** (L-documents-1354): "cat" found as "Cat" or "CAT" is written as "Dog" or "DOG", as Word and VS Code offer. Only with Match case and
+    //: Regular expression off, where the found words differ in case; otherwise the library's own replace runs.
+    const keep = docFindButton("keep-case", "Keep the case of what is replaced", [document.createTextNode("Keep case")], "cm-button cm-search-toggle cm-search-keep");
+    keep.setAttribute("aria-pressed", "false");
+    keep.addEventListener("click", () => keep.setAttribute("aria-pressed", String(keep.getAttribute("aria-pressed") !== "true")));
+    const adapt = (found, text) => (found.length > 1 && found === found.toUpperCase() && found !== found.toLowerCase() ? text.toUpperCase()
+      : /^\p{Lu}/u.test(found) && found.slice(1) === found.slice(1).toLowerCase() ? text.charAt(0).toUpperCase() + text.slice(1) : text);
+    const replaceVia = (everything) => {
+      if (keep.getAttribute("aria-pressed") !== "true" || query.caseSensitive || query.regexp || !query.valid || !query.search) return (everything ? CM.search.replaceAll : CM.search.replaceNext)(view);
+      const { from, to } = view.state.selection.main;
+      const changes = [];
+      for (const cursor = query.getCursor(view.state); !cursor.next().done;) {
+        const hit = cursor.value;
+        if (!everything && !(hit.from === from && hit.to === to)) continue;
+        changes.push({ from: hit.from, to: hit.to, insert: adapt(view.state.sliceDoc(hit.from, hit.to), query.replace) });
+        if (!everything) break;
+      }
+      if (changes.length) view.dispatch({ changes, userEvent: everything ? "input.replace.all" : "input.replace" });
+      if (!everything) CM.search.findNext(view);
+    };
+    one.addEventListener("click", () => replaceVia(false));
     const all = docFindButton("replace-all", "Replace all", [document.createTextNode("Replace all")]);
-    all.addEventListener("click", () => CM.search.replaceAll(view));
-    const acts = docFindEl("span", { className: "cm-search-acts", id: "cm-search-replace-row" }, [one, all]);
+    all.addEventListener("click", () => replaceVia(true));
+    const acts = docFindEl("span", { className: "cm-search-acts", id: "cm-search-replace-row" }, [one, all, keep]);
     //: The Replace row is hidden, not removed, so the chevron can open it and the field keeps what was typed.
     //: The text starts below the floating panel: its height, read when it opens, when Replace opens or closes and on each update.
     const clear = () => {
@@ -455,6 +475,7 @@
     dom.docFindReplace = showReplace;
     dom.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && commit());
     dom.addEventListener("change", commit);
+    dom.docFindReplaceNext = () => replaceVia(false);
     docFindKeys(CM, view, dom, search, replace);
     const show = (state, update) => {
       count.textContent = docSearchCountText(state, CM);
