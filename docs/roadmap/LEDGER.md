@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 116 | 0 | 2 | 57 | 116 |
+| chat | 0 | 115 | 0 | 2 | 57 | 115 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 289 | 5 | 10 | 236 | 294 |
+| all | 0 | 288 | 5 | 10 | 236 | 293 |
 
 ## Dispatch
 
@@ -168,7 +168,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1111** `chat` open, M: Inferred commands: say which was picked, offer the others, and chain several tools in one answer. From L-chat-855 remainder, w-composer3 2026-12-20. Evidence: L-chat-855 gave every command a sentence (tests/test_slash_parity_855.py); the owner's 2026-10-12 words also ask that a phrase that could mean several commands offers them as chips and says which it picked, and that a question needing several tools runs them in order, each result in its own panel, tied together in the prose
 - [ ] **L-chat-1112** `chat` open, L: Creation commands: the ones with no act yet, the in and tagged suffixes, and the created card. From L-chat-856 remainder, w-composer3 2026-12-20. Evidence: L-chat-856 built twelve making commands as sentence commands (tests/test_slash_make_856.py). Not built, each needing an act or parser that does not exist with no model (probed 2026-12-20): /journal and /daily (open today's journal: no such act), /idea, /template, /clip <url>, /dictate, /sheet, /event, /skill (make_skill is not reached by 'make a skill called'), /folder; the suffixes 'in <category>' and 'tagged <tag>' on a new note (read as part of the title); a blank document with no model; 'create a board' with no name (searched as a question); the made object as a clickable card and /undo
 - [ ] **L-chat-1113** `chat` open, M: Activity runs kept on the server (activity_runs table). From L-chat-860 remainder. Evidence: frontend/js/agent-activity.js:agentRuns is in memory only; a reload loses every run
-- [ ] **L-chat-1220** `chat` open, S: No-model split keeps one paragraph of three subjects (assignment, gym, golf) as one note. From worker misc 2026-12-20, L-chat-1103 audit. Evidence: no_model_text.split_notes on '# Uni is done!! :D' plus three subjects keeps one note (INBOX 1618 asked for one note per subject)
 - [ ] **L-chat-1221** `chat` open, S: Attached-note siblings: when's it, when's this, sum this up, tldr. From worker misc 2026-12-20, L-chat-982. Evidence: 'when's it' and 'when's this' with one note attached answer 'I did not catch what'; 'sum this up' and 'tldr' with a history answer about the prior answer
 - [ ] **L-chat-1222** `chat` open, S: Sticky create returns 422 in test_answers_read_every_kind_1213. From worker misc 2026-12-20, found while testing L-chat-982. Evidence: tests/test_answers_read_every_kind_1213.py: creating a sticky returns 422 (data.sticky), 1 failed 5 errors at base
 - [ ] **L-chat-1223** `chat` open, S: test_an_answer_is_still_graded fails on the quiz right-frame wording. From worker misc 2026-12-20, found while testing L-chat-982. Evidence: tests/test_composer_dog2_1025.py::test_an_answer_is_still_graded: right-frame 'That is the one.' does not match the test regex; fails with composer_decks.py at the pre-1101 version too
