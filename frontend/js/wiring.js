@@ -659,7 +659,6 @@ onSurface("chat", () => {
       // Emptying the box by hand is the same event as sending, as far as the
       // suggestions are concerned: the draft they were about is gone.
       ($("chat-input").value.trim() ? renderChatNudge : resetChatNudge)();
-      chatGuides.offer($("chat-input").value);
     }, 250);
   });
 });
