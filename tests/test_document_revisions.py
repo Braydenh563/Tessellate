@@ -67,6 +67,37 @@ def test_a_burst_of_editing_is_one_entry(client):
     assert len(rows) == 1, "one sitting is one entry"
 
 
+def _texts(client, doc):
+    """The kept versions' texts, newest first."""
+    url = f"/documents/{doc['id']}/revisions"
+    return [client.get(f"{url}/{row['id']}").json()["content"] for row in client.get(url).json()]
+
+
+def test_a_sitting_keeps_the_version_from_before_it(client):
+    """The second autosave of a sitting wrote over the version the first had kept, so opening yesterday's document and
+    writing for ten seconds left yesterday's text nowhere: the one entry held the text of one autosave ago."""
+    doc = _make(client, "Yesterday, a whole page.")
+    for text in ("Yesterday, a who", "Yest", "Y", "Something else entirely."):
+        client.put(f"/documents/{doc['id']}", json={"content": text})
+    assert _texts(client, doc) == ["Yesterday, a whole page."]
+
+
+def test_an_ai_edit_and_a_restore_in_a_sitting_keep_what_they_replaced(client):
+    """Each is one deliberate act: its row is its own, and typing after it neither rewrites it nor takes its label."""
+    doc = _make(client, "v0")
+    url = f"/documents/{doc['id']}"
+    client.put(url, json={"content": "typed"})
+    client.put(url, json={"content": "by the model", "revision_source": "ai"})
+    client.put(url, json={"content": "typed after"})
+    client.put(url, json={"content": "typed after that"})
+    rows = client.get(f"{url}/revisions").json()
+    assert [row["source"] for row in rows] == ["edit", "ai", "edit"]
+    assert _texts(client, doc) == ["by the model", "typed", "v0"]
+    client.post(f"{url}/revisions/{rows[-1]['id']}/restore")
+    assert client.get(url).json()["content"] == "v0"
+    assert _texts(client, doc)[0] == "typed after that"
+
+
 def test_editing_again_later_is_a_second_entry(client, db_session_factory=None):
     """Coming back after a gap starts a new entry."""
     doc = _make(client, "v0")

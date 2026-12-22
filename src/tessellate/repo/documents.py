@@ -342,10 +342,13 @@ def record_revision(
 ) -> None:
     """Snapshot the document as it is *now*, before the caller changes it.
 
-    Coalesced: an edit within `quiet_seconds` of the last unnamed snapshot
-    replaces it, so the history reads as sittings rather than keystrokes; the
-    oldest entries past `keep` are dropped. Never raises: a history that
-    fails to record must not fail the save it was recording.
+    Coalesced: an edit within `quiet_seconds` of the last edit's snapshot adds
+    nothing, so the history reads as sittings rather than keystrokes. That
+    snapshot holds the text from before the sitting, and it keeps it: writing
+    over it left yesterday's text nowhere two autosaves into today. An AI edit
+    or a restore is one act with a row of its own. The oldest entries past
+    `keep` are dropped. Never raises: a history that fails to record must not
+    fail the save it was recording.
     """
     try:
         latest = session.scalars(
@@ -361,11 +364,9 @@ def record_revision(
             if previous.tzinfo is not None:
                 previous = previous.replace(tzinfo=None)
             reference = now.replace(tzinfo=None) if now.tzinfo is not None else now
-            if not latest.name and (reference - previous).total_seconds() < quiet_seconds:
-                latest.title = document.title
-                latest.content = document.content
-                latest.source = source
-                latest.created_at = now
+            typing = source == latest.source == "edit" and not latest.name
+            if typing and (reference - previous).total_seconds() < quiet_seconds:
+                latest.created_at = now  # the sitting goes on from this save
                 return
         session.add(DocumentRevision(document_id=document.id, title=document.title, content=document.content, source=source))
         session.flush()

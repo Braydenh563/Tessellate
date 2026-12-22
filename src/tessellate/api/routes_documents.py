@@ -1476,14 +1476,8 @@ def restore_document_revision(
     """
     document = DOCUMENTS.writable(session, document_id)
     row = document_repo.revision(session, document_id, revision_id)
-    #: **Read before writing, and this is not a style preference.** The
-    #: snapshot below coalesces into the most recent revision when one is
-    #: recent enough: and on the common path ("I rewrote this, undo that")
-    #: the most recent revision *is* the one being restored. Recording first
-    #: and reading `row.content` afterwards therefore restored the document to
-    #: the text it had just overwritten that row with: the restore silently
-    #: did nothing, and the version being rescued was destroyed on the way.
-    #: Caught by `test_restoring_puts_the_text_back_and_keeps_the_one_it_replaced`.
+    #: Read before writing: the snapshot below adds a row and drops the oldest
+    #: past the cap, which may be the one being restored.
     wanted_content = row.content or ""
     wanted_title = row.title
     _record_document_revision(session, document, source="restore")
