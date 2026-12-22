@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 13 | 1 | 6 | 59 | 14 |
-| all | 0 | 36 | 2 | 7 | 231 | 38 |
+| general | 0 | 14 | 1 | 6 | 59 | 15 |
+| all | 0 | 37 | 2 | 7 | 231 | 39 |
 
 ## Dispatch
 
@@ -112,6 +112,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2324** `general` open, S: Preload the overlay's frames at app start so the first minimise is not a cold start. From owner 2026-12-21 (hub 12), bug 9. Evidence: host.py _ready runs frames load on the window thread; cold start 10.7 s; a preload at app start (SpriteSet for the saved look) would take the cold cost off the first minimise
 - [ ] **L-general-3171** `general` open, M: A lock that another tab made, or a 401, covers and purges this tab but does not load it afresh, because words typed here can no longer be sealed. From w-private-1222. Evidence: frontend/js/settings-wiring.js:287, app.js:271: purge and cover only, no reload; allEntries and the panels' caches stay in memory
 - [ ] **L-general-3172** `general` open, S: A private note, or an edit of one, held while the server is away waits in plain text in this browser until it is sent. From w-private-1222. Evidence: frontend/js/quick-note.js:43 noteOutbox holds the body as typed; vault-unlock.js KEPT_TEXT_KEYS leaves it out
+- [ ] **L-general-3173** `general` open, S: A private note's file name is sent to the paired computer in plain text while its sealed bytes stay home. From w-private-1222. Evidence: src/tessellate/entry/sync_extras.py:260 file_state sends att.filename while the vault is open; file_bytes keeps the sealed bytes home
 
 ## Owner calls
 

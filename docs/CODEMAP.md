@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10345, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16155, test files 4967, tests 32630, plan headings 683, app scripts 44, boot scripts 59, script files 670.
+Counts: frontend functions 10346, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16155, test files 4967, tests 32631, plan headings 683, app scripts 44, boot scripts 59, script files 670.
 
-## Frontend functions (10345)
+## Frontend functions (10346)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11156,39 +11156,40 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTidyEdges` | frontend/js/whiteboard-arrange.js:217 |
 | `wbTidySelection` | frontend/js/whiteboard-arrange.js:240 |
 
-### frontend/js/whiteboard-bar.js (29)
+### frontend/js/whiteboard-bar.js (30)
 
 | Name | File:line |
 |---|---|
-| `clearWbSelection` | frontend/js/whiteboard-bar.js:263 |
-| `deleteWbSelection` | frontend/js/whiteboard-bar.js:1012 |
+| `clearWbSelection` | frontend/js/whiteboard-bar.js:265 |
+| `deleteWbSelection` | frontend/js/whiteboard-bar.js:1014 |
 | `selectWbItem` | frontend/js/whiteboard-bar.js:74 |
-| `wbAnnounce` | frontend/js/whiteboard-bar.js:212 |
-| `wbAnnounceDeleted` | frontend/js/whiteboard-bar.js:1010 |
+| `wbAnnounce` | frontend/js/whiteboard-bar.js:214 |
+| `wbAnnounceDeleted` | frontend/js/whiteboard-bar.js:1012 |
 | `wbApplySelectionHighlight` | frontend/js/whiteboard-bar.js:9 |
-| `wbBarSideEdges` | frontend/js/whiteboard-bar.js:522 |
-| `wbCloseMapStripMenus` | frontend/js/whiteboard-bar.js:341 |
-| `wbFoldContextBar` | frontend/js/whiteboard-bar.js:572 |
-| `wbFoldPlan` | frontend/js/whiteboard-bar.js:618 |
-| `wbHandleItemClick` | frontend/js/whiteboard-bar.js:928 |
-| `wbItemSpokenName` | frontend/js/whiteboard-bar.js:181 |
-| `wbJustDrilled` | frontend/js/whiteboard-bar.js:993 |
-| `wbLinkSelectionBox` | frontend/js/whiteboard-bar.js:500 |
-| `wbMapStripClearOfHandle` | frontend/js/whiteboard-bar.js:466 |
-| `wbMapStripMenuOffTopic` | frontend/js/whiteboard-bar.js:373 |
-| `wbMapStripToggles` | frontend/js/whiteboard-bar.js:330 |
-| `wbPruneSelection` | frontend/js/whiteboard-bar.js:283 |
-| `wbQueueSelectionBar` | frontend/js/whiteboard-bar.js:440 |
-| `wbRenderRelease` | frontend/js/whiteboard-bar.js:543 |
+| `wbBarSideEdges` | frontend/js/whiteboard-bar.js:524 |
+| `wbCardSpokenName` | frontend/js/whiteboard-bar.js:181 |
+| `wbCloseMapStripMenus` | frontend/js/whiteboard-bar.js:343 |
+| `wbFoldContextBar` | frontend/js/whiteboard-bar.js:574 |
+| `wbFoldPlan` | frontend/js/whiteboard-bar.js:620 |
+| `wbHandleItemClick` | frontend/js/whiteboard-bar.js:930 |
+| `wbItemSpokenName` | frontend/js/whiteboard-bar.js:188 |
+| `wbJustDrilled` | frontend/js/whiteboard-bar.js:995 |
+| `wbLinkSelectionBox` | frontend/js/whiteboard-bar.js:502 |
+| `wbMapStripClearOfHandle` | frontend/js/whiteboard-bar.js:468 |
+| `wbMapStripMenuOffTopic` | frontend/js/whiteboard-bar.js:375 |
+| `wbMapStripToggles` | frontend/js/whiteboard-bar.js:332 |
+| `wbPruneSelection` | frontend/js/whiteboard-bar.js:285 |
+| `wbQueueSelectionBar` | frontend/js/whiteboard-bar.js:442 |
+| `wbRenderRelease` | frontend/js/whiteboard-bar.js:545 |
 | `wbSelectAllItems` | frontend/js/whiteboard-bar.js:95 |
 | `wbSelectAllOfKind` | frontend/js/whiteboard-bar.js:112 |
 | `wbSelectExactly` | frontend/js/whiteboard-bar.js:100 |
 | `wbSelectSimilar` | frontend/js/whiteboard-bar.js:135 |
 | `wbSelectableItems` | frontend/js/whiteboard-bar.js:157 |
-| `wbSelectedGroupDepth` | frontend/js/whiteboard-bar.js:982 |
-| `wbTrackMapStripMenu` | frontend/js/whiteboard-bar.js:354 |
-| `wbUpdateSelectionBar` | frontend/js/whiteboard-bar.js:642 |
-| `wbWalkItems` | frontend/js/whiteboard-bar.js:223 |
+| `wbSelectedGroupDepth` | frontend/js/whiteboard-bar.js:984 |
+| `wbTrackMapStripMenu` | frontend/js/whiteboard-bar.js:356 |
+| `wbUpdateSelectionBar` | frontend/js/whiteboard-bar.js:644 |
+| `wbWalkItems` | frontend/js/whiteboard-bar.js:225 |
 
 ### frontend/js/whiteboard-boards.js (12)
 
@@ -38232,18 +38233,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Apply` | src/tessellate/entry/sync_extras_apply.py:110 |
-| `_apply_files` | src/tessellate/entry/sync_extras_apply.py:436 |
-| `_apply_kind` | src/tessellate/entry/sync_extras_apply.py:422 |
-| `_gone_files` | src/tessellate/entry/sync_extras_apply.py:414 |
-| `_key` | src/tessellate/entry/sync_extras_apply.py:382 |
+| `_apply_files` | src/tessellate/entry/sync_extras_apply.py:442 |
+| `_apply_kind` | src/tessellate/entry/sync_extras_apply.py:428 |
+| `_gone_files` | src/tessellate/entry/sync_extras_apply.py:420 |
+| `_key` | src/tessellate/entry/sync_extras_apply.py:388 |
 | `_opened` | src/tessellate/entry/sync_extras_apply.py:87 |
 | `_plain` | src/tessellate/entry/sync_extras_apply.py:99 |
 | `_space` | src/tessellate/entry/sync_extras_apply.py:106 |
 | `_theirs_win` | src/tessellate/entry/sync_extras_apply.py:78 |
-| `_wanted` | src/tessellate/entry/sync_extras_apply.py:386 |
+| `_wanted` | src/tessellate/entry/sync_extras_apply.py:392 |
 | `_when` | src/tessellate/entry/sync_extras_apply.py:51 |
 | `checked` | src/tessellate/entry/sync_extras_apply.py:65 |
-| `pull_extras` | src/tessellate/entry/sync_extras_apply.py:446 |
+| `pull_extras` | src/tessellate/entry/sync_extras_apply.py:452 |
 
 ### src/tessellate/entry/sync_keys.py (5)
 
@@ -40125,7 +40126,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32630)
+## Tests (32631)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44423,7 +44424,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sweep_1004_private_entities.py | 1 |
 | tests/test_sweep_boot_quiet_look.py | 1 |
 | tests/test_sweep_hooks_l_ui_75.py | 6 |
-| tests/test_sync_extras.py | 17 |
+| tests/test_sync_extras.py | 18 |
 | tests/test_sync_lan.py | 24 |
 | tests/test_sync_segments.py | 11 |
 | tests/test_sync_settings_group.py | 5 |
@@ -45505,12 +45506,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:124 |
+| Needs hardware | docs/roadmap/LEDGER.md:125 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:116 |
+| Owner calls | docs/roadmap/LEDGER.md:117 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45693,7 +45694,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:343 |
+| Plan session briefs | docs/roadmap/LEDGER.md:344 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45751,27 +45752,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:359 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:443 |
+| chat | docs/roadmap/LEDGER.md:360 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:444 |
 | documents | docs/roadmap/LEDGER.md:74 |
 | documents | docs/roadmap/LEDGER.md:82 |
-| documents | docs/roadmap/LEDGER.md:383 |
+| documents | docs/roadmap/LEDGER.md:384 |
 | general | docs/roadmap/LEDGER.md:95 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:347 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:455 |
+| graph | docs/roadmap/LEDGER.md:348 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:456 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:78 |
 | mindmap | docs/roadmap/LEDGER.md:84 |
-| mindmap | docs/roadmap/LEDGER.md:395 |
+| mindmap | docs/roadmap/LEDGER.md:396 |
 | timeline | docs/roadmap/LEDGER.md:88 |
-| timeline | docs/roadmap/LEDGER.md:419 |
+| timeline | docs/roadmap/LEDGER.md:420 |
 | ui-modernisation | docs/roadmap/LEDGER.md:86 |
-| ui-modernisation | docs/roadmap/LEDGER.md:407 |
+| ui-modernisation | docs/roadmap/LEDGER.md:408 |
 | whiteboard | docs/roadmap/LEDGER.md:70 |
-| whiteboard | docs/roadmap/LEDGER.md:371 |
+| whiteboard | docs/roadmap/LEDGER.md:372 |
 | world-class | docs/roadmap/LEDGER.md:90 |
-| world-class | docs/roadmap/LEDGER.md:431 |
+| world-class | docs/roadmap/LEDGER.md:432 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

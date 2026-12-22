@@ -28,7 +28,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, events, sealed_files, sync_state, vault
-from tessellate.core.database_base import note_private
+from tessellate.core.database_base import SealOrHide, note_private
 from tessellate.core.database import (
     Attachment,
     Document,
@@ -356,14 +356,20 @@ class Apply:
         uploads.mkdir(parents=True, exist_ok=True)
         #: L-general-786: a private note's file is sealed as it lands while the key is held; without
         #: it, plain until the next unlock's sweep (`entry/private_files.after_grant`) seals it.
-        if note_private(self.session, note) and vault.key() is not None:
+        private = note_private(self.session, note)
+        waits = private and vault.key() is None
+        if private and not waits:
             sealed_files.append(uploads / stored, data, sealed=True)
         else:
             (uploads / stored).write_bytes(data)
-        att = Attachment(entry_id=note, filename=name, stored_name=stored,
+        #: The name waits for that sweep too: `SealOrHide` lets the row in without the key, then the name is put beside it.
+        att = Attachment(entry_id=note, filename=SealOrHide(name) if waits else name, stored_name=stored,
                          mime=str(item.get("mime") or "application/octet-stream")[:100], size=len(data))
         self.session.add(att)
         self.session.flush()
+        if waits:
+            self.session.execute(update(Attachment.__table__).where(Attachment.__table__.c.id == att.id).values(filename=name))
+            self.session.expire(att, ["filename"])
         sync_state.save_arrived(self.data_dir, "file", item["sid"], att.id, sync_extras.mark(att))
         manager.log_action(self.session, "edited", "entry", note, f"a file from the other computer: {name}")
         return "applied"

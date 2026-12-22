@@ -150,11 +150,11 @@ def test_find_anything_says_private_notes_were_left_out_beside_results_too():
 def test_a_boards_layers_row_names_a_private_note_private_note():
     """The layers list and what a screen reader hears of a card: outside the note's own row (L-general-464)."""
     source = (JS_DIR / "whiteboard-bar.js").read_text(encoding="utf-8")
-    start = source.index("  function wbItemSpokenName(kind, item) {")
+    start = source.index("  function wbCardSpokenName(item) {")
     script = f"""{{
 const allEntries = [{{ id: 1, content: "zqxcanary words", is_private: true }}, {{ id: 2, content: "Open words" }}];
 const wbIsLinkSketch = () => false; const noteNamePlain = (text) => text;
 {source[start : source.index(chr(10) + "  }" + chr(10), start) + 5]}
-console.log(JSON.stringify([1, 2, 3].map((id) => wbItemSpokenName("node", {{ entry_id: id }}))));
+console.log(JSON.stringify([1, 2, 3].map((id) => wbCardSpokenName({{ entry_id: id }}))));
 }}"""
     assert _run(script) == ["Note card: Private note", "Note card: Open words", "Note card"]

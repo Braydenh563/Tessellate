@@ -103,7 +103,7 @@ def test_a_note_that_opens_on_a_picture_keeps_its_first_words_as_the_title():
 def test_the_preview_file_rides_the_note_panels_bundle():
     app = (JS_DIR / "app.js").read_text(encoding="utf-8")
     assert '"/js/note-edit-panels.js", "/js/note-pick-preview.js"]' in app
-    assert '"renderEditForm", "richPickerNote"]' in app
+    assert '"renderEditForm", "richPickerNote", "holdDraft", "heldDraft"]' in app
 
 
 def _thumb(entry: dict, fail: bool = False) -> dict:
