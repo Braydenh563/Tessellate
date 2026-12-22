@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Companion: thrown or dropped, it stays where it landed: in front of a wide field on a phone it walked off again, and near the end of a card it could sit past it, on nothing.
+- Companion: on a note's card, it stays on that note when the list is drawn again, a new note arrives above it, or the card is half under the top bar.
+- Companion: hanging from the top bar, it no longer stays over a note's words when you change tab.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.
