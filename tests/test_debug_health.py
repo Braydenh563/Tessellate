@@ -243,3 +243,24 @@ def test_a_data_folder_outside_home_is_shown_by_its_name(client, tmp_path, monke
     body = client.get("/debug/health").json()
     assert body["data_dir"] == "\u2026" + os.sep + deps.get_config().data_dir.name
     assert str(tmp_path) not in str(body)
+
+
+def test_a_page_load_does_not_push_history_out_of_the_log() -> None:
+    """Audit b1, 2026-12-22: 457 of the 500 records kept were page-file request lines, so about
+    three page loads pushed out every warning and model failure."""
+    def line(path: str, status: int = 200, method: str = "GET") -> logging.LogRecord:
+        return logging.LogRecord(
+            "uvicorn.access", logging.INFO, __file__, 1, '%s - "%s %s HTTP/%s" %d',
+            ("127.0.0.1:5", method, path, "1.1", status), None,
+        )
+
+    keep = logbuffer.NoiseFilter().filter
+    for path in ("/", "/js/app.js?v=0.8.0", "/css/00-base.css", "/surfaces/chat.html", "/vendor/phosphor/x.woff2",
+                 "/sw.js", "/favicon.svg", "/manifest.webmanifest"):
+        assert not keep(line(path)), path
+    assert not keep(line("/js/chat.js", 304))
+    # A missing file, a change and a route are still history.
+    assert keep(line("/js/gone.js", 404))
+    assert keep(line("/entries", 201, "POST"))
+    assert keep(line("/files/12"))
+    assert keep(line("/entries?limit=5"))

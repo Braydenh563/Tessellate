@@ -192,7 +192,7 @@ def lines(
             cited = "Cited the one note found"
         else:
             cited = f"Cited {used} of the {matched}" if used else "Cited none of them by line"
-        say("done", f"{cited}{'; the rest are in the column beside it' if used and used < matched else ''}.")
+        say("done", f"{cited}{'; the rest are listed with the sources' if used and used < matched else ''}.")
     if web_failed:
         say("searched", WEB_FAILED_LINE)
     took = marks.get("done", 0.0)

@@ -134,6 +134,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: once a card is confirmed, cancelled or undone, the answer above it no longer asks you to press Confirm, and Redo brings the card back as done.
 - Chat: a typed "undo that" stays in the chat, with a line that says what was taken back.
 - Ask: Cancel and Confirm on an act card work; Cancel did nothing and Confirm showed a raw error.
+- Chat: coming back to a long chat does less than half the style work (heads off screen are skipped).
+- Activity: the panel is wide enough for all three tabs, so History is no longer cut off.
+- Activity: model downloads and installs are no longer listed as Agent runs too, so they are counted once.
+- Chat: with no model the model list offers "Connect a model", not a search box over "Model: off".
+- Chat: switching between Ask and Agent no longer raises a settings toast over the buttons.
+- Chat: with no model, "Compress the earlier messages" is greyed and offers to set one up, instead of failing.
+- Chat: a citation mark no longer lands inside a number, between "75" and "%".
+- Evidence: the trail no longer sends you to "the column beside it", which Chat does not have.
+- Settings, Logs: page-file request lines are no longer kept, so warnings and model failures stay for days instead of three page loads.
+- Skills: one that cannot run without a model says it needs a model, not that it "writes in its own words".
+- Chat on a phone: an answer's foot says "Sources 3" instead of cutting its words to "Source…" and "E…".
+- Chat help: says Ask, and that Agent needs a model (or the Needle extra, for the app's own tools only).
+- Models: a model that only makes search numbers is no longer offered, or accepted, as the chat, background, image, text-reading or feature model; the pickers say "As in Settings" for the model they follow.
+- Chat: a long answer is read from its start; the thread follows it only until your question reaches the top, with Jump to latest for the rest.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
 - Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.

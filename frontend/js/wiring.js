@@ -1133,6 +1133,7 @@ onSurface("chat", () => {
     // Remember the choice so it survives restarts.
     await apiJson("/preferences", {
       method: "PUT",
+      noToast: true,
       body: JSON.stringify({ tools_enabled: $("tools-toggle").checked }),
     }).catch(() => {});
   });

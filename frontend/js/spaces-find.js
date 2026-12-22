@@ -683,6 +683,7 @@ onSurface("chat", () => $("chat-jump-latest")?.addEventListener("click", () => {
   if (!pane) return;
   pane.scrollTo({ top: pane.scrollHeight, behavior: reducedMotionWanted() ? "auto" : "smooth" });
   pane.dataset.stuck = "1";
+  keepAtBottom.lift?.(pane);
   syncChatJumpLatest();
 }));
 

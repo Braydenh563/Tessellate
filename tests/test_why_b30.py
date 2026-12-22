@@ -30,7 +30,7 @@ def test_a_composed_answer_says_each_stage_with_its_time():
         "Searched your notes by meaning and keywords: 6 notes matched.",
         "The composer wrote it from your notes, with no model: every line comes from a note it cites.",
         "Shaped as an overview, grouped by when you wrote each note.",
-        "Cited 4 of the 6; the rest are in the column beside it.",
+        "Cited 4 of the 6; the rest are listed with the sources.",
         "Done in 0.05 s of work here; the time under the answer is the whole wait.",
     ]
     assert [row["at"] for row in rows] == sorted(row["at"] for row in rows)

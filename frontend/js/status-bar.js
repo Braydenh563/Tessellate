@@ -320,6 +320,7 @@ async function setChatMode(mode) {
   // choice: the same preference the checkbox always wrote.
   await apiJson("/preferences", {
     method: "PUT",
+    noToast: true, // the pressed button shows it; the settings toast sat on it
     body: JSON.stringify({ tools_enabled: agent }),
   }).catch(() => {});
 }
@@ -465,7 +466,7 @@ async function refreshModelStatus() {
   //: surface had nothing to show. The poll already carries them.
   if (modelStatus && Array.isArray(modelStatus.feature_models)) {
     featureModelRows = modelStatus.feature_models;
-    featureModelNames = (modelStatus.installed_models || []).map((m) => m.name);
+    featureModelNames = answeringNames(modelStatus);
   }
   syncFeatureModelSelects();
   renderAiPill();

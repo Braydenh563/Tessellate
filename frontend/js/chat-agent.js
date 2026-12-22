@@ -74,6 +74,8 @@ function followBottom(element) {
       lastTop = element.scrollTop;
       if (distance <= SCROLL_STICK_SLACK) {
         if (!followReleased(element)) element.dataset.stuck = "1";
+        //: Past where the app holds a long answer, so the reader went to the end themselves.
+        if (!up) keepAtBottom.lift?.(element, element.scrollTop);
       } else if (up) element.dataset.stuck = "0";
       //: The chat pane is the one place this flag has a visible consequence
       //:, see `syncChatJumpLatest`. Guarded by id rather than wired at the
@@ -119,13 +121,16 @@ function noteChatPosition(element, atEnd) {
   }, 250);
 }
 
+//: No hold until the turn's own files are in (chat-turn-stream.js).
+keepAtBottom.holdTop = () => Infinity;
+
 // Scroll to the bottom, unless the reader has scrolled away from it.
 function keepAtBottom(element) {
   if (!element) return;
   followBottom(element);
   if (element.dataset.stuck === "0") return;
   element.dataset.appScrollAt = String(performance.now()); // stamps the pin: onScrollEdge (shell-reminders.js) skips a scroll the app just made on a region seen scrolled (L-general-670)
-  element.scrollTop = element.scrollHeight;
+  element.scrollTop = Math.min(keepAtBottom.holdTop(element), element.scrollHeight); // the browser clamps it to the end
 }
 
 //: **The "still writing" pill, for when the writing is off-screen.**
@@ -179,12 +184,13 @@ function syncChatJumpLatest() {
     const needed = hasMessages && spare > 0 && spare + (had ? 0 : gap) > SCROLL_STICK_SLACK;
     if (needed !== had) transcript.classList[needed ? "add" : "remove"]("has-jump-gap");
     //: A pane that was following the end keeps following it through the resize.
-    if (needed !== had && pane.dataset.stuck !== "0") pane.scrollTop = pane.scrollHeight;
+    if (needed !== had) keepAtBottom(pane);
   }
   const distance = pane.scrollHeight - pane.scrollTop - pane.clientHeight;
   //: Far from the bottom is "away" only once the reader left (`followBottom`);
   //: growth under a following pane is the pin's to close (INBOX 534).
-  const scrolledAway = distance > SCROLL_STICK_SLACK && pane.dataset.stuck === "0";
+  //: A held answer (`keepAtBottom.holdTop`) is away from the end too.
+  const scrolledAway = distance > SCROLL_STICK_SLACK && (pane.dataset.stuck === "0" || keepAtBottom.holdTop(pane) < distance + pane.scrollTop);
   if (distance <= SCROLL_STICK_SLACK && !followReleased(pane)) pane.dataset.stuck = "1";
   const overflowing = pane.scrollHeight - pane.clientHeight > SCROLL_STICK_SLACK;
   //: And never on a transcript with no messages: the owner's screenshot of a

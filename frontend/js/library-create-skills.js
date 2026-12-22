@@ -657,13 +657,13 @@ function skillCard(skill, lastRun) {
 }
 //: The Run gate of a skill card, as a property so it is no new name in the shared scope (L-chat-294).
 skillCard.gate = function skillCardGate(skill, run) {
-  //: With no model, a skill that writes in its own words cannot run: the chat picker greys it
+  //: With no model, a skill the composer does not run cannot run: the chat picker greys it
   //: (`aiIsOff() && !skill.composer`), so Run does here, with the reason beside it and not
   //: only in a tooltip (L-chat-294). Two words that open the offer, not a sentence repeated on every card.
   const gate = smallButton("Needs a model", "Why, and where to connect one", () => openModelOffer(gate));
   gate.classList.add("quiet", "skill-card-gate");
   gate.setAttribute("aria-haspopup", "dialog");
-  gate.dataset.needsModel = "This skill writes in its own words";
+  gate.dataset.needsModel = "This skill needs a model";
   gate.dataset.modelOffer = "";
   //: Re-read when the model status changes (`mm-model-gate`) for as long as the card is on the page; the
   //: closure keeps this a card-local rule, not another name in the shared scope.
