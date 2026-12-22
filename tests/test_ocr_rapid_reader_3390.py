@@ -157,6 +157,30 @@ def test_a_damaged_pack_costs_its_language_and_not_the_read(packs, monkeypatch):
     assert ocr_rapid._best_read(_Picture({}), "", first) == (0, None, first)
 
 
+def test_every_pack_is_tried_the_way_the_page_came_before_any_turned_over(packs):
+    """When the time runs out it is the unlikely tries that are left."""
+    *_, asked = best({("", 0): [line("?", 0, 0, score=0.3)]})
+    assert asked == [("", 2), ("cyrillic", 0), ("japanese", 0), ("cyrillic", 2), ("japanese", 2)]
+
+
+def test_the_looking_stops_at_its_budget_however_many_packs_are_here(monkeypatch):
+    """Nine packs and two ways up were 19 more reads against the reading process's own limit."""
+    monkeypatch.setattr(ocr_rapid, "packs_here", lambda: list(ocr_packs.PACKS))
+    monkeypatch.setattr(ocr_rapid, "reader", lambda key="": key)
+    now = [0.0]
+    monkeypatch.setattr(ocr_rapid, "_clock", lambda: now[0])
+
+    class Slow(_Picture):
+        def read(self, reader, turn):
+            now[0] += 25.0
+            return super().read(reader, turn)
+
+    picture = Slow({("cyrillic", 0): [line("kept", 0, 0, score=0.93)]})
+    _, pack, _ = ocr_rapid._best_read(picture, "", [line("?", 0, 0, score=0.3)])
+    assert len(picture.asked) == 3 and pack.key == "cyrillic"  # reads begin at 0, 25 and 50 seconds
+    assert ocr_rapid._LOOK_SECONDS + 2 * 25.0 < ocr.OCR_TIMEOUT_SECONDS
+
+
 # --- nothing fetched while reading ---
 
 

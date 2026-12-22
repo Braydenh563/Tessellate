@@ -28,7 +28,8 @@ import importlib.util
 import logging
 import re
 import tempfile
-from collections.abc import Sequence
+import time
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -55,6 +56,10 @@ _UPSIDE_DOWN_BELOW = 0.8
 #: Korean at 0.94) and its own at 0.96 or more: a read this sure ends the looking.
 _SURE = 0.95
 _CLEARLY_BETTER = 0.03
+#: How long one page may be looked at again (turned, other languages): no further try begins after it. Well
+#: inside the reading process's limit (`ocr.OCR_TIMEOUT_SECONDS`), past which the whole read is lost.
+_LOOK_SECONDS = 60.0
+_clock = time.monotonic
 
 #: A line taller than this multiple of the page's median is read as a heading: a hint for the region
 #: list only, nothing downstream depends on it.
@@ -288,6 +293,14 @@ def _attempts(found: list[Piece]) -> tuple[tuple[int, ...], bool]:
     return ((0, 2), True) if sureness(found) < _UPSIDE_DOWN_BELOW else ((0,), True)
 
 
+def _tries(turns: tuple[int, ...]) -> Iterator[tuple[ocr_packs.Pack | None, int]]:
+    """What to read again, likeliest first: the usual model turned, then every pack one way up before
+    any the other."""
+    yield from ((None, turn) for turn in turns if turn)  # turn 0 is the read there already is
+    packs = packs_here()
+    yield from ((pack, turn) for turn in turns for pack in packs)
+
+
 def _best_read(picture: _Turner, usual, found: list[Piece]) -> tuple[int, ocr_packs.Pack | None, list[Piece]]:  # noqa: ANN001
     """`(turn, language pack, lines)` of the surest read. The page is turned, and the packs that are here
     tried, only when the first read says something is wrong: a page upside down and one in a script the
@@ -298,22 +311,21 @@ def _best_read(picture: _Turner, usual, found: list[Piece]) -> tuple[int, ocr_pa
     best = (0, None, found)
     #: Something else has to be clearly surer than the page as it came.
     beat = sureness(found) + _CLEARLY_BETTER if upright else -1.0
-    for pack in (None, *packs_here()):
-        if beat >= _SURE:
+    until, damaged = _clock() + _LOOK_SECONDS, set()
+    for pack, turn in _tries(turns):
+        if beat >= _SURE or _clock() >= until:
             break
-        for turn in turns:
-            if pack is None and turn == 0:
-                continue  # the read there already is
-            try:
-                tried = picture.read(reader(pack.key) if pack else usual, turn)
-            except Exception:  # noqa: BLE001  # a damaged pack costs its language, never the read
-                logger.warning("reading %s again failed", picture.path.name, exc_info=True)
-                break
-            sure = -1.0 if not tried or _on_its_side(tried) else sureness(tried)
-            if sure > beat:
-                best, beat = (turn, pack, tried), sure
-            if sure >= _SURE:
-                break
+        if pack in damaged:
+            continue
+        try:
+            tried = picture.read(reader(pack.key) if pack else usual, turn)
+        except Exception:  # noqa: BLE001  # a damaged pack costs its language, never the read
+            logger.warning("reading %s again failed", picture.path.name, exc_info=True)
+            damaged.add(pack)
+            continue
+        sure = -1.0 if not tried or _on_its_side(tried) else sureness(tried)
+        if sure > beat:
+            best, beat = (turn, pack, tried), sure
     return best
 
 

@@ -416,6 +416,15 @@ def local_available() -> bool:
     return bool(engine())
 
 
+def _language_note(saved: str, chosen: str, binary: bool, reader: str) -> str:
+    """What the saved language is doing that the lists beside it do not show."""
+    if saved and not chosen and binary:
+        return f"The saved language ({saved}) is no longer installed, so the default is used."
+    if reader == "tesseract" and _preference(ENGINE_PREFERENCE) != "tesseract" and rapidocr_available():
+        return f"Tesseract reads, because RapidOCR cannot read the language saved for it ({LANGUAGE_NAMES.get(saved, saved)})."
+    return ""
+
+
 def engine_status() -> dict:
     """One honest answer to "can a local reader read here, and how".
 
@@ -437,11 +446,6 @@ def engine_status() -> dict:
     languages = installed_languages() if binary else []
     saved = saved_language()
     chosen = effective_language()
-    note = ""
-    if saved and not chosen and binary:
-        note = f"The saved language ({saved}) is no longer installed, so the default is used."
-    elif reader == "tesseract" and _preference(ENGINE_PREFERENCE) != "tesseract" and rapidocr_available():
-        note = f"Tesseract reads, because RapidOCR cannot read the language saved for it ({LANGUAGE_NAMES.get(saved, saved)})."
     return {
         "ready": ready,
         "binary": binary,
@@ -451,7 +455,7 @@ def engine_status() -> dict:
             {"code": code, "name": LANGUAGE_NAMES.get(code, code)} for code in languages
         ],
         "language": chosen,
-        "language_note": note,
+        "language_note": _language_note(saved, chosen, binary, reader),
         "reason": "" if ready else reason,
         "fix": "" if ready else fix,
         "engine": reader,

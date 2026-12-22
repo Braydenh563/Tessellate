@@ -399,6 +399,32 @@ class OcrBody(BaseModel):
     engine: str = Field(default="", max_length=20)
 
 
+def _read_again(session: Session, upload: MediaUpload, engine: str, is_pdf: bool) -> None:
+    #: A missing engine used to come back as a 200 with no text, which the
+    #: workspace painted as "Read <file>." over an empty panel. Say so.
+    choice = _checked_engine(engine)
+    reason = "" if is_pdf else ocr.unavailable_reason(choice)
+    if reason:
+        raise HTTPException(status_code=409, detail=reason)
+    media_dir = deps.get_config().data_dir / "media"
+    #: **A person pressing Read again is the one case that must read.**
+    #: This called `extract_and_store`, whose guards ("once per picture",
+    #: "stand down when a vision model exists") are right for the
+    #: background pass after an upload and wrong here: with a reading on
+    #: the row, or a model running, "Read again" did nothing at all.
+    read = _local_pdf_text if is_pdf else _base._local_text
+    with unsealed(media_dir / upload.filename) as plain:
+        text = read(plain, choice)
+    if text is None:
+        raise HTTPException(status_code=409, detail=ocr.failed_read_reason(choice))
+    #: No words marks an unread picture as read, and never wipes a reading that has some.
+    if text or upload.ocr_text is None:
+        upload.ocr_text = text
+        session.commit()
+        _forget_regions(_page_read_key(None, upload.id))
+    session.refresh(upload)
+
+
 @router.post("/media/{upload_id}/ocr", response_model=MediaUploadOut)
 def ocr_media(
     upload_id: int, body: OcrBody = OcrBody(), session: Session = Depends(get_session)
@@ -431,29 +457,7 @@ def ocr_media(
         else:
             _forget_regions(_page_read_key(None, upload.id))
     else:
-        #: A missing engine used to come back as a 200 with no text, which the
-        #: workspace painted as "Read <file>." over an empty panel. Say so.
-        choice = _checked_engine(body.engine)
-        reason = "" if is_pdf else ocr.unavailable_reason(choice)
-        if reason:
-            raise HTTPException(status_code=409, detail=reason)
-        media_dir = deps.get_config().data_dir / "media"
-        #: **A person pressing Read again is the one case that must read.**
-        #: This called `extract_and_store`, whose guards ("once per picture",
-        #: "stand down when a vision model exists") are right for the
-        #: background pass after an upload and wrong here: with a reading on
-        #: the row, or a model running, "Read again" did nothing at all.
-        read = _local_pdf_text if is_pdf else _base._local_text
-        with unsealed(media_dir / upload.filename) as plain:
-            text = read(plain, choice)
-        if text is None:
-            raise HTTPException(status_code=409, detail=ocr.failed_read_reason(choice))
-        #: No words marks an unread picture as read, and never wipes a reading that has some.
-        if text or upload.ocr_text is None:
-            upload.ocr_text = text
-            session.commit()
-            _forget_regions(_page_read_key(None, upload.id))
-        session.refresh(upload)
+        _read_again(session, upload, body.engine, is_pdf)
     return MediaUploadOut(
         id=upload.id,
         url=f"/media/{upload.filename}",
