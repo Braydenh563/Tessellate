@@ -36,6 +36,9 @@ ALLOWED = {
     #: Kept numbers' "Add today's": a new note of one line the backend worded; there is no body to read first.
     "kept-numbers.js:addForm": "POSTs a new note made of the one line /kept-numbers/line returned",
     #: The writers' own plumbing: what they store is checked at every caller.
+    #: Library > Files: the PUT and its Undo carry a file's name, never a note's text.
+    "media-acts.js:mediaRename": "the bodies are {filename} or {original_name} of one file",
+    "whiteboard-commands.js:wbNoteFromStickies": _NEW,
     "status.js:pushEntryPutUndo": "the undo store itself replays the bodies its callers gave it",
     "undo-kit.js:putEach": "pushEntriesPutUndo replays the bodies its callers gave it",
     "quick-note.js:flushNoteOutbox": "sends edits the editor queued from the whole text while offline",
