@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from collections import Counter
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -156,7 +157,7 @@ def _nearest(session: Session, entry, content: str, linked: set[int]) -> list[tu
     words = lexical_filing.note_words(content)
     if not words:
         return []
-    query = {word: float(words.count(word)) for word in dict.fromkeys(words)}
+    query = {word: float(n) for word, n in Counter(words).items()}
     with lexical_filing._corpus_lock:
         corpus = lexical_filing._corpus_for(session)
         scope = lexical_filing._scope(session)

@@ -5,10 +5,9 @@ text, so it counts afresh, and a huge one is counted but not kept."""
 
 from __future__ import annotations
 
-import functools
 import re
 
-from tessellate.core import cjk
+from tessellate.core import cjk, text_memo
 from tessellate.core.lazyre import lazy_compile
 
 KEPT_CHARS = 20_000
@@ -26,7 +25,7 @@ def _count(text: str) -> int:
     return sum(1 for token in body.split() if _HAS_ALNUM(token))
 
 
-kept = functools.lru_cache(maxsize=4096)(_count)
+kept = text_memo.lru(4096)(_count)
 
 
 def count(text: str) -> int:

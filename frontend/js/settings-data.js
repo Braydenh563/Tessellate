@@ -980,7 +980,7 @@
   // without a button and says so.
 
   //: Not a change the person made (a mirrored copy, a counter), or not one to keep.
-  const SETTINGS_HISTORY_SKIP = new Set(["ui_state", "settings_history"]);
+  const SETTINGS_HISTORY_SKIP = new Set(["ui_state", "settings_history", "word_tune"]); //: word_tune: learned while typing, not a choice
   const SETTINGS_HISTORY_SECRET = /key|token|secret|password|salt|hash/i;
 
   //: A value as a person reads it, short: on/off for a switch, the words for text.

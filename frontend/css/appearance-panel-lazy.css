@@ -380,37 +380,11 @@
   font-size: var(--text-lg);
   font-weight: 600;
 }
-#appearance-panel .settings-section > .pane-tabs {
-  flex-wrap: wrap;
+#appearance-panel .settings-section > .pane-tabs-bar {
   position: sticky;
   top: var(--pane-dock-h, 0px);
   z-index: var(--layer-stuck);
   background: var(--modal-bg-opaque);
-}
-#appearance-panel .settings-section > .pane-tabs > button {
-  flex: none;
-}
-#appearance-panel .settings-section > .pane-tabs[data-tall] {
-  position: static;
-}
-@media (max-width: 599.98px) {
-  #appearance-panel .settings-section > .pane-tabs {
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    position: static;
-  }
-  #appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
-    scroll-margin-top: calc(var(--pane-dock-h, 0px) + var(--space-2));
-  }
-  #appearance-panel .settings-section > .pane-tabs > button {
-    flex: none;
-    min-width: var(--target-min);
-    padding-inline: var(--space-3);
-    white-space: nowrap;
-  }
-  #appearance-panel .settings-section > .pane-tabs > button > .pop-tab-glyph {
-    margin-inline-end: var(--space-1);
-  }
 }
 #appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
@@ -491,7 +465,7 @@
 #appearance-panel .settings-group > div > .setting-row:first-child {
   border-top: 0;
 }
-#appearance-panel .settings-section > .pane-tabs + .fold-help-wrap {
+#appearance-panel .settings-section > .pane-tabs-bar + .fold-help-wrap {
   margin-top: var(--space-6);
 }
 @media (max-width: 599.98px) {

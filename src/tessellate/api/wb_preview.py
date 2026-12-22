@@ -15,9 +15,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
-from collections import OrderedDict
+from tessellate.core.read_scope import scope
 from sqlalchemy.orm import Session
-from tessellate.core import board_thumbs, deps
+from tessellate.core import board_thumbs, deps, text_memo
 from tessellate.core.deps import get_session
 from starlette.concurrency import run_in_threadpool
 from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
@@ -791,7 +791,7 @@ PREVIEW_CACHE_LIMIT = 128
 #: everything the picture is drawn from (see `_preview_fingerprint`), so a
 #: stale entry cannot be served: a changed board has a different key, and the
 #: old entry ages out rather than being invalidated by hand.
-_PREVIEW_CACHE: "OrderedDict[tuple, tuple[list[dict], list[dict], float]]" = OrderedDict()
+_PREVIEW_CACHE = text_memo.Rows(PREVIEW_CACHE_LIMIT)
 
 #: Hits and misses since the process started. Read by
 #: `tests/test_board_preview.py`, which is the only way to assert a cache
@@ -821,7 +821,7 @@ def _preview_fingerprint(db: Session, board_id: int | None, stamps: list | None 
     bind = db.get_bind()
     return (
         str(getattr(bind, "url", bind)),
-        db.info.get("workspace_id"),
+        scope(db),
         board_id,
         tuple(stamps),
     )
@@ -846,18 +846,13 @@ def _preview_fields(db: Session, board_id: int | None, stamps: list | None = Non
     cached = _PREVIEW_CACHE.get(key)
     if cached is not None:
         PREVIEW_CACHE_STATS["hits"] += 1
-        # Newest last: this is a plain LRU, and a board being looked at now is
-        # the one least worth dropping.
-        _PREVIEW_CACHE.move_to_end(key)
         items, edges, aspect = cached
     else:
         PREVIEW_CACHE_STATS["misses"] += 1
         items, edges, aspect = _board_preview(
             db, board_id, MAP_BRANCH_PALETTES.get(palette_name, MAP_BRANCH_PALETTE), rainbow
         )
-        _PREVIEW_CACHE[key] = (items, edges, aspect)
-        while len(_PREVIEW_CACHE) > PREVIEW_CACHE_LIMIT:
-            _PREVIEW_CACHE.popitem(last=False)
+        _PREVIEW_CACHE.put(key, (items, edges, aspect))
     # Copied on the way out: the cached lists are shared with every later
     # caller, and a response model that a caller mutated in place would poison
     # every board list after it.

@@ -660,5 +660,5 @@
     return { x, left: x - padX, align: "left" };
   }
 
-  Object.assign(GC, { gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
+  Object.assign(GC, { gcFitWhenSeated, gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
 })();

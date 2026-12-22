@@ -733,7 +733,8 @@ def test_an_embed_draw_leaves_the_page_board_chrome_alone():
     now = now[: now.index("\n}\n") + 3]
     after = marks[marks.index("  function wbMapAfterRender() {") :]
     after = after[: after.index("\n  }\n") + 5]
-    out = _run(now + after + """
+    out = _run(now.replace("renderWhiteboard.parts", "renderPhases.parts") + after + """
+const renderPhases = { parts: { phases: { step: (run) => run() } } };
 const calls = [];
 for (const name of ["renderWhiteboard", "wbUpdateSelectionBar", "wbApplySearchHighlight", "wbRenderNavigator", "wbSyncBoardCount", "wbOutlineSync", "wbMapPaintMarkerFilter"]) {
   globalThis[name] = () => calls.push([name, window.currentBoardId]);

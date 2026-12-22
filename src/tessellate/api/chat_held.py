@@ -114,13 +114,13 @@ def _regrounded(event: dict, keys: list[str]) -> dict:
     return {**event, "sentences": fixed}
 
 
-def _asks_offer(offer: dict | None) -> dict:
+def _asks_offer(offer: dict | None, asks: list[str]) -> dict:
     """The one-tap choice, with whatever offer the answer already made."""
-    mine = {"kind": "ask", "label": "", "asks": list(CHOICES)}
+    mine = {"kind": "ask", "label": "", "asks": list(asks)}
     if not isinstance(offer, dict):
         return mine
     if offer.get("kind") == "ask":
-        return {**offer, "asks": [*CHOICES, *[a for a in offer.get("asks") or [] if a not in CHOICES]][:4]}
+        return {**offer, "asks": [*asks, *[a for a in offer.get("asks") or [] if a not in asks]][:4]}
     return {**offer, "also": [*(offer.get("also") or []), mine]}
 
 
@@ -134,7 +134,7 @@ def begin(body, session) -> Turn | None:  # noqa: ANN001
     if getattr(body, "skill", None) or getattr(body, "plan", None):
         return None
     history = [t.model_dump(exclude_none=True) for t in body.history]
-    turn = _live(chat_directives.begin(body.question, history, session, private=bool(body.private), acts=True, own_shorter=True))
+    turn = _live(chat_directives.begin(body.question, history, session, private=bool(body.private), acts=True, own_shorter=True, learns=True))
     if turn is not None and turn.question and turn.reply is None:
         body.question, body.raw_question = turn.question, None
     return turn
@@ -149,7 +149,7 @@ def _reply_events(turn: Turn) -> list[dict]:
     if turn.held is not None:
         out.append({"type": "held", "held": turn.held})
     if turn.asks:
-        out.append({"type": "offer", "offer": _asks_offer(None)})
+        out.append({"type": "offer", "offer": _asks_offer(None, turn.asks)})
     return out
 
 
@@ -200,7 +200,7 @@ def _closing(shape: _Shape, offer: dict | None) -> Iterator[str]:
     if shape.turn.held is not None:
         yield _line({"type": "held", "held": shape.turn.held})
     if shape.turn.asks:
-        yield _line({"type": "offer", "offer": _asks_offer(offer)})
+        yield _line({"type": "offer", "offer": _asks_offer(offer, shape.turn.asks)})
 
 
 # Chat, one piece: POST /chat -----------------------------------------------------
@@ -213,7 +213,7 @@ def once(body, session, answer: Callable[[], dict], reply: Callable[[str], dict]
     no search and no model. The held list and the choice go back in the body."""
     turn = begin(body, session)
     if turn is not None and turn.reply is not None:
-        return {**reply(turn.reply), "held": turn.held, "asks": list(CHOICES) if turn.asks else []}
+        return {**reply(turn.reply), "held": turn.held, "asks": list(turn.asks)}
     with chat_directives.scope(turn):
         out = answer()
     if turn is None:
@@ -224,7 +224,7 @@ def once(body, session, answer: Callable[[], dict], reply: Callable[[str], dict]
     shape = _Shape(turn, body.question)
     shape.raw = text[len(lead):]
     fixed = _regrounded({"sentences": out.get("sentence_grounding")}, shape.keys).get("sentences")
-    return {**out, "ai_response": lead + shape.finished(), "sentence_grounding": fixed or out.get("sentence_grounding") or [], "held": turn.held, "asks": list(CHOICES) if turn.asks else []}
+    return {**out, "ai_response": lead + shape.finished(), "sentence_grounding": fixed or out.get("sentence_grounding") or [], "held": turn.held, "asks": list(turn.asks)}
 
 
 # The Guide: /help/ask/stream --------------------------------------------------

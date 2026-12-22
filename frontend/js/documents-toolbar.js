@@ -682,7 +682,7 @@
     });
   }
 
-  //: Called by the two font listeners below with the font set or the event, and by the rest with nothing: only the
+  //: Called by the font listener below with the event, and by the rest with nothing: only the
   //: former clears the memo's key (`fitDocToolbarRow`), as a late font changes tool widths and not the strip's.
   function fitDocToolbars(late) {
     if (late) for (const bar of document.querySelectorAll(".doc-toolbar")) delete bar.dataset.fitKey;
@@ -691,8 +691,7 @@
     for (const bar of shown) fitDocToolbarRow(bar);
   }
   //: A late font changes every tool's width and not the strip's, so the width observer never sees it:
-  //: the row was fitted on the fallback face and ran past its end on the real one. Once, at load.
-  document.fonts?.ready?.then(fitDocToolbars);
+  //: the row was fitted on the fallback face and ran past its end on the real one. (Not `fonts.ready`, whose read forces a layout.)
   document.fonts?.addEventListener?.("loadingdone", fitDocToolbars);
 
   //: The file's surface: what other files call.

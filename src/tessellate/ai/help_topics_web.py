@@ -72,7 +72,7 @@ REVIEW_QUEUE: dict = {
     "id": "review-queue",
     "title": "Review cards from your notes",
     "keywords": ("review", "spaced repetition", "flashcards due", "study queue", "review due cards", "memorise"),
-    "badge": {"label": "Notes", "tab": "notes"},
+    "badge": {"label": "Dashboard", "tab": "dashboard"},
     "body": (
         "Press Ctrl+K and choose Review due cards. Each card is a question your notes already answer, shown with the "
         "answer hidden; press Show answer, then Again, Hard, Good or Easy. Again brings it back in ten minutes, and the "
@@ -94,7 +94,7 @@ MODEL_BLIND: dict = {
     "body": (
         "Ctrl+K, Compare two models blind (or Settings, Models, Test my models): pick two installed models (each can have its own "
         "short note to the model), type a prompt or take one from the sample groups, and read two answers marked A and "
-        "B. Vote for A, B or a tie and only then are the names shown; the scores add up per model under the sheet. "
+        "B. Vote for A, for B or for neither and only then are the names shown; the scores add up per model under the sheet. "
         "Both answers are written on this computer, and a vote can be undone."
     ),
 }
@@ -147,7 +147,6 @@ EXTRA_TOPICS: list[dict] = [
     {
         "id": "search-wording-rerank",
         "keywords": (
-            "also search a shorter wording",
             "shorter wording of my question",
             "web search variants",
             "re-rank search results",
