@@ -720,5 +720,5 @@
     });
   })();
 
-  Object.assign(GC, { gcSitsTogether, gcLegendEdgeKey, gcLegendRingKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
+  Object.assign(GC, { graphSyncLayoutChip, gcSitsTogether, gcLegendEdgeKey, gcLegendRingKey, gcLegendSizeKey, gcLinkKindHidden, gcRenderFilterChips, gcRuleKey, gcRuleScale, gcSkinColour, graphLegendRove, graphLegendWire, graphRenderLegend, graphRenderStats, graphRestat, graphShowSwitched, graphSyncTimeSlider });
 })();

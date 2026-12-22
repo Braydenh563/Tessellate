@@ -607,13 +607,6 @@
     return edge._path2d;
   }
 
-  //: An arc's names keep under its line, off its arcs (lane AF): the sky over the line is a blocked
-  //: box for `gcPlaceLabels`, so its ring and far places keep under the line too.
-  function gcArcSky(s, frame, k, beside) {
-    const line = s.tree?.arc && !beside ? s.nodes.find((n) => Number.isFinite(n.y))?.y : undefined;
-    return line === undefined ? [] : [{ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k }];
-  }
-
   //: **A treemap's cells are centred on the canvas, not on what the minimap band leaves** (L-graph-130:
   //: 259 px left against 69 right at 1280x800, the cells' height setting the scale with the width to
   //: spare). The cells sit in the middle of the width the other overlays leave; only a box that meets the
@@ -694,5 +687,5 @@
     return { order, degrees: order.map(degree) };
   }
 
-  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
+  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcWholeShift, gcTreemapSeat, gcDraw, gcLodInk, gcTreePath });
 })();

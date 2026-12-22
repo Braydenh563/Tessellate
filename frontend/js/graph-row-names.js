@@ -9,12 +9,12 @@
   const GC = window.GraphCanvasKit;
   const { gcDotR, gcFitInsets, gcKeyboardId, gcTab, gcVisibleAtTime } = GC;
   const PX = 12; // the name size (`gcDrawLabels`)
-  const LINE = 13.5; // px between two slanted names, line to line
+  const LINE = 12.8; // px between two names of one row, line to line
   const HALF = 8; // half a name's height with its air
   const BOLD = 1.07; // a heading's 600 weight against the 500 the widths are measured at
   const LONG = 42; // characters of a name at most; the whole of it is on hover
   const SHORT = 44; // px a cut name needs to say anything
-  const SLANTS = [45, 60, 90];
+  const SLANTS = [45, 60];
 
   //: `text` cut to `px` of width, or "" when too little of it would show.
   function cutTo(text, px, bold, least = SHORT) {
@@ -86,21 +86,19 @@
 
   // --- one row: every name at a slant ----------------------------------------
 
-  //: The slant a row's names take: the first of `SLANTS` at which two neighbours clear each other, upright at worst.
-  function slantFor(step) {
-    return SLANTS.find((deg) => step * Math.sin((deg * Math.PI) / 180) >= LINE) || 90;
-  }
+  //: The slant a row's names take, chosen by the fit and kept as you zoom: 45 degrees, or 60 where only that lets two
+  //: neighbours clear each other. A row down the map (a phone) has its names level, beside the dots.
+  const slantFor = (step) => SLANTS.find((deg) => step * Math.sin((deg * Math.PI) / 180) >= LINE) || SLANTS[1];
 
   //: How far a name can run from (x, y) before the map or a panel over it ends, in px. `walls` are screen boxes in the
   //: same units, `edge` the map's own.
   function runOf(x, y, cos, sin, walls, edge) {
-    let far = Math.min((edge.bottom - y) / sin, cos > 0.01 ? (edge.right - x) / cos : Infinity);
+    let far = Math.min(sin ? (edge.bottom - y) / sin : Infinity, (edge.right - x) / cos);
     const half = PX / 2;
     for (const w of walls) {
-      if (w.bottom <= y || w.right <= x - half) continue;
-      const down = Math.max(0, (w.top - half * cos - y) / sin);
-      const over = cos > 0.01 ? Math.max(0, (w.left - half * sin - x) / cos) : x + half > w.left ? 0 : Infinity;
-      const meet = Math.max(down, over);
+      if (w.bottom <= y - half || w.right <= x - half) continue;
+      const down = sin ? Math.max(0, (w.top - half * cos - y) / sin) : w.top < y + half ? 0 : Infinity;
+      const meet = Math.max(down, (w.left - half * sin - x) / cos, 0);
       const [mx, my] = [x + meet * cos, y + meet * sin];
       if (mx <= w.right + half * sin && my <= w.bottom + half * cos) far = Math.min(far, meet);
     }
@@ -108,31 +106,33 @@
   }
 
   function slantNames(f, drawn, walls, edge) {
-    const { s } = f;
+    const { s, k } = f;
     const { notes, order } = rowBook(f);
     if (!notes.length) return [];
-    const deg = s.tree.slant || 45;
-    const [cos, sin] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
-    const gap = LINE / sin;
-    const line = notes[0].y + Math.min(16, Math.max(...notes.map((n) => n.r))) + 6 + (PX / 2) * cos;
+    const down = Boolean(s.tree.vertical);
+    const turn = down ? 0 : ((s.tree.slant || SLANTS[0]) * Math.PI) / 180;
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const gap = down ? LINE : LINE / sin;
+    const off = Math.min(16, Math.max(...notes.map((n) => n.r))) + 6;
     const draws = shown(f, drawn);
-    //: Taken places by their slot along the row, a name's width of row each: only a name's two neighbours are asked.
+    //: Taken places by their slot along the row: only a name's two neighbours are asked.
     const slots = new Map();
-    const free = (x) => {
-      const at = Math.floor(x / gap);
-      return [-1, 0, 1].every((d) => !slots.has(at + d) || Math.abs(slots.get(at + d) - x) >= gap - 0.01);
-    };
+    //: A layout of several rows (Subway) ends each row's names at the next one (`nameFloor`).
+    const slotOf = (note, at, d = 0) => `${note.node.nameFloor ?? ""}|${Math.floor(at / gap) + d}`;
+    const free = (note, at) => [-1, 0, 1].every((d) => !(Math.abs(slots.get(slotOf(note, at, d)) - at) < gap - 0.01));
+    const [hx, hy] = [-sin * (PX / 2), cos * (PX / 2)];
     const out = [];
     for (const note of order) {
-      if (!note.asked && !free(note.x)) continue;
-      slots.set(Math.floor(note.x / gap), note.x);
+      const at = down ? note.y : note.x;
+      if (!note.asked && !free(note, at)) continue;
+      slots.set(slotOf(note, at), at);
       if (!draws(note)) continue;
-      const bold = Boolean(note.node.isGroup);
-      const name = cutTo(note.node.preview, runOf(note.x, line, cos, sin, walls, edge) - 6, bold, 24);
+      const [x, y] = down ? [note.x + off, note.y] : [note.x, note.y + off + hy];
+      const name = cutTo(note.node.preview, runOf(x, y, cos, sin, walls, { right: edge.right, bottom: Math.min(edge.bottom, (note.node.nameFloor ?? Infinity) * k) }) - 6, Boolean(note.node.isGroup), 24);
       if (!name) continue;
-      const [ux, uy, vx, vy] = [cos * name.width, sin * name.width, -sin * (PX / 2), cos * (PX / 2)];
-      const quad = [[note.x - vx, line - vy], [note.x + ux - vx, line + uy - vy], [note.x + ux + vx, line + uy + vy], [note.x + vx, line + vy]];
-      out.push(item(f, note, name, { x: note.x, y: line, align: "left", angle: (deg * Math.PI) / 180, quad }));
+      const [ux, uy] = [cos * name.width, sin * name.width];
+      const quad = [[x - hx, y - hy], [x + ux - hx, y + uy - hy], [x + ux + hx, y + uy + hy], [x + hx, y + hy]];
+      out.push(item(f, note, name, { x, y, align: "left", angle: turn, quad }));
     }
     return out;
   }
@@ -294,6 +294,30 @@
     return d3.zoomIdentity.translate(ins.left - a.x * k, ins.top - a.y * k).scale(k);
   }
 
+  //: Whether an arc drawing really runs under the corner its box touches: the row, or an arc's height over that stretch.
+  //: A row framed as if the corner were there loses a third of the map to it.
+  function gcArcOver(frame, tree, corner, x, y) {
+    if (!tree || tree.vertical) return true;
+    const links = tree.links || [];
+    const base = frame.ty + frame.scale * ((links[0]?.source._toY ?? links[0]?.source.y) || 0);
+    const [from, to] = [corner.left - x - 12, corner.right - x + 12];
+    let top = base - 14;
+    for (const l of links) {
+      const [p, q] = [l.source, l.target].map((n) => frame.tx + frame.scale * (n._toX ?? n.x));
+      const [mid, half] = [(p + q) / 2, Math.abs(q - p) / 2];
+      const at = (Math.min(to, Math.max(from, mid)) - mid) / half;
+      if (Math.abs(at) < 1) top = Math.min(top, base - half * ARC_FIT.rise * frame.riseBy * Math.sqrt(1 - at * at));
+    }
+    return top + y < corner.bottom + 12;
+  }
+
+  //: What a fit leaves on an arc's tree: how flat its arcs are and how its names hang.
+  function gcArcSettle(tree, frame) {
+    if (!tree) return;
+    for (const l of tree.links || []) l.riseBy = frame.riseBy;
+    tree.slant = slantFor(frame.step * frame.scale);
+  }
+
   function gcFrameFilled(svg, zoomBehavior, width, height, instant) {
     const framed = gcFillRoom(gcTab, width, height);
     graphZoomFloor(svg, zoomBehavior, framed.k);
@@ -301,5 +325,5 @@
     else graphGlide(svg, zoomBehavior, "transform", [framed], 700);
   }
 
-  Object.assign(GC, { gcDressName, gcFillRoom, gcFrameFilled, gcNameSpot, gcRowNames, gcSlantFor: slantFor });
+  Object.assign(GC, { gcArcOver, gcArcSettle, gcDressName, gcFillRoom, gcFrameFilled, gcNameSpot, gcRowNames });
 })();

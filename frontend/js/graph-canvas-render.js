@@ -411,6 +411,7 @@ function gcKeepStraight(s, nodes) {
 
     const [width, height] = [s.dims.w, s.dims.h];
     s.layoutKind = graphLayout();
+    GC.graphSyncLayoutChip(s.layoutKind); // before the fit: on a phone it puts the bar on a second row
     const room = gcLayoutRoom(s, width, height);
     s.tree =
       s.layoutKind === "force"

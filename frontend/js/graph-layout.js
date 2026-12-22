@@ -231,7 +231,7 @@ const REPLY_RING = 78;
 //: under its dot; `below` the dot and two rows of names under the line; `beside` the names to the
 //: right of a row running down; `top` the air over the tallest arc. `rise` is `arcPath`'s ry over rx;
 //: `step` the world spacing per node before Spread.
-const ARC_FIT = { minStep: 22, minBeside: 12, end: 90, below: 56, beside: 170, top: 18, rise: 0.6, step: 58 };
+const ARC_FIT = { minStep: 22, minBeside: 9.4, end: 90, below: 56, names: 170, beside: 170, top: 18, rise: 0.6, step: 58 };
 
 // Where each ring goes. Every constraint here is a thing that was measured
 // going wrong: categories too tight to name, notes too tight to label, the
@@ -489,7 +489,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
       });
     }
   });
-  return { nodes: placed, links, radial, arc, vertical };
+  return { nodes: placed, links, radial, arc, vertical, rowNames: arc && "slant" };
 }
 
 // Straight diagonals read as loose string: a tree's lines are graph-tree-wrap.js's, a radial's follow the rings.
@@ -548,12 +548,14 @@ function arcFrame(nodes, links, width, height, vertical) {
   const room = vertical ? height : width;
   const across = vertical ? width : height;
   const end = vertical ? ARC_FIT.top : ARC_FIT.end;
-  const under = vertical ? ARC_FIT.beside : ARC_FIT.below;
+  //: Room for the names hung at a slant under the row: two fifths of the height, within reason (graph-row-names.js).
+  const under = vertical ? ARC_FIT.beside : Math.max(ARC_FIT.below, Math.min(ARC_FIT.names, across * 0.4));
   const fit = length > 0 ? (room - 2 * end) / length : 1;
   const floor = Math.min(1, (vertical ? ARC_FIT.minBeside : ARC_FIT.minStep) / step);
   //: **An arc that fits at a quarter is framed whole** (L-graph-85, the owner 2026-12-13: "the arc
   //: view doesnt fit properly again"): the L770 floor (0.45) cut both ends at Spread 100, 24 of 41
   //: dots in view at 1280x800. At 0.25 a dot is still 2px or more; below it the floor stays.
+  //: A row down a phone is framed whole to 7 px a dot (its names are thinned): the floor ran it under the key.
   const ARC_WHOLE_FIT = 0.25;
   //: L-graph-71's band: a row that nearly fits (three quarters of the floor, or `ARC_WHOLE_FIT`) is
   //: framed whole; a row far too long keeps the readable floor and is panned along (L770).

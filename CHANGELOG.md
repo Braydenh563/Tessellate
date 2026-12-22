@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph, Arc layout: every note has its name at one slant under the line while there is room, categories in bold, and the line fills the width of the map; on a phone it no longer starts under the bar.
+- Graph, Subway layout: each line is one row with every note named under it while there is room, instead of five names on a drawing in the middle of an empty map.
 - Graph, Timeline layout: the drawing fills the map with the date line at its foot, every note of a small notebook has its name, busy weeks are drawn wider than empty months with a break in the line where time is cut short, and weeks and weekdays appear as you zoom in.
 - The launcher, the loading window and the lock screen are a neutral charcoal or near white again, not navy; the accent is the bar and the button. The launcher is drawn at the screen's own resolution, so its text and corners are no longer blocky on a scaled display.
 - Library, Files: an open file sits beside the list again.

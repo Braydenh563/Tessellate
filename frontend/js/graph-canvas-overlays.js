@@ -555,7 +555,7 @@
     const crowd = () => s.nodes.length > GC_LABEL_ALL_MAX && s.transform.k < GC_LABEL_ZOOM * 2;
     const text = node.preview || "";
     const cut0 = s.tree
-      ? s.tree.arc ? 12 : s.tree.radial ? 16 : gcTreeCut(node, s)
+      ? s.tree.radial ? 16 : gcTreeCut(node, s)
       : narrow || overview
         ? GC_LABEL_NARROW_CUT + (hub ? 6 : 0)
         : hub && !(s.transform && s.nodes && crowd()) ? 36 : 26;
