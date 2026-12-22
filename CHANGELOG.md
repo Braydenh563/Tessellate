@@ -4,6 +4,12 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Review cards: a queue or category list that cannot be read says "Couldn't load your review cards" with Try again, instead of "Nothing is due".
+- Help: the Review cards topic opens the Dashboard, where the Cards due widget is; its button said Study and opened the assistant's tools.
+- Desktop companion: back from time out it walks home from the side it came in by; it could blink home instead.
+- Local model engine: the llama-server health check connects straight to 127.0.0.1, never through a proxy set on the computer and never after a redirect.
+- Goals and lists: the add line's hover and focus words use the readable accent colour.
+- Chat folders: a folder being renamed drops its own focus ring only while the name field has one.
 - Composer: "anything more?" after an answer reads as "what else"; six more multi-turn scripts (acts, features, vague asks).
 - Composer: "what does the mid sem cover" answers with the sentence that says what it covers.
 - Composer: "key points of X" no longer adds that no note mentions "key".

@@ -208,7 +208,7 @@ def test_the_node_gets_a_shaded_core_and_a_rim_and_the_glow_is_unchanged():
     assert GLOW in sprite
     # Unchanged in the plain skin; 32a3e0d419 (L-graph-117) gave the Night sky skin a wider, brighter light of its own.
     assert 'const glow = skin === "sky" ? Math.round(r * (hub ? 1.6 : 1.1)) + 3 : hub ? Math.round(r * 0.8) + 3 : Math.round(r * 0.45) + 2;' in sprite
-    assert sprite.index(GLOW) < sprite.index("gcPaintCore(c, half, r, GC.gcSkinColour(colour, skin));")
+    assert sprite.index(GLOW) < sprite.index("gcPaintCore(c, half, r, gcSkinColour(colour, skin));")
     core = _fn("gcPaintCore")
     assert "createRadialGradient" in core and "c.stroke()" in core
     out = _node(
