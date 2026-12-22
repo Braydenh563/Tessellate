@@ -57,6 +57,27 @@ const DOC_VIEWS_UNRENDERED = ["source", "plain"];
 //: button's mode) and Split, where the block pane is the preview. `type` is the last file type
 //: synced, so a diagram opens in Blocks.
 const docViewState = {
+  //: The Edit and Read well's chevron goes with it: on its own it was an arrow with nothing to say what it opened, and the
+  //: More menu's Editing view has its rows.
+  syncCluster() {
+    const seg = $("doc-view-seg");
+    seg?.parentElement.classList.toggle("hidden", seg.hidden && $("doc-diagram-seg")?.hidden !== false);
+  },
+  //: That menu marks the view in use too.
+  markRows(mode) {
+    for (const row of document.querySelectorAll('[data-click-proxy^="#doc-view-menu [data-doc-view="]')) {
+      row.classList.toggle("active", row.dataset.clickProxy.includes(`=${mode}]`));
+    }
+  },
+  //: The slash menu and the selection bar belong to the page being left: opened from the palette or a list row by key,
+  //: neither saw a press outside it, and the menu stayed over the next document, code files included.
+  //: So does the history sheet, once the page is another one: it stayed open over the next document with the last one's
+  //: versions in it, each with a Restore.
+  closeOverlays(id) {
+    if (currentDoc && currentDoc.id !== id && $("doc-history-dialog")?.open) $("doc-history-dialog").close();
+    if (editorMenuState.open) editorCloseMenu();
+    if (selectionBarState.textarea) selectionBarHide();
+  },
   held: false,
   //: A diagram's rendered view has two layouts, Canvas (the default) and Blocks (R7, 1621 D6).
   layout: "canvas",

@@ -106,7 +106,7 @@
           <!-- The tab's own '?': its sections come and go with the document, so
   the one place that is always there carries what they all do. -->
           <div class="row space-between sidebar-head">
-            <h2>This document</h2>
+            <h2>Outline <span class="doc-outline-count" id="doc-outline-count"></span></h2>
             <button type="button" class="icon-only ghost small graph-help-toggle"
               data-help-for="doc-outline-help" aria-controls="doc-outline-help" aria-expanded="false"
               title="About this tab" aria-label="About this tab"><i class="ph ph-question" aria-hidden="true"></i></button>
@@ -127,7 +127,6 @@
           <!-- Built from the document's own headings: past two screens of text
   the scrollbar stops being a way to navigate. -->
           <div id="doc-outline-wrap" class="doc-outline-wrap hidden">
-            <h3>Outline <span class="doc-outline-count" id="doc-outline-count"></span></h3>
             <!-- The tab is called Outline, so it may not be the one thing on
   screen with no outline in it. This section used to hide
   itself below two headings, which left "References" as the
@@ -206,7 +205,7 @@
   Used to be an open-by-default <details> here; its body was tall
   enough to push the document list down, so the same content now
   lives in #doc-storage-dialog and this is just the door to it. -->
-          <button type="button" id="doc-storage-toggle" class="linklike doc-storage-toggle"><i class="ph ph-question ph-lead" aria-hidden="true"></i>Where are my documents kept?</button>
+          <button type="button" id="doc-storage-toggle" class="linklike doc-storage-toggle"><i class="ph ph-question ph-lead" aria-hidden="true"></i> Where are my documents kept?</button>
         </div>
 
       </aside>
@@ -391,7 +390,7 @@
               <div class="doc-help-sec doc-help-code"><p>A code file adds Format (Shift+Alt+F), Run (Ctrl+Shift+Enter), Go to line (Ctrl+G), Assistant and Snippets. F1 opens the command list, each with its key.</p><details class="doc-help-more"><summary>More on this</summary><p>On a phone the bar at the foot holds Tab, Undo and the brackets instead of the writing buttons, and Snippets, Format and Assistant are the first rows of the ⋯ menu, one Tab apart. Beside prose, Snippets reads Sections. Focus hides everything but the page (F11).</p></details></div>
               <details class="doc-help-more"><summary>Data files, diagrams and Vim keys</summary>
               <p class="doc-help-csv">A .csv or .tsv file adds Grid: the file as a table of cells you type in.</p>
-              <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Tab and the arrow keys move between cells, Enter moves down, and Alt+Enter breaks a line inside a cell. Add row, Add column, Delete row and Delete column act on the cell you are in. Click a column's name to sort the view (A to Z, Z to A, then the file's own order); the view never changes the file, but a column's ⋯ menu has Sort the file, which rewrites the rows and can be undone. Filters adds a box under each name that hides the rows without that text, and Header row says whether row 1 is the header (kept for this document). Drag the edge of a column to resize it, or focus the edge and press Left or Right (Home resets it). Pasting text with tabs and line breaks fills cells from the one you are in, adding rows and columns as needed. Every edit is a change to the text, so Ctrl+Z undoes it, and Escape goes back to the text.</p></details>
+              <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Tab and the arrow keys move between cells, Enter moves down, and Alt+Enter breaks a line inside a cell. Add row and Add column act on the cell you are in, and so do Delete row and Delete column in the ⋯ at the end of the bar. Click a column's name to sort the view (A to Z, Z to A, then the file's own order); the view never changes the file, but a column's ⋯ menu has Sort the file, which rewrites the rows and can be undone. Filters adds a box under each name that hides the rows without that text, and Header row says whether row 1 is the header (kept for this document). Drag the edge of a column to resize it, or focus the edge and press Left or Right (Home resets it). Pasting text with tabs and line breaks fills cells from the one you are in, adding rows and columns as needed. Every edit is a change to the text, so Ctrl+Z undoes it, and Escape goes back to the text.</p></details>
               <p class="doc-help-diagram">A diagram (.mmd) opens the builder: blocks on one side, the picture on the other.</p>
               <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Picture gives the drawing the room, List gives the blocks list the room, and Source is the text. Add puts a block in, Connect to… draws an arrow, and a drag on the picture reorders the blocks because the picture lays itself out. Shift, Ctrl or Cmd and click picks several blocks; Shift and drag on empty space picks the ones it touches; a press on empty space or Escape lets go of them. Expand, at the end of the diagram's toolbar, opens the diagram full screen with the same saving; Collapse or Escape returns to the document where you left it. Save as SVG or PNG, Copy as picture and Copy as Mermaid are under More for this diagram. In another document, type /diagram, or write a diagram's title in double square brackets after an exclamation mark to show one you already have.</p></details>
               <p class="doc-help-vim">Vim keys, in the ⋯ menu (not on a touch screen), gives the editor Vim's modes and keys in code and in documents.</p>
@@ -626,6 +625,26 @@
               title="Run in a sandbox (Ctrl+Shift+Enter)" aria-description="Run this file in a sandbox and show its output (Ctrl+Shift+Enter)" aria-label="Run"><i class="ph ph-play ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Run</span></button>
           </span>
         </div>
+        <!-- Where the caret is, in the document's own structure. Filled by
+  `renderDocCrumbs` (documents.js) from the outline's heading list and
+  hidden whole while a document has no headings. Markup here rather
+  than built in script: a fixed row in a fixed place, and
+  `tests/test_frontend_ids.py` is the rule that an id a handler looks
+  up is an id a reader can find in this file. -->
+        <!-- The documents open at once, of every kind (the tab strip script): a
+  `.tabs-line`, words only; each tab carries its own x, and Delete or a
+  middle-click closes one too. Shown while another one is open; empty
+  and hidden otherwise. -->
+        <!-- One row for both (L-documents-1545): the tabs take the room, the heading trail sits at the row's end, and the row is gone while both are hidden.
+  Above the formatting strip: the tabs say which document, the strip acts on it. -->
+        <div class="doc-trail-row">
+          <div id="doc-tabs-row" class="doc-tabs-row hidden">
+            <div id="doc-tabs" class="tabs-line edge-fade" role="tablist" aria-label="Open documents"></div>
+          </div>
+          <nav id="doc-crumbs" class="doc-crumbs edge-fade hidden" aria-label="Breadcrumb">
+            <ol class="doc-crumbs-list" data-holds-notebook></ol>
+          </nav>
+        </div>
         <!-- Formatting without remembering the syntax. Everything here is
   plain markdown, so the file stays portable. -->
         <div class="doc-toolbar" id="doc-toolbar" role="toolbar" aria-label="Formatting">
@@ -762,25 +781,6 @@
           <button type="button" class="doc-code-key ghost" data-code-key="/" title="Slash" aria-label="Slash">/</button>
           <button type="button" class="doc-code-key ghost" data-code-key="#" title="Hash" aria-label="Hash">#</button>
           <button type="button" class="doc-code-key ghost" data-code-key="_" title="Underscore" aria-label="Underscore">_</button>
-        </div>
-        <!-- Where the caret is, in the document's own structure. Filled by
-  `renderDocCrumbs` (documents.js) from the outline's heading list and
-  hidden whole while a document has no headings. Markup here rather
-  than built in script: a fixed row in a fixed place, and
-  `tests/test_frontend_ids.py` is the rule that an id a handler looks
-  up is an id a reader can find in this file. -->
-        <!-- The documents open at once, of every kind (the tab strip script): a
-  `.tabs-line`, words only; each tab carries its own x, and Delete or a
-  middle-click closes one too. Shown while another one is open; empty
-  and hidden otherwise. -->
-        <!-- One row for both (L-documents-1545): the tabs take the room, the heading trail sits at the row's end, and the row is gone while both are hidden. -->
-        <div class="doc-trail-row">
-          <div id="doc-tabs-row" class="doc-tabs-row hidden">
-            <div id="doc-tabs" class="tabs-line edge-fade" role="tablist" aria-label="Open documents"></div>
-          </div>
-          <nav id="doc-crumbs" class="doc-crumbs edge-fade hidden" aria-label="Breadcrumb">
-            <ol class="doc-crumbs-list" data-holds-notebook></ol>
-          </nav>
         </div>
         <div class="doc-panes" id="doc-panes">
           <!-- One editor, in every mode but Read. Live and Source are the

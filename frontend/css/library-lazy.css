@@ -13233,19 +13233,78 @@ body.printing-doc #doc-preview p,
   }
 }
 
-/* The print step (DOCUMENTS_PLAN decision 7): a name over each choice, the
-   page-number switch under them, the dialog's own head and foot around. */
+/* The print step (DOCUMENTS_PLAN decision 7): a sheet of the page beside its
+   choices, each a name and what it can be on one line. The head and the foot
+   stay put and the middle scrolls, so Print is never below the window. */
+.card.doc-print-card {
+  width: min(48rem, calc(100vw - 2 * var(--space-8)));
+  overflow: hidden;
+}
+
 .doc-print-body {
+  display: grid;
+  gap: var(--space-5) var(--space-6);
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-block: var(--space-3);
+  overflow: hidden auto;
+}
+
+.doc-print-form,
+.doc-print-extras:not([hidden]) {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  margin-block: var(--space-3);
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .doc-print-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.doc-print-row > .seg {
+  justify-self: start;
+}
+
+/* On the names' own edge: a card's inset put the switch between the two columns. */
+.doc-print-form .setting-check {
+  padding-inline: 0;
+}
+
+/* A sentence about the row above it, so it stands under that row's choices. */
+.doc-print-says {
+  margin: calc(-1 * var(--space-1)) 0 var(--space-2);
+  padding-inline-start: calc(6.5rem + var(--space-3));
+}
+
+@media (min-width: 600px) {
+  .doc-print-body:has(> .doc-print-page:not(.hidden)) {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+
+  .doc-print-body > .doc-print-page {
+    align-self: start;
+    justify-self: center;
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .doc-print-body > .doc-print-page {
+    justify-self: center;
+  }
+
+  .doc-print-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .doc-print-says {
+    padding-inline-start: 0;
+  }
 }
 
 /* A choice's name, here and in a map topic's markers popover. */
@@ -14766,6 +14825,20 @@ sheet-host.doc-history-dialog {
   font-weight: 600;
   color: var(--muted);
 }
+/* The headings are under their own head, so no rule and no second gap between them. */
+.doc-sidebar #doc-outline-wrap {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.doc-sidebar .sidebar-head .doc-outline-count {
+  margin-inline-start: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
 .doc-sidebar .doc-outline-wrap > h3 .doc-outline-count:not(:empty) {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
@@ -14849,6 +14922,7 @@ sheet-host.doc-history-dialog {
 /* "Attach a bookmark" is a row of the References list, not a heavier
    control under it: the ghost look an empty References already gave it. */
 #doc-attach-bookmark {
+  justify-content: flex-start;
   padding-inline: var(--space-1);
   background: none;
   border-color: transparent;
@@ -15716,9 +15790,15 @@ sheet-host.doc-history-dialog {
   gap: var(--space-1);
 }
 
+/* The hairline is the head's, under the help and Close as well as the tabs. */
+.doc-code-side-head {
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
 .doc-code-side-head > .tabs-line {
   flex: 1 1 auto;
   min-width: 0;
+  box-shadow: none;
 }
 
 .doc-code-side-section {
@@ -15809,6 +15889,14 @@ sheet-host.doc-history-dialog {
   gap: var(--row-gap);
 }
 
+.doc-snippet-list.is-empty {
+  order: 1;
+}
+
+.doc-snippet-list.is-empty .doc-snippet-more {
+  margin-inline: 0;
+}
+
 .doc-snippet-group {
   padding: var(--space-3) var(--space-3) var(--space-1);
   font-weight: 600;
@@ -15850,7 +15938,6 @@ sheet-host.doc-history-dialog {
 
 .doc-snippet-name,
 .doc-snippet-facts {
-  grid-column: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -15858,12 +15945,13 @@ sheet-host.doc-history-dialog {
 }
 
 .doc-snippet-facts {
-  font-family: var(--mono, ui-monospace, monospace);
+  max-width: 9rem;
 }
 
-.doc-snippet-row > .chip.item-label {
-  grid-column: 2;
-  grid-row: 1 / span 2;
+/* What you type, so in the face code is typed in. */
+.doc-snippet-facts.is-keyword {
+  font-weight: 400;
+  font-family: var(--mono, ui-monospace, monospace);
 }
 
 .doc-snippet-item > .menu-wrap {
@@ -17181,8 +17269,12 @@ input[type="color"].wb-mixed {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
+}
+
+/* The two acts are a pair at the row's end; spread evenly, the middle one sat alone in the gap. */
+.doc-history-bar > .seg {
+  margin-inline-end: auto;
 }
 
 /* **Focus mode owns the bottom edge.** The thumb bar stood a tab bar's height
@@ -18708,6 +18800,32 @@ input[type="color"].wb-mixed {
     padding-inline: var(--space-2);
   }
 }
+/* The formatting strip is a band of the card, not a box in it, and a list button's
+   styles are its own arrow (`.doc-list-styles`), drawn up against its word. */
+#tab-documents #doc-toolbar {
+  border-color: transparent;
+  border-radius: var(--radius-md);
+}
+#doc-toolbar .doc-list-styles {
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+#doc-toolbar .doc-list-styles > button.icon-only {
+  min-width: 1.5rem;
+  width: 1.5rem;
+  color: var(--muted);
+}
+/* A csv is a file, not a page: its rows take the pane's width from the line numbers, in
+   the face that lines them up, where the prose column stood them in the middle. */
+#tab-documents.doc-is-data .doc-editor .cm-editor:not(.doc-content-code) {
+  max-width: none;
+  margin-inline: 0;
+}
+#tab-documents.doc-is-data .doc-editor .cm-editor:not(.doc-content-code) :is(.cm-scroller, .cm-content) {
+  font-family: var(--mono, ui-monospace, monospace);
+}
+#tab-documents.doc-is-data .doc-source-wrap .doc-editor .cm-editor:not(.doc-content-code) .cm-content {
+  padding-inline: var(--space-4);
+}
 /* A table wider than the page scrolls; it does not make the page as wide as
    itself, which ran every line of prose out past the right edge. */
 .doc-editor .cm-content.cm-lineWrapping {
@@ -19282,6 +19400,15 @@ input[type="color"].wb-mixed {
   flex: 0 0 auto;
   min-width: 0;
 }
+/* The hairline is the row's, so it runs the card's width with the heading trail there or not. */
+.doc-trail-row:has(> .doc-tabs-row:not(.hidden)) {
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+.doc-tabs-row > #doc-tabs.tabs-line {
+  box-shadow: none;
+}
+
 .doc-tabs-row > #doc-tabs {
   flex: 1 1 auto;
   min-width: 0;

@@ -450,7 +450,7 @@ main { max-width: none; margin: 0; }
     return finished;
   }
 
-  //: The one step before the browser's dialog: four choices and Print.
+  //: The one step before the browser's dialog: the format, its page and Print.
   function docPrintSetupDialog(format = "pdf") {
     return new Promise((resolve) => {
       const setup = { ...docPrintSetupRead(), format };
@@ -563,6 +563,13 @@ main { max-width: none; margin: 0; }
       function showFormat() {
         for (const row of body.querySelectorAll("[data-key]")) if (row.dataset.key !== "format") row.classList.toggle("hidden", !carries[setup.format].includes(row.dataset.key));
         sheet.classList.toggle("hidden", !carries[setup.format].includes("sheet"));
+        says.textContent = {
+          pdf: "Opens your browser's print window, which prints or saves a PDF.",
+          docx: "A .docx for Word, Pages or LibreOffice.",
+          html: "One web page, pictures included, that opens in any browser.",
+          md: "The document as you typed it, markdown and all.",
+          txt: "The words alone, with no markdown.",
+        }[setup.format];
         setLabel(go, setup.format === "pdf" ? "ph:printer Print" : "ph:download-simple Download");
       }
       const cancel = document.createElement("button");
@@ -575,18 +582,25 @@ main { max-width: none; margin: 0; }
       go.id = "doc-print-go";
       go.addEventListener("click", () => close(true));
       foot.append(cancel, go);
+      //: The sheet stands beside its choices, not above them: stacked, the dialog was taller than a laptop's window and
+      //: opened scrolled to its foot, with the format and the preview out of sight.
       const body = document.createElement("div");
       body.className = "doc-print-body";
-      body.append(
+      const form = document.createElement("div");
+      form.className = "doc-print-form";
+      form.append(
         ...(docIsCodeFile() ? [] : [seg("Format", "format", [["pdf", "PDF"], ["docx", "Word"], ["html", "HTML"], ["md", "Markdown"], ["txt", "Plain text"]])]),
         seg("Page size", "size", [["A4", "A4"], ["Letter", "Letter"]]),
         seg("Orientation", "orientation", [["portrait", "Portrait"], ["landscape", "Landscape"]]),
         seg("Margins", "margin", [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]]),
         seg("Style", "style", [["plain", "Plain"], ["report", "Report"], ["academic", "Academic"]]),
         numbers,
-        ...extra.nodes,
+        extra.node,
       );
-      body.prepend(sheet);
+      const says = document.createElement("p");
+      says.className = "muted text-sm doc-print-says";
+      form.querySelector('[data-key="format"]')?.after(says);
+      body.append(sheet, form);
       showFormat();
       paintSheet();
       card.append(dialogHead("Print or export", () => close(false)), body, foot);
@@ -594,7 +608,7 @@ main { max-width: none; margin: 0; }
       wireBackdropClose(overlay, () => close(false));
       document.addEventListener("keydown", onKey, true);
       document.body.appendChild(overlay);
-      go.focus();
+      go.focus({ preventScroll: true });
     }).then((setup) => {
       if (!setup) return null;
       try {

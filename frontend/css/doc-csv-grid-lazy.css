@@ -23,9 +23,15 @@
   flex: 1 1 auto;
   min-block-size: 0;
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--card);
+}
+
+/* The cells carry the rules; the table closes the two sides they leave open. */
+.csv-grid-bar {
+  border-color: transparent;
+}
+
+#doc-csv-grid[aria-pressed="true"] {
+  background: var(--accent-soft);
 }
 
 .csv-grid-table {
@@ -33,6 +39,8 @@
   border-spacing: 0;
   font-size: var(--text-sm);
   color: var(--ink);
+  border-block-start: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
 }
 
 .csv-grid-cell,
@@ -147,7 +155,7 @@
   outline: none;
 }
 
-/* A phone: the four buttons are icons (their titles name them), so the bar stays one row, and a cell is a touch target. */
+/* A phone: the buttons are icons (their titles name them), so the bar stays one row, and a cell is a touch target. */
 @media (max-width: 599.98px) {
   .csv-grid-bar .toolbar-word {
     display: none;
@@ -159,6 +167,7 @@
   .csv-grid-cell,
   .csv-grid-num {
     block-size: var(--target-min);
+    vertical-align: middle;
   }
 
   .csv-grid-num {

@@ -1,7 +1,8 @@
 """The Documents sidebar's Recent head holds one row at 220 to 320px (the owner, 2026-11-11:
 "these elements have wrapped to a new row"). Measured at 260 before: head 58 px tall, 97 px at 220.
-The tools no longer wrap; narrow sidebars shed the New word, then fold help, template and diagram
-into the head's own kebab. The pixel numbers are checked by driving the app; these pin the parts."""
+The tools no longer wrap; narrow sidebars fold help, template and diagram into the head's own kebab,
+then shed the New word. (2026-12-22: the word was shed first, at the default 260 too, where it fits beside
+the kebab, so the one primary button was a bare plus for everybody.) The pixel numbers are checked by driving the app; these pin the parts."""
 from pathlib import Path
 from tests._app_js import documents_text, index_html_text
 
@@ -23,10 +24,11 @@ def test_the_tools_group_is_marked_in_the_markup():
     assert 'class="row doc-head-tools"' in HTML
 
 
-def test_a_narrow_sidebar_sheds_the_word_then_folds_the_icons_into_a_kebab():
+def test_a_narrow_sidebar_folds_the_icons_into_a_kebab_then_sheds_the_word():
     assert "container: doc-sidebar / inline-size" in DOCK
     fold = DOCK.split("@container doc-sidebar (max-width: 16rem)", 1)[1].split("\n}\n", 1)[0]
-    assert ".toolbar-word" in fold
+    shed = DOCK.split("@container doc-sidebar (max-width: 14rem)", 1)[1].split("\n}\n", 1)[0]
+    assert ".toolbar-word" in shed and ".toolbar-word" not in fold
     assert "#doc-new-template" in fold and "#doc-new-diagram" in fold
     # The kebab's own two rules moved to library-lazy.css (L-ui-modernisation-51), the fold in range syntax.
     lazy_fold = LAZY.split("@container doc-sidebar (width <= 16rem)", 1)[1].split("\n}\n", 1)[0]

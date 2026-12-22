@@ -27,7 +27,9 @@ def test_opening_a_document_closes_the_menus_that_belong_to_the_last_one():
     body = _js("documents-surface.js")
     body = body[body.index("async function openDocument(") :]
     body = body[: body.index("docRememberPositionNow();")]
-    assert "editorCloseMenu()" in body and "selectionBarHide()" in body
+    assert "docViewState.closeOverlays(id)" in body
+    helper = _js("documents-view.js").split("closeOverlays(id) {", 1)[1].split("\n  },", 1)[0]
+    assert "editorCloseMenu()" in helper and "selectionBarHide()" in helper and "doc-history-dialog" in helper
 
 
 def test_the_save_state_follows_the_title_and_the_views_follow_the_tools():
@@ -66,3 +68,54 @@ def test_read_is_the_cards_own_page():
     base = re.search(r"\n\.doc-preview \{([^}]*)\}", dock).group(1)
     assert "border" not in base and "background" not in base
     assert re.search(r"#doc-preview > :is\(:first-child, \.doc-preview-title \+ \*\) \{\s*margin-top: 0", LAZY)
+
+
+def test_a_callout_starts_and_ends_as_one_box():
+    assert "cm-md-callout-head" in _js("documents-cm.js") and "cm-md-callout-end" in _js("documents-cm.js")
+    rules = _js("documents-cm-theme-rules.js")
+    assert ".cm-md-callout-head" in rules and ".cm-md-callout-end" in rules
+
+
+def test_the_formatting_strip_sits_on_the_page_it_formats():
+    """The tabs and the heading trail were between the strip and the page, so three bands stacked in the wrong order."""
+    assert HTML.index("doc-trail-row") < HTML.index('id="doc-toolbar"')
+
+
+def test_a_grid_deletes_from_its_menu_and_adds_from_its_bar():
+    """Two red-worded Deletes sat at the weight of Add on a bar pressed all day."""
+    grid = _js("documents-csvgrid.js")
+    menu = grid[grid.index("kebabMenu(") :]
+    assert '"Delete row"' in menu and '"Delete column"' in menu
+
+
+def test_a_saved_version_leads_with_its_name_or_its_date():
+    history = _js("documents-history.js")
+    assert "doc-history-name" in history
+    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    dialog = index[index.index('id="doc-history-dialog"') :]
+    dialog = dialog[: dialog.index("</sheet-host>")]
+    empty = dialog[dialog.index('id="doc-history-empty"') :]
+    assert "empty-title" in empty and "empty-icon" in empty
+    #: one way out in the head; the foot repeated it
+    assert dialog.count(">Close<") == 0
+
+
+def test_print_shows_only_the_rows_the_format_has():
+    """Three disabled rows under a switch that is off were a third of the dialog."""
+    printing = _js("documents-print.js")
+    assert "hidden" in printing and '"numbers"' in printing
+    assert "preventScroll: true" in _js("documents-export.js")
+
+
+def test_snippets_are_one_line_each_and_only_yours_are_marked():
+    """"Built-in" was on every row of a list that is all built in, and the tags were a second line of code type."""
+    row = _js("documents-codekit.js").split("function docSnippetRow(", 1)[1].split("\n}\n", 1)[0]
+    assert '"Built-in"' not in row and "is-keyword" in row
+    render = _js("documents-codekit.js").split("function docSnippetsRender(", 1)[1].split("\n}\n", 1)[0]
+    assert '"Yours"' in render
+
+
+def test_the_outline_has_one_heading():
+    tab = HTML[HTML.index('id="doc-sidebar-outline"') :]
+    tab = tab[: tab.index('id="doc-outline"')]
+    assert tab.count("Outline <span") == 1 and "This document" not in tab

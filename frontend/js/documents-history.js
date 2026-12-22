@@ -441,10 +441,12 @@
       //: The filter's empty state says which filter is on. "Nothing yet" under an
       //: AI filter on a document with forty hand edits is a lie about the
       //: document rather than a fact about the filter.
-      empty.textContent = {
-        ai: "No AI edits in this document's history.",
-        named: "No named versions yet. Name this version keeps the text as it stands now.",
-      }[docHistoryFilter] || "Nothing yet: this document has not been changed since it was made.";
+      const [title, line] = {
+        ai: ["No AI edits yet", "An edit the assistant makes is listed here with the text it replaced."],
+        named: ["No named versions yet", "Name this version keeps the text as it stands now."],
+      }[docHistoryFilter] || ["No earlier versions yet", "This document has not been changed since it was made."];
+      empty.querySelector(".empty-title").textContent = title;
+      empty.querySelector(".muted").textContent = line;
       return;
     }
     for (const entry of shown) list.appendChild(docHistoryRow(entry));
@@ -474,17 +476,15 @@
     const text = document.createElement("div");
     text.className = "doc-ai-history-text";
     const line = document.createElement("p");
-    line.textContent = `${shape.label} · ${docHistoryDelta(docHistoryUnit() === "line" ? entry.line_delta : entry.word_delta)}`;
-    //: A named version leads with its name, the way Google Docs lists them.
-    if (entry.name) {
-      const name = document.createElement("strong");
-      name.className = "doc-history-name";
-      name.textContent = entry.name;
-      line.prepend(name, " · ");
-    }
+    //: A row leads with what a person looks for: the name, where it has one, or when it was. Who and how much are the facts under it.
+    line.className = "doc-history-name";
+    line.textContent = entry.name || whenText(entry.created_at);
     const meta = document.createElement("p");
     meta.className = "muted text-sm";
-    meta.textContent = `${whenText(entry.created_at)} · ${nounCount(docHistoryUnit() === "line" ? entry.lines : entry.words, docHistoryUnit())}`;
+    const [size, delta] = docHistoryUnit() === "line" ? [entry.lines, entry.line_delta] : [entry.words, entry.word_delta];
+    const facts = [shape.label, docHistoryDelta(delta), nounCount(size, docHistoryUnit())];
+    if (entry.name) facts.unshift(whenText(entry.created_at));
+    meta.textContent = facts.join(" · ");
     //: The opening of the version itself. A row saying only "You, 20 May,
     //: +140 words" makes you open every entry to find the one you want, which
     //: is the work this list is supposed to save.
@@ -501,7 +501,7 @@
 
     const changes = document.createElement("button");
     changes.type = "button";
-    changes.className = "ghost small";
+    changes.className = "ghost quiet small";
     changes.textContent = "Changes";
     changes.title = "Show what changed";
     changes.setAttribute("aria-description", "What changed between this version and the one after it");
@@ -510,7 +510,7 @@
 
     const view = document.createElement("button");
     view.type = "button";
-    view.className = "ghost small";
+    view.className = "ghost quiet small";
     view.textContent = "View";
     view.title = "Read this version";
     view.setAttribute("aria-description", "Read this version without changing anything");
@@ -538,7 +538,7 @@
 
     const restore = document.createElement("button");
     restore.type = "button";
-    restore.className = "ghost small";
+    restore.className = "ghost quiet small";
     restore.textContent = "Restore";
     restore.title = "Put the document back to this version";
     restore.addEventListener("click", async () => {

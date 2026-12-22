@@ -4,6 +4,14 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: the formatting strip sits directly on the page it formats, under the tabs and the heading trail instead of above them, and its list buttons read as split buttons.
+- Documents: a callout starts and ends as one box, with room above its title and under its last line.
+- Documents: Print or export shows the page beside its settings, one line on what each format gives, and the page number rows only while page numbers are on. It opens at its top.
+- Documents: Document history leads each version with its name or its date, keeps one Close, and says what an empty history is for. It closes when another document opens.
+- Documents: a CSV grid has one border, adds rows and columns from its bar and deletes them from the bar's menu.
+- Documents: Snippets and Sections are one line each with the word that types them, your own first under Yours, and the phone sheet over a document is titled Sections.
+- Documents: the Outline tab has one heading instead of two, Attach a bookmark lines up with the lists above it, and New keeps its word at the default sidebar width.
+- Documents: the hairline under the tabs and under the side panel's head runs the whole width.
 - Documents: Read is the card itself, not a second card inside it with a blank band at the top, and on a phone the page has the same margin on both sides.
 - Documents: on a phone Edit and Read say their names again, and a table wider than the screen no longer pushes the text past the right edge.
 - Documents: the header reads left to right as the file, its tools, how it is shown, and more: "Saved" sits beside the title, Edit and Read are one control with the Edit menu's arrow, and Read leaves out Formatting and Sections, which did nothing there.

@@ -589,11 +589,10 @@
       const on = button.dataset.docViewGroup === "edit" ? docView !== "rendered" : mode === "canvas" || mode === "blocks" ? docView === "rendered" && docViewState.layout === mode : mode === docView;
       button.classList.toggle("active", on);
       button.setAttribute("aria-pressed", String(on));
-      //: The More menu's Editing view marks the same one.
-      if (button.closest("#doc-view-menu")) document.querySelector(`[data-click-proxy="#doc-view-menu [data-doc-view=${mode}]"]`)?.classList.toggle("active", on);
       //: A diagram's Canvas, Blocks and Source are one tab stop (the chosen one), the arrows move between them.
       if (button.closest("#doc-diagram-seg")) button.tabIndex = on ? 0 : -1;
     }
+    docViewState.markRows(docView);
     //: A view with none of the three on (Split) still leaves the seg reachable.
     const diagramSeg = $("doc-diagram-seg");
     if (diagramSeg?.firstElementChild && !diagramSeg.querySelector('[tabindex="0"]')) diagramSeg.firstElementChild.tabIndex = 0;
@@ -844,12 +843,7 @@
     //: Asked for now, not after the editor loads; after a pending save (L-world-class-40).
     const get = () => apiJson(`/documents/${id}`).catch(() => null);
     const early = docDirty || docSaveQueue.inFlight ? null : get(); //: not while a save is in flight: stale text, then a false 409 (L-documents-2121)
-    //: The block bar belongs to the page being left: opened from a link under the pointer, nothing fires mouseleave, and it hung over the new page.
-    docBlockBarClose();
-    //: So do the slash menu and the selection bar: opened from the palette or a list row by key, neither saw a press outside
-    //: it, and the menu stayed over the next document, code files included.
-    if (editorMenuState.open) editorCloseMenu();
-    if (selectionBarState.textarea) selectionBarHide();
+    docBlockBarClose(); docViewState.closeOverlays(id);
     //: The place being left is written down first, while the surface still
     //: holds that document (see `docRememberPositionNow`).
     docRememberPositionNow();
