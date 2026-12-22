@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 2 | 5 | 0 | 51 | 7 |
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
-| mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
+| mindmap | 0 | 0 | 0 | 1 | 8 | 0 |
 | ui-modernisation | 0 | 5 | 0 | 0 | 26 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 5 | 2 | 5 | 60 | 7 |
-| all | 0 | 12 | 8 | 6 | 232 | 20 |
+| all | 0 | 12 | 8 | 7 | 232 | 20 |
 
 ## Dispatch
 
@@ -111,6 +111,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-2034** `general` owner-call, M: Vector index: sqlite-vec when the notebook outgrows brute force (parked, measure search p95 first; no separate vector database). From BACKLOG vector index section, triage 2026-12-21. Evidence: docs/roadmap/BACKLOG.md:505, search/chunks.py; owner: not now, measure search p95 first at hundreds of thousands of chunks
+- [ ] **L-mindmap-2191** `mindmap` owner-call, S: Phone: a large map opens on its root alone; reopen the 1:1 opening decision for narrow screens?. From audit-b2-1222, w-boardhands-1222. Evidence: 390: map with 5 branches of 4 opens at k 1 on its root (95..295), 1 of 26 topics in view (branches x 415); frontend/js/whiteboard-groups.js wbMapFrameScales, owner 2026-12-21 (L-ui-modernisation-480, L-mindmap-52). Recommend: on a phone open a too-big map at k 0.55 with the root toward the left and its first branches in view; fold nothing
 
 ## Needs hardware
 
