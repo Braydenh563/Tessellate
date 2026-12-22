@@ -130,8 +130,11 @@
   flex-direction: column;
   height: min(32rem, calc(100dvh - var(--space-9) * 3));
 }
-.agent-monitor > *,
-.activity-tab > * {
+.agent-monitor > .panel-head,
+.agent-monitor > .help-body,
+.agent-monitor > .activity-tabs,
+.activity-tab > .activity-bar,
+.activity-tab > .empty-line {
   flex: none;
 }
 .agent-monitor > .activity-tab,
@@ -156,7 +159,9 @@
   gap: var(--space-2);
   height: calc(max(var(--control-h-body), var(--target-min)) + var(--space-4));
 }
-.activity-bar > * {
+.activity-bar > .activity-model,
+.activity-bar > .select-shell,
+.activity-bar > button {
   margin: 0;
 }
 .activity-model {

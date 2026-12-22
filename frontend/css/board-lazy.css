@@ -1243,7 +1243,8 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
     column-gap: var(--space-1);
   }
   /* The groups are the sheet's; on the bar every tool is its neighbours' neighbour, a token apart. */
-  #wb-tools-panel > #wb-tool-group :is(.wb-tool-section, .wb-tool-section-row) {
+  #wb-tools-panel > #wb-tool-group .wb-tool-section,
+  #wb-tools-panel > #wb-tool-group .wb-tool-section-row {
     display: contents;
   }
   #wb-tools-panel > #wb-tools-opener {

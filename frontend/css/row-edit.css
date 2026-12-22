@@ -23,7 +23,8 @@
   font-size: var(--text-sm);
   color: var(--muted);
 }
-.row-editor-field > :is(input[type="text"], textarea) {
+.row-editor-field > input[type="text"],
+.row-editor-field > textarea {
   width: 100%;
   margin: 0;
 }
@@ -41,7 +42,8 @@
 .draft-row {
   margin-bottom: var(--space-3);
 }
-#settings-modal :is(#persona-prompt, #template-body) {
+#settings-modal #persona-prompt,
+#settings-modal #template-body {
   field-sizing: content;
   min-height: calc(var(--control-h) * 2);
   max-height: min(22rem, 45vh);

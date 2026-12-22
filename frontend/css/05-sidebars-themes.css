@@ -1184,7 +1184,8 @@ button.map-chip:focus-visible {
   color: var(--muted);
 }
 /* Two people can share the start of a name: "@" rows wrap to a second line instead of being cut. */
-#editor-menu-list[data-trigger="@"] :is(.rich-picker-label, .rich-picker-about) {
+#editor-menu-list[data-trigger="@"] .rich-picker-label,
+#editor-menu-list[data-trigger="@"] .rich-picker-about {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

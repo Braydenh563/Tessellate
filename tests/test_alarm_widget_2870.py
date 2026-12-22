@@ -18,5 +18,6 @@ def test_the_form_opens_from_new_alarm_when_alarms_are_listed():
     assert "pane.append(opener, list, empty, form.form);" in js
     assert 'pane.classList.toggle("has-alarms", rows.length > 0);' in js
     assert ".has-alarms > .clock-alarm:not(.is-open)" in CSS
-    assert ".has-alarms:has(> .is-open) > :is(.clock-list, .clock-alarm-new)" in CSS
+    for part in (".clock-list", ".clock-alarm-new"):
+        assert f".has-alarms:has(> .is-open) > {part}" in CSS, part
     assert "position: sticky" not in CSS[CSS.index(".clock-alarm-new,") :][:600]

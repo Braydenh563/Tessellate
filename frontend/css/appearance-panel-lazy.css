@@ -431,7 +431,9 @@
 #appearance-panel details.settings-group[data-fold-key][open] {
   padding-bottom: var(--space-6);
 }
-#appearance-panel .settings-group :is(.entry-list > li, .memory-row, .exports-row) {
+#appearance-panel .settings-group .entry-list > li,
+#appearance-panel .settings-group .memory-row,
+#appearance-panel .settings-group .exports-row {
   margin: 0;
   padding: var(--space-3) 0;
   border: 0;
@@ -440,7 +442,9 @@
   background: none;
   box-shadow: none;
 }
-#appearance-panel .settings-group :is(.entry-list > li, .memory-row, .exports-row):last-child {
+#appearance-panel .settings-group .entry-list > li:last-child,
+#appearance-panel .settings-group .memory-row:last-child,
+#appearance-panel .settings-group .exports-row:last-child {
   border-bottom: 0;
 }
 #appearance-panel .settings-group .memory-row.is-proposed {
@@ -509,7 +513,7 @@
 #appearance-panel .settings-section .settings-group > .setting-check + :not(.setting-check, .setting-row, .help-body) {
   margin-top: var(--space-4);
 }
-#appearance-panel :is(#mcp-skill-toggle, .setting-check:has(> #skill-verify-untagged)) {
+#appearance-panel .setting-check:has(> #skill-verify-untagged) {
   margin-top: var(--space-2);
 }
 #appearance-panel .modal-content #sync-pair-row .setting-control {
