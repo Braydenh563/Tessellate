@@ -212,6 +212,9 @@ onSurface("chat", () => $("chat-active-model")?.addEventListener("click", () => 
 //: from a menu and cannot wait for a round trip before drawing themselves.
 let featureModelRows = [];
 let featureModelNames = [];
+
+//: The installed models that can answer: one that only makes search numbers (the server's `uses`) is offered nowhere a reply or a reading is wanted.
+const answeringNames = (status) => (status?.installed_models || []).filter((m) => m.name && m.uses?.[0] !== "embeddings").map((m) => m.name);
 //: The two sentinel values `/models/feature-model` accepts for "Same as
 //: chat model" / "Same as utility model" (INBOX 430), read from the status
 //: poll rather than hardcoded, so this file never has to carry a string
@@ -280,7 +283,7 @@ function featureModelMenuItem(key) {
 //: neither keeps a copy of its own.
 //:
 //: **It names the model that will run** (INBOX 277: "a role can say one model
-//: and silently run another"). The first option is "Inherited: <name>", the
+//: and silently run another"). The first option is "Same as Settings: <name>", the
 //: name the server resolves through the role, smart routing included, rather
 //: than a bare "Default"; and an override that is not in the installed list
 //: (the model server is down, or the model was removed) is still offered, so
@@ -327,7 +330,7 @@ function syncFeatureModelSelects() {
     //: read as an unnamed setting in the chat strip (the owner, lane CB).
     const inherited = modelStatus?.ollama_running === false
       ? "Model: off"
-      : `Inherited: ${shortModelName(row.inherits)}${isInstalled ? "" : " (not installed)"}`;
+      : `Same as Settings: ${shortModelName(row.inherits)}${isInstalled ? "" : " (not installed)"}`;
     fillModelSelect(
       select,
       names,
@@ -351,7 +354,7 @@ function syncFeatureModelSelects() {
       ? `No model is connected. ${row.label} would use ${row.overridden ? row.model : row.inherits}.`
       : row.overridden
       ? `${row.label}: ${row.model}`
-      : `${row.label}: ${row.inherits}, inherited`;
+      : `${row.label}: ${row.inherits}, as in Settings`;
     select.setAttribute("aria-description", "The same setting as Settings, Models.");
   }
 }

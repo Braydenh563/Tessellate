@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Models: a model that only makes search numbers is no longer offered, or accepted, as the chat, background, image, text-reading or feature model; the pickers say "Same as Settings" for the model they follow.
 - Chat: a long answer is read from its start; the thread follows it only until your question reaches the top, with Jump to latest for the rest.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.

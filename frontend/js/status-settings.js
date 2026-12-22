@@ -174,7 +174,7 @@
   //: The chat model picker; its one caller is `renderSettings` above, so it left the boot's ai-tools.js
   //: (2026-12-06, the gzip ratchet).
   function renderChatModelPicker(status) {
-    const names = status.installed_models.map((m) => m.name);
+    const names = answeringNames(status);
     fillModelSelect($("chat-model-select"), names, null, status.chat_model);
     //: The name beside the model, which is INBOX 225's decision for this
     //: screen: the app speaks as Atlas everywhere else, and "Active: qwen2.5:7b"
@@ -217,7 +217,7 @@
 
   //: The Settings pane's model pickers and reindex line, out of ai-tools.js (boot gzip total, 2026-12-06): only renderSettings here draws them.
   function renderUtilityModelPicker(status) {
-    const names = status.installed_models.map((m) => m.name);
+    const names = answeringNames(status);
     fillModelSelect(
       $("utility-model-select"),
       names,
@@ -240,7 +240,7 @@
   }
 
   function renderVisionModelPicker(status) {
-    const names = status.installed_models.map((m) => m.name);
+    const names = answeringNames(status);
     fillModelSelect(
       $("vision-model-select"),
       names,
@@ -270,7 +270,7 @@
   // over a general vision model, because both report the same `vision`
   // capability and only one of them is built to transcribe a page.
   function renderOcrModelPicker(status) {
-    const names = status.installed_models.map((m) => m.name);
+    const names = answeringNames(status);
     fillModelSelect(
       $("ocr-model-select"),
       names,
@@ -289,7 +289,7 @@
   }
 
   function renderAutonomousModelPicker(status) {
-    const names = status.installed_models.map((m) => m.name);
+    const names = answeringNames(status);
     //: The default names the model it falls back to, in the per-feature
     //: pickers' own words (INBOX 430, line 550; 444 decision 10, op4-1005): this
     //: is the pass's own override, not a second copy of Models' utility model,

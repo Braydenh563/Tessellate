@@ -465,7 +465,7 @@ async function refreshModelStatus() {
   //: surface had nothing to show. The poll already carries them.
   if (modelStatus && Array.isArray(modelStatus.feature_models)) {
     featureModelRows = modelStatus.feature_models;
-    featureModelNames = (modelStatus.installed_models || []).map((m) => m.name);
+    featureModelNames = answeringNames(modelStatus);
   }
   syncFeatureModelSelects();
   renderAiPill();
