@@ -260,7 +260,7 @@ def replace_backups(body: ReplaceBody, session: Session = Depends(get_session)) 
     failure deletes nothing."""
     fresh = backup_now(session)["name"]
     data_dir = deps.get_config().data_dir
-    deleted, kept_elsewhere = backup_tidy.delete_named(data_dir, [n for n in body.names if n != fresh])
+    deleted, kept_elsewhere = backup_tidy.delete_named(data_dir, body.names, fresh)
     return {"name": fresh, "deleted": deleted, "kept_elsewhere": kept_elsewhere}
 
 

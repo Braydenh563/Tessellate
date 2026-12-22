@@ -45,3 +45,20 @@ def test_a_name_outside_the_backups_folder_is_left_alone(client):
     done = client.post("/backups/replace", json={"names": ["../preferences.json"]})
     assert done.status_code == 200 and done.json()["deleted"] == 0
     assert outside.exists()
+
+
+def test_the_second_folder_keeps_its_copies_when_the_fresh_one_does_not_reach_it(client, tmp_path, monkeypatch):
+    """Review 2026-12-22: ENOSPC there, and the only copies on that drive were still deleted."""
+    aside = tmp_path / "aside"
+    aside.mkdir()
+    deps.get_config().set_preference("backup_copy_dir", str(aside))
+    old = client.post("/backups").json()["name"]
+
+    def full(*args, **kwargs):
+        raise OSError(f"could not copy to {aside}: No space left on device")
+
+    monkeypatch.setattr(backup, "_copy_aside", full)
+    done = client.post("/backups/replace", json={"names": [old]}).json()
+    assert (aside / old).exists()
+    assert "No space left" in done["kept_elsewhere"]
+    assert done["deleted"] == 1

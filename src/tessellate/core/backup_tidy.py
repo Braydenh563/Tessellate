@@ -29,29 +29,40 @@ def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
     return True
 
 
-def delete_named(data_dir: Path, names: list[str]) -> tuple[int, str]:
-    """Delete these backups and their copies in the person's second folder.
-    Returns how many went, and why some copies could not (empty when all did)."""
+def delete_named(data_dir: Path, names: list[str], fresh: str) -> tuple[int, str]:
+    """Delete these backups, and their copies in the person's second folder only when the
+    `fresh` one is there and reads back: otherwise those are the only copies on that drive.
+    Returns how many went here, and why copies there were kept (empty when none were)."""
+    folder = backup.backups_dir(data_dir)
     aside = backup.copy_dir(data_dir)
-    deleted, trouble = 0, ""
+    trouble = _not_copied(folder / fresh, aside) if aside is not None else ""
+    deleted = 0
     for name in names:
-        path = backup.backup_path(name, data_dir)
-        if path is None or path not in _snapshots_resolved(backup.backups_dir(data_dir)):
+        #: By name in each folder: the new backup's own prune may have taken it from one already.
+        if name == fresh or backup.backup_path(name, data_dir) is None or Path(name).name != name:
             continue
-        path.unlink(missing_ok=True)
-        backup.forget_record(path)
-        deleted += 1
-        if aside is None:
+        if not name.startswith(("tessellate-", "memorymap-")) or not name.endswith((".db", ".db.gz")):  # brand: keep
             continue
-        try:
-            (aside / path.name).unlink(missing_ok=True)
-            backup._record_path(aside / path.name).unlink(missing_ok=True)
-        except OSError as exc:
-            trouble = f"Copies in {aside} could not be deleted: {exc.strerror or exc}."
-    if aside is not None and deleted and not aside.is_dir():
-        trouble = f"{aside} is not there, so the copies in it are still kept."
+        here = folder / name
+        if here.is_file():
+            here.unlink()
+            backup.forget_record(here)
+            deleted += 1
+        if aside is not None and not trouble:
+            try:
+                (aside / name).unlink(missing_ok=True)
+                backup._record_path(aside / name).unlink(missing_ok=True)
+            except OSError as exc:
+                trouble = f"Copies in {aside} could not be deleted: {exc.strerror or exc}."
     return deleted, trouble
 
 
-def _snapshots_resolved(folder: Path) -> set[Path]:
-    return {path.resolve() for path in backup._snapshots(folder)}
+def _not_copied(made: Path, aside: Path) -> str:
+    """Why the fresh backup is not safely in `aside`, or nothing when it is."""
+    try:
+        if not (aside / made.name).is_file():
+            raise OSError(backup._read_record(made).get("copy_error") or f"{aside} does not have it")
+        backup.verify_copy(aside / made.name)
+    except OSError as exc:
+        return f"The copies in {aside} are still kept, because the fresh backup did not reach it: {exc}"
+    return ""
