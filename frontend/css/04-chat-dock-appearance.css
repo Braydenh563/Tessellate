@@ -948,6 +948,12 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   box-shadow: none;
   overflow: hidden;
 }
+/* The one edge at rest is the dashed one: this control needs a model and there is none (05's rule, which the quiet edge hid). */
+.chat-dock-bar .chat-tool-group>button.ghost.ai-unavailable:not([aria-pressed="true"]),
+.chat-dock-controls .seg>button.ai-unavailable {
+  border: 1px dashed currentColor;
+  color: var(--muted);
+}
 .chat-dock-controls .seg>button {
   border-radius: var(--radius-pill);
   border: 1px solid transparent;
@@ -4983,21 +4989,19 @@ i.category-mark:not([data-emoji=""])::before {
   height: auto;
 }
 
-/* A finger's target without a taller badge: the pill stays its 20px line (INBOX
-   77, 07-whiteboard-misc.css) and an invisible band takes the touch floor
-   (20px to hit, chatpass 390 touch). */
-@media (pointer: coarse) {
-  .chat-context-pill {
-    position: relative;
-  }
-  .chat-context-pill::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 50%;
-    height: var(--target-min);
-    translate: 0 -50%;
-  }
+/* The target floor without a taller badge: the pill stays its 20px line (INBOX
+   77, 07-whiteboard-misc.css) and an invisible band takes the press, a mouse's
+   too (18px to hit at 1440, audit 1222). */
+.chat-context-pill {
+  position: relative;
+}
+.chat-context-pill::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--target-min);
+  translate: 0 -50%;
 }
 .chat-context-pill:is(:hover, :focus-visible) {
   color: var(--ink);

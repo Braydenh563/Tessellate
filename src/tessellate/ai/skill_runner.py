@@ -42,6 +42,7 @@ line which does not.
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Callable, Iterator
 from itertools import chain
 from dataclasses import dataclass
@@ -514,6 +515,11 @@ REPLAN_PROMPT = (
 )
 
 
+#: A reply about the job, not an instruction: "I could not find anything in your notes about that." became the step's
+#: own name on the plan card (blind test 1222).
+_NOT_A_STEP = re.compile(r"(?:i|i['’]\w+|we|you|your|there|sorry|unfortunately|no|none|nothing|as an|it|this|that)\b", re.I)
+
+
 def _fallback_replan(step_text: str, spec: dict) -> str:
     """The rewrite when the model cannot supply one.
 
@@ -526,6 +532,11 @@ def _fallback_replan(step_text: str, spec: dict) -> str:
     tool = next(iter(spec.get("tools") or []), None)
     call = f" Call {tool} exactly once." if tool else " Do one thing only."
     return f"{step_text.rstrip('.')}.{call}"[: skills.MAX_STEP]
+
+
+def _shown(step_text: str) -> str:
+    """The step as the person reads it: the tool `_fallback_replan` names for the model, said in words."""
+    return re.sub(r" Call (\w+) exactly once\.$", lambda call: f" Only {tool_says.said(call[1])}, once.", step_text)
 
 
 def _replan_step(
@@ -576,7 +587,7 @@ def _replan_step(
     # not given a step. One line, and shorter than the cap a step is allowed
     # to be: otherwise the "rewrite" is a fresh wall of prose, which is the
     # failure this whole file exists to stop.
-    if not text or len(text) > skills.MAX_STEP:
+    if not text or len(text) > skills.MAX_STEP or _NOT_A_STEP.match(text):
         return fallback
     return text
 
@@ -901,7 +912,7 @@ def _halt(run: _RunState, st: _StepState, state: str, reason: str, fail_reason: 
     if fail_reason:
         st.fail_reason = fail_reason
     st.outcome = state
-    return {"type": "step", "index": st.index, "state": state, "text": st.step, "reason": reason}
+    return {"type": "step", "index": st.index, "state": state, "text": _shown(st.step), "reason": reason}
 
 
 def _open_turn(setup: _RunSetup, run: _RunState, st: _StepState):
@@ -940,7 +951,7 @@ def _open_turn(setup: _RunSetup, run: _RunState, st: _StepState):
         run.started = True
     if not st.announced:
         st.announced = True
-        yield {"type": "step", "index": st.index, "state": "running", "text": st.step}
+        yield {"type": "step", "index": st.index, "state": "running", "text": _shown(st.step)}
     return chain([first], events) if first else events
 
 
@@ -1054,7 +1065,7 @@ def _truncation_note(run: _RunState) -> str:
 def _done_event(st: _StepState, step_changes: list[dict], called: set[str]) -> dict:
     #: What the step wrote, each with its Undo, drawn under the step when it
     #: ticks (AGENT_SKILLS_REFORM "Deepened 2026-10-10" row 3).
-    done: dict = {"type": "step", "index": st.index, "state": "done", "text": st.step, "changes": step_changes}
+    done: dict = {"type": "step", "index": st.index, "state": "done", "text": _shown(st.step), "changes": step_changes}
     #: **A step that could have changed something and did not says so.** Nine
     #: shipped steps name a tool and declare `answer_only`, so a model that
     #: writes "I used unlink_notes..." without calling anything would tick the
@@ -1108,7 +1119,7 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
             "type": "step",
             "index": st.index,
             "state": "paging",
-            "text": st.step,
+            "text": _shown(st.step),
             "page": st.pages,
             "of": MAX_PAGES_PER_STEP,
             "seen": len(run.known.get("seen_ids") or []),
@@ -1141,7 +1152,7 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
             "type": "step",
             "index": st.index,
             "state": "retrying",
-            "text": st.step,
+            "text": _shown(st.step),
             "attempt": st.attempt,
             "of": st.attempts,
             "reason": _unmet_reason(st.spec),
@@ -1165,7 +1176,7 @@ def _replan_or_stop(setup: _RunSetup, run: _RunState, st: _StepState) -> Iterato
         "type": "step",
         "index": st.index,
         "state": "replanned",
-        "text": revised,
+        "text": _shown(revised),
         "attempt": run.replans,
         "of": MAX_REPLANS,
         "reason": st.fail_reason,

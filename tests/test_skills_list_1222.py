@@ -80,3 +80,32 @@ def test_a_heading_in_an_ask_answer_is_no_smaller_than_its_text() -> None:
 
     css = (FRONTEND_DIR / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
     assert "font-size: var(--text-lg);" in css.split("\n.answer h5 {", 1)[1].split("}", 1)[0]
+
+
+def test_an_evidence_card_is_read_whole_and_is_no_card_in_the_answers_box() -> None:
+    """Its `aria-label` replaced the passage and the verdict for a screen reader (audit 1222)."""
+    js = frontend_text("answer-ground.js")
+    body = js.split('evidenceSpan("answer-evidence-card"', 1)[1].split("sources.append(holder)", 1)[0]
+    assert 'card.setAttribute("aria-label"' not in body
+    from tests._app_js import FRONTEND_DIR
+
+    css = (FRONTEND_DIR / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
+    assert "border: 0;" in css.split("\n.answer-evidence .answer-evidence-card {", 1)[1].split("}", 1)[0]
+
+
+def test_a_composer_control_that_needs_a_model_shows_it_at_rest() -> None:
+    """The quiet transparent edge hid the dashed one: Plan with no model looked as ready as Skills (audit 1222)."""
+    from tests._app_js import FRONTEND_DIR
+
+    css = (FRONTEND_DIR / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    rule = css.split('.chat-dock-bar .chat-tool-group>button.ghost.ai-unavailable:not([aria-pressed="true"]),', 1)[1].split("}", 1)[0]
+    assert ".chat-dock-controls .seg>button.ai-unavailable" in rule
+    assert "1px dashed" in rule and "color: var(--muted)" in rule
+
+
+def test_the_trail_claims_no_cited_note_when_nothing_matched() -> None:
+    from tessellate.ai import why
+
+    marks = {"read": 0.0, "searched": 0.0, "answered": 0.0, "done": 0.1}
+    said = " ".join(r["text"] for r in why.lines(intent="search", mode="keyword", matched=0, used=0, composed=True, marks=marks))
+    assert "with no model" in said and "it cites" not in said

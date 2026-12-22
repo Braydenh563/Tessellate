@@ -117,7 +117,7 @@ def _cited(used: int, matched: int, composed: bool) -> str:
 
 def _answer_say(say, composed: bool, model, matched: int, used: int, context: bool, sent: str = "") -> None:
     """Who wrote the answer, and whether it was handed the app's own."""
-    if composed:
+    if composed and matched:
         say("answered", "The composer wrote it from your notes, with no model: every line comes from a note it cites.")
     elif model:
         if sent:

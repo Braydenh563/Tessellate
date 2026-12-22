@@ -122,6 +122,7 @@
   function agentTimeline(holder, options = {}) {
     let current = null; // the step still being written into
     const answerSteps = []; // every prose step, in order
+    let tryFrom = 0; // where in answerSteps the plan step's present try begins
     const thinkingSteps = [];
     const record = []; // a serialisable copy, for persistence
 
@@ -333,10 +334,10 @@
       ) {
         const why = document.createElement("span");
         why.className = "plan-step-reason";
-        why.textContent =
-          state === "retrying" || state === "replanned" || state === "paging"
-            ? `, ${stepStateWords(state, { ...event, reason })}`
-            : `, ${reason}`;
+        const said = state === "retrying" || state === "replanned" || state === "paging" ? stepStateWords(state, { ...event, reason }) : reason;
+        //: A step that is a whole sentence is followed by another, never by ".,".
+        const whole = /[.!?]$/.test((entry.plan.steps[index] || "").trim());
+        why.textContent = whole ? ` ${said.charAt(0).toUpperCase()}${said.slice(1)}` : `, ${said}`;
         //: Right after the step's own words: after the writes line it began a line with its comma.
         item.insertBefore(why, item.querySelector(".plan-step-writes"));
       }
@@ -366,6 +367,10 @@
       step(event) {
         const entry = plans.at(-1);
         if (entry) markStep(entry, event.index, event.state, event.reason, event);
+        //: A try the runner refused takes its words with it: eight tries at one step left one sentence eight times (1222).
+        if (event.state === "retrying" || event.state === "replanned") {
+          for (const step of answerSteps.splice(tryFrom)) (step.render?.stop?.(), step.el.remove());
+        } else if (event.state === "running" || event.state === "done") tryFrom = answerSteps.length;
         // Each step's prose is its own block. Without this, step 2's first
         // sentence lands on the end of step 1's paragraph ("…with no tags.Read
         // them.") because nothing between them closed the step.

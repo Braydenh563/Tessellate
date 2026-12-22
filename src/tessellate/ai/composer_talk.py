@@ -28,6 +28,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.calendar_words import WEEKDAYS
+from tessellate.repo import content as content_repo
 from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
 
@@ -525,6 +526,9 @@ def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True)
         return [*map(_chart_chip, others[:1]), "What did I make or change that week?", "What did I write this week?"]
     if prev.kind in ("window", "notes", "chart"):
         return [*map(_chart_chip, others[:2]), "What did I write this week?"]
+    #: Nothing kept yet: a question about the week or the counts only answers "none" again (audit 1222).
+    if not content_repo.anything_kept(session):
+        return ["What can you do?"] if generic else []
     #: The generic trio is for a first turn or a stumped one, never while an answer has a subject (F5).
     return ["What did I write this week?", "Notebook statistics", "What can you do?"] if generic else []
 

@@ -11,6 +11,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: under an answer only its time shows; how long it took and how full the window got arrive with the pointer or Tab, and stay up when the window is nearly full.
 - A message at the corner steps aside for a panel you opened under it, such as Chat's options.
 - Ask and the Writing room: the model picker names the model and a choice there takes effect at once; a heading in an answer is as large as its text; "Answer as of a date" has a calendar, not History's clock.
+- A screen reader hears the passage and verdict on an evidence card, and the chat's name as a button that renames it; Plan and Agent show a dashed edge while no model is connected.
+- An empty notebook's answer no longer says it cites notes, or suggests questions about notes there are none of.
+- A tag or category you name is made exactly as you typed it; "blindtest" became "blindest".
+- After Confirm, focus goes to the message box, not to Undo, so the next Space no longer takes the change back.
+- A skill step that is tried again keeps its own name with no tool id in it, and the refused tries' words leave the answer, live and saved.
+- What you attached stays in view above your question instead of scrolling out as the answer starts.
+- A message in the corner steps aside for the Attach panel too.
 - The Agent panel names the tab you are on, and shows one kind of request at a time (Capture, Find, Summarise, Remind, Do) with a find over the long one.
 - Chat, Ask and the Guide: every answer sits in one soft box, with no box inside it; tables and code use its full width and scroll there.
 - Chat: an answer's sources are rows with their date and a line of their words; the drag grip no longer lies on them.

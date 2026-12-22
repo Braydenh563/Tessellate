@@ -3532,7 +3532,7 @@ html {
   height: auto;
   min-height: 0;
   padding: var(--space-3);
-  border: 1px solid var(--border);
+  border: 0; /* a tone in the answer's box, never a card in a card */
   border-radius: var(--radius-md);
   background: var(--card);
   color: var(--ink);
@@ -4177,6 +4177,24 @@ details[open] > .fold-summary::after {
 .chat-title:hover::after,
 .chat-title:focus-visible::after {
   opacity: 1;
+}
+/* The name is a button inside the heading: read as both, drawn as the heading. */
+.chat-title-line {
+  margin: 0;
+  min-width: 0;
+}
+.chat-title-line > .chat-title {
+  padding-block: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+}
+.chat-title-line > .chat-title:is(:hover, :focus-visible) {
+  background: var(--chip-bg);
 }
 /* --- what the answering model is ---------------------------------------------
    Asked for: "in chat I want more details in features, including model

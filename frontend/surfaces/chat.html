@@ -88,11 +88,10 @@
   leaving the tab, finding it in the Library and using its ⋯
   menu: for a property whose only purpose is to help you
   recognise this thread, while you are looking at it. Still a
-  heading (a heading may not take `role="button"`), focusable
-  so the keyboard can rename it; its title says what a press
-  does. -->
-              <h2 id="chat-title" class="chat-title" tabindex="0"
-                title="Click to rename this conversation">New chat</h2>
+  heading, with a real button inside it (a heading may not
+  take `role="button"`), so it is read as something to press. -->
+              <h2 class="chat-title-line"><button type="button" id="chat-title" class="chat-title"
+                title="Click to rename this conversation">New chat</button></h2>
               <span class="chat-subline">
                 <!-- A button, not a `<span>`. Its own tooltip already read
   "change it in Settings -> Models", so the app knew this is

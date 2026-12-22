@@ -975,7 +975,7 @@ function toastYield(target = document.activeElement) {
   if (!target || target === document.body) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
   if (bare(target)) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
-  target = target?.closest?.(".action-menu:not(.hidden)") || target;
+  target = target?.closest?.(".action-menu:not(.hidden), .note-picker-panel:not(.hidden)") || target;
   //: The button of an open panel stands for the panel: the gear keeps the focus, and a toast lay on the choices it opened.
   const opened = target?.getAttribute?.("aria-expanded") === "true" && $(target.getAttribute("aria-controls"));
   if (opened && opened.matches("[role=dialog]:not(.hidden)")) target = opened;
