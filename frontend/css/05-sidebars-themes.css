@@ -2529,15 +2529,6 @@ body.resizing-sidebar {
   background: var(--border);
 }
 
-/* And on a touch-first tablet, the keyboard help too: the same Ctrl chords,
-   on a screen that is held rather than typed at (INBOX 430, "rework its
-   controls for phone and tablet"). A tablet with a keyboard attached reports
-   a fine pointer and keeps it. A short landscape window hides it too. */
-@media (hover: none) and (pointer: coarse), (min-width: 600px) and (max-height: 720px) {
-  #tab-documents .doc-hint {
-    display: none;
-  }
-}
 /* An inline explanation under a setting, shown only when that setting is
    being overridden by something else, so a control that looks like it did
    nothing can say why. */

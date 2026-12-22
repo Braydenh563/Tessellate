@@ -2315,7 +2315,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 /* Set by app.js the moment a person drags #doc-content's native resize
    handle. Without it #doc-panes keeps flex-growing to fill .doc-main at its
    pre-resize height regardless of the textarea now being shorter, and the
-   freed space is trapped between the textarea and .doc-hint instead of
+   freed space is trapped below the textarea instead of
    showing up at the bottom of the card. See that listener for why this can't
    just be a CSS rule. */
 @media (max-width: 1099.98px) {
