@@ -251,10 +251,7 @@
       //: `data-synonyms` on a setting is the word people use for it ("phone" for
       //: Other devices): a whole-word hit there outranks one inside another word
       //: ("phone" in "Microphone"). Not `data-keys`, which files the row among help topics.
-      if (words.some((w) => row.synonyms.includes(w))) score += 5;
-      //: **The typed word above its synonyms** (L-general-4696): "dark" is the theme's own choice before
-      //: it is "night" (Night shift, a night cap).
-      if (words.every((w) => ` ${row.haystack} `.split(/\W+/).includes(w))) score += 6;
+      score += (words.some((w) => row.synonyms.includes(w)) ? 5 : 0) + (words.every((w) => ` ${row.haystack} `.split(/\W+/).includes(w)) ? 6 : 0); //: the typed word above its synonyms (L-general-4696)
       scored.push({ row, score });
     }
     scored.sort((a, b) => b.score - a.score);

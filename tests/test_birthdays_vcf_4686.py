@@ -40,7 +40,8 @@ def test_the_field_and_an_older_free_field_both_reach_the_year(client):
     client.post("/contacts", json={"name": "Hidden", "birthday": "--12-30", "is_private": True})
     found = client.get("/contacts/birthdays?start=2026-12-01&end=2026-12-31").json()["birthdays"]
     assert [(b["name"], b["day"], b["age"]) for b in found] == [("Sara", "2026-12-28", 36), ("Mia", "2026-12-29", None)]
-    assert client.post("/contacts", json={"name": "X", "birthday": "soon"}).status_code == 422
+    refused = client.post("/contacts", json={"name": "X", "birthday": "soon"})
+    assert refused.status_code == 422
 
 
 def test_a_card_is_read_without_its_picture():
@@ -58,7 +59,8 @@ def test_preview_then_import_fills_a_match_and_exports_back(client):
     two = CARD + "BEGIN:VCARD\r\nFN:New Person\r\nTEL:123456789\r\nEND:VCARD\r\n"
     rows = _up(client, "preview", two).json()["rows"]
     assert [r["status"] for r in rows] == ["more", "new"] and rows[0]["contact_id"] == held["id"]
-    assert client.get("/contacts").json()["total"] == 1, "a preview writes nothing"
+    after = client.get("/contacts").json()
+    assert after["total"] == 1, "a preview writes nothing"
     done = _up(client, "import", two).json()
     assert len(done["added"]) == 1 and done["changed"][0]["id"] == held["id"]
     assert done["changed"][0]["before"]["birthday"] == ""

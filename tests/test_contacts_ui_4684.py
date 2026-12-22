@@ -1,4 +1,6 @@
-"""The contact sheet's add buttons, the birthday field and the .vcf menu (L-general-4684 to 4687)."""
+"""Source text: the page's wiring runs in a browser, driven by hand; the answers are asserted by behaviour.
+
+The contact sheet's add buttons, the birthday field and the .vcf menu (L-general-4684 to 4687)."""
 
 from pathlib import Path
 
@@ -13,8 +15,8 @@ def test_details_and_fields_can_be_added_from_the_sheet():
 
 
 def test_the_editor_keeps_a_birthday_as_a_date():
-    assert 'born.type = "date"' in JS
-    assert "payload.birthday" in JS or "birthday: born" in JS
+    assert 'input.type = "date"' in frontend_text("birthdays.js")
+    assert "birthday: born.read()" in JS
     assert "birthday: page.birthday" in JS  # Undo of a delete makes it again with the day
 
 
@@ -33,7 +35,8 @@ def test_the_contacts_menu_imports_with_a_preview_and_exports():
 def test_a_pressed_toast_stays_where_it_is():
     """At 390 a toast's Undo above a sheet jumped to the bottom on press: focus inside it dropped `is-above`."""
     js = frontend_text("status.js")
-    assert 'if (box?.contains(target)) return box.classList.remove("is-yielding");' in js
+    assert "const inToast = () => box?.contains(target);" in js
+    assert 'if (inToast()) return box.classList.remove("is-yielding");' in js
 
 
 def test_birthdays_are_read_by_the_calendar_the_dashboard_and_reminders():

@@ -163,12 +163,6 @@
     return section;
   }
 
-  /** "28 December", with the year when one is kept; `--MM-DD` has none. */
-  function birthdayWords(iso) {
-    const [y, m, d] = iso.startsWith("--") ? [0, +iso.slice(2, 4), +iso.slice(5)] : iso.split("-").map(Number);
-    return new Date(y || 2000, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "long", ...(y ? { year: "numeric" } : {}) });
-  }
-
   function contactDetailRow(d) {
     const kind = d.kind === "birthday" ? { icon: "ph-cake", word: "Every year" } : CONTACT_DETAIL_KINDS[d.kind] || CONTACT_DETAIL_KINDS.link;
     const row = document.createElement("div");
@@ -377,6 +371,7 @@
       return null;
     });
     if (!page) return;
+    if (page.birthday) await lazyScript("/js/birthdays.js");
     contactClose?.();
     const facts = [page.is_private ? "Private" : "Contact"];
     if (page.interactions) facts.push(`${nounCount(page.interactions, "interaction")}, last ${contactWhen(page.last_at)}`);
@@ -422,7 +417,7 @@
         body.append(contactSection("About", about, "No description yet."));
         //: The names they also go by, matched wherever their name is (other-names.js).
         body.append(contactSection("Also called", [alsoCalled(page, `/contacts/${page.id}`)], ""));
-        if (page.birthday) body.append(contactSection("Birthday", [contactDetailRow({ kind: "birthday", value: birthdayWords(page.birthday) })], ""));
+        if (page.birthday && window.birthdays) body.append(contactSection("Birthday", [contactDetailRow({ kind: "birthday", value: birthdays.words(page.birthday) })], ""));
         const reach = smallButton("ph:plus Add a phone or email", "A phone, an email, an address or a link", () => openContactEditor(page, "detail"));
         reach.id = "contact-detail-add";
         body.append(contactSection("Contact details", page.details.map(contactDetailRow), "No phone, email, address or link yet.", reach));
@@ -577,7 +572,8 @@
 
   /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`);
       `adding` ("field" or "detail") opens it with an empty one already added and focused. */
-  function openContactEditor(page = null, adding = "") {
+  async function openContactEditor(page = null, adding = "") {
+    if (!(await lazyScript("/js/birthdays.js"))) return;
     const editing = Boolean(page && page.id);
     const seed = page || {};
     let dirty = false;
@@ -614,26 +610,7 @@
         desc.setAttribute("aria-label", "Description");
         descRow.append(descLabel, desc);
 
-        //: A date field; a day with no year shows this year's, with "Year not known" ticked.
-        const bornRow = document.createElement("div");
-        bornRow.className = "prop-row";
-        const bornLabel = document.createElement("span");
-        bornLabel.className = "prop-key muted";
-        bornLabel.textContent = "Birthday";
-        const born = document.createElement("input");
-        born.type = "date";
-        born.className = "prop-value";
-        born.id = "contact-edit-birthday";
-        born.setAttribute("aria-label", "Birthday");
-        const yearless = (seed.birthday || "").startsWith("--");
-        born.value = yearless ? `${new Date().getFullYear()}-${seed.birthday.slice(2)}` : seed.birthday || "";
-        const noYearLabel = document.createElement("label");
-        noYearLabel.className = "setting-check";
-        const noYear = document.createElement("input");
-        noYear.type = "checkbox";
-        noYear.checked = yearless;
-        noYearLabel.append(noYear, " Year not known");
-        bornRow.append(bornLabel, born);
+        const born = birthdays.field(seed.birthday);
 
         const details = contactDetailList(seed.details);
         const fields = contactFieldList(seed.fields);
@@ -665,7 +642,7 @@
             description: desc.value.trim(),
             details: details.read().filter((d) => d.value),
             fields: fields.read().filter((f) => f.label || f.value),
-            birthday: born.value && noYear.checked ? `--${born.value.slice(5)}` : born.value,
+            birthday: born.read(),
           };
           if (!payload.name) {
             toast("A contact needs a name.", "info");
@@ -688,8 +665,7 @@
         body.append(
           nameRow,
           descRow,
-          bornRow,
-          noYearLabel,
+          ...born.rows,
           contactSection("Contact details", [details.list, addDetail], ""),
           contactSection("Fields", [fields.list, addField], ""),
           ...extra,
@@ -805,18 +781,17 @@
     renderContacts();
   });
 
-  SURFACES.wire("contacts-import-vcf", "click", () => {
-    $("contacts-more-menu").removeAttribute("open");
-    $("contacts-import-vcf-file").click();
-  });
+  const moreRow = (id, run) =>
+    SURFACES.wire(id, "click", () => {
+      $("contacts-more-menu").removeAttribute("open");
+      run();
+    });
+  moreRow("contacts-import-vcf", () => $("contacts-import-vcf-file").click());
+  moreRow("contacts-export-vcf", () => downloadFromApi("/contacts/export.vcf", "tessellate-contacts.vcf"));
   SURFACES.wire("contacts-import-vcf-file", "change", (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (file) importContactsFile(file);
-  });
-  SURFACES.wire("contacts-export-vcf", "click", () => {
-    $("contacts-more-menu").removeAttribute("open");
-    downloadFromApi("/contacts/export.vcf", "tessellate-contacts.vcf");
   });
 
   Object.assign(window, { openContact, openContactEditor, renderContacts });

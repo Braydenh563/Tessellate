@@ -78,6 +78,37 @@ def _label(params: list[str]) -> str:
     return next((label for word, label in _LABELS.items() if word in said.split(",")), "")
 
 
+def _joined(value: str) -> str:
+    return ", ".join(p.strip() for p in _split(value, ";") if p.strip())
+
+
+def _detail(card: dict, name: str, params: list[str], value: str) -> None:
+    said = _joined(value) if name == "ADR" else _text(value)
+    said = re.sub(r"^(tel|mailto):", "", said, flags=re.I)
+    if said:
+        card["details"].append({"kind": _KINDS[name], "label": _label(params), "value": said[:500]})
+
+
+def _field(card: dict, name: str, value: str) -> None:
+    if name in _FIELDS:
+        label, said = _FIELDS[name], _joined(value)
+        if not said:
+            return
+    elif name.startswith("X-TESSELLATE-FIELD"):
+        label, said = (p.strip() for p in (_split(value, ";") + [""])[:2])
+        if not label:
+            return
+    else:
+        return
+    card["fields"].append({"label": label[:80], "value": said[:2000]})
+
+
+def _spelled(value: str) -> str:
+    """A name from `N`'s family, given and middle parts."""
+    family, given, middle = (_split(value, ";") + ["", "", ""])[:3]
+    return " ".join(" ".join((given, middle, family)).split())
+
+
 def _card(lines: list[tuple[str, list[str], str]]) -> dict:
     card: dict = {"name": "", "details": [], "fields": [], "birthday": "", "description": ""}
     spelled = ""
@@ -85,25 +116,15 @@ def _card(lines: list[tuple[str, list[str], str]]) -> dict:
         if name == "FN":
             card["name"] = card["name"] or " ".join(_text(value).split())
         elif name == "N":
-            family, given, middle = (_split(value, ";") + ["", "", ""])[:3]
-            spelled = " ".join(" ".join((given, middle, family)).split())
+            spelled = _spelled(value)
         elif name in _KINDS:
-            said = ", ".join(p.strip() for p in _split(value, ";") if p.strip()) if name == "ADR" else _text(value)
-            said = re.sub(r"^(tel|mailto):", "", said, flags=re.I)
-            if said:
-                card["details"].append({"kind": _KINDS[name], "label": _label(params), "value": said[:500]})
+            _detail(card, name, params, value)
         elif name == "BDAY":
             card["birthday"] = birthday.parse(_text(value))
         elif name == "NOTE":
             card["description"] = _text(value)[:20_000]
-        elif name in _FIELDS:
-            said = ", ".join(p.strip() for p in _split(value, ";") if p.strip())
-            if said:
-                card["fields"].append({"label": _FIELDS[name], "value": said[:2000]})
-        elif name.startswith("X-TESSELLATE-FIELD"):
-            label, field = (_split(value, ";") + [""])[:2]
-            if label.strip():
-                card["fields"].append({"label": label.strip()[:80], "value": field.strip()[:2000]})
+        else:
+            _field(card, name, value)
     card["name"] = (card["name"] or spelled)[:200]
     card["details"] = card["details"][:30]
     card["fields"] = card["fields"][:40]

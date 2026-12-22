@@ -509,7 +509,7 @@ async function renderDashSubmessage() {
   //: Not in "All spaces", which is no one space.
   const spaceId = activeSpaceId();
   const spaceLine = spaceId === SPACE_ALL ? Promise.resolve(null) : dashSpaceLine(spaceId).catch(() => null);
-  const born = lazyScript("/js/birthdays.js").then(async (ok) => (ok ? birthdays.soon(0) : [])).catch(() => []);
+  const born = lazyScript("/js/birthdays.js").then(async (ok) => (ok ? birthdays.soon(0) : [])); // neither half throws
   const [stats, reminders, patterns, composed, space, goals] = await Promise.all([
     fetchDashStats().catch(() => null),
     // To the end: `/reminders` is `due_at` ascending, so a first page of

@@ -68,9 +68,8 @@ def _additions(details: list, fields: list, born: str, description: str, card: d
     return out
 
 
-def preview(session: Session, found: list[dict]) -> list[dict]:
-    """Each card beside the person it matches (the same name, email or phone), and what it would add to them.
-    A private contact matches by name only, and is never added to."""
+def _held(session: Session) -> tuple[dict[str, int], dict[str, int], dict[int, tuple], dict[int, str]]:
+    """Who is already here: by name, by email or phone, what each holds, and the names."""
     by_name: dict[str, int] = {}
     by_key: dict[str, int] = {}
     held: dict[int, tuple] = {}
@@ -83,6 +82,13 @@ def preview(session: Session, found: list[dict]) -> list[dict]:
         for row in details:
             if key := _key(row):
                 by_key.setdefault(key, contact.id)
+    return by_name, by_key, held, names
+
+
+def preview(session: Session, found: list[dict]) -> list[dict]:
+    """Each card beside the person it matches (the same name, email or phone), and what it would add to them.
+    A private contact matches by name only, and is never added to."""
+    by_name, by_key, held, names = _held(session)
     out = []
     seen: set[str] = set()
     for card in found:

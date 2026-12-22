@@ -127,11 +127,11 @@ def list_people(limit: int = Query(2000, ge=1, le=10000), session: Session = Dep
 
 
 @router.get("/birthdays")
-def list_birthdays(start: date, end: date, session: Session = Depends(get_session)) -> dict:
+def list_birthdays(start: date, end: date, limit: int = Query(1000, ge=1, le=5000), session: Session = Depends(get_session)) -> dict:
     """The birthdays falling in a range of at most two years, for the calendar, the Dashboard and Reminders."""
     if end < start or (end - start).days > 800:
         raise HTTPException(status_code=422, detail="Pick a range of at most two years.")
-    return {"birthdays": address_book.birthdays(session, start, end)}
+    return {"birthdays": address_book.birthdays(session, start, end)[:limit]}
 
 
 @router.get("/export.vcf")

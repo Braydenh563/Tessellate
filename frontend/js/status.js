@@ -991,7 +991,8 @@ function toastYield(target = document.activeElement) {
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
   target = target?.closest?.(".action-menu:not(.hidden)") || target;
   //: Focus in the toast (a press on its button) leaves it where it is: dropping `is-above` moved it from under the finger.
-  if (box?.contains(target)) return box.classList.remove("is-yielding");
+  const inToast = () => box?.contains(target);
+  if (inToast()) return box.classList.remove("is-yielding");
   if (!box?.children.length || bare(target)) return box?.classList.remove("is-yielding", "is-above");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
@@ -1419,13 +1420,12 @@ const GO_TO_BIN = { label: "Go to bin", run: () => revealFeature("library-bin") 
 // which is the same lifetime a browser's own Ctrl+Z already has.
 const undoStack = [];
 const redoStack = [];
-const UNDO_STACK_LIMIT = 50;
 
 function pushUndo(label, undo, redo) {
   //: `at`: a toast's Undo finds the entry it stands for (`keepToastAction`).
   const action = { label, undo, redo, at: Date.now(), space: activeSpaceId() };
   undoStack.push(action);
-  if (undoStack.length > UNDO_STACK_LIMIT) undoStack.shift();
+  if (undoStack.length > 50) undoStack.shift(); //: the stack keeps the last 50
   // A fresh action invalidates whatever was available to redo, the same
   // rule every text editor's undo stack already follows.
   redoStack.length = 0;

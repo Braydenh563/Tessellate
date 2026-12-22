@@ -1,4 +1,6 @@
-"""What a new person was told wrongly: goal links in Chat (L-general-4691), renaming a task and tagging many
+"""Source text: the page's wiring runs in a browser, driven by hand; the answers are asserted by behaviour.
+
+What a new person was told wrongly: goal links in Chat (L-general-4691), renaming a task and tagging many
 notes in the Guide (L-general-4693, 4694), menus that outlive their view (4690), "dark" in settings search (4696)."""
 
 from __future__ import annotations

@@ -9,11 +9,11 @@
     return row.status === "same" ? `Already here as ${row.name}` : "Twice in this file";
   }
 
-  async function post(path, file, skip) {
+  function formFor(file, skip) {
     const form = new FormData();
     form.append("file", file);
     if (skip !== undefined) form.append("skip", skip);
-    return (await api.upload(path, form)).json();
+    return form;
   }
 
   function redraw() {
@@ -22,7 +22,8 @@
   }
 
   async function keep(file, skip) {
-    let result = await post("/contacts/vcf/import", file, skip);
+    const send = async () => (await api.upload("/contacts/vcf/import", formFor(file, skip))).json();
+    let result = await send();
     redraw();
     const count = result.added.length + result.changed.length;
     if (!count) return void toast("Nothing to import.", "info");
@@ -32,7 +33,7 @@
       for (const c of result.changed) await apiJson(`/contacts/${c.id}`, { method: "PATCH", body: JSON.stringify(c.before) });
       redraw();
     }, async () => {
-      result = await post("/contacts/vcf/import", file, skip);
+      result = await send();
       redraw();
     });
   }
@@ -40,7 +41,7 @@
   async function importContactsFile(file) {
     let preview;
     try {
-      preview = await post("/contacts/vcf/preview", file);
+      preview = await (await api.upload("/contacts/vcf/preview", formFor(file))).json();
     } catch (error) {
       toast(error.message, true);
       return;

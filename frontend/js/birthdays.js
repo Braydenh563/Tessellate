@@ -28,6 +28,36 @@
     return date.toLocaleDateString(undefined, away < 7 ? { weekday: "long" } : { day: "numeric", month: "long" });
   }
 
+  /** "28 December", with the year when one is kept; `--MM-DD` has none. */
+  function words(value) {
+    const [y, m, d] = value.startsWith("--") ? [0, +value.slice(2, 4), +value.slice(5)] : value.split("-").map(Number);
+    return new Date(y || 2000, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "long", ...(y ? { year: "numeric" } : {}) });
+  }
+
+  //: The contact editor's rows: a date field; a day with no year shows this year's, with "Year not known" ticked.
+  function field(value = "") {
+    const row = document.createElement("div");
+    row.className = "prop-row";
+    const label = document.createElement("span");
+    label.className = "prop-key muted";
+    label.textContent = "Birthday";
+    const input = document.createElement("input");
+    input.type = "date";
+    input.className = "prop-value";
+    input.id = "contact-edit-birthday";
+    input.setAttribute("aria-label", "Birthday");
+    const yearless = value.startsWith("--");
+    input.value = yearless ? `${new Date().getFullYear()}-${value.slice(2)}` : value;
+    row.append(label, input);
+    const noYearLabel = document.createElement("label");
+    noYearLabel.className = "setting-check";
+    const noYear = document.createElement("input");
+    noYear.type = "checkbox";
+    noYear.checked = yearless;
+    noYearLabel.append(noYear, " Year not known");
+    return { rows: [row, noYearLabel], read: () => (input.value && noYear.checked ? `--${input.value.slice(5)}` : input.value) };
+  }
+
   //: A button that opens the person, for the calendar's cell and the Reminders line.
   function opener(b, words) {
     const button = smallButton(`ph:cake ${words}`, `Open ${b.name}`, (event) => {
@@ -54,5 +84,5 @@
     box.replaceChildren(...found.map((b) => opener(b, `${who(b)} · ${when(b.day)}`)));
   }
 
-  window.birthdays = { between, soon, who, when, opener, onReminders };
+  window.birthdays = { between, soon, who, when, words, field, opener, onReminders };
 })();
