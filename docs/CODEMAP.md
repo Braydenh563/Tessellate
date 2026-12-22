@@ -8910,7 +8910,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `panelPlaceFlip` | frontend/js/panel-edges.js:117 |
+| `panelPlaceFlip` | frontend/js/panel-edges.js:123 |
 | `panelPlaceRows` | frontend/js/panel-edges.js:95 |
 
 ### frontend/js/panel-movable.js (60)

@@ -1061,7 +1061,7 @@ MID_TOPICS.extend(
                 "them, is the switch (off, every panel opens in the middle), and "
                 "the window button in a head (Panel position) opens a menu: dock "
                 "left, right or bottom, fill the window, put back in the "
-                "middle, as a double-click on the head does, or open the switch. A "
+                "middle, as a double-click on the head does, or turn remembering off. A "
                 "double-click on the corner mark puts only the size back. "
                 "Drag the head to a screen edge to dock it: a faint outline shows "
                 "the zone, and letting go fills it (the left or right half, the "

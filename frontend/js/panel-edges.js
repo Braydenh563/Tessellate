@@ -107,9 +107,15 @@
       label: "ph:columns Move the app aside", group: "app", current: panelPushOn(),
       title: "Beside a side dock, not under it", run: panelPushToggle,
     });
+    //: The switch itself, not a door to it: Settings would open under the panel that asked.
+    const kept = prefs.get("panel-pos", "on") !== "off";
     rows.push({
-      label: "ph:gear Remember places and sizes", group: "app", title: "Settings, Appearance stops remembering",
-      run: () => openSettingsModal("appearance", "panel-restore-row"),
+      label: "ph:push-pin Remember places and sizes", group: "app", current: kept, title: "Also in Settings, Appearance",
+      run: () => {
+        prefs.set("panel-pos", kept ? "off" : "on");
+        const box = document.getElementById("panel-restore-toggle");
+        if (box) box.checked = !kept;
+      },
     });
     return rows;
   }
