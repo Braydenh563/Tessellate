@@ -144,7 +144,50 @@ def test_any_other_question_is_somebody_elses(question):
     assert ask(question) is None, ask(question)
 
 
+def _over(*lines: str) -> list[kept_numbers.Series]:
+    return kept_numbers.read([{"id": 900 + i, "content": text, "created_at": NOW - timedelta(days=9 - 2 * i)} for i, text in enumerate(lines)])
+
+
+@pytest.mark.parametrize("question", [
+    "how do I check the boiler pressure", "how to change the boiler pressure", "how do I read the boiler pressure", "how can I log my weight", "how should I measure the boiler pressure",
+    "how do you take blood pressure", "how do I run a 5k",
+])
+def test_how_to_is_not_how_it_went(question):
+    assert ask(question) is None, ask(question)
+
+
+@pytest.mark.parametrize(("lines", "question"), [
+    (("Read 30 pages", "Read 12 pages", "Read 41 pages"), "what did I read"),
+    (("Read 30 pages", "Read 12 pages", "Read 41 pages"), "have you read"),
+    (("Read 30 pages", "Read 12 pages", "Read 41 pages"), "what have I read"),
+    (("Rent day 3", "Rent day 4", "Rent day 5"), "how much is the rent"),
+    (("3 coffees", "2 coffees", "4 coffees"), "how many coffees did I have"),
+])
+def test_a_verb_or_a_total_is_another_question(lines, question):
+    assert kept_numbers_ask.answer(_over(*lines), question, NOW) is None
+
+
+def test_how_many_on_a_day_is_that_days():
+    got = kept_numbers_ask.answer(_over("8,412 steps", "6,020 steps", "10,300 steps"), "how many steps did I do on 16 December", NOW)
+    assert got is not None and "10,300" in got.text
+
+
+@pytest.mark.parametrize("question", ["what's my blood pressure", "how has my blood pressure changed", "my latest blood pressure"])
+def test_my_is_never_another_persons(question):
+    assert ask(question) is None, ask(question)
+    #: With both kept, "my" is the one with no name on it.
+    mine = kept_numbers_ask.answer(_over("BP 120/80", "BP 121/79", "BP 118/77") + SERIES, question, NOW)
+    assert mine is not None and mine.series.label == "BP"
+
+
 def test_nothing_is_called_good_bad_or_normal():
     for question in ("what is dad's blood pressure", "how has dad's blood pressure changed", "average sleep", "my 5k times"):
         words = set(text(question).lower().replace(".", " ").split())
         assert not words & {"good", "bad", "normal", "high", "low", "healthy", "better", "worse", "improved", "great"}
+
+
+def test_a_thousand_readings_are_not_a_thousand_sources():
+    many = kept_numbers.read([{"id": i, "content": f"Weight {80 + i % 5}.{i % 9}kg", "created_at": NOW - timedelta(days=2000 - i)} for i in range(1, 1000)])
+    got = kept_numbers_ask.answer(many, "how has my weight changed", NOW)
+    ids = [r["note_id"] for r in got.rows]
+    assert len(ids) <= kept_numbers_ask.SOURCES + 3 and ids[0] == 999 and 1 in ids

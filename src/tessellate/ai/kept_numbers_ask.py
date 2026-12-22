@@ -34,12 +34,23 @@ _ALSO = kept_numbers._FILLER | frozenset(
     "average most track tracking".split())  # fmt: skip
 _KNOWN = _ALSO | _ASKS | frozenset().union(*(said for _, said in _FORMS))
 _TOKEN = lazy_compile(r"[^\W_]+(?:\.\d+)?(?:['’][^\W\d_]+)?")
+#: How a thing is done, not how it went: "how to change the boiler pressure", "how do I check it".
+_HOW_TO = lazy_compile(
+    r"\bhow\s+(?:to|can|could|should|would|might|must|shall)\b"
+    r"|\bhow\s+do(?:es)?\s+(?:i|you|we|one|people)\s+(?:\w+ly\s+)?(?:check|read|take|test|measure|weigh|log|record|note|track|get|keep|write|change|set|show|see|"
+    r"graph|chart|plot|draw|list|find|add|tell|know|work|run|swim|ride|make|use)\b", 2)
+#: "what did I read", "have you read": the name is what was done, not a number.
+_DONE = lazy_compile(r"\b(?:did|do|does|have|has|had)\s+(?:i|you|we|he|she|they)\s+(?:(?:ever|just|already|even)\s+)?([^\W\d_]+)", 2)
+_MINE = lazy_compile(r"\b(?:my|mine|i|me)\b", 2)
+_HOW_MANY = lazy_compile(r"\bhow\s+many\b", 2)
 _POSSESSIVE = lazy_compile(r"['’]s?$")
 #: As many readings as one answer lists before "And N more".
 LISTED = 12
 #: Two points are a sentence, not a picture.
 CHART_FROM = 3
 CHART_ROWS = 200
+#: The notes one answer lists under itself, beside the ones it names.
+SOURCES = 40
 _MOST = frozenset(("most", "recent"))
 
 
@@ -64,13 +75,16 @@ class _Asked:
 def _asked(question: str, today: date) -> _Asked | None:
     """What a question asks for and the words left for the name, or None when it asks nothing this module answers."""
     text = " ".join((question or "").split())
-    if not text or len(text) > 160:
+    if not text or len(text) > 160 or _HOW_TO.search(text):
         return None
     timed = _timed(text, today)
     if timed is None:
         return None
     window, text = timed
     form, topic = _read(text)
+    done = None if "how" in text.lower() else _DONE.search(text)
+    if done and topic == frozenset(kept_numbers.name_words(done.group(1))) and topic != {"weight"}:
+        return None
     return _Asked(form, topic, window) if form and topic else None
 
 
@@ -114,9 +128,9 @@ def _single(words) -> frozenset[str]:  # noqa: ANN001
     return frozenset(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in words)
 
 
-def match(kept: list[Series], topic: frozenset[str]) -> Series | None:
+def match(kept: list[Series], topic: frozenset[str], *, mine: bool = False) -> Series | None:
     """The one series the words name: all of its name, or a part of it no other shares ("blood pressure", when only
-    Dad's is kept). A name two series share is not guessed."""
+    Dad's is kept). A name two series share is not guessed, and neither is "my": a word left out may be whose it is."""
     kept = [s for s in kept if s.dimension != "money"]
     topic = _single(topic)
     for series in kept:
@@ -124,6 +138,8 @@ def match(kept: list[Series], topic: frozenset[str]) -> Series | None:
         distance = any(n[0].isdigit() for n in names)
         if names == topic - (kept_numbers.RUN_WORDS if distance else frozenset()):
             return series
+    if mine:
+        return None
     inside = [s for s in kept if topic < _single(s.ordinary) and _single((_head(s),)) <= topic]
     return inside[0] if len(inside) == 1 else None
 
@@ -243,10 +259,12 @@ def answer(kept: list[Series], question: str, now: datetime) -> Answer | None:
     """The answer to `question`, or None when it is not about one of `kept`."""
     today = now.date()
     asked = _asked(question, today)
-    whole = match(kept, asked.topic) if asked else None
+    whole = match(kept, asked.topic, mine=bool(_MINE.search(question))) if asked else None
     form = _form(asked, question, whole) if whole else None
     if form is None:
         return None
+    if form == "now" and not asked.window and whole.dimension in ("count", "number") and whole.unit and _HOW_MANY.search(question):
+        return None  # a total, or a day's: the last one written is neither
     series = whole
     if asked.window:
         first, last, said = asked.window
@@ -258,7 +276,7 @@ def answer(kept: list[Series], question: str, now: datetime) -> Answer | None:
             form = "one" if len(inside) == 1 else "list" if form == "now" else form
     text = _say(series, form, today, asked.window)
     drawn = chart(series) if form in ("chart", "change", "list") else None
-    stands_on = series.readings if form not in ("now", "one", "none") else series.readings[-1:]
+    stands_on = _shown_for(series) if form not in ("now", "one", "none") else series.readings[-1:]
     return Answer(text, drawn, [{"note_id": r.note_id, "sentence": r.words} for r in _each_note(stands_on)], whole)
 
 
@@ -269,6 +287,14 @@ def _for(said: str) -> str:
 
 
 _DAYS = frozenset(date(2024, 1, d).strftime(f).lower() for d in range(1, 8) for f in ("%A", "%a"))
+
+
+def _shown_for(series: Series) -> list[Reading]:
+    """The readings an answer over the whole series points at: the ones it names, then the newest, `SOURCES` at most
+    (two thousand weighings were a megabyte of sources under one sentence)."""
+    named = kept_numbers.facts(series)
+    first = [r for r in series.readings[:-SOURCES] if r in (named["first"], named["low"], named["high"])]
+    return [*first, *series.readings[-SOURCES:]]
 
 
 def _each_note(readings: list[Reading]) -> list[Reading]:
