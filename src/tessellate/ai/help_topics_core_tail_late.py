@@ -71,10 +71,7 @@ TAIL_LATE_TOPICS.extend(
                 "tools & features",
                 "tools and features",
                 "dashboard menu",
-                "write the greeting again",
-                "change the greeting",
-                "clock style",
-                "clock and text look",
+                "clock look",
                 "continue where i left off",
             ),
             "body": (

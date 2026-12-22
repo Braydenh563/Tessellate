@@ -3538,27 +3538,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `artApproach` | frontend/js/dash-art.js:371 |
-| `artCamera` | frontend/js/dash-art.js:386 |
-| `artCopy` | frontend/js/dash-art.js:428 |
+| `artApproach` | frontend/js/dash-art.js:373 |
+| `artCamera` | frontend/js/dash-art.js:388 |
+| `artCopy` | frontend/js/dash-art.js:430 |
 | `artDriftMs` | frontend/js/dash-art.js:24 |
 | `artEaseOut` | frontend/js/dash-art.js:158 |
 | `artEaseSoft` | frontend/js/dash-art.js:165 |
 | `artFailed` | frontend/js/dash-art.js:200 |
 | `artHexHue` | frontend/js/dash-art.js:53 |
-| `artHoldsStill` | frontend/js/dash-art.js:352 |
+| `artHoldsStill` | frontend/js/dash-art.js:354 |
 | `artLineFade` | frontend/js/dash-art.js:173 |
-| `artPlaceStars` | frontend/js/dash-art.js:440 |
+| `artPlaceStars` | frontend/js/dash-art.js:442 |
 | `artRetarget` | frontend/js/dash-art.js:183 |
-| `artSay` | frontend/js/dash-art.js:320 |
+| `artSay` | frontend/js/dash-art.js:321 |
 | `artSeed` | frontend/js/dash-art.js:70 |
-| `artShouldRest` | frontend/js/dash-art.js:345 |
-| `artView` | frontend/js/dash-art.js:364 |
+| `artShouldRest` | frontend/js/dash-art.js:347 |
+| `artView` | frontend/js/dash-art.js:366 |
 | `categoryHue` | frontend/js/dash-art.js:47 |
 | `hueFor` | frontend/js/dash-art.js:37 |
 | `refreshArtForTheme` | frontend/js/dash-art.js:98 |
 | `renderArtWidget` | frontend/js/dash-art.js:220 |
-| `startArt` | frontend/js/dash-art.js:456 |
+| `startArt` | frontend/js/dash-art.js:458 |
 | `stopArt` | frontend/js/dash-art.js:78 |
 
 ### frontend/js/dash-boards.js (4)
