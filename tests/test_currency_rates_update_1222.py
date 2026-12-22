@@ -313,8 +313,8 @@ def test_chat_under_the_offline_lock_offers_no_card(session, bank):
 def test_chat_says_when_the_file_could_not_be_read(session, bank):
     planned = acts.preview(session, acts.parse("update the exchange rates", NOW.replace(tzinfo=None)))
     bank.raw = b"nothing"
-    done = commands.run(session, planned["card"]["steps"])
-    assert done["summary"] == currency_update.SENTENCES["changed"] and not done["ok"]
+    said = commands.run(session, planned["card"]["steps"])
+    assert said["summary"] == currency_update.SENTENCES["changed"] and not said["ok"]
     assert _said("100 usd in eur").endswith(BUILT_SAID)
 
 

@@ -12823,7 +12823,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   pointer-events: none;
 }
 /* Settings opened after it goes on top of it (L-general-4730). */
-body:has(#settings-modal:not(.hidden)) .sheet-overlay.sheet-modeless {
+body.settings-open .sheet-overlay.sheet-modeless {
   z-index: var(--layer-sheet);
 }
 

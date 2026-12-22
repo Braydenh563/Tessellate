@@ -252,7 +252,7 @@ def test_a_restore_killed_before_the_swap_leaves_the_files_alone(client):
     left.mkdir()
     (left / "0").write_bytes(b"from the backup")
     rows = [["0", made["skill"].relative_to(_data()).as_posix()]]
-    (left / backup_files.TODO).write_text(json.dumps({"db": [1], "files": rows}), encoding="utf-8")
+    (left / backup_files.PENDING).write_text(json.dumps({"db": [1], "files": rows}), encoding="utf-8")
     assert backup_files.finish_interrupted(_data(), Path(deps.get_config().db_path)) is None
     assert made["skill"].read_text(encoding="utf-8") == "care for ferns" and not left.exists()
 

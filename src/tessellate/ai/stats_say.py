@@ -11,7 +11,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import stats_book, stats_group, stats_period, stats_read, stats_words
+from tessellate.ai import realise, stats_book, stats_group, stats_period, stats_read, stats_words
 from tessellate.ai.activity_new import runs
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS
 from tessellate.ai.stat_answer import StatAnswer
@@ -189,6 +189,9 @@ def _winner(ask: Ask, desk: Desk, names: list[str], best: int) -> str:
     each = (" each" if len(names) > 1 else "") + ("" if when else ", over all time")
     if ask.by not in stats_group.NAMES:
         return f"{filled(thing.said, extreme, inside, f'{when} {who}')}: {n}{each}."
+    #: A person comes up; a category has. "Gen is in the most notes: 4, over all time" read as a table's caption.
+    if ask.by == "person" and ask.things[0] == "notes" and not ask.least and not inside:
+        return f"{who} {'come' if len(names) > 1 else 'comes'} up most{when}, in {realise.count_word(best)} {thing.noun(best)}{each}."
     has = {"person": ("is in", "are in")}.get(ask.by, ("has", "have"))[len(names) > 1]
     return f"{who} {has} {extreme}{inside}{when}: {n}{each}."
 

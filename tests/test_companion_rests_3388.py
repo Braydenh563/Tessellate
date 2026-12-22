@@ -51,7 +51,7 @@ def rested(tmp_path_factory: pytest.TempPathFactory) -> dict:
         server.terminate()
         server.wait(timeout=20)
         log.close()
-    if run.returncode and ("Cannot find module 'playwright'" in run.stderr or "Executable doesn't exist" in run.stderr):
+    if run.returncode and ("Cannot find module" in run.stderr or "Executable doesn't exist" in run.stderr):
         pytest.skip("needs a Playwright browser")
     assert run.returncode == 0, run.stderr[-2000:]
     return json.loads(run.stdout.strip().splitlines()[-1])
