@@ -57400,6 +57400,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-chat-3248** `chat` open, M: Chat answers sit in a box of their own. From owner 2026-12-22, brief w-dsgn-chat-1222 in .claude/briefs-1222.json. Built: this commit, tests/test_answer_box_1222.py
 - [x] **L-general-4670** `general` open, M: Start-up: the Dashboard stays an empty hero with only its search box and bare background for a couple of seconds, then tiles arrive one by one; wanted one composed first frame that fills in place (w-pageload-1222). From owner 2026-12-22 15:39Z, screenshot and Windows log. Built: w-pageload-1222: signing in shows the Dashboard in one piece, 2,717 ms blank to 0 (pagearrive.js)
 - [x] **L-general-4511** `documents` open, M: Documents: the find box keeps the page still when it grows, and Print has a preview and more choices (w-print-1222). From owner 2026-12-22. Built: w-print-1222 merged: printing dialog with a live preview, find box over a still page
 - [x] **L-general-4510** `graph` open, M: Graph: fit beside the legend, Timeline fits the screen, names on Arc, and the foot of a note's card (w-graphviews-1222). From owner 2026-12-22. Built: w-graphviews-1222 merged; left: L-graph-2800 to 2802

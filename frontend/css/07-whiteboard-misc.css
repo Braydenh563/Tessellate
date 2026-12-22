@@ -2554,9 +2554,6 @@ dialog[data-panel-moved]::backdrop {
   margin-top: 0;
 }
 
-.chat-source-card > .chat-source-foot {
-  margin-top: auto;
-}
 .ask-idle.hidden {
   display: none;
 }

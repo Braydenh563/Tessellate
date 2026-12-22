@@ -2216,10 +2216,8 @@ label.setting-check,
    streamed in. Chat's answers hold their width the same way. */
 .help-chat-msg.is-assistant {
   align-self: flex-start;
-  width: 82%;
-  background: var(--inner);
-  border: 1px solid var(--border);
-  border-bottom-left-radius: var(--radius-sm);
+  width: 100%;
+  max-width: 100%;
 }
 
 /* --- Chat: the user's bubble as a quiet surface, not an accent slab --- */

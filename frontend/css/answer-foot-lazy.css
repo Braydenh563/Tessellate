@@ -179,6 +179,19 @@
   transition: none;
 }
 
+/* Opened by its chip, which is pressed and turns its caret, the list starts at the answer's own edge. */
+.answer-foot-part > .chat-sources-body {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+
+/* "Only 2 of 8 sentences are from your notes": the notice's words and icon on the box's second ground, no line. */
+.answer-support {
+  border-color: transparent;
+  background: var(--card);
+}
+
 /* A chat answer's version pager (L165) and a skill run's budget line: drawn only in a chat answer, so they ride this sheet, not boot. */
 .answer-version-pager {
   align-items: center;

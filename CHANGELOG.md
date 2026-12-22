@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat, Ask and the Guide: every answer sits in one soft box, with no box inside it; tables and code use its full width and scroll there.
+- Chat: an answer's sources are rows with their date and a line of their words; the drag grip no longer lies on them.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

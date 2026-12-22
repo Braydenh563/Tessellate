@@ -335,6 +335,18 @@ and every run ends with a verification line and an Undo.
    keys (`agent._tidied_arguments`); a one-option ask is never shown and
    takes ask_user away for the turn.
 
+55c. **The area's arrangement** (the owner, 2026-12-22, L-chat-3248 and the design round). Old, then new:
+   - Answer. Old: loose text on the page in Chat, an accent-tinted frame in Ask, a bordered bubble in the Guide, and in
+     each a bordered table, code box and notice. New: one soft box in all of them, nothing framed inside it.
+   - Sources. Old: a two-column grid of bordered cards beside a rail. New: one row a source (number, title, category and
+     date, a line of its words); the drag grip stands outside the row.
+   - Composer. Old: eight grey capsules in one row. New: Attach, Skills, Web, Plan and the persona are words with no
+     ground at rest; only the Ask or Agent track and Send are filled. Order, words and keys are unchanged.
+   - Skills. Old: a popover holding a select, a pace switch and Run (four presses). New: the list itself, a find field
+     over it; a press runs the skill (two presses). Pace and "Add or edit skills" are its foot.
+   - The agent. Old: fourteen starters and more in two ragged columns. New: this tab's own and the recent ones first,
+     then one row of kinds that opens its starters.
+
 ## 5. Phases
 
 ### Phase 1: grounding and marks (one session; Brief 12)
