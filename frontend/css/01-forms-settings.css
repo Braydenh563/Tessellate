@@ -4025,12 +4025,17 @@ html.modal-open body {
 /* Edit mode's line (INBOX 436): only while the layout is being edited, where
    the "Your dashboard" bar used to stand at all times. The hint takes the
    slack, Widgets and Done sit at the end; no card of its own, because the
-   grid under it is what is being edited. */
+   grid under it is what is being edited. It sticks, so Done is in reach from
+   the last widget (its ground: the stuck-head recipe, 07-whiteboard-misc.css). */
 .dash-editbar {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--layer-stuck) + 1);
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
+  padding-block: var(--space-2);
 }
 .dash-editbar.hidden {
   display: none;
@@ -4093,7 +4098,15 @@ html.modal-open body {
 
 .dash-hint-drag::before { content: "\eae2"; }
 
-.dash-hint-remove::before { content: "\e4f6"; }
+/* A finger holds a widget for its menu; it has nothing to drag with. */
+@media (hover: none) {
+  .dash-hint-drag {
+    display: none;
+  }
+  .dash-hint-badge {
+    border-right: 0;
+  }
+}
 /* Masonry-style packing: a fine row unit plus a JS-measured row span per card
    means each widget takes only the height it needs, and short ones stack
    within a column instead of leaving dead space beside a tall neighbour.
@@ -4136,9 +4149,6 @@ html.modal-open body {
 .dash-widget {
   margin-bottom: 0;
 }
-.dash-widget.dash-hidden {
-  opacity: 0.45;
-}
 .dash-widget.dragging {
   opacity: 0.5;
   outline: 2px dashed var(--accent);
@@ -4165,7 +4175,7 @@ html.modal-open body {
    and resolution). The card head row wraps by design (above), so five edit
    controls at 293px dropped under the title on 34 of 35 widgets from 1280
    to 2560 and at every zoom (head 32 -> 66px at 1366, 78 at 768). Now the
-   Remove glyph, the head's ⋯ (Wide, Move earlier, Move later) and the grip
+   Remove glyph, the head's ⋯ (Move up, down, left and right, Wide) and the grip
    (84px at 1366); the actions never shrink and a long title gives way with
    an ellipsis, whole in its title (1 of 35 at 1366). */
 .dash-widget > .row.space-between:has(> .dash-edit-actions) {
@@ -4199,6 +4209,7 @@ html.modal-open body {
 /* A quiet button's icon starts on the words' edge, not a padding in from it:
    the face it shows under the pointer takes the card's own margin. */
 .dash-body > button.ghost,
+.dash-body > :is(.empty-state, .stats-more, .dash-loose-actions) > button.ghost,
 .dash-widget[data-widget="digest"] .dash-body > div > button.ghost {
   margin-inline-start: calc(-1 * var(--space-5));
 }
@@ -4219,6 +4230,7 @@ html.modal-open body {
 .dash-widget[data-widget="art"] .dash-body,
 .dash-widget[data-widget="capture"] .dash-body,
 .dash-widget[data-widget="stats"] .dash-body,
+.dash-widget[data-widget="tag-cloud"] .dash-body,
 .dash-widget[data-widget="night"] .dash-body {
   max-height: none;
   overflow: visible;

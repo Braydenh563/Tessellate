@@ -6,6 +6,15 @@ project follows a "waves and phases" development history (see the milestones
 - Dashboard greeting: its menu is three rows (Write it again, Voice, Clock and text look) instead of up to sixteen, and never scrolls. The voices open from the Voice row, which names the one in use.
 - Dashboard pattern line: its actions are behind "Is this right?" at the end of the line itself ("Change" once confirmed).
 - Dashboard head: every line sits one step below the last, the clock is on the greeting's baseline, the logo is as tall as the words beside it, and long lines wrap instead of being cut.
+- Dashboard, arranging: one Edit layout for the Quick access tiles and the widgets, with one Done (or Escape) on a bar that stays in view; it was three separate modes. A widget you remove leaves the page at once, with Undo, instead of staying as a grey card.
+- Dashboard widgets: right-click one, or hold it on a touch screen, to move, widen or remove it without entering Edit layout: two presses instead of four.
+- Dashboard menus: Customise is View, Widgets and Edit layout; the tiles' rows are only in the Quick access menu. A widget's menu offers only the moves that go somewhere.
+- Widgets list: every widget is under a named group; 17 of 39 were under "Everything else". Reset layout is on the line of the widgets it resets.
+- An emptied Dashboard says so and offers Widgets.
+- Recent activity: names the document, board or reminder, opens it, and says a run of the same change once ("3 times").
+- Reminders and Goals widgets: rows like every other list, and a near reminder is said by its day ("Tomorrow, 9:00 AM").
+- Widgets: lists show whole before they scroll (six were cut), a tag cloud's rare tags are as dark as its common ones, and the pie, stopwatch and alarm lost their second frame.
+- "Edit layout" and the widget menus are in the Dashboard's help and the Guide as they are now.
 - Constellation: the larger view draws up to 24 categories, not only the card's eight.
 - Quoted titles: a title that holds its own quote marks shows them as single marks inside the double ones, and a mark whose partner was cut off is dropped.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".

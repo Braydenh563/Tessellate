@@ -27,7 +27,7 @@ from tessellate.core.lazyre import lazy_compile
 from collections import Counter
 from dataclasses import dataclass, field
 
-from tessellate.ai import composer_casing, composer_note_words_cache, composer_threads, quote_marks, realise
+from tessellate.ai import composer_casing, composer_note_words_cache, composer_threads, realise
 
 #: A group leads as "the closest" only when its notes score this far above
 #: every note outside it; nearer than that, no group is closer than another.
@@ -435,7 +435,7 @@ def name_of(note: dict) -> str:
         return own
     if (order := _order_title(content)):
         return order
-    return f"“{quote_marks.inner_quotes(clipped_words(note)) or 'An empty note'}”"
+    return f"“{realise.quote_marks.inner_quotes(clipped_words(note)) or 'An empty note'}”"
 
 
 #: A verb that makes a short line a sentence, after its first word (the

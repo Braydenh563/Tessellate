@@ -114,7 +114,7 @@ MORE_TOPICS: list[dict] = [
             "documents the backup holds against now, and snapshots first, so even a "
             "restore can be undone. A line above the list gives the schedule, when "
             "it last ran and whether that worked, and when the next is due (the "
-            "Dashboard's Backups card, added from Edit layout, shows the last backup and the next due, with a Backup settings button); in the "
+            "Dashboard's Backups card, added from Customise, Widgets, shows the last backup and the next due, with a Backup settings button); in the "
             "desktop app, Also copy each backup to sends a second copy to a folder "
             "you choose, such as an external drive (the desktop app asks once on first run). Each backup row says when in words, marks "
             "the newest Latest, and says what made it (the daily backup, Back "
@@ -1212,6 +1212,7 @@ TOPIC_META: dict[str, dict] = {
     "timeline-controls": {"title": "Timeline controls", "path": "Timeline tab"},
     "reminders-controls": {"title": "Reminders controls", "path": "Reminders tab"},
     "dashboard-controls": {"title": "Dashboard controls", "path": "Dashboard tab"},
+    "quick-access": {"title": "Quick access tiles", "path": "Dashboard tab"},
     "hidden-features": {"title": "Hidden features and power keys", "path": "Everywhere"},
     "quick-note": {"title": "Quick note", "path": "Alt+N, from any tab"},
     "package-models": {"title": "Models in Packages", "path": "Settings, Packages"},
@@ -1293,7 +1294,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
         "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
-        "reminders-controls", "dashboard", "dashboard-controls", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
+        "reminders-controls", "dashboard", "dashboard-controls", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
         "timer", "calculator", "currency-rates", "count-words", "insert-template",

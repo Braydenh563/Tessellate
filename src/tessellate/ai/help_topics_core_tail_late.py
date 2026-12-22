@@ -59,11 +59,6 @@ TAIL_LATE_TOPICS.extend(
         {
             "id": "dashboard-controls",
             "keywords": (
-                "quick access",
-                "customise quick access",
-                "highlight a tile",
-                "tile colour",
-                "quick start",
                 "focused view",
                 "full view",
                 "due today",
@@ -71,6 +66,9 @@ TAIL_LATE_TOPICS.extend(
                 "tools & features",
                 "tools and features",
                 "dashboard menu",
+                "edit layout",
+                "move a widget",
+                "remove a widget",
                 "clock look",
                 "continue where i left off",
             ),
@@ -83,23 +81,37 @@ TAIL_LATE_TOPICS.extend(
                 "Continue (the note you opened or edited last), Drafts (when notes are saved as drafts, one press opens them), your two most "
                 "recent skills and All skills, Tools & features (a searchable "
                 "list of everything the app can do) and Commands (the command "
-                "palette). Customise arranges the page: View (Full, Compact or Focused), Widgets and Edit layout (show, hide and "
-                "move widgets). The Focused view folds Quick access away and "
+                "palette). Customise arranges the page: View (Full, Compact or Focused), Widgets (a list of every widget to add or "
+                "remove) and Edit layout, where the Quick access tiles and the widgets are dragged, or moved and removed from "
+                "their own menus, until Done or Escape. Right-click a widget, or hold it on a touch screen, to move or remove "
+                "only that one; Undo puts it back. The Focused view folds Quick access away and "
                 "its greeting card holds New note and four tiles for today: what "
                 "is due today, today's meetings, the notes to file and the note "
-                "you were last in; press one to go there. Customise, and the "
-                "... at the right of the Quick access title, have Edit quick access: Add or arrange opens "
-                "a list of every command with the ones on your dashboard "
-                "checked and first. Check or uncheck as many as you like (up to "
-                "eight), drag a row or press Alt with Up or Down to reorder, "
-                "search to narrow it, then Done saves them all at once; a tile's "
-                "menu still has Move left, Move right, Highlight and Remove. "
-                "The first tile is highlighted in the accent; Highlight gives "
-                "any tile the accent, one of twelve colours or No highlight. Reset highlights clears the colours (the first tile is "
-                "highlighted again); Reset quick access goes back to the defaults. Quick access "
-                "starts as New note, Ask your notes, Sketch, Remind me and New "
-                "meeting. All of it is "
+                "you were last in; press one to go there. The "
+                "... at the right of the Quick access title arranges its tiles. All of it is "
                 "remembered per user. Press t then d to come back here from anywhere."
+            ),
+            "badge": {"label": "Dashboard", "tab": "dashboard"},
+        },
+        {
+            "id": "quick-access",
+            "keywords": (
+                "quick access",
+                "customise quick access",
+                "edit quick access",
+                "highlight a tile",
+                "tile colour",
+                "quick start",
+            ),
+            "body": (
+                "Quick access is the row of tiles on the Dashboard. The ... at the right of its title has Edit quick access, "
+                "which opens Edit layout on the first tile; drag a tile, or use its menu's Move left, Move right, Highlight and "
+                "Remove. Add or arrange opens a list of every command with the ones on your dashboard checked and first: "
+                "check or uncheck as many as you like (up to eight), drag a row or press Alt with Up or Down to reorder, "
+                "search to narrow it, then Done saves them all at once. "
+                "The first tile is highlighted in the accent; Highlight gives any tile the accent, one of twelve colours or "
+                "No highlight. Reset highlights clears the colours (the first tile is highlighted again); Reset quick access "
+                "goes back to New note, Ask your notes, Sketch, Remind me and New meeting. The tiles are remembered per user."
             ),
             "badge": {"label": "Dashboard", "tab": "dashboard"},
         },

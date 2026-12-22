@@ -731,22 +731,48 @@ function quickAccessCurrent() {
   return quickAccessItems(saved, quickCatalogue(new Set(Array.isArray(saved) ? saved : [])));
 }
 
+//: The tiles' own rows. Edit opens Edit layout, the one mode for tiles and widgets, on the first tile.
+function dashQuickItems() {
+  const items = [];
+  if (!dashEditMode) {
+    items.push({
+      label: "ph:pencil-simple Edit quick access",
+      title: "Edit the Quick access tiles", description: "Add, remove and reorder the Quick access tiles",
+      run: async () => {
+        await ensureModule("quickAccess");
+        renderDashboard.editFrom = "#dash-quicklinks .quick-edit-tile .menu-wrap button";
+        if (!dashEditMode) $("dash-edit").click();
+      },
+    });
+  }
+  //: The colours alone, keeping the tiles (INBOX 603). Only when one has been chosen.
+  if (Object.keys(prefsCache?.dashboard_quick_tints || {}).length) {
+    items.push({
+      label: "ph:palette Reset highlights",
+      title: "Reset the tile highlights", description: "No colours chosen: the first tile is highlighted again",
+      run: async () => { await saveQuickTints({}); renderQuickLinks(); },
+    });
+  }
+  items.push({
+    label: "ph:arrow-counter-clockwise Reset quick access",
+    title: "Reset the Quick access tiles", description: `Back to ${QUICK_START.map((l) => l.label).join(", ")}, the first highlighted`,
+    run: async () => { await saveQuickAccess([]); await saveQuickTints({}); renderQuickLinks(); },
+  });
+  return items;
+}
+
 function renderQuickLinks() {
   const box = $("dash-quicklinks");
   if (!box) return;
-  if (quickEditing) return quickAccessEdit();
+  if (dashEditMode) return quickAccessEdit();
   const heading = document.createElement("p");
   heading.className = "launch-label";
   heading.textContent = "Quick access";
   const head = document.createElement("div");
   head.className = "launch-head";
-  //: **Its own ⋯ on the title's line, at the right** (the owner, 2026-10-10:
-  //: "a subtle like meatball icon in the top right on the same line as the
-  //: quick access title ... for easier and more intuitive access to these
-  //: buttons"): the Quick access half of Customise (Edit, Reset highlights,
-  //: Reset), the same items, so the two cannot disagree. On the heading's
-  //: line it covers nothing, which was the fault of the ⋯ this row had once.
-  head.append(heading, kebabMenu(dashCustomiseItems().filter((item) => item.group === "quick"), "Quick access options"));
+  //: **Its own ⋯ on the title's line, at the right** (the owner, 2026-10-10: "a subtle like meatball icon in the
+  //: top right on the same line as the quick access title"). On the heading's line it covers nothing.
+  head.append(heading, kebabMenu(dashQuickItems(), "Quick access options"));
   const row = document.createElement("div");
   row.className = "launch-row launch-row-start edge-fade scroll-row";
   const tints = quickTints();

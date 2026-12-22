@@ -53,6 +53,7 @@ async function renderDashboard({ refresh = false } = {}) {
   await renderDashboard.home();
   if (refresh && renderDashboard.fresh()) return;
   if (renderDashboard.away()) return void (renderDashboard.drawn = null);
+  if (dashEditMode) await lazyScript("/js/dash-edit.js");
   const dashYield = mountWidgetBody.yield;
   renderDashboardGreeting();
   //: Three tasks, not one (L-world-class-354): the greeting, the menus and
@@ -107,8 +108,7 @@ async function renderDashboard({ refresh = false } = {}) {
   const DASH_SLICE_MS = 12;
   let sliceStart = performance.now();
   for (const name of layout.order) {
-    const hidden = offPage.includes(name);
-    if (hidden && !dashEditMode) continue;
+    if (offPage.includes(name)) continue;
     if (bare && name !== "capture") continue;
     if (performance.now() - sliceStart > DASH_SLICE_MS) {
       await dashYield();
@@ -118,26 +118,25 @@ async function renderDashboard({ refresh = false } = {}) {
     }
 
     const widget = DASH_WIDGETS[name];
-    const isWide = layout.wide.includes(name);
     const card = document.createElement("section");
     card.className =
-      "card dash-widget" + (hidden ? " dash-hidden" : "") + (isWide ? " wide" : "");
+      "card dash-widget" + (layout.wide.includes(name) ? " wide" : "");
     card.dataset.widget = name;
 
-    renderDashboard.head(card, widget, { name, hidden, layout, isWide });
+    renderDashboard.head(card, widget, name);
 
     const body = document.createElement("div");
     body.className = "dash-body";
     card.appendChild(body);
-    if (!hidden) {
-      // Promise.resolve() so a synchronous renderer can't break the whole
-      // dashboard loop, and a throwing one only spoils its own card.
-      drawing.push(mountWidgetBody(widget, body));
-    }
+    // Promise.resolve() so a synchronous renderer can't break the whole
+    // dashboard loop, and a throwing one only spoils its own card.
+    drawing.push(mountWidgetBody(widget, body));
 
     if (dashEditMode) renderDashboard.draggable(card, name, grid);
     grid.appendChild(card);
   }
+  //: Every widget put away: the page says so, with the way to put one back.
+  if (!bare && !drawing.length) dashEmpty(grid, "No widgets on your dashboard.", { label: "ph:squares-four Widgets", run: "widgets" });
   grid.ondragover = dashEditMode ? renderDashboard.dragOverGrid : null;
   // Pack them once the cards exist; the observer keeps it right as the
   // async widget bodies fill in.
@@ -255,95 +254,27 @@ renderDashboard.andFocus = async (name, control = ".kebab-opener") => {
     if (lost) $("dash-grid").querySelector(`[data-widget="${name}"] .dash-edit-actions ${control}`)?.focus({ preventScroll: true });
   }, 2);
 };
-//: One widget card's head: the title and, while editing, the layout controls (kebab, remove, drag handle); split from `renderDashboard`.
-renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
+//: One widget card's head: the title and, while editing, the layout controls (`renderDashboard.tools`, dash-edit.js).
+renderDashboard.head = (card, widget, name) => {
   const header = document.createElement("div");
   header.className = "row space-between";
   const title = document.createElement("h2");
   setLabel(title, widget.title);
   header.appendChild(title);
-  if (dashEditMode) {
-    const controls = document.createElement("span");
-    //: **One line, whatever the zoom** (owner, 2026-11-11: "make sure the
-    //: wrapping and ui issues arent an issue anywhere else from zoom or
-    //: resolution"). Remove, Wide, Move earlier, Move later and Drag sat
-    //: side by side at 293px, so 34 of 35 heads wrapped at 1366 (32px head
-    //: became 66) and the row ran 5px past the card. The row-actions
-    //: recipe (DESIGN.md): the first action stays, the rest fold into the
-    //: head's ⋯, and Remove and the grip are their glyphs (with the words
-    //: "Remove", 10 of 35 titles were cut at 1366), so the title gives way
-    //: with an ellipsis only when long (`.dash-edit-actions`,
-    //: 01-forms-settings.css).
-    controls.className = "entry-actions dash-edit-actions";
-    title.title = title.textContent.trim();
-    // There used to be two width buttons here, side by side: one writing
-    // to `wide` and one to the legacy `sizes` map. dashLayout() only falls
-    // back to `sizes` when `wide` is empty, so the legacy button appeared to
-    // work exactly once and then silently stopped. One control, one place
-    // it's stored.
-    controls.appendChild(
-      smallButton(hidden ? "ph:plus" : "ph:x", hidden ? "Add this widget to the dashboard" : "Remove this widget from the dashboard", async () => {
-        await toggleDashWidgetHidden(name);
-        renderDashboard.andFocus(name, "button");
-      })
-    );
-    //: **Reordering without a mouse.** HTML5 drag-and-drop is unreachable
-    //: by keyboard, unusable with a screen reader and awkward on a
-    //: trackpad, so Move earlier and Move later do the same job from the
-    //: head's ⋯, and are the faster way to move one widget three places up.
-    if (!hidden) {
-      const at = layout.order.indexOf(name);
-      const move = (delta) => async () => {
-        const order = [...layout.order];
-        const to = at + delta;
-        if (to < 0 || to >= order.length) return;
-        order.splice(to, 0, ...order.splice(at, 1));
-        await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), order }));
-        //: Focus follows the widget, so a second press moves the same card
-        //: again rather than whatever landed under the pointer.
-        renderDashboard.andFocus(name);
-      };
-      const items = [
-        {
-          label: isWide ? "ph:rows Narrow" : "ph:arrows-out-line-horizontal Wide",
-          title: isWide ? "Show in one column" : "Span two columns",
-          run: async () => {
-            await toggleDashWidgetWide(name);
-            renderDashboard.andFocus(name);
-          },
-        },
-      ];
-      //: Across columns without a mouse (owner 2026-12-13): the card's column as placed, one either way, saved with
-      //: every other card's so nothing else moves. At an edge or in one column it stays, and says so.
-      const across = (delta) => async () => {
-        const grid = $("dash-grid");
-        const columns = renderDashboard.columnsNow(grid);
-        const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
-        const to = (columns[name] ?? 0) + delta;
-        if (to < 0 || to + (isWide ? 2 : 1) > cols) return void toast("No column that way");
-        await saveDashLayout(dashLayout.home.lock(name, { ...dashLayout(), columns: { ...columns, [name]: to } }));
-        renderDashboard.andFocus(name);
-      };
-      items.push(
-        { label: "ph:arrow-left Move left", title: "Move to the left column", description: "Move this widget to the column on its left", run: across(-1) },
-        { label: "ph:arrow-right Move right", title: "Move to the right column", description: "Move this widget to the column on its right", run: across(1) },
-      );
-      if (at > 0) items.push({ label: "ph:arrow-up Move earlier", title: "Move this widget earlier", run: move(-1) });
-      if (at < layout.order.length - 1) items.push({ label: "ph:arrow-down Move later", title: "Move this widget later", run: move(1) });
-      controls.appendChild(kebabMenu(items, "Widget layout options"));
-    }
-    const handle = document.createElement("span");
-    handle.className = "drag-handle";
-    handle.title = "Drag to move";
-    const grip = document.createElement("i");
-    grip.className = "ph ph-dots-six-vertical";
-    grip.setAttribute("aria-hidden", "true");
-    handle.append(grip);
-    controls.appendChild(handle);
-    header.appendChild(controls);
-  }
+  if (dashEditMode) renderDashboard.tools(header, title, name);
   card.appendChild(header);
 };
+//: A right-click or a hold on a widget opens its menu (dash-edit.js, fetched by the first). Where the browser's own
+//: menu is the right one it stays: a field, a link, a picture, words selected to copy.
+renderDashboard.point = (event, x, y) => {
+  const name = event.target.closest?.(".dash-widget")?.dataset.widget;
+  if (!name || event.defaultPrevented || String(getSelection()).trim()) return;
+  if (event.target.closest("input, textarea, select, a[href], .wiki-link, img, canvas, .action-menu")) return;
+  event.preventDefault();
+  lazyScript("/js/dash-edit.js").then((ok) => ok && renderDashboard.menu(name, x, y));
+};
+$("dash-grid").addEventListener("contextmenu", (event) => renderDashboard.point(event, event.clientX, event.clientY));
+wireLongPress($("dash-grid"), (event, at) => renderDashboard.point(event, at.x, at.y));
 
 //: **While the grid fills unseen, its outline shows** (INBOX 596, the owner:
 //: "some skeleton loaders are missing like on the dashboard"). The grid is
@@ -562,36 +493,32 @@ function dashWidgetRow(name, layout, position = null) {
 //: widget's *group* is a fact about this list rather than about the widget.
 //: Anything unlisted falls into "other", so a widget added later still appears
 //:, silently vanishing from the picker is the one failure this must not have.
+//: Every widget has a named shelf (tests/test_dash_edit_mode_1222.py): seventeen of the 39 stood under "Everything else".
 const DASH_WIDGET_GROUPS = {
   stats: "overview", streak: "overview", heatmap: "overview", pace: "overview", week: "overview",
-  digest: "overview", art: "overview",
-  pinned: "notes", random: "notes", categories: "notes", mix: "notes", "on-this-day": "notes",
-  unfinished: "notes", orphans: "notes", tensions: "notes", boards: "notes",
-  documents: "notes",
-  capture: "doing", reminders: "doing", focus: "doing", questions: "doing",
+  digest: "overview", art: "overview", activity: "overview", night: "overview", backups: "overview",
+  "recent-notes": "notes", pinned: "notes", random: "notes", "on-this-day": "notes", "most-opened": "notes",
+  "most-linked": "notes", unfinished: "notes", orphans: "notes", tensions: "notes", boards: "notes",
+  documents: "notes", bookmarks: "notes",
+  categories: "sorted", mix: "sorted", "top-tags": "sorted", "tag-cloud": "sorted",
+  capture: "doing", reminders: "doing", goals: "doing", questions: "doing", review: "doing", cards: "doing",
+  "most-used": "doing",
+  focus: "tools", clock: "tools", stopwatch: "tools", alarm: "tools", convert: "tools", calculator: "tools",
 };
 
 const DASH_WIDGET_GROUP_LABELS = {
   overview: "How the notebook is going",
-  notes: "Your notes and what is in them",
-  doing: "Things to do here",
+  notes: "Notes, documents and boards",
+  sorted: "Categories and tags",
+  doing: "Things to do",
+  tools: "Clocks and calculators",
   other: "Everything else",
 };
 
-//: What the dashboard currently is, in one line, and the way back to the
-//: default. A list of twenty-five toggles with no statement of the result is a
-//: list you edit blind, and "reset" is the answer to the fear that stops
-//: people trying any of them.
-function dashWidgetsSummary(layout) {
-  const row = document.createElement("div");
-  row.className = "row space-between dash-widgets-summary";
-  const count = layout.order.filter((name) => !layout.hidden.includes(name)).length;
-  const total = Object.keys(DASH_WIDGETS).length;
-  const line = document.createElement("span");
-  line.className = "muted";
-  line.textContent = `${count} of ${total} on your dashboard`;
-  row.appendChild(line);
-  const reset = smallButton(
+//: The way back to the default, on the line of the group it resets: "reset" is the answer to the fear that stops
+//: people trying any of a list of toggles. The count beside it is the group's own.
+function dashWidgetsReset() {
+  return smallButton(
     "ph:arrow-counter-clockwise Reset layout",
     "Put every widget back to the order and visibility it started with",
     async () => {
@@ -607,8 +534,6 @@ function dashWidgetsSummary(layout) {
       renderDashWidgetsList($("dash-widgets-search")?.value || "");
     },
   );
-  row.appendChild(reset);
-  return row;
 }
 
 //: A press rebuilds the list and took its button away, so the focus fell to the page. It goes back to the same control of the
@@ -639,7 +564,6 @@ function renderDashWidgetsList(filterText = "") {
   const back = renderDashboard.keepRow(container);
   container.replaceChildren();
   const layout = dashLayout();
-  container.appendChild(dashWidgetsSummary(layout));
   const q = filterText.trim().toLowerCase();
   const names = Object.keys(DASH_WIDGETS).filter((name) => {
     if (!q) return true;
@@ -659,7 +583,12 @@ function renderDashWidgetsList(filterText = "") {
     const heading = document.createElement("h4");
     heading.className = "dash-widgets-group-label";
     heading.textContent = `${label} (${list.length})`;
-    container.appendChild(heading);
+    if (ordered) {
+      const line = document.createElement("div");
+      line.className = "row space-between";
+      line.append(heading, dashWidgetsReset());
+      container.appendChild(line);
+    } else container.appendChild(heading);
     list.forEach((name, index) => {
       //: Position is the *unfiltered* one: with a search term typed, "up"
       //: still means one place up the dashboard, not one place up the four

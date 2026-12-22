@@ -1746,7 +1746,7 @@ document.addEventListener("click", async (event) => {
   if (!button) return;
   const action = button.dataset.emptyAction;
   const { emptyTab, emptySub } = button.dataset;
-  const clicks = { upload: "library-images-upload", "new-document": "library-docs-new" }; // actions that press a button of the tab
+  const clicks = { upload: "library-images-upload", "new-document": "library-docs-new", widgets: "dash-widgets-open" }; // actions that press a button of the tab
   if (emptyTab) await switchTab(emptyTab);
   if (emptySub) document.querySelector(`#library-subtabs button[data-target="${emptySub}"]`)?.click();
   if (action === "tab") {

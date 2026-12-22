@@ -395,8 +395,9 @@ def test_quick_access_has_its_own_menu_on_its_title_line():
     quick access title". Measured: the ⋯ centred on the title's line (320 and
     320 px at 1440; 317 and 317 at 390), at the row's right (1424 of 1428),
     no fill at rest, holding Edit quick access and Reset quick access."""
-    dash = frontend_text("dashboard.js")
-    assert 'kebabMenu(dashCustomiseItems().filter((item) => item.group === "quick"), "Quick access options")' in dash
+    #: Its rows are here alone since 2026-12-22 (the owner: an overloaded menu); Customise held them too.
+    assert 'kebabMenu(dashQuickItems(), "Quick access options")' in frontend_text("app-features.js")
+    assert "quick access" not in _function(frontend_text("dashboard.js"), "dashCustomiseItems").lower().split("//:")[0]
 
 
 def test_a_finished_task_opens_its_log():

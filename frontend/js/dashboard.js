@@ -1481,7 +1481,6 @@ async function saveQuickTints(tints) {
 
 //: True while the row is being arranged: the editing view and its picker are
 //: quick-access.js (lazy: only a person who customises pays for it).
-let quickEditing = false;
 
 //: **The note you were last in**, the menu's Continue row (INBOX 60). Most
 //: recently *touched*, where touching is opening or editing, and not created.
@@ -1546,19 +1545,17 @@ function dashMoreItems(entries) {
   for (const link of recentSkillLinks()) {
     // The full name is in the title; the row says when it last ran, which is
     // the question asked before spending a model call (INBOX 60).
-    items.push({ ...row(link, "skills"), title: `Run \u201c${link.skillName}\u201d in the chat. ${link.hint}` });
+    items.push({ ...row(link, "resume"), title: `Run \u201c${link.skillName}\u201d in the chat. ${link.hint}` });
   }
-  items.push({ label: "ph:lightning All skills\u2026", title: "Every skill, in the chat's skill picker", group: "skills", run: () => switchTab("chat") });
+  items.push({ label: "ph:lightning All skills\u2026", title: "Every skill, in the chat's skill picker", group: "find", run: () => switchTab("chat") });
   for (const link of QUICK_GO) items.push(row(link, "find"));
   return items;
 }
 
-//: **Arranging the page is its own control, beside the ⋯** (INBOX 488, the
-//: owner: "confusing to have the widget management stuff in the meatball menu
-//: button above the meatball menu button which covers the quick access"). The
-//: ⋯ is for doing (Continue, skills, Tools & features, Commands); Customise is
-//: for arranging this page (view, widgets, layout and the Quick access row,
-//: whose own ⋯ it replaces), so one menu no longer opens over the other.
+//: **Arranging the page is its own control, beside the ⋯** (INBOX 488): the ⋯
+//: is for doing, Customise for this page's view, widgets and layout. The Quick
+//: access tiles' rows are in that row's own ⋯ (`dashQuickItems`,
+//: app-features.js) and nowhere else (owner, 2026-12-22: an overloaded menu).
 //: Below 600 the view is not offered: a phone's Full is already compact.
 function dashCustomiseItems() {
   const items = [];
@@ -1568,7 +1565,6 @@ function dashCustomiseItems() {
     const current = document.getElementById("tab-dashboard")?.dataset.density || dashDensity();
     items.push({
       label: "ph:layout View",
-      group: "page",
       items: DASH_DENSITIES.map((value) => ({
         label: `${current === value ? "ph:check" : "ph:dot-outline"} ${DASH_VIEW_LABELS[value]}`,
         title: `Show the dashboard ${DASH_VIEW_LABELS[value].toLowerCase()}`,
@@ -1579,11 +1575,10 @@ function dashCustomiseItems() {
       })),
     });
   }
-  items.push({ label: "ph:squares-four Widgets\u2026", title: "Add, remove or widen any widget", group: "page", run: () => $("dash-widgets-open").click() });
+  items.push({ label: "ph:squares-four Widgets\u2026", title: "Add, remove or widen any widget", run: () => $("dash-widgets-open").click() });
   items.push({
     label: dashEditMode ? "ph:check Done editing" : "ph:arrows-out-cardinal Edit layout",
-    title: "Move, widen and remove widgets", description: "Move, widen and remove the widgets on this page",
-    group: "page",
+    title: "Arrange the tiles and widgets", description: "Move, widen and remove the Quick access tiles and the widgets on this page",
     run: () => $("dash-edit").click(),
   });
   //: The way back from Get started's Hide or Mark all as done (INBOX 1301 D3).
@@ -1591,28 +1586,9 @@ function dashCustomiseItems() {
     items.push({
       label: "ph:list-checks Show first steps",
       title: "Show the first steps card", description: "The first steps card, as it was",
-      group: "page",
       run: () => lazyScript("/js/first-run.js").then(() => getStartedShow()),
     });
   }
-  items.push({ label: "ph:pencil-simple Edit quick access", title: "Edit the Quick access tiles", description: "Add, remove and reorder the Quick access tiles", group: "quick", run: () => { quickEditing = true; renderQuickLinks(); } });
-  //: The colours alone, keeping the tiles (INBOX 603, the owner: "reset the
-  //: highlights on the quick access back to default or at least the first
-  //: one being auto highlighted"). Only when one has been chosen.
-  if (Object.keys(prefsCache?.dashboard_quick_tints || {}).length) {
-    items.push({
-      label: "ph:palette Reset highlights",
-      title: "Reset the tile highlights", description: "No colours chosen: the first tile is highlighted again",
-      group: "quick",
-      run: async () => { await saveQuickTints({}); renderQuickLinks(); renderDashMore(); },
-    });
-  }
-  items.push({
-    label: "ph:arrow-counter-clockwise Reset quick access",
-    title: "Reset the Quick access tiles", description: "Back to New note, Ask your notes, Sketch, Remind me and New meeting, the first highlighted",
-    group: "quick",
-    run: async () => { await saveQuickAccess([]); await saveQuickTints({}); renderQuickLinks(); },
-  });
   return items;
 }
 

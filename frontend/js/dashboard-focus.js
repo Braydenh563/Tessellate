@@ -44,7 +44,7 @@
     //: A quiet hour (L-general-2321): no old note is offered, ranked or shuffled.
     if (cards?.quiet) {
       body.replaceChildren();
-      dashEmpty(body, "No old note is offered at this hour.", { label: "ph:moon Quiet hours", run: "tab", section: "adapt" });
+      dashEmpty(body, "Old notes are not suggested during your quiet hours.", { label: "ph:moon Quiet hours", run: "tab", section: "adapt" });
       return;
     }
     const items = (cards && cards.items) || [];
@@ -236,12 +236,12 @@
     const max = tags[0].count || 1;
     const cloud = document.createElement("div");
     cloud.className = "tag-cloud";
+    //: Size alone says how often: fading the rare ones as well took their words under the contrast floor.
     for (const { tag, count } of tags) {
       // Font size scales with frequency (0.8rem – 1.7rem).
       const weight = count / max;
       const item = chip(tag, "tag", () => filterNotesByTag(tag));
       item.style.fontSize = `${(0.8 + weight * 0.9).toFixed(2)}rem`;
-      item.style.opacity = String(0.55 + weight * 0.45);
       item.title = `${nounCount(count, "note")} tagged “${tag}”`;
       cloud.appendChild(item);
     }
@@ -576,16 +576,21 @@
       const at = document.activeElement;
       if (!at || at === was || at === document.body) go();
     }), 1);
-    if (leaving) refocus(() => $("dash-more")?.querySelector("button")?.focus());
+    if (leaving) refocus(() => $("dash-customise")?.querySelector("button")?.focus());
     //: The edit line is plain text (audit 1031 N28: a hidden `role=status` is read
     //: out when it later shows, and 25 such regions exist at once); the one
     //: status region says what began.
     else {
       //: Entering: the menu row that was pressed is gone with its menu, so focus goes to Done, the mode's first control (L-ui-modernisation-359).
+      //: From the tiles' own ⋯ it goes to the first tile (`editFrom`, app-features.js).
+      const from = renderDashboard.editFrom;
+      renderDashboard.editFrom = "";
       refocus(() => {
+        const tile = from && document.querySelector(from);
+        if (tile) return tile.focus();
         $("dash-edit")?.focus({ preventScroll: true });
       });
-      announce("Editing layout. Drag a card to move it, make it wide or narrow, or remove it. Done ends it.");
+      announce("Editing layout. Every tile and widget has a menu to move or remove it. Done or Escape ends it.");
     }
   });
 

@@ -293,7 +293,9 @@ def event_feed(
     quiet = None if include_quiet else sorted(events.QUIET_ACTIONS)
     rows = audit_repo.feed(session, since, types, quiet, tail, limit)
     hidden_now = question_seal.hiding(session)
-    return {"items": [_feed_item(row, hidden_now) for row in rows], "cursor": rows[-1].id if rows else since}
+    names = audit_repo.feed_names(session, rows)
+    items = [_feed_item(row, hidden_now) | {"name": names.get((row.entity_type, row.entity_id), "")} for row in rows]
+    return {"items": items, "cursor": rows[-1].id if rows else since}
 
 
 @router.delete("/audit")

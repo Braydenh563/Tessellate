@@ -10,7 +10,7 @@ const { boot } = require('./lib.js');
   const ids = () => page.$$eval('.quick-manage-list:first-of-type .quick-manage-item, #dash-quicklinks', () => 0).catch(() => 0);
   const added = () => page.$$eval('.quick-manage-item', (els) => els.filter((e) => e.draggable).map((e) => e.dataset.id));
   await page.evaluate(() => switchTab('dashboard')); await page.waitForTimeout(800);
-  await page.evaluate(() => { quickEditing = true; renderQuickLinks(); });
+  await page.evaluate(() => { if (!dashEditMode) $('dash-edit').click(); });
   await page.waitForTimeout(800);
   console.log('edit tiles', await page.$$eval('.quick-edit-tile', (e) => e.length), 'add tile', await page.$$eval('.quick-edit-add', (e) => e.length));
   await page.click('.quick-edit-add'); await page.waitForTimeout(400);

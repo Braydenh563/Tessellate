@@ -2635,6 +2635,10 @@ dialog[data-panel-moved]::backdrop {
 .dash-widgets-group-label:first-child {
   margin-top: 0;
 }
+/* Beside Reset layout, on its centre line. */
+.row > .dash-widgets-group-label {
+  margin-block: 0;
+}
 .dash-widget-row {
   display: flex;
   align-items: center;
@@ -11094,6 +11098,8 @@ summary,
        kept `--space-9` (32px) for it, and on a touch screen the menu button is
        the 44px target: it sat 7.7px over "New note" and 10.5px over its hint. */
 .quick-edit-tile > .quick-link {
+  flex: 1 1 auto;
+  pointer-events: none;
   padding-right: max(var(--space-9), calc(var(--target-min) + var(--space-3)));
 }
 /* A kind's heading inside the results list. An eyebrow, not a title: it names
@@ -13348,25 +13354,9 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   font-size: var(--text-h3);
 }
 
-.dash-reminder-text,
-.dash-reminder-when {
-  display: block;
-}
-/* The thing to do is a list title (`.dash-list-title`), when it is due its preview. */
-.dash-reminder-text {
-  font-weight: 500;
-}
-.dash-reminder-when {
-  font-size: var(--text-sm);
-}
-/* The Goals widget: each goal a full-width button (title, "X of Y done", the bar). */
-.dash-goal {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: stretch;
-  gap: var(--space-1);
+/* A goal's row in the Goals widget: its title, "X of Y done", then the bar across the row. */
+.dash-goal-bar {
   width: 100%;
-  text-align: start;
 }
 
 /* --- Capture: the add tools as a quiet toolbar (INBOX 395) --- */
@@ -14460,10 +14450,12 @@ input[type="file"]:active::file-selector-button {
 .dash-body {
   padding: var(--ring-room) var(--panel-pad);
   margin: calc(-1 * var(--ring-room)) calc(-1 * var(--panel-pad));
-  max-height: calc(320px + 2 * var(--ring-room));
+  /* 28rem holds every list the widgets draw whole; at 320px Recently added, Recent activity, Most linked and the
+     Focus timer were each cut through a line (52 to 76px over). What is longer still scrolls. */
+  max-height: calc(28rem + 2 * var(--ring-room));
 }
 
-.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"], [data-widget="night"]) .dash-body {
+.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"], [data-widget="tag-cloud"], [data-widget="night"]) .dash-body {
   max-height: none;
 }
 
@@ -15593,6 +15585,7 @@ header#top-bar[data-scrolled="1"],
    `tests/test_nested_surfaces_1489.py` holds the list. */
 @supports (container-type: scroll-state) {
   #sidebar > .sidebar-head,
+  .dash-editbar,
   .contents-heading,
   .timeline-bucket-head,
   .note-edit-foot,
@@ -15604,6 +15597,7 @@ header#top-bar[data-scrolled="1"],
   }
   @container scroll-state(stuck: top) or scroll-state(stuck: bottom) or scroll-state(stuck: inline-end) {
     #sidebar > .sidebar-head::before,
+    .dash-editbar::before,
     .contents-heading::before,
     .timeline-bucket-head::before,
     .note-edit-foot::before,
@@ -15618,6 +15612,10 @@ header#top-bar[data-scrolled="1"],
       border-radius: inherit;
       background: var(--modal-bg-opaque);
     }
+    /* Over the page's own margins as well: a strip of tile showed above it and beside it. */
+    .dash-editbar::before {
+      inset: calc(-1 * var(--page-top)) calc(-1 * var(--page-gutter)) 0;
+    }
     .contents-heading:is(:hover, :focus-visible)::before {
       background-image: linear-gradient(var(--row-hover-bg), var(--row-hover-bg));
     }
@@ -15626,6 +15624,7 @@ header#top-bar[data-scrolled="1"],
 
 @supports not (container-type: scroll-state) {
   #sidebar > .sidebar-head,
+  .dash-editbar,
   .contents-heading,
   .timeline-bucket-head,
   .note-edit-foot,

@@ -3,7 +3,7 @@
 "make sure the wrapping and ui issues arent an issue anywhere else from zoom
 or resolution." `scratchpad/ui-sweeps/wrapzoom-shell.js` measured the shell
 over nine viewports (1280 to 2560 at 100%, and 1920 at 125, 150 and 200%)
-and 768x1024. It measures these fixes too (the `dash-edit`, `dash-quick-edit`,
+and 768x1024. It measures these fixes too (the `dash-edit`,
 `dash-widgets-dialog` and `top-notifications` states).
 What a static test can pin is pinned here; the rings are in
 `tests/test_ring_room.py`.
@@ -17,8 +17,6 @@ from tests._css_paths import css_text
 from tests._app_js import frontend_text
 
 CSS = css_text()
-#: dashboard.js is lazy (not in the boot scripts `app_js_text()` reads).
-JS = frontend_text("dashboard.js")
 
 
 def _body(selector: str) -> str:
@@ -29,8 +27,10 @@ def _body(selector: str) -> str:
 
 
 def _edit_head_block() -> str:
-    start = re.search(r"if \(dashEditMode\) \{\s+const controls", JS).start()
-    return JS[start : JS.index("card.appendChild(header);", start)]
+    #: The mode's tools are their own lazy file since 2026-12-22 (dash-edit.js).
+    text = frontend_text("dash-edit.js")
+    start = text.index("renderDashboard.tools = ")
+    return text[start : text.index("header.appendChild(controls);", start)]
 
 
 def test_an_edit_layout_widget_head_is_one_line():
@@ -47,10 +47,12 @@ def test_the_edit_head_folds_its_lesser_controls_into_a_kebab():
     """Row actions (DESIGN.md): one action stays, the rest are the ⋯'s rows,
     never a strip of buttons that wraps under the title."""
     block = _edit_head_block()
-    assert "kebabMenu(items" in block
-    assert "Move earlier" in block and "Move later" in block
-    assert block.count("smallButton(") == 1, "only the Remove (or Add) glyph stands in the head"
-    assert '"ph:x"' in block and '"ph:plus"' in block, "Remove and Add are their glyphs, named by their titles"
+    assert "kebabMenu.fill(menu, moves(name)" in block
+    rows = frontend_text("dash-edit.js")
+    for way in ("up", "down", "left", "right"):
+        assert f"Move {way}" in rows
+    assert block.count("smallButton(") == 1, "only the Remove glyph stands in the head"
+    assert '"ph:x"' in block, "Remove is its glyph, named by its title"
     assert "title.title = " in block, "a cut title is whole on hover"
     assert '" Drag"' not in block, "the grip is its glyph"
 
@@ -59,7 +61,7 @@ def test_a_quick_edit_tile_leaves_room_for_its_menu_button():
     """At 768 the button is 44px (`--target-min` under touch) and a fixed
     `--space-9` (32px) left 17px of "Ask your notes" under it."""
     body = _body(".quick-edit-tile > .quick-link")
-    assert re.search(r"padding-right:\s*calc\(var\(--target-min\)", body), "the room follows the button's own size"
+    assert re.search(r"padding-right:[^;]*calc\(var\(--target-min\)", body), "the room follows the button's own size"
 
 
 def test_the_header_ring_offset_spares_the_panel_grip():

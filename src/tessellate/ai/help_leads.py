@@ -274,6 +274,7 @@ TOPIC_LEADS: dict[str, str] = {
     "reminders-controls": "Add a reminder from one sentence, with its time and priority worked out.",
     "dashboard": "Your home page, with what is due, recent notes and quick actions at a glance.",
     "dashboard-controls": "Arrange the dashboard's widgets and reach your usual actions from it.",
+    "quick-access": "Put the commands you use most on the dashboard as tiles, in your own order.",
     "patterns": "See the subjects and habits your notes keep coming back to, counted with no AI.",
     "notifications": "Catch up on reminders, finished jobs and suggestions you missed while busy.",
     "spaces": "Keep separate notebooks for work, study or home inside one app.",

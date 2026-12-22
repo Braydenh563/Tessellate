@@ -22,7 +22,7 @@ def test_edit_layout_focus_waits_for_a_drawn_frame():
     after = body[body.index("await renderDashboard();") :]
     refocus = after.index("const refocus = (go) => afterFrames(() => setTimeout(")
     assert ".focus(" not in after[:refocus], "a focus before the deferred one forces the rebuilt grid's layout"
-    for call in ('$("dash-more")?.querySelector("button")?.focus()', '$("dash-edit")?.focus({ preventScroll: true });'):
+    for call in ('$("dash-customise")?.querySelector("button")?.focus()', '$("dash-edit")?.focus({ preventScroll: true });'):
         at = after.index(call)
         assert after.rindex("refocus(", 0, at) > refocus, call
 
