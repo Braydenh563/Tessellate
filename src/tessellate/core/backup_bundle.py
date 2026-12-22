@@ -22,6 +22,7 @@ the same way, and the message says "password", which is the likelier cause.
 
 from __future__ import annotations
 
+import errno
 import json
 import logging
 import os
@@ -371,6 +372,23 @@ def _stage_files(archive: zipfile.ZipFile, data_dir: Path, staging: Path) -> tup
     return staged, skipped
 
 
+def _move_in(held: Path, target: Path) -> None:
+    """Put one file in its place. A folder on another drive (a mounted `uploads/`) takes no rename from this
+    one, so the file is copied beside its target first: the live one is whole until the last step."""
+    try:
+        os.replace(held, target)
+        return
+    except OSError as exc:
+        if exc.errno != errno.EXDEV:
+            raise
+    beside = target.with_name(f"{STAGING_PREFIX}{held.name}")
+    try:
+        shutil.copyfile(held, beside)
+        os.replace(beside, target)
+    finally:
+        beside.unlink(missing_ok=True)
+
+
 def _place_files(staged: list[tuple[Path, Path]]) -> tuple[int, int]:
     """Move the checked files over the live folders: (placed, not placed). The notebook is already
     the restored one here, so a file that will not go in is counted and the rest go on."""
@@ -378,19 +396,11 @@ def _place_files(staged: list[tuple[Path, Path]]) -> tuple[int, int]:
     for held, target in staged:
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(held, target)
+            _move_in(held, target)
             placed += 1
         except OSError as exc:
             logger.warning("A restored file could not be put back: %s", type(exc).__name__)
     return placed, len(staged) - placed
-
-
-def _extract_files(archive: zipfile.ZipFile, data_dir: Path) -> tuple[int, int]:
-    """Merge the zip's files over the data folders: (restored, skipped)."""
-    with _staging(data_dir) as staging:
-        staged, skipped = _stage_files(archive, data_dir, Path(staging))
-        placed, failed = _place_files(staged)
-    return placed, skipped + failed
 
 
 def _staging(data_dir: Path) -> tempfile.TemporaryDirectory:
