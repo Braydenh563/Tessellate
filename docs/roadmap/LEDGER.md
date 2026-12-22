@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| general | 0 | 10 | 1 | 5 | 59 | 11 |
+| all | 0 | 33 | 2 | 6 | 231 | 35 |
 
 ## Dispatch
 
@@ -108,7 +108,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2441** `general` open, S: Memoise the tidy proposals per write. From w-perf3-1221, L-general-2210 remainder. Evidence: GET /tidy-proposals 250 ms at 1,200 notes every call (_meaning_alike has no memo); not warmed after a write
 - [ ] **L-general-2321** `general` open, M: Adaptive 2: suggestion pacing per kind learned from accept and dismiss (decayed), a Less of this and More of this control on every suggestion card, and quiet hours learned from when suggestions are ignored; shown and editable on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: learning.dismissal_counts and decayed exist; notes-lazy.js and entry-card.js have a less-of-this seed
 - [ ] **L-general-2322** `general` open, M: Adaptive 3: capture defaults, a new note's category and tags pre-guessed from recent work, time of day and past corrections, shown as removable chips with a why, model off. From owner-2026-12-21-adaptive. Evidence: learning.signal_weights, excluded_categories, filing_evidence
-- [ ] **L-general-2323** `general` open, M: Adaptive 4: home adapts, dashboard widget order and the default tab follow use (decayed), a pinned or moved widget locks its place, reset on the How it adapts page. From owner-2026-12-21-adaptive. Evidence: entry_opens table; dashboard widgets; tab buttons
 - [ ] **L-general-2324** `general` open, S: Preload the overlay's frames at app start so the first minimise is not a cold start. From owner 2026-12-21 (hub 12), bug 9. Evidence: host.py _ready runs frames load on the window thread; cold start 10.7 s; a preload at app start (SpriteSet for the saved look) would take the cold cost off the first minimise
 
 ## Owner calls

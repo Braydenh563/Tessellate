@@ -9,6 +9,7 @@
   async function adaptChange(label, method, path, body, redraw) {
     const send = () => apiJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
     let token = (await send()).undo;
+    dashHome.forget(); //: the home page asks again for what it has learned
     await redraw();
     pushUndo(
       label,

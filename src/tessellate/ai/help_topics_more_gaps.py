@@ -407,7 +407,8 @@ GAPS_TOPICS.append(
         "body": (
             "Settings, Adapt to me lists everything the notebook learned from you, one group each: Filing corrections "
             "(notes you moved), Dismissed suggestions, Search lessons (notes you opened after a question), What it "
-            "remembers and Answer style (how you asked it to answer). Every row says why it is there. The menu on a row "
+            "remembers, Answer style (how you asked it to answer) and Home (the widgets and tab you use most, which move up "
+            "and open first; a widget you move stays where you put it). Every row says why it is there. The menu on a row "
             "edits it (where the group allows) or removes it; Reset on a group forgets the lot, and each change has an "
             "Undo. The Adapt to me switch at the top stops all learning and makes the app ignore what it learned; it "
             "keeps it, so switching on again brings it back. Private notes never feed any of it."

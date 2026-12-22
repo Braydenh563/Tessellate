@@ -954,6 +954,11 @@ function startApp() {
   looksReady.then(askConsoleViewIntro);
   //: What the opening curtain waits for (`curtainShell`): the look and the
   //: first tab drawn.
+  //: The tab used most opens, once it clearly leads and nobody has gone elsewhere (L-general-2323).
+  Promise.all([looksReady, tabReady]).then(async () => {
+    const tab = (await whenScriptsLoaded().then(() => dashHome.ask()))?.tab;
+    if (tab && tab !== "dashboard" && document.body.dataset.tab === "dashboard") await switchTab(tab);
+  });
   return Promise.all([looksReady, tabReady]);
 }
 // The per-tab data loads switchTab performs, without the tab-switching itself.

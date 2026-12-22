@@ -9,9 +9,12 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
+from tessellate.ai import adapt
 from tessellate.ai import adapt_store as store
 
 NAME = "home"
+#: Decayed opens before use moves anything: once or twice is not a habit.
+HABIT = 3
 
 
 def _data(data_dir: Path) -> dict:
@@ -42,7 +45,7 @@ def widget_order(data_dir: Path, current: list[str], now: datetime) -> list[str]
     if not store.is_on(data_dir):
         return list(current)
     data = _data(data_dir)
-    scores = _scores(data, "widget", now)
+    scores = {n: s for n, s in _scores(data, "widget", now).items() if s >= HABIT - 0.01}
     locked = {n: i for n, i in data["locked"].items() if n in current}
     free = sorted(
         (n for n in current if n not in locked),
@@ -56,13 +59,13 @@ def widget_order(data_dir: Path, current: list[str], now: datetime) -> list[str]
     return [n or next(it) for n in out]
 
 
-def default_tab(data_dir: Path, now: datetime, tabs: list[str], fallback: str) -> str:
+def default_tab(data_dir: Path, now: datetime, tabs: list[str], fallback: str | None) -> str | None:
     """The most-used tab once one has clearly led (3 decayed uses and twice the runner-up)."""
     if not store.is_on(data_dir):
         return fallback
     scores = {k: v for k, v in _scores(_data(data_dir), "tab", now).items() if k in tabs}
     ranked = sorted(scores.values(), reverse=True)
-    if not ranked or ranked[0] < 3 or (len(ranked) > 1 and ranked[0] < 2 * ranked[1]):
+    if not ranked or ranked[0] < HABIT - 0.01 or (len(ranked) > 1 and ranked[0] < 2 * ranked[1]):
         return fallback
     return max(scores, key=scores.get)
 
@@ -80,31 +83,23 @@ def unlock(data_dir: Path, name: str) -> None:
     store.write(data_dir, NAME, data)
 
 
-def list_items(
-    data_dir: Path, now: datetime, widgets: list[str], tabs: list[str], fallback: str
-) -> list[dict]:
+def list_items(data_dir: Path, now: datetime, tabs: list[str] | None = None) -> list[dict]:
+    """What use has taught: the habits, the starting tab and the places held."""
+    data = _data(data_dir)
+    words = lambda n: n.replace("-", " ").replace("_", " ")  # noqa: E731
     rows = [
-        {
-            "id": f"widget:{n}",
-            "label": f"Widget {n}",
-            "value": i,
-            "why": "Placed by how often you open it.",
-        }
-        for i, n in enumerate(widget_order(data_dir, widgets, now))
+        {"id": f"widget:{n}", "text": f"Home shows the {words(n)} widget earlier", "why": "You use it often."}
+        for n, s in sorted(_scores(data, "widget", now).items(), key=lambda p: (-p[1], p[0]))
+        if s >= HABIT - 0.01 and n not in data["locked"]
     ]
-    tab = default_tab(data_dir, now, tabs, fallback)
-    rows.append(
-        {"id": "tab", "label": "Default tab", "value": tab, "why": "The tab you open most."}
+    used = tabs or sorted(_scores(data, "tab", now))
+    tab = default_tab(data_dir, now, used, None)
+    if tab and tab != "dashboard":
+        rows.append({"id": "tab", "text": f"Opens on {words(tab).capitalize()}", "why": "The tab you open most."})
+    rows.extend(
+        {"id": f"lock:{n}", "text": f"The {words(n)} widget stays where it is", "why": "You moved it."}
+        for n in sorted(data["locked"])
     )
-    for n, i in _data(data_dir)["locked"].items():
-        rows.append(
-            {
-                "id": f"lock:{n}",
-                "label": f"{n} stays put",
-                "value": i,
-                "why": "You moved or pinned it.",
-            }
-        )
     return rows
 
 
@@ -131,3 +126,40 @@ def remove(data_dir: Path, item_id: str) -> None:
 
 def reset(data_dir: Path) -> None:
     store.wipe(data_dir, NAME)
+
+
+def unlock_all(data_dir: Path) -> None:
+    data = _data(data_dir)
+    if data["locked"]:
+        data["locked"] = {}
+        store.write(data_dir, NAME, data)
+
+
+def _dir() -> Path:
+    from tessellate.core import deps
+
+    return Path(deps.get_config().data_dir)
+
+
+def _undoable(change) -> object:  # noqa: ANN001
+    """Run `change(data_dir)` and hand back what puts the file as it was."""
+    data_dir = _dir()
+    before = _data(data_dir)
+    change(data_dir)
+    return lambda session: store.write(data_dir, NAME, before)
+
+
+def _reset_source(session: object) -> tuple[int, object]:
+    count = len(list_items(_dir(), datetime.now()))
+    return count, _undoable(reset)
+
+
+adapt.register(
+    NAME,
+    "Home",
+    why="From what you open.",
+    list=lambda session: list_items(_dir(), datetime.now()),
+    remove=lambda session, item_id: _undoable(lambda d: remove(d, item_id)),
+    reset=_reset_source,
+    order=60,
+)
