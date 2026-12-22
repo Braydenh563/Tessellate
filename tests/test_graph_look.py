@@ -179,11 +179,12 @@ def test_names_stand_on_a_plate_and_the_palette_is_calmer():
     nicer??" with labels in white over the lines. Measured with
     `scratchpad/ui-sweeps/graphlook.js` (labelOverEdge, labelsOnALine)."""
     canvas = canvas_text()
-    draw = canvas[canvas.index("function gcDrawLabels") :]
-    draw = draw[: draw.index("\n}\n")]
+    # From the plates (their own function since L-graph-2702, one fill a strength) to the end of the names.
+    draw = canvas[canvas.index("function gcDrawPlates") :]
+    draw = draw[: draw.index("\n}\n", draw.index("function gcDrawLabels"))]
     # A plate in the card's colour under each name, not a stroked halo
     # around each glyph (which left the lines showing between the letters).
-    assert "ctx.roundRect(" in draw and "ctx.fillStyle = gcTokens.card;" in draw
+    assert ".roundRect(" in draw and "ctx.fillStyle = gcTokens.card;" in draw
     assert draw.count("strokeText") == 1  # only the Label backgrounds off branch
     # The placement is told where the lines are, except while the layout moves.
     assert "gcPlaceLabels(items, discs, lines ?" in canvas
@@ -213,7 +214,7 @@ def test_label_backgrounds_are_a_switch_and_off_is_the_old_halo():
     assert "const plates = gcLabelPlates(s);" in draw
     # The halo is drawn by `say` in screen pixels since 2026-11-10 (labels set
     # at 12 screen px, not 12 / k under the zoom); the halo itself is unchanged.
-    assert "say(draw.spot.text, x, y, true);" in draw and "ctx.strokeText(text, 0, 0);" in draw
+    assert "say(text, x, y, true);" in draw and "ctx.strokeText(text, 0, 0);" in draw
     #: The 3px halo is set where it is drawn, in `say`, in screen pixels: the `3 / k` set before the loop was
     #: overwritten there on every name and went with the per-name card colour (e3f9b273b).
     assert "ctx.lineWidth = 3;" in draw and draw.index("ctx.lineWidth = 3;") < draw.index("ctx.strokeText(text, 0, 0);")

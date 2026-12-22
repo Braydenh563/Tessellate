@@ -23,23 +23,12 @@
     //: neighbourhood (degree 2 or more), so a map of islands does not name
     //: twelve arbitrary dots. They join the queue below as ordinary labels:
     //: the collision pass decides whether each has room.
-    //: **The Map of meaning names the notes at the heart of each group** (owner, 2026-11-22: "almost
-    //: no labels"): its notes have few links, so the degree rule below left four names on 33 notes.
-    //: The two nearest each group's middle, so a group reads as a name plate and four notes it holds.
-    if (labelsOn && s.tree?.map && labelled.length < drawn.length) {
-      const already = new Set(labelled.map((node) => node.id));
-      const byId = new Map(drawn.map((node) => [node.id, node]));
-      for (const group of s.tree.clusters || []) {
-        const held = group.ids.map((id) => byId.get(id)).filter((node) => node && !node._dim);
-        if (!held.length) continue;
-        const cx = held.reduce((a, node) => a + node.x, 0) / held.length;
-        const cy = held.reduce((a, node) => a + node.y, 0) / held.length;
-        held.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
-        for (const node of held.slice(0, 4)) if (!already.has(node.id)) labelled.push(node);
-      }
-      return;
-    }
-    if (labelsOn && labelled.length < drawn.length && k <= labelZoom && s.nodes.length > GC_LABEL_ALL_SMALL) {
+    if (!labelsOn || labelled.length >= drawn.length) return;
+    if (s.tree?.map) return GC.gcAddMapLabels(s, labelled, drawn);
+    //: **A tree's rows and columns are spaced for names** (graph-tree-wrap.js), so every note asks for its place beside
+    //: its dot (the owner, 2026-12-22: most dots had none; the third below queued 21 of 63) and takes it where free.
+    if (s.layoutKind === "tree") return GC.gcAddEveryLabel(f, labelled, drawn);
+    if (k <= labelZoom && s.nodes.length > GC_LABEL_ALL_SMALL) {
       const already = new Set(labelled.map((node) => node.id));
       const degree = (node) => (s.adj.get(node.id) || { size: 0 }).size;
       // A big map keeps its dozen hubs of degree 2+; a mid-sized one names
@@ -100,6 +89,8 @@
     //: scale; the sizes are rounded to whole pixels, which keeps the cache to
     //: a few dozen entries per colour.
     const pixelScale = k * (s.dpr || 1);
+    //: A big tree opens at 0.5, its dots 4 to 6 px: plain ones, as at the 0.35 it opened at before (L-graph-2702).
+    const plain = s.layoutKind === "tree" && s.nodes.length > GC_LABEL_ALL_MAX ? 1.5 : 1;
     //: **Level of detail** (audit 2026-10-05, FE-04). A node smaller on screen
     //: than `GC_LOD_PX` is a dot whose glow and rim are a pixel or less, and
     //: `drawImage` of its sprite was the largest single cost on a 5,000-note
@@ -118,7 +109,7 @@
         if (over) alpha = gcSmooth(node._lit) * born;
         if (node.type === "unresolved") alpha *= 0.4;
         const rWorld = Math.max(gcDotR(node, s), GC_MIN_DOT_PX / k);
-        if (rWorld * pixelScale < GC_LOD_PX && !node._grow) {
+        if (rWorld * pixelScale < GC_LOD_PX * plain && !node._grow) {
           const key = `${halo.colour}|${Math.round(alpha * 8)}`;
           let batch = lodPaths.get(key);
           if (!batch) {
@@ -353,7 +344,7 @@
     book.labelsWanted = labelled.length;
     book.labelsPriority = 0;
     const padX = 4 / k;
-    const padY = 2 / k;
+    const padY = GC.gcNamePad(s) / k;
     //: Past the name zoom (`gcDotScale` below 1) a name may cross a line (`GC_LABEL_ZOOM_SHARE`).
     const zoomed = !beside && Boolean(s.dotZoomed);
     //: **A phone's overview names its landmarks on plates** (L-graph-68, the owner's call): at the phone fit no place is
@@ -379,7 +370,7 @@
       if (seat === false) continue;
       if (seat) text = node._labelText;
       const width = node._labelWidth;
-      const x = seat ? seat.x : beside ? node.x + gcDotR(node, s) + 7 : node.x;
+      const x = seat ? seat.x : beside ? node.x + gcDotR(node, s) + padX + 3 / Math.min(1, k) : node.x; // the plate clears the dot at any zoom
       const y = beside ? node.y : node.y + gcDotR(node, s) + 13;
       const left = seat ? seat.left : (beside ? x : x - width / 2) - padX;
       const rank = labelRank(node);

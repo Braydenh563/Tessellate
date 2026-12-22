@@ -3134,9 +3134,10 @@ html {
    that says "this cluster is dense and that one is a chain", and drawn at the
    dots' own weight they swamp the notes they join. `currentColor` so they take
    the panel's accent with everything else in it. */
-/* `fill: none` for the arcs, which are paths (L-graph-92). */
+/* The map's own paths, a tree's drawn in the map's units under a transform, so the width does not scale. */
 .graph-minimap-edge {
   fill: none;
+  vector-effect: non-scaling-stroke;
   stroke: currentColor;
   stroke-width: 0.5;
   opacity: 0.3;
@@ -4569,6 +4570,14 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
      is behind it, which here is the map (a zoom, or a scroll of the page).
      `contain` keeps the last notch inside the panel. */
   overscroll-behavior: contain;
+}
+/* On a small window the open panel is in front of notes, and the map does not
+   move for it (L-graph-2700): at most two fifths of the map, the rest
+   scrolls. Under 600px it is a sheet (03-dashboard-widgets.css), not this. */
+@media (max-width: 1099.98px) {
+  .graph-overlay .graph-options {
+    max-height: max(12rem, 40%);
+  }
 }
 /* The legend: the map's key, floating bottom left, clear of the zoom strip at
    the bottom right. It keeps its single non-wrapping scrolling row (see

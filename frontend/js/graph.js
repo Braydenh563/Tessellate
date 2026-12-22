@@ -356,20 +356,6 @@ let graphNewLinkFrom = null; // note id the new one should link to, if any
 
 let graphMinimapProjection = null; // the last full paint's placement, reused by graphMinimapFrame
 
-//: **The links, which the minimap did not draw at all** (INBOX 164: "the graph
-//: minimap needs an upgrade"). Measured on a 172-note map: 172 dots, 0 edges.
-//: A scatter of points says where the notes are; what makes one part of a graph
-//: recognisable from another is what is joined to what, and that was the half
-//: the overview left out. The note beside `graphMinimapPaint` saying the minimap
-//: "has no edges" was a cost decision, and this is the cost: built once per
-//: render rather than once per paint (a cooling layout paints every eighth
-//: tick), drawn at a hard cap, and a line is two coordinates with no hit
-//: testing, which is a different thing from the canvas's own edge pass.
-//: The cap is the 600 in `edgeStride` below.
-let graphMinimapPairs = null;
-let graphMinimapPairsFrom = null; // the adjacency map those pairs were built from
-
-
 //: **At most one paint a frame, and none nobody can see** (INBOX 424b).
 //: The layout's ticks ask for a repaint (every eighth one, and every one the
 //: worker sends while a node is dragged), and each paint used to rebuild the

@@ -1556,9 +1556,7 @@ TAIL_TOPICS.extend(
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
-        #: INBOX 1400, the owner: the graph's controls "aren't really easy to
-        #: understand". Its own entry, since graph-controls and graph-display
-        #: both sit at the reply budget.
+        #: INBOX 1400 (the controls "aren't really easy to understand"): its own entry, for the reply budget.
         {
             "id": "graph-options-help",
             "keywords": (
@@ -1582,7 +1580,9 @@ TAIL_TOPICS.extend(
                 "Display and Physics) has a ? beside its name that says in a line what each of its "
                 "controls does to the map. Physics shapes the Force layout; Gravity and Spread shape Tree and Radial, and Spread the Arc. Its Tidy spacing "
                 "(off by default) keeps dots off the lines but a large notebook settles slower. All but View "
-                "fold away; open one to change it (time is under Filter, the Minimap under Display; Unpin all is in the ⋯ menu), and Reset to defaults puts them all back."
+                "fold away; open one to change it (time is under Filter, the Minimap under Display; Unpin all is in the ⋯ menu), and Reset to defaults puts them all back. "
+                "The panel floats: opening or closing it never moves the map. In Tree a solid line files a note "
+                "and a dashed one runs to a reply."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },

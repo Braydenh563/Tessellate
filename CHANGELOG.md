@@ -68,6 +68,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Goals: Undo of a deleted goal (the notice, Ctrl+Z or Chat) puts it back in its place with its ticks and note links; it came back on top with no links.
 - Tasks and Goals: Undo (the notice or Ctrl+Z) puts the focus back on the row or card it brought back; it fell to the page.
 - Tasks: a repeat said without a time ("every friday") in the add line is kept, due at nine on its first day; it was dropped with its words.
+- Graph: the Tree draws each category as a bracket with its notes in named columns, so no line runs through another note's dot (71 did on a 51-note notebook); a reply's line is dashed, and every dot with room has its name (63 of 63 at 1440x900, 22 before).
+- Graph: past a whole fit the Tree pans at the zoom its names are read at (0.5), and a short shared-start name no longer shows two ellipses.
+- Graph: the Options and Help panels float over the map in every layout; no fit counts them, so a layout picked with Options open is framed the same as with it shut (tree sat 174 px left and kept it).
+- Graph: the minimap draws each layout where its notes land, with the map's own lines (it showed the layout before, 15 to 352 px off, and straight chords for a tree).
+- Graph: in a window under 1100 px the open Options panel takes at most two fifths of the map and scrolls (62% at 1024x768 before); the map still never moves for it.
+- Graph: a Tree of 2,000 notes opens in a 7.9 ms frame, 11.5 before, with the same picture: a trunk is drawn once, not once a note, and name plates in one fill.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.

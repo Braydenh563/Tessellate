@@ -504,7 +504,7 @@
             : "") +
           `, ${graphStructure.orphan_count} connected to nothing.`
         : layoutKind === "tree"
-          ? "filed left to right; replies branch off the note they answer."
+          ? "filed left to right on solid lines; a dashed line runs to a reply."
           : layoutKind === "radial"
             ? "categories around the centre; replies branch off the note they answer."
             : layoutKind === "arc"

@@ -506,11 +506,6 @@
   background: var(--border);
 }
 
-/* Filing edges (category → note) are quieter than a link the user made. */
-.graph-edge-filing {
-  stroke-dasharray: 3 3;
-  opacity: 0.45;
-}
 /* The ends picked so far, read back as chips; the line beside them says what
    the next press does. */
 .trace-chip {

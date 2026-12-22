@@ -272,6 +272,16 @@
 
   //: The pieces of one `gcDraw` frame, in the order it paints them. `f` is the frame's
   //: state (`s`, the context, the camera, the cull box, what is lit, what is still fading).
+  //: The lines a frame draws: a hover's own, a resting tree's in steps (`treeWrap.trunks`), else every one whole.
+  //: No note can leave its row (nothing is dragged in a computed layout, `gcMakeDrag`), so no step leaves a gap.
+  function gcEdgeList({ s, over, hl, moving }) {
+    if (over && !s.searchOver) return gcOverEdges(s);
+    const whole = over || moving || s.gliding || hl.active || hl.hovering || s.timeCutoff != null;
+    if (whole || s.layoutKind !== "tree") return s.edges;
+    if (s.trunks?.of !== s.edges || s.trunks.n !== s.edges.length) s.trunks = { of: s.edges, n: s.edges.length, list: gcLayouts.treeWrap.trunks(s.edges) };
+    return s.trunks.list;
+  }
+
   //: The hover strokes only the lines of the notes it lights, in the map's order: walking every
   //: edge for them was the largest script cost of a hover frame on 2,000 notes (L-graph-37).
   function gcOverEdges(s) {
@@ -332,7 +342,7 @@
     const widthScale = gcLinkWidth();
     const simLo = s.simRange ? s.simRange[0] : GC_SIM_FLOOR;
     const simHi = s.simRange ? s.simRange[1] : 1;
-    for (const edge of over && !s.searchOver ? gcOverEdges(s) : s.edges) {
+    for (const edge of gcEdgeList(f)) {
       const a = edge.source;
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
