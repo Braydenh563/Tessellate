@@ -11,7 +11,7 @@
 (() => {
   const MOST = 60; //: remembered for a page, the latest
   const TWICE = 2;
-  const TODAY = { block: () => greetingBlock(new Date().getHours()), seed: dashLineDraw };
+  const TODAY = { block: () => greetingBlock(new Date().getHours()), seed: () => dashLineDraw() }; //: called, never read at load: dashboard.js comes after this file
   const today = (path, held) => path.replace(/\b(block|seed)=[^&]*/g, (_, name) => `${name}=${held ? "" : TODAY[name]()}`);
   let run = null;
   const ask = apiJson;

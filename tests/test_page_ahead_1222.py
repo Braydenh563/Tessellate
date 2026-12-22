@@ -24,7 +24,6 @@ const api = { epoch: 0 };
 var window = globalThis;
 var fail = null;
 var apiJson = (path, options) => { sent.push(path); return fail === path ? Promise.reject(new Error("no")) : Promise.resolve({ path, n: sent.length }); };
-const greetingBlock = (hour) => (block); let block = "morning"; let draw = 7; const dashLineDraw = () => draw;
 const LAZY_MODULES = { hero: ["/js/hero.js"] }; const lazyModuleLoads = new Map(); const lazyFileLoads = new Map();
 const ensureModule = (name) => { loaded.push(name); lazyModuleLoads.set(name, 1); LAZY_MODULES[name].forEach((f) => lazyFileLoads.set(f, 1)); };
 const lazyScript = (file) => { loaded.push(file); lazyFileLoads.set(file, 1); };
@@ -34,12 +33,15 @@ const open = async (page) => { sent.length = loaded.length = 0; lazyModuleLoads.
   const early = [[...sent], [...loaded]]; await page(); whole.splice(0).forEach((run) => run()); return early; };
 """
 
+#: The dashboard's own file, which loads after this one does (2026-12-22: the file read a name of it at load, and threw).
+LATER = '\nconst greetingBlock = (hour) => (block); let block = "morning"; let draw = 7; const dashLineDraw = () => draw;'
+
 
 def _run(body: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    script = STUBS + AHEAD + "\n(async () => {" + body + "})();"
+    script = STUBS + AHEAD + LATER + "\n(async () => {" + body + "})();"
     done = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=20)
     assert done.returncode == 0, done.stderr[-800:]
     return json.loads(done.stdout)
