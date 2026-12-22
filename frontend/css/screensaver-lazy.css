@@ -167,14 +167,16 @@
   margin-block: var(--space-3);
 }
 
-.screensaver-choose { display: grid; gap: var(--space-3); }
+.screensaver-choose { display: grid; gap: var(--space-3); isolation: isolate; }
+
+/* The cards go by under the preview. */
+.screensaver-choose > .screensaver-kinds { z-index: -1; }
 
 .screensaver-stand { display: contents; }
 
 /* The preview stays in sight while the grid under it is gone through, where the window has the height for both. */
 .screensaver-preview {
   position: relative;
-  z-index: 1;
   overflow: hidden;
   width: 100%;
   max-width: 560px;
@@ -197,7 +199,7 @@
 }
 
 /* Room for two columns: what is chosen beside what there is. */
-@container (min-width: 60rem) {
+@container (min-width: 820px) {
   .screensaver-choose { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: start; }
 
   .screensaver-stand { position: sticky; top: calc(var(--pane-stick-h, 0px) + var(--space-2)); display: grid; gap: var(--space-3); }
