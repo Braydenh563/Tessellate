@@ -31,6 +31,7 @@ point at the right notes in a notebook that already had others.
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import posixpath
 import re
@@ -174,7 +175,8 @@ def _link_record(link) -> dict:  # noqa: ANN001
 
 
 def _reminder_record(reminder) -> dict:  # noqa: ANN001
-    return _row(reminder, _ROW_LEFT_OUT | {"entry_id", "document_id"})
+    kept = importlib.import_module("tessellate.repo.reminders_private").carried(reminder)
+    return {**_row(reminder, _ROW_LEFT_OUT | {"entry_id", "document_id"}), "kept_words": kept}
 
 
 @dataclass
@@ -768,6 +770,7 @@ def _hang_links(session, entry, record: dict, idmap: dict, said: list[str]) -> N
     for reminder in record.get("reminders") or []:
         row = Reminder(entry_id=entry.id, text=reminder.get("text") or "", due_at=_parsed("due_at", reminder.get("due_at")))
         _restore(row, reminder, _ROW_LEFT_OUT | {"entry_id", "document_id"})
+        importlib.import_module("tessellate.repo.reminders_private").take_in(row)
         session.add(row)
 
 
