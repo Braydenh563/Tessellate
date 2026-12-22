@@ -33,6 +33,7 @@ def test_a_bare_lint_is_dropped_before_any_field_but_its_kind_is_read():
         'const DOC_GRAMMAR_SKIP_KINDS = new Set(["Spelling"]);\n'
         "const docGrammarOutside = () => () => true, docProseSkipMask = () => [], docStructuralMask = () => [];\n"
         "const docGrammarKeeps = () => true, docGrammarMessage = (m) => String(m);\n"
+        "const docGrammarSlips = () => [];\n"
         + _function(PROSE, "function docGrammarFindings(")
         + """
 const text = "Teh dogs runs.";
@@ -48,7 +49,8 @@ console.log(JSON.stringify(docGrammarFindings([bare, full], text).map((f) => [f.
 
 def test_the_kind_is_the_first_thing_read_and_the_page_sends_exactly_its_skip_kinds():
     body = _function(PROSE, "function docGrammarFindings(")
-    loop = body[body.index("for (const lint of lints || []) {") :]
+    #: The app's own slips (audit b2) join Harper's lints in the one loop.
+    loop = body[body.index("for (const lint of [...(lints || []), ...docGrammarSlips(text)]) {") :]
     assert loop.split("\n")[1].strip() == "if (DOC_GRAMMAR_SKIP_KINDS.has(lint.kind)) continue;"
     assert "bare: [...DOC_GRAMMAR_SKIP_KINDS]" in PROSE
     assert (
