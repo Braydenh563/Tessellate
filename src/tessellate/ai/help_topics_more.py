@@ -1398,7 +1398,7 @@ MORE_TOPICS.append({
     "id": "chat-asking",
     "title": "Asking Chat in plain words",
     "keywords": (
-        "jot this down", "note to self", "remember that i", "undo that", "which note about", "take a tag off all notes", "remove a tag from all notes", "cancel all reminders about", "go to the bin", "empty the bin in chat", "how many notes have i deleted", "make this a reminder", "schedule an event in chat",
+        "jot this down", "note to self", "remember that i", "which note about", "take a tag off all notes", "remove a tag from all notes", "cancel all reminders about", "go to the bin", "empty the bin in chat", "how many notes have i deleted", "make this a reminder", "schedule an event in chat",
     ),
     "badge": {"label": "Chat", "tab": "chat"},
     "body": (
