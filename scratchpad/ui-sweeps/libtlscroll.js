@@ -33,7 +33,10 @@ async function metrics(cdp) {
       if (s === 'library') {
         switchTab('library');
         document.querySelector('#library-subtabs [data-target="library-view-documents"]')?.click();
-        await wait(4000);
+        // The list itself, not a fixed wait: a busy runner drew it after four seconds and the sweep read the placeholders.
+        const view = document.getElementById('library-view-documents');
+        for (let i = 0; i < 60 && (view.querySelector('.skeleton') || view.scrollHeight <= view.clientHeight + 200); i += 1) await wait(250);
+        await wait(1000);
       } else {
         switchTab('timeline');
         await wait(3500);
