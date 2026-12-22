@@ -39,7 +39,7 @@
 
 .doc-print-row > .doc-print-label {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
 }

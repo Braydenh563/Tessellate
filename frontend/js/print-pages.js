@@ -320,6 +320,12 @@
     return depth;
   }
 
+  //: A sheet's own size and margins, read by print-lazy.css.
+  function measure(node, { width, height, top, bottom }, left, right) {
+    const sides = { "--print-w": width, "--print-h": height, "--print-t": top, "--print-b": bottom, "--print-l": left, "--print-r": right };
+    for (const [name, mm] of Object.entries(sides)) node.style.setProperty(name, `${mm}mm`);
+  }
+
   //: One sheet: the paper, its header and footer, and the window on column `k` of the flow (counted from 0).
   function page(job, k) {
     const { box, setup, stride } = job;
@@ -328,7 +334,7 @@
     if (setup.mono) sheet.classList.add("print-mono");
     sheet.dataset.page = String(n);
     const [left, right] = setup.mirror && n % 2 === 0 ? [box.right, box.left] : [box.left, box.right];
-    for (const [name, mm] of Object.entries({ w: box.width, h: box.height, t: box.top, b: box.bottom, l: left, r: right })) sheet.style.setProperty(`--print-${name}`, `${mm}mm`);
+    measure(sheet, box, left, right);
     const pane = el("div", "print-window");
     const flow = job.flow.cloneNode(false);
     const mine = job.blocks.filter((block) => block.from <= k && block.to >= k);
@@ -509,7 +515,7 @@
     if (setup.spacing !== "style") flow.style.lineHeight = setup.spacing;
     paperRules(job);
     const desk = el("div", setup.mono ? "print-desk print-mono" : "print-desk");
-    for (const [name, mm] of Object.entries({ w: box.width, h: box.height, t: box.top, b: box.bottom, l: box.left, r: box.right })) desk.style.setProperty(`--print-${name}`, `${mm}mm`);
+    measure(desk, box, box.left, box.right);
     if (flow.firstElementChild) leads(flow.firstElementChild);
     desk.append(flow);
     document.body.append(desk);

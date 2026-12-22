@@ -422,7 +422,7 @@
 .print-flow .print-cover-title {
   margin: 0 0 0.6em;
   font-size: 2.6em;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
 
@@ -437,7 +437,7 @@
 .print-flow .print-contents-head {
   margin-block: 0 0.8em;
   font-size: 1.5em;
-  font-weight: 700;
+  font-weight: 600;
   break-after: avoid;
 }
 

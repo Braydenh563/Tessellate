@@ -7,7 +7,7 @@ def test_the_dialog_chooses_the_format_and_every_entry_point_opens_it():
     ops = Path("frontend/js/documents-export-ops.js").read_text(encoding="utf-8")
     dialog = Path("frontend/js/print-dialog.js").read_text(encoding="utf-8")
     assert 'pick(d, "format", "Format", ' in dialog and 'formats: code ? ["pdf"] : ["pdf", "docx", "html", "md", "txt"]' in export
-    for words in ("PDF", "Word", "HTML", "Markdown", "Plain text"):
+    for words in ("Print or PDF", "Word", "HTML", "Markdown", "Plain text"):
         assert f'words: "{words}"' in dialog, words
     #: One menu row opens the dialog: the HTML and Word rows did nothing else (audit c2).
     assert ops.count('docExportVia("') == 1 and "docExportHtmlRun.dialog(format)" in ops
