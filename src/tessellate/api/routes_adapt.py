@@ -8,12 +8,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt
+from tessellate.ai import adapt, adapt_answers_use
 from tessellate.core.deps import get_session
 
 # The route owns loading the built-in sources: `adapt` imports none, so the registry closes no import cycle.
 importlib.import_module("tessellate.ai.adapt_sources")
-importlib.import_module("tessellate.ai.adapt_answers_use")
 
 router = APIRouter(prefix="/adapt", tags=["adapt"])
 
@@ -40,6 +39,12 @@ def _run(session: Session, call):  # noqa: ANN001, ANN202
 @router.get("")
 def overview(session: Session = Depends(get_session)) -> dict:
     return adapt.overview(session)
+
+
+@router.get("/reminder-hours")
+def reminder_hours() -> dict:
+    """The clock hours the person tends to act on reminders, for the Quick set menu (L-chat-2238)."""
+    return {"hours": adapt_answers_use.suggested_hours()}
 
 
 @router.put("/switch")

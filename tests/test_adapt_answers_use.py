@@ -67,19 +67,25 @@ def test_adapt_page_lists_removes_and_undoes(client):
     assert "plain" not in cd.begin("hello there", []).keys
     client.post(f"/adapt/undo/{token}")
     assert "plain" in cd.begin("hello there", []).keys
-    assert client.post("/adapt/answers/reset").json()["changed"] == 1
+    got = client.post("/adapt/answers/reset").json()
+    assert got["changed"] == 1
     assert adapt_answers.default_style(_dir()) is None
 
 
 def test_reminder_times_learned_from_done_and_snooze(client):
     due = (utcnow() + timedelta(days=1)).isoformat()
     made = [client.post("/reminders", json={"text": f"r{i}", "due_at": due}).json()["id"] for i in range(4)]
-    assert client.get("/reminders/suggested-times").json() == {"hours": []}
+    got = client.get("/adapt/reminder-hours").json()
+    assert got == {"hours": []}
     hour = (utcnow() + timedelta(minutes=60)).hour
     for rid in made[:3]:
-        assert client.post(f"/reminders/{rid}/complete?tz_offset_minutes=60").status_code == 200
-    assert client.get("/reminders/suggested-times").json() == {"hours": [hour]}
+        done = client.post(f"/reminders/{rid}/complete?tz_offset_minutes=60")
+        assert done.status_code == 200
+    got = client.get("/adapt/reminder-hours").json()
+    assert got == {"hours": [hour]}
     later = (utcnow() + timedelta(days=2)).isoformat()
     body = {"due_at": later, "restore": True, "snoozed": True}
-    assert client.put(f"/reminders/{made[3]}?tz_offset_minutes=60", json=body).status_code == 200
-    assert client.get("/reminders/suggested-times").json() == {"hours": []}
+    put = client.put(f"/reminders/{made[3]}?tz_offset_minutes=60", json=body)
+    assert put.status_code == 200
+    got = client.get("/adapt/reminder-hours").json()
+    assert got == {"hours": []}
