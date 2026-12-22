@@ -217,8 +217,9 @@ def test_the_two_switches_and_the_guide_say_what_the_cat_does() -> None:
     topics = help_more_text()
     assert "finds a free spot on each page" not in topics and "Stay here on every page" in topics
     assert "goes out for a while" in topics and "Behaviour is Calm (it rests" in topics
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "Lively also waves, strolls and goes out" in html and "stays when you switch pages" in html
+    #: Settings is its own surface file; that it stays when the page changes is said by the Guide topic.
+    html = (ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    assert "Lively also waves, strolls and goes out" in html
     assert not re.search(r"\u2014", topics + html[html.index("Lively also waves") - 200 : html.index("Lively also waves") + 200])
 
 
