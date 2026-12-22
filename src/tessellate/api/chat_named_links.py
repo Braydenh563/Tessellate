@@ -40,7 +40,7 @@ _ADDRESS = re.compile(r"\]\((#/(?:reminders|notes/goals|docs|chat|library/(?:lin
 _KEPT = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`|!?\[[^\]\n]*\]\([^)\n]*\)|<[^>\n]+>|https?://\S+|^#{1,6} [^\n]*", re.S | re.M)
 #: A short name is linked only where it stands as a name: at the start of a row, cell,
 #: quote or bold run (or after "goal"/"reminder"), and followed by the end of one.
-_BEFORE = re.compile(r"(?:^|[-*|“\"(:]|\b(?:goal|reminder|document|board|file))[ \t]*$", re.M)
+_BEFORE = re.compile(r"(?:^|[-*|“\"(:]|\b(?:goal|reminder|document|board|file|recording|bookmark|map))[ \t]*$", re.M)
 _AFTER = re.compile(r"[ \t]*(?:$|[*|”\"():,.;])", re.M)
 #: How many of the newest items are looked for in one answer.
 _POOL = 3000
@@ -51,7 +51,7 @@ def _named_anywhere(name: str) -> bool:
 
 
 def _candidates(session: Session, text: str) -> list[tuple[str, str, bool]]:
-    """(name, address, is a person) of every item `text` could name, the longest name first, so
+    """(name, address, linked wherever it stands) of every item `text` could name, the longest name first, so
     "Harbor survey notes" is not cut at "Harbor survey". A name that is also a note's is left to the note."""
     low = text.lower()
     rows = titles(session, ["note", *{kind for kind, _ in SOURCES.values()}], _POOL)
@@ -60,22 +60,22 @@ def _candidates(session: Session, text: str) -> list[tuple[str, str, bool]]:
     out = []
     for _kind, source, ref_id, title in sorted(rows, key=lambda row: -len(str(row[3]))):
         name = str(title).strip().rstrip(".…")
-        #: A person's name is two words or more, written as they are kept: enough to be them anywhere.
-        person = source == "contacts" and len(name.split()) > 1 and name in text
-        if source not in SOURCES or len(name) < (3 if person else 8) or name.lower() not in low:
+        #: Written as it is kept, a person's name of two words or any name of three is enough to be it anywhere.
+        exact = len(name.split()) > (1 if source == "contacts" else 2) and name in text
+        if source not in SOURCES or len(name) < (3 if exact and source == "contacts" else 8) or name.lower() not in low:
             continue
         if name.lower() not in notes and not set("[]|\n") & set(name):
-            out.append((name, f"{SOURCES[source][1]}{ref_id}", person))
+            out.append((name, f"{SOURCES[source][1]}{ref_id}", exact))
     return out
 
 
-def _spot(text: str, name: str, person: bool, taken: list) -> tuple[int, int] | None:
+def _spot(text: str, name: str, exact: bool, taken: list) -> tuple[int, int] | None:
     """Where `name` first stands as a name, clear of the spans in `taken`."""
     for match in re.finditer(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text, re.I):
         start, end = match.span()
         if any(start < b and a < end for a, b in taken):
             continue
-        if person or _named_anywhere(name) or (_BEFORE.search(text, max(0, start - 12), start) and _AFTER.match(text, end)):
+        if exact or _named_anywhere(name) or (_BEFORE.search(text, max(0, start - 12), start) and _AFTER.match(text, end)):
             return start, end
     return None
 
@@ -87,8 +87,8 @@ def link_names(session: Session, text: str) -> str:
     taken = [m.span() for m in _KEPT.finditer(text)]
     linked = {m.group(1) + m.group(2) for m in _ADDRESS.finditer(text)}
     found: list[tuple[int, int, str]] = []
-    for name, address, person in _candidates(session, text):
-        if address in linked or (spot := _spot(text, name, person, taken)) is None:
+    for name, address, exact in _candidates(session, text):
+        if address in linked or (spot := _spot(text, name, exact, taken)) is None:
             continue
         taken.append(spot)
         linked.add(address)
