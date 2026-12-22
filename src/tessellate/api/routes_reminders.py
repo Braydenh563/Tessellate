@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import paging, reminder_events
 from tessellate.api.downloads import attachment_headers
-from tessellate.api.reminder_calendar import complete_or_refuse, reject_if_off_the_calendar
+from tessellate.api.reminder_calendar import complete_or_refuse, ics_fold, reject_if_off_the_calendar, same_instant
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -101,6 +101,9 @@ class ReminderUpdate(DetailEdit):
     #: back to is the old one, which is usually already past (an overdue
     #: reminder is what gets snoozed), so the past-date rule must not refuse it.
     restore: bool = False
+    #: The note it is about: a task moved to another note takes its reminder
+    #: with it (`/note-tasks/{id}/move`), and Undo and Redo put it back.
+    entry_id: int | None = None
 
     @field_validator("text")
     @classmethod
@@ -338,24 +341,6 @@ def _ics_text(value: str) -> str:
     )
 
 
-def _ics_fold(line: str) -> str:
-    """One content line, folded at 75 octets with CRLF + space."""
-    out: list[str] = []
-    current = ""
-    size = 0
-    for char in line:
-        width = len(char.encode("utf-8"))
-        # 75 on the first line; continuation lines start with a space, which
-        # counts, so their text gets 74.
-        if size + width > (75 if not out else 74):
-            out.append(current)
-            current, size = "", 0
-        current += char
-        size += width
-    out.append(current)
-    return "\r\n ".join(out) + "\r\n"
-
-
 def _ics_time(value: datetime) -> str:
     moment = value if value.tzinfo else value.replace(tzinfo=timezone.utc)
     return moment.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -414,7 +399,7 @@ def _ics_response(session: Session, reminders: list, filename: str) -> Response:
     for reminder in reminders:
         lines += _ics_event(session, reminder, stamp)
     lines.append("END:VCALENDAR")
-    body = "".join(_ics_fold(line) for line in lines)
+    body = "".join(ics_fold(line) for line in lines)
     return Response(
         content=body.encode("utf-8"),
         media_type="text/calendar; charset=utf-8",
@@ -730,6 +715,13 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
     return _to_out(session, reminder)
 
 
+def _tick_its_task(session: Session, reminder) -> None:
+    """A reminder that names a task on its note ticks or unticks it (L-general-992)."""
+    from tessellate.api.routes_note_tasks import task_of_reminder
+
+    task_of_reminder(session, reminder)
+
+
 def _apply_done(session: Session, reminder, done: bool | None, tz_offset_minutes: int) -> None:
     """`done` from a PUT. Done on a repeating reminder rolls it to its next time, as `/complete` does (L-general-664)."""
     if done and not reminder.done and reminder.recurring not in (None, "none"):
@@ -761,6 +753,9 @@ def update_reminder(
     reminder = _writable(session, reminder_id)
     if body.text is not None:
         reminder.text = body.text
+    if body.entry_id is not None:
+        deps.get_or_404(session, Entry, body.entry_id, "That note could not be found.")
+        reminder.entry_id, reminder.document_id = body.entry_id, None
     reject_if_off_the_calendar(body.due_at)
     _move_start(reminder, body)
     sent = {name: getattr(body, name) for name in ("kind", "end_at") if name in body.model_fields_set}
@@ -776,19 +771,12 @@ def update_reminder(
         reminder.alert_minutes = body.alert_minutes or None
     for field, value in reminder_detail.stored_edit(body.model_dump(exclude_unset=True)).items():
         setattr(reminder, field, value)
+    was_done = reminder.done
     _apply_done(session, reminder, body.done, tz_offset_minutes)
     session.commit()
+    if reminder.done != was_done:
+        _tick_its_task(session, reminder)
     return _to_out(session, reminder)
-
-
-def _same_instant(text: str, stored: datetime) -> bool:
-    """Whether the sent time is the stored due time; an unreadable one is not (409, not a guess)."""
-    try:
-        sent = datetime.fromisoformat(text.replace("Z", "+00:00"))
-    except ValueError:
-        return False
-    utc = lambda d: (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)  # noqa: E731
-    return utc(sent) == utc(stored)
 
 
 @router.post("/{reminder_id}/complete")
@@ -808,7 +796,7 @@ def complete_reminder(
     409 and nothing rolls, so one occurrence is never skipped. The 409 carries
     the reminder as it is now, so the caller can say where it went."""
     reminder = _writable(session, reminder_id)
-    if expected_due_at and not _same_instant(expected_due_at, reminder.due_at):
+    if expected_due_at and not same_instant(expected_due_at, reminder.due_at):
         raise HTTPException(status_code=409, detail={
             "message": "That reminder already moved on. Reload to see it.",
             "reminder": _to_out(session, reminder),
@@ -816,10 +804,8 @@ def complete_reminder(
     was = reminder.due_at.isoformat()
     complete_or_refuse(session, reminder, tz_offset_minutes)
     session.commit()
-    #: A reminder that names a task on its note ticks it (L-general-992).
-    from tessellate.api.routes_note_tasks import task_of_reminder
-
-    task_of_reminder(session, reminder)
+    if reminder.done:
+        _tick_its_task(session, reminder)
     return {**_to_out(session, reminder), "was_due_at": was}
 
 

@@ -36,3 +36,31 @@ def complete_or_refuse(session: Session, reminder, tz_offset_minutes: int) -> No
         raise HTTPException(
             status_code=422, detail="The next time is past the end of the calendar. Pick an earlier one."
         ) from exc
+
+
+def same_instant(text: str, stored: datetime) -> bool:
+    """Whether the sent time is the stored due time; an unreadable one is not (409, not a guess)."""
+    try:
+        sent = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    utc = lambda d: (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)  # noqa: E731
+    return utc(sent) == utc(stored)
+
+
+def ics_fold(line: str) -> str:
+    """One content line, folded at 75 octets with CRLF + space."""
+    out: list[str] = []
+    current = ""
+    size = 0
+    for char in line:
+        width = len(char.encode("utf-8"))
+        # 75 on the first line; continuation lines start with a space, which
+        # counts, so their text gets 74.
+        if size + width > (75 if not out else 74):
+            out.append(current)
+            current, size = "", 0
+        current += char
+        size += width
+    out.append(current)
+    return "\r\n ".join(out) + "\r\n"

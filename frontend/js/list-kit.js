@@ -55,6 +55,10 @@
     return li;
   }
 
+  //: Words typed and not yet kept, by the line's key: a list is rebuilt on every change (a tick on another row), and
+  //: the field with it, so a half-typed line was lost. A save that fails puts its words back here (`field.keepDraft`).
+  const drafts = new Map();
+
   //: The add line. `onSubmit(field)` takes the words (and clears the field); `decorate(form, field)` runs once on the first open, for what the caller adds beside the field (chips, a preview).
   function listAddLine({ label, ariaLabel, onSubmit, decorate, key = "" }) {
     const root = el("div", "list-add");
@@ -71,14 +75,19 @@
     field.autocomplete = "off";
     form.append(glyph("plus"), field);
     root.append(open, form);
+    field.keepDraft = (words) => (key && words.trim() ? drafts.set(key, words) : drafts.delete(key));
+    field.addEventListener("input", () => field.keepDraft(field.value));
     let decorated = false;
-    root.listAddOpen = () => {
+    const show = () => {
       open.classList.add("hidden");
       form.classList.remove("hidden");
       if (!decorated) {
         decorated = true;
         decorate?.(form, field);
       }
+    };
+    root.listAddOpen = () => {
+      show();
       field.focus();
     };
     const close = () => {
@@ -104,6 +113,11 @@
       if (field.value.trim() || root.contains(event.relatedTarget)) return;
       close();
     });
+    if (drafts.has(key)) {
+      field.value = drafts.get(key);
+      show();
+      field.dispatchEvent(new Event("input"));
+    }
     return root;
   }
 

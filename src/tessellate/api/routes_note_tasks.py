@@ -129,6 +129,10 @@ class RenameIn(_Line):
     new_text: str = Field(min_length=1, max_length=task_lines.MAX_TASK)
 
 
+class MoveIn(_Line):
+    to_entry: int
+
+
 class PriorityIn(_Line):
     priority: str = Field(pattern="^(high|low|normal)$")
 
@@ -139,17 +143,28 @@ class AddIn(BaseModel):
     under_text: str | None = Field(default=None, max_length=2000)
 
 
+def _named(session: Session, entry_id: int, words: str) -> list:
+    """The note's open reminders whose words are this task's."""
+    wanted = task_lines.shown(words).casefold()
+    return [r for r in reminder_repo.open_on_notes(session, [entry_id]) if (r.text or "").strip().casefold() == wanted]
+
+
+def _change(reminder, before: dict, after: dict) -> dict:  # noqa: ANN001
+    """One reminder a task's write took with it, as the two bodies of its Undo."""
+    return {"id": reminder.id, "before": before, "after": after}
+
+
 @router.post("/{entry_id}/tick")
 def tick(entry_id: int, body: TickIn, session: Session = Depends(get_session)) -> dict:
     entry, texts = _rewrite(session, entry_id, lambda text: task_lines.tick(text, body.line, body.text, body.done))
+    moved = []
     if body.done:
-        wanted = task_lines.shown(body.text).casefold()
-        for reminder in reminder_repo.open_on_notes(session, [entry.id]):
-            once = not reminder.recurring or reminder.recurring == "none"
-            if once and (reminder.text or "").strip().casefold() == wanted:
+        for reminder in _named(session, entry.id, body.text):
+            if not reminder.recurring or reminder.recurring == "none":
                 reminder_repo.complete(session, reminder, 0)
+                moved.append(_change(reminder, {"done": False}, {"done": True}))
         session.commit()
-    return {**_one(session, entry), **texts}
+    return {**_one(session, entry), **texts, "reminders": moved}
 
 
 @router.post("/{entry_id}/someday")
@@ -167,8 +182,40 @@ def add(entry_id: int, body: AddIn, session: Session = Depends(get_session)) -> 
 
 @router.post("/{entry_id}/rename")
 def rename(entry_id: int, body: RenameIn, session: Session = Depends(get_session)) -> dict:
+    """The words change, and so do its reminder's, or the task would lose its due time."""
     entry, texts = _rewrite(session, entry_id, lambda text: task_lines.rename(text, body.line, body.text, body.new_text))
-    return {**_one(session, entry), **texts}
+    moved = []
+    if new := task_lines.shown(" ".join(body.new_text.split())):
+        for reminder in _named(session, entry.id, body.text):
+            moved.append(_change(reminder, {"text": reminder.text}, {"text": new}))
+            reminder.text = new
+        session.commit()
+    return {**_one(session, entry), **texts, "reminders": moved}
+
+
+@router.post("/{entry_id}/move")
+def move(entry_id: int, body: MoveIn, session: Session = Depends(get_session)) -> dict:
+    """The task, its sub-tasks, its marks and its reminders go to another note.
+    The target is written first, so a refusal on either side loses nothing."""
+    if body.to_entry == entry_id:
+        raise HTTPException(status_code=422, detail="The task is already in that note.")
+    source = NOTES.writable(session, entry_id)
+    if source.is_private or source.is_board:
+        raise HTTPException(status_code=404, detail="That note could not be found.")
+    try:
+        block = task_lines.block(manager_text.readable_content(source), body.line, body.text)
+    except LookupError as exc:
+        raise HTTPException(status_code=409, detail="That task is no longer in the note. Reload to see it.") from exc
+    target, put = _rewrite(session, body.to_entry, lambda text: task_lines.add_block(text, block))
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.remove(text, body.line, body.text))
+    moved = []
+    for task in task_lines.flat(task_lines.parse("\n".join(block))):
+        for reminder in _named(session, entry.id, task["text"]):
+            moved.append(_change(reminder, {"entry_id": entry.id}, {"entry_id": target.id}))
+            reminder.entry_id = target.id
+            session.flush()
+    session.commit()
+    return {**_one(session, entry), **texts, "to": {"entry_id": target.id, **put}, "reminders": moved}
 
 
 @router.post("/{entry_id}/priority")
@@ -185,11 +232,12 @@ def delete(entry_id: int, body: _Line, session: Session = Depends(get_session)) 
 
 
 def task_of_reminder(session: Session, reminder) -> None:  # noqa: ANN001
-    """A completed one-off reminder ticks the task it names on its note, when
-    the note has exactly that task open. Quiet when there is none: most
-    reminders are not tasks."""
-    if not reminder.entry_id or not reminder.done:
+    """A one-off reminder completed or reopened ticks or unticks the task it
+    names on its note, when the note has exactly that one task the other way.
+    Quiet when there is none: most reminders are not tasks."""
+    if not reminder.entry_id or reminder.recurring not in (None, "none"):
         return
+    done = bool(reminder.done)
     try:
         with one_save_at_a_time("entry", reminder.entry_id):
             entry = NOTES.writable(session, reminder.entry_id)
@@ -197,9 +245,9 @@ def task_of_reminder(session: Session, reminder) -> None:  # noqa: ANN001
                 return
             text = manager_text.readable_content(entry)
             wanted = (reminder.text or "").strip().casefold()
-            open_ones = [t for t in task_lines.flat(task_lines.parse(text)) if not t["done"] and t["text"].casefold() == wanted]
-            if len(open_ones) != 1:
+            same = [t for t in task_lines.flat(task_lines.parse(text)) if t["done"] != done and t["text"].casefold() == wanted]
+            if len(same) != 1:
                 return
-            editing.update(session, entry, EntryUpdate(content=task_lines.tick(text, open_ones[0]["line"], wanted, True)))
+            editing.update(session, entry, EntryUpdate(content=task_lines.tick(text, same[0]["line"], wanted, done)))
     except (HTTPException, LookupError, private_space.NeedsKey):
         return
