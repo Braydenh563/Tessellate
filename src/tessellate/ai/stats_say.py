@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import stats_book, stats_group, stats_period, stats_read, stats_words
 from tessellate.ai.activity_new import runs
+from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai.stats_book import THINGS, Book, Item, Narrow
 from tessellate.ai.stats_group import Bar
@@ -21,6 +22,7 @@ from tessellate.ai.stats_phrase import UNIT_SAID, Desk, amount, filled, hours_sa
 from tessellate.ai.stats_phrase import rows as phrase_rows
 from tessellate.ai.stats_read import Ask, Miss
 from tessellate.core import clock
+from tessellate.core.listing import listed
 
 
 @dataclass
@@ -166,9 +168,10 @@ def _winner(ask: Ask, desk: Desk, names: list[str], best: int) -> str:
     if len(names) > _TIES:
         unit, extreme = UNIT_SAID.get(ask.by, ask.by), "fewest" if ask.least else "most"
         return f"No {unit} stands out{when}: {len(names)} of them have {n} {thing.noun(best)} each, the {extreme}."
-    who = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+    who = listed(names)
     extreme, inside = f"the {'fewest' if ask.least else 'most'} {thing.many}", kept_to(ask.narrows[0], thing)
-    each = " each" if len(names) > 1 else ""
+    #: The page beside it is on one period, so a winner of the whole notebook says so.
+    each = (" each" if len(names) > 1 else "") + ("" if when else ", over all time")
     if ask.by not in stats_group.NAMES:
         return f"{filled(thing.said, extreme, inside, f'{when} {who}')}: {n}{each}."
     has = {"person": ("is in", "are in")}.get(ask.by, ("has", "have"))[len(names) > 1]
@@ -578,9 +581,9 @@ _NOTHING = re.compile(r"\b(?:no|none|nothing|never)\b", re.I)
 
 def states(text: str, n: int) -> bool:
     """Whether `text` holds the count `n`, in digits or in words."""
-    from tessellate.ai import composer_numbers  # noqa: PLC0415
-
-    said = {int(found.replace(",", "")) for found in _A_NUMBER.findall(composer_numbers.normalise(text)) if found.strip(",")}
+    said = {int(found.replace(",", "")) for found in _A_NUMBER.findall(text) if found.strip(",")}
+    #: Within the sentence only: "Three reminders in June." heads a list of what was due then, and counts nothing finished.
+    said |= {COUNT_NUMBER_WORDS[word] for word in re.findall(r"(?<=\s)[a-z]+", text) if word in COUNT_NUMBER_WORDS}
     return n in said or not n and bool(_NOTHING.search(text))
 
 

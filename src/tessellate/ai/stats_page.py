@@ -73,7 +73,7 @@ def page(session: Session, now: datetime, period: Period, first_day: int = 0, wh
     sections = [made for key, title, thing_keys, build in (_SECTIONS if whole else ()) if (made := _section(sheet, key, title, thing_keys, build))]
     return {
         "period": {
-            "from": period.first.isoformat() if period.first else "", "to": period.last.isoformat(),
+            "from": period.first.isoformat() if period.first else "", "to": period.last.isoformat(), "since": (_began(desk) or desk.today).isoformat(),
             "days": stats_period.span_words(period, desk.today) if period.grain != ALL else _since(desk),
             "against": stats_period.against_words(period, desk.today, first_day) if sheet.back else "",
         },

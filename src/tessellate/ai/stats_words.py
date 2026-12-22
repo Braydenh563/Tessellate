@@ -4,7 +4,7 @@ is not answered with a number, because a count that ignored a word is a count of
 from __future__ import annotations
 
 
-from tessellate.ai.composer_day_part import _HOURS
+from tessellate.core.calendar_words import DAY_PARTS as _MINUTES, MONTH_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 #: Slips the spelling pass cannot put right, for each is a word of its own or too far from the one meant.
@@ -31,7 +31,7 @@ LONG = (
     (lazy_compile(r"%"), " percent "),
 )
 
-DAY_PARTS = {part: tuple(range(first // 60, last // 60 + 1)) for part, (first, last) in _HOURS.items()}
+DAY_PARTS = {part: tuple(range(first // 60, last // 60 + 1)) for part, (first, last) in _MINUTES.items()}
 
 #: The things, each by the ways it is named; the first that matches at a place wins, so the longer ones lead.
 _NO = r"(?:(?:that |which )?(?:have|has|with|without|are|is|do not have|does not have)? ?(?:no|not|without|any)(?: any| a)? )"
@@ -173,8 +173,7 @@ NOW_AND_LAST = lazy_compile(r"\b(?:with|to|and|than|vs|versus|against)\s+(?:the 
 
 ALL_TIME = lazy_compile(r"\b(?:(?:of |for )?all time|ever|in total|altogether|overall|so far|in all|to date|all together|since (?:the (?:beginning|start)|i (?:started|began)))\b")
 LATELY = lazy_compile(r"\b(?:lately|recently|these days|of late)\b")
-MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
-BARE_MONTH = lazy_compile(rf"\b(?:{MONTHS})(?: \d{{4}})?\b")
+BARE_MONTH = lazy_compile(rf"\b(?:{MONTH_ALT_LOWER})(?: \d{{4}})?\b")
 BARE_YEAR = lazy_compile(r"\b(?:19|20)\d\d\b")
 WEEKEND = lazy_compile(r"\b(?:(?:at|on|over|during) )?(?:the |my )?(weekends?|weekdays?)\b")
 PART = lazy_compile(r"\b(?:(?:in|at|during|on) )?(?:the |my )?(morning|afternoon|evening|night)s?\b")

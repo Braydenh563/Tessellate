@@ -182,8 +182,17 @@
 
 /* The dashboard's grid runs right to left and its own width; here it starts under its title. */
 .stats-block > .heatmap {
+  grid-template-rows: repeat(8, auto);
   width: fit-content;
   max-width: 100%;
+}
+
+/* The month under the week it starts in: wider than its column, over the empty ones beside it. */
+.stats-heat-month {
+  direction: ltr;
+  width: 0;
+  white-space: nowrap;
+  font-size: var(--text-sm);
 }
 
 /* One set of columns for the whole list, or two bars of one length are drawn at two. The names start under the
@@ -417,9 +426,8 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
 
 .stats-ask-form > button {
   flex: none;
-  width: calc(var(--control-h) - 8px);
-  height: calc(var(--control-h) - 8px);
-  min-height: 0;
+  width: var(--target-min);
+  height: var(--target-min);
   margin: 0;
   padding: 0;
 }
@@ -499,12 +507,8 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   min-height: var(--target-min);
 }
 
-.stats-choose-row > label {
+.stats-choose-row > .setting-check {
   flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
 }
 
 @media (max-width: 599.98px) {

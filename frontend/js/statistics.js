@@ -34,21 +34,8 @@
 
   //: This page's own choices, on this device: the period last looked at, and
   //: which sections show in what order.
-  function statsView() {
-    try {
-      return JSON.parse(localStorage.getItem(STATS_VIEW_KEY)) || {};
-    } catch {
-      return {};
-    }
-  }
-
-  function statsKeepView(change) {
-    try {
-      localStorage.setItem(STATS_VIEW_KEY, JSON.stringify({ ...statsView(), ...change }));
-    } catch {
-      // Storage can be full or off; the page still shows what was chosen.
-    }
-  }
+  const statsView = () => prefs.json(STATS_VIEW_KEY, {}) || {};
+  const statsKeepView = (change) => prefs.setJSON(STATS_VIEW_KEY, { ...statsView(), ...change });
 
   // --- tiles and chips Settings draws with ---------------------------------
 
@@ -223,6 +210,15 @@
     const cells = [...grid.querySelectorAll("[data-i]")].sort((a, b) => a.dataset.i - b.dataset.i);
     grid.setAttribute("role", "group");
     grid.removeAttribute("tabindex");
+    //: An eighth row: each month's name under the week it begins in.
+    [...grid.children].filter((_, i) => i % 7 === 6).forEach((saturday) => {
+      const week = [saturday];
+      while (week.length < 7) week.unshift(week[0].previousElementSibling);
+      const begins = week.map((cell) => cell.dataset.i).filter(Boolean).map((i) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + Number(i))).find((day) => day.getDate() === 1);
+      const name = el("span", "stats-heat-month muted", begins ? begins.toLocaleDateString(undefined, { month: "short" }) : "");
+      name.setAttribute("aria-hidden", "true");
+      saturday.after(name);
+    });
     const at = cells.length - 1;
     cells.forEach((cell, i) => {
       cell.setAttribute("role", "button");
@@ -314,6 +310,7 @@
     if (!usage?.features.length) return null;
     const { labels, unused } = await statsUnused(usage, asOf).catch(() => ({ labels: {}, unused: null }));
     const top = usage.features.filter((f) => labels[f.name]).slice(0, STATS_USAGE_TOP);
+    usage.labels = labels;
     const section = statsSection({
       key: "usage", title: "Use of the app",
       note: `Counted on this computer only${usage.since ? `, since ${statsDate(usage.since)}` : ""}.`,
@@ -324,7 +321,7 @@
       grid.appendChild(statsBlock("Most used", statsBars(rows, statsOpenFeature, (row) => statsCount(row.value, ["use", "uses"]))));
     }
     if (unused?.length) {
-      grid.appendChild(statsBlock(`Not opened in ${usage.unused_days} days`, statsChips(unused, 12, (name) => smallButton(labels[name] || name, `Open ${labels[name] || name}`, () => statsOpenFeature(name)))));
+      grid.appendChild(statsBlock(`Not opened in ${nounCount(usage.unused_days, "day")}`, statsChips(unused, 12, (name) => smallButton(labels[name] || name, `Open ${labels[name] || name}`, () => statsOpenFeature(name)))));
     }
     section.appendChild(grid);
     return grid.children.length ? section : null;
@@ -335,13 +332,16 @@
   const statsQuery = (opens, offset = 0) => new URLSearchParams({ ...opens, ...(offset ? { offset } : {}) }).toString();
 
   //: The things one number counted, in the page's place, with the way back.
-  async function statsShowList(page, opens) {
+  //: `upto`: how many rows were read when the page was left here.
+  async function statsShowList(page, opens, upto = 0) {
     //: "Your longest note" is one thing, opened as it is.
     if (opens.kind) return statsOpenRow(opens);
     const { body } = page;
     const from = { nodes: [...body.childNodes], top: body.scrollTop, focus: document.activeElement };
+    page.trail = [...page.trail, opens];
     const back = () => {
       page.back = from.back;
+      page.trail = page.trail.slice(0, -1);
       body.replaceChildren(...from.nodes);
       page.card.classList.toggle("is-list", Boolean(from.back));
       body.scrollTop = from.top;
@@ -370,6 +370,7 @@
       }
       if (found.rows.length) view.appendChild(statsRows(found.rows, open));
       if (!found.more) return;
+      if (offset + found.rows.length < upto) return add(offset + found.rows.length);
       const more = smallButton("Show more", `${(found.total - offset - found.rows.length).toLocaleString()} more`, async () => {
         const list = more.previousElementSibling;
         more.disabled = true;
@@ -403,7 +404,8 @@
     return sections.filter(({ key }) => !hidden.includes(key)).sort((a, b) => place(a.key) - place(b.key));
   }
 
-  const statsAddress = ({ period = "month", from = "", to = "" }) => `/statistics?${new URLSearchParams({ sections: "true", period, ...(period === "range" ? { from, to } : {}) })}`;
+  //: Chosen dates that are not both there (kept half chosen by an older page) are this month.
+  const statsAddress = ({ period = "month", from = "", to = "" }) => `/statistics?${new URLSearchParams({ sections: "true", ...(period !== "range" ? { period } : from && to ? { period, from, to } : { period: "month" }) })}`;
 
   async function statsPaint(page) {
     const { body } = page;
@@ -431,8 +433,14 @@
     const drawn = statsArranged([...data.sections, ...(usage ? [{ key: "usage", node: usage }] : [])]).map((section) => section.node || statsSection(section, open));
     const none = el("p", "muted stats-note", "Save some notes and they are counted here.");
     body.replaceChildren(...(data.headline.length ? [statsFigures(data.headline, open, "stats-headline"), page.ask.node, ...drawn] : [none, ...drawn]));
+    if (page.keys.length && !drawn.length) {
+      const line = el("p", "muted stats-note", "Every section is hidden. ");
+      line.appendChild(smallButton("Choose sections", "Which sections show, and their order", () => page.choose()));
+      body.appendChild(line);
+    }
     if (data.archived) body.appendChild(el("p", "muted stats-note", `${statsCount(data.archived, ["archived note is", "archived notes are"])} not counted.`));
     page.back = null;
+    page.trail = [];
     page.card.classList.remove("is-list");
   }
 
@@ -468,8 +476,8 @@
     select.addEventListener("change", () => {
       const kept = { period: select.value };
       if (select.value === "range") {
-        //: The dates start as the period just looked at, so the page never goes blank.
-        from.value ||= page.data?.period.from || "";
+        //: The dates start as the period just looked at, all time from the first note, so the page never goes blank.
+        from.value ||= page.data?.period.from || page.data?.period.since || "";
         to.value ||= page.data?.period.to || "";
         Object.assign(kept, { from: from.value, to: to.value });
       }
@@ -491,7 +499,19 @@
     "In the ask box, ask in your own words, then follow on with “and in June?” or “what about reminders?”. Up arrow brings back your last question. The ⋯ menu chooses the sections and saves the page.",
   ];
 
-  function openStatistics(at) {
+  //: Where the page was left for a thing it opened: the lists above it, the rows read, the scroll, the button pressed.
+  let left = null;
+  const statsPressable = (page) => [...page.body.querySelectorAll("button, [role=button]")];
+
+  async function statsReturn(page, was) {
+    if (was.asked) await page.ask.ask(...was.asked);
+    for (const [i, opens] of was.trail.entries()) await statsShowList(page, opens, i === was.trail.length - 1 ? was.rows : 0);
+    page.body.scrollTop = was.top;
+    statsPressable(page)[was.at]?.focus({ preventScroll: true });
+  }
+
+  //: `again`: the browser's Back, which returns to the place the page was left at.
+  function openStatistics(at, again = false) {
     if (document.querySelector(".stats-overlay")) return;
     const returnFocus = document.activeElement;
     const overlay = el("div", "modal-overlay stats-overlay");
@@ -499,7 +519,7 @@
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-labelledby", "stats-title");
     const card = el("div", "card modal-card stats-card");
-    const page = { card, body: el("div", "stats-body", "Counting…") };
+    const page = { card, body: el("div", "stats-body", "Counting…"), trail: [] };
     const head = el("div", "dialog-head");
     const title = el("h2", "dialog-head-title", "Statistics");
     title.id = "stats-title";
@@ -510,6 +530,8 @@
     help.setAttribute("aria-controls", "stats-help");
     help.setAttribute("aria-expanded", "false");
     const close = (opts) => {
+      //: Gone to open a thing: the browser's Back finds the list, the row and the last question again.
+      if (opts?.stay) left = { trail: page.trail, rows: page.body.querySelectorAll(".stats-row").length, top: page.body.scrollTop, at: statsPressable(page).indexOf(page.body.contains(document.activeElement) ? document.activeElement : null), asked: page.ask?.last() };
       statsCard.close = null;
       shown = null;
       document.removeEventListener("keydown", onKey, true);
@@ -518,9 +540,10 @@
       if (typeof overlayClosed === "function") overlayClosed("Statistics", { stay: opts?.stay === true });
     };
     const onKey = (event) => {
-      if (event.key !== "Escape" || document.querySelector("#stats-help:not(.hidden), .sheet-overlay, .menu-pop, [role=menu]:not(.hidden)")) return;
+      if (event.key !== "Escape" || document.querySelector("#stats-help:not(.hidden), .sheet-overlay, .menu-pop, .date-pop:not(.hidden), .select-menu:not(.hidden), [role=menu]:not(.hidden)")) return;
       event.stopPropagation();
-      if (page.back) page.back();
+      if (event.target.id === "stats-ask-input" && event.target.value) event.target.value = "";
+      else if (page.back) page.back();
       else close();
     };
     const later = (run) => async () => {
@@ -528,9 +551,10 @@
       await lazyScript("/js/statistics-save.js");
       return run();
     };
+    page.choose = later(() => statsSave.arrange(page));
     const menu = kebabMenu(
       [
-        makeMenuItem("ph:list-checks Choose sections", "Which sections show, and their order", later(() => statsSave.arrange(page))),
+        makeMenuItem("ph:list-checks Choose sections", "Which sections show, and their order", page.choose),
         makeMenuItem("ph:table Save as CSV", "Every number on this page, for a spreadsheet", later(() => statsSave.saveCsv(page))),
         makeMenuItem("ph:image Save as a picture", "This page as one PNG", later(() => statsSave.savePicture(page))),
       ],
@@ -556,7 +580,12 @@
     document.addEventListener("keydown", onKey, true);
     initHelpToggles(card);
     x.focus();
-    return lazyScript("/js/statistics-ask.js").then(() => statsPaint(page)).then(() => at?.thing && statsShowList(page, at));
+    return lazyScript("/js/statistics-ask.js").then(() => statsPaint(page)).then(() => {
+      const was = again && left;
+      left = null;
+      if (was && page.ask) return statsReturn(page, was);
+      return at?.thing && statsShowList(page, at);
+    });
   }
 
   // --- the dashboard's This week card --------------------------------------------

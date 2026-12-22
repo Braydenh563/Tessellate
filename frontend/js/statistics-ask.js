@@ -79,12 +79,14 @@
     said.setAttribute("role", "status");
     const asked = [];
     let before = "";
+    let latest = null;
     let at = -1;
 
     const clear = smallButton("Clear", "Clear these questions and answers", () => {
       thread.replaceChildren();
       asked.length = 0;
       before = "";
+      latest = null;
       said.textContent = "";
       starters.hidden = false;
       clear.hidden = true;
@@ -93,14 +95,15 @@
     clear.classList.add("quiet", "stats-ask-clear");
     clear.hidden = true;
 
-    const ask = async (question) => {
+    const ask = async (question, after = before) => {
       const text = question.trim();
       if (!text || send.disabled) return;
       setBusy(send, true, "");
       try {
-        const done = await apiJson("/statistics/ask", { method: "POST", body: JSON.stringify({ question: text, before }), readOnly: true, silent: true });
+        const done = await apiJson("/statistics/ask", { method: "POST", body: JSON.stringify({ question: text, before: after }), readOnly: true, silent: true });
         if (asked[0] !== text) asked.unshift(text);
         at = -1;
+        latest = [text, after];
         before = done.asked || before;
         input.value = "";
         //: The last answer keeps its chart and its next questions; an older one keeps its words.
@@ -134,7 +137,7 @@
       at = -1;
     });
     node.append(form, starters, said, thread, clear);
-    return { node, starters: (questions) => starters.replaceChildren(chips(questions, ask)) };
+    return { node, ask, last: () => latest, starters: (questions) => starters.replaceChildren(chips(questions, ask)) };
   }
 
   Object.assign(window, { statsAskBox });

@@ -214,8 +214,7 @@
     const months = (all.sections.flatMap((section) => section.charts).find((chart) => chart.key === "notes-month")?.rows || []).slice(-12);
     const growth = months.map((row) => row.value);
     const busiest = months.reduce((best, row) => (row.value > (best?.value || 0) ? row : best), null);
-    const [thisWeek, lastWeek] = ["value", "before"].map((side) => ({ notes: figure(weekPage, "notes")[side] || 0, words: figure(weekPage, "words")[side] || 0 }));
-    const linked = count("linked");
+    const [thisWeek, lastWeek, linked] = [...["value", "before"].map((side) => ({ notes: figure(weekPage, "notes")[side] || 0, words: figure(weekPage, "words")[side] || 0 })), count("linked")];
     const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
     return [
       {

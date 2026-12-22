@@ -282,8 +282,10 @@ def _files(book: Book, session: Session) -> None:
     ):
         if note in book.facts:
             (pictures if (mime or "").startswith("image/") else files).append(Item("file", ident, book.local(at), note, size or 0, name))
-    for up in session.scalars(select(MediaUpload).where(MediaUpload.in_private_note.is_(False), MediaUpload.board_only.is_(False))):
-        pictures.append(Item("image", up.id, book.local(up.created_at), 0, up.size_bytes or 0, up.original_name or up.filename))
+    pictures.extend(
+        Item("image", up.id, book.local(up.created_at), 0, up.size_bytes or 0, up.original_name or up.filename)
+        for up in session.scalars(select(MediaUpload).where(MediaUpload.in_private_note.is_(False), MediaUpload.board_only.is_(False)))
+    )
     _recordings(book, session)
     book.put("pictures", pictures)
     book.put("files", files)

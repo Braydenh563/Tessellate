@@ -18,7 +18,7 @@ from tessellate.ai.stats_read import Ask, Miss
 from tessellate.ai.stats_say import Counted
 
 #: Two examples, not the capability paragraph: "hello" and every unknown got the whole list (second audit, composed list).
-HELP_LINE = 'I did not catch that. I count notes by day or week, streaks, tags, links and feature use. Try "summarise my month".'
+HELP_LINE = 'That was not understood. Statistics counts notes by day or week, streaks, tags, links and use of the app. Try "summarise my month".'
 
 
 def _feature(name: str) -> str:

@@ -16,6 +16,7 @@ from tessellate.ai.stats_period import Period
 from tessellate.ai.stats_read import Ask
 from tessellate.ai.stats_words import DAY_PARTS
 from tessellate.core.database import UNCATEGORISED
+from tessellate.core.listing import listed
 
 
 @dataclass
@@ -74,7 +75,7 @@ def days_said(days: tuple[int, ...]) -> str:
     if days in ((5, 6), (0, 1, 2, 3, 4)):
         return "on weekends" if len(days) == 2 else "on weekdays"
     names = [_DAYS[day] for day in days]
-    return "on " + (names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" and {names[-1]}")
+    return "on " + listed(names)
 
 
 def kept_to(narrow: Narrow, one: Thing, n: int = 2) -> str:

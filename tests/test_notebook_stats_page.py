@@ -161,7 +161,8 @@ def test_the_first_day_follows_the_choice_then_the_locale_then_monday(client):
     assert starts() == 6
     client.put("/preferences", json={"week_start": "saturday"})
     assert starts() == 5
-    assert client.put("/preferences", json={"week_start": "friday"}).status_code == 422
+    saved = client.put("/preferences", json={"week_start": "friday"})
+    assert saved.status_code == 422
 
 
 def test_words_added_to_older_notes_by_edits_are_counted_apart(session):

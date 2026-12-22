@@ -44,12 +44,13 @@
           list.replaceChildren(...rows.map(({ key, title }, i) => {
             const row = el("li", "stats-choose-row");
             row.dataset.key = key;
-            const label = el("label");
+            const label = el("label", "setting-check");
             const box = el("input");
             box.type = "checkbox";
+            box.setAttribute("role", "switch");
             box.checked = !(kept().hidden || []).includes(key);
             box.addEventListener("change", () => save({ hidden: [...(kept().hidden || []).filter((one) => one !== key), ...(box.checked ? [] : [key])] }));
-            label.append(box, title);
+            label.append(box, el("span", "", title));
             const up = smallButton("ph:arrow-up", `Move ${title} up`, () => move(key, -1));
             const down = smallButton("ph:arrow-down", `Move ${title} down`, () => move(key, 1));
             up.disabled = i === 0;
@@ -82,7 +83,7 @@
     figures("Headline", data.headline);
     for (const section of drawnSections(page)) {
       if (section.key === "usage" && !section.figures) {
-        data.usage.features.forEach((feature) => rows.push([section.title, "Uses", feature.name, feature.count, ""]));
+        data.usage.features.forEach((feature) => rows.push([section.title, "Uses", data.usage.labels?.[feature.name] || feature.name, feature.count, ""]));
         continue;
       }
       figures(section.title, section.figures || []);
@@ -131,20 +132,22 @@
       for (let i = 0; i < list.length; i += across) {
         y += i ? 24 : 34;
         list.slice(i, i + across).forEach((figure, n) => put(number(figure.value, figure.shown), PICTURE_PAD + n * slot, 20, { weight: 600 }));
-        y += 17;
-        list.slice(i, i + across).forEach((figure, n) => put(cut([figure.label, change(figure)].filter(Boolean).join(", "), 42), PICTURE_PAD + n * slot, 11, { fill: quiet }));
+        for (const line of [(figure) => figure.label, change]) {
+          y += 16;
+          list.slice(i, i + across).forEach((figure, n) => put(cut(line(figure) || "", 42), PICTURE_PAD + n * slot, 11, { fill: quiet }));
+        }
         y += 8;
       }
     };
-    const bars = (title, rows) => {
+    const bars = (title, rows, says = (row) => row.value.toLocaleString()) => {
       y += 26;
       put(title, PICTURE_PAD, 13, { weight: 600 });
       const top = Math.max(...rows.map((row) => row.value), 1);
       for (const row of rows) {
         y += 20;
         put(cut(row.label || row.title, 26), PICTURE_PAD, 12);
-        svg.appendChild(askChartSvgEl("rect", { x: PICTURE_PAD + 180, y: y - 9, width: Math.max(2, (row.value / top) * (wide - 240)), height: 9, rx: 4, fill: accent }));
-        put(row.value.toLocaleString(), PICTURE_W - PICTURE_PAD, 12, { anchor: "end", fill: quiet });
+        svg.appendChild(askChartSvgEl("rect", { x: PICTURE_PAD + 180, y: y - 9, width: row.value && Math.max(2, (row.value / top) * (wide - 270)), height: 9, rx: 4, fill: accent }));
+        put(says(row), PICTURE_W - PICTURE_PAD, 12, { anchor: "end", fill: quiet });
       }
     };
     //: Two charts side by side, as wide as half the page each.
@@ -167,9 +170,10 @@
       y += 26;
       put(title, PICTURE_PAD, 13, { weight: 600 });
       y += 10;
-      const weeks = Math.ceil(grid.children.length / 7);
+      const days = [...grid.querySelectorAll(".heat-cell")];
+      const weeks = Math.ceil(days.length / 7);
       const size = Math.min(14, wide / weeks);
-      [...grid.children].forEach((one, i) => {
+      days.forEach((one, i) => {
         if (one.dataset.i === undefined) return;
         const across = weeks - 1 - Math.floor(i / 7);
         svg.appendChild(askChartSvgEl("rect", { x: PICTURE_PAD + across * size, y: y + (i % 7) * size, width: size - 2, height: size - 2, rx: 2, fill: getComputedStyle(one).backgroundColor }));
@@ -182,7 +186,14 @@
     put(page.card.querySelector(".stats-days").textContent, PICTURE_PAD, 12, { fill: quiet });
     figures(page.data.headline);
     for (const section of drawnSections(page)) {
-      if (!section.figures) continue;
+      if (!section.figures) {
+        const { labels = {}, features } = page.data.usage;
+        const top = features.filter((feature) => labels[feature.name]).slice(0, 6).map((feature) => ({ label: labels[feature.name], value: feature.count }));
+        y += 34;
+        put(section.title, PICTURE_PAD, 16, { weight: 700 });
+        bars("Most used", top);
+        continue;
+      }
       const node = page.body.querySelector(`.stats-section[data-section="${section.key}"]`);
       y += 34;
       put(section.title, PICTURE_PAD, 16, { weight: 700 });
@@ -196,7 +207,7 @@
       }
       for (const list of section.lists || []) {
         if (list.moved) {
-          bars(list.title, list.rows);
+          bars(list.title, list.rows, (row) => `${row.value.toLocaleString()}, was ${row.before.toLocaleString()}`);
           continue;
         }
         y += 26;

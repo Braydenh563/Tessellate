@@ -3,7 +3,6 @@ narrowing it is of, so what a bar opens is exactly what it counts. The page's ch
 
 from __future__ import annotations
 
-import calendar
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
@@ -14,6 +13,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import stats_book, stats_period
 from tessellate.ai.stats_book import Book, Item, Narrow
 from tessellate.ai.stats_period import Period
+from tessellate.core.calendar_words import WEEKDAYS, short_said
 
 TIMES = ("day", "week", "month", "year")
 CLOCKS = ("weekday", "hour")
@@ -97,13 +97,12 @@ def _buckets(first: date, last: date, by: str, first_day: int) -> list[tuple[dat
 
 
 def _label(span: Period, by: str) -> str:
-    first = span.first
-    return {"day": f"{first.day} {first:%b %Y}", "week": f"{first.day} {first:%b %Y}", "month": f"{first:%b %Y}", "year": str(first.year)}[by]
+    return str(span.first.year) if by == "year" else short_said(span.first, with_day=by != "month")
 
 
 def _by_clock(book: Book, session: Session, key: str, period: Period, narrow: Narrow, by: str, first_day: int) -> list[Bar]:
     if by == "weekday":
-        places = [((first_day + i) % 7, calendar.day_name[(first_day + i) % 7]) for i in range(7) if not narrow.weekdays or (first_day + i) % 7 in narrow.weekdays]
+        places = [((first_day + i) % 7, WEEKDAYS[(first_day + i) % 7]) for i in range(7) if not narrow.weekdays or (first_day + i) % 7 in narrow.weekdays]
         narrowed = [(name, replace(narrow, weekdays=(day,))) for day, name in places]
     else:
         narrowed = [(f"{hour:02}:00", replace(narrow, hours=(hour,))) for hour in range(24) if not narrow.hours or hour in narrow.hours]

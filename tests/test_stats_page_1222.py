@@ -147,9 +147,12 @@ def test_the_first_questions_have_an_answer(notebook, name):
 
 
 def test_the_route_reads_the_period_and_refuses_one_it_does_not_know(client, notebook):
-    assert client.get("/statistics?period=range&from=2026-06-01&to=2026-06-30").json()["period"]["days"].endswith("30 June")
-    assert client.get("/statistics?period=fortnight").status_code == 422
-    assert client.get("/statistics/items?thing=secrets").json()["total"] == 0
+    june = client.get("/statistics?period=range&from=2026-06-01&to=2026-06-30").json()
+    assert june["period"]["days"].endswith("30 June")
+    unread = client.get("/statistics?period=fortnight")
+    assert unread.status_code == 422
+    none = client.get("/statistics/items?thing=secrets").json()
+    assert none["total"] == 0
 
 
 def test_how_long_since_is_asked_in_the_past():
@@ -160,3 +163,11 @@ def test_how_long_since_is_asked_in_the_past():
     said = {key: stats_phrase._did(Ask(things=(key,), since=True)) for key in stats_phrase._ASKED if "did I" in stats_phrase._ASKED[key][1]}
     assert said["notes"] == "wrote notes" and said["reminders_done"] == "finished reminders", said
     assert not [one for one in said.values() if one.split()[0] in ("write", "make", "finish", "use", "add", "edit", "mention")], said
+
+
+def test_a_page_of_all_time_says_when_it_began(client):
+    """ "Choose dates" after "All time" starts from it; an empty first date was refused, kept, and refused again on every opening."""
+    whole = client.get("/statistics?period=all").json()["period"]
+    assert whole["from"] == "" and whole["since"] <= whole["to"]
+    again = client.get(f"/statistics?period=range&from={whole['since']}&to={whole['to']}")
+    assert again.status_code == 200
