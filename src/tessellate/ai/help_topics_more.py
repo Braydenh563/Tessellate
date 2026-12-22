@@ -182,7 +182,7 @@ MORE_TOPICS: list[dict] = [
             "- Its '?' lists the operators.\n"
             "- Kinds your words found come first with counts, on one line. More holds the rest.\n"
             "- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
-            "- Settings, General, Search turns that off.\n"
+            "- Settings, Search and index, Search boxes turns that off.\n"
             "## Ask instead\n- The command palette ({keys:palette}) is for commands and places. Its Search everything for row opens this box.\n"
             "- Chat and Ask find the same from a sentence, such as find the Signup flow diagram or find my saved graph view Weekly.\n"
             "- So does how many images do I have. Each find has an Open button, and a picture or file shows as a card.\n"
@@ -203,7 +203,7 @@ MORE_TOPICS: list[dict] = [
             "## Choose and tune\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
             "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Places from the screensaver, such as the lake, come last: they use the most power, and stay faint enough to read over.\n"
             "- Movement sets how much it moves and Intensity how strong it is.\n"
-            "- Page background in Theme & colour sets the colour under it.\n"
+            "- Page background in Colour sets the colour under it.\n"
             "- A background that has been paused for 20 seconds (hidden window, idle, covered) becomes a picture of itself and carries on when you come back.\n"
             "- Performance mode and Battery-efficient mode both stop it, and so does Motion off.\n"
             "## Constellation\n- The dashboard's constellation is separate: a star is a note, sized by length, and a line is a link.\n"
@@ -231,7 +231,7 @@ MORE_TOPICS: list[dict] = [
             "- Leaving Appearance or Settings cancels a preview.\n"
             "- Press Random theme for a whole theme at random, or save and switch your own.\n"
             "- Export look and Import look move one between devices as a JSON file. Import says what it skipped, with Undo.\n"
-            "## Colour\n- Theme & colour has Palette, Mode (light, dark or system), Accent colour or a custom one, and Accent per tab.\n"
+            "## Colour\n- It has Palette, Mode (light, dark or system), Accent colour or a custom one, and Accent per tab.\n"
             "- It also has Page background and Build a scheme from one colour.\n"
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
             "- A colour that button words cannot be read on is offered at the nearest shade that can.\n"
@@ -301,8 +301,8 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings opens from the gear in the top bar or {keys:settings}.\n"
-            "## What is where\n- AI: Models, Search and index, Personas, Skills, Tools it can use, What it knows about you and Web search.\n"
-            "- Notebook: Profile, General, Templates, and Import & export. Look and feel: Appearance and Keyboard shortcuts.\n"
+            "## What is where\n- Everyday: General, Appearance, Keyboard shortcuts and Profile.\n"
+            "- Notebook: Filing and pictures, Search and index, Templates, and Import & export. AI: Models, Personas, Skills, Tools it can use, What it knows about you and Web search.\n"
             "- Then Privacy and security (Account & security, Privacy), System (Packages, Background tasks, Logs), and Help and About.\n"
             "## Find a setting\n- The search box at the top finds a setting by any word in it or what it does, and lists matches to open.\n"
             "- Words that mean the same work (\"night\" finds the theme, \"battery\" the battery-efficient mode), and typos like \"chnage pasword\".\n"
@@ -362,7 +362,7 @@ MORE_TOPICS: list[dict] = [
             "- It needs at least six filed notes and runs entirely on this computer.\n"
             "- Forty notes over two models takes a few minutes to half an hour.\n"
             "- Stop, here or in Activity, ends a run; a stopped run makes no recommendation.\n"
-            "- Turn it off in Settings, What it knows about you, Stop learning, Model bench.\n"
+            "- Allow the test, at the top of Test my models, turns it off.\n"
             "## Read the result\n- Each row shows Filing, Answers and Tools percentages.\n"
             "- It also shows how long an answer took and how many tokens it used.\n"
             "- It lists the first few misses, so you can check the recommendation.\n"
@@ -1184,7 +1184,7 @@ TOPIC_META: dict[str, dict] = {
     "chat-list": {"title": "Finding and sorting your saved chats", "path": "Chat tab, the Chats list"},
     "queued-messages": {"title": "Messages that wait their turn", "path": "Chat, the popup agent or the Guide, the box while a reply is written"},
     "filing": {"title": "How a note is filed", "path": "A note's card, beside its category"},
-    "filing-settings": {"title": "Filing switches, and asking when unsure", "path": "Settings, Background tasks; Capture, the Filing options menu"},
+    "filing-settings": {"title": "Filing switches, and asking when unsure", "path": "Settings, Filing and pictures; Capture, the Filing options menu"},
     "suggested-tags": {"title": "Suggested tags, titles and links", "path": "A note's card"},
     "tag-manager": {"title": "Managing tags", "path": "Notes tab, the ... menu, Manage tags"},
     "note-groups": {"title": "Groups, and a note in more than one category", "path": "A note's category chip, then Add to a group or Also file under"},

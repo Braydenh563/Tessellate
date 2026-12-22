@@ -446,7 +446,7 @@ function enhanceDateField(input) {
   input.setAttribute("aria-hidden", "true");
   const paint = () => {
     const value = input.value;
-    face.textContent = value ? dateFieldFace(value, isTime) : label;
+    face.textContent = value ? dateFieldFace(value, isTime) : input.type === "date" && input.labels[0] ? "Pick a date" : label;
     opener.setAttribute("aria-label", `${label}: ${value ? face.textContent : "not set"}`);
   };
   const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");

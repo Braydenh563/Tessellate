@@ -50,7 +50,7 @@ onSurface("notes", () => {
             group: "Filing",
           },
           {
-            ...makeMenuItem("ph:gear Filing settings", "In Settings, Background tasks", () => openSettingsModal("tasks", "pref-ask-when-unsure")),
+            ...makeMenuItem("ph:gear Filing settings", "In Settings, Filing and pictures", () => openSettingsModal("filing", "pref-ask-when-unsure")),
             group: "Settings",
           },
         ],

@@ -304,7 +304,26 @@
       return;
     }
     const installed = answeringNames(status);
-    box.classList.toggle("hidden", !status.ollama_running || installed.length === 0 || !state.enabled);
+    box.classList.toggle("hidden", !status.ollama_running || installed.length === 0);
+    //: Its own switch stands on the group it turns off (it was under Stop learning, on another page).
+    const allow = $("pref-model-bench");
+    allow.checked = Boolean(state.enabled);
+    $("bench-body").classList.toggle("hidden", !state.enabled);
+    if (!allow.dataset.wired) {
+      allow.dataset.wired = "1";
+      allow.addEventListener("change", async () => {
+        const put = (on) => ["/learned/switches", "PUT", { model_bench: on }];
+        const on = allow.checked;
+        try {
+          await apiJson(put(on)[0], { method: "PUT", body: JSON.stringify(put(on)[2]) });
+          pushRequestUndo("Model test", "/learned/switches", "PUT", put(!on)[2], put(on)[2], renderModelBench);
+        } catch (error) {
+          toast(error.message, true);
+        }
+        renderModelBench();
+      });
+    }
+    if (!state.enabled) return;
     const picks = $("bench-models");
     const chosen = new Set([...picks.querySelectorAll("input:checked")].map((i) => i.value));
     if (!chosen.size) for (const name of installed.slice(0, 3)) chosen.add(name);

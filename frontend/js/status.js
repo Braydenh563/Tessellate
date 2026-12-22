@@ -1033,6 +1033,8 @@ function toastYield(target = document.activeElement) {
     return Boolean(sheet) && sheet.getBoundingClientRect().top >= box.offsetHeight + 24;
   };
   box.classList.toggle("is-above", roomAbove());
+  //: Measured where it would sit: a phone's error is read at the top while it yields (01-forms-settings.css, L-ui-modernisation-2931).
+  box.classList.remove("is-yielding");
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
   box.classList.toggle("is-yielding", [...box.children].some((el) => {

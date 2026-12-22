@@ -68,6 +68,7 @@ ALIASES: dict[str, str] = {
     "set-search-relevance": "search strictness, relevance",
     "settings:models": "model, models, ai model, llm, ollama, chat model, language model",
     "settings:account": "password, change password, account, security",
+    "settings:filing": "filing, filing notes, filing style, picture settings, image captions",
     "settings:tasks": "background jobs, jobs, tasks",
     "settings:privacy": "privacy, connections",
     "settings:logs": "logs, log, error log",

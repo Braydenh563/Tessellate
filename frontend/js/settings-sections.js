@@ -77,7 +77,14 @@
       if (prefsCache) $("pref-learned-audit").checked = prefsCache.learned_audit_enabled ?? true;
       comes(ensureModule("settingsControls").then(() => Promise.all([renderMemorySettings(), renderAdapt(), renderLearned()])));
     }
+    if (name === "filing") {
+      comes(setPreference.read().then((prefs) => {
+        prefsCache = prefs;
+        renderAutonomousSettings.filing();
+      }));
+    }
     if (name === "tasks") {
+      comes(renderTasks()); // fill it in now, then poll
       comes(renderAutonomousReview());
       setPreference.read()
         .then((prefs) => {
@@ -105,8 +112,6 @@
     }
     if (name === "general") {
       comes(renderUsage());
-      //: Search suggestions are kept on this device (search-suggest.js).
-      $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
     }
     if (name === "appearance") renderAppearance();
     if (name === "shortcuts") {
@@ -114,7 +119,10 @@
       renderCaptureCommand();
     }
     if (name === "account") comes(renderAccount());
-    if (name === "privacy") comes(renderPrivacyReceipt());
+    if (name === "privacy") {
+      comes(renderPrivacyReceipt());
+      comes(ensureModule("privateCheck"));
+    }
     //: After the pane has painted: the first show of Data loaded and ran three lazy files and read layout, 195 ms
     //: of the arrow key at 4x CPU (scratchpad/ui-sweeps/handlerlag.js); the pane's rows fill a frame later.
     if (name === "data") {
@@ -130,9 +138,10 @@
         });
       });
     }
-    if (name === "tasks") comes(renderTasks()); // fill it in now, then poll
     if (name === "extras") comes(renderExtras());
     if (name === "searchindex") {
+      //: Search suggestions are kept on this device (search-suggest.js).
+      $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
       comes(renderEmbedChoices());
       comes(showSettingsSection.loadCurrencyRates());
     }

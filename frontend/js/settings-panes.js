@@ -672,13 +672,15 @@ async function setPreference(key, value) {
     prefsCache = await put;
     for (const id of MIRRORED_PREFS[key] || []) {
       const box = $(id);
-      if (box && box.checked !== value) box.checked = value;
+      if (box) box.checked = value;
     }
+    //: The lists behind the window say their times over again (L-general-4738).
+    if (key === "time_format") refreshActiveTab();
     if (key === "autonomous_tasks_enabled") {
       $("autonomous-settings-panel")?.classList.toggle("hidden", !value);
     }
   } catch (error) {
-    toast(error.message || voiceLine("failed", "save that setting"), true);
+    toast(window.keepPreferences?.(error, { [key]: value }) || error.message || voiceLine("failed", "save that setting"), true);
   }
 }
 
@@ -701,11 +703,7 @@ async function savePrefs(options = {}) {
   const quiet = options?.quiet === true;
   clearTimeout(prefsAutoSaveTimer);
   try {
-    const binDaysRaw = Number($("pref-bin-days").value);
-    const recycleBinDays = Number.isFinite(binDaysRaw) && binDaysRaw >= 1
-      ? Math.min(365, Math.round(binDaysRaw))
-      : 30;
-    $("pref-bin-days").value = recycleBinDays;
+    const recycleBinDays = savePrefs.days("pref-bin-days", prefsCache?.recycle_bin_days ?? 30);
     const minSimRaw = Number($("pref-search-min-sim").value);
     const searchMinSim = Number.isFinite(minSimRaw) ? Math.min(1, Math.max(0, minSimRaw)) : 0.25;
     const zMarginRaw = Number($("pref-search-z-margin").value);
@@ -719,7 +717,7 @@ async function savePrefs(options = {}) {
       display_name: $("pref-display-name").value.trim(),
       avatar_style: typeof ownNameMarkStyle === "function" ? ownNameMarkStyle() : undefined,
       recycle_bin_days: recycleBinDays,
-      conversation_retention_days: Number($("pref-chat-retention").value) || 0,
+      conversation_retention_days: savePrefs.days("pref-chat-retention", prefsCache?.conversation_retention_days ?? 0),
       search_min_similarity: searchMinSim,
       search_relative_z_margin: searchZMargin,
       communication_style: $("pref-style").value,
@@ -754,6 +752,8 @@ async function savePrefs(options = {}) {
     });
     try {
       prefsCache = await prefsSaveInFlight;
+    } catch (error) {
+      throw Error(window.keepPreferences?.(error, payload) || error.message);
     } finally {
       prefsSaveInFlight = null;
     }

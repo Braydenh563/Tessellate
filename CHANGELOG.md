@@ -74,6 +74,25 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: "Show" after saving a shape goes to that shape, and one shape is offered its own name in place of "1 item".
 - Presenting: Tab stays in the presentation, and the page behind takes no key.
 - Maps: the arrow that folds a branch is solid, so the branch's line does not run through it.
+- Settings: every switch ends its row, on the same edge as the menus, fields and buttons beside it.
+- Settings: a change made while Tessellate can't be reached is kept and saved when it is back; it used to stay on screen and be lost at the next reload.
+- Settings: a number of days outside its range, or not a whole number, is said and the saved one kept, instead of being changed without a word.
+- Settings search says how many settings match, stays in sight while you type, and names what it could not find; "military time" and "stop spying" lead to their rows.
+- Settings, What it knows about you: a list that could not be read offers Try again. The undo notice for a list says the choice in words ("Clock: default to 24 hour").
+- Settings, Appearance and its Pop out panel use the same section names; closing the panel puts the keys back on the Settings button; unchanged zoom and accent are no longer counted as yours.
+- Settings, Packages says when it could not be read and offers Try again; "On this device" sits beside a one-line switch's name; an empty date field under its own label reads "Pick a date".
+- Settings, Learned from your notes: a row is one line at every width (190px a row on a phone before, about 60 to 130 now), its box is the size of a box, what it is leads the small line, and 20 are shown at a time.
+- Settings: skills, writing guides, templates and personas mark the ones that are yours, instead of "Built-in" on every other row; on a phone "On this device" stands under a setting's name and Profile's parts are two to a row.
+- Phones: with the server gone, a row's ⋯ still opens its menu, and the notice that an act was not done moves to the top of the window instead of being hidden (L-ui-modernisation-2931).
+- Settings search finds a setting by the choices in its list and by its small line: "24 hour", "monday", "date format" and "startup" now lead to their rows (L-general-4739).
+- Changing Clock to 12 or 24 hour redraws the open page's times at once; the Reminders list kept the old form (L-general-4738).
+- Settings opens on the everyday pages first; filing and pictures have their own page, and the search boxes' switches are with Search and index.
+- Settings: 23 more rows (offline notice, read aloud, status bar, companion, search engine, dashboard persona and others) have Reset to default, which says what the default is and can be undone.
+- Settings, Screen saver: the preview stays in sight while its tiles fill the row; Packages names its bundles' parts; a skill's tools have plain names and a search.
+- Settings, What it knows about you: one switch, Learn about me, stops all learning, with Undo. The model test has its own switch where the test is.
+- Learned from your notes: a row can be confirmed or marked Not right, with Undo.
+- Settings, Privacy: Check my private notes says every private note, its files and its backups are sealed, or names what is not and seals it.
+- Settings, Import & export, Clear and forget lists what this browser keeps, with a Clear for each.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

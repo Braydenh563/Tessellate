@@ -152,9 +152,7 @@
       //: at 20px was a coloured dot with a smile.
       faces.push([mark, persona.name]);
       row.append(mark, chip(persona.name, "item-title"));
-      if (persona.builtin) {
-        row.appendChild(chip(persona.overridden ? "Edited" : "Built-in", "item-label"));
-      }
+      if (!persona.builtin || persona.overridden) row.appendChild(chip(persona.builtin ? "Edited" : "Yours", "item-label"));
       const note = document.createElement("span");
       note.className = "muted persona-preview";
       note.textContent = persona.prompt;

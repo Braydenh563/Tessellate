@@ -135,7 +135,8 @@ async function renderPrefs() {
 // getting deleted": not one bad field, but a whole section's worth of
 // settings reset the moment anything on it was touched without the
 // Web-search tab having been opened first in the same session.
-function renderAutonomousSettings() {
+//: Settings, Filing and pictures: what happens to a note or a picture when it is saved.
+renderAutonomousSettings.filing = function () {
   //: **The standing rules a held topic files by** (L-general-599), under the switch they are the
   //: narrow form of: "Health notes file into Health & Fitness", each with a way to stop it.
   function renderSensitiveRules() {
@@ -161,7 +162,6 @@ function renderAutonomousSettings() {
       return line;
     }));
   }
-  $("pref-autonomous-tasks").checked = Boolean(prefsCache.autonomous_tasks_enabled);
   $("pref-ai-first-filing").checked = prefsCache.ai_first_filing ?? true;
   $("pref-auto-file-sensitive").checked = Boolean(prefsCache.auto_file_sensitive);
   renderSensitiveRules();
@@ -174,6 +174,10 @@ function renderAutonomousSettings() {
   $("pref-auto-read-image-text").checked = prefsCache.auto_read_image_text ?? true;
   $("pref-file-pasted-pictures").checked = prefsCache.file_pasted_pictures ?? false;
   $("pref-category-icons").checked = prefsCache.category_icons_auto ?? true;
+};
+
+function renderAutonomousSettings() {
+  $("pref-autonomous-tasks").checked = Boolean(prefsCache.autonomous_tasks_enabled);
   $("pref-auto-tag").checked = prefsCache.auto_tag_enabled ?? true;
   $("pref-auto-link").checked = prefsCache.auto_link_enabled ?? true;
   $("pref-auto-dedupe").checked = prefsCache.auto_dedupe_enabled ?? true;
@@ -215,6 +219,7 @@ async function renderWebSearch() {
     const radio = document.createElement("input");
     radio.type = "radio";
     radio.name = "search-provider";
+    radio.id = `search-provider-${provider.id}`; // the row reset (settings-rows.js) finds the default by it
     radio.value = provider.id;
     radio.checked = provider.id === info.selected;
     radio.addEventListener("change", () => saveSearchProvider(provider.id));
@@ -357,3 +362,28 @@ function numberFieldFine(input, status, name) {
   if (!fine) status.textContent = `${name} a whole number from ${low} to ${high}.`;
   return fine;
 }
+
+//: A number of days as typed, or, when it is not a whole number the field allows, the one already saved, said:
+//: 2.5 used to become 3 and an empty box 30, without a word (blind test, w-dsgn-settings-1222).
+savePrefs.days = (id, saved) => {
+  const input = $(id);
+  const value = Number(input.value);
+  if (input.value.trim() !== "" && Number.isInteger(value) && value >= Number(input.min) && value <= Number(input.max)) return value;
+  toast(`Days are a whole number from ${input.min} to ${input.max}. Kept ${saved}.`, "info");
+  input.value = saved;
+  return saved;
+};
+
+//: **A change made while the server is away is kept and saved when it is back** (blind test: it stayed on screen
+//: and was gone after a reload). Only a request that got no answer; a refusal is said as it is.
+window.keepPreferences = (error, fields) => {
+  if (error.status || error.isLockout) return "";
+  const first = !keepPreferences.held;
+  keepPreferences.held = { ...keepPreferences.held, ...fields };
+  if (first) document.addEventListener("server-back", () => {
+    const { held } = keepPreferences;
+    keepPreferences.held = null;
+    apiJson("/preferences", { method: "PUT", body: JSON.stringify(held) }).then((saved) => (prefsCache = saved), (error) => toast(error.message, true));
+  }, { once: true });
+  return "Not saved yet. It is saved when Tessellate is back.";
+};

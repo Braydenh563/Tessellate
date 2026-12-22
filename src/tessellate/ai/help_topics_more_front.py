@@ -352,7 +352,7 @@ FRONT_TOPICS: list[dict] = [
             "- Every row says which note it came from, which model decided it and how sure it was.\n"
             "- Learned: manage, on Atlas's own cards, opens this list.\n"
             "## Change or stop it\n- Edit a row and no later run overwrites it; forget one and it is never worked out again.\n"
-            "- Stop learning switches each kind off; Read my notes now runs it.\n"
+            "- Learn about me, under Stop learning, stops all of it; the switches under it stop one kind. Read my notes now runs it.\n"
             "- Clear answers marked not right forgets those marks from Chat; they are kept only on this device.\n"
             "- Export what it learned and Forget what it learned act on it all, never on your notes.\n"
             "- Forget everything takes what it remembers too.\n"

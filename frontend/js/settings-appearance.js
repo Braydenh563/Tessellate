@@ -56,7 +56,7 @@
     } else {
       note.textContent =
         `${nounCount(overrides.length, "setting")} you changed ` +
-        `(${overrides.join(", ")}) ${overrides.length === 1 ? "is" : "are"} on top of ` +
+        `(${overrides.map((key) => (key === "theme" ? "mode" : key.replace(/-/g, " "))).join(", ")}) ${overrides.length === 1 ? "is" : "are"} on top of ` +
         (active ? `the ${THEME_PRESETS[active].label} theme.` : "the default look.");
     }
     $("theme-clear-overrides").disabled = overrides.length === 0;
@@ -326,7 +326,9 @@
   }
 
   function manualOverrides() {
-    return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null);
+    //: A stored value that is the look's own default is no change of the reader's: 100% zoom, and, with no theme on, the default accent.
+    const own = { zoom: "100", accent: activeThemePreset() ? null : "indigo" };
+    return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null && String(prefs.get(key, null)) !== own[key]);
   }
 
   // The two seeded styles say what they grew from and what grew, so the

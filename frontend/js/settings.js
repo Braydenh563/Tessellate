@@ -20,11 +20,11 @@
 //: `showSettingsSection` un-hides by iterating it, so a section left out is
 //: rendered, in the DOM, and never shown. Found by driving it: the Extras
 //: panel had five rows in it and a nav button that appeared to do nothing.
-const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "tasks", "data", "logs", "help", "about"];
+const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "filing", "tasks", "data", "logs", "help", "about"];
 
 // Which settings section is on screen. The Background tasks list polls while
 // it is open, and needs to know that it is.
-let currentSettingsSection = "models";
+let currentSettingsSection = "general";
 
 //: **Every pane opens with its own name** (the owner's de-vibecoding pass:
 //: seven panes began with a title and eleven began mid-thought, with a
@@ -187,7 +187,7 @@ function showSettingsSection(name, settle = false) {
   //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).
   //: A frame on: the section was just switched, and this walk's style reads (`nearestScrollParent`) plus two
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
-  afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
+  if (!$("settings-search").value) afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
   updatePeekAvailability(name);
   arrival?.ready(fillSettingsSection(name));
   //: The "Last run" lines on this section's controls, and the Background jobs
@@ -1744,9 +1744,6 @@ $("settings-search")?.addEventListener("keydown", (e) => {
   } else if (e.key === "Enter") {
     document.querySelector("#settings-results .settings-result")?.click();
   }
-});
-$("settings-results")?.addEventListener("keydown", (e) => {
-  if (typeof settingResultsKey === "function" && settingResultsKey(e)) e.preventDefault();
 });
 // Cross-links between settings screens ("web search lives over there").
 // Delegated, so a link added to the markup later needs no wiring.

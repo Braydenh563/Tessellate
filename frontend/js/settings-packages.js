@@ -33,18 +33,24 @@
     packagesUi.poll = setTimeout(renderExtras, 1500);
   }
 
+  //: Two empty boxes read as "nothing here". Rows already drawn stay.
+  function packagesFailed() {
+    if (packagesUi.body) return;
+    const failed = document.createElement("li");
+    failed.className = "empty-state";
+    $("extras-bundles").replaceChildren(failed);
+    surfaceFailed(failed, "the packages", renderExtras);
+  }
+
   async function renderExtras() {
     const list = $("extras-list");
     if (!list) return;
-    //: Skeleton rows until the catalogue answers (INBOX 596, the owner: "some
-    //: skeleton loaders are missing"): only into an empty list, so the poll
-    //: that redraws it while a package installs never covers its rows. As
-    //: many as the catalogue had, each about a row's height, so the rows that
-    //: land do not push the page down (K21: 3 x 51px held 12 rows, 2163px).
+    //: Skeleton rows until the catalogue answers (INBOX 596): only into an empty list, never over the rows of
+    //: a running install. As many as the catalogue had, so what lands pushes nothing down (K21).
     showSkeletons(list, packagesUi.body?.extras.length || 12, "li");
     const body = await apiJson("/extras", { silent: true }).catch(() => null);
     clearSkeletons(list);
-    if (!body) return;
+    if (!body) return packagesFailed();
     packagesUi.body = body;
     const bulk = body.bulk || { items: [], running: false };
     if (bulk.running) packagesUi.bulkSeen = true;
@@ -378,7 +384,9 @@
         about.textContent = bundle.about;
         const meta = document.createElement("p");
         meta.className = "muted extras-meta";
-        meta.textContent = members.map((extra) => String(extra.packages[0] || extra.id).split(/[[\s]/)[0]).join(", ");
+        //: The names people read, and only a few: the languages bundle listed forty raw model ids.
+        const names = members.map((extra) => extra.label || extra.id);
+        meta.textContent = names.length > 4 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : names.join(", ");
         const more = packagesMore();
         more.append(about, meta);
         li.append(more);

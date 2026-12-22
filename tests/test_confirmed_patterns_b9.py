@@ -296,7 +296,8 @@ def test_the_page_says_a_failed_load_and_every_change_can_be_undone():
     js = with_pieces("settings-controls.js")
     body = js[js.index("async function drawConfirmed() {") :][:2600]
     #: A failed list or menu says so; it is never "None yet".
-    assert "Couldn't load your confirmed patterns." in body
+    #: Now the shared "Couldn't load ..." state, which has a Try again.
+    assert 'listFailed(host, "your confirmed patterns", drawConfirmed);' in body
     items = frontend_text("confirmed-patterns.js")
     items = items[items.index("function confirmedPatternItems(") :][:3200]
     #: The wording and the subject both go on the undo stack.

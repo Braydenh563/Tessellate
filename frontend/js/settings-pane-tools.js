@@ -243,10 +243,10 @@
     //: The settings themselves, under the field (settings-find.js).
     const settingsFound = typeof renderSettingResults === "function" ? renderSettingResults(query) : 0;
     count.textContent = settingsFound
-      ? `${nounCount(settingsFound, "setting")} in ${nounCount(new Set(renderSettingResults.found.map((row) => row.section)).size, "section")}`
+      ? renderSettingResults.words(settingsFound)
       : matches
         ? nounCount(matches, "section")
-        : "Nothing matches that";
+        : `Nothing matches "${term.trim()}". Try another word.`;
     // The first match is shown rather than leaving the pane on what it was
     // (dog2 item 18: "phone" listed results over the Models pane).
     const first = settingsFound ? renderSettingResults.found[0]?.section : buttons.find((b) => !b.classList.contains("hidden"))?.dataset.section;
