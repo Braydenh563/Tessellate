@@ -700,11 +700,12 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
    as it was, so a topic selected under the top edge still has its bar.
    The board view is one stacking context with four levels
    (L-ui-modernisation-263): 1 the top bar and navigator, 2 the panels, rails,
-   strip, selection bar and radial ring, raised + 1 this open bar and the side
-   panels, raised + 2 the search bar; equal levels are settled by document
-   order (the side panels come after this bar, so they still cover it). */
+   strip, selection bar and radial ring, raised + 1 the side panels, raised + 2
+   the search bar, raised + 3 this bar while a menu is open. It shared the side
+   panels' level once, and document order put their strip of tabs over the View
+   menu's first column (the owner, 2026-12-22). */
 .wb-topbar:has([data-wb-menu-toggle][aria-expanded="true"]) {
-  z-index: calc(var(--layer-raised) + 1);
+  z-index: calc(var(--layer-raised) + 3);
 }
 .wb-topbar-left,
 .wb-topbar-right {

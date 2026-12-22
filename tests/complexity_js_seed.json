@@ -64,7 +64,7 @@
  "captions.js::startLiveCaptions#0": 26,
  "chat-agent.js::syncChatJumpLatest#0": 29,
  "type-focus.js::chatTypeTarget#0": 35,
- "chat-attach.js::notePickerKeydown#0": 29,
+ "chat-picker.js::notePickerKeydown#0": 29,
  "chat-list.js::loadConversationList#0": 30,
  "chat-list.js::replaySavedAssistantMessage#0": 40,
  "chat-turn-after.js::paint#0": 43,
