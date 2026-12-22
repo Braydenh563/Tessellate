@@ -102,9 +102,10 @@ def test_an_event_edits_its_end_place_and_people(client):
     assert cleared["location"] == "" and cleared["people"] == []
 
 
-def test_moving_the_start_past_the_end_is_refused_on_edit(client):
+def test_a_start_past_an_end_sent_with_it_is_refused_on_edit(client):
+    """The start alone takes the end with it since L-general-4723 (`test_event_moves_1222`); two times that disagree are still refused."""
     made = _event(client).json()
-    refused = client.put(f"/reminders/{made['id']}", json={"due_at": "2026-12-23T12:00:00Z"})
+    refused = client.put(f"/reminders/{made['id']}", json={"due_at": "2026-12-23T12:00:00Z", "end_at": made["end_at"]})
     assert refused.status_code == 422
 
 

@@ -33,6 +33,7 @@
     reminder: ["date", "time", "datetime", "duration", "recurrence", "alert"],
     note: ["date", "time", "datetime", "duration", "recurrence", "tag"],
     meeting: ["date", "time", "datetime", "person"],
+    event: ["date", "time", "datetime", "range", "duration", "recurrence", "alert", "person"],
     timeline: ["date", "range"],
     palette: ["date", "time", "datetime", "duration", "recurrence", "alert", "tag", "person", "place"],
   };
@@ -302,6 +303,9 @@
   const qaClocked = (state, slots) => !!(slots.time || slots.seconds) || state.reading.spans.some((span) => span.kind === "range" && /\d:\d/.test(JSON.stringify(span.value)));
   //: The values the chips say, for a save. `null` when there is no reading
   //: (the caller then does what it did before quick add existed).
+  //: Whether the reading's own title is the name: a reminder's, or an event's on the calendar's sheet.
+  const qaNamed = (state) => state.surface === "event" || qaIntent(state.reading, "remind");
+
   function qaSlotsOf(state) {
     if (!state.reading) return null;
     const slots = { title: "", date: null, time: null, seconds: null, recurring: null, alert: null, range: null, tags: [], people: [], places: [], reading: state.reading };
@@ -331,6 +335,7 @@
     //: no chip is pressed off, since an off chip's words are words again.
     const own = state.reading.slots || {};
     const allOn = !qaSpans(state).some((span) => !qaIsOn(state, span));
+    slots.all = allOn; // the reading whole: a sheet with an end of its own takes `reading.slots`
     if (allOn && own.due_at && qaIntent(state.reading, "remind") && qaClocked(state, slots)) {
       const dt = qaDateTime(own.due_at);
       slots.date = dt.date;
@@ -353,7 +358,7 @@
       const before = rest.slice(0, run.start).replace(QA_JOINT_BEFORE, "");
       rest = `${before} ${rest.slice(run.end)}`;
     }
-    const given = allOn && qaIntent(state.reading, "remind") ? own.text : null;
+    const given = allOn && qaNamed(state) ? own.text : null;
     slots.title = typeof given === "string" && given.trim() ? given.trim() : rest.replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "");
     slots.due = qaDue(slots);
     return slots;

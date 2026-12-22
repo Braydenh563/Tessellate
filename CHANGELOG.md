@@ -47,6 +47,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Reminders: pasted lines are added together after a check, and words with no date can be kept as a task.
 - Chat: a task's !high mark is no longer read back as words.
 - Fixed: Undo after Set a reminder from a task, a goal step or a promise now removes the reminder.
+- Calendar: a timed event is one block from its start to its end, side by side with what it overlaps. Drag its foot, or press Alt+Shift with up or down, to change when it ends.
+- Calendar: pressing a reminder or event opens a small card there, with Edit, Done and Move to bin; the month's name opens a date picker; adding something no longer throws the Day view to midnight.
+- Calendar: a repeating reminder shows on every day it falls, faint until its turn; only the next one moves or is finished.
+- Adding on the calendar: "Conference from 9am to 11am" sets both times and keeps them out of the name, "all day" ticks All day, a name alone uses the day and time shown, and More options has Repeat and Alert.
+- Events: the edit form has Ends and All day; moving or snoozing an event keeps its length; the Reminders list says when an event ends and where it is.
+- Chat: "what is on my calendar next week?" counts every day a repeat falls on, and tells an event with its end.
+- Timeline: on a phone, Calendar is on the bar and its list opens at today; the strip of days goes on while something is ahead.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.
 - Notes: Tab in a note no longer makes an empty "Untitled document".
 - Documents: New document is the same blank page everywhere, with the keyboard in it; a new page has its Formatting button and starts at line 1.

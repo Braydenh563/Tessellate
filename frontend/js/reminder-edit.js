@@ -49,7 +49,78 @@
     [...openers].find((button) => button.checkVisibility())?.focus({ preventScroll: true });
   }
 
-  function reminderEditForm(reminder) {
+  function repeatSelect(rule = "none", words = "") {
+    const known = [["none", "Once"], ["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]];
+    //: A rule the menu has no word for (every weekday) is kept, not dropped to Once by a Save that only changed the text.
+    if (!known.some(([value]) => value === (rule || "none"))) known.push([rule, words || "Custom repeat"]);
+    const select = buildSelect(known, rule || "none");
+    select.title = "Repeat";
+    return select;
+  }
+
+  //: The early alert was only ever settable when a reminder was made (the quick add reads "1 day before"); the edit form
+  //: had no way to change or clear it. 0 is the API's word for "no alert".
+  function alertChoice(now = 0, words = "") {
+    const presets = [[0, "No alert"], [10, "10 minutes before"], [30, "30 minutes before"], [60, "1 hour before"], [1440, "1 day before"], [10080, "1 week before"]];
+    if (!presets.some(([minutes]) => minutes === now)) presets.push([now, words || `${now} minutes before`]);
+    const select = buildSelect(presets.map(([minutes, label]) => [String(minutes), label]), String(now));
+    select.title = "Alert";
+    select.setAttribute("aria-label", "Alert");
+    return select;
+  }
+
+  //: **When an event is** (L-general-4715, 4723): its start, its end and whether it is all day. The form had no End, so a
+  //: later start was refused as past an end nobody could see. A start moved takes the end with it, and the length stays.
+  function eventTimes(reminder, dueInput) {
+    const input = (type, value, name) => {
+      const field = Object.assign(document.createElement("input"), { type, value });
+      field.setAttribute("aria-label", name);
+      return field;
+    };
+    const from = new Date(reminder.due_at);
+    const to = reminder.end_at ? new Date(reminder.end_at) : null;
+    const end = input("datetime-local", to ? toLocalInputValue(to) : "", "Ends");
+    const tick = Object.assign(input("checkbox", "on", "All day"), { checked: reminderDueText.whole(from, to) });
+    const last = tick.checked ? new Date(to - 60000) : to || from;
+    const firstDay = input("date", toLocalInputValue(from).slice(0, 10), "First day");
+    const lastDay = input("date", toLocalInputValue(last).slice(0, 10), "Last day");
+    const keepLength = (start, stop) => {
+      let was = start.value;
+      start.addEventListener("input", () => {
+        const by = new Date(start.value) - new Date(was);
+        if (by && stop.value) stop.value = toLocalInputValue(new Date(new Date(stop.value).getTime() + by)).slice(0, stop.value.length);
+        if (start.value) was = start.value;
+      });
+    };
+    keepLength(dueInput, end);
+    keepLength(firstDay, lastDay);
+    const toggle = document.createElement("label");
+    toggle.className = "row align-center checkbox-label small reminder-event-toggle";
+    toggle.append(tick, Object.assign(document.createElement("span"), { textContent: "All day" }));
+    const timed = [editField("When", dueInput, "is-pair"), editField("Ends", end, "is-pair")];
+    const whole = [editField("First day", firstDay, "is-pair"), editField("Last day", lastDay, "is-pair")];
+    const show = () => {
+      for (const field of timed) field.classList.toggle("hidden", tick.checked);
+      for (const field of whole) field.classList.toggle("hidden", !tick.checked);
+    };
+    //: The days follow the tick, so what was set before it is what the other pair opens on.
+    tick.addEventListener("change", () => {
+      if (tick.checked) [firstDay.value, lastDay.value] = [dueInput.value.slice(0, 10), (end.value || dueInput.value).slice(0, 10)];
+      else [dueInput.value, end.value] = [`${firstDay.value}T09:00`, `${lastDay.value}T10:00`];
+      show();
+    });
+    show();
+    //: As the API takes them, or an Error whose words say what is wrong.
+    const read = () => {
+      const [start, stop] = tick.checked ? [`${firstDay.value}T00:00`, `${lastDay.value}T23:59`] : [dueInput.value, end.value];
+      if (stop && new Date(stop) < new Date(start)) throw Object.assign(new Error("The event ends before it starts."), { field: tick.checked ? lastDay : end });
+      return { due_at: new Date(start).toISOString(), end_at: stop ? new Date(stop).toISOString() : null };
+    };
+    return { fields: [...timed, ...whole, toggle], read, was: read() };
+  }
+
+  //: `leave`: called once the form is done with (saved or left), when it stands in a sheet and not in its own row (the calendar's card).
+  function reminderEditForm(reminder, leave = null) {
     if (forms.has(reminder.id)) return forms.get(reminder.id);
     const wrap = document.createElement("div");
     wrap.className = "reminder-edit";
@@ -65,6 +136,7 @@
     dueInput.type = "datetime-local";
     dueInput.value = toLocalInputValue(reminder.due_at);
     dueInput.setAttribute("aria-label", "Due");
+    const times = reminder.kind === "event" ? eventTimes(reminder, dueInput) : null;
     const prioritySelect = buildSelect(
       [
         ["normal", "Normal"],
@@ -74,28 +146,9 @@
       reminder.priority || "normal"
     );
     prioritySelect.title = "Priority";
-    const recurringSelect = buildSelect(
-      [
-        ["none", "Once"],
-        ["daily", "Daily"],
-        ["weekly", "Weekly"],
-        ["monthly", "Monthly"],
-        //: A rule the menu has no word for (every weekday) is kept, not
-        //: dropped to Once by a Save that only changed the text.
-        ...(["none", "daily", "weekly", "monthly"].includes(reminder.recurring || "none") ? [] : [[reminder.recurring, reminder.repeat_words || reminder.recurring]]),
-      ],
-      reminder.recurring || "none"
-    );
-    recurringSelect.title = "Repeat";
-    //: The early alert was only ever settable when a reminder was made (the
-    //: quick add reads "1 day before"); the edit form had no way to change or
-    //: clear it. 0 is the API's word for "no alert".
-    const alertPresets = [[0, "No alert"], [10, "10 minutes before"], [30, "30 minutes before"], [60, "1 hour before"], [1440, "1 day before"], [10080, "1 week before"]];
+    const recurringSelect = repeatSelect(reminder.recurring, reminder.repeat_words);
     const alertNow = Number(reminder.alert_minutes) || 0;
-    if (!alertPresets.some(([minutes]) => minutes === alertNow)) alertPresets.push([alertNow, reminder.alert_words || `${alertNow} minutes before`]);
-    const alertSelect = buildSelect(alertPresets.map(([minutes, label]) => [String(minutes), label]), String(alertNow));
-    alertSelect.title = "Alert";
-    alertSelect.setAttribute("aria-label", "Alert");
+    const alertSelect = alertChoice(alertNow, reminder.alert_words);
     //: Details, place, people and importance (L-general-1565): sent whole on Save, an empty one clears.
     const descriptionInput = document.createElement("textarea");
     descriptionInput.rows = 2;
@@ -123,9 +176,17 @@
     row.appendChild(
       smallButton("Save", "", async () => {
         const text = textInput.value.trim();
-        if (!text || !dueInput.value) {
+        if (!text || !(times || dueInput.value)) {
           toast("A reminder needs text and a time.", "info");
           return;
+        }
+        let moved = null;
+        try {
+          moved = times?.read();
+        } catch (error) {
+          //: "Invalid time value" is an emptied start; the other words are ours.
+          toast(error.field ? error.message : "An event needs a start.", "info");
+          return (error.field || dueInput).focus();
         }
         //: **The time goes only when it changed** (INBOX 1468). An overdue
         //: reminder's own past time was sent back on every Save and refused as a
@@ -133,7 +194,9 @@
         const timeChanged = dueInput.value !== toLocalInputValue(reminder.due_at);
         const before = { text: reminder.text, priority: reminder.priority || "normal", recurring: reminder.recurring || "none", alert_minutes: alertNow, description: reminder.description || "", location: reminder.location || "", people: reminder.people || [], importance: reminder.importance || "normal" };
         const after = { text, priority: prioritySelect.value, recurring: recurringSelect.value, alert_minutes: Number(alertSelect.value), description: descriptionInput.value.trim(), location: placeInput.value.trim(), people: peopleOf(peopleInput.value), importance: importanceSelect.value };
-        if (timeChanged) {
+        if (moved) {
+          if (JSON.stringify(moved) !== JSON.stringify(times.was)) Object.assign(before, times.was), Object.assign(after, moved);
+        } else if (timeChanged) {
           before.due_at = reminder.due_at;
           after.due_at = new Date(dueInput.value).toISOString();
         }
@@ -141,7 +204,7 @@
         try {
           const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
           forms.delete(reminder.id);
-          backToEdit(reminder.id);
+          if (leave) leave(); else backToEdit(reminder.id);
           //: The same Undo toast delete and snooze give (it was Ctrl+Z only).
           toastAction(`Saved ${toastName(text, "the reminder")}.`, "Undo", async () => {
             settleUndoFromToast(action);
@@ -150,7 +213,7 @@
           });
         } catch (error) {
           //: A refusal (a new time already gone) says why and keeps the form.
-          editingReminderId = reminder.id;
+          if (!leave) editingReminderId = reminder.id;
           if (error.isLockout) return;
           toast(error.message || voiceLine("failed", "save that reminder"), true);
           dueInput.setAttribute("aria-invalid", "true");
@@ -162,14 +225,15 @@
       smallButton("Cancel", "", async () => {
         forms.delete(reminder.id);
         editingReminderId = null;
+        if (leave) return leave();
         await loadReminders();
         backToEdit(reminder.id);
       })
     );
     addAbout(wrap, reminder);
     wrap.append(
-      editField("Reminder", textInput, "is-whole"),
-      editField("When", dueInput, "is-pair"),
+      editField(times ? "Event" : "Reminder", textInput, "is-whole"),
+      ...(times ? times.fields : [editField("When", dueInput, "is-pair")]),
       editField("Repeat", recurringSelect),
       editField("Alert", alertSelect),
       editField("Priority", prioritySelect),
@@ -294,6 +358,24 @@
     }
   };
 
+  //: Opens a reminder in Google Calendar's or Outlook's add-event page, in a new
+  //: tab that cannot reach back. The tab is opened on the press, before the
+  //: address is fetched, or a pop-up blocker refuses it; `noopener` in the
+  //: features would return no handle to point at the address, so the link back
+  //: is cut by hand.
+  async function calendarPage(id, provider) {
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    try {
+      const links = await apiJson(`/reminders/${id}/calendar-links`);
+      if (tab) tab.location.href = links[provider];
+      else window.open(links[provider], "_blank", "noopener,noreferrer");
+    } catch (error) {
+      tab?.close();
+      toast(error.message || voiceLine("failed", "open the calendar page"), true);
+    }
+  }
+
   //: The new-reminder form as a sheet below 1100 (wiring.js `openReminderCompose` fetches this file first).
   function reminderComposeOpen() {
     const form = $("reminder-compose");
@@ -334,8 +416,10 @@
       if (on) $("reminder-date").removeAttribute("min"); else $("reminder-date").min = toLocalInputValue(new Date()).slice(0, 10);
     },
     //: The one builder (the calendar add sheet's Event tab calls it too): `startValue` is a local "YYYY-MM-DDTHH:MM", `people` names by commas.
-    build(startValue, { endDate = "", endTime = "", place = "", people = "" }) {
+    //: `allDay` runs from the start's midnight to 23:59 of the last day (ai/event_times.py).
+    build(startValue, { endDate = "", endTime = "", place = "", people = "", allDay = false }) {
       const [day, clock] = startValue.split("T");
+      if (allDay) [endDate, endTime] = [endDate || day, "23:59"];
       const endClock = endTime || (clock && endDate ? clock : "");
       const end = endClock ? new Date(`${endDate || day}T${endClock}`) : null;
       if (end && end < new Date(startValue)) throw new Error("The event ends before it starts.");
@@ -402,7 +486,7 @@
   //: The event fold and the usual times ride on `snoozeReminderTo`, which is already
   //: global: more names would break the shared-scope cap. The outcome line and the
   //: triage sheet are `reminder-triage.js`'s.
-  Object.assign(snoozeReminderTo, { event: eventFold, usualTimes });
+  Object.assign(snoozeReminderTo, { event: eventFold, usualTimes, calendarPage, repeatSelect, alertChoice });
   Object.assign(window, { reminderEditForm, snoozeReminderTo, reminderComposeOpen });
 
   //: Here, loaded with the Reminders tab (lazy-entries.js), for the boot gzip budget. A window narrowed mid-sentence hid the form with the caret in it: the sheet takes it over, and widening gives it back to the page.

@@ -53,7 +53,7 @@ def test_the_date_stands_between_the_mark_and_the_title():
     source = frontend_text("timeline.js")
     assert "li.append(mark, timelineRowElement.when(row, density), main, meta);" in source
     # The title stops at a reading measure and the facts start there, 877px from it (the median at 1440) before.
-    assert "grid-template-columns: auto 4.25rem minmax(0, 40rem) minmax(max-content, 1fr);" in CSS
+    assert "grid-template-columns: auto 5rem minmax(0, 40rem) minmax(max-content, 1fr);" in CSS
     # A repeated date is unseen, never unsaid: the words stay in the page for a screen reader.
     assert re.search(r"\.timeline-row:not\(\[data-open\]\) > \.timeline-row-when\.is-repeat \{\s*opacity: 0;", CSS)
 

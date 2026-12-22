@@ -224,7 +224,6 @@
  "status-tasks.js::noticeTaskTransitions#0": 33,
  "status.js::toast#0": 26,
  "theme-boot.js::<anonymous>#0": 27,
- "timeline.js::renderTimelineDayStrip#0": 26,
  "timeline.js::timelineRow#0": 31,
  "type-focus.js::chatTypeTarget#0": 35,
  "update-dialogs.js::checkForUpdate#0": 29,

@@ -46,7 +46,7 @@
             .catch(fail),
       });
     }
-    //: Not right is worded once, beside Confirm (`INSIGHT_VERDICT_ITEMS`, status.js).
+    //: Not right is worded once, beside Confirm (`INSIGHT_VERDICT_ITEMS`, status-late.js).
     items.push(
       {
         label: INSIGHT_VERDICT_ITEMS.find((item) => item.verdict === "dismiss").label,

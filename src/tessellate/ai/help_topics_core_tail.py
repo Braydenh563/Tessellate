@@ -1880,7 +1880,6 @@ TAIL_TOPICS.extend(
                 "jump to today",
                 "density strip",
                 "group by",
-                "add an event",
             ),
             "body": (
                 "The calendar, the filters and the keys on the Timeline.\n"
@@ -1888,22 +1887,17 @@ TAIL_TOPICS.extend(
                 "- Calendar shows a month, a week or a day, with reminders and meetings at their time.\n"
                 "- A day's page is at the top of its day, and each note is a chip with its title.\n"
                 "- Press a day to open it as a Day view; a +n opens the day in the feed.\n"
-                "- Below a tablet's width the calendar is the month's rows as a list.\n- Contacts' birthdays show on their day each year; press one to open the person. Find anything has a Calendar row.\n"
-                "## Calendar actions\n- Drag a reminder to another day or hour, or press Alt and an arrow on it. Undo puts it back.\n"
-                "- Arrows walk the days, Page Up and Page Down the months, T is today and Enter or Space opens the day.\n"
-                "- Double-click a day or hour, or press Add or N, to add a reminder or an event there.\n"
-                "- An event is a reminder with an end, a place and people.\n"
-                "- Your country's public holidays, read from your browser's region, are named in each day.\n"
+                "- Below a tablet's width the calendar is the month's rows as a list, opened at today.\n- Contacts' birthdays show each year; press one for the person.\n"
+                "- Public holidays for your browser's region are named in each day.\n"
                 "## Filter and group\n- Pick the bucket: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
                 "- Group rows by Category, Tag, Thread, None or Everything, and show only one group.\n"
                 "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"
                 "- A note naming a date (\"2026-10-25\") sits on that day, marked with a clock. A second date shows an arrow chip.\n"
-                "- Public holidays are named.\n"
                 "## Rows and strips\n- Arrow keys walk the rows, Home and End jump to the ends, Enter opens a row and Esc closes it.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
                 "- The density strip beside the feed shows how much was written when: click or drag it.\n"
-                "- Above the feed, the calendar strip shows the last seven days with a dot under each day that has a page.\n"
-                "- Press a day to open or start its page. Arrows move a week, and the month opens a calendar."
+                "- Above the feed, the calendar strip shows the last seven days with a dot under each day that has a page. It runs on while something is ahead.\n"
+                "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."
             ),
             "badge": {"label": "Timeline", "tab": "timeline"},
         },
@@ -1927,7 +1921,7 @@ TAIL_TOPICS.extend(
                 "- They show as chips before Enter. Press one to leave it as words. With no day or time it asks.\n"
                 "- More options has a priority, a repeat (once, daily, weekly or monthly) and Quick set.\n"
                 "- Quick set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow 9am or 2pm, this weekend, next week.\n"
-                "- More options also adds details, place, people and importance. Make it an event adds an end, and may be past.\n"
+                "- More options also adds details, place, people and importance. Make it an event adds an end, and may be past. Editing one keeps its length when the start moves.\n"
                 "- Events show as a span on the Timeline, and the people link to their pages. Chat adds one too.\n"
                 "- In a wide window, the month under the form marks days with a reminder. Press a day to see or add.\n"
                 "- With five or fewer open, the last five done are listed under them.\n"
