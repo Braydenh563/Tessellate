@@ -172,3 +172,14 @@ def test_a_long_note_is_read_in_linear_time():
     began = time.perf_counter()
     concise.concise(text)
     assert time.perf_counter() - began < 3.0
+
+
+def test_a_pass_that_changes_nothing_does_not_say_it_did():
+    from tessellate.ai import composer_edit
+
+    formal = "The committee will meet on Tuesday. The report is ready."
+    got = composer_edit.improved_by_rule(formal, "more formal")
+    assert got["improved"] == formal
+    assert got["said"] == composer_edit.NOTHING_TO_CHANGE
+    changed = composer_edit.improved_by_rule("We can't meet on Tuesday.", "more formal")
+    assert changed["improved"] != "We can't meet on Tuesday." and changed["said"] != composer_edit.NOTHING_TO_CHANGE

@@ -21,6 +21,10 @@ def tighten(text: str) -> str:
     return composer_concise.concise(text)
 
 
+#: The pass ran and the text came back as it was: never the pass's own line, which says it did something.
+NOTHING_TO_CHANGE = "Atlas found nothing to change for that, with no model."
+
+
 def improved_by_rule(text: str, asked: str = "") -> dict | None:
     """The new text and the line saying what was done, for Improve writing with no
     model: Make concise, or `asked` ("shorter", "more formal") by the Writing
@@ -34,7 +38,9 @@ def improved_by_rule(text: str, asked: str = "") -> dict | None:
     if kind in ("", "diagram"):
         return None
     done = composer_write.compose(kind="", thoughts="", draft=text, instruction=asked)
-    return {"improved": done.text or text, "said": done.message, "truncated": False}
+    if not done.text or done.text.strip() == text.strip():
+        return {"improved": text, "said": NOTHING_TO_CHANGE, "truncated": False}
+    return {"improved": done.text, "said": done.message, "truncated": False}
 
 
 def summarise(text: str) -> str:

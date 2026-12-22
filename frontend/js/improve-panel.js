@@ -14,7 +14,7 @@
 
   //: Capture's Private switch: its words are done by the app's own rules whatever model is running.
   function isPrivate() {
-    if (improve.host?.id !== "entry-content") return false;
+    if (improve.host?.id !== "entry-content") return improve.host?.dataset.private === "1"; // note-edit-panels.js marks a private note's box
     return $("entry-private")?.getAttribute("aria-pressed") === "true" || (!createNoteSafely.lock && Boolean(prefsCache?.new_notes_private));
   }
 

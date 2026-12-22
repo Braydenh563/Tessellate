@@ -55,6 +55,7 @@ def test_only_a_models_words_are_called_an_ai_suggestion():
 
 def test_private_words_are_sent_as_private():
     assert "private: isPrivate()" in _function("improveRequest")
+    assert 'improve.host?.dataset.private === "1"' in _function("isPrivate")
 
 
 def test_a_note_that_changed_is_never_written_over():
