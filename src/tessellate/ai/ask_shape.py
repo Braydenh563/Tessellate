@@ -1,10 +1,11 @@
-"""The part of a note the question's own words name: its heading, its ticked boxes, its guess at a reason, its rate.
+"""The part of a note the question's own words name: its heading, its ticked boxes, its guess at a reason.
 
 "What didn't go well" was answered with what did, because the "not" is no word of the search; "what have I finished on
 Orion" with what Orion is, though the ticked boxes say it; "why was my last loaf dense" with "your notes do not say
-why" beside "Probably underproofed"; "how often should I feed the starter" with how many notes are titled for it; and
+why" beside "Probably underproofed"; and
 "how much is left in the Harbor budget" with every note's spending taken from the amount spent. The answer to each is
 one marked place in one note, so each is read here and nothing is composed. None leaves the turn to the other readers.
+"How often" is not read here: `composer_how_often` and the habit reader own it, and a quote from here hid both.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_compare, ask_focus, ask_nearest, study
+from tessellate.ai import ask_claim, ask_compare, ask_focus, study
 
 _LEAD = r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*"
 _END = r"[?.!\s]*$"
@@ -27,11 +28,6 @@ _TODO = re.compile(rf"{_LEAD}what(?:'s| is| are)(?: still)? (?:on|in) (?P<of>.+?
 #: "What's on my reading list": the plain items of the one note so titled; a packing or shopping list with boxes is the composer's.
 _ITEMS = re.compile(rf"{_LEAD}what(?:'s| is| do i have)(?: still)? (?:on|in) (?:my|the|our) (?P<of>.+? list){_END}", re.I)
 _BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?!\[[ xX]\])(?P<text>\S.*)$")
-_OFTEN = re.compile(rf"{_LEAD}how often (?:should|must|do|does|shall) (?P<what>.+?){_END}", re.I)
-_SHOULD = re.compile(r"\b(?:should|must|shall)\b|\bneed\b", re.I)
-_RATE = re.compile(
-    r"\b(?:every|each) (?:(?:\d+|other|second|third|few|two|three|four|five|six|seven|eight|ten|twelve) )?(?:hour|day|night|morning|evening|week|fortnight|month|quarter|year|[a-z]+day)s?\b"
-    r"|\b(?:once|twice|\w+ times) (?:a|an|per|each|every) \w+|\b(?:hourly|daily|nightly|weekly|fortnightly|monthly|quarterly|yearly|annually)\b", re.I)
 _SAFE = re.compile(rf"{_LEAD}is it (?:\w+ )?(?:safe|ok|okay|fine|alright|all right|allowed|good|wise)(?: for (?:me|us))? to (?P<what>.+?){_END}", re.I)
 _WARNS = re.compile(r"\b(?:do not|don['’]t|never|avoid|not safe|unsafe|not allowed|must not|should not|shouldn['’]t)\b", re.I)
 #: A warning reaches to the end of its clause: "carrots are fine to eat raw, never the dough".
@@ -157,23 +153,6 @@ def _holding(notes: list[Row], stems: list[str], words: ask_claim.Words) -> list
     return [n for n in notes if stems and all(ask_claim.same(w, set(words(n[1]))) for w in stems)]
 
 
-def _often(session: Session, notes: list[Row], question: str, what: str, words: ask_claim.Words) -> Said | None:
-    """The rate a note gives; with "should", a note on the thing that gives none is shown as that."""
-    stems = [w for w in words(re.sub(r"\b(?:i|we|be|need|needs|to|have)\b", " ", what, flags=re.I))]
-    for note_id, content in _holding(notes, stems, words):
-        title = set(words(study.note_title(content, size=60)))
-        for sentence in ask_focus._sentences(content):  # noqa: SLF001
-            said = set(words(sentence))
-            #: "The cat is brushed daily" is no rate for feeding the cat: what the line leaves out, the title says.
-            if _RATE.search(sentence) and any(ask_claim.same(w, said) for w in stems) and all(ask_claim.same(w, said | title) for w in stems):
-                quote = ask_compare._quoted(sentence)  # noqa: SLF001
-                return f"{quote}, {ask_focus._cited(note_id, content)}.", note_id, what  # noqa: SLF001
-    if not _SHOULD.search(question):
-        return None
-    near = ask_nearest.said(session, what + "?", words)
-    return (f"Your notes do not say how often. {near[0]}", near[1][0]["note_id"], what) if near else None
-
-
 def _warned(notes: list[Row], what: str, words: ask_claim.Words) -> Said | None:
     """"Is it safe to eat raw dough" against "do not eat raw dough": no, in the note's words. A line without a warning
     is no yes, and is left to the other readers."""
@@ -233,8 +212,6 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
         return _checklist(_notes(session), m["of"], words, done=False)
     if m := _ITEMS.match(asked):
         return _items(_notes(session), m["of"], words)
-    if m := _OFTEN.match(asked):
-        return _often(session, _notes(session), asked, m["what"], words)
     if m := _SAFE.match(asked):
         return _warned(_notes(session), m["what"], words)
     if m := _WHY.match(asked):
