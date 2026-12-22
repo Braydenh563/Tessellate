@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Clock: each timer and stopwatch is a card with the time large and centred and equal, worded buttons (44px); Stop is a cross in the card's head, away from Pause (owner, 2026-12-22: "these buttons being really thin is wierd").
+- Clock: a timer draws a ring (or a bar when there are several), takes +1 min, and when it runs out its card stays with Restart, +1 min and Dismiss.
+- Clock: stopwatch laps are a table of split and total with the fastest and slowest named; Reset offers Undo; Space, L and R work on the open tab.
+- Clock: alarms are a list with an on/off switch, repeat days, the next ring in words, Edit and Delete, and Snooze 10 min and Dismiss while ringing; an alarm set before this is picked up.
+- Clock: turning an alarm on or off, saving an edit, Snooze and Dismiss each offer Undo, and a new timer is scrolled into view in a short window.
 - Chat: "weekly brief" (and briefing, update, overview, rundown, report, wrap-up, catch-up, "brief me on my week") is this week's review with a model or none, and "daily brief" the day's briefing; they fell to a note search and an old note led the answer (owner, 2026-12-22).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).

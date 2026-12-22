@@ -1,10 +1,10 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10361, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32629, plan headings 683, app scripts 44, boot scripts 59, script files 669.
 
-## Frontend functions (10334)
+## Frontend functions (10361)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3278,6 +3278,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stored` | frontend/js/clip.js:44 |
 | `token` | frontend/js/clip.js:51 |
 | `wordCount` | frontend/js/clip.js:25 |
+
+### frontend/js/clock-panel.js (27)
+
+| Name | File:line |
+|---|---|
+| `alarmForm` | frontend/js/clock-panel.js:487 |
+| `alarmItem` | frontend/js/clock-panel.js:432 |
+| `alarmPane` | frontend/js/clock-panel.js:564 |
+| `clockActions` | frontend/js/clock-panel.js:111 |
+| `clockEl` | frontend/js/clock-panel.js:46 |
+| `clockFace` | frontend/js/clock-panel.js:61 |
+| `clockHead` | frontend/js/clock-panel.js:102 |
+| `clockIcon` | frontend/js/clock-panel.js:78 |
+| `clockKeys` | frontend/js/clock-panel.js:605 |
+| `clockName` | frontend/js/clock-panel.js:54 |
+| `clockPanelBuild` | frontend/js/clock-panel.js:623 |
+| `clockPanelHelp` | frontend/js/clock-panel.js:698 |
+| `clockRing` | frontend/js/clock-panel.js:85 |
+| `clockSync` | frontend/js/clock-panel.js:224 |
+| `clockText` | frontend/js/clock-panel.js:69 |
+| `doneItem` | frontend/js/clock-panel.js:202 |
+| `lapsTable` | frontend/js/clock-panel.js:317 |
+| `openClockPanel` | frontend/js/clock-panel.js:28 |
+| `paintClockPanel` | frontend/js/clock-panel.js:723 |
+| `resetClock` | frontend/js/clock-panel.js:128 |
+| `say` | frontend/js/clock-panel.js:74 |
+| `timerForm` | frontend/js/clock-panel.js:239 |
+| `timerItem` | frontend/js/clock-panel.js:148 |
+| `timerPane` | frontend/js/clock-panel.js:295 |
+| `toggleClock` | frontend/js/clock-panel.js:117 |
+| `watchItem` | frontend/js/clock-panel.js:356 |
+| `watchPane` | frontend/js/clock-panel.js:406 |
 
 ### frontend/js/code-colour.js (4)
 
@@ -10985,24 +11017,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `countSelection` | frontend/js/utility-tools.js:409 |
-| `insertTemplate` | frontend/js/utility-tools.js:426 |
-| `paintUtilityChip` | frontend/js/utility-tools.js:58 |
-| `startStopwatch` | frontend/js/utility-tools.js:141 |
-| `startUtilityTimer` | frontend/js/utility-tools.js:135 |
-| `stopUtilityClock` | frontend/js/utility-tools.js:150 |
-| `utilityClockRun` | frontend/js/utility-tools.js:81 |
-| `utilityClockSeconds` | frontend/js/utility-tools.js:36 |
-| `utilityDrop` | frontend/js/utility-tools.js:111 |
-| `utilityEnsureTick` | frontend/js/utility-tools.js:94 |
-| `utilityOps` | frontend/js/utility-tools.js:189 |
-| `utilityRestore` | frontend/js/utility-tools.js:119 |
-| `utilityResume` | frontend/js/utility-tools.js:165 |
-| `utilitySave` | frontend/js/utility-tools.js:44 |
-| `utilitySelectedText` | frontend/js/utility-tools.js:401 |
-| `utilityShown` | frontend/js/utility-tools.js:52 |
-| `utilityTimeText` | frontend/js/utility-tools.js:25 |
-| `utilityTimerDone` | frontend/js/utility-tools.js:173 |
+| `countSelection` | frontend/js/utility-tools.js:651 |
+| `insertTemplate` | frontend/js/utility-tools.js:668 |
+| `paintUtilityChip` | frontend/js/utility-tools.js:60 |
+| `startStopwatch` | frontend/js/utility-tools.js:143 |
+| `startUtilityTimer` | frontend/js/utility-tools.js:137 |
+| `stopUtilityClock` | frontend/js/utility-tools.js:152 |
+| `utilityClockRun` | frontend/js/utility-tools.js:83 |
+| `utilityClockSeconds` | frontend/js/utility-tools.js:37 |
+| `utilityDrop` | frontend/js/utility-tools.js:113 |
+| `utilityEnsureTick` | frontend/js/utility-tools.js:96 |
+| `utilityOps` | frontend/js/utility-tools.js:194 |
+| `utilityRestore` | frontend/js/utility-tools.js:121 |
+| `utilityResume` | frontend/js/utility-tools.js:167 |
+| `utilitySave` | frontend/js/utility-tools.js:46 |
+| `utilitySelectedText` | frontend/js/utility-tools.js:642 |
+| `utilityShown` | frontend/js/utility-tools.js:54 |
+| `utilityTimeText` | frontend/js/utility-tools.js:24 |
+| `utilityTimerDone` | frontend/js/utility-tools.js:175 |
 
 ### frontend/js/value-field.js (11)
 
@@ -17377,7 +17409,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/ui-reveal-lazy.css | 142 |
 | frontend/css/update-bar-lazy.css | 15 |
 | frontend/css/usage-lazy.css | 34 |
-| frontend/css/utilities-lazy.css | 499 |
+| frontend/css/utilities-lazy.css | 762 |
 | frontend/css/value-field.css | 58 |
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
@@ -19155,19 +19187,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_lines` | src/tessellate/ai/briefing.py:80 |
-| `_loop` | src/tessellate/ai/briefing.py:172 |
+| `_loop` | src/tessellate/ai/briefing.py:178 |
 | `_on_schedule` | src/tessellate/ai/briefing.py:47 |
-| `asked` | src/tessellate/ai/briefing.py:116 |
-| `compose` | src/tessellate/ai/briefing.py:127 |
-| `config_now` | src/tessellate/ai/briefing.py:182 |
-| `configure` | src/tessellate/ai/briefing.py:201 |
+| `asked` | src/tessellate/ai/briefing.py:122 |
+| `compose` | src/tessellate/ai/briefing.py:133 |
+| `config_now` | src/tessellate/ai/briefing.py:188 |
+| `configure` | src/tessellate/ai/briefing.py:207 |
 | `due_slot` | src/tessellate/ai/briefing.py:67 |
 | `latest_slot` | src/tessellate/ai/briefing.py:55 |
-| `on_request` | src/tessellate/ai/briefing.py:122 |
+| `on_request` | src/tessellate/ai/briefing.py:128 |
 | `parse_time` | src/tessellate/ai/briefing.py:38 |
-| `start` | src/tessellate/ai/briefing.py:189 |
-| `stop` | src/tessellate/ai/briefing.py:209 |
-| `write_if_due` | src/tessellate/ai/briefing.py:134 |
+| `start` | src/tessellate/ai/briefing.py:195 |
+| `stop` | src/tessellate/ai/briefing.py:215 |
+| `write_if_due` | src/tessellate/ai/briefing.py:140 |
 
 ### src/tessellate/ai/budget.py (6)
 
@@ -24959,8 +24991,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1352 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1346 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1339 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1333 |
 
 ### src/tessellate/ai/help_words.py (7)
 
@@ -27221,7 +27253,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `kind` | src/tessellate/ai/review_words.py:26 |
+| `kind` | src/tessellate/ai/review_words.py:29 |
 
 ### src/tessellate/ai/run_query.py (26)
 
@@ -40087,7 +40119,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32629)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40815,6 +40847,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_clip_text.py | 1 |
 | tests/test_clipped_quote_stop_l469.py | 3 |
 | tests/test_clipped_readers_1525c.py | 14 |
+| tests/test_clock_alarms_1222.py | 15 |
 | tests/test_clock_panel_1551.py | 24 |
 | tests/test_clock_weekday.py | 5 |
 | tests/test_clock_widgets_1617.py | 5 |
@@ -44605,7 +44638,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 12 |
-| tests/test_ui_recipes.py | 379 |
+| tests/test_ui_recipes.py | 380 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
@@ -44980,6 +45013,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_webview2_detection.py | 8 |
 | tests/test_wedged_comma_1221.py | 3 |
 | tests/test_week_review_paths.py | 1 |
+| tests/test_weekly_brief_1222.py | 6 |
 | tests/test_welcome_footer_one_row_ui5.py | 2 |
 | tests/test_wheel_touch_passive.py | 2 |
 | tests/test_when.py | 37 |
