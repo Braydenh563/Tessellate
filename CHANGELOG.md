@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Links: a note made from the link list or the finder says when private notes are locked and were not looked through.
 - Library: closing a picture opened by its own address puts the list's address back, so a reload no longer opens it again.
 - Agent: files attached to a task that is not sent yet are still there after a reload.
 - Capture and Quick note: what is typed for a private note is kept encrypted on this device, and so is a private note waiting to save. It comes back after a reload with its lock on.

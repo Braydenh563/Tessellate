@@ -16,11 +16,14 @@ function wikiPrivateTarget(name) {
   return allEntries.find((e) => e.is_private && !e.is_board && wikiForms(e, needle.length).title.startsWith(needle)) || null;
 }
 
+//: True while there are private notes nobody can look through for a name.
+const wikiPrivateUnread = () => vaultOpen === false && typeof allEntries !== "undefined" && allEntries.some((e) => e.is_private);
+
 //: The chip beside a link that found nothing. While private notes are locked every such link says the same, whatever
 //: its name, so the screen never says whether a private note has it (audit 1222 b1).
 function appendMissingLinkChip(element, name) {
   if (!String(wikiLinkTarget(name)).trim() || wikiPrivateTarget(name)) return;
-  const locked = vaultOpen === false && typeof allEntries !== "undefined" && allEntries.some((e) => e.is_private);
+  const locked = wikiPrivateUnread();
   element.appendChild(chip(locked ? "Unlock to check" : "Create", "", (event) => { event.stopPropagation(); offerToCreateWikiTarget(name); }));
 }
 
@@ -92,12 +95,14 @@ async function offerToCreateWikiTarget(name) {
     return offerToCreateWikiTarget(name);
   }
 
-  const doc = await offerToCreateWikiTarget.make(choice, wanted);
+  const doc = await offerToCreateWikiTarget.make(choice, wanted, true);
   if (doc) return choice === "note" ? flashEntry(doc.id) : openDocumentFromNote(doc.id);
 }
 
 //: Makes the note or document a link names; the caller says whether to go there (the `[[` list stays where it is).
-offerToCreateWikiTarget.make = async function makeWikiTarget(kind, wanted) {
+//: Without the dialog's question (the `[[` list, the finder) it says that private notes were not looked through (L-general-3712).
+offerToCreateWikiTarget.make = async function makeWikiTarget(kind, wanted, asked = false) {
+  const said = `Created “${wanted}”` + (!asked && wikiPrivateUnread() ? ". Private notes are locked, so they were not looked through." : "");
   try {
     if (kind === "note") {
       // The note's content opens with the link text, because that is what
@@ -109,7 +114,7 @@ offerToCreateWikiTarget.make = async function makeWikiTarget(kind, wanted) {
       });
       await refreshEntries([entry.id]);
       pushEntryCreateUndo(entry, `Created the note “${wanted}”`);
-      toast(voiceLine("done", `Created “${wanted}”`));
+      toast(voiceLine("done", said));
       return entry;
     }
 
@@ -122,7 +127,7 @@ offerToCreateWikiTarget.make = async function makeWikiTarget(kind, wanted) {
     if (doc) {
       editorDocumentCache = [...(editorDocumentCache || []), doc];
       offerCreateUndo(doc);
-      toast(voiceLine("done", `Created “${wanted}”`));
+      toast(voiceLine("done", said));
     }
     return doc;
   } catch (error) {
