@@ -9,6 +9,8 @@ project follows a "waves and phases" development history (see the milestones
 - Shortcuts: the keys that cannot be changed are one list, the same in Settings and the ? sheet; Settings had half of them.
 - Shortcuts: Tab leaves a shortcut you are changing instead of becoming it, and the focus stays on the row after you set, remove or reset its keys.
 - Command palette: Undo and Redo show their keys.
+- Atlas and the manual: help says the shortcuts you have set, finds a feature by your own keys, and leaves out keys you removed.
+- Help: a recording is saved every 2 seconds (it said 10), and Other devices no longer names a port that can differ.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

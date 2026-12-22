@@ -121,7 +121,7 @@ _LOADING_HTML = """<!doctype html>
     window.__mmSeed = [];
     window.__mmTips = [
       "Your notes never leave this machine.",
-      "Ctrl+K opens the command palette.",
+      "The command palette runs any command by name.",
       "The capture box files a thought for you, in the right place.",
       "The first run installs about 300 MB once. Later starts take seconds.",
       "Your notes live in your own data folder, as plain files you can copy."
