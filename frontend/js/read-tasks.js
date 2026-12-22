@@ -105,7 +105,7 @@
     const mark = spot && words(lines[spot.line] ?? "") === spot.words ? marksIn(lines[spot.line])[spot.nth] : null;
     if (!mark) {
       box.checked = !box.checked;
-      toast("That line has changed since this was drawn. Try again.", true);
+      toast("That line has changed since this was drawn. Try again.", "info");
       return;
     }
     const at = lines.slice(0, spot.line).reduce((sum, line) => sum + line.length + 1, 0) + mark.at;
@@ -136,9 +136,10 @@
   //: `id` is whose text the pane holds: another document's place is not this one's.
   const held = new WeakMap();
   function keep(host, id) {
-    const same = held.get(host) === id;
+    const was = held.get(host);
     held.set(host, id);
-    if (!same) return () => {};
+    //: Another document opens at its own top, not as far down as the last one was read; a new one given its id stays put.
+    if (was !== id) return () => was && (host.scrollTop = 0);
     const top = host.scrollTop;
     const spot = views.get(host)?.spots.get(document.activeElement);
     const folds = new Map([...host.querySelectorAll("details[data-src-line]")].map((fold) => [fold.dataset.srcLine, fold.open]));
@@ -176,12 +177,18 @@
   function note(host, entry, redraw) {
     let text = entry.content || "";
     let last = Promise.resolve();
-    const put = async (from, to) => {
+    //: `label` is a person's own tick, which goes on the undo stack; its Undo and Redo come back through here without one.
+    const put = async (from, to, label = "") => {
       const now = await apiJson(`/entries/${entry.id}`);
       const content = rebase(from, to, now.content || "");
       if (content === null) throw new Error("That line has changed. Open the note to tick it.");
       await apiJson(`/entries/${entry.id}`, { method: "PUT", body: JSON.stringify({ content, base_hash: now.content_hash }) });
       refreshEntries([entry.id]).catch(() => {});
+      const swing = (was, next) => async () => {
+        const drawn = await put(was, next);
+        if (host.isConnected) redraw(drawn);
+      };
+      if (label) pushUndo(label, swing(to, from), swing(from, to));
       return content;
     };
     const write = ({ text: next, box }) => {
@@ -190,13 +197,8 @@
       const label = box.checked ? "Ticked a task" : "Unticked a task";
       last = last.then(async () => {
         try {
-          const saved = await put(before, next);
+          const saved = await put(before, next, label);
           if (saved !== next && host.isConnected && text === next) redraw(saved);
-          const swing = (from, to) => async () => {
-            const content = await put(from, to);
-            if (host.isConnected) redraw(content);
-          };
-          pushUndo(label, swing(next, before), swing(before, next));
         } catch (error) {
           toast(error.message || voiceLine("failed", "save that"), true);
           const now = await apiJson(`/entries/${entry.id}`).catch(() => null);
@@ -207,5 +209,18 @@
     wire(host, { text, read: () => text, write });
   }
 
-  renderMarkdown.tasks = { wire, note, keep, rebase, marksIn };
+  //: The finished view of the note being written; a box ticked here changes the words in the box behind it.
+  function box(pane) {
+    const field = $("entry-content");
+    wire(pane, {
+      text: field.value,
+      read: () => field.value,
+      write: ({ text }) => {
+        field.value = text;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      },
+    });
+  }
+
+  renderMarkdown.tasks = { wire, note, box, keep, rebase, marksIn };
 })();

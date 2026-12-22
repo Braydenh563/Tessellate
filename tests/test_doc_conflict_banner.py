@@ -27,7 +27,7 @@ def _run(steps: str) -> dict:
     source = frontend_text("documents.js")
     body = "\n".join(
         _function(source, head)
-        for head in ("async function saveDocument(", "async function docSaveOnce(", "async function docResolveConflict(", "function docTakeTheirs(", "function docEolApply(")
+        for head in ("async function saveDocument(", "async function docSaveOnce(", "async function docResolveConflict(", "function docMergeTicks(", "function docTakeTheirs(", "function docEolApply(")
     )
     script = (
         """
@@ -45,6 +45,7 @@ renderDocComments.reload = () => { reloads.push(1); };
 const surface = { text: "" };
 function docSurface() { return surface; }
 function renderDocPreview() {}
+const renderMarkdown = { tasks: { rebase: () => null } }; // these conflicts are words, not ticks (read-tasks.js; test_read_mode_acts_1222.py has the ticks)
 let text = "mine", conflict = true;
 const puts = [], prompts = [], kept = [];
 const saved = { textContent: "", children: [], append(n) { this.children.push(n); } };

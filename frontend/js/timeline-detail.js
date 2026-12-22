@@ -122,7 +122,11 @@
         back?.();
       });
     };
-    const redraw = (content) => (draw(content), imageWireAll(body));
+    const redraw = async (content) => {
+      draw(content);
+      await lazyScript("/js/image-layout.js");
+      imageWireAll(body);
+    };
     draw(entry.content || "");
     //: A picture here takes the same grip and align menu as in the note form
     //: (image-layout.js), and the view draws itself again with the saved text.

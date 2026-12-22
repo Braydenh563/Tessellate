@@ -698,7 +698,9 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
       //: `-- Name` as the quote's last line is its attribution: a figure
       //: with the words and a caption, which is how a pull quote is marked
       //: up, and still a quote with a signature line to any other reader.
-      container.appendChild(mdQuoteElement(quoted, (host, body) => renderMarkdown.quote(host, body, depth + 1, blockLine)));
+      //: A plain quote is one run of words; one that holds a list draws it, or a checklist in it reads "- [ ] a - [ ] b" on one line.
+      container.appendChild(mdQuoteElement(quoted, (host, body) => depth < MD_MAX_DEPTH && body.some((each) => mdList.item(each, false))
+        ? renderMarkdown(host, body.join("\n"), depth + 1, blockLine) : appendInline(host, body.join(" "))));
       continue;
     }
 
@@ -1948,9 +1950,3 @@ document.addEventListener("input", (event) => {
     apiJson("/search/warm", { method: "POST", body: JSON.stringify({ q: clipFor("warm", q) }), silent: true }).catch(backgroundWriteFailed);
   }, 600);
 });
-
-//: A plain quote is one run of words; one that holds a list draws it, or a checklist in it reads "- [ ] a - [ ] b" on one line.
-renderMarkdown.quote = (host, body, depth, line) => {
-  if (depth <= MD_MAX_DEPTH && body.some((each) => mdList.item(each, false))) renderMarkdown(host, body.join("\n"), depth, line);
-  else appendInline(host, body.join(" "));
-};

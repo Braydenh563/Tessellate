@@ -772,7 +772,10 @@ function setNoteSource(on) {
   if (pane) {
     pane.classList.toggle("hidden", !reading);
     pane.parentNode.classList.toggle("is-reading", reading);
-    if (reading) setNoteSource.read(pane, $("entry-content"));
+    if (reading) {
+      renderMarkdown(pane, $("entry-content").value);
+      ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.box(pane));
+    }
   }
   //: A box not mounted yet reads the choice when it mounts.
   for (const id of ["entry-content", "entry-edit-content"]) {
@@ -781,19 +784,6 @@ function setNoteSource(on) {
   }
   syncNoteSourceButtons(reading);
 }
-
-//: The finished view of the note being written; a box ticked here changes the words in the box behind it (read-tasks.js).
-setNoteSource.read = (pane, box) => {
-  renderMarkdown(pane, box.value);
-  ensureModule("readTasks").then((ok) => ok && renderMarkdown.tasks.wire(pane, {
-    text: box.value,
-    read: () => box.value,
-    write: ({ text }) => {
-      box.value = text;
-      box.dispatchEvent(new Event("input", { bubbles: true }));
-    },
-  }));
-};
 
 onSurface("notes", () => {
   for (const button of document.querySelectorAll("#entry-view-seg [data-note-view]")) {
