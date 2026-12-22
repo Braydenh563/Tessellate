@@ -335,7 +335,11 @@ def test_python_without_the_runtime_keeps_run_live_and_offers_it():
     assert "run.disabled" not in body and "doc-code-run-why" not in body
     missing = code[code.index("function docRunPythonMissing(") :]
     missing = missing[: missing.index("\n}\n")]
-    assert 'revealFeature("extra-row", "pyodide")' in missing
+    assert "docRunOfferPython(docRun.log)" in missing
+    offer = code[code.index("function docRunOfferPython(") :]
+    assert 'revealFeature("extra-row", "pyodide")' in offer[: offer.index("\n}\n")]
+    #: The console's refusal offers it too.
+    assert "docRunOfferPython(log)" in _js("documents-code-run.js")
     # L-documents-1545: the banner became a status-bar chip.
     assert 'extraNoticeMount(card, "pyodide"' not in body and '$("doc-py-chip")' in body
 

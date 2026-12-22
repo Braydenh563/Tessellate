@@ -115,7 +115,8 @@ async function docConsoleEval(source) {
     if (!docRun) return false;
     if (!ready) {
       docRunSetStatus("Not run.", false);
-      docRunRow("info", "The Python console needs the Pyodide extra: install it in Settings, Packages, Run Python files.", null, log, false);
+      docRunRow("info", "The Python console needs the Python runner.", null, log, false);
+      docRunOfferPython(log);
       return false;
     }
   }

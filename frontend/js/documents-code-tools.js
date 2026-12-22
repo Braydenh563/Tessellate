@@ -767,17 +767,21 @@ docDebugBreaks.notice = function (prepared, type) {
   return breaks ? "Run does not stop at breakpoints. Press F5 to debug and stop at them." : "";
 };
 
+//: The line just said gets the button that goes to the package's row.
+function docRunOfferPython(list) {
+  const row = list.lastElementChild;
+  if (!row || row.querySelector("button")) return;
+  row.classList.add("is-offer");
+  row.append(smallButton("ph:download-simple Get the Python runner", "Open Settings, Packages at Run Python files", () => revealFeature("extra-row", "pyodide")));
+}
+
 //: Run pressed with no Python: the panel says so and offers the package (the
 //: owner, 2026-12-22, L-documents-2684; Run was grey, its reason a tooltip).
 function docRunPythonMissing() {
   if (!docRun) return;
   const text = "Running Python files needs the Python runner.";
   docRunRow("info", text, null);
-  const row = docRun.log.lastElementChild;
-  if (row && !row.querySelector("button")) {
-    row.classList.add("is-offer");
-    row.append(smallButton("ph:download-simple Get the Python runner", "Open Settings, Packages at Run Python files", () => revealFeature("extra-row", "pyodide")));
-  }
+  docRunOfferPython(docRun.log);
   docRunSetStatus("", false);
   //: Said on the pane in view: Debug stayed at "Running to the next breakpoint" and Tests empty, this line behind both.
   if (docRun.debug) {
