@@ -91,7 +91,7 @@ def export_json(session: Session = Depends(get_session)) -> Response:
         "private_notes": sum(1 for e in entries if e.is_private),
     }
 
-    category_names = manager.bulk_category_names(session, entries)
+    category_names = {c.id: c.name for c in categories}
     marked = promises.carried(session)
     also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
 

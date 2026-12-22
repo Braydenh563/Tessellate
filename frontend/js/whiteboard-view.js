@@ -541,6 +541,7 @@ const WB_INV_ZOOM_GRIPS = [
   ".wb-link-waypoint-handle",
   ".wb-link-waypoint-add",
   ".wb-clone-grip",
+  ".wb-handle-frame.wb-tiny",
   ".wb-map-edge-handle",
   ".wb-map-resize-grip",
   ".wb-map-actions",

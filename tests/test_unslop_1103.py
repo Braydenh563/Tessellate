@@ -111,14 +111,6 @@ def test_9_settings_peek_is_beside_the_title_not_among_the_utilities():
     assert "margin-inline-end: auto" in _body("\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css")), ".dialog-head > #settings-peek")
 
 
-def test_10_settings_rail_head_wraps_instead_of_clipping_its_toggle():
-    css = _css("06-timeline-dialogs.css")
-    assert "flex-wrap: wrap" in _body(css, ".settings-nav-groups-head")
-    assert "white-space: nowrap" in _body(css, ".settings-nav-groups-head > *")
-    link = _body(css, ".settings-nav-groups-head .linklike")
-    assert "overflow: visible" in link and "text-overflow: clip" in link
-
-
 def test_11_dashboard_has_one_filled_button_and_no_tinted_edge_at_rest():
     tinted = _body(_css("03-dashboard-widgets.css"), ".quick-link-tinted")
     assert "border-color" not in tinted

@@ -283,7 +283,7 @@ for _topic in HELP_TOPICS:
 _KEYWORDS_ADD_GUIDE: dict[str, tuple[str, ...]] = {
     "performance": ("so slow", "is slow", "running slow", "takes ages", "sluggish"),
     "undo-bin": ("deleted", "deleted notes", "deleted note", "undo deleting", "undelete", "undo after reload"),
-    "import-export": ("export", "markdown", "to markdown", "as markdown", "backup", "back up my notes"),
+    "import-export": ("export", "markdown", "to markdown", "as markdown", "backup", "back up my notes", "export my notes"),
     "meetings": ("record a meeting", "record meetings", "record the meeting"),
     "notes-controls": ("lots of notes", "many notes", "notes at once", "all at once"),
     "tag-manager": ("rename a tag", "rename tags", "merge tags", "delete a tag"),
@@ -605,7 +605,7 @@ def help_listing() -> dict:
                     "path": TOPIC_META.get(topic_id, {}).get("path", ""),
                     "lead": TOPIC_LEADS.get(topic_id, ""),  # never prompt text (INBOX 1612)
                     "body": topic["body"],
-                    "find": help_words.find_words(topic["keywords"]),
+                    "find": help_words.find_words(topic["keywords"], topic_title(topic)),
                     "link": topic["badge"],
                     "image": image_for(topic_id),
                 }

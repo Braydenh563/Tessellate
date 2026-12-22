@@ -307,10 +307,20 @@ def _heard(config, values: dict) -> dict:  # noqa: ANN001
     return {k: v for k, v in values.items() if k != "word_tune"}
 
 
+def _trim_word_said(config, weights: dict | None) -> None:  # noqa: ANN001
+    """A word that faded out of the weights takes what was said of it (`ai/adapt_writing`). A forget-all keeps
+    it, so that its Undo, which saves the old weights, gets the reasons back too."""
+    said = config.get_preference("word_said", {}) or {}
+    if weights and not said.keys() <= weights.keys():
+        config.set_preference("word_said", {word: how for word, how in said.items() if word in weights})
+
+
 def _apply_preference(config, session: Session, key: str, value) -> None:
     """One validated preference written, with the side effects its key carries."""
     value = _validated_preference(key, value)
     config.set_preference(key, value)
+    if key == "word_tune":
+        _trim_word_said(config, value)
     if key in ("season_hemisphere", "season_locale"):
         from tessellate.ai import recognise
 

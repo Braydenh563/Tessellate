@@ -17,6 +17,7 @@ from tessellate.ai.composer_answer import _Answer, _SESSION
 from tessellate.ai.composer_ask import _holds, _stem, user_today
 from tessellate.ai.composer_help import _result
 from tessellate.ai.composer_intent import _RECALL_VERBS, Plan
+from tessellate.ai.composer_metadata import lacks_metadata
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
@@ -250,6 +251,9 @@ def _nothing(
     if out is None:
         out = _Answer({}, user_today())
         out.voice = composer_tables.voice_of(voice)
+
+    if absent and lacks_metadata(out.question):
+        absent = None
     parts: list[tuple] = [("template", PHRASES[out.voiced("nothing")])]
     if _REGISTER.get():
         parts = _nothing_parts(out, _REGISTER.get(), absent or [])

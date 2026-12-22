@@ -73,6 +73,7 @@ def test_every_linked_kind_is_an_address_the_router_reads(hash_, section):
 
 
 def test_the_router_opens_a_library_item_as_its_card_does():
-    assert 'const item = /^(image|file|recording):(\\d+)$/.exec(entry.section || "");' in ROUTER
+    #: The same door now takes the items with a list of their own (owner, 2026-12-22), so the pattern names more kinds.
+    assert 'const item = /^(image|file|recording|reminder|goal|bookmark|contact):(\\d+)$/.exec(entry.section || "");' in ROUTER
     assert "await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);" in ROUTER
     assert 'ensureModule("libraryList").then(() => openLibraryItem(item))' in PEEK

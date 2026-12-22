@@ -31,7 +31,7 @@ from tessellate.core.database_models_more import Document, Recording, Whiteboard
 from tessellate.entry.manager_text import extract_title
 
 #: The kinds a row can be, in the order a summary lists them.
-KINDS = ("note", "meeting", "board", "map", "diagram", "document", "code", "deck", "file", "image", "audio", "recording", "reminder", "goal", "graph_view")
+KINDS = ("note", "meeting", "board", "map", "diagram", "document", "code", "deck", "file", "image", "audio", "recording", "reminder", "goal", "bookmark", "contact", "graph_view")
 
 #: What a person or a model calls a kind, to the kind (after lower-casing and a trailing "s" is dropped).
 _ALIASES = {
@@ -43,6 +43,7 @@ _ALIASES = {
     "picture": "image", "photo": "image", "screenshot": "image", "scan": "image",
     "voice": "recording", "voice note": "recording", "memo": "recording", "sound": "audio",
     "list": "goal", "todo": "goal", "task": "goal", "to-do": "goal",
+    "link": "bookmark", "person": "contact", "people": "contact",
     "view": "graph_view", "graph view": "graph_view", "saved view": "graph_view", "graph": "graph_view",
     "notes": "note", "all": "",
 }
@@ -221,6 +222,34 @@ def _goals(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
     return [_Item("goal", g.id, _clip(g.title, 80), g.created_at, g.done_at, goal_kind=g.kind, done=g.done_at is not None) for g in session.scalars(query)]
 
 
+def _bookmarks(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
+    if "bookmark" not in kinds or mcp_scope.current.get() is not None:
+        return []
+    from tessellate.core.database import Bookmark
+    from tessellate.search.index_core import _in_private_space
+
+    window = windows.clause(since, until, (Bookmark.created_at,))
+    query = select(Bookmark).where(*([] if window is None else [window]))
+    return [
+        _Item("bookmark", b.id, _clip(b.title or b.url, 80), b.created_at, body=f"{b.url} {b.note or ''} {b.tags or ''}", url=_clip(b.url, 200))
+        for b in session.scalars(query)
+        if not _in_private_space(b)
+    ]
+
+
+def _contacts(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
+    """Never a private contact (`search/extras.contacts`, the one reader of that rule)."""
+    if "contact" not in kinds:
+        return []
+    from tessellate.search import extras
+
+    return [
+        _Item("contact", c.id, _clip(c.name, 80), c.created_at, c.updated_at, words, details=_clip(words.replace("\n", "; "), 200))
+        for c, words in extras.contacts(session)
+        if windows.inside([_naive(c.created_at), _naive(c.updated_at)], since, until) or not (since or until)
+    ]
+
+
 def _graph_views(since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
     """Saved graph views by name, from the settings mirror (the page keeps each view whole in its own browser and mirrors the names, L-chat-422); none have a date, so a window leaves them out."""
     if "graph_view" not in kinds or since or until:
@@ -239,6 +268,8 @@ def gather(session: Session, kinds: set[str], since=None, until=None) -> list[_I
         *_recordings(session, since, until, everything),
         *_reminders(session, since, until, everything),
         *_goals(session, since, until, everything),
+        *_bookmarks(session, since, until, everything),
+        *_contacts(session, since, until, everything),
         *_graph_views(since, until, everything),
     ]
     return items

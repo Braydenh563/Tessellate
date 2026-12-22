@@ -1182,7 +1182,8 @@ sheet-host[hidden] {
 .chat-dock-more-tools ~ .chat-dock-more-model > .select-shell {
   flex: 0 1 14rem;
 }
-.chat-dock-more-voice :is(.menu-wrap, .chat-voice-pill) {
+.chat-dock-more-voice .menu-wrap,
+.chat-dock-more-voice .chat-voice-pill {
   width: 100%;
 }
 .chat-dock-more-voice .chat-voice-pill {
@@ -1483,14 +1484,6 @@ sheet-host[hidden] {
 @media (max-width: 599.98px) {
   .graph-controls-body :is(button, summary, .select-opener, .doc-dock-menu-item) {
     min-height: var(--target-min);
-  }
-  /* One way in, and it is the gear. The ⋯ menu keeps its markup (what is in
-     it moves into the sheet and comes back), so it is hidden rather than
-     emptied: an opener whose menu is somewhere else opens nothing. The View
-     menu that used to be hidden here is gone: its rows are the first section
-     of the gear's panel at every width (WORLD_CLASS_PLAN 507). */
-  #graph-more-menu {
-    display: none;
   }
 }
 

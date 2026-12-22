@@ -61,10 +61,10 @@ def test_only_the_things_to_hand_back(session):
 @pytest.mark.parametrize(
     ("asked", "starts"),
     [
-        ("did I ever send Lena the case studies?", "Not that your notes say. The last word on it is from 31 July: “Asked for the case studies again.”"),
+        ("did I ever send Lena the case studies?", "Not yet, from what your notes say. The last word on it is from 31 July: “Asked for the case studies again.”"),
         ("Did I send Priya the scope?", "Yes, on 15 July: “Sent Priya the scope.”"),
-        ("has Tom approved the second invoice yet?", "Not that your notes say. The last word on it is from 20 July"),
-        ("have I sent the two case studies yet", "Not that your notes say."),
+        ("has Tom approved the second invoice yet?", "Not yet, from what your notes say. The last word on it is from 20 July"),
+        ("have I sent the two case studies yet", "Not yet, from what your notes say."),
     ],
 )
 def test_whether_it_happened(session, asked, starts):

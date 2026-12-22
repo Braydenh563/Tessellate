@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt, adapt_answers_use, adapt_feeds, adapt_home
+from tessellate.core import clock
 from tessellate.core.deps import get_config, get_session
 from tessellate.entry import capture
 
@@ -39,7 +40,7 @@ class SwitchBody(BaseModel):
 
 
 def _now() -> datetime:
-    return datetime.now()
+    return clock.wall()
 
 
 def _data_dir() -> Path:

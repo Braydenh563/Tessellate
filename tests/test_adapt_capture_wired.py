@@ -1,6 +1,7 @@
 """Capture defaults are wired (L-general-2322): learned from the person's saves and moves, offered, removable."""
 
 from tessellate.ai import adapt, adapt_capture
+from tests._clock import SUITE_LOCAL
 
 
 NONE = {"category": None, "tags": []}
@@ -58,6 +59,23 @@ def test_a_tag_is_offered_only_when_most_recent_notes_carry_it(client):
     assert _guess(client)["tags"] == [], "3 of 8 notes is no habit, however often it was used"
 
 
+def test_untagged_notes_the_app_filed_count_against_a_tag(client):
+    """They recorded nothing, so a tag on the only two tagged notes stayed "most recent notes" for good."""
+    for _ in range(2):
+        _save(client, category="Work", tags=["work"])
+    for i in range(4):
+        _save(client, content=f"Plain note {i}")
+    assert _guess(client)["tags"] == []
+
+
+def test_a_note_moved_by_hand_is_not_a_new_note_to_the_tag_habit(client):
+    ids = [_save(client, tags=["work"]).json()["id"] for _ in range(2)]
+    for i in ids * 2:
+        for category in ("Home", "Work"):
+            assert client.put(f"/entries/{i}", json={"category": category}).status_code == 200
+    assert _guess(client)["tags"] == ["work"]
+
+
 def test_two_tags_that_both_go_on_most_notes_are_both_offered(client):
     for _ in range(3):
         _save(client, tags=["work", "standup"])
@@ -97,7 +115,7 @@ def test_removing_a_chip_stops_it(client):
 def test_a_category_that_is_gone_is_not_guessed(client, app_state):
     from tessellate.core import deps
 
-    now = __import__("datetime").datetime.now()
+    now = SUITE_LOCAL
     for _ in range(3):
         adapt_capture.record_filed(deps.get_config().data_dir, "Nowhere", [], now)
     assert _guess(client)["category"] is None

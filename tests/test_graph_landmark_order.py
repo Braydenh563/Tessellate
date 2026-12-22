@@ -21,7 +21,7 @@ const GC_LABEL_HUB_DEGREE = 3, GC_LABEL_LANDMARK_SHARE = 0.3;
 eval(process.argv[1] + '; GC.gcAddLandmarkLabels = gcAddLandmarkLabels;');
 const nodes = [], adj = new Map();
 for (let i = 0; i < 2000; i++) { nodes.push({id: i, x: 0, y: 0, _dim: i % 7 === 0}); adj.set(i, new Set(Array.from({length: (i * 37) % 11}, (_, j) => j))); }
-const s = {nodes, adj, edges: [], tree: null};
+const s = {dims: {w: 1400, h: 800}, nodes, adj, edges: [], tree: null};
 const drawn = nodes.filter((n) => n.id % 5 !== 0);
 const f = {s, k: 0.2, labelsOn: true, labelZoom: 1};
 const degree = (n) => adj.get(n.id).size;
@@ -54,8 +54,8 @@ def test_the_shape_is_not_asked_of_every_note_each_frame():
     if not node:
         pytest.skip("node is not installed")
     script = SCRIPT.replace(
-        "const s = {nodes, adj, edges: [], tree: null};",
-        "const s = {nodes, adj, edges: [], tree: null, straightFor: nodes, straightAll: false};"
+        "const s = {dims: {w: 1400, h: 800}, nodes, adj, edges: [], tree: null};",
+        "const s = {dims: {w: 1400, h: 800}, nodes, adj, edges: [], tree: null, straightFor: nodes, straightAll: false};"
         " nodes.some = () => { throw new Error('scanned'); };",
     )
     body = SRC[SRC.index("function gcDegreeOrder") : SRC.index("function gcPaintNodes")]

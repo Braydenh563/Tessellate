@@ -16,13 +16,31 @@
     const item = chip(`ph:plus ${label}`, "tag", () => {
       const box = $("entry-tags");
       const have = box.value.split(",").map((t) => t.trim()).filter(Boolean);
-      if (!have.includes(label)) box.value = [...have, label].join(", ");
+      if (!have.some((t) => t.toLowerCase() === label.toLowerCase())) box.value = [...have, label].join(", ");
       box.dispatchEvent(new Event("input")); // kept with the draft
+      const after = item.nextElementSibling;
       item.remove();
+      const next = after || row.children[0];
+      if (next) next.focus();
+      else focusTags(box);
     });
+    item.setAttribute("aria-label", `Add tag ${label}`);
     item.value = id;
     item.title = why;
     return item;
+  }
+
+  //: The field takes the focus with its tag list shut (the list would open over Save), and on touch with no keyboard
+  //: until it is pressed.
+  function focusTags(box) {
+    box.addEventListener("focusin", (event) => event.stopPropagation(), { once: true });
+    if (matchMedia("(pointer: coarse)").matches) {
+      box.inputMode = "none";
+      const typing = () => (box.inputMode = "");
+      box.addEventListener("pointerdown", typing, { once: true });
+      box.addEventListener("blur", typing, { once: true });
+    }
+    box.focus();
   }
 
   function guessChip({ id, label, why }) {

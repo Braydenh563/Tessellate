@@ -8,9 +8,17 @@ from urllib.parse import quote
 import pytest
 
 from tessellate.ai import adapt, adapt_answers, adapt_capture, adapt_home, adapt_pacing, adapt_store
-from tessellate.core import deps
+from tessellate.core import clock, deps
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 12, 21, 9, 0)
+
+
+@pytest.fixture(autouse=True)
+def _one_clock(monkeypatch):
+    """What is written here is dated NOW, and the app reads the same moment: use fades with the days."""
+    pin_clock(monkeypatch, NOW)
+    monkeypatch.setattr(clock, "wall", lambda: NOW)
 
 
 def _save(client, content="A note about the standup", **extra):
@@ -57,6 +65,8 @@ def test_undoing_a_chip_keeps_what_was_learned_after_it(client):
     for _ in range(6):  # "two" on 6 of 9 notes: a habit, so it is listed
         _save(client, category="Work", tags=["one", "two"])
     client.post(f"/adapt/undo/{token}")
+    #: "one" is on every note, so the list shows it with the removal or without: the removal itself must be gone.
+    assert adapt_capture._data(deps.get_config().data_dir)["removed"] == []
     assert _ids(client, "capture") == {"category:Work", "tag:one", "tag:two"}
 
 
@@ -92,12 +102,11 @@ def test_pacing_answers_and_home_undo_only_their_own_change(client):
     assert adapt_answers.default_style(data) == "shorter"
     assert len(adapt_store.read(data, "answers", {})["times"]) == 1
 
-    now = datetime.now()
     for _ in range(4):
-        adapt_home.record_use(data, "widget", "streak", now)
+        adapt_home.record_use(data, "widget", "streak", NOW)
     token = client.delete("/adapt/home/widget:streak").json()["undo"]
     for _ in range(4):
-        adapt_home.record_use(data, "widget", "tasks", now)
+        adapt_home.record_use(data, "widget", "tasks", NOW)
     client.post(f"/adapt/undo/{token}")
     assert _ids(client, "home") == {"widget:streak", "widget:tasks"}
 

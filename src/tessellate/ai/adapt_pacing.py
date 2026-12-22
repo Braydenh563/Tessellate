@@ -100,7 +100,8 @@ def list_items(data_dir: Path, now: datetime) -> list[dict]:
             "id": k,
             "label": f"Suggestions: {KIND_WORDS.get(k, k)}",
             "value": rate(data_dir, k, now),
-            "why": "From your accepts, dismisses and Less / More presses.",
+            #: A pace typed on the Adapt page is theirs until their own answers move it.
+            "why": "Set by you." if all(e.get("set") for e in data["events"] if e["kind"] == k) else "From your accepts, dismisses and Less / More presses.",
         }
         for k in kinds
     ]
@@ -131,6 +132,7 @@ def edit(data_dir: Path, kind: str, rate_value: float, now: datetime) -> None:
                 "action": "more" if steps > 0 else "less",
                 "at": now.isoformat(),
                 "hour": -1,
+                "set": True,
             }
         )
     store.write(data_dir, NAME, data)

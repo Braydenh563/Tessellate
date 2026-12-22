@@ -472,7 +472,7 @@
     }, ms));
   }
 
-  //: Called by `settingsIndexWatchSection` (settings-find.js) on every section
+  //: Called by `settingsSectionOpened` (settings-find.js) on every section
   //: shown. The panes fill from their own fetches after they are shown, so the
   //: rows are painted again once those have had time to land; a change made in
   //: the window repaints at once.

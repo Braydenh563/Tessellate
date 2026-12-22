@@ -55,7 +55,7 @@
           glyph.setAttribute("aria-hidden", "true");
           tile.appendChild(glyph);
         }
-        tile.addEventListener("click", () => lb.show(i));
+        tile.addEventListener("click", () => lb.go(i));
         lb.film.appendChild(tile);
       });
     }
@@ -69,15 +69,20 @@
         if (here) tile.setAttribute("aria-current", "true");
         else tile.removeAttribute("aria-current");
       }
+      if (hadFocus) lb.film.children[lb.index]?.focus({ preventScroll: true });
+      centreCurrent();
+    };
+    //: Asked for again once the file's own controls are in the foot (`syncDock`): they take room from the strip.
+    lb.centreFilm = centreCurrent;
+    function centreCurrent() {
       const current = lb.film.children[lb.index];
       if (!current) return;
-      if (hadFocus) current.focus({ preventScroll: true });
       //: Centred in the strip by its own scroll, never `scrollIntoView`, which
       //: would also scroll the dialog behind it.
       const strip = lb.film.getBoundingClientRect();
       const box = current.getBoundingClientRect();
       lb.film.scrollLeft += box.left + box.width / 2 - (strip.left + strip.width / 2);
-    };
+    }
   }
   LightboxParts.film = lightboxFilmstrip;
 })();

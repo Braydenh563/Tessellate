@@ -41,6 +41,24 @@
     wbSaveSideState({ ...state, open: false });
     wbOutlineSwitchShows();
   }
+  //: Closed by hand: the focus goes to the rail button that opened it, or to the canvas on a phone, which has no rail.
+  wbCloseSidebar.back = () => {
+    const tab = document.querySelector('#wb-sidebar [data-side-tab][aria-selected="true"]');
+    wbCloseSidebar();
+    (tab?.checkVisibility() ? tab : wbInstances.container())?.focus({ preventScroll: true });
+  };
+  //: Nothing took the focus of an open (Notes, or an empty list, on a phone with no rail): the panel has it, so its keys work.
+  wbCloseSidebar.hold = (focus, tab) => {
+    const side = document.getElementById("wb-sidebar");
+    if (focus && tab !== "library" && !side.contains(document.activeElement)) document.getElementById("wb-sidebar-close").focus({ preventScroll: true });
+  };
+  //: An Escape no field, menu or search has used closes the open sidebar, as the Format panel's does, from its rail as from its panel.
+  wbCloseSidebar.onKey = (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented || !e.currentTarget.classList.contains("is-open")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    wbCloseSidebar.back();
+  };
   //: Which tabs a board of this kind shows: a map's library is its branches
   //: and templates, and only a map has an outline.
   //: **A map's rail is the map's** (INBOX 596, the owner: half of it "is empty
@@ -170,7 +188,8 @@
       tabs[next].tabIndex = 0;
       tabs[next].focus();
     });
-    document.getElementById("wb-sidebar-close")?.addEventListener("click", () => wbCloseSidebar());
+    document.getElementById("wb-sidebar-close")?.addEventListener("click", () => wbCloseSidebar.back());
+    document.getElementById("wb-sidebar")?.addEventListener("keydown", wbCloseSidebar.onKey);
     const canvas = document.getElementById("whiteboard-container"); // page wiring, at load (L-whiteboard-53)
     //: **An icon or an emoji dragged from the picker** (MINDMAP_PLAN.md
     //: decision 44): onto a map topic it is that topic's icon, anywhere else a

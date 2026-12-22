@@ -332,13 +332,11 @@
    the other. A contact's sheet is the entity page's sections, with a section
    head that can carry one action (Log). */
 .contacts-list {
-  display: grid;
-  gap: var(--row-gap);
   margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
-.contacts-row:not(:last-child) {
+.contacts-row {
   border-bottom: 1px solid var(--divider);
 }
 .contacts-empty > .empty-actions {
@@ -351,8 +349,8 @@
   justify-items: start;
   gap: var(--space-1) var(--space-4);
   width: 100%;
-  min-height: max(var(--row-h), var(--target-min));
-  padding: var(--space-2);
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
   background: none;
@@ -381,18 +379,22 @@
   min-width: 0;
   max-width: 100%;
 }
+
+@media (hover: hover) {
+  .contacts-row-open:hover {
+    background: var(--surface-3);
+  }
+}
+
 .contacts-row-name {
+  font-size: var(--text-lg);
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 .contacts-row-sub,
 .contacts-row-detail,
 .contacts-row-meta {
-  max-width: 100%;
-  overflow: hidden;
   font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: end;
 }
 .contacts-row-detail {
   grid-column: 3;
@@ -404,7 +406,8 @@
   .contacts-row-open {
     grid-template-columns: auto minmax(0, 1fr);
   }
-  .contacts-row-open > :is(.contacts-row-detail, .contacts-row-meta) {
+  .contacts-row-open > .contacts-row-detail,
+  .contacts-row-open > .contacts-row-meta {
     grid-column: 2;
   }
   .contacts-avatar {
@@ -412,6 +415,7 @@
     align-self: start;
   }
 }
+
 .contact-section-head {
   display: flex;
   align-items: center;

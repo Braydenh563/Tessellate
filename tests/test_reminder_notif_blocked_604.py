@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 HTML = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
 
@@ -27,8 +27,8 @@ def test_the_reminders_line_closes_on_this_device():
     block = HTML[HTML.rindex("<div", 0, start) : HTML.index("</div>", start)]
     assert block.rstrip().endswith('<i class="ph ph-x" aria-hidden="true"></i></button>')
     assert 'id="notif-x" class="ghost small icon-only" data-dismiss="notice"' in block
-    js = app_js_text()
-    body = js[js.index("function syncNotifBlocked()") :]
-    body = body[: body.index("\n}\n")]
-    assert '!blocked || prefs.get("notifOff") && line.querySelector("#notif-x")' in body
-    assert 'e.target.closest("#notif-x") && syncNotifBlocked(prefs.set("notifOff", 1))' in js
+    #: The stated intent moved (owner, 2026-12-22, an Allow button and this browser's
+    #: steps): the logic left boot JS for reminder-notify.js. The x still holds its pref.
+    js = frontend_text("reminder-notify.js")
+    assert '!(mine && (prefs.get("notifOff")' in js
+    assert 'event.target.closest("#notif-x")' in js and 'prefs.set("notifOff", 1)' in js

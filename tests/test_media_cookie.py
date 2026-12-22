@@ -262,7 +262,7 @@ def test_the_link_route_needs_the_header(client):
 
 def test_the_viewer_asks_for_a_link_in_the_desktop_window():
     view = frontend_text("lightbox-view.js")
-    body = view[view.index('"Open in a new tab"'):][:1200]
+    body = view[view.index("const openTab = async"):][:1200]
     assert "/auth/media-link" in body and "desktopShell()" in body
 
 

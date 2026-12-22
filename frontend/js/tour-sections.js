@@ -57,6 +57,14 @@
           side: "bottom",
           title: "Your tabs",
           text: "Every part of Tessellate is one of these. Notes is where you write, the others read what you wrote.",
+          media: "(min-width: 600px)",
+        },
+        {
+          target: "#phone-tab-dock",
+          side: "top",
+          title: "Your tabs",
+          text: "Notes is where you write, and the others read what you wrote. The rest of Tessellate is under More.",
+          media: "(max-width: 599.98px)",
         },
         {
           target: "#space-switcher-btn",
@@ -68,7 +76,7 @@
           target: "#ai-status",
           side: "top",
           title: "Atlas, on this machine",
-          text: "This dot says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
+          text: "This mark says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
         },
         {
           target: "#settings-btn",

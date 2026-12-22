@@ -467,3 +467,29 @@ def cited(session: Session, note_ids: list[int], question: str, answer: str) -> 
     cards = [card(i, e.id, activity._title_of(e.content)) for e, items in _all_items(session, ids)
              for i in items if i["kind"] in named or _quoted(i, answer or "")]
     return panel(cards) if cards else None
+
+
+def is_code(file_type: str | None) -> bool:
+    from tessellate.core import filetypes
+
+    return filetypes.is_code(file_type)
+
+
+def hit_kind(session: Session, hit) -> str:  # noqa: ANN001
+    """The kind a hit is said as: a document that is a diagram, an upload that is a picture."""
+    from tessellate.core.database import Attachment, Document
+
+    if hit.kind == "document":
+        doc = session.get(Document, hit.ref_id)
+        return "diagram" if doc is not None and (doc.file_type or "") == "mmd" else "code" if doc is not None and is_code(doc.file_type) else "document"
+    if hit.kind == "file":
+        if hit.source == "media":
+            return "image"
+        att = session.get(Attachment, hit.ref_id)
+        return "image" if att is not None and (att.mime or "").startswith("image/") else "file"
+    return hit.kind
+
+
+def hit_address(kind: str, hit) -> str:  # noqa: ANN001
+    """A picture on a note is said as an image but addressed as the attachment it is (`#/library/file/N`)."""
+    return "file" if kind == "image" and hit.source not in ("media", "media_images") else kind

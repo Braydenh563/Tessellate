@@ -63,7 +63,8 @@ def _body(starter: dict, ids: list[int]) -> dict:
 def _outcome(events: list[dict]) -> str:
     if any(e.get("type") == "act" and e.get("done") for e in events):
         return "done"
-    if any(e.get("type") == "act" for e in events):
+    #: A read of what is due is still an answer when the tick-off form comes under it: every row there is on "Leave it".
+    if any(e.get("type") == "act" and (e.get("form") or {}).get("kind") != "due" for e in events):
         return "card"
     if any(e.get("type") == "tool" for e in events):
         return "tool"

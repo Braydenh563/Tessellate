@@ -58,6 +58,14 @@ def test_a_tag_is_an_offer_that_only_a_press_adds(run):
     assert run["pressed"] == {"field": "typed, sea", "heard": 1, "left": ["category:Work"], "said": 0, "undos": 0}
 
 
+def test_an_offer_is_named_adds_no_second_spelling_and_hands_the_focus_on(run):
+    assert run["names"] == ["Add tag work", "Add tag sea"]
+    assert run["sameWord"] == "Work", "Work is there already, however it is spelled"
+    assert run["toNext"] == "ph:plus sea"
+    assert run["toField"] == ["Tags", "", 1], "the field takes the focus and its tag list stays shut"
+    assert run["touch"] == ["Tags", "none", ""], "on touch no keyboard until the field is pressed"
+
+
 def test_the_row_sits_under_save_so_it_can_never_move_it():
     page = (ROOT / "frontend" / "surfaces" / "notes.html").read_text()
     assert page.index('id="save-btn"') < page.index('id="capture-defaults"') < page.index('id="save-status"')

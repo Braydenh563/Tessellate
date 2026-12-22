@@ -65,7 +65,7 @@ const L = require('./lib.js');
   console.log('escape closes docked', !(await open()));
   // Back in the middle: modal again, with the dim.
   await page.evaluate(() => openDocDictionary()); await page.waitForTimeout(600);
-  await page.evaluate(() => document.querySelector('#doc-dictionary-dialog .panel-reset')?.click()); await page.waitForTimeout(600);
+  await page.evaluate(() => { const d = document.getElementById('doc-dictionary-dialog'); d.querySelector('.panel-place button').click(); [...d.querySelectorAll('.panel-place .menu-item')].find((r) => /Put back/.test(r.textContent)).click(); }); await page.waitForTimeout(600);
   console.log('after reset', JSON.stringify(await page.evaluate(() => { const d = document.getElementById('doc-dictionary-dialog'); const b = getComputedStyle(d, '::backdrop'); return { open: d.open, modal: d.matches(':modal'), backdropBg: b.backgroundColor, backdropFilter: b.backdropFilter }; })));
   await browser.close();
 })();

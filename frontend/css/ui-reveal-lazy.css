@@ -37,7 +37,6 @@
 :where(#suggested-hardware-form):is(#suggested-hardware-form, #capture.card):not(.hidden, [hidden]),
 :where(#profile-look-parts):is(#profile-look-parts, #capture.card):not(.hidden, [hidden]),
 :where(.prefs-save-row):is(.prefs-save-row, #capture.card):not(.hidden, [hidden]),
-:where(.settings-nav-group):is(.settings-nav-group, #capture.card):not(.hidden, [hidden]),
 :where(.model-grid):is(.model-grid, #capture.card):not(.hidden, [hidden]),
 :where(#tour-block):is(#tour-block, #capture.card):not(.hidden, [hidden]),
 :where(#batch-bar):is(#batch-bar, #capture.card):not(.hidden, [hidden]),

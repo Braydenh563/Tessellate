@@ -23,8 +23,9 @@ MIN_SCORE = 1.5  # about two recent notes before a chip appears
 MAX_TAGS = 3
 #: Rows kept, one per name a note got: about the last 300 notes.
 KEEP = 1200
-#: `named` holds the tags the person typed in Adapt to me: offered before any note has them.
-EMPTY: dict = {"filed": [], "removed": [], "named": []}
+#: `named` holds the tags the person typed in Adapt to me: offered before any note has them. `renamed` holds the
+#: rows (`category:Work`) they gave a new name there, so the reason does not say the notes were filed under it.
+EMPTY: dict = {"filed": [], "removed": [], "named": [], "renamed": []}
 
 
 def part(hour: int) -> str:
@@ -35,9 +36,12 @@ def part(hour: int) -> str:
 
 def _atoms(filed: list[dict]) -> list[dict]:
     """One row per category and per tag. A note's names were one row (an older file still has them so), and
-    taking one tag off rewrote the row, so its undo could not tell its own change from the next one's."""
+    taking one tag off rewrote the row, so its undo could not tell its own change from the next one's.
+    A row with neither is a note saved (`_habits` counts them); it stays as it is."""
     out = []
     for f in filed:
+        if not (f["category"] or f["tags"]):
+            out.append(f)
         if f["category"]:
             out.append({**f, "tags": []})
         out.extend({**f, "category": "", "tags": [tag]} for tag in f["tags"])
@@ -66,13 +70,15 @@ def undoable(data_dir: Path, change) -> object:  # noqa: ANN001
 
 
 def record_filed(
-    data_dir: Path, category: str | None, tags: list[str], now: datetime, private: bool = False
+    data_dir: Path, category: str | None, tags: list[str], now: datetime, private: bool = False, note: bool = False
 ) -> bool:
-    if not store.allow(data_dir, private) or not (category or tags):
+    """`note` says a new note was saved, whatever it was given; a move only files one."""
+    if not store.allow(data_dir, private) or not (note or category or tags):
         return False
     data = _data(data_dir)
     filed = {"category": category or "", "tags": sorted(set(tags)), "at": now.isoformat(), "part": part(now.hour)}
-    data["filed"] = [*data["filed"], *_atoms([filed])][-KEEP:]
+    saved = [{**filed, "category": "", "tags": []}] if note and (category or tags) else []
+    data["filed"] = [*data["filed"], *_atoms([filed]), *saved][-KEEP:]
     store.write(data_dir, NAME, data)
     return True
 
@@ -110,9 +116,10 @@ def _scores(data: dict, now: datetime) -> tuple[dict[str, float], dict[str, floa
 
 
 def _habits(data: dict, tags: dict[str, float], now: datetime) -> list[str]:
-    """The tags on most recent notes, strongest first. Measured against the notes (one `at` each), not the tags'
-    total: a note may carry several."""
-    notes = sum({f["at"]: _weight(f, now) for f in data["filed"]}.values())
+    """The tags on most recent notes, strongest first. Measured against the notes saved (one `at` each; a row with a
+    category alone is a move, or counted by its note's own row), not the tags' total: a note may carry several."""
+    saved = (f for f in data["filed"] if f["tags"] or not f["category"])
+    notes = sum({f["at"]: _weight(f, now) for f in saved}.values())
     habits = ((s, t) for t, s in tags.items() if s >= MIN_SCORE and s > notes * 0.6)
     return [t for _s, t in sorted(habits, reverse=True)[:MAX_TAGS]]
 
@@ -154,6 +161,9 @@ def list_items(data_dir: Path, now: datetime) -> list[dict]:
         {"id": "tag:" + t["value"], "label": "Offered tag", "value": t["value"], "why": t["why"]}
         for t in g["tags"]
     ]
+    for row in rows:
+        if row["id"] in _data(data_dir)["renamed"]:
+            row["why"] = "From your recent notes, under the name you gave it."
     return rows
 
 
@@ -168,6 +178,7 @@ def remove(data_dir: Path, item_id: str, now: datetime) -> None:
     data["filed"] = [f for f in data["filed"] if not _is(f, kind, value)]
     data["removed"] = [r for r in data["removed"] if r["value"] != value]
     data["named"] = [name for name in data["named"] if kind != "tag" or name != value]
+    data["renamed"] = [row for row in data["renamed"] if row != item_id]
     store.write(data_dir, NAME, data)
 
 
@@ -188,16 +199,18 @@ def edit(data_dir: Path, item_id: str, new_value: str, now: datetime) -> None:
             f = {**f, "category": new_value} if kind == "category" else {**f, "tags": [new_value]}
         filed.append(f)
     data["filed"] = filed
+    new_id = f"{kind}:{new_value}"
+    data["renamed"] = [*(row for row in data["renamed"] if row not in (item_id, new_id)), new_id]
     if kind == "tag" and new_value not in data["named"]:
         data["named"] = [*data["named"], new_value]
     store.write(data_dir, NAME, data)
 
 
 def learn(data_dir: Path, category: str | None, tags: list[str], guessed: list[str], now: datetime, private: bool) -> bool:
-    """A save or a move the person made. `guessed` ("category:X") is what they only kept, so not counted again;
+    """A new note the person saved. `guessed` ("category:X") is what they only kept, so not counted again;
     a tag is always theirs, typed or pressed."""
     kept = category if f"category:{category}" not in guessed else None
-    return record_filed(data_dir, kept, tags, now, private=private)
+    return record_filed(data_dir, kept, tags, now, private=private, note=True)
 
 
 def learn_move(category: str) -> None:
@@ -210,7 +223,7 @@ def learn_move(category: str) -> None:
         if importlib.import_module("tessellate.ai.adapt").on():
             config = deps.get_config()
             now = importlib.import_module("tessellate.core.config").user_now(config)
-            learn(config.data_dir, category, [], [], now, False)
+            record_filed(config.data_dir, category, [], now)
     except Exception:  # noqa: BLE001  # learning never costs someone their edit
         log.debug("couldn't learn capture defaults from a move", exc_info=True)
 

@@ -183,8 +183,8 @@ def test_a_status_label_is_a_tinted_pill_without_an_edge():
     for selector, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*item-label[^{}]*)\{([^}]*)\}", bare):
         assert not re.search(r"border(?:-color)?\s*:(?!\s*(?:0|none|transparent)\b)", body), selector.strip()
     # The status badges that were drawn on their own now are the label, or its tint.
-    js = _js()
-    assert '"chip item-label library-read-badge is-read is-ok"' in js
+    #: The Files row's green "Read" pill went on 2026-12-22: the row's Text column says how many words were read.
+    assert "library-read-badge" not in _js()
     read = css[css.index(".msg-attachment-read-badge {") :]
     read = read[: read.index("}")]
     assert "border: 0" in read and "radius-pill" in read
