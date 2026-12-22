@@ -10180,7 +10180,8 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   flex: 1;
   min-height: 12rem;
   overflow: hidden auto;
-  padding: 0 var(--card-pad-x) var(--space-4);
+  /* The top: room for the first row's focus ring inside the scroller. */
+  padding: var(--ring-room) var(--card-pad-x) var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -10780,6 +10781,8 @@ body .chip.item-label,
   /* A token apart, so two edged buttons never touch; the icon cluster's pull-in is for the wider gap. */
   .dash-dock > .dock-actions {
     gap: var(--space-1);
+    /* A finger's 44px button gives up less, or its ground stands past the banner's own edge. */
+    margin-inline-end: calc(-1 * var(--space-3));
   }
   .dash-dock > .dock-actions > .dock-more {
     margin-left: 0;

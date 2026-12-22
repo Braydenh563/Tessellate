@@ -48,6 +48,9 @@ const { boot } = require('./lib.js');
   // Away: drowsy after three minutes holds a sleepy face; input lifts it,
   // with a wave.
   await page.waitForFunction(() => !nmb.exprTimer, null, { timeout: 8000 });
+  // On Lively: Calm, the default, rests from four seconds after the last input and goes straight to its nap, with no
+  // drowsy stage between (`nameMarkBuddyAtRest`, L-general-3388).
+  const activity = await page.evaluate(() => { const was = prefs.get('avatar-buddy-actions', null); prefs.set('avatar-buddy-actions', 'normal'); return was; });
   const away = await page.evaluate(async () => {
     nmb.loudAt = 0; // the calm budget: the earlier cues spent it
     nmb.awakeUntil = 0; // a click or hover holds it awake, and then no drowsy face is held
@@ -70,6 +73,7 @@ const { boot } = require('./lib.js');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
     return { cls: document.getElementById('nm-buddy').className, sleepy, act: nmb.act, after: document.getElementById('nm-buddy').dataset.expr || '' };
   });
+  await page.evaluate((was) => (was === null ? prefs.remove('avatar-buddy-actions') : prefs.set('avatar-buddy-actions', was)), activity);
   if (away.sleepy !== 'sleepy' || away.act !== 'wave' || away.after !== 'happy') fails.push(`away: ${JSON.stringify(away)}`);
   await page.waitForTimeout(2500);
   // A drift at rest, and back. A reacting buddy's tick does nothing by design (a toast, the hour's chime or a window

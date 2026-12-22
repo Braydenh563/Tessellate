@@ -455,7 +455,7 @@ async function sweep(W) {
   // The things no tab shows by itself, each through the app's own opener.
   const firstOf = (path) => page.evaluate(async (p) => { const r = await apiJson(p).catch(() => []); return (r.items || r.documents || r.boards || r)[0]?.id ?? null; }, path);
   const calls = {
-    'panel/capture': "switchTab('notes'); setTimeout(() => openCaptureCard(document.getElementById('capture-bar-input'), 'note'), 400)",
+    'panel/capture': "switchTab('notes'); ensureModule('captureCard').then(() => setTimeout(() => openCaptureCard(document.getElementById('capture-bar-input'), 'note'), 400))",
     'panel/quicknote': 'openQuickNote()', 'panel/finder': "openFinder('launch')", 'panel/palette': 'openPalette()', 'panel/shortcuts': 'openShortcuts()',
     'panel/appearance': 'openAppearancePanel()', 'panel/guide': 'openHelpChat()', 'panel/activity': "openActivity('running')",
     'panel/confirm': "confirmDialog('Delete this note? This cannot be undone.')", 'panel/prompt': "promptDialog('Name this search', '', {})",

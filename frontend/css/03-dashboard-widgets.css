@@ -94,6 +94,11 @@
   line-height: var(--control-h-hit);
 }
 
+/* The list takes its rows' own bottom margins off (01), so the words after the table bring the gap. */
+.note-props + .entry-content {
+  margin-top: var(--space-2);
+}
+
 .note-props dt {
   min-width: 4.5rem;
   color: var(--muted);

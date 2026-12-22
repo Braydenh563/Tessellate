@@ -26,7 +26,7 @@ const SURFACES = {
   mindmap: { root: "#wb-topbar", open: (page) => newBoard(page, "Surface map", "map") },
   find: { root: "#finder-panel, #finder", open: async (page) => { await page.evaluate(() => { switchTab("notes"); openFinder("launch"); }); } },
   capture: { root: "#capture-card", open: async (page) => {
-    await page.evaluate(() => { switchTab("notes"); openCaptureCard(document.getElementById("capture-bar-input"), "note"); });
+    await page.evaluate(async () => { switchTab("notes"); await ensureModule("captureCard"); openCaptureCard(document.getElementById("capture-bar-input"), "note"); });
   } },
 };
 

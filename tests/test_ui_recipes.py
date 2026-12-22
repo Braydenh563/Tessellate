@@ -6602,7 +6602,7 @@ def test_one_attachment_chip_serves_chat_and_the_popup_agent() -> None:
     attach = frontend_text("chat-attach.js")
     chip = frontend_text("att-chip.js")
     assert chip.count("function attachmentChip(") == 1
-    builder = chip[chip.index("function attachmentChip(") :][:3400]
+    builder = chip[chip.index("function attachmentChip(") :].split("\nfunction ")[0]
     for needle in (
         '"att-chip-stem"',
         '"att-chip-ext"',

@@ -6774,6 +6774,10 @@ select {
 /* Under a finger the half's box is the touch floor (iconfloor.js), its
    overhang taken back out past the chip's end, so the chip stays 24px. */
 @media (max-width: 819.98px), (pointer: coarse) {
+  /* Its halves are 44px tall on a 24px chip, and a card can hold a line of them each: a line keeps its own room. */
+  .entry-meta > .chip.suggested-tag {
+    margin-block: calc((var(--target-min) - 1.5rem) / 2);
+  }
   .entry-meta > .chip.suggested-tag > .suggested-tag-dismiss:is(*, :hover, :focus-visible) {
     width: var(--target-min);
     height: var(--target-min);

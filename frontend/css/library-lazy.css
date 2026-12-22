@@ -100,15 +100,6 @@
   padding-block: 0;
 }
 
-.library-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  /* A chip strip in a column (the timeline's recall row, Brief 85) keeps its
-     height rather than shrinking to nothing under the list. */
-  flex-shrink: 0;
-}
-
 /* The kind chips stand clear of the first row of cards (the owner, 2026-12-14:
    "no vertical gap", the cards' top was the chips' bottom at 1854 wide). The
    ring-room rule (07-whiteboard-misc.css) takes its 4px back as a negative
@@ -17938,7 +17929,7 @@ input[type="color"].wb-mixed {
 @media (max-width: 819.98px) {
   .library-list .library-card,
   #library-docs-list:not(.library-docs-cards) .doc-list-item {
-    grid-template-columns: 1.75rem auto minmax(0, 1fr) auto;
+    grid-template-columns: max(1.75rem, var(--target-min)) auto minmax(0, 1fr) auto;
     column-gap: var(--space-2);
     padding: var(--space-3) var(--space-1);
   }
@@ -18339,7 +18330,7 @@ button.library-image-text:is(:hover, :focus-visible) {
     padding: var(--space-3) var(--space-1);
   }
   .library-file-rows.show-file-types > .library-image-tile {
-    grid-template-columns: 1.75rem minmax(0, 1fr) auto auto;
+    grid-template-columns: max(1.75rem, var(--target-min)) minmax(0, 1fr) auto auto;
   }
   .library-file-rows .library-image-tile > :where(figcaption):is(figcaption, .library-file-facts),
   .library-file-rows .library-image-tile > :where(.library-file-facts):is(figcaption, .library-file-facts),
@@ -18409,7 +18400,7 @@ button.library-image-text:is(:hover, :focus-visible) {
 /* On a phone the site's mark heads the facts, as a kind's mark does on All, and the name has the width. */
 @media (max-width: 599.98px) and (hover: none) {
   .bookmark-list:not(.is-cards) .bookmark-row {
-    grid-template-columns: 1.75rem auto minmax(0, 1fr) auto;
+    grid-template-columns: max(1.75rem, var(--target-min)) auto minmax(0, 1fr) auto;
     column-gap: var(--space-2);
     row-gap: 0;
     padding: var(--space-3) var(--space-1);

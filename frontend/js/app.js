@@ -702,7 +702,7 @@ function purgeLockedContent() {
   }
   //: The debugger's breakpoints hold lines and their conditions (code): they go with the lock (L-documents-174).
   try {
-    typedWords("drop"); // this tab's own storage
+    typedWords("drop");
     localStorage.removeItem("doc-debug-breakpoints");
   } catch {
     /* blocked site data: nothing stored to drop */

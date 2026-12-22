@@ -3445,6 +3445,15 @@ aside[data-resizable="1"] {
 }
 /* A phone holds the recall row's one-chip slot while the chips are asked for,
    so they do not push the list down (LEDGER L479). */
+/* The chip strip of the Library, Reminders, the Graph and the Timeline's recall row: here, not in library-lazy.css, or the
+   chips of the other three stand edge to edge until the Library has been opened (gaps.js on CI, 0px at 1440 and 390).
+   It keeps its height in a column rather than shrinking to nothing under a list (Brief 85). */
+.library-filters {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
 .timeline-recall.is-held {
   min-height: calc(max(var(--control-h), var(--target-min)) + 2 * var(--ring-room));
 }

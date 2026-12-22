@@ -126,7 +126,8 @@ def test_a_chat_moved_into_a_private_space_takes_its_folder_name_off_the_plain_l
     client.post("/chat-folders", json={"name": "Surprise party", "chat_ids": [chat.id]})
     client.post("/chat-folders", json={"name": "Work"})
     assert "Surprise party" in chat_folders.kept(deps.get_config())
-    assert client.post(f"/spaces/{space}/move", json={"kind": "chat", "ids": [chat.id]}).json()["moved"] == 1
+    moved = client.post(f"/spaces/{space}/move", json={"kind": "chat", "ids": [chat.id]})
+    assert moved.json()["moved"] == 1
     s.close()
     assert chat_folders.kept(deps.get_config()) == ["Work"]
     inside = client.get("/chat-folders", headers=_h(space)).json()["folders"]

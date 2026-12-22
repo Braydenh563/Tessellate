@@ -258,6 +258,16 @@ class BackupStopped(Exception):  # noqa: N818  # a request honoured, not a fault
 
 
 @backup_turn.alone
+def _files_now(data_dir: Path, folder: Path, origin: str) -> kept_files.Files | None:
+    """The pictures and files the notebook holds now, or None when this copy leaves them to the next one."""
+    known = _last_files(data_dir)
+    #: The copy before an update holds up the first screen: with no list to go by yet, reading every
+    #: file is left to the daily backup of the same start (an update touches none of them).
+    if known is None and origin == "update":
+        return None
+    return kept_files.collect(data_dir, folder, known or {})[0]
+
+
 def backup_now(  # noqa: ANN001
     db_path: Path,
     data_dir: Path,
@@ -295,11 +305,7 @@ def backup_now(  # noqa: ANN001
     #: Before the database is copied and again after: a file deleted meanwhile is in the first list, one
     #: added meanwhile in the second, so whatever the copy names is held.
     folder = backups_dir(data_dir)
-    known = _last_files(data_dir)
-    #: The copy before an update holds up the first screen: with no list to go by yet, reading every
-    #: file is left to the daily backup of the same start (an update touches none of them).
-    skip = known is None and origin == "update"
-    files = {} if skip else kept_files.collect(data_dir, folder, known or {})[0]
+    files = _files_now(data_dir, folder, origin)
     newest = next(iter(backup_files(data_dir)), None)
     destination = _free_destination(folder, backup_age.next_stamp(_stamp_of(newest) if newest else ""))
     #: **The backup gets its name only once it is a whole backup.** Copying
@@ -329,7 +335,7 @@ def backup_now(  # noqa: ANN001
             raise
         run.step(2)
         halt()
-        about = {} if skip else _keep_files(destination, files, run)
+        about = {} if files is None else _keep_files(destination, files, run)
         run.step(3)
         halt()
         more = _second_copy(destination, origin, aside, keep, run, about)
@@ -694,6 +700,41 @@ def _keep_current(db_path: Path, data_dir: Path, keep: int) -> Path | None:
         return None
 
 
+def _refuse_unusable(tmp_path: Path, name: str) -> None:
+    """Raise `ValueError` for a copy that is damaged, empty or no notebook, before it can replace one."""
+    with contextlib.closing(sqlite3.connect(tmp_path)) as checker:
+        try:
+            damage, index = filecheck.check(checker, full=True)
+            if index and not damage:
+                filecheck.mend_index(checker)
+        except sqlite3.DatabaseError as exc:
+            # Some corruption fails inside the check itself rather than
+            # coming back as a non-"ok" row; both mean the same thing.
+            logger.warning("Backup %s failed its integrity check: %s", safe_value(name, 120), exc)
+            raise ValueError(DAMAGED_BACKUP) from exc
+    if damage:
+        logger.warning("Backup %s failed its integrity check: %s", safe_value(name, 120), damage)
+        raise ValueError(DAMAGED_BACKUP)
+    #: **"ok" is not the same as "has anything in it."** An empty file is
+    #: a valid SQLite database with no tables, and passes the check
+    #: above; restoring one replaces the notebook with nothing and the
+    #: pre-restore safety copy is the only way back. A real backup of
+    #: this app always has tables, so a table count of zero is the one
+    #: unambiguous "this is not a notebook" test available here.
+    with contextlib.closing(sqlite3.connect(tmp_path)) as checker:
+        names = {row[0] for row in checker.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    #: Any SQLite file with a table passed here once (L-general-459);
+    #: every notebook since the first release has these two.
+    if names and not NOTEBOOK_TABLES <= names:
+        raise ValueError("That file is a database, but not a Tessellate notebook, so it was not restored.")
+    if not names:
+        raise ValueError(
+            "That backup is empty, so restoring it would replace your "
+            "notebook with nothing. It was most likely written when this "
+            "computer was out of disk space."
+        )
+
+
 def restore_file(
     source_path: Path,
     db_path: Path,
@@ -724,37 +765,7 @@ def restore_file(
     try:
         _copy_source(source_path, tmp_path, name)
 
-        with contextlib.closing(sqlite3.connect(tmp_path)) as checker:
-            try:
-                damage, index = filecheck.check(checker, full=True)
-                if index and not damage:
-                    filecheck.mend_index(checker)
-            except sqlite3.DatabaseError as exc:
-                # Some corruption fails inside the check itself rather than
-                # coming back as a non-"ok" row; both mean the same thing.
-                logger.warning("Backup %s failed its integrity check: %s", safe_value(name, 120), exc)
-                raise ValueError(DAMAGED_BACKUP) from exc
-        if damage:
-            logger.warning("Backup %s failed its integrity check: %s", safe_value(name, 120), damage)
-            raise ValueError(DAMAGED_BACKUP)
-        #: **"ok" is not the same as "has anything in it."** An empty file is
-        #: a valid SQLite database with no tables, and passes the check
-        #: above; restoring one replaces the notebook with nothing and the
-        #: pre-restore safety copy is the only way back. A real backup of
-        #: this app always has tables, so a table count of zero is the one
-        #: unambiguous "this is not a notebook" test available here.
-        with contextlib.closing(sqlite3.connect(tmp_path)) as checker:
-            names = {row[0] for row in checker.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-        #: Any SQLite file with a table passed here once (L-general-459);
-        #: every notebook since the first release has these two.
-        if names and not NOTEBOOK_TABLES <= names:
-            raise ValueError("That file is a database, but not a Tessellate notebook, so it was not restored.")
-        if not names:
-            raise ValueError(
-                "That backup is empty, so restoring it would replace your "
-                "notebook with nothing. It was most likely written when this "
-                "computer was out of disk space."
-            )
+        _refuse_unusable(tmp_path, name)
 
         #: The pre-restore safety copy is taken only now, after the source
         #: is copied and checked: taken first, its prune deleted the very

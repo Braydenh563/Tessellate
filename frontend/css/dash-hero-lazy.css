@@ -10,7 +10,7 @@
 }
 .dash-hero-text.with-menu > .dash-greeting {
   display: inline;
-  padding-inline-end: var(--target-min);
+  padding-inline-end: calc(var(--target-min) + var(--space-1));
   overflow-wrap: anywhere;
 }
 /* One greeting line high, at its type size, so it is centred on the line whatever its own size (44px under touch) and
@@ -323,8 +323,9 @@ button.dash-pattern-ask {
   }
 }
 /* Under touch the 44px ⋯ hangs 4px past its line: the line below keeps clear of it. */
-@media (pointer: coarse) {
-  .dash-hero-text.with-menu > .dash-submessage {
+@media (max-width: 819.98px), (pointer: coarse) {
+  .dash-hero-text.with-menu > .dash-fact:not([hidden]),
+  .dash-hero-text.with-menu > .dash-fact[hidden] + .dash-submessage {
     margin-top: var(--space-3);
   }
 }
