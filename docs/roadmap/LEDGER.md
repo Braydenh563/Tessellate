@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 0 | 0 | 26 | 21 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 104 | 1 | 8 | 60 | 105 |
-| all | 0 | 164 | 8 | 10 | 232 | 172 |
+| general | 0 | 106 | 1 | 8 | 60 | 107 |
+| all | 0 | 166 | 8 | 10 | 232 | 174 |
 
 ## Dispatch
 
@@ -172,6 +172,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3191** `general` open, L: Sync carries no recordings, chats, contacts or goals; the last-synced line only counts them. Reminders and saved links travel since 2026-12-22 (`entry/sync_rows.py`; a new kind is one `Kind` in `sync_kinds.py`). From w-sync-1222. Evidence: src/tessellate/entry/sync_left.py:13, 4 kinds
 - [ ] **L-general-3130** `general` open, M: Forgotten notes as one daily dashboard card (Keep, Link, Not again), and drop the rail group. From audit 1222 b2. Evidence: connections.js already filters linked ids; dashboard has Rediscover; dashboard was under redesign
 - [ ] **L-general-3132** `general` open, S: Zoomed layouts: Notes sidebar width in rem and a taller chat message area. From audit 1222 b3. Evidence: 720x450 and 200% text: Notes sidebar stays 260px so category names cut; chat message area 96px high. Quick access labels already wrap
+- [ ] **L-general-3480** `general` open, S: A weak word vote hides the new category the topic list would offer (decision 2 offers one only when nothing scored). From w-gifts-1222. Evidence: tests/_filing_gifts_table.py few notebook: vitamins, 5k and lentil soup offer Shopping on a weak vote (0.08 to 0.24) where the topic list would name Health, Fitness or Cooking
+- [ ] **L-general-3481** `general` open, S: test_one_reader is red on the hub branch: three files read dates outside recognise. From w-gifts-1222. Evidence: tests/test_one_reader.py fails on aa33d0ed, before this branch: composer_carry.py, composer_tidy.py, insights.py
 - [ ] **L-general-3400** `general` open, S: An open page keeps a note's task unticked after a reminder ticks it (in-app Done, chat or notification). From w-tasksthree 2026-12-22. Evidence: Chromium 1440x900: /reminders/{id}/complete or notification-act, then the Notes tab: the card's box stays unticked until reload; reminders-changed from sw.js only reloads reminders
 - [ ] **L-general-3401** `general` open, S: Chat's complete_reminder ends a repeating reminder instead of moving it to its next time. From w-tasksthree 2026-12-22. Evidence: src/tessellate/ai/tools/tool_write.py _complete_reminder sets reminder.done with no look at reminder.recurring; the app's Done calls reminder_repo.complete, which rolls it on
 - [ ] **L-general-3402** `general` open, S: Three tests are red on the hub branch. From w-tasksthree 2026-12-22. Evidence: Red at base aa33d0ed: test_a11y_wcag22 task checkbox name; test_hunt_daily_1222 test_the_more_line_never_dims_a_new_undo_out_of_reach (both cases, stub lacks what toastYield now reads)
