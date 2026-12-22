@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 0 | 0 | 1 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 7 | 1 | 5 | 60 | 8 |
-| all | 0 | 26 | 7 | 11 | 232 | 33 |
+| general | 0 | 8 | 1 | 5 | 60 | 9 |
+| all | 0 | 27 | 7 | 11 | 232 | 34 |
 
 ## Dispatch
 
@@ -114,6 +114,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
+- [ ] **L-general-3080** `general` open, S: Asking for short answers a third time says both "Just this chat, or always?" and "I'll make answers shorter from now on", and "make your answers shorter" is searched for in the notes. From worker w-chatmodel-1222, area chat-ai, impact 2. Evidence: Found driving the app with no model on 2026-12-22. ai/adapt_answers.py:43 (the third ask in a row makes the style the default and says so) runs in the same turn as the held rule's question; and 'make your answers shorter' as a first message is answered from the notes, though 'shorter answers please' is a rule
 
 ## Owner calls
 
