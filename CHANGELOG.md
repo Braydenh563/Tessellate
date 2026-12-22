@@ -4,6 +4,12 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- On a phone, a message stands above an open sheet instead of ghosting over it; it also steps off the Guide's box, which it covered at 390 wide.
+- A menu too long for its room shades its last visible edge, so the rows under it are not missed. On a phone a menu uses up to 80% of the window (Quit was cut off) and the same rows as the More sheet.
+- The command palette's '?' sits beside its field, not on a row of its own on a phone, and its prompt fits at 390 wide.
+- The popup agent's ⋯ appears with the first question; before that its empty foot is gone. The panel stops above the status bar.
+- Find on this page keeps one width as you type; the field gives the match count its room.
+- The Tray sheet on a phone has one title and the tray's own icon, a focused row shows its whole ring, and Back to top hides while a status bar panel is open over it.
 - Notifications: Read all and Clear all are words at the panel's foot instead of two bare icons, a row's toggle shows what it does, and the silence bell lights up instead of changing shape.
 - Find on this page: on a phone the bar spans the screen under the header, and its arrows and close are 44px.
 - Command palette: its field has the magnifier every other search field has.

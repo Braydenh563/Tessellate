@@ -2800,6 +2800,11 @@ span > .chip {
   transform: none;
 }
 
+/* A status bar panel opens over this corner: half a button stuck out from under it. */
+#status-bar:has([aria-expanded="true"]) ~ .scroll-top {
+  visibility: hidden;
+}
+
 .scroll-top:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

@@ -2281,10 +2281,16 @@
       <div class="palette-head">
         <div class="search-field">
         <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-        <input id="palette-input" type="text" class="search-field-input" placeholder="Run a command or go to a place"
+        <input id="palette-input" type="text" class="search-field-input" placeholder="Type a command"
           autocomplete="off" aria-label="Command or place" aria-controls="palette-list"
           role="combobox" aria-expanded="true" aria-haspopup="listbox" aria-autocomplete="list">
         </div>
+        <!-- The '?' sits with the field it explains: under the list a phone, which hides the key hints, gave it a row of its own. -->
+        <button type="button" class="icon-only ghost small graph-help-toggle"
+          data-help-for="palette-help" aria-controls="palette-help"
+          aria-expanded="false" title="About these commands" aria-label="About these commands">
+          <i class="ph ph-question" aria-hidden="true"></i>
+        </button>
         <button type="button" id="palette-close" class="icon-only ghost small dialog-head-btn"
           title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </div>
@@ -2293,17 +2299,7 @@
         <ul id="palette-list" class="rich-picker-list" role="listbox" aria-label="Commands and results"></ul>
         <div id="palette-preview" class="rich-picker-preview hidden" aria-hidden="true"></div>
       </div>
-      <!-- The foot: the key hints and the palette's '?' (OPEN ledger 289: the
-           timer, stopwatch and Count words are rows here with no surface of
-           their own, so their help sits on the palette they live in). -->
-      <div class="palette-foot">
-        <p class="muted palette-hint">↑↓ to choose · Enter to run · Esc to close · ? for shortcuts</p>
-        <button type="button" class="icon-only ghost small graph-help-toggle"
-          data-help-for="palette-help" aria-controls="palette-help"
-          aria-expanded="false" title="About these commands" aria-label="About these commands">
-          <i class="ph ph-question" aria-hidden="true"></i>
-        </button>
-      </div>
+      <p class="muted palette-hint">↑↓ to choose · Enter to run · Esc to close · ? for shortcuts</p>
     </div>
     <div class="help-body hidden" id="palette-help" role="dialog" aria-label="About these commands">
       <p>Type to find a command, a setting or a note. A few rows are small tools that run right here.</p>

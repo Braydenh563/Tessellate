@@ -988,13 +988,14 @@ function toastYield(target = document.activeElement) {
   if (!target || target === document.body) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
   target = target?.closest?.(".action-menu:not(.hidden)") || target;
-  if (!box?.children.length || !target || box.contains(target) || target === document.body) return box?.classList.remove("is-yielding");
+  if (!box?.children.length || !target || box.contains(target) || target === document.body) return box?.classList.remove("is-yielding", "is-above");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
   //: A target that fills the window (the sketch's drawing area) hides nothing a toast could cover, and it ghosted every toast there (audit 1029 N16).
   const wide = focused.width > innerWidth / 2 && focused.height > innerHeight / 2;
   //: Skipped content-visibility buttons are not drawn; measuring one lays it out alone (INBOX 1415).
-  const area = target.closest("form, section, [role=dialog]");
+  //: The dialog before the section inside it: the Guide's own section holds only its topics, so a toast sat on its composer at 390.
+  const area = target.closest("[role=dialog]") || target.closest("form, section");
   //: Nor Settings' panes (bt-compcomp-1109 24): custom-theme-save held the question at 0.12, inert, while Settings was open.
   //: Not the panel's resize grip (INBOX 1548): it is a button in the dialog's bottom-right corner, where every toast lands, so each one was drawn at 0.12 over Settings as if it were hiding a control.
   //: A modal dialog's selects and fields count with its buttons: a toast sat over the map look dialog's Thickness and Arrowhead rows (L-whiteboard-1587); Settings has its own rule above.
@@ -1005,6 +1006,9 @@ function toastYield(target = document.activeElement) {
   //: And the guided tour's lit control (L-general-14): focus is on the step
   //: card's Next, so the control the step points at was not counted, and at
   //: 1440 a toast sat on Chat's mode switch and gear for their whole steps.
+  //: A phone's sheet with room above it: the toast is read there, on the page behind, not ghosted over the sheet's rows.
+  const sheet = innerWidth < 600 && area?.matches(".sheet-overlay") ? area.querySelector(".sheet-card") : null;
+  box.classList.toggle("is-above", Boolean(sheet) && sheet.getBoundingClientRect().top >= box.offsetHeight + 24);
   const spot = $("tour-spot");
   const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
   box.classList.toggle("is-yielding", [...box.children].some((el) => {

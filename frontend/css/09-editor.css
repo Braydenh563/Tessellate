@@ -1044,9 +1044,15 @@ sheet-host[hidden] {
   }
 }
 
+/* One row for both of a phone's menus: the More sheet's (`.sheet-row`), and taller than other sheets before it scrolls. */
+.action-menu-card {
+  max-height: 80dvh;
+}
 .action-menu-card .action-menu .menu-item {
   width: 100%;
   min-height: var(--target-min);
+  gap: var(--space-4);
+  font-size: var(--text-body);
 }
 
 /* A sheet has the height a popover does not: a long row wraps instead of ending in an ellipsis (the board's "More

@@ -561,7 +561,7 @@ textarea.drag-over {
      are the ones that scroll; the head, the input and the foot never move. */
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 15vh - var(--space-6));
+  max-height: calc(100vh - 15vh - var(--status-bar-h) - var(--space-3));
 }
 /* `min-height: 0` on both, or a flex child refuses to shrink below its
    content and the ceiling above does nothing. */
@@ -812,6 +812,17 @@ textarea.drag-over {
   min-width: 0;
   flex: 1 0 100%;
   flex-wrap: nowrap;
+}
+/* Nothing open, nothing asked, nothing running: no foot. */
+.command-palette-foot:not(:has(> :not(.hidden, :empty))) {
+  display: none;
+}
+/* No status yet: the toggle and the menu are one row, not a lone ⋯ under it. */
+.command-palette-foot:has(> #command-palette-status:empty) > #command-palette-use-note-label {
+  flex: 1 1 0;
+}
+.command-palette-foot > #command-palette-status:empty {
+  display: none;
 }
 .command-palette-foot > #command-palette-use-note-label > #command-palette-use-note-text,
 .command-palette-foot > #command-palette-status {
@@ -7315,6 +7326,14 @@ header#top-bar > #tab-bar {
   overflow-x: clip;
   overscroll-behavior: contain;
 }
+/* More rows below the cut: a shade at the foot, covered by the menu's own ground at the end of its scroll. */
+.action-menu:not(.hidden) {
+  background-image: linear-gradient(transparent, var(--modal-bg-opaque) 70%), linear-gradient(transparent, color-mix(in srgb, var(--ink) 16%, transparent));
+  background-size: 100% 2rem, 100% 0.75rem;
+  background-position: bottom;
+  background-repeat: no-repeat;
+  background-attachment: local, scroll;
+}
 
 /* --- the help popover is a popover, not a page (INBOX 206) -----------------
    Reported with a screenshot of the capture box's '?' running the whole
@@ -10909,7 +10928,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   flex-direction: column;
   /* The overlay drops it 15vh (`.finder-overlay`), so the ceiling takes 15vh
      off: at 12vh a full list ran 11px past a 900px window (Brief 47's sweep). */
-  max-height: calc(100vh - 15vh - var(--space-6));
+  max-height: calc(100vh - 15vh - var(--status-bar-h) - var(--space-3));
 }
 .finder-head {
   padding: var(--space-4) var(--card-pad-x);
