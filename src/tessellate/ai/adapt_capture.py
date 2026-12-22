@@ -9,11 +9,14 @@ person keeps moving notes out of is not guessed.
 
 from __future__ import annotations
 
+import importlib
+import logging
 from datetime import datetime
 from pathlib import Path
 
 from tessellate.ai import adapt_store as store
 
+log = logging.getLogger("tessellate.adapt")
 NAME = "capture"
 MIN_SCORE = 1.5  # about two recent notes before a chip appears
 MAX_TAGS = 3
@@ -81,7 +84,10 @@ def guess(data_dir: Path, now: datetime, excluded: set[str] = frozenset()) -> di
         return {"category": None, "tags": []}
     cats, tags = _scores(_data(data_dir), now)
     hit = [(s, c) for c, s in cats.items() if s >= MIN_SCORE and c not in excluded]
-    top = max(hit)[1] if hit else None
+    #: Only a clear habit: the winner holds most (over 60%) of the recent weight.
+    total = sum(s for s in cats.values() if s > 0)
+    best = max(hit) if hit else None
+    top = best[1] if best and best[0] > total * 0.6 else None
     ranked = sorted(((s, t) for t, s in tags.items() if s >= MIN_SCORE), reverse=True)[:MAX_TAGS]
     return {
         "category": {"value": top, "why": f"Your recent notes this {part(now.hour)} went here."}
@@ -133,6 +139,41 @@ def edit(data_dir: Path, item_id: str, new_value: str, now: datetime) -> None:
             f["category"] = new_value
         elif kind == "tag" and value in f["tags"]:
             f["tags"] = sorted({new_value if t == value else t for t in f["tags"]})
+    store.write(data_dir, NAME, data)
+
+
+def learn(data_dir: Path, category: str | None, tags: list[str], guessed: list[str], now: datetime, private: bool) -> bool:
+    """A save or a move the person made. `guessed` ("category:X", "tag:y") is what they only kept."""
+    skip = set(guessed)
+    return record_filed(
+        data_dir,
+        category if category and f"category:{category}" not in skip else None,
+        [t for t in tags if f"tag:{t}" not in skip],
+        now,
+        private=private,
+    )
+
+
+def learn_move(category: str) -> None:
+    """A note moved by hand teaches the defaults where notes like it go."""
+    if category == "Uncategorised":
+        return
+    try:
+        #: Asked for by name: the entry layer calls this and `core.deps` imports back to it (cycle lint).
+        deps = importlib.import_module("tessellate.core.deps")
+        if importlib.import_module("tessellate.ai.adapt").on():
+            config = deps.get_config()
+            now = importlib.import_module("tessellate.core.config").user_now(config)
+            learn(config.data_dir, category, [], [], now, False)
+    except Exception:  # noqa: BLE001  # learning never costs someone their edit
+        log.debug("couldn't learn capture defaults from a move", exc_info=True)
+
+
+def snapshot(data_dir: Path) -> dict:
+    return _data(data_dir)
+
+
+def restore(data_dir: Path, data: dict) -> None:
     store.write(data_dir, NAME, data)
 
 

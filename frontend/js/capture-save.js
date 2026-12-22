@@ -325,7 +325,7 @@ async function saveEntry() {
   if (saveEntry.busy) return;
   saveEntry.busy = true;
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
-  const category = await resolveCategoryChoice($("entry-category"));
+  let category = await resolveCategoryChoice($("entry-category"));
   if (category === undefined) {
     saveEntry.busy = false;
     return;
@@ -341,7 +341,9 @@ async function saveEntry() {
   // either way: there is nothing to wait for.
   const deferFiling = !category && (prefsCache?.background_filing ?? true);
 
-  const payload = { content, tags, category, document_ids: [...captureDocuments], defer_filing: deferFiling, inline_tags: true, ...createNoteSafely.lock?.ask() };
+  const guessed = [...$("capture-defaults").children].map((c) => c.value);
+
+  const payload = { content, tags, category, guessed, document_ids: [...captureDocuments], defer_filing: deferFiling, inline_tags: true, ...createNoteSafely.lock?.ask() };
   button.disabled = true;
   status.classList.remove("error");
   //: Saving settles at once, so it stays words; the model's wait has the ring.

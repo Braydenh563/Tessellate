@@ -150,7 +150,7 @@ _UNDO: OrderedDict[str, Callable[[Session], None]] = OrderedDict()
 _UNDO_KEEP = 50
 
 
-def _keep(undo: Any) -> str | None:
+def keep_undo(undo: Any) -> str | None:
     if not callable(undo):
         return None
     token = f"u{len(_UNDO)}-{id(undo)}"
@@ -172,14 +172,14 @@ def edit(session: Session, source_id: str, item_id: str, text: str) -> str | Non
     src = _source(source_id)
     if src.edit is None:
         raise Unsupported("That can't be edited, only removed.")
-    return _keep(src.edit(session, item_id, text))
+    return keep_undo(src.edit(session, item_id, text))
 
 
 def remove(session: Session, source_id: str, item_id: str) -> str | None:
     src = _source(source_id)
     if src.remove is None:
         raise Unsupported("That can't be removed one at a time.")
-    return _keep(src.remove(session, item_id))
+    return keep_undo(src.remove(session, item_id))
 
 
 def reset(session: Session, source_id: str) -> tuple[int, str | None]:
@@ -189,5 +189,5 @@ def reset(session: Session, source_id: str) -> tuple[int, str | None]:
         raise Unsupported("That can't be reset.")
     got = src.reset(session)
     if isinstance(got, tuple):
-        return int(got[0] or 0), _keep(got[1])
+        return int(got[0] or 0), keep_undo(got[1])
     return int(got or 0), None

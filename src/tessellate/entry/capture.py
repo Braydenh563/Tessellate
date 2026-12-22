@@ -19,8 +19,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from tessellate.ai import janitor, model_category
-from tessellate.ai import filing_pace
+from tessellate.ai import adapt, adapt_capture, filing_pace
 from tessellate.core import companion_events, deps, jobs
+from tessellate.core.config import user_now
 from tessellate.core.database import Entry
 from tessellate.entry import (
     filing_background,
@@ -245,6 +246,18 @@ def _filing_for(session: Session, body, parent, sealed: bool) -> tuple:  # noqa:
     return (*_decide_filing(session, body, parent, late), late)
 
 
+def _learn_capture(entry, body, filed_by: str | None) -> None:  # noqa: ANN001
+    """What the person chose for a new note feeds the capture defaults (L-general-2322); never a private one's."""
+    if not adapt.on():
+        return
+    try:
+        config = deps.get_config()
+        tags = normalise_tags([*body.tags, *inline_tags(body.content)]) if body.inline_tags else list(body.tags)
+        adapt_capture.learn(config.data_dir, body.category if filed_by == "user" else None, tags, body.guessed, user_now(config), bool(entry.is_private))
+    except Exception:  # noqa: BLE001  # learning never costs someone their note
+        logger.warning("couldn't learn capture defaults from a new note", exc_info=True)
+
+
 def create(session: Session, body) -> Created:  # noqa: ANN001
     """Save a new note from a request body (the response is the route's)."""
     earlier = filing_background._already_delivered(session, body.client_key)
@@ -286,6 +299,8 @@ def create(session: Session, body) -> Created:  # noqa: ANN001
         manager_private.scrub_private_leftovers(session)
     else:
         _cheer_note_count(session, entry)
+    if not sealed:
+        _learn_capture(entry, body, filed_by)
     _finish_new_entry(session, entry, body, defer)
     similar = None if defer else filing_background.near_duplicate(session, entry)
     return Created(entry, filed_by, similar, True, defer, body.client_key)

@@ -163,6 +163,7 @@
                 and Atlas. It reads Private on, with a filled lock, while it
                 is set; it starts on when Settings, Account &amp; security
                 says new notes start private, and a reload keeps it.</li>
+              <li><strong>Guessed</strong> chips show the category and tags this note is likely to get, from how you have filed before. Save takes the ones left; press one to take it off.</li>
             </ul>
             <p class="muted">Two things worth knowing, because they are
               easy to assume and both untrue:</p>
@@ -296,6 +297,8 @@ Link to another note with [[its first few words]]."></textarea>
   chip to add its tag to the field above. Empty and hidden until
   there is enough text to be worth asking about. -->
           <div id="entry-tag-suggestions" class="recent hidden" aria-live="polite"></div>
+          <!-- L-general-2322: the category and tags guessed from how you file; press one to take it off. -->
+          <div id="capture-defaults" class="recent" aria-live="polite"></div>
           <!-- **Five ways to put something into this note, and nothing
   else.** Measured before this: this row carried seven controls
   of two families under one label reading "Add to document",
