@@ -206,3 +206,16 @@ def amounts(out, own: list[list]) -> bool:  # noqa: ANN001  (the composer's answ
 def _amounts(view) -> list[tuple[str, str]]:  # noqa: ANN001
     text = re.sub(r"(?<=\.)\s+(?=[A-Z])", "\n", str(view.note.get("content") or ""))
     return _AMOUNT.findall(text)
+
+
+def lead_counts(out, sides: tuple[str, ...], views: list, stems: list[set[str]], holds, say) -> None:  # noqa: ANN001
+    """Each side's note count (a two-word side where a note holds both), and why the counts can exceed
+    the notes: one naming two sides is counted for each (L-chat-2421)."""
+    held = [[all(holds(t, v.words | v.title_words) for t in st) for st in stems] for v in views]
+    counts = [sum(row[i] for row in held) for i in range(len(sides))]
+    say(out, sides, counts)
+    shared = sum(1 for row in held if sum(row) > 1)
+    if shared and all(counts):
+        word = out.count(shared)
+        out.t("stop").m(" " + word[:1].upper() + word[1:]).t("side_note" if shared == 1 else "side_notes")
+        out.t(("overlap_one_" if shared == 1 else "overlap_many_") + ("two" if len(sides) == 2 else "more"))

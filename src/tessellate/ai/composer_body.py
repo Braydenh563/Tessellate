@@ -633,7 +633,7 @@ def _compare_opening(out: _Answer, question: str, own: list[list[NoteView]], sid
     """The lead: both lengths, figures or days; two named notes compared; else how many found notes name each side (L-chat-337)."""
     #: A side of two words ("Deep Work") is counted where a note holds both, not either (L-chat-487).
     if not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_versus.priced_compare(out, question, own, sides, list(out.views.values())) or composer_sides.two_notes(out, own, sides, question) or composer_sides.amounts(out, own)):
-        _compare_lead(out, sides, [sum(1 for v in views if all(_holds(t, v.words | v.title_words) for t in stems[i])) for i in range(len(sides))])
+        composer_sides.lead_counts(out, sides, views, stems, _holds, _compare_lead)
 
 
 def _compare(out: _Answer, sides: tuple[str, ...], views: list[NoteView], meaning_for, question: str = "") -> bool:  # noqa: ANN001
