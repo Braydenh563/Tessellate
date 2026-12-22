@@ -37,6 +37,7 @@ from .engine_consts import (
     THROW_MAX,
     WALK_SPEED,
 )
+from .engine_touch import UPRIGHT
 
 
 #: Each throw's own give: BOUNCE_DAMP scaled down by up to this much, drawn at the release from its own stream (L148).
@@ -120,7 +121,7 @@ class FlightMixin:
 
     def _do_fly(self, now: float, dt: float) -> None:
         """Thrown: ballistic (gravity for a walker; for a floater air drag and a gentle
-        pull to its hover height). Bounces off the outer walls, hangs from the ceiling."""
+        pull to its rest line, which it sinks onto at `landing.FLOAT_SINK` px/s rather than ever slower). Bounces off the outer walls, hangs from the ceiling."""
         if self.wrapping is not None:
             self._wrap_step(dt)
             return
@@ -130,11 +131,10 @@ class FlightMixin:
             self._return_top(now)
         scale = self._scale()
         m = self.ground_mon if self.grounded and self.ground_mon else self.current_monitor()
-        floater = self.gait == "float"
-        if floater:
+        if self.gait == "float":
             decay = math.exp(-FLOAT_DRAG * dt)
             self.vx *= decay
-            self.vy = self.vy * decay + FLOAT_PULL * (self.ground_y(m) - self.y) * dt
+            self.vy = self.vy * decay + FLOAT_PULL * max(self._pose_floor(m) - self.y, ld.FLOAT_SINK * scale) * dt
         elif self.wall:  # sliding down a wall: it drags, and it scrabbles (`_air_wobble`)
             self.vy = min(self.vy + GRAVITY * ld.WALL_GRIP * scale * dt, ld.WALL_SLIDE * scale)
         else:
@@ -145,49 +145,28 @@ class FlightMixin:
         self._track_rest(speed, dt)
         self._spin(dt, speed)
         self._air_wobble(now, dt)
-        uy0, uy1 = self._fly_walls(m, now)
+        uy0 = self._fly_walls(m, now)
         if self.wall and self._wall_pull(now):
             return
         if self._hit_ceiling(m, uy0, now):
             return
-        floor = min(self.floor_y(m), uy1) if self._open_side(m, "bottom") else self.floor_y(m)
-        if floater:
-            self._float_floor(m, floor, speed, now)
-        elif self.y >= floor or self.grounded:
-            self._land_tumble(m, floor, dt, now)
+        if self.grounded or self.y >= self._pose_floor(m):
+            self._land_tumble(m, dt, now)
 
-    def _float_floor(self, m: Monitor, floor: float, speed: float, now: float) -> None:
-        """A thrown floater at its floor line: the landing move begins, the picture's feet reach the line, and once upright
-        and slow it settles into the stand."""
-        scale = self._scale()
-        if self._floored():
-            self._feet_begin()
-        floor = self._pose_floor(m, floor)  # the picture shown now, not the tumble's tallest frame: upright, its feet reach the line
-        self.y = min(self.y, floor)
-        # at the drawn-box limit counts as down: the tumble's box is taller than the figure, so the
-        # limit can sit above the rest line, and it hung there in the limp pose (INBOX 1670)
-        if speed < 25 * scale and self._righted() and (abs(self.ground_y(m) - self.y) < 4 * scale or self.y >= floor - 0.5):
-            self.vx = self.vy = 0.0
-            self.y = self.ground_y(m)
-            self.settled_now = True
-            self.squash_at = now  # INBOX 1683: the settle ends in a small squash (`_ground_pose`), then the stand
-            self._enter("stand", now)
-
-    def _fly_walls(self, m: Monitor, now: float) -> tuple[float, float]:
-        """The side walls (of what is drawn: the tumble's widest frame, not the window around it); returns the
-        drawn box's top and bottom limits. A hard hit smacks (`_smack`); a soft one bounces; on the floor it stops."""
-        ux0, ux1, uy0, uy1 = self._ride_limits("fly")
-        if self.grounded or self.wall:
-            ex0, ex1 = self._ride_limits(self._fly_frame())[:2] if self.grounded else (ux0, ux1)
-            if self.wall:
-                self.x, self.vx = (ex0 if self.wall < 0 else ex1), 0.0
-            elif not ex0 <= self.x <= ex1:
-                self.x, self.vx = min(max(self.x, ex0), ex1), 0.0
-            return uy0, uy1
-        side = -1 if self.x < ux0 and self._open_side(m, "left") else (1 if self.x > ux1 and self._open_side(m, "right") else 0)
-        if side:
-            self._smack(side, ux0 if side < 0 else ux1, ux1 if side < 0 else ux0, now)
-        return uy0, uy1
+    def _fly_walls(self, m: Monitor, now: float) -> float:
+        """The side walls, met by the body as it is drawn now; returns the drawn box's top limit. A hard hit smacks
+        (`_smack`); a soft one bounces; on the floor, or turned into the wall by its own spin, it stops."""
+        x0, x1, y0, _y1 = self._ride_limits("body")
+        if self.wall:
+            self.x, self.vx = (x0 if self.wall < 0 else x1), 0.0
+            return y0
+        side = -1 if self.x < x0 else 1 if self.x > x1 else 0
+        if side and side * self.vx > 0 and not self.grounded and self._open_side(m, "left" if side < 0 else "right"):
+            self._smack(side, x0 if side < 0 else x1, x1 if side < 0 else x0, now)
+        elif side and (self.grounded or self._open_side(m, "left" if side < 0 else "right")):
+            self.x = min(max(self.x, x0), x1)
+            self.vx = 0.0 if self.grounded else self.vx
+        return y0
 
     def _smack(self, side: int, edge: float, far: float, now: float) -> None:
         """A wall hit: soft or a floater's, it bounces; hard, a walker sticks and slides down scrabbling, or (harder
@@ -225,14 +204,13 @@ class FlightMixin:
         if self.gait != "float":
             self.vy += GRAVITY * scale * dt
         self.y += self.vy * dt
+        self._spin(dt, math.hypot(self.vx, self.vy))
         m = self.current_monitor()
-        uy0, uy1 = self._ride_limits("fly")[2:]
-        floor = min(self.floor_y(m), uy1) if self._open_side(m, "bottom") else self.floor_y(m)
+        uy0, floor = self._ride_limits("body")[2], self._pose_floor(m)
         if self.y > floor:  # the crossing is a flight: the floor holds it (review of INBOX 1683 i)
             self.y, self.vy = floor, 0.0
         elif self.y < uy0:  # open or not, the top stops a crossing: it cannot take hold mid-wrap, so it went through
             self.y, self.vy = uy0, max(self.vy, 0.0)
-        self._spin(dt, math.hypot(self.vx, self.vy))
         width = max(1.0, self._box(self._fly_frame())[2])
         step = max(abs(self.vx) * dt, 1.0) / width
         if w["phase"] == "out":
@@ -258,48 +236,41 @@ class FlightMixin:
         # a low-pass, so a flail that ends at the floor or turns into a scrabble fades, never steps
         self.wob += (ld.wobble(self.wob_kind, now - self.wob_t0) - self.wob) * (1.0 - math.exp(-25.0 * dt))
 
-    def _pose_floor(self, m: Monitor, floor: float) -> float:
-        """Where the engine's y rests the picture now shown on the floor: a body lying down is shorter than the
-        tumble's tallest frame, so it lies on the floor, not above it."""
-        if not self._open_side(m, "bottom"):
-            return floor
-        return min(self.floor_y(m), m.area[3] - self._ride_box(self._fly_frame())[3])
-
-    def _land_tumble(self, m: Monitor, floor: float, dt: float, now: float) -> None:
-        """A walker's tumble reaches the floor and comes to rest by outcome (`landing.decide`): stumbling onto its
-        feet, or down on its back or belly, skidding, lying a moment, then getting up with an eased turn."""
+    def _land_tumble(self, m: Monitor, dt: float, now: float) -> None:
+        """A tumble reaches the floor with the point of the body that is lowest as drawn, and comes to rest by outcome
+        (`landing.decide`): turning onto its feet, or down on its back or belly, skidding, lying a moment and getting up.
+        Each is one eased turn (`_turn_to`) with that lowest point on the floor all the way."""
         if not self.grounded:
             self.grounded, self.wall = True, 0
             self.ground_mon = m  # the slide stays on the screen it landed on: a seam would jump the floor under it
-            self.outcome, goal = ld.decide(self.angle, self.omega, 1 if self.facing >= 0 else -1, self.vy > 0 and abs(self.launch[1]) > 600 * self._scale(), self.rng)
+            self.angle, self.wob = self.angle + self.wob, 0.0  # a flail stops where it is drawn
+            self.outcome, goal = ld.decide(self.angle, self.omega + self.kick, 1 if self.facing >= 0 else -1)
             self.lie_goal = goal if self.outcome != "feet" else None
-            if self.lie_goal is not None:  # the thump of a body going down; a landing on the feet adds no turn (INBOX 1683 v)
-                self._spin_contact(1.0 if self.vx >= 0 else -1.0)
-            else:
+            self._turn_to(goal, ld.FEET_FOR if self.lie_goal is None else ld.TOPPLE_FOR)
+            if self.lie_goal is None:
                 self._touch_down(now)  # reads the speed it meets the floor at, before the floor takes it
         self.vy = 0.0
         self.vx *= math.exp(-self._floor_friction() * dt)
-        self.x = min(max(self.x, m.area[0]), m.area[2] - self.size[0])
-        self.y = self._pose_floor(m, floor)
+        self.y = self._pose_floor(m)
         if self.lie_goal is not None:
             self._lie_down(now)
         elif self._righted() and abs(self.vx) < 20 * self._scale():
             self.vx = 0.0
-            self.y = self.floor_y(m)
-            self.settled_now = True
-            if self.outcome == "feet":
-                self._enter("land", now)
-                self._touch_hold(now)
-            else:
+            self.y = self.ground_y(m)
+            self._settle(now)
+            if self.outcome != "feet":
                 self._start_act("shake_off", now)  # it picks itself up and shakes it off, miffed
+            else:
+                self._touch_hold(now)
 
     def _lie_down(self, now: float) -> None:
         """Down on its back or belly: once it has stopped turning and sliding it lies a moment, then gets up."""
         if not self.lying:
-            if abs(self._turn_err()) < 0.06 and abs(self.omega) < 0.4 and abs(self.vx) < 40 * self._scale():
+            if self.turning is None and abs(self.vx) < 40 * self._scale():
                 self.lying, self.lie_until = True, now + ld.rest_for(self.rng)
         elif now >= self.lie_until:
             self.lying, self.lie_goal = False, None
+            self._turn_to(0.0, ld.GETUP_FOR)
 
     def _do_fall(self, now: float, dt: float) -> None:
         scale = self._scale()
@@ -378,7 +349,7 @@ class FlightMixin:
         return None
 
     def _start_fall(self, vx: float, vy: float = 0.0) -> None:
-        if self.gait == "float":
+        if self.gait == "float" or self._tilted():
             self._start_fly(vx, vy)
             return
         self.vx, self.vy = vx, vy
@@ -401,20 +372,17 @@ class FlightMixin:
         return max(-hi, min(hi, 0.6 * turn * rate + lever + SPIN_SWIRL * swirl))
 
     def _spin(self, dt: float, speed: float) -> None:
-        """One step of the turn: its own drag, and once the flight is slow (or on the floor) an eased turn
-        to the nearest upright."""
-        if self.feet_from is not None:
-            self._feet_step(dt)
-        elif self.roll is not None:
-            self._roll_step(dt)
-        else:
+        """One step of the turn: its own drag, and once the flight is slow an eased turn to the nearest upright; on
+        the floor the landing's one move (`_turn_to`)."""
+        if self.turning is not None:
+            self._turn_step(dt)
+        elif not self.grounded:
             self.omega *= math.exp(-SPIN_DRAG * dt)
             self._pay_kick(dt)
             self._right_step(dt, speed)
             self.angle += self.omega * dt
-        # on the floor, upright and still it is the held pose at once: the tumble's upright frame stands 14 px higher than the held
-        # one, so waiting out the dwell drew the feet off the line and then stepped them down (INBOX 1683 v)
-        if (self.slow_for >= FLY_REST_DWELL or self.grounded or self._floored()) and self._righted():
+        # on the floor, upright and still, it is the held pose at once (INBOX 1683 v)
+        if (self.slow_for >= FLY_REST_DWELL or self.grounded) and self._righted():
             self.laid = True  # laid down for good until the next throw: the held pose never swaps back to the tumble
 
     def _pay_kick(self, dt: float) -> None:
@@ -430,41 +398,23 @@ class FlightMixin:
         """The eased turn to the nearest upright; a spent tumble rights itself too, not only a slow flight: a floater's
         drag kept it over the speed line while the turn had died down, so it hung tilted (INBOX 1683 k: a held 45 degrees)."""
         reach = self._reaching()
-        slow = speed < RIGHT_SPEED * self._scale() or self.grounded or self.wall != 0 or abs(self.omega) < RIGHT_SPENT or reach
+        slow = speed < RIGHT_SPEED * self._scale() or self.wall != 0 or abs(self.omega) < RIGHT_SPENT or reach or self._sinking()
         self.right_t = self.right_t + dt if slow else 0.0
         if self.right_t <= 0.0:
             return
-        # on the floor the turn starts at once: the long ramp held a 45 degree tilt still for most of a second
-        quick = self.grounded or reach
-        gain = bh.smooth(min(1.0, self.right_t / (ld.GROUND_RAMP if quick else RIGHT_RAMP)))
-        w = self._right_w(reach)
-        self.omega -= gain * (w * w * self._turn_err() + 2 * w * self.omega) * dt
+        gain = bh.smooth(min(1.0, self.right_t / (ld.REACH_RAMP if reach else RIGHT_RAMP)))
+        w = ld.REACH_W if reach else RIGHT_W
+        self.omega -= gain * (w * w * ld.wrap(self.angle) + 2 * w * self.omega) * dt
 
-    def _right_w(self, reach: bool) -> float:
-        if self.lie_goal is not None and not self.lying:
-            return ld.THUMP_W
-        return ld.GETUP_W if self.grounded else (ld.REACH_W if reach else RIGHT_W)
-
-    def _floored(self) -> bool:
-        """A floater at its rest line: it never sets `grounded` (it hovers), but this is its floor contact."""
-        if self.gait != "float" or self.vy < 0:
-            return False
-        m = self.current_monitor()
-        # the drawn box's bottom limit can sit above the rest line (see `_do_fly`): at it counts as down
-        return self.y >= min(self.ground_y(m) - 4 * self._scale(), self._pose_floor(m, self.floor_y(m))) - 0.5
-
-    def _turn_err(self) -> float:
-        """How far the angle is from where it settles: the nearest upright, or the quarter turn it lies at."""
-        if self.lie_goal is None:
-            return ld.wrap(self.angle)
-        return ld.wrap(self.angle - self.lie_goal)
+    def _sinking(self) -> bool:
+        """A floater under `landing.RIGHT_AHEAD` s above its rest line: it turns upright on the way down and meets the floor with its feet."""
+        return self.gait == "float" and self.vy > 0 and self._pose_floor(self.current_monitor()) - self.y < self.vy * ld.RIGHT_AHEAD
 
     def _righted(self) -> bool:
         """Upright and still turning no more than a drift: safe to lay down."""
-        if self.lie_goal is not None or self.roll is not None:
+        if self.lie_goal is not None or self.turning is not None:
             return False
-        err = ld.wrap(self.angle)
-        return abs(err) < 0.012 and abs(self.omega) < 0.15  # 0.7 degrees: the snap to the upright stand is under one (review of 1683)
+        return abs(ld.wrap(self.angle)) < UPRIGHT and abs(self.omega) < 0.15
 
     def _spin_contact(self, push: float) -> None:
         """A bounce takes some of the turn, reverses it and adds the kick of the surface (`push` -1 to 1)."""
@@ -476,11 +426,13 @@ class FlightMixin:
         self.launch = (vx, vy)
         self.slow_for = self.right_t = 0.0
         self.grounded = self.laid = self.lying = False
-        self.feet_from, self.feet_s = None, 0.0
-        self.outcome = self.lie_goal = self.wob_kind = self.touched = self.roll = None
+        self.outcome = self.lie_goal = self.wob_kind = self.touched = None
         self.wall, self.wob, self.air_t0 = 0, 0.0, self.now
         self.y += self._dy(self._frame(self.now)) - self._dy("spin0")  # drawn where it was
-        self.angle, self.omega, self.kick = 0.0, self._launch_spin(vx, vy, swirl), 0.0
+        # let go turned over, it goes on from there; dropped in the middle of turning upright, it finishes the turn
+        launch, tilted = self._launch_spin(vx, vy, swirl), self._tilted()
+        self.turning = self.turning if tilted and not launch else None
+        self.angle, self.omega, self.kick = self.angle if tilted else 0.0, launch, 0.0
         self.bounce_k = BOUNCE_DAMP * (1.0 - BOUNCE_SPREAD * self.var_rng.random())
         if abs(vx) > 1:
             self.facing = 1 if vx > 0 else -1

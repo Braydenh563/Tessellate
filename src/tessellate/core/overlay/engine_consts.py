@@ -225,7 +225,6 @@ FEET_GRAB = 0.78
 #: A long carry: (seconds held, stage). The legs kick, the arms cross, then it sighs; a sigh is `SIGH_FOR` s of breath.
 CARRY_STAGES = ((4.0, "kick"), (6.0, "cross"), (8.0, "sigh"))
 KICK_HZ, SIGH_FOR = 2.5, 1.8
-UPSIDE_FRAME = "spin24"  # the tumble turned half a circle (24 of 48 steps), the picture a turned peek uses too
 #: A hold that slips (the window moved under the hands, INBOX 1683 k): it may grip again, scrabble for `SCRABBLE_FOR` s
 #: (the hem shakes `SCRABBLE_DRAG` at `SCRABBLE_HZ`) and pull up onto the edge's top, else it drops. The chance is
 #: `GRIP_BASE` bent by how rested it is and by the mood (`GRIP_MOOD`).
@@ -270,7 +269,7 @@ SQUASH = 0.1
 SQUASH_FOR = 0.35
 #: A4: a sit or a sleep shifting its weight (seconds, and the lean it takes).
 SHIFT_FOR, SHIFT_LEAN = 2.4, 0.05
-#: Once the flight is this slow (px per second at 96 dpi), or it is on the floor, it rights itself with an
+#: Once the flight is this slow (px per second at 96 dpi) it rights itself with an
 #: eased turn (a critically damped spring to the nearest upright, `RIGHT_W` rad/s, ramped in over `RIGHT_RAMP`
 #: s so the turn rate stays continuous) and is laid down only when upright.
 RIGHT_SPEED = 150.0
