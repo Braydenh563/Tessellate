@@ -71,9 +71,9 @@ def plan(skill: dict, inputs: dict | None) -> tuple[str, str] | None:
 def needs_a_model(skill: dict) -> str:
     """The honest answer for a skill the composer does not run."""
     name = str(skill.get("name") or "This skill")
-    why = "writes in its own words" if skill.get("builtin") else "has steps for a model to carry out"
+    #: No "because": most of these are a query and a list of ticks, not writing (audit b1, 2026-12-22).
     return (
-        f"“{name}” {why}, so it needs a model, and none is running. Connect one in Settings, Models, and it will run. "
+        f"“{name}” needs a model, and none is running. Connect one in Settings, Models, and it will run. "
         f"These skills run without one: {', '.join(RUNS)}."
     )
 
