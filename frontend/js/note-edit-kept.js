@@ -98,7 +98,7 @@
       showNotesSection("browse");
       if (!(await openNoteEditor(kept.id))) return;
       //: After the open, which clears any draft for a different note.
-      noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, private: kept.private };
+      noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, base: kept.base, private: kept.private };
       keepNoteEditLocally(noteFormDraft);
       entryItem.live = null; // the one redraw that must build the form again, from the draft
       renderEntries();
@@ -163,7 +163,7 @@
     if (kept.sealed && kept.id === entry.id) return void restoreHeldNoteEdit(entry, discard);
     const text = withTitle(String(kept.content || "").trim(), kept.title);
     if (kept.id !== entry.id || text === entry.content || (entry.content.startsWith("---") && entry.content.endsWith(`\n${text}`))) return null;
-    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, private: entry.is_private };
+    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, base: kept.base, private: entry.is_private };
     toastAction("Your unsaved changes to this note were restored.", "Discard them", discard);
     return noteFormDraft;
   }
@@ -173,7 +173,7 @@
   async function restoreHeldNoteEdit(entry, discard) {
     const kept = await heldDraft(`note:${entry.id}`);
     if (!kept || noteFormDirty || noteFormDraft || appState.get("note") !== entry.id) return;
-    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, private: true };
+    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category, base: kept.base, private: true };
     entryItem.live = null; // drawn again from the draft
     renderEntries();
     toastAction("Your unsaved changes to this note were restored.", "Discard them", discard);

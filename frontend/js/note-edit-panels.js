@@ -227,6 +227,8 @@
   function renderEditForm(li, entry) {
     const draft = entry.content_truncated ? null : restoreKeptNoteEdit(entry, closeNoteForm);
     noteFormDirty = Boolean(draft);
+    //: Words kept from before a reload go over the text they were typed on: a note changed since then is asked about, not replaced.
+    if (draft?.base) entry = { ...entry, content_hash: draft.base };
     if (entry.content_truncated) return fullEntry(entry.id).then((whole) => renderEditForm(li, whole), (error) => (toast(error.message, true), closeNoteForm()));
     //: **A title field, as Capture has** (INBOX 432: renaming a note meant
     //: finding and editing its "# " line by hand). Not a stored field: the
@@ -390,13 +392,30 @@
     };
     drawCategoryChip();
     categorySelect.addEventListener("change", drawCategoryChip);
-    const fields = () => ({ id: entry.id, title: titleInput.value, content: textarea.value, tags: tagsInput.value, category: categorySelect.value, private: entry.is_private });
+    const fields = () => ({ id: entry.id, title: titleInput.value, content: textarea.value, tags: tagsInput.value, category: categorySelect.value, private: entry.is_private, base: entry.content_hash });
+    //: The form on the note's text as it is now, with nothing of the old one left for a redraw or the next save to bring back.
+    const takeText = (current) => {
+      Object.assign(entry, current);
+      Object.assign(parts, noteFormParts(current.content));
+      titleInput.value = parts.title;
+      textarea.value = parts.body;
+      tagsInput.value = (current.tags || []).join(", ");
+      drawTagChips();
+      fillCategoryOptions(categorySelect, current.category);
+      //: One made elsewhere that this list has not met: without its option the select would name, and save, another.
+      if (current.category && categorySelect.value !== current.category) categorySelect.add(new Option(current.category, current.category, true, true), 0);
+      drawCategoryChip();
+      [noteFormDirty, noteFormDraft] = [false, null];
+      forgetNoteEditLocally();
+    };
     const keepDraft = () => {
       noteFormDraft = fields();
       keepNoteEditLocally(noteFormDraft);
     };
     for (const field of [titleInput, textarea]) field.addEventListener("input", keepDraft);
     categorySelect.addEventListener("change", keepDraft);
+
+    if (!draft) renderEditForm.current(entry, () => !noteFormDirty && li.isConnected, takeText);
 
     const row = document.createElement("div");
     row.className = "row";
@@ -452,17 +471,7 @@
                 base = current.content_hash;
                 continue;
               }
-              if (answer === "theirs") {
-                Object.assign(entry, current);
-                Object.assign(parts, noteFormParts(current.content));
-                titleInput.value = parts.title;
-                textarea.value = parts.body;
-                //: Theirs is what the form holds now: its tags, and no kept copy of mine for a redraw to bring back.
-                tagsInput.value = (current.tags || []).join(", ");
-                drawTagChips();
-                [noteFormDirty, noteFormDraft] = [false, null];
-                forgetNoteEditLocally();
-              }
+              if (answer === "theirs") takeText(current);
               return;
             }
           }
@@ -626,6 +635,13 @@ ${textarea.value}`));
     };
   };
   //: The category select of the edit form, filled and set from the draft; split from `renderEditForm`.
+  //: **The form opens on the note as it is now.** The list hears of a write by another part of the app, another window or
+  //: the phone up to 15 s late; a note opened in between showed the old text, and its save asked about "another window".
+  //: Words already typed stay: the save asks then, as it must.
+  renderEditForm.current = async (entry, free, take) => {
+    const now = await apiJson(`/entries/${entry.id}`, { silent: true }).catch(() => null);
+    if (now?.content_hash && now.content_hash !== entry.content_hash && free() && appState.get("note") === entry.id) take(now);
+  };
   renderEditForm.categorySelect = (entry, draft) => {
     const categorySelect = document.createElement("select");
     fillCategoryOptions(categorySelect, entry.category);

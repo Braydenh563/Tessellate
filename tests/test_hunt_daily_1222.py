@@ -29,7 +29,7 @@ def test_a_tick_s_undo_waits_for_the_undo_kit_and_puts_the_reminder_back():
     script = """
     const calls = []; let press;
     const tasksView = { chain: Promise.resolve() };
-    const loadTasks = async () => calls.push("load");
+    const loadTasks = async () => calls.push("load"); const refreshEntries = async () => {};
     const toast = () => {}; const toastAction = (m, l, fn) => { press = fn; }; const pushUndo = () => {};
     const undoLastAction = () => {}; const undoStack = []; const listRefocus = () => {}; const $ = () => null;
     const settleUndoFromToast = async (a) => a.undo();

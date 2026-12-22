@@ -28,6 +28,7 @@ let editing = 1, noteFormDirty = true, noteFormDraft = { mine: 1 }, kept = 1, an
 const puts = [], undo = [], drawn = [], focused = [];
 const appState = { get: () => editing }, setEditingNote = (id) => { editing = id; };
 const commitTag = () => {}, resolveCategoryChoice = async () => categorySelect.value, stripFrontmatter = (t) => t, withTitle = (t) => t;
+const fillCategoryOptions = (select, name) => { select.value = name; }, drawCategoryChip = () => {};
 const toast = () => {}, offerWikiRename = () => {}, refreshEntries = async () => {}, focusNoteRow = (id) => focused.push(id), voiceLine = (a, b) => b;
 const pushEntryPutUndo = (...args) => undo.push(args), forgetNoteEditLocally = () => { kept = 0; }, drawTagChips = () => drawn.push(tagsInput.value);
 const isEditConflict = (error) => Boolean(error.detail), editConflictPrompt = async () => "theirs", holdNoteEdit = async () => false;
@@ -44,6 +45,8 @@ def _node(script: str):
     handler = source[start : source.index("        false\n", start)].strip().rstrip(",")
     fields = source.index("    const fields = () =>") if "    const fields = () =>" in source else None
     helpers = source[fields : source.index("\n", fields)] if fields else ""
+    take = source.index("    const takeText = (current) => {")
+    helpers += "\n" + source[take : source.index("\n    };\n", take) + 8]
     for name in ("once",):
         head = source.find(f"  renderEditForm.{name} = ")
         if head >= 0:
@@ -89,8 +92,8 @@ def test_take_theirs_leaves_nothing_of_mine_behind():
     got = _node(
         """
   textarea.value = "Mine"; const saving = save(); await settle();
-  answer[0].no({ detail: { current: { content: "Theirs", content_hash: "h9", tags: ["a", "b"], category: "Home" } } }); await saving;
-  console.log(JSON.stringify([textarea.value, noteFormDraft, kept, tagsInput.value, drawn, editing]));
+  answer[0].no({ detail: { current: { content: "Theirs", content_hash: "h9", tags: ["a", "b"], category: "Work" } } }); await saving;
+  console.log(JSON.stringify([textarea.value, noteFormDraft, kept, tagsInput.value, drawn, editing, categorySelect.value]));
 """
     )
-    assert got == ["Theirs", None, 0, "a, b", ["a, b"], 1]
+    assert got == ["Theirs", None, 0, "a, b", ["a, b"], 1, "Work"]
