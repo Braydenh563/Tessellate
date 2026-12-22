@@ -45,9 +45,9 @@ CANVAS_TOPICS: list[dict] = [
         "body": (
             "Select several notes on the graph, then act on them all.\n"
             "## Three ways\n- Three ways on the Graph: Shift-click each one (again lets it go), or Shift-drag on empty map to draw a box.\n"
-            "- Or on touch hold empty map, then drag.\n"
+            "- Or on touch hold empty map, then drag; or on the keys, Shift+Space on each note.\n"
             "- In Treemap and Tessellation a category's name bar selects all its notes.\n"
-            "## The bar\n- A bar over the map offers Pin, Unpin, Tag, Link together, Link to one, Unlink and Mind map.\n"
+            "## The bar\n- A bar over the map offers Pin, Unpin, Tag, Link together, Link to one, Unlink and Mind map; on a phone some are in its menu.\n"
             "- Each of those can be undone.\n"
             "- Esc on the map, or the bar's X, clears the selection."
         ),

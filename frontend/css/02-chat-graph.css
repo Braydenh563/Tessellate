@@ -4785,6 +4785,13 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
     justify-content: center;
   }
 }
+/* On a phone the bar is one row: what is done to a selection now and then is in its menu, with its
+   words (`wireSelectionMore`). */
+@media (max-width: 599.98px) {
+  :is(#graph-selection-pin, #graph-selection-unpin, #graph-selection-link-one, #graph-selection-unlink) {
+    display: none;
+  }
+}
 /* The map's own dock, the same way: Clear highlight and Exit focus (144px
    with their words) made the find zone's floor 288px at 768, so the actions
    dropped to a second row whenever a highlight was on (52px of chrome over

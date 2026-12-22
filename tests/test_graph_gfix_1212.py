@@ -93,7 +93,7 @@ def test_right_click_on_empty_map_opens_the_ground_menu_through_the_pointer_reci
     assert "gcShowGroundMenu(" in wire
     menu = SELECT[SELECT.index("function gcShowGroundMenu") :][:2500]
     assert "openMenuAtPoint(" in menu
-    for label in ("New note here", "Fit to view", "Select all", "Paste as a note"):
+    for label in ("New note here", "Fit to screen", "Select all", "Paste as a note"):
         assert label in menu, label
 
 

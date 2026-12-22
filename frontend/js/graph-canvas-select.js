@@ -387,6 +387,7 @@
   }
 
   function gcWireNodeMenu(s = gcTab) {
+    gcWireSelectKeys(document.getElementById("graph-box"), s);
     s.canvas.addEventListener("contextmenu", (event) => {
       const [x, y] = gcWorldPoint(event, s);
       const node = gcNodeAtWorld(x, y, s);
@@ -445,6 +446,35 @@
     s.canvas.addEventListener("wheel", gcCloseNodeMenu, { passive: true });
   }
 
+  //: **The keyboard has the right button and the Shift-click too** (audit 2026-12-22: neither had a key).
+  //: The Menu key or Shift+F10 opens the note's menu at the note, Shift+Space puts the note in the selection
+  //: or takes it out. On the way down, so the map's own Space (open the note) does not run as well.
+  function gcWireSelectKeys(box, s = gcTab) {
+    box.addEventListener("keydown", (event) => {
+      if (event.target !== box) return;
+      const menu = event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
+      if (!menu && !(event.key === " " && event.shiftKey)) return;
+      const node = graphNodeById(graphKeyboardId);
+      event.preventDefault();
+      event.stopPropagation();
+      const at = node && graphNodeScreenPoint(node);
+      if (!menu) {
+        if (!node || node.isGroup) return;
+        GC.gcClickNode({ ...at, shiftKey: true }, node, s);
+        announce(`${s.selected.has(node.id) ? "Selected" : "Not selected"}. ${nounCount(s.selected.size, "note")} selected.`);
+      } else if (node && !node.isGroup) gcShowNodeMenu(node, at.clientX, at.clientY, s);
+      else {
+        const r = box.getBoundingClientRect();
+        gcShowGroundMenu({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }, s);
+      }
+    }, true);
+    //: Escape lets a selection go wherever the focus is not on something of its own: a drag leaves it on the page.
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented || document.body.dataset.tab !== "graph") return;
+      if (event.target === document.body || event.target?.closest?.("#graph-selection-dock")) gcClearSelection(s);
+    });
+  }
+
   //: **The empty map has a menu of its own** (L-graph-63: right-click gave the
   //: browser's, and New note here, Fit, Select all and Paste were elsewhere).
   //: The same recipe as a note's, on the same one-pixel anchor.
@@ -454,7 +484,7 @@
     const items = [
       { label: "ph:plus New note here", title: "Add a note on the map at this spot", run: () => openGraphNewNote(at) },
       {
-        label: "ph:arrows-in Fit to view",
+        label: "ph:frame-corners Fit to screen",
         title: "Frame every note on the map",
         run: () => document.getElementById("graph-zoom-fit")?.click(),
       },

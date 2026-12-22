@@ -42,11 +42,13 @@
 
 /* Under a finger the checklist's lines stand further apart, and each strip fills its line. */
 @media (pointer: coarse) {
-  #doc-preview .md-task {
+  #doc-preview .md-task,
+  .cm-content .cm-line:has(> .cm-md-task-hit) {
     padding-block: var(--space-1);
   }
 
-  #doc-preview .md-task > .cm-md-task-hit:first-child::before {
+  #doc-preview .md-task > .cm-md-task-hit:first-child::before,
+  .cm-content .cm-line > .cm-md-task-hit::before {
     height: calc(max(1.6em, 24px) + 2 * var(--space-1));
   }
 }

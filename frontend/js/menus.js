@@ -913,9 +913,12 @@
         //: with the cut row visible rather than sliced, which is the
         //: affordance. `--space-*` is not reachable from here, so the eight
         //: pixels are the same `margin` the placement already uses.
+        //: A menu at a point has no button to hang from or to cover, so it slides until it fits (audit
+        //: 2026-12-22: a note held at 390 showed 474 px of its 688 px menu on an 844 px screen).
         const takeBelow = roomBelow >= roomAbove;
-        const room = Math.max(120, takeBelow ? roomBelow : roomAbove);
-        top = takeBelow ? anchor.bottom + 4 : margin;
+        const span = opener.classList.contains("pointer-menu-anchor") && menuFoot() - 2 * margin;
+        const room = span || Math.max(120, takeBelow ? roomBelow : roomAbove);
+        top = span ? margin + Math.max(0, span - box.height) : takeBelow ? anchor.bottom + 4 : margin;
         menu.style.maxHeight = `${Math.round(room)}px`;
         menu.style.overflowY = "auto";
       }

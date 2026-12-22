@@ -651,6 +651,9 @@ New, by the main jobs in the order they are done:
 6. Zoomed out past reading a dot, one bubble per category; press it to go in.
 7. An empty notebook shows no search, Layout or Options: there is nothing to use them on.
 8. A note's menu: open, link, arrange, select, then the bin last. No card stands beside an open menu.
+9. Tried by an auditor who did not build it: Fit asked for is the whole map at every width (a phone still opens on its densest
+   part); the map zooms out to 0.6 of the fit, under the 0.72 its bubbles start at; the Menu key and Shift+Space do what the
+   right button and a Shift-click do; a phone's selection bar keeps Tag, Link together and Mind map, the rest worded in its menu.
 
 ## Placed from INBOX, 2026-10-31
 

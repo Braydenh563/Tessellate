@@ -246,7 +246,10 @@
       // this filter d3-zoom claims the gesture first and a node can never be
       // picked up.
       .filter((event) => {
-        if (event.type === "wheel") return true;
+        if (event.type === "wheel") {
+          if (!s.panning) GC.gcZoomFloor(s);
+          return true;
+        }
         //: **The wheel pressed down pans from anywhere, over a node too** (B37:
         //: "pressing down the scroll wheel and dragging sometimes glitches a
         //: little initially"). Only the primary button was let through, so a
@@ -258,13 +261,18 @@
         // Shift and drag on empty map is the lasso, not a pan.
         if (event.shiftKey) return false;
         //: Two fingers are a pinch wherever they land (L-graph-35: a finger now finds the note under it).
-        if (event.touches?.length > 1) return true;
+        if (event.touches?.length > 1) {
+          GC.gcZoomFloor(s);
+          return true;
+        }
         const [x, y] = gcWorldPoint(event, s);
         //: Nor a topic's name plate in the force layout: that is its handle.
         return !gcNodeAtWorld(x, y, s, true) && !(s.layoutKind === "force" && gcPlateAtWorld(x, y, s));
       })
-      .on("start", () => {
+      .on("start", (event) => {
         s.panning = true;
+        //: The wheel is the pointer taking over, as a press is: the keyboard's note let go keeps no name lit.
+        if (event.sourceEvent && s === gcTab) clearGraphKeyboardFocus();
         gcSetHovered(s, null);
         gcRequestDraw(s, true);
       })

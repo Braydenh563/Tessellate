@@ -340,13 +340,13 @@
     const zoomKeys = { "+": 1.3, "=": 1.3, "-": 1 / 1.3, _: 1 / 1.3 };
     if (Object.prototype.hasOwnProperty.call(zoomKeys, event.key) && graphSvg && graphZoom) {
       event.preventDefault();
-      graphGlide(graphSvg, graphZoom, "scaleBy", [zoomKeys[event.key]], 200);
+      graphZoomBy(zoomKeys[event.key]);
       announce(zoomKeys[event.key] > 1 ? "Zoomed in." : "Zoomed out.");
       return true;
     }
     if (event.key === "0" && graphNodesRef.length) {
       event.preventDefault();
-      fitGraphToView(graphSvg, graphZoom, graphNodesRef, graphDims.w, graphDims.h);
+      graphFitWhole();
       announce("Fitted the whole map to view.");
       return true;
     }
@@ -374,7 +374,7 @@
       "aria-label",
       "Map of your notes. Arrow keys move between notes, Shift with an arrow " +
         "pans the view, N steps through a note's links, plus and minus zoom, 0 fits the whole map, Enter opens " +
-        "a note, Escape leaves the map."
+        "a note, Shift with Space selects it, Shift with F10 opens its menu, Escape leaves the map."
     );
 
     box.addEventListener("focus", (event) => {
@@ -527,6 +527,7 @@
   const GRAPH_FIT_FLOOR = 0.25;
   const GRAPH_WHOLE_FLOOR = 0.05;
   function gcFitFloor(s) {
+    if (s.fitWhole) return GRAPH_WHOLE_FLOOR;
     return s.tree?.radial ? GRAPH_WHOLE_FLOOR : GRAPH_FIT_FLOOR;
   }
 
@@ -594,8 +595,31 @@
   //: **A phone does not fit a crowd into a thumbnail** (L-graph-52, audit graph #20: at 500 and 2,000
   //: notes the fit stopped at the 0.25 floor, median dot 1.9 px, a tap a guess). On a coarse pointer
   //: with more than `GRAPH_PART_MIN` notes the whole-map fit frames the densest window that fills the
-  //: screen at `partK` instead, and says so; the map is still all there to pan or zoom out.
+  //: screen at `GRAPH_PART_K` instead, and says so.
+  //: **Fit asked for is the whole map** (audit 2026-12-22: at 390 the button left 354 of 500 notes off the
+  //: screen): the map opens on its part, and the button, 0 and the menu's row bring every note in.
   const GRAPH_PART_MIN = 150;
+  const GRAPH_PART_K = 0.9;
+  function graphFitWhole() {
+    if (!graphNodesRef?.length) return;
+    gcTab.fitWhole = true;
+    if (gcTab.layoutRunning) gcTab.fitAgainAtEnd = true; //: Pressed while the notes still spread: framed once more at rest.
+    fitGraphToView(graphSvg, graphZoom, graphNodesRef, graphDims.w, graphDims.h);
+  }
+
+  function graphDensestBox(nodes, width, height, insets, partK) {
+    const ww = (width - (insets?.left || 0) - (insets?.right || 0)) / partK;
+    const hh = (height - (insets?.top || 0) - (insets?.bottom || 0)) / partK;
+    const pts = nodes.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
+    const step = Math.max(1, Math.floor(pts.length / 200));
+    let best = null;
+    for (let i = 0; i < pts.length; i += step) {
+      let count = 0;
+      for (const n of pts) if (Math.abs(n.x - pts[i].x) <= ww / 2 && Math.abs(n.y - pts[i].y) <= hh / 2) count++;
+      if (!best || count > best.count) best = { count, x: pts[i].x, y: pts[i].y };
+    }
+    return best ? { minX: best.x - ww / 2, maxX: best.x + ww / 2, minY: best.y - hh / 2, maxY: best.y + hh / 2, count: best.count } : null;
+  }
 
   // Zoom/pan so every node fits with a margin (Wave N).
   //: Zoom out stops at half the fitted map (audit a3: at 5%, forty notes were a 40 px knot under their names).
@@ -649,36 +673,22 @@
     //: framed on some of it (a topic) is a place the person was taken to.
     if (tab) gcTab.userZoomed = nodes.length !== gcTab.nodes.length;
     //: Room for a name beside a dot, in screen pixels, before the drawn names are measured
-    //: (`gcBalanceFit`): names keep their size under a zoom. The crowd part fills the screen at `partK`.
+    //: (`gcBalanceFit`): names keep their size under a zoom.
     const name = 18;
-    const partK = 0.9;
     const insets = tab ? gcFitInsets(gcTab) : null;
     const over = { left: name, right: name, top: name, bottom: name };
-    let fit = graphFitFrame(box, width, height, insets, over);
-    //: Before a touch screen's part fit below, so the whole map stays reachable.
-    graphZoomFloor(svg, zoomBehavior, fit.k, nodes.length);
-    const crowd = tab && nodes.length === gcTab.nodes.length && nodes.length > GRAPH_PART_MIN && window.matchMedia?.("(pointer: coarse)")?.matches;
-    const part = crowd && fit.k < partK * 0.5 ? graphDensestBox(nodes, width, height, insets, partK) : null;
-    function graphDensestBox(nodes, width, height, insets, partK) {
-      const ww = (width - (insets?.left || 0) - (insets?.right || 0)) / partK;
-      const hh = (height - (insets?.top || 0) - (insets?.bottom || 0)) / partK;
-      const pts = nodes.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
-      const step = Math.max(1, Math.floor(pts.length / 200));
-      let best = null;
-      for (let i = 0; i < pts.length; i += step) {
-        let count = 0;
-        for (const n of pts) if (Math.abs(n.x - pts[i].x) <= ww / 2 && Math.abs(n.y - pts[i].y) <= hh / 2) count++;
-        if (!best || count > best.count) best = { count, x: pts[i].x, y: pts[i].y };
-      }
-      return best ? { minX: best.x - ww / 2, maxX: best.x + ww / 2, minY: best.y - hh / 2, maxY: best.y + hh / 2, count: best.count } : null;
-    }
+    const floor = tab ? gcFitFloor(gcTab) : GRAPH_FIT_FLOOR;
+    let fit = graphFitFrame(box, width, height, insets, over, floor);
+    if (nodes.length === whole?.nodes.length) GraphCanvasKit.gcZoomFloor(whole);
+    const crowd = tab && nodes.length === gcTab.nodes.length && nodes.length > GRAPH_PART_MIN && !gcTab.fitWhole && window.matchMedia?.("(pointer: coarse)")?.matches;
+    const part = crowd && fit.k < GRAPH_PART_K * 0.5 ? graphDensestBox(nodes, width, height, insets, GRAPH_PART_K) : null;
     if (part) fit = graphFitFrame(part, width, height, insets, over);
-    else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius);
-    if (crowd && Boolean(part) !== Boolean(gcTab.fitPart)) {
+    else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius, floor);
+    if (tab && nodes.length === gcTab.nodes.length && Boolean(part) !== Boolean(gcTab.fitPart)) {
       gcTab.fitPart = Boolean(part);
       //: Said only while the Graph is on screen: a fit that finishes after a tab switch
       //: put this toast over Notes (L-ui-modernisation-445).
-      if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part of the map. Zoom out to see every note.");
+      if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part of the map. Press Fit to screen to see every note.");
     }
     const scale = fit.k;
     const tx = fit.x;
@@ -721,5 +731,5 @@
     } else graphGlide(svg, zoomBehavior, "transform", [framed], 500).on("end", balance);
   }
 
-  Object.assign(window, { graphResolveGroups, graphRenderGroups, initGraphGroups, graphSyncFocusChip, renderGraph, graphCalmScheme, graphLocalQuery, graphEndpoint, graphFill, graphNodeById, focusGraphNode, graphNodeScreenPoint, initGraphKeyboard, fitGraphToView, graphZoomFloor, gcFitFloor, graphFitFrame, graphFitClear });
+  Object.assign(window, { graphFitWhole, graphResolveGroups, graphRenderGroups, initGraphGroups, graphSyncFocusChip, renderGraph, graphCalmScheme, graphLocalQuery, graphEndpoint, graphFill, graphNodeById, focusGraphNode, graphNodeScreenPoint, initGraphKeyboard, fitGraphToView, graphZoomFloor, gcFitFloor, graphFitFrame, graphFitClear });
 })();

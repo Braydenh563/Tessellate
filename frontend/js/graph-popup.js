@@ -715,10 +715,17 @@ function graphPopupCap(room, dragged, whole = 0) {
 //: document from them (`expandNoteIntoDocument` takes a list of ids).
 graphLate.wireSelectionMore = function () {
   const slot = document.getElementById("graph-selection-more");
-  if (!slot || slot.firstChild) return;
-  slot.appendChild(
+  if (!slot) return;
+  //: On a phone the bar's rarer four are rows here, with their words: nine bare icons stood on two rows.
+  const folded = window.matchMedia(PHONE_TABS).matches ? ["pin", "unpin", "link-one", "unlink"] : [];
+  slot.replaceChildren(
     kebabMenu(
       [
+        ...folded.map((id) => {
+          const button = $(`graph-selection-${id}`);
+          const icon = button.querySelector("i").className.match(/ph-(?!lead)[a-z-]+/)[0].slice(3);
+          return { label: `ph:${icon} ${button.textContent.trim()}`, title: button.title, run: () => (button.disabled ? toast(button.title) : button.click()) };
+        }),
         {
           label: "ph:file-text Compose into a draft",
           title: "Make one document from the notes", description: "Make one document from the selected notes, a section each; the notes stay as they are",
@@ -735,6 +742,7 @@ graphLate.wireSelectionMore = function () {
 };
 
 graphLate.wireSelectionMore();
+window.matchMedia(PHONE_TABS).addEventListener("change", graphLate.wireSelectionMore);
 
 //: The slower click handlers of graphPopupActionList, split out of it (js_size_seed); one name, so the shared scope stays flat.
 const graphPopupRuns = {

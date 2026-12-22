@@ -1463,9 +1463,9 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Keys, dragging, selecting and the gear's Options on the graph.\n"
-                "## Keys\n- Click the map. Arrow keys move between notes, N steps to the next connected note, Enter or Space opens one.\n"
+                "## Keys\n- Click the map. Arrow keys move between notes, N steps to the next connected note, Enter opens one, Shift+F10 its menu.\n"
                 "- Plus and minus zoom, 0 fits the whole map (Ctrl too), Shift and the arrows pan, and Esc leaves.\n"
-                "## Mouse\n- Drag a note to move it; double-click to pin it, again to free.\n"
+                "## Mouse\n- Drag a note to move it; double-click pins it, again frees.\n"
                 "- Hold Alt and drop one note onto another to link them. Double-click empty space to add a note.\n"
                 "- Private on that form seals the note, and ? says more.\n"
                 "- Hover a note for its dates, links and properties. Move onto the card to use it, or Esc hides it.\n"
@@ -1600,7 +1600,7 @@ TAIL_TOPICS.extend(
                 "## Views and Reset\n- Reset to defaults puts the Shape back too.\n"
                 "- A saved view keeps every option in the panel, the groups, the pan and zoom and where each note sits.\n"
                 "- That includes layout, Shape, colour, size, physics, the switches, the time filter and the minimap.\n"
-                "## Menu and search\n- Right-click empty map for New note here, Fit to view, Select all and Paste as a note.\n"
+                "## Menu and search\n- Right-click empty map for New note here, Fit to screen, Select all and Paste as a note.\n"
                 "- Search beside the map shows which match Enter is on (2 of 4) and says when the legend, a group or the time slider hid some."
             ),
             "badge": {"label": "Graph", "tab": "graph"},

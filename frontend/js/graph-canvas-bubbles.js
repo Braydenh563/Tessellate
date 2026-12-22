@@ -36,6 +36,16 @@
     return (s.wholeFit = { of: s.nodes, w, h, k, box, room });
   }
 
+  //: **Zooming out goes past the bubbles, wherever the notes are now.** The floor was half of the fit measured
+  //: before the layout came to rest, so at 2,000 notes the map stopped above the scale its bubbles start at.
+  //: Measured again as a gesture starts; never so far that the whole map is a speck.
+  const GC_ZOOM_OUT_SHARE = 0.6;
+  function gcZoomFloor(s = gcTab) {
+    if (s.size !== "full" || !s.zoom || !s.nodes.length) return;
+    s.wholeFit = null;
+    s.zoom.scaleExtent([Math.max(0.02, gcWholeFit(s).k * GC_ZOOM_OUT_SHARE), s.zoom.scaleExtent()[1]]);
+  }
+
   //: Whether this frame is bubbles: the Force map at rest, with nothing on it that is about one note. A
   //: search, a trace, Focus, a selection, the keyboard's note and an open card each need the notes in sight.
   function gcBubblesWanted(s) {
@@ -239,5 +249,5 @@
     announce(`${nounCount(g.count, "note")} in ${g.category || "Unfiled"}.`);
   }
 
-  Object.assign(GC, { gcBubbleAt, gcBubbleFrame, gcBubbleHover, gcBubbleOpen, gcBubblePlaces, gcBubblesWanted });
+  Object.assign(GC, { gcBubbleAt, gcBubbleFrame, gcBubbleHover, gcBubbleOpen, gcBubblePlaces, gcBubblesWanted, gcZoomFloor });
 })();

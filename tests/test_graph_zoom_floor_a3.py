@@ -18,7 +18,7 @@ console.log(JSON.stringify([...out, extent[0]]));
 
 
 def test_every_whole_map_fit_sets_the_floor() -> None:
-    assert "graphZoomFloor(svg, zoomBehavior, fit.k, nodes.length)" in frontend_text("graph-render.js")
+    assert "GraphCanvasKit.gcZoomFloor(whole)" in frontend_text("graph-render.js")
     assert "graphZoomFloor(svg, zoomBehavior, scale)" in frontend_text("graph-layout.js")
     assert "graphZoomFloor(svg, zoomBehavior, a.scale)" in frontend_text("graph-canvas-pane.js")
     pointer = frontend_text("graph-canvas-pointer.js")

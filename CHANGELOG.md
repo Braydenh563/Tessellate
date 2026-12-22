@@ -14,6 +14,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: a note's right-click menu goes read, link, place, keep, with the bin last; "Link" there is now "Link on the map", beside "Link to…".
 - Graph: the card on hover stands where it hides the fewest of the notes it lights, clear of the legend, and stays away while a menu is open.
 - Graph: a link with a reason is a heavier line in its own colour; the blue it had looked like a category.
+- Graph: Fit to screen brings in every note on a phone too, and any map zooms out as far as its bubbles.
+- Graph: Shift+F10 or the Menu key opens a note's menu, Shift+Space selects notes, and Escape clears a selection wherever the focus is.
+- Graph on a phone: the bar for selected notes is one row, with the rarer actions in its ⋯ menu.
+- On a touch screen the tick boxes in a note stand further apart, 32 px a line instead of 24.
+- Menus opened by right-click or a hold show whole wherever there is room on the screen, instead of scrolling on one side of the finger.
 - Graph: a saved view keeps its shape when you drag a note, and a note's card on a small window shows more of the note.
 - Ctrl+K finds Map layouts and Lines on the map.
 - The tag list and the Library's totals read only what they count, so both open sooner with many documents.

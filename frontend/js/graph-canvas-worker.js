@@ -389,6 +389,7 @@
     //: Links drawn as hairlines while moving (`gcSetStroke`) are true at rest.
     if (s.hairDrawn) gcRequestDraw(s);
     if (s.size === "full") graphMinimapQueuePaint();
+    GC.gcZoomFloor(s);
     if (!gcAutoFitDone(s) && s.nodes.length) {
       gcSetAutoFitDone(s, true);
       //: Nothing moved since the first fit (the settled map as the one
