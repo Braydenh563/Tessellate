@@ -449,10 +449,6 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         return False
 
     if private:
-        # SEC-03: zero what this transaction frees (the plaintext row's old
-        # cell, its search rows), not just unlink it. Per connection, and only
-        # on this path; `scrub_private_leftovers` finishes the job after commit.
-        session.connection().exec_driver_sql("PRAGMA secure_delete=ON")
         if not crypto.is_encrypted(entry.content):
             plain: str | None = entry.content
             # Before the text is sealed: the redaction looks for its sentences.
@@ -565,16 +561,14 @@ def scrub_private_leftovers(session: Session) -> None:
     row's tokens in its segment blobs behind a delete marker, so a PIN or a
     place name from a private note stayed readable with `strings` in the
     database, every backup and the export zip. This merges both FTS tables
-    (`optimize`) with `secure_delete` on, so the freed pages are zeroed, and
-    then truncates the WAL, whose old frames still hold the plaintext pages.
+    (`optimize`); every connection has `secure_delete` on
+    (`database_manager`), so the freed pages are zeroed. Then it truncates the WAL, whose old frames still hold the plaintext pages.
     The checkpoint is best effort: a reader holding a snapshot can stop it
     from finishing, and the next one takes it the rest of the way.
     """
     from tessellate.core.backup import optimize_fts
 
-    connection = session.connection()
-    connection.exec_driver_sql("PRAGMA secure_delete=ON")
-    optimize_fts(connection)
+    optimize_fts(session.connection())
     session.commit()
     raw = session.get_bind().raw_connection()
     try:

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Security: the text of a note made private is no longer left on freed pages of the database file (8 of 20 and 6 of 20 in two runs, now 0); a notebook from before is rewritten once, in the background, at the next launch.
 - Security: another device can no longer turn on outside (MCP) writes, browser-like web reads, a different voice model or the capture hotkey, or switch a tool back on.
 - Security: a program on this computer no longer gets fresh password guesses by sending a different X-Forwarded-For address each time.
 - Chat: a card cancelled or undone after its answer was saved stays that way after a reload; it came back live and could be pressed.

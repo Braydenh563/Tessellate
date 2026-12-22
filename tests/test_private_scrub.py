@@ -103,3 +103,56 @@ def test_a_backup_strips_what_an_older_version_left_behind(client, session):
     with backup_module.readable(backup) as plain, sqlite3.connect(plain) as db:
         assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert db.execute("SELECT count(*) FROM entries_fts WHERE entries_fts MATCH 'bread'").fetchone()[0] == 12
+
+
+def _numbered_leaks(raw: bytes, private: range) -> list[int]:
+    return [n for n in private if f"secretword{n}zq".encode() in raw]
+
+
+def _sixty_notes(client) -> list[int]:
+    return [
+        client.post(
+            "/entries",
+            json={"content": f"Note {n} about secretword{n}zq and the allotment shed, beans and compost heap {n}."},
+        ).json()["id"]
+        for n in range(60)
+    ]
+
+
+def test_every_connection_zeroes_what_it_frees():
+    with deps.get_db().engine.connect() as connection:
+        assert connection.exec_driver_sql("PRAGMA secure_delete").scalar() == 1
+
+
+def test_sealing_many_notes_leaves_no_page_of_their_text(client):
+    """Leaf pages freed long before the seal (a split, a filing update) kept
+    the text: only the sealing connection zeroed what it freed."""
+    ids = _sixty_notes(client)
+    for entry_id in ids[::3]:
+        assert client.post(f"/entries/{entry_id}/privacy", json={"private": True}).status_code == 200
+    assert _numbered_leaks(_database_bytes(), range(0, 60, 3)) == []
+
+
+def _old_leftovers() -> None:
+    """What an earlier version left: text on pages it freed without zeroing."""
+    with sqlite3.connect(deps.get_config().data_dir / "tessellate.db") as db:
+        db.execute("PRAGMA secure_delete=OFF")
+        db.execute("PRAGMA application_id=0")
+        db.execute("CREATE TABLE scratch (words TEXT)")
+        db.executemany("INSERT INTO scratch VALUES (?)", [(f"quokkatown {n} " * 200,) for n in range(40)])
+        db.commit()
+        db.execute("DROP TABLE scratch")
+        db.commit()
+        db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
+
+def test_an_older_notebook_is_rewritten_once(app_state):
+    from tessellate.api import app as app_module
+
+    deps.get_db()
+    _old_leftovers()
+    assert b"quokkatown" in _database_bytes()
+    app_module._startup_maintenance()
+    assert b"quokkatown" not in _database_bytes()
+    #: Once: the file is marked, and the next start leaves it alone.
+    assert backup_module.rewrite_old_pages(deps.get_db().engine) is False
