@@ -13,7 +13,7 @@
      the single biggest reason a wide window makes this app's transcript look
      unlike theirs. The percentage stays as the *narrow*-window rule: `min`
      takes whichever is smaller, so nothing changes below ~1000px. */
-  max-width: min(82%, 54rem); /* the reading measure: the widest a line of prose goes */
+   /* the reading measure: the widest a line of prose goes */
   /* The per-message action row floats over this bubble's corner (see
      `.msg-actions`), so the bubble has to be its containing block. */
   position: relative;
@@ -22,7 +22,6 @@
   white-space: pre-wrap;
   /* A flex item's automatic minimum is its content, which is how a pasted
      URL or a wide table stretched the bubble past the column. */
-  min-width: 0;
   overflow-wrap: break-word; /* and its words ran out of it, cut at the pane's edge */
 }
 /* Nothing inside a bubble may be wider than the bubble. Blocks that genuinely
@@ -1048,9 +1047,6 @@ details.tool-chip[open] > .tool-chip-body {
   height: min(65vh, 620px);
   border: 1px solid var(--border);
   /* A soft radial wash gives the map depth without competing with nodes. */
-  background:
-    radial-gradient(120% 120% at 50% 0%, var(--accent-soft), transparent 60%),
-    var(--card);
 }
 /* The Canvas 2D renderer's surface (GRAPH_PLAN.md §5 Phase 1): the map fills
    the card and swallows the scroll gesture.
@@ -1415,14 +1411,8 @@ body.graph-fullscreen-on .sidebar-panel {
   header {
     padding: var(--space-6) var(--space-6) var(--space-3);
   }
-  #tab-bar {
-    padding: 0 var(--space-6);
-  }
   #tab-bar button {
     white-space: nowrap;
-  }
-  #dash-grid {
-    grid-template-columns: 1fr;
   }
   .row {
     flex-wrap: wrap;
@@ -2367,13 +2357,11 @@ kbd {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
   /* Fully opaque, not `--modal-bg`'s 96%: see that token's own comment in
      00-tokens-shell.css. This popup opens over the note editor, whose form
      is the densest block of small text in the app, and 4% see-through was
      enough there for the labels underneath to read as ghosted text through
      the menu. */
-  background: var(--modal-bg-opaque);
 }
 .nav-history-menu.hidden {
   display: none;
@@ -2662,9 +2650,6 @@ html {
   /* Categories become a chip row instead of a tall list. */
   #sidebar ul#category-list {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-9);
   }
   #sidebar ul#category-list li {
     /* The filter-chip recipe (DESIGN.md → Surfaces): a tint, no outline. */

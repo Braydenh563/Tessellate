@@ -2545,8 +2545,6 @@ button:not(.ghost) > .spinner {
   display: block;
   overflow: hidden;
   color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -3647,7 +3645,6 @@ mark.global-find-hit.global-find-current {
    rather than a full palette. */
 .theme-presets {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   /* Every row as tall as the tallest card: a one-line name in a row of its
      own (Lagoon) stood 79px under rows of 96 (INBOX 437 (4)). */
   grid-auto-rows: 1fr;
@@ -3771,7 +3768,6 @@ html.modal-open body {
   border-radius: var(--radius-md);
 }
 .log-list li {
-  display: flex;
   gap: var(--space-3);
   /* Left padding, not just top/bottom: log-error/log-warn's 3px border-left
      (06-timeline-dialogs.css) sat flush against the row with nothing between

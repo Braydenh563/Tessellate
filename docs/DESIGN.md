@@ -290,6 +290,14 @@ Every list, panel and dialog has all six before it is finished.
 - A new override goes in the component's own rule, or in `:where()`, never in a longer selector. The
   `:where(:not(...))` chains only get shorter.
 - `!important` and hand-written shadows only fall. A new token needs two readers.
+- A line the same selector sets again later is deleted, not kept (`tests/test_css_dead_declarations.py`).
+
+**The way to one cascade, a step at a time**, each proven by comparing computed styles before and after:
+
+1. Done: one dark palette, capitals through a token, no line that a later one always overrides.
+2. A `:where(:not(...))` chain loses each name its element can never have. When none is left, the rule is plain.
+3. A component written in several sheets (`.select-opener`, `.icon-only`, `.chip`, `.dock` first) moves to the last
+   of them, then into `@layer components`. A look moves to `@layer overrides` after it.
 
 ## The references (decision 23)
 

@@ -936,7 +936,7 @@ body.scroll-top-visible #library-view-skills {
    specificity, in their old order, ahead of the blocks below as they were ahead of them in the cascade --- */
 
 /* From 06-timeline-dialogs.css */
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
 .library-card-preview {
   margin-top: 0;
@@ -1102,7 +1102,7 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
   font-size: var(--text-sm);
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
 /* The bookmark row's in-place edit form (library.js). Replaces a chain of
    two modal prompts - see that handler's comment for why sequencing the
@@ -1257,7 +1257,7 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
 }
 
 /* The row itself is what grows; the gutter never does. */
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 05-sidebars-themes.css (L-ui-modernisation-51) */
 /* `.select-shell` as well as the select itself: `enhanceSelect` in sheets-selects.js
    rebuilds every `<select>` inside one on a MutationObserver, so for the frame
@@ -1346,7 +1346,7 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
   max-width: none;
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 
 .library-image-reading > summary:hover:where(:not(details[open] > .fold-summary)),
 .library-image-reading > summary:is(:focus-visible, :has(:focus-visible)):where(:not(details[open] > .fold-summary)) {
@@ -1369,8 +1369,8 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
    this is the identified cause removed, not an observed repair. If it
    persists, measure `clientHeight` against `2 * line-height` on the clamped
    element with real text in it; the remainder is what is being sliced. */
-.library-image-caption.library-image-caption-clamped:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))),
-.library-image-ocr.library-image-ocr-clamped:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.library-image-caption.library-image-caption-clamped,
+.library-image-ocr.library-image-ocr-clamped {
   line-height: 1.6;
 }
 
@@ -1382,13 +1382,13 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
 
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 @media (max-width: 599.98px) {
-.wb-lock-pin.hidden:where(:not(.activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-context-pop.help-popover, .chat-dock-more-toggles > .chat-tool-group, .csv-grid-bar .toolbar-word, .csv-grid.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-margin.hidden, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-hovercard[hidden], .library-chip.is-empty, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-pdf-pages.hidden, .notice.hidden, .obj-tray.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .wb-board-menu .wb-menu-item, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-lock-pin.hidden:where(:not(.activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-context-pop.help-popover, .chat-dock-more-toggles > .chat-tool-group, .csv-grid-bar .toolbar-word, .csv-grid.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-margin.hidden, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-hovercard[hidden], .library-chip.is-empty, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-pdf-pages.hidden, .notice.hidden, .obj-tray.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .wb-board-menu .wb-menu-item)) {
   display: none;
 }
 }
 
 @media (min-width: 600px) {
-.wb-lock-pin.hidden:where(:not(.activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .calc-pane.is-sci, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-context-pop.help-popover, .chat-dock-more-toggles > .chat-tool-group, .csv-grid.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-margin.hidden, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-hovercard[hidden], .library-chip.is-empty, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-pdf-pages.hidden, .notice.hidden, .obj-tray.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .wb-board-menu .wb-menu-item, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-lock-pin.hidden:where(:not(.activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .calc-pane.is-sci, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-context-pop.help-popover, .chat-dock-more-toggles > .chat-tool-group, .csv-grid.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-margin.hidden, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-hovercard[hidden], .library-chip.is-empty, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-pdf-pages.hidden, .notice.hidden, .obj-tray.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .wb-board-menu .wb-menu-item)) {
   display: none;
 }
 }
@@ -1400,51 +1400,51 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
    directly ("allow the user to access, view, and edit OCR extracted
    text"). */
 @media (max-width: 599.98px) and (max-height: 520px) {
-.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .ai-offline-note.notice, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid-bar .toolbar-word, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .dock-identity .dock-chip, .dock-identity .dock-link, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .library-grid:not(.library-list), .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .modal-nav .nav-group-label, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .timeline-table .timeline-col-wide, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-sidebar.is-open, .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, .whiteboard-floating-panel.bottom-right, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
+.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .ai-offline-note.notice, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid-bar .toolbar-word, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .dock-identity .dock-chip, .dock-identity .dock-link, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .library-grid:not(.library-list), .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .modal-nav .nav-group-label, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .timeline-table .timeline-col-wide, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-sidebar.is-open, .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, .whiteboard-floating-panel.bottom-right, :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
   display: none;
 }
 }
 
 @media (min-width: 600px) and (max-width: 819.98px) and (max-height: 520px) {
-.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .calc-pane.is-sci, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .modal-nav .nav-group-label, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, .whiteboard-floating-panel.bottom-right, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
+.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .calc-pane.is-sci, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .modal-nav .nav-group-label, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, .whiteboard-floating-panel.bottom-right, :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
   display: none;
 }
 }
 
 @media (min-width: 820px) and (max-height: 520px) {
-.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .calc-pane.is-sci, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
+.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .calc-pane.is-sci, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
   display: none;
 }
 }
 
 @media (max-width: 599.98px) and (height > 520px) {
-.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .ai-offline-note.notice, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid-bar .toolbar-word, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .dock-identity .dock-chip, .dock-identity .dock-link, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .library-grid:not(.library-list), .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .modal-nav .nav-group-label, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .timeline-table .timeline-col-wide, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-sidebar.is-open, .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
+.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .ai-offline-note.notice, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid-bar .toolbar-word, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .dock-identity .dock-chip, .dock-identity .dock-link, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .library-grid:not(.library-list), .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .modal-nav .nav-group-label, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .timeline-table .timeline-col-wide, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-sidebar.is-open, .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
   display: none;
 }
 }
 
 @media (min-width: 600px) and (max-width: 819.98px) and (height > 520px) {
-.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .calc-pane.is-sci, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .modal-nav .nav-group-label, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
+.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .calc-pane.is-sci, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .modal-nav .nav-group-label, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
   display: none;
 }
 }
 
 @media (min-width: 820px) and (height > 520px) {
-.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .calc-pane.is-sci, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
+.library-image-vision-ocr.hidden:where(:not(.about-hero .emblem, .action-menu.hidden, .activity-running .entry-list, .activity-running .pop-card-body, .answer-foot-part[hidden], .answer-grounding-chip > .ph-lead, .answer-grounding.hidden, .ask-idle.hidden, .bookmark-count:empty, .calc-pane.is-sci, .capture-card-bell .menu-wrap, .capture-card-colours:empty, .capture-card-items[hidden], .capture-card-thumbs[hidden], .capture-card[hidden], .chat-attachments.hidden, .chat-compressed.hidden, .chat-context-pop.help-popover, .chat-dock-controls .seg, .chat-dock-more-panel.hidden, .chat-dock-more-toggles > .chat-tool-group, .chat-jump-latest-dots:empty, .chat-nudge.hidden, .chat-skills-panel.hidden, .chat-tool-group.hidden, .chip .attachment-thumb, .chip.saved-search, .chip:empty, .clip-preview.hidden, .code-actions > .menu-wrap, .compress-panel.hidden, .csv-grid.hidden, .dash-editbar.hidden, .dash-hint.hidden, .desk-overlay .desk-pet, .desk-status:empty, .dgm .dgm-picture, .dgm-addlist :is(.dgm-palette, .dgm-lib-hint), .dgm-drop-word.hidden, .dgm-end.hidden, .dgm-find.hidden, .dgm-gap-plus.hidden, .dgm-ghosts.hidden, .dgm-handle.hidden, .dgm-head-all.hidden, .dgm-minimap.hidden, .dgm-pan-note.hidden, .dgm-rubber.hidden, .dgm-selectbar.hidden, .dgm-sideways.hidden, .dgm-template-figure .md-mermaid-img, .dgm-versions-named .dgm-versions-head, .dgm-zoom .dock-group, .doc-ai-result-block.hidden, .doc-dock .doc-dock-menu-btn, .doc-gutter.hidden, .doc-margin.hidden, .doc-preview.hidden, .doc-sidebar-section.hidden, .doc-source-wrap.hidden, .doc-toolbar > .doc-toolbar-menu, .empty-state.hidden, .entry-content.entry-clamped, .entry-meta>.chip, .entry-related-row > .chip, .ev-foot:has(> .answer-foot-part), .graph-bare .graph-legend-row, .graph-bare .graph-zoom, .graph-empty-variant.hidden, .graph-hovercard[hidden], .graph-minimap.hidden, .graph-popup-filed:not(:has(> :not(.hidden))), .graph-popup-ident > .graph-popup-filed, .graph-popup-media.hidden, .graph-popup.hidden, .install-line:empty, .job-line:empty, .library-chip.is-empty, .lightbox-broken.hidden, .lightbox-doc.hidden, .lightbox-doc.lightbox-doc-split, .lightbox-find-count.hidden, .lightbox-find.hidden, .lightbox-pages.hidden, .lightbox-pdf-pages.hidden, .menu-item.has-submenu, .model-grid:empty, .model-spec.hidden, .nav-history-menu.hidden, .note-edit-meta .chip, .note-edit-related-list:not([hidden]), .note-picker-panel.hidden, .note-toolbar :is(.doc-toolbar-collapse, .doc-toolbar-layout), .notice.hidden, .notif-panel.hidden, .obj-tray.hidden, .ocr-boxes.is-hidden, .ocr-edit-panel:not(.hidden), .ocr-head .chip, .ocr-other-readings:not(.hidden), .ocr-region-popover.hidden, .ocr-region-results.hidden, .onboarding-actions.hidden, .pointer-menu-host > .menu-wrap, .questions-lead:empty, .rich-picker-preview.hidden, .saved-searches.hidden, .search-suggest-foot.hidden, .search-suggest-ghost.hidden, .search-suggest.hidden, .settings-results.hidden, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .sp-menu.hidden, .sp-ring.hidden, .space-menu.hidden, .tidy-history-list[hidden], .tidy-review[hidden], .timeline-calendar:has(.timeline-cal-weekwrap), .timeline-feed .timeline-row, .timeline-monthpop.help-popover, .toast.is-folded, .wb-board-menu .wb-menu-item, .wb-map-radial .wb-map-radial-slot, .wb-map-radial-caption:empty, .wb-menu-two-col > .wb-menu-col, .wb-present-pick-slot > .menu-wrap, .wb-side-section[hidden], .wb-stroke-width-badge.hidden, .wb-topbar .wb-menu-icon, .web-panel.hidden, .web-reader .web-reader-back, .web-reader.hidden, .web-search-history.hidden, .whiteboard-floating-panel .wb-snap-label, :is(.linklike, .link-button):has(> .ph), [data-status-slot].status-slot-off)) {
   display: none;
 }
 }
 
-.library-image-vision-ocr.library-image-vision-ocr-clamped:where(:not(.library-image-vision-ocr.hidden, .notice.hidden, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.linklike, .link-button):has(> .ph))) {
+.library-image-vision-ocr.library-image-vision-ocr-clamped:where(:not(.library-image-vision-ocr.hidden, .notice.hidden, :is(.linklike, .link-button):has(> .ph))) {
   display: -webkit-box;
 }
 
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
-.entry-item .log-detail:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.entry-item .log-detail:where(:not(:is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   margin-top: var(--space-2);
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
 /* The mark: a 2rem square, the picture or the kind's glyph centred in it. */
 .contents-thumb {
@@ -1469,7 +1469,7 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
   flex: 0 0 auto;
 }
 
-.contents-row > .contents-icon:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.contents-row > .contents-icon {
   width: 2rem;
   height: var(--control-h-lg);
   border-radius: var(--radius-sm);
@@ -1479,28 +1479,28 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
   flex: 0 0 auto;
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
 .contents-row > .contents-icon {
   justify-items: center;
 }
 
-.contents-row > .contents-icon:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.linklike, .link-button):has(> .ph))) {
+.contents-row > .contents-icon:where(:not(:is(.linklike, .link-button):has(> .ph))) {
   display: inline-grid;
 }
 
-.contents-row > .contents-icon:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.contents-row > .contents-icon {
   align-items: center;
   background: var(--surface-3);
   color: var(--muted);
   font-size: var(--text-body);
 }
 
-.contents-heading > .contents-icon:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.contents-heading > .contents-icon {
   color: var(--muted);
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
 /* A row: the `.timeline-row` shape, a transparent border so the hover moves
    nothing, the ground arriving with the pointer. The left gutter is where a
@@ -1574,7 +1574,7 @@ details.library-image-reading:not([open]) > .library-image-reading-body:where(:n
 }
 
 /* from 05-sidebars-themes.css (L-ui-modernisation-51) */
-.outline-link:hover:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))),
+.outline-link:hover,
 .outline-link:is(:focus-visible, :has(:focus-visible)):where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
   background: var(--surface-3);
   color: var(--ink);
@@ -1591,7 +1591,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    this rule pays for the pair. A fill and a weight, never the colour alone
    (one in twelve men cannot use a colour-only cue), and a fill *without* an
    accent edge, which is DESIGN.md's rule for a selected row. */
-.outline-link[aria-current]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.outline-link[aria-current] {
   background: var(--accent-soft);
   color: var(--ink);
   font-weight: 600;
@@ -1602,7 +1602,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   min-width: 0;
 }
 
-.library-card-meta > .library-card-category:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.library-card-meta > .library-card-category {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -1614,15 +1614,15 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   text-decoration: underline;
 }
 
-.doc-crumb:hover:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))),
-.doc-crumb:focus-visible:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.doc-crumb:hover,
+.doc-crumb:focus-visible {
   color: var(--text);
 }
 
 /* Where you are, which is the one crumb that is not a destination you are
    navigating *to*. Hangs off `aria-current` so the mark and the thing a
    screen reader announces cannot drift apart. */
-.doc-crumb[aria-current="location"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.doc-crumb[aria-current="location"] {
   color: var(--text);
   font-weight: 600;
 }
@@ -1631,17 +1631,17 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    rectangles two pixels apart is the "the outline on note objects differs from
    every other object kind" report (INBOX 25), and the box is the one that
    means something. */
-.node-card.wb-selected:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.node-card.wb-selected {
   border-color: transparent;
 }
 
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
-.wb-crop-grip[data-grip="n"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))),
-.wb-crop-grip[data-grip="s"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) { cursor: ns-resize;
+.wb-crop-grip[data-grip="n"],
+.wb-crop-grip[data-grip="s"] { cursor: ns-resize;
 }
 
-.wb-crop-grip[data-grip="e"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))),
-.wb-crop-grip[data-grip="w"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) { cursor: ew-resize;
+.wb-crop-grip[data-grip="e"],
+.wb-crop-grip[data-grip="w"] { cursor: ew-resize;
 }
 
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
@@ -1652,8 +1652,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   user-select: none;
 }
 
-.wb-object-text .wb-text-content:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
-  width: 100%;
+.wb-object-text .wb-text-content {
   height: 100%;
   /* **A box you are not editing is a box, not a text field.** Reported:
      text boxes were "basically unmovable", the editable body filled the
@@ -1677,11 +1676,11 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 }
 
-.wb-object-grip:active:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-object-grip:active {
   cursor: grabbing;
 }
 
-.wb-rotate-handle:active:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-rotate-handle:active {
   cursor: grabbing;
 }
 
@@ -1690,7 +1689,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   left: -5px;
 }
 
-.wb-resize-handle[data-handle="nw"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-resize-handle[data-handle="nw"] {
   cursor: nwse-resize;
 }
 
@@ -1699,7 +1698,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   left: calc(50% - 5px);
 }
 
-.wb-resize-handle[data-handle="n"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-resize-handle[data-handle="n"] {
   cursor: ns-resize;
 }
 
@@ -1708,7 +1707,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   right: -5px;
 }
 
-.wb-resize-handle[data-handle="ne"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-resize-handle[data-handle="ne"] {
   cursor: nesw-resize;
 }
 
@@ -1717,7 +1716,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   right: -5px;
 }
 
-.wb-resize-handle[data-handle="e"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-resize-handle[data-handle="e"] {
   cursor: ew-resize;
 }
 
@@ -1726,7 +1725,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   right: -5px;
 }
 
-.wb-resize-handle[data-handle="se"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-resize-handle[data-handle="se"] {
   cursor: nwse-resize;
 }
 
@@ -1735,7 +1734,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   left: calc(50% - 5px);
 }
 
-.wb-resize-handle[data-handle="s"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-resize-handle[data-handle="s"] {
   cursor: ns-resize;
 }
 
@@ -1744,7 +1743,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   left: -5px;
 }
 
-.wb-resize-handle[data-handle="sw"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-resize-handle[data-handle="sw"] {
   cursor: nesw-resize;
 }
 
@@ -1753,33 +1752,33 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   left: -5px;
 }
 
-.wb-resize-handle[data-handle="w"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-resize-handle[data-handle="w"] {
   cursor: ew-resize;
 }
 
-.wb-panel-grip.is-dragging:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-panel-grip.is-dragging {
   cursor: grabbing;
 }
 
 /* The wrap is the box's stand-in inside the surface, so it takes neither the
    `.gutter-wrap` recipe's own bottom margin (which would open a gap inside
    the composer, above the counter) nor any width of its own. */
-.note-composer > .gutter-wrap:where(:not(.doc-col > :last-child, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.note-composer > .gutter-wrap:where(:not(.doc-col > :last-child, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   margin-bottom: 0;
 }
 
 /* The first head sits under the lead line rather than against it; every
    later one opens a group, so it gets the space above that says so. */
-.wb-map-theme .setting-subhead:where(:not(.activity-running .pop-card-body > *, .lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.wb-map-theme .setting-subhead:where(:not(.activity-running .pop-card-body > *, .lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   margin-top: var(--space-3);
   margin-bottom: var(--space-1);
 }
 
-.wb-map-theme .setting-subhead:where(:not(.lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.wb-map-theme .setting-subhead:where(:not(.lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   margin-right: 0;
 }
 
-.wb-map-theme .setting-subhead:where(:not(.dialog-head > .graph-help-toggle, .lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.wb-map-theme .setting-subhead:where(:not(.dialog-head > .graph-help-toggle, .lan-panel .entry-list, .lan-panel .setting-subhead, .lock-forgot-pane > .muted, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   margin-left: 0;
 }
 
@@ -1790,12 +1789,12 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    `.confirm-card.graph-link-panel` gives at its own override: equal
    specificity would let source order decide, and `.confirm-card` is declared
    in a later file. */
-.confirm-card.wb-proposal-card:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.confirm-card.wb-proposal-card {
   width: min(36rem, 94vw);
 }
 
-.ocr-box:hover:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))),
-.ocr-box:focus-visible:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.ocr-box:hover,
+.ocr-box:focus-visible {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
@@ -1803,26 +1802,26 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 /* A row the filter kept, marked so the eye lands on it, not a colour change,
    which would collide with `.is-active`'s own meaning (this is the region you
    clicked), but a rule down the edge. */
-.ocr-region.is-found:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.ocr-region.is-found {
   border-left-width: 3px;
   border-left-style: solid;
 }
 
-.ocr-region.is-found:where(:not(.ocr-region:hover, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.ocr-region.is-found:where(:not(.ocr-region:hover)) {
   border-left-color: var(--accent);
 }
 
-.ocr-box.is-active:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.ocr-box.is-active {
   border-width: 2.5px;
   background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
-.ocr-region:hover:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.ocr-region:hover {
   border-color: var(--accent);
 }
 
-.ocr-region.is-active:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.ocr-region.is-active {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
@@ -1833,9 +1832,9 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   flex: 0 0 auto;
 }
 
-.library-file-reading-head > .library-file-open-reading:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))),
-.library-file-reading-actions > .library-file-open-reading:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))),
-.library-file-reading-actions > .library-file-copy-reading:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.library-file-reading-head > .library-file-open-reading:where(:not(:is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))),
+.library-file-reading-actions > .library-file-open-reading:where(:not(:is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))),
+.library-file-reading-actions > .library-file-copy-reading:where(:not(:is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   margin-top: 0;
 }
 
@@ -1852,15 +1851,15 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   margin-left: 0;
 }
 
-.skill-card > .skill-card-desc:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))),
-.skill-card > .skill-card-when:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))){
+.skill-card > .skill-card-desc:where(:not(:is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))),
+.skill-card > .skill-card-when:where(:not(:is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))){
   margin-top: 0;
   margin-right: 0;
   margin-bottom: 0;
   margin-left: 0;
 }
 
-.wb-map-node[data-shape="none"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-node[data-shape="none"] {
   background: none;
   border-color: transparent;
   box-shadow: none;
@@ -1869,7 +1868,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 /* A map that grows downward reads top-to-bottom, so the spine belongs on the
    top edge: a left bar on a node whose parent is directly above it points at
    nothing. */
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 /* **A core idea, told apart three ways at once** (INBOX 201: "I want more and
    better ways to differentiate core idea nodes in the mindmap"; the decision is
@@ -1895,7 +1894,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    Placed above `.wb-map-bold` on purpose: the two set the same property on
    the same element at the same specificity, so source order decides, and a
    node someone explicitly made bold should be bold rather than merely core. */
-.wb-map-node.wb-map-core:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-node.wb-map-core {
   background: var(--wb-branch);
   color: var(--wb-core-ink);
   border-width: 2px;
@@ -1903,12 +1902,12 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   box-shadow: var(--glass-shadow), 0 0 0 1px color-mix(in srgb, var(--wb-branch-edge) 45%, transparent);
 }
 
-.wb-map-down .wb-map-node:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-down .wb-map-node {
   border-left-width: 1.5px;
   border-top: 4px solid var(--wb-branch);
 }
 
-.wb-map-node.wb-map-node-mirrored:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-node.wb-map-node-mirrored {
   border-left-width: 1.5px;
   border-right: 4px solid var(--wb-branch);
 }
@@ -1918,7 +1917,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   text-underline-offset: 2px;
 }
 
-.wb-map-text .wb-map-inline-link:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-text .wb-map-inline-link {
   color: var(--accent-text);
 }
 
@@ -1929,7 +1928,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   grid-template-columns: repeat(6, var(--wb-map-pick));
 }
 
-.wb-map-picks.is-grid:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-picks.is-grid {
   display: grid;
 }
 
@@ -1939,13 +1938,13 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   white-space: nowrap;
 }
 
-.wb-map-strip-menu .wb-map-icon-more:where(:not(.wb-board-menu .wb-menu-row, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-strip-menu .wb-map-icon-more:where(:not(.wb-board-menu .wb-menu-row)) {
   font-size: var(--text-sm);
 }
 
 /* The text size on the bar: the stepper recipe at the bar's own control
    height, so it does not stand taller than the round buttons beside it. */
-.wb-map-size-stepper > .stepper-btn:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-size-stepper > .stepper-btn {
   width: var(--target-min);
   height: var(--target-min);
 }
@@ -1954,29 +1953,29 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    is not a quiet grey any more: measured, 4.39:1 on the blue branch's tint in
    light. The label's own ink there, which the fill was chosen to keep legible;
    the smaller size keeps it second to the name. */
-.wb-map-core .wb-map-number:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))),
-.wb-map-filled .wb-map-number:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-core .wb-map-number,
+.wb-map-filled .wb-map-number {
   color: inherit;
 }
 
-.wb-map-progress.wb-map-progress-complete:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-progress.wb-map-progress-complete {
   color: var(--ok);
 }
 
-.wb-layer-row[aria-selected="true"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-layer-row[aria-selected="true"] {
   background: var(--accent-soft);
   font-weight: 600;
 }
 
-.wb-layer-row.drop-above:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-layer-row.drop-above {
   border-top-color: var(--accent);
 }
 
-.wb-layer-row.drop-below:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-layer-row.drop-below {
   border-bottom-color: var(--accent);
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
 /* Room for it, always, reserved rather than taken, or every title reflows the
    moment the pointer arrives. */
@@ -2214,7 +2213,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   padding-right: 0;
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
 /* The mark: the same idea as the Timeline's kind marker, at the size a
    `--row-h` row gives it. Tinted rather than filled, because it is a label for
@@ -2363,11 +2362,11 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 }
 }
 
-.doc-prose-panel.doc-prose-right:where(:not(.ocr-head .icon-only, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.doc-prose-panel.doc-prose-right:where(:not(.ocr-head .icon-only)) {
   width: var(--doc-prose-w);
 }
 
-.doc-prose-panel.doc-prose-right:where(:not(.activity-running .pop-card-body > *, .doc-col > :first-child, .doc-template-page :is(.md-h1, .md-h2, .md-h3), .reminder-when>.row, .searxng-host .row, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.doc-prose-panel.doc-prose-right:where(:not(.activity-running .pop-card-body > *, .doc-col > :first-child, .doc-template-page :is(.md-h1, .md-h2, .md-h3), .reminder-when>.row, .searxng-host .row, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   margin-top: 0;
 }
 
@@ -2435,7 +2434,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    the ring's own circle. While the ring is open it is the one place those two
    actions are offered, rather than a second pair of small round buttons under
    it (INBOX 114, "fix the look of the mindmap item radial"). */
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 /* The node's two "grow the map here" buttons: `+` (a topic) and the library
    one (a node pointing at a real note/document/file/link). They are an
@@ -2517,7 +2516,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   opacity: 1;
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
 
 /* The two blocks that moved inside the fold were written as sections of the
@@ -2546,7 +2545,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   position: relative;
 }
 
-.doc-prose-resize.sidebar-resize:where(:not(.dgm-split-handle.sidebar-resize, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.doc-prose-resize.sidebar-resize:where(:not(.dgm-split-handle.sidebar-resize)) {
   height: auto;
 }
 
@@ -2897,7 +2896,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   max-width: 100%;
 }
 
-.wb-topbar .wb-name-field:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.wb-topbar .wb-name-field:where(:not(:is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   margin-top: 0;
   margin-right: 0;
   margin-bottom: 0;
@@ -2905,7 +2904,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   padding-block: 0;
 }
 
-.wb-topbar .wb-name-field:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-topbar .wb-name-field {
   height: auto;
 }
 
@@ -2918,14 +2917,14 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    `data-body`, not a class, for the reason `data-shape` and `data-align` are
    attributes: one of a set of exclusive layouts, and the absence of it is the
    label-only node every map has always drawn. */
-.wb-map-node[data-body="picture"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.wb-map-node[data-body="picture"]:where(:not(:is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-top: var(--space-2);
   padding-right: var(--space-2);
   padding-bottom: var(--space-2);
   padding-left: var(--space-2);
 }
 
-.wb-map-node[data-body="picture"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-node[data-body="picture"] {
   /* A picture node is as tall as its picture; the floor a one-word topic
      needs would only add a band of empty card under a short one. */
   min-height: 0;
@@ -2937,7 +2936,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   opacity: 0.55;
 }
 
-.wb-layer-row .is-by-layer:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-layer-row .is-by-layer {
   cursor: default;
 }
 
@@ -3095,7 +3094,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   color: var(--ink);
 }
 
-.doc-prose-ai-line.error:where(:not(.chip.confidence, .sp-foot :is(.sp-download, .sp-save), .unlink:hover, .unlink:is(:focus-visible, :has(:focus-visible)), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.doc-prose-ai-line.error:where(:not(.chip.confidence, .sp-foot :is(.sp-download, .sp-save), .unlink:hover, .unlink:is(:focus-visible, :has(:focus-visible)))) {
   color: var(--error);
 }
 
@@ -3103,12 +3102,12 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
 /* The card's own "Built-in" marker is the same fact the persona list states,
    so it says it the same way. `--accent-soft` is this app's *selected* tone
    (DESIGN.md), and nothing about a built-in skill is selected. */
-.skill-card .chip.skill-builtin:where(:not(.appearance-panel.peeking > .dialog-head, .chip > .unlink:last-child, .dash-glance .quick-link:hover, .dash-glance .quick-link:is(:focus-visible, :has(:focus-visible)), .dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .graph-fullscreen .dock[data-dock-name="graph"], .palette-head > .dialog-head-btn.ghost, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):focus-visible, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):hover, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)),
+.skill-card .chip.skill-builtin:where(:not(.appearance-panel.peeking > .dialog-head, .chip > .unlink:last-child, .dash-glance .quick-link:hover, .dash-glance .quick-link:is(:focus-visible, :has(:focus-visible)), .dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .graph-fullscreen .dock[data-dock-name="graph"], .palette-head > .dialog-head-btn.ghost:focus-visible:hover, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)),
 .skill-card-header .chip:not(.skill-fact):where(:not(.appearance-panel.peeking > .dialog-head, .chip > .unlink:last-child, .dash-glance .quick-link:hover, .dash-glance .quick-link:is(:focus-visible, :has(:focus-visible)), .dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .graph-fullscreen .dock[data-dock-name="graph"], .palette-head > .dialog-head-btn.ghost, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):focus-visible, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):hover, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)) {
   background: var(--chip-bg);
 }
 
-.skill-card .chip.skill-builtin:where(:not(.dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.item-writes, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .palette-head > .dialog-head-btn.ghost, .timeline-cal-item.is-done .ph-text, .timeline-row-meta > .chip.category, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):focus-visible, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):hover, :is(.answer-head, .draft-column-head, .help-chat-msg.is-assistant) .msg-role, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)),
+.skill-card .chip.skill-builtin:where(:not(.dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.item-writes, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .palette-head > .dialog-head-btn.ghost, .timeline-cal-item.is-done .ph-text, .timeline-row-meta > .chip.category:focus-visible:hover, :is(.answer-head, .draft-column-head, .help-chat-msg.is-assistant) .msg-role, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)),
 .skill-card-header .chip:not(.skill-fact):where(:not(.dialog-head .dialog-head-btn.ghost, .dialog-head-actions > .dialog-head-btn.ghost, .entry-links > .chip.link, .entry-meta > .chip.item-fact, .entry-meta > .chip.item-title, .entry-meta > .chip.item-writes, .entry-meta > .chip.suggested-tag, .entry-meta.note-meta > .chip, .finder-filters .library-chip:not(.active), .palette-head > .dialog-head-btn.ghost, .timeline-cal-item.is-done .ph-text, .timeline-row-meta > .chip.category, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):focus-visible, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):hover, :is(.answer-head, .draft-column-head, .help-chat-msg.is-assistant) .msg-role, :is(.entry-meta, .skill-card-header, .sampling-row, body) .chip.item-label)) {
   color: var(--muted);
 }
@@ -3122,7 +3121,7 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
   z-index: 100;
 }
 
-.wb-card:active:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-card:active {
   cursor: grabbing;
   box-shadow: var(--shadow-lg);
 }
@@ -3139,11 +3138,11 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    anchors and the ring's own centring all measure this element, and taking
    5.5px of border away would move the node under everything already drawn
    against it. */
-.wb-map-node[data-shape="pill"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-node[data-shape="pill"] {
   border-radius: var(--radius-pill);
 }
 
-.wb-map-node[data-shape="rect"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-node[data-shape="rect"] {
   border-radius: 0;
 }
 
@@ -3153,16 +3152,16 @@ button.outline-twist:focus-visible:where(:not(.code-block code :is(.tok-atom, .t
    ellipse needs beyond that is room at its own narrow ends, which is what the
    wider inline padding buys. Centred text for the same reason: a label ranged
    left inside an ellipse sits against the curve rather than inside it. */
-.wb-map-node[data-shape="ellipse"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-node[data-shape="ellipse"] {
   border-radius: 50%;
   text-align: center;
 }
 
-.wb-map-node[data-shape="ellipse"]:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is( .doc-sidebar-section, .doc-sidebar .doc-outline-wrap, .library-view-section, .doc-list, .wb-side-section ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.wb-map-node[data-shape="ellipse"]:where(:not(:is( .doc-sidebar-section, .doc-sidebar .doc-outline-wrap, .library-view-section, .doc-list, .wb-side-section ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-inline: var(--space-7);
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 01-forms-settings.css (L-ui-modernisation-51) */
 /* One column, under a guide line that starts below the heading's caret, so
    the eye runs down the titles the way it runs down a book's index. */
@@ -3317,13 +3316,13 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 
 /* A row you can pick up says so under the pointer (INBOX 463: "no hover
    state"), the same lift every other list row in the app gives. */
-.wb-library-item:hover:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))),
+.wb-library-item:hover,
 .wb-library-item:is(:focus-visible, :has(:focus-visible)):where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
   background: var(--ghost-btn-bg-hover);
   border-color: var(--border);
 }
 
-.wb-library-item:active:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-library-item:active {
   cursor: grabbing;
 }
 
@@ -3361,11 +3360,11 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   touch-action: none;
 }
 
-.wb-object-frame .wb-frame-title:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.wb-object-frame .wb-frame-title:where(:not(:is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-1);
 }
 
-.wb-object-frame .wb-frame-title:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-object-frame .wb-frame-title {
   color: var(--muted);
   font-size: var(--text-sm);
   line-height: 1.4;
@@ -3383,7 +3382,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   min-width: min(100%, calc(var(--target-min) * var(--wb-inv-zoom)));
 }
 
-.wb-object-frame .wb-frame-title:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-object-frame .wb-frame-title {
   border-top: max(0px, calc(var(--target-min) * var(--wb-inv-zoom) - var(--text-sm) * 1.4 - var(--space-1))) solid transparent;
 }
 
@@ -3393,7 +3392,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   text-overflow: clip;
 }
 
-.wb-object-frame.wb-text-editing .wb-frame-title:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):focus-visible, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ):hover)) {
+.wb-object-frame.wb-text-editing .wb-frame-title:where(:not(:focus-visible:hover)) {
   color: var(--text);
 }
 
@@ -3460,7 +3459,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
    toward the opaque surface for the reason `.wb-map-node` gives: `--card`
    falls to transparent at zero glass. Above the core rule on purpose: equal
    specificity, so a core node's full-colour ground wins by source order. */
-.wb-map-node.wb-map-filled:where(:not(.wb-map-core)):where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-node.wb-map-filled:where(:not(.wb-map-core)) {
   background: color-mix(in srgb, var(--wb-branch) var(--wb-fill-strength), var(--modal-bg-opaque));
 }
 
@@ -3613,7 +3612,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   display: block;
 }
 
-.wb-map-resize-grip:focus-visible:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-resize-grip:focus-visible {
   display: block;
 }
 
@@ -3629,7 +3628,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 /* The caption becomes the rename field in place, so the field has to occupy
    exactly the caption's box: a full-width input that changed the tile's
    height would make the whole grid reflow while you type in one cell of it. */
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
 .library-image-caption-input {
   width: 100%;
@@ -3896,11 +3895,11 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
-.wb-layer-row:hover:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-layer-row:hover {
   background: var(--hover-veil);
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
 .library-card-thumb {
   margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 0;
@@ -3923,7 +3922,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 /* The caret says which way it will go, by turning, never by colour alone. */
 .skill-card .skill-fact-toggle > .ph-trail {
@@ -3931,7 +3930,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   transition: rotate var(--ui-base) var(--ease-out);
 }
 
-/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) --- */
+/* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 
 /* **18rem was still enough to double the row.** Reported on 2026-09-13:
    "opening 'Text' on one card grows it well past its neighbours, so the row's
@@ -4223,7 +4222,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
      never be sliced by `overflow: hidden`. `min-height` keeps a one-word node
      from collapsing to a strip. */
   min-height: calc(var(--control-h-lg) * 1.375);
-  border-radius: var(--radius-md);
   box-shadow: var(--glass-shadow);
   font-size: var(--text-md);
   line-height: 1.35;
@@ -4342,7 +4340,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 /* The thread, in the help popover's shell: the comments, then a quiet "New
    comment" that opens the box with its Post and Cancel (INBOX 570). */
-.help-popover.wb-comments:where(:not(.dgm .dgm-picture, .icon-picker.help-popover, .math-field-pop.help-popover, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .space-menu.hidden, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.help-popover.wb-comments:where(:not(.dgm .dgm-picture, .icon-picker.help-popover, .math-field-pop.help-popover, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, .space-menu.hidden)) {
   display: flex;
 }
 
@@ -4350,82 +4348,82 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   flex-direction: column;
 }
 
-.help-popover.wb-comments:where(:not(.icon-picker.help-popover, .math-field-pop.help-popover, .sp-foot :is(.sp-download, .sp-save), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.help-popover.wb-comments:where(:not(.icon-picker.help-popover, .math-field-pop.help-popover, .sp-foot :is(.sp-download, .sp-save))) {
   gap: var(--space-2);
 }
 
 @media (max-width: 599.98px) and (max-height: 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-top: var(--space-3);
 }
 }
 
 @media (min-width: 600px) and (max-height: 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), .wb-sidebar .wb-sidebar-panel, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), .wb-sidebar .wb-sidebar-panel, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-top: var(--space-3);
 }
 }
 
 @media (max-width: 599.98px) and (height > 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-top: var(--space-3);
 }
 }
 
 @media (min-width: 600px) and (height > 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-top: var(--space-3);
 }
 }
 
 @media (max-width: 599.98px) and (max-height: 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-right: var(--space-3);
   padding-left: var(--space-3);
 }
 }
 
 @media (min-width: 600px) and (max-height: 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), .wb-sidebar .wb-sidebar-panel, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), .wb-sidebar .wb-sidebar-panel, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-right: var(--space-3);
   padding-left: var(--space-3);
 }
 }
 
 @media (max-width: 599.98px) and (height > 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-right: var(--space-3);
   padding-left: var(--space-3);
 }
 }
 
 @media (min-width: 600px) and (height > 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-right: var(--space-3);
   padding-left: var(--space-3);
 }
 }
 
 @media (max-width: 599.98px) and (max-height: 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-3);
 }
 }
 
 @media (min-width: 600px) and (max-height: 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sheet-overlay[data-sheet="clock"], .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), .wb-sidebar .wb-sidebar-panel, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sheet-overlay[data-sheet="clock"], .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), .wb-sidebar .wb-sidebar-panel, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-3);
 }
 }
 
 @media (max-width: 599.98px) and (height > 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-3);
 }
 }
 
 @media (min-width: 600px) and (height > 520px) {
-.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sheet-overlay[data-sheet="clock"], .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-comments:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .ocr-head .seg, .sheet-overlay[data-sheet="clock"], .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-3);
 }
 }
@@ -4444,7 +4442,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 
 /* The note itself, in the help popover's shell (`.help-popover`): one plain
    text box the width of the popover, and one quiet line under it. */
-.help-popover.wb-map-note-peek:where(:not(.dgm .dgm-picture, .icon-picker.help-popover, .math-field-pop.help-popover, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.help-popover.wb-map-note-peek:where(:not(.dgm .dgm-picture, .icon-picker.help-popover, .math-field-pop.help-popover, .sp-foot :is(.sp-download, .sp-save), .sp-help.hidden)) {
   display: flex;
 }
 
@@ -4452,12 +4450,12 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   flex-direction: column;
 }
 
-.help-popover.wb-map-note-peek:where(:not(.icon-picker.help-popover, .math-field-pop.help-popover, .sp-foot :is(.sp-download, .sp-save), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.help-popover.wb-map-note-peek:where(:not(.icon-picker.help-popover, .math-field-pop.help-popover, .sp-foot :is(.sp-download, .sp-save))) {
   gap: var(--space-2);
 }
 
 @media (max-width: 599.98px) and (max-height: 520px) {
-.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-top: var(--space-3);
   padding-right: var(--space-3);
   padding-left: var(--space-3);
@@ -4465,7 +4463,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 
 @media (min-width: 600px) and (max-height: 520px) {
-.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), .wb-sidebar .wb-sidebar-panel, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), .wb-sidebar .wb-sidebar-panel, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-top: var(--space-3);
   padding-right: var(--space-3);
   padding-left: var(--space-3);
@@ -4473,7 +4471,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 
 @media (max-width: 599.98px) and (height > 520px) {
-.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-top: var(--space-3);
   padding-right: var(--space-3);
   padding-left: var(--space-3);
@@ -4481,7 +4479,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 
 @media (min-width: 600px) and (height > 520px) {
-.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-top: var(--space-3);
   padding-right: var(--space-3);
   padding-left: var(--space-3);
@@ -4489,25 +4487,25 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 
 @media (max-width: 599.98px) and (max-height: 520px) {
-.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-3);
 }
 }
 
 @media (min-width: 600px) and (max-height: 520px) {
-.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sheet-overlay[data-sheet="clock"], .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), .wb-sidebar .wb-sidebar-panel, :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sheet-overlay[data-sheet="clock"], .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), .wb-sidebar .wb-sidebar-panel, :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-3);
 }
 }
 
 @media (max-width: 599.98px) and (height > 520px) {
-.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:has(> .dgm-dialog), .modal-overlay:not(.sheet-overlay), .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-3);
 }
 }
 
 @media (min-width: 600px) and (height > 520px) {
-.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sheet-overlay[data-sheet="clock"], .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
+.help-popover.wb-map-note-peek:where(:not(.card.tour-card, .dgm .dgm-picture, .dock .seg, .modal-overlay:not(.sheet-overlay), .sheet-overlay[data-sheet="clock"], .sp-foot :is(.sp-download, .sp-save), .sp-help:not(.help-popover), :is(.wb-lib-list, .wb-side-section .wb-library-list, .wb-layers-tree, .wb-outline-tree))) {
   padding-bottom: var(--space-3);
 }
 }
@@ -4933,18 +4931,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
 /* K18: a saved picture's caption, one muted line under it (Show captions). */
-.wb-object-caption {
-  right: 0;
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  line-height: 1.3;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0.75;
-  pointer-events: none;
-}
 
 .wb-object-caption:where(:not(.wb-html-layer)) {
   position: absolute;
@@ -5565,9 +5551,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 }
 
 @media (hover: none) {
-  .doc-item-menu {
-    opacity: 1;
-  }
 }
 
 /* A map's facts and its look (`wbInfoDialog`): the same head, no foot. */
@@ -5759,9 +5742,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 }
 
 @media (hover: none) {
-  .doc-dictionary-remove {
-    opacity: 1;
-  }
 }
 
 .doc-prose-empty p {
@@ -5975,8 +5955,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 
 .wb-sketch-rotate-handle {
   fill: var(--accent);
-  stroke: var(--card);
-  stroke-width: 1px;
   cursor: grab;
 }
 
@@ -6094,8 +6072,8 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   color: inherit;
 }
 
-.wb-map-core .wb-map-progress:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))),
-.wb-map-filled .wb-map-progress:where(:not(:is( .action-menu, .select-menu, .doc-dock-menu-list, .nav-history-menu, .library-image-menu-list, .wb-board-menu ) :is( .menu-item, .doc-dock-menu-item, .nav-history-item, .library-image-menu-item, .action-menu-item, .wb-menu-item, .select-option ))) {
+.wb-map-core .wb-map-progress,
+.wb-map-filled .wb-map-progress {
   color: inherit;
 }
 
@@ -6194,12 +6172,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   user-select: text;
 }
 
-.wb-map-down .wb-map-collapse {
-  right: 50%;
-  top: auto;
-  bottom: calc(var(--space-6) * -1);
-  translate: 50% 0;
-}
 
 .wb-map-resize-grip::before {
   content: "";
@@ -7213,9 +7185,6 @@ input.doc-title-input::placeholder {
 
 /* From 05-sidebars-themes.css */
 @media (max-width: 819.98px) {
-.doc-layout {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (pointer: coarse) {
@@ -9316,8 +9285,6 @@ body.printing-doc #doc-preview p,
    opacity/hover toggle to write here the way the object handles need. */
 .wb-sketch-resize-handle {
   fill: var(--accent);
-  stroke: var(--card);
-  stroke-width: 1px;
 }
 
 /* The sketch half of the one selection recipe: the same 1px accent box the
@@ -10085,8 +10052,6 @@ body.printing-doc #doc-preview p,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
   border: none;
   border-radius: var(--radius-sm);
   background: none;
@@ -10283,7 +10248,6 @@ body.printing-doc #doc-preview p,
    position is the only thing decided here. */
 .wb-map-collapse {
   position: absolute;
-  right: calc(var(--space-6) * -1);
   top: 50%;
   /* The offset is `translate` so the scale below stays one rule. 24px floor
      on screen at any zoom (audit U5: 21.7px at fit, 10px on a phone), the
@@ -10312,7 +10276,6 @@ body.printing-doc #doc-preview p,
   position: absolute;
   /* One size to the hand: 24px or more on screen at any zoom (audit U5). */
   transform: scale(max(1, var(--wb-inv-zoom)));
-  transform-origin: 50% 100%;
   /* A button now (§12.1 item 7: it reopens the branch on click), so it has to
      be told not to look like one: the app's button ramp would give a 20px
      counter a hairline, a lift and a hover fill, and it is a count, not a
@@ -10327,7 +10290,6 @@ body.printing-doc #doc-preview p,
      control you press to unfold the branch. Sharing the chevron's x and
      sitting a clear 12px above it also states the relationship: the count
      belongs to the fold, not to the node. */
-  right: calc(var(--space-6) * -1);
   top: calc(var(--space-8) * -1);
   min-width: 1.5rem;
   padding: 0 var(--space-1);
@@ -10453,7 +10415,6 @@ body.printing-doc #doc-preview p,
 .wb-map-note::after {
   content: "";
   position: absolute;
-  inset: -4px;
 }
 
 /* **The floor on screen, whatever the zoom** (L-ui-modernisation-442: the box

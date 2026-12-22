@@ -827,7 +827,6 @@ header#top-bar select,
    row in Settings, whichever class it carries (togglerows.js). */
 .check-row {
   display: flex;
-  align-items: center;
   gap: var(--space-4);
   min-width: 0;
   font-size: var(--text-md);
@@ -1732,7 +1731,6 @@ header#top-bar select,
    44px button at 768 (2026-11-11 zoom sweep). */
 .quick-edit-tile > .quick-link {
   flex: 1 1 auto;
-  padding-right: calc(var(--target-min) + 2 * var(--space-2));
   pointer-events: none;
 }
 
@@ -3217,7 +3215,6 @@ button.answer-figure-open {
 .msg.user .msg-body {
   /* The answer body's own size (`.msg.assistant .bubble-answer` below writes
      it as 0.92rem, which is `--text-lg`): the two voices at one size. */
-  font-size: var(--text-lg);
 }
 
 /* A question past ten lines folds (the owner, 2026-11-02): the notes' clamp at
@@ -3520,16 +3517,11 @@ button.answer-figure-open {
    where the button is, and the legend stops short of the zoom strip's column
    as before. */
 @media (max-width: 599.98px) {
-  #tab-graph:has(.dock-fab) .graph-legend-row,
-  #tab-graph:has(.dock-fab) .graph-zoom {
-    bottom: calc(var(--target-min) + var(--space-5));
-  }
 
 /* The zoom strip is a row now (L-world-class-351) and takes most of a
      phone's width, so the legend stands on a line of its own above it, the
      strip's height (a target, two `--space-1` and its edge) and a step up. */
   #tab-graph:has(.dock-fab) .graph-legend-row {
-    bottom: calc(var(--target-min) * 2 + var(--space-5) + var(--space-1) * 2 + 2px + var(--space-2));
     max-width: calc(100% - var(--space-3) * 2);
   }
   /* **The zoom strip on the New note's line** (L-graph-1807, the row's design call): from 343px of window up the strip

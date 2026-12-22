@@ -156,7 +156,6 @@
      fixed hit target. */
   min-width: 0;
   margin: 0;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -249,7 +248,6 @@
   }
   #chat-sidebar,
   #doc-sidebar {
-    position: relative;
     align-self: stretch;
   }
   /* The side-by-side preview collapses back to a stack on a narrow screen.
@@ -271,11 +269,6 @@
    being the next block, undone the same shape #doc-sidebar's own reset
    uses, above. */
 @media (max-width: 819.98px) {
-  #skills-sidebar {
-    position: relative;
-    height: auto;
-    max-height: none;
-  }
 }
 /* PDF export prints the rendered preview and nothing else, the browser's own
    "Save as PDF" then produces the file, which beats bundling a PDF engine.
@@ -3021,7 +3014,6 @@ body.resizing-sidebar {
   justify-content: center;
 }
 #doc-bookmarks-wrap:has(> .doc-outline:empty) {
-  margin-top: var(--space-3);
   padding-top: 0;
   border-top: none;
   min-height: 0;
@@ -3883,10 +3875,8 @@ button.is-on {
   header#top-bar {
     --header-pad-y: var(--space-2);
     --header-pad-x: var(--space-5);
-    gap: var(--space-4);
     /* The header's own controls wrap rather than push the window sideways;
        the tab strip is not in it below 600 (`dockTabBar`). */
-    flex-wrap: wrap;
   }
   header#top-bar h1 {
     font-size: var(--text-body);
@@ -3895,18 +3885,15 @@ button.is-on {
      `#phone-tab-dock`, where `order: 3` put it after More (INBOX 1314). */
   #tab-bar {
     flex-wrap: nowrap;
-    overflow-x: auto;
   }
   /* Horizontal only. The height stays `--header-control-h` so a phone's tabs
      line up with its buttons exactly as a desktop's do: re-stating a vertical
      padding here is how one breakpoint quietly grows its own control size. */
   #tab-bar button {
-    flex: 0 0 auto;
     padding-inline: var(--space-5);
   }
   .header-controls {
     margin-left: auto;
-    gap: var(--space-2);
   }
   /* Give content the screen back: 2rem of side padding is a tenth of a phone.
      One declaration, on the shell, this used to be four rules naming four

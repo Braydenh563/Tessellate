@@ -1848,7 +1848,6 @@
      and has to be legible against all of it (0.96 light / 0.97 dark). The blur
      stays as well, so the panel still reads as part of the same material as
      the header it hangs from rather than as a flat card pasted on top. */
-  background: var(--modal-bg);
   /* **Inherited from `.header-controls`, which sets `nowrap` so "⚙ Settings"
      cannot break in two and make the whole bar taller.** That is right for the
      buttons and wrong for a panel of prose hanging off one: every reminder
@@ -2829,17 +2828,12 @@
        the same number. A cap this generous only bites on a very narrow window,
        where scrolling a toolbar is a better outcome than a control hidden
        under another panel. */
-    max-height: 30vh;
-    overflow-y: auto;
   }
   /* Was `calc(30vh + 2rem)`, derived from the `max-height: 30vh` cap above
      rather than from the tool row's actual height, which its own comment
      admitted was guessing the clearance. `--wb-h-tools` is the measured
      height (whiteboard.js), so this now sits exactly one gap above whatever
      the row really is, at every width and wrap count. */
-  .whiteboard-floating-panel.bottom-right {
-    bottom: calc(0.5rem + var(--wb-h-tools) + var(--space-3));
-  }
 }
 /* `.mid-right` was the properties drawer's own placement, measured against
    the library panel above it and the tool row below. WHITEBOARD_PLAN Phase 2

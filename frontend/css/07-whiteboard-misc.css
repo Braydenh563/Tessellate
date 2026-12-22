@@ -451,7 +451,6 @@ textarea.drag-over {
 }
 @media (max-width: 599.98px) {
   .agent-monitor {
-    bottom: 0;
     left: 0;
     width: 100vw;
     max-width: 100vw;
@@ -6025,7 +6024,6 @@ rect.board-minimap-card,
 .whiteboard-floating-panel.bottom-center[data-dock="side"] {
   left: 0.5rem;
   right: auto;
-  width: auto;
   margin-inline: 0;
   top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
   bottom: auto;
@@ -6499,7 +6497,6 @@ rect.board-minimap-card,
   box-sizing: border-box;
   /* `.card`'s bottom margin again (see the dock): 16px the anchor did not
      account for, which is exactly how far it overlapped the top bar. */
-  margin: 0;
 }
 @media (max-width: 819.98px) {
   /* **Two more leave on a phone, and neither is lost.** Measured at 320 with
@@ -10919,7 +10916,6 @@ body .chip.item-label,
   flex-direction: row;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
 }
 #tab-dashboard[data-density="compact"] .quick-action .quick-link-hint {
   display: none;

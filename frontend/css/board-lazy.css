@@ -608,7 +608,6 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
      Anchored to the canvas corner rather than to that panel, because the
      panel is draggable and a popover chasing it off-screen is worse than one
      that stays where overviews are looked for. */
-  right: 1rem;
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -650,7 +649,6 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   /* Measured, not guessed: at `top: 1rem` this bar rendered 439x52 at x=500
      and `#wb-back-to-boards` sits 93x28 at x=674 on the same line, a direct
      overlap that hid the way back to the board list. Below it instead. */
-  top: 3.75rem;
   left: 50%;
   transform: translateX(-50%);
   /* Over the Format panel's 25, measured with elementFromPoint: at 1000px the

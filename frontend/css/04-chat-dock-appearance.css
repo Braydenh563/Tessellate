@@ -963,7 +963,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    (`test_the_chat_strip_is_one_pill_family`). */
 .chat-dock-controls .seg {
   gap: 0;
-  background: none;
 }
 
 /* One control with two halves: the inner corners are square, so Ask and Agent
@@ -998,11 +997,9 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    the text uses, so it dims and brightens with the control instead of staying
    the operating system's grey. */
 .chat-dock-controls .seg {
-  border-radius: var(--radius-pill);
-  /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
-     one -- see `.segmented-control` in 03-dashboard-widgets.css. */
+  /* No second ground: each segment is a chip on the bar already. */
   border: 1px solid transparent;
-  background: var(--chip-bg);
+  background: none;
   box-shadow: none;
   overflow: hidden;
 }
@@ -1387,7 +1384,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
      header floated over it. The scroll container is the page now (§36A), and
      the header sits outside it, so there is nothing to clear, and offsetting
      by the header height would push the sidebar down by that much again. */
-  top: 0;
   /* `100%` now, and no arithmetic at all, which is better than the corrected
      `--page-sticky-h` the other two sidebars use, because this one does not
      have to be right about the window.
@@ -1565,9 +1561,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    competes with the content above it is the opposite of integrated. */
 .graph-popup-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   margin-inline: calc(-1 * var(--graph-popup-pad));
   margin-bottom: 0;
   padding-inline: var(--graph-popup-pad);
@@ -2703,7 +2697,6 @@ span > .chip {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--panel-pad);
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
@@ -4133,7 +4126,6 @@ span > .chip {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0;
   /* The one menu shell, matched to `.action-menu` (02-chat-graph.css) -- the
      note-card kebab menu the user asked to keep as the reference ("keep the
      'your notes' ones in the note cards as they are as I like their look").
@@ -4146,7 +4138,6 @@ span > .chip {
      `--modal-bg`'s own 4% see-through does there -- the form underneath
      survives as legible ghost text. The kebab menus float over cards and
      list rows, where 96% is fine. */
-  padding: var(--space-2);
 }
 
 /* **Hidden until placed, and only that.** Reported: "when opening dropdown
@@ -5362,9 +5353,6 @@ input.doc-title-input:focus-visible {
     padding-left: 0;
   }
 
-  #tab-chat .chat-toolbar {
-    padding-left: var(--sidebar-toggle-lane);
-  }
 }
 
 /* The strip and the composer used to be re-laid for a narrow *window* here

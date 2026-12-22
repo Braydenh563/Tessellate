@@ -3984,7 +3984,8 @@ def test_the_panel_tier_is_padded_by_one_token() -> None:
     chat = (ROOT / "frontend" / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
     assert "--graph-popup-pad: var(--panel-pad)" in chat
     assert "note-picker-panel" in next(sel for sel, _ in _rules(consistency) if ".card.agent-monitor" in sel)
-    assert "padding: var(--panel-pad)" in re.search(r"\.note-picker-panel \{[^}]*\}", chat).group(0)
+    # The shared rule pads the picker, so its own rule states no padding (it repeated the value and never won).
+    assert "padding" not in re.search(r"\.note-picker-panel \{[^}]*\}", chat).group(0)
 
 
 def test_the_attach_picker_is_a_panel_on_the_dialog_recipe() -> None:
