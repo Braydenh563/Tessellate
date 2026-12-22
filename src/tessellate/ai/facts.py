@@ -64,6 +64,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import facts_kinds, line_kind, question_cues
 from tessellate.ai import presets
+from tessellate.ai.question_cues import LEAD_MARKS, YOU
 from tessellate.core import first_line, jobruns, model_gate, undo_bin
 from tessellate.core.database import DerivedFact, Entry, EntryLink, utcnow
 from tessellate.core.logbuffer import safe_value
@@ -259,16 +260,13 @@ def sentences(content: str) -> list[tuple[str, int, int]]:
     return out
 
 
-#: What opens a line that is not the person's own words: a list marker and
-#: emphasis (stripped before a question is judged), quote marks, a speaker's
-#: label in capitals ("KNIGHT:"), a script's act or scene, a markdown heading.
-_LEAD_MARKS = re.compile(r"^(?:\s*(?:[-*+]|\d+[.)])\s+)?(?:\*\*|__|\*|_)?")
+#: What else opens a line that is not the person's own words, beside a list marker and emphasis (`LEAD_MARKS`): quote
+#: marks, a speaker's label in capitals ("KNIGHT:"), a script's act or scene, a markdown heading.
 _QUOTES = "\"\u201c\u201d"
 _OPEN_QUOTES = "\"'\u201c\u2018\u00ab"
 _SPEAKER = re.compile(r"^\s*[A-Z][A-Z .'-]{1,30}:\s")
 _SCRIPT = re.compile(r"^\s*(?:ACT|SCENE|Act|Scene)\b", re.M)
 _HEADING = re.compile(r"^\s*#{1,6}\s", re.M)
-_YOU = re.compile(r"\byou(?:r|rs)?\b", re.I)
 _LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
 
 
@@ -311,7 +309,7 @@ def own_question(content: str, start: int, end: int) -> bool:
       speaks to "you".
     """
     text = content[start:end]
-    core = text[_LEAD_MARKS.match(text).end():]
+    core = text[LEAD_MARKS.match(text).end():]
     if not core or core[0] in _OPEN_QUOTES:
         return False
     line, before, line_end = _line_around(content, start, end)
@@ -326,7 +324,7 @@ def _pasted_text(content: str, line: str, core: str) -> bool:
     """A line of a script or dialogue, or guide text that speaks to "you"."""
     if _SCRIPT.search(content) or _SPEAKER.match(line):
         return True
-    return len(_HEADING.findall(content)) >= 2 and bool(_YOU.search(core))
+    return len(_HEADING.findall(content)) >= 2 and bool(YOU.search(core))
 
 
 def _answered_like_a_joke(content: str, end: int, line_end: int) -> bool:

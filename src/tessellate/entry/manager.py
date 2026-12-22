@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 
 from tessellate.core.database import (
+    UNCATEGORISED,
     Category,
     Entry,
     DocumentLink,
@@ -34,9 +35,6 @@ from tessellate.core import events
 from tessellate.entry import move_lessons, timewords
 from tessellate.entry.cleantext import clean_category_name, name_key
 from tessellate.entry.tagnames import normalise_tags
-
-# Where entries land when no AI is available or the AI can't decide.
-UNCATEGORISED = "Uncategorised"
 
 #: Below this confidence a filing is worth a person's look: the card's "check
 #: this" chip (`REVIEW_THRESHOLD` in app.js, the same number) and the review

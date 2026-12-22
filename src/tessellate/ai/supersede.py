@@ -36,7 +36,7 @@ from datetime import date
 
 from tessellate.ai import realise, recognise_questions
 from tessellate.core import clock, first_line
-from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.search import query as query_understanding
 from tessellate.core.calendar_words import MONTHS, MONTH_ALT, MONTH_ALT_LOWER, day_said
 
@@ -44,7 +44,6 @@ from tessellate.core.calendar_words import MONTHS, MONTH_ALT, MONTH_ALT_LOWER, d
 _VALIDITY = frozenset(
     "this that current currently now new latest semester term year week month today these days anymore still my our".split()
 )
-_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 _COLON = re.compile(r"^([^:]{3,60}):\s*(\S.*)$")
 _COPULA = re.compile(r"^(.{3,60}?)\s+(?:is|are|was|were)\s+(?:now\s+|still\s+)?(\S.*)$", re.I)
 #: "Decided to use MongoDB for the reporting service", then "Changed my mind: we use Postgres,
@@ -78,7 +77,7 @@ def _state(sentence: str) -> tuple[frozenset, str] | None:
 
 
 def _sentences(text: str) -> list[str]:
-    return [s.strip().rstrip(".!?") for s in _SENTENCE.split(text or "")]
+    return [s.strip().rstrip(".!?") for s in SENTENCE_GAP.split(text or "")]
 
 
 _RELATION = re.compile(r"^(?:my|our|his|her|their|your)\s+\w+$", re.I)

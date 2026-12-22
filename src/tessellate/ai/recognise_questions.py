@@ -16,18 +16,16 @@ from tessellate.ai.recognise_windows import (
     NUMBER_WORD_PATTERN,
     number_word_value,
     _DAY_MONTH,
-    _ISO_DATE,
     _LATELY,
     _MONTH_DAY,
     _MONTHS,
     _NUMBERS,
-    _WEEKDAYS,
     _amount,
     same_day_months_on,
 )
 from tessellate.core.text_memo import lru
 from tessellate.core.lazyre import lazy_compile
-from tessellate.core.calendar_words import WEEKDAYS_LOWER, WEEKDAY_ALT_LOWER
+from tessellate.core.calendar_words import ISO_DATE, WEEKDAYS_LOWER, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS
 
 # --- a window in the past (AGENT_SKILLS_REFORM, the audit of computed arguments) ---
 #
@@ -92,9 +90,9 @@ def days_since(phrase: str, now: datetime) -> int | None:
     if found:
         amount = _count(found.group(1))
         return None if amount is None else _span_days(amount, found.group(2), today)
-    found = re.fullmatch(r"(?:last\s+)?(" + "|".join(_WEEKDAYS) + r")", text)
+    found = re.fullmatch(r"(?:last\s+)?(" + "|".join(WEEKDAY_NUMBERS) + r")", text)
     if found:
-        back = (today.weekday() - _WEEKDAYS[found.group(1)]) % 7
+        back = (today.weekday() - WEEKDAY_NUMBERS[found.group(1)]) % 7
         return back or 7
     return _days_since_date(text, today)
 
@@ -117,7 +115,7 @@ def _fixed_windows(today: date) -> dict[str, int]:
 
 def _days_since_date(text: str, today: date) -> int | None:
     """Days back for an ISO date or a day and month ("1 September", "september 1")."""
-    found = _ISO_DATE.fullmatch(text)
+    found = ISO_DATE.fullmatch(text)
     if found:
         try:
             day = date(*(int(g) for g in found.groups()))

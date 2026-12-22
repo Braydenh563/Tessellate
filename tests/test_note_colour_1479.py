@@ -1,7 +1,7 @@
 """INBOX 1479: a note carries a colour of its own, from the capture card's dots.
 
 Before this only a category had a colour (Manage categories). A note's colour is
-one of the swatch keys the category picker already uses (routes_categories.py),
+one of the swatch keys the category picker already uses (`schemas.NOTE_COLOURS`),
 stored as the key so the theme decides the shade, never a stored hex.
 """
 
@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.api.routes_categories import CATEGORY_PALETTE_KEYS
 from tessellate.api.schemas import NOTE_COLOURS
 
 
@@ -54,7 +53,3 @@ def test_an_edit_sets_changes_and_clears_it_and_leaves_it_alone_when_absent(clie
     assert cleared["colour"] is None
     refused = client.put(url, json={"colour": "nope"})
     assert refused.status_code == 422
-
-
-def test_the_note_palette_is_the_category_palette():
-    assert NOTE_COLOURS == CATEGORY_PALETTE_KEYS

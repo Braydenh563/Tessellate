@@ -8,6 +8,7 @@ list). Imports nothing, so any layer may use it.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
@@ -25,6 +26,24 @@ MONTH_ALT = "|".join(MONTHS)
 MONTH_ALT_LOWER = "|".join(MONTHS_LOWER)
 WEEKDAY_ALT = "|".join(WEEKDAYS)
 WEEKDAY_ALT_LOWER = "|".join(WEEKDAYS_LOWER)
+
+#: Short or full, any case with `re.I`: "Sept", "december"; and "tuesday".
+MONTH_ANY = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
+WEEKDAY_ANY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+
+#: A day's name or its short forms, as `date.weekday()` counts.
+WEEKDAY_NUMBERS = {
+    "monday": 0, "mon": 0, "tuesday": 1, "tue": 1, "tues": 1, "wednesday": 2, "wed": 2,
+    "thursday": 3, "thu": 3, "thurs": 3, "friday": 4, "fri": 4, "saturday": 5, "sat": 5, "sunday": 6, "sun": 6,
+}
+#: "the first" to "the tenth": a day of the month, a place in a list.
+ORDINALS = {
+    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10,
+}
+#: A place in a list, "the last" counted from its end.
+PLACES_IN_LIST = {**ORDINALS, "last": -1}
+#: "2026-03-02" within a text.
+ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 
 
 def month_said(day: date, today: date) -> str:

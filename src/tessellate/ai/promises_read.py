@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from tessellate.ai import common_words, promises_deeds, promises_doubt, recognise, tag_stem
+from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 MINE = "mine"
@@ -209,7 +210,6 @@ _NOT_A_DEED = frozenset(
 #: Lines that are not the person speaking: a quotation, a heading, code, a table.
 _NOT_SAID = re.compile(r"^\s*(?:>|#|\||```|~~~)")
 _MARK = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>[ xX])\]\s+)?")
-_FENCE = re.compile(r"^\s*(?:```|~~~)")
 _SPLIT = re.compile(r"(?<=[.!?;])" + NOT_ABBREVIATED + r"\s+(?=[\"'“‘(]?[A-Z0-9])")
 _EMPHASIS = re.compile(r"\*\*|__|`|\[\[|\]\]|(?<!\w)[*_](?=\w)|(?<=\w)[*_](?!\w)")
 #: Where the thing promised stops: a reason or a second thought is not part of it.
@@ -337,7 +337,7 @@ class _Reader:
     def read(self) -> list[Line]:
         fenced = False
         for number, raw in enumerate(self.content.split("\n")):
-            if _FENCE.match(raw):
+            if FENCE.match(raw):
                 fenced = not fenced
                 continue
             if fenced or not raw.strip():

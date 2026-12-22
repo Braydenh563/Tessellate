@@ -456,6 +456,10 @@ class Vault(Base):
     recovery_created_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
+#: Where notes land when no AI is available or it cannot decide: the lack of a filing, kept as a category's name.
+UNCATEGORISED = "Uncategorised"
+
+
 class Category(Base, WorkspaceMixin):
     """A filing category. **Unique per space, not globally.**
 

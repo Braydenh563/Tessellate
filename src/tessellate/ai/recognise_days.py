@@ -14,12 +14,11 @@ from datetime import date, time, timedelta
 
 from tessellate.ai.recognise_around import same_day_months_on
 from tessellate.ai.recognise_windows import _MONTHS, _PARTS, _WEEKDAY_CODES, _amount, _month_end, _valid_day, find, span
-from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
+from tessellate.core.calendar_words import ORDINALS, WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 _NAMES = WEEKDAY_ALT_LOWER + "|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
 _COUNT = r"\d{1,2}|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve"
-_ORDINAL_DAYS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10}
 
 #: "a week on friday", "two weeks from friday", "a week tomorrow". Never after "in" ("in a week on friday" is that
 #: week's Friday, `recognise._weeks_on_day`), "for" (how long), or a word of how often ("once a week on friday").
@@ -39,7 +38,7 @@ _COUNTED = lazy_compile(
 )
 _WEEK_AFTER_NEXT = lazy_compile(rf"\b(?:(?:on )?(?P<a>{_NAMES}) )?(?:in )?(?:the )?week after next(?:,? (?:on )?(?P<b>{_NAMES}))?\b")
 #: "the 1st of the month": one day, the next to come, its "of the month" with it.
-_OF_THE_MONTH = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>last day|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(_ORDINAL_DAYS)})(?: day)?) of the month\b")
+_OF_THE_MONTH = lazy_compile(rf"\b(?:on )?(?:the )?(?P<d>last day|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})(?: day)?) of the month\b")
 
 #: (start, end, the day, the part of it said).
 Base = tuple[int, int, date, "str | None"]
@@ -84,7 +83,7 @@ def _next_numbered(said: str, today: date) -> date:
     if said.startswith("last"):
         return _month_end(today)
     word = said.split(" ")[0]
-    number = _ORDINAL_DAYS.get(word) or int(re.sub(r"\D", "", word))
+    number = ORDINALS.get(word) or int(re.sub(r"\D", "", word))
     first = today.replace(day=1) if today.day <= number else _month_end(today) + timedelta(days=1)
     while _month_end(first).day < min(number, 31):
         first = _month_end(first) + timedelta(days=1)

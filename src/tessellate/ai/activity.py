@@ -21,6 +21,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.realise import NUMBERS
 from tessellate.core import clock
 from tessellate.ai import question_noise, realise
 from tessellate.ai.stat_answer import StatAnswer
@@ -28,6 +29,7 @@ from tessellate.ai import activity_goals, composer_plan
 from tessellate.ai import when as when_words
 from tessellate.ai.toolwords import _VERB, _VERBS
 from tessellate.core.listing import listed
+from tessellate.core.note_marks import NOTE_TARGET
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
 from tessellate.core.calendar_words import MONTHS_LOWER, day_said
@@ -417,11 +419,10 @@ _ARTICLE = {"note": "the note", "document": "the document", "board": "the board"
             "goal": "the goal", "step": "the step", "image": "the image", "file": "the file", "recording": "the recording"}
 #: An upload is added, not made.
 _ADDED = {"image": "added", "file": "uploaded", "recording": "recorded"}
-_COUNT = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
 def _n(count: int) -> str:
-    return _COUNT[count] if count < len(_COUNT) else str(count)
+    return NUMBERS[count] if count < len(NUMBERS) else str(count)
 
 
 def _clause(doing: str, kind: str, said: str) -> str:
@@ -541,9 +542,6 @@ def _head(asked: Asked, today: date) -> str:
     return f"{when[:1].upper()}{when[1:]}" + (f" ({_span(asked.start, asked.end, today)})" if asked.start != asked.end and not named else "")
 
 
-_NOTE_ID = re.compile(r"\(#/notes/(\d+)\)")
-
-
 _HEADING = re.compile(r"^\s*#{1,6}\s")
 _MARKS = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 
@@ -579,7 +577,7 @@ def _glosses(session: Session, rows: list[_Event]) -> dict[str, str]:
     from tessellate.ai import composer_read
     from tessellate.core.database import Entry
 
-    found = {r[3]: int(m.group(1)) for r in rows if r[1] == "made" and r[2] == "note" and (m := _NOTE_ID.search(r[3]))}
+    found = {r[3]: int(m.group(1)) for r in rows if r[1] == "made" and r[2] == "note" and (m := NOTE_TARGET.search(r[3]))}
     contents = dict(session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(set(found.values())))).all()) if found else {}
     said: dict[str, str] = {}
     for key, ident in found.items():
@@ -709,7 +707,7 @@ def _theme_lines(session: Session, rows: list[tuple]) -> list[str] | None:
     """The made notes of `rows` as theme lines, or None when they are too few or no two share a theme."""
     from tessellate.core.database import Entry
 
-    made = [(r[3], int(m.group(1))) for r in rows if r[1] == "made" and r[2] == "note" and (m := _NOTE_ID.search(r[3]))]
+    made = [(r[3], int(m.group(1))) for r in rows if r[1] == "made" and r[2] == "note" and (m := NOTE_TARGET.search(r[3]))]
     if len(made) < _THEME_MIN_NOTES:
         return None
     contents = dict(session.execute(select(Entry.id, Entry.content).where(Entry.id.in_({i for _l, i in made}))).all())

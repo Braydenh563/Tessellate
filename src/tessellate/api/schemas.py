@@ -71,9 +71,10 @@ class SpaceResponse(BaseModel):
 MAX_NOTE_CONTENT = 500_000
 
 
-#: The swatch keys a note's colour may be (INBOX 1479): the ones the category
-#: picker draws (`routes_categories.CATEGORY_PALETTE_KEYS`, which a test keeps
-#: equal), so one palette serves both.
+#: The swatch keys a note's colour (INBOX 1479) and a category's may be, in the order the pickers draw them
+#: (notes-list.js `CATEGORY_PALETTE` holds the same keys with their hexes, and `tests/test_category_colour.py` compares
+#: the two). Twelve hues picked so each reads at 3:1 or better as a dot on both the lightest and the darkest surface of
+#: either theme, so one hex serves light and dark.
 NOTE_COLOURS = (
     "red", "orange", "amber", "lime", "green", "teal",
     "cyan", "blue", "indigo", "violet", "magenta", "pink",

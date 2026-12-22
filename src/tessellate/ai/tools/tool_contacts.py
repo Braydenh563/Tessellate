@@ -12,10 +12,10 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.repo import Conflict, Invalid, NotFound, contacts
+from tessellate.repo.contacts import DETAIL_KINDS
 
 ACTIONS = ("add", "log")
 _UNDO_ONLY = ("delete", "unlog")
-DETAIL_KINDS = ("phone", "email", "address", "link")
 
 
 def find(session: Session, ref) -> dict:  # noqa: ANN001

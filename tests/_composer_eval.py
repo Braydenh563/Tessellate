@@ -30,7 +30,7 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 
-from tessellate.ai import composer, composer_answer
+from tessellate.ai import composer, realise
 from tessellate.ai import composer_body
 from tessellate.ai import composer_smalltalk
 from tessellate.core.calendar_words import MONTHS
@@ -61,7 +61,7 @@ def _flat(text: str) -> str:
 
 
 def _count_word(n: int) -> str:
-    words = composer_answer._NUMBER_WORDS
+    words = realise.NUMBERS
     return words[n] if 0 <= n < len(words) else str(n)
 
 

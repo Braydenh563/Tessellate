@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from tessellate.ai import kept_numbers, kept_numbers_words, realise, recognise_windows
-from tessellate.ai.kept_numbers import Reading, Series
+from tessellate.ai.kept_numbers import POSSESSIVE, Reading, Series
 from tessellate.core.lazyre import lazy_compile
 
 #: The words that ask, by what they ask for; the first form named wins.
@@ -55,7 +55,6 @@ _WHOSE = lazy_compile(r"[^\W\d_]['’]s?\s|\b[^\W\d_]{3,}(?<!s)s\s+\w", 2)
 _ELSEWHERE = kept_numbers_words.ADVICE | frozenset("who whose where why".split())
 _MINE = lazy_compile(r"\b(?:my|mine|i|me)\b", 2)
 _HOW_MANY = lazy_compile(r"\bhow\s+many\b", 2)
-_POSSESSIVE = lazy_compile(r"['’]s?$")
 #: As many readings as one answer lists before "And N more".
 LISTED = 12
 #: Two points are a sentence, not a picture.
@@ -113,7 +112,7 @@ def _what_it_is(text: str) -> bool:
 
 def _read(text: str) -> tuple[str, frozenset[str]]:
     """What is asked for ("" for nothing) and the words left over, which should be a name."""
-    words = [_POSSESSIVE.sub("", w.lower()) for w in _TOKEN.findall(text)]
+    words = [POSSESSIVE.sub("", w.lower()) for w in _TOKEN.findall(text)]
     if _MOST <= set(words):
         words.remove("most")  # "most recent" is the latest, not the highest
     form = next((name for name, said in _FORMS if said.intersection(words)), "now" if _ASKS.intersection(words) else "")

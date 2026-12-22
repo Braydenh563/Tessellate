@@ -22,6 +22,7 @@ from typing import Callable
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.provider import DEFAULT_CONTEXT_TOKENS
 from tessellate.core.calendar_words import day_said
 from tessellate.core import clock, deps, events, mcp_scope
 from tessellate.repo import memberships
@@ -186,9 +187,6 @@ PREVIEW_CHARS = 200
 FULL_NOTE_CHARS = 4_000
 DEFAULT_LIST_LIMIT = 10
 MAX_LIST_LIMIT = 25
-
-#: What `search_notes` assumes when the caller could not report a real window.
-DEFAULT_CONTEXT_TOKENS = 4_096
 
 #: The share of the model's window one search may fill by default. Only the
 #: default scales with the window, `MAX_LIST_LIMIT` still caps the result.

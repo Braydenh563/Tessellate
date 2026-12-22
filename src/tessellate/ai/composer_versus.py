@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai.composer_plan_tense import MONTH_NAMED
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date
@@ -152,7 +153,6 @@ def figure_of(view, shared: str | None = None):  # noqa: ANN001, ANN202
     return amount, text, money, at
 
 
-_DAY_AND_MONTH = lazy_compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
 #: A day that comes round every year: only these roll forward from today (L-chat-472).
 _YEARLY = lazy_compile(r"\b(?:birthdays?|b'?days?|anniversar(?:y|ies)|turns? \d+|every year|annual(?:ly)?|yearly)\b", re.I)
 
@@ -165,7 +165,7 @@ def fact_day(fact, today: date, tense: str, content: str = "") -> date:  # noqa:
     November" read as last year's). Only a yearly day ("Mum turns 60 on 3
     December", a birthday) is the next (or last) one from today."""
     phrase = str(fact.attrs.get("phrase") or "")
-    if not _DAY_AND_MONTH.search(phrase) or re.search(r"\d{4}", phrase):
+    if not MONTH_NAMED.search(phrase) or re.search(r"\d{4}", phrase):
         return fact.when[0]
     if _yearly(content, fact.start):
         again = when.span(phrase, today, tense)

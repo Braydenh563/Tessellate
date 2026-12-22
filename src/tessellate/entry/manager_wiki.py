@@ -5,12 +5,12 @@ Moved whole out of `entry/manager.py` (audit K24, BK11), unchanged. It sits abov
 
 from __future__ import annotations
 
-import re
 from datetime import timedelta
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from tessellate.core import first_line
 from tessellate.core.database import Entry, EntryLink, LIKE_ESCAPE, utcnow
+from tessellate.core.note_marks import HEADING_MARK
 from tessellate.repo.references import like_part
 from tessellate.entry.manager import create_entry
 from tessellate.entry.manager_links import create_link, delete_link
@@ -109,8 +109,6 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     return candidates[0]
 
 
-_HEADING_MARK = re.compile(r"^\s{0,3}#{1,6}\s+")
-
 
 def wiki_opening(content: str | None) -> str:
     """`opening_name`, lower-cased: what a [[link]] is compared with."""
@@ -123,7 +121,7 @@ def opening_name(content: str | None) -> str:
     from tessellate.entry.properties import strip as strip_properties
 
     first = first_line.of(strip_properties(content or ""))
-    return _HEADING_MARK.sub("", first).strip()
+    return HEADING_MARK.sub("", first).strip()
 
 
 def resolve_links_to(session: Session, entry: Entry) -> int:

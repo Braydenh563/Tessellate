@@ -103,7 +103,6 @@ MAX_TAGS = 20
 RECENT_LIMIT = 12
 EXPORT_FORMAT = "memorymap-library"
 OBJECT_TYPES = ("text", "image", "frame")
-HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 STYLE_KEYS = frozenset(
     {"color", "width", "dash", "fill", "fillOpacity", "noStroke", "startCap", "endCap", "font_size",
      "bold", "italic", "align", "bg", "border_color", "shape"}
@@ -286,7 +285,7 @@ def _clean_style(payload: dict) -> dict:
 
 
 def _clean_palette(payload: dict) -> dict:
-    colours = [c.lower() for c in payload.get("colours") or [] if isinstance(c, str) and HEX_RE.match(c)]
+    colours = [c.lower() for c in payload.get("colours") or [] if isinstance(c, str) and BOARD_BG_COLOR_RE.match(c)]
     if not colours:
         raise _fail("A palette needs at least one #rrggbb colour.")
     return {"colours": list(dict.fromkeys(colours))[:16]}

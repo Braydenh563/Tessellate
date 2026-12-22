@@ -16,19 +16,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise
+from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER, month_said
 
 INTENTS = frozenset({"archive", "unarchive", "tag_many", "make_board"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
-_ARCHIVE = re.compile(rf"{_LEAD}(?P<verb>archive|un-?archive)\s+(?P<t>.+)$", re.I)
-_BRING_BACK = re.compile(rf"{_LEAD}(?:bring|get|take|put)\s+(?P<t>.+?)\s+(?:back\s+)?(?:out of|from)\s+(?:the |my )?archive$", re.I)
-_TO_ARCHIVE = re.compile(rf"{_LEAD}(?:move|put|file|send)\s+(?P<t>.+?)\s+(?:to|in|into)\s+(?:the |my )?archive$", re.I)
+_ARCHIVE = re.compile(rf"{ACT_LEAD}(?P<verb>archive|un-?archive)\s+(?P<t>.+)$", re.I)
+_BRING_BACK = re.compile(rf"{ACT_LEAD}(?:bring|get|take|put)\s+(?P<t>.+?)\s+(?:back\s+)?(?:out of|from)\s+(?:the |my )?archive$", re.I)
+_TO_ARCHIVE = re.compile(rf"{ACT_LEAD}(?:move|put|file|send)\s+(?P<t>.+?)\s+(?:to|in|into)\s+(?:the |my )?archive$", re.I)
 _NEW_BOARD = re.compile(
-    rf"{_LEAD}(?:make|create|start|build|add)\s+(?:me\s+)?(?:a |the )?(?:new |blank |empty )?(?:white)?board\s+(?:called|named|titled|for|about)\s+(?P<t>.+)$", re.I)
+    rf"{ACT_LEAD}(?:make|create|start|build|add)\s+(?:me\s+)?(?:a |the )?(?:new |blank |empty )?(?:white)?board\s+(?:called|named|titled|for|about)\s+(?P<t>.+)$", re.I)
 _EVERYTHING = r"(?:everything|all (?:of )?(?:my )?(?:the )?(?:notes|entries)|(?:the |my )?(?:notes|entries))"
 _TAG_MANY = re.compile(
-    rf"{_LEAD}(?:tag|label)\s+{_EVERYTHING}\s+(?:(?:i |that i )?(?:wrote|made|saved|created|written)\s+)?(?:from|in|during|within|of|since)\s+(?P<scope>.+?)\s+(?:with|as)\s+(?P<tags>.+)$", re.I)
+    rf"{ACT_LEAD}(?:tag|label)\s+{_EVERYTHING}\s+(?:(?:i |that i )?(?:wrote|made|saved|created|written)\s+)?(?:from|in|during|within|of|since)\s+(?P<scope>.+?)\s+(?:with|as)\s+(?P<tags>.+)$", re.I)
 _NO_NAME = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "all", "every"})
 _OLD = re.compile(r"^(?:(?:the|my|every|all(?: of)?) )*(?:old|older|oldest|stale|finished|done|past|former)\s+", re.I)
 _MONTH = re.compile(rf"^(?:the )?(?:month of )?(?:(?P<m>{MONTH_ALT_LOWER}|{'|'.join(m[:3] for m in MONTHS_LOWER if m != 'may')})\.?)(?:\s+(?P<y>\d{{4}}))?$", re.I)

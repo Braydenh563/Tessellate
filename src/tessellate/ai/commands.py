@@ -60,7 +60,7 @@ _VERB_OF = {
     "meeting": "create", "append": "add", "complete": "complete", "uncomplete": "complete", "cancel": "cancel", "snooze": "snooze", "reschedule": "snooze", "archive": "file", "unarchive": "file", "tag_many": "tag", "make_board": "create", "set_name": "rename", "set_theme": "change", "summarise": "summarise", "find": "find", "similar": "find", "open": "open", "navigate": "open", "open_object": "open",
 }
 #: The intents that write: each is shown as a card.
-WRITE_INTENTS = frozenset({"reminder_rename", "goal_rename", "doc_rename", "doc_append", "doc_replace", "fact_edit", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "make_template", "template_section", "delete_template", "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "reminder", "tag", "untag", "move", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "pin", "unpin", "link", "unlink", "delete", "new_note", "meeting", "append", "complete", "uncomplete", "cancel", "snooze", "reschedule", "set_name"}) | surface_acts.INTENTS | library_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS
+WRITE_INTENTS = frozenset({"reminder_rename", "goal_rename", "doc_rename", "doc_append", "doc_replace", "fact_edit", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "make_template", "template_section", "delete_template", "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "reminder", "tag", "untag", "move", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "pin", "unpin", "link", "unlink", "delete", "new_note", "meeting", "append", "complete", "uncomplete", "cancel", "snooze", "reschedule", "set_name"}) | surface_acts.INTENTS | library_acts.INTENTS | act_registry.BOARD_INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS
 #: Read only: answered at once, nothing to confirm.
 READ_INTENTS = frozenset({"find", "similar", "open", "navigate", "summarise", "open_object", "goal_progress"})
 #: The writes that wait for Confirm: anything that removes, renames, moves or
@@ -386,7 +386,7 @@ def _slipped(tidy: str, now: datetime, locale: str | None) -> dict | None:
     #: parity acts' own sentences; "oven timer" and "my last three notes" are questions, not the Clock or a list.
     real = question_noise.guided(tidy, takes, real_to=parity_acts.words() | board_acts.words() | chat_acts.words() | contact_acts.words())
     parsed = read(real, now, locale) if real else None
-    return parsed if parsed and parsed.get("intent") in parity_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | {"untag"} else None
+    return parsed if parsed and parsed.get("intent") in act_registry.SENTENCE_INTENTS | act_registry.BOARD_INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | {"untag"} else None
 
 #: Acts named by a noun the broad acts would swallow on a slip: "delete the
 #: skull Weekly tidy" is the skill, not a note called "skull Weekly tidy";
@@ -993,14 +993,14 @@ def _plan_intent(session: Session, parsed: dict, note_ids: list[int] | None) -> 
     raise ValueError(intent)
 
 
-_OBJECT_INTENTS = frozenset({"rename_tag", "rename_category", "create_category", "restore", "set_name"}) | open_acts.INTENTS | parity_acts.INTENTS | surface_acts.INTENTS | goal_acts.INTENTS | rename_acts.INTENTS | doc_acts.INTENTS | fact_acts.INTENTS | library_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | template_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS
+_OBJECT_INTENTS = frozenset({"rename_tag", "rename_category", "create_category", "restore", "set_name"}) | open_acts.INTENTS | act_registry.SENTENCE_INTENTS | surface_acts.INTENTS | goal_acts.INTENTS | rename_acts.INTENTS | doc_acts.INTENTS | fact_acts.INTENTS | library_acts.INTENTS | act_registry.BOARD_INTENTS | chat_acts.INTENTS | contact_acts.INTENTS | template_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS
 
 
 def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
     """The acts on a kind of thing (a tag, a category, a note's text): `object_acts` and `parity_acts`."""
     if parsed["intent"] in open_acts.INTENTS:
         return open_acts.plan(session, parsed)
-    if parsed["intent"] in board_acts.INTENTS | app_acts.INTENTS:
+    if parsed["intent"] in act_registry.BOARD_INTENTS | app_acts.INTENTS:
         return (app_acts if parsed["intent"] in app_acts.INTENTS else board_acts).plan(session, parsed, _parity_helpers())
     if owner := next((m for m in (chat_acts, contact_acts, goal_acts, topic_acts, rename_acts, fact_acts) if parsed["intent"] in m.INTENTS), None):
         return owner.plan(session, parsed, _parity_helpers())
@@ -1012,7 +1012,7 @@ def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> 
         return library_acts.plan(session, parsed, note_ids, _parity_helpers())
     if parsed["intent"] in surface_acts.INTENTS:
         return surface_acts.plan(session, parsed, note_ids, _parity_helpers())
-    if parsed["intent"] in parity_acts.INTENTS:
+    if parsed["intent"] in act_registry.SENTENCE_INTENTS:
         return parity_acts.plan(session, parsed, note_ids, _parity_helpers(), _now_for_plan())
     return object_acts.plan(session, parsed, object_acts.Helpers(_card, _confirm, _item, note_title, summarise_done))
 

@@ -37,6 +37,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from tessellate.core import clock
 from tessellate.core.subproc import NO_WINDOW
+from tessellate.repo.reminders import PRIVATE_REMINDER
 
 logger = logging.getLogger(__name__)
 
@@ -91,9 +92,6 @@ def _times(reminder) -> list[tuple[str, datetime, bool]]:  # noqa: ANN001  # a R
         out.append((f"e{reminder.id}@{stamp}", due - timedelta(minutes=reminder.alert_minutes), True))
     return out
 
-
-#: What a reminder from a private space says when it fires (INBOX 1727).
-PRIVATE_REMINDER = "A private reminder"
 
 
 def shown_text(session, reminder) -> str:  # noqa: ANN001

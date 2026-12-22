@@ -17,14 +17,14 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import ask_claim, ask_focus, realise, recognise
+from tessellate.core.request_words import ASK_LEAD
 
-_LEAD = r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*"
 _END = r"[?.!\s]*$"
 _MORE = r"more|higher|bigger|larger|greater|dearer|pricier|over|above|longer|heavier|more expensive"
 _LESS = r"less|lower|smaller|fewer|cheaper|under|below|shorter|lighter|less expensive"
-_THAN = re.compile(rf"{_LEAD}(?:is|are|was|were|does|do|did)\s+(?P<what>.+?)\s+(?:cost(?:s|ing)?\s+)?(?P<way>more expensive|less expensive|{_MORE}|{_LESS})(?:\s+than)?\s+(?P<other>.+?){_END}", re.I)
-_WHICH = re.compile(rf"{_LEAD}(?:which|what)(?:\s+(?:one|\w+))??\s+(?:is|was|costs?|are)\s+(?:the\s+)?(?P<way>more expensive|less expensive|cheaper|cheapest|dearer|dearest|pricier|priciest|more|less|most expensive|least expensive|most|least)\s*[,:]?\s+(?:out of\s+|between\s+)?(?P<a>[^,?]+?),?\s+(?:or|and)\s+(?P<b>[^,?]+?){_END}", re.I)
-_TREND = re.compile(rf"{_LEAD}(?:is|are|has|have)\s+(?P<what>.+?)\s+(?:(?:been\s+)?(?:going|getting|gone|trending|coming|went|come|go)\s+)?(?P<way>up|down|higher|lower|rising|falling|dropping|dropped|risen|fallen|increasing|decreasing|increased|decreased){_END}", re.I)
+_THAN = re.compile(rf"{ASK_LEAD}(?:is|are|was|were|does|do|did)\s+(?P<what>.+?)\s+(?:cost(?:s|ing)?\s+)?(?P<way>more expensive|less expensive|{_MORE}|{_LESS})(?:\s+than)?\s+(?P<other>.+?){_END}", re.I)
+_WHICH = re.compile(rf"{ASK_LEAD}(?:which|what)(?:\s+(?:one|\w+))??\s+(?:is|was|costs?|are)\s+(?:the\s+)?(?P<way>more expensive|less expensive|cheaper|cheapest|dearer|dearest|pricier|priciest|more|less|most expensive|least expensive|most|least)\s*[,:]?\s+(?:out of\s+|between\s+)?(?P<a>[^,?]+?),?\s+(?:or|and)\s+(?P<b>[^,?]+?){_END}", re.I)
+_TREND = re.compile(rf"{ASK_LEAD}(?:is|are|has|have)\s+(?P<what>.+?)\s+(?:(?:been\s+)?(?:going|getting|gone|trending|coming|went|come|go)\s+)?(?P<way>up|down|higher|lower|rising|falling|dropping|dropped|risen|fallen|increasing|decreasing|increased|decreased){_END}", re.I)
 _UPWARD = frozenset("up higher rising risen increasing increased".split())
 _LOW = frozenset("less lower smaller fewer cheaper under below shorter lighter cheapest least".split())
 _FIGURE = re.compile(r"(?<![\w./])(?:(?P<sign>[£$€¥])\s?)?(?P<n>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:/(?P<n2>\d+(?:\.\d+)?))?(?![\w/])(?!\s?%)")

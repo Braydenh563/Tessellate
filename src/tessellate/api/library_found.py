@@ -17,6 +17,9 @@ from tessellate.search import engine
 from tessellate.search import index_kinds
 from tessellate.search.hit_facts import type_word
 
+#: Per kind, not overall. A notebook with 300 documents and 4 chats should not
+#: hand back 300 documents and no chats, every kind gets its own allowance, so
+#: the filter chips are never empty for a reason nobody can see.
 PER_KIND_LIMIT = 200
 _ASKED = ["board", "map", "file", "image", "recording", "bookmark"]
 

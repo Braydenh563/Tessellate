@@ -18,6 +18,7 @@ from tessellate.ai import composer_flavor, composer_stale, composer_subject, com
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
+from tessellate.ai.realise import NUMBERS
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.calendar_words import day_said
@@ -28,11 +29,6 @@ PIN_WEEKDAYS: list = []
 
 
 # --- composition ------------------------------------------------------------------
-
-
-#: Number words for counts a reader takes in at a glance. Measured values,
-#: spelled the way a sentence spells them; past twelve the digits read better.
-_NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
 #: An opener that attributes the quote to the note or its writer.
@@ -470,7 +466,7 @@ def _due(note: dict, s: Sentence) -> date | None:
 
 
 def _count_word(n: int) -> str:
-    return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
+    return NUMBERS[n] if 0 <= n < len(NUMBERS) else str(n)
 
 
 #: The conversation's salt and turn, set by `compose` for the length of one

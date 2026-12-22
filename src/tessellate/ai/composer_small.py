@@ -19,6 +19,7 @@ from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _holds, _stem, _words, subject_terms, user_today
 from tessellate.ai.composer_help import _result
 from tessellate.ai.composer_read import NoteView, read_note
+from tessellate.core import note_marks
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.calendar_words import MONTHS_LOWER
 
@@ -424,25 +425,26 @@ def answer(question: str, notes: list[dict], *, today: date | None = None, salt:
 
 # --- "what is on my list" when one note is the only list ------------------------------
 
-_MY_LIST = lazy_compile(r"^what(?:'s| is| are)? (?:on|in) (?:my|the) (?:check ?)?lists?$", re.I)
-_LIST_LINE = lazy_compile(r"(?:[-*+]|\d{1,3}[.)])\s|\[[ xX]\]")
+MY_LIST = lazy_compile(r"^what(?:'s| is| are)? (?:on|in) (?:my|the) (?:check ?)?lists?$", re.I)
+
+
+def list_title(note: dict) -> str:
+    """The name of a note that is a list: a title over at most two lines of
+    intro and then two or more items, nothing after them; "" for any other."""
+    from tessellate.ai import composer_frame
+
+    content = str(note.get("content") or "")
+    title = composer_frame.title_line(content)
+    kinds = [bool(note_marks.LIST_LINE.match(ln)) for ln in [ln.strip() for ln in content.splitlines() if ln.strip()][1:]]
+    first = kinds.index(True) if True in kinds else len(kinds)
+    return title if title and first <= 2 and len(kinds) - first >= 2 and all(kinds[first:]) else ""
 
 
 def only_list_question(question: str, notes: list[dict]) -> str:
     """"what is on my list" when exactly one note is a list (a title, up to two
     lines of intro, then two or more items) is asked of that note by name:
     "What is in Packing?" (L-chat-14). The question as typed otherwise."""
-    from tessellate.ai import composer_frame
-
-    if not _MY_LIST.match(" ".join((question or "").split()).strip(" ?.!")):
+    if not MY_LIST.match(" ".join((question or "").split()).strip(" ?.!")):
         return question
-    names = []
-    for note in notes:
-        content = str(note.get("content") or "")
-        lines = [ln.strip() for ln in content.splitlines() if ln.strip()][1:]
-        kinds = [bool(_LIST_LINE.match(ln)) for ln in lines]
-        first = kinds.index(True) if True in kinds else len(kinds)
-        title = composer_frame.title_line(content)
-        if title and first <= 2 and len(kinds) - first >= 2 and all(kinds[first:]):
-            names.append(title)
+    names = [n for n in (list_title(note) for note in notes) if n]
     return f"What is in {names[0]}?" if len(names) == 1 else question

@@ -26,7 +26,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_records, realise
-from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.search import query as query_understanding
 
 #: The words that say a question is about decisions; never part of its subject.
@@ -44,7 +44,6 @@ _PICK = re.compile(
 _ACT = re.compile(r"\b(?:decided|agreed) to (?P<a>[^,;]{3,120})", re.I)
 _MOVE = re.compile(r"^(?P<s>.{2,60}?)\s+(?:moves?|moved|changes?|changed|goes|went|shifts?|shifted|is|are|will be)\s+(?:to\s+)?(?P<v>.{2,80})$", re.I)
 _CHANGED = re.compile(r"^\s*(?:changed (?:my|our) mind|back to|switch(?:ed)? (?:back )?to|on second thought)", re.I)
-_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 _STOP = frozenset("the my our a an of for to".split())
 
 
@@ -128,7 +127,7 @@ def of_note(note: dict) -> list[Decision]:
     if items:
         return [_item(i, day, note) for i in items if i.strip()]
     met = _meeting(note)
-    found = [_sentence(s.strip(), day, note) for s in _SENTENCE.split(content) if s.strip()]
+    found = [_sentence(s.strip(), day, note) for s in SENTENCE_GAP.split(content) if s.strip()]
     return [replace(d, meeting=met) for d in found if d]
 
 

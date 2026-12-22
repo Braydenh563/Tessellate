@@ -81,9 +81,9 @@ HANDOFFS: dict[str, Callable[[dict, list[dict] | None], dict]] = {
 #: The handovers that start a *run*. A run must not start another run: each one
 #: brings its own fresh rounds, so the budget that bounds a turn would never
 #: bind, and the plan the user is watching would stop describing what is
-#: happening. `skills.NEVER_IN_A_SKILL` refuses these in a saved allowlist; this
-#: is the same rule for a run that declared no allowlist at all.
-RUN_STARTERS = frozenset({"run_skill", "make_plan"})
+#: happening. The set a skill may never declare, for a run that declared no
+#: allowlist at all.
+RUN_STARTERS = skills.NEVER_IN_A_SKILL
 
 
 def handoff_event(name: str, arguments: dict, history: list[dict] | None = None) -> dict:

@@ -325,19 +325,19 @@ def _notebook_has_password() -> bool:
         return False
 
 
-#: The Python run sandbox's runtime (`api/run_sandbox.py`, `PYODIDE_PATH`): the page is
+#: The Python run sandbox's runtime (`api/run_sandbox.py`): the page is
 #: `sandbox allow-scripts`, so its fetches of these files say `Origin: null`. They are the
 #: installed extra's own files, open without the unlock already, and hold nothing of the notebook.
-_SANDBOX_RUNTIME_PREFIX = "/documents/pyodide/"
+PYODIDE_PATH = "/documents/pyodide/"
 
 
 def _sandbox_runtime_read(scope) -> bool:  # noqa: ANN001  # an ASGI scope
     """A GET or HEAD of one file directly under the sandbox runtime's folder."""
     path = scope.get("path", "")
-    name = path[len(_SANDBOX_RUNTIME_PREFIX):]
+    name = path[len(PYODIDE_PATH):]
     return (
         scope["method"].upper() in {"GET", "HEAD"}
-        and path.startswith(_SANDBOX_RUNTIME_PREFIX)
+        and path.startswith(PYODIDE_PATH)
         and bool(name)
         and "/" not in name
         and ".." not in name

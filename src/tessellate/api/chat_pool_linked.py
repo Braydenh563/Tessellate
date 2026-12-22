@@ -3,15 +3,13 @@ answer links ("[Doctor](#/notes/34)") that no search listed. Beside `chat_pool`,
 
 from __future__ import annotations
 
-import re
 
 from sqlalchemy.orm import Session
 
 from tessellate.api import chat_named_links
 from tessellate.api.chat_pool import named_rows
+from tessellate.core.note_marks import NOTE_LINK
 from tessellate.repo import notes as notes_repo
-
-_NOTE_LINK = re.compile(r"\]\(#/notes/(\d+)\)")
 
 
 def linked_rows(session: Session, text: str, have: set[int] = frozenset(), listed: list = ()) -> list:  # noqa: B006
@@ -23,7 +21,7 @@ def linked_rows(session: Session, text: str, have: set[int] = frozenset(), liste
     Then every other item the text links (`chat_named_links.item_rows`), never one of `listed`."""
     from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
 
-    ids = [i for i in dict.fromkeys(int(m) for m in _NOTE_LINK.findall(text or "")) if i not in have]
+    ids = [i for i in dict.fromkeys(int(m) for m in NOTE_LINK.findall(text or "")) if i not in have]
     found = [e for e in (notes_repo.find(session, i) for i in ids) if e is not None and not e.is_deleted and not e.is_private]
     shown = {(getattr(row, "kind", None), getattr(row, "id", None)) for row in listed}
     items = [row for row in chat_named_links.item_rows(session, text) if (row.kind, row.id) not in shown]

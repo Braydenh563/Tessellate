@@ -33,6 +33,7 @@ from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
+from tessellate.repo.reminders import PRIVATE_REMINDER
 
 router = APIRouter(prefix="/reminders", tags=["reminders"])
 #: The one route outside the unlock gate: a notification's Done and Snooze,
@@ -153,10 +154,6 @@ def _target(session: Session, reminder) -> tuple[str | None, str | None]:
         return ("map" if kind == "map" else "board"), title
     return "note", title
 
-
-#: A private space's reminder in a notification (INBOX 1727); the desktop
-#: notifier says the same (`reminder_notifier.PRIVATE_REMINDER`).
-PRIVATE_REMINDER = "A private reminder"
 
 
 def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001

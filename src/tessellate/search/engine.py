@@ -67,6 +67,8 @@ from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search import query as query_understanding
 from tessellate.search import query_habits
 from tessellate.search import related_pass, rerank, search_manager, title_rank
+from tessellate.search.index_store import ENTRY_KINDS
+from tessellate.search.query import HAS_VALUES
 from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
 from tessellate.search.snippet import clip_words, code_line, window_words
@@ -1095,16 +1097,6 @@ def _has_attachment_ids(session: Session, entry_ids: list[int]) -> set[int]:
     )
 
 
-#: What each `has:` word is answered from (the decision the retrieval brief
-#: asked for: "decide each one's source ... and answer them over the
-#: candidates, never with a join on every save"). `file` and `image` read the
-#: attachment table, `link` a connection either way round, `reminder` a
-#: reminder pointing at the note, and `highlight` the text itself (the marks
-#: are `==words==`, there is no table). A word not in this table matches nothing,
-#: which is what an unknown `is:` does too: a filter nobody can satisfy must
-#: not silently become no filter.
-HAS_WORDS = ("file", "image", "link", "reminder", "highlight")
-
 
 def _has_ids(session: Session, want: str, entry_ids: list[int]) -> set[int]:
     """Which of these notes carry `want`. One query per word, candidates only."""
@@ -1216,9 +1208,9 @@ def _by_category(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     if not wanted:
         return rows
 
-    ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
+    ids = [row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS]
     filed = memberships.folded_names(session, ids)
-    return [row for row in rows if row["kind"] in search_index.ENTRY_KINDS and filed.get(row["ref_id"], set()) & wanted]
+    return [row for row in rows if row["kind"] in ENTRY_KINDS and filed.get(row["ref_id"], set()) & wanted]
 
 
 def _by_group(session: Session, rows: list, asked) -> list:  # noqa: ANN001
@@ -1226,9 +1218,9 @@ def _by_group(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     wanted = {name.casefold() for name in asked.groups}
     if not wanted:
         return rows
-    ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
+    ids = [row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS]
     held = memberships.groups_bulk(session, ids)
-    return [row for row in rows if row["kind"] in search_index.ENTRY_KINDS
+    return [row for row in rows if row["kind"] in ENTRY_KINDS
             and wanted <= {n.replace('"', "").casefold() for n in held.get(row["ref_id"], [])}]
 
 
@@ -1255,7 +1247,7 @@ def _without_categories(session: Session, rows: list, asked) -> list:  # noqa: A
     if not ruled_out:
         return rows
 
-    ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
+    ids = [row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS]
     filed = memberships.folded_names(session, ids)
     return [row for row in rows if not filed.get(row["ref_id"], set()) & ruled_out]
 
@@ -1309,10 +1301,16 @@ def _by_words(session: Session, terms: list, asked, kinds: list, space, depth: i
     return _keyword_pass(session, words, asked, kinds, space, depth, ("any",)), words
 
 
+#: What each `has:` word (`HAS_VALUES`) is answered from: `file` and `image` read the
+#: attachment table, `link` a connection either way round, `reminder` a
+#: reminder pointing at the note, and `highlight` the text itself (the marks
+#: are `==words==`, there is no table). A word not in this table matches nothing,
+#: which is what an unknown `is:` does too: a filter nobody can satisfy must
+#: not silently become no filter.
 def _having(session: Session, rows: list, wanted_has: list) -> list:
     """The rows that carry everything `has:` asked for."""
-    note_ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
-    carriers = {want: _has_ids(session, want, note_ids) for want in HAS_WORDS if want in wanted_has}
+    note_ids = [row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS]
+    carriers = {want: _has_ids(session, want, note_ids) for want in HAS_VALUES if want in wanted_has}
     return [row for row in rows if all(_row_has(row, want, carriers) for want in wanted_has)]
 
 
@@ -1415,7 +1413,7 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
     hops: dict[int, int] = {}
     open_entry = context.get("entry_id")
     if open_entry:
-        note_ids = {row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS}
+        note_ids = {row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS}
         if note_ids:
             hops = _hops_from(session, int(open_entry), note_ids)
     made = [(score_for(row, best_raw, filters_only, cosines, hops), level) for row, level in zip(rows, levels, strict=True)]
@@ -1547,7 +1545,7 @@ def _with_meaning(
     zero and is ranked by its cosine. Nothing changes with no embedding
     backend: no vector, no extra rows.
     """
-    if kinds and not set(kinds) & set(search_index.ENTRY_KINDS):
+    if kinds and not set(kinds) & set(ENTRY_KINDS):
         return rows
     matrix = _warm_matrix(session)
     if matrix is None:
@@ -1560,7 +1558,7 @@ def _with_meaning(
         return rows
     if vector is None:
         return rows
-    have = {row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS}
+    have = {row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS}
     nearest = _nearest_by_meaning(matrix, vector, floor, have)
     if not nearest:
         return rows
@@ -1623,7 +1621,7 @@ def _nearest_by_meaning(matrix, vector, floor: float, have: set) -> list[int]:  
 
 def _meaning_rows(session: Session, nearest: list[int], kinds: list[str], space, asked) -> list[dict]:  # noqa: ANN001
     """Index rows for the nearest entry ids, under the same space and date filters."""
-    wanted = [kind for kind in (kinds or search_index.ENTRY_KINDS) if kind in search_index.ENTRY_KINDS]
+    wanted = [kind for kind in (kinds or ENTRY_KINDS) if kind in ENTRY_KINDS]
     names = {f"id{i}": entry_id for i, entry_id in enumerate(nearest)}
     kind_names = {f"kind{i}": kind for i, kind in enumerate(wanted)}
     params: dict = {**names, **kind_names}
@@ -1667,7 +1665,7 @@ def _cosine_scores(session: Session, subject: str, rows: list[dict]) -> dict[int
         return {}
     import numpy as np
 
-    wanted = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
+    wanted = [row["ref_id"] for row in rows if row["kind"] in ENTRY_KINDS]
     query = np.asarray(vector, dtype="float32")
     scores = matrix.scores_for(query, wanted)
     if scores and search_chunks.ENABLED:

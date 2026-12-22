@@ -48,7 +48,7 @@ from tessellate.ai import composer_frame, note_recency, plain_words, spelling, s
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
 from tessellate.core.listing import listed
-from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
+from tessellate.core.database import Category, Entry, EntryLink, EntryRevision, Reminder, UNCATEGORISED, utcnow, writes
 from tessellate.core.read_scope import scope
 from tessellate.entry import manager
 from tessellate.entry import private_board
@@ -1080,7 +1080,7 @@ def _coverage_parts(session: Session) -> tuple[list, list, list]:
         _visible(select(Category.name, func.count(Entry.id)).join(Category, Category.id == Entry.category_id).group_by(Category.name))
         .order_by(func.count(Entry.id).desc())
     ).all()
-    areas = [(name, n) for name, n in areas if name and name != "Uncategorised"][:6]
+    areas = [(name, n) for name, n in areas if name and name != UNCATEGORISED][:6]
     tags = Counter(tag for raw in session.scalars(_visible(select(Entry.tags))).all() for tag in set(_tags_of(raw)))
     top_tags = tags.most_common(6)
     return areas, top_tags, ([] if areas or top_tags else _common_words(session))

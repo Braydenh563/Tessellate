@@ -29,7 +29,7 @@ from tessellate.ai import composer_plan_tense as tense
 from tessellate.ai import note_rank, reminder_parser
 from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
-from tessellate.core import text_memo
+from tessellate.core import request_words, text_memo
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -39,36 +39,35 @@ _DONE = lazy_compile(r"^\s*[-*+]\s+\[[xX]\]")
 #: Lisbon on 3 June" in an old note never lands in a future window anyway.
 MAX_ITEMS = 14
 
-_LEAD = r"(?:(?:please|pls|can you|could you|hey|ok|okay|so|and|right)[, ]+)*"
 _DUE = lazy_compile(
-    rf"^{_LEAD}(?:what(?:'s|’s| is| are| do i have| have i got| have i)?|which|any|anything|show me|show|list|tell me|give me|do i have|have i got|i need to know|check)?\W*"
-    rf"(?:\w+\W+){{0,6}}?(?:due|deadlines?|coming up|upcoming|on my plate|happening|scheduled|ahead|on the calendar|on the horizon|to hand in|to submit|to do)\b|^{_LEAD}what(?:'s|’s|s| is| comes)? (?:up )?next\W*$", re.I)
+    rf"^{request_words.PLAN_LEAD}(?:what(?:'s|’s| is| are| do i have| have i got| have i)?|which|any|anything|show me|show|list|tell me|give me|do i have|have i got|i need to know|check)?\W*"
+    rf"(?:\w+\W+){{0,6}}?(?:due|deadlines?|coming up|upcoming|on my plate|happening|scheduled|ahead|on the calendar|on the horizon|to hand in|to submit|to do)\b|^{request_words.PLAN_LEAD}what(?:'s|’s|s| is| comes)? (?:up )?next\W*$", re.I)
 #: "what's on", "am I busy": only a question when a time window is also named (`window`).
-_BUSY = lazy_compile(rf"^{_LEAD}(?:what(?:'s|’s| is)|what do i have|what have i got|anything|am i busy|how busy am i|how busy is|what does|what (?:else )?(?:happens|will happen|is going to happen)|what am i (?:doing|up to)|what are we (?:doing|up to)|(?:do|have) (?:i|we) (?:have|got) (?:anything|something)|is there (?:anything|something))\b", re.I)
+_BUSY = lazy_compile(rf"^{request_words.PLAN_LEAD}(?:what(?:'s|’s| is)|what do i have|what have i got|anything|am i busy|how busy am i|how busy is|what does|what (?:else )?(?:happens|will happen|is going to happen)|what am i (?:doing|up to)|what are we (?:doing|up to)|(?:do|have) (?:i|we) (?:have|got) (?:anything|something)|is there (?:anything|something))\b", re.I)
 #: "what is overdue", "anything overdue", "show me overdue reminders": the
 #: overdue reminders alone, never every reminder. Each optional part opens with
 #: its own word, so the match is linear.
 _OVERDUE = lazy_compile(
-    rf"^{_LEAD}(?:what(?:'s|’s| is| are)?|which|anything|any|show me|show|list|tell me|give me|do i have|have i got|is there anything|is anything)?"
+    rf"^{request_words.PLAN_LEAD}(?:what(?:'s|’s| is| are)?|which|anything|any|show me|show|list|tell me|give me|do i have|have i got|is there anything|is anything)?"
     r"(?: what(?:'s|’s| is| are)?)?(?: (?:the|my|any|all|every))*(?: (?:reminders?|tasks?|items?|things?))?(?: (?:that|which))?(?: (?:is|are))?(?: now)? ?(?:overdue|past due)"
     r"(?: (?:reminders?|tasks?|items?|things?))?(?: for me)?\W*$", re.I)
 #: "what have I got on", "what's on": the agenda with no day named (R9-8).
-_BARE_ON = lazy_compile(rf"^{_LEAD}what(?:'s|’s| is)? (?:(?:do )?i (?:have|got)|have i got|am i doing) on\W*$|^{_LEAD}what(?:'s|’s) on\W*$", re.I)
+_BARE_ON = lazy_compile(rf"^{request_words.PLAN_LEAD}what(?:'s|’s| is)? (?:(?:do )?i (?:have|got)|have i got|am i doing) on\W*$|^{request_words.PLAN_LEAD}what(?:'s|’s) on\W*$", re.I)
 #: What the dated list can be narrowed to: "any birthdays coming up" (R9-8).
 _KINDS = {"birthday": "birthday", "appointment": "appointment", "meeting": "meeting", "event": "event", "booking": "booking", "trip": "trip", "holiday": "holiday"}
 _PLAN = lazy_compile(
-    rf"^{_LEAD}(?:help me |can you |could you |let'?s |lets )?(?:plan|organi[sz]e|schedule|map out|sort out|prioriti[sz]e|structure|arrange|lay out)\s+(?:out\s+)?(?P<t>.*)$|"
-    rf"^{_LEAD}what should i (?:do|work on|focus on|tackle|start with)(?P<s>.*)$|"
+    rf"^{request_words.PLAN_LEAD}(?:help me |can you |could you |let'?s |lets )?(?:plan|organi[sz]e|schedule|map out|sort out|prioriti[sz]e|structure|arrange|lay out)\s+(?:out\s+)?(?P<t>.*)$|"
+    rf"^{request_words.PLAN_LEAD}what should i (?:do|work on|focus on|tackle|start with)(?P<s>.*)$|"
     #: "what is most important right now", "what's urgent", "what matters most" (L155): the day's plan.
-    rf"^{_LEAD}what(?:'s|’s| is| are)? (?:(?:the|my) )?(?P<imp>(?:most |more )?(?:important|urgent|pressing)(?: (?:thing|things|task|tasks|item|items|job|jobs))?(?: to do)?|(?:top |main |biggest )?priorit(?:y|ies)|matters? most)(?: (?:{recognise.now_scope()}))?\W*$|"
-    rf"^{_LEAD}what(?:'s|’s| is)? my (?P<imp2>most (?:important|urgent|pressing) (?:thing|task|item|job))(?: to do)?(?: (?:{recognise.now_scope(short=True)}))?\W*$|"
+    rf"^{request_words.PLAN_LEAD}what(?:'s|’s| is| are)? (?:(?:the|my) )?(?P<imp>(?:most |more )?(?:important|urgent|pressing)(?: (?:thing|things|task|tasks|item|items|job|jobs))?(?: to do)?|(?:top |main |biggest )?priorit(?:y|ies)|matters? most)(?: (?:{recognise.now_scope()}))?\W*$|"
+    rf"^{request_words.PLAN_LEAD}what(?:'s|’s| is)? my (?P<imp2>most (?:important|urgent|pressing) (?:thing|task|item|job))(?: to do)?(?: (?:{recognise.now_scope(short=True)}))?\W*$|"
     #: "spread these over the week", "how should I spread my tasks this week" (audit 1030 Z57).
-    rf"^{_LEAD}(?:how (?:should|do|can|could) i |help me |can you )?spread (?:out )?(?P<sp>.*)$|"
-    rf"^{_LEAD}(?:what does|how does) (?P<w>my (?:week|day|schedule|weekend|month))(?: look| looks)?(?: like)?.*$|"
-    rf"^{_LEAD}(?:my |the )?(?P<a>week ahead|day ahead|agenda|schedule)(?: for (?P<af>.+))?$|"
-    rf"^{_LEAD}(?:give me |show me )?(?:an? )?(?:agenda|schedule|plan|timetable) for (?P<g>.+)$|"
+    rf"^{request_words.PLAN_LEAD}(?:how (?:should|do|can|could) i |help me |can you )?spread (?:out )?(?P<sp>.*)$|"
+    rf"^{request_words.PLAN_LEAD}(?:what does|how does) (?P<w>my (?:week|day|schedule|weekend|month))(?: look| looks)?(?: like)?.*$|"
+    rf"^{request_words.PLAN_LEAD}(?:my |the )?(?P<a>week ahead|day ahead|agenda|schedule)(?: for (?P<af>.+))?$|"
+    rf"^{request_words.PLAN_LEAD}(?:give me |show me )?(?:an? )?(?:agenda|schedule|plan|timetable) for (?P<g>.+)$|"
     #: "make a study plan": no model writes it, so the notes' own dated items are laid out (F13 g).
-    rf"^{_LEAD}(?:(?:can|could) you )?(?:make|create|build|write|draft|put together|give|get)(?: me)? (?:an? |my )?(?:study|revision|exam) (?:plan|schedule|timetable)(?P<st>.*)$", re.I)
+    rf"^{request_words.PLAN_LEAD}(?:(?:can|could) you )?(?:make|create|build|write|draft|put together|give|get)(?: me)? (?:an? |my )?(?:study|revision|exam) (?:plan|schedule|timetable)(?P<st>.*)$", re.I)
 #: "organise everything about the harbor", "sort out my boiler stuff": a topic to file or read, not a week to plan (L-chat-32).
 _TOPIC = lazy_compile(r"\b(?:everything|all (?:my |the )?(?:notes?|things?|stuff)|anything) (?:about|on|to do with|regarding|related to)\b|\b(?:notes?|stuff|things) (?:about|on|to do with|regarding|related to)\b|^(?:my |the )?\w+ (?:stuff|things)$", re.I)
 
@@ -84,7 +83,7 @@ _UNTIL = lazy_compile(
     r"|(?:days|weeks) (?:until|till|to|before|left until)|countdown (?:to|until|for)|time (?:until|till|left until|left before)|how soon is|how close is)\s+(?:my |the |our |this )?(?P<t>.+?)\W*$", re.I)
 
 _LEFT = lazy_compile(
-    rf"^{_LEAD}(?:what(?:'s| is| do i have| have i got| have i| else)?\s+(?:still\s+)?(?:left|outstanding|open|unfinished|incomplete|remaining|pending|undone)(?:\s+to\s+do)?"
+    rf"^{request_words.PLAN_LEAD}(?:what(?:'s| is| do i have| have i got| have i| else)?\s+(?:still\s+)?(?:left|outstanding|open|unfinished|incomplete|remaining|pending|undone)(?:\s+to\s+do)?"
     r"|what(?:'s| is)?\s+(?:left\s+)?(?:on\s+)?(?:my\s+)?(?:to-?do|todo)(?:\s+list)?"
     #: "what's left to do" (INBOX 1357, class I: it listed the newest notes).
     r"|what(?:'s| is)?\s+(?:still|left)\s+to\s+do"
@@ -95,19 +94,19 @@ _LEFT = lazy_compile(
     r"|which\s+(?:of\s+)?(?:my\s+)?(?:tasks|to-?dos|items|chores)\s+(?:are|is)\s+(?:still\s+)?(?:open|left|outstanding|unfinished|undone)"
     r"|what\s+needs\s+(?:doing|to be done|done)|(?:show|list)\s+(?:me\s+)?my\s+(?:tasks|to-?dos)|my\s+(?:tasks|to-?dos)"
     r"|what(?:'s| is| are)\s+(?:all\s+)?(?:of\s+)?(?:my|the)\s+(?:open\s+|current\s+)?(?:tasks|to-?dos))\W*$", re.I)  # L-chat-2227
-_WHEN_IS = lazy_compile(rf"^{_LEAD}when(?:'s|’s| is| are| was)\s+(?:my |the |our |this |that )?(?P<t>.+?)\W*$", re.I)
+_WHEN_IS = lazy_compile(rf"^{request_words.PLAN_LEAD}when(?:'s|’s| is| are| was)\s+(?:my |the |our |this |that )?(?P<t>.+?)\W*$", re.I)
 #: The other ways to ask when a thing is: "what date is my exam", "when do I
 #: have my exam", "what day is the lab".
 _WHEN_IS_ALT = lazy_compile(
-    rf"^{_LEAD}(?:what (?:date|day|time)(?:'s| is| are| was)(?: it)?(?: for)?|when (?:do|did|will|shall) (?:i|we) (?:have|sit|take|do)|when am i (?:sitting|having|taking|doing))"
+    rf"^{request_words.PLAN_LEAD}(?:what (?:date|day|time)(?:'s| is| are| was)(?: it)?(?: for)?|when (?:do|did|will|shall) (?:i|we) (?:have|sit|take|do)|when am i (?:sitting|having|taking|doing))"
     r"\s+(?:my |the |our |this |that )?(?P<t>.+?)\W*$", re.I)
 #: "What's my next exam", "exam date", "my exam day": the same ask as "when
 #: is my exam" (composer5); a reminder must name the subject, else the notes'
 #: reader answers.
 #: "when do the bins go out", "when should I call the plumber": the reminder names the thing; a reminder-only ask (audit 2 G3, audit 1222 b1).
-_WHEN_DO = lazy_compile(rf"^{_LEAD}(?:when|what (?:time|day|date)) (?:do|does|will|shall|should|must|am|are) (?:the |my |our |i |we )(?:(?:need|have|meant|supposed|going) to )?(?P<t>.+?)\W*$", re.I)
+_WHEN_DO = lazy_compile(rf"^{request_words.PLAN_LEAD}(?:when|what (?:time|day|date)) (?:do|does|will|shall|should|must|am|are) (?:the |my |our |i |we )(?:(?:need|have|meant|supposed|going) to )?(?P<t>.+?)\W*$", re.I)
 _WHEN_IS_NEXT = lazy_compile(
-    rf"^{_LEAD}(?:what(?:'s|’s| is| are) (?:my |the |our )?next\s+(?P<t>.+?)"
+    rf"^{request_words.PLAN_LEAD}(?:what(?:'s|’s| is| are) (?:my |the |our )?next\s+(?P<t>.+?)"
     r"|(?:my |the |our )?(?P<t2>\S.*?) (?:date|day|deadline|time))\W*$", re.I)
 #: "the next 7 days", "next two weeks", "the coming month", "the rest of this
 #: week": a span in units. Every part is a fixed word, so the match is linear.
@@ -978,14 +977,14 @@ def _written_from(text: str, today: date) -> bool:
 #: written then; what the notebook knows of it is what is on it. Only a day
 #: named relative to now, never a holiday or a month (those are topics, C3).
 _KNOW_AHEAD = lazy_compile(
-    rf"^{_LEAD}(?:what do i know|what can you tell me|tell me|anything|what have i got|what is there|what(?:'s|’s) there|what do my notes have|"
+    rf"^{request_words.PLAN_LEAD}(?:what do i know|what can you tell me|tell me|anything|what have i got|what is there|what(?:'s|’s) there|what do my notes have|"
     r"what (?:do|does) my (?:notes?|notebook|diary|journal) (?:say|tell me|show|have))\s+"
     r"(?:about|on|for|regarding)\s+(?:the )?" + recognise.AHEAD_DAY_WORDS + r"\W*$", re.I)
 
 
 #: "share my meeting schedule with me", "show me my calendar" (L-timeline-11): the schedule is the dated items ahead.
 _SCHEDULE = re.compile(
-    rf"^{_LEAD}(?:share|show|go over|go through|walk me through|read(?: out)?|tell me|give me|what(?:'s|’s| is) (?:on|in))?\s*(?:me\s+)?"
+    rf"^{request_words.PLAN_LEAD}(?:share|show|go over|go through|walk me through|read(?: out)?|tell me|give me|what(?:'s|’s| is) (?:on|in))?\s*(?:me\s+)?"
     r"(?:my|the)\s+(?:(?P<meet>meeting)\s+|work\s+)?(?:schedule|calendar|agenda|diary|planner)(?:\s+with me)?(?:\s+please)?\W*$", re.I)
 
 

@@ -49,10 +49,10 @@ from datetime import datetime, time
 from typing import BinaryIO
 from urllib.parse import unquote
 from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
+from tessellate.entry.importer import NOTE_SUFFIXES
+from tessellate.entry.provenance import APP_LABELS
 
 SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle")
-LABELS = {"notion": "Notion", "obsidian": "Obsidian", "evernote": "Evernote", "apple": "Apple Notes",
-          "memorymap": "a Tessellate folder", "readwise": "Readwise", "kindle": "Kindle"}
 
 #: Per file, and over a whole archive once unpacked: a zip bomb stops here.
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -66,7 +66,6 @@ MAX_NOTES = 5000
 #: `[^<>]`), and the Notion id is a fixed-width tail, not a regex.
 _NOTION_LINK = re.compile(r"\[([^\[\]]*)\]\(([^()\[\]\s]+?\.(?:md|html))\)")
 _HEX = frozenset("0123456789abcdefABCDEF")
-_TEXT_SUFFIXES = (".md", ".markdown", ".txt")
 _HTML_SUFFIXES = (".html", ".htm")
 
 
@@ -197,7 +196,7 @@ def read_notion(files: list[tuple[str, bytes]]) -> ReadResult:
         if lower.endswith(".csv"):
             result.skipped.append(f"{name}: a database table (its rows are imported as pages)")
             continue
-        if not lower.endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES):
+        if not lower.endswith(NOTE_SUFFIXES + _HTML_SUFFIXES):
             continue
         text = _text(data)
         if text is None:
@@ -237,7 +236,7 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
         parts = name.split("/")
         if any(p.startswith(".") for p in parts):  # .obsidian/, .trash/
             continue
-        if not name.lower().endswith(_TEXT_SUFFIXES):
+        if not name.lower().endswith(NOTE_SUFFIXES):
             continue
         text = _text(data)
         if text is None:
@@ -284,7 +283,7 @@ def _targets(text: str) -> list[str]:
     out = []
     for match in _REF.finditer(text):
         target = unquote(next(g for g in match.groups() if g)).strip()
-        if "://" in target or target.startswith("data:") or target.lower().endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES):
+        if "://" in target or target.startswith("data:") or target.lower().endswith(NOTE_SUFFIXES + _HTML_SUFFIXES):
             continue
         out.append(target)
     return out
@@ -298,7 +297,7 @@ def _attach_referenced(notes: list[Imported], files: list[tuple[str, bytes]]) ->
     by_path = dict(files)
     by_base: dict[str, bytes] = {}
     for name, data in files:
-        if not name.lower().endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES + (".csv", ".enex", ".zip")):
+        if not name.lower().endswith(NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".enex", ".zip")):
             by_base.setdefault(posixpath.basename(name).lower(), data)
     for note in notes:
         text = _text(by_path.get(note.path) or b"")
@@ -414,7 +413,7 @@ def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
     result = ReadResult()
     for name, data in files:
         lower = name.lower()
-        if not lower.endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES):
+        if not lower.endswith(NOTE_SUFFIXES + _HTML_SUFFIXES):
             continue
         text = _text(data)
         if text is None:
@@ -585,7 +584,7 @@ def kept_under(note: Imported) -> str:
 
 def source_why(source_path: str | None, category: str) -> str:
     """The reason said for a note filed by its folder in the app it came from."""
-    label = LABELS.get((source_path or "").partition(":")[0])
+    label = APP_LABELS.get((source_path or "").partition(":")[0])
     return f"It was kept under “{category}” in {label}." if label else ""
 
 

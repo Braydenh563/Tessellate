@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock
 from tessellate.core.calendar_words import MONTHS, day_said
 from tessellate.ai import notebook_stats, realise
-from tessellate.ai.composer_answer import _NUMBER_WORDS
+from tessellate.ai.realise import NUMBERS
 from tessellate.ai.recognise import recognise, window
 
 _I = r"(?:i|we)"
@@ -116,7 +116,7 @@ def _ago(when: datetime, now: datetime) -> str:
 
 
 def _count(n: int) -> str:
-    return _NUMBER_WORDS[n] if 0 <= n < len(_NUMBER_WORDS) else str(n)
+    return NUMBERS[n] if 0 <= n < len(NUMBERS) else str(n)
 
 
 def _span_of(question: str, now: datetime) -> tuple[datetime, datetime, str] | None:

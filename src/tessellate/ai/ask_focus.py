@@ -23,25 +23,24 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from tessellate.ai import realise, recognise, recognise_units, study
-from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.request_words import ASK_LEAD, IT
+from tessellate.core.sentence_end import SENTENCE_GAP
 
 #: The word a slot question asks with: what is asked for, never the thing asked about. "What room?" after
 #: the mid sem is the mid sem's room, not a search for a note holding "room".
 SLOT_NOUNS = frozenset({"room", "place", "venue", "location", "building", "hall", "address", "price", "cost", "amount", "time", "date", "day"})
 
-_LEAD = r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*"
-_IT = r"(?:it|that|this|that one|this one)"
 _END = r"(?:\s+again)?[?.!\s]*$"
 _WHERE = re.compile(
-    rf"{_LEAD}(?:where(?:(?:'s| is| was| will| would| does| did)(?: {_IT})?(?: be| held| on| happening| happen| take place)?)?(?: at)?"
-    rf"|(?:what|which) (?P<slot>room|place|venue|location|building|hall)(?: (?:is|was|will) {_IT}(?: be)?(?: in| at| held in| held at)?)?){_END}", re.I)
-_PER = re.compile(rf"{_LEAD}(?:how much|what)(?:'s| is| was| does| would| will)? {_IT}(?: be| cost| come to| work out (?:to|at|as))?\s+(?P<per>[a-z ]+?){_END}", re.I)
-_VERB = re.compile(rf"{_LEAD}what (?:does|did|do|will|has|have) (?P<who>it|that|this|she|he|they) (?P<verb>[a-z]+?)(?:s|ed)?(?: (?P<obj>me|us)(?: (?:to do|for))?)?{_END}", re.I)
+    rf"{ASK_LEAD}(?:where(?:(?:'s| is| was| will| would| does| did)(?: {IT})?(?: be| held| on| happening| happen| take place)?)?(?: at)?"
+    rf"|(?:what|which) (?P<slot>room|place|venue|location|building|hall)(?: (?:is|was|will) {IT}(?: be)?(?: in| at| held in| held at)?)?){_END}", re.I)
+_PER = re.compile(rf"{ASK_LEAD}(?:how much|what)(?:'s| is| was| does| would| will)? {IT}(?: be| cost| come to| work out (?:to|at|as))?\s+(?P<per>[a-z ]+?){_END}", re.I)
+_VERB = re.compile(rf"{ASK_LEAD}what (?:does|did|do|will|has|have) (?P<who>it|that|this|she|he|they) (?P<verb>[a-z]+?)(?:s|ed)?(?: (?P<obj>me|us)(?: (?:to do|for))?)?{_END}", re.I)
 #: "How much will it cost", "for how long": the framed note's own price or length (L-chat-1906).
-_COST = re.compile(rf"{_LEAD}how much (?:will|does|would|did) {_IT} cost(?: me)?{_END}", re.I)
-_LONG = re.compile(rf"{_LEAD}(?:for )?how long(?: for| is {_IT}| will {_IT} be)?{_END}", re.I)
+_COST = re.compile(rf"{ASK_LEAD}how much (?:will|does|would|did) {IT} cost(?: me)?{_END}", re.I)
+_LONG = re.compile(rf"{ASK_LEAD}(?:for )?how long(?: for| is {IT}| will {IT} be)?{_END}", re.I)
 _WHICH = re.compile(
-    rf"{_LEAD}which(?: one| of them| of the two)?(?: (?:has|is|was|had|costs?|cost|is the|has the))?(?: (?:the|a))?"
+    rf"{ASK_LEAD}which(?: one| of them| of the two)?(?: (?:has|is|was|had|costs?|cost|is the|has the))?(?: (?:the|a))?"
     rf"\s+(?P<dir>fewer|fewest|less|least|lower|lowest|cheaper|cheapest|smaller|smallest|more|most|higher|highest|dearer|dearest|bigger|biggest|pricier)(?: (?P<of>[a-z][a-z ]*?))?{_END}", re.I)
 _LOW = frozenset({"fewer", "fewest", "less", "least", "lower", "lowest", "cheaper", "cheapest", "smaller", "smallest"})
 _PRICE_WORDS = frozenset({"cheaper", "cheapest", "dearer", "dearest", "pricier"})
@@ -51,7 +50,6 @@ _AT = re.compile(r"\b(?:in|at|inside|outside|near)\s+(?P<place>(?:the |my |our |
 _NOT_A_PLACE = frozenset({"all", "full", "case", "total", "time", "advance", "general", "fact", "mind", "order", "touch", "least", "most", "first", "particular", "which", "that", "this", "it"})
 _COST_BEFORE = re.compile(r"(?:costs?|priced at|is|was|for|at|asking)\s+[£$€]?$", re.I)
 _SUBJECT_END = re.compile(r"\s+(?:has|have|had|is|was|are|costs?|comes?|at|with)\b|[:,(]")
-_SENTENCE = re.compile(SENTENCE_END + r"\s+|\n+")
 #: Periods to a year, by the days the recogniser reads for "a week", "a month", "a year".
 _PER_YEAR = ((1, 365, "day"), (7, 52, "week"), (14, 26, "fortnight"), (30, 12, "month"), (91, 4, "quarter"), (365, 1, "year"))
 
@@ -108,7 +106,7 @@ def answer(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) 
 
 
 def _sentences(content: str) -> list[str]:
-    return [s.strip() for s in _SENTENCE.split(content) if s.strip() and not s.lstrip().startswith("#")]
+    return [s.strip() for s in SENTENCE_GAP.split(content) if s.strip() and not s.lstrip().startswith("#")]
 
 
 def _cited(note_id: int, content: str) -> str:

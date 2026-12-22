@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_counter
+from tessellate.core.request_words import ACT_LEAD
 
 INTENTS = frozenset({"delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "counter"})
 
@@ -22,40 +23,39 @@ INTENTS = frozenset({"delete_document", "delete_skill", "board_card", "make_map"
 #: the card's Confirm, the page applies it, and patches the undo with the theme that was showing.
 THEMES = ("light", "dark", "system")
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _VERB = r"(?:delete|remove|bin|trash|get rid of)"
 _DOCUMENT = (
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?:document|doc)\s+(?:called |named |titled )?(?P<name>.+)$", re.I),
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+(?:document|doc|diagram|flowchart)$", re.I),
+    re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?:document|doc)\s+(?:called |named |titled )?(?P<name>.+)$", re.I),
+    re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+(?:document|doc|diagram|flowchart)$", re.I),
 )
 _SKILL = (
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?:saved )?skill\s+(?:called |named )?(?P<name>.+)$", re.I),
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+skill$", re.I),
+    re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?:saved )?skill\s+(?:called |named )?(?P<name>.+)$", re.I),
+    re.compile(rf"{ACT_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+skill$", re.I),
 )
 _BOARD = re.compile(
-    rf"{_LEAD}(?:put|add|place|drop|pin)\s+(?:the |my )?(?P<t>.+?\b(?:note|entry)(?:\s+(?:number\s+)?#?\d+)?|(?:note|entry)\s+(?:number\s+)?#?\d+)\s+(?:on|onto|to|in|into)\s+(?:the |my |a )?(?:(?P<b>.+?)\s+)?(?:white)?board$", re.I)
+    rf"{ACT_LEAD}(?:put|add|place|drop|pin)\s+(?:the |my )?(?P<t>.+?\b(?:note|entry)(?:\s+(?:number\s+)?#?\d+)?|(?:note|entry)\s+(?:number\s+)?#?\d+)\s+(?:on|onto|to|in|into)\s+(?:the |my |a )?(?:(?P<b>.+?)\s+)?(?:white)?board$", re.I)
 #: "add a card to the Japan board" names the board, not the note: it asks which note (L-chat-500).
-_BOARD_CARD = re.compile(rf"{_LEAD}(?:add|put|place|make|pin)\s+(?:a |an |one )?(?:new )?card\s+(?:on|onto|to|in|into)\s+(?:the |my )?(?P<b>.+?)\s+(?:white)?board$", re.I)
+_BOARD_CARD = re.compile(rf"{ACT_LEAD}(?:add|put|place|make|pin)\s+(?:a |an |one )?(?:new )?card\s+(?:on|onto|to|in|into)\s+(?:the |my )?(?P<b>.+?)\s+(?:white)?board$", re.I)
 _MAP_OF = re.compile(
-    rf"{_LEAD}(?:make|create|build|draw|start)\s+(?:me\s+)?(?:a |the )?mind ?map\s+(?:of|from|for|about|on|called|named|titled)\s+(?:the |my )?(?P<t>.+)$", re.I)
-_MAP_INTO = re.compile(rf"{_LEAD}(?:turn|make|convert)\s+(?:the |my )?(?P<t>.+?)\s+(?:in)?to\s+(?:a |the )?mind ?map$", re.I)
+    rf"{ACT_LEAD}(?:make|create|build|draw|start)\s+(?:me\s+)?(?:a |the )?mind ?map\s+(?:of|from|for|about|on|called|named|titled)\s+(?:the |my )?(?P<t>.+)$", re.I)
+_MAP_INTO = re.compile(rf"{ACT_LEAD}(?:turn|make|convert)\s+(?:the |my )?(?P<t>.+?)\s+(?:in)?to\s+(?:a |the )?mind ?map$", re.I)
 #: The sentence the tool cue `save_user_preference` names (act_registry `TOOL_CUES`): a preference of the person's, never a note.
-_REMEMBER = re.compile(rf"{_LEAD}(?:remember(?: that)?|keep in mind(?: that)?|note(?: that)?|bear in mind(?: that)?)\s+(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+)$", re.I)
+_REMEMBER = re.compile(rf"{ACT_LEAD}(?:remember(?: that)?|keep in mind(?: that)?|note(?: that)?|bear in mind(?: that)?)\s+(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+)$", re.I)
 #: "I prefer short answers, remember that" and "from now on use British spelling" (L-chat-346).
-_REMEMBER_AFTER = re.compile(rf"{_LEAD}(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+?),?\s+(?:please\s+)?(?:remember|keep) that$", re.I)
-_REMEMBER_FROM = re.compile(rf"{_LEAD}from now on,?\s+(?P<t>(?:use|write|answer|reply|keep|give|call|speak)\b.+)$", re.I)
+_REMEMBER_AFTER = re.compile(rf"{ACT_LEAD}(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+?),?\s+(?:please\s+)?(?:remember|keep) that$", re.I)
+_REMEMBER_FROM = re.compile(rf"{ACT_LEAD}from now on,?\s+(?P<t>(?:use|write|answer|reply|keep|give|call|speak)\b.+)$", re.I)
 _THEME = (
-    re.compile(rf"{_LEAD}(?:switch|change|go|turn|set|use|put|enable|activate|swap)(?: (?:it|the app|this|everything|me|over))*(?: (?:to|on|into))?\s+(?:the |my )?(?P<t>dark|light|system)\s+(?:mode|theme)(?:\s+(?:on|please))?$", re.I),
-    re.compile(rf"{_LEAD}(?:switch|go|change|swap)\s+(?:over\s+)?to\s+(?:the )?(?P<t>dark|light)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:switch|change|go|turn|set|use|put|enable|activate|swap)(?: (?:it|the app|this|everything|me|over))*(?: (?:to|on|into))?\s+(?:the |my )?(?P<t>dark|light|system)\s+(?:mode|theme)(?:\s+(?:on|please))?$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:switch|go|change|swap)\s+(?:over\s+)?to\s+(?:the )?(?P<t>dark|light)$", re.I),
     #: "change the theme to light", "set the theme to system", "follow the system theme" (L-chat-346).
-    re.compile(rf"{_LEAD}(?:switch|change|set|swap|put|make|use|follow)\s+(?:the |my )?(?:app |colou?r )?theme\s+(?:to |on |into )?(?:the )?(?P<t>dark|light|system)$", re.I),
-    re.compile(rf"{_LEAD}(?:follow|match|use)\s+(?:the )?(?P<t>system)\s+(?:mode|theme|setting)$", re.I),
-    re.compile(rf"{_LEAD}(?:make (?:it|this|everything|the app)|go|switch to|turn (?:it|the app))\s+(?P<t>dark|light)$", re.I),
-    re.compile(rf"{_LEAD}(?P<t>dark|light) (?:mode|theme) (?:on|please)$", re.I),
-    re.compile(rf"{_LEAD}(?P<t>night) mode(?: on| please)?$", re.I),
-    re.compile(rf"{_LEAD}(?:the )?lights?\s+(?P<t>on|off)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:switch|change|set|swap|put|make|use|follow)\s+(?:the |my )?(?:app |colou?r )?theme\s+(?:to |on |into )?(?:the )?(?P<t>dark|light|system)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:follow|match|use)\s+(?:the )?(?P<t>system)\s+(?:mode|theme|setting)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:make (?:it|this|everything|the app)|go|switch to|turn (?:it|the app))\s+(?P<t>dark|light)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?P<t>dark|light) (?:mode|theme) (?:on|please)$", re.I),
+    re.compile(rf"{ACT_LEAD}(?P<t>night) mode(?: on| please)?$", re.I),
+    re.compile(rf"{ACT_LEAD}(?:the )?lights?\s+(?P<t>on|off)$", re.I),
 )
-_THEME_OFF = re.compile(rf"{_LEAD}(?:turn off|disable|switch off)\s+(?:the |my )?dark\s+(?:mode|theme)$", re.I)
+_THEME_OFF = re.compile(rf"{ACT_LEAD}(?:turn off|disable|switch off)\s+(?:the |my )?dark\s+(?:mode|theme)$", re.I)
 _NOTE_WORD = re.compile(r"\b(?:note|entry)\b|#\d|\bnumber \d", re.I)
 _NO_NAME = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "a saved", "saved", "all", "every"})
 

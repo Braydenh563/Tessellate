@@ -35,6 +35,7 @@ from tessellate.entry import manager, paths
 from tessellate.entry import manager_wiki
 from tessellate.entry import manager_links
 from tessellate.entry import manager_text
+from tessellate.entry.manager import PRIVATE_LABEL
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import graph_layers
 from tessellate.repo import categories as categories_repo
@@ -170,9 +171,6 @@ def reset_graph_cache() -> None:
 _text_memo: dict[tuple[str, int], tuple] = {}
 
 
-#: What a private note is called on the map while the vault is locked.
-SEALED_LABEL = "Private note"
-
 
 def _label(entry: Entry, length: int = 40) -> str:
     """A node's one-line label through the vault gate: the node stays on the
@@ -180,7 +178,7 @@ def _label(entry: Entry, length: int = 40) -> str:
     #: A private note is "Private note" on the map whether the vault is open or locked, as in Connections
     #: (`service.connection_label`, audit 1031): its words show in its own row and editor only (L-general-464).
     if entry.is_private:
-        return SEALED_LABEL
+        return PRIVATE_LABEL
     return manager_text.display_title(manager_text.readable_content(entry), length)
 
 
@@ -205,9 +203,9 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int, str]]:
             out[e.id] = hit[1]
         else:
             if manager.note_is_sealed(e.is_private):
-                out[e.id] = (SEALED_LABEL, 0, SEALED_LABEL)
+                out[e.id] = (PRIVATE_LABEL, 0, PRIVATE_LABEL)
             elif e.is_private:  # open vault: the count is real, the words are not shown
-                out[e.id] = (SEALED_LABEL, _word_count(manager_text.readable_content(e)), SEALED_LABEL)
+                out[e.id] = (PRIVATE_LABEL, _word_count(manager_text.readable_content(e)), PRIVATE_LABEL)
             else:  # one read for both numbers
                 text = manager_text.readable_content(e)
                 out[e.id] = (_preview(text), _word_count(text), _preview(text, FULL_TITLE_CHARS))

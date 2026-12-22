@@ -29,6 +29,8 @@ from datetime import date, datetime
 from tessellate.ai import act_registry
 from tessellate.ai import recognise as rec
 from tessellate.ai import recognise_reminders
+from tessellate.core.request_words import PLACES
+from tessellate.core.database import UNCATEGORISED
 from tessellate.core.listing import listed
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS
@@ -437,7 +439,6 @@ _REFER_SMALL = frozenset("the a an of to in on and or for my your note notes".sp
 #: without a verb; what follows it is only a particle and its object ("to Run
 #: log"), so "the second world war" names its own subject and is left alone
 #: (audit 1028 E14).
-_PLACES = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3, "fifth": 4, "5th": 4, "last": -1}
 _REFER_NTH = re.compile(
     rf"^{_REFER_FILLER}(?:(?P<head>{_REFER_HEAD}|what about|how about)\s+)?(?:the\s+)?"
     r"(?:(?P<word>first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)|(?:number|no\.?|#)\s*(?P<digit>[1-5]))"
@@ -465,7 +466,7 @@ def _follow_place(low: str, raw: str, titles: list[str]) -> str | None:
     "compare those": the sentence with the cited notes named."""
     nth = _REFER_NTH.match(low)
     if nth:
-        place = _PLACES[nth["word"]] if nth["word"] else int(nth["digit"]) - 1
+        place = PLACES[nth["word"]] if nth["word"] else int(nth["digit"]) - 1
         if place == -1 and len(titles) < 2:
             place = 0
         if place >= len(titles):
@@ -571,7 +572,7 @@ def _put_back(ran: dict | None) -> str | None:
         if ran.get("note_id") not in (None, kept["note_id"]) or (not ran.get("note_id") and not named <= words):
             continue
         if ran["intent"] == "move":
-            return f"move note {kept['note_id']} to {kept['category'] or 'Uncategorised'}"
+            return f"move note {kept['note_id']} to {kept['category'] or UNCATEGORISED}"
         return f"rename note {kept['note_id']} to {kept['title']}"
     return None
 

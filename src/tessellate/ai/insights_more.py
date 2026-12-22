@@ -5,7 +5,6 @@ INSIGHT_TEMPLATES`), never a claim, and silent below its threshold."""
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 from datetime import date
 
@@ -21,11 +20,11 @@ from tessellate.ai.insights import (
     _PLAIN,
     _written,
 )
+from tessellate.core.note_marks import MID_SENTENCE_NAME
 
 #: Two notes naming each other are enough to say they come up together.
 TOGETHER_MIN = 2
 _WHEN = {"evening": "you wrote after work", "morning": "you wrote in the morning"}
-_NAME = re.compile(r"(?<=[a-z,] )[A-Z][a-z]{2,}\b")
 
 
 def _holding(subject: str, notes: list[dict]) -> list[tuple[date, dict]]:
@@ -57,7 +56,7 @@ def span(subject: str, notes: list[dict], today: date) -> Insight | None:
 
 def _names(note: dict) -> set[str]:
     found = {str(t).lower() for t in note.get("tags") or []}
-    return found | {m.group(0).lower() for m in _NAME.finditer(str(note.get("content") or ""))}
+    return found | {m.group(0).lower() for m in MID_SENTENCE_NAME.finditer(str(note.get("content") or ""))}
 
 
 def together(subject: str, notes: list[dict], today: date) -> Insight | None:  # noqa: ARG001
@@ -73,7 +72,7 @@ def together(subject: str, notes: list[dict], today: date) -> Insight | None:  #
     if count < TOGETHER_MIN:
         return None
     #: A name reads as written ("Sam"); a tag stays as filed.
-    shown = next((m.group(0) for _d, n in held for m in _NAME.finditer(str(n.get("content") or "")) if m.group(0).lower() == other), other)
+    shown = next((m.group(0) for _d, n in held for m in MID_SENTENCE_NAME.finditer(str(n.get("content") or "")) if m.group(0).lower() == other), other)
     slots = {"subject": subject, "other": shown, "count": count}
     return Insight("together", _fill("together", slots), [n["id"] for _d, n in held if other in _names(n)], slots)
 

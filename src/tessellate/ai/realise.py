@@ -39,7 +39,8 @@ from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
 from tessellate.search.snippet import clip_words
 from tessellate.core.calendar_words import MONTHS, MONTH_ALT, WEEKDAYS, day_said
 
-_NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+#: Number words for counts a reader takes in at a glance; past twelve the digits read better.
+NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 # --- the app's own voice (decision 55) ----------------------------------------------
 
@@ -270,7 +271,7 @@ def pin_deictic(text: str, written: date | None, today: date) -> str:
 
 
 def count_word(n: int) -> str:
-    return _NUMBERS[n] if 0 <= n < len(_NUMBERS) else str(n)
+    return NUMBERS[n] if 0 <= n < len(NUMBERS) else str(n)
 
 
 def counted(n: int, noun: str, plural: str = "") -> str:

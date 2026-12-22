@@ -20,9 +20,10 @@ from __future__ import annotations
 import re
 from datetime import date
 
+from tessellate.core.calendar_words import ISO_DATE
+
 MAX_ROWS = 16
 _DURATION = re.compile(r"\(?\b(\d{1,3})\s*(day|days|d|week|weeks|w)\b\)?", re.I)
-_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _NUMBER_LAST = re.compile(r"^(.*?\S)\s*(?:[:=\-–]|\s)\s*(\d+(?:\.\d+)?)\s*%?$")
 _NUMBER_FIRST = re.compile(r"^(\d+(?:\.\d+)?)\s*%?\s+(?:of\s+|for\s+)?(\S.*)$")
 _RELATES = re.compile(r"^(\w[\w ]*?)\s+(has many|has one|has|belongs to|owns|contains)\s+(\w[\w ]*)$", re.I)
@@ -62,7 +63,7 @@ def gantt(text: str, lines: list, steps: list[str], today: date) -> str | None:
     items = _items(lines, steps)
     if len(items) < 2:
         return None
-    iso = _ISO.search(text or "")
+    iso = ISO_DATE.search(text or "")
     try:
         start = date(*map(int, iso.groups())) if iso else today
     except ValueError:

@@ -24,6 +24,9 @@ MISSING = "That reminder could not be found."
 #: tiebreaker so two due in the same minute never swap between pages.
 ORDER = (Reminder.due_at, Reminder.id)
 
+#: What a reminder from a private space says, when it fires and in a list (INBOX 1727).
+PRIVATE_REMINDER = "A private reminder"
+
 
 def find(session: Session, reminder_id: int) -> Reminder | None:
     return session.get(Reminder, reminder_id)

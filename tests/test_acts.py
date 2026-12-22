@@ -12,7 +12,7 @@ from datetime import datetime
 import pytest
 from sqlalchemy import select
 
-from tessellate.ai import acts, board_acts, commands, help_chat
+from tessellate.ai import act_registry, acts, commands, help_chat
 from tessellate.core import chat_view
 from tessellate.core.database import Contact, ContactInteraction, Conversation, Document, Entry, EntryLink, Reminder, UserPreference, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.entry import manager
@@ -234,7 +234,7 @@ def test_the_capability_line_is_the_registry_said():
     line = acts.capability_line()
     assert line == commands.CAPABILITY_LINE
     for act in acts.ACTS.values():
-        if act.writes and act.intent not in ("untag", "unpin", "unlink", "append", *board_acts.INTENTS):
+        if act.writes and act.intent not in ("untag", "unpin", "unlink", "append", *act_registry.BOARD_INTENTS):
             assert act.verb in line or act.label in line, act.label
     #: The board acts are said as a group (L-chat-60), as the object acts are.
     assert all(word in line for word in ("whiteboard", "mind map", "write a document", "save a skill", "what it learned"))

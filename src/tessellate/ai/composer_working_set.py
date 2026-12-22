@@ -9,6 +9,7 @@ from datetime import date
 
 from tessellate.ai import composer_shown, composer_working_table
 from tessellate.ai.composer_study_base import Ctx, Reply
+from tessellate.core import request_words
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.core.calendar_words import MONTHS_SHORT_LOWER
 
@@ -21,13 +22,12 @@ _FROM_NOTE = re.compile(r",? (?:from|in|as) your [^.]{0,60}? note(?: has it)?(?=
 _LEAD_IN = re.compile(r"^(?:also:?|you wrote:?|this is what you wrote:?|you wrote down:?)\s*", re.I)
 _MONEY = re.compile(r"([$£€])\s?(\d[\d,]*(?:\.\d+)?)")
 _ORD = {"first": 0, "second": 1, "third": 2, "fourth": 3, "fifth": 4, "last": -1}
-_HEAD = r"^(?:(?:and|so|ok(?:ay)?|now)[, ]+)*"
-_SORT = re.compile(rf"{_HEAD}(?:sort|order|rank|list) (?:them|these|those|it)(?: (?:by|in order of|in) (?:the )?(?:date|day|time|when))?\W*$", re.I)
-_WHICH = re.compile(rf"{_HEAD}which (?:one )?(?:is|was)(?: the)? (?P<w>earliest|oldest|soonest|next|newest|most recent|latest|furthest)(?: one)?\W*$", re.I)
-_HOW_MANY = re.compile(rf"{_HEAD}how many (?:of (?:them|those|these) |are there |is there )?(?:(?:are|is|do|mention) )?(?:(?:about|on|for|with|mention(?:s|ing)?|say|says) )?(?P<x>[\w' -]{{0,40}}?)\W*$", re.I)
-_TOTAL = re.compile(rf"{_HEAD}(?:total|sum|add up) (?:them|those|these|it)(?: up)?\W*$|{_HEAD}what(?:'s| is) the total\W*$", re.I)
-_COMPARE = re.compile(rf"{_HEAD}compare (?:them|those|these)\W*$", re.I)
-_NTH = re.compile(rf"{_HEAD}(?:which (?:one )?is |what(?:'s| is) )?(?:the )?(?P<n>first|second|third|fourth|fifth|last)(?: one)?\W*$", re.I)
+_SORT = re.compile(rf"{request_words.SET_LEAD}(?:sort|order|rank|list) (?:them|these|those|it)(?: (?:by|in order of|in) (?:the )?(?:date|day|time|when))?\W*$", re.I)
+_WHICH = re.compile(rf"{request_words.SET_LEAD}which (?:one )?(?:is|was)(?: the)? (?P<w>earliest|oldest|soonest|next|newest|most recent|latest|furthest)(?: one)?\W*$", re.I)
+_HOW_MANY = re.compile(rf"{request_words.SET_LEAD}how many (?:of (?:them|those|these) |are there |is there )?(?:(?:are|is|do|mention) )?(?:(?:about|on|for|with|mention(?:s|ing)?|say|says) )?(?P<x>[\w' -]{{0,40}}?)\W*$", re.I)
+_TOTAL = re.compile(rf"{request_words.SET_LEAD}(?:total|sum|add up) (?:them|those|these|it)(?: up)?\W*$|{request_words.SET_LEAD}what(?:'s| is) the total\W*$", re.I)
+_COMPARE = re.compile(rf"{request_words.SET_LEAD}compare (?:them|those|these)\W*$", re.I)
+_NTH = re.compile(rf"{request_words.SET_LEAD}(?:which (?:one )?is |what(?:'s| is) )?(?:the )?(?P<n>first|second|third|fourth|fifth|last)(?: one)?\W*$", re.I)
 
 
 def _plain(text: str) -> str:

@@ -29,7 +29,7 @@ _KEEP = lazy_compile(
     r"```.*?```|`[^`\n]*`|!?\[[^\]\n]*\]\([^)\n]*\)|\[\[[^\]\n]*\]\]|https?://\S+|\"[^\"\n]{1,600}\"|“[^”\n]{1,600}”|^>[^\n]*",
     re.S | re.M,
 )
-_WORD = lazy_compile(r"[A-Za-z][A-Za-z']*")
+WORD = lazy_compile(r"[A-Za-z][A-Za-z']*")
 
 
 def _outside(text: str, change) -> str:  # noqa: ANN001
@@ -54,7 +54,7 @@ def _swap_words(text: str, table: dict[str, str]) -> str:
         to = table.get(said.lower())
         return _cased(said, to) if to else said
 
-    return _WORD.sub(one, text)
+    return WORD.sub(one, text)
 
 
 # The clock ---------------------------------------------------------------
@@ -252,7 +252,7 @@ def _short(text: str) -> str:
 def _lowered_start(text: str) -> str:
     """The answer's first word in lower case when it is an ordinary word, so
     "Arr, " or "Sam, " can stand before it; a name or "I" keeps its capital."""
-    m = _WORD.match(text)
+    m = WORD.match(text)
     plain_word = m.group(0).lower() if m else ""
     if not m or m.group(0) == "I" or m.group(0).isupper() or not (variants.is_english(plain_word) or plain_word in _PIRATE.values()):
         return text

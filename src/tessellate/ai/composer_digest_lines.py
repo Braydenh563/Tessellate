@@ -62,7 +62,7 @@ from tessellate.ai.composer_digest_members import (  # noqa: F401  (re-exported:
     _named_category,
     _topic,
 )
-from tessellate.core.calendar_words import MONTHS, MONTHS_LOWER, MONTH_ALT, WEEKDAYS
+from tessellate.core.calendar_words import MONTHS, MONTHS_LOWER, MONTH_ALT, WEEKDAYS, WEEKDAY_ANY
 __all__ = ["_count", "asks_for_a_topic", "_CJK_ENDS", "_CJK_STOP", "_LATEST_ASK", "_NAMES_A_THING", "_WHEN_NOW", "_WHEN_LAST", "_AM_DOING", "_LAST_ONE"]  # read by the digest halves that import them
 
 _PINNED = lazy_compile(r" \(you pinned this as true, [^)]+\)")
@@ -1223,11 +1223,10 @@ def _event_lines(out: _Out, members) -> list[tuple[int, object]]:  # noqa: ANN00
     return events if separate and len(out.lines) == len(out.rows) + 1 else []
 
 
-_DAYS_RE = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
 _MONTHS_RE = r"(?:jan|febr)uary|march|april|may|june|july|august|(?:sept|nov|dec)ember|october"
 #: "On Friday 23 October, you went": the absolute date a weekday carries (1441: relative or none).
-_DATED_LEAD = lazy_compile(rf"^on {_DAYS_RE},? \d{{1,2}} (?:{_MONTHS_RE}),?\s+", re.I)
-_DATED_DAY = lazy_compile(rf"\b({_DAYS_RE}),? (\d{{1,2}}) ({_MONTHS_RE})(?: (\d{{4}}))?\b", re.I)
+_DATED_LEAD = lazy_compile(rf"^on {WEEKDAY_ANY},? \d{{1,2}} (?:{_MONTHS_RE}),?\s+", re.I)
+_DATED_DAY = lazy_compile(rf"\b({WEEKDAY_ANY}),? (\d{{1,2}}) ({_MONTHS_RE})(?: (\d{{4}}))?\b", re.I)
 
 
 def _undated_past(found: re.Match, today: date) -> str:

@@ -17,14 +17,13 @@ from typing import Callable
 from tessellate.ai.recognise_windows import _ORDINAL_N, _PARTS, _WEEKDAY_CODES, _amount
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
-from tessellate.core.calendar_words import WEEKDAYS, WEEKDAY_ALT_LOWER
+from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER
 
 _SHORT = "mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
 _NAMES = f"{WEEKDAY_ALT_LOWER}|{_SHORT}"
 DAY_NAMES = {name[:2].upper(): name for name in WEEKDAYS}
 _NTH_WORDS = {"-1": "last", "1": "first", "2": "second", "3": "third", "4": "fourth"}
 _WEEKDAY_SET, _WEEKEND_SET = ("MO", "TU", "WE", "TH", "FR"), ("SA", "SU")
-_ORDINAL_DAYS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10}
 
 #: A short name after a gap is a day only where a day can stand: "mon wed fri 6am",
 #: never the "sun" of "every friday sun cream".
@@ -67,9 +66,9 @@ _SOURCES = {
     #: "the 1st of every month", "every 15th of the month", "monthly on the last day". The 31st and the last day are
     #: one rule: a shorter month's repeat lands on its last day (`recognise_reminders._add_months`).
     "month_day": (
-        rf"\b(?:on\s)?(?P<every>every\s)?(?:the\s)?(?P<day>last\sday|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(_ORDINAL_DAYS)})(?:\sday)?)"
+        rf"\b(?:on\s)?(?P<every>every\s)?(?:the\s)?(?P<day>last\sday|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})(?:\sday)?)"
         r"\s(?:of|in)\s(?P<each>every|each|the)\smonth\b"
-        rf"|\b(?:(?:every|each)\smonth|monthly|once\sa\smonth)\son\sthe\s(?P<on>last\sday|\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(_ORDINAL_DAYS)})\b(?!\s(?:{_NAMES}))"
+        rf"|\b(?:(?:every|each)\smonth|monthly|once\sa\smonth)\son\sthe\s(?P<on>last\sday|\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})\b(?!\s(?:{_NAMES}))"
     ),
     #: How often, in a shape no stored repeat has: asked, never saved as once.
     "unkept": (
@@ -224,7 +223,7 @@ def _month_rules(low: str):  # noqa: ANN202
         if found["each"] == "the" and not found["every"]:
             continue
         said = (found["day"] or found["on"]).split(" ")[0]
-        day = 31 if said == "last" else _ORDINAL_DAYS.get(said) or int(re.sub(r"\D", "", said))
+        day = 31 if said == "last" else ORDINALS.get(said) or int(re.sub(r"\D", "", said))
         if 1 <= day <= 31:
             yield found, ["FREQ=MONTHLY", f"BYMONTHDAY={day}"]
     for found in _rx("nth_weekday").finditer(low):

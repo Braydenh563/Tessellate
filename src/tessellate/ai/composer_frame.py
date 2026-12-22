@@ -254,7 +254,8 @@ def _plain_lower(text: str) -> str:
 #: Only real marks: "**", "__" and "~~" runs, backticks, and a "*" or "_"
 #: at a word's edge. "my_file_name", "2 * 3" and "5*" keep theirs (1696).
 _MARK = lazy_compile(r"\*\*|~~|`+|(?<!\w)__|__(?!\w)|(?<![\w*])[*_](?=\w)|(?<=[^\W\d])[*_](?![\w*])")
-_SPLIT_HYPHEN = lazy_compile(r"(?<=[A-Za-z])- (?=[A-Z][a-z])")
+#: "Follow- Up" as typed on a phone: the hyphen's word goes on (INBOX 1420).
+SPLIT_HYPHEN = lazy_compile(r"(?<=[A-Za-z])- (?=[A-Z][a-z])")
 _ARTICLE = lazy_compile(r"(?:the|a|an)\b", re.I)
 #: Searched on right-stripped text with no leading `\s*`: `\s*(face)\s*$`
 #: re-scanned every whitespace run from each start, quadratic on a line of
@@ -269,7 +270,7 @@ def strip_end_emoticon(text: str) -> str:
 
 
 def _plain(text: str) -> str:
-    return _SPLIT_HYPHEN.sub("-", _MARK.sub("", text)).strip()
+    return SPLIT_HYPHEN.sub("-", _MARK.sub("", text)).strip()
 
 
 def _list_item(line: str) -> bool:

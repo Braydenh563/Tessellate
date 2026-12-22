@@ -23,6 +23,7 @@ from tessellate.ai import acts, composer_dialogue, task_acts
 from tessellate.ai import composer_read, reading
 from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.api.chat_ranking import STATS_BY
 from tessellate.entry import manager
 from tessellate.api import chat_extra, chat_items, chat_pool_linked, chat_recent
 from tessellate.api.chat_cited import _closing_name
@@ -108,15 +109,11 @@ MODEL_UNBACKED_NOTE = "The model's answer said things your notes do not, so this
 _HOW_TO = re.compile(r"^\s*(?:how (?:do|can|would|should) i|how to|do i (?:need|have to (?:have|use|install)) (?:a |an |the )?(?:model|ai|llm)|where (?:is|are|do i find|can i find)|why (?:is|does)|(?:can|could|does|will) (?:i|it|this|you) (?:use|connect|work with|run|support))\b", re.I)
 
 
-#: A counted answer's facts drawn as a bar of counts (decision 59, step 2):
-#: the stats kinds whose facts are a count per name, and what a bar names.
-_STATS_BY = {"tags": "tag", "categories": "category", "subjects": "tag"}
-
 
 def _stats_chart(stats: dict) -> dict | None:
     from tessellate.ai import realise
 
-    by = _STATS_BY.get(str(stats.get("kind") or ""))
+    by = STATS_BY.get(str(stats.get("kind") or ""))
     rows = [{"name": str(f.get("label")), "notes": int(f.get("count") or 0)} for f in stats.get("facts") or [] if isinstance(f, dict) and "count" in f]
     if by is None or realise.form_of(rows) != "chart":
         return None
@@ -819,7 +816,7 @@ def _slash_chart(session: Session, name: str) -> dict | None:
         pairs = slash_more.tag_counts(session).most_common(15)
     else:
         return None
-    by = _STATS_BY[name]
+    by = STATS_BY[name]
     rows = [{"name": str(label), "notes": int(n)} for label, n in pairs]
     return realise.chart(f"Notes per {by}", by, rows) if realise.form_of(rows) == "chart" else None
 

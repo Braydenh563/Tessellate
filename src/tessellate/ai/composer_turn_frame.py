@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, time as time_type
 
+from tessellate.core import note_marks
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 from tessellate.ai import composer_frame, composer_shift, when as when_words
 from tessellate.ai.composer_ask import subject_terms
@@ -21,7 +22,6 @@ from tessellate.core.lazyre import lazy_compile
 FRAME_NOTES = 5
 FRAME_ITEMS = 12
 FRAME_TEXT = 80
-_LINKED = lazy_compile(r"\]\(#/notes/(\d+)\)")
 _NAME = lazy_compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{1,20}\b", re.M)
 _CALENDAR_NAMES = frozenset([*MONTHS, *WEEKDAYS])
 _THIRD_PERSON = lazy_compile(r"\b(?:she|he|her|his|him)\b", re.I)
@@ -37,7 +37,7 @@ def _frame_refs(result: dict) -> list[dict]:
 
 def _frame_ids(result: dict) -> list[int]:
     ids = [r["note_id"] for r in result.get("grounding") or [] if isinstance(r.get("note_id"), int) and r.get("kind") in (None, "note")]
-    return list(dict.fromkeys(ids + [int(i) for i in _LINKED.findall(str(result.get("text") or ""))]))[:FRAME_NOTES]
+    return list(dict.fromkeys(ids + [int(i) for i in note_marks.NOTE_LINK.findall(str(result.get("text") or ""))]))[:FRAME_NOTES]
 
 
 def _plain(text: str) -> str:

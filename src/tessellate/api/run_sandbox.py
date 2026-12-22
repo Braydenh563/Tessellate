@@ -40,6 +40,8 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from tessellate.core.security import PYODIDE_PATH
+
 router = APIRouter(tags=["documents"])
 
 #: The sandbox pages, the workers and the Python runner are files beside this
@@ -184,9 +186,6 @@ def run_sandbox() -> Response:
 # space would otherwise write its own directives into the policy.
 
 _HOST_RE = re.compile(r"(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::\d{1,5})?")
-
-#: Where the runtime's files are served; the policy names exactly this path.
-PYODIDE_PATH = "/documents/pyodide/"
 
 #: The app's cap on a run's output (`DOC_RUN_MAX_ROWS` in
 #: `frontend/js/documents-code.js`), kept at the source as well; see the worker.

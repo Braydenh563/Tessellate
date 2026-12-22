@@ -16,6 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 from tessellate.ai import adapt_store as store
+from tessellate.core.database import UNCATEGORISED
 
 log = logging.getLogger("tessellate.adapt")
 NAME = "capture"
@@ -228,7 +229,7 @@ def learn(data_dir: Path, category: str | None, tags: list[str], guessed: list[s
 
 def learn_move(category: str) -> None:
     """A note moved by hand teaches the defaults where notes like it go."""
-    if category == "Uncategorised":
+    if category == UNCATEGORISED:
         return
     try:
         #: Asked for by name: the entry layer calls this and `core.deps` imports back to it (cycle lint).

@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core import sentence_end
+from tessellate.core import note_marks, sentence_end
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 
 #: Fillers: dropped wherever they stand as words of their own.
@@ -102,8 +102,6 @@ _APOSTROPHES = {
 }
 _APOSTROPHE_RE = re.compile(r"(?<![\w'])(" + "|".join(_APOSTROPHES) + r")(?![\w'])", re.I)
 _DOUBLED = re.compile(r"\b(\w{2,})(\s+\1\b)+", re.I)
-#: A code fence and what is inside it is never touched.
-_FENCE = re.compile(r"^\s*(```|~~~)")
 _BULLET = re.compile(r"^(\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?)(\S.*)$")
 _HEADING = re.compile(r"^\s{0,3}#{1,6}\s")
 
@@ -177,7 +175,7 @@ def _segments(text: str) -> list[tuple[bool, list[str]]]:
     runs: list[tuple[bool, list[str]]] = []
     fenced = False
     for line in text.split("\n"):
-        opens = bool(_FENCE.match(line))
+        opens = bool(note_marks.FENCE.match(line))
         code = fenced or opens
         if opens:
             fenced = not fenced

@@ -10,10 +10,9 @@ from collections import Counter
 from datetime import date
 
 from tessellate.ai import common_words, common_words_more, realise
+from tessellate.core import note_marks
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said
 
-#: A capitalised word that follows a lower-case word or a comma is a name; one that opens a sentence may only be a word.
-_NAME = re.compile(r"(?<=[a-z,] )[A-Z][a-z]{2,}\b")
 _NOT_NAMES = frozenset((*MONTHS, *WEEKDAYS, "Christmas", "Easter"))
 BESIDE = 2
 
@@ -23,7 +22,7 @@ def _beside(notes: dict, own: set[str]) -> list[str]:
     company, L-chat-1660), never the card's own."""
     beside: Counter = Counter()
     for v in notes.values():
-        beside.update({m.group(0) for m in _NAME.finditer(str(v.note.get("content") or ""))} - _NOT_NAMES)
+        beside.update({m.group(0) for m in note_marks.MID_SENTENCE_NAME.finditer(str(v.note.get("content") or ""))} - _NOT_NAMES)
     beside = Counter({n: c for n, c in beside.items() if n.removesuffix("s") not in _NOT_NAMES})
     #: A person, not a word of the language ("Clear", "Fast") nor a part of a title or of the subject's own name (L-chat-344).
     titled = {w for v in notes.values() for w in re.findall(r"[a-z]+", str(getattr(v, "title", "") or "").lower())}

@@ -14,14 +14,14 @@ import re
 from sqlalchemy import select
 
 from tessellate.core import first_line
+from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"fact_edit"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _Q = "[“\"']?"
 _READ = lazy_compile(
-    rf"{_LEAD}(?:change|update|set|correct|fix|make)\s+(?:my |the |our )?(?P<slot>[\w' -]{{2,50}}?)\s+(?:to|as|=)\s+{_Q}(?P<value>[^\n]{{1,160}}?){_Q}\W*$", re.I)
+    rf"{ACT_LEAD}(?:change|update|set|correct|fix|make)\s+(?:my |the |our )?(?P<slot>[\w' -]{{2,50}}?)\s+(?:to|as|=)\s+{_Q}(?P<value>[^\n]{{1,160}}?){_Q}\W*$", re.I)
 #: A slot that names an object, not a fact: those have their own acts, or none that a line edit could serve.
 _NOT_FACTS = frozenset({"note", "notes", "document", "doc", "goal", "reminder", "tag", "category", "theme", "persona", "setting", "settings", "title", "name", "board", "map", "tab", "it", "this", "that", "them", "everything"})
 _STOP = frozenset({"my", "the", "our", "a", "an"})

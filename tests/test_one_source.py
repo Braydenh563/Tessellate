@@ -154,3 +154,32 @@ def test_moments_change_to_and_from_utc_in_one_place():
         for text in [path.read_text(encoding="utf-8")] for hit in said.finditer(text)
     })
     assert not found, f"use clock.naive_utc or clock.aware_utc: {found}"
+
+
+#: A name in a file format: the backup keeps it whatever the notebook's own file is called.
+_ONLY_LOOKS_THE_SAME = {"core/backup_bundle.py": "DB_MEMBER"}
+
+
+def _named_values(name: str, tree: ast.Module):
+    """(module, name, value) of each table, text or pattern long enough to be a rule and not a coincidence."""
+    for node in tree.body:
+        target = node.targets[0] if isinstance(node, ast.Assign) else getattr(node, "target", None)
+        value = getattr(node, "value", None)
+        if not isinstance(target, ast.Name) or value is None or _ONLY_LOOKS_THE_SAME.get(name) == target.id:
+            continue
+        call = getattr(value.func, "attr", getattr(value.func, "id", "")) if isinstance(value, ast.Call) else ""
+        if call and call not in ("compile", "lazy_compile", "frozenset", "set", "tuple", "dict"):
+            continue
+        held = value.args[0] if call and value.args else value
+        entries = len(getattr(held, "elts", getattr(held, "keys", (1, 2))))
+        if entries > 1 and len(_strings(held)) >= (30 if "compile" in call else 12):
+            yield name, target.id, ast.unparse(value).replace("lazy_compile", "re.compile")
+
+
+def test_a_named_value_is_written_in_one_module():
+    homes: dict[str, set[str]] = {}
+    for module, tree in _trees().items():
+        for name, target, value in _named_values(module, tree):
+            homes.setdefault(value, set()).add(f"{name}:{target}")
+    again = [sorted(places) for places in homes.values() if len({p.split(":")[0] for p in places}) > 1]
+    assert not again, f"import the value from the module that owns the rule: {again}"

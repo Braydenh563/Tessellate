@@ -25,6 +25,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from tessellate.core.calendar_words import WEEKDAY_NUMBERS
 from tessellate.core.lazyre import lazy_compile
 
 # How exact the phrase was. A note saying "last week" did not mean a day, and
@@ -42,16 +43,6 @@ MINUTE = "minute"
 RANGE = "range"
 
 MAX_MENTIONS = 8  # a note is not a calendar; this only guards runaway text
-
-_WEEKDAYS = {
-    "monday": 0, "mon": 0,
-    "tuesday": 1, "tue": 1, "tues": 1,
-    "wednesday": 2, "wed": 2,
-    "thursday": 3, "thu": 3, "thurs": 3,
-    "friday": 4, "fri": 4,
-    "saturday": 5, "sat": 5,
-    "sunday": 6, "sun": 6,
-}
 
 _NUMBER_WORDS = {
     "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
@@ -120,7 +111,7 @@ _MONTHS = {
 _MONTH_PATTERN = "|".join(sorted(_MONTHS, key=len, reverse=True))
 #: A weekday said before a date ("Friday 16 October") is part of the phrase,
 #: so the date, not "on friday", is what the note is about.
-_WEEKDAY_BEFORE = r"(?:(?:" + "|".join(sorted(_WEEKDAYS, key=len, reverse=True)) + r")\.?,?\s+)?"
+_WEEKDAY_BEFORE = r"(?:(?:" + "|".join(sorted(WEEKDAY_NUMBERS, key=len, reverse=True)) + r")\.?,?\s+)?"
 
 
 def _written_date(year: str | None, month: int, day: int, today: date):
@@ -233,7 +224,7 @@ _RULES: list[tuple[str, object]] = [
     # built at import time and `_weekday` is defined below it. The wrapper
     # defers the lookup to call time, which is the only reason the module
     # imports at all. Checked by replacing it and watching the suite fail.
-    (r"(last|next|this|on) (" + "|".join(_WEEKDAYS) + r")\b", _weekday_late),
+    (r"(last|next|this|on) (" + "|".join(WEEKDAY_NUMBERS) + r")\b", _weekday_late),
 ]
 
 _COMPILED = [(re.compile(pattern, re.IGNORECASE), resolve) for pattern, resolve in _RULES]
@@ -294,7 +285,7 @@ def _weekday(match: re.Match, today: date):
     always shown next to the date so a reader can disagree with it.
     """
     which, name = match.group(1).lower(), match.group(2).lower()
-    target = _WEEKDAYS[name]
+    target = WEEKDAY_NUMBERS[name]
     ahead = (target - today.weekday()) % 7
     if which == "last":
         behind = (today.weekday() - target) % 7 or 7
@@ -404,3 +395,4 @@ def find(text: str, now: datetime | date) -> list[Mention]:
             found.append((span[0], mention))
     found.sort(key=lambda pair: pair[0])
     return [mention for _, mention in found[:MAX_MENTIONS]]
+TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}

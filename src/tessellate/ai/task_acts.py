@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import first_line
 from tessellate.ai import meaning, recognise_reminders, task_times
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
+from tessellate.core.calendar_words import PLACES_IN_LIST
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 
@@ -816,9 +817,8 @@ def plan_task_line(session: Session, parsed: dict, card, title, confirm) -> dict
     return {"line": f"{label}.", "card": card(label, [act_steps.locked_edit(note.id, note.content, content)], items=[name])}
 
 
-_ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "last": -1}
 _ORDINAL_NAME = lazy_compile(
-    rf"^(?:the |number |no\.? |#)*(?P<nth>{'|'.join(_ORDINAL_WORDS)}|\d{{1,2}}(?:st|nd|rd|th)?)(?: (?:one|item|task|thing|line))?$", re.IGNORECASE
+    rf"^(?:the |number |no\.? |#)*(?P<nth>{'|'.join(PLACES_IN_LIST)}|\d{{1,2}}(?:st|nd|rd|th)?)(?: (?:one|item|task|thing|line))?$", re.IGNORECASE
 )
 _LIST_LINE = lazy_compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(?P<item>\S.*?)\s*$", re.MULTILINE)
 
@@ -833,7 +833,7 @@ def ordinal_of(about: str) -> int | None:
     if not found:
         return None
     word = found.group("nth").lower()
-    return _ORDINAL_WORDS.get(word) or int(re.sub(r"\D", "", word))
+    return PLACES_IN_LIST.get(word) or int(re.sub(r"\D", "", word))
 
 
 def counted_from(parsed: dict, history: list[dict] | None) -> dict:

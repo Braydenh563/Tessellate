@@ -16,6 +16,8 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core.request_words import ACT_LEAD
+
 INTENTS = frozenset({"open_object"})
 
 #: How many buttons one answer offers.
@@ -24,10 +26,9 @@ MAX_BUTTONS = 5
 _KINDS = {"note": "note", "document": "document", "doc": "document", "board": "board", "whiteboard": "board",
           "mind map": "map", "mindmap": "map", "map": "map"}
 _KIND_WORD = r"(?:note|document|doc|whiteboard|board|mind ?map|map)"
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _VERB = r"(?P<verb>open up|open|go to|take me to|pull up|bring up|jump to|find|show me)"
 _ARTICLE = r"(?:(?:the|my|a|an)\s+)?"
-_ASK = re.compile(rf"{_LEAD}{_VERB}\s+(?P<rest>.+?)\s*[.!]*$", re.I)
+_ASK = re.compile(rf"{ACT_LEAD}{_VERB}\s+(?P<rest>.+?)\s*[.!]*$", re.I)
 _KIND_FIRST = re.compile(rf"^{_ARTICLE}(?P<kind>{_KIND_WORD})\s+(?:(?:called|named|titled)\s+)?(?P<name>.+)$", re.I)
 _KIND_LAST = re.compile(rf"^{_ARTICLE}(?P<name>.+?)\s+(?P<kind>{_KIND_WORD})$", re.I)
 _QUOTES = " '\"“”‘’"
