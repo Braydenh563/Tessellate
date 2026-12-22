@@ -59,3 +59,9 @@ def test_a_code_fence_marker_is_not_a_word():
     text = "# Notes\n\n```py\nprint(1)\n```\n\nAfter"
     assert _clip(text) == "Notes · print(1) After"
     assert _clip("~~~\nx\n~~~") == "x"
+
+
+def test_a_checklist_reads_as_its_words():
+    """A packing list's row said "[ ] Passport · [x] Charger" (2026-12-22): the box is a mark like the dash before it."""
+    assert _clip("- [ ] Passport\n- [x] Charger") == "Passport · Charger"
+    assert _clip("- [link] stays") == "[link] stays"

@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32609, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -30534,9 +30534,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_clip` | src/tessellate/api/library_clip.py:72 |
-| `_clip_plain` | src/tessellate/api/library_clip.py:96 |
-| `_first_inline_image_url` | src/tessellate/api/library_clip.py:120 |
+| `_clip` | src/tessellate/api/library_clip.py:73 |
+| `_clip_plain` | src/tessellate/api/library_clip.py:97 |
+| `_first_inline_image_url` | src/tessellate/api/library_clip.py:121 |
 
 ### src/tessellate/api/library_found.py (9)
 
@@ -40087,7 +40087,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32607)
+## Tests (32609)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42782,7 +42782,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_legacy_files_1027.py | 16 |
 | tests/test_lexical_filing.py | 10 |
 | tests/test_librarian_undo_all_l_ui_73.py | 2 |
-| tests/test_library.py | 21 |
+| tests/test_library.py | 22 |
 | tests/test_library_827_reading.py | 4 |
 | tests/test_library_activity_quiet_ui6.py | 1 |
 | tests/test_library_activity_rows.py | 3 |
@@ -42818,7 +42818,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_ocr_defer_2053.py | 5 |
 | tests/test_library_pages_445.py | 7 |
 | tests/test_library_pass2.py | 12 |
-| tests/test_library_preview_plain.py | 8 |
+| tests/test_library_preview_plain.py | 9 |
 | tests/test_library_previews.py | 14 |
 | tests/test_library_render_race.py | 1 |
 | tests/test_library_sticky_dock_1213.py | 4 |
