@@ -830,6 +830,7 @@ function agentRenderChips() {
   const box = $("command-palette-attachments");
   if (!box) return;
   box.replaceChildren();
+  heldFilesKeep("agent", agentStaged); // on this device until sent, so a reload loses none (held-files.js)
   box.classList.toggle("hidden", agentStaged.length === 0);
   for (const item of agentStaged) {
     const name = item.file.name;
@@ -848,6 +849,16 @@ function agentRenderChips() {
     );
   }
 }
+
+//: What the last page held, back as chips: they are there when the palette next opens.
+function agentFilesBack() {
+  heldFilesKeep.back?.("agent", (rows) => {
+    for (const { key, file } of rows) agentStaged.push({ key, file, objectUrl: isImageFile(file) ? URL.createObjectURL(file) : "", state: "ready", progress: 0, error: "" });
+    agentRenderChips();
+  });
+}
+document.addEventListener("held-files-back", agentFilesBack); // after an unlock, too
+if (prefs.has("heldFilesWaiting")) ensureModule("heldFiles").then(agentFilesBack);
 
 function agentUnstage(item) {
   if (item.objectUrl) URL.revokeObjectURL(item.objectUrl);

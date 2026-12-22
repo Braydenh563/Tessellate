@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Agent: files attached to a task that is not sent yet are still there after a reload.
 - Capture and Quick note: what is typed for a private note is kept encrypted on this device, and so is a private note waiting to save. It comes back after a reload with its lock on.
 - Backups: notes an older version saved after an update are kept as a backup of their own, and a notice says where; Look inside brings them in.
 - A private space's category and group names, and what a category is for, are encrypted in the notebook file.
