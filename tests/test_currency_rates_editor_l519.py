@@ -57,4 +57,4 @@ def test_settings_has_the_editor_and_says_where_it_is():
     assert "showSettingsSection.loadCurrencyRates();" in js and 'apiJson("/utilities/rates", { method: "PUT"' in js
     assert "offerUndo(" in js[js.index("async function saveCurrencyRates") :]
     topics = help_more_text()
-    assert "currency rates are dated, set in Settings, Search and index." in topics
+    assert "currency names its source, set in Settings, Search and index." in topics

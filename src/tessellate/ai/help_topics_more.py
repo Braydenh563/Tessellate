@@ -582,7 +582,7 @@ MORE_TOPICS: list[dict] = [
             "and Copy is the way out. The keypad is one Tab stop the "
             "arrow keys move around. Units picks a kind (length, "
             "weight, currency and more), an amount and two units, with a swap "
-            "button; currency rates are dated, set in Settings, Search and index. "
+            "button; currency names its source, set in Settings, Search and index. "
             "Time zone takes a time and two places (09:00, London, Tokyo), offline. "
             "The Equation tab is the equation editor (see Equation editor); an "
             "equation of numbers shows its value under it. The arrow keys, Home and End move "
@@ -599,12 +599,12 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Currency conversions ('50 usd in eur', Units, /calc) read one table and "
-            "say its date in the answer, for example 'at the rates from 1 October'. "
-            "Nothing is fetched. To change it, open Settings, Search and index, "
-            "Currency rates: pick the day the rates are from, then write one line per "
-            "currency, a code and how many units of it make one US dollar (EUR 0.92). "
-            "Save rates keeps it; a code you leave out keeps its built-in rate. Reset "
-            "to the built-in table puts back the rates this version shipped with."
+            "say where the rate is from, for example 'at the built-in rates from 1 "
+            "June 2025' or 'at your rate from 1 October 2026'. Nothing is fetched: "
+            "the built-in rates are approximate market rates typed in by hand. To "
+            "use your own, open Settings, Search and index, Currency rates: change a line "
+            "(EUR 0.92 is how many make one US dollar), give the date and press Save "
+            "rates. Only the lines you changed carry that date. Use the built-in table resets."
         ),
         "badge": {"label": "Search and index", "section": "searchindex", "target": "currency-rates-group"},
     },

@@ -854,7 +854,7 @@
             </div>
             <!-- Decision 43 (L519): the currency table the calculator and Chat
                  answer with, dated and set by hand, never fetched. Filled and
-                 saved by `loadCurrencyRates` / `saveCurrencyRates` (settings.js). -->
+                 saved by `loadCurrencyRates` / `saveCurrencyRates` (settings-sections.js). -->
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="currency-rates-help" aria-controls="currency-rates-help" aria-expanded="false"
@@ -868,14 +868,16 @@
               </div></summary>
               <div class="help-body hidden" id="currency-rates-help" role="dialog" aria-label="About currency rates">
                 <p>
-                  Currency answers in Chat and the calculator use this table,
-                  never a rate fetched from the internet, and say its date.
-                  One currency per line: its code and how many of it make one
-                  US dollar. A currency left out keeps the built-in rate.
+                  Currency answers in Chat and the calculator use this table
+                  and say where each rate is from. One currency per line: its
+                  code and how many of it make one US dollar. A line you change
+                  is yours and takes the date you give; a line left as it is, or
+                  left out, stays a built-in rate with the built-in date.
                 </p>
               </div>
+              <p id="currency-rates-from" class="muted">The built-in rates are approximate market rates, typed in by hand on 1 June 2025. Nothing is fetched from the internet.</p>
               <div class="row">
-                <label for="currency-rates-date" class="muted">Rates as of</label>
+                <label for="currency-rates-date" class="muted">Date for the rates you change</label>
                 <input id="currency-rates-date" type="date">
               </div>
               <label for="currency-rates-text" class="muted">Per US dollar, one per line</label>
