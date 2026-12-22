@@ -292,13 +292,11 @@ def _clause_of_frame(body: str, frame: str, i: int, first: bool) -> str:
     if frame == "heard":
         return f"{_pick('learned', i)} {body}"
     #: "Wedding table 4: Anna, Tom and Sara" is a label and its value: said as written, its commas kept (R3-12).
-    if frame in ("planned", "noted") and _LABELLED.match(body):
+    if frame in ("planned", "noted") and (_LABELLED.match(body) or _POINTS_AT.match(body)):
         return _wrote(body, i)
     if frame in ("planned", "noted") and re.search(r",\s*(?:he|she|it|they|we|i)\b", body, re.I):
         #: "nothing, he's my boss" is one remark, not a list to join with "and" (R9-4).
         return ("has " if first else "it has ") + body
-    if frame in ("planned", "noted") and _POINTS_AT.match(body):
-        return _wrote(body, i)
     if frame in ("planned", "noted") and _verb_led(body):
         #: "Photos: Back up the photo files monthly" is a note to self, never "has back up ..." (L-chat-660).
         return f"{_pick('reminded', i)} {body[0].lower() + body[1:]}"

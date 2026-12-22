@@ -629,13 +629,19 @@ def _picks(sec: Section, level: int, said: set[str]) -> list[str]:
         picks += _worth(sents[1:], 1 if level == 0 else 4, any_rest=level == 0 and len(sents) <= 4 and not listed)
     if level >= 1:
         picks = list(dict.fromkeys(picks + sents[1:5]))
-    if picks and level >= 0 and (state := _ticks_said(sec.text)):
-        return picks + state
+    #: A note that is only a checklist has no sentence to stand before its state: its points are the summary.
+    return picks + _items_said(sec.text, level, bool(picks)) if level >= 0 else picks
+
+
+def _items_said(text: str, level: int, led: bool) -> list[str]:
+    """A section's list after its sentences: what is open and done where it is ticked, else its first points."""
+    if led and (state := _ticks_said(text)):
+        return state
     shown = 3 if level == 0 else 8
-    items = bullets(sec.text)
-    if items and level >= 0:
-        picks.append("Points: " + "; ".join(items[:shown]) + ("" if len(items) <= shown else f"; and {len(items) - shown} more"))
-    return picks
+    items = bullets(text)
+    if not items:
+        return []
+    return ["Points: " + "; ".join(items[:shown]) + ("" if len(items) <= shown else f"; and {len(items) - shown} more")]
 
 
 _LABEL_ONLY = re.compile(r"^\W*[\w' -]{1,30}:\W*$")

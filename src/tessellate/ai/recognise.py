@@ -36,7 +36,7 @@ from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, bare_prices, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS  # noqa: F401 - bare_prices is read through this module
+from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, bare_prices, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES  # noqa: F401 - bare_prices is read through this module
 from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_windows import (
@@ -1898,19 +1898,11 @@ _SCORE = lazy_compile(r"\b\d+(?:\.\d+)?\s?(?:/\s?(?:5|10|20|100)\b|out of \d+|st
 _DEGREES = lazy_compile(r"\b\d+(?:\.\d+)?\s?(?:°\s?[CF]?|degrees|deg)\b|\b\d+(?:\.\d+)?\s?[CF]\b", re.I)
 
 
-#: An address, a number to ring (8 to 15 digits in groups, no date) and a formula ("A = P(1 + r/n)"): each is the
-#: thing asked for whether or not the note names it "email", "phone" or "formula" (audit 1222).
-_EMAIL = lazy_compile(r"(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[A-Za-z]")
-_PHONE = lazy_compile(r"(?<![\w.,/-])(?!\d{4}-\d\d-\d\d)\+?\(?\d(?:[ ()-]{0,2}\d){7,14}(?![\w/])")
-_FORMULA = lazy_compile(r"[A-Za-z)]\s?=\s?[\w(√π-]")
-
-
 def says_shape(shape: str, text: str) -> bool:
-    """Whether `text` holds a "money" amount, a "score" ("8/10", "4 stars"), a "temperature" ("175C"), an "email", a
-    "phone" number, a "formula" or a "schedule" (a recurring habit)."""
+    """Whether `text` holds a "money" amount, a "score" ("8/10"), a "temperature" ("175C"), a `WRITTEN_SHAPES` shape or a "schedule"."""
     if shape == "schedule":
         return recurring_schedule(text)  # "Gym on Monday, Wednesday and Friday at 7am" is a schedule (bt-compcomp-1109 item 11)
-    pattern = {"money": _MONEY, "score": _SCORE, "temperature": _DEGREES, "email": _EMAIL, "phone": _PHONE, "formula": _FORMULA}.get(shape)
+    pattern = {"money": _MONEY, "score": _SCORE, "temperature": _DEGREES, **WRITTEN_SHAPES}.get(shape)
     return bool(pattern and pattern.search(text or ""))
 
 

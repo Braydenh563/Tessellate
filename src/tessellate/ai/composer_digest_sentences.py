@@ -1064,6 +1064,11 @@ def _pin(text: str, written: date) -> str:
     return _said_gone(_pin_weekdays(_was_going(text) if planned else text, written, today, gone), gone)
 
 
+def _said_from_its_day(found, written: date, today: date) -> bool:  # noqa: ANN001
+    """Whether a found day is told from the day it was written ("today", "in two weeks"), so it moves as the note ages."""
+    return found.kind in ("date", "datetime") and (found.text.lower() in _DEICTIC or (written != today and bool(_RELATIVE_TIME.match(found.text))))
+
+
 def _pin_spans(text: str, written: date, today: date, gone: list[str]) -> tuple[str, bool]:
     """"Trimmed my first bowl today", written 2 September, is "on 2
     September"; under that day's own label the day is dropped (`_lines`).
@@ -1072,7 +1077,7 @@ def _pin_spans(text: str, written: date, today: date, gone: list[str]) -> tuple[
     for found in reversed(_spans(text, written)):
         if _in_a_title(text, found) or _OF_SOMETHING.match(text[found.end:]) or not day_sense.tells_the_day(text, found.start, found.end):
             continue
-        if found.kind in ("date", "datetime") and (found.text.lower() in _DEICTIC or (written != today and _RELATIVE_TIME.match(found.text))):
+        if _said_from_its_day(found, written, today):
             day = found.value.date() if isinstance(found.value, datetime) else found.value
             if day == today and written == today:
                 #: Today's "today" and "tonight" are still true (INBOX 1461).
