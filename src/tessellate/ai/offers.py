@@ -14,7 +14,10 @@ never offered on: "he said \"see you monday\"" sets nothing.
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
+from collections.abc import Iterator
 from datetime import date, datetime, time
+from itertools import islice
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -35,14 +38,17 @@ DEFAULT_HOUR = 9
 #: ended it at its own first line, so the lines of a code block were offered.
 _QUOTED = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`|\"[^\"\n]*\"|“[^“”\n]*”|^[ \t]*>.*$", re.S | re.M)
 _NUM = r"\d+(?:\.\d+)?"
-_SUM = re.compile(rf"(?<![\w.])({_NUM}(?:\s*[-+*/×x]\s*{_NUM})+)\s*(?P<eq>=)\s*(?P<ans>-?{_NUM})?(?![\w.])")
+#: A run of numbers and operators, then what follows it. In two steps, so a run with no "=" is read once: as one
+#: pattern it was read again from each of its numbers (60 KB of "1+1+1" took 30 s, audit 1222 a3).
+_SUM = re.compile(rf"(?<![\w.])({_NUM}(?:\s*[-+*/×x]\s*{_NUM})+)")
+_EQUALS = re.compile(rf"\s*(?P<eq>=)\s*(?P<ans>-?{_NUM})?(?![\w.])")
 #: A "Total:" line under a column of amounts (OPEN 1100): each line above it,
 #: back to a blank line, ends in an amount, with an optional currency sign.
 #: The amount may be left off ("Total:" and nothing after): the offer then writes it.
-_TOTAL = re.compile(rf"^[ \t]*[*_]*(?:total|sum|subtotal)[ \t]*[:=][*_]*[ \t]*([£$€]?)[ \t]*(-?{_NUM})?[ \t]*$", re.I | re.M)
+_TOTAL = re.compile(rf"^[ \t]*[*_]*(?:total|sum|subtotal)[ \t]*[:=][*_]*[ \t]*+([£$€]?)[ \t]*+(-?{_NUM})?[ \t]*$", re.I | re.M)
 #: A sum written alone on its line with no "=": "12 + 30", "- 4.5 * 3 ?". The operators
 #: stand apart from the numbers, so a range ("3-4 days") or a date is never read as one.
-_BARE_SUM = re.compile(rf"^[ \t]*(?:[-*+][ \t]+)?({_NUM}(?:[ \t]+[-+*/×x][ \t]+{_NUM})+)[ \t]*\??[ \t]*$", re.M)
+_BARE_SUM = re.compile(rf"^[ \t]*(?:[-*+][ \t]+)?({_NUM}(?:[ \t]+[-+*/×x][ \t]+{_NUM})+)[ \t]*+\??[ \t]*$", re.M)
 _AMOUNT_LINE = re.compile(rf"(?<![\w.])[£$€]?[ \t]*(-?{_NUM})[ \t]*$")
 #: Fewer than this is not a column.
 TOTAL_MIN_AMOUNTS = 2
@@ -60,11 +66,13 @@ def quoted_ranges(text: str) -> list[tuple[int, int]]:
 
 
 def _inside(start: int, end: int, ranges: list[tuple[int, int]]) -> bool:
-    return any(s <= start and end <= e for s, e in ranges)
+    """One of `ranges` (in text order, none overlapping) holds the span."""
+    at = bisect_right(ranges, start, key=lambda span: span[0]) - 1
+    return at >= 0 and end <= ranges[at][1]
 
 
 def _sentence(text: str, start: int, end: int) -> tuple[int, int]:
-    head = max((m.end() for m in _SENTENCE_END.finditer(text, 0, start)), default=0)
+    head = max(text.rfind(mark, 0, start) for mark in ".!?\n") + 1
     tail = _SENTENCE_END.search(text, end)
     return head, tail.start() if tail else len(text)
 
@@ -92,8 +100,7 @@ def _due(span: recognise.Span, now: datetime) -> tuple[datetime, bool] | None:
     return (due, said) if due > now else None
 
 
-def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: list) -> list[dict]:
-    out = []
+def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: list) -> Iterator[dict]:
     for span in spans:
         if span.rank or span.kind not in ("date", "datetime") or _inside(span.start, span.end, quoted):
             continue
@@ -102,27 +109,26 @@ def _reminders(text: str, spans: list[recognise.Span], now: datetime, quoted: li
             continue
         words = _reminder_words(text, span) or "this note"
         when = span.read_as + ("" if due[1] else f" at {DEFAULT_HOUR:02d}:00")
-        out.append({
+        yield {
             "kind": "reminder", "start": span.start, "end": span.end, "said": span.text,
             "label": f"Remind me {when}",
             # B72: the reminder is the timeline's row and the calendar's chip; say so.
             "reason": f"“{span.text}” reads as {span.read_as}" + ("" if due[1] else "; no time was said")
             + "; a reminder goes on the timeline and the calendar",
             "value": {"text": words, "due_at": due[0].isoformat(timespec="minutes")},
-        })
-    return out
+        }
 
 
-def _sum_offer(found: re.Match, worked: float, said: str | None, bare: bool) -> dict:
+def _sum_offer(sum_: re.Match, equals: re.Match | None, worked: float, said: str | None) -> dict:
     """The offer for one sum: the answer replaced when one was written, else added
     after the expression (after "=" when it has one, with " = " when it has none)."""
     right = arithmetic.spoken(worked).replace(",", "")
-    expr = re.sub(r"\s+", " ", found.group(1))
+    expr = re.sub(r"\s+", " ", sum_.group(1))
     if said is not None:
-        start, end, replace = found.start("ans"), found.end("ans"), right
+        start, end, replace = equals.start("ans"), equals.end("ans"), right
     else:
-        start = end = found.end(1) if bare else found.end("eq")
-        replace = f" = {right}" if bare else f" {right}"
+        start = end = equals.end("eq") if equals else sum_.end(1)
+        replace = f" {right}" if equals else f" = {right}"
     return {
         "kind": "sum", "start": start, "end": end, "said": said or "",
         "label": f"{expr} = {right}",
@@ -131,32 +137,45 @@ def _sum_offer(found: re.Match, worked: float, said: str | None, bare: bool) -> 
     }
 
 
-def _sums(text: str, quoted: list) -> list[dict]:
+def _written_sums(text: str) -> Iterator[tuple[re.Match, re.Match | None]]:
+    """Each sum with the "=" after it, then each one alone on its line (None)."""
+    at = 0
+    while sum_ := _SUM.search(text, at):
+        equals = _EQUALS.match(text, sum_.end())
+        at = (equals or sum_).end()
+        if equals:
+            yield sum_, equals
+    yield from ((sum_, None) for sum_ in _BARE_SUM.finditer(text))
+
+
+def _sums(text: str, quoted: list) -> Iterator[dict]:
     """A sum written with its answer is checked; one written with "=" and no answer, or
     alone on its line with no "=", is offered its answer."""
-    out = []
-    for found in [*_SUM.finditer(text), *_BARE_SUM.finditer(text)]:
-        if _inside(found.start(), found.end(), quoted):
+    for sum_, equals in _written_sums(text):
+        if _inside(sum_.start(), (equals or sum_).end(), quoted):
             continue
         try:
-            worked = arithmetic.evaluate(found.group(1))
+            worked = arithmetic.evaluate(sum_.group(1))
         except arithmetic.NotArithmetic:
             continue
-        bare = found.re is _BARE_SUM
-        said = None if bare else found.group("ans")
+        said = equals.group("ans") if equals else None
         if said is None or abs(float(said) - worked) >= 1e-9:
-            out.append(_sum_offer(found, worked, said, bare))
-    return out
+            yield _sum_offer(sum_, equals, worked, said)
 
 
 def _column_above(text: str, at: int) -> list[str]:
     """The amounts on the lines above `at`, back to a blank or a line with none."""
     amounts = []
-    for line in reversed(text[:at].rstrip("\n").split("\n")):
-        amount = _AMOUNT_LINE.search(line)
-        if not line.strip() or amount is None:
+    end = at
+    while text.endswith("\n", 0, end) and end:
+        end -= 1
+    while end >= 0:
+        start = text.rfind("\n", 0, end) + 1
+        amount = _AMOUNT_LINE.search(text[start:end])
+        if amount is None:
             break
         amounts.append(amount.group(1))
+        end = start - 1
     return amounts
 
 
@@ -178,17 +197,15 @@ def _total_offer(found: re.Match, amounts: list[str], worked: float, said: str |
     }
 
 
-def _totals(text: str, quoted: list) -> list[dict]:
+def _totals(text: str, quoted: list) -> Iterator[dict]:
     """A "Total:" line that does not add up the amounts listed above it, or has no
     amount yet."""
-    out = []
     for found in _TOTAL.finditer(text):
         amounts = [] if _inside(found.start(), found.end(), quoted) else _column_above(text, found.start())
         worked = sum(float(a) for a in amounts)
         said = found.group(2)
         if len(amounts) >= TOTAL_MIN_AMOUNTS and (said is None or abs(float(said) - worked) >= 1e-9):
-            out.append(_total_offer(found, amounts, worked, said))
-    return out
+            yield _total_offer(found, amounts, worked, said)
 
 
 def _names(session: Session, text: str, spans: list[recognise.Span]) -> list[tuple[int, int, str]]:
@@ -211,11 +228,10 @@ def _names(session: Session, text: str, spans: list[recognise.Span]) -> list[tup
     return sorted(seen.values())
 
 
-def _links(session: Session, text: str, spans: list[recognise.Span], quoted: list, entry_id: int | None) -> list[dict]:
+def _links(session: Session, text: str, spans: list[recognise.Span], quoted: list, entry_id: int | None) -> Iterator[dict]:
     from tessellate.entry.manager_wiki import find_by_wiki_name
 
     linked = [(m.start(), m.end()) for m in _LINKED.finditer(text)]
-    out = []
     for start, end, name in _names(session, text, spans):
         if _inside(start, end, quoted) or _inside(start, end, linked):
             continue
@@ -223,13 +239,12 @@ def _links(session: Session, text: str, spans: list[recognise.Span], quoted: lis
         if note is None or note.id == entry_id:
             continue
         opening = re.sub(r"\s+", " ", (note.content or "").lstrip("# ").strip())[:48]
-        out.append({
+        yield {
             "kind": "link", "start": start, "end": end, "said": name,
             "label": f"Link [[{name}]]",
             "reason": f"A note opens with “{opening}”",
             "value": {"replace": f"[[{name}]]", "entry_id": note.id},
-        })
-    return out
+        }
 
 
 def _filing(session: Session, text: str, entry_id: int | None, category: str | None) -> list[dict]:
@@ -261,9 +276,14 @@ def offers(session: Session, text: str, *, now: datetime, entry_id: int | None =
         return []
     quoted = quoted_ranges(text)
     spans = recognise.recognise(text, now=now, locale=locale or "en-GB")
-    found = (_reminders(text, spans, now, quoted) + _sums(text, quoted) + _totals(text, quoted)
-             + _links(session, text, spans, quoted, entry_id)
-             + _filing(session, f"# {title.strip()}\n\n{text}" if title.strip() else text, entry_id, category))
+    #: Only as many of a kind as the row can show are worked out: a log of 3,000 dates is not 3,000 reminders.
+    found = [
+        *islice(_reminders(text, spans, now, quoted), PER_KIND["reminder"]),
+        *islice(_sums(text, quoted), PER_KIND["sum"]),
+        *islice(_totals(text, quoted), PER_KIND["sum"]),
+        *islice(_links(session, text, spans, quoted, entry_id), PER_KIND["link"]),
+        *_filing(session, f"# {title.strip()}\n\n{text}" if title.strip() else text, entry_id, category),
+    ]
     out: list[dict] = []
     taken: dict[str, int] = {}
     for offer in found:
@@ -291,7 +311,7 @@ def date_chip(text: str, *, now: datetime, locale: str | None = None) -> dict | 
         value = span.value
         day = value.date() if isinstance(value, datetime) else value
         short = realise.localised_days(f"{day:%a} {day.day} {day:%b}") + (f", {value:%H:%M}" if isinstance(value, datetime) else "")
-        offer = next(iter(_reminders(text, [span], now, quoted)), None)
+        offer = next(_reminders(text, [span], now, quoted), None)
         return {"said": span.text, "short": short, "read_as": span.read_as, "start": span.start, "end": span.end,
                 "reminder": offer["value"] if offer else None}
     return None

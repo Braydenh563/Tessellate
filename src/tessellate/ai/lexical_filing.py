@@ -46,7 +46,7 @@ from functools import lru_cache
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_evidence, filing_first, filing_noise, note_shape, plain_words, token_memo
+from tessellate.ai import filing_evidence, filing_first, filing_noise, name_reading, note_shape, plain_words, token_memo
 from tessellate.ai.filing_decision import Candidate, Decision, Proposal
 from tessellate.ai.lexical_hold import _auto_file_sensitive, is_unsure, sensitive_subject
 from tessellate.ai import sensitive_rules
@@ -311,7 +311,7 @@ def _fileable(doc, names: dict, scope) -> bool:  # noqa: ANN001
 
 def _name_votes(notes_in: dict[str, int], wanted, votes: dict[str, float], supporters: dict[str, int]) -> None:  # noqa: ANN001
     for name in notes_in:
-        if notes_in[name] >= MIN_EXAMPLES and _name_said(_name_words(name), wanted):
+        if notes_in[name] >= MIN_EXAMPLES and name_reading.said(_name_words(name), wanted):
             votes[name] = votes.get(name, 0.0) + NAME_VOTE
             supporters[name] = supporters.get(name, 0) + MIN_SUPPORT
 
@@ -472,30 +472,6 @@ def _name_words(name: str) -> tuple[str, ...]:
     return tuple(tokens(name))
 
 
-def _name_said(name_words: tuple[str, ...], wanted) -> bool:
-    """Every word of a category's name is in the note, as written or folded the
-    way tags fold ("running" for Run, "stats" for Statistics, "uni" for University)."""
-    if not name_words:
-        return False
-    if all(word in wanted for word in name_words):
-        return True
-    from tessellate.ai.tag_stem import stem
-
-    folded = {stem(word) for word in wanted}
-    #: A one-word name also reads a slip; a longer name needs every word said ("garden shed" is not "garden party").
-    return all(stem(word) in folded for word in name_words) or (len(name_words) == 1 and _read_as(name_words[0], wanted))
-
-
-def _read_as(name_word: str, wanted) -> bool:  # noqa: ANN001
-    """A word of the note is a slip of this name word ("runing" is "running", the app-words fold), L-general-187.
-    So is a word that names what the name names, only its two nearest and never a topic's term (L-general-431): the held-out notes filed 31 of 48 before."""
-    from tessellate.ai import meaning, related_terms
-    from tessellate.ai.tag_stem import stem
-
-    own = {stem(name_word), name_word}
-    return any(len(w) >= 4 and w not in own and (meaning.fold_typo(w, {name_word}) == name_word or related_terms.names(w, own, wanted)) for w in dict.fromkeys(wanted))
-
-
 @dataclass
 class _NoteRead:
     """What `decide` knows about the note and the notebook, handed to the
@@ -616,7 +592,7 @@ def _candidate_for(name: str, count: int, read: _NoteRead) -> Candidate | None:
     contributions = {word: read.query_vec[word] * shared[word] * read.idf[word] for word in shared if word in read.query_vec}
     centroid = sum(contributions.values()) / (read.query_norm * (read.lengths.get(name) or 1.0)) if contributions else 0.0
     name_words = _name_words(name)
-    named = _name_said(name_words, read.wanted)
+    named = name_reading.said(name_words, read.wanted)
     #: The name's own vote (`NAME_VOTE`) is already in the neighbours'.
     score = W_NEIGHBOURS * read.knn_votes.get(name, 0.0) + W_CENTROID * centroid + W_TOPICS * topic_score
     if taught:

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from tessellate.ai import lexical_filing
+from tessellate.ai import name_reading
 
 
 def test_a_name_is_said_by_an_ending_a_plural_or_an_abbreviation():
-    said = lexical_filing._name_said  # noqa: SLF001
+    said = name_reading.said
     assert said(("running",), ["run", "today"])
     assert said(("run",), ["running", "club"])
     assert said(("statistic",), ["stat", "homework"])
@@ -15,7 +15,7 @@ def test_a_name_is_said_by_an_ending_a_plural_or_an_abbreviation():
 
 
 def test_a_name_with_a_word_the_note_lacks_is_not_said():
-    said = lexical_filing._name_said  # noqa: SLF001
+    said = name_reading.said
     assert not said(("garden", "shed"), ["garden", "party"])
     assert not said((), ["anything"])
 

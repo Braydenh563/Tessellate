@@ -380,7 +380,7 @@ def find(text: str, now: datetime | date) -> list[Mention]:
     so "the day after tomorrow" is never also counted as "tomorrow".
     """
     today = now.date() if isinstance(now, datetime) else now
-    claimed: list[tuple[int, int]] = []
+    claimed = bytearray(len(text or ""))  # one mark a character: a list of spans was walked for every phrase, quadratic on a long log
     found: list[tuple[int, Mention]] = []
     text = text or ""
     lowered = text.lower()
@@ -389,7 +389,7 @@ def find(text: str, now: datetime | date) -> list[Mention]:
     for pattern, resolve in _COMPILED:
         for match in _matches(pattern, text, lowered):
             span = match.span()
-            if any(span[0] < end and start < span[1] for start, end in claimed):
+            if claimed.find(1, *span) >= 0:
                 continue
             try:
                 answer = resolve(match, today)
@@ -399,7 +399,7 @@ def find(text: str, now: datetime | date) -> list[Mention]:
                 continue
             at, precision, *last = answer
             span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
-            claimed.append(span)
+            claimed[slice(*span)] = b"\1" * (span[1] - span[0])
             found.append((span[0], mention))
     found.sort(key=lambda pair: pair[0])
     return [mention for _, mention in found[:MAX_MENTIONS]]

@@ -1820,15 +1820,14 @@ def _settle_overlaps(cands: list[tuple]) -> tuple[list[tuple], list[tuple]]:
     """Candidates longest first: those that clash with none taken are kept (a rank-0 reading), and a ranked reading of a taken phrase's exact span is an alternative."""
     taken: list[tuple] = []
     alts: list[tuple] = []
+    held: dict[int, tuple] = {}  # each kept character's candidate: walking `taken` compared every pair of 16,000 numbers
     for cand in cands:
         start, end = cand[0], cand[1]
-        clash = [t for t in taken if start < t[1] and t[0] < end]
-        if not clash:
-            if cand[5] == 0:
-                taken.append(cand)
-            continue
-        same = clash[0]
-        if len(clash) == 1 and (same[0], same[1]) == (start, end) and cand[5] > 0 and (cand[2], cand[3]) != (same[2], same[3]):
+        clash = list({t[0]: t for at in range(start, end) if (t := held.get(at))}.values())
+        if not clash and cand[5] == 0:
+            taken.append(cand)
+            held.update(dict.fromkeys(range(start, end), cand))
+        elif len(clash) == 1 and clash[0][:2] == (start, end) and cand[5] > 0 and cand[2:4] != clash[0][2:4]:
             alts.append(cand)
     return taken, alts
 
