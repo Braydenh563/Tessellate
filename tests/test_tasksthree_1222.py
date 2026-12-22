@@ -136,3 +136,32 @@ def test_a_figure_the_line_above_does_not_name_is_left(content):
 @pytest.mark.parametrize("content, back", [("Weight 12 July - 82.4", 20), ("Weight Yesterday - 82.4", 1)])
 def test_a_dash_between_the_day_and_the_figure_keeps_the_day(content, back):
     assert [g[2] for g in _kept(content)] == [back]
+
+
+# --- L-general-2951, L-general-3133: a jump or an editor stays on screen ----
+
+
+@needs_node
+def test_the_scroll_waits_until_the_row_stops_moving():
+    wait = _function(frontend_text("capture-ask-more.js"), "function whenRowStill(")
+    assert _node(wait + """
+    const tops = [10, 40, 40, 90, 90, 90, 90, 90, 90, 90];
+    let frame = 0;
+    const noteRowFor = () => ({ offsetTop: tops[Math.min(frame, tops.length - 1)] });
+    const requestAnimationFrame = (fn) => setTimeout(() => { frame++; fn(); }, 0);
+    whenRowStill(1, (card) => console.log(card.offsetTop, frame >= 8));
+    """).strip() == "90 true"
+
+
+@needs_node
+def test_a_fold_above_the_window_leaves_the_row_being_read_where_it_was():
+    hold = _function(frontend_text("row-window.js"), "function rowWindowHold(")
+    assert _node(hold + """
+    let top = 74, scrolled = 0;
+    const li = { getBoundingClientRect: () => ({ top, bottom: top + 500 }) };
+    const root = { scrollBy: (x, y) => { scrolled += y; } };
+    const held = rowWindowHold(root, new Set([li]), { top: 60, bottom: 800 });
+    top = -2113;  // the run above shrank
+    held();
+    console.log(scrolled);
+    """).strip() == "-2187"
