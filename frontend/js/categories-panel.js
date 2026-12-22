@@ -1150,7 +1150,7 @@
   foldSide.made = new Set();
   function foldSide() {
     sidebarFoldsWire();
-    sidebarNest();
+    sidebarTags.nest();
     sidebarEmptyRows();
   }
 

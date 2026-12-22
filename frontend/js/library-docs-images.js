@@ -147,10 +147,6 @@ libraryDocsScroll.item = function (doc) {
     ], "document", doc.title, doc.id), `Actions for "${doc.title || "Untitled"}"`);
     menu.classList.add("doc-list-menu");
     menu.addEventListener("click", (event) => event.stopPropagation());
-    // **Reported: "the documents popup menu in the library subtab gets cut
-    // off."** `.library-view-section` (07-whiteboard-misc.css) is
-    // `overflow-y: auto`, and `.action-menu`, the shared kebab menu
-    // `kebabMenu()` builds: is `position: absolute`, so it is clipped by
     // The escape-to-<body> fix this list needed (it is clipped by
     // `#library-view-media`/`#tab-library` the same way
     // `.library-image-menu-list` was) now lives inside `kebabMenu()` itself,

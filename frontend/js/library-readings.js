@@ -251,12 +251,12 @@ async function bulkDeleteLibraryMedia() {
   if (!answer.ok) return;
   const kept = [];
   for (const image of rows) {
-    const endpoint = `${mediaRowDeleteEndpoint(image)}${answer.checked ? "?strip_references=true" : ""}`;
+    const endpoint = `${mediaActs.endpoint(image)}${answer.checked ? "?strip_references=true" : ""}`;
     const gone = await apiJson(endpoint, { method: "DELETE" }).catch((err) =>
       toast(err.message, true)
     );
     if (!gone) continue; // refused, and said so: the tile and its tick stay
-    kept.push(libraryMediaBinItem(image, endpoint, gone));
+    kept.push(mediaActs.binItem(image, endpoint, gone));
     libraryMediaSelection.delete(mediaRowKey(image));
     const idx = libraryImagesCache.indexOf(filterLibraryImagesGallery.live(image));
     if (idx !== -1) libraryImagesCache.splice(idx, 1);

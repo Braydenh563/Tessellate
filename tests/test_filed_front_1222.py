@@ -1,4 +1,6 @@
-"""The browser's half of "tags, categories and properties work everywhere": the Notes box finds and sorts by a property
+"""Source text: node lifts the functions out of their files, and what is only wired (a menu row, a bundle) is read there.
+
+The browser's half of "tags, categories and properties work everywhere": the Notes box finds and sorts by a property
 (L-general-4637), the sidebar folds categories named "Uni/Biology" under Uni and opens to the tags most used
 (L-general-4619, 4620, 4622), and every kind's card reads what it is filed under from one place (L-general-4609, 4613,
 4617). The code runs under node, lifted from its files."""
@@ -28,7 +30,7 @@ def _read(name: str) -> str:
 def _lift(name: str, *wanted: str) -> str:
     source, out = _read(name), []
     for one in wanted:
-        found = re.search(rf"^( *)(?:function {one}\(.*?\n\1}}|const {one} = [^\n]*;)\n", source, re.M | re.S)
+        found = re.search(rf"^( *)(?:function {one}\(.*?\n\1}}|const {one} = (?:[^\n]*;|\{{\n.*?\n\1\}};))\n", source, re.M | re.S)
         assert found, f"{one} not in {name}"
         out.append(found.group(0))
     return "\n".join(out)
@@ -46,12 +48,12 @@ def _props(expression: str):
     #: The lift of `name:value` alone: the replace `parseNoteQuery` starts with, as it stands in the file.
     lift = re.search(r'raw = \(raw \|\| ""\)\.replace\(\n.*?\n  \);', _read("notes-list.js"), re.S)
     assert lift
-    pieces = _lift("notes-list.js", "takeNoteProp", "notePropValues", "notePropNumber", "noteHasProp", "byNoteProp")
+    pieces = _lift("notes-list.js", "noteProps")
     return _node(f"""
 const allEntries = {json.dumps(NOTES)};
 {pieces}
 function asked(raw) {{ const query = {{ props: [] }}; {lift.group(0)} return {{ props: query.props, rest: raw.trim() }}; }}
-const ids = (raw) => {{ const {{ props }} = asked(raw); return allEntries.filter((e) => props.every((p) => noteHasProp(e, p))).map((e) => e.id); }};
+const ids = (raw) => {{ const {{ props }} = asked(raw); return allEntries.filter((e) => props.every((p) => noteProps.says(e, p))).map((e) => e.id); }};
 console.log(JSON.stringify({expression}));
 """)
 
@@ -72,8 +74,8 @@ def test_only_a_property_some_note_has_is_taken_from_the_box() -> None:
 
 
 def test_a_sort_by_a_property_goes_by_size_with_the_notes_without_it_last() -> None:
-    assert _props('[...allEntries].sort(byNoteProp("rating")).map((e) => e.id)') == [1, 2, 3]
-    assert _props('[...allEntries].sort(byNoteProp("due")).map((e) => e.id)') == [1, 3, 2]
+    assert _props('[...allEntries].sort(noteProps.order("rating")).map((e) => e.id)') == [1, 2, 3]
+    assert _props('[...allEntries].sort(noteProps.order("due")).map((e) => e.id)') == [1, 3, 2]
 
 
 def _nest(names: list[str]):
@@ -132,3 +134,9 @@ def test_every_kind_has_a_way_to_another_space() -> None:
         assert f'moveThingsToSpace("{kind}", [' in _read(name), name
     assert 'filedMenu("bookmark", ' in _read("library-contents.js")
     assert "moveNotesToSpace([entry.id])" in _read("entry-menu.js")
+
+
+def test_a_row_that_only_shows_more_rows_leaves_the_phone_drawer_open() -> None:
+    """Tags and Show empty add rows to the list the drawer holds: closing it hid what the press had just shown."""
+    pick = re.search(r"closeOnChoose = \(asideId, ids, pick = (.*?)\) => \{\n", _read("phone-shell.js"))
+    assert pick and '[data-row="tags"]' in pick.group(1) and ".category-empty-toggle" in pick.group(1)

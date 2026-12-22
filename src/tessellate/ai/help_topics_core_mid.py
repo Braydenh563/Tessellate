@@ -121,11 +121,11 @@ MID_TOPICS: list[dict] = [
             "through notes, documents, boards, mind maps, files, links, reminders, "
             "chats and recordings (by title and by what was said) at once, by your words and by meaning; each result wears "
             "its kind, and the chips narrow it to one. Operators: tag:work, "
-            "in:work for a space or category, cat:work (or -cat:work), status:reading or rating:>3 for a property by its name, tags:<2 for how many tags, kind:chat, before:tuesday, after:2025-06-30, "
+            "in:work for a space or category, cat:work (or -cat:work), status:open for a property, tags:<2 for how many tags, kind:chat, before:tuesday, after:2025-06-30, "
             "has:task, is:pinned, title:budget for titles only, is:deleted to look in the bin "
             '(otherwise left out), a "quoted phrase", and -word or -tag:work (also -kind:, -is:, -title:) to leave something '
-            "out. An unknown filter is named under the box. Numbers match as typed. The star saves a search as a row in the Notes sidebar. A small typo that "
-            "finds nothing is searched as the nearest word your notes use, "
+            "out. An unknown filter is named under the box. Numbers match as typed. The star saves a search as a row in the Notes sidebar. A small typo "
+            "is searched as the nearest word your notes use, "
             'and the line says "showing results for" it. When nothing matches, '
             "it says what was searched and offers one way on: every kind, "
             "Maybe you mean (a title), a spelling, or a feature. To narrow only the "

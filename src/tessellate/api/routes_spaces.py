@@ -410,7 +410,7 @@ def move_things_to_space(space_id: str, body: MoveThingsBody, session: Session =
 
     _open_target(session, space_id)
     if body.kind not in moving_things.KINDS:
-        raise HTTPException(400, f"kind must be one of {', '.join(moving_things.KINDS)}.")
+        raise HTTPException(400, f"Only these move to a space: {', '.join(moving_things.KINDS)}.")
     return moving_things.to_space(session, space_id, body.kind, body.ids, keep_private=body.keep_private)
 
 

@@ -59,5 +59,7 @@
     return true;
   }
 
-  Object.assign(window, { mediaRowDeleteEndpoint, libraryMediaBinItem, mediaRename, mediaDelete });
+  //: One name for the four, as `LinkShelf` is.
+  const mediaActs = { endpoint: mediaRowDeleteEndpoint, binItem: libraryMediaBinItem, rename: mediaRename, remove: mediaDelete };
+  Object.assign(window, { mediaActs });
 })();

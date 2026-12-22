@@ -491,7 +491,7 @@ filterLibraryImagesGallery.steps = {
     setLabel(del, "ph:trash");
     del.addEventListener("click", async (e) => {
       e.stopPropagation();
-      if (!(await mediaDelete(image, renderLibraryImagesGallery))) return; // kept, or refused and said so: the tile stays
+      if (!(await mediaActs.remove(image, renderLibraryImagesGallery))) return; // kept, or refused and said so: the tile stays
       libraryMediaSelection.delete(mediaRowKey(image));
       syncLibraryMediaSelectbar();
       const idx = libraryImagesCache.indexOf(filterLibraryImagesGallery.live(image));
@@ -559,7 +559,7 @@ filterLibraryImagesGallery.steps = {
         // Optimistic, then corrected: the server is the authority on what a
         // name may contain, and it rejects with a reason worth showing.
         finish(next);
-        const name = (await mediaRename(image, next, renderLibraryImagesGallery)) || image.original_name;
+        const name = (await mediaActs.rename(image, next, renderLibraryImagesGallery)) || image.original_name;
         image.original_name = name;
         cap.replaceChildren(document.createTextNode(name));
         img.alt = name;

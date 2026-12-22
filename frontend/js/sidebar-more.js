@@ -61,7 +61,7 @@
   /** The list drawn again with the focus where it was: on the row `find` answers. */
   function again(find) {
     renderSidebar();
-    requestAnimationFrame(() => find()?.focus());
+    find()?.focus();
   }
 
   const rowOf = (name) => [...$("category-list").children].find((li) => (li.dataset.category || li.dataset.nest) === name);
@@ -184,5 +184,6 @@
     propertySorts();
   }
 
-  Object.assign(window, { sidebarNest, sidebarTags });
+  sidebarTags.nest = sidebarNest;
+  Object.assign(window, { sidebarTags });
 })();

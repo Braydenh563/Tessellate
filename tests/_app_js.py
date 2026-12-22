@@ -283,6 +283,12 @@ def stand_ins_source() -> str:
 DOCUMENTS_PIECES = ("documents.js", "documents-threads.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-block-move.js", "documents-templates.js", "documents-cm-load.js", "documents-find-panel.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-scroll-status.js", "documents-toolbar.js", "documents-live-table.js", "documents-ai-edit.js", "documents-check-ai.js", "documents-file-kind.js", "documents-undo.js", "documents-surface.js", "documents-kept.js", "documents-md-actions.js", "documents-export-ops.js", "documents-wiring.js", "documents-format-bar.js", "documents-focus.js", "documents-instruments.js", "documents-findings.js", "documents-cm.js", "documents-cm-widgets.js", "documents-cm-theme.js", "documents-cm-theme-rules.js", "documents-replace.js", "documents-export.js", "documents-ai.js", "documents-history.js", "documents-props.js", "documents-mermaid.js", "documents-math.js", "documents-comments.js", "documents-embeds.js", "documents-tables.js", "documents-columns.js", "documents-notes.js", "documents-print.js", "documents-spell.js", "documents-languagetool.js", "documents-outline.js", "documents-callouts.js", "documents-view.js", "documents-dictionary.js", "documents-backlinks.js", "documents-suggest.js", "documents-blockref.js", "documents-code-format.js", "documents-json-schema.js", "documents-code-lint.js")
 
 
+def filed_words_js() -> str:
+    """filed.js's words for what a row is filed under, and its find by them: what the Library's lists call for each row."""
+    text = (JS_DIR / "filed.js").read_text(encoding="utf-8")
+    return text[text.index("  const tagWords = ") : text.index("  /** The menu rows of one thing")]
+
+
 def documents_text() -> str:
     return "\n".join(unwrapped(js_text(JS_DIR / name)) for name in DOCUMENTS_PIECES)
 

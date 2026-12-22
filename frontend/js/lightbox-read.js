@@ -336,7 +336,7 @@
       const next = await promptDialog("Rename this file", file.original_name, { confirmLabel: "Rename", required: true });
       if (!next || next === file.original_name) return;
       await lazyScript("/js/media-acts.js");
-      const name = await mediaRename(file, next, repaint);
+      const name = await mediaActs.rename(file, next, repaint);
       if (!name) return;
       repaint();
       Object.assign(item, { filename: name, ownName: name });
@@ -344,7 +344,7 @@
     };
     const remove = async () => {
       await lazyScript("/js/media-acts.js");
-      if (!(await mediaDelete(row(), repaint))) return;
+      if (!(await mediaActs.remove(row(), repaint))) return;
       repaint();
       const at = lb.items.indexOf(item);
       if (at >= 0) lb.items.splice(at, 1);

@@ -106,7 +106,8 @@ def test_deleting_a_category_leaves_its_files_and_recordings_unfiled(client, thi
     for kind in KINDS:
         _put(client, kind, things[kind], category="Travel")
     row = next(c for c in client.get("/categories").json() if c["name"] == "Travel")
-    assert client.delete(f"/categories/{row['id']}").status_code == 200
+    reply = client.delete(f"/categories/{row['id']}")
+    assert reply.status_code == 200
     for kind in KINDS:
         assert client.get("/library/meta", params={"kind": kind, "ids": str(things[kind])}).json()["items"][0]["category"] is None
 

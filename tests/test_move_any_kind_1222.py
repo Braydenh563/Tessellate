@@ -51,8 +51,10 @@ def test_each_kind_moves_and_goes_back(client, work, kind) -> None:
     if hasattr(row, "category_id"):
         there = work.get(Category, row.category_id)
         assert (there.name, there.workspace_id) == ("Travel", "work")
-    assert client.post("/spaces/work/move", json={"kind": kind, "ids": [row.id]}, headers=_h("work")).json()["moved"] == 0
-    assert client.post("/spaces/default/move", json={"kind": kind, "ids": [row.id]}, headers=_h("work")).json()["moved"] == 1
+    reply = client.post("/spaces/work/move", json={"kind": kind, "ids": [row.id]}, headers=_h("work"))
+    assert reply.json()["moved"] == 0
+    reply = client.post("/spaces/default/move", json={"kind": kind, "ids": [row.id]}, headers=_h("work"))
+    assert reply.json()["moved"] == 1
     work.refresh(row)
     assert row.workspace_id == "default"
 
@@ -80,10 +82,14 @@ def test_what_a_note_holds_stays_with_its_note_and_bad_asks_are_refused(client, 
     held = Attachment(entry_id=note, filename="t.pdf", stored_name="t.pdf", mime="application/pdf")
     work.add(held)
     work.commit()
-    assert client.post("/spaces/work/move", json={"kind": "attachment", "ids": [held.id]}).json() == {"moved": 0, "from": {}, "held": 1}
-    assert client.post("/spaces/work/move", json={"kind": "nonsense", "ids": [1]}).status_code == 400
-    assert client.post("/spaces/all/move", json={"kind": "document", "ids": [1]}).status_code == 400
-    assert client.post("/spaces/nowhere/move", json={"kind": "document", "ids": [1]}).status_code == 404
+    reply = client.post("/spaces/work/move", json={"kind": "attachment", "ids": [held.id]})
+    assert reply.json() == {"moved": 0, "from": {}, "held": 1}
+    reply = client.post("/spaces/work/move", json={"kind": "nonsense", "ids": [1]})
+    assert reply.status_code == 400
+    reply = client.post("/spaces/all/move", json={"kind": "document", "ids": [1]})
+    assert reply.status_code == 400
+    reply = client.post("/spaces/nowhere/move", json={"kind": "document", "ids": [1]})
+    assert reply.status_code == 404
 
 
 def test_a_private_space_seals_what_comes_in_and_opens_what_goes_out(signed_in) -> None:  # noqa: F811
@@ -95,12 +101,14 @@ def test_a_private_space_seals_what_comes_in_and_opens_what_goes_out(signed_in) 
     media = upload.get("id") or client.get("/media").json()[0]["id"]
     assert SECRET in _on_disk()
     for kind, row_id in (("media", media), ("document", doc)):
-        assert client.post(f"/spaces/{space}/move", json={"kind": kind, "ids": [row_id]}).json()["moved"] == 1
+        reply = client.post(f"/spaces/{space}/move", json={"kind": kind, "ids": [row_id]})
+        assert reply.json()["moved"] == 1
     assert SECRET not in _on_disk()
     assert client.get(f"/documents/{doc}", headers=_h(space)).json()["content"] == SECRET.decode()
     for kind, row_id in (("media", media), ("document", doc)):
         out = {"kind": kind, "ids": [row_id], "keep_private": False}
-        assert client.post("/spaces/default/move", json=out, headers=_h(space)).json()["moved"] == 1
+        reply = client.post("/spaces/default/move", json=out, headers=_h(space))
+        assert reply.json()["moved"] == 1
     assert SECRET in _on_disk()
     s = deps.get_db().session()
     assert s.get(Document, doc).is_private is False and s.get(Document, doc).content == SECRET.decode()
@@ -116,6 +124,7 @@ def test_deleting_a_space_into_another_keeps_a_merged_category_on_documents_and_
     gone = client.delete("/spaces/work").json()
     work.expire_all()
     assert work.get(Category, doc.category_id).name == "Travel" and doc.workspace_id == "default"
-    assert client.post("/spaces/restore", json=gone["restore"]).status_code == 200
+    reply = client.post("/spaces/restore", json=gone["restore"])
+    assert reply.status_code == 200
     work.expire_all()
     assert doc.category_id == there and doc.workspace_id == "work"

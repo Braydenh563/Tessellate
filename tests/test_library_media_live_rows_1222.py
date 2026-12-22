@@ -16,7 +16,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import filed_words_js, frontend_text
 
 
 def _function(source: str, head: str) -> str:
@@ -48,6 +48,7 @@ def test_a_look_that_changed_nothing_keeps_the_rows_on_screen():
     source = frontend_text("library.js")
     got = _node(
         STUBS
+        + filed_words_js()
         + _function(source, "function libraryImagesFingerprint(rows) {")
         + _function(source, "async function renderLibraryImagesGallery(")
         + "renderLibraryImagesGallery.waits = renderLibraryImagesGallery.partly = () => false; renderLibraryImagesGallery.kept = () => () => null;"
