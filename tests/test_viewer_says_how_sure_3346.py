@@ -94,6 +94,8 @@ const node = () => {
   el.classList = { add: (c) => el.classes.add(c), remove: (c) => el.classes.delete(c), contains: (c) => el.classes.has(c),
     toggle: (c, on) => ((on ?? !el.classes.has(c)) ? el.classes.add(c) : el.classes.delete(c)) };
   el.append = (...x) => el.children.push(...x);
+  el.appendChild = (x) => { x.parentElement = el; el.children.push(x); return x; };
+  el.dataset = {};
   el.replaceChildren = (...x) => { el.children = x; };
   el.before = () => {}; el.setAttribute = () => {}; el.addEventListener = () => {};
   made.push(el);
@@ -105,6 +107,7 @@ let modelStatus = { tesseract_available: true };
 const setLabel = (el, words) => { el.own = words; }, shortModelName = (m) => m, extraNoticeMount = () => {}, toast = () => {};
 const setTimeout0 = setTimeout; globalThis.setTimeout = (fn) => setTimeout0(fn, 0);
 const asked = [];
+const filedLine = () => {};
 """
 
 
