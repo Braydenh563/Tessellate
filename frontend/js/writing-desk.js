@@ -267,23 +267,23 @@
   }
 
   //: **The desk is kept sealed on the server** (`PUT /kept-words`, the vault key). The browser keeps it only when
-  //: the server answers that nothing in the notebook is private (no password). A draft that could not be kept says
-  //: so, is tried again, and holds the page open.
+  //: the server answers that nothing in it is private and there is no key to seal it with, and then exactly the
+  //: text that was judged, never a later one. A draft that could not be kept says so, is tried again, and holds the
+  //: page open.
   //: `id`/`rev`: the slot this window writes; `merged`: other slots brought onto this desk, let go with it.
-  const slot = { id: "", rev: "", merged: [], waiting: null, timer: 0, lost: false, load: null, loaded: false, queue: null, plain: null };
+  const slot = { id: "", rev: "", merged: [], waiting: null, timer: 0, wait: 0, lost: false, load: null, loaded: false, queue: null };
   const DESK_ROOM = 150000; // characters: earlier versions give way before the seal's cap is near
+  const DESK_UNCHECKED = "Private notes are locked, so this draft is not kept on this device until you unlock them.";
 
-  //: The notes a desk names, as one string to compare.
-  const named = (desk) => JSON.stringify([desk.noteId, desk.fromNote, desk.sources.map((one) => one.id)]);
+  //: A change is sent at most 600 ms after it is made: the wait is not restarted by the next key, so typing that
+  //: never pauses is still kept.
   document.addEventListener("mm-desk", (event) => {
     slot.waiting = event.detail;
-    //: Once the server has said "keep it here" of these sources, each change is written at once: a window closed
-    //: inside the wait below would lose the last words. Naming another note waits for a new answer.
-    if (slot.plain === named(slot.waiting)) prefs.set(DRAFT_STORE, JSON.stringify(slot.waiting));
-    keepDeskIn(600);
+    if (!slot.timer || slot.wait > 600) keepDeskIn(600);
   });
   function keepDeskIn(ms) {
     clearTimeout(slot.timer);
+    slot.wait = ms;
     slot.timer = setTimeout(keepDesk, ms);
   }
   //: One write at a time, so a window never takes its own earlier write for another window's.
@@ -303,6 +303,9 @@
     return { ...desk, versions };
   }
 
+  //: What goes to the server for this desk: its words and the slot they are written to, or what to let go.
+  const deskBody = (desk) => JSON.stringify(blankDesk(desk) ? { clear: [[slot.id, slot.rev], ...slot.merged] } : { ...fitted(desk), id: slot.id, base: slot.rev });
+
   async function sendDesk() {
     if (!slot.waiting) return;
     //: The first write reads the desk again: what was held may only now have joined it.
@@ -311,14 +314,16 @@
     const event = slot.waiting;
     const desk = first && slot.loaded ? saveDraftLocally(1) : event;
     const blank = blankDesk(desk);
-    const body = blank ? { clear: [[slot.id, slot.rev], ...slot.merged] } : { ...fitted(desk), id: slot.id, base: slot.rev };
+    const body = deskBody(desk);
     await ensureModule("notePanels");
-    const said = (await holdDraft("desk:draft", JSON.stringify(body)))?.desk;
-    if (!said) return deskNotKept();
+    const said = (await holdDraft("desk:draft", body))?.desk;
+    //: No answer, or one that cannot vouch for these words: a copy this browser holds is no longer proven.
+    if (!said || said.unchecked) {
+      prefs.remove(DRAFT_STORE);
+      return deskNotKept(said ? DESK_UNCHECKED : "Not kept: this draft is only on this screen. Save it to keep it.");
+    }
     if (slot.waiting === event) slot.waiting = null;
-    slot.plain = said.plain ? named(desk) : null;
-    //: A change made while this was on its way is the newer one to keep.
-    if (said.plain && !blank) prefs.set(DRAFT_STORE, JSON.stringify(slot.waiting || desk));
+    if (said.plain && !blank) prefs.set(DRAFT_STORE, JSON.stringify(fitted(desk)));
     else prefs.remove(DRAFT_STORE);
     if (blank) Object.assign(slot, { id: "", rev: "", merged: [] });
     else if (said.held) Object.assign(slot, { id: said.id, rev: said.rev });
@@ -327,12 +332,20 @@
     slot.lost = false;
   }
 
-  function deskNotKept() {
+  function deskNotKept(why) {
     slot.lost = true;
-    setDraftStatus("Not kept: this draft is only on this screen. Save it to keep it.", true);
+    setDraftStatus(why, true);
     keepDeskIn(10000);
   }
-  window.addEventListener("pagehide", () => slot.waiting && keepDesk(), true);
+  //: A window closing sends what is waiting now, in a request that outlives it: the queue's next turn would come
+  //: after an answer this page will never see. A write already on its way makes this one a second copy of the
+  //: draft, never a lost one.
+  window.addEventListener("pagehide", () => {
+    if (!slot.waiting) return;
+    if (slot.loaded && typeof holdDraft === "function") holdDraft("desk:draft", deskBody(slot.waiting));
+    else keepDesk();
+  }, true);
+  ensureModule("notePanels");
   //: Unkept, or too large for a request that outlives the page.
   window.addEventListener("beforeunload", (event) => {
     if (slot.lost || (slot.waiting && JSON.stringify(slot.waiting).length > 60000)) event.preventDefault();
@@ -449,7 +462,8 @@
       setDesk();
       saveDraftLocally();
       const kept = asDraft === true && !wroteBack;
-      status.textContent = wroteBack ? "Saved back to the note." : kept ? "Saved as a draft." : "Saved as a note.";
+      const where = wroteBack ? "Saved back to the note." : kept ? "Saved as a draft." : "Saved as a note.";
+      status.textContent = entry.private_unchecked ? "Saved. Private notes are locked, so this was not checked against them." : where;
       if (madeApart) toast("These words are private, so they were saved as a new private note. The note you carried on is unchanged.");
       else toast(wroteBack ? "The note has been updated." : kept ? "Saved as a draft, find it under Drafts." : "Saved as a note, Atlas is filing it.");
       await refreshEntries([entry.id]);

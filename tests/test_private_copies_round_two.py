@@ -163,8 +163,12 @@ def test_every_way_of_adding_words_to_a_note_names_where_they_came_from(file, sh
     assert shape in (JS / file).read_text(encoding="utf-8")
 
 
-def test_a_desk_told_to_keep_its_draft_here_writes_each_change_at_once():
+def test_the_browser_keeps_only_the_words_the_server_judged():
+    """The immediate write is gone (review): a change typed after the last answer was never judged, so it is not
+    written. Driven in a browser by hand; these are the shapes that keep it so."""
     desk = (JS / "writing-desk.js").read_text(encoding="utf-8")
     listener = desk[desk.index('document.addEventListener("mm-desk"'):desk.index("function keepDeskIn")]
-    assert "if (slot.plain === named(slot.waiting)) prefs.set(DRAFT_STORE" in listener
-    assert "slot.plain = said.plain ? named(desk) : null;" in desk
+    assert "prefs.set" not in listener
+    assert desk.count("prefs.set(DRAFT_STORE") == 1
+    assert "if (said.plain && !blank) prefs.set(DRAFT_STORE, JSON.stringify(fitted(desk)));" in desk
+    assert 'window.addEventListener("pagehide"' in desk
