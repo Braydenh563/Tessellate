@@ -996,11 +996,3 @@ const POPUP_TOOLS = [
   },
 ];
 
-//: What the palette caught from the field it was opened over (`paletteCaught`,
-//: app-palette.js, lazy): nothing yet when that file is not in, so a caller
-//: other than the palette (Tools and features, audit 1031 Z17) cannot throw,
-//: and nothing once the row it ran has started (`live`, INBOX 1530 g).
-function paletteCaughtNow() {
-  return typeof paletteCaught === "undefined" || !paletteCaught.live ? { target: null, selection: "", start: null, end: null, range: null } : paletteCaught;
-}
-

@@ -106,6 +106,8 @@
             aria-controls="goals" tabindex="-1">Goals</button>
           <button role="tab" data-section="tasks" aria-selected="false"
             aria-controls="tasks" tabindex="-1">Tasks</button>
+          <button role="tab" data-section="promises" aria-selected="false"
+            aria-controls="promises" tabindex="-1">Promises</button>
         </div>
 
         <!-- Capture: the start of the core loop -->
@@ -1077,6 +1079,52 @@ Link to another note with [[its first few words]]."></textarea>
               tagged someday parks every task in it. Private notes stay out.</p>
           </div>
           <ul class="goals-list" id="tasks-list" aria-labelledby="tasks-heading"></ul>
+        </section>
+</template>
+
+        <!-- Promises: what you owe people and what they owe you, read out of
+  the plain sentences of the notes. promises-view.js draws it on
+  `promises:show`, over `/promises`. -->
+<template data-surface="notesPromises">
+        <section class="card hidden" id="promises" aria-labelledby="promises-heading">
+          <div class="dock" data-dock-name="promises" data-dock-more="promises-more-menu" role="toolbar" aria-label="Promises controls">
+            <div class="dock-identity">
+              <h2 id="promises-heading">Promises</h2>
+              <button type="button" id="promises-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="promises-help-body" aria-controls="promises-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="dock-arrange">
+              <select id="promises-state" aria-label="Which promises to show" title="Which promises to show">
+                <option value="open" data-label="Open">Open</option>
+                <option value="quiet" data-label="Gone quiet">Gone quiet</option>
+                <option value="settled" data-label="Settled">Settled</option>
+                <option value="dropped" data-label="Set aside">Set aside</option>
+              </select>
+              <select id="promises-person" aria-label="Whose promises to show" title="Whose promises to show">
+                <option value="">Everyone</option>
+              </select>
+            </div>
+          </div>
+          <div class="help-body hidden" id="promises-help-body" role="dialog" aria-label="What is this?">
+            <p>What you owe people and what they owe you, read out of the
+              sentences you already write: "I told Lena I'd send her two case
+              studies", "Still waiting on Tom for the budget", "Borrowed
+              Dan's drill". No model is used, and nothing is copied out of
+              your notes: each row is the sentence itself.</p>
+            <p>When a later note says it happened ("Sent Priya the scope"),
+              the promise moves to Settled with that sentence beside it. The
+              same promise in a later note is marked Came up again. One that
+              nobody has mentioned for two months moves to Gone quiet.</p>
+            <p>Tick a promise when it is done; one that is a tick box in its
+              note is ticked there too. Press a name for everything between
+              you and that person. The menu sets a reminder, or sets the row
+              aside if it is not a promise. Every change has Undo. Private
+              and archived notes are left out.</p>
+          </div>
+          <div class="promises-sides" id="promises-sides"></div>
         </section>
 </template>
 

@@ -244,10 +244,6 @@ const TAB_SKELETONS = {
   } },
 };
 
-//: The `.skeleton` bar's own ink (02-chat-graph.css), for marks drawn inside
-//: a piece whose own bars are off.
-const TAB_SKELETON_INK = "color-mix(in srgb, var(--ink) 10%, transparent)";
-
 function tabSkeletonPiece(style, bars = true) {
   const el = document.createElement("div");
   el.className = "skeleton";
@@ -259,10 +255,13 @@ function tabSkeletonPiece(style, bars = true) {
   return el;
 }
 
+//: The `.skeleton` bar's own ink (02-chat-graph.css), for marks drawn inside
+//: a piece whose own bars are off.
 function tabSkeletonBar(style) {
+  const ink = "color-mix(in srgb, var(--ink) 10%, transparent)";
   const el = document.createElement("div");
   el.setAttribute("aria-hidden", "true");
-  Object.assign(el.style, { background: TAB_SKELETON_INK, borderRadius: "var(--radius-sm)" }, style);
+  Object.assign(el.style, { background: ink, borderRadius: "var(--radius-sm)" }, style);
   return el;
 }
 
@@ -368,7 +367,7 @@ function stripMarkdownPreview(text) {
 // Notes sections not collapsing at all a few sessions ago, one implementation
 // quietly undoing the other.
 
-const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals", "tasks"];
+const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals", "tasks", "promises"];
 const NOTES_SECTION_STORE = "notesSection";
 
 // --- a new session starts at the front of every tab ----------------------------
@@ -475,6 +474,18 @@ revealTab.tabStop = (button) => {
   });
 };
 
+//: The sub-tabs whose code loads when they are first shown: each hears its own event, every time.
+function showLazyNotesSection(name) {
+  //: Each re-reads every time: the agent may have ticked a goal in Chat, a box ticked in a note shows in
+  //: Tasks (L-general-992), and a note written since may have settled a promise.
+  if (["goals", "tasks", "promises"].includes(name)) {
+    ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(new Event(`${name}:show`)));
+  }
+  //: A phone's strip holds four of the eight: one opened by a link or the palette comes into sight.
+  const tab = document.querySelector(`#notes-subtabs [data-section="${name}"]`);
+  if (tab) afterFrames(() => { tab.parentNode.scrollLeft = tab.offsetLeft - 40; });
+}
+
 function showNotesSection(name, { focus = false } = {}) {
   const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
   //: The strip first, while only it is restyled: a new tabindex on the focused (pressed) button makes Blink
@@ -507,14 +518,7 @@ function showNotesSection(name, { focus = false } = {}) {
     initQuestionsView();
     loadQuestions();
   }
-  //: Goals (Brief 98) re-reads too: the agent may have ticked an item in Chat.
-  if (name === "goals") {
-    ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
-  }
-  //: Tasks (L-general-992) re-reads too: a box ticked in a note shows here.
-  if (name === "tasks") {
-    ensureModule("tasksView").then((ok) => ok && document.dispatchEvent(new Event("tasks:show")));
-  }
+  showLazyNotesSection(name);
   //: A sub-tab move is a history step, **only when Notes is the tab on screen** (INBOX 311): boot sets a
   //: hidden tab's default section twice (`initNotesSubtabs`, the first `loadEntries`), and recording those
   //: left `["notes:browse", "dashboard", "notes:browse"]` while the Dashboard was drawn, so Back went nowhere real.
@@ -538,7 +542,7 @@ function showNotesSection(name, { focus = false } = {}) {
   //: it again for the class). A panel loses the class as it is hidden, and an animation starts
   //: when a `display: none` element is shown wearing it, so the class goes on with the write.
   for (const id of NOTES_SECTIONS) {
-    //: A section not wanted and not built yet stays unbuilt (`$` would build it): Questions, Goals and Tasks are templates.
+    //: A section not wanted and not built yet stays unbuilt (`$` would build it): Questions, Goals, Tasks and Promises are templates.
     const card = id === wanted ? $(id) : document.getElementById(id);
     if (!card) continue;
     card.classList.toggle("hidden", id !== wanted);

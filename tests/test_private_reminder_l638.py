@@ -93,6 +93,7 @@ DISPOSITION = {
     "note_group_members": "ids only",
     "note_scores": "numbers only",
     "page_reads": "private_files.seal",
+    "promise_marks": "a sentence hash and a state only; the words are read from the note each time",
     "recordings": "private_files.seal",
     "review_cards": "a schedule and a question hash only; the words are read from the note at review time (L-chat-828)",
     "reminders": "text stays (fires while locked); search row and audit words go (L-general-638)",

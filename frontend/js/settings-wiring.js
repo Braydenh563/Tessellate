@@ -1823,15 +1823,6 @@ function rewriteStagedUrls(content, urlByKey) {
   return out;
 }
 
-function clearStagedImages() {
-  for (const image of captureStagedImages) {
-    //: An object URL is a document-lifetime reference to the bytes; dropping
-    //: the array alone leaks them for as long as the tab is open.
-    if (image.objectUrl) URL.revokeObjectURL(image.objectUrl);
-  }
-  captureStagedImages = [];
-}
-
 // ROADMAP.md Tier 2 §16c: a file-picker button for Capture; paste and drop already worked. Same `handleFileUpload`, so all three paths insert alike.
 onSurface("notes", () => {
   $("entry-attach-file").addEventListener("click", () => $("entry-attach-file-input").click());

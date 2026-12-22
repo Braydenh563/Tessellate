@@ -187,7 +187,7 @@ HELP_TOPICS: list[dict] = [
             "date and the time, then Add. Quick set adds your usual times. Overdue has Triage: keep, drop or reschedule each or all "
             "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line "
             "(Skip adds nothing). One naming a person or topic your notes know offers Brief "
-            "on its toast when it fires: the last notes about them. Set a priority, snooze, edit inline, or make one recurring: "
+            "on its toast when it fires: promises, then their last notes. Set a priority, snooze, edit inline, or make one recurring: "
             '"every weekday", "every 2 weeks", "the last Friday of the month", '
             'with an early alert like "1 day before". '
             'Date and time read "next friday". '
