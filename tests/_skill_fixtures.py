@@ -156,7 +156,7 @@ def score(expect: dict, before: dict, after: dict, answer: str, steps: dict[int,
 def step_rounds(events: list[dict]) -> dict[int, list[dict[str, int]]]:
     """Per step, what each of its rounds called: `{"get_note": 2}`, a refused
     call as `"tag_note refused"`. Read off the tool rows' `round` and `call`
-    (`agent_policy._labelled`), so a stalled step's report shows what it did
+    (`agent_card.logged`), so a stalled step's report shows what it did
     with its rounds instead of leaving the cause to be inferred."""
     rounds: dict[int, dict[int, dict[str, int]]] = {}
     step = None

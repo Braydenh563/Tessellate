@@ -45,7 +45,7 @@ from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
 from tessellate.api import chat_service_scope, chat_service_composed, chat_turn
-from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
+from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
@@ -412,7 +412,7 @@ def _ground_final(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     #: The model's own `[Sn]` marks name rows too (L-chat-59); a document or an item is said as itself.
     grounding = chat_attach.cited_by_kind(cite_marks.with_cited(t.answer_text, grounding, prepared.get("mark_scrubber"), {n["id"] for n in candidates}), candidates)
     if not grounding:
-        return grounding, None
+        return grounding, unbacked(req, prepared, t)
     # A touched note is not in `raw_results`, so the client has no text to
     # name it by; the label rides on each entry.
     labels = {note["id"]: " ".join(str(note.get("content") or "").split())[:60] for note in candidates}
@@ -441,7 +441,7 @@ def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[
 
 def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     yield from chain(_unsaid_greeting(req, prepared, t), chat_layout.settle(req, prepared, t))  # the layout is read from the words the greeting left
-    yield from _trim_answer(t)
+    yield from _trim_answer(t, prepared)
     yield from _check_model_prose(req, prepared, t)
     grounding, grounding_event = _ground_final(req, prepared, t)
     if grounding_event is not None:
@@ -553,7 +553,7 @@ def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = No
     # cannot tell them apart, which is what gives a plan the ticked steps, the
     # change list and the Undo on each without a second implementation.
     skill = _resolve_skill(body) or _resolve_plan(body)
-    if body.as_of is not None and not skill:
+    if (body.as_of is not None or body.continue_from) and not skill:
         use_tools = False
     question, address, full_question = _asked(body, session, skill)
     if not skill and (filled := chat_extra.slot_reply(session, question, history)) != question:

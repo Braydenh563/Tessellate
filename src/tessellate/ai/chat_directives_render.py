@@ -233,19 +233,31 @@ def local(text: str, keys) -> str:  # noqa: ANN001
 _SENTENCE = lazy_compile(r"(?<=[.?])\s+(?=[A-Z\"“(])")
 
 
-def _short(text: str) -> str:
-    """The first paragraph, at most two sentences; a lead-in to a list keeps three rows."""
+_ROW = lazy_compile(r"\s*(?:[-*\u2022]\s|\d+[.)]\s|\|)")
+
+
+def _is_list(block: str) -> bool:
+    """A block of rows, with or without its own heading line ("**Today**")."""
+    return any(_ROW.match(line) for line in block.split("\n"))
+
+
+def short(text: str) -> tuple[str, int]:
+    """(the first two sentences, how many paragraphs that leaves out). A list right under what is kept is the
+    answer itself, so it stays to its last row: a rule for short answers must never lose a due item."""
     parts = [p for p in text.strip().split("\n\n") if p.strip()]
-    if not parts:
-        return text
-    first = parts[0]
-    if first.rstrip().endswith(":") and len(parts) > 1:
-        rows = [r for r in parts[1].split("\n") if r.strip()][:3]
-        return "\n\n".join([first, "\n".join(rows)])
-    lines = first.split("\n")
-    if len(lines) > 3 and all(r.lstrip().startswith(("-", "*", "1", "2", "3")) for r in lines[1:]):
-        return "\n".join(lines[:4])
-    return " ".join(_SENTENCE.split(first)[:2])
+    kept: list[str] = []
+    room, cut = 2, 0
+    for part in parts:
+        if _is_list(part):
+            kept, room = [*kept, part], 0
+            continue
+        if room <= 0 or cut:
+            break
+        said = _SENTENCE.split(part)
+        cut = int(len(said) > room)
+        kept.append(" ".join(said[:room]) if cut else part)
+        room = 0 if part.rstrip().endswith(":") else room - len(said)
+    return "\n\n".join(kept) or text, len(parts) - len(kept) + cut
 
 
 def _lowered_start(text: str) -> str:
@@ -291,7 +303,7 @@ def whole(text: str, keys, seed: str = "") -> str:  # noqa: ANN001
     if not keys or not text or not text.strip():
         return text
     if "brief" in keys:
-        text = _short(text)
+        text = short(text)[0]
     text = local(text, keys)
     name = next((k.split("=", 1)[1] for k in keys if k.startswith("name=")), "")
     if name:

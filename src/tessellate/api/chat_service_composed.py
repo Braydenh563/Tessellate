@@ -94,7 +94,8 @@ def _earlier_rows(question: str, current: list, today) -> list:  # noqa: ANN001
 def _compose_for(req: _StreamRequest, prepared: dict, follow, current: list, today) -> dict:  # noqa: ANN001
     """The composed answer; with a model running it picks among numbered readings (decision 45)."""
     one = lambda pool: _compose_over(req, prepared, follow, pool, today)  # noqa: E731
-    return chat_pick.settle(req, one(current), current, one)
+    #: The draft shown while the model wakes asks it nothing.
+    return one(current) if prepared.get("drafting") else chat_pick.settle(req, one(current), current, one)
 
 
 def _compose_over(req: _StreamRequest, prepared: dict, follow, current: list, today) -> dict:  # noqa: ANN001

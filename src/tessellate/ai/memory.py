@@ -77,6 +77,19 @@ def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
     if private_turn.active() or adapt.ignoring():
         #: A private chat reads nothing it was taught (INBOX 1481); nor does a notebook with Adapt to me off.
         return base
+    # Oldest-first in the prompt even though newest-first won the budget, so
+    # the model reads them in the order they were taught.
+    return " ".join([base, *(_core_line(row) for row in reversed(core_in_prompt(session)))]).strip()
+
+
+def _core_line(row) -> str:  # noqa: ANN001  # a UserPreference
+    return f"USER PREFERENCE: {(row.content or '').strip()}"
+
+
+def core_in_prompt(session: Session) -> list:
+    """The always-sent rows that fit the budget, newest first: what the prompt holds, and what Settings says it holds.
+
+    A row that does not fit is passed over, not the end of the list: one long rule used to drop every older short one."""
     try:
         from sqlalchemy import select
 
@@ -85,27 +98,20 @@ def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
         rows = session.scalars(
             select(UserPreference)
             .where(UserPreference.active == True, UserPreference.tier == "core")  # noqa: E712
-            .order_by(UserPreference.created_at.desc())
+            .order_by(UserPreference.created_at.desc(), UserPreference.id.desc())
         ).all()
-    except Exception:  # noqa: BLE001  # see the docstring: never fail the turn
+    except Exception:  # noqa: BLE001  # see `persona_with_memory`: never fail the turn
         logging.getLogger("tessellate.agent").debug(
             "memory stream unavailable for this turn", exc_info=True
         )
-        return base
-
-    kept: list[str] = []
-    spent = 0
+        return []
+    kept, spent = [], 0
     for row in rows:
-        line = f"USER PREFERENCE: {(row.content or '').strip()}"
-        if len(line) <= len("USER PREFERENCE: "):
-            continue
-        if spent + len(line) > MEMORY_STREAM_BUDGET_CHARS:
-            break
-        kept.append(line)
-        spent += len(line) + 1
-    # Oldest-first in the prompt even though newest-first won the budget, so
-    # the model reads them in the order they were taught.
-    return " ".join([base, *reversed(kept)]).strip()
+        size = len(_core_line(row))
+        if (row.content or "").strip() and spent + size <= MEMORY_STREAM_BUDGET_CHARS:
+            kept.append(row)
+            spent += size + 1
+    return kept
 
 
 def recalled_for(session: Session, question: str) -> str:

@@ -53,6 +53,11 @@
   }
 
 
+  //: An answer nothing backs is saved with no rows, not with none asked: its count of none comes back on a reload.
+  function groundingToSave(t) {
+    return t.groundingSentences?.length || t.groundingSupport ? t.groundingSentences || [] : null;
+  }
+
   // The row the finished turn is saved as: its answer and everything a reload redraws it from.
   function chatTurnPayload(t, turnRecord) {
     const { opts, question, sentAttachments, sentImages, sentDocuments, sentFiles, sentBoards, followupOf, sentPersona, bubble, timeline, toolEvents, effectiveUseTools, answerRaw, thinkingRaw, elapsedMs, resumeState, model } = t;
@@ -113,7 +118,7 @@
       // The "Grounded in" chips' own data: same reasoning as raw_results
       // just above. Only meaningful alongside raw_results (renderAnswerGrounding
       // looks note content up in it), so there's nothing to persist without it.
-      sentence_grounding: t.groundingSentences?.length ? t.groundingSentences : null,
+      sentence_grounding: groundingToSave(t),
       support: t.meta?.composed ? t.groundingSupport : null,
       acts: t.actCards?.length ? t.actCards : null,
       chart: t.chart || null, panels: t.panels || null,
@@ -706,7 +711,7 @@
     //: A call's asks arrive mid-stream and are only drawn then (ask-compose.js);
     //: saved here, after the turn, so they cannot race its save (INBOX 1300 C42).
     //: Merged with them, as Ask does: a hello's own chip and the notebook's subjects are one strip (2026-12-13).
-    picks = [...new Set([...(picks || []), ...JSON.parse(bubble.dataset.followups || "[]")])].slice(0, 4);
+    picks = AnswerKit.nextPicks(JSON.parse(bubble.dataset.followups || "[]"), picks);
     if (!Array.isArray(picks) || !picks.length) return;
     // `isConnected` is the check that matters: a deleted turn, a cleared chat or
     // a switched conversation all detach the bubble, and appending to a detached
@@ -1042,17 +1047,22 @@
       //: A stopped run with no step to name, a plain agent turn, or a skill
       //: stopped before its first step finished. It still did work worth not
       //: repeating, so the offer is the same one the round limit gets.
+      //: Words with nothing done are one answer that grows: the question that was asked goes again with them
+      //: (`continue_from`). The notes were searched for the canned sentence's own words.
+      const words = !spec.skill && !spec.hasTools;
       bubble.appendChild(
         continueRunControls({
-          label: spec.skill || spec.hasTools ? "ph:play Resume" : "ph:arrow-right Continue",
-          hint: "Picks up from what it had already done.",
+          label: words ? "ph:arrow-right Continue" : "ph:play Resume",
+          hint: words ? "Picks up from where it stopped." : "Picks up from what it had already done.",
           onClick: () =>
-            sendChatMessage(
-              "Continue from where you stopped. Don't redo what you have " +
-                "already done: carry on with what is left, and say when it is " +
-                "all finished.",
-              { useTools: Boolean(spec.skill || spec.hasTools || spec.useTools) }
-            ),
+            words
+              ? regenerateFromBubble(bubble, { continueFrom: bubble.answerText })
+              : sendChatMessage(
+                  "Continue from where you stopped. Don't redo what you have " +
+                    "already done: carry on with what is left, and say when it is " +
+                    "all finished.",
+                  { useTools: true }
+                ),
         })
       );
     } else if (!stopped && stoppedAtStep !== null && spec.skill && pausedForManual) {

@@ -15,8 +15,9 @@
       await streamChat({
         progress: pendingLine,
         question,
-        history: chatHistoryToSend(),
+        history: opts.continueFrom ? chatHistoryToSend().slice(0, -1) : chatHistoryToSend(), // the stopped turn is the one being asked
         attempt: opts.attempt,
+        continueFrom: opts.continueFrom,
         persona: sentPersona,
         personaAsked: Boolean(opts.persona),
         oneModel: opts.oneModel,
@@ -181,15 +182,9 @@
         onAnswerFinal: (event) => event.text && timeline.hasAnswer() && timeline.replaceAnswer(event.text), // the server's trimmed or one-line-lead text stands (L-chat-641)
         onTool: (event) => {
           clearPending();
-          //: The fallback strips the failed call's own icon token before
-          //: prefixing the warning one. `setLabel` only resolves a token at the
-          //: start of the string, so `ph:warning ph:books Listed notes` renders
-          //: one warning glyph and then prints "ph:books" as literal text: 
-          //: the same defect reported in the palette's status line, one branch
-          //: over and only reachable when a tool fails.
-          const label = event.ok
-            ? event.label
-            : `ph:warning ${(event.error || event.label || "").replace(/^ph:[\w-]+\s*/, "")}`;
+          //: The server's own words, a failed call's too ("Could not open a private note"): its `error` is
+          //: written for the model.
+          const label = event.label;
           timeline.tool(toolChip(label, event.ok, event));
           pushAgentChangeUndo(event.change, event);
           //: The same call, filed in the panel under the step that made it. A
@@ -243,9 +238,10 @@
           if (Array.isArray(event.next)) t.previewNext = event.next;
           if (t.draft || !event.text) return;
           clearPending();
-          t.draft = document.createElement("p");
+          t.draft = document.createElement("div");
           t.draft.className = "muted answer-draft";
-          t.draft.textContent = event.text;
+          renderMarkdown(t.draft, event.text);
+          t.draftEvent = event;
           timeline.holder.appendChild(t.draft);
           chatScrollToEnd();
         },

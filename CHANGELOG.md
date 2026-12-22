@@ -162,6 +162,26 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: the gap between two prices over a thousand is right ($52,800, not $53).
 - Composer: a vague ask is no longer answered "Cool how?".
 - Reminders: a table of your reminders has the day each one is due.
+- "Show the whole answer" is the first of the next questions under a shortened answer; with four others it was dropped.
+- While one change waits for you to allow it and another is made, "Those are done." is taken off the reply.
+- The Guide says what "keep answers short" leaves out, and that Show the whole answer brings it back.
+- Continue on an answer you stopped carries on from its last word in the same answer. It was sent as a new question, so your notes were searched for the word "stopped" and a second answer began.
+- A skill step that keeps getting the same answer stops at the first repeat and says how many times it tried, instead of asking the model nine times.
+- Confirm cards name notes, documents and reminders by their title instead of a number; three at most, then "and N more". A private note is still named by number only.
+- A skill run's plan and its reasons name what it can do in words ("list your tags") instead of tool ids.
+- Stop while the model is still waking keeps the answer from your notes that was on screen; it was deleted.
+- The answer shown while the model wakes is drawn like any answer, with no asterisks.
+- The answer shown while a model wakes, and kept when it fails, is the one the app gives with no model; it could lead with a passing mention.
+- A model's answer that nothing in your notes backs says “None of this is from your notes”, live and after a reload; it looked exactly like a sourced one.
+- A model's own [1] is taken off its answer, so a number beside a sentence is always the app's own link to a note.
+- Chat: Regenerate on "when is the launch?" words the right answer again, and no longer swaps it for a line of another note.
+- Chat: the lines shown while you wait no longer say your notes are files on disk, and say nothing is sent anywhere only while the model is on this computer and web search is off.
+- Chat: "tag the boiler note as urgent and pin it" gets a card for each, never a tag called pin-it.
+- Chat: a model that makes the same call again is stopped at the repeat and answers from what it read, instead of after seven rounds.
+- Chat: a step that failed or was refused says so in words ("Could not open a private note") with a warning instead of a tick, and How this was answered no longer credits notes a model never named.
+- Chat: while a change waits for you to allow it, the reply says so and drops any claim that it is done.
+- Settings: What it remembers marks a rule that is not in use because there is no room, a long rule no longer keeps the ones after it out, and the same rule is not saved twice.
+- Chat: "Keep answers short" no longer cuts a model's reply or a list in half; a shortened answer says how much was left out and offers Show the whole answer.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
 - Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.

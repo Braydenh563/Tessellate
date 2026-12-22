@@ -411,7 +411,7 @@ def _find_similar_notes(session: Session, args: dict) -> dict:
     return {
         "note_id": entry.id,
         "similar": suggestions,
-        "label": f"ph:sparkle Found {len(suggestions)} similar notes to #{entry.id}",
+        "label": f"ph:sparkle Found {len(suggestions)} notes like {_named(entry)}",
         "how_to_read_more": (
             "These notes share conceptual similarities based on their semantic "
             "embeddings, even if they don't share exact keywords. Use link_notes "

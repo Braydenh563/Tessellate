@@ -132,7 +132,7 @@
     onWhy, onWaiting,
     onOffer, onTip,
     peek,
-    attempt,
+    attempt, continueFrom,
     isPrivate,
     oneModel,
   }) {
@@ -143,6 +143,7 @@
     body.turn_id = crypto.randomUUID ? crypto.randomUUID() : `t${Date.now()}${Math.random().toString(36).slice(2, 12)}`;
     //: "Try again" (CHAT_PLAN decision 34): an answer from the notes reworded.
     if (attempt) body.attempt = attempt;
+    if (continueFrom) body.continue_from = continueFrom;
     if (isPrivate) body.private = true;
     if (persona) Object.assign(body, { persona }, personaAsked ? { persona_asked: true } : {}); // Regenerate as <persona>: an edit is written in it too (`persona_scope`).
     //: Regenerate with (L165): a model name for this answer, or "composer" for the app's own words.
@@ -770,7 +771,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     musing.className = "progress-musing";
     musing.hidden = true;
     wrap.appendChild(musing);
-    let at = Math.floor(Math.random() * PROGRESS_MUSINGS.length);
+    let at = Math.floor(Math.random() * 10);
     const showMusing = () => {
       //: Skipped, not fatal: `livingInterval` below decides when this indicator
       //: is actually finished with, and a node mid-re-parent is not.
@@ -783,7 +784,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       //: restarts a CSS transition on an element that is already on screen;
       //: without the reflow the browser coalesces both writes and nothing
       //: animates at all.
-      musing.textContent = PROGRESS_MUSINGS[at % PROGRESS_MUSINGS.length];
+      const lines = progressMusings();
+      musing.textContent = lines[at % lines.length];
       musing.hidden = false;
       musing.classList.add("is-shown");
       progressFadeIn(musing, true);
@@ -1707,6 +1709,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   };
   //: The answer's foot row (CHAT_PLAN B2) is its own lazy file: a self-contained observer, fetched with the first answer.
   lazyScript("/js/answer-foot.js");
+  //: An offer's asks with the next questions, one strip of four in Chat and Ask. The asks lead: "Show the whole answer" came fifth and was dropped.
+  Kit.nextPicks = (asks, picks) => [...new Set([...(asks || []), ...(picks || [])])].slice(0, 4);
   Kit.askPicks = (offer) => [offer, ...(offer?.also || [])].find((o) => o?.kind === "ask" && o.asks?.length)?.asks || null;
   Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, askableQuotes, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
   Object.assign(window, { addAssistantBubble, agentRunStep, agentRunTitle, agentRunTool, applyPendingChatTitle, applyPlanMode, assistantLabel, chatHistoryToSend, chatMessageActions, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel, chatTurnObjects, followupChain, isStreamingConversation, messageMetaLine, noticeUnwatchedAnswer, paintPersonaAvatar, progressLine, reattachStreamingTurn, refreshFollowupVisibility, renderFollowups, restoreChatPosition, rewriteAnswerWith, savedPersona, startPlannedRun, streamChat, streamChatEvents, userMarkEl, verificationRow, webPageContextBlock });

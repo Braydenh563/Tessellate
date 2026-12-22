@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 
-_VERB = r"(?:pin|unpin|star|unstar|delete|remove|archive|unarchive|rename|tag|open|move|remind me|add|make|create|write|find|search|show)"
+_VERB = r"(?:pin|unpin|star|unstar|favou?rite|unfavou?rite|delete|remove|archive|unarchive|rename|tag|open|move|remind me|add|make|create|write|find|search|show)"
 _ACT_AND_ACT = re.compile(rf"^(?P<a>{_VERB}\b.+?)[,;]?\s+and\s+(?:then\s+)?(?P<b>{_VERB}\b.+)$", re.I)
 _SAME_VERB = re.compile(r"^(?P<verb>pin|unpin|delete|remove|archive|unarchive|open)\s+(?P<a>(?:the|my)\s+.+?\bnotes?)\s+and\s+(?P<b>(?:the|my)\s+.+)$", re.I)
 
@@ -23,3 +23,9 @@ def split(text: str) -> tuple[str, str] | None:
 
 def not_done_line(second: str) -> str:
     return f"That was two things. I took the first. Not done yet: “{second}”."
+
+
+def one_act(asked: str) -> bool:
+    """Something was asked and it is one act: "tag it as urgent and pin it" is two, and the registry reads one, so
+    its card would replace the model's call for the other."""
+    return bool(asked) and not split(asked)

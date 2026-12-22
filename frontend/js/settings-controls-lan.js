@@ -556,14 +556,16 @@
   function memoryOrigin(pref) {
     const origin = document.createElement("span");
     origin.className = "memory-proposed-tag";
-    origin.textContent = pref.provenance || "";
+    origin.textContent = pref.active && pref.tier === "core" && !pref.sent ? "Not in use, no room" : pref.provenance || "";
     return origin;
   }
   function memoryBudgetLine(data) {
     const live = data.preferences.filter((p) => p.active && !p.proposed);
     const count = (tier) => live.filter((p) => p.tier === tier).length;
     if (!live.length) return "";
-    const parts = [`${count("core")} always in the prompt (about ${data.in_prompt} of ${data.budget_chars} characters, the newest kept when this runs out)`];
+    const sent = live.filter((p) => p.sent).length;
+    const parts = [`${sent} always in the prompt (about ${data.in_prompt} of ${data.budget_chars} characters)`];
+    if (count("core") > sent) parts.push(`${count("core") - sent} not in use, no room (the newest are kept)`);
     if (count("recall")) parts.push(`${count("recall")} recalled when a question applies`);
     if (count("archive")) parts.push(`${count("archive")} archived, never sent`);
     return `${parts.join(", ")}.`;

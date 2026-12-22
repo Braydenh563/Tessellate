@@ -20,10 +20,11 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, tools
+from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, tool_says, tools, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
+from tessellate.ai.agent_card import RoundLog, _TurnCard, logged
 from tessellate.ai.agent_policy import (
     _ROW_ICON,
     _CLAIMED_ACTIONS,
@@ -39,7 +40,6 @@ from tessellate.ai.agent_policy import (
     REPEATED_CALL_NOTE,
     REPLY_CAP_NOTE,
     THINKING_CARRIED_CHARS,
-    waiting_claims,
     TOOL_EXHAUSTED_NOTE,
     TOOL_RESULT_BUDGET_CHARS,
     TURN_ROW_ANSWER,
@@ -52,10 +52,8 @@ from tessellate.ai.agent_policy import (
     _change_reminder_id,
     _check_sources,
     _hosts_named,
-    _labelled,
     _recovery_hint,
     _result_urls,
-    _TurnCard,
     announces_unacted_tool,
     claims_a_write,
     reads_outside,
@@ -71,7 +69,6 @@ from tessellate.ai.agent_guards import (
 )
 from tessellate.ai.agent_turn import (
     unrun_act_events,
-    waiting_line,
     from_outside as _from_outside,
     _first_round_tools,
     _fit_result,
@@ -338,7 +335,7 @@ def _handoff_refused(
     )
     yield {
         "type": "tool",
-        "label": f"ph:warning couldn't {name.replace('_', ' ')}",
+        "label": tool_says.failed(name, str(exc)),
         "ok": False,
         "error": str(exc),
     }
@@ -467,6 +464,9 @@ class _Loop:
     settle: bool = False
     #: The last round was settled: out of rounds now is a step that had stopped, not one cut off.
     stuck: bool = False
+    stuck_before: bool = False  # and the round before it
+    #: How many rounds in a row were nothing but repeats and refused calls (`settle_round`).
+    dead_rounds: int = 0
 
 
 @dataclass
@@ -621,6 +621,7 @@ def _round_stats(spend, reply: dict, plan: "_TurnPlan", loop: _Loop) -> list[dic
 
 def _nudge(state: _TurnState, card: _TurnCard, answer: str | None, text: str) -> Iterator[dict]:
     if answer is not None:
+        state.prose.append(answer)
         state.messages.append({"role": "assistant", "content": answer})
     state.messages.append({"role": "user", "content": text})
     if answer is not None:
@@ -756,9 +757,9 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
     # Safety net: a claim to have saved/created something when no write tool
     # ran is a hallucination; say so rather than let the user believe a note
     # exists that doesn't.
-    if waiting_claims(f"{loop.said_before}{answer}", set(state.parked)):
+    if waiting := turn_claims.waiting_answer(state, answer):
         #: A parked call is not done (L-chat-511): the claim is replaced, not retried.
-        yield {"type": "answer_final", "text": waiting_line(state)}
+        yield {"type": "answer_final", "text": waiting}
         yield from card.end_round(TURN_ROW_ANSWER)
         return True
     unsupported = unsupported_claims(f"{loop.said_before}{answer}", state.ran_writes | state.implied)
@@ -820,13 +821,13 @@ def _dispatch_round(
 ):  # noqa: ANN001
     """Every call of one round; True when a tool ended the turn (the handover
     tools). See `_dispatch_call`."""
-    labels: list[str] = []
+    log = RoundLog()
     ended = False
     for call in calls:
-        if (yield from _labelled(_dispatch_call(session, plan, state, call, history), labels, state.round, str(call.get("name") or ""))):
+        if (yield from logged(_dispatch_call(session, plan, state, call, history), log, state.round, str(call.get("name") or ""))):
             ended = True
             break
-    yield from card.end_round(_TurnCard.row_for(labels))
+    yield from card.end_calls(log)
     return ended
 
 
@@ -848,7 +849,7 @@ def _exhausted_events(
     # user type "carry on".
     limit = {"type": "limit", "reason": "rounds", "rounds": loop.round_number + 1, "wrote": sorted(state.ran_writes | set(state.parked))}  # a call waiting on its card is still what the run did (b96a94ce1 split it from ran_writes)
     over_budget = spend is not None and spend.exceeded()
-    if loop.stuck and not over_budget and (yield from stuck_answer(ollama, plan.agent_model, mode, state, card, show_plan, limit)):
+    if loop.stuck and not over_budget and (yield from stuck_answer(ollama, plan.agent_model, mode, state, card, show_plan, limit if loop.settle else None)):
         return
     yield limit
     wrapped = ""
@@ -1031,7 +1032,7 @@ def _step_round(turn: _Turn) -> Iterator[dict]:
     # where it buys the next round.
     turn.state.progressed = False
     turn.state.dead_ends, turn.state.round = 0, loop.round_number + 1
-    loop.stuck = False
+    loop.stuck_before, loop.stuck = loop.stuck, False
     return Step.STREAM
 
 
@@ -1056,13 +1057,18 @@ def _step_dispatch(turn: _Turn) -> Iterator[dict]:
     plan, state, loop = turn.plan, turn.state, turn.loop
     calls = turn.reply.get("tool_calls") or []
     loop.called_any = True
+    state.prose.append(turn.reply.get("content") or "")
     state.messages.append(_replay_message(turn.reply))
     _widen_focus(plan, state, calls)
     state.tainted = state.outside
     agent_outbound.prefetch(plan, state, calls)
     if (yield from _dispatch_round(turn.session, plan, state, turn.card, calls, turn.history)):
         return Step.DONE
+    #: Asked to answer and still calling the same things: the next round would only do it again.
+    withdrawn = loop.stuck_before
     settle_round(state, loop, calls)
+    if withdrawn and loop.stuck:
+        return Step.EXHAUST
     if state.progressed and loop.allowance < loop.ceiling:
         # This round did something new, so the turn gets another one. The
         # cap that stops a runaway is still there: a round that repeats

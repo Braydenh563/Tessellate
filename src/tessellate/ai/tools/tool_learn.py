@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 import tessellate.ai.tools._common as _common
 from tessellate.core import deps, private_turn
 from tessellate.ai import memory
+from tessellate.repo import preferences
 from sqlalchemy import select
 
 #: The longest standing preference the model may write, and the most it may
@@ -51,7 +52,7 @@ def _save_user_preference(session: Session, args: dict) -> dict:
     # Everything already on file, proposals included: re-proposing something
     # the user declined an hour ago is worse than not proposing at all.
     existing = list(session.scalars(select(UserPreference)))
-    if any((row.content or "").strip().lower() == pref.lower() for row in existing):
+    if any(preferences.said_alike(row.content) == preferences.said_alike(pref) for row in existing):
         return {
             "already_known": True,
             "label": "ph:brain Already remembered",

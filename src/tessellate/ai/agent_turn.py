@@ -16,13 +16,13 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords
+from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords, turn_claims
+from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
     TURN_ROW_WRAP_UP,
     WRAP_UP_NUDGE,
     _check_sources,
-    _TurnCard,
     _WRITE_TOOLS,
     AGENT_GROUNDING,
     FOCUS_NOTE,
@@ -31,7 +31,6 @@ from tessellate.ai.agent_policy import (
     claims_a_write,
     size_tier,
     unsupported_claims,
-    waiting_claims,
     tools_guide,
 )
 from tessellate.ai.model_manager import ModelManager
@@ -783,6 +782,8 @@ class _TurnState:
     parked: dict[str, int] = field(default_factory=dict)
     #: Each parked card's sentence, for "Waiting for you to allow: ..." (L-chat-511).
     waiting_labels: list[str] = field(default_factory=list)
+    #: What the model said before each call or nudge: an answer that is replaced keeps it (`turn_claims`).
+    prose: list[str] = field(default_factory=list)
     #: Signatures of the cards already waiting this turn: the same call again reuses its card (L-chat-360).
     waiting_calls: set = field(default_factory=set)
     #: Has this turn read something from outside the notebook (a page, a
@@ -802,7 +803,7 @@ class _TurnState:
     #: Calls this round that a retry cannot turn into progress: a repeat, or a
     #: tool the turn may not use. Reset with `progressed`.
     dead_ends: int = 0
-    #: This turn's round, from 1, for the tool rows (`_labelled`).
+    #: This turn's round, from 1, for the tool rows (`agent_card.logged`).
     round: int = 0
     #: SEC-02: the sites the person named, and the exact addresses this
     #: turn's searches returned (`agent_outbound.cleared_page`).
@@ -1075,11 +1076,6 @@ def _whole_card(session: Session, asked: str, now) -> dict:  # noqa: ANN001
 CLAIMED_ACT_LINE = "That is not done yet. Confirm the card below and it will be."
 
 
-def waiting_line(state: _TurnState) -> str:
-    """What a turn says while its cards wait (L-chat-511), naming each change."""
-    return f"Waiting for you to allow: {'; '.join(state.waiting_labels) or 'the change on the card below'}."
-
-
 def unrun_act_events(session: Session, state: _TurnState, called_any: bool, answer: str, now) -> list[dict]:  # noqa: ANN001
     """**An act sentence the model did not run is the act's own card** (L114, qwen2.5-1.5b: "Make a
     board called Launch" answered "I've created a new board" with no call; "Make a mind map of Trips"
@@ -1104,9 +1100,9 @@ def exact_act_instead(session: Session, state: _TurnState, name: str, now) -> tu
     card** (L-chat-274, 1.5B: "Make a board called Launch" called add_board_shape, a frame, and its own
     card was parked; the registry reads create_mindmap kind board). A call whose tool is a step of that
     card keeps its own card; any other write call waits on the registry's, once. `now` is the plan clock."""
-    from tessellate.ai import act_registry
+    from tessellate.ai import act_registry, two_acts
 
-    if not state.asked or act_registry.proposer is None:
+    if act_registry.proposer is None or not two_acts.one_act(state.asked):
         return None
     if state.act_card is None:
         card = {}
@@ -1184,9 +1180,9 @@ def _wrap_up_round(
     if card.drawn:
         yield from card.end_round(TURN_ROW_WRAP_UP)
     yield from _check_sources(wrapped, state.messages, show_plan)
-    if waiting_claims(wrapped, set(state.parked)):
-        yield {"type": "answer_final", "text": waiting_line(state)}
-        return waiting_line(state)
+    if waiting := turn_claims.waiting_answer(state, wrapped):
+        yield {"type": "answer_final", "text": waiting}
+        return waiting
     unsupported = unsupported_claims(wrapped, state.ran_writes | state.implied)
     if unsupported:
         yield {
@@ -1197,17 +1193,18 @@ def _wrap_up_round(
 
 
 def settle_round(state: "_TurnState", loop, calls: list[dict]) -> None:  # noqa: ANN001
-    """**A skill step that has what it came for answers** (owner's eval,
-    2026-11-29). Three get_note steps over two or three notes ran out of
-    rounds (Auto-tag, Link related, Summarise my week): the reads worked, then
-    a 3B kept reaching for the next step's tool (refused, not offered) or
-    repeating a read, none of which buys a round. After a round of only such
-    calls, once a call has worked, the tools are withdrawn so the next round
-    is the answer, and a limit reached that way is `stuck`, not cut off. An
-    argument error is not a dead end: its retry can still work."""
-    if not (loop.settle and state.done_calls) or state.progressed:
+    """**A turn that has what it came for answers** (owner's eval, 2026-11-29: a 3B kept reaching for the next
+    step's tool or repeating a read, and three get_note skill steps ran out of rounds). After a round of only
+    refused or repeated calls, once a call has worked, the tools are withdrawn so the next round is the answer,
+    and a limit reached that way is `stuck`, not cut off. An argument error is not a dead end: its retry can work.
+
+    An ordinary turn too (audit 2026-12-22): the same `list_notes` ran seven rounds to "I stopped after 7
+    rounds". One such round is enough for a question; an act gets a second, its write may still come."""
+    if state.progressed or not calls or not state.done_calls or state.dead_ends < len(calls):
+        loop.dead_rounds = 0
         return
-    if not calls or state.dead_ends < len(calls):
+    loop.dead_rounds += 1
+    if not loop.settle and loop.dead_rounds < 1 + toolwords.asks_change(state.asked):
         return
     loop.stuck = True
     if state.offered:
@@ -1215,7 +1212,7 @@ def settle_round(state: "_TurnState", loop, calls: list[dict]) -> None:  # noqa:
         state.messages.append({"role": "user", "content": SETTLE_NUDGE})
 
 
-def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _TurnCard, show_plan: bool, limit: dict):  # noqa: ANN001
+def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _TurnCard, show_plan: bool, limit: dict | None):  # noqa: ANN001
     """**Stopped, not cut off** (`settle_round`): the last round was only
     repeats and refused calls after one that worked, so the step gets its
     answer round, and if it answers the runner judges it by its contract
@@ -1224,6 +1221,6 @@ def stuck_answer(ollama, agent_model: str, mode, state: "_TurnState", card: _Tur
     if state.messages[-1].get("content") == SETTLE_NUDGE:
         state.messages.pop()
     wrapped = yield from _wrap_up_round(ollama, agent_model, mode, state, card, show_plan)
-    if wrapped.strip():
+    if wrapped.strip() and limit:  # an ordinary turn that answered has nothing to continue
         yield {**limit, "stuck": True}
     return bool(wrapped.strip())

@@ -424,7 +424,8 @@ def test_a_step_whose_contract_is_never_met_stalls_rather_than_passing(
     result = [e for e in events if e["type"] == "result"][0]
 
     assert stalled and stalled[0]["index"] == 0
-    assert "list_tags" in stalled[0]["reason"]
+    #: Named in words since 2026-12-22 ("rename_tag" on a plan card read as code).
+    assert "list your tags" in stalled[0]["reason"]
     assert not any(e["type"] == "step" and e["state"] == "done" for e in events)
     # Stopped here, so Resume picks up from this step rather than the run
     # being reported as finished.

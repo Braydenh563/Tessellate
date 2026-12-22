@@ -129,8 +129,10 @@ def list_memory(
     offset = paging.start(cursor, offset)
     total, rows = preferences_repo.page(session, limit, offset)
     paging.finish(response, offset, limit, total)
+    sent = {r.id for r in memory.core_in_prompt(session)}
     return {
-        "preferences": [_preference_out(r) for r in rows],
+        #: `sent`: this row is in the prompt now. An always-sent row the budget had no room for is not.
+        "preferences": [{**_preference_out(r), "sent": r.id in sent} for r in rows],
         "total": total,
         # The UI says which of these actually reach the model. Only the active
         # ones do, and only until the character budget runs out, newest first,
@@ -161,7 +163,7 @@ def add_memory(body: PreferenceBody, session: Session = Depends(get_session)) ->
         raise HTTPException(status_code=422, detail="A preference can't be empty.")
 
     active = preferences_repo.active(session)
-    if any((row.content or "").strip().lower() == text_.lower() for row in active):
+    if any(preferences_repo.said_alike(row.content) == preferences_repo.said_alike(text_) for row in active):
         raise HTTPException(status_code=409, detail="That one is already saved.")
     if sum(1 for row in active if row.tier != "archive") >= MAX_ACTIVE_PREFERENCES:  # an archived fact is kept, not carried (L-chat-845)
         raise HTTPException(

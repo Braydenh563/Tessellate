@@ -63,6 +63,21 @@
   addEventListener("pagehide", keepLiveAnswers);
   document.addEventListener("visibilitychange", () => document.hidden && keepLiveAnswers());
 
+  //: Stop before the model's first word keeps the answer from the notes already on screen, as the composed answer
+  //: it is: it was dropped for "Stopped before an answer." (audit 2026-12-22 a1 harness).
+  function keepDraft(t) {
+    if (!t.draft?.isConnected || t.timeline.hasAnswer()) return;
+    t.draft.remove();
+    t.draft = null;
+    t.timeline.answer(t.draftEvent.text);
+    t.meta = { ...t.meta, composed: true, answered_by: null };
+    t.groundingSentences = t.draftEvent.grounding || [];
+    t.groundingSupport = t.draftEvent.support || null;
+    t.composedNext = t.previewNext || [];
+    renderAnswerGrounding(t.groundingHolder, t.groundingSentences, t.meta.raw_results || [], t.bubble.querySelectorAll(".bubble-answer"), t.question, null, t.groundingSupport);
+    t.keptDraft = { cutWords: false }; // a whole answer: nothing to continue
+  }
+
   // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
   Object.assign(Kit.chatSendTurn.stage, {
     // The stream threw: a Stop is quiet, anything else is marked on the timeline and the status line.
@@ -71,6 +86,7 @@
       if (error.name === "AbortError" || chatQueue.leaving) {
         t.stopped = true;
         if (chatQueue.leaving) chatQueue.held = true; // as Stop: the next waiting message is not sent by a page that is going
+        keepDraft(t);
         if (viewing()) status.textContent = "Stopped.";
       } else {
         // The timeline is this turn's own, detached or not, so it is always
@@ -313,6 +329,7 @@
         ranOutOfRounds: t.ranOutOfRounds,
         hasTools: toolEvents.length,
         cutWords: Boolean(answerRaw), // a plain stopped answer offers Continue (E60)
+        ...t.keptDraft,
         useTools: effectiveUseTools,
       };
       Kit.appendRunResumeControls(bubble, { ...resumeState, timeline });
