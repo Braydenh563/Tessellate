@@ -365,7 +365,7 @@
               toast(error.message, true);
               return;
             }
-            const message = `${t.name} is now ${categoryColourName(key).toLowerCase()}.`;
+            const message = `${t.name} is now ${swatchPicker.colourName(key).toLowerCase()}.`;
             const action = pushUndo(message, () => save(before), () => save(key));
             toastAction(message, "Undo", async () => {
               settleUndoFromToast(action);

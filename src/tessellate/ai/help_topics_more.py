@@ -95,8 +95,7 @@ MORE_TOPICS: list[dict] = [
             "export csv", "export json", "exports folder", "zip", "import a zip", "import my export",
         ),
         "body": (
-            "Settings, Import & export.\n"
-            "## Export\n- Export notes only as JSON, CSV or Markdown.\n"
+            "Settings, Import & export.\n## Export\n- Export notes only as JSON, CSV or Markdown.\n"
             "- Export full backup saves database, media and files as one file.\n"
             "- With a password it is a .mmenc, otherwise a .zip.\n"
             "- Restore from a file, under Backups, replaces the notebook after a safety snapshot.\n"
@@ -104,8 +103,7 @@ MORE_TOPICS: list[dict] = [
             "## Import notes\n- Import notes takes markdown files, a .zip or folder, or PDF, Word or slide files (once installed).\n"
             "- A PDF, Word file or deck gives one note per chapter or slide.\n"
             "- A written .zip reads back and Obsidian frontmatter is understood; a preview lets you untick.\n"
-            "- Stop keeps what is in.\n"
-            "- The same group brings notes in from another app.\n"
+            "- Stop keeps what is in.\n- The same group brings notes in from another app.\n"
             "- To keep a file whole and editable, use Library, Documents, more menu, Import a file as a document.\n"
             "- Tidy up duplicates finds notes that say much the same thing, no AI needed; merging keeps every tag, bins the rest.\n"
             "## Backups\n- Backups: Back up now, and how many to keep; one is also taken each day the app starts.\n"
