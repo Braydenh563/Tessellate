@@ -1,4 +1,5 @@
-    <!-- Compose: the two ways to add a reminder, kept apart from the list -->
+    <!-- Compose: from 1100 a rail at the list's left; below that the sheet New reminder opens.
+  One entry at a time: the sentence box, or (More options open) a labelled field for each part of it. -->
     <section class="card reminders-card" id="reminder-compose">
       <div class="row space-between reminders-head">
         <h2>Add a reminder</h2>
@@ -7,136 +8,102 @@
           <span class="clock-date muted"></span>
         </div>
       </div>
-      <!-- Magic Add: type natural language; rules read the time (ai/when), the AI only what they cannot -->
-      <div class="row" id="reminder-magic-row">
-        <!-- A textarea, not an input: "remind me about the three things from
-  today's meeting…" is a perfectly ordinary thing to type here, and
-  a single-line box hides all but the last few words of it. Grows
-  with the text, and Enter still submits (Shift+Enter for a line
-  break) so the quick path stays quick. -->
-        <textarea id="reminder-magic" data-autocorrect maxlength="1000" rows="1" class="autogrow" aria-label="New reminder in plain words"
-          placeholder="Magic add: “Call mum tomorrow evening”"></textarea>
-        <!-- The wand alone (WORLD_CLASS_PLAN 507): the form below has the
-  card's one worded "Add", so this reads as "add from the sentence"
-  by its name and tooltip, not as a second "Add". -->
-        <button id="reminder-magic-add" class="ghost icon-only" type="button" title="Add from this sentence" aria-label="Add from this sentence"><i class="ph ph-sparkle" aria-hidden="true"></i></button>
+      <!-- Plain words: rules read the time (ai/when), the AI only what they cannot. A textarea that grows,
+  so a long sentence is seen whole; Enter adds it (Shift+Enter for a line break). -->
+      <div id="reminder-magic-row">
+        <textarea id="reminder-magic" data-autocorrect maxlength="1000" rows="2" class="autogrow" aria-label="New reminder in plain words"
+          placeholder="Call mum tomorrow evening"></textarea>
+        <button id="reminder-magic-add" type="button" aria-label="Add from this sentence"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
       </div>
       <p id="reminder-magic-status" class="status" role="status"></p>
-      <!-- One field per job (L-ui-modernisation-603): the sentence box above is the entry (it reads
-  date, time, priority and repeat); the pickers, the steppers and their own text field are
-  this fold's, closed until opened or until something fills them (`revealReminderMore`). -->
+      <!-- Closed until opened or until something fills a field (`revealReminderMore`). Opening it carries the
+  sentence into the Reminder field and closing it carries it back (`quickAddAttach`). -->
       <details class="reminder-more" id="reminder-more">
-      <summary class="fold-summary">More options</summary>
+      <summary class="fold-summary"><span class="is-closed-word">More options</span><span class="is-open-word">Back to one sentence</span></summary>
       <div class="reminder-form">
-        <input id="reminder-text" data-autocorrect type="text" maxlength="500"
-          placeholder="Add a reminder" aria-label="Reminder text">
-        <!-- Split deliberately. One datetime-local field means tabbing through
-  six segments in a fixed order to change a time, and its picker is
-  the worst of the native controls. Two plain fields are each easy,
-  and a <time> input offers the OS clock picker. #reminder-due stays
-  as the single hidden source of truth so every existing caller
-  (presets, nudges, the note Remind button) keeps working unchanged. -->
+        <label class="field"><span>Reminder</span>
+          <input id="reminder-text" data-autocorrect type="text" maxlength="500" aria-label="Reminder text"></label>
+        <!-- Two plain fields, not one datetime-local (six segments to tab through). #reminder-due stays the
+  single hidden source of truth, so every caller (presets, steppers, a note's Remind) works unchanged.
+  Presets land near the time, the steppers settle it, the readout says what that adds up to. -->
+        <div class="reminder-when" id="reminder-due-row" role="group" aria-labelledby="reminder-when-label">
+        <span class="muted" id="reminder-when-label">When</span>
+        <details class="doc-dock-menu dock-menu" id="reminder-presets-menu">
+          <summary class="ghost small doc-dock-menu-btn" title="Set the time with one click"><i class="ph ph-clock ph-lead" aria-hidden="true"></i> Quick set <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+          <div class="doc-dock-menu-list dock-menu-list" id="reminder-presets" role="group" aria-label="Quick set">
+            <button type="button" class="doc-dock-menu-item" data-preset="30m">In 30 min</button>
+            <button type="button" class="doc-dock-menu-item" data-preset="1h">In 1 hour</button>
+            <button type="button" class="doc-dock-menu-item" data-preset="3h">In 3 hours</button>
+            <!-- Eight rows in three groups (DESIGN.md: past five rows a menu
+is grouped): from now, a named time today or tomorrow, and
+further out. The same hairline `kebabMenu` draws. -->
+            <div class="menu-sep" role="separator"></div>
+            <button type="button" class="doc-dock-menu-item" data-preset="tonight">Tonight 7pm</button>
+            <button type="button" class="doc-dock-menu-item" data-preset="tomorrow">Tomorrow 9am</button>
+            <button type="button" class="doc-dock-menu-item" data-preset="tomorrowpm">Tomorrow 2pm</button>
+            <div class="menu-sep" role="separator"></div>
+            <button type="button" class="doc-dock-menu-item" data-preset="weekend">This weekend</button>
+            <button type="button" class="doc-dock-menu-item" data-preset="nextweek">Next week</button>
+          </div>
+        </details>
         <input id="reminder-date" type="date" aria-label="Due date">
         <input id="reminder-time" type="time" aria-label="Due time" step="300">
         <input id="reminder-due" type="hidden">
-        <select id="reminder-priority" class="small-select" title="Priority" aria-label="Priority">
-          <option value="normal">Normal</option>
-          <option value="low">Low priority</option>
-          <option value="high">High priority</option>
-        </select>
-        <select id="reminder-recurring" class="small-select" title="Repeat" aria-label="Repeat">
-          <option value="none">Once</option>
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-          <option value="monthly">Monthly</option>
-        </select>
-        <textarea id="reminder-description" data-autocorrect maxlength="2000" rows="2" class="autogrow" placeholder="Details" aria-label="Reminder details"></textarea>
-        <input id="reminder-location" type="text" maxlength="200" placeholder="Place" aria-label="Place">
-        <input id="reminder-people" type="text" maxlength="500" placeholder="People, separated by commas" aria-label="People">
-        <select id="reminder-importance" class="small-select" title="Importance" aria-label="Importance">
-          <option value="normal">Normal importance</option>
-          <option value="important">Important</option>
-          <option value="critical">Critical</option>
-        </select>
+        <!-- DESIGN.md "Stepper". Arrow keys nudge by 15 minutes while either is focused, Shift+arrow by a day (wiring.js). -->
+        <div class="stepper-pair">
+          <div class="stepper" role="group" aria-label="Move the time by a day" data-step-minutes="1440">
+            <button type="button" id="reminder-due-day-down" class="ghost small icon-only stepper-btn"
+              title="A day earlier" aria-label="A day earlier"><i class="ph ph-minus" aria-hidden="true"></i></button>
+            <span class="stepper-unit" aria-hidden="true">1 day</span>
+            <button type="button" id="reminder-due-day-up" class="ghost small icon-only stepper-btn"
+              title="A day later" aria-label="A day later"><i class="ph ph-plus" aria-hidden="true"></i></button>
+          </div>
+          <div class="stepper" role="group" aria-label="Move the time by 15 minutes" data-step-minutes="15">
+            <button type="button" id="reminder-due-nudge-down" class="ghost small icon-only stepper-btn"
+              title="15 minutes earlier" aria-label="15 minutes earlier"><i class="ph ph-minus" aria-hidden="true"></i></button>
+            <span class="stepper-unit" aria-hidden="true">15 min</span>
+            <button type="button" id="reminder-due-nudge-up" class="ghost small icon-only stepper-btn"
+              title="15 minutes later" aria-label="15 minutes later"><i class="ph ph-plus" aria-hidden="true"></i></button>
+          </div>
+        </div>
+          <span class="muted" id="reminder-due-readout" role="status"></span>
+        </div>
+        <label class="field is-half"><span>Repeat</span>
+          <select id="reminder-recurring" class="small-select" title="Repeat" aria-label="Repeat">
+            <option value="none">Once</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select></label>
+        <label class="field is-half"><span>Priority</span>
+          <select id="reminder-priority" class="small-select" title="Priority" aria-label="Priority">
+            <option value="normal">Normal</option>
+            <option value="low">Low</option>
+            <option value="high">High</option>
+          </select></label>
+        <label class="field is-half"><span>Importance</span>
+          <select id="reminder-importance" class="small-select" title="Importance" aria-label="Importance">
+            <option value="normal">Normal</option>
+            <option value="important">Important</option>
+            <option value="critical">Critical</option>
+          </select></label>
+        <label class="field is-half"><span>Place</span>
+          <input id="reminder-location" type="text" maxlength="200" aria-label="Place"></label>
+        <label class="field"><span>People</span>
+          <input id="reminder-people" type="text" maxlength="500" placeholder="Names, separated by commas" aria-label="People"></label>
+        <label class="field"><span>Details</span>
+          <textarea id="reminder-description" data-autocorrect maxlength="2000" rows="2" class="autogrow" aria-label="Reminder details"></textarea></label>
         <label class="row align-center checkbox-label small reminder-event-toggle"><input type="checkbox" id="reminder-is-event"> <span>Make it an event</span></label>
-        <div id="reminder-event-fields" class="reminder-event-fields hidden">
-          <input id="reminder-end-date" type="date" aria-label="Event end date">
-          <input id="reminder-end-time" type="time" aria-label="Event end time" step="300">
+        <div id="reminder-event-fields" class="reminder-event-fields hidden" role="group" aria-label="When the event ends">
+          <label class="field"><span>Ends</span>
+            <input id="reminder-end-date" type="date" aria-label="Event end date"></label>
+          <label class="field"><span>At</span>
+            <input id="reminder-end-time" type="time" aria-label="Event end time" step="300"></label>
         </div>
         <button id="reminder-add"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
       </div>
       <p id="reminder-form-error" class="status error hidden" role="alert"></p>
-      <!-- Quick set covers the times people actually pick, so the
-  datetime-local field is a fallback rather than the only way in.
-  Each button shows the time it resolves to once pressed. -->
-      <!-- **One group, not two rows.** Quick set and the +/- nudges do the
-  same job, decide when this fires, but sat as two separate rows
-  of different weight, so nothing said they belonged together or
-  that the readout between them was their result. They are now one
-  labelled "When" block: presets to land near the time, nudges to
-  settle it, and the readout showing what those add up to. The
-  notification footnote that used to sit at the end of the nudge row
-  moved out of the controls entirely; it is help about the card, not
-  a control in it, and it was competing with a live status readout
-  for the same line. -->
-      <div class="reminder-when">
-      <!-- One "when" row (Phase 8): the eight quick-set presets were a row
-  of eight ghost buttons, and the nudges a second row, three rows
-  of ghost buttons on one form. The presets are one Quick set menu
-  (`#reminder-presets` keeps its id on the list, so the click
-  wiring in app.js is unchanged); the readout and the four nudges
-  sit beside it. -->
-        <div class="row" id="reminder-due-row">
-          <details class="doc-dock-menu dock-menu" id="reminder-presets-menu">
-            <summary class="ghost small doc-dock-menu-btn" title="Set the time with one click"><i class="ph ph-clock ph-lead" aria-hidden="true"></i> Quick set <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
-            <div class="doc-dock-menu-list dock-menu-list" id="reminder-presets" role="group" aria-label="Quick set">
-              <button type="button" class="doc-dock-menu-item" data-preset="30m">In 30 min</button>
-              <button type="button" class="doc-dock-menu-item" data-preset="1h">In 1 hour</button>
-              <button type="button" class="doc-dock-menu-item" data-preset="3h">In 3 hours</button>
-              <!-- Eight rows in three groups (DESIGN.md: past five rows a menu
-  is grouped): from now, a named time today or tomorrow, and
-  further out. The same hairline `kebabMenu` draws. -->
-              <div class="menu-sep" role="separator"></div>
-              <button type="button" class="doc-dock-menu-item" data-preset="tonight">Tonight 7pm</button>
-              <button type="button" class="doc-dock-menu-item" data-preset="tomorrow">Tomorrow 9am</button>
-              <button type="button" class="doc-dock-menu-item" data-preset="tomorrowpm">Tomorrow 2pm</button>
-              <div class="menu-sep" role="separator"></div>
-              <button type="button" class="doc-dock-menu-item" data-preset="weekend">This weekend</button>
-              <button type="button" class="doc-dock-menu-item" data-preset="nextweek">Next week</button>
-            </div>
-          </details>
-          <!-- Two steppers (DESIGN.md "Stepper"): a minus and a plus around
-  the unit they move by, in one quiet pill with no dividers.
-  They were four joined boxes, "−15m | +15m | −1d | +1d", which
-  the owner asked to be "more modern and professional". Arrow
-  keys nudge by 15 minutes while either is focused, Shift+arrow
-  by a day (wiring.js). -->
-          <div class="stepper-pair">
-            <div class="stepper" role="group" aria-label="Move the time by 15 minutes" data-step-minutes="15">
-              <button type="button" id="reminder-due-nudge-down" class="ghost small icon-only stepper-btn"
-                title="15 minutes earlier" aria-label="15 minutes earlier"><i class="ph ph-minus" aria-hidden="true"></i></button>
-              <span class="stepper-unit" aria-hidden="true">15 min</span>
-              <button type="button" id="reminder-due-nudge-up" class="ghost small icon-only stepper-btn"
-                title="15 minutes later" aria-label="15 minutes later"><i class="ph ph-plus" aria-hidden="true"></i></button>
-            </div>
-            <div class="stepper" role="group" aria-label="Move the time by a day" data-step-minutes="1440">
-              <button type="button" id="reminder-due-day-down" class="ghost small icon-only stepper-btn"
-                title="A day earlier" aria-label="A day earlier"><i class="ph ph-minus" aria-hidden="true"></i></button>
-              <span class="stepper-unit" aria-hidden="true">1 day</span>
-              <button type="button" id="reminder-due-day-up" class="ghost small icon-only stepper-btn"
-                title="A day later" aria-label="A day later"><i class="ph ph-plus" aria-hidden="true"></i></button>
-            </div>
-          </div>
-          <!-- The readout after the steppers, not between them and Quick set
-  (wrapup-0927 8(c)): presets land near the time, the steppers
-  settle it, the readout says what that adds up to. The steppers
-  then stand at one place whatever the readout says, so it needs
-  no reserved width, which was the gap they floated across. -->
-          <span class="muted" id="reminder-due-readout" role="status"></span>
-        </div>
-      </div>
       </details>
-      <p class="muted reminder-hint">Notifications fire while a tab or the desktop app is open, or hit Remind on any note.</p>
     </section>
 
     <!-- The list, with its own toolbar -->
@@ -144,8 +111,7 @@
       <!-- The Reminders list dock (Phase 8, surface 5). Before: a heading, a
   text filter segment, a text view segment, a page-size select and
   Clear done in one bar at 40px. Now the zones: identity (the
-  heading), arrange (the view as an icon segment), actions (Clear
-  done, more: completed per page); the Open/All/Done filter is the
+  heading), find, actions (Calendar, Clear done, more, New reminder); the Open/All/Done filter is the
   chip row under the dock, the same shape the Library gives its
   filters. Ids are unchanged. -->
       <div class="dock" data-dock-name="reminders" role="toolbar" aria-label="Reminder list controls">
@@ -162,19 +128,16 @@
               aria-label="Search reminders: their words, details, place and people" autocomplete="off">
           </div>
         </div>
-        <div class="dock-group dock-arrange">
-          <div class="seg seg-compact" id="reminder-view-toggle" role="group" aria-label="List, or the calendar">
-            <button type="button" data-view="list" class="active icon-only" title="List" aria-label="List view" aria-pressed="true"><i class="ph ph-rows" aria-hidden="true"></i></button>
-            <button type="button" data-view="calendar" id="reminder-view-calendar" class="icon-only" title="Calendar of reminders" aria-description="Calendar: the Timeline's calendar, reminders only" aria-label="Open the calendar" aria-pressed="false"><i class="ph ph-calendar-blank" aria-hidden="true"></i></button>
-          </div>
-        </div>
         <div class="dock-actions">
+          <!-- It leaves for the Timeline's calendar, reminders only: a button that says so, not half of a switch. -->
+          <button type="button" id="reminder-view-calendar" class="ghost small" data-fold-narrow
+            title="Your reminders in the Timeline"><i class="ph ph-calendar-blank ph-lead" aria-hidden="true"></i> <span class="dock-word">Calendar</span></button>
           <!-- `data-fold-narrow`: below 600 it is a row of the ⋯ (`foldDockActions`);
   shown, it left the title 79px of its 117 at 390 (Brief 85). -->
           <button id="reminder-clear-done" class="ghost small" data-fold-narrow
             title="Move every completed reminder to the bin"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear done</span></button>
           <div class="help-body hidden" id="reminders-help" role="dialog" aria-label="About reminders">
-            <p>Reminders are grouped as overdue, today and upcoming; Search narrows them by their words, details, place or people. Triage on the Overdue heading goes through the late ones: Still matters, Drop (to the bin) or Reschedule to a day, or all of them at once, and Undo puts them back. Ticking off a reminder that came from a note asks how it went and adds the line to that note. When a reminder names someone or something your notes know, its toast offers Brief: the last notes about them. Write one in plain words: the day, time, repeat and early alert it was read as show as chips under the box (press one to leave it as words, or its pencil to change it; a dashed chip adds a day, time, repeat or priority the words left out), and Enter adds it; with no time it asks for one. A repeat can be every weekday, every 2 weeks or the last Friday of the month, and "1 day before" adds an alert ahead of the due time. Or use Quick set. The date and time fields open a month and the day's times, and read a typed day such as next friday. Notifications fire while a tab is open, even in the background, with Done and Snooze on them; the desktop app notifies with its window closed. Calendar opens the Timeline's calendar with only reminders, where one drags to another day. A reminder's menu also opens Google Calendar or Outlook with it filled in, only when you press it. More adds every open reminder to your calendar app, or imports a calendar file as reminders. More options adds details, a place, people and importance to any reminder, and its edit has them too. Make it an event there for something with an end: it can be in the past, shows as a span on the Timeline, and the people link to their pages. Tell the chat "I need to call the dentist on Friday" and a Make this a reminder chip appears under the reply.</p>
+            <p>Reminders are grouped as overdue, today and upcoming; Search narrows them by their words, details, place or people. Triage on the Overdue heading goes through the late ones: Still matters, Drop (to the bin) or Reschedule to a day, or all of them at once, and Undo puts them back. Ticking off a reminder that came from a note asks how it went and adds the line to that note. When a reminder names someone or something your notes know, its toast offers Brief: the last notes about them. Write one in plain words under Add a reminder (New reminder in a narrow window): the day, time, repeat and early alert it was read as show as chips under the box (press one to leave it as words, or its pencil to change it; a dashed chip adds a day, time, repeat or priority the words left out), and Enter adds it; with no time it asks for one. A repeat can be every weekday, every 2 weeks or the last Friday of the month, and "1 day before" adds an alert ahead of the due time. Or open More options for a field for each part, with Quick set. The date and time fields open a month and the day's times, and read a typed day such as next friday. Notifications fire while a tab is open, even in the background, with Done and Snooze on them; the desktop app notifies with its window closed. Calendar opens the Timeline's calendar with only reminders, where one drags to another day. A reminder's menu snoozes, edits and copies it, and opens Google Calendar or Outlook with it filled in, only when you press it. More adds every open reminder to your calendar app, or imports a calendar file as reminders. More options also takes details, a place, people and importance, and so does Edit. Make it an event there for something with an end: it can be in the past, shows as a span on the Timeline, and the people link to their pages. Tell the chat "I need to call the dentist on Friday" and a Make this a reminder chip appears under the reply.</p>
           </div>
           <details class="doc-dock-menu dock-menu dock-more" id="reminders-more-menu">
             <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
@@ -193,11 +156,9 @@
               <input id="reminders-import-ics-file" type="file" accept=".ics,text/calendar" class="hidden" aria-label="Calendar file to import">
             </div>
           </details>
-          <!-- The dock's one filled action (INBOX 392): above 600 it takes the
-  caret to the add box above; below 600 it is the floating +
-  (FAB_IDS) and opens that box as a sheet, since on a phone the
-  list is the page and the form that filled its first screen is
-  one press away instead. -->
+          <!-- The dock's one filled action (INBOX 392) below 1100, where the add
+  form is the sheet it opens; below 600 it is the floating + (FAB_IDS).
+  From 1100 the form is on the page and this is not drawn. -->
           <button id="reminders-new" class="small" type="button"
             title="Add a reminder"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New reminder</button>
         </div>
@@ -233,7 +194,7 @@
       <div id="reminders-empty" class="empty-state hidden">
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-alarm ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">No reminders yet</p>
-        <p class="muted"><span class="reminder-form-word">Add one above</span><span class="reminders-new-word">Add one with New reminder</span>, or hit Remind on any note.</p>
+        <p class="muted"><span class="reminder-form-word">Write the first one in the box beside this</span><span class="reminders-new-word">Add one with New reminder</span>, or hit Remind on any note.</p>
       </div>
     </section>
   

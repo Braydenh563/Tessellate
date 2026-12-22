@@ -459,9 +459,7 @@ function plainText(md) {
 }
 
 //: A toggle that is on says so to a screen reader as well as to the eye: the
-//: `.active` fill and `aria-pressed` move together (uisweep-1011: the
-//: reminders' List and Calendar, Open, All and Done, and Select had the fill
-//: only).
+//: `.active` fill and `aria-pressed` move together (uisweep-1011).
 function setActiveChoice(button, on) {
   button.classList.toggle("active", on);
   button.setAttribute("aria-pressed", on);

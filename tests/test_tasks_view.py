@@ -52,9 +52,10 @@ def test_a_row_is_a_drawn_check_a_title_button_and_chips():
     #: The check is drawn beside the real box (the picker's recipe), never the platform control at the target floor.
     assert "listCheck(" in view and 'el("span", "task-check-box")' in frontend_text("list-kit.js")
     assert ".task-check-box {" in css and "width: var(--space-7);" in css
-    #: The title is a button (arrow keys and Enter reach it); the kebab shows on hover or focus and stays on touch.
+    #: The title is a button (arrow keys and Enter reach it); the kebab is always drawn, so a row shows that it has a menu.
     assert 'title.className = "task-title"' in view
-    assert ".task-line:focus-within .task-actions" in css and "@media (hover: none)" in css
+    assert ".task-line > :is(.task-check, .task-actions, .task-meta) {" in css
+    assert not re.search(r"\.task-actions[^{}]*\{[^}]*(?:opacity|visibility|display: none)", css)
     #: The details sheet, the Inbox, the new-task button and the keys.
     for said in ('name: "task-details"', "const INBOX = ", '$("tasks-new-task")', 'event.key === "x"', '"Delete"'):
         assert said in view, said
@@ -75,6 +76,9 @@ def test_a_task_moves_by_its_grip_and_by_alt_arrows():
         assert said in view, said
     assert "touch-action: none;" in css and ".task-row.is-drop-after" in css
     assert "Alt+Up" in index_html_text()
+    #: The same move without a drag (WCAG 2.5.7), and the check keeps the row's left edge.
+    assert "ph:arrow-down Move down" in view and "ph:arrow-up Move up" in view
+    assert "line.append(label, title, taskGrip(" in view
 
 
 def test_the_details_sheet_has_a_notes_field():

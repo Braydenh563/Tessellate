@@ -242,6 +242,15 @@ const TAB_SKELETONS = {
     area.appendChild(list);
     if (!phone) area.appendChild(tabSkeletonPiece({}));
   } },
+  reminders: { name: "reminders", rows: "auto 1fr", build: (add) => {
+    //: The add form's rail and the rows beside it; below 1100 the rows alone.
+    const rail = matchMedia("(min-width: 1100px)").matches;
+    const area = add({ display: "grid", gridTemplateColumns: rail ? "22rem 1fr" : "1fr", gap: "var(--space-4)", background: "none", border: "0", animation: "none" }, false);
+    if (rail) area.appendChild(tabSkeletonPiece({ height: "14rem" }));
+    const list = document.createElement("div");
+    for (let i = 0; i < 6; i++) list.appendChild(tabSkeletonPiece({ height: "3.4rem", marginBottom: "var(--space-2)" }));
+    area.appendChild(list);
+  } },
 };
 
 function tabSkeletonPiece(style, bars = true) {

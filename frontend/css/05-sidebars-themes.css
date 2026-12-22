@@ -4218,34 +4218,6 @@ textarea.autogrow {
   min-height: 2.75rem;
   line-height: 1.45;
 }
-/* Magic add sits in a row beside its button, so it must not stretch that row. */
-#reminder-magic-row {
-  align-items: flex-start;
-  /* One field and its button: a control group, so the inside-a-group gap. */
-  gap: var(--space-3);
-  /* The form's own row rhythm places this; a private 4px on top of it was
-     one of the three off-steps measured in this stack. */
-  margin-top: 0;
-}
-#reminder-magic {
-  margin-bottom: 0;
-  /* One line at the form's own size: the row beneath it is 36px at
-     --text-md, and Magic add stood 44px at 16px above it (INBOX 446 (5)).
-     The autogrow script sizes from scrollHeight, so the padding is what
-     sets the resting height, not the min-height. */
-  min-height: max(var(--control-h-body), var(--target-min));
-  font-size: var(--text-md);
-  padding-block: var(--space-2);
-}
-/* Matches `textarea.autogrow`'s own 2.75rem min-height exactly, measured
-   2px short otherwise (a `.ghost` button's border, under
-   `box-sizing: border-box`), the same control-height shape documented in
-   DESIGN.md, just smaller. */
-#reminder-magic-row button {
-  flex: 0 0 auto;
-  height: max(var(--control-h-body), var(--target-min));
-  padding-block: 0;
-}
 /* The one-time offer to set a name for the greeting. Quiet enough to ignore. */
 .name-nudge {
   display: inline-flex;

@@ -13,7 +13,7 @@
   const tasksView = { show: "open", ready: false, seq: 0, folded: new Set(), kept: new Set(), projects: [], compose: false, added: null };
 
   const EMPTY = {
-    open: ["ph-check-square", "No open tasks", "A task is a line written as “- [ ] something” in a note. Add a project here, or write one in any note."],
+    open: ["ph-check-square", "No open tasks", "A task is a line written as “- [ ] something” in a note. Add one here, or write one in any note."],
     someday: ["ph-hourglass", "Nothing parked for someday", "Park a task from its menu to keep it out of the open list until you want it."],
     done: ["ph-flag-checkered", "Nothing ticked yet", "A task you tick is kept here, in its note."],
   };
@@ -128,17 +128,26 @@
     return change(() => send(project, "/delete", named(task), "Deleted a task", true), "delete that");
   }
 
-  function taskMenu(project, task) {
+  //: How many tasks share this one's list: the project's own, or its parent's sub-tasks.
+  function siblingCount(project, task) {
+    const under = [project, ...flatTasks(project.tasks)].find((one) => (one.tasks || one.children || []).some((kid) => kid.line === task.line));
+    return under ? (under.tasks || under.children).length : 0;
+  }
+
+  function taskMenu(project, task, li) {
+    //: The same move without a drag, for a hand that cannot hold one (WCAG 2.5.7).
+    const move = (down) => ({ label: down ? "ph:arrow-down Move down" : "ph:arrow-up Move up", group: "order", title: down ? "Alt+Down on the task" : "Alt+Up on the task", run: () => moveByKey(li, down) });
     return kebabMenu(
       [
-        { label: "ph:pencil-simple Details", run: () => openDetails(project, task) },
-        { label: "ph:plus Add a sub-task", run: () => addUnder(project, task) },
-        ...(task.done || task.due_at ? [] : [{ label: "ph:bell Remind me", run: () => remind(project, task) }]),
+        { label: "ph:pencil-simple Details", run: () => openDetails(project, task), group: "task" },
+        { label: "ph:plus Add a sub-task", run: () => addUnder(project, task), group: "task" },
+        ...(task.done || task.due_at ? [] : [{ label: "ph:bell Remind me", run: () => remind(project, task), group: "task" }]),
         ...(task.done ? [] : [task.someday
-          ? { label: "ph:arrow-u-up-left Bring back", title: "Back to the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: false }, "Brought a task back"), "bring that back") }
-          : { label: "ph:hourglass Someday", title: "Park it out of the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: true }, "Parked a task"), "park that") }]),
-        { label: "ph:note Open the note", run: () => flashEntry(project.entry_id) },
-        { label: "ph:trash Delete", title: "Take it out of the note", danger: true, run: () => removeTask(project, task) },
+          ? { label: "ph:arrow-u-up-left Bring back", title: "Back to the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: false }, "Brought a task back"), "bring that back"), group: "task" }
+          : { label: "ph:hourglass Someday", title: "Park it out of the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: true }, "Parked a task"), "park that"), group: "task" }]),
+        ...(siblingCount(project, task) > 1 ? [move(false), move(true)] : []),
+        { label: "ph:note Open the note", group: "note", run: () => flashEntry(project.entry_id) },
+        { label: "ph:trash Delete", title: "Take it out of the note", danger: true, group: "note", run: () => removeTask(project, task) },
       ],
       `Menu for ${task.text}`
     );
@@ -159,8 +168,22 @@
   }
 
   function subTaskFields(project, cur) {
+    //: The sub-tasks are the list's own rows: ticked here, or added at the foot.
     const subs = part("ul", "goal-items task-sub-list");
-    for (const kid of cur.children || []) subs.append(part("li", "muted", kid.text));
+    const subRow = (kid) => {
+      const li = part("li", `task-row${kid.done ? " is-done" : ""}`);
+      const line = part("div", "task-line");
+      line.append(
+        listCheck(kid.done, `Done: ${kid.text}`, (box) => {
+          li.classList.toggle("is-done", box.checked);
+          change(() => send(project, "/tick", { ...named(kid), done: box.checked }, box.checked ? "Ticked a task" : "Unticked a task", box.checked), "tick that");
+        }),
+        part("span", "task-title", kid.text)
+      );
+      li.append(line);
+      return li;
+    };
+    subs.append(...(cur.children || []).map(subRow));
     const sub = document.createElement("input");
     sub.type = "text";
     sub.maxLength = 300;
@@ -172,9 +195,10 @@
       const text = sub.value.trim();
       sub.value = "";
       await change(() => send(project, "/add", { text, under_line: cur.line, under_text: cur.text }, "Added a sub-task"), "add that");
-      const added = part("li", "muted", text);
-      subs.append(added);
-      nearestScrollParent.revealAdded(added);
+      //: Its line number is the note's, so the row comes from the list just reloaded.
+      const kids = [...flatTasks(tasksView.projects.find((one) => one.entry_id === project.entry_id)?.tasks || [])].find((one) => one.line === cur.line)?.children || [];
+      subs.replaceChildren(...kids.map(subRow));
+      nearestScrollParent.revealAdded(subs.lastElementChild);
     });
     return [subs, sub];
   }
@@ -232,9 +256,13 @@
         const drop = smallButton("ph:trash Delete", "Take it out of the note", async () => { close(); await removeTask(project, cur); });
         drop.classList.add("danger");
         const [subs, sub] = subTaskFields(project, cur);
-        card.append(field("Task", title), field("Due", due), field("Priority", level), field("Project", where), field("Notes", notes), field("Sub-tasks", part("div", "task-subs")), subs, sub, part("div", "task-details-actions"));
-        card.querySelector(".task-subs").remove();
-        card.querySelector(".task-details-actions").append(open, drop);
+        const group = part("div", "task-field");
+        group.append(part("span", "task-field-label muted", "Sub-tasks"), subs, sub);
+        const pair = part("div", "task-field-pair");
+        pair.append(field("Priority", level), field("Project", where));
+        const actions = part("div", "task-details-actions");
+        actions.append(open, drop);
+        card.append(field("Task", title), field("Due", due), pair, field("Notes", notes), group, actions);
         title.focus();
       },
     });
@@ -329,7 +357,8 @@
     title.className = "task-title";
     title.textContent = task.text || "Untitled task";
     title.addEventListener("click", () => openDetails(project, task));
-    line.append(taskGrip(project, task, li), label, title);
+    //: The grip stands after the words, not before the check, so the checks keep the card's one left edge.
+    line.append(label, title, taskGrip(project, task, li));
     const meta = part("span", "task-meta");
     if (task.priority && task.priority !== "normal") meta.append(part("span", `task-chip task-priority is-${task.priority}`, task.priority === "high" ? "High" : "Low"));
     if (task.due_at) meta.append(dueChip(task));
@@ -337,7 +366,7 @@
     if (task.notes) meta.append(part("span", "task-chip", "Notes"));
     if (meta.children.length) line.append(meta);
     const actions = part("span", "task-actions");
-    actions.append(taskMenu(project, task));
+    actions.append(taskMenu(project, task, li));
     line.append(actions);
     //: Anywhere else on the row opens the details too; the box, the menu and the title keep their own jobs.
     line.addEventListener("click", (event) => { if (event.target === line || event.target === meta || meta.contains(event.target)) openDetails(project, task); });
@@ -415,7 +444,6 @@
     const folded = tasksView.folded.has(String(project.entry_id));
     li.className = `goal-card task-project${folded ? " is-folded" : ""}`;
     li.dataset.project = project.entry_id;
-    const head = part("div", "goal-head task-project-head");
     const fold = document.createElement("button");
     fold.type = "button";
     fold.className = "ghost small icon-only task-fold";
@@ -431,20 +459,21 @@
       else tasksView.folded.add(key);
       loadTasks();
     });
-    const title = part("h3", "goal-title", project.title);
     const counts = project.counts;
     const total = counts.open + counts.done + counts.someday;
-    const facts = [`${counts.done} of ${total} done`, counts.someday ? `${counts.someday} for someday` : "", project.someday ? "tagged someday" : ""].filter(Boolean).join(", ");
-    head.append(fold, title);
-    if (total) {
-      head.append(part("span", "goal-facts muted", facts), listBar(total, counts.done, `${project.title}: ${counts.done} of ${total} done`));
-    }
-    if (project.entry_id) {
-      head.append(kebabMenu([
+    const facts = total ? [`${counts.done} of ${total} done`, counts.someday ? `${counts.someday} for someday` : "", project.someday ? "Tagged someday" : ""].filter(Boolean) : [];
+    const head = listHead({
+      lead: fold,
+      title: project.title,
+      facts,
+      bar: total ? [total, counts.done, `${project.title}: ${counts.done} of ${total} done`] : null,
+      menu: project.entry_id ? kebabMenu([
         { label: "ph:note Open the note", run: () => flashEntry(project.entry_id) },
         { label: "ph:plus Add a task", run: () => document.querySelector(`[data-project="${project.entry_id}"] .list-add-open`)?.click() },
-      ], `Menu for ${project.title}`));
-    }
+      ], `Menu for ${project.title}`) : null,
+    });
+    //: An Inbox with nothing in it is a name and an Add a task on one line across the list, not a card of its own height.
+    li.classList.toggle("is-empty", !project.tasks.length && isInbox(project));
     li.append(head);
     if (!folded) {
       const list = document.createElement("ul");
@@ -460,7 +489,7 @@
     const [glyph, heading, sentence] = EMPTY[tasksView.show];
     const li = listEmpty(glyph, heading, sentence);
     if (tasksView.show === "open") {
-      const first = smallButton("ph:plus Add a task", "Write your first task", () => { tasksView.compose = true; loadTasks(); }, false);
+      const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); }, false);
       first.classList.add("accent");
       li.append(first);
     }

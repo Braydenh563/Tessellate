@@ -486,12 +486,6 @@
   height: var(--control-h);
   padding-block: 0;
 }
-#reminder-presets {
-  gap: var(--space-3);
-  /* Was 0.1rem top: visually zero, so the quick-set row read as touching
-     the form above it. Reported live. */
-  margin: var(--space-5) 0 var(--space-4);
-}
 .inline-action p {
   margin: var(--space-1) 0;
 }

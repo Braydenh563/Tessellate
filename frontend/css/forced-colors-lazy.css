@@ -23,7 +23,7 @@
   :where(button.small):is(button.small, #chat-send):not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
   :where(button.accent):is(button.accent, #chat-send):not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
   #chat-send:not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
-  #reminder-add:not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]) {
+  :is(#reminder-add, #reminder-magic-add):not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]) {
     border: 1px solid ButtonText;
   }
   /* Colour is the content in these: kept, and ringed so the edge reads. */

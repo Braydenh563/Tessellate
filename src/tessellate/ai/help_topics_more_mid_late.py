@@ -77,7 +77,7 @@ MID_LATE_TOPICS.extend(
             ),
             "body": (
                 "Notes, Tasks shows every checklist line in your notes as one list. "
-                "Drag a task by its grip (or Alt+Up and Alt+Down) to reorder it; "
+                "Drag a task by its grip (or Alt+Up and Alt+Down, or Move up in its menu) to reorder it; "
                 "its details hold a priority and free-text notes; Atlas can add, tick, "
                 "park, rename, prioritise and delete tasks. "
                 "A task is a line written as - [ ] something; a box indented under it "

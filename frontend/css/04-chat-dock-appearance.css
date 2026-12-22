@@ -4498,16 +4498,6 @@ span > .chip {
   bottom: calc(100% + var(--space-2));
 }
 
-/* Quick set's list kept the id it had when it was a row of chips, and with it
-   that row's `margin: --space-5 0 --space-4` and `gap: --space-3` (02 and 03):
-   the menu opened 19px below its button instead of 6, and its eight rows
-   stood 8px apart where every other menu's rows touch, 392px of list for
-   eight times (menus.js). The id and the class together outrank the id. */
-#reminder-presets.doc-dock-menu-list {
-  margin: 0;
-  gap: 0;
-}
-
 .doc-dock-menu-item {
   text-align: left;
   width: 100%;

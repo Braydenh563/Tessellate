@@ -159,7 +159,7 @@
       );
       move.dataset.triage = "move";
       move.disabled = !dateInput.value;
-      acts.append(keep, drop, move);
+      acts.append(move, keep, drop);
       li.append(text, acts);
       return li;
     }
@@ -172,7 +172,7 @@
       const todo = remaining();
       list.replaceChildren(...todo.map(rowEl));
       note.textContent = todo.length
-        ? `${todo.length} overdue. Keep what still matters, drop the rest, or move it to a day.`
+        ? `${todo.length} overdue. Reschedule moves a reminder to the day below; Drop moves it to the bin.`
         : "Nothing left to triage.";
       for (const b of bulk) b.disabled = !todo.length;
       if (bulk[0]) bulk[0].disabled = !todo.length || !dateInput.value;
@@ -193,7 +193,11 @@
         note.setAttribute("role", "status");
         note.tabIndex = -1;
         const bar = document.createElement("div");
-        bar.className = "row";
+        bar.className = "row triage-bar";
+        const to = document.createElement("label");
+        to.className = "muted";
+        to.htmlFor = "triage-day";
+        to.textContent = "Move to";
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 1);
         dateInput = document.createElement("input");
@@ -207,12 +211,13 @@
           act(remaining(), "move", dateInput.value).catch((e) => toast(e.message, true))
         );
         moveAll.id = "triage-move-all";
+        moveAll.classList.replace("ghost", "accent");
         const dropAll = smallButton("Drop all", "Move every reminder left here to the bin", () =>
           act(remaining(), "drop").catch((e) => toast(e.message, true))
         );
         dropAll.id = "triage-drop-all";
         bulk = [moveAll, dropAll];
-        bar.append(dateInput, moveAll, dropAll);
+        bar.append(to, dateInput, moveAll, dropAll);
         list = document.createElement("ul");
         list.className = "entry-list triage-list";
         card.append(note, bar, list);

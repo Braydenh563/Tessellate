@@ -1721,18 +1721,6 @@
   font-size: var(--text-sm);
 }
 
-@media (hover: hover) and (min-width: 600px) {
-  /* **On hover the strip takes the time's place, not a slice of it**
-     (wrapzoom, every width: the strip is 222px and the time 250, so the
-     first 29px of "Wed," showed beside "+1h"; with a short time the strip
-     ran over the words instead). The time leaves the row and the strip
-     joins it, so the words end where the strip starts and ellipsise there.
-     The negative block margin keeps the row's height: the worded snoozes
-     are 4px taller than the line they sit in. */
-  #reminder-groups li:is(:hover, :focus-within) .entry-meta > .entry-date {
-    display: none;
-  }
-}
 /* Links to other notes are the least important thing on the card and were the
    widest: full sentences of the linked note's text. Capped, so a card is a
    card and not a paragraph of somewhere else. */

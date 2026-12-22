@@ -78,6 +78,22 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes, Promises (new): what you owe people and what they owe you, read out of the plain sentences of the notes with no model ("I told Lena I'd send her two case studies", "still waiting on Tom", "borrowed Dan's drill"). A later note settles one ("Sent Priya the scope") and is shown as the evidence; one raised again, overdue or gone quiet says so; done, set aside, remind me and undo on each. Ask and Chat answer from the same list ("what do I owe people", "did I ever send Lena the case studies"), and a reminder's Brief opens with what is open between you and the person it names. What you said of one travels in a folder or space export and its import, in the JSON file and in a backup.
 - Notes: a sub-tab opened by a link or the palette scrolls into the strip's view on a phone.
 - Recycle bin: emptying a note takes its study cards and promise marks with it.
+- Reminders: from 1100 the add form is a rail beside the list (a sheet below), one box for plain words and, under More options, a labelled field for each part; a row is its words over one line of facts (date, repeat, alert, place, note), late dates in amber, and its menu now snoozes and edits for a finger too. Editing a row uses the same fields. The clock in the form is drawn at once, not on the next minute.
+- Reminders: Triage's one filled button is Reschedule all, with Drop all at the far end; its rows are a line each with quiet acts, its date says Move to, and its note says Drop moves to the bin.
+- Reminders: Calendar is a button with its word (it leaves for the Timeline; it was the second half of a two-icon switch), and More options reads Back to one sentence while it is open.
+- Reminders: on a phone and in a narrow window, Add, and Save under a row being edited, stay on screen while the fields scroll.
+- Menus: a row's menu stays open when a box beside it scrolls; the add rail settling after Add closed it.
+- Tasks and Goals: cards stand two to a line where there is room, each with its name, one line of facts and a bar under it; an empty Inbox is one line; a goal past its day says Was due. A task's sheet ticks its sub-tasks.
+- Contacts: a row is a mark with two letters of the name, the person over a line about them, the first way to reach them and the last contact, in columns.
+- Tasks and Goals: the check, the name and the menu share one line whatever the name's length, the menu is always drawn, New goal puts its term and day side by side, and a phone no longer floats New note over either list.
+- Tasks: a task's menu has Move up and Move down, the grip stands after the name (a phone's row leaves it to the menu, so the name keeps the line), and the add line's priority shows its whole word.
+- Reminders: leaving a row's edit puts the focus back on Edit, not on the tick, and Tab never stops on a field under the sticky Save or Add.
+- Contacts: a contact's sheet is a table of facts, one hairline row each, with links a finger can hit.
+- Dashboard: Remind me opens the New reminder sheet in a narrow window; it focused a box that was not on the page.
+- Companions: the split settle pick is named apart from the views' settle, and four stale companion source tests pass again (L-general-2783).
+- Lists: a row just added (a property, a contact detail, a goal or task line, a grid row) is brought into view with a row of room, by one helper (L-ui-modernisation-2861).
+- Tasks: the quick-add row has a priority picker (a typed !high still sets it), and Atlas and MCP clients can rename, delete and set the priority of a task with `edit_tasks` (L-general-2781).
+- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
 - Documents: the Suggestions panel's resize grip keeps its own 8px hit area; its positioning was dropped, so it covered the whole editor, took every press and stayed stuck to the pointer. Suggestions rows stack (words, then their buttons) in a narrow panel, where the wide layout won before (owner, 2026-12-22).
 - Documents, read mode: the block bar stops above Back to top instead of sitting under it (owner, 2026-12-22).
 - Boards: a rotated card turns with the pointer; the turn was eased, so passing 0 degrees spun it a full circle (owner, 2026-12-22).
