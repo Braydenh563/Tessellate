@@ -19590,7 +19590,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_rows` | src/tessellate/ai/ask_events.py:45 |
+| `_rows` | src/tessellate/ai/ask_events.py:46 |
 | `events` | src/tessellate/ai/ask_events.py:13 |
 
 ### src/tessellate/ai/ask_field.py (11)
