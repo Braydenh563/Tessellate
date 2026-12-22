@@ -37,7 +37,8 @@ def test_a_past_reminder_is_refused_before_the_request():
 def test_an_empty_tray_says_what_it_holds():
     draw = _js("obj-tray.js").split("function objTrayDraw(holder)", 1)[1].split("\n}\n", 1)[0]
     assert "Drop a card here, or choose Add to tray in its menu." in draw
-    assert "clear.disabled = !rows.length;" in draw
+    # Design pass 1222: with nothing to clear the button is not drawn at all, where it was greyed.
+    assert 'rows.length ? [smallButton("Clear all"' in draw
 
 
 def test_the_backup_line_reads_the_newest_backup():

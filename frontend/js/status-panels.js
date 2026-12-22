@@ -72,14 +72,14 @@ function openUndoHistoryMenu(anchorEl) {
     return row;
   });
   menu.replaceChildren(...rows);
-  menu.onkeydown = (event) => undoHistoryKey(event, menu, rows, close);
+  menu.onkeydown = (event) => historyMenuKey(event, menu, rows, close);
   menu.classList.remove("hidden");
-  placeUndoHistoryMenu(menu, anchorEl.getBoundingClientRect());
+  placeHistoryMenu(menu, anchorEl.getBoundingClientRect());
   rows[0].focus({ preventScroll: true });
 }
 
 //: The focus is in the list from the moment it opens, so its keys are its own.
-function undoHistoryKey(event, menu, rows, close) {
+function historyMenuKey(event, menu, rows, close) {
   if (event.key === "Escape" || event.key === "Tab") {
     if (event.key === "Escape") event.preventDefault();
     event.stopPropagation();
@@ -96,7 +96,7 @@ function undoHistoryKey(event, menu, rows, close) {
 
 //: Four pixels from its button like every menu: above it in the status bar,
 //: below it in the phone's header.
-function placeUndoHistoryMenu(menu, anchor) {
+function placeHistoryMenu(menu, anchor) {
   const margin = 8;
   const below = anchor.top < window.innerHeight / 2;
   menu.style.top = below ? `${Math.round(anchor.bottom + 4)}px` : "auto";

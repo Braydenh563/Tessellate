@@ -10429,13 +10429,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `emailSupportReport` | frontend/js/status-panels.js:10 |
+| `historyMenuKey` | frontend/js/status-panels.js:82 |
 | `openModelOffer` | frontend/js/status-panels.js:210 |
 | `openUndoHistoryMenu` | frontend/js/status-panels.js:44 |
-| `placeUndoHistoryMenu` | frontend/js/status-panels.js:99 |
+| `placeHistoryMenu` | frontend/js/status-panels.js:99 |
 | `popoverHead` | frontend/js/status-panels.js:246 |
 | `renderBackendPicker` | frontend/js/status-panels.js:175 |
 | `renderSearchEngineHealth` | frontend/js/status-panels.js:111 |
-| `undoHistoryKey` | frontend/js/status-panels.js:82 |
 
 ### frontend/js/status-quick.js (2)
 
