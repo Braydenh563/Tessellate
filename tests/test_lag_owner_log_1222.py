@@ -271,3 +271,26 @@ console.log(JSON.stringify(out));
 """
     )
     assert drawn == [1, 1, 2]
+
+
+def test_a_bundled_observer_is_named_by_its_file_and_place():
+    """The owner's worst rows (a 498ms `ResizeObserverCallback`) said only "bundle.js", which is every lazy surface."""
+    out = _node(
+        "const LAG_RAF = { at: () => null }; const lagRafTop = () => ''; const lagApiWho = () => ''; const lagIsExtension = () => false;"
+        + _function("lag-watch.js", "lagFile")
+        + _function("lag-watch.js", "lagScriptCause")
+        + r"""
+const script = (sourceURL, over) => ({ sourceURL, duration: 498, invoker: "ResizeObserverCallback", sourceCharPosition: 110885, forcedStyleAndLayoutDuration: 428, ...over });
+const at = "http://127.0.0.1:8000/";
+console.log(JSON.stringify([
+  lagScriptCause([script(at + "bundle.js?f=avatars-acts.js,avatars-state.js&h=1x")]),
+  lagScriptCause([script(at + "bundle.js?f=graph.js&h=1x", { sourceFunctionName: "draw" })]),
+  lagScriptCause([script(at + "js/prefs.js?v=1")]),
+]));
+"""
+    )
+    assert out == [
+        "bundle.js[avatars-acts.js] ResizeObserverCallback@110885 498ms (forced layout 428ms)",
+        "bundle.js[graph.js] draw 498ms (forced layout 428ms)",
+        "prefs.js ResizeObserverCallback@110885 498ms (forced layout 428ms)",
+    ]

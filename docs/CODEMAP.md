@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16502, test files 5019, tests 33088, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16502, test files 5019, tests 33089, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10415)
 
@@ -7431,35 +7431,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `lagApi` | frontend/js/lag-watch.js:132 |
-| `lagApiWho` | frontend/js/lag-watch.js:148 |
+| `lagApi` | frontend/js/lag-watch.js:136 |
+| `lagApiWho` | frontend/js/lag-watch.js:152 |
 | `lagBuddy` | frontend/js/lag-watch.js:78 |
-| `lagErrorsStart` | frontend/js/lag-watch.js:589 |
-| `lagFile` | frontend/js/lag-watch.js:95 |
-| `lagFlush` | frontend/js/lag-watch.js:213 |
-| `lagFrame` | frontend/js/lag-watch.js:242 |
-| `lagFrameWhy` | frontend/js/lag-watch.js:253 |
-| `lagInput` | frontend/js/lag-watch.js:294 |
-| `lagInputExtension` | frontend/js/lag-watch.js:282 |
+| `lagErrorsStart` | frontend/js/lag-watch.js:593 |
+| `lagFile` | frontend/js/lag-watch.js:96 |
+| `lagFlush` | frontend/js/lag-watch.js:217 |
+| `lagFrame` | frontend/js/lag-watch.js:246 |
+| `lagFrameWhy` | frontend/js/lag-watch.js:257 |
+| `lagInput` | frontend/js/lag-watch.js:298 |
+| `lagInputExtension` | frontend/js/lag-watch.js:286 |
 | `lagIsExtension` | frontend/js/lag-watch.js:91 |
-| `lagNote` | frontend/js/lag-watch.js:154 |
-| `lagNoteError` | frontend/js/lag-watch.js:576 |
-| `lagObserve` | frontend/js/lag-watch.js:336 |
-| `lagRafClose` | frontend/js/lag-watch.js:400 |
-| `lagRafInstall` | frontend/js/lag-watch.js:419 |
-| `lagRafOwner` | frontend/js/lag-watch.js:359 |
-| `lagRafTop` | frontend/js/lag-watch.js:393 |
-| `lagRequest` | frontend/js/lag-watch.js:310 |
-| `lagRequestSplit` | frontend/js/lag-watch.js:327 |
-| `lagScreenLate` | frontend/js/lag-watch.js:233 |
-| `lagScreenWait` | frontend/js/lag-watch.js:226 |
-| `lagScriptCause` | frontend/js/lag-watch.js:101 |
-| `lagSnapshot` | frontend/js/lag-watch.js:607 |
-| `lagStackOwner` | frontend/js/lag-watch.js:343 |
-| `lagStart` | frontend/js/lag-watch.js:642 |
+| `lagNote` | frontend/js/lag-watch.js:158 |
+| `lagNoteError` | frontend/js/lag-watch.js:580 |
+| `lagObserve` | frontend/js/lag-watch.js:340 |
+| `lagRafClose` | frontend/js/lag-watch.js:404 |
+| `lagRafInstall` | frontend/js/lag-watch.js:423 |
+| `lagRafOwner` | frontend/js/lag-watch.js:363 |
+| `lagRafTop` | frontend/js/lag-watch.js:397 |
+| `lagRequest` | frontend/js/lag-watch.js:314 |
+| `lagRequestSplit` | frontend/js/lag-watch.js:331 |
+| `lagScreenLate` | frontend/js/lag-watch.js:237 |
+| `lagScreenWait` | frontend/js/lag-watch.js:230 |
+| `lagScriptCause` | frontend/js/lag-watch.js:104 |
+| `lagSnapshot` | frontend/js/lag-watch.js:611 |
+| `lagStackOwner` | frontend/js/lag-watch.js:347 |
+| `lagStart` | frontend/js/lag-watch.js:646 |
 | `lagTarget` | frontend/js/lag-watch.js:68 |
 | `lagView` | frontend/js/lag-watch.js:61 |
-| `lagWireSettings` | frontend/js/lag-watch.js:629 |
+| `lagWireSettings` | frontend/js/lag-watch.js:633 |
 
 ### frontend/js/lan-watch.js (19)
 
@@ -40708,7 +40708,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33088)
+## Tests (33089)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43379,7 +43379,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_ocr_readers_1222.py | 5 |
 | tests/test_lag_owner_log_1122.py | 3 |
 | tests/test_lag_owner_log_1212b.py | 7 |
-| tests/test_lag_owner_log_1222.py | 10 |
+| tests/test_lag_owner_log_1222.py | 11 |
 | tests/test_lag_panel_moving_1591.py | 4 |
 | tests/test_lag_reader_1716.py | 2 |
 | tests/test_lag_reads_and_guards_1220.py | 7 |
@@ -46140,12 +46140,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:110 |
+| Needs hardware | docs/roadmap/LEDGER.md:111 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:103 |
+| Owner calls | docs/roadmap/LEDGER.md:104 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -46328,7 +46328,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:330 |
+| Plan session briefs | docs/roadmap/LEDGER.md:331 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -46386,27 +46386,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:346 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:430 |
+| chat | docs/roadmap/LEDGER.md:347 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:431 |
 | documents | docs/roadmap/LEDGER.md:69 |
-| documents | docs/roadmap/LEDGER.md:78 |
-| documents | docs/roadmap/LEDGER.md:370 |
-| general | docs/roadmap/LEDGER.md:91 |
+| documents | docs/roadmap/LEDGER.md:79 |
+| documents | docs/roadmap/LEDGER.md:371 |
+| general | docs/roadmap/LEDGER.md:92 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:334 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:442 |
+| graph | docs/roadmap/LEDGER.md:335 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:443 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:72 |
-| mindmap | docs/roadmap/LEDGER.md:80 |
-| mindmap | docs/roadmap/LEDGER.md:382 |
-| timeline | docs/roadmap/LEDGER.md:85 |
-| timeline | docs/roadmap/LEDGER.md:406 |
-| ui-modernisation | docs/roadmap/LEDGER.md:82 |
-| ui-modernisation | docs/roadmap/LEDGER.md:394 |
+| mindmap | docs/roadmap/LEDGER.md:81 |
+| mindmap | docs/roadmap/LEDGER.md:383 |
+| timeline | docs/roadmap/LEDGER.md:86 |
+| timeline | docs/roadmap/LEDGER.md:407 |
+| ui-modernisation | docs/roadmap/LEDGER.md:83 |
+| ui-modernisation | docs/roadmap/LEDGER.md:395 |
 | whiteboard | docs/roadmap/LEDGER.md:66 |
-| whiteboard | docs/roadmap/LEDGER.md:358 |
-| world-class | docs/roadmap/LEDGER.md:87 |
-| world-class | docs/roadmap/LEDGER.md:418 |
+| whiteboard | docs/roadmap/LEDGER.md:359 |
+| world-class | docs/roadmap/LEDGER.md:88 |
+| world-class | docs/roadmap/LEDGER.md:419 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

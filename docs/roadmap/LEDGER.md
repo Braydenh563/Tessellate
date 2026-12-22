@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 26 | 3 |
+| ui-modernisation | 0 | 4 | 0 | 0 | 26 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 4 | 2 | 5 | 60 | 6 |
-| all | 0 | 8 | 8 | 6 | 232 | 16 |
+| all | 0 | 9 | 8 | 6 | 232 | 17 |
 
 ## Dispatch
 
@@ -74,6 +74,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-49** `mindmap` blocked-hardware, M: Mind map pick-up and first pan frame still 200 to 400 ms at 4x with Atlas on after the warm was moved out. From L-mindmap-48 remainder, worker visual 2026-12-21. Evidence: mapperf 200 topics 4x Atlas on: drag pick-up frame 217 to 394 ms and pan worst about 220 ms with and without the doc warm gated (3 runs each); unprofiled. Next: CDP profile the first drag frame. Worker visual2 2026-12-21: CDP profile of the first drag step (200 topics, 4x, Atlas on) found three avoidable costs, fixed: the app-wide toast peek read the toast box rect on every pointermove (a forced layout per drag move with no toast up), the trash target's rect was read right after showing it (now from an IntersectionObserver), and a carried branch regex-tested every inside line's path (20 ms). Sampled JS in the step 126 ms before, 67 and 76 after; ThreadTime pick-up drag 228/370/521 before, 379/344/259 after, branch 326/226/352 before, 247/287/211 after (3 runs each; ThreadTime swings by 150 ms run to run on this box). The remainder is the renderer's own work: a trace of the step has main thread 211 ms of which input JS 140 ms at 4x and the rest lifecycle (layerize, hit test, paint), on this container's software raster; reading it on real hardware needs the owner's machine. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
 - [ ] **L-ui-modernisation-2862** `ui-modernisation` open, M: A tab press is the arriving page's own first style, layout and paint: cut the elements a surface builds and restyles on arrival (Chat, Library and Graph worst); no handler forces layout. From owner's lag log 2026-12-22 (rows 4, 5, 9). Evidence: navigation-tabs.js switchTab, 160 to 430ms pointerdown at 4x CPU; styles over 938 to 3,692 elements, 2,341 rules, no selector over 8ms
 - [ ] **L-ui-modernisation-2863** `ui-modernisation` open, S: The first Settings open and each panel open read layout between writes in panel-movable.js. From owner's lag log 2026-12-22 (row 7). Evidence: panel-movable.js:146 panelPinned then panelAdopt:500, 105 + 17ms at 4x CPU; panelShown:151 then panelPushSync:162, 13 to 21ms
+- [ ] **L-ui-modernisation-2864** `ui-modernisation` open, M: Find the forced layout share of the owner's Library observer rows: not reproduced, the companion's observer is the likely one, not proven; the next log names the file and place. From owner's lag log 2026-12-22 (row 1). Evidence: bundle.js ResizeObserverCallback on Library 00:53:27 to 00:53:39: 498ms (forced 428), 317 (257), 472 (385), 459 (367); graph 230 (171). Here at 6x: 198 to 297ms, forced 0 to 26, under avatars-travel.js:14; its look moved past the paint 2026-12-22
 
 ## documents
 
