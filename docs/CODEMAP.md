@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16583, test files 5022, tests 33100, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16590, test files 5022, tests 33100, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10415)
 
@@ -18407,7 +18407,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16583)
+## Backend modules (16590)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19174,53 +19174,55 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_quoted` | src/tessellate/ai/ask_chips.py:37 |
 | `lift` | src/tessellate/ai/ask_chips.py:52 |
 
-### src/tessellate/ai/ask_claim.py (17)
+### src/tessellate/ai/ask_claim.py (18)
 
 | Name | File:line |
 |---|---|
 | `Claim` | src/tessellate/ai/ask_claim.py:57 |
-| `_confirmed` | src/tessellate/ai/ask_claim.py:158 |
+| `_confirmed` | src/tessellate/ai/ask_claim.py:172 |
 | `_day` | src/tessellate/ai/ask_claim.py:69 |
 | `_days` | src/tessellate/ai/ask_claim.py:73 |
 | `_doer` | src/tessellate/ai/ask_claim.py:101 |
-| `_filled_another_way` | src/tessellate/ai/ask_claim.py:180 |
+| `_filled_another_way` | src/tessellate/ai/ask_claim.py:194 |
+| `_fills` | src/tessellate/ai/ask_claim.py:154 |
 | `_held` | src/tessellate/ai/ask_claim.py:133 |
-| `_joined` | src/tessellate/ai/ask_claim.py:150 |
-| `_judged` | src/tessellate/ai/ask_claim.py:172 |
+| `_joined` | src/tessellate/ai/ask_claim.py:164 |
+| `_judged` | src/tessellate/ai/ask_claim.py:186 |
 | `_parts` | src/tessellate/ai/ask_claim.py:86 |
 | `_stems` | src/tessellate/ai/ask_claim.py:77 |
-| `_verdict` | src/tessellate/ai/ask_claim.py:188 |
-| `notes` | src/tessellate/ai/ask_claim.py:200 |
+| `_verdict` | src/tessellate/ai/ask_claim.py:202 |
+| `notes` | src/tessellate/ai/ask_claim.py:214 |
 | `other_way` | src/tessellate/ai/ask_claim.py:138 |
 | `read` | src/tessellate/ai/ask_claim.py:110 |
-| `said` | src/tessellate/ai/ask_claim.py:216 |
+| `said` | src/tessellate/ai/ask_claim.py:230 |
 | `same` | src/tessellate/ai/ask_claim.py:128 |
 
-### src/tessellate/ai/ask_compare.py (21)
+### src/tessellate/ai/ask_compare.py (22)
 
 | Name | File:line |
 |---|---|
 | `Figure` | src/tessellate/ai/ask_compare.py:44 |
 | `_amounts` | src/tessellate/ai/ask_compare.py:89 |
 | `_bare` | src/tessellate/ai/ask_compare.py:71 |
-| `_beside` | src/tessellate/ai/ask_compare.py:126 |
+| `_beside` | src/tessellate/ai/ask_compare.py:132 |
 | `_capital` | src/tessellate/ai/ask_compare.py:100 |
-| `_dated` | src/tessellate/ai/ask_compare.py:188 |
-| `_days` | src/tessellate/ai/ask_compare.py:182 |
+| `_dated` | src/tessellate/ai/ask_compare.py:194 |
+| `_days` | src/tessellate/ai/ask_compare.py:188 |
 | `_figures` | src/tessellate/ai/ask_compare.py:60 |
-| `_held` | src/tessellate/ai/ask_compare.py:137 |
+| `_held` | src/tessellate/ai/ask_compare.py:143 |
 | `_holds` | src/tessellate/ai/ask_compare.py:85 |
 | `_like` | src/tessellate/ai/ask_compare.py:66 |
-| `_pair` | src/tessellate/ai/ask_compare.py:143 |
+| `_pair` | src/tessellate/ai/ask_compare.py:149 |
 | `_priced` | src/tessellate/ai/ask_compare.py:76 |
 | `_quoted` | src/tessellate/ai/ask_compare.py:95 |
 | `_rows` | src/tessellate/ai/ask_compare.py:81 |
-| `_side_verdict` | src/tessellate/ai/ask_compare.py:170 |
-| `_sides` | src/tessellate/ai/ask_compare.py:152 |
-| `_than` | src/tessellate/ai/ask_compare.py:104 |
-| `_trend` | src/tessellate/ai/ask_compare.py:202 |
+| `_side_verdict` | src/tessellate/ai/ask_compare.py:176 |
+| `_sides` | src/tessellate/ai/ask_compare.py:158 |
+| `_than` | src/tessellate/ai/ask_compare.py:110 |
+| `_trend` | src/tessellate/ai/ask_compare.py:208 |
 | `_unit` | src/tessellate/ai/ask_compare.py:55 |
-| `said` | src/tessellate/ai/ask_compare.py:223 |
+| `_whole` | src/tessellate/ai/ask_compare.py:104 |
+| `said` | src/tessellate/ai/ask_compare.py:229 |
 
 ### src/tessellate/ai/ask_events.py (1)
 
@@ -19274,27 +19276,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `read` | src/tessellate/ai/ask_focus.py:68 |
 | `said` | src/tessellate/ai/ask_focus.py:91 |
 
-### src/tessellate/ai/ask_nearest.py (17)
+### src/tessellate/ai/ask_nearest.py (19)
 
 | Name | File:line |
 |---|---|
 | `_all_held` | src/tessellate/ai/ask_nearest.py:101 |
 | `_blocks` | src/tessellate/ai/ask_nearest.py:32 |
 | `_cut` | src/tessellate/ai/ask_nearest.py:77 |
-| `_enough` | src/tessellate/ai/ask_nearest.py:168 |
+| `_enough` | src/tessellate/ai/ask_nearest.py:193 |
 | `_is_code` | src/tessellate/ai/ask_nearest.py:51 |
 | `_leads` | src/tessellate/ai/ask_nearest.py:55 |
-| `_names` | src/tessellate/ai/ask_nearest.py:128 |
-| `_names_held` | src/tessellate/ai/ask_nearest.py:173 |
-| `_owed` | src/tessellate/ai/ask_nearest.py:122 |
+| `_names` | src/tessellate/ai/ask_nearest.py:153 |
+| `_names_held` | src/tessellate/ai/ask_nearest.py:198 |
+| `_owed` | src/tessellate/ai/ask_nearest.py:147 |
 | `_quoted` | src/tessellate/ai/ask_nearest.py:84 |
-| `_rows` | src/tessellate/ai/ask_nearest.py:145 |
+| `_rows` | src/tessellate/ai/ask_nearest.py:170 |
 | `_said_by_note` | src/tessellate/ai/ask_nearest.py:95 |
 | `_shown` | src/tessellate/ai/ask_nearest.py:60 |
 | `_terms` | src/tessellate/ai/ask_nearest.py:27 |
 | `elsewhere` | src/tessellate/ai/ask_nearest.py:105 |
-| `said` | src/tessellate/ai/ask_nearest.py:178 |
-| `unsettled` | src/tessellate/ai/ask_nearest.py:132 |
+| `priced` | src/tessellate/ai/ask_nearest.py:137 |
+| `said` | src/tessellate/ai/ask_nearest.py:203 |
+| `unsaid` | src/tessellate/ai/ask_nearest.py:122 |
+| `unsettled` | src/tessellate/ai/ask_nearest.py:157 |
 
 ### src/tessellate/ai/ask_sentence.py (15)
 
@@ -19523,18 +19527,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `from_settings` | src/tessellate/ai/budget.py:313 |
 | `spending` | src/tessellate/ai/budget.py:277 |
 
-### src/tessellate/ai/capability.py (8)
+### src/tessellate/ai/capability.py (9)
 
 | Name | File:line |
 |---|---|
 | `Capability` | src/tessellate/ai/capability.py:76 |
 | `_clean` | src/tessellate/ai/capability.py:271 |
 | `_overview_in_other_words` | src/tessellate/ai/capability.py:51 |
-| `_private` | src/tessellate/ai/capability.py:325 |
-| `answer` | src/tessellate/ai/capability.py:342 |
-| `asks` | src/tessellate/ai/capability.py:309 |
+| `_private` | src/tessellate/ai/capability.py:330 |
+| `answer` | src/tessellate/ai/capability.py:347 |
+| `asks` | src/tessellate/ai/capability.py:314 |
 | `overview` | src/tessellate/ai/capability.py:214 |
-| `privacy_line` | src/tessellate/ai/capability.py:334 |
+| `privacy_line` | src/tessellate/ai/capability.py:339 |
+| `safe_doing` | src/tessellate/ai/capability.py:309 |
 
 ### src/tessellate/ai/captioning.py (8)
 
@@ -27825,18 +27830,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_c` | src/tessellate/ai/setting_asks.py:39 |
-| `_hit` | src/tessellate/ai/setting_asks.py:192 |
-| `_model_events` | src/tessellate/ai/setting_asks.py:210 |
-| `_open` | src/tessellate/ai/setting_asks.py:196 |
-| `_reply` | src/tessellate/ai/setting_asks.py:200 |
-| `_s` | src/tessellate/ai/setting_asks.py:118 |
-| `_web_events` | src/tessellate/ai/setting_asks.py:254 |
-| `_web_on` | src/tessellate/ai/setting_asks.py:230 |
-| `events` | src/tessellate/ai/setting_asks.py:234 |
-| `known` | src/tessellate/ai/setting_asks.py:110 |
-| `plan` | src/tessellate/ai/setting_asks.py:99 |
-| `read_act` | src/tessellate/ai/setting_asks.py:83 |
+| `_c` | src/tessellate/ai/setting_asks.py:40 |
+| `_hit` | src/tessellate/ai/setting_asks.py:193 |
+| `_model_events` | src/tessellate/ai/setting_asks.py:211 |
+| `_open` | src/tessellate/ai/setting_asks.py:197 |
+| `_reply` | src/tessellate/ai/setting_asks.py:201 |
+| `_s` | src/tessellate/ai/setting_asks.py:119 |
+| `_web_events` | src/tessellate/ai/setting_asks.py:255 |
+| `_web_on` | src/tessellate/ai/setting_asks.py:231 |
+| `events` | src/tessellate/ai/setting_asks.py:235 |
+| `known` | src/tessellate/ai/setting_asks.py:111 |
+| `plan` | src/tessellate/ai/setting_asks.py:100 |
+| `read_act` | src/tessellate/ai/setting_asks.py:84 |
 
 ### src/tessellate/ai/skill_composer.py (11)
 
@@ -30398,15 +30403,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `lean_row` | src/tessellate/api/chat_meta.py:17 |
 | `meta_event` | src/tessellate/api/chat_meta.py:32 |
 
-### src/tessellate/api/chat_nearest.py (5)
+### src/tessellate/api/chat_nearest.py (7)
 
 | Name | File:line |
 |---|---|
 | `_asks_the_notebook` | src/tessellate/api/chat_nearest.py:22 |
+| `_better` | src/tessellate/api/chat_nearest.py:39 |
 | `_events` | src/tessellate/api/chat_nearest.py:14 |
 | `instead_of_a_miss` | src/tessellate/api/chat_nearest.py:26 |
-| `outside_the_window` | src/tessellate/api/chat_nearest.py:48 |
-| `with_verdict` | src/tessellate/api/chat_nearest.py:41 |
+| `off_subject` | src/tessellate/api/chat_nearest.py:46 |
+| `outside_the_window` | src/tessellate/api/chat_nearest.py:66 |
+| `with_verdict` | src/tessellate/api/chat_nearest.py:59 |
 
 ### src/tessellate/api/chat_pick.py (5)
 
@@ -30682,34 +30689,34 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_app_howto_events` | src/tessellate/api/chat_service_composed.py:344 |
-| `_asked_back_events` | src/tessellate/api/chat_service_composed.py:474 |
-| `_cited_records` | src/tessellate/api/chat_service_composed.py:289 |
+| `_app_howto_events` | src/tessellate/api/chat_service_composed.py:345 |
+| `_asked_back_events` | src/tessellate/api/chat_service_composed.py:475 |
+| `_cited_records` | src/tessellate/api/chat_service_composed.py:290 |
 | `_compose_for` | src/tessellate/api/chat_service_composed.py:94 |
 | `_compose_over` | src/tessellate/api/chat_service_composed.py:100 |
 | `_composed_events` | src/tessellate/api/chat_service_composed.py:231 |
 | `_composed_grounding_event` | src/tessellate/api/chat_service_composed.py:170 |
 | `_composed_result` | src/tessellate/api/chat_service_composed.py:142 |
-| `_composed_text` | src/tessellate/api/chat_service_composed.py:446 |
+| `_composed_text` | src/tessellate/api/chat_service_composed.py:447 |
 | `_cs` | src/tessellate/api/chat_service_composed.py:31 |
 | `_digest_for` | src/tessellate/api/chat_service_composed.py:37 |
 | `_earlier_rows` | src/tessellate/api/chat_service_composed.py:76 |
-| `_floored_records` | src/tessellate/api/chat_service_composed.py:317 |
-| `_in_persona` | src/tessellate/api/chat_service_composed.py:405 |
-| `_missed_events` | src/tessellate/api/chat_service_composed.py:461 |
-| `_next_asks` | src/tessellate/api/chat_service_composed.py:284 |
-| `_once_per_chat` | src/tessellate/api/chat_service_composed.py:440 |
+| `_floored_records` | src/tessellate/api/chat_service_composed.py:318 |
+| `_in_persona` | src/tessellate/api/chat_service_composed.py:406 |
+| `_missed_events` | src/tessellate/api/chat_service_composed.py:462 |
+| `_next_asks` | src/tessellate/api/chat_service_composed.py:285 |
+| `_once_per_chat` | src/tessellate/api/chat_service_composed.py:441 |
 | `_path_walk` | src/tessellate/api/chat_service_composed.py:128 |
-| `_records_meta` | src/tessellate/api/chat_service_composed.py:310 |
-| `_said_none_or_missed` | src/tessellate/api/chat_service_composed.py:336 |
+| `_records_meta` | src/tessellate/api/chat_service_composed.py:311 |
+| `_said_none_or_missed` | src/tessellate/api/chat_service_composed.py:337 |
 | `_told_sources` | src/tessellate/api/chat_service_composed.py:61 |
-| `_varied` | src/tessellate/api/chat_service_composed.py:388 |
-| `_web_events_or_down` | src/tessellate/api/chat_service_composed.py:487 |
+| `_varied` | src/tessellate/api/chat_service_composed.py:389 |
+| `_web_events_or_down` | src/tessellate/api/chat_service_composed.py:488 |
 | `_with_left_out` | src/tessellate/api/chat_service_composed.py:224 |
 | `_with_next_step` | src/tessellate/api/chat_service_composed.py:196 |
-| `_world_reply` | src/tessellate/api/chat_service_composed.py:432 |
-| `said_events` | src/tessellate/api/chat_service_composed.py:358 |
-| `varied_events` | src/tessellate/api/chat_service_composed.py:364 |
+| `_world_reply` | src/tessellate/api/chat_service_composed.py:433 |
+| `said_events` | src/tessellate/api/chat_service_composed.py:359 |
+| `varied_events` | src/tessellate/api/chat_service_composed.py:365 |
 
 ### src/tessellate/api/chat_service_first.py (38)
 

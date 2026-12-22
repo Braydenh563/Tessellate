@@ -101,6 +101,12 @@ def _capital(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+def _whole(amounts: list[Figure], sentence: str, about: list[str], words: ask_claim.Words) -> list[Figure]:
+    """The budget itself out of "spent $31,200 of $84,000", when the budget is what is asked about."""
+    whole = [f for f in amounts if re.search(r"\bof\s*$", sentence[: f.at], re.I)]
+    return whole if len(amounts) == 2 and len(whole) == 1 and set(words("budget")) & set(about) else amounts
+
+
 def _than(m: re.Match, rows: list, now: datetime, words: ask_claim.Words):  # noqa: ANN202
     """"Is rent more than 2000": the one figure said of the thing, against the one asked."""
     asked = _figures(m["other"])
@@ -108,7 +114,7 @@ def _than(m: re.Match, rows: list, now: datetime, words: ask_claim.Words):  # no
         return _sides(m["what"], m["other"], m["way"], rows, now, words, polar=True)
     about, found = words(m["what"]), []
     for note_id, content, title, sentence in rows:
-        amounts = _amounts(sentence, now)
+        amounts = _whole(_amounts(sentence, now), sentence, about, words)
         if len(amounts) == 1 and _like(amounts[0], _bare(asked[0], amounts[0])) and _holds(about, set(words(sentence)) | set(title)):
             found.append((_holds(about, set(words(sentence))), amounts[0], sentence, note_id, content))
     found.sort(key=lambda row: not row[0])

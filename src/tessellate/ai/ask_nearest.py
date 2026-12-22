@@ -119,6 +119,31 @@ def elsewhere(session: Session, question: str, cited: list[int], words: ask_clai
     return {"must": must} if must else None
 
 
+def unsaid(session: Session, question: str, text: str, cited: list[int], words: ask_claim.Words) -> list[str]:
+    """The words asked about, as typed, when the answer itself says no note it read mentions any of them: what it
+    quoted is about something else."""
+    terms = _terms(question, words)
+    missing = [q for q in re.findall(r"“([^”]+)”", text.rsplit("\n\n", 1)[-1])] if "\n\n" in text else []
+    if not terms or not missing or not _all_held(terms, {s for q in missing for s in words(q)}):
+        return []
+    said = _said_by_note(session, words)
+    return [] if any(ask_claim.same(t, said.get(i, set())) for t in terms for i in cited) else missing
+
+
+_MONEY = re.compile(r"\b(?:costs?|price[sd]?|budget|spen[dt]|total|pay|paid|how much)\b", re.I)
+_FIGURE = re.compile(r"\d{2,}")
+
+
+def priced(session: Session, question: str, words: Callable) -> tuple[str, list[dict], str] | None:
+    """The note on the thing named that holds figures, for a question of cost no line answers ("the total cost of the
+    Lisbon trip" over "Lisbon budget: flights 312, apartment 940"): shown, never added up."""
+    names = _names(question)
+    if not names or not _MONEY.search(question):
+        return None
+    found = said(session, question, words, must=" ".join(names))
+    return found if found and _FIGURE.search(found[0].split("):", 1)[-1]) else None
+
+
 def _owed(asked: str) -> list[str]:
     """The names typed, then the thing asked for."""
     head = _HEAD.match(asked)

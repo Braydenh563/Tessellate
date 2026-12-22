@@ -243,6 +243,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     result, follow, current, older = _composed_result(req, prepared)
     if (howto := _app_howto_events(req, result, follow)) is not None:
         return howto
+    result = chat_nearest.off_subject(req, result, follow, composer._words)
     said_none, missed = _said_none_or_missed(result)
     if (nearest := chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)) is not None:
         return nearest

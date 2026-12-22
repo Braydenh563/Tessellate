@@ -302,14 +302,19 @@ _PRIVACY = lazy_compile(
 
 
 #: "Is it safe to eat raw dough": the safety of a doing, not of the notes, unless it is keeping something here.
-_SAFE_DOING = lazy_compile(r"^(?:is|are) (?:it|this) (?:\w+ )?(?:safe|secure|private)\b(?= (?:to|for|if|when|on|in|after)\b)"
+_SAFE_DOING = lazy_compile(r"^(?:is|are) (?:it|this) (?:\w+ )?(?:safe|secure|private)\b(?= (?:to|for|if|while|when|on|in|after)\b)"
                            r"(?!.*\b(?:notes?|notebook|data|passwords?|files?|here|app|computer|information|documents?|you|atlas|tessellate|private(?:ly)?|online|offline|cloud|syncs?|backups?)\b)", re.I)
+
+
+def safe_doing(question: str) -> bool:
+    """"Is it safe to fly while pregnant": about the doing, never about where the notes are kept."""
+    return bool(_SAFE_DOING.match(_clean(question)))
 
 
 def asks(question: str) -> bool:
     """Whether `question` asks what Atlas can do rather than asking it to."""
     text = _clean(question)
-    if _SAFE_DOING.match(text):
+    if safe_doing(question):
         return False
     if _OVERVIEW.match(text) or _PRIVACY.match(text) or _overview_in_other_words(text):
         return True

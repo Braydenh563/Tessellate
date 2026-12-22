@@ -183,6 +183,14 @@ LEANING = [
     (["Shopping: 3 lemons, 9 limes"], "which is cheaper, lemons or limes", ("Lemons.",), []),
     (["Tide pass £12 a month", "Moor pass £90"], "which is cheaper, the tide pass or the moor pass", ("The tide pass.", "Tide pass."), []),
     (["The bread was flat because the yeast was dead. Maybe try a new oven."], "why was the bread flat", ("“Maybe",), ["yeast was dead"]),
+    (["# Ingrid Sol\n\nStage manager on Lantern. Lives by the canal."], "is Lantern on track", ("No", "Yes"), []),
+    (["Lantern rehearsal on Monday at 7."], "is the Lantern rehearsal on the pier", ("No", "Yes"), []),
+    (["Milo sleeps in the crate."], "is Milo in the garden", ("Yes",), []),
+    (["Orchard budget check: spent €31,200 of €84,000 so far", "Weekend away: hotel 640, food 120"], "is the Orchard budget more than 90,000", ("Yes", "Two"), ["No, it is €84,000"]),
+    (["Orchard budget check: spent €31,200 of €84,000 so far", "Weekend away: hotel 640, food 120"], "is the Orchard budget more than 50,000", ("No",), ["Yes, it is €84,000"]),
+    (["Bergen budget: ferry 210, cabin 640, food 300"], "what's the total cost of the Bergen trip", ("That's general",), ["cabin 640"]),
+    (["# Catch-up with Ivo\n\nCalled about the lease. Ivo to send the plan."], "what is my optician called", (), ["nothing in your notes about “optician”"]),
+    (["# Plane\n\nSeat 12A."], "is it safe to fly while pregnant", ("Your notes stay",), []),
 ]
 
 

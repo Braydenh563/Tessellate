@@ -147,6 +147,20 @@ def other_way(words: Words, claim: Claim, sentence: str) -> bool:
     return claim.agent in words(after) and claim.agent not in words(before)
 
 
+#: A state is held or not, never filled with another thing: "on Harbor" does not deny "on track".
+_STATES = frozenset("track schedul time budget hold cours target fire sale offer top pause stock danger troubl progress charg".split())
+
+
+def _fills(words: Words, claim: Claim, sentence: str, now: datetime) -> bool:
+    """What follows the joining word is another thing of the kind asked: not the claim's own subject ("Lead designer on
+    Harbor"), and not a day where no day was asked ("kickoff on Monday")."""
+    after = re.search(rf"\b{re.escape(claim.mark)}\s+(?P<what>[^,.;:]+)", sentence, re.I)
+    if not after or claim.mark == "be":
+        return True
+    filler = " ".join(after["what"].split()[:4])
+    return not any(same(w, set(words(filler))) for w in claim.about) and not _days(filler, now)
+
+
 def _joined(claim: Claim, sentence: str) -> bool:
     """The sentence fills the claim's slot with something: it has the same joining word, or says what the thing is."""
     if claim.mark == "be":
@@ -177,10 +191,10 @@ def _judged(claim: Claim, dated: bool) -> bool:
     return bool(marked or claim.days or (claim.past and dated) or (claim.agent and claim.verb in _TWO_WAY))
 
 
-def _filled_another_way(claim: Claim, slot: set[str], sentence: str) -> bool | None:
+def _filled_another_way(words: Words, claim: Claim, slot: set[str], sentence: str, now: datetime) -> bool | None:
     """No, when the slot holds another figure where a figure was asked, else another thing after the same joining word."""
     missing = [w for w in claim.slot if w not in slot]
-    if not (claim.about and missing and _joined(claim, sentence)):
+    if not (claim.about and missing and _joined(claim, sentence)) or _STATES & set(missing) or not _fills(words, claim, sentence, now):
         return None
     return False if not any(w.isdigit() for w in missing) or re.search(r"\d", sentence) else None
 
@@ -194,7 +208,7 @@ def _verdict(words: Words, claim: Claim, sentence: str, title: tuple[str, ...], 
         return None
     if len(slot) == len(claim.slot) and len(claim.about) + len(claim.slot) + len(claim.days) >= 2:
         return _confirmed(words, claim, sentence, said_days, now)
-    return _filled_another_way(claim, slot, sentence)
+    return _filled_another_way(words, claim, slot, sentence, now)
 
 
 def notes(session: Session, words: Words) -> list[tuple[int, str, tuple[str, ...], list[str]]]:
