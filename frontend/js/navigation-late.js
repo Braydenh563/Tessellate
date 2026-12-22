@@ -12,7 +12,7 @@ function usageFeatureName(label) {
 let scrollTopRest = 0;
 function liftScrollTop() {
   clearTimeout(scrollTopRest);
-  scrollTopRest = setTimeout(restScrollTop, 160, $("scroll-top"));
+  scrollTopRest = setTimeout(restScrollTop, 160, document.querySelector(".scroll-top"));
 }
 
 function restScrollTop(button) {
