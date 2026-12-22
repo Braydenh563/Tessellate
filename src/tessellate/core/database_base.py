@@ -192,9 +192,12 @@ class SealedList(list):
 def seal_mark(value: object) -> SealMe | SealedList | None:
     """`value` marked for its sealed column to encrypt at the flush, or None when
     there is nothing to seal: not text or a list, already marked, or already
-    sealed (a replay of a logged state). A list is a card's thread (L-whiteboard-204)."""
+    sealed (a replay of a logged state), or empty (nothing to hide, and `has_icon`
+    and `has_text` read the stored length). A list is a card's thread (L-whiteboard-204)."""
     from tessellate.core import crypto
 
+    if isinstance(value, (str, list)) and not value and not isinstance(value, SealMe):
+        return None
     if isinstance(value, list):
         return None if isinstance(value, SealedList) else SealedList(value)
     if not isinstance(value, str) or isinstance(value, SealMe) or crypto.is_encrypted(value):

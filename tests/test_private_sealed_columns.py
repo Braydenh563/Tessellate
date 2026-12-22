@@ -92,7 +92,7 @@ def test_the_one_pass_seals_readings_already_on_disk(client, session):
     _read_pages(session, file_id)
     #: As an earlier build left it: the note private, its readings plain.
     session.execute(sql("UPDATE entries SET is_private = 1 WHERE id = :id"), {"id": note})
-    session.execute(sql("DELETE FROM audit_log WHERE entity_type = 'private_copies'"))
+    session.execute(sql("DELETE FROM audit_log WHERE entity_type = 'private_sealed_2'"))
     session.commit()
     assert _on_disk(session)
     private_once.run(session)

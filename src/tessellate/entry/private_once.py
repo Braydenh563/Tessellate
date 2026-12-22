@@ -10,12 +10,13 @@ from __future__ import annotations
 import logging
 from datetime import timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import Text, delete, select, type_coerce
 
 from tessellate.core import vault
 
 _log = logging.getLogger(__name__)
-_MARK = ("backfilled", "private_copies")
+#: Its own name: a notebook the earlier, narrower pass marked ("private_copies") still gets this one.
+MARK = ("backfilled", "private_sealed_2")
 _SAME_MOMENT = timedelta(seconds=1)
 
 
@@ -31,7 +32,7 @@ def run(session) -> None:  # noqa: ANN001
     names = importlib.import_module("tessellate.repo.other_names")
     with database.impersonate_workspace(session, ""):
         log = database.AuditLog
-        if session.scalar(select(log.id).where(log.action == _MARK[0], log.entity_type == _MARK[1]).limit(1)):
+        if session.scalar(select(log.id).where(log.action == MARK[0], log.entity_type == MARK[1]).limit(1)):
             return
         noted = select(database.Reminder.entry_id).where(database.Reminder.entry_id.is_not(None))
         private = select(database.Entry).where(database.Entry.is_private.is_(True), database.Entry.id.in_(noted))
@@ -49,7 +50,7 @@ def run(session) -> None:  # noqa: ANN001
                 continue
             contact.made_entity_id = entity.id
             names.seal(session, contact)
-        log_action(session, _MARK[0], _MARK[1], 0)
+        log_action(session, MARK[0], MARK[1], 0)
     importlib.import_module("tessellate.entry.manager_private").scrub_private_leftovers(session)  # commits
 
 
@@ -64,8 +65,28 @@ def _seal_left_readable(session) -> None:  # noqa: ANN001
             for row in session.scalars(select(model)):
                 if database._sealed_owner_private(session, row):  # noqa: SLF001
                     database.seal_row(row, every_column=True)
+        _empties_back(session, models)
         private = select(database.Entry.id).where(database.Entry.is_private.is_(True))
         session.execute(delete(database.EntryProperty).where(database.EntryProperty.entry_id.in_(private)))
+
+
+def _empties_back(session, models) -> None:  # noqa: ANN001
+    """An empty value an earlier write sealed reads as present (`has_icon`, `has_text` count what is stored)."""
+    from tessellate.core import crypto, database
+
+    connection = session.connection()
+    for model in models:
+        table = model.__table__
+        for name in database._SEALED_COLUMNS.get(model, ()):  # noqa: SLF001
+            column = table.c[name]
+            raw = select(table.c.id, type_coerce(column, Text)).where(column.like(f"{crypto.PREFIX}%"))
+            for row_id, value in connection.execute(raw).all():
+                try:
+                    opened = crypto.decrypt(vault.key(), value)
+                except crypto.DecryptionError:
+                    continue
+                if opened in ("", "[]"):
+                    connection.execute(table.update().where(table.c.id == row_id).values({name: type_coerce(opened, Text)}))
 
 
 def _sweep(token: str) -> None:

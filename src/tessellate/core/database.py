@@ -19,6 +19,7 @@ from contextlib import contextmanager
 from datetime import datetime
 
 from sqlalchemy import (
+    type_coerce,
     Boolean,
     or_,
     true,
@@ -315,7 +316,10 @@ def seal_row(obj: object, *, every_column: bool = False) -> None:
     ones that changed, or all of them (`every_column`, when the row itself
     is being sealed and nothing in it changed)."""
     state = sa_inspect(obj)
+    closed = _unopenable(obj) if every_column else set()
     for name in _SEALED_COLUMNS.get(type(obj), ()):
+        if name in closed:
+            continue
         value = state.dict.get(name) if not every_column else getattr(obj, name)
         marked = seal_mark(value)
         if marked is None:
@@ -328,6 +332,36 @@ def seal_row(obj: object, *, every_column: bool = False) -> None:
     if every_column:
         for reading in _readings_of(obj):
             seal_row(reading, every_column=True)
+
+
+def _unopenable(obj: object) -> set[str]:
+    """The sealed columns of a stored row whose ciphertext the key held now cannot open (another vault's, or no key).
+    They load as a placeholder ("" or none), so writing that back would destroy the words: they are left as they lie."""
+    from tessellate.core import crypto
+
+    state = sa_inspect(obj)
+    names = _SEALED_COLUMNS.get(type(obj), ())
+    session = object_session(obj)
+    if session is None or not state.has_identity or not names:
+        return set()
+    mapper = state.mapper
+    raw = select(*(type_coerce(mapper.columns[name], Text) for name in names))
+    raw = raw.where(*(column == value for column, value in zip(mapper.primary_key, state.identity)))
+    with session.no_autoflush:
+        stored = session.connection().execute(raw).first()
+    key = LinkReason.key_source()
+    closed = set()
+    for name, value in zip(names, stored or ()):
+        if state.attrs[name].history.has_changes() or not crypto.is_encrypted(value):
+            continue
+        try:
+            if key is None:
+                closed.add(name)
+            else:
+                crypto.decrypt(key, value)
+        except crypto.DecryptionError:
+            closed.add(name)
+    return closed
 
 
 def _readings_of(obj: object) -> list:
@@ -343,7 +377,10 @@ def _readings_of(obj: object) -> list:
 def unseal_row(obj: object) -> None:
     """Write `obj`'s sealed columns back as plain text (its owner was made
     ordinary): what is loaded is the plain text, so rewrite it as it is."""
+    closed = _unopenable(obj)
     for name in _SEALED_COLUMNS.get(type(obj), ()):
+        if name in closed:
+            continue
         value = getattr(obj, name)
         if isinstance(value, (str, list)):
             setattr(obj, name, list(value) if isinstance(value, list) else str(value))
