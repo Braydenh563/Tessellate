@@ -75,6 +75,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Backups: a backup name too long for the disk is answered "could not be found" instead of an error.
 - Starring, archiving, tagging, linking, attaching to or duplicating one note reads that note again, not the whole notebook: on 2,000 notes a star fetches 11 KB, not 693 KB, and settles in 0.6 s, not 2.1 s.
 - Saving a long note is quick: an edit to a 1,000-word note in a 2,000-note notebook answers in 0.07 s, not 8 s, and a note twice as long costs twice as much, not four times. The suggestions under the editor are as fast, and a long run of figures no longer holds them up.
+- Graph: Map of meaning groups are no longer named by words most of the notebook says.
+- Graph: the Map of meaning's "Placed by shared words" line stands above the legend and zoom strip instead of behind them.
+- Graph: Enter in the note card's Tags box saves it.
+- Counts over 999 carry a thousands separator (Library cards, the document list, the graph header).
+- Keyboard: / puts the caret in the search box from every tab, and on Graph in its own highlight box instead of leaving for Notes.
+- Graph: a map of up to 100 notes names every dot whose name fits (20 of 56 before); hub names are no longer led out across the map, and a note off screen is not named.
+- Graph: the saved PNG has the page's background (it was transparent), and its caption writes the date as the app does.
+- Graph: coming back to Force from another layout or shape puts every note where it was; adding a note while Tree showed no longer leaves Force in columns, and the corner map follows a layout's glide.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.

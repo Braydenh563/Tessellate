@@ -889,7 +889,7 @@ function activeOverlay() {
 
 const DEFAULT_SHORTCUTS = {
   palette: { keys: "Ctrl+K", label: "Open the command palette" },
-  search: { keys: "/", label: "Jump to search (or the chat box on Chat)" },
+  search: { keys: "/", label: "Jump to search (on Graph and Chat, their own box)" },
   // Asked for directly: "add a ctrl+f or equivalent text search... make
   // the find feature available on all tabs." Rebindable like every other
   // chorded shortcut here, which also means it is discoverable in the

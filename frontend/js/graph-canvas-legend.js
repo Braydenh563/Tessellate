@@ -477,7 +477,7 @@
     if (counts.link) parts.push(nounCount(counts.link, "link"));
     if (counts.thread) parts.push(nounCount(counts.thread, "thread"));
     if (counts.similar)
-      parts.push(`${counts.similar} similarity line${counts.similar === 1 ? "" : "s"}`);
+      parts.push(nounCount(counts.similar, "similarity line"));
     if (counts.map) parts.push(`${counts.map} on a mind map`);
     const shape =
       colourMode === "cluster" && graphStructure

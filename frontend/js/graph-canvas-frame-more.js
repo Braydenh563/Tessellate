@@ -6,6 +6,16 @@
   const GC = window.GraphCanvasKit;
   const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDegreeOrder, gcDrawLeaving, gcDrawnOrder, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
 
+  //: How many landmarks the overview asks for. A small map on a wide screen (`roomy`) asks for every
+  //: name that fits (audit b3: 17 of 48 named, bare dots with room round them); else no more than the
+  //: map has room for, 28,000 px each: 25 names on a 706x333 map were a tangle with no dot under it.
+  function gcLandmarkCount(s, big, grouped) {
+    if (s.nodes.length <= 100 && s.dims.w >= 600) return { count: s.nodes.length, roomy: true };
+    const room = Math.max(5, Math.floor((s.dims.w * s.dims.h) / 28000));
+    const count = Math.min(room, big || grouped ? GC_LABEL_LANDMARKS : Math.max(8, Math.round(s.nodes.length * GC_LABEL_LANDMARK_SHARE)));
+    return { count, roomy: false };
+  }
+
   function gcAddLandmarkLabels(f, labelled, drawn) {
     const { s, k, labelsOn, labelZoom } = f;
     //: The overview's landmarks: see GC_LABEL_LANDMARKS. Only when the zoom gate
@@ -46,14 +56,11 @@
       // best-connected third on pills, the look the owner kept.
       const grouped = s.straightFor === s.nodes ? s.straightAll : s.nodes.some((node) => node._straight);
       const big = s.nodes.length > GC_LABEL_ALL_MAX;
-      //: No more than the map has room for, 28,000 px each: 25 names on a 706x333 map were a tangle with no dot under it.
-      const room = Math.max(5, Math.floor((s.dims.w * s.dims.h) / 28000));
-      const count = Math.min(room, big || grouped
-        ? GC_LABEL_LANDMARKS
-        : Math.max(8, Math.round(s.nodes.length * GC_LABEL_LANDMARK_SHARE)));
+      const { count, roomy } = gcLandmarkCount(s, big, grouped);
+      const heads = grouped && !big && !roomy; // hubs only, a head for each category
       const minDegree = big ? 2 : 0;
       let pool;
-      if (!(grouped && !big)) {
+      if (!heads) {
         //: **By the cached degree order, stopping at the quota** (L-graph-37: this filter and sort over every
         //: drawn note was the biggest self-time of a hover frame at 2,000 notes under 4x CPU). The order is
         //: rebuilt only when the notes or the links change, not on each frame.
@@ -70,15 +77,15 @@
           if (inDrawn.has(node)) pool.push(node);
         }
       } else pool = drawn.filter((node) => !node._dim && !already.has(node.id) && degree(node) >= minDegree);
-      if (grouped && !big) {
+      if (heads) {
         const top = new Map();
         for (const node of pool) {
           const best = top.get(node.category || "");
           if (degree(node) >= 2 && (!best || degree(node) > degree(best))) top.set(node.category || "", node);
         }
-        const heads = new Set(top.values());
-        pool = pool.filter((node) => heads.has(node) || degree(node) >= GC_LABEL_HUB_DEGREE);
-        pool.sort((a, b) => Number(heads.has(b)) - Number(heads.has(a)) || degree(b) - degree(a));
+        const first = new Set(top.values());
+        pool = pool.filter((node) => first.has(node) || degree(node) >= GC_LABEL_HUB_DEGREE);
+        pool.sort((a, b) => Number(first.has(b)) - Number(first.has(a)) || degree(b) - degree(a));
       }
       //: Spares (GC_LABEL_SPARE_FACTOR) queue behind the hubs; `gcPlaceLabels` stops at `count` placed.
       const landmarks = pool.slice(0, count * GC_LABEL_SPARE_FACTOR);
@@ -353,9 +360,12 @@
     //: free of a dot, so these may sit over dots, on their plate; every other name keeps "never over dots".
     const plate = !beside && k <= f.labelZoom && s.dims.w < 600 && (s.coarse ??= matchMedia("(pointer: coarse)").matches);
     const near = s.dims.w * s.dims.h < 380000; // a phone or a short window: leaders would be the busiest thing on it
-    const items = [], seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX); // only the ranked head becomes items (L-graph-97)
+    //: Only the ranked head becomes items (L-graph-97), and no dot off the canvas is named: its name
+    //: sat in view on a line leading nowhere (audit c3).
+    const items = [], seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX).filter((node) => beside || seen(node));
     const rooms = beside ? null : gcLabelRooms(f, seatable, drawn);
     for (const node of seatable) {
+      //: A dot off the canvas is not named: its name sat in view on a line leading nowhere (audit c3).
       let text = GC.gcLabelText(node, s, rooms && rooms.get(node));
       // `measureText` is cheap but not free at a few hundred labels a frame,
       // and the answer only changes when the text or the zoom does. The zoom

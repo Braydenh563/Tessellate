@@ -59,3 +59,8 @@ def test_diagram_block_counts_use_it():
         assert said in multi
     assert '${nounCount(n, "block")} ${n === 1 ? "is" : "are"} now' in multi
     assert '`Moved ${nounCount(set.length, "block")}.`' in (JS_DIR / "diagram-pointer.js").read_text(encoding="utf-8")
+
+
+def test_a_large_count_carries_its_separator() -> None:
+    """Audit a3: "36003 lines", "2000 notes · 3796 links"."""
+    assert "n.toLocaleString()" in frontend_text("prefs.js").split("function nounCount(")[1].split("\n}\n")[0]
