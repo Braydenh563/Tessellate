@@ -289,7 +289,46 @@ _PLAN_MODE_CUE = re.compile(r"\bcall make_plan\b", re.IGNORECASE)
 
 
 def asks_for_plan(question: str) -> bool:
-    return bool(_PLAN_MODE_CUE.search(question or ""))
+    return named_move(question) == "make_plan"
+
+
+def named_tools(question: str) -> set[str]:
+    """The tools a forced first round is narrowed to: the web pair for a web ask, else the named move, else none."""
+    if asks_web(question):
+        return {"web_search", "read_url"}
+    move = named_move(question)
+    return {move} if move else set()
+
+
+#: "Ask me which category" asks for the question card itself.
+_ASKS_ME = re.compile(r"(?:^|[.!?]\s+)(?:please\s+)?ask me\s+(?:which|what|whether|before|if)\b", re.IGNORECASE)
+#: A message that lists several jobs: "do three things: ...", "first ..., then tag ...".
+_SEVERAL_JOBS = re.compile(
+    r"\bdo (?:these |the following )?(?:two|three|four|five|six|[2-6]) (?:things|jobs|tasks)\s*:"
+    r"|^\s*first(?:ly)?\b[^?]*\bthen\s+(?:tag|pin|unpin|remind|make|create|add|move|file|link|delete|rename|set|edit|archive)\b[^?]*$",
+    re.IGNORECASE,
+)
+
+
+def named_move(question: str) -> str | None:
+    """The one tool a request calls for in so many words, or None: `ask_user` ("ask me which"), `make_plan` (several
+    jobs listed) or `calculate` (a sum, conversion or date count the app can work out). A 7B was offered all three and
+    reached for none (L-chat-1904), so the small-model turn offers the named one and requires it on its first round."""
+    text = (question or "").strip()
+    if not text:
+        return None
+    if _PLAN_MODE_CUE.search(text):
+        return "make_plan"
+    if _ASKS_ME.search(text):
+        return "ask_user"
+    if _SEVERAL_JOBS.search(text):
+        return "make_plan"
+    from tessellate.ai import utilities
+    from tessellate.core.config import user_now
+    from tessellate.core import deps
+
+    parts = utilities.answer(text[:300], user_now(deps.peek_config()))
+    return "calculate" if parts and any(kind == "computed" for kind, _ in parts) else None
 
 
 #: The words that name a doing ("made", "edited", "binned", "done") and an edit-history ask live here, in a leaf,
