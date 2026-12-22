@@ -94,6 +94,32 @@ def test_a_private_document_is_never_named_while_locked(client, session):
     assert _history(client)["about"][0]["id"] is None
 
 
+def test_a_chats_title_is_not_said_while_locked(ai_client, session):
+    """A chat is titled with its first question, which the run's own title hides while locked."""
+    vault.close()
+    vault.create(session, PASS)
+    chat = _add(session, Conversation(title="ZEBRAQUARTZ3", messages="[]"))
+    _run("generation", ("chat", chat.id), title="Answering a question")
+    vault.close()
+    assert "ZEBRAQUARTZ3" not in ai_client.get("/activity").text + ai_client.get("/activity/history").text
+    assert _history(ai_client)["about"] == [{"kind": "chat", "id": chat.id, "name": "A chat"}]
+
+
+def test_a_run_about_something_this_caller_cannot_see_keeps_its_result_to_itself(client):
+    _run("file-entry", ("note", 99999), title="Filing a note", result="Filed in Quagmire, by Atlas")
+    for path in ("/activity", "/activity/history"):
+        body = client.get(path).text
+        assert "Quagmire" not in body and "plumber" not in body
+
+
+def test_a_private_note_is_not_offered_try_again(client, session):
+    """`POST /entries/{id}/reevaluate` refuses a private note, open vault or not."""
+    vault.set_key(crypto.new_dek())
+    note = _add(session, Entry(content="# Mine", is_private=True))
+    _run("file-entry", ("note", note.id), fail="The model stopped.")
+    assert _history(client)["retry"] == ""
+
+
 def test_a_locked_panel_does_not_say_a_chat_question(ai_client, session, fake_ollama):
     vault.close()
     vault.create(session, PASS)

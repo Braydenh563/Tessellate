@@ -3,7 +3,8 @@ asked for it, the line repeated housekeeping folds into, and Try again's route.
 
 The names are read here, at each request, never stored with the run. A private
 note reads "A private note" while the vault is locked, and its row then says
-neither where it was filed nor what the run logged."""
+neither where it was filed nor what the run logged. So does the row of a chat
+while the app hides questions, and of anything this caller cannot see."""
 
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ def _note(session: Session, entry) -> dict:  # noqa: ANN001
     if manager.note_is_sealed(entry.is_private):
         return {"kind": kind, "id": None, "name": f"A private {kind}", "sealed": True}
     name = manager_text.display_title(manager_text.readable_content(entry) or "")
-    return {"kind": kind, "id": None if entry.deleted_at else entry.id, "name": name, "sealed": False}
+    return {"kind": kind, "id": None if entry.deleted_at else entry.id, "name": name, "sealed": False, "private": entry.is_private}
 
 
 def _document(session: Session, document) -> dict:  # noqa: ANN001
@@ -42,8 +43,9 @@ def _document(session: Session, document) -> dict:  # noqa: ANN001
     return {"kind": "document", "id": None if hidden or document.deleted_at else document.id, "name": name, "sealed": hidden}
 
 
-def _chat(session: Session, chat) -> dict:  # noqa: ANN001
-    return {"kind": "chat", "id": chat.id, "name": chat.title, "sealed": question_seal.hiding(session)}
+def _chat(hiding: bool, chat) -> dict:  # noqa: ANN001
+    """A chat is titled with its first question, so its title hides when questions do."""
+    return {"kind": "chat", "id": chat.id, "name": "A chat" if hiding else chat.title, "sealed": hiding}
 
 
 def _file(session: Session, upload) -> dict:  # noqa: ANN001
@@ -62,20 +64,21 @@ def _named(session: Session, rows: list[dict]) -> dict[tuple, dict]:
             wanted.setdefault(kind, set()).add(target)
     found = {}
     for kind, ids in wanted.items():
+        context = question_seal.hiding(session) if kind == "chat" else session
         for item in run_targets.by_kind(session, kind, ids):
-            found[(kind, item.id)] = _READERS[kind](session, item)
+            found[(kind, item.id)] = _READERS[kind](context, item)
     return found
 
 
-def _retry(row: dict) -> str:
-    """The route Try again posts to for a failed run, or "" where none can."""
+def _retry(row: dict, about: list[dict]) -> str:
+    """The route Try again posts to for a failed run, or "" where none can (a private note is never re-read)."""
     if row.get("outcome") != "failed":
         return ""
     if row["kind"] in PASS_KINDS:
         return f"/jobs/passes/{row['kind']}/run"
     if row["kind"] == "reindex":
         return "/reindex"
-    note = next((a["id"] for a in row["about"] if a["kind"] == "note" and a["id"]), None)
+    note = next((a["id"] for a in about if a["kind"] == "note" and a["id"] and not a["private"]), None)
     return f"/entries/{note}/reevaluate" if note and row["kind"] in ("filing", "file-entry") else ""
 
 
@@ -83,12 +86,13 @@ def dressed(session: Session, db, rows: list[dict]) -> list[dict]:  # noqa: ANN0
     """`rows` as the panel may show them to this caller now."""
     names = _named(session, rows)
     for row in question_seal.hide_runs(db, rows):
-        about = [names[tuple(pair)] for pair in row.get("about") or [] if tuple(pair) in names]
-        if any(item["sealed"] for item in about):
+        pairs = [tuple(pair) for pair in row.get("about") or []]
+        about = [names[pair] for pair in pairs if pair in names]
+        if len(about) < len(pairs) or any(item["sealed"] for item in about):
             row.update({part: "" for part in ("result", "detail") if part in row})
             if "lines" in row:
                 row["lines"] = []
         row["about"] = [{key: item[key] for key in ("kind", "id", "name")} for item in about]
         row["fold"] = HOUSEKEEPING.get(row["kind"], "") if row.get("outcome") == "completed" else ""
-        row["retry"] = _retry(row)
+        row["retry"] = _retry(row, about)
     return rows
