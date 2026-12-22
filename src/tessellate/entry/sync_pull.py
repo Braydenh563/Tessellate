@@ -157,7 +157,7 @@ def pull_from(session: Session, data_dir: Path, link: Transport, via: str) -> di
     """Pull everything `link` holds and record how it ended under its name; the counts and the failure sentence.
 
     `via` ("network" or "folder") names the transport on the shared Settings line (decision 14)."""
-    totals = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0}
+    totals = {"applied": 0, "same": 0, "conflicts": 0, "waiting": 0, "links": 0}
     error = _drain(session, data_dir, link, totals)
     done = {"error": error, "last": totals, "via": via}
     if not error:
@@ -182,4 +182,6 @@ def status(data_dir: Path) -> dict:
         "error": row.get("error") or "",
         "applied": int(last.get("applied") or 0),
         "conflicts": int(last.get("conflicts") or 0),
+        "links": int(last.get("links") or 0),
+        "waiting": int(last.get("waiting") or 0),
     }

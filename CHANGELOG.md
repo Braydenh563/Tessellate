@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Sync: a note you made private stays private when the other computer still has it readable, and none of its words are left in History or the activity log on either one; before, they were written there in the clear and called a conflict.
 - Sync: notes keep the day they were made and edited, where they came from (a web clip stays a clip), and whether they are a draft. Notes synced before this get them back at the next sync.
+- Sync: the links between notes travel, with their reasons, kinds and properties; so do replies. A link removed on one computer goes on the other, and a link on a private note stays sealed on both. Before, every link was left behind.
 - Sync: a private note's tags travel with it, and one that arrives while the notebook is locked waits for the unlock.
 - Notes: opening a note no longer moves its last-changed time, which could make a sync keep an older copy over a newer edit.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.

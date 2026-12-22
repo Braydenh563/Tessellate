@@ -35,7 +35,6 @@ from tessellate.core.database import (
     Attachment,
     DocumentLink,
     Entry,
-    EntryLink,
     EntryRevision,
     Space,
     WhiteboardNode,
@@ -277,13 +276,12 @@ def _files_added_here(session: Session, entry_id: int, uploads: Path | None) -> 
 
 
 def _referenced_here(session: Session, entry_id: int, uploads: Path | None) -> bool:
-    """A link from or to the note, a card placing it on a board, a document or a file attached to it here: work
-    done here that a purge would break, though none of it is in the note's own log."""
+    """A link made here from or to the note, a card placing it on a board, a document or a file attached to it here:
+    work done here that a purge would break, though none of it is in the note's own log."""
     return any(session.scalar(query.limit(1)) is not None for query in (
-        select(EntryLink.id).where((EntryLink.source_entry_id == entry_id) | (EntryLink.target_entry_id == entry_id)),
         select(WhiteboardNode.id).where(WhiteboardNode.entry_id == entry_id, WhiteboardNode.board_id != entry_id),
-        select(DocumentLink.document_id).where(DocumentLink.entry_id == entry_id))) or _files_added_here(
-        session, entry_id, uploads)
+        select(DocumentLink.document_id).where(DocumentLink.entry_id == entry_id))) or sync_facts.made_here(
+        session, entry_id) or _files_added_here(session, entry_id, uploads)
 
 
 def _changed_here(session: Session, entity_type: str, entity_id: int,

@@ -12,6 +12,7 @@ earlier, and a flag that is off is sent only by the computer that wrote the note
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from typing import Any, NamedTuple
 
@@ -19,7 +20,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import events
-from tessellate.core.database import Entry
+from tessellate.core.database import Entry, EntryLink
 from tessellate.core.database_models_more import AuditLog
 
 #: What a segment carries: 1 was the words and the filing, 2 is these facts too.
@@ -119,3 +120,46 @@ def privacy(mine: dict, item: dict) -> tuple[bool, str | None]:
         return True, None
     won = mine if (here or oldest) > (there or oldest) else item
     return won["is_private"], won["privacy_at"]
+
+
+# --- what the log says of links --------------------------------------------------
+
+Pair = tuple[int, int]
+#: `-> entry 12`, then a reason in brackets, or ` at <when>` for a change that came by sync.
+_LINK_LINE = re.compile(r"-> entry (\d+)(?: at (\S+))?")
+_LINK_ACTIONS = ("linked", "relinked", "unlinked")
+
+
+class LinkLine(NamedTuple):
+    """The newest thing the log says of a pair of notes."""
+
+    at: datetime
+    gone: bool
+    by_sync: bool
+
+
+def pair(one: int, other: int) -> Pair:
+    return (one, other) if one < other else (other, one)
+
+
+def said_of_links(session: Session, about: int | None = None) -> dict[Pair, LinkLine]:
+    """The newest line about each pair, or about the pairs of one note."""
+    query = select(AuditLog.entity_id, AuditLog.detail, AuditLog.action, AuditLog.created_at, AuditLog.actor).where(
+        AuditLog.entity_type == "entry", AuditLog.action.in_(_LINK_ACTIONS)).order_by(AuditLog.id)
+    if about is not None:
+        query = query.where((AuditLog.entity_id == about) | AuditLog.detail.like(f"-> entry {about}%"))
+    out: dict[Pair, LinkLine] = {}
+    for source, detail, action, logged, actor in session.execute(query):
+        found = _LINK_LINE.match(detail or "")
+        if found and source is not None:
+            out[pair(source, int(found[1]))] = LinkLine(when(found[2]) or utc(logged), action == "unlinked",
+                                                      (actor or "").startswith("sync:"))
+    return out
+
+
+def made_here(session: Session, entry_id: int) -> bool:
+    """A link on this note that a person or Atlas made or changed here, not one that came with the note."""
+    ends = {pair(*row) for row in session.execute(select(EntryLink.source_entry_id, EntryLink.target_entry_id).where(
+        (EntryLink.source_entry_id == entry_id) | (EntryLink.target_entry_id == entry_id)))}
+    said = said_of_links(session, entry_id) if ends else {}
+    return any(e not in said or not said[e].by_sync for e in ends)

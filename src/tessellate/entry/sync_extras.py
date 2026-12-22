@@ -40,7 +40,7 @@ from tessellate.core.database import (
     WhiteboardSketch,
     impersonate_workspace,
 )
-from tessellate.entry import export_folder, private_board
+from tessellate.entry import export_folder, private_board, sync_links
 from tessellate.entry.sync_segments import note_sid
 
 FORMAT = 1
@@ -281,13 +281,19 @@ def names_for(session: Session, data_dir: Path, device: str) -> Names:
     return Names(session, device, sync_state.arrived(data_dir))
 
 
-def manifest(session: Session, data_dir: Path, device: str) -> dict[str, Any]:
+def lines(session: Session, data_dir: Path, device: str) -> list[dict[str, str]]:
     """One line per document, board and file: kind, sid and the hash of its state."""
     names = names_for(session, data_dir, device)
     with impersonate_workspace(session, ""):
-        lines = [{"kind": kind, "sid": sid, "hash": item_hash(state) if state else ""}
-                 for state, kind, sid in _rows(session, names, data_dir / "uploads")]
-    return {"format": FORMAT, "device": device, "items": lines, "digest": digest(lines)}
+        return [{"kind": kind, "sid": sid, "hash": item_hash(state) if state else ""}
+                for state, kind, sid in _rows(session, names, data_dir / "uploads")]
+
+
+def manifest(session: Session, data_dir: Path, device: str, folder: bool = False) -> dict[str, Any]:
+    """The lines, and the links between notes beside them (`sync_links`; an older version reads past those)."""
+    listed = lines(session, data_dir, device)
+    return {"format": FORMAT, "device": device, "items": listed, "digest": digest(listed),
+            "links": sync_links.export(session, device, folder)}
 
 
 def _find_row(session: Session, names: Names, kind: str, sid: str) -> Any:
