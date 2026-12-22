@@ -262,7 +262,7 @@ const ctx = {
   document: {
     body: { dataset: { tab: "notes" } },
     querySelectorAll: () => ctx.__dialogs,
-    dispatchEvent: (event) => { events.push(event); log.push(["event", event.type, event.detail.id, event.detail.from]); },
+    dispatchEvent: (event) => { if (event.detail) events.push(event); log.push(["event", event.type, event.detail?.id, event.detail?.from]); },
   },
   __dialogs: [],
   window: null,
