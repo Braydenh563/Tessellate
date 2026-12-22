@@ -9985,7 +9985,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `buildModelCard` | frontend/js/settings-models.js:389 |
-| `checkCustomModel` | frontend/js/settings-models.js:819 |
+| `checkCustomModel` | frontend/js/settings-models.js:817 |
 | `modelAction` | frontend/js/settings-models.js:356 |
 | `modelBase` | frontend/js/settings-models.js:70 |
 | `modelBytes` | frontend/js/settings-models.js:328 |
@@ -9998,7 +9998,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `modelFitTitle` | frontend/js/settings-models.js:130 |
 | `modelGb` | frontend/js/settings-models.js:120 |
 | `modelGroupOpen` | frontend/js/settings-models.js:549 |
-| `modelHardwareTiles` | frontend/js/settings-models.js:698 |
+| `modelHardwareTiles` | frontend/js/settings-models.js:697 |
 | `modelHidesBig` | frontend/js/settings-models.js:62 |
 | `modelInstalledName` | frontend/js/settings-models.js:80 |
 | `modelMenuItems` | frontend/js/settings-models.js:265 |
@@ -10010,15 +10010,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `modelSignature` | frontend/js/settings-models.js:341 |
 | `modelState` | frontend/js/settings-models.js:97 |
 | `modelUse` | frontend/js/settings-models.js:229 |
-| `openModelHardwareForm` | frontend/js/settings-models.js:739 |
-| `paintModelHardware` | frontend/js/settings-models.js:711 |
-| `putModelHardware` | frontend/js/settings-models.js:752 |
-| `refreshModelHardware` | frontend/js/settings-models.js:725 |
-| `renderCustomCards` | frontend/js/settings-models.js:791 |
-| `renderEmbeddingPicker` | frontend/js/settings-models.js:892 |
+| `openModelHardwareForm` | frontend/js/settings-models.js:737 |
+| `paintModelHardware` | frontend/js/settings-models.js:709 |
+| `putModelHardware` | frontend/js/settings-models.js:750 |
+| `refreshModelHardware` | frontend/js/settings-models.js:723 |
+| `renderCustomCards` | frontend/js/settings-models.js:789 |
+| `renderEmbeddingPicker` | frontend/js/settings-models.js:890 |
 | `renderInstalledModels` | frontend/js/settings-models.js:571 |
 | `renderSuggested` | frontend/js/settings-models.js:587 |
-| `saveModelHardware` | frontend/js/settings-models.js:758 |
+| `saveModelHardware` | frontend/js/settings-models.js:756 |
 | `updateModelProgress` | frontend/js/settings-models.js:508 |
 | `wireModelCards` | frontend/js/settings-models.js:368 |
 

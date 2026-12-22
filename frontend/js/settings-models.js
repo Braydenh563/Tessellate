@@ -693,11 +693,9 @@
     renderCustomCards(status);
   }
 
-  //: The hardware above the cards (INBOX 904 B67): memory, the graphics card, the processor
-  //: and the models here, a tile each, with Edit to correct it.
+  //: The hardware above the cards (INBOX 904 B67), a tile each, with Edit to correct it.
   function modelHardwareTiles(hw) {
-    const free = hw.free_ram_gb ? `\n${modelGb(hw.free_ram_gb)} free now` : "";
-    const tiles = [[modelGb(hw.ram_gb), `memory${free}`]];
+    const tiles = [[modelGb(hw.ram_gb), `memory${hw.free_ram_gb ? `\n${modelGb(hw.free_ram_gb)} free now` : ""}`]];
     const card = (hw.gpus || [])[0];
     if (hw.vram_gb) tiles.push([modelGb(hw.vram_gb), `video memory${card && !hw.override ? `\n${card.name}` : ""}`]);
     else if (card && card.shared) tiles.push(["Shared", `graphics memory\n${card.name}`]);
