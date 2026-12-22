@@ -4524,7 +4524,8 @@ rect.board-minimap-card,
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .capture-commit-row > :is(#save-draft-btn, #save-btn) {
+  .capture-commit-row > #save-draft-btn,
+  .capture-commit-row > #save-btn {
     flex: 1 1 40%;
   }
   /* The category on a line of its own, as wide as the tags; the two that add to it under it. */
@@ -6964,7 +6965,9 @@ header#top-bar > #tab-bar {
   overscroll-behavior: contain;
 }
 /* More below the cut: a shade at the foot, covered by the panel's own ground at the end of its scroll. */
-:is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden) {
+:where(.action-menu):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden),
+:where(.help-body.help-popover):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden),
+:where(.dock-menu-list):is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden) {
   background-image: linear-gradient(transparent, var(--modal-bg-opaque) 70%), linear-gradient(transparent, color-mix(in srgb, var(--ink) 16%, transparent));
   background-size: 100% 2rem, 100% 0.75rem;
   background-position: bottom;
@@ -11259,7 +11262,8 @@ body .chip.item-label,
 #tab-dashboard[data-density="focused"] .dash-hero-text > .name-nudge {
   justify-self: start;
 }
-#tab-dashboard[data-density="focused"] :is(.dash-fact, .dash-submessage) {
+#tab-dashboard[data-density="focused"] .dash-fact,
+#tab-dashboard[data-density="focused"] .dash-submessage {
   grid-column: 1 / -1;
   font-size: var(--text-sm);
   margin: 0;
@@ -13092,7 +13096,8 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   display: none;
 }
 
-:is(#timeline-empty, #timeline-no-match):not(.hidden) {
+#timeline-empty:not(.hidden),
+#timeline-no-match:not(.hidden) {
   margin-block: auto;
 }
 /* Bring in a diagram (W5): the dialog head, one line, the source in a code

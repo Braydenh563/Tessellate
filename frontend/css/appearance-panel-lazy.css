@@ -487,7 +487,8 @@
     margin-block: calc(-1 * var(--space-4));
   }
 }
-#appearance-panel .settings-group :is(#task-history-box > p, .job-runs-never) {
+#appearance-panel .settings-group :where(p):is(#task-history-box > p, .job-runs-never),
+#appearance-panel .settings-group :where(.job-runs-never):is(#task-history-box > p, .job-runs-never) {
   font-size: var(--text-md);
 }
 #appearance-panel .settings-section input[type="range"] {

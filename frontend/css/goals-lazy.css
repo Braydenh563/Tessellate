@@ -154,7 +154,8 @@
   padding-block: var(--space-1);
 }
 
-.task-project.is-empty :is(.task-fold, .task-items) {
+.task-project.is-empty .task-fold,
+.task-project.is-empty .task-items {
   display: none;
 }
 
@@ -297,7 +298,9 @@
 }
 
 /* The ⋯ is always drawn, as on a reminder: a row with no sign of a menu has none, to most people. */
-.task-line > :is(.task-check, .task-actions, .task-meta) {
+.task-line > .task-check,
+.task-line > .task-actions,
+.task-line > .task-meta {
   min-height: max(var(--control-h-lg), var(--target-min));
   align-items: center;
 }

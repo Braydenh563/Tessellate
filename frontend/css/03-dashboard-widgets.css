@@ -3271,7 +3271,8 @@ button.answer-figure-open {
   box-shadow: none;
 }
 
-#chat-messages > .msg.assistant :is(.bubble-answer, .step-answer) {
+#chat-messages > .msg.assistant .bubble-answer,
+#chat-messages > .msg.assistant .step-answer {
   padding-inline: 0;
 }
 

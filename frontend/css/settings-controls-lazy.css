@@ -803,7 +803,8 @@
 /* On a phone the name leads and the keys sit at the end of the same line, as every other Settings row; keys first
    put each name on a line of its own under a row of empty space. */
 @media (max-width: 599.98px) {
-  #settings-modal .shortcut-list li > :is(.shortcut-key, .shortcut-keys) {
+  #settings-modal .shortcut-list li > .shortcut-key,
+  #settings-modal .shortcut-list li > .shortcut-keys {
     order: 1;
     min-width: 0;
     margin-inline-start: auto;
@@ -1170,7 +1171,8 @@
   inline-size: 100%;
   border-collapse: collapse;
 }
-.switch-table :is(th, td) {
+.switch-table th,
+.switch-table td {
   padding: var(--space-3) var(--space-2);
   border: 0;
   border-bottom: 1px solid var(--divider);
@@ -1261,7 +1263,8 @@
   }
 }
 /* A closing or lead line inside a list or a sub-group is the size every other line under a heading is. */
-#settings-modal .settings-group :is(#task-history-box > p, .job-runs-never) {
+#settings-modal .settings-group :where(p):is(#task-history-box > p, .job-runs-never),
+#settings-modal .settings-group :where(.job-runs-never):is(#task-history-box > p, .job-runs-never) {
   font-size: var(--text-md);
 }
 #settings-modal .settings-section input[type="range"] {
@@ -1322,7 +1325,9 @@
     justify-self: stretch;
   }
   /* A button wrapped onto its own line hangs like the first of a row. */
-  #settings-modal #settings-appearance :is(#custom-theme-save, #theme-clear-overrides, #harmony-apply) {
+  #settings-modal #settings-appearance #custom-theme-save,
+  #settings-modal #settings-appearance #theme-clear-overrides,
+  #settings-modal #settings-appearance #harmony-apply {
     margin-inline-start: calc(-1 * var(--space-3));
   }
 }

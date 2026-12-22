@@ -64,7 +64,8 @@
   }
   /* Bare until something passes under them (the stuck-ground recipe, INBOX 1489). */
   @supports (container-type: scroll-state) {
-    .sheet-card.panel-sized-h > sheet-host > :is(.dialog-head, .space-dialog-actions) {
+    .sheet-card.panel-sized-h > sheet-host > .dialog-head,
+    .sheet-card.panel-sized-h > sheet-host > .space-dialog-actions {
       container-type: scroll-state;
     }
     @container scroll-state(stuck: top) or scroll-state(stuck: bottom) {
@@ -80,7 +81,9 @@
   }
   /* What a taller panel is for: the list, the box or the preview takes the
      height, and no part of it is squeezed under a readable size. */
-  .sheet-card.panel-sized-h > sheet-host > :is(.doc-ai-history-list, .doc-template-body, textarea) {
+  .sheet-card.panel-sized-h > sheet-host > :where(.doc-ai-history-list):is(.doc-ai-history-list, .doc-template-body, textarea),
+  .sheet-card.panel-sized-h > sheet-host > :where(.doc-template-body):is(.doc-ai-history-list, .doc-template-body, textarea),
+  .sheet-card.panel-sized-h > sheet-host > :where(textarea):is(.doc-ai-history-list, .doc-template-body, textarea) {
     flex: 1 1 auto;
     max-height: none;
     min-height: calc(4 * var(--control-h-touch));
@@ -89,7 +92,8 @@
     align-items: stretch;
     grid-template-rows: minmax(0, 1fr);
   }
-  .sheet-card.panel-sized-h .doc-template-body > :is(.doc-ai-history-list, .doc-template-preview) {
+  .sheet-card.panel-sized-h .doc-template-body > .doc-ai-history-list,
+  .sheet-card.panel-sized-h .doc-template-body > .doc-template-preview {
     height: auto;
     min-height: 0;
     max-height: none;

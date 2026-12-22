@@ -168,7 +168,9 @@
   overflow: visible; /* the card's body is the one scroller: 3px of give here caught a finger's swipe */
 }
 /* A heading inside the words stays under the card's own title. */
-#graph-popup .note-surface :is(.cm-md-h1, .cm-md-h2, .cm-md-h3) {
+#graph-popup .note-surface .cm-md-h1,
+#graph-popup .note-surface .cm-md-h2,
+#graph-popup .note-surface .cm-md-h3 {
   font-size: var(--text-md);
 }
 .graph-popup-body > .graph-popup-media {

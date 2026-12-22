@@ -749,13 +749,17 @@ details.tool-chip[open] > .tool-chip-body {
 /* The rail ties two or more pieces of work into one sequence. The answer is
    not one of them: it starts at the column's own edge, and a lone Thinking
    fold is a row, not a sequence. */
-.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) {
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .agent-step:not(.step-answer),
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-chip:not(.step-answer),
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-confirm:not(.step-answer) {
   position: relative;
   /* A gutter of its own, so a fold's marker never lies on the rail. */
   margin-left: var(--space-7);
   max-width: calc(100% - var(--space-7));
 }
-.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)::before {
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .agent-step:not(.step-answer)::before,
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-chip:not(.step-answer)::before,
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-confirm:not(.step-answer)::before {
   content: "";
   position: absolute;
   left: calc(var(--rail-x) - var(--space-7) - var(--rail-node) / 2);
@@ -769,7 +773,9 @@ details.tool-chip[open] > .tool-chip-body {
   box-sizing: border-box;
 }
 /* The line from a node to the next one: none after the last. */
-.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer):has(~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer))::after {
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .agent-step:not(.step-answer):has(~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer))::after,
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-chip:not(.step-answer):has(~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer))::after,
+.agent-steps:has(> :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer) ~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer)) > .tool-confirm:not(.step-answer):has(~ :is(.agent-step, .tool-chip, .tool-confirm):not(.step-answer))::after {
   content: "";
   position: absolute;
   left: calc(var(--rail-x) - var(--space-7) - 1px);

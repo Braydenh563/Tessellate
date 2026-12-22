@@ -250,6 +250,8 @@ def _nothing(
     if out is None:
         out = _Answer({}, user_today())
         out.voice = composer_tables.voice_of(voice)
+    from tessellate.ai import composer_lists  # which reads the composer whole
+
     if absent and composer_lists.lacks_metadata(out.question):
         absent = None
     parts: list[tuple] = [("template", PHRASES[out.voiced("nothing")])]

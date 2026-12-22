@@ -6768,7 +6768,10 @@ textarea.has-gutter {
   .wb-map-strip > .wb-map-bar-size {
     margin-inline-start: var(--space-1);
   }
-  .wb-map-strip :is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest) {
+  .wb-map-strip :where(.wb-topbar-divider):is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest),
+  .wb-map-strip :where(.wb-menu-caret):is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest),
+  .wb-map-strip :where(.wb-map-size-sign):is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest),
+  .wb-map-strip :where(.wb-word-rest):is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest) {
     display: none;
   }
   .wb-map-strip .stepper-unit {
@@ -12047,7 +12050,10 @@ body.printing-doc #doc-preview p,
   min-width: 0;
 }
 
-#wb-template-dialog :is(.doc-ai-history-list, .doc-template-preview, .wb-template-search, label) {
+#wb-template-dialog :where(.doc-ai-history-list):is(.doc-ai-history-list, .doc-template-preview, .wb-template-search, label),
+#wb-template-dialog :where(.doc-template-preview):is(.doc-ai-history-list, .doc-template-preview, .wb-template-search, label),
+#wb-template-dialog :where(.wb-template-search):is(.doc-ai-history-list, .doc-template-preview, .wb-template-search, label),
+#wb-template-dialog :where(label):is(.doc-ai-history-list, .doc-template-preview, .wb-template-search, label) {
   margin: 0;
 }
 
@@ -16967,14 +16973,17 @@ input[type="color"].wb-mixed {
 .wb-format {
   accent-color: var(--accent);
 }
-.wb-fmt-row :is(select, .select-shell, input:is([type="number"], [type="text"])) {
+.wb-fmt-row :where(select):is(select, .select-shell, input:is([type="number"], [type="text"])),
+.wb-fmt-row :where(.select-shell):is(select, .select-shell, input:is([type="number"], [type="text"])),
+.wb-fmt-row :where(input:is([type="number"], [type="text"])):is(select, .select-shell, input:is([type="number"], [type="text"])) {
   width: 100%;
   min-width: 0;
   height: max(var(--control-h-lg), var(--target-min));
   min-height: 0;
   margin: 0;
 }
-.wb-fmt-row :is(.select-opener, input:is([type="number"], [type="text"])) {
+.wb-fmt-row :where(.select-opener):is(.select-opener, input:is([type="number"], [type="text"])),
+.wb-fmt-row :where(input:is([type="number"], [type="text"])):is(.select-opener, input:is([type="number"], [type="text"])) {
   min-height: 0;
   padding-block: 0;
   padding-inline: var(--space-3) var(--space-2);
@@ -17177,7 +17186,8 @@ input[type="color"].wb-mixed {
 #wb-fmt-help {
   font-size: var(--text-sm);
 }
-#wb-fmt-help :is(h4, p) {
+#wb-fmt-help h4,
+#wb-fmt-help p {
   margin: 0 0 var(--space-2);
 }
 #wb-fmt-help section:not([hidden]) ~ section:not([hidden]) {
@@ -17228,13 +17238,18 @@ input[type="color"].wb-mixed {
 }
 /* What only an open editor can use is not offered in Read: both pressed and did
    nothing there. */
-#tab-documents:has(#doc-panes.reading) :is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar) {
+#tab-documents:has(#doc-panes.reading) :where(#doc-format-show):is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar),
+#tab-documents:has(#doc-panes.reading) :where(#doc-format-toggle):is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar),
+#tab-documents:has(#doc-panes.reading) :where(#doc-code-snippets-open):is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar),
+#tab-documents:has(#doc-panes.reading) :where([data-click-proxy="doc-code-snippets-open"]):is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar),
+#tab-documents:has(#doc-panes.reading) :where(#doc-toolbar):is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar) {
   display: none;
 }
 
 /* A list starts where the editor draws it (--space-8 in from the text's edge, a box on the edge
    itself), so Edit and Read do not move the words sideways: they were 40px in. */
-#doc-preview > :is(ul, ol) {
+#doc-preview > ul,
+#doc-preview > ol {
   padding-inline-start: var(--space-8);
 }
 
@@ -17270,7 +17285,8 @@ input[type="color"].wb-mixed {
 /* With 44px targets the name had 60px of a 650px dock ("Kiln clu"): the help and Focus mode are the
    menu's rows there too. */
 @media (max-width: 819.98px) {
-  #tab-documents .doc-actions > :is(#doc-focus-toggle, .graph-help-toggle) {
+  #tab-documents .doc-actions > :where(#doc-focus-toggle):is(#doc-focus-toggle, .graph-help-toggle),
+  #tab-documents .doc-actions > :where(.graph-help-toggle):is(#doc-focus-toggle, .graph-help-toggle) {
     display: none;
   }
   #tab-documents .doc-phone-only:is([data-click-proxy*="doc-dock-help"], [data-click-proxy="doc-focus-toggle"]) {
@@ -17330,7 +17346,8 @@ input[type="color"].wb-mixed {
   max-width: none;
   margin-inline: 0;
 }
-#tab-documents.doc-is-data .doc-editor .cm-editor:not(.doc-content-code) :is(.cm-scroller, .cm-content) {
+#tab-documents.doc-is-data .doc-editor .cm-editor:not(.doc-content-code) .cm-scroller,
+#tab-documents.doc-is-data .doc-editor .cm-editor:not(.doc-content-code) .cm-content {
   font-family: var(--mono, ui-monospace, monospace);
 }
 #tab-documents.doc-is-data .doc-source-wrap .doc-editor .cm-editor:not(.doc-content-code) .cm-content {
@@ -19319,7 +19336,8 @@ input[type="color"].wb-mixed {
 /* The heads of a card are not boxes in a row: what is in them stands in the row's own columns. */
 .library-list .library-card-top,
 .library-list .library-card-meta,
-#library-docs-list:not(.library-docs-cards) :is(.doc-list-body, .doc-list-meta) {
+#library-docs-list:not(.library-docs-cards) .doc-list-body,
+#library-docs-list:not(.library-docs-cards) .doc-list-meta {
   display: contents;
 }
 
@@ -19605,7 +19623,8 @@ input[type="color"].wb-mixed {
     content: "\00b7";
     margin-inline-start: var(--space-2);
   }
-  .library-list :is(.library-card-thumb, .board-minimap) {
+  .library-list .library-card-thumb,
+  .library-list .board-minimap {
     display: none;
   }
   .library-list .menu-wrap.library-card-menu,
@@ -19823,7 +19842,8 @@ input[type="color"].wb-mixed {
 }
 
 /* No words about it: the name and its facts take their column. */
-.library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > :is(figcaption, .library-file-facts) {
+.library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > :where(figcaption):is(figcaption, .library-file-facts),
+.library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > :where(.library-file-facts):is(figcaption, .library-file-facts) {
   grid-column: 2 / 4;
 }
 
@@ -19871,8 +19891,10 @@ input[type="color"].wb-mixed {
   .library-file-rows.show-file-types > .library-image-tile {
     grid-template-columns: 1.75rem minmax(0, 1fr) auto auto;
   }
-  .library-file-rows .library-image-tile > :is(figcaption, .library-file-facts),
-  .library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > :is(figcaption, .library-file-facts) {
+  .library-file-rows .library-image-tile > :where(figcaption):is(figcaption, .library-file-facts),
+  .library-file-rows .library-image-tile > :where(.library-file-facts):is(figcaption, .library-file-facts),
+  .library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > :where(figcaption):is(figcaption, .library-file-facts),
+  .library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > :where(.library-file-facts):is(figcaption, .library-file-facts) {
     grid-column: 2;
   }
   .library-file-rows .library-image-describe {

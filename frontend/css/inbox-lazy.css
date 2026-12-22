@@ -408,7 +408,8 @@
   .contacts-row-open {
     grid-template-columns: auto minmax(0, 1fr);
   }
-  .contacts-row-open > :is(.contacts-row-detail, .contacts-row-meta) {
+  .contacts-row-open > .contacts-row-detail,
+  .contacts-row-open > .contacts-row-meta {
     grid-column: 2;
   }
   .contacts-avatar {

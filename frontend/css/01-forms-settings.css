@@ -2302,7 +2302,9 @@ button:not(.ghost) > .spinner {
   display: none;
 }
 /* Setup is a form: labels, fields and their note share one left edge (2026-12-22). */
-.lock-overlay[data-mode="setup"] :is(.stacked-label, .lock-setup-note, #lock-error) {
+.lock-overlay[data-mode="setup"] :where(.stacked-label):is(.stacked-label, .lock-setup-note, #lock-error),
+.lock-overlay[data-mode="setup"] :where(.lock-setup-note):is(.stacked-label, .lock-setup-note, #lock-error),
+.lock-overlay[data-mode="setup"] :where(#lock-error):is(.stacked-label, .lock-setup-note, #lock-error) {
   text-align: start;
 }
 .lock-label {
