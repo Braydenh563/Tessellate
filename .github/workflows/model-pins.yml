@@ -46,11 +46,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-          cache: pip
+          # Nothing is kept between runs: this job tries releases nobody here has read.
 
       - name: Install the app's dependencies, as CI's tests do
         run: |
           python -m pip install --upgrade pip
+          # The pinned engine first, so requirements.txt finds it there and does not
+          # bring its newest release in before the proposal is handed over.
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
           pip install -r requirements.txt pytest uv
 
       - name: Keep the files pinned now, to compare with
@@ -64,21 +67,6 @@ jobs:
           python scripts/check_model_pins.py look --out "$RUNNER_TEMP/found" --outputs "$GITHUB_OUTPUT" ${SKIP_WAIT} \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Move the engine in the locks that hold it
-        if: steps.look.outputs.upgrades != ''
-        env:
-          UPGRADES: ${{ steps.look.outputs.upgrades }}
-        run: |
-          read -ra upgrades <<< "$UPGRADES"
-          python scripts/lock_extras.py --upgrade "${upgrades[@]}"
-
-      - name: Fetch the new files and the engine that will read them
-        if: steps.look.outputs.propose == 'true'
-        run: |
-          python packaging/fetch_bundled.py --out "$RUNNER_TEMP/new"
-          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
-          python -c "import fastembed, onnxruntime; print(fastembed.__version__, onnxruntime.__version__)"
-
       # Sixty seconds of speech from the speech project's own tests (MIT).
       - name: Fetch a clip of speech
         if: steps.look.outputs.propose == 'true'
@@ -87,21 +75,31 @@ jobs:
             https://raw.githubusercontent.com/snakers4/silero-vad/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01/tests/data/test.wav
           echo "89f17d9c94c4b31eb320f424628bcbc920abaddbee6e2760fd868bfb1d9a2e47  $RUNNER_TEMP/speech.wav" | sha256sum --check
 
-      - name: The quality tests, on the new files beside the old
+      # The locks still name the old engine here. The new one reading the old files
+      # would agree with itself, whatever it changed.
+      - name: Measure the old files with the engine pinned now
         if: steps.look.outputs.propose == 'true'
         env:
-          TESSELLATE_EVALS_EMBED: "1"
-        run: |
-          set -o pipefail
-          export TESSELLATE_EVALS_BUNDLED="$RUNNER_TEMP/new" TESSELLATE_EVALS_BEFORE="$RUNNER_TEMP/before"
-          export TESSELLATE_EVALS_SPEECH="$RUNNER_TEMP/speech.wav"
-          python -m pytest -s -q -m evals tests/test_bundled_model_evals_2907.py tests/test_composer_cosine_evals.py \
-            | tee -a "$GITHUB_STEP_SUMMARY"
-          python -m pytest -q tests/test_bundled_pins_2900.py tests/test_extras_locks_691.py tests/test_soupsieve_patched_1213.py
+          PYTHONPATH: src
+        run: >-
+          python -m tests._bundled_evals --files "$RUNNER_TEMP/before"
+          --speech "$RUNNER_TEMP/speech.wav" --out "$RUNNER_TEMP/before.json"
 
-      - name: Hand over the pins, the locks and the text
+      - name: Move the engine in the locks that hold it
+        if: steps.look.outputs.upgrades != ''
+        env:
+          UPGRADES: ${{ steps.look.outputs.upgrades }}
+        run: |
+          read -ra upgrades <<< "$UPGRADES"
+          python scripts/lock_extras.py --upgrade "${upgrades[@]}"
+
+      # Handed over before the new engine is installed, so that a release nobody has
+      # read cannot change it. The other job still needs this one to end well, so a
+      # proposal whose quality tests fail is never opened.
+      - name: Check the pins and the locks, and hand them over
         if: steps.look.outputs.propose == 'true'
         run: |
+          python -m pytest -q tests/test_bundled_pins_2900.py tests/test_extras_locks_691.py tests/test_soupsieve_patched_1213.py
           mkdir -p "$RUNNER_TEMP/proposal/requirements/extras"
           cp src/tessellate/data/bundled_pins.json "$RUNNER_TEMP/found/body.md" "$RUNNER_TEMP/found/title.txt" "$RUNNER_TEMP/proposal/"
           cp requirements/extras/*.txt "$RUNNER_TEMP/proposal/requirements/extras/"
@@ -112,6 +110,23 @@ jobs:
           name: proposal
           path: ${{ runner.temp }}/proposal
           retention-days: 14
+
+      - name: Install the engine being tried, and fetch the new files
+        if: steps.look.outputs.propose == 'true'
+        run: |
+          python packaging/fetch_bundled.py --out "$RUNNER_TEMP/new"
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+
+      - name: The quality tests, on the new beside the old
+        if: steps.look.outputs.propose == 'true'
+        env:
+          TESSELLATE_EVALS_EMBED: "1"
+        run: |
+          set -o pipefail
+          export TESSELLATE_EVALS_BUNDLED="$RUNNER_TEMP/new" TESSELLATE_EVALS_BEFORE="$RUNNER_TEMP/before.json"
+          export TESSELLATE_EVALS_SPEECH="$RUNNER_TEMP/speech.wav"
+          python -m pytest -s -q -m evals tests/test_bundled_model_evals_2907.py tests/test_composer_cosine_evals.py \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
   propose:
     name: Open the pull request

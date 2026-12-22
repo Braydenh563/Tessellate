@@ -460,10 +460,10 @@
   //: On this computer: installed, or part of the app (even turned off).
   const packagesHere = (extra) => Boolean(extra.installed || extra.bundled);
 
-  // A chip beside the name says the state; "Installed" means it works (the
-  // OCR row counts the Tesseract program too, core/extras.py).
+  // The state, beside the name. "Installed" means it works (OCR counts Tesseract too, core/extras.py).
   function packagesHereChip(extra) {
     if (extra.off) return chip("ph:minus-circle Turned off", "item-label");
+    if (extra.damaged) return chip("ph:warning Files missing", "item-label");
     if (extra.bundled) return chip("ph:check-circle Comes with the app", "item-label is-ok");
     return chip("ph:check-circle Installed", "item-label is-ok");
   }
@@ -635,10 +635,16 @@
         : item("ph:power Turn off", "", () => packagesSwitchBundled(extra, false)),
       item("ph:cloud-check Check for a newer version", locked || busy, () => packagesCheckNewer(extra)),
     ];
+    if (extra.damaged) items.unshift(item("ph:download-simple Download the missing files", locked || busy, packagesFetchMissing));
     if (extra.id === "semantic") items.push(item("ph:swap Choose another model", "", () => openSettingsModal("searchindex")));
     if (extra.kind === "download") items.push(item("ph:arrow-clockwise Download again", locked || busy, () => packagesReinstallOne(extra)));
     if (extra.own_copy) items.push(item("ph:trash Remove your own copy", busy, () => packagesRemoveOne(extra), { danger: true }));
     return items;
+  }
+
+  async function packagesFetchMissing() {
+    const text = "Download the missing search files?\n\n67 MB, from huggingface.co. It needs the internet.";
+    if (await confirmDialog(text, { confirmLabel: "Download" })) await packagesPost("/embedding-models/bge-small/download");
   }
 
   async function packagesSwitchBundled(extra, on) {

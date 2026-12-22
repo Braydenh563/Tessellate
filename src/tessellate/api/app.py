@@ -955,7 +955,9 @@ def _start_services() -> Path:
     egress.configure(ledger_path)
     egress.set_offline_lock(bool(deps.get_config().get_preference("offline_lock", False)))
     from tessellate.ai import mcp_tools
+    from tessellate.core import bundled_extras
 
+    bundled_extras.settle_earlier_answer(deps.get_config())
     mcp_tools.sync()  # outside tools the person switched on (L-chat-2033); none under the Offline lock
     # The bin purge, the event-log compaction and the daily backup used to
     # run here, before the port opened: measured 4.45 s from launch to first

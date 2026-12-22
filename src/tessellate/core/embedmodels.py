@@ -462,6 +462,11 @@ def cache_health(repo: str) -> dict:
     return _downloaded_health(repo)
 
 
+def downloaded_whole(repo: str) -> bool:
+    """Whether the person has a whole copy of `repo` of their own, whatever came with the app."""
+    return _downloaded_health(repo)["state"] == "complete"
+
+
 def _downloaded_health(repo: str) -> dict:
     """Whether `repo`'s cache can load: `absent` (no folder), `complete`, or
     `incomplete` with `missing` naming what is not there (101c).
@@ -552,13 +557,16 @@ def fetch(repo: str, build: OnnxBuild | None = None) -> None:
     from huggingface_hub import snapshot_download
 
     build = build or build_for(repo)
+    #: The model the app is pinned to is in a public repository, so its request never
+    #: carries the person's token. False, not None: None lets the library look for one.
+    public = build.source == bundled.pins()[bundled.SEARCH_MODEL].source
     with egress.purpose(f"Downloading the embedding model {repo}"):
         snapshot_download(
             repo_id=build.source,
             allow_patterns=[build.model_file, *build.extra_files, *CONFIG_FILES],
             cache_dir=str(cache_root()),
             revision=build.revision or None,
-            token=hub_token() or None,
+            token=False if public else hub_token() or None,
         )
 
 

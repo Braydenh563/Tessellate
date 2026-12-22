@@ -1041,6 +1041,12 @@ class EmbeddingService:
         if _switched_off():
             self.awaiting_consent = False  # nothing to ask: turning it on is a switch, not a download
             raise EmbeddingNeedsConsent("Search by meaning is turned off in Settings, Packages; search uses keywords.")
+        if self._bundled_files_gone(repo):
+            self.awaiting_consent = False  # not the first-time question: Packages offers the files again
+            raise EmbeddingNeedsConsent(
+                "The search files that came with the app are missing or damaged; search uses keywords. "
+                "Download them again from Search by meaning's menu in Settings, Packages."
+            )
         #: **No download without a yes** (the owner, 2026-10-27). Nothing is
         #: fetched, neither the package nor the model, until the one-time
         #: question has been answered yes; what is already on this computer
@@ -1060,6 +1066,16 @@ class EmbeddingService:
         except Exception as exc:  # noqa: BLE001  # not cached, stale or corrupt
             shipped = _open_bundled(TextEmbedding, repo, exc)
             return shipped if shipped is not None else self._load_after_a_miss(TextEmbedding, repo, exc)
+
+    def _bundled_files_gone(self, repo: str) -> bool:
+        """The app's own model is damaged, there is no other copy, and nothing may fetch
+        one by itself (no yes to downloads, or the Offline lock)."""
+        from tessellate.core import bundled, egress, embedmodels
+
+        if repo != embedmodels.EMBED_MODELS_BY_ID[bundled.SEARCH_MODEL].repo or not bundled.damaged("semantic"):
+            return False
+        may_fetch = self._download_allowed() and not egress.offline_lock() and not os.environ.get("TESSELLATE_NO_AUTO_INSTALL")
+        return not may_fetch and not self._model_on_disk(repo)
 
     def _load_after_a_miss(self, engine, repo: str, exc: Exception):  # noqa: ANN001, ANN202
         """The model did not load from disk: download it once, mend it, or

@@ -12,6 +12,7 @@ from tessellate.core.extras_model import (  # noqa: F401  (re-exported: callers 
     CAPTIONS_MODEL_VERSION,
     Extra,
     NATURAL_VOICE_VERSION,
+    VAD_MODEL_OLDER,
     VAD_MODEL_VERSION,
     VAD_PIN,
     _spell_pack_extras,
@@ -651,6 +652,7 @@ EXTRAS: tuple[Extra, ...] = (
         caveat="Trained on many languages; very quiet speech and music can be missed or kept.",
         kind="download",
         version=VAD_MODEL_VERSION,
+        older=VAD_MODEL_OLDER,
         licence="MIT",
         downloads=(
             Download(
