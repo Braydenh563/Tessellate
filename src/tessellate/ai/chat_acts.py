@@ -84,6 +84,10 @@ def _step(**arguments) -> list[dict]:  # noqa: ANN003
     return [{"name": "edit_chats", "arguments": arguments}]
 
 
+def _verb(parsed: dict) -> str:
+    return "rename" if parsed["intent"] == "chat_rename" else "pin" if parsed.get("pinned") else "unpin"
+
+
 def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     from tessellate.ai.tools.tool_chats import _GROUP_WORDS, _SORT_WORDS, _no_single_chat, match_chats
@@ -100,7 +104,8 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     wanted = str(parsed["chat"] or "").strip()
     #: "this chat" the page did not name (the model's turn, or no chat open) is no title to search for.
     if not wanted or wanted == THIS:
-        return {"line": "Say which chat: its id, or words from its title."}
+        none = f"Ask keeps no chat to {_verb(parsed)}, and none is open in the Chat tab. " if parsed.get("in_ask") else ""
+        return {"line": f"{none}Say which chat: its id, or words from its title."}
     rows = match_chats(session, wanted)
     if len(rows) != 1:
         return {"line": f"{_no_single_chat(wanted, rows)}."}
@@ -115,4 +120,6 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     else:
         label = f"Move the chat “{title}” into the folder “{parsed['folder'][:40]}”" if parsed["folder"] else f"Take the chat “{title}” out of its folder"
         steps = _step(action="move", chat=str(chat.id), folder=parsed["folder"])
-    return {"line": c["confirm"](label), "card": c["card"](label, steps)}
+    #: "This chat" said in Ask is the one open in another tab, so the line says so before it asks (L-chat-2427).
+    where = f"Ask keeps no chat to {_verb(parsed)}, so this is the one open in the Chat tab. " if parsed.get("in_ask") and parsed.get("open_chat") else ""
+    return {"line": where + c["confirm"](label), "card": c["card"](label, steps)}

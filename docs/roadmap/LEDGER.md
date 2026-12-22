@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 1 | 0 | 9 | 1 |
-| chat | 0 | 5 | 5 | 1 | 51 | 10 |
+| chat | 0 | 5 | 5 | 0 | 51 | 10 |
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
 | documents | 0 | 6 | 0 | 0 | 2 | 6 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 11 | 1 | 5 | 60 | 12 |
-| all | 0 | 30 | 7 | 8 | 232 | 37 |
+| all | 0 | 30 | 7 | 7 | 232 | 37 |
 
 ## Dispatch
 
@@ -65,7 +65,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-2426** `chat` open, S: Two words naming a topic are read as a reminder to phone someone. From bug hunt 2026-12-22. Evidence: send 'Phone question' in Chat with no model: it asks when a reminder to Phone Question should be; a bare 'phone X' or 'call X' needs a time or a person
 - [ ] **L-chat-2428** `chat` open, S: Verify first: Regenerate on a skill run or on a message with a selection re-sends only the words shown. From bug hunt 2026-12-22. Evidence: from reading the code, not reproduced
 - [ ] **L-chat-2429** `chat` open, S: The first question of a new chat is sent without its chat id. From bug hunt 2026-12-22. Evidence: the server cannot leave the chat being written out of 'other items mention it'; chat_elsewhere.py now drops a chat that holds only this question, a chat id would settle it
-- [ ] **L-chat-2427** `chat` owner-call, S: Ask offers to rename the chat that is open in Chat. From bug hunt 2026-12-22. Evidence: type 'rename this chat to X' in Ask: it names Chat's open chat and asks to confirm; decide whether Ask should say it has no chat to rename
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
