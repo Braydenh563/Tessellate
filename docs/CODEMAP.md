@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10417, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16510, test files 5022, tests 33111, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10417, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16511, test files 5023, tests 33113, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10417)
 
@@ -9799,19 +9799,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `backupNow` | frontend/js/settings-data.js:520 |
 | `backupScheduleWords` | frontend/js/settings-data.js:283 |
-| `clearPreviews` | frontend/js/settings-data.js:758 |
-| `dismissedWords` | frontend/js/settings-data.js:892 |
-| `guideTurns` | frontend/js/settings-data.js:764 |
+| `clearPreviews` | frontend/js/settings-data.js:761 |
+| `dismissedWords` | frontend/js/settings-data.js:895 |
+| `guideTurns` | frontend/js/settings-data.js:767 |
 | `humanBytes` | frontend/js/settings-data.js:457 |
-| `importDirectory` | frontend/js/settings-data.js:531 |
-| `importDocument` | frontend/js/settings-data.js:689 |
-| `importMarkdown` | frontend/js/settings-data.js:621 |
-| `importSummary` | frontend/js/settings-data.js:556 |
-| `markdownPreview` | frontend/js/settings-data.js:601 |
-| `noteSettingChange` | frontend/js/settings-data.js:1075 |
-| `paintClearRow` | frontend/js/settings-data.js:769 |
-| `previewCaches` | frontend/js/settings-data.js:744 |
-| `previewCount` | frontend/js/settings-data.js:753 |
+| `importDirectory` | frontend/js/settings-data.js:534 |
+| `importDocument` | frontend/js/settings-data.js:692 |
+| `importMarkdown` | frontend/js/settings-data.js:624 |
+| `importSummary` | frontend/js/settings-data.js:559 |
+| `markdownPreview` | frontend/js/settings-data.js:604 |
+| `noteSettingChange` | frontend/js/settings-data.js:1078 |
+| `paintClearRow` | frontend/js/settings-data.js:772 |
+| `previewCaches` | frontend/js/settings-data.js:747 |
+| `previewCount` | frontend/js/settings-data.js:756 |
 | `privacyAddressLine` | frontend/js/settings-data.js:36 |
 | `privacyDestinationRow` | frontend/js/settings-data.js:44 |
 | `privacyGroups` | frontend/js/settings-data.js:20 |
@@ -9820,39 +9820,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderBackupRetention` | frontend/js/settings-data.js:506 |
 | `renderBackupSchedule` | frontend/js/settings-data.js:302 |
 | `renderBackups` | frontend/js/settings-data.js:346 |
-| `renderExportsList` | frontend/js/settings-data.js:1393 |
+| `renderExportsList` | frontend/js/settings-data.js:1396 |
 | `renderIntegrityNotice` | frontend/js/settings-data.js:494 |
 | `renderPrivacyRange` | frontend/js/settings-data.js:90 |
 | `renderPrivacyReceipt` | frontend/js/settings-data.js:138 |
-| `renderSettingsClear` | frontend/js/settings-data.js:776 |
-| `renderSettingsHistory` | frontend/js/settings-data.js:1375 |
+| `renderSettingsClear` | frontend/js/settings-data.js:779 |
+| `renderSettingsHistory` | frontend/js/settings-data.js:1378 |
 | `renderStorageBreakdown` | frontend/js/settings-data.js:206 |
 | `renderStorageSpaceNotice` | frontend/js/settings-data.js:473 |
-| `restoreGuideTurns` | frontend/js/settings-data.js:954 |
+| `restoreGuideTurns` | frontend/js/settings-data.js:957 |
 | `saveBackupCopyDir` | frontend/js/settings-data.js:324 |
-| `searchRecentAll` | frontend/js/settings-data.js:1128 |
-| `searchRecentClearAll` | frontend/js/settings-data.js:1140 |
-| `searchRecentRestore` | frontend/js/settings-data.js:1146 |
-| `settingChangeWords` | frontend/js/settings-data.js:1036 |
-| `settingLabelFor` | frontend/js/settings-data.js:1029 |
-| `settingListWords` | frontend/js/settings-data.js:1010 |
-| `settingName` | frontend/js/settings-data.js:1003 |
-| `settingShown` | frontend/js/settings-data.js:992 |
-| `settingsClearCount` | frontend/js/settings-data.js:738 |
-| `settingsClearDone` | frontend/js/settings-data.js:906 |
-| `settingsHistoryAdd` | frontend/js/settings-data.js:1187 |
-| `settingsHistoryApply` | frontend/js/settings-data.js:1215 |
-| `settingsHistoryDropLast` | frontend/js/settings-data.js:1199 |
-| `settingsHistoryEntry` | frontend/js/settings-data.js:1168 |
-| `settingsHistoryFind` | frontend/js/settings-data.js:1207 |
-| `settingsHistoryLoad` | frontend/js/settings-data.js:1157 |
-| `settingsHistoryRedo` | frontend/js/settings-data.js:1327 |
-| `settingsHistoryRow` | frontend/js/settings-data.js:1341 |
-| `settingsHistorySave` | frontend/js/settings-data.js:1161 |
-| `settingsHistoryUndo` | frontend/js/settings-data.js:1310 |
-| `settingsPrefsSeen` | frontend/js/settings-data.js:1053 |
-| `settingsSent` | frontend/js/settings-data.js:1049 |
-| `undoImport` | frontend/js/settings-data.js:566 |
+| `searchRecentAll` | frontend/js/settings-data.js:1131 |
+| `searchRecentClearAll` | frontend/js/settings-data.js:1143 |
+| `searchRecentRestore` | frontend/js/settings-data.js:1149 |
+| `settingChangeWords` | frontend/js/settings-data.js:1039 |
+| `settingLabelFor` | frontend/js/settings-data.js:1032 |
+| `settingListWords` | frontend/js/settings-data.js:1013 |
+| `settingName` | frontend/js/settings-data.js:1006 |
+| `settingShown` | frontend/js/settings-data.js:995 |
+| `settingsClearCount` | frontend/js/settings-data.js:741 |
+| `settingsClearDone` | frontend/js/settings-data.js:909 |
+| `settingsHistoryAdd` | frontend/js/settings-data.js:1190 |
+| `settingsHistoryApply` | frontend/js/settings-data.js:1218 |
+| `settingsHistoryDropLast` | frontend/js/settings-data.js:1202 |
+| `settingsHistoryEntry` | frontend/js/settings-data.js:1171 |
+| `settingsHistoryFind` | frontend/js/settings-data.js:1210 |
+| `settingsHistoryLoad` | frontend/js/settings-data.js:1160 |
+| `settingsHistoryRedo` | frontend/js/settings-data.js:1330 |
+| `settingsHistoryRow` | frontend/js/settings-data.js:1344 |
+| `settingsHistorySave` | frontend/js/settings-data.js:1164 |
+| `settingsHistoryUndo` | frontend/js/settings-data.js:1313 |
+| `settingsPrefsSeen` | frontend/js/settings-data.js:1056 |
+| `settingsSent` | frontend/js/settings-data.js:1052 |
+| `undoImport` | frontend/js/settings-data.js:569 |
 
 ### frontend/js/settings-find.js (39)
 
@@ -18409,7 +18409,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16510)
+## Backend modules (16511)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -34393,46 +34393,46 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `BackupStopped` | src/tessellate/core/backup.py:305 |
-| `DamagedNotebookError` | src/tessellate/core/backup.py:548 |
-| `_NoRun` | src/tessellate/core/backup.py:390 |
-| `_age_hours` | src/tessellate/core/backup.py:594 |
+| `DamagedNotebookError` | src/tessellate/core/backup.py:549 |
+| `_NoRun` | src/tessellate/core/backup.py:391 |
+| `_age_hours` | src/tessellate/core/backup.py:595 |
 | `_copy_aside` | src/tessellate/core/backup.py:277 |
-| `_copy_source` | src/tessellate/core/backup.py:687 |
-| `_counts` | src/tessellate/core/backup.py:481 |
-| `_discard_partial` | src/tessellate/core/backup.py:443 |
-| `_expire_skill_snapshots` | src/tessellate/core/backup.py:598 |
-| `_free_destination` | src/tessellate/core/backup.py:411 |
+| `_copy_source` | src/tessellate/core/backup.py:688 |
+| `_counts` | src/tessellate/core/backup.py:482 |
+| `_discard_partial` | src/tessellate/core/backup.py:444 |
+| `_expire_skill_snapshots` | src/tessellate/core/backup.py:599 |
+| `_free_destination` | src/tessellate/core/backup.py:412 |
 | `_newest_key` | src/tessellate/core/backup.py:169 |
 | `_read_record` | src/tessellate/core/backup.py:69 |
 | `_record_path` | src/tessellate/core/backup.py:56 |
-| `_second_copy` | src/tessellate/core/backup.py:423 |
-| `_snapshots` | src/tessellate/core/backup.py:403 |
-| `_sweep_partials` | src/tessellate/core/backup.py:631 |
+| `_second_copy` | src/tessellate/core/backup.py:424 |
+| `_snapshots` | src/tessellate/core/backup.py:404 |
+| `_sweep_partials` | src/tessellate/core/backup.py:632 |
 | `_write_record` | src/tessellate/core/backup.py:60 |
 | `backup_files` | src/tessellate/core/backup.py:141 |
-| `backup_if_due` | src/tessellate/core/backup.py:660 |
-| `backup_is_due` | src/tessellate/core/backup.py:642 |
-| `backup_now` | src/tessellate/core/backup.py:311 |
+| `backup_if_due` | src/tessellate/core/backup.py:661 |
+| `backup_is_due` | src/tessellate/core/backup.py:643 |
+| `backup_now` | src/tessellate/core/backup.py:312 |
 | `backup_path` | src/tessellate/core/backup.py:131 |
 | `backups_dir` | src/tessellate/core/backup.py:82 |
-| `check_at_boot` | src/tessellate/core/backup.py:513 |
+| `check_at_boot` | src/tessellate/core/backup.py:514 |
 | `compress_file` | src/tessellate/core/backup.py:125 |
 | `copy_dir` | src/tessellate/core/backup.py:265 |
-| `damaged_notebook_words` | src/tessellate/core/backup.py:552 |
-| `forget_boot_check` | src/tessellate/core/backup.py:575 |
+| `damaged_notebook_words` | src/tessellate/core/backup.py:553 |
+| `forget_boot_check` | src/tessellate/core/backup.py:576 |
 | `forget_record` | src/tessellate/core/backup.py:77 |
 | `is_compressed` | src/tessellate/core/backup.py:96 |
 | `list_backups` | src/tessellate/core/backup.py:181 |
-| `notebook_counts` | src/tessellate/core/backup.py:469 |
+| `notebook_counts` | src/tessellate/core/backup.py:470 |
 | `optimize_fts` | src/tessellate/core/backup.py:219 |
-| `prune` | src/tessellate/core/backup.py:581 |
+| `prune` | src/tessellate/core/backup.py:582 |
 | `readable` | src/tessellate/core/backup.py:105 |
-| `restore_backup` | src/tessellate/core/backup.py:675 |
-| `restore_file` | src/tessellate/core/backup.py:711 |
-| `skill_snapshot` | src/tessellate/core/backup.py:607 |
+| `restore_backup` | src/tessellate/core/backup.py:676 |
+| `restore_file` | src/tessellate/core/backup.py:712 |
+| `skill_snapshot` | src/tessellate/core/backup.py:608 |
 | `snapshot` | src/tessellate/core/backup.py:244 |
 | `strip_leftovers` | src/tessellate/core/backup.py:233 |
-| `verify_copy` | src/tessellate/core/backup.py:453 |
+| `verify_copy` | src/tessellate/core/backup.py:454 |
 
 ### src/tessellate/core/backup_bundle.py (14)
 
@@ -34452,6 +34452,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `encrypt_file` | src/tessellate/core/backup_bundle.py:120 |
 | `is_sealed` | src/tessellate/core/backup_bundle.py:137 |
 | `restore_zip` | src/tessellate/core/backup_bundle.py:285 |
+
+### src/tessellate/core/backup_turn.py (1)
+
+| Name | File:line |
+|---|---|
+| `alone` | src/tessellate/core/backup_turn.py:15 |
 
 ### src/tessellate/core/board_thumbs.py (9)
 
@@ -40728,7 +40734,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33111)
+## Tests (33113)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41055,6 +41061,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_backup_secrets.py | 3 |
 | tests/test_backup_stop.py | 3 |
 | tests/test_backup_summary_s69.py | 4 |
+| tests/test_backup_two_at_once.py | 2 |
 | tests/test_backups_api.py | 15 |
 | tests/test_bad_text_422_audit.py | 3 |
 | tests/test_badge_recipe.py | 16 |

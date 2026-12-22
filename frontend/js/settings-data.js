@@ -519,6 +519,8 @@
 
   async function backupNow() {
     const status = $("backup-status");
+    const button = $("backup-now");
+    button.disabled = true;
     try {
       const made = await apiJson("/backups", { method: "POST" });
       status.textContent = `Saved ${made.name}.`;
@@ -526,6 +528,7 @@
     } catch (error) {
       status.textContent = error.message;
     }
+    button.disabled = false;
   }
 
   async function importDirectory() {
