@@ -154,6 +154,9 @@
 
 .screensaver.is-dim .screensaver-time::before { content: ""; opacity: 0.8; }
 
+/* Pale words on a dark cover now, whatever the scene: the pale edge for dark ones made them brighter than the third. */
+.screensaver.is-dim .screensaver-time { text-shadow: none; }
+
 .screensaver.is-dim .screensaver-saver { filter: brightness(0.85); }
 
 .screensaver.is-dim .screensaver-time .screensaver-mark { opacity: 0.45; }
@@ -254,9 +257,10 @@
   cursor: pointer;
 }
 
-.screensaver-pick-card:is(:hover, :focus-visible) { border-color: var(--accent); }
+/* Under the pointer a quiet edge; the one chosen has the accent's, twice as thick, and a tint. */
+.screensaver-pick-card:is(:hover, :focus-visible) { border-color: var(--muted); }
 
-.screensaver-pick-card[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.screensaver-pick-card[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
 
 .screensaver-pick-card canvas {
   display: block;

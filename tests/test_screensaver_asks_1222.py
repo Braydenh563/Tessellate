@@ -13,7 +13,6 @@ from datetime import datetime
 import pytest
 
 from tessellate.ai import app_acts, commands, reading, screensaver_asks
-from tessellate.ai.help_topics_more import TOPIC_META
 from tests._app_js import app_js_text
 from tests.test_setting_asks_l797 import _ask, _step
 

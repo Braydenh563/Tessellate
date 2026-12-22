@@ -24,11 +24,20 @@
   }
   const WALL = [1330, 1830];
   function wall(ctx, roll, top) {
-    for (let row = 0; row < 4; row += 1) for (let x = WALL[0] + row * 9; x < WALL[1] - row * 6;) {
-      const w = roll.of(26, 52);
-      P.stone(ctx, x + w / 2, top(x) + 4 - row * 12, w, 17, { colour: [132, 124, 116], roll, moss: 0.3 });
-      x += w * 0.86;
-    }
+    //: Dry stone: flat blocks in courses, dark in the joints, a row of slabs set on edge along the top.
+    const course = 13;
+    const [a, b] = WALL;
+    P.shape(ctx, css([46, 42, 42]), () => { ctx.moveTo(a + 4, top(a) + 8); ctx.lineTo(a + 8, top(a) - 36); for (let x = a + 8; x <= b - 8; x += 20) ctx.lineTo(x, top(x) - 36); ctx.lineTo(b - 4, top(b) + 8); });
+    const block = (x, w, low, tall) => {
+      const [y0, y1, up] = [top(x), top(x + w), () => roll.near(1.3)];
+      const c = P.tone(roll.pick([[138, 130, 122], [124, 120, 118], [150, 138, 122], [116, 108, 104]]), roll.of(0.86, 1.12));
+      const g = ctx.createLinearGradient(0, y0 - low - tall, 0, y0 - low);
+      [[0, 1.28], [0.3, 1], [1, 0.62]].forEach(([at, k]) => g.addColorStop(at, css(P.tone(c, k))));
+      P.shape(ctx, g, () => { ctx.moveTo(x + 1, y0 - low - 0.6); ctx.lineTo(x + 1.6 + up(), y0 - low - tall + 1 + up() * 0.5); ctx.lineTo(x + w * 0.5, (y0 + y1) / 2 - low - tall + up() * 0.6); ctx.lineTo(x + w - 1.6 + up(), y1 - low - tall + 1 + up() * 0.5); ctx.lineTo(x + w - 1, y1 - low - 0.6); });
+      for (let i = 0; i < w / 5; i += 1) P.disc(ctx, x + roll.of(4, w - 4), y0 - low - roll.of(3, tall - 3), roll.of(0.6, 2), css(roll() < 0.4 ? [156, 160, 110] : P.tone(c, 0.7), 0.4));
+    };
+    for (let row = 0; row < 3; row += 1) for (let x = a + row * 2 + (row % 2) * 7; x < b - 14;) { const w = Math.min(roll.of(24, 58), b - row * 2 - x); block(x, w, row * course - 6, course); x += w; }
+    for (let x = a + 6; x < b - 16;) { const w = roll.of(10, 17); block(x, w, 3 * course - 6, roll.of(10, 15)); x += w; }
   }
   function lantern(ctx) {
     ctx.fillStyle = css([52, 44, 40]);
@@ -140,7 +149,7 @@
           MOON(kit), ["wood", 2000, 260, (c, r, w, h) => { P.wood(c, w, (x) => 150 + 16 * Math.sin(x * 0.004) + 8 * Math.sin(x * 0.011), { colour: [58, 74, 74], roll: r, tall: 120, gap: 9, pines: 0.55 }); P.land(c, w, h, (x) => 150 + 16 * Math.sin(x * 0.004) + 8 * Math.sin(x * 0.011), { colour: [74, 92, 76], roll: r }); }],
           ["knoll", WIDE, 300, (c, r, w, h) => knoll(c, r, w, h, [92, 112, 70], (ctx, dice, top) => { P.boards(ctx, 1030, top(1130) + 2, 176, 34, { colour: [120, 94, 70], roll: dice, wide: 9, across: true }); P.disc(ctx, 1206, top(1130) + 19, 9, css([186, 152, 112]), 17); })],
           ["jar", 44, 60, (c) => { c.fillStyle = css([190, 214, 214], 0.28); c.beginPath(); c.roundRect(5, 14, 34, 42, 8); c.fill(); c.strokeStyle = css([226, 240, 238], 0.7); c.lineWidth = 1.6; c.stroke(); c.fillStyle = css([150, 116, 78]); c.fillRect(9, 6, 26, 9); P.line(c, [[11, 22], [11, 48]], 2, css([255, 255, 255], 0.5)); }, { share: 1.5 }],
-          ["hedgehog", 54, 32, (c, r) => { P.disc(c, 27, 22, 20, css([92, 74, 60]), 12); for (let i = 0; i < 90; i += 1) { const a = Math.PI * (1.02 + 0.8 * r()); const d = r.of(8, 21); P.line(c, [[24 + Math.cos(a) * d, 24 + Math.sin(a) * d * 0.8], [22 + Math.cos(a) * (d + 5), 23 + Math.sin(a) * (d + 5) * 0.8]], 1, css(r() < 0.5 ? [70, 56, 46] : [166, 144, 118])); } P.shape(c, css([164, 132, 104]), () => { c.moveTo(40, 15); c.lineTo(54, 25); c.lineTo(38, 30); }); P.disc(c, 53, 25, 1.6, "#171012"); P.disc(c, 44, 21, 1.4, "#171012"); }, { share: 1.4 }],
+          ["hedgehog", 62, 32, (c, r) => { c.translate(6, 0); P.disc(c, 27, 22, 20, css([92, 74, 60]), 12); for (let i = 0; i < 90; i += 1) { const a = Math.PI * (1.02 + 0.8 * r()); const d = r.of(8, 21); P.line(c, [[24 + Math.cos(a) * d, 24 + Math.sin(a) * d * 0.8], [22 + Math.cos(a) * (d + 5), 23 + Math.sin(a) * (d + 5) * 0.8]], 1, css(r() < 0.5 ? [70, 56, 46] : [166, 144, 118])); } P.shape(c, css([164, 132, 104]), () => { c.moveTo(40, 15); c.lineTo(54, 25); c.lineTo(38, 30); }); P.disc(c, 53, 25, 1.6, "#171012"); P.disc(c, 44, 21, 1.4, "#171012"); }, { share: 1.4 }],
           FORE([54, 72, 48]),
         ];
       },
@@ -157,7 +166,7 @@
         S.mist(stage, 0.4 + world.mist * 0.6);
         field.draw(stage, [-20 - cam.x * 0.02, -150, size[0] + 60, 1000]);
         stage.layer(pic.knoll, [-cam.x, 700, WIDE, 300], { rim: 0.7 });
-        S.hedgehog.draw((q, one) => { const x = 200 + (one.way > 0 ? q : 1 - q) * 1800; stage.layer(pic.hedgehog, [x - cam.x, riseAt(x) + 12 + Math.abs(Math.sin(t * 6)) * 1.5, 50 * one.way, 30], { season: false }); });
+        S.hedgehog.draw((q, one) => { const x = 200 + (one.way > 0 ? q : 1 - q) * 1800; stage.layer(pic.hedgehog, [x - cam.x, riseAt(x) + 12 + Math.abs(Math.sin(t * 6)) * 1.5, 57 * one.way, 30], { season: false }); });
         const [x, y] = [JAR - cam.x, riseAt(JAR) - 16];
         stage.layer(pic.jar, [x - 21, y - 16, 42, 58], { rim: 0.8, season: false });
         for (let i = 0; i < S.caught; i += 1) stage.sprite(sheet, cells.glow, x + Math.sin(t * 0.9 + i * 2.4) * 10, y + 18 + Math.cos(t * 1.1 + i * 1.7) * 13, 16, 16, 0, [0.86, 1, 0.44], 0.65 + 0.35 * Math.sin(t * 2.1 + i * 2), 1);
@@ -263,7 +272,7 @@
         stage.layer(pic.shade, [LAMP - 75 - cam.x, 622, 150, 100], { own: 0.9, season: false });
         stage.sprite(sheet, cells.glow, LAMP - cam.x, 700, 760, 620, 0, [1, 0.62, 0.3], 0.34 * lamp(), 1);
         L.smoke(k, stage, 1300 - cam.x, 730, { n: 6, tall: 74, size: 17, alpha: 0.2 });
-        k.guest?.shadow(stage, { lean: false });
+        k.guest?.shadow(stage, { alpha: 0.62, lean: false });
       },
     };
   };

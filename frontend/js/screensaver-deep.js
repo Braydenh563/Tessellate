@@ -84,14 +84,15 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
   //: What is left of somewhere: an arch, a fallen drum of a column, a jar.
   function ruin(ctx, roll) {
     const stone = [168, 166, 152];
-    for (const [x, tall] of [[30, 330], [270, 330]]) {
+    for (const [x, tall] of [[30, 200], [270, 200]]) {
       for (let y = 0; y < tall; y += 46) P.boards(ctx, x + roll.near(2), 360 - y - 45, 62, 44, { colour: tone(stone, roll.of(0.85, 1.08)), roll, wide: 62 });
       P.boards(ctx, x - 8, 360 - tall - 12, 78, 15, { colour: tone(stone, 1.1), roll, wide: 40, across: true });
     }
     for (let i = 0; i < 9; i += 1) {
       if (i === 6) continue; // the one that fell
-      const [a, b] = [Math.PI + (i / 9) * Math.PI, Math.PI + ((i + 0.94) / 9) * Math.PI];
-      P.shape(ctx, css(tone(stone, roll.of(0.84, 1.1))), () => { ctx.arc(181, 26 + 100, 150 - 26, a, b); ctx.arc(181, 126, 74, b, a, true); });
+      const [a, b] = [Math.PI + (i / 9) * Math.PI, Math.PI + ((i + 0.96) / 9) * Math.PI];
+      //: It springs from the two capitals: as wide outside as the pillars stand apart.
+      P.shape(ctx, css(tone(stone, roll.of(0.84, 1.1))), () => { ctx.arc(181, 156, 146, a, b); ctx.arc(181, 156, 92, b, a, true); });
     }
     for (let i = 0; i < 500; i += 1) { const y = roll() * 360; P.disc(ctx, roll() < 0.5 ? roll.of(28, 94) : roll.of(268, 334), y, roll.of(1, 5), css(roll.pick([[96, 116, 88], [120, 138, 104], [104, 92, 96]]), 0.3)); }
     for (const x of [48, 296, 84]) for (let k = 0; k < 6; k += 1) P.line(ctx, [[x + roll.near(26), 60 + roll() * 200], [x + roll.near(30), 110 + roll() * 200]], 2, css([86, 120, 84], 0.7));
@@ -233,7 +234,7 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
       ["rocksFar", 1900, 330, (c, r, w, h) => rocks(c, r, w, h, [116, 128, 132], 300)],
       ["rocksMid", 2200, 300, (c, r, w, h) => rocks(c, r, w, h, [122, 118, 112], 210)],
       ["kelpFar", 900, 640, kelp(9, [96, 116, 74])], ["kelpMid", 560, 560, kelp(5, [122, 122, 60])],
-      ["sand", WIDE, 200, sand], ["coral", 530, 290, coral], ["ruin", 450, 364, ruin], ["chest", 260, 136, chest],
+      ["sand", WIDE, 200, sand], ["coral", 570, 290, (c, r) => { c.translate(32, 0); coral(c, r, 530, 290); }], ["ruin", 450, 364, ruin], ["chest", 260, 136, chest],
       ["bell", 120, 82, bell], ["trails", 110, 190, trails],
       ["fish0", 112, 80, fish([232, 146, 62], [250, 240, 222], 19)], ["fish1", 112, 80, fish([82, 132, 176], [236, 212, 110], 25)], ["fish2", 112, 80, fish([196, 200, 188], [92, 104, 116], 14)],
       ["turtle", 192, 104, turtle], ["flipper", 96, 40, flipper], ["whale", 720, 230, whale], ["crab", 64, 38, crab, { share: 1.4 }],
@@ -362,7 +363,7 @@ void main(){ float d = 0.35 + uv.y; vec2 q = vec2((at.x + shift - 800.0) / (300.
         stage.draw("net", NET_FS, { shift: cam.x, ray: ray().map((v) => v * (0.32 + 0.35 * day())) }, [0, 846, size[0], 154]);
         stage.layer(pic.grass, [at(1500), floorAt(1700) - 100, 700, 130], { fog: [0.08, 0, 1], ...lean(24, 3) });
         stage.layer(pic.grass, [at(160), floorAt(400) - 96, 700, 130], { fog: [0.08, 0, 1], ...lean(24, 3) });
-        stage.layer(pic.coral, [at(CORAL - 20), floorAt(CORAL + 200) - 232, 530, 290], { rim: 0.7 });
+        stage.layer(pic.coral, [at(CORAL - 52), floorAt(CORAL + 200) - 232, 570, 290], { rim: 0.7 });
         chestAt(stage, pic, t);
         swimmers(stage, pic, t, dt);
         school(stage, S.schools[1], t, dt, 1);

@@ -222,7 +222,7 @@
       const card = document.createElement("div");
       card.className = "screensaver-frame";
       view.prepend(card);
-      const share = run.small || run.preview ? 0.86 : 0.62;
+      const share = run.small || run.preview ? 0.86 : 0.8;
       const [w, h] = [view.clientWidth, view.clientHeight];
       [card.style.width, card.style.height] = [`${Math.round(w * share)}px`, `${Math.round(h * share)}px`];
       card.style.transform = `translate(${Math.round(w * (1 - share) * roll())}px, ${Math.round(h * (1 - share) * roll())}px)`;

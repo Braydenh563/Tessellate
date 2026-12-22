@@ -253,7 +253,7 @@ void main(){ vec2 d = at - sun; float a = atan(d.y, d.x); float r = length(d) * 
         flock(stage, pic, t, dt);
         for (const one of S.puffs) { const age = t - one.at; stage.sprite(sheet, k.cells.disc, one.x + age * 5, one.y - age * 15, 10 + age * 7, 10 + age * 7, 0, [1, 0.99, 0.97], clamp(1 - age / 4)); }
         S.puffs = S.puffs.filter((one) => t - one.at < 4);
-        k.guest?.shadow(stage, { alpha: 0.3 });
+        k.guest?.shadow(stage, { alpha: 0.5 });
       },
       fore(k, t) {
         const { front: stage, cam, pictures: pic } = k;

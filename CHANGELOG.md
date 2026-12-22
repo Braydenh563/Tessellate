@@ -24,6 +24,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Screensaver: the redrawn backgrounds are scenes now, with more in them: dusk hills, a firefly meadow and rain on the window (the companion in each), a koi pond and pen strokes for a bright room.
 - Screensaver: fourteen scenes in three groups in place of four flat ones. Full scenes: the companion's home, a lake, a night hill, the notebook constellation, deep water and folding tiles, each a place with its own light, weather, creatures and rare events, where the companion spends its day. Light scenes: paper hills, watercolour and pale tiles. Battery savers: a clock, one line, the logo, a still picture and a dark room.
 - Screensaver settings: the scenes are a grid of pictures under one live preview, chosen by a press or the arrow keys; shuffle through the ones ticked, and a battery saver takes over on battery.
+- Screensaver: the companion is no longer cut to a rectangle just after an unlock, and Back ends the scene and leaves the page where it was.
+- Screensaver settings: with the shuffle on, or on battery, the setting says that a start shows another scene than the one chosen.
 - Screensaver settings: the preview stays in sight while the pictures under it are gone through, and stands beside them on a wide window.
 - Screensaver: the app's logo is with the time in every scene, with a switch, and is a battery saver of its own.
 - Animated background: seven of the screensaver's places are backgrounds too (Lake, Night hill, Deep water, Folding tiles, Paper hills, Watercolour, Pale tiles), shown only as strongly as leaves the words readable.

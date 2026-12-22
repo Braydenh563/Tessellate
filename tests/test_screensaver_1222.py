@@ -19,6 +19,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -27,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 #: The one list of scenes, which every way in reads (JSON between its brackets).
 _LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
 SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}
-PARTS = ("presses", "record", "waits", "quiet", "read1", "read2", "read3", "seen", "settings", "doors", "chat", "rest", "phone")
+PARTS = ("presses", "record", "waits", "quiet", "read1", "read2", "read3", "seen", "settings", "doors", "chat", "rest", "phone", "found")
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -54,16 +55,18 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
         script = ["node", str(ROOT / "tests" / "_screensaver_live.js")]
-        #: The first part sets the notebook up (its password); the rest share it and run side by side.
+        def run(part: str) -> tuple[str, subprocess.CompletedProcess]:
+            return part, subprocess.run(script, capture_output=True, text=True, env={**node_env, "PART": part}, timeout=180)
+
+        #: The first part sets the notebook up (its password); the rest share it, four browsers at a time: all of them at
+        #: once on four cores made a preview miss its eight seconds.
         found = {}
-        for batch in (PARTS[:1], PARTS[1:]):
-            runs = {part: subprocess.Popen(script, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env={**node_env, "PART": part}) for part in batch}
-            for part, run in runs.items():
-                out, err = run.communicate(timeout=180)
-                if "Executable doesn't exist" in err or "Cannot find module" in err:
+        with ThreadPoolExecutor(4) as pool:
+            for part, done in [run(PARTS[0]), *pool.map(run, PARTS[1:])]:
+                if "Executable doesn't exist" in done.stderr or "Cannot find module" in done.stderr:
                     pytest.skip("needs playwright and its browser")
-                assert run.returncode == 0, f"{part}: {err[-2000:]}"
-                found[part] = json.loads(out.strip().splitlines()[-1])
+                assert done.returncode == 0, f"{part}: {done.stderr[-2000:]}"
+                found[part] = json.loads(done.stdout.strip().splitlines()[-1])
         return found
     finally:
         server.terminate()
@@ -249,7 +252,32 @@ def test_nothing_stands_behind_the_time_or_in_the_fire(live: dict) -> None:
 def test_a_start_leaves_nothing_behind(live: dict) -> None:
     """Every figure a scene had drawn stayed in memory by its waker (atlas-morph.js): 988 nodes and 33 listeners a start."""
     nodes, listeners = live["rest"]["left"]
-    assert (nodes < 200, listeners < 15) == (True, True), (nodes, listeners)
+    assert (nodes < 40, listeners < 3) == (True, True), (nodes, listeners)
+
+
+def test_the_companion_is_never_cut_by_its_own_way_in(live: dict) -> None:
+    """Started just after an unlock, its climb out from behind the window's bar played in the scene and cut the figure
+    to a rectangle; that way in is owed for when it goes back."""
+    assert live["found"]["clips"] == [["none 1"], ["none 1"]]
+    assert live["found"]["home"] == [False, False, False]
+
+
+def test_no_drawing_runs_out_of_its_picture(live: dict) -> None:
+    """The oak's crown, the plant's leaves and the branch's shadow had straight cut sides."""
+    assert {name: part for name, part in live["found"]["edges"].items() if part > 0.01} == {}
+    assert len(live["found"]["edges"]) == 11
+
+
+def test_back_ends_it_and_leaves_the_page_where_it_was(live: dict) -> None:
+    assert live["found"]["back"] == [["#/notes", True], ["#/notes", False], ["#/library", False]]
+
+
+def test_a_start_that_shows_another_scene_is_said(live: dict) -> None:
+    """With the shuffle on, or on battery, the scene chosen in the grid is not the one a start shows."""
+    plain, shuffled, unplugged = live["found"]["says"]
+    assert "a start" not in plain
+    assert shuffled.endswith(" Shuffle is on, so a start picks one of the 2 ticked below.")
+    assert unplugged.endswith(" On battery now, so a start shows One line.")
 
 
 def test_a_scene_out_of_a_background_uses_the_backgrounds_own_drawing() -> None:

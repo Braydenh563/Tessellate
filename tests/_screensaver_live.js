@@ -6,7 +6,8 @@ const wait = (page, ms) => page.waitForTimeout(ms);
 const up = (page) => page.evaluate(() => Boolean(document.querySelector('body > .screensaver')));
 const start = async (page, patch = {}) => {
   await page.evaluate(async (p) => { await screensaverDo('reset'); await screensaverDo('set', p); await screensaverDo('start'); }, patch);
-  await page.waitForSelector('.screensaver');
+  //: No handle on the layer (`waitForSelector` keeps one): held from here, no start's nodes could ever go.
+  await page.waitForFunction(() => !!document.querySelector('.screensaver'));
   await wait(page, 400);
 };
 
@@ -440,16 +441,11 @@ async function rest(out) {
     await page.waitForFunction(() => !!document.querySelector('body > .screensaver[data-ready]'));
     await wait(page, 500); await page.keyboard.press('k'); await wait(page, 200);
   };
-  //: The app goes on loading its own parts for some seconds after it opens: from where two counts agree.
-  let before = [0, 0];
-  for (let i = 0; i < 12; i += 1) {
-    await up();
-    const now = await left();
-    if (Math.abs(now[0] - before[0]) < 50) break;
-    before = now;
-  }
-  for (let i = 0; i < 5; i += 1) await up();
-  out.left = (await left()).map((n, i) => n - before[i]);
+  //: The app goes on loading its own parts for some seconds after it opens, thousands of nodes at a time: the middle one
+  //: of nine starts is what a start leaves.
+  const counts = [];
+  for (let i = 0; i < 10; i += 1) { await up(); counts.push(await left()); }
+  out.left = [0, 1].map((k) => counts.slice(1).map((n, i) => n[k] - counts[i][k]).sort((a, b) => a - b)[4]);
   out.flat = {};
   await page.evaluate(() => { screensaverScene.flat = true; });
   for (const id of await page.evaluate(() => screensaverScenes.filter((one) => one.group !== 'saver').map((one) => one.id))) {
@@ -486,9 +482,71 @@ async function phone(out) {
   await browser.close();
 }
 
+//: What somebody who had not built it found: a cut figure, a cut drawing, Back, and a start that shows another scene.
+async function found(out) {
+  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  const companion = (who) => page.evaluate((is) => { prefs.set('avatar-buddy', is); syncNameMarkBuddy(); }, who);
+  await companion('off');
+  await page.evaluate(() => screensaverDo('reset').then(() => screensaverDo('fetch', 'home')));
+  const clips = () => page.evaluate(async () => {
+    //: The app's opening curtain still up (just unlocked): the way in to the perch waits for it to rise.
+    document.documentElement.classList.add('shell-curtain');
+    await screensaverDo('start', 'home');
+    const seen = new Set();
+    for (const till = performance.now() + 4000; performance.now() < till;) {
+      await new Promise(requestAnimationFrame);
+      const buddy = document.querySelector('.screensaver #nm-buddy');
+      if (buddy) document.documentElement.classList.remove('shell-curtain');
+      if (buddy) seen.add(`${getComputedStyle(buddy).clipPath} ${getComputedStyle(buddy).opacity}`);
+    }
+    return [...seen];
+  });
+  //: Brought in for the scene; then the person's own, still on its way in to its perch.
+  out.clips = [await clips()];
+  await page.keyboard.press('k'); await wait(page, 600);
+  await companion('atlas');
+  out.clips.push(await clips());
+  await page.keyboard.press('k'); await wait(page, 4000);
+  out.home = await page.evaluate(() => [nmb.away, document.getElementById('nm-buddy').classList.contains('nmb-away'), Boolean(document.getElementById('nm-buddy').closest('.screensaver'))]);
+  await companion('off');
+  //: Back ends it and moves nothing under it; the next Back is an ordinary one, and the next key is the person's.
+  for (const tab of ['library', 'notes']) { await page.click(`#tab-bar button[data-tab="${tab}"]`); await wait(page, 1200); }
+  const at = async () => [await page.evaluate(() => location.hash), await up(page)];
+  await page.evaluate(() => screensaverDo('start', 'clock')); await wait(page, 500);
+  out.back = [await at()];
+  for (let i = 0; i < 2; i += 1) { await page.goBack().catch(() => 0); await wait(page, 1300); out.back.push(await at()); }
+  //: What a start shows is said when it is not the scene chosen above.
+  await page.evaluate(() => { navigator.getBattery = async () => ({ charging: !window.unplugged }); });
+  await page.evaluate(() => screensaverDo('settings')); await page.waitForSelector('#screensaver-preview .screensaver');
+  const says = (patch, unplugged = false) => page.evaluate(async ([p, off]) => { window.unplugged = off; await screensaverDo('set', p); document.dispatchEvent(new CustomEvent('screensaver-changed')); await new Promise((go) => setTimeout(go, 500)); return document.getElementById('screensaver-says').textContent; }, [patch, unplugged]);
+  out.says = [await says({}), await says({ shuffle: true, mix: 'lake night' }), await says({ saver: true, saverScene: 'line' }, true)];
+  await page.evaluate(() => screensaverDo('reset'));
+  //: How much of each picture's side edges is painted, over a few starts: a shape that runs out of its picture is cut there.
+  out.edges = await page.evaluate(async (named) => {
+    const cut = {};
+    for (const [id, names] of Object.entries(named)) {
+      await screensaverDo('fetch', id);
+      const layer = Object.assign(document.createElement('div'), { className: 'screensaver' });
+      document.body.append(layer);
+      const scene = screensaverScene(layer, { ...(await screensaverDo('read')), scene: id });
+      await scene.ready;
+      for (const [name, w, h, draw] of scene.kit.place.paint()) for (let seed = 0; names.includes(name) && seed < 4; seed += 1) {
+        const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.save(); draw(ctx, screensaverPaint.dice(seed * 77 + 3), w, h); ctx.restore();
+        const part = (x) => ctx.getImageData(x, 0, 1, h).data.filter((v, i) => i % 4 === 3 && v > 60).length / h;
+        cut[`${id} ${name}`] = Math.max(cut[`${id} ${name}`] || 0, name === 'bough' ? 0 : part(0), part(w - 1));
+      }
+      scene.stop(); layer.remove();
+    }
+    return cut;
+  }, { home: ['plant', 'young', 'fore'], night: ['oak', 'owl'], lake: ['tree', 'deer'], deep: ['coral', 'ruin'], dusk: ['tree'], pen: ['bough'] });
+  await browser.close();
+}
+
 (async () => {
   const out = {};
   const third = (n) => (into) => read(into, n);
-  await { presses, record, waits, quiet, read1: third(0), read2: third(1), read3: third(2), seen, settings, doors, chat, rest, phone }[process.env.PART](out);
+  await { presses, record, waits, quiet, read1: third(0), read2: third(1), read3: third(2), seen, settings, doors, chat, rest, phone, found }[process.env.PART](out);
   console.log(JSON.stringify(out));
 })().catch((error) => { console.error(error); process.exit(1); });

@@ -116,17 +116,26 @@ void main(){ vec3 c = vec3(0.0);
     void roll;
   }
   function oak(ctx, roll) {
+    ctx.translate(40, 0); // room for the crown on every start
     P.broadleaf(ctx, 230, 580, 560, { colour: [74, 96, 62], roll });
     P.line(ctx, [[228, 404], [126, 386], [40, 392]], 9, css([86, 72, 60]));
   }
   function owl(ctx) {
     const c = [142, 120, 98];
-    P.disc(ctx, 24, 36, 16, css(c), 24);
-    for (let r = 0; r < 5; r += 1) for (let i = -2; i < 3; i += 1) P.disc(ctx, 24 + i * 6, 30 + r * 7, 3.4, css(tone([206, 188, 160], 0.8 + 0.06 * r)), 2.4);
-    P.disc(ctx, 24, 16, 16, css(tone(c, 1.1)), 13);
-    for (const x of [11, 37]) P.shape(ctx, css(c), () => { ctx.moveTo(x - 4, 9); ctx.lineTo(x + (x < 24 ? -2 : 2), -1); ctx.lineTo(x + 5, 6); });
-    for (const x of [17, 31]) P.disc(ctx, x, 16, 7, css([216, 200, 176]));
-    P.shape(ctx, css([200, 150, 80]), () => { ctx.moveTo(22, 19); ctx.lineTo(26, 19); ctx.lineTo(24, 25); });
+    //: The tail behind the branch, the body tapering to it, two folded wings, and streaks down a pale breast.
+    P.shape(ctx, css(tone(c, 0.6)), () => { ctx.moveTo(18, 48); ctx.lineTo(20, 62); ctx.lineTo(28, 62); ctx.lineTo(30, 48); });
+    P.shape(ctx, css([196, 176, 146]), () => { ctx.moveTo(24, 14); ctx.bezierCurveTo(48, 20, 40, 50, 27, 56); ctx.lineTo(21, 56); ctx.bezierCurveTo(8, 50, 0, 20, 24, 14); });
+    for (const [x, y] of [[24, 30], [19, 33], [29, 33], [22, 39], [27, 40], [18, 43], [30, 43], [24, 47]]) P.line(ctx, [[x, y], [x, y + 4.5]], 1.5, css(tone(c, 0.55)));
+    for (const k of [-1, 1]) {
+      P.shape(ctx, css(tone(c, k < 0 ? 0.95 : 0.76)), () => { ctx.moveTo(24 + k * 11, 21); ctx.bezierCurveTo(24 + k * 22, 28, 24 + k * 18, 48, 24 + k * 6, 57); ctx.bezierCurveTo(24 + k * 10, 44, 24 + k * 8, 32, 24 + k * 11, 21); });
+      for (let i = 0; i < 3; i += 1) P.line(ctx, [[24 + k * (12 + i), 31 + i * 6], [24 + k * (15 - i * 1.4), 36 + i * 6]], 1.1, css(tone(c, 1.35), 0.8));
+      P.line(ctx, [[24 + k * 4, 54], [24 + k * 4.4, 58]], 3, css([176, 134, 78]));
+    }
+    //: The head: broad, two tufts swept out, and the pale dish round each eye.
+    P.shape(ctx, css(tone(c, 1.05)), () => { ctx.moveTo(8, 3); ctx.quadraticCurveTo(15, 8, 24, 7); ctx.quadraticCurveTo(33, 8, 40, 3); ctx.bezierCurveTo(43, 14, 39, 27, 24, 28); ctx.bezierCurveTo(9, 27, 5, 14, 8, 3); });
+    for (const k of [-1, 1]) { P.disc(ctx, 24 + k * 7, 16, 8.4, css(tone(c, 0.7))); P.disc(ctx, 24 + k * 7, 16, 7.3, css([222, 206, 180])); }
+    P.line(ctx, [[17, 7], [24, 13], [31, 7]], 2, css([226, 212, 186]));
+    P.shape(ctx, css([206, 156, 84]), () => { ctx.moveTo(21.6, 17); ctx.lineTo(26.4, 17); ctx.lineTo(24, 24); });
   }
   //: The fox, twice: the two halves of its walk.
   const fox = (step) => (ctx) => {
@@ -206,7 +215,7 @@ void main(){ vec3 c = vec3(0.0);
       ["far", 1900, 260, (c, r, w, h) => range(c, r, w, h, [92, 106, 142], 190, 0.0026)],
       ["mid", 2050, 220, (c, r, w, h) => range(c, r, w, h, [76, 92, 120], 130, 0.0032)],
       ["valley", 2240, 230, valley], ["ridge", 2460, 270, ridge], ["hill", WIDE, 250, hill],
-      ["tent", 376, 214, tent], ["scope", 132, 178, scope], ["oak", 460, 590, oak], ["owl", 48, 62, owl, { share: 1.4 }],
+      ["tent", 376, 214, tent], ["scope", 132, 178, scope], ["oak", 540, 590, oak], ["owl", 48, 62, owl, { share: 1.4 }],
       ["fox0", 136, 70, fox(1), { share: 1.3 }], ["fox1", 136, 70, fox(-1), { share: 1.3 }],
       ["fore", 1900, 190, (c, r, w, h) => P.blades(c, w, () => h, { colour: [58, 74, 54], roll: r, tall: 165, many: 1.1, lean: 0.3, wide: 2.9, heads: 0.05, head: P.seeds }), { front: true }],
     ];
@@ -302,7 +311,7 @@ void main(){ vec3 c = vec3(0.0);
         S.bats(stage);
         stage.layer(pic.ridge, [-40 - cam.x * 0.62, 600, 2460, 270], { fog: [0.06, 0.4, 2], rim: 0.6 });
         S.mist(stage, 0.12 + world.mist * 0.6);
-        stage.layer(pic.oak, [at(OAK - 230), hillAt(OAK) - 542, 460, 590], { sway: [3 + world.gust * 5, 0.008, 0.9, 1.4], rim: 0.8 });
+        stage.layer(pic.oak, [at(OAK - 270), hillAt(OAK) - 542, 540, 590], { sway: [3 + world.gust * 5, 0.008, 0.9, 1.4], rim: 0.8 });
         bird(stage, pic, t);
         stage.layer(pic.hill, [at(0), 760, WIDE, 250], { rim: 0.5 });
         stage.layer(pic.tent, [at(TENT - 190), hillAt(TENT) - 180, 376, 214], { own: tentOn() * 0.3, sway: [1.4 + world.gust * 3, 0.02, 1.2, 1], rim: 0.6 });

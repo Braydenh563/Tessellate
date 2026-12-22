@@ -201,7 +201,7 @@
     layer.focus({ preventScroll: true });
     shown = { layer, lock, focus, at: Date.now(), scene: screensaverScene(layer, rec) };
     //: Written once the line is on the page, so a screen reader hears it.
-    afterFrames(() => { hint.textContent = `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Press any key"} to ${lock ? "unlock" : "go back"}`; });
+    afterFrames(() => { hint.textContent = `${matchMedia("(pointer: coarse)").matches ? "Touch" : "Press any key"} to go back`; });
     shown.quiet = setTimeout(() => layer.classList.add("is-quiet"), 8000);
     if (rec.dim) shown.dim = setTimeout(rest, rec.dim * 60000);
     letGo(); //: what was left of the press that ended the last one, or its timer would take these away
@@ -312,7 +312,7 @@
     read: record,
     set: change,
     start: (scene) => start(true, scene),
-    end,
+    end: () => shown && finish({}), // as a press would: what is listening goes with it
     //: Everything as it was made, handing back what it was so the caller can offer it again.
     reset: () => change(USUAL).was,
     settings: () => revealFeature("set-screensaver"),

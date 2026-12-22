@@ -135,7 +135,10 @@
   function paint(rec, canLock, ticked) {
     fill(rec);
     const scene = sceneOf(rec.scene);
-    control("says").textContent = `${scene.name}. ${scene.about}`;
+    //: What a start shows when it is not the one chosen here: the battery comes first, then the shuffle (`sceneNow`).
+    const saves = powered === "battery" && rec.saver && scene.group !== "saver";
+    const instead = saves ? ` On battery now, so a start shows ${sceneOf(rec.saverScene).name}.` : rec.shuffle ? ` Shuffle is on, so a start picks one of the ${ticked.length} ticked below.` : "";
+    control("says").textContent = `${scene.name}. ${scene.about}${instead}`;
     //: A choice is shown while something that may come up has it.
     const live = rec.shuffle ? ticked.map(sceneOf) : [scene];
     for (const row of group.querySelectorAll("[data-own]")) row.classList.toggle("hidden", !live.some((one) => one.own.includes(row.dataset.own)));
@@ -158,7 +161,7 @@
   async function draw() {
     const [rec, canLock] = [await screensaverDo("read"), await screensaverDo("canLock")];
     if (!grid.firstChild) build();
-    powered ||= await screensaverDo("battery");
+    powered = await screensaverDo("battery");
     paint(rec, canLock, await screensaverDo("ticked", rec));
     //: What is not in the picture (the wait, the lock) leaves the preview as it is.
     const looks = JSON.stringify([group.open, rec.scene, rec.hour, rec.who, rec.colours, rec.moves, rec.time, rec.logo]);

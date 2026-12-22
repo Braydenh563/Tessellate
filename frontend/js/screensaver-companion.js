@@ -25,18 +25,29 @@
     buddy?.classList.remove("nmb-away");
     const home = buddy && nameMarkBuddyVisit(figure);
     if (!home) return null;
+    //: Still on its way in to its perch (just unlocked, or out of sight on this page): that entrance climbs out from
+    //: behind the window's bar, cut at the bar's line, and played here it cut the figure itself. It is here already;
+    //: the way in is owed for when it goes back.
+    const owed = nmb.away && !nmb.guest;
+    nmb.away = false;
+    if (nmb.anim?.playState === "running") nmb.anim.finish();
     //: The scene says what it does and when, so the large view's own beat is off; `room` is what a lie-down asks for.
     Object.assign(nmb.visit, { staged: true, room: true });
     clearTimeout(nmb.timer);
     //: The visit makes the lock no cover for the companion; its flag is read now, not on the next perch check.
     AvatarKit.nameMarkBuddyCoverCheck();
     settle(buddy, "stand");
-    return { buddy, home };
+    return { buddy, home, owed };
   }
-  function giveBack({ buddy, home }) {
+  function giveBack({ buddy, home, owed }) {
     buddy.classList.remove("nmb-walking");
     delete buddy.dataset.turn;
     home();
+    if (owed) {
+      nmb.away = true;
+      buddy.classList.add("nmb-away");
+      if (!nmb.absent) AvatarKit.nameMarkBuddyAppear(buddy);
+    }
     if (nmb.guest) {
       nmb.guest = "";
       syncNameMarkBuddy();

@@ -100,7 +100,7 @@
       const fed = t - S.crumbs.at < 24;
       if ((one.wait -= dt) < 0) Object.assign(one, { wait: roll.of(1.5, 6), want: roll.near(0.5) });
       let goal = one.want + Math.sin(Math.atan2(500 - y, w * 0.5 - x) - one.a) * 0.22;
-      const to = fed ? [S.crumbs.x * w, S.crumbs.y * 1000] : x < 60 || x > w - 60 || y < 60 || y > 940 ? [w * 0.5, 500] : null;
+      const to = fed ? [S.crumbs.x * w, S.crumbs.y * 1000] : x < 60 || x > w - 60 || y < 60 || y > 940 || (x > w - 560 && y < 300) ? [w * 0.42, 560] : null; // the corner is the time's
       if (to) goal = Math.sin(Math.atan2(to[1] - y, to[0] - x) - one.a) * 1.3;
       //: They keep off one another, and never turn in a jerk.
       for (const other of fish) if (other !== one && Math.hypot(other.x - one.x, other.y - one.y) < 0.09) goal += Math.sin(one.a - Math.atan2(other.y - one.y, other.x - one.x)) * 0.8;
@@ -198,7 +198,7 @@
       }
       leaf(x, y, a, 15);
     };
-    twig(-4, 14, 0.12, 190, 3.4);
+    twig(-4, 74, 0.12, 190, 3.4);
   }
   screensaverPlaces.pen = (kit) => {
     const { roll } = kit;
@@ -209,7 +209,7 @@
       S,
       paint: () => {
         nib.again();
-        return [["page", 1800, 1000, page], ["bough", 200, 130, bough, { share: 0.6 }]];
+        return [["page", 1800, 1000, page], ["bough", 290, 250, bough, { share: 0.6 }]];
       },
       frame(k, t, dt) {
         const { back: stage, pictures: pic } = k;
@@ -229,8 +229,8 @@
         //: The light of the day going over the desk, and the branch in it.
         stage.sprite(k.sheet, k.cells.glow, w * (0.5 + 0.34 * Math.sin(t * 0.009)), 380, 1900, 1500, 0, [1, 0.86, 0.6], 0.13, 1);
         const sway = Math.sin(t * 0.43) * 9 + Math.sin(t * 0.17) * 16;
-        stage.copy(pic.bough, [-60 + sway, -70 + Math.sin(t * 0.23) * 8, w * 0.72, 780], { tone: [1, 1, 1, 0.13 + 0.05 * Math.sin(t * 0.027)], skew: sway * 1.4 });
-        stage.copy(pic.bough, [w + 90 - sway, 330, -w * 0.6, 720], { tone: [1, 1, 1, 0.08 + 0.04 * Math.sin(t * 0.019 + 2)], skew: -sway });
+        stage.copy(pic.bough, [-60 + sway, -430 + Math.sin(t * 0.23) * 8, w * 1.044, 1500], { tone: [1, 1, 1, 0.13 + 0.05 * Math.sin(t * 0.027)], skew: sway * 1.4 });
+        stage.copy(pic.bough, [w + 90 - sway, -2, -w * 0.87, 1385], { tone: [1, 1, 1, 0.08 + 0.04 * Math.sin(t * 0.019 + 2)], skew: -sway });
       },
     });
   };

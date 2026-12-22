@@ -259,7 +259,7 @@
     P.disc(ctx, 60, 48, 5, "rgba(255,255,255,0.55)", 13, 0.5);
   }
   function monstera(ctx, roll, { stems = 13, pot = true, size = 1 } = {}) {
-    const [x, y] = [150, 330];
+    const [x, y] = [240, 330];
     for (let i = 0; i < stems; i += 1) {
       const a = -Math.PI / 2 + (i / (stems - 1) - 0.5) * 2.5 + roll.near(0.2);
       const long = roll.of(120, 235) * (1 - Math.abs(a + Math.PI / 2) * 0.2) * size;
@@ -404,12 +404,12 @@
         }
       }],
       ["chair", 276, 312, chair], ["lamp", 120, 430, lampStand], ["table", 172, 242, table],
-      ["plant", 300, 412, (c, r) => monstera(c, r)], ["young", 300, 412, (c, r) => monstera(c, r, { stems: 6, pot: false, size: 1.16 })],
+      ["plant", 480, 412, (c, r) => monstera(c, r)], ["young", 480, 412, (c, r) => monstera(c, r, { stems: 6, pot: false, size: 1.16 })],
       ["cat", 134, 78, cat, { share: 1.3 }], ["beam", 420, 150, beam, { share: 0.6 }],
       ["bob", 30, 100, (c) => { P.line(c, [[15, 0], [15, 82]], 2.4, css([188, 156, 98])); P.disc(c, 15, 84, 12, css([212, 176, 108])); P.disc(c, 12, 81, 5, css([246, 226, 176])); }],
       ["robin", 60, 50, (c) => { P.disc(c, 28, 28, 15, css([124, 104, 84]), 12.5); P.disc(c, 35, 30, 9, css([206, 104, 58]), 10); P.disc(c, 38, 16, 9, css([124, 104, 84])); P.disc(c, 42, 19, 5.4, css([206, 104, 58])); P.shape(c, css([70, 58, 48]), () => { c.moveTo(47, 15); c.lineTo(54, 17); c.lineTo(47, 19); }); P.disc(c, 41, 14, 1.7, "#111"); P.line(c, [[14, 27], [2, 32]], 6, css([98, 82, 68])); for (const x of [25, 31]) P.line(c, [[x, 39], [x, 47]], 1.6, css([90, 70, 56])); }, { share: 1.4 }],
       ["mouse", 60, 34, (c) => { P.disc(c, 26, 22, 17, css([148, 134, 124]), 10); P.disc(c, 43, 20, 9, css([156, 142, 132]), 7.5, 0.2); P.disc(c, 38, 11, 5.5, css([184, 156, 146])); P.disc(c, 47, 18, 1.5, "#161214"); P.disc(c, 52, 22, 1.7, css([206, 140, 134])); c.beginPath(); c.moveTo(10, 24); c.quadraticCurveTo(-2, 30, 4, 16); c.lineWidth = 1.8; c.strokeStyle = css([176, 140, 130]); c.stroke(); }, { share: 1.4 }],
-      ["fore", 300, 412, (c, r) => monstera(c, r, { stems: 15, pot: false, size: 1.05 }), { front: true, share: 1.2 }],
+      ["fore", 480, 412, (c, r) => monstera(c, r, { stems: 15, pot: false, size: 1.05 }), { front: true, share: 1.2 }],
       ["shelf", 700, 190, (c, r) => {
         P.boards(c, 0, 120, 700, 70, { colour: [122, 90, 64], roll: r, wide: 34, across: true });
         P.shape(c, css([206, 196, 176]), () => c.roundRect(120, 62, 62, 58, 10));
@@ -479,8 +479,8 @@
       const sway = 2 + Math.sin(t * 0.3);
       stage.sprite(kit.sheet, cells.glow, x, 806, 200, 26, 0, [0.03, 0.02, 0.02], 0.6);
       const s = 0.55 + it.grown * 0.55;
-      stage.layer(pic.young, [x - 150 * s, 720 - 330 * s, 300 * s, 412 * s], { sway: [sway * 1.6, 0.02, 0.7, 1], season: false });
-      stage.layer(pic.plant, [x - 128, 806 - 351, 256, 351], { sway: [sway, 0.012, 0.6, 2], season: false });
+      stage.layer(pic.young, [x - 240 * s, 720 - 330 * s, 480 * s, 412 * s], { sway: [sway * 1.6, 0.02, 0.7, 1], season: false });
+      stage.layer(pic.plant, [x - 205, 806 - 351, 410, 351], { sway: [sway, 0.012, 0.6, 2], season: false });
       const n = Math.floor((it.grown - 0.45) * 14);
       for (let i = 0; i < n; i += 1) {
         const [fx, fy] = [x + Math.sin(i * 2.4) * 74, 560 - (i * 37) % 110];
@@ -568,7 +568,7 @@
           const a = t * 2.3;
           stage.sprite(sheet, cells.moth, LAMP[0] - cam.x + Math.cos(a) * 74 + Math.sin(t * 5) * 13, LAMP[1] + 74 + Math.sin(a * 1.3) * 40, 17 * (0.5 + 0.5 * Math.abs(Math.sin(t * 19))), 17, Math.sin(a), [1, 0.86, 0.64], lampOn());
         }
-        stage.layer(pic.fore, [-70 - cam.x * 0.25, 640, 330, 450], { sway: [3, 0.01, 0.5, 0.8], dim: 0.55, season: false });
+        stage.layer(pic.fore, [-169 - cam.x * 0.25, 640, 528, 450], { sway: [3, 0.01, 0.5, 0.8], dim: 0.55, season: false });
         stage.layer(pic.shelf, [size[0] - 420 - (cam.x - (WIDE - size[0]) / 2) * 0.3, 868, 700, 190], { dim: 0.5, season: false });
         const mug = size[0] - 420 + 151 - (cam.x - (WIDE - size[0]) / 2) * 0.3;
         L.smoke(k, stage, mug, 926, { n: 7, tall: 120, size: 26, alpha: 0.16, tint: [1.3, 1.25, 1.2], sheet });

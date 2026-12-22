@@ -251,7 +251,7 @@
         P.blades(c, w, () => h, { colour: [112, 128, 66], roll: r, tall: 150, many: 0.55, lean: 0.12, wide: 2.2, heads: 0.13, head: P.mace });
         P.fade(c, w, h, 26);
       }],
-      ["boat", 144, 70, boat], ["balloon", 120, 152, balloon, { share: 1.4 }], ["deer", 90, 70, (c) => { c.translate(4, 2); deer(c); }, { share: 1.4 }], ["heron", 70, 88, heron, { share: 1.4 }],
+      ["boat", 144, 70, boat], ["balloon", 120, 152, balloon, { share: 1.4 }], ["deer", 90, 80, (c) => { c.translate(4, 12); deer(c); }, { share: 1.4 }], ["heron", 70, 88, heron, { share: 1.4 }],
       ["fore", 2000, 210, (c, r, w, h) => P.blades(c, w, () => h, { colour: [84, 108, 52], roll: r, tall: 150, many: 0.85, lean: 0.3, wide: 2.8, heads: 0.09, head: (ctx, x, y, q) => (q() < 0.5 ? P.seeds(ctx, x, y, q) : P.bloom([[232, 214, 176], [206, 140, 92], [172, 150, 206]], 6)(ctx, x, y, q)) }), { front: true }],
       ["branch", 620, 260, (c, r) => { c.translate(620, 0); c.scale(-1, 1); const tips = [P.limb(c, 640, 20, Math.PI * 0.94, 420, 20, [84, 70, 62], r, 0.25), P.limb(c, 560, 30, Math.PI * 0.8, 260, 11, [84, 70, 62], r, 0.3)]; for (const [x, y] of [...tips, [470, 60], [360, 70], [560, 90], [290, 50]]) P.leaves(c, x, y + 14, 66, { colour: [88, 116, 58], roll: r, dab: 7, many: 0.5 }); }, { front: true }],
     ];
@@ -323,7 +323,7 @@
           stage.layer(pic.shore, [far(0.34), LINE - 158, 2700, 170], { fog: [air * 0.42, 0.14, 2], rim: 0.7 });
           visitor.draw((q, one) => {
             const there = Math.min(1, q * 9, (1 - q) * 9);
-            stage.layer(pic[one.kind], [one.x + far(0.34), LINE - (one.kind === "deer" ? 46 : 38) + Math.sin(t * 0.6) * 0.6, one.kind === "deer" ? 54 : 30, one.kind === "deer" ? 42 : 38], { fog: [air * 0.4, 0, 1], alpha: there, season: false });
+            stage.layer(pic[one.kind], [one.x + far(0.34), LINE - (one.kind === "deer" ? 52 : 38) + Math.sin(t * 0.6) * 0.6, one.kind === "deer" ? 54 : 30, one.kind === "deer" ? 48 : 38], { fog: [air * 0.4, 0, 1], alpha: there, season: false });
           });
           const lit = lampLit();
           if (lit > 0.02) for (const wx of [879, 933]) {
@@ -384,7 +384,7 @@
         S.near(stage, world.fog * 0.55, sheet);
         const w = Math.max(2000, size[0] * 1.2);
         for (const x of [0, w - 30]) stage.layer(pic.fore, [x - cam.x * 1.28, 838, w, 210], { sway: [8 + world.gust * 20, 0.008, 1.1, 1.6], rim: 0.5, dim: 0.62 });
-        stage.layer(pic.branch, [-90 - cam.x * 0.02, -36, 620, 260], { sway: [4 + world.gust * 9, 0.01, 0.8, 0.8], dim: 0.55, rim: 0.4 });
+        stage.layer(pic.branch, [Math.min(-90, size[0] * 0.3 - 530) - cam.x * 0.02, -36, 620, 260], { sway: [4 + world.gust * 9, 0.01, 0.8, 0.8], dim: 0.55, rim: 0.4 });
         S.fall(stage, sheet);
       },
     };
