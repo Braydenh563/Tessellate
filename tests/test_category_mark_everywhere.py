@@ -1,4 +1,6 @@
-"""A category's mark is drawn by one painter (brief w-caticons-1222; the owner, 2026-12-22: "can categories have not
+"""Source text: the rule is that no file draws a category its own way, which no one screen can show.
+
+A category's mark is drawn by one painter (brief w-caticons-1222; the owner, 2026-12-22: "can categories have not
 just colours but icons I can set as well??").
 
 Before it, the icon showed in two places and nine others drew a dot, a folder or nothing. `paintCategoryDot` and
@@ -12,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-PAINTER = re.compile(r"\b(?:paintCategoryDot|categoryMark|factThenCategory)\(")
+#: `{ fact, category }` is a connection row's second line, which wears the mark (connections.js).
+PAINTER = re.compile(r"\b(?:paintCategoryDot|categoryMark)\(|\{ fact: [^}\n]*category: ")
 
 #: Every place the brief named, and the file that draws it.
 PLACES = {
@@ -104,8 +107,8 @@ def test_a_category_row_never_wears_a_folder() -> None:
 
 
 def test_only_the_painter_sets_a_categorys_colour_on_an_element() -> None:
-    #: note-properties.js draws note types with the same mark; entry-card.js marks a note that waits for one.
-    allowed = {"notes-list-view.js", "note-properties.js", "entry-card.js"}
+    #: note-properties.js draws note types with the same mark.
+    allowed = {"notes-list-view.js", "note-properties.js"}
     wrong = [p.name for p in JS.rglob("*.js") if '"--category-dot"' in _code(p) and p.name not in allowed]
     assert not wrong, f"the colour is paintCategoryDot's: {wrong}"
 

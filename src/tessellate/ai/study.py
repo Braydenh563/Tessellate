@@ -26,6 +26,7 @@ import re
 from dataclasses import dataclass, field
 
 from tessellate.ai import realise
+from tessellate.core.calendar_words import MONTH_ANY
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.entry import properties
 
@@ -434,10 +435,9 @@ def _section_cards(sec: Section, where: str) -> list[Card]:
     return out
 
 
-_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
 #: What a plain fact turns on: a date, a sum, a time, a count with its unit, in the order a sentence leans on them.
 _FACT_VALUE = re.compile(
-    rf"\b\d{{1,2}}\s+{_MONTH}(?:\s+\d{{4}})?\b|\b{_MONTH}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
+    rf"\b\d{{1,2}}\s+{MONTH_ANY}(?:\s+\d{{4}})?\b|\b{MONTH_ANY}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
     r"|\b\d[\d,.]*(?:\s?[-–]\s?\d[\d,.]*)?\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*(?:\s?[-–]\s?\d[\d,]*)?\b", re.I)
 _FACT_NAME = re.compile(r"(?<=\s)[A-Z][a-z]+(?:\s[A-Z][a-z]+)*")
 #: Fewer real cards than this and a note (or a set of notes) is asked from its plain facts.

@@ -1300,7 +1300,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Look and feel", (
         "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "movable-panels", "performance", "background-art",
-        "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "atlas-look", "faces",
+        "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "atlas-look", "faces",
     )),
     ("Models and the AI", (
         "models", "what-is-atlas", "model-downloads", "model-bench", "tools-setting", "mcp-links", "mcp-outside", "review-queue", "model-blind", "llama-engine", "autonomous", "websearch", "assistant-browser", "searxng",
@@ -1524,28 +1524,25 @@ TOPIC_META["patterns"] = {"title": "Patterns", "path": "The dashboard's line und
 MORE_TOPICS.append({
     "id": "quick-sketch",
     "keywords": (
-        "quick sketch", "sketch pad", "draw a picture", "paint", "drawing tools" "remove a recent colour", "delete a custom colour",
-        "brush", "pencil", "eraser", "highlighter", "bucket fill", "paint bucket",
+        "quick sketch", "sketch pad", "draw a picture", "paint", "drawing tools", "remove a custom colour", "delete a custom colour", "add a colour",
+        "brush", "pencil", "eraser", "highlighter", "bucket fill", "paint bucket", "edit a sketch", "sketch page size", "sketch on a board",
         "eyedropper", "colour picker", "draw a rectangle", "draw a circle",
         "polygon", "annotate a picture", "draw on a picture", "download png",
     ),
     "body": (
-        "Quick sketch (q, {keys:quickSketch}, or Sketch on the dashboard) is a paint "
-        "pad. The tools are down the left, each with a letter: S select, P "
-        "pencil, B brush, H highlighter, E eraser, L line, A arrow, R "
-        "rectangle, O ellipse, G polygon, T text, F fill, I colour picker. A "
-        "shape is drawn corner to corner; Shift makes it a square or circle "
-        "and snaps a line to 45 degrees, Alt draws it from the centre, and "
-        "Escape cancels it; with the Text tool Escape places the text. The "
-        "bar holds the ink and fill colours (X swaps them), the palette and "
-        "a custom colour (the last six you picked show as recent colours; "
-        "the small x on one, or Delete on it, takes it off, with an Undo; the plus saves the current colour again), the size ([ and ] change it; for Text it is the "
-        "text size), outline, fill or both for shapes, Undo, Redo (Ctrl+Shift+Z "
-        "or Ctrl+Y), Clear and a More menu (a picture under the ink, the paper "
-        "colour). On a narrow window the palette, size and style are under "
-        "Colour, size and style. Ctrl and the wheel zoom, 0 fits the page. "
-        "Save as note adds the sketch to a new note once something is drawn, and the toast has an Open button; "
-        "Download PNG saves the picture; a picture's Annotate opens it here."
+        "Quick sketch (q, {keys:quickSketch}, or Sketch on the dashboard) is a paint pad. Its tools have a letter each: S select, I pick a "
+        "colour, P pencil, B brush, H highlighter, E eraser, L line, A arrow, R rectangle, O ellipse, G polygon, F fill, T text, M picture "
+        "(or paste or drop one). A shape is drawn corner to corner; Shift makes it a square or circle and snaps a line to 45 degrees, Alt "
+        "draws it from the centre, Escape cancels it. Hold a pencil or brush still at the end of a stroke and it becomes the line, "
+        "box, circle or arrow it looks like. Select takes a mark, or a box round several, to move, resize, copy, cut and paste. "
+        "Press Ink or Fill, then a colour (X swaps them). Add makes a colour of your own, by eye, by its hex code or picked from "
+        "the page; it is kept first under Yours, and the small x on it, or Delete, takes it off, with an Undo. [ and ] change the size. The button "
+        "at the foot named for the page sets its size (landscape, portrait, square, wide), pattern (dots, grid, lines) and paper, see-through "
+        "included, and puts a picture under the ink. On a narrow window colours, size and style are under one button. Ctrl and the "
+        "wheel, or two fingers, zoom; 0 fits the page. Save as note keeps the sketch in a new note. To carry on with it, hover its picture in "
+        "the note, press the button at its corner (or More actions in the viewer), then Draw on this picture: a sketch opens with its marks, any other picture goes under the ink, and Save to the note "
+        "puts the new one in its place (Undo brings the old one back). The marks travel inside the saved picture, without anything you covered up; "
+        "Download and Copy as a picture give the picture alone. More, Open on a board makes a board where each mark is an item."
     ),
     "badge": {"label": "Notes", "tab": "notes"},
 })

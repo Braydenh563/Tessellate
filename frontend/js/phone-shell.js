@@ -761,6 +761,7 @@ function initPhoneHeaderMore() {
       },
       { label: "ph:gear Settings", title: "Settings", run: () => openSettingsModal(), group: "app" },
       { label: "ph:lock Lock", title: "Lock the app", run: () => lockNow(), group: "app" },
+      { label: "ph:moon-stars Start screensaver", title: "Start the screensaver", run: () => screensaverDo("start"), group: "app" },
       {
         label: "ph:power Quit Tessellate",
         title: "Quit Tessellate and its server",

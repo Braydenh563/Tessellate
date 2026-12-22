@@ -23,7 +23,7 @@ from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
-from tessellate.core import clock
+from tessellate.core import clock, first_line, request_words
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 if TYPE_CHECKING:
@@ -131,9 +131,6 @@ _MORE = lazy_compile(
     r"more about (?:that|it|this|those)|(?:and |what about |what are )?the (?:others|rest|other ones))[\s?.]*$",
     re.I,
 )
-
-
-_ORDINALS = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3, "fifth": 4, "5th": 4, "last": -1}
 
 
 _ORDINAL = lazy_compile(r"\bthe (first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|last) (?:one|note)\b", re.I)
@@ -414,7 +411,7 @@ def _follow_ordinal(text: str, previous: str, last: dict, turns: list[dict]) -> 
     if not ordinal:
         return _NOT_THIS
     names = _named_notes(said := str(last.get("answer") or "")) or composer_follow_rank.one_listed(said) or composer_follow_rank.items_said(said)
-    index = _ORDINALS[ordinal.group(1).lower()]
+    index = request_words.PLACES[ordinal.group(1).lower()]
     if names and (index == -1 or index < len(names)):
         resolved = text[: ordinal.start()] + f"“{names[index]}”" + text[ordinal.end():]
         return FollowOn(resolved, previous, "", "ordinal")
@@ -971,8 +968,8 @@ def _WORDED_PHRASES() -> list[str]:  # noqa: N802  # a cached table, read like o
 def repeats(text: str, history: list[dict] | None) -> bool:
     """Whether `text` opens as the last answer did: a follow-on that gives the answer before
     again ("and kyoto?" answered with the budget) was read wrongly."""
-    lead = (text or "").strip().split("\n", 1)[0].strip()
-    last = str(((history or [{}])[-1] or {}).get("answer") or "").strip().split("\n", 1)[0].strip()
+    lead = first_line.of(text)
+    last = first_line.of(((history or [{}])[-1] or {}).get("answer"))
     return bool(lead) and lead == last
 
 

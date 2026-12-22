@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 
+from tests._design import design_text
 from tests.test_app_import import OBSIDIAN, _post
 
 
@@ -75,7 +76,7 @@ def test_every_multi_note_import_shows_the_preview_before_it_runs():
 
 
 def test_the_recipe_names_the_preview_and_its_lint():
-    design = _text("docs", "DESIGN.md")
+    design = design_text()
     row = next(line for line in design.splitlines() if line.startswith("| Choosing files to bring in"))
     assert "importPreview" in row and "dry_run=1" in row and "tests/test_import_preview.py" in row
     assert "**One step**" not in row

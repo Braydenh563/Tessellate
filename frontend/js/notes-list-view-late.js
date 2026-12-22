@@ -81,7 +81,7 @@ function wireCategoryDropTarget(li, category) {
 //: add and customise the metadata a little more??"): `prop:key=value`, the
 //: value quoted when it has a space (query.py's `_TOKEN`), a [[note]] by name.
 function propQuery(key, value) {
-  const v = String(value).replace(/^\[\[|\]\]$/g, "").replace(/"/g, "");
+  const v = wikiLinks.name(value).replace(/"/g, "");
   return `prop:${key}=${/[\s=<>!]/.test(v) ? `"${v}"` : v}`;
 }
 

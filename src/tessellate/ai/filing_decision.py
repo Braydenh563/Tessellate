@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from tessellate.core.listing import listed
+
 
 @dataclass
 class Candidate:
@@ -70,9 +72,7 @@ _OPEN, _CLOSE = chr(0x201C), chr(0x201D)
 
 def _quote_list(words: list[str]) -> str:
     quoted = [f"{_OPEN}{word}{_CLOSE}" for word in words]
-    if len(quoted) <= 1:
-        return "".join(quoted)
-    return ", ".join(quoted[:-1]) + " and " + quoted[-1]
+    return listed(quoted)
 
 
 def _lexicon_line(candidate: Candidate) -> str:

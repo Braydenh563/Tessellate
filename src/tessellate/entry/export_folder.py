@@ -695,8 +695,7 @@ def _fresh_bin_period(entry) -> None:  # noqa: ANN001
     days = int(deps.get_config().get_preference("recycle_bin_days", 30))
     now = manager.utcnow()
     binned = entry.deleted_at
-    if binned is not None and binned.tzinfo is None:
-        binned = binned.replace(tzinfo=timezone.utc)
+    binned = clock.aware_utc(binned)
     if binned is None or binned < now - timedelta(days=days):
         entry.deleted_at = now
 

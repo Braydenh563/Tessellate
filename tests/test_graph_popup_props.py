@@ -45,7 +45,7 @@ def test_the_properties_are_a_section_with_a_head_and_its_action_at_the_end() ->
     head = _rule(".graph-popup-props-head")
     assert "justify-content: space-between" in head
     label = _rule(".graph-popup-props-label")
-    assert "text-transform: uppercase" in label and "var(--text-xs)" in label
+    assert "text-transform: var(--label-case)" in label and "var(--text-sm)" in label
 
 
 def test_the_section_stands_off_the_notes_text() -> None:

@@ -13,7 +13,6 @@ background pass (`ai/autonomous.py`) when `auto_entities_enabled` is on.
 
 from __future__ import annotations
 
-import calendar
 import html
 import logging
 import re
@@ -21,6 +20,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.ai import presets
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient
@@ -50,9 +50,7 @@ MAX_ENTITIES_PER_NOTE = 5
 
 #: When a note happened, never who or what it names: a real small model listed
 #: "October", "Wednesday" and "2pm" as entities (L-graph-119, 2026-12-20).
-_CALENDAR_WORDS = frozenset(
-    w.lower() for w in (*calendar.month_name[1:], *calendar.day_name)
-) | {"today", "tomorrow", "yesterday", "tonight", "spring", "summer", "autumn", "winter"}
+_CALENDAR_WORDS = frozenset((*MONTHS_LOWER, *WEEKDAYS_LOWER)) | {"today", "tomorrow", "yesterday", "tonight", "spring", "summer", "autumn", "winter"}
 _CLOCK_TIME = re.compile(r"\d{1,2}(?::\d{2})?\s*(?:am|pm)?", re.I)
 
 

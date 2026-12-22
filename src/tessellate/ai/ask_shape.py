@@ -15,24 +15,24 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core.request_words import ASK_LEAD
 from tessellate.ai import ask_claim, ask_compare, ask_focus, study
 
-_LEAD = r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*"
 _END = r"[?.!\s]*$"
-_LEFT = re.compile(rf"{_LEAD}(?:how much(?: money)?|what)(?:(?:'s| is| do (?:i|we) have| have (?:i|we) got)(?: still)?)? (?:left|remaining)\b(?: (?:in|of|on|from|for))? (?P<of>.+?){_END}", re.I)
-_LEFT_OF = re.compile(rf"{_LEAD}how much of (?P<of>.+? budget) (?:is|do (?:i|we) have) (?:still )?(?:left|remaining){_END}", re.I)
+_LEFT = re.compile(rf"{ASK_LEAD}(?:how much(?: money)?|what)(?:(?:'s| is| do (?:i|we) have| have (?:i|we) got)(?: still)?)? (?:left|remaining)\b(?: (?:in|of|on|from|for))? (?P<of>.+?){_END}", re.I)
+_LEFT_OF = re.compile(rf"{ASK_LEAD}how much of (?P<of>.+? budget) (?:is|do (?:i|we) have) (?:still )?(?:left|remaining){_END}", re.I)
 _SPENT_OF = re.compile(r"\b(?:spent|used|paid|gone)\b[^.;]*?\bof\b|\bof\b[^.;]*?\b(?:spent|used|paid|gone)\b", re.I)
-_DONE = re.compile(rf"{_LEAD}what(?: \w+)? (?:have|did) (?:i|we) (?:already |just )?(?:finish|finished|complete|completed|tick off|ticked off|done|get done|tick|ticked)(?: so far)? (?:on|for|in|from) (?P<of>.+?)(?: so far)?{_END}"
-                   rf"|{_LEAD}what(?:'s| is| has been) (?:already )?(?:done|finished|completed|ticked(?: off)?) (?:on|for|in) (?P<of2>.+?){_END}", re.I)
-_TODO = re.compile(rf"{_LEAD}what(?:'s| is| are)(?: still)? (?:on|in) (?P<of>.+?)(?:'s)? (?:to[- ]?do|task|check)[- ]?(?:lists?|s)?{_END}", re.I)
+_DONE = re.compile(rf"{ASK_LEAD}what(?: \w+)? (?:have|did) (?:i|we) (?:already |just )?(?:finish|finished|complete|completed|tick off|ticked off|done|get done|tick|ticked)(?: so far)? (?:on|for|in|from) (?P<of>.+?)(?: so far)?{_END}"
+                   rf"|{ASK_LEAD}what(?:'s| is| has been) (?:already )?(?:done|finished|completed|ticked(?: off)?) (?:on|for|in) (?P<of2>.+?){_END}", re.I)
+_TODO = re.compile(rf"{ASK_LEAD}what(?:'s| is| are)(?: still)? (?:on|in) (?P<of>.+?)(?:'s)? (?:to[- ]?do|task|check)[- ]?(?:lists?|s)?{_END}", re.I)
 #: "What's on my reading list": the plain items of the one note so titled; a packing or shopping list with boxes is the composer's.
-_ITEMS = re.compile(rf"{_LEAD}what(?:'s| is| do i have)(?: still)? (?:on|in) (?:my|the|our) (?P<of>.+? list){_END}", re.I)
+_ITEMS = re.compile(rf"{ASK_LEAD}what(?:'s| is| do i have)(?: still)? (?:on|in) (?:my|the|our) (?P<of>.+? list){_END}", re.I)
 _BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?!\[[ xX]\])(?P<text>\S.*)$")
-_SAFE = re.compile(rf"{_LEAD}is it (?:\w+ )?(?:safe|ok|okay|fine|alright|all right|allowed|good|wise)(?: for (?:me|us))? to (?P<what>.+?){_END}", re.I)
+_SAFE = re.compile(rf"{ASK_LEAD}is it (?:\w+ )?(?:safe|ok|okay|fine|alright|all right|allowed|good|wise)(?: for (?:me|us))? to (?P<what>.+?){_END}", re.I)
 _WARNS = re.compile(r"\b(?:do not|don['’]t|never|avoid|not safe|unsafe|not allowed|must not|should not|shouldn['’]t)\b", re.I)
 #: A warning reaches to the end of its clause: "carrots are fine to eat raw, never the dough".
 _CLAUSE = re.compile(r"[,;:]|\b(?:but|although|though|unless|except)\b", re.I)
-_WHY = re.compile(rf"{_LEAD}(?:why|how come) (?:(?:is|are|was|were|did|do|does|has|have|had|am) )?(?P<what>.+?){_END}", re.I)
+_WHY = re.compile(rf"{ASK_LEAD}(?:why|how come) (?:(?:is|are|was|were|did|do|does|has|have|had|am) )?(?P<what>.+?){_END}", re.I)
 #: A guess is what the note says of the reason; "because" and its kin are the composer's.
 _GUESS = re.compile(r"\b(?:probably|perhaps|maybe|likely|possibly|might be|may be|must have|may have|might have|i (?:think|suspect|reckon|guess)|looks like|seems|thanks to|down to|blame)\b", re.I)
 _STATED = re.compile(r"\b(?:because|due to|the reason|owing to|caused by)\b", re.I)
@@ -109,7 +109,7 @@ def _section(notes: list[Row], question: str, words: ask_claim.Words) -> Said | 
     """The section headed with the question's own words, "not" among them; the question's other words name its note."""
     asked = _heading_words(question)
     #: "What is my gym plan" names a note or a thing to define, which the composer reads: only a doing names a section.
-    if not re.match(rf"{_LEAD}what (?!(?:is|are|was|were|about)\b)", question, re.I) or len(asked) < 2:
+    if not re.match(rf"{ASK_LEAD}what (?!(?:is|are|was|were|about)\b)", question, re.I) or len(asked) < 2:
         return None
     found = []
     for note_id, content in notes:

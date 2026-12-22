@@ -354,30 +354,20 @@ function showDetailDialog(title, text) {
     const row = document.createElement("div");
     row.className = "row confirm-actions";
 
-    let settled = false;
-    const close = () => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-      resolve();
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape" || event.key === "Enter") {
+    const { close, open } = dialogLife(overlay, () => resolve(), {
+      keys: (event) => {
+        if (event.key !== "Enter") return false;
         event.stopPropagation();
         close();
-      }
-    };
+        return true;
+      },
+    });
 
-    const returnFocus = document.activeElement;
     const ok = smallButton("Close", "Close", close, false);
     row.append(ok);
     card.append(heading, body, row);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, () => close());
-    document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    open();
     ok.focus();
   });
 }

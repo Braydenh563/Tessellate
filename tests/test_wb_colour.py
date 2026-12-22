@@ -14,6 +14,7 @@ from tests._app_js import frontend_text
 import re
 from pathlib import Path
 from tests._app_js import index_html_text
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -21,7 +22,7 @@ FORMAT = frontend_text("whiteboard-format.js")
 BOARD = frontend_text("whiteboard.js")
 INDEX = index_html_text()
 LAZY = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 
 
 def _body(source: str, name: str) -> str:

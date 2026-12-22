@@ -733,7 +733,6 @@ test_models_composer_line_k13.py
 test_models_doc_sizes.py
 test_models_offline_cards_e38.py
 test_models_status_cold_1591.py
-test_module_line_caps.py
 test_motion_endings.py
 test_motion_recipes.py
 test_motion_resolved.py

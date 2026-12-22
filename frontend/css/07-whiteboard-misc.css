@@ -26,7 +26,7 @@
 /* ======================= SIDEBAR COLLAPSE & PEEK ======================= */
 .sidebar-collapse-toggle {
   position: absolute;
-  top: var(--sidebar-toggle-inset);
+  top: var(--sidebar-toggle-top);
   right: 1rem;
   /* Above the head and the resize edge (both 2) inside the sidebar's own
      context, as the expanded sidebar's rule in 05 already has it. */
@@ -224,7 +224,7 @@
 }
 .sidebar-collapsed > .sidebar-rail-name {
   position: absolute;
-  top: calc(var(--sidebar-toggle-inset) + var(--sidebar-toggle-size) + var(--space-3));
+  top: calc(var(--sidebar-toggle-top) + var(--sidebar-toggle-size) + var(--space-3));
   left: 0;
   right: 0;
   /* margin-block, not margin-inline: this box is vertical-rl, so its
@@ -451,7 +451,6 @@ textarea.drag-over {
 }
 @media (max-width: 599.98px) {
   .agent-monitor {
-    bottom: 0;
     left: 0;
     width: 100vw;
     max-width: 100vw;
@@ -466,15 +465,11 @@ textarea.drag-over {
    floats over the corner and the page keeps its layout and scroll height (tests/test_floating_panel_room_1122.py). */
 .monitor-log-item {
   animation: fade-in var(--ui-slow) var(--ease-out);
-  border-left: 3px solid var(--accent);
-  padding-left: var(--space-3);
 }
 .monitor-log-item.error {
-  border-left-color: var(--error);
   color: var(--error);
 }
 .monitor-log-item.warn {
-  border-left-color: var(--warn);
   color: var(--warn);
 }
 @keyframes slide-up {
@@ -616,7 +611,7 @@ textarea.drag-over {
      height the `<input>` it replaced had. */
   resize: none;
   font-family: inherit;
-  line-height: 1.45;
+  line-height: 1.5;
   min-height: 0;
   /* The grow function caps the height; past that this is what scrolls. */
   overflow-y: auto;
@@ -1165,9 +1160,6 @@ body.scroll-top-visible .skills-split > .tab-main {
   overflow: clip;
   overflow-clip-margin: 14px;
 }
-.accent-check {
-  accent-color: var(--accent);
-}
 
 .skills-split {
   display: grid;
@@ -1350,7 +1342,7 @@ html.is-farewell {
 .memory-proposal-text {
   margin: var(--space-3) 0;
   padding-left: var(--space-4);
-  border-left: 3px solid var(--accent);
+  border-left: var(--quote-bar);
   font-size: var(--text-md);
   overflow-wrap: anywhere;
 }
@@ -1410,7 +1402,7 @@ html.is-farewell {
   flex: 1 0 100%;
   margin-top: var(--space-2);
   font-size: var(--text-md);
-  line-height: 1.45;
+  line-height: 1.5;
   white-space: normal;
 }
 
@@ -1666,8 +1658,10 @@ html.is-farewell {
   margin-inline-start: 0.35em;
 }
 .ph {
-  /* Optical size: Phosphor's glyphs sit slightly small against text at 1em. */
+  /* Optical size: Phosphor's glyphs sit slightly small against text at 1em. On a whole even pixel, so a glyph
+     centres in an even box and five type sizes draw three icon sizes, not five a fraction apart. */
   font-size: 1.15em;
+  font-size: round(1.15em, 2px);
   line-height: 1;
   /* Icons are decorative next to a label; they must never be the thing that
      sets a button's line box height, or every labelled button grows by the
@@ -2074,7 +2068,7 @@ dialog[data-panel-moved]::backdrop {
 /* When a resurfaced note was written ("3 months ago"), over its title: a quiet word, not a box on a line of its own. */
 .dash-list-when {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 .dash-list-file-chip {
@@ -2632,8 +2626,8 @@ dialog[data-panel-moved]::backdrop {
   margin: var(--space-5) 0 var(--space-2);
   font-size: var(--text-sm);
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
 }
 .dash-widgets-group-label:first-child {
   margin-top: 0;
@@ -3375,9 +3369,10 @@ input[type="url"]:hover:not(:focus) {
   font-weight: 500;
 }
 
-/* The category chip of a note nothing could file asks. Its dot is set where the chip is built. */
+/* The category chip of a note nothing could file asks, mark and all. */
 #entry-list .entry-meta.note-meta > .chip.category.held-mark,
-.entry-meta.note-meta > .chip.category.held-mark {
+.entry-meta.note-meta > .chip.category.held-mark,
+.entry-meta.note-meta > .chip.category.held-mark > .category-mark {
   color: var(--warn);
   font-weight: 500;
 }
@@ -3718,12 +3713,10 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
    not an error (a toast), not help (`data-help-for`), and not an empty state
    (`.empty-state`, which replaces content rather than annotating it). One
    short line, an icon from the vendored set, and a tone.
-   Two tones and no more, because a third would need a rule for when to use it:
-   `.notice` is something worth knowing, on the accent ground the app already
-   uses for "there is something useful to do here"; `.notice-warn` is something
-   worth doubting, and takes the warn edge. Neither uses a warn *fill*: a
-   filled warning band over an answer reads as a failure, and the answer is
-   not a failure, it is an answer with less behind it than usual. */
+   Two tones and no more: `.notice` is something worth knowing, `.notice-warn`
+   something worth doubting. Both are the quiet second ground with one hairline;
+   the icon's colour is the tone. It was an accent tint with a strong amber edge:
+   the selected row's fill and an alarm on one box. */
 .notice {
   display: flex;
   /* One row, every part on its centre line (the owner 2026-11-22: "the icon
@@ -3734,10 +3727,10 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--accent-soft);
+  background: var(--surface-2);
   color: var(--ink);
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .searxng-host .row {
   margin: 0;
@@ -3880,7 +3873,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   background: var(--modal-bg-opaque);
   box-shadow:
     inset 0 1px 2px var(--field-inset),
-    var(--shadow-hair-lg);
+    var(--shadow-hair);
   cursor: pointer;
   transition:
     background var(--ui-fast) var(--ease-out),
@@ -4470,7 +4463,7 @@ rect.board-minimap-card,
 .dialog-head > .dialog-head-title,
 .dialog-head-title {
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 /* **The title is one voice, whatever tag carries it.** `.card h3` is the
@@ -4662,10 +4655,10 @@ rect.board-minimap-card,
    carry a meaning; it cannot carry a category, so the categories are written
    down. */
 .whiteboard-floating-panel .wb-panel-group-label {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--muted);
 }
 
@@ -5423,7 +5416,7 @@ rect.board-minimap-card,
 .selection-bar-ai-scope {
   margin: 0;
   padding-inline-start: calc(1.25rem + var(--space-3));
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
   line-height: 1.4;
 }
@@ -5445,7 +5438,7 @@ rect.board-minimap-card,
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 
@@ -5551,10 +5544,10 @@ rect.board-minimap-card,
   }
 }
 .wb-board-menu .wb-panel-group-label {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
   color: var(--muted);
 }
 .wb-board-menu select {
@@ -5618,7 +5611,6 @@ rect.board-minimap-card,
 .whiteboard-floating-panel.bottom-center[data-dock="side"] {
   left: 0.5rem;
   right: auto;
-  width: auto;
   margin-inline: 0;
   top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
   bottom: auto;
@@ -5802,7 +5794,7 @@ rect.board-minimap-card,
 }
 
 .wb-context .wb-snap-label {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 /* The swatches and the slider in the bar. The panel rules above are scoped to
@@ -5829,7 +5821,7 @@ rect.board-minimap-card,
   padding-inline: var(--space-2);
 }
 .wb-menu-caret {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   opacity: 0.7;
 }
 /* Insert-menu items: icon, name, key: the same row grid as the settings
@@ -5877,7 +5869,7 @@ rect.board-minimap-card,
 .wb-ctx-menu .menu-item > kbd,
 .wb-help-row-keys kbd {
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -6092,7 +6084,6 @@ rect.board-minimap-card,
   box-sizing: border-box;
   /* `.card`'s bottom margin again (see the dock): 16px the anchor did not
      account for, which is exactly how far it overlapped the top bar. */
-  margin: 0;
 }
 @media (max-width: 819.98px) {
   /* **Two more leave on a phone, and neither is lost.** Measured at 320 with
@@ -6362,7 +6353,7 @@ rect.board-minimap-card,
   box-shadow: var(--shadow-lg), 0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--ink);
   font-size: var(--text-h3);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -7143,7 +7134,7 @@ input[type="file"] {
      which is a real new recipe for no visible gain. */
   background: none;
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: 1.6;
 }
 .wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):hover,
@@ -7327,6 +7318,13 @@ input[type="file"] {
   color: var(--muted);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
+}
+/* Where the tab above already names the page, its size is the dock's title: the figure in the heading's ink and size,
+   the rest quiet beside it (Graph, Timeline; the Library's sub-tabs write theirs in the `h2`). */
+.dock-chip > strong {
+  color: var(--ink);
+  font-size: var(--text-body);
+  font-weight: 600;
 }
 /* Search grows into what is left of the row and never drops below a
    readable width; the row wraps under it before it does. The basis is also
@@ -8939,7 +8937,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     display: block;
   }
   .tab-label {
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     line-height: 1;
     max-width: 100%;
     overflow: hidden;
@@ -8954,7 +8952,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 }
 /* **The caption goes below 480, and the number is measured, not chosen.**
    Seven equal columns means each tab gets a seventh of the window. The
-   longest caption, "Dashboard", needs 68px at `--text-xs`; seven of those is
+   longest caption, "Dashboard", needs 68px at `--text-sm`; seven of those is
    476. So above 480 every caption fits whole, and below it at least one is
    cut. Measured at 390: "Dashboard" wanted 68px in 56 and "Reminders" 60 in
    56, the only two of the seven that did not fit.
@@ -9026,7 +9024,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 
 #tab-btn-dashboard .tab-label::after {
     content: attr(data-short);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
 
 .tab-label {
@@ -9070,7 +9068,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   }
   #tab-btn-dashboard .tab-label::after {
     content: attr(data-short);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
   /* `0 1 auto`, not `0 0 auto`: at 320 with the longest caption selected the
      strip is within a few pixels of the window, and a column that may not
@@ -9252,7 +9250,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   #dash-quicklinks .launch-row-start:not(.quick-edit-row) .quick-link-label {
     font-size: var(--text-sm);
     font-weight: 500;
-    line-height: 1.25;
+    line-height: 1.3;
     white-space: normal;
   }
 }
@@ -9500,6 +9498,16 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--card);
+}
+/* A dock that opens a card is the card's head: edge to edge, its title on the content's left edge, one
+   hairline under it. It was a bordered box inside a bordered box on 17 of 17 card docks (L-ui-modernisation-3060).
+   Its other three borders lie clear over the card's own, ready to show when it sticks. */
+.card > .dock:first-child {
+  margin: calc(-1px - var(--card-pad-y)) calc(-1px - var(--card-pad-x)) var(--card-pad-y);
+  padding-inline: var(--card-pad-x);
+  border-color: transparent transparent var(--border);
+  border-radius: 0;
+  background: none;
 }
 
 .dock .dock-identity h2 {
@@ -10419,7 +10427,7 @@ body .chip.item-label,
    who does not know it yet. */
 .dash-find-keys {
   flex: none;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--muted);
   border: 1px solid var(--divider);
   border-radius: var(--radius-sm);
@@ -10455,7 +10463,6 @@ body .chip.item-label,
   flex-direction: row;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
 }
 #tab-dashboard[data-density="compact"] .quick-action .quick-link-hint {
   display: none;
@@ -11076,8 +11083,8 @@ summary,
   margin: var(--space-2) 0 0;
   background: var(--modal-bg);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
 }
 .finder-group:first-child {
   margin-top: 0;
@@ -11250,7 +11257,7 @@ h3.wb-sidebar-title {
   flex: none;
   padding: var(--space-3) var(--space-5) var(--space-1);
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -11917,7 +11924,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   border: 0;
   padding: 0 var(--space-3);
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 500;
 }
 
@@ -13008,7 +13015,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .atlas-head-name {
@@ -13173,10 +13180,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    235: "there is no gap between the atlas section and the faq dropdowns"). */
 #settings-help .atlas-row {
   margin-top: var(--space-6);
-}
-
-.notice-warn {
-  border-color: var(--warn);
 }
 
 /* --- the accessible card: the title opens it (INBOX 433) -------------------
@@ -15415,9 +15418,7 @@ header#top-bar[data-scrolled="1"],
 /* The capture bar is its own zone (INBOX 1572; tests/test_capture_bar_zone_a30s.py): a divider and a gap below the dock, one quiet row, its card over the list. */
 .capture-bar {
   position: relative;
-  margin: var(--space-6) 0;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--divider);
+  margin: var(--space-4) 0;
 }
 
 .capture-bar-row {
@@ -15800,8 +15801,10 @@ header#top-bar[data-scrolled="1"],
     background: none;
     box-shadow: none;
   }
+  /* Through the tokens, so the dock at its head keeps to the column (it ran 14px past it on both sides). */
   #tab-notes #browse {
-    padding-block: 0;
+    --card-pad-x: 0px;
+    --card-pad-y: 0px;
   }
   #tab-notes .layout > .tab-main {
     /* Not 0: the cards stand on this edge, and their focus ring needs

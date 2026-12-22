@@ -13,10 +13,10 @@ Every date word is read by `ai/recognise.py`: `day_apart` for the span,
 
 from __future__ import annotations
 
-import calendar
 import re
 from datetime import datetime
 
+from tessellate.core.calendar_words import MONTHS, day_said
 from tessellate.ai import clock_words, phrasing, realise, recognise
 from tessellate.ai import recognise_questions
 
@@ -43,7 +43,7 @@ _DATED_UNTITLED = (
 
 
 def _day(at: datetime, now: datetime) -> str:
-    return realise.localised_days(f"{at.day} {calendar.month_name[at.month]}" + ("" if at.year == now.year else f" {at.year}"))
+    return realise.localised_days(day_said(at, now))
 
 
 def _clock(at: datetime) -> str:
@@ -81,7 +81,7 @@ def _anchor(history: list[dict], last, now: datetime) -> tuple[datetime, str, st
     if stated and stated[2]:
         at = datetime(stated[2], stated[0], stated[1], 9, 0)
     else:
-        at = recognise.resolve(f"{stated[1]} {calendar.month_name[stated[0]]}", now) if stated else None
+        at = recognise.resolve(f"{stated[1]} {MONTHS[stated[0] - 1]}", now) if stated else None
     named = _FROM_NOTE.search(answer)
     return (at, "", (named.group("title") or named.group("bold")) if named else "", False) if at else None
 

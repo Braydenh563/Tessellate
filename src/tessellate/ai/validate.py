@@ -33,7 +33,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from tessellate.core import first_line
 from tessellate.ai import grounding as _grounding, realise, source_check as _source_check
+from tessellate.core.calendar_words import MONTH_ALT
 
 #: Words that are numbers when said in a sentence.
 _NUMBER_WORDS = {
@@ -52,8 +54,6 @@ _SENTENCE = re.compile(r"(?<=[.?!:])\s+|\n+")
 MAX_APP_WORDS = 40
 #: Parts that are the app's own words (decision 52's lint reads them).
 APP_KINDS = frozenset({"template"})
-#: Parts that may carry a number: a fact, the person's question, or a sum.
-NUMBERED_KINDS = frozenset({"address", "confirmed", "quote", "title", "filed", "picture", "measure", "asked", "computed", "help", "web", "reminder", "term"})
 
 
 @dataclass(frozen=True)
@@ -87,7 +87,7 @@ def grounding_marks(answer: str, rows: list[dict]) -> dict:
 #: A measured day ("5 September", "5 September 2025"): one value, the date,
 #: so a count of five beside it is not the same fact said twice (INBOX 787),
 #: and the same day said twice still is.
-_DAY = re.compile(r"^\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \d{4})?$")
+_DAY = re.compile(r"^\d{1,2} (?:" + MONTH_ALT + r")(?: \d{4})?$")
 
 
 def _values(text: str) -> list[str]:
@@ -188,7 +188,7 @@ def maxims(result: dict, question: str = "", notes: list[dict] | None = None) ->
 
 
 def _title_of(note: dict) -> str:
-    first = str(note.get("content") or "").lstrip().split("\n", 1)[0]
+    first = first_line.of(note.get("content"))
     return " ".join(first.lstrip("#").split()) if first.lstrip().startswith("#") else str(note.get("title") or "")
 
 

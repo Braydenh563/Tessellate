@@ -10,19 +10,19 @@ import re
 from dataclasses import dataclass, field
 
 from tessellate.ai.composer_study_base import Reply
+from tessellate.core import request_words
 
 _KINDS = {"docs": "document", "notes": "note"}
 _LINK = re.compile(r"\[([^\]]+)\]\(#/(docs|notes)/(\d+)\)")
 _NUM = re.compile(r"([$£€])?\s?(\d[\d,]*(?:\.\d+)?)\s*([a-z%]*)", re.I)
 _SEPARATOR = re.compile(r"^\|?\s*:?-{3,}")
-_HEAD = r"^(?:(?:and|so|ok(?:ay)?|now)[, ]+)*"
 _HIGH = "longest|biggest|largest|highest|most|greatest|heaviest|costliest|priciest|biggest"
 _LOW = "shortest|smallest|lowest|fewest|least|cheapest|lightest"
 _NOUN = r"(?:one|document|note|file|item|row)s?"
-_BEST = re.compile(rf"{_HEAD}(?:which|what)(?: {_NOUN})?(?: (?:is|has|have|was|are))?(?: the)? (?P<w>{_HIGH}|{_LOW})(?: (?P<c>[a-z]+?))?(?: {_NOUN})?\W*$", re.I)
-_TOTAL = re.compile(rf"{_HEAD}(?:how (?:many|much) (?P<c>[a-z]+) (?:in total|altogether|all together|in all)|(?:what(?:'s| is) )?the (?P<k>total|sum|average|mean)(?: (?:number of|of))?(?: (?P<d>[a-z]+))?|(?P<k2>total|sum|add up|average)(?: up)?(?: the)?(?: (?P<d2>[a-z]+))?)\W*$", re.I)
-_ONLY = re.compile(rf"{_HEAD}(?:(?:show|list|keep|give me|filter to)(?: me)? )?(?:only|just) (?:the )?(?P<k>documents?|notes?)(?: ones?)?\W*$", re.I)
-_HOW_MANY_KIND = re.compile(rf"{_HEAD}how many (?:of (?:them|those|these) )?(?:are |is )?(?:(?:the )?(?P<k>documents?|notes?))\W*$", re.I)
+_BEST = re.compile(rf"{request_words.SET_LEAD}(?:which|what)(?: {_NOUN})?(?: (?:is|has|have|was|are))?(?: the)? (?P<w>{_HIGH}|{_LOW})(?: (?P<c>[a-z]+?))?(?: {_NOUN})?\W*$", re.I)
+_TOTAL = re.compile(rf"{request_words.SET_LEAD}(?:how (?:many|much) (?P<c>[a-z]+) (?:in total|altogether|all together|in all)|(?:what(?:'s| is) )?the (?P<k>total|sum|average|mean)(?: (?:number of|of))?(?: (?P<d>[a-z]+))?|(?P<k2>total|sum|add up|average)(?: up)?(?: the)?(?: (?P<d2>[a-z]+))?)\W*$", re.I)
+_ONLY = re.compile(rf"{request_words.SET_LEAD}(?:(?:show|list|keep|give me|filter to)(?: me)? )?(?:only|just) (?:the )?(?P<k>documents?|notes?)(?: ones?)?\W*$", re.I)
+_HOW_MANY_KIND = re.compile(rf"{request_words.SET_LEAD}how many (?:of (?:them|those|these) )?(?:are |is )?(?:(?:the )?(?P<k>documents?|notes?))\W*$", re.I)
 _SKIP = {"them", "those", "these", "it", "up", "number", "total", "of", "the"}
 
 

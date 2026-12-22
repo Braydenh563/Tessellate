@@ -46,13 +46,13 @@ NOT_ABBREVIATED = (
 #: Just after a stop that ends a sentence: `(?<=[.!?])` without the abbreviations.
 SENTENCE_END = r"(?<=[.!?])" + NOT_ABBREVIATED
 
-_SPLIT = re.compile(SENTENCE_END + r"\s+|\n+")
+SENTENCE_GAP = re.compile(SENTENCE_END + r"\s+|\n+")
 _END = re.compile(SENTENCE_END)
 
 
 def sentences(text: str) -> list[str]:
     """The sentences of `text`, a line break ending one too; blanks dropped."""
-    return [s.strip() for s in _SPLIT.split(text or "") if s.strip()]
+    return [s.strip() for s in SENTENCE_GAP.split(text or "") if s.strip()]
 
 
 def ends_at(text: str, at: int) -> bool:

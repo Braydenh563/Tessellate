@@ -50,6 +50,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._design import design_text
 from tests._repo_files import repo_files
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -267,7 +268,7 @@ def test_the_rule_is_written_where_designers_read_it():
     arrives with its lint. This is the other half of that, checked, so the two
     cannot drift apart the way an undocumented lint always does.
     """
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "test_cheap_animations" in design, (
         "docs/DESIGN.md does not mention this lint; the rule about animating "
         "transform rather than width/height has to be readable where the design "

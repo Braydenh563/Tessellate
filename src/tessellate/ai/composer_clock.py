@@ -16,6 +16,7 @@ from datetime import date, datetime, time, timedelta
 
 from tessellate.ai import realise, recognise
 from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.core.calendar_words import MONTHS_LOWER
 
 _WEEK_NOW = re.compile(
     r"^(?:(?:what|which) week (?:is it|are we in|is it now|is it today|number is it|of the year is it|of the year are we in)"
@@ -30,7 +31,6 @@ _WEEK_OF = re.compile(r"^(?:(?:what|which) week(?: number)?(?: of the year)? (?:
 _YEAR_DAY_OF = re.compile(r"^(?:(?:what|which) day of the year (?:is|was)|what is (?:the )?day number of) (?P<d>\S.*)$")
 #: A bare day and month ("3 march", "march 3rd"): in a week or day-of-year question that is this year, not the next time it comes round.
 _BARE_DATE = re.compile(r"^(?:the )?(?:(?P<d>\d{1,2})(?:st|nd|rd|th)?(?: of)? (?P<m>[a-z]{3,9})|(?P<m2>[a-z]{3,9}) (?P<d2>\d{1,2})(?:st|nd|rd|th)?)(?: (?P<y>\d{4}))?$")
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 _LEFT = re.compile(
     r"^(?:how many )?(?P<u>days|weeks)(?: are)? (?:left|remaining|remain|to go) (?:in|of) (?:the|this) year$"
     r"|^how many (?P<v>days|weeks) (?:until|till|to) (?:the )?(?:end of (?:the|this) year|year end)$"
@@ -89,7 +89,7 @@ def _this_year(phrase: str, today: date) -> date | None:
     if not found:
         return None
     name = found["m"] or found["m2"]
-    month = next((i for i, m in enumerate(_MONTHS, 1) if len(name) >= 3 and m.startswith(name)), 0)
+    month = next((i for i, m in enumerate(MONTHS_LOWER, 1) if len(name) >= 3 and m.startswith(name)), 0)
     try:
         return date(int(found["y"] or today.year), month, int(found["d"] or found["d2"])) if month else None
     except ValueError:

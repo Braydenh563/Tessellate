@@ -14,13 +14,10 @@ from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.ai import adapt_answers_use, reminder_detail
 from tessellate.entry.manager import log_action
 from tessellate.repo import reminders as reminder_repo
-
-
-def naive_utc(moment: datetime) -> datetime:
-    return moment.astimezone(timezone.utc).replace(tzinfo=None) if moment.tzinfo is not None else moment
 
 
 def is_its_own_time(new: datetime, current: datetime) -> bool:
@@ -28,14 +25,14 @@ def is_its_own_time(new: datetime, current: datetime) -> bool:
     datetime field is cut to the minute, so "unchanged" is the same minute.
     An overdue reminder saved with its own past time is not a new past date
     (INBOX 1468: it was refused, so no overdue reminder could be edited)."""
-    return abs(naive_utc(new) - naive_utc(current)) < timedelta(minutes=1)
+    return abs(clock.naive_utc(new) - clock.naive_utc(current)) < timedelta(minutes=1)
 
 
 def check(kind: str | None, start: datetime, end: datetime | None) -> None:
     """422 for an end before the start, or an end on a plain reminder."""
     if kind != "event" and end is not None:
         raise HTTPException(status_code=422, detail="An end belongs to an event: make it an event first.")
-    if end is not None and naive_utc(end) < naive_utc(start):
+    if end is not None and clock.naive_utc(end) < clock.naive_utc(start):
         raise HTTPException(status_code=422, detail="The event's end is before its start.")
 
 
@@ -46,7 +43,7 @@ def stored(kind: str, end: datetime | None) -> dict:
 
 def has_ended(start: datetime, end: datetime | None, now: datetime) -> bool:
     """Whether an event is over by `now`: it has an end that is past, or no end and a start that is past."""
-    return naive_utc(end or start) < naive_utc(now)
+    return clock.naive_utc(end or start) < clock.naive_utc(now)
 
 
 def fields(reminder) -> dict:  # noqa: ANN001
@@ -106,5 +103,5 @@ def same_instant(text: str, stored: datetime) -> bool:
         sent = datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError:
         return False
-    utc = lambda d: (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)  # noqa: E731
+    utc = lambda d: clock.aware_utc(d).astimezone(timezone.utc)  # noqa: E731
     return utc(sent) == utc(stored)

@@ -7,9 +7,6 @@
     // available on held space and the middle mouse button regardless.
     selectWbTool("select"); // the initial state
 
-    // Drawing event handlers on the SVG itself or container
-    const svgCanvas = wbInstances.layer("wb-svg-layer");
-
     function getLogicalMouse(e) {
       return wbClientToBoard(e.clientX, e.clientY);
     }

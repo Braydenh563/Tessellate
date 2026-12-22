@@ -15,6 +15,7 @@ import re
 from typing import Annotated, Literal
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, StringConstraints, field_serializer, field_validator, model_serializer
 from fastapi import HTTPException
+from tessellate.core.picture_kinds import DRAWN
 from tessellate.core.emoji import is_one_emoji
 from tessellate.core.validation_copy import Said
 from tessellate.core.database import WhiteboardObject
@@ -29,7 +30,7 @@ from tessellate.core.database import WhiteboardObject
 #:
 #: **And it ends in a picture or PDF suffix** (L-whiteboard-39): `/media/` serves only `MEDIA_SUFFIXES`
 #: (`routes_files.py`); an `.svg` is one since L-whiteboard-202. `tests/test_wb_no_svg_images.py` keeps them equal.
-MEDIA_PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf", ".svg")
+MEDIA_PICTURE_SUFFIXES = (*sorted(DRAWN), ".pdf")
 MEDIA_URL_RE = re.compile(r"^/media/[A-Za-z0-9][A-Za-z0-9._-]{0,119}(?:" + "|".join(re.escape(s) for s in MEDIA_PICTURE_SUFFIXES) + ")$")
 #: One rendered page of an uploaded PDF (`GET /media/pdf-page/{name}/{n}`), the picture a PDF placed as pages shows.
 PDF_PAGE_URL_RE = re.compile(r"^/media/pdf-page/[A-Za-z0-9][A-Za-z0-9._-]{0,115}\.pdf/\d{1,3}$")

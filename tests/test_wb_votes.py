@@ -8,13 +8,14 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import index_html_text
+from tests._design import design_text
 
 ROOT = Path(__file__).resolve().parents[1]
 WB = frontend_text("whiteboard.js")
 CMD = frontend_text("whiteboard-commands.js")
 HTML = index_html_text()
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+DESIGN = design_text()
 
 
 def _function(name: str) -> str:

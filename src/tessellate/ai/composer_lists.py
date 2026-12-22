@@ -352,7 +352,7 @@ def listed_most(by_note: dict[str, float], said) -> str:  # noqa: ANN001
     """Each note's share said in the order given, or past `LIST_MOST` the largest of them and a count of the rest."""
     if len(by_note) <= LIST_MOST:
         parts = [said(name, value) for name, value in by_note.items()]
-        return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+        return realise.listed(parts)
     ranked = sorted(by_note.items(), key=lambda kv: -kv[1])[:LIST_MOST]
     return ", ".join(said(name, value) for name, value in ranked) + f" and {len(by_note) - LIST_MOST} more notes"
 

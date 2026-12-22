@@ -212,6 +212,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   //: `typedWords` is the one door to the typed-words trio (one name in the shared scope, ranked row 37a).
-  const typedWords = (action) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh })[action]();
+  const typedWords = (action) => ({ keep: keepTypedWords, restore: restoreTypedWords, open: openLeftOff, afresh: loadAfresh, typed: typedFields })[action]();
   Object.assign(window, { unlockPrivateNotes, ensureVaultOpen, typedWords });
 })();

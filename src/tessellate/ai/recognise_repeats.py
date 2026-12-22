@@ -15,23 +15,23 @@ from datetime import time
 from typing import Callable
 
 from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, _amount
+from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER
 
-_FULL = "monday|tuesday|wednesday|thursday|friday|saturday|sunday"
 _SHORT = "mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
-_NAMES = f"{_FULL}|{_SHORT}"
+_NAMES = f"{WEEKDAY_ALT_LOWER}|{_SHORT}"
 _MONTH = "|".join(sorted(_MONTHS, key=len, reverse=True))
 _MONTH_BEFORE = lazy_compile(rf"\b(?:{_MONTH})\s\Z")
-DAY_NAMES = {"MO": "Monday", "TU": "Tuesday", "WE": "Wednesday", "TH": "Thursday", "FR": "Friday", "SA": "Saturday", "SU": "Sunday"}
+DAY_NAMES = {name[:2].upper(): name for name in WEEKDAYS}
 _NTH_WORDS = {"-1": "last", "1": "first", "2": "second", "3": "third", "4": "fourth"}
 _WEEKDAY_SET, _WEEKEND_SET = ("MO", "TU", "WE", "TH", "FR"), ("SA", "SU")
-_ORDINAL_DAYS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10}
 
 #: A short name after a gap is a day only where a day can stand: "mon wed fri 6am",
 #: never the "sun" of "every friday sun cream".
 _DAY_ENDS = rf"(?=\s*(?:$|[,.;!?&/\d]|(?:and|at|by|from|until|till|starting|{_NAMES})\b))"
-_ITEM = rf"(?:(?:{_FULL})s?|weekdays?|weekends?|(?:{_SHORT})\b)"
-_NEXT_ITEM = rf"(?:(?:{_FULL})s?|weekdays?|weekends?|(?:{_SHORT})\b{_DAY_ENDS})"
+_ITEM = rf"(?:(?:{WEEKDAY_ALT_LOWER})s?|weekdays?|weekends?|(?:{_SHORT})\b)"
+_NEXT_ITEM = rf"(?:(?:{WEEKDAY_ALT_LOWER})s?|weekdays?|weekends?|(?:{_SHORT})\b{_DAY_ENDS})"
 _JOINT = r"(?:\s?,\s?(?:and\s)?|\s(?:and|plus)\s|\s?&\s?|/)(?:every\s|each\s|on\s)?"
 _ITEMS = rf"{_ITEM}(?:{_JOINT}(?:{_ITEM})\b|\s{_NEXT_ITEM})"
 _DAY_RANGE = rf"(?:{_NAMES})\s?(?:to|through|thru|till|until|-|–)\s?(?:{_NAMES})\b"
@@ -44,7 +44,7 @@ _NTHS = {"third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 _SOURCES = {
     "every": (
         rf"\b(?:every|each)\s+((?:other|(?:second|2nd)(?=\s+{_SPELL}))\s+)?(?:({_COUNT}|(?:third|3rd|fourth|4th)(?=\s+{_SPELL}))\s+)?"
-        rf"(day|week|month|year|fortnight|weekday|weekend|morning|afternoon|evening|night|{_FULL}|(?:{_SHORT}){_DAY_ENDS})s?\b"
+        rf"(day|week|month|year|fortnight|weekday|weekend|morning|afternoon|evening|night|{WEEKDAY_ALT_LOWER}|(?:{_SHORT}){_DAY_ENDS})s?\b"
         r"(?:\s+on\s+the\s+(\d{1,2})(?:st|nd|rd|th))?"
     ),
     "adverb": r"\b(daily|weekly|monthly|yearly|annually|fortnightly|nightly)\b",
@@ -52,10 +52,10 @@ _SOURCES = {
     #: "the last friday of the month", "every first monday": a weekday's place in its month (TIMELINE_PLAN 11 row 8).
     "nth_weekday": (
         r"\b(?:on\s)?(?:(every|each)\s+)?(?:the\s+)?(first|second|third|fourth|last|1st|2nd|3rd|4th)\s+("
-        + _FULL + r")(\s+(?:of|in)\s+(?:the|every|each)\s+month)?\b"
+        + WEEKDAY_ALT_LOWER + r")(\s+(?:of|in)\s+(?:the|every|each)\s+month)?\b"
     ),
-    "second": rf"\b(?:every|each)\s(?:second|2nd)\s({_FULL})\b(?!\s(?:of|in)\s)",
-    "plural_day": rf"\b(?:on\s)?((?:{_FULL})s|weekdays|weekends)\b",
+    "second": rf"\b(?:every|each)\s(?:second|2nd)\s({WEEKDAY_ALT_LOWER})\b(?!\s(?:of|in)\s)",
+    "plural_day": rf"\b(?:on\s)?((?:{WEEKDAY_ALT_LOWER})s|weekdays|weekends)\b",
     "days": (
         rf"\b(?P<lead>(?:(?:every|each)\s(?:(?P<other>other)\s|(?P<n>{_COUNT})\sweeks\son\s|week\son\s)?"
         rf"|weekly\son\s|(?:once|twice|(?:{_COUNT})\stimes)\s(?:a|per|every|each)\sweek\son\s)?)(?:on\s)?"
@@ -68,9 +68,9 @@ _SOURCES = {
     #: "the 1st of every month", "every 15th of the month", "monthly on the last day". The 31st and the last day are
     #: one rule: a shorter month's repeat lands on its last day (`recognise_reminders._add_months`).
     "month_day": (
-        rf"\b(?:on\s)?(?P<every>every\s)?(?:the\s)?(?P<day>last\sday|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(_ORDINAL_DAYS)})(?:\sday)?)"
+        rf"\b(?:on\s)?(?P<every>every\s)?(?:the\s)?(?P<day>last\sday|(?:\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})(?:\sday)?)"
         r"\s(?:of|in)\s(?P<each>every|each|the)\smonth\b"
-        rf"|\b(?:(?:every|each)\smonth|monthly|once\sa\smonth)\son\sthe\s(?P<on>last\sday|\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(_ORDINAL_DAYS)})\b(?!\s(?:{_NAMES}))"
+        rf"|\b(?:(?:every|each)\smonth|monthly|once\sa\smonth)\son\sthe\s(?P<on>last\sday|\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})\b(?!\s(?:{_NAMES}))"
         r"|\b(?:(?:at|on|by)\s)?(?:the\s)?(?P<end>end\sof\s(?:every|each)\smonth|(?:every|each)\smonth[\s-]end)\b"
     ),
     #: "31st monthly", "monthly pay card on 31st": the day of a monthly repeat, wherever in a reminder's words it is said.
@@ -105,16 +105,12 @@ def _ordinal(n: int) -> str:
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
-def _joined(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
-
-
 def _days_words(codes: list[str], every: str) -> str:
     """The days of a weekly rule: "every weekday", "every day except Friday", "every Monday and Thursday"."""
     if len(codes) == 6 and every == "every":
         return f"every day except {next(name for code, name in DAY_NAMES.items() if code not in codes)}"
     whole = {_WEEKDAY_SET: "weekday", _WEEKEND_SET: "weekend"}.get(tuple(codes))
-    return f"{every} {whole or _joined([DAY_NAMES[c] for c in codes])}"
+    return f"{every} {whole or listed([DAY_NAMES[c] for c in codes])}"
 
 
 def rule_words(rule: str) -> str:
@@ -143,7 +139,7 @@ def says_repeat(words: str) -> bool:
 def weekly_question(rule: str) -> str:
     """What to ask of days named with no "every": "Repeat this every week, on Monday, Wednesday and Friday?"."""
     codes = rule.split("BYDAY=")[1].split(";")[0].split(",")
-    return f"Repeat this every week, on {_joined([DAY_NAMES[c] for c in codes])}?"
+    return f"Repeat this every week, on {listed([DAY_NAMES[c] for c in codes])}?"
 
 
 def second_question(text: str) -> str:
@@ -276,7 +272,7 @@ def _month_rules(low: str):  # noqa: ANN202
         if found["each"] == "the" and not found["every"]:
             continue
         said = "last" if found["end"] else (found["day"] or found["on"]).split(" ")[0]
-        day = 31 if said == "last" else _ORDINAL_DAYS.get(said) or int(re.sub(r"\D", "", said))
+        day = 31 if said == "last" else ORDINALS.get(said) or int(re.sub(r"\D", "", said))
         if 1 <= day <= 31:
             yield found, ["FREQ=MONTHLY", f"BYMONTHDAY={day}"]
     for found in _rx("nth_weekday").finditer(low):

@@ -166,18 +166,7 @@
     overlay.setAttribute("aria-label", "Uninstall");
     const card = document.createElement("div");
     card.className = "card modal-card confirm-card uninstall-card";
-    const returnFocus = document.activeElement;
-    const onKey = (event) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    };
-    const close = () => {
-      document.removeEventListener("keydown", onKey, true);
-      overlay.remove();
-      returnFocus?.focus?.();
-    };
+    const { close, open } = dialogLife(overlay);
     const blurb = document.createElement("p");
     blurb.className = "muted empty-line";
     blurb.textContent = "Nothing is removed from here. These are the steps for this computer.";
@@ -210,9 +199,7 @@
     );
     card.appendChild(footer);
     overlay.appendChild(card);
-    wireBackdropClose(overlay, close);
-    document.addEventListener("keydown", onKey, true);
-    document.body.appendChild(overlay);
+    open();
     footer.querySelector("button:last-child")?.focus();
   }
 

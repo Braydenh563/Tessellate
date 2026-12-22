@@ -26,20 +26,17 @@ from datetime import date
 
 from tessellate.ai import recognise
 from tessellate.ai.recognise_units import without_clock_style
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTHS_SHORT_LOWER, WEEKDAYS_LOWER
 
-_MONTHS = (
-    "january", "february", "march", "april", "may", "june", "july",
-    "august", "september", "october", "november", "december",
-)
-_MONTH_ABBR = {m[:3]: i + 1 for i, m in enumerate(_MONTHS)}
+_MONTH_ABBR = {m[:3]: i + 1 for i, m in enumerate(MONTHS_LOWER)}
 
 #: Never a claim about the notebook: calendar words, the app's own nouns and
 #: words a reply capitalises for emphasis or as a heading.
 _NOT_NAMES = frozenset(
     {
-        *_MONTHS,
-        *(m[:3] for m in _MONTHS),
-        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+        *MONTHS_LOWER,
+        *MONTHS_SHORT_LOWER,
+        *WEEKDAYS_LOWER,
         "mon", "tue", "tues", "wed", "thu", "thur", "thurs", "fri", "sat", "sun",
         "today", "tomorrow", "yesterday", "i", "i'm", "i've", "i'll", "i'd", "ok", "okay",
         #: "Atlas's answer" is the fallback note's own name for the assistant (z69 on CI).
@@ -100,7 +97,7 @@ class Sources:
         #: "2026-10-30T17:00:00" holds 30, 10 and 17 as their own figures.
         self.numbers.update(_number_key(part, None) for part in recognise.iso_figures(self.text))
         for word in self.words:
-            month = _MONTH_ABBR.get(word[:3]) if word in _MONTHS or word in _MONTH_ABBR else None
+            month = _MONTH_ABBR.get(word[:3]) if word in MONTHS_LOWER or word in _MONTH_ABBR else None
             if month:
                 self.numbers.add(str(month))
         for text in texts:

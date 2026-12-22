@@ -22,17 +22,18 @@ condition), and the contrast insight reads preferences, which are typed here.
 
 from __future__ import annotations
 
-import calendar
 import hashlib
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ANY
 from tessellate.ai import recognise
 from tessellate.ai import recognise_questions
 from tessellate.ai import when as when_words
 from tessellate.core import clock, text_memo
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.note_marks import HEADING_MARK, PICTURES_HEAD
 from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 _WEEKDAY_WORDS = frozenset("monday tuesday wednesday thursday friday saturday sunday mon tue tues wed thu thur thurs fri sat sun".split())
@@ -178,10 +179,8 @@ _NOT_NAMES = frozenset(
     June July August September October November December Today Tomorrow Yesterday The A An This That These Those It
     My Our Your We He She They Then Also But And So Next Last Ok Okay Yes No""".split()
 )
-_HEADING = lazy_compile(r"^\s{0,3}#{1,6}\s+")
 _ITEM = lazy_compile(r"^(\s*(?:[-*+]|\d{1,3}[.)])\s+)(\[([ xX])\]\s+)?")
 _SPLIT = lazy_compile(r"([.!?]" + NOT_ABBREVIATED + r"[\"”’)]?)\s+(?=[\"“‘(]?[A-Z0-9])")
-_PICTURES_HEAD = "[Pictures in this note"
 _JOKE = lazy_compile(r"\bjoke\b|\bpunchline\b", re.I)
 
 
@@ -219,10 +218,9 @@ def _edited_in_words(note: dict) -> date | None:
     """The edit day the chat route states in the note's `written` words ("..., edited Monday 2 November 2026,
     10:00"), the only form a retrieved note carries it in (L106 E17)."""
     found = _EDITED_WORDS.search(str(note.get("written") or ""))
-    months = [m.lower() for m in calendar.month_name]
-    if not found or found.group(2).lower() not in months:
+    if not found or found.group(2).lower() not in MONTHS_LOWER:
         return None
-    return date(int(found.group(3)), months.index(found.group(2).lower()), int(found.group(1)))
+    return date(int(found.group(3)), MONTHS_LOWER.index(found.group(2).lower()) + 1, int(found.group(1)))
 
 
 def _line_units(content: str, line: str, start: int, body_end: int) -> list[tuple[int, int, str, bool | None]]:
@@ -256,14 +254,14 @@ def _units(content: str) -> list[tuple[int, int, str, bool | None]]:
         start, offset = offset, offset + len(line)
         stripped = line.strip()
         body_end = start + len(line.rstrip("\r\n"))
-        if first and _HEADING.match(line):
+        if first and HEADING_MARK.match(line):
             first = False
             continue
         first = first and not stripped
         if stripped.startswith("```"):
             in_fence = not in_fence
             continue
-        if in_fence or not stripped or _HEADING.match(line) or stripped.startswith((_PICTURES_HEAD, "|", "![")):
+        if in_fence or not stripped or HEADING_MARK.match(line) or stripped.startswith((PICTURES_HEAD, "|", "![")):
             continue
         out.extend(_line_units(content, line, start, body_end))
     return [(s, e, k, d) for s, e, k, d in out if content[s:e].strip()]
@@ -347,8 +345,6 @@ def _date_value(phrase: str, anchor: date | None, tense: str | None) -> tuple | 
     return when_words.span(phrase, anchor, tense)
 
 
-_MONTH_WORD = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
-
 
 def _sentence_tense(sentence: str) -> str | None:
     _tables()
@@ -358,7 +354,7 @@ def _sentence_tense(sentence: str) -> str | None:
         return "future"
     #: "Check-up booked for 21 October": what something is booked for is
     #: ahead of the booking, though "booked" is past (ledger row 441).
-    if re.search(rf"\b(?:(?:booked|scheduled|planned|set|arranged)\s+for|(?:moved|pushed)\s+(?:back\s+)?to|due(?:\s+on|\s+by)?)\s+(?:(?:the\s+)?\d{{1,2}}(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH_WORD}|{_MONTH_WORD}\s+\d{{1,2}})\b", sentence, re.I):
+    if re.search(rf"\b(?:(?:booked|scheduled|planned|set|arranged)\s+for|(?:moved|pushed)\s+(?:back\s+)?to|due(?:\s+on|\s+by)?)\s+(?:(?:the\s+)?\d{{1,2}}(?:st|nd|rd|th)?\s+(?:of\s+)?{MONTH_ANY}|{MONTH_ANY}\s+\d{{1,2}})\b", sentence, re.I):
         return "future"
     if any(w.lower() in _PAST for w in re.findall(r"[A-Za-z']+", sentence)):
         return "past"

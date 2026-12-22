@@ -315,7 +315,6 @@
     if (!(entry.category === "Uncategorised" && entry.filing_state !== "pending" && !entry.user_filed && categoryChip)) return;
     categoryChip.classList.add("review", "held-mark");
     categoryChip.querySelector(".ph-text").textContent = "Needs a category";
-    categoryChip.style.setProperty("--category-dot", "var(--warn)");
     categoryChip.title = "Nothing could file it yet";
     if (categoryChip.hasAttribute("aria-label")) categoryChip.setAttribute("aria-label", "Needs a category: move or manage");
   }
@@ -478,7 +477,7 @@
         const dd = document.createElement("dd");
         //: Each value finds its notes (`prop:key=value` in the filter box).
         for (const value of (values || []).filter(Boolean)) {
-          const shown = String(value).replace(/^\[\[|\]\]$/g, "");
+          const shown = wikiLinks.name(value);
           const find = chip(shown, "refs", (event) => {
             event.stopPropagation();
             filterNotesBy(propQuery(key, shown));

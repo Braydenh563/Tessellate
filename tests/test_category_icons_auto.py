@@ -94,13 +94,13 @@ def test_an_icon_once_chosen_stays_and_a_rename_asks_again(client, session, monk
 
 def test_the_persons_pick_wins_survives_a_rename_and_null_gives_it_back(client):
     _make(client, "Gifts")
-    path = f"/categories/{_rows(client)['Gifts']['id']}"
+    gifts = _rows(client)["Gifts"]["id"]
     for sent, shown in (("ph-star", "ph-star"), ("🎈", "🎈"), ("dot", None)):
-        body = client.put(f"{path}/icon", json={"icon": sent}).json()
+        body = client.put(f"/categories/{gifts}/icon", json={"icon": sent}).json()
         assert (body["icon"], body["icon_by"], body["picked"]) == (shown, "you", sent)
-        client.put(path, json={"name": "Garden"})
+        client.put(f"/categories/{gifts}", json={"name": "Garden"})
         assert _rows(client)["Garden"]["icon"] == shown
-    back = client.put(f"{path}/icon", json={"icon": None}).json()
+    back = client.put(f"/categories/{gifts}/icon", json={"icon": None}).json()
     assert back["icon"] == "ph-plant"
 
 

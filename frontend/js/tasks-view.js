@@ -203,7 +203,7 @@
           li.classList.toggle("is-done", box.checked);
           change(() => send(project, "/tick", { ...named(kid), done: box.checked }, box.checked ? "Ticked a task" : "Unticked a task", box.checked), "tick that");
         }),
-        part("span", "task-title", kid.text.replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"))
+        part("span", "task-title", wikiLinks.words(kid.text))
       );
       li.append(line);
       return li;
@@ -401,7 +401,7 @@
     const title = document.createElement("button");
     title.type = "button";
     title.className = "task-title";
-    title.textContent = task.text.replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1") || "Untitled task";
+    title.textContent = wikiLinks.words(task.text) || "Untitled task";
     title.addEventListener("click", () => openDetails(project, task));
     //: The grip stands after the words, not before the check, so the checks keep the card's one left edge.
     line.append(label, title, taskGrip(project, task, li));
@@ -553,8 +553,7 @@
     const [glyph, heading, sentence] = EMPTY[tasksView.show];
     const li = listEmpty(glyph, heading, sentence);
     if (tasksView.show === "open") {
-      const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); }, false);
-      first.classList.add("accent");
+      const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); });
       li.append(first);
     }
     return li;

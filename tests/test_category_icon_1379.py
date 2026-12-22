@@ -60,5 +60,5 @@ def test_the_dot_wears_the_icon_and_the_menu_offers_it():
     assert '/^ph-[a-z0-9-]+$/.test(icon || "")' in js, "a name becomes a class only in the closed shape"
     assert js.count('"ph:palette Colour and icon…"') == 2, "the row's menu and the badge's"
     look = (ROOT / "frontend/js/category-look.js").read_text(encoding="utf-8")
-    assert "pickIconOrEmoji({" in look and "/icon`" in look
+    assert "pickIconOrEmoji({" in look and '["colour", "icon"]' in look and "/categories/${meta.id}/${part}`" in look
     assert "offerUndo(" in look

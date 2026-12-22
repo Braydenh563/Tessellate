@@ -75,7 +75,7 @@ html:has(> .desk-page) {
   color: var(--muted);
 }
 .desk-status.error {
-  color: var(--danger);
+  color: var(--error);
 }
 .desk-status:empty {
   display: none;

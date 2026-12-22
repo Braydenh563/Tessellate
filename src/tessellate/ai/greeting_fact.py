@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from tessellate.core import clock
 from tessellate.ai import due_summary, realise
 
 #: A streak or a note total worth saying once it is reached exactly.
@@ -91,7 +92,7 @@ def _thread_fact(session, now: datetime) -> Fact | None:  # noqa: ANN001
     from tessellate.core.database import Entry
     from tessellate.repo import voice
 
-    midnight = due_summary._naive(now.replace(**_MIDNIGHT))  # noqa: SLF001
+    midnight = clock.naive_utc(now.replace(**_MIDNIGHT))
     rows = session.scalars(
         select(Entry).where(*voice.SHOWN, Entry.archived_at.is_(None), Entry.created_at < midnight, Entry.created_at >= midnight - timedelta(days=THREAD_DAYS))
         .order_by(Entry.created_at.desc()).limit(40)

@@ -15,9 +15,10 @@ import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
+from tessellate.core.note_marks import NOTE_TARGET
 from tessellate.repo import visible_notes
 
-_LINKED = re.compile(r"\(#/notes/(\d+)\)")
 #: How many notes ride with a draft; the prompt budget cuts each in `librarian`.
 _MOST = 6
 _COUNT_ASK = re.compile(r"\b(?:how many|how much|count|number of|total)\b", re.I)
@@ -45,7 +46,7 @@ def notes_for(session: Session, prepared: dict, facts: str) -> list[tuple[str, s
     """(title, text) of the visible notes the draft names, linked or listed, in its order."""
     if not unsure(prepared):
         return []
-    ids = [int(n) for n in _LINKED.findall(facts)]
+    ids = [int(n) for n in NOTE_TARGET.findall(facts)]
     ids += [f["id"] for f in (prepared.get("stats") or {}).get("facts") or [] if isinstance(f, dict) and isinstance(f.get("id"), int)]
     ids = list(dict.fromkeys(ids))[:_MOST]
     found = dict(visible_notes.by_ids(session, ids)) if ids else {}
@@ -53,5 +54,5 @@ def notes_for(session: Session, prepared: dict, facts: str) -> list[tuple[str, s
 
 
 def _title(content: str) -> str:
-    first = next((line for line in content.splitlines() if line.strip()), "")
+    first = first_line.of(content)
     return first.lstrip("# ").strip()[:80] or "Untitled note"

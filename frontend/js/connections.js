@@ -131,15 +131,12 @@ async function linkNoteMention(subjectId, row, button) {
   if (!$("connections-overlay").classList.contains("hidden")) openConnections("entries", subjectId, $("connections-subject").textContent);
 }
 
-//: "Linked · Work", the category wearing its mark.
-const factThenCategory = (fact, category) => (category ? [fact && `${fact} · `, categoryMark(category), category].filter(Boolean) : fact);
-
 //: **One list row** (INBOX 784, the owner: "redesign Connections ... as a list
 //: recipe"): a glyph, the title, and a muted subline (the kind, the category
 //: or day, the reason it is listed) in one quiet button with a tint on hover,
 //: never a bordered button per row. The sheet, the Notes rail and the rail's
 //: forgotten notes all draw it here. `sub` is plain text, or
-//: `factThenCategory`'s words and mark.
+//: `{ fact, category }`: "Linked · Work", the category wearing its mark.
 function connectionRowEl(icon, name, title, sub, onOpen) {
   const item = document.createElement("button");
   item.type = "button";
@@ -154,10 +151,11 @@ function connectionRowEl(icon, name, title, sub, onOpen) {
   label.className = "connection-row-title";
   label.textContent = name;
   text.appendChild(label);
-  if (sub) {
+  const { fact, category } = typeof sub === "string" ? { fact: sub } : sub || {};
+  if (fact || category) {
     const line = document.createElement("span");
     line.className = "connection-row-cue";
-    line.append(...[sub].flat()); // words, or words and a category's mark (`factThenCategory`)
+    line.append(fact && category ? `${fact} · ` : fact || "", ...(category ? [categoryMark(category), category] : []));
     text.appendChild(line);
   }
   item.append(glyph, text);
@@ -214,7 +212,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     //: The subline: the link's kind, then what tells this note apart (the
     //: category, or the day and time when two titles collide).
     const facts = [kindName, link.space_name ? `In ${link.space_name}` : "", cue].filter(Boolean).join(" · ");
-    const sub = factThenCategory(facts, cue ? "" : link.category);
+    const sub = { fact: facts, category: cue ? "" : link.category };
     return row(label, `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}${why}`, () => flashEntry(link.id), sub);
   }
   function withContext(item, context) {

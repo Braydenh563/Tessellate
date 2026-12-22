@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer, composer_lists, composer_money, composer_money_kind, recognise
+from tessellate.ai import composer, composer_lists, composer_money, composer_money_kind, realise, recognise
 
 #: The phrasings that carry the names to add; the names are cut word by word
 #: afterwards (one split, so no pattern can divide them two ways: CodeQL).
@@ -125,7 +125,7 @@ def _total_line(items: list, whole: bool, label: str) -> str:
     items = [i for i in items if i.symbol == symbol]
     total = composer_money._money(symbol, sum(i.value for i in items))  # noqa: SLF001
     periods = {_period(i.sentence, i.value) for i in items}
-    parts = composer_money._listed(_said(items, whole))  # noqa: SLF001
+    parts = realise.listed(_said(items, whole))
     tail = ", though the periods differ" if len(periods) > 1 else ""
     if whole and len(items) == 1:
         return f"{label} holds one amount: {parts}."
@@ -156,7 +156,7 @@ def answer(out, question: str, views: list, today: date) -> bool:  # noqa: ANN00
     out.lines.append(line)
     composer_money._cite_all(out, found, line)  # noqa: SLF001
     if missing:
-        out.lines.append(f"I found no amount for {composer_money._listed(missing)}.")  # noqa: SLF001
+        out.lines.append(f"I found no amount for {realise.listed(missing)}.")
     return True
 
 

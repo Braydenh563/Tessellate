@@ -5355,6 +5355,7 @@
             <nav class="tabs-line popup-kinds pane-tabs" id="account-tabs" aria-label="Account sections">
               <button type="button" data-target='[data-fold-key="account-this-notebook"]'><i class="ph ph-notebook pop-tab-glyph ph-lead" aria-hidden="true"></i>This notebook</button>
               <button type="button" data-target='[data-fold-key="account-signing-in"]'><i class="ph ph-sign-in pop-tab-glyph ph-lead" aria-hidden="true"></i>Signing in and locking</button>
+              <button type="button" data-target='[data-fold-key="account-screensaver"]'><i class="ph ph-moon-stars pop-tab-glyph ph-lead" aria-hidden="true"></i>Screensaver</button>
               <button type="button" data-target='[data-fold-key="account-password"]'><i class="ph ph-password pop-tab-glyph ph-lead" aria-hidden="true"></i>Password and recovery</button>
               <button type="button" data-target='[data-fold-key="account-pin-for-this-computer"]'><i class="ph ph-numpad pop-tab-glyph ph-lead" aria-hidden="true"></i>PIN for this computer</button>
               <button type="button" data-target='[data-fold-key="account-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Private notes</button>
@@ -5436,18 +5437,146 @@
                   <small class="muted">Off by default. The lock screen lists your timers and the next few reminders by title and time, except a reminder about a private note; never the text of a note. Kept on this device.</small>
                 </span>
               </label>
-              <!-- L-documents-264, 265: kept on this device (`screensaver`), wired in settings-rows.js; screensaver.js. -->
+            </details>
+            </div>
+
+            <!-- L-general-3386: one record on this device (`screensaver`), wired in screensaver-settings.js. -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="screensaver-help" aria-controls="screensaver-help" aria-expanded="false"
+                  title="About the screensaver" aria-label="About the screensaver">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" data-fold-key="account-screensaver" id="screensaver-group"
+              data-synonyms="screen saver lock screen picture idle companion home constellation clock dim">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Screensaver</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <div class="help-body hidden" id="screensaver-help" role="dialog" aria-label="About the screensaver">
+                <p>
+                  Any key, press or touch ends it and does nothing else: what
+                  you were doing is where you left it. It shows no word of
+                  your notes, no name and no reminder.
+                </p>
+                <p>
+                  In the open app it waits while you are typing, recording or
+                  presenting, while a sound plays, a timer runs or a dialog is
+                  open. You can always start it yourself: here, from the
+                  command palette, <span data-keys-clause="screensaver">with <kbd data-keys="screensaver"></kbd>, </span>on the lock screen, or
+                  by asking for it in Chat. These settings are kept on this
+                  device.
+                </p>
+              </div>
+              <div class="screensaver-panel">
+                <div id="screensaver-preview" class="screensaver-preview" role="img" aria-label="Preview"></div>
+                <div class="row">
+                  <button type="button" id="screensaver-start" class="ghost">Start now</button>
+                  <button type="button" class="ghost edged setting-keys" data-keys="screensaver" aria-label="Shortcut, change it"></button>
+                  <button type="button" id="screensaver-reset" class="ghost">Reset to default</button>
+                </div>
+              </div>
+              <label class="setting-check">
+                <input type="checkbox" id="screensaver-on" checked>
+                <span>
+                  Start by itself
+                  <small class="muted">Off, it still starts when you ask for it.</small>
+                </span>
+              </label>
               <div class="setting-row">
                 <div class="setting-label">
-                  <span><label for="screensaver-kind">Screensaver after the lock screen</label></span>
-                  <small class="muted">Kept on this device.</small>
+                  <span><label for="screensaver-wait">Wait</label></span>
+                  <small class="muted" id="screensaver-wait-says">From 1 to 60 minutes without a key or a press.</small>
                 </div>
-                <select id="screensaver-kind" class="small-select setting-control">
-                  <option value="home">Companion home</option>
-                  <option value="still">Companion at rest</option>
-                  <option value="off">Off</option>
+                <div class="row setting-control">
+                  <input type="number" id="screensaver-wait" class="account-idle-ttl-select" min="1" max="60" step="1" inputmode="numeric" aria-describedby="screensaver-wait-unit screensaver-wait-says">
+                  <span class="muted" id="screensaver-wait-unit">idle minutes</span>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-where">Where it starts</label></span>
+                  <small class="muted">In the open app it never covers work in progress.</small>
+                </div>
+                <select id="screensaver-where" class="small-select setting-control">
+                  <option value="lock">On the lock screen</option>
+                  <option value="open">Lock screen and open app</option>
                 </select>
               </div>
+              <label class="setting-check" id="screensaver-lock-row">
+                <input type="checkbox" id="screensaver-lock">
+                <span>
+                  Lock the app when it starts
+                  <small class="muted">You come back to the lock screen.</small>
+                </span>
+              </label>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-dim">Dim after</label></span>
+                  <small class="muted">Dark and still, to spare the screen and the battery.</small>
+                </div>
+                <select id="screensaver-dim" class="small-select setting-control">
+                  <option value="1">1 minute</option>
+                  <option value="5">5 minutes</option>
+                  <option value="10">10 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="60">1 hour</option>
+                  <option value="0">Never</option>
+                </select>
+              </div>
+              <h4 class="setting-subhead">The scene</h4>
+              <div class="setting-row">
+                <div class="setting-label">
+                  <span><label for="screensaver-scene">Scene</label></span>
+                  <small class="muted" id="screensaver-scene-says"></small>
+                </div>
+                <select id="screensaver-scene" class="small-select setting-control">
+                  <option value="home">Companion home</option>
+                  <option value="still">Companion at rest</option>
+                  <option value="sky">Notebook constellation</option>
+                  <option value="clock">Clock</option>
+                </select>
+              </div>
+              <div class="setting-row" data-scenes="home still">
+                <div class="setting-label"><span><label for="screensaver-who">Companion</label></span></div>
+                <select id="screensaver-who" class="small-select setting-control">
+                  <option value="current">The one you use</option>
+                  <option value="atlas">Atlas</option>
+                  <option value="me">You</option>
+                </select>
+              </div>
+              <div class="setting-row" data-scenes="home still">
+                <div class="setting-label"><span><label for="screensaver-hour">Time of day in the room</label></span></div>
+                <select id="screensaver-hour" class="small-select setting-control">
+                  <option value="auto">As it is now</option>
+                  <option value="dawn">Dawn</option>
+                  <option value="day">Day</option>
+                  <option value="dusk">Dusk</option>
+                  <option value="night">Night</option>
+                </select>
+              </div>
+              <div class="setting-row" data-scenes="home sky">
+                <div class="setting-label">
+                  <span><label for="screensaver-moves">Movement</label></span>
+                  <small class="muted">Calm uses the least power. With reduced motion on, every scene is still.</small>
+                </div>
+                <select id="screensaver-moves" class="small-select setting-control">
+                  <option value="calm">Calm</option>
+                  <option value="usual">Usual</option>
+                  <option value="lively">Lively</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div class="setting-label"><span><label for="screensaver-colours">Colours</label></span></div>
+                <select id="screensaver-colours" class="small-select setting-control">
+                  <option value="look">Your look's</option>
+                  <option value="night">Always dark</option>
+                </select>
+              </div>
+              <label class="setting-check" data-scenes="home still sky">
+                <input type="checkbox" id="screensaver-time" checked>
+                <span>Show the time and date</span>
+              </label>
             </details>
             </div>
 

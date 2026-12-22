@@ -9,17 +9,13 @@ arguments. Bounds come back as naive UTC, the way the database stores them.
 
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import and_, or_
 
 from tessellate.ai.tools._common import _since_window
-from tessellate.core import config as cfg
+from tessellate.core import clock, config as cfg
 from tessellate.core import deps
-
-
-def _stored(at: datetime) -> datetime:
-    return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
 
 
 def _end_of(day: date, tz) -> datetime:  # noqa: ANN001
@@ -34,17 +30,17 @@ def until_bound(value) -> datetime | None:  # noqa: ANN001
         return None
     now = cfg.user_now(deps.get_config())
     if text.isdigit():
-        return _stored(_end_of(now.date() - timedelta(days=int(text)), now.tzinfo))
+        return clock.naive_utc(_end_of(now.date() - timedelta(days=int(text)), now.tzinfo))
     try:
         when = datetime.fromisoformat(text)
     except ValueError:
         from tessellate.ai import when as when_words
 
         found = when_words.span(text, now.date(), "past")
-        return _stored(_end_of(found[1], now.tzinfo)) if found else None
+        return clock.naive_utc(_end_of(found[1], now.tzinfo)) if found else None
     if when.tzinfo is None and len(text) <= 10:
-        return _stored(_end_of(when.date(), now.tzinfo))
-    return _stored(when if when.tzinfo else when.replace(tzinfo=now.tzinfo))
+        return clock.naive_utc(_end_of(when.date(), now.tzinfo))
+    return clock.naive_utc(when if when.tzinfo else when.replace(tzinfo=now.tzinfo))
 
 
 def bounds(since, until) -> tuple[datetime | None, datetime | None]:  # noqa: ANN001
@@ -78,7 +74,7 @@ def inside(stamps, since, until) -> bool:  # noqa: ANN001
     for at in stamps:
         if at is None:
             continue
-        at = at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
+        at = clock.naive_utc(at)
         if (low is None or at >= low) and (high is None or at <= high):
             return True
     return False

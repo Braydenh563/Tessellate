@@ -45,7 +45,7 @@ _DOUBTS = re.compile(
     re.I,
 )
 #: List markers and emphasis before a sentence's own words.
-_LEAD = re.compile(r"^(?:\s*(?:[-*+]|\d+[.)])\s+)?(?:\*\*|__|\*|_)?")
+LEAD_MARKS = re.compile(r"^(?:\s*(?:[-*+]|\d+[.)])\s+)?(?:\*\*|__|\*|_)?")
 #: Questions nobody waits on an answer to.
 _RHETORICAL = re.compile(
     r"^(?:who (?:knows|cares|would have thought|would've thought)|why (?:not|bother)|guess what|"
@@ -57,7 +57,7 @@ _RHETORICAL = re.compile(
 _URL = re.compile(r"https?://|www\.", re.I)
 #: A line that is only an address (bare, in angle brackets, or as a link).
 _URL_LINE = re.compile(r"^\s*(?:[-*]\s+)?(?:<?(?:https?://|www\.)\S+>?|\[[^\]]*\]\((?:https?://|www\.)[^)]*\))\s*$", re.I)
-_YOU = re.compile(r"\byou(?:r|rs)?\b", re.I)
+YOU = re.compile(r"\byou(?:r|rs)?\b", re.I)
 #: Words that make a sentence a question, not what it is about.
 _ASKING = frozenset(
     "wonder wondering sure unsure need find figure work check decide know best way should shall "
@@ -73,7 +73,7 @@ SHARED_SHARE = 0.4
 
 def core(text: str) -> str:
     """`text` without its list marker or emphasis."""
-    return text[_LEAD.match(text).end():].strip()
+    return text[LEAD_MARKS.match(text).end():].strip()
 
 
 def cue(text: str) -> bool:
@@ -98,7 +98,7 @@ def not_asked(content: str, start: int, end: int) -> bool:
         return True
     if _RHETORICAL.search(words.rstrip("*_ ")):
         return True
-    return bool(_YOU.search(words) and _pasted(content, start, end))
+    return bool(YOU.search(words) and _pasted(content, start, end))
 
 
 def _only_urls(lines: list[str]) -> bool:

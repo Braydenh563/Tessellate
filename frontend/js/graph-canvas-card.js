@@ -46,7 +46,7 @@
     card.facts.push(["Views", node.access_count ? String(node.access_count) : "Not opened yet"]);
     if (node.words) card.facts.push(["Words", String(node.words)]);
     for (const [key, values] of Object.entries((entry && entry.properties) || {}).slice(0, 5)) {
-      const shown = (values || []).filter(Boolean).map((v) => String(v).replace(/^\[\[|\]\]$/g, ""));
+      const shown = (values || []).filter(Boolean).map(wikiLinks.name);
       if (shown.length) card.props.push([key, shown.join(", ")]);
     }
     card.tags = (node.tags || []).slice(0, 6);

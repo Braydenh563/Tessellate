@@ -38,17 +38,21 @@
   //: Makes the category, dressed; its Undo takes it away again while it is empty.
   async function createDressed(name, look) {
     const make = async () => {
-      const made = await apiJson("/categories", { method: "POST", body: JSON.stringify({ name }) });
+      const row = await apiJson("/categories", { method: "POST", body: JSON.stringify({ name }) });
       await loadCategories();
-      if (made.created) await wearLooks(new Map([[made.name, look]]));
-      return made;
+      return row;
     };
     const made = await make();
+    const dressed = new Map([[made.name, look]]);
     if (made.created) {
+      await wearLooks(dressed);
       pushUndo(`Made the category “${made.name}”`, async () => {
         await dropEmptyCategory(made.name);
         await refreshAfterCategoryChange();
-      }, make);
+      }, async () => {
+        await make();
+        await wearLooks(dressed);
+      });
     }
     toast(made.created ? `Made "${made.name}".` : `"${made.name}" already exists.`);
     await refreshAfterCategoryChange();
@@ -168,7 +172,7 @@
           card.append(...(input ? [input] : []), preview, lookHead("Colour"), colours, ...(icons?.nodes || []), actions);
           show();
           if (one) ask(one.name);
-          requestAnimationFrame(() => (input || colours.querySelector('[tabindex="0"]'))?.focus());
+          afterFrames(() => (input || colours.querySelector('[tabindex="0"]'))?.focus());
         },
       });
     });

@@ -40,7 +40,7 @@ def test_every_time_formatter_takes_the_setting():
         lines = text.split("\n")
         for i, line in enumerate(lines):
             code = line.split("//", 1)[0]
-            if not re.search(r"toLocaleTimeString\(|timeStyle|\bhour: *\"|Intl\.DateTimeFormat\(", code):
+            if not re.search(r"toLocaleTimeString\(|timeStyle|\bhour: *\"(?:numeric|2-digit)\"|Intl\.DateTimeFormat\(", code):
                 continue
             #: A multi-line options object is read a few lines on.
             span = "\n".join(lines[max(0, i - 3):i + 8])

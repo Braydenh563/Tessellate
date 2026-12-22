@@ -28,6 +28,8 @@ from collections import Counter
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from tessellate.core import first_line
+from tessellate.core.listing import listed
 from tessellate.core.database import LINK_TYPES, Entry
 from tessellate.core.sentence_end import SENTENCE_END
 
@@ -81,7 +83,7 @@ _KIND_LABEL = re.compile(r"(?:\S+|(?:\S+ ){1,2}(?:idea|note|todo|do|reminder|quo
 
 def _opening_sentence(text: str) -> str:
     """The first line's first sentence, its list mark and markup off."""
-    first = next((line for line in text.splitlines() if line.strip()), "")
+    first = first_line.of(text)
     first = re.sub(r"^\s*(?:[-*+>]|\d+[.)])\s+", "", first)
     first = re.sub(r"[*_`~\[\]]", "", first).strip()
     return _SENTENCE.split(first, maxsplit=1)[0].strip().rstrip(".!?")
@@ -161,7 +163,7 @@ def related(session: Session, entry, content: str) -> list[dict]:  # noqa: ANN00
             continue
         if not re.search(r"\w", name := _name(other)):
             continue  # a note of no words ("# ") names nothing to link to
-        why = f"Both mention {_and([filing_noise.said_as(word, content) for word in shared[:3]])}"
+        why = f"Both mention {listed([filing_noise.said_as(word, content) for word in shared[:3]])}"
         out.append({"id": other_id, "name": name, "type": kind, "why": why, "score": round(score, 2)})
         if len(out) >= LINK_MAX:
             break
@@ -191,10 +193,6 @@ def _nearest(session: Session, entry, content: str, linked: set[int]) -> list[tu
             if score >= LINK_MIN
         ]
     return [row for row in near if len(row[2]) >= filing_noise.PAIR_WORDS]
-
-
-def _and(words: list[str]) -> str:
-    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
 
 
 def _preview(entry) -> str:  # noqa: ANN001

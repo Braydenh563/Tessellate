@@ -59,7 +59,7 @@ def test_the_count_opens_the_notes_and_stays_out_of_the_tab_order() -> None:
 
 def test_bulk_delete_asks_once_and_bulk_colour_has_one_undo() -> None:
     footer = _body(CATS, "function drawManageCategoryFooter(footer, state, redraw)")
-    assert "deleteCategoriesFromPanel(metas)" in footer and "openCategoryLook(metas)" in footer
+    assert "deleteCategoriesFromPanel(metas)" in footer and "openCategoryLook(names.map(" in footer
     delete = _body(CATS, "async function deleteCategoriesFromPanel(metas)")
     assert delete.count("chooseCategorySheet(") == 1 and "offerCategoryUndo(" in delete
     #: The bulk colour is the colour and icon sheet with several categories (brief w-caticons-1222): one `offerUndo`.

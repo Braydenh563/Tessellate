@@ -12,16 +12,16 @@ from tessellate.ai import composer_day_part, realise
 from tessellate.ai import composer_plan as plan
 from tessellate.ai.recognise_questions import day_part
 from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.core import request_words
 from tessellate.core.lazyre import lazy_compile
 
-_LEAD = r"(?:(?:please|pls|can you|could you|hey|ok|okay|so|and|right)[, ]+)*"
 _FREE = lazy_compile(
-    rf"^{_LEAD}(?:(?:am i|are we) (?:free|available|around)|do (?:i|we) have (?:any |enough )?(?:time|room|space|a gap|a slot|a window)|"
+    rf"^{request_words.PLAN_LEAD}(?:(?:am i|are we) (?:free|available|around)|do (?:i|we) have (?:any |enough )?(?:time|room|space|a gap|a slot|a window)|"
     rf"(?:have|got) (?:i|we) (?:got )?(?:any )?(?:time|room))\b", re.I)
 _FIRST = lazy_compile(
-    rf"^{_LEAD}(?:(?:what|which)(?:'s|’s| is)? (?:(?:should|do|shall|must) (?:i|we) )?"
+    rf"^{request_words.PLAN_LEAD}(?:(?:what|which)(?:'s|’s| is)? (?:(?:should|do|shall|must) (?:i|we) )?"
     r"(?:(?:do|tackle|start|work on|finish|study|revise|deal with|handle|begin)(?: \w+){0,2} )?first|what (?:comes|is due) first)\W*$", re.I)
-_AM_I_FREE = lazy_compile(rf"^{_LEAD}(?:am i|are we) (?:free|available|around)\b", re.I)
+_AM_I_FREE = lazy_compile(rf"^{request_words.PLAN_LEAD}(?:am i|are we) (?:free|available|around)\b", re.I)
 HORIZON = 366
 
 

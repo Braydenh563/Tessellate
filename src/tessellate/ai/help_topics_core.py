@@ -543,7 +543,7 @@ HELP_TOPICS: list[dict] = [
         #: months, and the guide was the one place still teaching the old key.
         "body": (
             "The category list is one Tab stop: arrows, Home and End walk it, the right arrow reaches a row's menu. Press ? "
-            "for the full list; Settings, Keyboard shortcuts rebinds any of them (press its keys, marked with a pencil, then "
+            "for the full list; Settings, Keyboard shortcuts rebinds any of them (press its keys, then "
             "the new ones, or Remove keys; the field above finds one). A setting with a shortcut shows its keys beside its "
             "name: press them to change them. On a Mac Cmd is Ctrl. The first Tab offers Skip to the list. Everywhere: "
             "{keys:palette} the command palette, {keys:findAnything} find anything, {keys:find} find on this page (in a note "
@@ -551,7 +551,7 @@ HELP_TOPICS: list[dict] = [
             "phone, More then Commands opens the palette), {keys:navigateBack} and {keys:navigateForward} back and forward, "
             "{keys:renameRow} rename the item you are on, a double-click on Notes or Library in the top bar back to its first "
             "sub-tab, {keys:settings} settings, {keys:toggleTheme} light or dark, {keys:toggleCompanion} show or hide the "
-            "companion, Ctrl+R or F5 reload, {keys:forceReload} reload clearing cached files. Make: {keys:newNote} a new "
+            "companion, {keys:screensaver} start the screensaver, Ctrl+R or F5 reload, {keys:forceReload} reload clearing cached files. Make: {keys:newNote} a new "
             "note, {keys:quickNote} a quick note in place, {keys:newDocument} a new document (in code, Debug), "
             "{keys:todaysNote} today's note, {keys:pasteNote} paste what you copied as a new note, {keys:recordMeeting} "
             "record a meeting, {keys:lanPanel} other devices, {keys:quickSketch} the sketch pad, {keys:whiteboard} the "

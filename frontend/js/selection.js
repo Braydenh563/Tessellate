@@ -69,23 +69,8 @@ function pickerDialog({ title, about = "", placeholder, searchLabel = placeholde
     list = document.createElement("ul");
     list.className = "rich-picker-list entry-pick-list";
   }
-  const returnFocus = document.activeElement;
-  let settled = false;
   let answer = () => {};
-  const onKey = (event) => {
-    if (event.key !== "Escape") return;
-    event.preventDefault();
-    event.stopPropagation();
-    close(null);
-  };
-  const close = (value) => {
-    if (settled) return;
-    settled = true;
-    document.removeEventListener("keydown", onKey, true);
-    overlay.remove();
-    if (returnFocus?.isConnected) returnFocus.focus?.();
-    answer(value);
-  };
+  const { close, open } = dialogLife(overlay, (value) => answer(value), { leave: null });
   const head = dialogHead(title, () => close(null));
   return {
     card, search, list, close,
@@ -94,9 +79,7 @@ function pickerDialog({ title, about = "", placeholder, searchLabel = placeholde
       answer = resolve;
       card.append(head, ...(seg ? [seg] : []), ...(about ? [line] : []), field, list, ...(foot ? [foot] : []));
       overlay.appendChild(card);
-      wireBackdropClose(overlay, () => close(null));
-      document.addEventListener("keydown", onKey, true);
-      document.body.appendChild(overlay);
+      open();
       search.focus();
     },
   };

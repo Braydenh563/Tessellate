@@ -13,7 +13,6 @@ when the reminder is completed.
 
 from __future__ import annotations
 
-from datetime import timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -22,7 +21,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import promises_read
 from tessellate.api.edit_conflicts import one_save_at_a_time
 from tessellate.api.schemas import EntryUpdate
-from tessellate.core import config, deps
+from tessellate.core import clock, config, deps
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import editing, manager, manager_text, private_space, task_lines
@@ -58,7 +57,7 @@ def _day_in_words(task: dict, entry: Entry) -> None:
     """"by Friday" in a task's words is its due day, read on the note's own day
     as Promises reads it (audit b3)."""
     made = entry.created_at
-    made = made if made.tzinfo else made.replace(tzinfo=timezone.utc)
+    made = clock.aware_utc(made)
     day = promises_read.timed(task["text"], made.astimezone(config.user_now(deps.get_config()).tzinfo))[1]
     if day is not None:
         task["due_day"] = day.isoformat()

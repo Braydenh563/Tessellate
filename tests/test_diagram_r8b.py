@@ -115,7 +115,7 @@ def test_the_target_says_what_the_drop_will_do_in_a_caption_on_the_accent_tint()
         assert word in POINTER + CANVAS, word
     assert "dgm-drop-word" in POINTER and "aria-hidden" in POINTER[POINTER.index("dgm-drop-word") :][:300]
     rule = CSS[CSS.index(".dgm-drop-word {") :].split("}", 1)[0]
-    assert "var(--text-xs)" in rule and "var(--accent-soft)" in rule and "position: fixed" in rule and "pointer-events: none" in rule
+    assert "var(--text-sm)" in rule and "var(--accent-soft)" in rule and "position: fixed" in rule and "pointer-events: none" in rule
     # It sits above the builder dialog's overlay (1010), where most drags happen: a caption under it is never seen.
     assert 'closest?.(".modal-overlay")' in POINTER and "home.append(tag)" in POINTER
 

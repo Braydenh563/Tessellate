@@ -18,6 +18,7 @@ from sqlalchemy import literal, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import close_names
+from tessellate.core.listing import listed
 from tessellate.core.database import Category, Entry, EntryLink
 
 _UNLINKED = re.compile(
@@ -107,7 +108,7 @@ def _listed(label: str, names: list[str]) -> str:
         return f"You have no {label} yet."
     if len(names) > 6:
         return f"You have {len(names)} {label}."
-    return f"Your {label} are " + (", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]) + "."
+    return f"Your {label} are " + listed(names) + "."
 
 
 def _missing(kind: str, value: str, names: list[str]) -> str:

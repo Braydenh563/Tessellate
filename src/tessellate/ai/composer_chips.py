@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import first_line, note_marks
+from tessellate.core.calendar_words import WEEKDAY_ANY
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer_chat, composer_figures, composer_frame, realise, recognise_questions
 from tessellate.core.sentence_end import SENTENCE_END
@@ -141,9 +143,8 @@ _SUMMARY_ASK = re.compile(
 )
 
 
-_WEEKDAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
 #: A weekday and a time said in the present tense, or "every week": a routine, not a day (L-chat-752).
-_WEEKLY = lazy_compile(rf"\b(?:every|each) (?:week|{_WEEKDAY})\b|\b(?:i|we|you) (?!(?:will|plan|planned|am|are|have|had|was|were|went|played|did|got|saw|met|need|want|should|must|can|could|would|might|may)\b)[a-z]+(?: [a-z]+){{0,4}} (?:on )?{_WEEKDAY}s? (?:at|in the) ", re.I)
+_WEEKLY = lazy_compile(rf"\b(?:every|each) (?:week|{WEEKDAY_ANY})\b|\b(?:i|we|you) (?!(?:will|plan|planned|am|are|have|had|was|were|went|played|did|got|saw|met|need|want|should|must|can|could|would|might|may)\b)[a-z]+(?: [a-z]+){{0,4}} (?:on )?{WEEKDAY_ANY}s? (?:at|in the) ", re.I)
 _DATED = lazy_compile(r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b|\b(?:next|this|last|tomorrow|yesterday)\b|\b\d{4}-\d\d-\d\d\b", re.I)
 
 
@@ -172,14 +173,12 @@ def _day_chips(frame: dict, title: str, today: str, said: str = "") -> list[str]
     return [f"Remind me about {title} the day before" if title else "Remind me the day before"] if coming else []
 
 
-_LIST_LINE = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+")
-
 
 def _is_a_list(body: str) -> bool:
     """A note that is mostly list items (a checklist) is no single "it" to ask who or what it costs of
     (the owner, 2026-12-13: a checklist answer offered "Who is it with?" and "How much does it cost?")."""
     lines = [line for line in body.splitlines()[1:] if line.strip()]
-    return len(lines) >= 3 and sum(bool(_LIST_LINE.match(line)) for line in lines) * 2 >= len(lines)
+    return len(lines) >= 3 and sum(bool(note_marks.LIST_MARK.match(line)) for line in lines) * 2 >= len(lines)
 
 
 WEEK_CHIP = "What else is on that week?"
@@ -243,7 +242,7 @@ def resume_chips(session, history: list[dict] | None, today: str, question: str)
 
 def lead(text: str) -> str:
     """The first line of an answer, as the repeat check reads it."""
-    return str(text or "").strip().split("\n", 1)[0].strip()
+    return first_line.of(text)
 
 
 def kind(chip: str) -> str:

@@ -62,11 +62,25 @@ def test_every_accent_reads_on_its_own_ground(mode):
         assert _contrast(t["bar"], t["track"]) >= 3, hue
 
 
+def _spread(hex_colour: str) -> int:
+    parts = [int(hex_colour[i : i + 2], 16) for i in (1, 3, 5)]
+    return max(parts) - min(parts)
+
+
+def test_the_ground_is_neutral_whatever_the_accent_and_the_bar_carries_the_colour():
+    """Owner, 2026-12-22, of a navy ground: "should the launcher splash be this blue??"."""
+    for hue in _hues():
+        for mode in ("dark", "light"):
+            t = opening.colours({"opening-hue": hue})[mode]
+            assert max(_spread(t["ground"]), _spread(t["panel"])) <= 8, (hue, mode, t)
+    for mode in ("dark", "light"):
+        assert _spread(opening.colours({})[mode]["bar"]) > 80
+
+
 def test_nothing_stored_is_the_marks_indigo_not_grey():
     assert opening.MARK_HUE in (REPO / "frontend" / "favicon.svg").read_text(encoding="utf-8")
-    ground = opening.colours({})["dark"]["ground"]
-    r, g, b = (int(ground[i : i + 2], 16) for i in (1, 3, 5))
-    assert b - r > 40 and b - g > 40
+    bar = opening.colours({})["dark"]["bar"]
+    assert int(bar[5:7], 16) - int(bar[1:3], 16) > 80
     for broken in (None, {"opening-hue": ""}, {"opening-hue": "blue"}, {"opening-hue": "#12"}):
         assert opening.colours(broken) == opening.colours({})
 
@@ -106,6 +120,19 @@ def _splash_box(name: str) -> list[int]:
     place = re.search(rf"\${name}\.Location\s*= New-Object System\.Drawing\.Point\((.+), (.+?)\)\s*$", PS1, re.M)
     size = re.search(rf"\${name}\.Size\s*= New-Object System\.Drawing\.Size\((.+), (.+?)\)\s*$", PS1, re.M)
     return [number(v) for v in (*place.groups(), *size.groups())]
+
+
+def test_the_splash_is_drawn_at_the_screens_own_resolution():
+    """Undeclared, Windows stretched a 100% picture: at 200% each letter was 2x2 blocks (owner's screenshot).
+    What is set after `Set-Scale` has run goes through `Px`, or it would be a 100% size on a grown window."""
+    aware = PS1.index("SetProcessDPIAware()\n    $screenDc")
+    assert aware < PS1.index("New-Object System.Windows.Forms.Form")
+    scaled = PS1.index("\n  Set-Scale $form\n")
+    assert scaled > PS1.index("$form.Controls.AddRange(")
+    after = PS1[scaled:]
+    assert not re.findall(r"System\.Drawing\.Size\(\d", after)
+    assert not re.findall(r"\.(?:Width|Height|Left|Top)\s*=\s*\d", after)
+    assert not re.findall(r"\$(?:WIDTH|HEIGHT|BAR_W|PANEL_H)\b", after)
 
 
 def test_the_mark_and_the_bar_keep_their_place_in_every_window():

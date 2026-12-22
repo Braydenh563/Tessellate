@@ -40,6 +40,7 @@ from tessellate.core.database import (
 from tessellate.core import database
 from tessellate.entry import people_names as said
 from tessellate.repo import Conflict, Invalid, NotFound, other_names
+from tessellate.repo.other_names import LOCKED
 
 #: The kinds of contact detail, each with the link it opens (the frontend's `CONTACT_DETAIL_KINDS`).
 DETAIL_KINDS = ("phone", "email", "address", "link")
@@ -53,7 +54,6 @@ PAGE_NAMED_IN = 30
 #: Reminders read when looking for the events a contact is named in.
 EVENT_SCAN = 2000
 NOT_FOUND = "That contact could not be found."
-LOCKED = "Unlock the app first: the encryption key isn't loaded."
 
 
 def _now() -> datetime:
