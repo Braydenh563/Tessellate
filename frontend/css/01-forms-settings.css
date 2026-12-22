@@ -1295,6 +1295,7 @@ progress:indeterminate::-moz-progress-bar {
 .answer h4,
 .answer h5 {
   margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--text-lg); /* the browser draws an h5 at 0.83em, under the words it heads */
 }
 .answer ul,
 .answer ol {

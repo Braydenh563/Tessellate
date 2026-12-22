@@ -42,3 +42,41 @@ def test_a_tabs_name_is_read_off_the_strip_not_the_page_body() -> None:
     source = frontend_text("palette.js")
     assert '`#tab-bar [data-tab="${tab}"] .tab-label`' in source
     assert '(`[data-tab="${tab}"] .tab-label`)' not in source
+
+
+def test_a_toast_steps_aside_for_the_panel_its_focused_button_opened() -> None:
+    """The gear keeps the focus when it opens its panel, so the toast was measured against the gear alone: at 1024 it
+    lay over the panel's rows (now 0.12 and inert there, checked in the browser)."""
+    body = re.search(r"^function toastYield\(.*?^\}", frontend_text("status.js"), re.S | re.M).group(0)
+    assert 'getAttribute?.("aria-expanded") === "true"' in body and "aria-controls" in body
+    assert '"[role=dialog]:not(.hidden)"' in body
+
+
+def test_an_answers_costs_wait_for_the_pointer_and_its_warnings_do_not() -> None:
+    from tests._app_js import FRONTEND_DIR
+
+    css = (FRONTEND_DIR / "css" / "answer-foot-lazy.css").read_text(encoding="utf-8")
+    rule = next(line for line in css.splitlines() if ":not(:hover, :focus-within) > .answer-foot-bar" in line)
+    assert ":not(.msg-meta-tight)" in rule and ":not(.msg-meta-when, .msg-meta-stopped)" in rule
+    assert "@media (hover: hover)" in css.split(rule)[0][-60:]
+
+
+def test_a_grounding_chip_reads_the_notes_name_not_its_first_words() -> None:
+    assert "noteNamePlain(entry?.content)" in frontend_text("answer-ground.js")
+
+
+def test_the_ask_and_writing_model_pickers_are_filled_and_wired_when_notes_opens() -> None:
+    """Only Chat's surface did both, so Ask read "Inherited" and a pick there changed nothing until the next
+    changed status (at 1440: still "Inherited" 10 s after the page opened)."""
+    from tests._app_js import FRONTEND_DIR
+
+    assert 'onSurface("notes", () => { syncFeatureModelSelects(); wireFeatureModelSelects(); })' in frontend_text("ai-tools.js")
+    for page in ("notes", "chat"):
+        assert ">Inherited<" not in (FRONTEND_DIR / "surfaces" / f"{page}.html").read_text(encoding="utf-8")
+
+
+def test_a_heading_in_an_ask_answer_is_no_smaller_than_its_text() -> None:
+    from tests._app_js import FRONTEND_DIR
+
+    css = (FRONTEND_DIR / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
+    assert "font-size: var(--text-lg);" in css.split("\n.answer h5 {", 1)[1].split("}", 1)[0]

@@ -8,6 +8,9 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Chat: Skills opens a list you can search, each with what it does, and a press runs one; the row under the message is words, with only Ask or Agent and Send filled.
+- Chat: under an answer only its time shows; how long it took and how full the window got arrive with the pointer or Tab, and stay up when the window is nearly full.
+- A message at the corner steps aside for a panel you opened under it, such as Chat's options.
+- Ask and the Writing room: the model picker names the model and a choice there takes effect at once; a heading in an answer is as large as its text; "Answer as of a date" has a calendar, not History's clock.
 - The Agent panel names the tab you are on, and shows one kind of request at a time (Capture, Find, Summarise, Remind, Do) with a find over the long one.
 - Chat, Ask and the Guide: every answer sits in one soft box, with no box inside it; tables and code use its full width and scroll there.
 - Chat: an answer's sources are rows with their date and a line of their words; the drag grip no longer lies on them.

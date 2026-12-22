@@ -114,6 +114,16 @@
 .msg:has(> .msg-role .reply-by) > .answer-foot-bar .msg-meta-model {
   display: none;
 }
+/* **At rest an answer says when it was written**; what it cost arrives with the pointer or the keyboard, in the room kept
+   for it. A window over 80% full (`.msg-meta-tight`) and a stopped answer are news, so they stay. */
+@media (hover: hover) {
+  .msg.assistant:not(:hover, :focus-within) > .answer-foot-bar > .msg-meta:not(.msg-meta-tight) > :not(.msg-meta-when, .msg-meta-stopped) {
+    opacity: 0;
+  }
+  .answer-foot-bar > .msg-meta > * {
+    transition: opacity var(--ui-fast) var(--ease-out);
+  }
+}
 
 /* **An answer's actions in its head row** (B2: "actions in the head"), in
    Chat and the popup agent as in Ask's column head: the surface puts the row
