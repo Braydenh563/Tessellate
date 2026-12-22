@@ -812,14 +812,6 @@ summary.ghost.small:not(.icon-only, .icon-button):not(.dock *) {
   background: var(--ghost-btn-bg-hover);
 }
 
-#reminder-due-row > details > summary,
-#reminder-due-row .stepper {
-  border-radius: var(--radius-md);
-}
-
-#reminder-due-row .stepper-btn {
-  border-radius: var(--radius-in-md);
-}
 .stepper-unit {
   padding-inline: var(--space-1);
   min-width: 3.25rem;
@@ -2077,10 +2069,8 @@ button.chip::after,
   cursor: pointer;
   position: relative;
 }
-/* The painted chip: a row of 24px pills, and a reminder's facts line the same
-   (unslop 1103, 13: the tag chips were 21.2 beside the note chip's 24). */
-.chip-interactive,
-#reminder-groups .entry-links > .chip {
+/* The painted chip: a row of 24px pills. */
+.chip-interactive {
   min-height: 1.5rem;
 }
 /* The target is `--target-min` tall whatever the paint (audit FE-14: the
@@ -3864,10 +3854,6 @@ html.modal-open body {
   display: block;
   font-size: var(--text-base);
 }
-.reminders-head {
-  align-items: flex-start;
-  min-height: var(--control-h-lg);
-}
 /* Full-width welcome banner across the top of the dashboard. */
 /* **A banner, by the user's own choice.** Phase 1 made this a 53px row
    (wordmark gone, clock in ink, no wash) to take mass out of the page; the
@@ -4297,31 +4283,6 @@ html.modal-open body {
 }
 .activity-strip span.empty {
   background: var(--chip-bg);
-}
-/* (A second .reminders-card margin rule lived here and was overridden by
-   the one below it, both are replaced by the page shell.) */
-.reminders-card .row input[type="datetime-local"] {
-  flex: 0 1 auto;
-}
-.entry-list li.overdue {
-  border-color: var(--warn);
-}
-/* Priority colour-coding for reminders, a coloured left edge, calm but clear. */
-.entry-list li.priority-high {
-  border-left: 3px solid var(--error);
-}
-.entry-list li.priority-high .reminder-text {
-  font-weight: 600;
-}
-.entry-list li.priority-low .reminder-text {
-  color: var(--muted);
-}
-
-#tab-reminders .reminder-text {
-  font-size: var(--text-lg);
-}
-#reminder-magic {
-  flex: 1;
 }
 /* Focus timer widget (V8): a ring that empties as the time runs, the time
    large inside it, then the lengths, the one filled Start, and today. */
@@ -6780,27 +6741,6 @@ select {
    every desktop click on the take half: a press at its centre hit the chip and did nothing. */
 .entry-meta > .chip.suggested-tag::after {
   content: none;
-}
-
-/* --- Reminders: the time at the row's end, actions over it on hover --- */
-/* The action strip (two snoozes, edit, the menu) is invisible until hover
-   but kept its 193px in the row, so every reminder's time stood 200px short
-   of the edge with a hole after it, measured at 1280. With a pointer the
-   strip now lies over the time instead (the mail-list convention: the date
-   gives way to what you can do to the row), and the time sits at the end.
-   Touch keeps the strip in the row and always shown, as before. So does a
-   window under 600 (INBOX 433, zoom.js at 400%): in a 271px row the 240px
-   strip lay over the tick box too, so the box Tab had just reached sat under
-   the strip its own focus called up. */
-@media (hover: hover) and (min-width: 600px) {
-  /* The strip is centred on the row's first line, the one the time is on,
-     not on the whole row: a reminder linked to a note has a second line
-     (its note chip), and centred on both the strip sat 11px low and the top
-     half of "in 18 hours" showed above it (qa-1005, 1440: the time's box
-     511 to 535, the strip's 522 to 554). */
-  #reminder-groups li .entry-meta {
-    position: relative;
-  }
 }
 
 /* In the rows view the date keeps its corner and the metadata lane beside

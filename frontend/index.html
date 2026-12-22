@@ -1304,6 +1304,7 @@
     <form id="goal-new-form" novalidate>
       <label for="goal-new-name">Name</label>
       <input type="text" id="goal-new-name" required maxlength="200" placeholder="e.g. Learn Spanish" autocomplete="off">
+      <div class="task-field-pair"><div class="task-field">
       <label for="goal-new-term">Term (optional)</label>
       <select id="goal-new-term">
         <option value="">No term</option>
@@ -1312,8 +1313,10 @@
         <option value="long">Long term</option>
         <option value="someday">Someday</option>
       </select>
+      </div><div class="task-field">
       <label for="goal-new-date">Target day (optional)</label>
       <input type="date" id="goal-new-date">
+      </div></div>
       <label id="goal-new-steps-label">First steps (optional)</label>
       <div id="goal-new-steps" class="goal-new-steps" role="group" aria-labelledby="goal-new-steps-label"></div>
       <button type="button" class="ghost small" id="goal-new-add-step"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add a step</button>
@@ -1534,7 +1537,7 @@
   <div class="tab-page hidden" id="tab-reminders" role="tabpanel" aria-labelledby="tab-btn-reminders" tabindex="-1">
   <script type="text/x-surface" data-surface="reminders" data-warm
     data-src="/surfaces/reminders.html?v=0.8.0"
-    data-ids="reminder-compose reminder-clock reminder-magic-row reminder-magic reminder-magic-add reminder-magic-status reminder-more reminder-text reminder-date reminder-time reminder-due reminder-priority reminder-recurring reminder-description reminder-location reminder-people reminder-importance reminder-is-event reminder-event-fields reminder-end-date reminder-end-time reminder-add reminder-form-error reminder-due-row reminder-presets-menu reminder-presets reminder-due-nudge-down reminder-due-nudge-up reminder-due-day-down reminder-due-day-up reminder-due-readout reminder-list-card reminders-help-toggle reminder-search reminder-view-toggle reminder-view-calendar reminder-clear-done reminders-help reminders-more-menu reminders-export-ics reminders-import-ics reminders-import-ics-file reminders-new notif-x reminders-notif-help reminder-filter reminder-groups reminders-empty"></script>
+    data-ids="reminder-compose reminder-clock reminder-magic-row reminder-magic reminder-magic-add reminder-magic-status reminder-more reminder-text reminder-due-row reminder-when-label reminder-presets-menu reminder-presets reminder-date reminder-time reminder-due reminder-due-nudge-down reminder-due-nudge-up reminder-due-day-down reminder-due-day-up reminder-due-readout reminder-recurring reminder-priority reminder-importance reminder-location reminder-people reminder-description reminder-is-event reminder-event-fields reminder-end-date reminder-end-time reminder-add reminder-form-error reminder-list-card reminders-help-toggle reminder-search reminder-view-calendar reminder-clear-done reminders-help reminders-more-menu reminders-export-ics reminders-import-ics reminders-import-ics-file reminders-new notif-x reminders-notif-help reminder-filter reminder-groups reminders-empty"></script>
   </div>
 
   <!-- ======================= LIBRARY TAB (§4, §36F) =======================

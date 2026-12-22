@@ -8,7 +8,6 @@ shapes those fixes depend on from being undone by a later edit.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from tests._app_js import frontend_text
 from tests._css_paths import FORMER_08, sheets
@@ -52,13 +51,12 @@ def test_the_empty_states_atlas_offer_has_no_floating_rule():
 def test_a_reminders_actions_are_centred_on_its_first_line():
     """Centred on the whole row, the strip sat 11px low on a reminder with a
     linked note and the top of the time showed (qa1005-polish.js
-    `reminders`: 6 rows to 0)."""
-    css = sheets(*FORMER_08)
-    # The rules sit in the hover, wide-window block of the file each went to (UI plan 13b).
-    blocks = [css[m.end() : css.index("\n}\n", m.end())] for m in re.finditer(r"@media \(hover: hover\) and \(min-width: 600px\) \{\n", css)]
-    assert any(re.search(r"#reminder-groups li \.entry-meta \{\s*position: relative;", block) for block in blocks)
-    block = next(b for b in blocks if "  #reminder-groups li .entry-meta > .entry-actions {" in b)
-    assert "right: 0;" in _rule(block, "  #reminder-groups li .entry-meta > .entry-actions")
+    `reminders`: 6 rows to 0). The strip is a column of the row's grid now, so nothing lies over
+    the time; its margin centres it on the title's line (2026-12-22)."""
+    css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
+    assert "grid-template-columns: auto minmax(0, 1fr) auto;" in _rule(css, "#reminder-groups .entry-meta")
+    strip = _rule(css, "#reminder-groups .entry-actions")
+    assert "margin-block: calc((1.4 * var(--text-md)" in strip and "position: absolute" not in strip
 
 
 def test_the_library_draws_its_view_switch_and_board_placeholders_before_data():

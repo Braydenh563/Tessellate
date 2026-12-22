@@ -63,6 +63,11 @@
     return li;
   }
 
+  function initials(name) {
+    const words = name.trim().split(/\s+/).filter((word) => /^[\p{L}\p{N}]/u.test(word));
+    return [words[0], words.length > 1 ? words.at(-1) : ""].map((word) => [...(word || "")][0] || "").join("").toUpperCase() || "?";
+  }
+
   function contactListRow(c) {
     const li = document.createElement("li");
     li.className = "contacts-row";
@@ -71,17 +76,23 @@
     open.type = "button";
     open.className = "contacts-row-open";
     open.title = c.locked ? "A private contact: unlock to read it" : `Open ${c.name}`;
-    const name = document.createElement("span");
-    name.className = "contacts-row-name";
-    name.append(contactIcon(c.is_private ? "ph-lock-simple" : "ph-user"), c.name);
-    const sub = document.createElement("span");
-    sub.className = "muted contacts-row-sub";
+    const cell = (className, ...content) => {
+      const span = document.createElement("span");
+      span.className = className;
+      span.append(...content);
+      return span;
+    };
+    //: A mark of its own for each person (two letters of the name), the lock for one not readable yet.
+    const mark = cell("contacts-avatar", c.is_private ? contactIcon("ph-lock-simple") : initials(c.name));
+    mark.setAttribute("aria-hidden", "true");
+    const who = cell("contacts-row-who", cell("contacts-row-name", c.name));
+    const about = c.description || (c.locked ? "Unlock to read it" : "");
+    if (about) who.append(cell("muted contacts-row-sub", about));
+    open.append(mark, who);
     const first = c.first_detail;
-    sub.textContent = c.description || (first ? first.value : "") || (c.locked ? "Unlock to read it" : "");
-    const meta = document.createElement("span");
-    meta.className = "muted contacts-row-meta";
-    meta.textContent = c.interactions ? `${nounCount(c.interactions, "interaction")}, last ${contactWhen(c.last_at)}` : "";
-    open.append(name, sub, meta);
+    if (first) open.title += `, ${first.value}`; // the column cuts a long one
+    if (first) open.append(cell("contacts-row-detail", contactIcon((CONTACT_DETAIL_KINDS[first.kind] || CONTACT_DETAIL_KINDS.link).icon), first.value));
+    if (c.interactions) open.append(cell("muted contacts-row-meta", `Last contact ${contactWhen(c.last_at)}`));
     open.addEventListener("click", () => openContact(c.id));
     li.appendChild(open);
     return li;

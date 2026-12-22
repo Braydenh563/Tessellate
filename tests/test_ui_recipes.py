@@ -7427,7 +7427,6 @@ SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("index.html", "timeline-view-seg"): "the Timeline dock",
     ("index.html", "doc-view-seg"): "the Documents dock, beside the cluster's other controls",
     ("index.html", "doc-diagram-seg"): "the Documents dock, in place of Edit and Read for a diagram",
-    ("index.html", "reminder-view-toggle"): "the Reminders dock",
     ("index.html", "library-view"): "the Library dock",
     ("index.html", "library-boards-view"): "the Library dock",
     ("index.html", "library-docs-view"): "the Library dock",
@@ -8427,9 +8426,12 @@ def test_the_more_tags_chip_keeps_its_finger_target_inside_its_box() -> None:
 
 
 def test_a_reminders_phone_time_may_wrap_instead_of_overflowing() -> None:
-    """L-world-class-36: the nowrap time ran 6px past its column at 320."""
-    css = sheets(*FORMER_08)
-    assert re.search(r"#reminder-groups \.entry-meta > \.entry-date \{\s*grid-area: when;\s*white-space: normal;", css)
+    """L-world-class-36: the nowrap time ran 6px past its column at 320. It is one of the facts under the
+    words now, a wrapping line the row's width allows (2026-12-22)."""
+    css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
+    assert "min-width: 0;" in css[css.index(".reminder-main {") :].split("}", 1)[0]
+    assert "nowrap" not in css
+    assert 'facts.className = "row reminder-facts' in frontend_text("shell-reminders.js") or "reminder-facts" in frontend_text("shell-reminders.js")
 
 
 def test_ask_as_of_slider_is_one_value_with_the_day():
@@ -9807,12 +9809,46 @@ def test_a_contact_is_the_entity_pages_sheet_from_the_recipes_l747():
     assert "openContact(page.contact)" in entity and "openContactEditor({ name: page.name, entity_id: page.id })" in entity
     css = (ROOT / "frontend" / "css" / "inbox-lazy.css").read_text(encoding="utf-8")
     block = css[css.index(".contacts-list {") :]
-    assert "backdrop-filter" not in block and not re.search(r"\d+px", block.replace("1px solid", ""))
+    #: A breakpoint is a px number by rule; no length is.
+    assert "backdrop-filter" not in block and not re.search(r"\d+px", re.sub(r"@media[^{]*", "", block).replace("1px solid", ""))
+
+
+def test_the_reminders_page_is_a_form_rail_and_a_list_of_facts():
+    """DESIGN.md, "A page that adds one kind of thing to a list it shows" (2026-12-22): the form is a rail beside
+    the list from 1100 and a sheet below; a field per part under its own word; a row's facts are one line under
+    its words; every act a row shows on hover is in its menu too, for a finger and a keyboard."""
+    css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
+    assert "grid-template-columns: 22rem minmax(0, 72rem);" in css
+    assert "@media (max-width: 1099.98px) {\n  #tab-reminders > #reminder-compose {\n    display: none;" in css
+    app = app_js_text()
+    assert 'reminders: ["/css/reminders-lazy.css"]' in app
+    form = frontend_text("reminder-edit.js")
+    assert "function editField(" in form and ".style." not in form[form.index("function reminderEditForm(") :]
+    rows = frontend_text("shell-reminders.js")
+    row = rows[rows.index("function reminderItem(") : rows.index("function reminderTarget(")]
+    menu = row[row.index("const menuItems = []") :]
+    for act in ("Snooze 1 hour", "Snooze to tomorrow", "Edit"):
+        assert act in menu, act
+    assert row.index("facts.appendChild(due)") < row.index("facts.appendChild(repeat)")
+
+
+def test_a_goal_and_a_project_share_one_card_head():
+    """DESIGN.md, the task row: `listHead` draws both, facts and bar under the name; a contact's row is columns."""
+    kit = frontend_text("list-kit.js")
+    assert "function listHead(" in kit
+    for name in ("goals-view.js", "tasks-view.js"):
+        view = frontend_text(name)
+        assert "listHead({" in view and 'goal-title' not in view, name
+    css = (ROOT / "frontend" / "css" / "goals-lazy.css").read_text(encoding="utf-8")
+    assert "grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));" in css
+    assert "color: var(--warn);" in css[css.index(".goal-late {") :].split("}", 1)[0]
+    contacts = frontend_text("contacts.js")
+    assert "contacts-avatar" in contacts and "function initials(" in contacts
 
 
 def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
     """L-general-2782: a Goals step and a task are one row (`list-kit.js`'s drawn check, `.task-row`, the thin
-    `.task-bar`, `listEmpty`) and one add line (`listAddLine`: a quiet button that opens the field in place; Escape
+    `.task-bar` inside `listHead`, `listEmpty`) and one add line (`listAddLine`: a quiet button that opens the field in place; Escape
     or leaving it empty collapses it). Neither view builds its own."""
     kit = frontend_text("list-kit.js")
     for needed in ("function listCheck(", "function listBar(", "function listEmpty(", "function listAddLine(",
@@ -9823,7 +9859,7 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
         assert re.search(rf'{lazy}: \[[^\]]*"/js/list-kit\.js", "/js/{file}\.js"', app), lazy
     for name in ("goals-view.js", "tasks-view.js"):
         view = frontend_text(name)
-        for used in ("listCheck(", "listAddLine(", "listEmpty(", "listBar(", "listAddOpen("):
+        for used in ("listCheck(", "listAddLine(", "listEmpty(", "listHead(", "listAddOpen("):
             assert used in view, (name, used)
         assert 'type = "checkbox"' not in view and 'createElement("progress")' not in view
         assert 'createElement("form")' not in view and "goal-add" not in view and "task-add" not in view
