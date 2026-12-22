@@ -1,9 +1,13 @@
-"""The shell's sheets, design pass 2026-12-22: Tools and features by part, the
+"""Source text: the sheets are drawn by the browser, which this suite does not run; the shape that was driven there is held here.
+
+The shell's sheets, design pass 2026-12-22: Tools and features by part, the
 shortcuts in sets with their keys at the trailing edge."""
 from __future__ import annotations
 
 import re
 from pathlib import Path
+
+from tests._js_scope import unwrapped
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 JS = FRONTEND / "js"
@@ -29,7 +33,7 @@ def test_a_shortcuts_words_come_before_its_keys() -> None:
 
 
 def test_tools_and_features_shows_one_part_at_a_time() -> None:
-    js = (JS / "dashboard.js").read_text(encoding="utf-8")
+    js = unwrapped((JS / "features-sheet.js").read_text(encoding="utf-8"))
     nav = js.split("function featuresNav(", 1)[1].split("\n}\n", 1)[0]
     assert '"aria-pressed"' in nav and "features-nav-count" in nav
     body = js.split('function renderFeatures(query, only = "")', 1)[1].split("\n}\n", 1)[0]

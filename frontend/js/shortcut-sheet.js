@@ -50,7 +50,7 @@
       change.className = "ghost small quiet shortcut-key";
       change.type = "button";
       const combo = document.createElement("kbd");
-      combo.textContent = capturing ? "Press keys…" : def.keys.replace("ArrowLeft", "←").replace("ArrowRight", "→");
+      combo.textContent = capturing ? "Press keys…" : def.keys.replace("Arrow", "");
       if (capturing) combo.classList.add("capturing");
       //: A pencil says the keys are the way to change them (INBOX 1300 C22).
       const pen = document.createElement("i");

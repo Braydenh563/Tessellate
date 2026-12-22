@@ -307,9 +307,7 @@
       readToggle.className = "ghost small icon-only notif-read-toggle";
       readToggle.title = unread ? "Mark as read" : "Mark as unread";
       readToggle.setAttribute("aria-label", readToggle.title);
-      //: What the press does, not what the row is (the dot and the weight say that):
-      //: a hollow circle beside the dot was a second, unexplained "unread", and a
-      //: ticked one read as the row's own "done" icon.
+      //: What the press does: the dot and the weight already say what the row is.
       setLabel(readToggle, unread ? "ph:check" : "ph:envelope-simple");
       readToggle.addEventListener("click", (event) => {
         event.stopPropagation();

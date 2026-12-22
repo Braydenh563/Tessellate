@@ -1,4 +1,6 @@
-"""The shell's menus, design pass 2026-12-22: arrows line up, a delete stands
+"""Source text: menu markup and spacing are drawn by the browser, which this suite does not run; the shape that was driven there is held here.
+
+The shell's menus, design pass 2026-12-22: arrows line up, a delete stands
 apart, the undo list is a menu."""
 from __future__ import annotations
 

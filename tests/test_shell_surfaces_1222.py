@@ -1,4 +1,6 @@
-"""Shared surfaces, design pass 2026-12-22: the notifications foot, the find bar on a
+"""Source text: layout is measured in a browser, which this suite does not run; the rules that were measured there are held here.
+
+Shared surfaces, design pass 2026-12-22: the notifications foot, the find bar on a
 phone, the palette's field, the agent popup's groups, the tray and sheet heads."""
 from __future__ import annotations
 
