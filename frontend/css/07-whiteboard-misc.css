@@ -10624,7 +10624,6 @@ body .chip.item-label,
 #tab-documents .doc-back-label,
   #tab-documents .doc-ai-label,
   #tab-documents .doc-dock-status,
-  #tab-documents .doc-hint,
   #tab-documents #doc-caret {
     display: none;
   }
