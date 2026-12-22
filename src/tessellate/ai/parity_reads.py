@@ -74,7 +74,7 @@ def bin_line(session: Session) -> str:
     if not total:
         return "The bin is empty."
     names = [f"- {note_title(row.content, size=48)}" for row in manager.list_deleted_entries(session, limit=6) if not row.is_private]
-    head = "One note is in the bin." if total == 1 else f"{total} notes are in the bin."
+    head = f"You have {total} note{'' if total == 1 else 's'} in the bin."
     tail = "\n\nSay “restore the last deleted note” to bring the newest back, or “restore the” and a name for another." if names else ""
     return head + ("\n\n" + "\n".join(names) if names else "") + tail
 
