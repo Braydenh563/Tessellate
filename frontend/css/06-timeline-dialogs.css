@@ -3563,6 +3563,8 @@ aside[data-resizable="1"] {
   color: var(--muted);
 }
 .timeline-day-num {
+  /* A minimum width lets a tight row squeeze the circle under its number (3px over at 1024 in a wide system font). */
+  flex: none;
   display: inline-grid;
   place-items: center;
   min-width: var(--space-8);
