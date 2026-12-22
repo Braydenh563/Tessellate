@@ -1,4 +1,6 @@
-"""A restored backup's settings are an allow-list, not a list of refusals.
+"""Source text: one test reads the source for every setting the app saves, since a setting on neither list shows no behaviour until it is restored.
+
+A restored backup's settings are an allow-list, not a list of refusals.
 
 `KEPT_ON_RESTORE` named what a zip may not set, so every setting added after it
 came through: tool servers (a command to run), tool tokens, sharing on the

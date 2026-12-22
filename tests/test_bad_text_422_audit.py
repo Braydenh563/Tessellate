@@ -39,7 +39,8 @@ def test_half_an_emoji_is_refused_before_it_is_kept(client, method, url, body):
 
 def test_a_whole_emoji_and_a_written_out_escape_are_kept(client):
     body = '{"ui_state":{"a":"\\ud83d\\ude00 and the text \\\\ud83d"}}'
-    assert client.put("/preferences", content=body, headers=JSON).status_code == 200
+    sent = client.put("/preferences", content=body, headers=JSON)
+    assert sent.status_code == 200
     assert client.get("/preferences").json()["ui_state"]["a"] == "\U0001f600 and the text \\ud83d"
 
 

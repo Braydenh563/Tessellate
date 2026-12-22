@@ -70,8 +70,10 @@ def test_a_phone_cannot_take_the_backups_or_the_record_of_what_it_did(here, phon
         assert answer.status_code == 403, (method, path, answer.status_code)
         assert "Not available on this device" in answer.json()["detail"]
     assert [b["name"] for b in here.get("/backups").json()] == [name]
-    assert phone.post("/backups").status_code == 201, "making one is still allowed"
-    assert here.delete(f"/backups/{name}").status_code == 200
+    sent = phone.post("/backups")
+    assert sent.status_code == 201, "making one is still allowed"
+    sent = here.delete(f"/backups/{name}")
+    assert sent.status_code == 200
 
 
 @pytest.mark.parametrize("ends", ["remove", "lan off"])
@@ -86,9 +88,11 @@ def test_a_removed_phone_loses_the_session_it_was_handed_later(here, phone, how,
     _sign_in(here, now)
     assert phone.get("/entries").status_code == 200
     if ends == "remove":
-        assert here.delete(f"/auth/lan-devices/{phone.device_id}").status_code == 200
+        sent = here.delete(f"/auth/lan-devices/{phone.device_id}")
+        assert sent.status_code == 200
     else:
-        assert here.post("/auth/lan-access", json={"enabled": False}).status_code == 200
+        sent = here.post("/auth/lan-access", json={"enabled": False})
+        assert sent.status_code == 200
     assert phone.get("/entries").status_code == 401
 
 
@@ -162,12 +166,14 @@ def test_a_phone_cannot_start_a_dictation_model_download(here, phone, whisper, m
 
 def test_a_phone_dictates_once_the_model_is_here(phone, whisper, monkeypatch):
     monkeypatch.setattr(voice, "model_states", _installed(True))
-    assert phone.post("/voice/transcribe", files=CLIP).json()["text"] == "hello"
+    sent = phone.post("/voice/transcribe", files=CLIP)
+    assert sent.json()["text"] == "hello"
 
 
 def test_this_computer_still_downloads_on_first_use(here, whisper, monkeypatch):
     monkeypatch.setattr(voice, "model_states", _installed(False))
-    assert here.post("/voice/transcribe", files=CLIP).status_code == 200
+    sent = here.post("/voice/transcribe", files=CLIP)
+    assert sent.status_code == 200
     assert whisper
 
 

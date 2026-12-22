@@ -68,8 +68,13 @@ class _Text:
         """`key` is a word here, or a long code written with other breaks ("4929 1234" and "49291234")."""
         return key in self.words or stem in self.words or (len(key) > 5 and any(map(str.isdigit, key)) and key in self.lines)
 
-    def shares(self, piece: str) -> bool:
-        return piece in self.lines
+    def pairs_shared(self, key: str, own: "_Text") -> list[str]:
+        """The pairs of characters of `key` that are here and not in what the person typed."""
+        return [p for p in dict.fromkeys(map("".join, pairwise(key))) if p in self.lines and p not in own.lines]
+
+
+def _says_nothing(key: str) -> bool:
+    return len(key) < 2 or key in STOPWORDS or _YEAR.fullmatch(key) is not None
 
 
 def _typed(state: "_TurnState") -> str:
@@ -91,12 +96,12 @@ def carried(state: "_TurnState", text: str) -> list[str]:
     rare, plain = [], []
     for word, key in _sent_words(unquote(text)):
         [stem] = note_rank.word_keys([key])
-        if own.has(key, stem) or key in STOPWORDS or _YEAR.fullmatch(key) or len(key) < 2:
+        if own.has(key, stem) or _says_nothing(key):
             continue
         given = given or _Text(_given(state))
         if cjk.has(key):
             #: A script written without spaces has no word to match, so each pair of characters stands for one.
-            plain += [p for p in dict.fromkeys(map("".join, pairwise(key))) if given.shares(p) and not own.shares(p)]
+            plain += given.pairs_shared(key, own)
         elif given.has(key, stem):
             (plain if key in _ORDINARY or stem in _ORDINARY else rare).append(word)
     return rare + plain if rare or len(plain) > 1 else []

@@ -42,7 +42,8 @@ def _files(board):
 def test_making_a_note_private_drops_the_pictures_of_its_boards(client, note, default):
     board = _board_with(client, note, default)
     old = _stored(client, board)
-    assert client.post(f"/entries/{note}/privacy", json={"private": True}).status_code == 200
+    sent = client.post(f"/entries/{note}/privacy", json={"private": True})
+    assert sent.status_code == 200
     assert _files(board) is None
     assert client.get(f"/media/board-thumb/{board}").status_code == 404
     #: A tab that drew the board before the change sends its picture after it.

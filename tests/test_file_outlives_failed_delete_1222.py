@@ -56,7 +56,8 @@ def test_a_save_that_runs_out_of_disk_keeps_the_old_text(client, attached, monke
 
 def test_a_saved_file_keeps_its_line_endings(client, attached):
     _, file_id = attached
-    assert client.put(f"/files/{file_id}/text", json={"text": "a\r\nb\n"}).status_code == 200
+    sent = client.put(f"/files/{file_id}/text", json={"text": "a\r\nb\n"})
+    assert sent.status_code == 200
     assert client.get(f"/files/{file_id}").content == b"a\r\nb\n"
 
 
@@ -69,10 +70,12 @@ def test_emptying_the_bin_that_fails_keeps_the_files(client, attached, monkeypat
     )
     assert _quiet(client).post("/recycle-bin/empty").status_code >= 500
     monkeypatch.undo()
-    assert client.post(f"/entries/{note}/restore").status_code == 200
+    sent = client.post(f"/entries/{note}/restore")
+    assert sent.status_code == 200
     assert client.get(f"/files/{file_id}").content == TEXT
     client.delete(f"/entries/{note}")
-    assert client.post("/recycle-bin/empty").status_code == 200
+    sent = client.post("/recycle-bin/empty")
+    assert sent.status_code == 200
     assert not list(deps.get_config().uploads_dir.iterdir()), "and one that works still takes them"
 
 
@@ -105,7 +108,8 @@ def test_a_picture_delete_that_fails_keeps_the_picture(client, picture, monkeypa
 def test_a_deleted_picture_is_gone_and_undo_brings_it_back(client, picture):
     token = client.delete(f"/media/{picture['id']}").json()["undo_token"]
     assert client.get(picture["url"]).status_code == 404
-    assert client.post("/media/restore", json={"token": token}).status_code == 200
+    sent = client.post("/media/restore", json={"token": token})
+    assert sent.status_code == 200
     assert client.get(picture["url"]).content == PNG
 
 
