@@ -94,21 +94,17 @@ function editorWebLink(t) {
 // slice of the inserted text ends up selected, so a placeholder can be typed
 // straight over: the behaviour wrapDocSelection() already establishes for the
 // formatting toolbar, kept identical here so the two feel like one editor.
+//: `writing` holds the trigger check: CodeMirror raises `input` before the caret moves, and Enter wrote a link twice.
 function editorSplice(textarea, start, end, text, select) {
-  //: CodeMirror gets a transaction rather than a whole-document rewrite: one
-  //: keeps the editor's own undo history granular, the other collapses every
-  //: insertion into "the document became this string".
-  if (textarea.kind === "codemirror") {
-    textarea.replaceRange(start, end, text);
-  } else {
-    const value = textarea.value;
-    textarea.value = value.slice(0, start) + text + value.slice(end);
-  }
-  if (select) {
-    textarea.setSelectionRange(start + select.from, start + select.to);
-  } else {
-    const caret = start + text.length;
-    textarea.setSelectionRange(caret, caret);
+  //: CodeMirror gets a transaction, not a whole-document rewrite, so its own undo history stays granular.
+  editorSplice.writing = true;
+  try {
+    if (textarea.kind === "codemirror") textarea.replaceRange(start, end, text);
+    else textarea.value = textarea.value.slice(0, start) + text + textarea.value.slice(end);
+    const caret = start + (select ? select.from : text.length);
+    textarea.setSelectionRange(caret, select ? start + select.to : caret);
+  } finally {
+    editorSplice.writing = false;
   }
   textarea.focus();
   editorNotifyHost(textarea);
@@ -1524,6 +1520,7 @@ function editorHandleInput(textarea, typed = false) {
     editorRefreshMenu();
     return;
   }
+  if (editorSplice.writing) return;
   // Not open yet: does what was just typed start a token?
   //
   //: "[[" is this menu's in every surface, the note box included (INBOX 430,
