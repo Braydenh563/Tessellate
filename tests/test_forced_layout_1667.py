@@ -80,7 +80,8 @@ def test_after_clean_can_snap_instead_of_reading_a_page_still_being_written() ->
     src = _src("avatars.js")
     assert "afterClean(fn, tries = 6, snap = fn, calm = 0) {" in src
     assert "afterCalm(fn, rounds = 4) {" in src, "and afterCalm lets a look go rather than read a page that stays dirty (INBOX 1766)"
-    assert "(dirty ? snap : fn)()" in src
+    #: `written`: dirty at the hook, or since (the look runs after that paint, test_lag_owner_log_1222).
+    assert "(written ? snap : fn)()" in src
 
 
 def test_the_card_grip_ignores_a_pointerover_a_scroll_made() -> None:

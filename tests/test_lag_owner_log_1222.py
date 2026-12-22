@@ -165,3 +165,79 @@ console.log(JSON.stringify(run("LAG.queue").map((e) => e.cause)));
 """
     )
     assert out == ["pointerdown on button#tab-btn-notes; the page was free for 811ms of it, waiting for the screen"]
+
+
+def test_the_hint_pass_leaves_the_boxes_it_has_wired_alone():
+    """Every surface built asked every box again, and each answer measured its box: 92ms on the first Settings open."""
+    asked = _node(
+        r"""
+const boxes = { a: { id: "a", dataset: {} }, b: { id: "b", dataset: { hintBase: "Ask" } } };
+const EDITOR_SURFACES = { a: 1, b: 1, c: 1 };
+globalThis.document = { getElementById: (id) => boxes[id] || null };
+const asked = [];
+const editorHintPlaceholder = (box) => asked.push(box.id);
+"""
+        + _function("editor-boot.js", "editorHintAllPlaceholders")
+        + "\neditorHintAllPlaceholders(); console.log(JSON.stringify(asked));"
+    )
+    assert asked == ["a"]
+
+
+def test_no_state_class_on_the_root_restyles_every_element():
+    """`html.wb-eyedropping *` made the eyedropper's press restyle 2,374 elements, 160ms at 4x CPU, and its end 149ms."""
+    import re
+
+    found = set()
+    for sheet in sorted((ROOT / "frontend" / "css").glob("*.css")):
+        css = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)
+        found |= set(re.findall(r"(?:html|:root|body)\.([\w-]+)\s+\*(?![\w-])", css))
+    assert not found, sorted(found)
+
+
+def test_the_board_sidebar_opens_without_a_layout_in_the_press():
+    """The press on a rail tab forced 145 to 187ms at 4x CPU: `tabIndex` on the focused tab after the panel was shown,
+    then the search's focus before the frame."""
+    js = unwrapped(frontend_text("whiteboard-library.js"))
+    body = js[js.index("function wbOpenSidebar(") : js.index("function wbCloseSidebar(")]
+    assert body.index("button.tabIndex =") < body.index('panel.classList.remove("hidden")')
+    focus = body[body.index("wbLoadLibrary().then(") : body.index('want === "notes"')]
+    assert focus.index("afterFrames(") < focus.index(".focus(")
+
+
+def test_the_companions_look_does_not_hold_the_frame_back():
+    """`afterLayout` runs in the frame's own update, before its paint. A look there kept every frame of a Library view
+    waiting (1,453ms over eight presses at 6x CPU, in `ResizeObserverCallback`); it runs in a task after the paint, and a
+    page written to in between is waited out as before."""
+    js = unwrapped(frontend_text("avatars-state.js"))
+    start = js.index("  afterClean(fn, tries = 6")
+    clean = js[start : js.index("\n  },\n", start) + 4]
+    got = _node(
+        r"""
+let now = 1000;
+globalThis.performance = { now: () => now };
+globalThis.window = {};
+const tasks = [], frames = [], hooks = [];
+globalThis.scheduler = { postTask: (fn) => tasks.push(fn) };
+const afterFrames = (fn) => frames.push(fn);
+const nmb = { pageAt: 0, lastInput: 0, afterLayout: (fn) => hooks.push(fn), """
+        + clean
+        + r""" };
+const frame = () => { frames.splice(0).forEach((f) => f()); now += 5; hooks.splice(0).forEach((f) => f()); };
+const paint = () => { now += 5; tasks.splice(0).forEach((f) => f()); };
+const ran = [];
+nmb.afterClean(() => ran.push("look"), 3, () => ran.push("snap"));
+frame();
+const held = ran.length;
+paint();
+const clean = ran.splice(0);
+nmb.afterClean(() => ran.push("look"), 3, () => ran.push("snap"));
+frame(); nmb.pageAt = now + 1; paint();
+const written = ran.slice();
+now += 50; frame(); paint();
+const next = ran.splice(0);
+nmb.afterClean(() => ran.push("look"), 1, () => ran.push("snap"));
+frame(); nmb.pageAt = now + 1; paint();
+console.log(JSON.stringify([held, clean, written, next, ran]));
+"""
+    )
+    assert got == [0, ["look"], [], ["look"], ["snap"]]
