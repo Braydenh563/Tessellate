@@ -21,6 +21,8 @@ EDIT = frontend_text("dash-edit.js")
 WIDGETS = frontend_text("dashboard-widgets.js")
 CARDS = frontend_text("dashboard-cards.js")
 ACTIVITY = frontend_text("dashboard-activity.js")
+#: Its body sits indented inside one closure.
+FOCUS = re.sub(r"(?m)^  ", "", frontend_text("dashboard-focus.js"))
 CSS = css_text()
 
 
@@ -89,7 +91,7 @@ def test_a_widget_grows_with_its_list_before_it_scrolls():
 
 
 def test_a_cloud_says_how_often_by_size_alone():
-    cloud = _function(DASH, "renderTagCloudWidget")
+    cloud = _function(FOCUS, "renderTagCloudWidget")
     assert "opacity" not in cloud, "a rare tag was too pale to read"
 
 
