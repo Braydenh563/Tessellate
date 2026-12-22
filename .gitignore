@@ -21,6 +21,10 @@ uploads/
 !src/tessellate/ai/data/
 !src/tessellate/data/
 
+# The models the installers carry, fetched by packaging/fetch_bundled.py and
+# checked against their pins: never committed.
+/bundled-models/
+
 # Tooling caches
 .pytest_cache/
 

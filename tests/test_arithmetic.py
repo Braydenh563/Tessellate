@@ -79,10 +79,11 @@ def test_calculator_edge_cases_are_answered_not_sent_to_the_web(question, answer
 
 @pytest.mark.parametrize(
     "question",
-    ["make a board", "make the dentist note private", "share the lisbon note", "forget the dentist", "delete my account"],
+    ["make the board public", "make the dentist note private", "share the lisbon note", "forget the dentist", "delete my account"],
 )
 def test_act_lines_with_no_handler_say_so_not_unrelated_notes(question):
-    """L-chat-2221: these answered with a notes search for 'dentist' or 'account'."""
+    """L-chat-2221: these answered with a notes search for 'dentist' or 'account'. "Make a board" has a
+    place to open (L-chat-1112), so it is no refusal: test_slash_make_1112."""
     result = composer.compose(question, [])
     assert result["shape"] == "utility"
     assert result["text"].startswith("That is not something I can do from chat.")

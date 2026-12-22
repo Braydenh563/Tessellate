@@ -158,11 +158,10 @@ jobs:
           python-version: "3.13"
 
       - name: Install build dependencies
-        # The base app's own deps, minus fastembed: Settings -> Packages
-        # treats search by meaning as an optional install fetched after the
-        # app is running (core/extras.py id="semantic"), same as voice
-        # dictation and the desktop window itself, so the installer stays
-        # small and ONNX Runtime's native libraries stay out of the freeze.
+        # The base app's own deps, then search by meaning from its lock: it
+        # comes with the app (packaging/bundled_engine.py), so it works
+        # offline from the first launch. Dictation and the rest are still
+        # installed from Settings > Packages.
         shell: bash
         run: |
           python -m pip install --upgrade pip
@@ -171,6 +170,12 @@ jobs:
             python-multipart defusedxml tzdata pywebview pystray Pillow pyinstaller \
             holidays inflect rapidfuzz
           pip install -e . --no-deps
+          # Search by meaning, at the versions and hashes the app itself pins.
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+
+      - name: Fetch the bundled models (pinned commit, checked sha256)
+        shell: bash
+        run: python packaging/fetch_bundled.py
 
       - name: Build the frozen app (PyInstaller)
         shell: bash
@@ -296,8 +301,7 @@ jobs:
             python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1
 
       - name: Install build dependencies
-        # Same trimmed set as the Windows job (no fastembed, see that
-        # job's own comment) and no pystray/Pillow: this
+        # The same set as the Windows job, without pystray: this
         # build ships without a system tray, see packaging/linux/
         # tessellate.spec's own comment for why.
         run: |
@@ -307,6 +311,12 @@ jobs:
             python-multipart defusedxml tzdata pywebview pyinstaller \
             holidays inflect rapidfuzz
           pip install -e . --no-deps
+          # Search by meaning, at the versions and hashes the app itself pins.
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+
+      - name: Fetch the bundled models (pinned commit, checked sha256)
+        shell: bash
+        run: python packaging/fetch_bundled.py
 
       - name: Build the frozen app (PyInstaller)
         run: |
@@ -322,21 +332,20 @@ jobs:
         env:
           TESSELLATE_DATA_DIR: ${{ runner.temp }}/mm-smoke
           TESSELLATE_PORT: "8765"
+        # In a network namespace with only loopback: the download has to answer,
+        # and search by meaning has to work, on a computer with no network.
         run: |
-          "dist/Tessellate/Tessellate" &
-          pid=$!
-          for i in $(seq 1 60); do
-            if curl -sf -o /dev/null http://127.0.0.1:8765/; then
-              echo "the frozen app served its page after ${i}s"
-              kill $pid || true
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "the frozen app did not answer within 60 s"
-          cat "$TESSELLATE_DATA_DIR/logs/desktop-stdio.log" 2>/dev/null || true
-          kill $pid || true
-          exit 1
+          sudo env "PATH=$PATH" "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}" \
+            "TESSELLATE_DATA_DIR=$TESSELLATE_DATA_DIR" "TESSELLATE_PORT=$TESSELLATE_PORT" \
+            unshare --net -- bash -c '
+              ip link set lo up
+              "dist/Tessellate/Tessellate" &
+              pid=$!
+              failed=0
+              python packaging/frozen_smoke.py --base "http://127.0.0.1:$TESSELLATE_PORT" \
+                --data-dir "$TESSELLATE_DATA_DIR" --log "$TESSELLATE_DATA_DIR/logs/desktop-stdio.log" || failed=1
+              kill "$pid" || true
+              exit "$failed"' || exit 1
 
       - name: Pack the build
         env:

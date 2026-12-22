@@ -238,6 +238,20 @@ def _validated_preference(key: str, value):  # noqa: ANN001, ANN202
     return check(value) if check else value
 
 
+def search_by_meaning_switched(on: bool) -> None:
+    """On: load the model and fill the notes with no vector, as one background
+    job. Off: free the model; the vectors stay for when it is on again."""
+    service = deps.get_embeddings()
+    if not on:
+        service.drop_model()
+        return
+    service.reset_failure_state()
+    from tessellate.ai import embeddings
+    from tessellate.core import jobs
+
+    jobs.enqueue("embed-warm", embeddings.warm_then_backfill, service, deps.get_db().session, name="search by meaning")
+
+
 def _apply_runtime_preference(key: str, value) -> None:
     """The model, search and egress side effects of one preference key."""
     if key == "semantic_auto_install":
@@ -247,14 +261,7 @@ def _apply_runtime_preference(key: str, value) -> None:
             # A yes starts the download now, as a visible task, rather than
             # at the next save: reset the "not allowed" state, embed once,
             # then fill the notes saved while the question was open.
-            service = deps.get_embeddings()
-            service.reset_failure_state()
-            from tessellate.ai import embeddings
-            from tessellate.core import jobs
-
-            jobs.enqueue(
-                "embed-warm", embeddings.warm_then_backfill, service, deps.get_db().session, name="search by meaning"
-            )
+            search_by_meaning_switched(True)
     if key == "warm_search_model_at_launch" and value:
         # Switched on mid-session: load it now rather than at the next
         # launch. Idempotent, so a model already warm costs nothing.
@@ -269,6 +276,13 @@ def _apply_runtime_preference(key: str, value) -> None:
         mcp_tools = sys.modules.get("tessellate.ai.mcp_tools")
         if mcp_tools is not None:
             mcp_tools.sync()
+
+
+def _heard(config, values: dict) -> dict:  # noqa: ANN001
+    """The writes to make: word weights learned while Adapt to me is off are dropped."""
+    if config.get_preference("adapt_to_me", True):
+        return values
+    return {k: v for k, v in values.items() if k != "word_tune"}
 
 
 def _apply_preference(config, session: Session, key: str, value) -> None:

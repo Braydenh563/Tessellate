@@ -68,6 +68,12 @@
     });
     rows.push({
       group: "Notes",
+      label: "ph:folders Sort unfiled notes into categories",
+      about: "Groups notes without a category, names each group and files what you tick. No AI needed.", keywords: "organise organize group file uncategorised",
+      run: paletteLater(() => openTidySheet("shelves")),
+    });
+    rows.push({
+      group: "Notes",
       label: "ph:link Name link reasons",
       about: "Say what two linked notes share instead of “similar in meaning”.",
       run: paletteLater(() => openTidySheet("link-reasons")),

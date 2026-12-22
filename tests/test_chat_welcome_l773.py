@@ -21,7 +21,11 @@ def test_the_fact_names_the_newest_note(client):
     _save(client, "Golf lesson\nKeep the left arm straight.")
     said = client.get("/chat/welcome").json()
     assert said["fact"] == "Your newest note is “Golf lesson”.", said
-    assert set(said) == {"line", "fact"}
+    # The fact is pressable: it says which note it opens.
+    newest = client.get("/entries").json()
+    newest = (newest.get("items") or newest.get("entries") if isinstance(newest, dict) else newest)[0]
+    assert said["opens"] == {"kind": "note", "id": newest["id"]}, said
+    assert set(said) == {"line", "fact", "opens"}
 
 
 def test_starters_ask_about_the_persons_own_tags(client):

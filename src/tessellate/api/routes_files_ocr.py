@@ -23,9 +23,11 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import captioning, vision_ocr
+from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.downloads import unsealed
 from tessellate.core import activity, deps, ocr, pdfpages
 from tessellate.core.deps import get_session
+from tessellate.core.last_answer import LastAnswer
 from tessellate.repo import page_reads as page_reads_repo
 
 logger = logging.getLogger(__name__)
@@ -687,12 +689,15 @@ class OcrPageReadOut(BaseModel):
 #: reader decides what to keep (Copy, Save to a note, or Save the reading onto
 #: the file through the existing analyse endpoint). Reading is cheap to repeat
 #: and a wrong transcription written onto the row is not.
-def _reader_model(reader: str) -> str:
+def _reader_model(reader: str, installed: list[dict] | None = None) -> str:
     """The model the named reader will actually use, or "" if there is none.
 
     One function so the picker (`ocr_readers`) and the read (`_vision_read_page`)
     cannot answer this differently, which is exactly what they did before, and
     is why "my ocr model shows as a vision model" survived a first fix.
+
+    `installed` is the runner's list when the caller already has it: each
+    resolver asks for it otherwise, five seconds a time from a hung runner.
     """
     manager = deps.get_model_manager()
     ollama = deps.get_ollama()
@@ -700,8 +705,8 @@ def _reader_model(reader: str) -> str:
         # The general "can anything here see an image" resolver. Named `ocr`
         # only because it is the *other* one from the workspace's default;
         # what it returns is whatever vision model the app would otherwise use.
-        return manager.resolve_vision_model(ollama) or ""
-    return manager.resolve_ocr_model(ollama) or ""
+        return manager.resolve_vision_model(ollama, installed) or ""
+    return manager.resolve_ocr_model(ollama, installed) or ""
 
 
 def _vision_read_page(path: Path, index: int, reader: str = "vision") -> OcrPageReadOut:
@@ -1280,10 +1285,24 @@ class OcrReadersOut(BaseModel):
     #: workspace's status line and Settings' Packages row read the same
     #: object, so they cannot disagree about what is installed.
     engine: dict = {}
+    #: This is the last answer and a fresh look is still running: the picker
+    #: paints it and asks once more with `settled`.
+    checking: bool = False
+
+
+#: A look is `tesseract --version`, `--list-langs` and the runner's model list: `core/last_answer.py`.
+READERS_ANSWER = LastAnswer("ocr-readers", lambda: _look_at_readers(), lambda: deps.get_model_manager())
 
 
 @router.get("/ocr-readers", response_model=OcrReadersOut)
-def ocr_readers() -> OcrReadersOut:
+def ocr_readers(settled: bool = False) -> OcrReadersOut:
+    """What can read a page here: at once, with `checking` set when it is the
+    last answer; `settled` waits for the look however long it takes."""
+    seen, checking = READERS_ANSWER.ask(settled)
+    return seen.model_copy(update={"checking": True}) if checking else seen
+
+
+def _look_at_readers() -> OcrReadersOut:
     """What can read a page here, asked by the workspace's reader picker.
 
     Reported directly: "I can only select the vision models not OCR
@@ -1298,8 +1317,12 @@ def ocr_readers() -> OcrReadersOut:
     a read would actually use."""
     ollama = deps.get_ollama()
     running = ollama.is_running()
-    model = rf._reader_model("vision") if running else ""
-    other = rf._reader_model("ocr") if running else ""
+    installed: list[dict] = []
+    if running and callable(getattr(ollama, "list_models", None)):
+        with contextlib.suppress(OllamaError):
+            installed = ollama.list_models()
+    model = rf._reader_model("vision", installed) if running else ""
+    other = rf._reader_model("ocr", installed) if running else ""
     if not running:
         reason = "The AI model isn't running."
     elif not model:

@@ -107,7 +107,7 @@
     connect: { title: "Add a shape and join it", placeholder: "Search shapes, or Enter for a copy", hint: "Enter on an empty search copies this shape and joins it." },
   };
 
-  const state = { open: null, drag: null, dragged: false };
+  const state = { open: null, drag: null };
 
   function close() {
     state.open?.close();
@@ -319,34 +319,6 @@
       entries = await entriesFor(mode);
       if (turn === mine || query) draw();
     });
-  }
-
-  //: A press on a copy arrow: if the pointer then travels away and lets go in empty space, the picker opens there. A
-  //: plain click is left to the arrow (it copies one step along, as before).
-  function gripPress(event, dir) {
-    state.dragged = false;
-    const start = { x: event.clientX, y: event.clientY };
-    const move = (e) => {
-      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 16) state.dragged = true;
-    };
-    const stop = () => {
-      window.removeEventListener("pointermove", move, true);
-      window.removeEventListener("pointerup", up, true);
-      window.removeEventListener("pointercancel", stop, true);
-    };
-    const up = (e) => {
-      stop();
-      if (!state.dragged) return;
-      const source = wbCloneSource();
-      const at = wbClientToBoard(e.clientX, e.clientY);
-      const box = source?.bbox;
-      const inside = box && at[0] >= box.minX && at[0] <= box.maxX && at[1] >= box.minY && at[1] <= box.maxY;
-      if (!source || inside) return;
-      openPicker({ mode: "connect", at, client: { x: e.clientX, y: e.clientY }, dir, from: { kind: source.kind, id: source.id } });
-    };
-    window.addEventListener("pointermove", move, true);
-    window.addEventListener("pointerup", up, true);
-    window.addEventListener("pointercancel", stop, true);
   }
 
   //: **Shape libraries** (draw.io's "More shapes"): a dialog on the Library tab with one row per set, its name and count and
@@ -747,7 +719,6 @@
   };
 
   wbFmtState.libraryMore = {
-    replacement, replaceData, rankEntries, wordForms, sets: librarySets, splitPorts, splitData, splitLink, copies, startEntries, replaceWith, open: openPicker, close, gripPress,
-    dragged: () => state.dragged,
+    replacement, replaceData, rankEntries, wordForms, sets: librarySets, splitPorts, splitData, splitLink, copies, startEntries, replaceWith, open: openPicker, close,
   };
 })();

@@ -116,10 +116,16 @@ nearestScrollParent.reveal = function revealRow(row, box = row && nearestScrollP
   if (Math.abs(delta) >= 1) box.scrollTo({ top: box.scrollTop + (delta > 0 ? Math.ceil(delta) : Math.floor(delta)), behavior: smooth ? "smooth" : "auto" });
   return delta;
 };
+//: A row just added takes the focus (when a field is given) and is brought into view; every add-row list calls this one.
+nearestScrollParent.revealAdded = function revealAdded(row, field = null) {
+  field?.focus();
+  nearestScrollParent.reveal(row);
+};
 //: The notes sidebar: a pick (a press, or Enter, which presses) redraws the list inside the row's own click
 //: (`renderSidebar`), so on the way back up the redrawn current row is brought in.
 onSurface("notes", () => {
-  $("category-list")?.addEventListener("click", (event) => nearestScrollParent.reveal(event.currentTarget.querySelector('li[aria-current="true"]')));
+  //: In the next frame, as the Settings nav's is: straight after the redraw it laid the window out inside the press (96ms at 4x CPU).
+  $("category-list")?.addEventListener("click", (event) => { const list = event.currentTarget; afterFrames(() => nearestScrollParent.reveal(list.querySelector('li[aria-current="true"]')), 1); });
 });
 
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
@@ -1264,7 +1270,8 @@ afterFrames(() => setTimeout(function labelOpticsFirst() {
   labelOptics.booted = true;
   measureLabelOptics();
 }, 0), 1);
-document.fonts?.ready?.then(measureLabelOptics);
+//: The event, not `document.fonts.ready`: reading that forces the page's style and layout (L-world-class-2442).
+document.fonts?.addEventListener?.("loadingdone", measureLabelOptics);
 
 //: Zoom alone, so a keypress writes one property (INBOX 1415).
 function applyZoomVar() {

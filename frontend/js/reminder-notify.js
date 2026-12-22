@@ -103,38 +103,56 @@
   //: Null when the reminder names nobody the notebook knows, or the server did
   //: not answer within BRIEF_WAIT_MS: the toast is the reminder, and a busy
   //: server (a model answering) must not hold it back (review of L-general-11).
+  //: The notes and what is open are two lookups, so whichever came is shown.
   async function reminderBrief(id) {
     const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
-    const asked = apiJson(`/reminders/${id}/brief`, { silent: true }).catch(() => null);
-    const brief = await Promise.race([asked, late]);
-    return brief && brief.notes && brief.notes.length ? brief : null;
+    const inTime = (path) => Promise.race([apiJson(path, { silent: true }).catch(() => null), late]);
+    const [about, open] = await Promise.all([inTime(`/reminders/${id}/brief`), inTime(`/reminders/${id}/brief/promises`)]);
+    const brief = { names: about?.names?.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [] };
+    return brief.notes.length || brief.promises.length ? brief : null;
   }
 
   //: The span review's recipe (timeline.js): a sheet whose `sub` names who,
   //: one Connections row per note (`connectionRowEl`, lazy), a row closes the
   //: sheet and opens its note (DESIGN recipe index, "the last notes about the
   //: people a reminder names").
+  //: Above the notes, what is open between the person and whoever is named
+  //: (Notes, Promises): a row opens the note at the sentence that said it.
   async function reminderBriefSheet(reminder, brief) {
     if (!(await ensureModule("connections"))) return lazyLoadFailed("The brief");
     return openSheet({
       label: reminder.text,
-      sub: `Last notes about ${brief.names.join(", ")}.`,
+      sub: brief.notes.length ? `Last notes about ${brief.names.join(", ")}.` : `Between you and ${brief.names.join(", ")}.`,
       name: "reminder-brief",
       build: (card, close) => {
-        const notes = document.createElement("div");
-        notes.className = "reminder-brief-notes";
-        notes.setAttribute("role", "list");
-        notes.setAttribute("aria-label", "Last notes");
-        for (const note of brief.notes) {
+        const listOf = (label, items, rowOf) => {
+          if (!items.length) return;
+          const list = document.createElement("div");
+          list.className = "reminder-brief-notes";
+          list.setAttribute("role", "list");
+          list.setAttribute("aria-label", label);
+          for (const item of items) {
+            const { icon, title, open, sub, go } = rowOf(item);
+            const row = connectionRowEl(icon, title, `Open ${open}`, sub, () => {
+              close();
+              go();
+            });
+            row.setAttribute("role", "listitem");
+            list.appendChild(row);
+          }
+          card.appendChild(list);
+        };
+        listOf("Promises", brief.promises, (promise) => {
+          const said = promise.said[promise.said.length - 1];
+          const mine = promise.side === "mine";
+          const whose = mine ? `You owe ${promise.person.name}` : `${promise.person.name} owes you`;
+          const go = () => openNoteAtPassage(said.entry_id, said.quote);
+          return { icon: mine ? "ph:hand-heart" : "ph:hourglass", title: promise.what, open: said.note_title, sub: `${whose}, said ${relativeWhen(said.at)}`, go };
+        });
+        listOf("Last notes", brief.notes, (note) => {
           const title = note.title || "Untitled note";
-          const row = connectionRowEl("ph:note", title, `Open ${title}`, `Edited ${relativeWhen(note.updated_at)}`, () => {
-            close();
-            flashEntry(note.id);
-          });
-          row.setAttribute("role", "listitem");
-          notes.appendChild(row);
-        }
-        card.appendChild(notes);
+          return { icon: "ph:note", title, open: title, sub: `Edited ${relativeWhen(note.updated_at)}`, go: () => flashEntry(note.id) };
+        });
       },
     });
   }

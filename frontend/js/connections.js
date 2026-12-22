@@ -329,7 +329,7 @@ async function drawNotesRail(entry, key) {
     }
     const [links, near, back] = await Promise.all([
       apiJson(`/entries/${entry.id}/connections`, { silent: true }).catch(() => null),
-      apiJson(`/resurface/near/${entry.id}`, { silent: true }).catch(() => null),
+      apiJson(`/resurface/near/${entry.id}?limit=12`, { silent: true }).catch(() => null),
       apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null),
     ]);
     answer = { links: withBacklinks(links, back, entry.id), near };
@@ -352,7 +352,9 @@ async function drawNotesRail(entry, key) {
   const shown = buildConnectionGroups(body, "entries", answer.links);
   //: Forgotten takes days: a note written minutes ago is not slipping away
   //: (dog3-1026 row 14, "Forgotten" on notes seconds old).
-  const nearItems = ((answer.near && answer.near.items) || []).filter((item) => (item.age_days || 0) >= 3);
+  //: Nor is one already joined to this note: it is listed above (twelve are asked for, so three can be left).
+  const joined = new Set([...(answer.links.outgoing || []), ...(answer.links.incoming || [])].map((link) => link.id));
+  const nearItems = ((answer.near && answer.near.items) || []).filter((item) => (item.age_days || 0) >= 3 && !joined.has(item.id)).slice(0, 3);
   if (nearItems.length) body.appendChild(notesRailNearGroup(nearItems));
   //: One chip, the panel head's one fact: how many things this note is
   //: joined to. The forgotten notes are suggestions, not connections, so they

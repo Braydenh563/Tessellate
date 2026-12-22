@@ -137,9 +137,13 @@
       rows = [buildMenuGroupButton("ph:dots-six-vertical Copy and arrange", rows)];
     }
     if (moves.length) menu.prepend(...moves.map((row) => objMenuRow(row, hit.card)), rule.cloneNode());
-    //: Above a menu's own delete, not after it.
+    //: Above the group that ends in the menu's own delete, never against it: the rows join the
+    //: group before that one, and a menu with no groups gets a hairline on both sides.
     const danger = menu.querySelector(":scope > .menu-danger");
-    if (danger) danger.before(rule, ...rows);
+    let edge = danger;
+    while (edge && !edge.matches(".menu-sep")) edge = edge.previousElementSibling;
+    if (edge) edge.before(...rows);
+    else if (danger) danger.before(rule, ...rows, rule.cloneNode());
     else menu.append(rule, ...rows);
   }
 

@@ -139,3 +139,8 @@ button.connection-row:is(:hover, :focus-visible) {
   font-size: var(--text-xs);
   color: var(--muted);
 }
+
+/* Why a forgotten note is offered is a sentence, and it is the row's point: it wraps rather than ends in "…". */
+.notes-rail-near .connection-row-cue {
+  white-space: normal;
+}

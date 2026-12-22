@@ -9,6 +9,8 @@ from __future__ import annotations
 import logging
 import threading
 
+from tessellate.core import text_memo
+
 #: The longest span a brush may ask about: a year and a day, the strip's own
 #: longest reach (`/entries/daily`'s window has the same bound).
 SPAN_DIGEST_MAX_DAYS = 366
@@ -65,6 +67,7 @@ _SPAN_FLIGHTS: dict[tuple, object] = {}
 _SPAN_SAID: dict[tuple, str] = {}
 _SPAN_KEPT_MAX = 16
 _SPAN_LOCK = threading.Lock()
+text_memo.register(_SPAN_SAID.clear)
 
 
 def _span_said_in_time(notes: list[dict], first, last, now) -> str:  # noqa: ANN001
@@ -78,8 +81,9 @@ def _span_said_in_time(notes: list[dict], first, last, now) -> str:  # noqa: ANN
     key = _span_key(notes, first, last, now)
     started = False
     with _SPAN_LOCK:
-        if key in _SPAN_SAID:
-            return _SPAN_SAID[key]
+        kept = _SPAN_SAID.get(key)
+        if kept:
+            return kept
         flight = _SPAN_FLIGHTS.get(key)
         if flight is None:
             flight = jobs.future("span digest", _span_said_by_model, notes, first, last, now)

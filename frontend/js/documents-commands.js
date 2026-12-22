@@ -595,6 +595,8 @@
   }
   //: **The parse in slices, not in one task** (L-documents-292). The parser only works ahead of the view by about 100,000 characters, so a 5,000-line file is never whole on its own, and asking for the whole tree here ran the rest of the parse as one task of up to 50 ms. 10 ms at a time the work is kept (the parse context is shared), the rows stay as they are, and the walk comes once the tree is whole.
   function docOutlineParsePending() {
+    //: A file with no grammar (a CSV) has no tree to wait for: the wait ran its whole four seconds with the last document's trail on screen.
+    if (!docCmView.state.facet(window.CM6.language.language)) return false;
     const waits = (renderDocOutline.waits || 0) + 1;
     if (waits <= 200 && !window.CM6.language.ensureSyntaxTree(docCmView.state, docCmView.state.doc.length, 10)) {
       renderDocOutline.waits = waits;
@@ -627,6 +629,10 @@
       (filterBox.closest(".search-field") || filterBox).classList.toggle("hidden", !wanted);
     }
   };
+  //: A code file has no headings to write: its outline is its functions and classes.
+  renderDocOutline.emptyWords = () => (docFileType().previewable
+    ? "Headings you write appear here, and each one jumps to its place in the document."
+    : "Functions, classes and other named parts appear here, and each one jumps to its line.");
   function renderDocOutline() {
     const list = $("doc-outline");
     const wrap = $("doc-outline-wrap");
@@ -722,7 +728,7 @@
       empty.classList.toggle("hidden", headings.length > 0);
       empty.textContent = headings.length
         ? ""
-        : "Headings you write appear here, and each one jumps to its place in the document.";
+        : renderDocOutline.emptyWords();
     }
     docOutlineRows = [];
     //: Built off the page and put in once (L-documents-26): the pass over a 20k-word document's

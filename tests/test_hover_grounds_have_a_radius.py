@@ -33,6 +33,8 @@ REVIEWED = {
     ".entry-list li.clickable-result:hover": "`.entry-list li` sets the radius (04-chat-dock-appearance.css)",
     ".conv-divider:hover": "a 1px splitter, not a surface",
     ".md-grip:hover": "a drag handle, drawn in the accent",
+    ".web-panel-resize:is(:hover": "a 2px line in a gradient on a clear 24px handle, not a surface",
+    ".notes-rail-resize:is(:hover": "a 2px line in a gradient on a clear 24px handle, not a surface",
     ".library-activity:hover": "a spine rule with no ground of its own",
     ".ocr-region-text-empty:hover": "ground is `none`",
     "#conversation-list li.conv-group:hover": "ground is `none`: a folder heading in the chat list is not a row",

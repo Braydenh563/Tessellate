@@ -11,6 +11,21 @@
     }
   }
 
+  //: The rebindable keys by what they are for: thirty-five rows in one run had
+  //: to be read from the top. A key named in no set is drawn under the last.
+  const SHORTCUT_SETS = [
+    ["Go and find", ["palette", "findAnything", "search", "find", "navigateBack", "navigateForward", "settings", "whiteboard", "help"]],
+    ["Capture and write", ["newNote", "quickNote", "todaysNote", "newDocument", "pasteNote", "quickSketch", "recordMeeting", "save", "editorMenu"]],
+    ["Ask", ["newChat", "askAgent", "askAtlas", "inlineAi", "attachNote", "agentMode", "stopAI"]],
+    ["Edit, and the app", ["undo", "redo", "selectionActions", "renameRow", "toggleTheme", "toggleCompanion", "lanPanel", "forceReload"]],
+  ];
+
+  function shortcutsInSets() {
+    const named = new Set(SHORTCUT_SETS.flatMap(([, ids]) => ids));
+    const rest = Object.keys(shortcuts).filter((id) => !named.has(id));
+    return SHORTCUT_SETS.map(([title, ids], n) => [title, n === SHORTCUT_SETS.length - 1 ? [...ids, ...rest] : ids]);
+  }
+
   //: **The key chip is the button** (INBOX 810, Row actions): a column of
   //: thirty-one bordered "Change" buttons was the heaviest thing in the pane,
   //: louder than the keys it changes. Pressing the keys starts the rebind and
@@ -18,14 +33,24 @@
   //: "Cancel"), and the back-to-default is a quiet icon after the words.
   function buildShortcutList(list) {
     list.replaceChildren();
-    for (const [id, def] of Object.entries(shortcuts)) {
+    const ids = shortcutsInSets().flatMap(([title, set]) => [{ title }, ...set]);
+    for (const id of ids) {
       const li = document.createElement("li");
+      list.appendChild(li);
+      if (id.title) {
+        li.className = "shortcut-group";
+        const head = document.createElement("h3");
+        head.textContent = id.title;
+        li.append(head);
+        continue;
+      }
+      const def = shortcuts[id];
       const capturing = capturingShortcut === id;
       const change = document.createElement("button");
       change.className = "ghost small quiet shortcut-key";
       change.type = "button";
       const combo = document.createElement("kbd");
-      combo.textContent = capturing ? "Press keys…" : def.keys;
+      combo.textContent = capturing ? "Press keys…" : def.keys.replace("Arrow", "");
       if (capturing) combo.classList.add("capturing");
       //: A pencil says the keys are the way to change them (INBOX 1300 C22).
       const pen = document.createElement("i");
@@ -50,7 +75,7 @@
       const label = document.createElement("span");
       label.textContent = def.label;
       li.dataset.shortcut = id;
-      li.append(change, label);
+      li.append(label);
 
       // Only offer "default" when it isn't already the default.
       const changed = def.keys !== DEFAULT_SHORTCUTS[id].keys;
@@ -66,12 +91,12 @@
           saveShortcutOverrides();
           renderShortcutList();
         });
-        li.appendChild(revert);
+        li.append(revert);
       }
-      list.appendChild(li);
+      li.append(change);
     }
-    //: Thirty-one rows: typed to (row 1643, `listFilter`).
-    listFilter(list, { label: "Filter shortcuts" })?.refresh();
+    //: Thirty-five rows: typed to (row 1643, `listFilter`; the sets' names leave while it is, in the stylesheet).
+    listFilter(list, { label: "Filter shortcuts", rows: ":scope > li[data-shortcut]" })?.refresh();
   }
 
   function openShortcuts() {

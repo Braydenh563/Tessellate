@@ -202,6 +202,7 @@
     "notes-questions": { tab: "notes", open: () => showNotesSection("questions"), el: "questions", flash: false },
     "notes-goals": { tab: "notes", open: () => showNotesSection("goals"), el: "goals", flash: false },
     "notes-tasks": { tab: "notes", open: () => showNotesSection("tasks"), el: "tasks", flash: false },
+    "notes-promises": { tab: "notes", open: () => showNotesSection("promises"), el: "promises", flash: false },
     "library-bin": {
       tab: "library",
       //: The bin itself, not the Library home with a box ticked (audit 1031

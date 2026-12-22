@@ -185,7 +185,7 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
         # version being replaced rather than the one replacing it.
         if content_changed or tags_changed:
             revision_sitting.record(session, entry)
-        manager.update_entry(session, entry, content=new_content, category_name=body.category, tags=body.tags)
+        manager.update_entry(session, entry, content=new_content, category_name=body.category, tags=body.tags, by_person=True)
     if body.pinned is not None and body.pinned != entry.pinned:
         entry.pinned = body.pinned
         manager.log_action(session, "edited", "entry", entry.id, "pinned" if body.pinned else "unpinned")

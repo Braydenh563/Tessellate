@@ -403,11 +403,19 @@ GAPS_TOPICS.append(
         "keywords": (
             "adapt to me", "adapting to me", "adapts to you", "learned about me", "what it learned about me",
             "stop learning", "ignore what it learned", "forget what it learned", "reset what it learned",
+            "learned about my writing", "what it learned about your writing", "learned words", "word preferences",
         ),
         "body": (
-            "Settings, Adapt to me lists everything the notebook learned from you, one group each: Filing corrections "
-            "(notes you moved), Dismissed suggestions, Search lessons (notes you opened after a question), What it "
-            "remembers and Answer style (how you asked it to answer). Every row says why it is there. The menu on a row "
+            "Settings, Adapt to me lists everything the notebook learned from you. First, What it learned about your "
+            "writing: Word suggestions (words you took or typed past) and Answer style (how you asked it to answer). Add "
+            "one, turn one up or down from its menu (suggest more or less often; shorter or longer, friendlier or more "
+            "formal), or Reset all; writing guides and What it remembers are linked there. Then one group each: Suggestion "
+            "pacing (from accepts, dismisses and More of this or Less of this on a suggestion), Filing "
+            "corrections (notes you moved), Dismissed suggestions, Search lessons (notes you opened after a question), "
+            "What it remembers, New note defaults (the category and tags the New note form guesses as chips, which Save "
+            "takes unless you press one off), Home (the widgets and tab you use most, which move up and open first; a widget you "
+            "move stays where you put it), and Answer defaults and reminder times (ask for shorter, longer or plainer answers three "
+            "times running and that becomes the default, said once with Undo that default). Every row says why it is there. The menu on a row "
             "edits it (where the group allows) or removes it; Reset on a group forgets the lot, and each change has an "
             "Undo. The Adapt to me switch at the top stops all learning and makes the app ignore what it learned; it "
             "keeps it, so switching on again brings it back. Private notes never feed any of it."
@@ -416,3 +424,25 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["adapt"] = {"title": "Adapt to me", "path": "Settings, Adapt to me"}
+
+GAPS_TOPICS.append(
+    {
+        "id": "app-packages",
+        "keywords": (
+            "comes with the app", "came with the app", "turn off search by meaning", "newer version of a package",
+            "newer model", "update the model", "update bge small", "bundled model", "offline from the first launch",
+        ),
+        "body": (
+            "The installer carries search by meaning (the BGE Small model and ONNX Runtime) and speech detection, so both "
+            "work offline from the first launch with nothing to download. In Settings, Packages their rows say Comes with "
+            "the app, with version, size and licence. A row's ⋮ has Turn off (nothing is removed; Turn on brings it back, "
+            "and each has an Undo); Check for a newer version, which asks this project's page on GitHub only when you "
+            "press it and never while the Offline lock is on; Choose another model, for search; Download again, for the "
+            "speech model; and Remove your own copy, if you fetched one. A newer model is checked before it is used, the "
+            "one that came with the app stays, and your notes don't need indexing again. ONNX Runtime itself arrives with "
+            "an app update. A copy run from source has none of this: there the same rows have Install."
+        ),
+        "badge": {"label": "Packages", "section": "extras"},
+    }
+)
+GAPS_META["app-packages"] = {"title": "What comes with the app", "path": "Settings, Packages"}

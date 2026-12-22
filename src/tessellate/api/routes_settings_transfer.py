@@ -26,7 +26,7 @@ from tessellate import __version__
 from tessellate.core import backup_bundle, deps, jobruns, jobs, logbuffer, parse_guard, paths
 from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
-from tessellate.repo import memberships
+from tessellate.repo import memberships, promises
 from tessellate.entry import importer, manager
 from tessellate.entry import frontmatter_keys, manager_text, manager_wiki
 from tessellate.repo import categories as categories_repo
@@ -92,6 +92,7 @@ def export_json(session: Session = Depends(get_session)) -> Response:
     }
 
     category_names = manager.bulk_category_names(session, entries)
+    marked = promises.carried(session)
     also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
 
     for e in entries:
@@ -108,6 +109,7 @@ def export_json(session: Session = Depends(get_session)) -> Response:
             "also_in": also_in.get(e.id, []),
             "groups": in_groups.get(e.id, []),
             "tags": manager.shown_tags(e),
+            "promise_marks": [] if e.is_private else marked.get(e.id, []),
             "ai_confidence": e.ai_confidence,
             # Said, so a note decrypted for the export is not mistaken for an
             # ordinary one by whatever reads the file next (SEC-14).

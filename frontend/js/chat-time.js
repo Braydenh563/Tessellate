@@ -35,7 +35,7 @@
   //: the reopen pass and the live observer may both reach the same bubble.
   function paintChatTime(bubble, iso) {
     const label = iso ? chatTimeLabel(iso) : null;
-    let stamp = bubble.querySelector(":scope > .msg-meta > .msg-meta-when, :scope > .answer-foot-bar > .msg-meta > .msg-meta-when, :scope > .msg-meta-when");
+    let stamp = bubble.querySelector(":scope > .msg-meta > .msg-meta-when, :scope > .answer-foot-bar > .msg-meta > .msg-meta-when, :scope > .msg-actions > .msg-meta-solo > .msg-meta-when, :scope > .msg-meta-when");
     if (!label) {
       const row = stamp?.parentElement;
       stamp?.remove();
@@ -60,19 +60,22 @@
   function placeChatTime(bubble, stamp) {
     const rows = bubble.querySelectorAll(":scope > .msg-meta:not(.msg-meta-solo), :scope > .answer-foot-bar > .msg-meta:not(.msg-meta-solo)");
     const row = rows[rows.length - 1];
-    const solo = bubble.querySelector(":scope > .msg-meta-solo");
+    const solo = bubble.querySelector(":scope > .msg-meta-solo, :scope > .msg-actions > .msg-meta-solo");
     if (row) {
       row.appendChild(stamp);
       if (solo && !solo.children.length) solo.remove();
       return;
     }
-    if (stamp.parentElement?.parentElement === bubble) return;
+    if (solo?.contains(stamp)) return;
     const own = solo || document.createElement("div");
     own.className = "msg-meta msg-meta-solo muted";
     own.appendChild(stamp);
     if (!own.parentElement) {
-      // Above the hover actions, which are positioned off the bubble's bottom.
-      bubble.insertBefore(own, bubble.querySelector(":scope > .msg-actions"));
+      const actions = bubble.querySelector(":scope > .msg-actions");
+      // A question's time ends its foot line, beside its actions; an answer
+      // without a cost row keeps it above the actions hung off its bottom.
+      if (actions && bubble.classList.contains("user")) actions.appendChild(own);
+      else bubble.insertBefore(own, actions);
     }
   }
 
