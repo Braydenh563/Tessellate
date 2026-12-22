@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16507, test files 5021, tests 33099, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16508, test files 5021, tests 33103, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10415)
 
@@ -18407,7 +18407,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16507)
+## Backend modules (16508)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -34970,21 +34970,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `shortfall` | src/tessellate/core/diskspace.py:192 |
 | `total_bytes` | src/tessellate/core/diskspace.py:82 |
 
-### src/tessellate/core/docexport.py (12)
+### src/tessellate/core/docexport.py (13)
 
 | Name | File:line |
 |---|---|
 | `Comment` | src/tessellate/core/docexport.py:45 |
+| `_plain_line` | src/tessellate/core/docexport.py:222 |
 | `_skip_mask` | src/tessellate/core/docexport.py:55 |
-| `_stem` | src/tessellate/core/docexport.py:322 |
-| `bundle` | src/tessellate/core/docexport.py:269 |
+| `_stem` | src/tessellate/core/docexport.py:345 |
+| `bundle` | src/tessellate/core/docexport.py:292 |
 | `citations_to_footnotes` | src/tessellate/core/docexport.py:182 |
 | `comments_to_footnotes` | src/tessellate/core/docexport.py:157 |
 | `markdown_download` | src/tessellate/core/docexport.py:144 |
 | `parse_comments` | src/tessellate/core/docexport.py:65 |
-| `rewrite_media_links` | src/tessellate/core/docexport.py:249 |
+| `rewrite_media_links` | src/tessellate/core/docexport.py:272 |
 | `strip_comments` | src/tessellate/core/docexport.py:103 |
-| `to_plain_text` | src/tessellate/core/docexport.py:215 |
+| `to_plain_text` | src/tessellate/core/docexport.py:243 |
 | `with_title` | src/tessellate/core/docexport.py:132 |
 
 ### src/tessellate/core/docmeta.py (7)
@@ -40713,7 +40714,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33099)
+## Tests (33103)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42387,7 +42388,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_emoji_button_l255.py | 1 |
 | tests/test_doc_equation_env.py | 5 |
 | tests/test_doc_export_dialog_l316.py | 1 |
-| tests/test_doc_export_formats_l316.py | 4 |
+| tests/test_doc_export_formats_l316.py | 8 |
 | tests/test_doc_facts_slices.py | 2 |
 | tests/test_doc_find_fallback_1112.py | 2 |
 | tests/test_doc_find_is_the_editors_panel.py | 2 |

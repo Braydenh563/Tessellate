@@ -201,40 +201,63 @@ def citations_to_footnotes(text: str) -> str:
     return "\n".join(lines)
 
 
-_FENCE = re.compile(r"\s{0,3}(```|~~~)")
-_HEADING = re.compile(r"\s{0,3}#{1,6}\s+")
-_QUOTE = re.compile(r"(\s{0,3}>)+\s?")
+_FENCE = re.compile(r"\s{0,3}(`{3,}(?=[^`]*$)|~{3,})")
+_HEADING = re.compile(r"^\s{0,3}#{1,6}\s+")
+_QUOTE = re.compile(r"^(\s{0,3}>)+\s?")
 _PICTURE = re.compile(r"!\[([^\]\n]{0,200})\]\([^)\n]{0,500}\)")
 _LINK = re.compile(r"\[([^\]\n]{0,200})\]\(([^)\n]{0,500})\)")
 _WIKI = re.compile(r"\[\[([^\]\n|]{0,200})(?:\|([^\]\n]{0,200}))?\]\]")
-_STRONG = re.compile(r"(\*\*|__|~~|==)([^\n]{0,400}?)\1")
-_EMPHASIS = re.compile(r"(?<![\w*_])([*_])([^*_\n]{1,300})\1(?![\w*_])")
-_TICKS = re.compile(r"`([^`\n]{0,300})`")
+_HIGHLIGHT_COLOUR = re.compile(r"(?<![\w=])==(?:yellow|green|blue|pink|purple|orange|red|grey)\|")
+#: A pair is a mark only with words hard against it on the inside, so `x == 1 and y == 2`
+#: keeps both; `__` and `==` inside a word (`a__b__c`, `a==b`) are not marks either.
+_STRONG = (
+    re.compile(r"(\*\*|~~)(?!\s|\1)([^\n]{1,400}?)(?<!\s)\1"),
+    re.compile(r"(?<![\w=_])(__|==)(?!\s|\1)([^\n]{1,400}?)(?<!\s)\1(?![\w=_])"),
+)
+_EMPHASIS = re.compile(r"(?<![\w*_])([*_])(?!\s)([^*_\n]{1,300})(?<!\s)\1(?![\w*_])")
+#: What no other mark applies to: a code span (any run of backticks) and an escaped character.
+_LITERAL = re.compile(r"(?<!`)(`{1,3})(?!`)([^\n]{1,300}?)(?<!`)\1(?!`)|\\([\\`*_{}\[\]()#+\-.!|>~=])")
+
+
+def _plain_line(line: str) -> str:
+    """One line outside a fence, without its marks. Literals are set aside first and put back."""
+    kept: list[str] = []
+
+    def lift(found: re.Match[str]) -> str:
+        kept.append(found.group(3) or found.group(2))
+        return f"\x00{len(kept) - 1}\x00"
+
+    line = _LITERAL.sub(lift, line.replace("\x00", ""))
+    line = _HEADING.sub("", line)
+    line = _QUOTE.sub("", line)
+    line = _PICTURE.sub(r"\1", line)
+    line = _LINK.sub(lambda m: f"{m.group(1)} ({m.group(2)})" if m.group(2) != m.group(1) else m.group(1), line)
+    line = _WIKI.sub(lambda m: m.group(2) or m.group(1), line)
+    line = _HIGHLIGHT_COLOUR.sub("==", line)
+    for strong in _STRONG:
+        line = strong.sub(r"\2", line)
+    line = _EMPHASIS.sub(r"\2", line)
+    return re.sub("\x00(\\d+)\x00", lambda m: kept[int(m.group(1))], line)
 
 
 def to_plain_text(markdown: str) -> str:
     """The words of a markdown document without its marks (L-documents-316).
 
     Headings lose their `#`, emphasis its stars, a link reads `text (address)`, a picture is its
-    caption, a `[[wikilink]]` its name and a quote its `>`. A fenced block is code, so it stays as
-    typed. Every pattern is bounded, so a long run of marks in a document cannot make the export slow.
+    caption, a `[[wikilink]]` its name and a quote its `>`. Code, fenced or inline, stays as typed,
+    and so does a `>`, `#`, `*` or `==` that is not a mark. Every pattern is bounded, so a long run
+    of marks in a document cannot make the export slow.
     """
     out: list[str] = []
-    fenced = False
+    fence = ""
     for line in (markdown or "").split("\n"):
-        if _FENCE.match(line):
-            fenced = not fenced
-            continue
-        if not fenced:
-            line = _HEADING.sub("", line, count=1)
-            line = _QUOTE.sub("", line, count=1)
-            line = _PICTURE.sub(r"\1", line)
-            line = _LINK.sub(lambda m: f"{m.group(1)} ({m.group(2)})" if m.group(2) != m.group(1) else m.group(1), line)
-            line = _WIKI.sub(lambda m: m.group(2) or m.group(1), line)
-            line = _STRONG.sub(r"\2", line)
-            line = _EMPHASIS.sub(r"\2", line)
-            line = _TICKS.sub(r"\1", line)
-        out.append(line)
+        found = _FENCE.match(line)
+        if found and not fence:
+            fence = found.group(1)
+        elif found and found.group(1).startswith(fence) and not line[found.end():].strip():
+            fence = ""
+        else:
+            out.append(line if fence else _plain_line(line))
     return "\n".join(out)
 
 
