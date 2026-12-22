@@ -33,6 +33,24 @@ def test_identical_notes_are_found(client):
     assert groups[0]["similarity"] == 1.0
 
 
+def test_two_readings_of_one_number_are_not_one_note(client):
+    """The figure is what the note says: 0.7 and 0.8 were offered as one note to merge."""
+    _make(client, "Boiler pressure 0.7")
+    second = _make(client, "Boiler pressure 0.8")
+    _make(client, "Slept 7 hours")
+    _make(client, "Slept 8 hours")
+    assert client.get("/duplicates").json()["groups"] == []
+    assert not client.get(f"/entries/{second['id']}/filing").json().get("similar")
+    assert duplicates.similarity("Boiler pressure 0.7", "boiler pressure: 0.7!") == 1.0
+
+
+def test_another_reading_is_the_same_words_round_another_figure():
+    assert duplicates.another_reading("Dad BP 130/80", "Dad BP: 135/85")
+    assert not duplicates.another_reading("Dad BP 130/80", "Dad BP 130/80")
+    assert not duplicates.another_reading("Dad BP 130/80", "Lamb and mint 135/85")
+    assert not duplicates.another_reading("Buy milk", "buy milk")
+
+
 def test_unrelated_notes_are_not_reported(client):
     _make(client, "bread proving times vary by temperature")
     _make(client, "kayaking trip planned for March")

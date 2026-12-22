@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16184, test files 4964, tests 32623, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16186, test files 4964, tests 32625, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -18265,7 +18265,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16184)
+## Backend modules (16186)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -37343,26 +37343,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_under_root` | src/tessellate/entry/dir_import_parts.py:27 |
 | `_until_stopped` | src/tessellate/entry/dir_import_parts.py:85 |
 
-### src/tessellate/entry/duplicates.py (16)
+### src/tessellate/entry/duplicates.py (18)
 
 | Name | File:line |
 |---|---|
-| `_dense_blocks` | src/tessellate/entry/duplicates.py:207 |
-| `_groups` | src/tessellate/entry/duplicates.py:290 |
-| `_prefix_work` | src/tessellate/entry/duplicates.py:155 |
-| `_prepare` | src/tessellate/entry/duplicates.py:53 |
-| `_scan` | src/tessellate/entry/duplicates.py:263 |
-| `_scan_blocks` | src/tessellate/entry/duplicates.py:269 |
-| `_score` | src/tessellate/entry/duplicates.py:65 |
-| `_similar_pairs` | src/tessellate/entry/duplicates.py:83 |
-| `_similar_pairs_dense` | src/tessellate/entry/duplicates.py:199 |
-| `_vocabulary` | src/tessellate/entry/duplicates.py:174 |
-| `_word_matrix` | src/tessellate/entry/duplicates.py:188 |
-| `_word_set` | src/tessellate/entry/duplicates.py:49 |
-| `closest` | src/tessellate/entry/duplicates.py:397 |
-| `find_duplicates` | src/tessellate/entry/duplicates.py:339 |
-| `normalise` | src/tessellate/entry/duplicates.py:44 |
-| `similarity` | src/tessellate/entry/duplicates.py:74 |
+| `_dense_blocks` | src/tessellate/entry/duplicates.py:223 |
+| `_figures` | src/tessellate/entry/duplicates.py:70 |
+| `_groups` | src/tessellate/entry/duplicates.py:306 |
+| `_prefix_work` | src/tessellate/entry/duplicates.py:171 |
+| `_prepare` | src/tessellate/entry/duplicates.py:57 |
+| `_scan` | src/tessellate/entry/duplicates.py:279 |
+| `_scan_blocks` | src/tessellate/entry/duplicates.py:285 |
+| `_score` | src/tessellate/entry/duplicates.py:81 |
+| `_similar_pairs` | src/tessellate/entry/duplicates.py:99 |
+| `_similar_pairs_dense` | src/tessellate/entry/duplicates.py:215 |
+| `_vocabulary` | src/tessellate/entry/duplicates.py:190 |
+| `_word_matrix` | src/tessellate/entry/duplicates.py:204 |
+| `_word_set` | src/tessellate/entry/duplicates.py:53 |
+| `another_reading` | src/tessellate/entry/duplicates.py:74 |
+| `closest` | src/tessellate/entry/duplicates.py:413 |
+| `find_duplicates` | src/tessellate/entry/duplicates.py:355 |
+| `normalise` | src/tessellate/entry/duplicates.py:48 |
+| `similarity` | src/tessellate/entry/duplicates.py:90 |
 
 ### src/tessellate/entry/editing.py (9)
 
@@ -40128,7 +40130,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32623)
+## Tests (32625)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41979,7 +41981,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_due_chips_1102.py | 6 |
 | tests/test_due_in_ask_1018.py | 4 |
 | tests/test_due_reminder_link_1221.py | 1 |
-| tests/test_duplicates.py | 16 |
+| tests/test_duplicates.py | 18 |
 | tests/test_duplicates_blocks_872.py | 4 |
 | tests/test_duplicates_memory_410.py | 2 |
 | tests/test_duplicates_scan_speed.py | 10 |
