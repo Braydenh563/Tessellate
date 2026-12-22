@@ -91,7 +91,10 @@ def _filing_list(session: Session) -> list[dict]:
     for row in _rows(session, ("refile",), moved=True):
         a, b = _moved(row)
         if a or b:
-            out.append({"id": row.id, "text": f"{a or 'Unfiled'} to {b or 'Unfiled'}", "why": f"You moved a note out of {a or 'unfiled'} into {b or 'unfiled'}, so notes like it are filed there."})
+            why = f"You moved a note out of {a or 'unfiled'} into {b or 'unfiled'}, so notes like it are filed there."
+            if learning._payload(row).get("set"):
+                why = f"You changed where these go: notes like it are filed in {b or 'unfiled'}."
+            out.append({"id": row.id, "text": f"{a or 'Unfiled'} to {b or 'Unfiled'}", "why": why})
     return out
 
 
@@ -105,7 +108,7 @@ def _filing_edit(session: Session, row_id: str, text: str):  # noqa: ANN202
     a, _ = _moved(row)
     old_payload, old_detail = row.payload, row.detail
     payload = dict(learning._payload(row))
-    payload.update({"kind": "refile", "from": a, "to": text})
+    payload.update({"kind": "refile", "from": a, "to": text, "set": True})
     row.payload = payload
     row.detail = f"refile: {a} -> {text}"
 
@@ -171,7 +174,7 @@ def _prefs(session: Session, styled: bool) -> list[UserPreference]:
 def _pref_list(styled: bool):  # noqa: ANN202
     def listed(session: Session) -> list[dict]:
         return [
-            {"id": r.id, "text": r.content + ("" if r.active else " (off)"), "why": "You wrote this." if r.source == "you" else "It saved this from a chat and you accepted it."}
+            {"id": r.id, "text": r.content + ("" if r.active else " (off)"), "why": ("You added this." if styled else "You wrote this.") if r.source == "you" else "It saved this from a chat and you accepted it."}
             | (adapt_writing.ways(r.content) if styled else {})
             for r in _prefs(session, styled)
         ]
@@ -186,6 +189,19 @@ def _pref_row(session: Session, row_id: str, styled: bool) -> UserPreference:
     return row
 
 
+def _reword(row: UserPreference, content: str):  # noqa: ANN202
+    """The person's own change: the words are theirs now, and its Undo puts both back."""
+    row_id, old, source = row.id, row.content, row.source
+    row.content, row.source = content, "you"
+
+    def undo(session: Session) -> None:
+        back = session.get(UserPreference, row_id)
+        if back is not None:
+            back.content, back.source = old, source
+
+    return undo
+
+
 def _pref_edit(styled: bool):  # noqa: ANN202
     def edit(session: Session, row_id: str, text: str):  # noqa: ANN202
         from tessellate.ai.memory import MAX_PREFERENCE_CHARS
@@ -193,16 +209,7 @@ def _pref_edit(styled: bool):  # noqa: ANN202
         text = (text or "").strip()
         if not text or len(text) > MAX_PREFERENCE_CHARS:
             raise adapt.Unsupported(f"Use one to {MAX_PREFERENCE_CHARS} characters.")
-        row = _pref_row(session, row_id, styled)
-        old = row.content
-        row.content = text
-
-        def undo(session: Session) -> None:
-            back = session.get(UserPreference, int(row_id))
-            if back is not None:
-                back.content = old
-
-        return undo
+        return _reword(_pref_row(session, row_id, styled), text)
 
     return edit
 
@@ -327,16 +334,7 @@ def _style_add(session: Session, key: str):  # noqa: ANN202
 
 def _style_adjust(session: Session, row_id: str, step: int):  # noqa: ANN202
     row = _pref_row(session, row_id, True)
-    key = adapt_writing.next_key(row.content, step)
-    old = row.content
-    row.content = adapt_writing.spec(key).keep
-
-    def undo(session: Session) -> None:
-        back = session.get(UserPreference, int(row_id))
-        if back is not None:
-            back.content = old
-
-    return undo
+    return _reword(row, adapt_writing.spec(adapt_writing.next_key(row.content, step)).keep)
 
 
 adapt.register("style", "Answer style", why="How you asked it to answer.", list=_pref_list(True), edit=_pref_edit(True),

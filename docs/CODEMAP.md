@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10394, frontend ids 3118, CSS sections 559, backend routes 891, backend modules 16445, test files 5004, tests 32909, plan headings 683, app scripts 44, boot scripts 59, script files 675.
+Counts: frontend functions 10394, frontend ids 3118, CSS sections 559, backend routes 891, backend modules 16450, test files 5005, tests 32920, plan headings 683, app scripts 44, boot scripts 59, script files 675.
 
 ## Frontend functions (10394)
 
@@ -18382,7 +18382,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16445)
+## Backend modules (16450)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18656,16 +18656,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_data` | src/tessellate/ai/adapt_answers.py:25 |
-| `default_style` | src/tessellate/ai/adapt_answers.py:47 |
-| `edit` | src/tessellate/ai/adapt_answers.py:106 |
-| `list_items` | src/tessellate/ai/adapt_answers.py:82 |
-| `record_ask` | src/tessellate/ai/adapt_answers.py:29 |
-| `record_reminder` | src/tessellate/ai/adapt_answers.py:59 |
-| `remove` | src/tessellate/ai/adapt_answers.py:113 |
-| `reset` | src/tessellate/ai/adapt_answers.py:122 |
-| `suggest_hours` | src/tessellate/ai/adapt_answers.py:71 |
-| `undo` | src/tessellate/ai/adapt_answers.py:51 |
+| `_data` | src/tessellate/ai/adapt_answers.py:26 |
+| `default_style` | src/tessellate/ai/adapt_answers.py:48 |
+| `edit` | src/tessellate/ai/adapt_answers.py:108 |
+| `list_items` | src/tessellate/ai/adapt_answers.py:83 |
+| `record_ask` | src/tessellate/ai/adapt_answers.py:30 |
+| `record_reminder` | src/tessellate/ai/adapt_answers.py:60 |
+| `remove` | src/tessellate/ai/adapt_answers.py:115 |
+| `reset` | src/tessellate/ai/adapt_answers.py:124 |
+| `suggest_hours` | src/tessellate/ai/adapt_answers.py:72 |
+| `undo` | src/tessellate/ai/adapt_answers.py:52 |
 
 ### src/tessellate/ai/adapt_answers_use.py (13)
 
@@ -18689,22 +18689,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_atoms` | src/tessellate/ai/adapt_capture.py:36 |
-| `_data` | src/tessellate/ai/adapt_capture.py:47 |
-| `_is` | src/tessellate/ai/adapt_capture.py:145 |
-| `_scores` | src/tessellate/ai/adapt_capture.py:90 |
-| `edit` | src/tessellate/ai/adapt_capture.py:159 |
-| `guess` | src/tessellate/ai/adapt_capture.py:107 |
-| `learn` | src/tessellate/ai/adapt_capture.py:181 |
-| `learn_move` | src/tessellate/ai/adapt_capture.py:193 |
-| `list_items` | src/tessellate/ai/adapt_capture.py:126 |
-| `named` | src/tessellate/ai/adapt_capture.py:52 |
-| `part` | src/tessellate/ai/adapt_capture.py:30 |
-| `record_filed` | src/tessellate/ai/adapt_capture.py:68 |
-| `record_removed` | src/tessellate/ai/adapt_capture.py:80 |
-| `remove` | src/tessellate/ai/adapt_capture.py:149 |
-| `reset` | src/tessellate/ai/adapt_capture.py:208 |
-| `undoable` | src/tessellate/ai/adapt_capture.py:56 |
+| `_atoms` | src/tessellate/ai/adapt_capture.py:37 |
+| `_data` | src/tessellate/ai/adapt_capture.py:48 |
+| `_is` | src/tessellate/ai/adapt_capture.py:149 |
+| `_scores` | src/tessellate/ai/adapt_capture.py:91 |
+| `edit` | src/tessellate/ai/adapt_capture.py:164 |
+| `guess` | src/tessellate/ai/adapt_capture.py:108 |
+| `learn` | src/tessellate/ai/adapt_capture.py:188 |
+| `learn_move` | src/tessellate/ai/adapt_capture.py:200 |
+| `list_items` | src/tessellate/ai/adapt_capture.py:127 |
+| `named` | src/tessellate/ai/adapt_capture.py:53 |
+| `part` | src/tessellate/ai/adapt_capture.py:31 |
+| `record_filed` | src/tessellate/ai/adapt_capture.py:69 |
+| `record_removed` | src/tessellate/ai/adapt_capture.py:81 |
+| `remove` | src/tessellate/ai/adapt_capture.py:153 |
+| `reset` | src/tessellate/ai/adapt_capture.py:215 |
+| `undoable` | src/tessellate/ai/adapt_capture.py:57 |
 
 ### src/tessellate/ai/adapt_feeds.py (14)
 
@@ -18754,53 +18754,54 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `edit` | src/tessellate/ai/adapt_pacing.py:120 |
+| `edit` | src/tessellate/ai/adapt_pacing.py:121 |
 | `forget` | src/tessellate/ai/adapt_pacing.py:62 |
 | `is_quiet` | src/tessellate/ai/adapt_pacing.py:90 |
 | `list_items` | src/tessellate/ai/adapt_pacing.py:94 |
 | `quiet_hours` | src/tessellate/ai/adapt_pacing.py:73 |
 | `rate` | src/tessellate/ai/adapt_pacing.py:48 |
 | `record` | src/tessellate/ai/adapt_pacing.py:36 |
-| `remove` | src/tessellate/ai/adapt_pacing.py:146 |
-| `reset` | src/tessellate/ai/adapt_pacing.py:157 |
-| `set_quiet` | src/tessellate/ai/adapt_pacing.py:139 |
+| `remove` | src/tessellate/ai/adapt_pacing.py:148 |
+| `reset` | src/tessellate/ai/adapt_pacing.py:159 |
+| `set_quiet` | src/tessellate/ai/adapt_pacing.py:141 |
 
-### src/tessellate/ai/adapt_sources.py (32)
+### src/tessellate/ai/adapt_sources.py (33)
 
 | Name | File:line |
 |---|---|
-| `_all_dismissal_rows` | src/tessellate/ai/adapt_sources.py:133 |
-| `_boosts_list` | src/tessellate/ai/adapt_sources.py:153 |
-| `_capture_change` | src/tessellate/ai/adapt_sources.py:264 |
-| `_capture_edit` | src/tessellate/ai/adapt_sources.py:275 |
-| `_capture_has` | src/tessellate/ai/adapt_sources.py:270 |
-| `_capture_list` | src/tessellate/ai/adapt_sources.py:259 |
-| `_capture_remove` | src/tessellate/ai/adapt_sources.py:283 |
-| `_capture_reset` | src/tessellate/ai/adapt_sources.py:288 |
-| `_dismissals_list` | src/tessellate/ai/adapt_sources.py:123 |
-| `_dismissals_remove` | src/tessellate/ai/adapt_sources.py:138 |
-| `_dismissals_reset` | src/tessellate/ai/adapt_sources.py:145 |
+| `_all_dismissal_rows` | src/tessellate/ai/adapt_sources.py:136 |
+| `_boosts_list` | src/tessellate/ai/adapt_sources.py:156 |
+| `_capture_change` | src/tessellate/ai/adapt_sources.py:271 |
+| `_capture_edit` | src/tessellate/ai/adapt_sources.py:282 |
+| `_capture_has` | src/tessellate/ai/adapt_sources.py:277 |
+| `_capture_list` | src/tessellate/ai/adapt_sources.py:266 |
+| `_capture_remove` | src/tessellate/ai/adapt_sources.py:290 |
+| `_capture_reset` | src/tessellate/ai/adapt_sources.py:295 |
+| `_dismissals_list` | src/tessellate/ai/adapt_sources.py:126 |
+| `_dismissals_remove` | src/tessellate/ai/adapt_sources.py:141 |
+| `_dismissals_reset` | src/tessellate/ai/adapt_sources.py:148 |
 | `_drop` | src/tessellate/ai/adapt_sources.py:58 |
-| `_filing_edit` | src/tessellate/ai/adapt_sources.py:98 |
+| `_filing_edit` | src/tessellate/ai/adapt_sources.py:101 |
 | `_filing_list` | src/tessellate/ai/adapt_sources.py:89 |
 | `_ids` | src/tessellate/ai/adapt_sources.py:54 |
 | `_moved` | src/tessellate/ai/adapt_sources.py:78 |
-| `_pref_edit` | src/tessellate/ai/adapt_sources.py:189 |
-| `_pref_list` | src/tessellate/ai/adapt_sources.py:171 |
-| `_pref_remove` | src/tessellate/ai/adapt_sources.py:210 |
-| `_pref_reset` | src/tessellate/ai/adapt_sources.py:220 |
-| `_pref_row` | src/tessellate/ai/adapt_sources.py:182 |
-| `_prefs` | src/tessellate/ai/adapt_sources.py:166 |
+| `_pref_edit` | src/tessellate/ai/adapt_sources.py:205 |
+| `_pref_list` | src/tessellate/ai/adapt_sources.py:174 |
+| `_pref_remove` | src/tessellate/ai/adapt_sources.py:217 |
+| `_pref_reset` | src/tessellate/ai/adapt_sources.py:227 |
+| `_pref_row` | src/tessellate/ai/adapt_sources.py:185 |
+| `_prefs` | src/tessellate/ai/adapt_sources.py:169 |
 | `_put_back` | src/tessellate/ai/adapt_sources.py:34 |
 | `_reset_rows` | src/tessellate/ai/adapt_sources.py:67 |
+| `_reword` | src/tessellate/ai/adapt_sources.py:192 |
 | `_rows` | src/tessellate/ai/adapt_sources.py:43 |
 | `_snap` | src/tessellate/ai/adapt_sources.py:29 |
-| `_style_add` | src/tessellate/ai/adapt_sources.py:307 |
-| `_style_adjust` | src/tessellate/ai/adapt_sources.py:328 |
-| `_style_rows` | src/tessellate/ai/adapt_sources.py:303 |
-| `_where` | src/tessellate/ai/adapt_sources.py:234 |
-| `capture_guess` | src/tessellate/ai/adapt_sources.py:239 |
-| `capture_removed` | src/tessellate/ai/adapt_sources.py:251 |
+| `_style_add` | src/tessellate/ai/adapt_sources.py:314 |
+| `_style_adjust` | src/tessellate/ai/adapt_sources.py:335 |
+| `_style_rows` | src/tessellate/ai/adapt_sources.py:310 |
+| `_where` | src/tessellate/ai/adapt_sources.py:241 |
+| `capture_guess` | src/tessellate/ai/adapt_sources.py:246 |
+| `capture_removed` | src/tessellate/ai/adapt_sources.py:258 |
 
 ### src/tessellate/ai/adapt_store.py (14)
 
@@ -18821,25 +18822,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `wipe` | src/tessellate/ai/adapt_store.py:50 |
 | `write` | src/tessellate/ai/adapt_store.py:41 |
 
-### src/tessellate/ai/adapt_writing.py (15)
+### src/tessellate/ai/adapt_writing.py (18)
 
 | Name | File:line |
 |---|---|
-| `_add` | src/tessellate/ai/adapt_writing.py:100 |
-| `_adjust` | src/tessellate/ai/adapt_writing.py:114 |
-| `_clean` | src/tessellate/ai/adapt_writing.py:73 |
-| `_edit` | src/tessellate/ai/adapt_writing.py:108 |
-| `_known` | src/tessellate/ai/adapt_writing.py:80 |
-| `_list` | src/tessellate/ai/adapt_writing.py:87 |
-| `_place` | src/tessellate/ai/adapt_writing.py:33 |
-| `_put` | src/tessellate/ai/adapt_writing.py:63 |
-| `_remove` | src/tessellate/ai/adapt_writing.py:124 |
-| `_reset` | src/tessellate/ai/adapt_writing.py:130 |
-| `_weights` | src/tessellate/ai/adapt_writing.py:59 |
-| `_write` | src/tessellate/ai/adapt_writing.py:68 |
-| `next_key` | src/tessellate/ai/adapt_writing.py:52 |
-| `spec` | src/tessellate/ai/adapt_writing.py:27 |
-| `ways` | src/tessellate/ai/adapt_writing.py:41 |
+| `_add` | src/tessellate/ai/adapt_writing.py:120 |
+| `_adjust` | src/tessellate/ai/adapt_writing.py:138 |
+| `_clean` | src/tessellate/ai/adapt_writing.py:84 |
+| `_edit` | src/tessellate/ai/adapt_writing.py:128 |
+| `_known` | src/tessellate/ai/adapt_writing.py:91 |
+| `_list` | src/tessellate/ai/adapt_writing.py:107 |
+| `_place` | src/tessellate/ai/adapt_writing.py:34 |
+| `_put` | src/tessellate/ai/adapt_writing.py:72 |
+| `_remove` | src/tessellate/ai/adapt_writing.py:153 |
+| `_reset` | src/tessellate/ai/adapt_writing.py:159 |
+| `_said` | src/tessellate/ai/adapt_writing.py:64 |
+| `_state` | src/tessellate/ai/adapt_writing.py:68 |
+| `_weights` | src/tessellate/ai/adapt_writing.py:60 |
+| `_why` | src/tessellate/ai/adapt_writing.py:98 |
+| `_write` | src/tessellate/ai/adapt_writing.py:78 |
+| `next_key` | src/tessellate/ai/adapt_writing.py:53 |
+| `spec` | src/tessellate/ai/adapt_writing.py:28 |
+| `ways` | src/tessellate/ai/adapt_writing.py:42 |
 
 ### src/tessellate/ai/address.py (17)
 
@@ -33841,24 +33845,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `known_note_colour` | src/tessellate/api/schemas.py:83 |
 | `not_blank` | src/tessellate/api/schemas.py:16 |
 
-### src/tessellate/api/settings_apply.py (15)
+### src/tessellate/api/settings_apply.py (16)
 
 | Name | File:line |
 |---|---|
-| `_apply_preference` | src/tessellate/api/settings_apply.py:281 |
+| `_apply_preference` | src/tessellate/api/settings_apply.py:289 |
 | `_apply_runtime_preference` | src/tessellate/api/settings_apply.py:241 |
 | `_heard` | src/tessellate/api/settings_apply.py:274 |
 | `_preference_detail` | src/tessellate/api/settings_apply.py:137 |
-| `_validated_backup_copy_dir` | src/tessellate/api/settings_apply.py:403 |
+| `_trim_word_said` | src/tessellate/api/settings_apply.py:281 |
+| `_validated_backup_copy_dir` | src/tessellate/api/settings_apply.py:413 |
 | `_validated_birthday` | src/tessellate/api/settings_apply.py:211 |
 | `_validated_context_windows` | src/tessellate/api/settings_apply.py:168 |
 | `_validated_currency_rates` | src/tessellate/api/settings_apply.py:188 |
-| `_validated_export_dir` | src/tessellate/api/settings_apply.py:382 |
+| `_validated_export_dir` | src/tessellate/api/settings_apply.py:392 |
 | `_validated_preference` | src/tessellate/api/settings_apply.py:224 |
 | `_validated_quick_access` | src/tessellate/api/settings_apply.py:42 |
 | `_validated_quick_tints` | src/tessellate/api/settings_apply.py:65 |
-| `_validated_templates` | src/tessellate/api/settings_apply.py:356 |
-| `_wake_autonomous` | src/tessellate/api/settings_apply.py:324 |
+| `_validated_templates` | src/tessellate/api/settings_apply.py:366 |
+| `_wake_autonomous` | src/tessellate/api/settings_apply.py:334 |
 | `register_validator` | src/tessellate/api/settings_apply.py:30 |
 
 ### src/tessellate/api/study_sets.py (9)
@@ -40601,7 +40606,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32909)
+## Tests (32920)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40643,6 +40648,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_adapt_learns_right.py | 15 |
 | tests/test_adapt_pacing_ui.py | 3 |
 | tests/test_adapt_page.py | 2 |
+| tests/test_adapt_reasons.py | 11 |
 | tests/test_adapt_registry.py | 17 |
 | tests/test_adapt_stores.py | 12 |
 | tests/test_adapt_undo.py | 11 |
