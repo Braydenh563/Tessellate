@@ -40,7 +40,7 @@ def test_reminders_card_has_one_worded_add():
     fold = HTML[HTML.index('id="reminder-more"') : HTML.index("</details>", HTML.index('id="reminder-add"'))]
     assert len(re.findall(r"<button[^>]*>(?:\s*<i[^>]*></i>)?\s*Add\s*</button>", fold)) == 1
     css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
-    assert "#reminder-compose:has(> #reminder-more[open]) :is(#reminder-magic-row, #reminder-magic-status) {\n  display: none;" in css
+    assert "#reminder-compose:has(> #reminder-more[open]) #reminder-magic-row,\n#reminder-compose:has(> #reminder-more[open]) #reminder-magic-status {\n  display: none;" in css
 
 
 def test_boards_and_maps_dock_has_one_new_split_button():

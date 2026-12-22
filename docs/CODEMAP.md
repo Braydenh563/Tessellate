@@ -17318,7 +17318,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3494 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1794 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2089 |
-| position (Full and Compact; Focused keeps its one line) | frontend/css/dash-hero-lazy.css:152 |
+| position (Full and Compact; Focused keeps its one line) | frontend/css/dash-hero-lazy.css:154 |
 | previews on the Library's document and board cards | frontend/css/library-lazy.css:10827 |
 | radio groups as choices, not as a list of dots (§35L) | frontend/css/06-timeline-dialogs.css:1442 |
 | reading a scan against its own pages | frontend/css/lightbox-lazy.css:82 |
@@ -17395,7 +17395,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the chat page fills its height (§36A) | frontend/css/06-timeline-dialogs.css:1531 |
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1683 |
 | the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3810 |
-| the clock: size, weight, colour. Two ids, so a choice outranks the | frontend/css/dash-hero-lazy.css:48 |
+| the clock: size, weight, colour. Two ids, so a choice outranks the | frontend/css/dash-hero-lazy.css:50 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8240 |
 | the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14941 |
 | the composer dock (asked for directly) | frontend/css/04-chat-dock-appearance.css:881 |
@@ -17406,7 +17406,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the dashboard and the labels, de-vibecoded | frontend/css/07-whiteboard-misc.css:11351 |
 | the dashboard's three densities | frontend/css/07-whiteboard-misc.css:11060 |
 | the desk's own rows (WORLD_CLASS_PLAN D16) | frontend/css/04-chat-dock-appearance.css:3715 |
-| the dial | frontend/css/dash-hero-lazy.css:102 |
+| the dial | frontend/css/dash-hero-lazy.css:104 |
 | the dialog | frontend/css/sketch-pad.css:9 |
 | the dock (UI_MODERNISATION_PLAN.md Phase 8) | frontend/css/07-whiteboard-misc.css:7816 |
 | the dock above the editor | frontend/css/04-chat-dock-appearance.css:4219 |
@@ -17436,11 +17436,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the help popover is a popover, not a page (INBOX 206) | frontend/css/07-whiteboard-misc.css:7109 |
 | the in-app confirm dialog (§35F) | frontend/css/06-timeline-dialogs.css:1343 |
 | the lightbox on a phone (INBOX 430) | frontend/css/02-chat-graph.css:3028 |
-| the list: rows on one ground, a hairline between them | frontend/css/reminders-lazy.css:203 |
+| the list: rows on one ground, a hairline between them | frontend/css/reminders-lazy.css:204 |
 | the live action line | frontend/css/02-chat-graph.css:4139 |
 | the lock screen | frontend/css/07-whiteboard-misc.css:13995 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:913 |
-| the look panel: not modal, the hero behind it is the preview | frontend/css/dash-hero-lazy.css:203 |
+| the look panel: not modal, the hero behind it is the preview | frontend/css/dash-hero-lazy.css:205 |
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:4910 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12741 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7566 |
@@ -17498,13 +17498,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the whiteboard's panels are one surface each | frontend/css/board-lazy.css:387 |
 | the whiteboard's tools become a bottom strip | frontend/css/07-whiteboard-misc.css:9781 |
 | the writing room | frontend/css/04-chat-dock-appearance.css:3490 |
-| tiles | frontend/css/dash-hero-lazy.css:80 |
+| tiles | frontend/css/dash-hero-lazy.css:82 |
 | tools and page | frontend/css/sketch-pad.css:413 |
 | top bar polish | frontend/css/05-sidebars-themes.css:4291 |
 | transcluded notes (![[note]]) | frontend/css/05-sidebars-themes.css:1685 |
 | two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:9231 |
 | type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:16025 |
-| typeface: the greeting and the clock together | frontend/css/dash-hero-lazy.css:40 |
+| typeface: the greeting and the clock together | frontend/css/dash-hero-lazy.css:42 |
 | user-tunable corner rounding | frontend/css/04-chat-dock-appearance.css:1917 |
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:984 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:2837 |
@@ -17553,7 +17553,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/companion-travel-lazy.css | 411 |
 | frontend/css/connections-lazy.css | 146 |
 | frontend/css/dash-art-lazy.css | 128 |
-| frontend/css/dash-hero-lazy.css | 285 |
+| frontend/css/dash-hero-lazy.css | 287 |
 | frontend/css/dash-night-lazy.css | 29 |
 | frontend/css/dash-orphans-lazy.css | 68 |
 | frontend/css/desk-companion-lazy.css | 244 |
@@ -17597,7 +17597,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/quick-access-lazy.css | 105 |
 | frontend/css/quickadd-lazy.css | 65 |
 | frontend/css/recovery-lazy.css | 112 |
-| frontend/css/reminders-lazy.css | 382 |
+| frontend/css/reminders-lazy.css | 383 |
 | frontend/css/reply-items-lazy.css | 141 |
 | frontend/css/reply-kit-lazy.css | 1114 |
 | frontend/css/reveal-lazy.css | 19 |
