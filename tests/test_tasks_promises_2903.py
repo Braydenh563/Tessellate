@@ -20,11 +20,13 @@ def _blocks(css: str, selector: str) -> str:
 
 # 1. The add row asks only for what it keeps, and the words have room.
 def test_the_add_row_offers_no_chip_for_what_it_does_not_read():
+    """Source text: the chips are drawn by a browser after a server reading."""
     assert 'quickAddAttach(field, "reminder", { after: form, adds: ["date", "time"] })' in _read("frontend/js/tasks-view.js")
     assert 'state.opts.adds || ["date", "time", "recurring", "priority"]' in _read("frontend/js/quickadd-edit.js")
 
 
 def test_the_add_rows_priority_wraps_below_a_narrow_field():
+    """Source text: a wrapped flex line needs a layout engine."""
     css = _read("frontend/css/goals-lazy.css")
     assert "flex-wrap: wrap" in _blocks(css, "\n.list-add-form")
     assert "flex: 1 1 12rem" in _blocks(css, "\n.list-add-form input")
@@ -46,12 +48,14 @@ def test_an_empty_box_is_no_name():
 
 # 4. Undo puts the focus back on the row it brought back.
 def test_undoing_a_promise_focuses_its_box_again():
+    """Source text: focus after a toast press needs a live document."""
     js = _read("frontend/js/promises-view.js")
     assert "send(back).then(() => load()).then(back_to)" in js
 
 
 # 5. The notification panel's buttons are targets both ways.
 def test_a_notifications_buttons_are_the_touch_target_both_ways():
+    """Source text: target sizes need a layout engine."""
     css = _read("frontend/css/06-timeline-dialogs.css")
     for name in (".notif-read-toggle", ".notif-dismiss"):
         assert "min-width: var(--target-min)" in _blocks(css, "\n#notif-panel .notif-row " + name), name
