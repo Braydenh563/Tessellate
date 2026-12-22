@@ -359,9 +359,9 @@
     //: commands (guesses by the search model) would only sit above it.
     const noteRows = paletteObjectRows(typed);
     const shownCommands = noteRows.length ? commands.filter((row) => row.group !== "Close in meaning") : commands;
-    //: Three words or more is a note's opening, not a command's name: its notes lead (audit 1031 N13).
-    const sentence = noteRows.length && typed.split(/\s+/).length > 2;
-    return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(sentence ? noteRows : []), ...shownCommands, ...(sentence ? [] : noteRows), handoff];
+    //: Three words or more is a note's opening (audit 1031 N13): its notes lead, as they do over rows that only mention it.
+    const lead = [typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose)].includes(true);
+    return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff];
   }
 
   // ---- generated rows (UI_MODERNISATION "the command palette", rows 1, 3 and 5; Brief 90) ----
@@ -470,19 +470,18 @@
     if (!paletteGen.actsAsked) {
       paletteGen.actsAsked = true;
       apiJson("/read/acts", { silent: true })
-        .then((got) => {
-          paletteGen.acts = got.rows || [];
-          paletteRefresh();
-        })
+        .then((got) => { paletteGen.acts = got.rows || []; paletteRefresh(); })
         .catch(() => {});
     }
-    return (paletteGen.acts || []).map((act) => ({
-      group: "Say it in Chat",
-      label: `ph:lightning ${act.label}`,
-      about: act.help,
-      keywords: act.example,
-      run: () => paletteStartAct(act.stem || `${String(act.example || "").split(" ")[0]} `),
-    }));
+    const typed = $("palette-input").value.trim();
+    return (paletteGen.acts || []).map((act) => {
+      //: The verb is the row's other word, never the example's nouns: "harbor" put Delete a tag over the Harbor notes.
+      const verb = String(act.example || "").split(" ")[0];
+      const stem = act.stem || `${verb} `;
+      //: A sentence that begins as the act does goes to Chat as typed: only the act's first words did, the rest was lost.
+      const said = typed.split(/\s+/).length > 2 && [verb, stem.split(" ")[0]].some((w) => typed.toLowerCase().startsWith(`${w.toLowerCase()} `));
+      return { group: "Say it in Chat", label: `ph:lightning ${act.label}`, about: act.help, keywords: `${verb} ${act.stem || ""}`, run: () => paletteStartAct(said ? typed : stem) };
+    });
   }
 
   //: **What the typed sentence would do** (CHAT_PLAN B24: "remind me Tuesday 9am
@@ -612,7 +611,7 @@
     const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
     if (named.includes(phrase) || words.every((w) => named.includes(w))) return 2;
     if (things && meaningHolds(things, named)) return 2;
-    const about = `${named} ${paletteText(row.about)} ${paletteText(row.body)}`;
+    const about = `${named} ${paletteText(row.about).replace(/ for example: .*/, "")} ${paletteText(row.body)}`;
     if (words.every((w) => about.includes(w)) || (things && meaningHolds(things, about))) return 1;
     //: All but one of two or more things in its name ("what the ai remembers
     //: about me" is What it remembers): loose, so three at most, last.
@@ -668,7 +667,7 @@
     if (wordStart) scored.splice(0, scored.length, ...scored.filter((s) => s.score !== 3));
     scored.sort((a, b) => b.picked - a.picked || a.tier - b.tier || b.score - a.score || b.near - a.near || b.used - a.used || a.index - b.index);
     const groups = [...new Set(scored.map((s) => s.row.group))];
-    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered), place: s.score === 5 })));
+    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered), place: s.score === 5, loose: s.score === 1 && !s.picked })));
   }
 
   //: **Learned ranking** (row 5): the row a person ran for these exact words
@@ -924,6 +923,7 @@
       paletteEnter(match);
     }
   }
+
   //: **Enter pressed before a sentence was read waits for its reading**, under a second: "remind me to water plants
   //: tomorrow at 9am" entered in one go ran the row that stood first until the reading came, and no reminder was made.
   function paletteEnter(match) {
@@ -935,7 +935,6 @@
       if (first) paletteRun(first);
     });
   }
-
 
   // Reported live: arrowing past the visible rows left the selection off
   // screen: nothing followed it. `renderPalette` rebuilds the list from
