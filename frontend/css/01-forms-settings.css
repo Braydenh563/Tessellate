@@ -1009,16 +1009,24 @@ input[type="range"] {
 .shortcut-list {
   margin: var(--space-2) 0;
 }
+/* What it does, then its keys at the row's end: the words are what you look
+   down for, and the keys line up under each other whatever their length. */
 .shortcut-list li {
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border);
+  min-height: var(--control-h-lg);
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--divider);
 }
-.shortcut-list li:last-child {
+.shortcut-list li:is(:last-child, .shortcut-group, :has(+ .shortcut-group)) {
   border-bottom: none;
 }
-.shortcut-list span {
-  color: var(--muted);
-  font-size: var(--text-lg);
+.shortcut-group > h3 {
+  margin: var(--space-6) 0 0;
+}
+.shortcut-group:first-child > h3 {
+  margin-top: 0;
+}
+.list-filter:has(input:not(:placeholder-shown)) + .shortcut-list > .shortcut-group {
+  display: none;
 }
 kbd {
   color: var(--ink);

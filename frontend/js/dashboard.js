@@ -1643,6 +1643,7 @@ let featureAiTools = null; // fetched once per session
 
 async function openFeatures() {
   overlayReturnFocus = document.activeElement;
+  await lazyScript("/css/features-lazy.css");
   $("features-overlay").classList.remove("hidden");
   $("features-search").value = "";
   await lazyScript("/js/app-features.js");
@@ -1720,7 +1721,33 @@ function featuresPaint(list, steps) {
   draw(FEATURES_FIRST_ROWS);
 }
 
-function renderFeatures(query) {
+//: The parts down the side, each with how many of its rows the search holds;
+//: pressing one shows that part alone. A part with nothing in it is left out.
+function featuresNav(parts, only) {
+  const nav = $("features-nav");
+  const held = nav.contains(document.activeElement);
+  const total = parts.reduce((sum, part) => sum + part.items.length, 0);
+  const buttons = [{ group: "", items: { length: total } }, ...parts].map(({ group, items }) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.classList.toggle("active", group === only);
+    button.setAttribute("aria-pressed", String(group === only));
+    const count = document.createElement("span");
+    count.className = "features-nav-count";
+    count.textContent = items.length;
+    button.append(group || "Everything", count);
+    button.addEventListener("click", () => renderFeatures($("features-search").value, group));
+    return button;
+  });
+  nav.replaceChildren(...buttons);
+  window.edgeFadeWire?.(nav);
+  const active = nav.querySelector(".active");
+  if (held) active?.focus({ preventScroll: true });
+  if (only) active?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+//: `only`: the part shown, by name; typing searches every part again.
+function renderFeatures(query, only = "") {
   const list = $("features-list");
   list.replaceChildren();
   const q = (query || "").trim().toLowerCase();
@@ -1742,6 +1769,7 @@ function renderFeatures(query) {
 
   let shown = 0;
   const steps = [];
+  const parts = [];
   for (const group of groups) {
     const matches = group.items.filter(
       (item) =>
@@ -1752,12 +1780,15 @@ function renderFeatures(query) {
         group.group.toLowerCase().includes(q)
     );
     if (!matches.length) continue;
+    parts.push({ group: group.group, items: matches });
+    if (only && only !== group.group) continue;
     shown += matches.length;
-
     steps.push({ heading: group.group });
     for (const item of matches) steps.push({ item });
   }
+  featuresNav(parts, only);
   featuresPaint(list, steps);
+  list.scrollTop = 0;
 
   $("features-count").textContent = q
     ? `${shown} match${shown === 1 ? "" : "es"}`

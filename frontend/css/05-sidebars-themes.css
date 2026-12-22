@@ -783,11 +783,8 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
 }
 /* The keys are the rebind button (INBOX 810): the chip draws itself, the
    button is only its hit area (`--target-min`, past WCAG 2.2's 24px), the
-   ghost tint under the pointer or the keyboard and the focus ring. A fixed
-   column, so the descriptions start on one edge. */
+   ghost tint under the pointer or the keyboard and the focus ring. */
 .shortcut-list button.shortcut-key {
-  justify-content: space-between;
-  min-width: 11rem;
   min-height: var(--target-min);
   padding: 0 var(--space-1);
 }
@@ -814,7 +811,9 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   color: var(--accent-text);
 }
 .shortcut-list li>span.shortcut-keys {
+  order: 1;
   flex: 0 1 auto;
+  justify-content: flex-end;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

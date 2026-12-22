@@ -6403,7 +6403,8 @@ def test_a_long_list_is_typed_to_through_the_one_recipe() -> None:
     assert 'field.className = "search-field list-filter hidden"' in body
     assert 'event.key === "Escape"' in body and "list-filter-empty" in body
     wiring = frontend_text("reveal-targets.js")
-    assert "listFilter(list, { label: \"Filter shortcuts\" })" in wiring.split("function buildShortcutList", 1)[1][:4000]
+    # `rows` since 2026-12-22: the sets' headings are not rows to filter.
+    assert "listFilter(list, { label: \"Filter shortcuts\", rows: " in wiring.split("function buildShortcutList", 1)[1][:4000]
     spaces = (ROOT / "frontend" / "js" / "spaces-find.js").read_text(encoding="utf-8")
     assert "listFilter(menu," in spaces.split("function renderSpaceMenu", 1)[1][:3000]
     found = set()

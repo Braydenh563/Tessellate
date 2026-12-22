@@ -131,6 +131,7 @@ CSS_FILES = [
     CSS_DIR / "doc-csv-grid-lazy.css",
     #: The highlight tints: a source's quoted span and the Library reader's find (`LAZY_MODULES.highlightTints`, Brief 88).
     CSS_DIR / "reveal-lazy.css",
+    CSS_DIR / "features-lazy.css",
     #: The manual (manual.js loads it, WORLD_CLASS_PLAN 25c).
     CSS_DIR / "manual-lazy.css",
     #: The dashboard's first steps (first-run.js loads it, WORLD_CLASS_PLAN 25c).
