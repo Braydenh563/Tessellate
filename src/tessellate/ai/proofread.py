@@ -18,6 +18,7 @@ import re
 
 from tessellate.ai import recognise_questions
 from tessellate.ai.chat_directives_render import WORD
+from tessellate.core.listing import listed
 
 
 _SENTENCE_START = re.compile(r"(^|[.!?]\s+|\n\s*)([a-z])")
@@ -232,5 +233,4 @@ def _said(changes: list[tuple[str, str]]) -> str:
         parts.append(f"took out {twice} doubled word{'s' if twice != 1 else ''}")
     if any(a in capitals for a, _ in changes):
         parts.append("raised the capitals")
-    done = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
-    return f"Atlas {done}, with no model. Rewording needs one."
+    return f"Atlas {listed(parts)}, with no model. Rewording needs one."

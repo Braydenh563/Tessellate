@@ -39,8 +39,6 @@ _ENGINE_FOLDERS = {
     "vad": ("onnxruntime",),
     "rapidocr": ("rapidocr", "cv2", "shapely", "shapely.libs", "pyclipper", "omegaconf", "yaml"),
 }
-#: The package whose version each engine row goes by.
-_VERSION_OF = {"semantic": "fastembed", "vad": "onnxruntime", "rapidocr": "rapidocr"}
 _LICENCES = {"semantic": "MIT and Apache-2.0", "vad": "MIT", "rapidocr": "Apache-2.0"}
 
 
@@ -152,7 +150,7 @@ def footprint(extra) -> tuple[str, int | None]:  # noqa: ANN001
     total = sum(_folder_bytes(home / name) for name in _ENGINE_FOLDERS[extra.id]) if home else 0
     if not bundled.damaged(extra.id):
         total += sum(bundled.pins()[name].size for name in bundled.ENGINE_MODELS.get(extra.id, ()))
-    return runtime[_VERSION_OF[extra.id]], total or None
+    return runtime[bundled.ENGINES[extra.id]], total or None
 
 
 def set_off(extra_id: str, off: bool, saved: object, save: Callable[[list[str]], None]) -> bool:

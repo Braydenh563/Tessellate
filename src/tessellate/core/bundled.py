@@ -45,12 +45,12 @@ SPEECH_MODEL = "silero-vad"
 #: RapidOCR's two halves: finds the lines of text in a picture, and reads one.
 OCR_LINES_MODEL, OCR_TEXT_MODEL = "ocr-lines", "ocr-text"
 #: Packages rows whose engine comes with the app, and the module that proves it.
-_ENGINES = {"semantic": "fastembed", "vad": "onnxruntime", "rapidocr": "rapidocr"}
+ENGINES = {"semantic": "fastembed", "vad": "onnxruntime", "rapidocr": "rapidocr"}
 #: The models an engine row cannot work without, beside it.
 ENGINE_MODELS = {"semantic": (SEARCH_MODEL,), "rapidocr": (OCR_LINES_MODEL, OCR_TEXT_MODEL)}
 #: Packages rows whose model file comes with the app.
 _MODELS = {"vad-model": SPEECH_MODEL}
-EXTRA_IDS = (*_ENGINES, *_MODELS)
+EXTRA_IDS = (*ENGINES, *_MODELS)
 
 _HOSTS = {
     "huggingface": "https://huggingface.co/{source}/resolve/{revision}/{path}",
@@ -267,8 +267,8 @@ def extra_bundled(extra_id: str) -> bool:
     #: app carries one), so a RapidOCR found there is the person's own.
     if extra_id == "rapidocr" and not getattr(sys, "frozen", False) and folder(OCR_LINES_MODEL) is None:
         return False
-    if extra_id in _ENGINES:
-        return _engine_bundled(_ENGINES[extra_id])
+    if extra_id in ENGINES:
+        return _engine_bundled(ENGINES[extra_id])
     return extra_id in _MODELS and folder(_MODELS[extra_id]) is not None
 
 

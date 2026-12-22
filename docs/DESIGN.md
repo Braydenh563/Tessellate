@@ -133,7 +133,15 @@ spacious reach everything. **Every margin, padding and gap is one of these.**
 | A card's edge and its content | `--card-pad-y`, `--card-pad-x` (`--panel-pad`, 12px) |
 
 **The floor between neighbours is `--space-1`**; only a joined group (a `.seg`, a split button) touches. The space
-around a group is larger than the space inside it. `scratchpad/ui-sweeps/spacing.js` measures both.
+around a group is larger than the space inside it. `scratchpad/ui-sweeps/gaps.js` measures the first on every surface,
+popover, dialog and disclosure (what touches, what hugs its box, whose focus ring a clip cuts); `spacing.js` the second.
+
+**The stack.** The children of a panel stand `--space-4` apart with nothing to write: a Settings page, a card, a
+dialog, a sheet, a help popover, an opened disclosure and any `.stack` get it from one rule (01-forms-settings.css). A
+column that lays out with flex or grid gets the same step as its `gap`. A new panel joins the rule's list or wears
+`.stack`; it does not give its children margins of their own. A group that needs more room sets its own margin; the two
+collapse, so the larger wins and nothing doubles. What is joined on purpose is named once, with its reason, in the
+sweep's `JOINED` and `ROWS`.
 
 A density rule never names a component. A size (a control's height, a target) is not spacing and does not take density.
 

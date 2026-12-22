@@ -1,5 +1,6 @@
 """The languages RapidOCR reads beyond its own set, one optional download each. Data only.
 
+
 The text model that comes with the app (or with the `rapidocr` package) reads English, the other
 languages of Latin script, and Chinese. Each pack is another text model from the same project
 (PaddlePaddle, Apache-2.0) at a pinned commit: `core/extras_model.py` turns the rows into Packages
@@ -11,6 +12,8 @@ here is fetched by a read. **To add a language:** take the commit and the two si
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+from tessellate.core.listing import listed
 
 LICENCE = "Apache-2.0"
 #: What the two files are called on disk: the network, and its list of characters.
@@ -103,8 +106,8 @@ READ_WITHOUT_A_PACK = frozenset({
 
 
 #: The same facts as words, for Help: what reads with nothing added, and what can be.
-READ_WITH_NOTHING_ADDED = ", ".join(READS_BY_ITSELF[:-1]) + " and " + READS_BY_ITSELF[-1]
-PACK_NAMES = ", ".join(pack.name for pack in PACKS[:-1]) + " and " + PACKS[-1].name
+READ_WITH_NOTHING_ADDED = listed(READS_BY_ITSELF)
+PACK_NAMES = listed([pack.name for pack in PACKS])
 _MB = sorted(round(sum(size for _digest, size in pack.files) / 1e6) for pack in PACKS)
 PACK_SIZES = f"{_MB[0]} to {_MB[-1]} MB"
 
