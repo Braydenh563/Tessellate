@@ -1995,6 +1995,9 @@
       <div id="wb-sidebar-panel" class="wb-sidebar-panel hidden" role="tabpanel" aria-labelledby="wb-sidebar-title">
         <div class="wb-sidebar-head">
           <h3 id="wb-sidebar-title" class="wb-sidebar-title">Library</h3>
+          <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="library" data-help-for="wb-lib-keys" aria-controls="wb-lib-keys" aria-expanded="false" title="How the library works" aria-label="How the library works"><i class="ph ph-question" aria-hidden="true"></i></button>
+          <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="layers" data-help-for="wb-layers-keys" aria-controls="wb-layers-keys" aria-expanded="false" title="How layers work" aria-label="How layers work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
+          <button type="button" class="ghost small icon-only dialog-head-btn graph-help-toggle" data-side-only="pages" data-help-for="wb-pages-keys" aria-controls="wb-pages-keys" aria-expanded="false" title="How pages work" aria-label="How pages work" hidden><i class="ph ph-question" aria-hidden="true"></i></button>
           <button type="button" id="wb-lib-more" class="ghost small icon-only dialog-head-btn" data-side-only="library" title="New library, import, export" aria-label="Library actions" aria-haspopup="menu"><i class="ph ph-dots-three-vertical" aria-hidden="true"></i></button>
           <button type="button" id="wb-sidebar-close" class="ghost small icon-only dialog-head-btn" title="Close the sidebar" aria-label="Close the sidebar"><i class="ph ph-x" aria-hidden="true"></i></button>
         </div>
@@ -2005,7 +2008,9 @@
           </div>
           <span id="wb-lib-status" class="visually-hidden" role="status" aria-live="polite"></span>
           <div id="wb-lib-list" class="wb-lib-list" role="group" aria-label="Library" aria-describedby="wb-lib-keys"></div>
-          <p id="wb-lib-keys" class="muted wb-lib-keys">Click or Enter places it, drag to put it anywhere, Shift+Enter joins it to the selection.</p>
+          <div class="help-body hidden" id="wb-lib-keys" role="dialog" aria-label="How the library works">
+            <p>Click or Enter places it, drag to put it anywhere, Shift+Enter joins it to the selection.</p>
+          </div>
           <input type="file" id="wb-lib-import" accept=".json,.xml,application/json,text/xml" class="hidden" aria-hidden="true" tabindex="-1" aria-label="Choose a library file" title="Choose a library file">
         </section>
         <section class="wb-side-section" data-side-panel="notes" aria-label="Notes" hidden>
@@ -2013,16 +2018,20 @@
           <ul id="wb-library-list" class="wb-library-list"></ul>
         </section>
         <section class="wb-side-section" data-side-panel="layers" aria-label="Layers" hidden>
-          <div class="wb-layers-selected">
+          <div class="wb-layers-selected hidden">
             <span id="wb-layers-selected-count" class="muted" aria-live="polite">Nothing selected</span>
             <button type="button" id="wb-layers-clear" class="ghost small" title="Select nothing on the board" disabled>Clear</button>
           </div>
           <ul id="wb-layers-tree" class="wb-layers-tree" role="tree" aria-label="Layers"></ul>
-          <p class="muted wb-lib-keys">Tinted rows are selected. Top is in front; a frame lists what it holds. Drag, or Alt+Up and Alt+Down, to restack.</p>
+          <div class="help-body hidden" id="wb-layers-keys" role="dialog" aria-label="How layers work">
+            <p>Top is in front; a frame lists what it holds. Drag a row, or press Alt+Up and Alt+Down, to restack it. Tinted rows are selected on the board. A named layer hides, shows and locks what is on it together; press its name to draw on it.</p>
+          </div>
         </section>
         <section class="wb-side-section" data-side-panel="pages" aria-label="Pages" hidden>
           <ol id="wb-pages-list" class="wb-pages-list" role="tree" aria-label="Pages, in presentation order" aria-describedby="wb-pages-keys"></ol>
-          <p id="wb-pages-keys" class="muted wb-lib-keys">Each frame is a page. Drag, or Alt+Up and Alt+Down, to reorder. P presents, F2 renames, and the More button has the rest.</p>
+          <div class="help-body hidden" id="wb-pages-keys" role="dialog" aria-label="How pages work">
+            <p>Each frame is a page. Drag, or Alt+Up and Alt+Down, to reorder. P presents, F2 renames, and the More button has the rest.</p>
+          </div>
         </section>
         <!-- **This map** (INBOX 596): a map's own tab, in the place of the
   board's Notes, Layers and Pages, which do not apply to a tree.

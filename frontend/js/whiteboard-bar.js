@@ -205,7 +205,9 @@
     const isTopic = WB_MAP_KINDS.has(item.kind);
     const raw = isTopic ? wbMapLabel(item) : item.data?.content;
     const text = noteNamePlain(raw, 60);
-    const what = isTopic ? "Topic" : item.data?.bg ? "Sticky note" : "Text box";
+    //: A card that points at something is named for what it points at: a file's was read out as "Topic: shot-list.csv".
+    const points = { note: "Linked note", document: "Document", file: "File", link: "Link" };
+    const what = points[item.kind] || (isTopic ? "Topic" : item.data?.bg ? "Sticky note" : "Text box");
     return text ? `${what}: ${text}` : what;
   }
 

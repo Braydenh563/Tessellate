@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: the Layers panel names each thing by its own name and kind (a file is no longer a Topic), says New layer in words, and shows the selected count only while something is selected; the sidebar's help is behind a ? in its head, and templates in the Library are big enough to read.
 - Boards: the View menu is three aligned columns with a name over each group, the same on a board and a map; every board menu parts its groups with one line; PlantUML export and the board configuration moved from Insert to Board, Share and save.
 - Mind maps: a selected topic shows the grips of its own line, not of every line that leaves it; its bar is one row on a phone and says which stepper is the text size.
 - Boards: an empty board offers Add a sticky note and Use a template, with the keys and the off switch as links under them, and nothing else on the page competes with it.

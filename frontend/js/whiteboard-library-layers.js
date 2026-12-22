@@ -23,6 +23,11 @@
     return own || wbItemSpokenName(kind, item);
   }
 
+  //: What a row shows: its icon already says the kind, so the words are the thing's own name and
+  //: a narrow panel cuts less of it. The row is still read out in full.
+  const WB_LAYER_KIND_WORDS = /^(?:Connector from |(?:Note card|Sticky note|Text box|Picture|Frame|Topic|Linked note|Document|File|Link): )(?=\S)/;
+  const wbLayerShown = (name) => name.replace(WB_LAYER_KIND_WORDS, "");
+
   //: The frames whose rows are folded shut in the Layers tab (kept for the
   //: session, not saved: it is a view of the list, not of the board).
   const wbLayerFoldedFrames = new Set();
@@ -290,8 +295,8 @@
     head.className = "wb-named-layers-head";
     const title = document.createElement("span");
     title.className = "wb-layer-head";
-    title.textContent = "Layers";
-    const add = smallButton("ph:plus", "New layer, with the selection on it", () => wbNewNamedLayer());
+    title.textContent = "Named layers";
+    const add = smallButton("ph:plus New layer", "New layer, with the selection on it", () => wbNewNamedLayer());
     add.classList.add("wb-named-layer-add");
     head.append(title, add);
     box.append(head);
@@ -328,7 +333,7 @@
     if (!(wbState.layers || []).length) {
       const none = document.createElement("li");
       none.className = "muted wb-lib-note";
-      none.textContent = "None yet. Select things and press + to put them on a layer you can hide or lock; press a layer's name to draw on it.";
+      none.textContent = "Hide, show or lock several things together.";
       list.append(none);
     }
     box.append(list);
@@ -401,7 +406,7 @@
         `${folded ? "Show" : "Hide"} the ${nounCount(row.holds, "item")} in this frame`);
       fold.removeAttribute("aria-hidden");
       fold.setAttribute("aria-label", fold.title);
-      name.textContent = `${row.name} \u00b7 ${row.holds}`;
+      name.textContent = `${wbLayerShown(row.name)} \u00b7 ${row.holds}`;
       li.append(fold, icon, name, eye, lock);
     } else {
       li.append(icon, name, eye, lock);
@@ -457,7 +462,8 @@
       icon.setAttribute("aria-hidden", "true");
       const name = document.createElement("span");
       name.className = "wb-layer-name";
-      name.textContent = row.name;
+      name.textContent = row.group ? row.name : wbLayerShown(row.name);
+      name.title = row.name;
       if (row.group) {
         li.dataset.group = row.group;
         li.dataset.key = `group:${row.group}`;
@@ -483,6 +489,7 @@
   function wbLayersSelectedHead(count) {
     const label = document.getElementById("wb-layers-selected-count");
     if (label) label.textContent = count ? `${count} selected on the board` : "Nothing selected";
+    label?.parentElement.classList.toggle("hidden", !count);
     const clear = document.getElementById("wb-layers-clear");
     if (clear) clear.disabled = !count;
   }
@@ -495,6 +502,7 @@
       if (parsed.icon) return "ph-smiley";
       return WB_FILLABLE_SHAPES.has(parsed.shape) ? "ph-shapes" : "ph-scribble";
     }
+    if (WB_MAP_REFERENCE_KINDS.has(item.kind)) return WB_MAP_ICONS[item.kind];
     return { image: "ph-image", frame: "ph-frame-corners", text: item.data?.bg ? "ph-note-blank" : "ph-text-t" }[item.kind] || "ph-square";
   }
 

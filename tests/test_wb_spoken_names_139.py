@@ -39,7 +39,7 @@ def _say(items: str) -> list[str]:
         + _fn(clip, "wbLinkEndWords")
         + _fn(clip, "wbLinkData") + _fn(clip, "wbPictureWords") + _fn(clip, "wbDiagramWords")
         + _fn(bar, "wbItemSpokenName")
-        + "const WB_MAP_KINDS = new Set(['topic']); const wbMapLabel = (i) => i.data.label; const wbFrameTitle = (i) => i.data.title;\n"
+        + "const WB_MAP_KINDS = new Set(['topic', 'note', 'document', 'file', 'link']); const wbMapLabel = (i) => i.data.label; const wbFrameTitle = (i) => i.data.title;\n"
         "const noteNamePlain = (t, n) => String(t || '').slice(0, n); const allEntries = [{ id: 7, content: 'Budget' }];\n"
         "const wbSketchParsedData = (s) => JSON.parse(s.data);\n"
         "const wbState = { nodes: [{ id: 1, entry_id: 7 }], objects: [\n"
@@ -107,6 +107,13 @@ def test_a_mermaid_diagram_is_named_by_its_kind_and_title() -> None:
         "Mermaid flowchart diagram",
         "Mermaid sequence diagram",
     ]
+
+
+def test_a_card_that_points_at_something_is_named_for_it() -> None:
+    """A file card was read out, and listed in Layers, as "Topic: shot-list.csv"."""
+    kinds = ["note", "document", "file", "link", "topic"]
+    said = _say(json.dumps([["object", {"kind": k, "data": {"label": "Plan"}}] for k in kinds]))
+    assert said == ["Linked note: Plan", "Document: Plan", "File: Plan", "Link: Plan", "Topic: Plan"]
 
 
 def test_the_drawn_diagram_carries_the_same_name() -> None:

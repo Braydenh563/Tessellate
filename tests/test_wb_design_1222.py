@@ -107,3 +107,21 @@ def test_the_topic_bar_is_one_row_on_a_phone():
     block = lazy[lazy.index("/* The map's topic bar is one row on a phone too") :][:700]
     assert "flex-wrap: nowrap;" in block and ".wb-word-rest" in block
     assert "wb-map-size-sign" in _js("whiteboard-map-strip.js")
+
+
+def test_a_layer_row_shows_the_name_and_leaves_the_kind_to_its_icon():
+    """ "Connector from Diamond to ..." and "Topic: shot-list.csv" were cut or wrong in a 250px panel."""
+    js = _js("whiteboard-library-layers.js")
+    assert 'const wbLayerShown = (name) => name.replace(WB_LAYER_KIND_WORDS, "");' in js
+    assert "name.title = row.name;" in js and 'li.setAttribute("aria-label", `${row.name}' in js, "the full name is still said"
+    assert "if (WB_MAP_REFERENCE_KINDS.has(item.kind)) return WB_MAP_ICONS[item.kind];" in js
+    assert 'smallButton("ph:plus New layer"' in js
+
+
+def test_the_sidebars_help_is_behind_a_question_mark_in_its_head():
+    """Three lines of keys sat over the foot of the Library, Layers and Pages lists for good."""
+    html = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
+    head = html[html.index('<div class="wb-sidebar-head">') : html.index('id="wb-sidebar-close"')]
+    for tab, body in (("library", "wb-lib-keys"), ("layers", "wb-layers-keys"), ("pages", "wb-pages-keys")):
+        assert f'data-side-only="{tab}" data-help-for="{body}"' in head
+        assert f'<div class="help-body hidden" id="{body}" role="dialog"' in html
