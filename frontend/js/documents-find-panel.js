@@ -6,6 +6,8 @@
   //: only while the panel is open and only when the text or the query changed,
   //: and stopped at 1,000 so a one-letter query in a long file stays cheap.
   const DOC_SEARCH_COUNT_CAP = 1000;
+  //: Under this width of editor the panel is a row across its top instead of a box at its right: the box would leave no text beside it.
+  const DOC_FIND_NARROW = 560;
   function docSearchCountText(state, CM) {
     const query = CM.search.getSearchQuery(state);
     if (!query.search) return "";
@@ -24,7 +26,7 @@
     return at ? `${at} of ${n}` : `${n} match${n === 1 ? "" : "es"}`;
   }
   //: **The find panel is one compact widget** (owner, 2026-12-20: the library's panel wrapped to three rows, 270 px): a row of
-  //: chevron, Find, count, Previous, Next, three option toggles, the scope menu and close; the chevron opens the Replace row. It is
+  //: chevron, Find, count, Previous, Next, the options and close; the chevron opens the Replace row. It is
   //: the library's search panel under the library's commands, so Ctrl+F, F3, Escape and the highlighting are the library's own.
   const docFindEl = (tag, props = {}, kids = []) => {
     const { attrs = {}, ...rest } = props;
@@ -35,46 +37,27 @@
   };
   const docFindButton = (name, label, kids, className = "cm-button") => docFindEl("button", { type: "button", className, name, title: label, attrs: { "aria-label": label } }, kids);
   const docFindIcon = (name) => docFindEl("i", { className: `ph ph-${name}`, attrs: { "aria-hidden": "true" } });
-  function docFindToggles(CM, view, commit) {
-    const toggles = {};
-    const make = (name, glyph, label) => {
-      const button = docFindButton(name, label, [docFindEl("span", { className: `cm-search-glyph cm-search-glyph-${name}`, textContent: glyph })], "cm-button cm-search-toggle");
-      button.setAttribute("aria-pressed", "false");
-      button.addEventListener("click", () => {
-        button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
-        commit();
-      });
-      toggles[name] = button;
-      return button;
-    };
-    return { toggles, buttons: [make("case", "Aa", "Match case"), make("word", "ab", "Whole word"), make("regexp", ".*", "Regular expression")] };
-  }
-  //: Find in every document, or replace in every document: the same words and options carry over (audit 1028 D33).
-  function docFindScopeMenu(CM, view) {
-    const asked = () => CM.search.getSearchQuery(view.state);
-    return kebabMenu([
-      { label: "ph:magnifying-glass Find in all documents", run: () => docFindInDocuments(asked().search) },
-      { label: "ph:swap Replace in all documents", run: () => { const q = asked(); openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord }); } },
-    ], "Search every document");
-  }
-  //: On a phone the three options and the scope menu fold into one menu whose rows say their state (L-documents-1346): the tools
-  //: then fit one row of 44px targets. Both sets are in the panel; the stylesheet shows the one the width asks for.
-  function docFindFolder(CM, view, toggles, commit, scopes) {
-    let fold = null;
+  //: **One options button** (the owner, 2026-12-22: the panel was 640px over a 640px column of text): Match case, Whole word and
+  //: Regular expression, the Replace row's Keep case and In selection, and the two that search every document, as rows that say
+  //: their state. `on` holds the state; the button is filled while any of them is on. Rebuilt after each press, so a row never lies.
+  const DOC_FIND_OPTIONS = [["case", "Match case"], ["word", "Whole word"], ["regexp", "Regular expression"]];
+  function docFindOptions(CM, view, on, { commit, scopes, replacing, within }) {
+    let menu = null;
     return () => {
-      const rows = [["case", "Match case"], ["word", "Whole word"], ["regexp", "Regular expression"]].map(([name, label]) => ({
-        label: `${label}: ${toggles[name].getAttribute("aria-pressed") === "true" ? "on" : "off"}`,
-        run: () => { toggles[name].setAttribute("aria-pressed", String(toggles[name].getAttribute("aria-pressed") !== "true")); commit(); },
-      }));
+      const row = (name, label, press) => ({ label: `${label}: ${on[name] ? "on" : "off"}`, run: press || (() => { on[name] = !on[name]; commit(); }) });
+      const rows = DOC_FIND_OPTIONS.map(([name, label]) => row(name, label));
+      if (replacing()) rows.push(row("keep-case", "Keep case"), row("in-selection", "In selection", within));
       const asked = () => CM.search.getSearchQuery(view.state);
+      //: Find in every document, or replace in every document: the same words and options carry over (audit 1028 D33).
       if (scopes) rows.push(
         { label: "ph:magnifying-glass Find in all documents", run: () => docFindInDocuments(asked().search) },
         { label: "ph:swap Replace in all documents", run: () => { const q = asked(); openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord }); } },
       );
-      const next = kebabMenu(rows, "Search options");
-      next.classList.add("cm-search-fold");
-      if (fold) fold.replaceWith(next);
-      return (fold = next);
+      const next = kebabMenu(rows, "Find options");
+      next.classList.add("cm-search-options");
+      next.firstElementChild.classList.toggle("cm-search-on", Object.values(on).some(Boolean));
+      if (menu) menu.replaceWith(next);
+      return (menu = next);
     };
   }
   function docFindKeys(CM, view, dom, search, replace) {
@@ -94,31 +77,26 @@
       else if (event.target === replace) { event.preventDefault(); dom.docFindReplaceNext(); }
     });
   }
-  //: The Replace row's buttons and what they do (Replace, Replace all, Keep case, In selection). `query` is read when pressed, since
-  //: the panel replaces it as the user types; `mapScope` keeps the In selection range on its text through edits.
-  function docFindReplaceRow(CM, view, query, count) {
+  //: The Replace row's buttons and what they do. `query` is read when pressed, since the panel replaces it as the user types;
+  //: `mapScope` keeps the In selection range on its text through edits.
+  //: **Keep case** (L-documents-1354): "cat" found as "Cat" or "CAT" is written as "Dog" or "DOG", as Word and VS Code offer. Only with Match case and
+  //: Regular expression off, where the found words differ in case; otherwise the library's own replace runs.
+  //: **In selection** (L-documents-1544): Replace and Replace all work inside the text that was selected when this was pressed, as Word's
+  //: "Selection" scope does. The range follows edits (`update`), so replacing does not leave it behind.
+  function docFindReplaceRow(CM, view, query, count, on) {
     const one = docFindButton("replace-one", "Replace", [document.createTextNode("Replace")]);
-    //: **Keep case** (L-documents-1354): "cat" found as "Cat" or "CAT" is written as "Dog" or "DOG", as Word and VS Code offer. Only with Match case and
-    //: Regular expression off, where the found words differ in case; otherwise the library's own replace runs.
-    const keep = docFindButton("keep-case", "Keep the case of what is replaced", [document.createTextNode("Keep case")], "cm-button cm-search-toggle cm-search-keep");
-    keep.setAttribute("aria-pressed", "false");
-    keep.addEventListener("click", () => keep.setAttribute("aria-pressed", String(keep.getAttribute("aria-pressed") !== "true")));
-    //: **In selection** (L-documents-1544): Replace and Replace all work inside the text that was selected when this was pressed, as Word's
-    //: "Selection" scope does. The range follows edits (`update`), so replacing does not leave it behind.
-    const within = docFindButton("in-selection", "Replace only inside the text selected now", [document.createTextNode("In selection")], "cm-button cm-search-toggle cm-search-keep");
-    within.setAttribute("aria-pressed", "false");
     let scope = null;
-    within.addEventListener("click", () => {
+    const within = () => {
       const { from, to } = view.state.selection.main;
       const was = scope;
       scope = was || from === to ? null : { from, to };
-      within.setAttribute("aria-pressed", String(!!scope));
+      on["in-selection"] = !!scope;
       if (!was && !scope) count.textContent = "Select text first";
-    });
+    };
     const adapt = (found, text) => (found.length > 1 && found === found.toUpperCase() && found !== found.toLowerCase() ? text.toUpperCase()
       : /^\p{Lu}/u.test(found) && found.slice(1) === found.slice(1).toLowerCase() ? text.charAt(0).toUpperCase() + text.slice(1) : text);
     const replaceVia = (everything) => {
-      const keepCase = keep.getAttribute("aria-pressed") === "true" && !query().caseSensitive && !query().regexp;
+      const keepCase = on["keep-case"] && !query().caseSensitive && !query().regexp;
       if (!everything && query().valid && query().search) {
         //: The caret is not on a match yet: Replace used to only select the next one and say nothing (L-documents-1552), so it is selected and replaced in one press.
         const at = view.state.selection.main;
@@ -141,8 +119,8 @@
     one.addEventListener("click", () => replaceVia(false));
     const all = docFindButton("replace-all", "Replace all", [document.createTextNode("Replace all")]);
     all.addEventListener("click", () => replaceVia(true));
-    const acts = docFindEl("span", { className: "cm-search-acts", id: "cm-search-replace-row" }, [one, all, keep, within]);
-    return { acts, replaceVia, mapScope: (changes) => { if (scope) scope = { from: changes.mapPos(scope.from, -1), to: changes.mapPos(scope.to, 1) }; } };
+    const acts = docFindEl("span", { className: "cm-search-acts", id: "cm-search-replace-row" }, [one, all]);
+    return { acts, replaceVia, within, mapScope: (changes) => { if (scope) scope = { from: changes.mapPos(scope.from, -1), to: changes.mapPos(scope.to, 1) }; } };
   }
   function docFindPanel(view, CM, { scopes = false } = {}) {
     let query = CM.search.getSearchQuery(view.state);
@@ -151,18 +129,23 @@
     search.setAttribute("main-field", "true");
     const replace = field("replace", "Replace with", query.replace);
     const count = docFindEl("span", { className: "cm-search-count muted text-sm", attrs: { role: "status" } });
-    const { toggles, buttons } = docFindToggles(CM, view, () => commit());
-    const refold = docFindFolder(CM, view, toggles, () => commit(), scopes);
+    const on = { case: false, word: false, regexp: false, "keep-case": false, "in-selection": false };
+    const row = docFindReplaceRow(CM, view, () => query, count, on);
+    const { acts, replaceVia } = row;
+    const refold = docFindOptions(CM, view, on, {
+      scopes,
+      replacing: () => !replace.hidden,
+      commit: () => { commit(); refold(); },
+      within: () => { row.within(); refold(); },
+    });
     const fold = refold();
     const sync = () => {
-      toggles.case.setAttribute("aria-pressed", String(query.caseSensitive));
-      toggles.word.setAttribute("aria-pressed", String(query.wholeWord));
-      toggles.regexp.setAttribute("aria-pressed", String(query.regexp));
+      Object.assign(on, { case: query.caseSensitive, word: query.wholeWord, regexp: query.regexp });
       search.value = query.search;
       replace.value = query.replace;
     };
     const commit = () => {
-      const next = new CM.search.SearchQuery({ search: search.value, replace: replace.value, caseSensitive: toggles.case.getAttribute("aria-pressed") === "true", wholeWord: toggles.word.getAttribute("aria-pressed") === "true", regexp: toggles.regexp.getAttribute("aria-pressed") === "true" });
+      const next = new CM.search.SearchQuery({ search: search.value, replace: replace.value, caseSensitive: on.case, wholeWord: on.word, regexp: on.regexp });
       if (next.eq(query)) return;
       query = next;
       view.dispatch({ effects: CM.search.setSearchQuery.of(next) });
@@ -177,21 +160,37 @@
     chevron.setAttribute("aria-controls", "cm-search-replace-row");
     const close = docFindButton("close", "Close find", [docFindIcon("x")], "cm-search-close");
     close.addEventListener("click", () => CM.search.closeSearchPanel(view));
-    const tools = docFindEl("span", { className: "cm-search-tools" }, [count, step("prev", "Previous match", "caret-up", CM.search.findPrevious), step("next", "Next match", "caret-down", CM.search.findNext), ...buttons, ...(scopes ? [docFindScopeMenu(CM, view)] : []), fold, close]);
-    const row = docFindReplaceRow(CM, view, () => query, count);
-    const { acts, replaceVia } = row;
+    const tools = docFindEl("span", { className: "cm-search-tools" }, [count, step("prev", "Previous match", "caret-up", CM.search.findPrevious), step("next", "Next match", "caret-down", CM.search.findNext), fold, close]);
     //: The Replace row is hidden, not removed, so the chevron can open it and the field keeps what was typed.
-    //: The text starts below the floating panel: its height, read when it opens, when Replace opens or closes and on each update.
+    //: **The room above the text is the panel's full height, Replace row included, from the moment it opens** (the owner, 2026-12-22:
+    //: opening Replace and shutting it moved the page 38px each way). So the row opening never changes it, and what the panel's
+    //: own opening and closing change is given back to a page that was scrolled. A narrow pane gives the panel its whole width.
+    const pad = () => parseFloat(getComputedStyle(view.contentDOM).paddingTop) || 0;
     const clear = () => {
-      const bar = acts.closest(".cm-panels");
-      if (bar) view.dom.style.setProperty("--doc-find-clear", `${Math.ceil(bar.getBoundingClientRect().bottom - view.dom.getBoundingClientRect().top)}px`);
+      const bar = dom.closest(".cm-panels");
+      if (!bar) return;
+      const was = [replace.hidden, acts.hidden];
+      const before = pad();
+      clear.width = view.dom.clientWidth;
+      bar.classList.toggle("cm-panels-narrow", view.dom.clientWidth < DOC_FIND_NARROW);
+      replace.hidden = acts.hidden = false;
+      const room = Math.ceil(bar.getBoundingClientRect().bottom - view.dom.getBoundingClientRect().top);
+      [replace.hidden, acts.hidden] = was;
+      if (room === clear.room) return;
+      clear.room = room;
+      view.dom.style.setProperty("--doc-find-clear", `${room}px`);
+      hold(before);
+    };
+    const hold = (before) => {
+      const moved = pad() - before;
+      if (moved && view.scrollDOM.scrollTop > 0) view.scrollDOM.scrollTop += moved;
     };
     const showReplace = (open) => {
       replace.hidden = acts.hidden = !open;
       chevron.setAttribute("aria-expanded", String(open));
       chevron.title = chevron.ariaLabel = open ? "Hide replace" : "Show replace";
       chevron.firstChild.className = `ph ph-caret-${open ? "down" : "right"}`;
-      clear();
+      refold();
     };
     chevron.addEventListener("click", () => showReplace(replace.hidden));
     showReplace(false);
@@ -217,12 +216,18 @@
       top: true,
       mount: () => {
         search.select();
-        //: The panel floats over the page, so the text starts below it: the document's first lines can then be scrolled clear of it.
         clear();
       },
-      destroy: () => view.dom.style.removeProperty("--doc-find-clear"),
+      destroy: () => {
+        const before = pad();
+        view.dom.style.removeProperty("--doc-find-clear");
+        dom.remove();
+        hold(before);
+      },
       update(update) {
         if (update.docChanged) row.mapScope(update.changes);
+        //: A pane made wider or narrower (the editor's own measuring says so): the panel's shape and the room it needs again.
+        if (update.geometryChanged && view.dom.clientWidth !== clear.width) view.requestMeasure({ key: "docFindClear", read: () => null, write: clear });
         let changed = false;
         let asked = false;
         for (const tr of update.transactions) {
@@ -234,7 +239,6 @@
         }
         if (changed) sync();
         if (asked) refold();
-        clear();
         if (asked || update.docChanged || update.selectionSet) show(update.state, update);
       },
     };

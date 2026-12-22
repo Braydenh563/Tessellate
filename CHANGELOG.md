@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Documents: opening and shutting Replace no longer moves the page behind it (38px each way), and opening Find in a scrolled document keeps your place.
+- Documents: the find box is 432px wide instead of 640, in the menus' own white; Match case, Whole word, Regular expression, Keep case, In selection and the two that search every document are one options menu. In a narrow pane it is a row across the top.
 - Reminders: one marked done, undone, moved or binned anywhere now says so in Ask's cards, chat's cards and the bell too; Done on a card moves a repeating reminder to its next time instead of ending it, and a done reminder no longer counts as unread.
 - Library: a space with nothing in it no longer keeps grey placeholders on Boards & maps, and every Library panel reaches the foot of the window with its empty message in the middle.
 - Graph: an empty graph offers Try a sample notebook beside New note; the sample notes now link to each other, and Undo takes them away.

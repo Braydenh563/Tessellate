@@ -15492,9 +15492,10 @@ input[type="color"].wb-mixed {
 /* Find and replace: one compact panel floating at the editor's top right (owner, 2026-12-20: three rows and 270 px at 1500 wide).
    The panel is built by docFindPanel (documents-cm-load.js) on the library's own search state, so this is layout and chrome only.
    It overlays the page instead of pushing it down, and the library measures its bottom edge as the scroll margin, so the current
-   match is never hidden under it. An opaque card: no blur to put on the glass-off list. */
-:is(.doc-editor, .note-surface) .cm-panels {
-  background: var(--card);
+   match is never hidden under it. The menus' opaque ground: no blur to put on the glass-off list. */
+/* `.cm-editor` in it, or the library's own light grey (245 on a white page) wins on order. */
+:is(.doc-editor, .note-surface) .cm-editor .cm-panels {
+  background: var(--modal-bg-opaque);
   border-color: var(--border);
   color: var(--text);
 }
@@ -15505,12 +15506,23 @@ input[type="color"].wb-mixed {
   /* The library's own sheet pins both edges, and the left one won: the panel sat over the words' start. */
   inset-inline-start: auto;
   inset-inline-end: var(--space-6);
-  inline-size: min(640px, calc(100% - var(--space-9)));
+  /* No wider than its row (the owner, 2026-12-22: 640px of it lay over a 640px column of text). */
+  inline-size: 27rem;
   /* Over the pinned scope lines (3), which covered its field (audit b3). */
   z-index: calc(var(--layer-raised) + 2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
+}
+
+/* A narrow pane (a phone, a split, a side by side): a row across the top, square to the edges, that the text starts below. */
+:is(.doc-editor, .note-surface) .cm-panels.cm-panels-top.cm-panels-narrow {
+  inset-block-start: 0;
+  inset-inline: 0;
+  inline-size: auto;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* The library's own layers (gutters 200, panels 300) stay inside the editor: the run panel painted over every dialog in the
@@ -15604,9 +15616,10 @@ input[type="color"].wb-mixed {
   background: var(--ghost-btn-bg-hover);
 }
 
-/* The chevron, the steps and the option toggles are quiet glyph buttons; a toggle that is on is filled with the accent. */
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle) {
+/* The chevron and the steps are quiet glyph buttons; the options button is filled with the accent while an option is on. */
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step) {
   padding: 0;
+  border-radius: var(--radius-sm);
   border-color: transparent;
   background: none;
   color: var(--muted);
@@ -15617,34 +15630,17 @@ input[type="color"].wb-mixed {
   outline-offset: 1px;
 }
 
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover,
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):is(:focus-visible, :has(:focus-visible)) {
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step):hover,
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg-hover);
   color: var(--text);
 }
 
-:is(.doc-editor, .note-surface) .cm-search .cm-search-toggle[aria-pressed="true"] {
+:is(.doc-editor, .note-surface) .cm-search .cm-search-options > .cm-search-on {
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent-text);
   font-weight: 700;
-}
-
-:is(.doc-editor, .note-surface) .cm-search .cm-search-keep {
-  inline-size: auto;
-  padding-inline: var(--space-2);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
-
-:is(.doc-editor, .note-surface) .cm-search .cm-search-glyph {
-  font-family: var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
-  font-size: var(--text-xs);
-  line-height: 1;
-}
-
-:is(.doc-editor, .note-surface) .cm-search .cm-search-glyph-word {
-  border-bottom: 2px solid currentcolor;
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-search-tools .kebab-opener {
@@ -15668,18 +15664,8 @@ input[type="color"].wb-mixed {
   position: static;
 }
 
-/* The folded options menu is for a phone; the three toggles and the scope menu are for the rest (L-documents-1346). */
-:is(.doc-editor, .note-surface) .cm-search .cm-search-tools .cm-search-fold {
-  display: none;
-}
-
-/* A phone's panel is the width of the editor, and its 44px targets do not fit one line: the tools wrap under the field as a unit. */
+/* A phone's 44px targets do not fit one line: the tools wrap under the field as a unit. */
 @media (max-width: 599.98px) {
-  :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
-    inset-inline: var(--space-2);
-    inline-size: auto;
-  }
-
   /* Close sits in the field row's corner, so the tools are one row under the field: 159 to 108px at 390 (L-documents-1347). */
   :is(.doc-editor, .note-surface) .cm-search {
     position: relative;
@@ -15698,21 +15684,13 @@ input[type="color"].wb-mixed {
     justify-content: flex-end;
   }
 
-  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools .cm-search-fold {
-    display: inline-block;
-  }
-
-  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools :is(.cm-search-toggle, .menu-wrap:not(.cm-search-fold)) {
-    display: none;
-  }
-
   :is(.doc-editor, .note-surface) .cm-search .cm-search-acts {
     grid-column: 1 / -1;
     justify-content: flex-end;
   }
 }
 
-/* The text starts below the floating panel (its height, set by docFindPanel), so the first lines scroll clear of it. */
+/* The text starts below the floating panel (its height with the Replace row, set by docFindPanel), so the first lines scroll clear of it. */
 :is(.doc-editor, .note-surface) .cm-editor {
   --doc-find-clear: var(--space-4);
 }

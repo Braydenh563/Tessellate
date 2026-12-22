@@ -76,8 +76,8 @@ def test_the_find_panel_speaks_the_apps_words_and_refuses_a_bad_pattern():
     "Close find" 28x28, and "Not a valid pattern" with aria-invalid="true" until the pattern parses."""
     cm = _read("documents-find-panel.js")
     #: The words are the compact panel's own labels now (docFindPanel), no longer the library's phrase table.
-    panel = cm[cm.index("function docFindToggles(") : cm.index("function docFindPanel(")] + cm[cm.index("function docFindPanel(") :]
-    for word in ('"Aa", "Match case"', '".*", "Regular expression"', '"ab", "Whole word"', '"close", "Close find"'.replace('"close", ', 'docFindButton("close", ')):
+    panel = cm[cm.index("const DOC_FIND_OPTIONS = ") :]
+    for word in ('"Match case"', '"Regular expression"', '"Whole word"', 'docFindButton("close", "Close find"'):
         assert word in panel, word
     replace = (JS.parent / "index.html").read_text(encoding="utf-8")
     for label in ("Regular expression", "Match case", "Whole word"):

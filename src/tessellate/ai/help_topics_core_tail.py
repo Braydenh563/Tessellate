@@ -1138,9 +1138,9 @@ TAIL_TOPICS.extend(
                 "first press of Replace all asks and the second does it; the "
                 "toast's Undo takes every document back at once. A pattern that "
                 "does not read says so before anything runs. The find panel "
-                "(Ctrl+F) floats at the editor's top right: the arrow opens Replace, and Aa, ab and .* set Match case, Whole word and Regular expression. "
-                "The Replace row has Keep case (found Cat or CAT is written as Dog or DOG) and In selection (Replace and Replace all touch only the text that was selected when you pressed it). "
-                "Its ... menu has Find in all documents and Replace in all documents: they open these with what you typed, its replacement and its options. Go to a heading ({keys:palette}) lists the headings: type a few letters, press Enter."
+                "(Ctrl+F) floats at the editor's top right: the arrow opens Replace, and its ... menu turns Match case, Whole word and Regular expression on and off. "
+                "While Replace is open the same menu has Keep case (found Cat or CAT is written as Dog or DOG) and In selection (Replace and Replace all touch only the text that was selected when you pressed it). "
+                "Find in all documents and Replace in all documents are there too: they open these with what you typed, its replacement and its options. Go to a heading ({keys:palette}) lists the headings: type a few letters, press Enter."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
