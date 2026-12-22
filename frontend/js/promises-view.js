@@ -65,7 +65,12 @@
       toast(error.message || voiceLine("failed", "change that promise"), true);
       return load();
     }
-    offerUndo(LABEL[next], SAID[next], () => send(back).then(() => load()), () => send(next).then(() => load()));
+    //: Its Undo brings the row back, and the focus with it (the toast that was pressed is gone); not out of a field or a dialog.
+    const back_to = () => {
+      const held = document.activeElement;
+      if (!held || held === document.body || held.closest(".toast")) rows().find((row) => row.dataset.id === item.id)?.querySelector("input, button")?.focus();
+    };
+    offerUndo(LABEL[next], SAID[next], () => send(back).then(() => load()).then(back_to), () => send(next).then(() => load()));
     await load();
     //: The row left the list: the one that took its place has the focus, else the filter that says what is shown.
     const left = rows();

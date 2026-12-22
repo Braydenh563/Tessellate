@@ -1264,6 +1264,6 @@ def _how(out, tokens: list[str], views: list, today: date, raw: str = "") -> boo
     how often the notes are filed under a subject, or how old a thing is."""
     if composer_doings.answer(out, " ".join(tokens), views, today):
         return True
-    if len(tokens) > 4 and tokens[1] == "often" and tokens[2] in _AUX and tokens[3] in _SELF and _often(out, tokens[4:], views, today):
+    if len(tokens) > 4 and tokens[1] == "often" and tokens[2] in _AUX - {"should"} and tokens[3] in _SELF and _often(out, tokens[4:], views, today):
         return True
     return len(tokens) > 3 and tokens[1] == "old" and tokens[2] in ("is", "are", "was") and _old(out, tokens[3:], views, today, raw)

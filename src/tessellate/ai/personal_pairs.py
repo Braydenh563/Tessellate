@@ -14,6 +14,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 _SUBJECT = r"(?P<what>[a-z][a-z' -]{1,40}?)"
 _QUESTION_END = r"\s*$"
@@ -52,7 +53,7 @@ PAIRS: tuple[Pair, ...] = (
 
 
 def _sentences(content: str) -> list[str]:
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", content) if s.strip() and not s.lstrip().startswith("#")]
+    return [s.strip() for s in re.split(SENTENCE_END + r"\s+|\n+", content) if s.strip() and not s.lstrip().startswith("#")]
 
 
 def _money_figures(text: str) -> list:

@@ -36,8 +36,8 @@ const span = (text, kind, phrase, value) => {
   return { kind, text: phrase, start, end: start + phrase.length, value, read_as: phrase };
 };
 const run = (surface, text, spans, edits, extra = {}) => {
-  const state = { surface, text, reading: { intent: extra.intent || "", spans, slots: extra.slots || {} },
-    off: new Set(), on: new Set(), opts: {}, edits };
+  const state = { surface, text, reading: { intent: extra.intent || "", spans, slots: extra.slots || {}, question: extra.question, band: extra.band },
+    off: new Set(extra.off || []), on: new Set(), opts: {}, edits };
   const slots = ctx.qaSlotsOf(state);
   return { title: slots.title, date: slots.date, time: slots.time, seconds: slots.seconds, recurring: slots.recurring,
     priority: slots.priority, range: slots.range, due: slots.due ? slots.due.toISOString() : null,
@@ -60,6 +60,20 @@ t = "check oven in 30 minutes";
 out.moved = run("reminder", t, [span(t, "duration", "in 30 minutes", "PT30M")], { date: { value: "2026-10-20", was: null }, time: { value: "18:00", was: null } });
 t = "garden yesterday";
 out.window = run("timeline", t, [span(t, "date", "yesterday", "2026-10-13")], { date: { value: "2026-10-12", was: "2026-10-13" } });
+//: Two days in one sentence (audit b2): the reading asks and gives no due_at, though its chips could make one.
+t = "meeting on friday or saturday at 3pm";
+const two = () => [span(t, "date", "friday", "2026-10-16"), span(t, "datetime", "saturday at 3pm", "2026-10-17T15:00")];
+const asks = { intent: "reminder", question: "Which day?", band: "unsure", slots: { text: "meeting or", due_at: null } };
+out.twoDays = run("reminder", t, two(), undefined, asks);
+out.twoDaysTime = run("reminder", t, two(), { time: { value: "10:00", was: "15:00" } }, asks);
+out.oneOff = run("reminder", t, two(), undefined, { ...asks, off: ["date:11:17"] });
+out.dayByHand = run("reminder", t, two(), { date: { value: "2026-10-16", was: "2026-10-17" } }, asks);
+t = "gym mon wed fri 6am";
+out.confirm = run("reminder", t, [span(t, "recurrence", "mon wed fri 6am", "FREQ=WEEKLY;BYDAY=MO,WE,FR;BYHOUR=6;BYMINUTE=0")], undefined,
+  { intent: "reminder", question: "Repeat this every week?", band: "unsure", slots: { text: "gym", due_at: "2026-10-16T06:00", recurring: "FREQ=WEEKLY;BYDAY=MO,WE,FR" } });
+t = "pay rent on the 15th of every month";
+out.noTime = run("reminder", t, [span(t, "recurrence", "on the 15th of every month", "FREQ=MONTHLY;BYMONTHDAY=15")], undefined,
+  { intent: "reminder", band: "sure", slots: { text: "pay rent", due_at: "2026-10-15T09:00", recurring: "monthly" } });
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -96,6 +110,31 @@ def test_a_hand_set_value_goes_when_the_words_read_differently(edited):
     so the words win again and the edit is forgotten, not kept for later."""
     assert edited["stale"]["date"] == "2026-10-16"
     assert edited["stale"]["kept"] == []
+
+
+def test_two_days_are_asked_about_until_one_is_chosen(edited):
+    for held in ("twoDays", "twoDaysTime"):
+        assert (edited[held]["due"], edited[held]["missing"]) == (None, "Which day?"), held
+    assert (edited["oneOff"]["due"], edited["oneOff"]["missing"]) == ("2026-10-17T15:00:00.000Z", "")
+    assert (edited["dayByHand"]["due"], edited["dayByHand"]["missing"]) == ("2026-10-16T15:00:00.000Z", "")
+
+
+def test_a_list_of_days_is_confirmed_as_a_repeat_and_kept_whole(edited):
+    confirm = edited["confirm"]
+    assert (confirm["due"], confirm["recurring"]) == ("2026-10-16T06:00:00.000Z", "FREQ=WEEKLY;BYDAY=MO,WE,FR")
+    assert confirm["missing"] == "Repeat this every week?"
+
+
+def test_a_repeat_with_no_time_asks_the_time(edited):
+    none = edited["noTime"]
+    assert (none["due"], none["recurring"], none["title"]) == (None, "monthly", "pay rent")
+    assert "15" in none["missing"] and none["missing"].startswith("What time on ")
+
+
+def test_a_question_is_about_the_words_in_the_box_now():
+    #: Audit b2: "What time on Fri, Dec 25?" stood under a new phrase that said 5 January.
+    listen = (JS / "quickadd.js").read_text(encoding="utf-8").split('field.addEventListener("input", ')[1].split("\n")[0]
+    assert 'state.answered = false; qaSetAsk(state, "");' in listen
 
 
 def test_a_missing_time_is_answered_on_its_chip(edited):

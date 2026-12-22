@@ -123,7 +123,7 @@ def owed_mine(asked: str, facts: list) -> list:
 
 
 _WHY_ASK = lazy_compile(r"^(?:and )?why (?:did|do|am|have|was|were|is|are) (?:i|we|my|our)\b", re.I)
-_REASON = lazy_compile(r"\b(?:because|so that|so i|so we|in order|since|reason|due to|as i|as we|why)\b", re.I)
+_REASON = lazy_compile(r"\b(?:because|so that|so i|so we|in order|since|reason|due to|as i|as we|why|probably|perhaps|maybe|likely|might|must have|may have)\b", re.I)
 
 
 def no_reason(question: str, lines: list[str]) -> list[str]:
@@ -145,3 +145,8 @@ def _week_written(text: str, written: date | None, today: date) -> str:
         if found.kind == "range" and found.value[2] == "week" and found.value[0] <= written <= found.value[1]:
             text = f"{text[:found.start]}in the week of {_day(written, today)}{text[found.end:]}"
     return text
+
+
+def fuller_name(view, name: str) -> bool:  # noqa: ANN001
+    """"Maya Fernandez" titles the note about Maya: the name asked, with only more of a name after or before it."""
+    return bool(getattr(view, "titled", False)) and bool(re.fullmatch(rf"(?:[A-Z][\w'’-]+ )?(?i:{re.escape(name)})(?: [A-Z][\w'’-]+){{0,2}}", str(view.title or "").strip()))

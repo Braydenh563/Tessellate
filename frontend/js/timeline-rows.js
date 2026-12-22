@@ -24,13 +24,13 @@
   };
 
   //: Which rows share the day of the row above: a week's list prints each day
-  //: once, at its first row. A span keeps its own dates.
+  //: once, at its first row. A span keeps its own dates, so the row under it says its day again.
   timelineRowElement.markDays = (rows) => {
     let last = "";
     for (const row of rows) {
       const key = timelineBucketKey(row.when, "day");
       row.sameDay = key === last && !row.until;
-      last = key;
+      last = row.until ? "" : key;
     }
   };
 

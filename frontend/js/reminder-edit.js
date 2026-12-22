@@ -370,8 +370,9 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  //: The event fold and the usual times ride on `snoozeReminderTo`, which is
-  //: already global: two more names would break the shared-scope cap.
+  //: The event fold and the usual times ride on `snoozeReminderTo`, which is already
+  //: global: more names would break the shared-scope cap. The outcome line and the
+  //: triage sheet are `reminder-triage.js`'s.
   Object.assign(snoozeReminderTo, { event: eventFold, usualTimes });
   Object.assign(window, { reminderEditForm, snoozeReminderTo, reminderComposeOpen });
 

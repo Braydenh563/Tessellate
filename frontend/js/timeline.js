@@ -631,6 +631,8 @@ async function renderTimeline() {
     timelineRenders.shown = null;
     surfaceFailed($("timeline-empty"), "your timeline", renderTimeline);
     timelineBodyEmpty(true);
+    //: The month and the week are the calendar's, not the answer's: a first load that failed left them blank.
+    renderTimelineDayStrip({ fresh: true });
     return;
   }
   surfaceRecovered($("timeline-empty"));
@@ -1284,10 +1286,10 @@ async function timelineDayPages(first, end) {
   return (key) => written.has(key) || !!timelineDailyNote(key, docRows);
 }
 
-//: A day's name for a screen reader and a tooltip, with whether it has a page.
+//: A day's name for a screen reader and a tooltip, with whether it has a page (`null`: not known, so not said).
 function timelineDayLabel(key, has) {
   const long = new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-  return { long, label: `${long}, ${has ? "has a page" : "no page yet"}` };
+  return { long, label: has === null ? long : `${long}, ${has ? "has a page" : "no page yet"}` };
 }
 
 async function renderTimelineDayStrip({ fresh = false } = {}) {
@@ -1351,12 +1353,12 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
   for (let offset = 1 - TIMELINE_STRIP_DAYS; offset <= 0; offset += 1) {
     const key = timelineDayShift(end, offset);
     const day = new Date(`${key}T00:00:00`);
-    const has = !!hasPage?.(key);
+    const has = hasPage ? hasPage(key) : null;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "ghost small timeline-day";
     button.dataset.key = key;
-    button.classList.toggle("is-written", has);
+    button.classList.toggle("is-written", !!has);
     button.classList.toggle("is-today", key === today);
     button.tabIndex = key === stop ? 0 : -1;
     if (key === today) button.setAttribute("aria-current", "date");
@@ -1365,7 +1367,7 @@ async function renderTimelineDayStrip({ fresh = false } = {}) {
     //: the long date follows for a screen reader.
     const face = `${day.toLocaleDateString(undefined, { weekday: "short" })} ${day.getDate()}`;
     button.setAttribute("aria-label", `${face}, ${label}`);
-    button.title = has ? `Open the page for ${long}` : `Start the page for ${long}`;
+    button.title = has === false ? `Start the page for ${long}` : `Open the page for ${long}`;
     const name = document.createElement("span");
     name.className = "timeline-day-name";
     //: A trailing space: the weekday and the number are read apart ("Fri 23").

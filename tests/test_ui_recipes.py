@@ -27,7 +27,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from tests import _js_scope
-from tests._app_js import MOVED_OUT, app_js_family, app_js_text, frontend_text, joined_file, with_pieces, documents_text
+from tests._app_js import MOVED_OUT, app_js_family, app_js_text, frontend_text, joined_file, lazy_modules_source, with_pieces, documents_text
 from tests._js_scope import unwrapped, canvas_text
 from tests._css_paths import FORMER_08, FORMER_10, sheets
 from tests._css_unwrap import unwrap as _unwrap
@@ -9835,8 +9835,8 @@ def test_the_reminders_page_is_a_form_rail_and_a_list_of_facts():
     css = (ROOT / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
     assert "grid-template-columns: 22rem minmax(0, 72rem);" in css
     assert "@media (max-width: 1099.98px) {\n  #tab-reminders > #reminder-compose {\n    display: none;" in css
-    app = app_js_text()
-    assert 'LAZY_MODULES.reminders = ["/css/reminders-lazy.css", ' in app
+    # Registered in lazy-entries.js since 2026-12-22: app.js is at its own cap.
+    assert 'LAZY_MODULES.reminders = ["/css/reminders-lazy.css", ' in lazy_modules_source()
     form = frontend_text("reminder-edit.js")
     assert "function editField(" in form and ".style." not in form[form.index("function reminderEditForm(") :]
     rows = frontend_text("shell-reminders.js")
@@ -9871,7 +9871,7 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
         assert needed in kit, needed
     app = app_js_text()
     for lazy, file in (("goalsView", "goals-view"), ("tasksView", "tasks-view")):
-        assert re.search(rf'{lazy}: \[[^\]]*"/js/list-kit\.js", "/js/{file}\.js"', app), lazy
+        assert re.search(rf'{lazy}(?:: | = )\[[^\]]*"/js/list-kit\.js", "/js/{file}\.js"', app), lazy
     for name in ("goals-view.js", "tasks-view.js"):
         view = frontend_text(name)
         for used in ("listCheck(", "listAddLine(", "listEmpty(", "listHead(", "listAddOpen("):

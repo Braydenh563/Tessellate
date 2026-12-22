@@ -542,7 +542,7 @@
             method: "POST",
             body: JSON.stringify({ text: offer.text, tz_offset_minutes: -new Date().getTimezoneOffset() }),
           });
-          const repeats = { daily: ", then every day", weekly: ", then every week", monthly: ", then every month" }[made.recurring] || "";
+          const repeats = { daily: ", then every day", weekly: ", then every week", monthly: ", then every month" }[made.recurring] || (made.repeat_words ? `, then ${made.repeat_words}` : "");
           said = `Reminder set: ${made.text}, ${relativeWhen(made.due_at)}${repeats}.`;
           label = "Set a reminder from an answer";
           const repaint = () => loadReminders();

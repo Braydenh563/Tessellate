@@ -20,6 +20,7 @@ from datetime import date
 from tessellate.ai import recognise
 from tessellate.ai.recognise_units import stopwatch_times
 from tessellate.core import clock
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: A sentence about a run: "Ran 5km", "a 10k run", "jogged", "parkrun", "race".
 _RUN_WORD = re.compile(r"\b(?:ran|run|runs|running|jog|jogs|jogged|jogging|parkrun|race|raced|tempo|intervals|long run)\b", re.I)
@@ -33,7 +34,7 @@ _RUN_TAGS = frozenset({"running", "run", "runs", "jogging", "parkrun", "strava"}
 #: "along the river", "around the park", "at Victoria Park", "in Hyde Park".
 _PLACE = re.compile(r"\b(?:along|around|round|through|at|in|by|on)\s+(?P<p>(?:the\s+)?[A-Za-z][A-Za-z' -]{1,40}?)(?=\s*(?:[,.;!?]|$|\s(?:with|and then|before|after|then)\b))", re.I)
 _PLACE_NOT = re.compile(r"^(?:the\s+)?(?:rain|sun|heat|cold|wind|morning|evening|afternoon|night|dark|snow|total|all|a\s+row|my\s+\w+|\w+\s+(?:pace|minutes?|mins?|hours?))$", re.I)
-_SPLIT = re.compile(r"\n+|(?<=[.!?])\s+(?=[A-Z])")
+_SPLIT = re.compile(r"\n+|" + SENTENCE_END + r"\s+(?=[A-Z])")
 
 
 @dataclass(frozen=True)
@@ -90,18 +91,29 @@ def _running_note(entry) -> bool:  # noqa: ANN001
     return bool(_tags(entry) & _RUN_TAGS) or bool(re.search(r"\b(?:run|runs|running|jog|jogging|parkrun)\b", title, re.I))
 
 
+#: "A gel every 40 minutes, salt at 25 km": a point on the way or a rhythm, not how far or how long the run was (audit 1222).
+_NOT_WHOLE = re.compile(r"\b(?:every|each|per|at|from)\s+(?:about\s+|around\s+)?$", re.I)
+#: Nobody runs a kilometre faster than this over a distance: "21 km in 2:04" is two hours and four minutes.
+_FASTEST_KM = 120
+_SPRINT = 1500
+
+
 def _distance(piece: str) -> recognise.Measure | None:
-    lengths = [m for m in recognise.measures(piece) if m[0] == "length" and 100 <= m[1] <= 250_000]
+    lengths = [m for m in recognise.measures(piece) if m[0] == "length" and 100 <= m[1] <= 250_000 and not _NOT_WHOLE.search(piece[:m.at])]
     return lengths[0] if lengths else None
 
 
-def _duration(piece: str, after: int) -> tuple[int, str] | None:
+def _duration(piece: str, measure: recognise.Measure) -> tuple[int, str] | None:
     """The run's time: a stopwatch time, else a duration ("31 minutes"), after the distance where there is one."""
+    after, metres = measure.end, measure[1]
     watch = stopwatch_times(piece)
     if watch:
         seconds, start, end = min(watch, key=lambda w: (w[1] < after, w[1]))
-        return seconds, piece[start:end]
-    spans = [m for m in recognise.measures(piece) if m[0] == "time" and m[1] >= 60]
+        said = piece[start:end]
+        if metres >= _SPRINT and said.count(":") == 1 and seconds / (metres / 1000) < _FASTEST_KM:
+            seconds *= 60
+        return seconds, said
+    spans = [m for m in recognise.measures(piece) if m[0] == "time" and m[1] >= 60 and not _NOT_WHOLE.search(piece[:m.at])]
     if not spans:
         return None
     first = spans[0]
@@ -148,7 +160,7 @@ def _run_in(body: str, made: date, entry_id: int, running: bool) -> Run | None:
     measure = _distance(body)
     if measure is None or not _is_run(body, running):
         return None
-    took = _duration(body, measure.end)
+    took = _duration(body, measure)
     if not (took or _DONE.search(body) or any(month for _y, month, _d, _w in recognise.date_mentions(body))):
         return None
     cut = [(measure.at, measure.end)]

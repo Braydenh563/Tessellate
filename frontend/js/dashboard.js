@@ -288,7 +288,7 @@ function withDisplayName(phrase, punctuation = ".", appendName = true) {
     !appendName ||
     (full && new RegExp(`\\b${full.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(opener));
   if (!name || already) return `${opener}${mark}`;
-  return `${opener}, ${name}${mark}`;
+  return `${opener}, ${name}${mark}`.replace("….", "…"); // a cut name ends the line itself
 }
 
 function dashboardGreetingText(now = new Date()) {

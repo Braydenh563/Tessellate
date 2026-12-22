@@ -186,6 +186,7 @@ def test_the_greeting_clips_a_long_name_at_a_word_with_an_ellipsis() -> None:
     assert greeting_name.endswith("…") and len(greeting_name) <= limit
     kept = greeting_name.removesuffix("…")
     assert name.startswith(kept) and name[len(kept)] == " ", "cut between words"
+    assert not out["long"].endswith("….")
 
 
 # --- X27 --------------------------------------------------------------------

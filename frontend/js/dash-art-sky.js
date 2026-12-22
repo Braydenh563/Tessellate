@@ -267,25 +267,48 @@
     return canvas;
   }
 
-  //: The names, in the sky under their clusters. Drawn after the view is undone, so they keep
-  //: their size while the stars come closer; a rim of the sky's own colour keeps a line off the letters.
-  function artLabels(ctx, clusters, { view, strength, lit, washHue, dark, font }) {
+  //: A cluster's name as a picture, its rim and letters drawn once and copied each frame: outlining the
+  //: letters was half of what a frame cost (222 of 402 ms in the first 2.6 s of a load at 4x CPU).
+  //: Not kept while a font is still coming, or the name would stay in the one before it.
+  function artSign(c, { washHue, dark, font }) {
+    if (c.sign) return c.sign;
+    const scale = Math.ceil(window.devicePixelRatio) || 1;
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    const write = () => (ctx.font = `600 ${LABEL_PX}px ${font}`);
+    write();
+    const words = artFit(ctx, c.name, c.room);
+    const [w, h] = [Math.ceil(ctx.measureText(words).width) + 8, LABEL_PX * 2];
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    ctx.scale(scale, scale);
+    write();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
     ctx.lineWidth = 3;
-    ctx.font = `600 ${LABEL_PX}px ${font}`;
+    ctx.strokeStyle = artCss(washHue, 34, dark ? 13 : 95, 0.8);
+    ctx.strokeText(words, w / 2, h / 2);
+    ctx.fillStyle = artCss(c.hue, dark ? 60 : 55, dark ? 86 : 26, 1);
+    ctx.fillText(words, w / 2, h / 2);
+    const sign = { canvas, w, h, scale };
+    if (document.fonts?.status !== "loading") c.sign = sign;
+    return sign;
+  }
+
+  //: The names, in the sky under their clusters. Drawn after the view is undone, so they keep
+  //: their size while the stars come closer; a rim of the sky's own colour keeps a line off the letters.
+  function artLabels(ctx, clusters, { view, strength, lit, ...ink }) {
     for (const c of clusters) {
       const alpha = strength * lit(c.name);
       if (alpha < 0.02) continue;
-      const x = view.sx(c.x);
-      const y = view.sy(c.y + c.ry) + LABEL_ROOM / 2 + 3;
-      c.words ??= artFit(ctx, c.name, c.room);
-      ctx.strokeStyle = artCss(washHue, 34, dark ? 13 : 95, (0.8 * alpha).toFixed(2));
-      ctx.strokeText(c.words, x, y);
-      ctx.fillStyle = artCss(c.hue, dark ? 60 : 55, dark ? 86 : 26, alpha.toFixed(2));
-      ctx.fillText(c.words, x, y);
+      const { canvas, w, h, scale } = artSign(c, ink);
+      //: On whole pixels, or the copy is a blur.
+      const whole = (at) => Math.round(at * scale) / scale;
+      ctx.globalAlpha = Math.min(1, alpha);
+      ctx.drawImage(canvas, whole(view.sx(c.x) - w / 2), whole(view.sy(c.y + c.ry) + LABEL_ROOM / 2 + 3 - h / 2), w, h);
     }
+    ctx.globalAlpha = 1;
   }
   function artFit(ctx, words, room) {
     if (ctx.measureText(words).width <= room) return words;

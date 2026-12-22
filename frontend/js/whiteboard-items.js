@@ -813,7 +813,7 @@
         //: the root moved the board 0px). The middle button is the pan from
         //: anywhere, which is what `wbZoomFilter` promises.
         if (event.button || wbIsSecondTouch(event)) return false;
-        if (WB_BRUSH_TOOLS.has(window.currentTool) || window.currentTool === "lasso") return false;
+        if (wbToolTakesDrag()) return false;
         if (event.target.closest(
           ".wb-resize-handle, .wb-rotate-handle, .wb-object-grip"
           + ", .wb-map-resize-grip"
@@ -853,7 +853,7 @@
     return d3.drag()
       // The grip sits inside the box it moves, see `wbStableDragContainer`.
       .container(wbStableDragContainer(".wb-object"))
-      .filter((event) => !wbIsSecondTouch(event) && !event.button && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso")
+      .filter((event) => !wbIsSecondTouch(event) && !event.button && !wbToolTakesDrag())
       .on("start", function (event, d) {
         event.sourceEvent.stopPropagation();
         objDragStart.call(this, event, d);

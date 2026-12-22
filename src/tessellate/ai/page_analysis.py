@@ -15,9 +15,11 @@ from __future__ import annotations
 import re
 from collections import Counter
 
+from tessellate.core.sentence_end import SENTENCE_END
+
 MAX_POINTS = 5
 MAX_TERMS = 8
-_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'(])")
+_SENTENCE = re.compile(SENTENCE_END + r"\s+(?=[A-Z0-9“\"'(])")
 _WORD = re.compile(r"[A-Za-z][A-Za-z'-]{2,}")
 _BOILERPLATE = re.compile(r"\b(?:cookies?|subscribe|sign up|sign in|log in|privacy policy|terms of (?:use|service)|all rights reserved|newsletter|advertisement)\b", re.I)
 _STOP = frozenset(

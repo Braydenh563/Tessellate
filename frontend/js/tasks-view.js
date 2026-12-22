@@ -88,8 +88,8 @@
   }
 
   //: A reminder whose words are the task's is its due time; one press makes it and Undo bins it.
-  async function createDue(project, text, due) {
-    const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify({ text, due_at: due.toISOString(), entry_id: project.entry_id, priority: "normal", recurring: "none" }) });
+  async function createDue(project, text, due, recurring = "none") {
+    const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify({ text, due_at: due.toISOString(), entry_id: project.entry_id, priority: "normal", recurring }) });
     pushBinPairUndo("Set a reminder", `/reminders/${made.id}`, `/reminders/${made.id}/restore`, false, loadTasks);
     return made;
   }
@@ -425,13 +425,13 @@
     }
     const level = MARK.exec(text)?.[1]?.toLowerCase() || field.form.querySelector(".list-add-priority")?.value || "normal";
     text = text.replace(MARK, " ").replace(/\s+/g, " ").trim();
-    return { text, due, level };
+    return { text, due, level, recurring: slots?.recurring || "none", ask: slots?.ask };
   }
 
   async function submitTask(project, field) {
     if (!field.value.trim()) return;
-    const { text, due, level } = await readTask(field);
-    if (!text) return;
+    const { text, due, level, recurring, ask } = await readTask(field);
+    if (!text || (ask && quickAddAsk(field))) return;
     const typed = field.value;
     field.value = "";
     field.dispatchEvent(new Event("input"));
@@ -445,7 +445,7 @@
         field.keepDraft(typed);
         throw error;
       }
-      if (due) await createDue(project, text, due);
+      if (due) await createDue(project, text, due, recurring);
     }, "add that");
   }
 
@@ -468,7 +468,8 @@
           typed = !!mark;
         });
         form.append(level);
-        quickAddAttach(field, "reminder", { after: form });
+        //: Date and time are all a task keeps from the words: the priority has its own picker here, and a task has no repeat.
+        quickAddAttach(field, "reminder", { after: form, adds: ["date", "time"] });
       },
     });
   }

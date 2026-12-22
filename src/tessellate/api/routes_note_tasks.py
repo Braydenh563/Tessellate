@@ -29,12 +29,6 @@ from tessellate.repo.content import NOTES
 router = APIRouter(prefix="/note-tasks", tags=["note-tasks"])
 
 
-def _title(text: str) -> str:
-    """The note's first line with any heading mark off, as the lists name it."""
-    first = next((line for line in (text or "").split("\n") if line.strip()), "")
-    return first.strip().lstrip("#").strip()[:120] or "Untitled note"
-
-
 def _project(entry: Entry, text: str, due: dict[str, object]) -> dict | None:
     tasks = task_lines.parse(text)
     if not tasks:
@@ -47,7 +41,7 @@ def _project(entry: Entry, text: str, due: dict[str, object]) -> dict | None:
     parked = task_lines.SOMEDAY_TAG in manager.entry_tags(entry)
     return {
         "entry_id": entry.id,
-        "title": _title(text),
+        "title": manager_text.display_title(text, 120),
         "someday": parked,
         "counts": task_lines.counts(tasks, parked),
         "tasks": tasks,

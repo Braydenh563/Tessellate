@@ -25,7 +25,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-from tessellate.ai import composer_frame
+from tessellate.ai import composer_frame, composer_tidy
 
 #: Two notes are a pair, said in the question's own shape; from three a stretch
 #: is written as one. Up to MAX_NOTES the paragraphs are cut at the biggest
@@ -181,8 +181,8 @@ def _short_quotes(body: str) -> str:
 
 
 def _clean_quote(text: str) -> str:
-    """A note's words for a quote: no emoji, no hashtags, no trailing marks."""
-    text = re.sub(r"(?:^|\s)[:;]-?[dDpP)(]+(?=\s|$)", "", _EMOJI.sub("", text))
+    """A note's words for a quote: no emoji, no hashtags, no trailing marks, a wiki link as its name (audit 1222)."""
+    text = re.sub(r"(?:^|\s)[:;]-?[dDpP)(]+(?=\s|$)", "", _EMOJI.sub("", composer_tidy.unlinked(text)))
     #: A hashtag is filing, not something the person said (the plain lines drop it the same way).
     #: Word by word, not one trailing-run regex (CodeQL 2192: `(\s*#tag)+\s*$` is polynomial on tabs).
     words = text.split()

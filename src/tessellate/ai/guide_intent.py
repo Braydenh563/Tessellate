@@ -213,6 +213,20 @@ def _app_overview(by_id: dict[str, dict]) -> str:
     return "\n\n".join(lines)
 
 
+def changes_line(question: str) -> str:
+    """What Atlas can change, from the act registry: the Guide's answer, and Chat's to the same question."""
+    from tessellate.ai import act_registry
+
+    lead = _pick(_ATLAS_LEADS, question).format(acts=_acts_said())
+    example = f"For example, “{act_registry.ACTS['tag'].example}” or “{act_registry.ACTS['reminder'].example}”."
+    guard = (
+        "Each change has Undo; reminders, new notes and pins happen at once, and tags, moves, renames, "
+        "links, added lines and deletes wait for you to confirm them."
+    )
+    model = "With no model running the app does these itself from your words; a connected model adds writing and its other tools."
+    return f"{lead} {example}\n\n{guard} {model}"
+
+
 def reply(question: str, tab: str | None, by_id: dict[str, dict]) -> dict | None:
     """The Guide's own answer for APP, IDEAS, HELP and ATLAS, in the shape
     `help_chat.offline_answer` returns; None for any other reading. `by_id`
@@ -241,15 +255,8 @@ def reply(question: str, tab: str | None, by_id: dict[str, dict]) -> dict | None
     if kind == ATLAS:
         from tessellate.ai import act_registry
 
-        lead = _pick(_ATLAS_LEADS, question).format(acts=_acts_said())
-        example = f"For example, “{act_registry.ACTS['tag'].example}” or “{act_registry.ACTS['reminder'].example}”."
-        guard = (
-            "Each change has Undo; reminders, new notes and pins happen at once, and tags, moves, renames, "
-            "links, added lines and deletes wait for you to confirm them."
-        )
-        model = "With no model running the app does these itself from your words; a connected model adds writing and its other tools."
         return {
-            "content": f"{lead} {example}\n\n{guard} {model}",
+            "content": changes_line(question),
             "badges": [],
             "sources": ["Ask chat"],
             "asks": [act_registry.ACTS["tag"].chip, act_registry.ACTS["reminder"].chip],

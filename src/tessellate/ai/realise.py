@@ -22,10 +22,8 @@ decision 33): grammar rules with a table of pairs each, no model.
   build by `tests/test_realise.py` in both voices and the help register.
 
 Each rule is a table of input and output pairs in `tests/test_realise.py`;
-a rule that would change what a sentence means has a pair that shows it
-does not. The composer marks every sentence it shifted, and the grounding
-row keeps the note's own words (`original`), so a shifted sentence is still
-checked against the note it came from.
+a rule that could change what a sentence means has a pair that shows it does not. The grounding
+row keeps the note's own words (`original`), so a shifted sentence is checked against its note.
 """
 
 from __future__ import annotations
@@ -36,6 +34,7 @@ import re
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
+from tessellate.ai import day_sense
 from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
 from tessellate.search.snippet import clip_words
 
@@ -255,14 +254,15 @@ def past_plan(text: str, due: date | None, today: date) -> str:
 
 def pin_deictic(text: str, written: date | None, today: date) -> str:
     """"yesterday", "today" and "this morning" in a note written before today
-    are said as the day they meant ("on 4 November"): said now they are stale
-    (L-chat-331). Unchanged for a note written today or with no day."""
+    are said as the day they meant ("on 4 November", L-chat-331). Unchanged for a note written today or with no day."""
     if written is None or written >= today:
         return text
 
     def said(m: re.Match) -> str:
+        if not day_sense.tells_the_day(text, *m.span()):
+            return m.group(0)
         day = deictic_day(m.group("w"), written)
-        return f"on {day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
+        return f"{'as of' if day_sense.still_stands(text, *m.span()) else 'on'} {day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
 
     return NOTE_DEICTIC.sub(said, text)
 
@@ -461,12 +461,14 @@ _COMMA_AFTER_STOP = lazy_compile(r"([?!]),(\s+)(\w)")
 
 
 _DAY_FIRST = re.compile(r"\b(\d{1,2}) (" + "|".join(_MONTHS) + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (\d{4}))?\b")
+_DAY_RANGE = re.compile(r"\b(?P<a>\d{1,2}) (?P<join>to|and) (?P<b>\d{1,2}) (?P<month>" + "|".join(_MONTHS) + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (?P<year>\d{4}))?\b")  # one range: its first day moves with the month, never "16 to December 22"
 
 
 def month_first_days(text: str) -> str:
     """"3 April 2025" said the way a month-first locale reads it: "April 3, 2025"
     (CHAT_PLAN decision 43). Only a day the app measured goes through here; a
     note's own words are never reordered."""
+    text = _DAY_RANGE.sub(lambda m: f"{m['month']} {m['a']} {m['join']} {m['b']}" + (f", {m['year']}" if m["year"] else ""), text)
     return _DAY_FIRST.sub(lambda m: f"{m.group(2)} {m.group(1)}" + (f", {m.group(3)}" if m.group(3) else ""), text)
 
 

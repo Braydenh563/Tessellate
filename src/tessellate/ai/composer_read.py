@@ -20,6 +20,7 @@ from tessellate.ai.composer_ask import _MONTHS, _words
 from tessellate.core import text_memo
 from tessellate.core.docmeta import block_end, prose
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 
 #: A quote longer than this is cut at a word with an ellipsis, which says it
@@ -150,7 +151,7 @@ _ITEM = lazy_compile(r"^(\s*(?:[-*+]|\d{1,3}[.)])\s+|\s*(?=\[[ xX]\]\s))(\[[ xX]
 #: ("...at work lol. need to lock-in"), so a stop after one splits too
 #: (INBOX 1665 f: two sentences run into "at work need to lock-in").
 _SPLIT = lazy_compile(
-    r"(?:([.!?][\"”’)]?)\s+(?=[\"“‘(]?[A-Z0-9])|([。！？][」』”’)]?)\s*"
+    r"(?:([.!?]" + NOT_ABBREVIATED + r"[\"”’)]?)\s+(?=[\"“‘(]?[A-Z0-9])|([。！？][」』”’)]?)\s*"
     r"|(\b(?:lol|lmao|lmfao|rofl|haha+|hehe+)[.!?]+)\s+(?=[a-z]))")
 
 

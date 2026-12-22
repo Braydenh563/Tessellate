@@ -29,7 +29,7 @@ from datetime import date
 import pytest
 
 from tessellate.ai import composer_frame, insights
-from tessellate.ai import composer_digest_sentences
+from tessellate.ai import composer_day_said, composer_digest_sentences
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
 from tests._framed_path import framed_path  # noqa: F401
@@ -147,7 +147,7 @@ def test_a_time_gone_by_is_said_in_the_past(question, text, said):
 def test_last_week_counts_from_the_persons_first_day(monkeypatch, first, monday, back):
     """"last week" in a note of Sunday 26 July: the week of 13 July where
     weeks start on Monday, of 19 July where they start on Sunday."""
-    monkeypatch.setattr(composer_digest_sentences, "_week_first", lambda: first)
+    monkeypatch.setattr(composer_day_said, "_week_first", lambda: first)
     #: Asked "when", so the week is said by its first day (a plain question
     #: says the day or its week, not its first day).
     said = _pinned("when did I have three lectures", "I had three lectures last week", date(2026, 7, 26))

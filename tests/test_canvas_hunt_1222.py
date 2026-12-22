@@ -233,25 +233,3 @@ def test_a_turned_item_resizes_along_its_own_sides_and_keeps_the_far_side_still(
     console.log(JSON.stringify(out));
     """)
     assert got == [[12, 9, 0, 0]] * 3
-
-
-def test_letters_typed_while_a_new_box_is_being_saved_land_in_it() -> None:
-    """The editor opens after the save; the first letters were lost, and each one switched tools."""
-    got = _node(f"""
-    let wbMapTypeahead = null, saved = null, blurred = 0;
-    const el = {{ textContent: "", dispatchEvent() {{}}, blur() {{ blurred += 1; }} }};
-    const wbCreateObject = () => new Promise((done) => {{ saved = done; }});
-    const wbSelectToolRef = null, wbInstances = {{ query: () => el }}, wbBeginTextEdit = () => {{}};
-    const requestAnimationFrame = (fn) => fn(), window = {{ getSelection: () => null }};
-    {_function("whiteboard-textedit.js", "wbCreateTyped")}
-    (async () => {{
-      let made = wbCreateTyped({{ content: "" }}, 0, 0, 10, 10);
-      wbMapTypeahead.text = "Milk"; wbMapTypeahead.commit = true;
-      saved({{ id: 4 }}); await made;
-      const first = [el.textContent, blurred, wbMapTypeahead];
-      made = wbCreateTyped({{ content: "" }}, 0, 0, 10, 10);
-      saved(null); await made;
-      console.log(JSON.stringify([...first, wbMapTypeahead]));
-    }})();
-    """)
-    assert got == ["Milk", 1, None, None]

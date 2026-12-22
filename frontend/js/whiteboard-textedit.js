@@ -1098,6 +1098,17 @@
     }
   }
 
+  //: A new box opens for typing once it is drawn, with what was typed meanwhile.
+  function wbOpenNewText(id, held) {
+    requestAnimationFrame(() => {
+      const typed = held();
+      const el = wbInstances.query(`.wb-object[data-id="${id}"] .wb-text-content`);
+      if (!el) return;
+      wbBeginTextEdit(el);
+      if (typed) document.execCommand("insertText", false, typed);
+    });
+  }
+
   //: **A sticky note is a text box that already looks like one** (PLAN.md W3).
   //: Same object kind, same editor, same properties panel, the difference is
   //: three defaults (a yellow fill, a warm border, a larger face) and a size
@@ -1169,34 +1180,18 @@
     return true;
   }
 
-  //: **What is typed while a new box is being saved lands in it** (the map's typeahead): the editor opens
-  //: after the save, and the letters typed before that were lost and switched tools. Ten seconds, not two.
-  async function wbCreateTyped(...box) {
-    wbMapTypeahead = { text: "", at: performance.now() + 8000 };
-    const created = await wbCreateObject("text", ...box);
-    if (!created) return void (wbMapTypeahead = null);
-    wbSelectToolRef?.("select");
-    //: The render just rebuilt the page, so the element is looked up fresh.
-    requestAnimationFrame(() => {
-      const { text = "", commit = false } = wbMapTypeahead || {};
-      wbMapTypeahead = null;
-      const el = wbInstances.query(`.wb-object[data-id="${created.id}"] .wb-text-content`);
-      if (el) wbBeginTextEdit(el);
-      if (el && text) {
-        el.textContent = text;
-        window.getSelection()?.selectAllChildren(el);
-        window.getSelection()?.collapseToEnd();
-        el.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-      if (commit) el?.blur();
-    });
-  }
-
   async function wbCreateSticky(x, y, box = null, like = null) {
     const at = box || { x: x - 90, y: y - 70, w: 180, h: 140 };
     const paper = like?.data || {};
-    await wbCreateTyped({ content: "", sticky: true, bg: paper.bg || WB_STICKY_PAPERS[0].value, color: paper.color || "#2a2a1f", font_size: paper.font_size || 16 },
-      at.x, at.y, at.w, at.h);
+    const held = wbHoldTyping();
+    const created = await wbCreateObject(
+      "text",
+      { content: "", sticky: true, bg: paper.bg || WB_STICKY_PAPERS[0].value, color: paper.color || "#2a2a1f", font_size: paper.font_size || 16 },
+      at.x, at.y, at.w, at.h
+    );
+    if (!created) return void held();
+    wbSelectToolRef?.("select");
+    wbOpenNewText(created.id, held);
   }
 
   //: **The paper is one dropdown button, not a row of seven chips** (the owner,
@@ -1256,7 +1251,12 @@
 
   async function wbCreateTextBox(x, y, box = null) {
     const at = box || { x: x - 100, y: y - 40, w: 200, h: 80 };
-    await wbCreateTyped({ content: "" }, at.x, at.y, at.w, at.h);
+    const held = wbHoldTyping();
+    const created = await wbCreateObject("text", { content: "" }, at.x, at.y, at.w, at.h);
+    if (!created) return void held();
+    wbSelectToolRef?.("select");
+    //: The point of click-to-place is typing at once.
+    wbOpenNewText(created.id, held);
   }
 
   // whiteboard-locks.js: whiteboard-locks.js: lock and hide: the flags, the lock badges and the locked-pr (moved out, L286).

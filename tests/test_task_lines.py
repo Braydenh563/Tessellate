@@ -353,7 +353,8 @@ def test_a_new_task_and_a_delete_keep_notes_with_their_task():
     note = "- [ ] a\n  - [ ] a1\n    words\n\nAfter."
     assert task_lines.add(note, "b").startswith("- [ ] a\n  - [ ] a1\n    words\n- [ ] b\n")
     assert task_lines.add(note, "a2", (0, "a")) == "- [ ] a\n  - [ ] a1\n    words\n  - [ ] a2\n\nAfter."
-    assert task_lines.remove(note, 1, "a1") == "- [ ] a\n\nAfter."
+    left = task_lines.remove(note, 1, "a1")
+    assert left == "- [ ] a\n\nAfter."
 
 
 def test_move_and_notes_through_the_routes(client):

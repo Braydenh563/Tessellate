@@ -26,6 +26,7 @@ from tessellate.ai import act_steps, commands, day_digest, lexical_filing, reali
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_frame import note_title
 from tessellate.core.database import Document, Entry, EntryLink, Reminder
+from tessellate.core.sentence_end import SENTENCE_END
 
 #: Each starter's reading, first match wins. The text is folded to lower case
 #: with the closing punctuation off before it is matched.
@@ -174,7 +175,7 @@ def _outline_answer(title: str, text: str) -> str:
     heads = [h["text"] for h in utilities.outline(text, max_level=3, limit=7) if h["text"] != title][:6]
     if heads:
         rows.append("Sections: " + ", ".join(heads))
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", re.sub(r"^#.*$", "", text, flags=re.M).strip()) if s.strip()]
+    sentences = [s.strip() for s in re.split(SENTENCE_END + r"\s+", re.sub(r"^#.*$", "", text, flags=re.M).strip()) if s.strip()]
     rows.extend(f"“{realise.cut_title(s, 140)}”" for s in sentences[:2])
     return _list_answer(f"“{title}”:", rows)
 

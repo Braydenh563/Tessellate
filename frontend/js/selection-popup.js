@@ -199,7 +199,7 @@ async function remindFromSelection(text, entryId = null) {
       body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), entry_id: entryId }),
     });
     reminderMadeUndo(reminder);
-    toast(`Reminder set: ${relativeWhen(reminder.due_at)}.`);
+    toast(`Reminder set: ${relativeWhen(reminder.due_at)}${reminder.repeat_words ? `, repeats ${reminder.repeat_words}` : ""}.`);
     askNotificationPermission();
     // Same fix as saveChatAnswerAsNote()/saveSelectionAsNote(): unconditional,
     // so a reminder created from wherever this popup was invoked doesn't sit

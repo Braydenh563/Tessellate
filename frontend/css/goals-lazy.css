@@ -363,8 +363,10 @@
   min-width: 7rem;
 }
 
+/* The field keeps room for a sentence: on a narrow card the priority drops to a line of its own, at its end. */
 .list-add-form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding: 0 var(--space-2);
@@ -372,7 +374,7 @@
 }
 
 .list-add-form input {
-  flex: 1 1 auto;
+  flex: 1 1 12rem;
   min-width: 0;
   height: var(--control-h-touch);
   padding-block: 0;
@@ -385,6 +387,7 @@
 
 .list-add-form .select-shell {
   flex: 0 0 auto;
+  margin-inline-start: auto;
 }
 
 .list-add-form input:focus {

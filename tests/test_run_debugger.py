@@ -192,10 +192,11 @@ def test_stop_in_a_test_runs_no_more_tests():
 
 
 def test_debug_sends_tests_for_a_python_file_of_tests():
+    #: Only tests: a program that also holds a test debugs as the program (audit b3).
     from pathlib import Path
 
     core = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "run-core.js").read_text("utf-8")
-    assert 'tests: runLooksLikeTests("py", String(request.source || ""))' in core
+    assert 'tests: runOnlyTests("py", String(request.source || ""))' in core
     assert "e.data.tests ? emitTest : null" in run_sandbox._PY_WORKER
 
 

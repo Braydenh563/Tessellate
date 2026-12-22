@@ -29,8 +29,9 @@ from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
 from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
-_SENTENCE = lazy_compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"“(\[])")
+_SENTENCE = lazy_compile(SENTENCE_END + r"\s+(?=[A-Z0-9*\"“(\[])")
 _DONE = lazy_compile(r"^\s*[-*+]\s+\[[xX]\]")
 #: Only these verbs of a sentence make it a thing to do or attend; "Went to
 #: Lisbon on 3 June" in an old note never lands in a future window anyway.
@@ -326,7 +327,7 @@ _WEEKDAY_ONLY = lazy_compile(r"^(?:on |this |next )?(?:mon|tues|wednes|thurs|fri
 
 #: Where a line written without full stops runs one thing into the next:
 #: "landlord called back, plumber is coming thursday between 8 and 10".
-_CLAUSE_SPLIT = lazy_compile(r"(,\s+|\s+and\s+|(?<=[.!?])\s+(?=[a-z]))")
+_CLAUSE_SPLIT = lazy_compile(r"(,\s+|\s+and\s+|" + SENTENCE_END + r"\s+(?=[a-z]))")
 #: A clause with a verb of its own is a thing that can be dated apart from
 #: its neighbours; "Tuesday" or "3pm" after a comma, or the 10 of "between 8
 #: and 10", is a detail of the last one.
