@@ -30,7 +30,8 @@ def open_vault(session):
 def _note(client, text, private=False) -> int:
     made = client.post("/entries", json={"content": text}).json()["id"]
     if private:
-        assert client.post(f"/entries/{made}/privacy", json={"private": True}).status_code == 200
+        reply = client.post(f"/entries/{made}/privacy", json={"private": True})
+        assert reply.status_code == 200
     return made
 
 
@@ -70,7 +71,8 @@ def test_a_private_note_attached_is_said_to_be_left_out(either):
 
 def test_the_answer_in_one_piece_says_it_too(either):
     note = _note(either, SECRET, private=True)
-    assert STAYS in either.post("/chat", json={"question": "summarise this note", "note_ids": [note]}).json()["ai_response"]
+    reply = either.post("/chat", json={"question": "summarise this note", "note_ids": [note]})
+    assert STAYS in reply.json()["ai_response"]
 
 
 @pytest.mark.parametrize("how", ["attached", "open"])
@@ -165,7 +167,8 @@ def test_a_file_or_picture_of_a_private_note_is_left_out(client, session):
     picture = MediaUpload(filename="secret.txt", original_name="secret.txt")
     session.add(picture)
     session.commit()
-    assert client.post(f"/entries/{note}/privacy", json={"private": True}).status_code == 200
+    reply = client.post(f"/entries/{note}/privacy", json={"private": True})
+    assert reply.status_code == 200
     session.execute(update(MediaUpload).values(in_private_note=True))
     session.commit()
     session.expire_all()
@@ -197,7 +200,8 @@ def test_a_document_kept_private_when_its_space_turned_ordinary_stays_out(reques
     space = _space(client)
     _unlock(client)
     document = client.post("/documents", json={"title": "Will", "content": SECRET}, headers=_in(space)).json()["id"]
-    assert client.put(f"/spaces/{space}/private", json={"private": False}).status_code == 200
+    reply = client.put(f"/spaces/{space}/private", json={"private": False})
+    assert reply.status_code == 200
     client.headers.update(_in(space))
     assert client.get(f"/documents/{document}").json()["is_private"]
     assert STAYS in _said(client, "summarise this", document_ids=[document])[0]
@@ -212,7 +216,8 @@ def test_a_chat_inside_an_open_private_space_reads_that_space_only(ai_client, fa
     note = client.post("/entries", json={"content": SECRET}, headers=_in(space)).json()["id"]
     document = client.post("/documents", json={"title": "Will", "content": OTHER}, headers=_in(space)).json()["id"]
     #: From any other space its ids are not there to attach.
-    assert client.post("/chat/stream", json={"question": "summarise this", "note_ids": [note]}).status_code == 422
+    reply = client.post("/chat/stream", json={"question": "summarise this", "note_ids": [note]})
+    assert reply.status_code == 422
     client.headers.update(_in(space))
     for question, fields, words in [
         ("summarise this", {"note_ids": [note]}, SECRET), ("summarise this", {"document_ids": [document]}, OTHER),

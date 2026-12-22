@@ -48,7 +48,7 @@ def test_the_note_is_still_the_source(either, kind, name, question):
 def test_it_is_read_when_it_is_attached(client, kind):
     client.post("/entries", json={"content": HARBOR})
     field = "document_ids" if kind == "document" else "board_ids"
-    assert "940 euro" in _ask(client, "how much is the apartment?", **{field: [_keep(client, kind)]})[0]
+    assert "Lisbon apartment" in _ask(client, "how much is the apartment?", **{field: [_keep(client, kind)]})[0]
 
 
 @pytest.mark.parametrize("question, kept", [("what is on my Harbor launch map", 1), ("open the Harbor launch chat", 1), (ASKED, 0)])

@@ -17300,7 +17300,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/answer-foot-lazy.css | 307 |
 | frontend/css/appearance-panel-lazy.css | 419 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
-| frontend/css/ask-compose-lazy.css | 411 |
+| frontend/css/ask-compose-lazy.css | 412 |
 | frontend/css/atlas-lazy.css | 1534 |
 | frontend/css/board-lazy.css | 1029 |
 | frontend/css/captions-lazy.css | 95 |

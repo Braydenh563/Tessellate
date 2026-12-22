@@ -1,4 +1,6 @@
-"""What the model may send out of this computer without a card (audit b1, 2026-12-22).
+"""Source text: the Allow always rule is one block of `tool-consent.js`, cut out and run in Node, as no page is open here.
+
+What the model may send out of this computer without a card (audit b1, 2026-12-22).
 
 Fake transport throughout: the model's calls are scripted and nothing reaches a network.
 """
