@@ -8,6 +8,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
 - Chat: "create a board", "make a mind map" and "set up a whiteboard" open the board gallery again instead of saying chat cannot do it.
+- Notices: on Chat, Notes and Documents a toast moves off the field you are typing in, Send and the page title; on a short window the model notice sat over a chat's title.
+- Settings, Adapt to me: Suggest less often (or more often) on a word steps past neutral, so the word's row stays and says which way it now leans; it used to vanish.
+- Chat: the buttons under each message are one Tab stop (Left, Right, Home and End move among them); a thread of 8 answers went from 72 Tab stops in those rows to 16, one for each answer and question.
 - Composer: "when does the marathon start" says the day ("14 March") as well as the start time, and the line that leads is not said again under Also.
 - Composer: "the first one" and "and the other" after an answer pick the notes or checklist items it showed, not its sentences (L-chat-2424).
 - Composer: "how many notes per category" gives each category's count in the words, not only on the cards.

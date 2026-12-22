@@ -1098,8 +1098,8 @@ MID_TOPICS.extend(
                 "the page so a focused control stays in view. Settings, Keyboard "
                 "shortcuts has Single-key shortcuts: turn it off so speech input "
                 "or a stray key cannot set off m, / or ? and the other keys with "
-                "no Ctrl or Alt. A toast steps aside, fading and letting clicks "
-                "through, while the focused control is under it. For a screen "
+                "no Ctrl or Alt. A toast moves clear of the field in use, Send and the page title; with no room it "
+                "fades and lets clicks through. For a screen "
                 "reader every tab has one main landmark, editors and panels have "
                 "names, and resize grips say how wide a panel is. After Notes or "
                 "the Library loads or you filter it, one polite line says how "
@@ -1107,7 +1107,7 @@ MID_TOPICS.extend(
                 "Appearance has High contrast, Motion, Interface animations, "
                 "Text size and Zoom. Every slider's number is a field: Tab to it, "
                 "type a value, Enter applies it, Esc puts it back, and the arrow "
-                "keys step it (Shift for ten)."
+                "keys step it (Shift for ten). A message's buttons are one Tab stop: Left, Right, Home and End move among them."
             ),
             "badge": {"label": "Appearance", "section": "appearance"},
         },

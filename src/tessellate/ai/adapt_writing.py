@@ -114,10 +114,8 @@ def _edit(session: Session, word: str, text: str):  # noqa: ANN202
 def _adjust(session: Session, word: str, step: int):  # noqa: ANN202
     weights = _known(word)
     value = round(max(-_MAX, min(_MAX, weights[word] + step * _STEP)), 3)
-    if abs(value) < _FLOOR:
-        del weights[word]
-    else:
-        weights[word] = value
+    #: A step that lands on neutral goes one past it: a neutral word is dropped, and its row with it (L-general-2790).
+    weights[word] = value if abs(value) >= _FLOOR else step * _STEP
     return _write(weights)
 
 

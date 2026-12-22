@@ -38,10 +38,22 @@ def test_adjusting_a_word_moves_it_clamps_and_undoes(session):
     deps.get_config().set_preference("word_tune", {"meeting": 3.6, "very": 0.8})
     token = adapt.adjust(session, "words", "meeting", 1)
     assert _weights()["meeting"] == 4
+    #: Was "the word is dropped". The row's stated intent moved (L-general-2790): "Suggest less often" must
+    #: say less and keep the row, not put the word back to neutral and take the row away.
     adapt.adjust(session, "words", "very", -1)
-    assert "very" not in _weights()
+    assert _weights()["very"] == -0.8
     adapt.undo(session, token)
     assert _weights()["meeting"] == 3.6
+
+
+@pytest.mark.parametrize(("start", "step", "end"), [(0.8, -1, -0.8), (-0.8, 1, 0.8), (1.6, -1, 0.8), (0.82, -1, -0.8)])
+def test_a_step_never_lands_on_neutral_so_the_row_stays(session, start, step, end):
+    """A neutral weight is not kept, so the row would vanish under the button just pressed."""
+    deps.get_config().set_preference("word_tune", {"very": start})
+    adapt.adjust(session, "words", "very", step)
+    assert _weights() == {"very": end}
+    item = _src(session, "words")["items"][0]
+    assert ("more often" if end > 0 else "less often") in item["why"]
 
 
 def test_a_word_is_added_edited_removed_and_reset(session):
