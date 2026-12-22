@@ -26,6 +26,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+from tessellate.core.picture_kinds import PICTURES
 from tessellate.core import jobs, paths, sealed_files, spacelock, vault
 
 logger = logging.getLogger("tessellate.docreader")
@@ -49,13 +50,6 @@ def forget_sessions(tokens: list[str] | None = None) -> None:
 
 vault.ended_hooks.append(forget_sessions)
 spacelock.shut_hooks.append(forget_sessions)
-
-#: What this pass does not touch. An image attachment is the vision path's
-#: job: `docview` would return nothing for it, and describing a picture from
-#: its non-existent text would be a worse answer than no answer.
-IMAGE_SUFFIXES = frozenset(
-    {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".svg", ".tiff", ".tif"}
-)
 
 
 def read_document_and_store(attachment_id: int) -> str | None:
@@ -81,7 +75,9 @@ def _read_and_store(attachment_id: int, handed: tuple[str, str] | None) -> str |
         row = session.get(Attachment, attachment_id)
         if row is None:
             return None  # deleted, or its upload never committed, before this ran
-        if Path(row.filename or "").suffix.lower() in IMAGE_SUFFIXES:
+        #: A picture is the vision path's job: `docview` returns nothing for it, and describing
+        #: one from text it has not got would be a worse answer than no answer.
+        if Path(row.filename or "").suffix.lower() in PICTURES:
             return None
         # Nothing to do, and saying so early keeps a re-upload of the same
         # file from paying for a model call to produce what is already there.

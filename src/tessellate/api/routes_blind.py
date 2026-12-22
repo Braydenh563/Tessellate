@@ -11,12 +11,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from tessellate.ai import blind
+from tessellate.api.routes_bench import NOT_RUNNING
 from tessellate.api.this_computer import this_computer_only
 from tessellate.core import deps
 
 router = APIRouter(prefix="/models/blind", tags=["models"], dependencies=[Depends(this_computer_only)])
-
-NOT_RUNNING = "The model server isn't running. Start it and try again."
 
 
 class Column(BaseModel):

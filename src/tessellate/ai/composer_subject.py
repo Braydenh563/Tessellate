@@ -17,6 +17,7 @@ import re
 
 from tessellate.ai import factgraph
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _dictionary
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 #: Past forms the event lexicon lacks or shares with an order ("Hit the gym", "Rung mum", "Learnt to knit").
@@ -97,8 +98,8 @@ def did(word: str) -> bool:
 
 
 _DAY_WORD = re.compile(
-    r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?$|(?:january|february|march|april|may|june|july|august|september|october|november|december"
-    r"|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)$", re.I)
+    r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?$|(?:" + MONTH_ALT_LOWER
+    + r"|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)$", re.I)
 
 
 @functools.cache

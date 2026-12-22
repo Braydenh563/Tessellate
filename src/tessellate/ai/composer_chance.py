@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import utilities
+from tessellate.ai import realise, utilities
 from tessellate.ai.composer_study import Ctx, Reply
 
 #: Most options and longest option read; a longer list is a paragraph.
@@ -45,10 +45,6 @@ def options_in(text: str) -> list[str]:
     return list(seen.values())
 
 
-def _spoken(options: list[str]) -> str:
-    return options[0] if len(options) == 1 else ", ".join(options[:-1]) + " and " + options[-1]
-
-
 def _bare_list(text: str, options: list[str]) -> bool:
     if "," not in text and " or " not in text.lower() or _NOT_A_LIST_START.match(text.strip()):
         return False
@@ -68,4 +64,4 @@ def answer(ctx: Ctx) -> Reply | None:
     if not 2 <= len(options) <= MAX_OPTIONS or any(len(o) > MAX_OPTION for o in options):
         return None
     chosen = options[utilities._salted(ctx.seed, text, 0, len(options) - 1)]
-    return Reply(f"I pick {chosen}.\n\n_Read as one pick at random from {_spoken(options)}._")
+    return Reply(f"I pick {chosen}.\n\n_Read as one pick at random from {realise.listed(options)}._")

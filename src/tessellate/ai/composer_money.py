@@ -17,7 +17,7 @@ import re
 from datetime import date
 from typing import NamedTuple
 
-from tessellate.ai import arithmetic, composer_money_goal, composer_money_scan
+from tessellate.ai import arithmetic, composer_money_goal, composer_money_scan, realise
 from tessellate.ai.composer_money_window import _in_window, _month_asked, _Win, _window_asked
 #: `left_out_line` is read by the chat routes through this front door (tests/test_composer_boundary.py).
 from tessellate.ai.composer_money_scan import Scanned, left_out_line
@@ -311,10 +311,6 @@ def _subject(rest: str) -> tuple[list[str], str]:
     return stems, said if stems else ""
 
 
-def _listed(parts: list[str]) -> str:
-    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
-
-
 def _one_of_several(items: list, views: list, win: _Win | None, subject: list[str]) -> bool:
     """One amount in a note of several, with no refund or balance beside it: nothing to add up, so the digest says it
     with its week and what sits beside it (gold answer 15). Another sentence's spend makes it a sum of one (L-chat-320)."""
@@ -392,7 +388,7 @@ def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, floa
         by_label: dict[str, float] = {}
         for item in items:
             by_label[item.label] = by_label.get(item.label, 0) + item.value
-        listed = _listed([f"{label.lower() if i else label} {_money(symbol, v)}" for i, (label, v) in enumerate(by_label.items())])
+        listed = realise.listed([f"{label.lower() if i else label} {_money(symbol, v)}" for i, (label, v) in enumerate(by_label.items())])
         return f"You spent {_money(symbol, total)}{on}{when}, going by {next(iter(by_note))}: {listed}.", total
     listed = composer_lists.listed_most(by_note, lambda name, v: f"{name[:1].upper()}{name[1:]} {_money(symbol, v)}")
     return f"Your notes record {_money(symbol, total)} spent{on}{when}: {listed}.", total
@@ -421,7 +417,7 @@ def _only_priced(out, items: list[Item]) -> bool:  # noqa: ANN001
     """Every amount found sits in a note about something ahead: said as a
     price, not as money spent."""
     parts = [f"{i.label.lower()} {_money(i.symbol, i.value)}" for i in items]
-    line = f"Nothing says that was paid yet; your notes price it: {_listed(parts)}."
+    line = f"Nothing says that was paid yet; your notes price it: {realise.listed(parts)}."
     out.lines.append(line)
     _cite_all(out, items, line)
     return True
@@ -473,7 +469,7 @@ def _rates_total(rates: list[tuple[str, Item]]) -> str:
 
 def _say_rates(out, rates: list[tuple[str, Item]], lead: str) -> bool:  # noqa: ANN001
     lead = lead.replace("a regular amount", "regular amounts") if len(rates) > 1 else lead
-    line = f"{lead} {_listed([said for said, _ in rates])}.{_rates_total(rates)}"
+    line = f"{lead} {realise.listed([said for said, _ in rates])}.{_rates_total(rates)}"
     out.lines.append(line)
     _cite_all(out, [item for _, item in rates], line)
     return True
@@ -541,7 +537,7 @@ def _refunds_and_due(out, views: list, win: _Win | None, subject: list[str], dim
     back = mine(_items(views, win, subject, refunds=True, dimension=dimension))
     if back:
         off = sum(i.value for i in back)
-        line = f"Less {_say(unit, off)} refunded ({_listed(sorted({_note_name(i.view) for i in back}))}), that is {_say(unit, total - off)} net."  # noqa: SLF001
+        line = f"Less {_say(unit, off)} refunded ({realise.listed(sorted({_note_name(i.view) for i in back}))}), that is {_say(unit, total - off)} net."  # noqa: SLF001
         out.lines.append(line)
         _cite_all(out, back, line)
     if due := mine(_still_due(views, win, subject, dimension)):
@@ -553,10 +549,10 @@ def _refunds_and_due(out, views: list, win: _Win | None, subject: list[str], dim
 def _due_line(due: list[Item], named: bool, dimension: str, unit: str, total: float) -> str:
     """A balance still due, added to the total when the ask named a subject."""
     if not named:
-        return f"Not counted: {_listed([f'{_say(unit, i.value)} still due ({i.label})' for i in due])}."
+        return f"Not counted: {realise.listed([f'{_say(unit, i.value)} still due ({i.label})' for i in due])}."
     owed = sum(i.value for i in due)
     paid = " once that is paid" if dimension == "money" else ""
-    return f"Another {_say(unit, owed)} is still {'due' if dimension == 'money' else 'to go'} ({_listed(sorted({i.label for i in due}))}), so {_say(unit, total + owed)} all up{paid}."
+    return f"Another {_say(unit, owed)} is still {'due' if dimension == 'money' else 'to go'} ({realise.listed(sorted({i.label for i in due}))}), so {_say(unit, total + owed)} all up{paid}."
 
 
 def _most(out, size: str, noun: str, views: list) -> bool:  # noqa: ANN001
@@ -649,7 +645,7 @@ def _due(out, rest: str, views: list, today: date, dimension: str = "money", ask
     if len(due) == 1:
         line = f"{_say(unit, due[0].value)} is still {owed}, going by {due[0].label}."
     else:
-        line = f"{_say(unit, sum(i.value for i in due))} is still {owed}: {_listed([f'{_say(unit, i.value)} ({i.label})' for i in due])}."
+        line = f"{_say(unit, sum(i.value for i in due))} is still {owed}: {realise.listed([f'{_say(unit, i.value)} ({i.label})' for i in due])}."
     out.lines.append(line)
     _cite_all(out, due, line)
     return True
@@ -778,7 +774,7 @@ def _measures_line(items: list[Item], unit: str, tail: str) -> str:
     total = _figure(sum(by_note.values()), unit)
     if len(by_note) == 1:
         #: One figure is said once ("14 km cycled, going by Bike commute"), several are listed after it.
-        listed = f": {_listed([_figure(i.value, i.symbol) for i in items])}" if len(items) > 1 else ""
+        listed = f": {realise.listed([_figure(i.value, i.symbol) for i in items])}" if len(items) > 1 else ""
         return f"Your notes record {total}{tail}, going by {next(iter(by_note))}{listed}."
     ranked = dict(sorted(by_note.items(), key=lambda kv: -kv[1]))
     return f"Your notes record {total}{tail}: {composer_lists.listed_most(ranked, lambda name, v: f'{name} {_figure(v, unit)}')}."
@@ -1132,7 +1128,7 @@ def _in_one_currency(*sets: list[Item]) -> tuple[list[list[Item]], list[Item]]:
 def _left_out(out, left: list[Item]) -> None:  # noqa: ANN001
     """"Not counted": an amount in another currency, named beside the total."""
     if left:
-        line = f"Not counted, in another currency: {_listed([f'{_money(i.symbol, i.value)} ({_note_name(i.view)})' for i in left])}."  # noqa: SLF001
+        line = f"Not counted, in another currency: {realise.listed([f'{_money(i.symbol, i.value)} ({_note_name(i.view)})' for i in left])}."  # noqa: SLF001
         out.lines.append(line)
         _cite_all(out, left, line)
 
@@ -1237,7 +1233,7 @@ def _versus(out, v: _Versus, views: list) -> bool:  # noqa: ANN001
     gap = sum(i.value for i in sides[0]) - sum(i.value for i in sides[1])
     first, second = _past(v.a, v.dimension), _past(v.b, v.dimension)
     out.lines.append(f"You {first} {_say(unit, abs(gap))} {_word_for(v.comparative, gap)} than you {second}." if gap else f"You {first} and {second} the same, {_say(unit, sum(i.value for i in sides[0]))}.")
-    both = " against ".join(f"{_say(unit, sum(i.value for i in items))} {past}" + (f" ({_listed(sorted({_note_name(i.view) for i in items}))})" if items else "") for items, past in zip(sides, (_done(v.a), _done(v.b)), strict=True))
+    both = " against ".join(f"{_say(unit, sum(i.value for i in items))} {past}" + (f" ({realise.listed(sorted({_note_name(i.view) for i in items}))})" if items else "") for items, past in zip(sides, (_done(v.a), _done(v.b)), strict=True))
     out.lines.append(f"That is {both}.")
     _cite_all(out, sides[0] + sides[1], out.lines[-1])
     return True

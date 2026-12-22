@@ -15,20 +15,20 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import ask_claim, ask_compare, ask_focus, recognise
+from tessellate.core.request_words import ASK_LEAD
 
 _END = r"[?.!\s]*$"
-_LEAD = r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*"
 _TOP = r"most expensive|priciest|dearest|most|highest"
 _LOW = r"cheapest|least expensive|least|lowest"
 #: "Which tiles are the cheapest", "which subscription costs most".
-_WHICH = re.compile(rf"{_LEAD}(?:which|what)\s+(?:one )?(?:of (?:my|the|our) )?(?P<what>[^,?]+?)\s+(?:is|are|was|were|costs?)\s+(?:me\s+)?(?:the\s+)?(?:(?P<low>{_LOW})|(?P<top>{_TOP})){_END}", re.I)
+_WHICH = re.compile(rf"{ASK_LEAD}(?:which|what)\s+(?:one )?(?:of (?:my|the|our) )?(?P<what>[^,?]+?)\s+(?:is|are|was|were|costs?)\s+(?:me\s+)?(?:the\s+)?(?:(?P<low>{_LOW})|(?P<top>{_TOP})){_END}", re.I)
 #: "What's my cheapest subscription", "what is the most expensive tile".
-_NAMED = re.compile(rf"{_LEAD}(?:what|which)(?:'s|’s|\s+is|\s+are|\s+was|\s+were)\s+(?:my|the|our)\s+(?:(?P<low>cheapest|least expensive)|(?P<top>most expensive|priciest|dearest))\s+(?P<what>[^,?]+?){_END}", re.I)
+_NAMED = re.compile(rf"{ASK_LEAD}(?:what|which)(?:'s|’s|\s+is|\s+are|\s+was|\s+were)\s+(?:my|the|our)\s+(?:(?P<low>cheapest|least expensive)|(?P<top>most expensive|priciest|dearest))\s+(?P<what>[^,?]+?){_END}", re.I)
 _PICK = re.compile(
-    rf"{_LEAD}(?:how much|what)\s+(?:will|would|does|do|is|are)\s+(?:the |my |our )?(?P<what>[^,?]+?) (?:(?:cost(?: me| us)?|be) )?"
+    rf"{ASK_LEAD}(?:how much|what)\s+(?:will|would|does|do|is|are)\s+(?:the |my |our )?(?P<what>[^,?]+?) (?:(?:cost(?: me| us)?|be) )?"
     rf"(?:if|when) (?:i|we)\s+(?:pick|choose|go (?:with|for)|use|buy|get|take)\s+(?:the |a |an )?(?P<one>[^,?]+?){_END}", re.I)
 _NIGHTS = re.compile(
-    rf"{_LEAD}how many\s+(?P<unit>nights?|days?)\s+(?:(?:is|are|am|do|will)\s+(?:i|we|my|the|our)?\s*(?:going to )?(?:be |have |spend(?:ing)? |stay(?:ing)? )?)?"
+    rf"{ASK_LEAD}how many\s+(?P<unit>nights?|days?)\s+(?:(?:is|are|am|do|will)\s+(?:i|we|my|the|our)?\s*(?:going to )?(?:be |have |spend(?:ing)? |stay(?:ing)? )?)?"
     rf"(?:(?:in|at|away in|on)\s+)?(?:the |my |our )?(?P<what>[^,?]+?){_END}", re.I)
 _PIECE = re.compile(r"[,;]\s+|\s+and\s+|\n+")
 _COUNT = r"\b(\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen)[ -]"

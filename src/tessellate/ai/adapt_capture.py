@@ -16,6 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 from tessellate.ai import adapt_store as store
+from tessellate.core.database import UNCATEGORISED
 
 log = logging.getLogger("tessellate.adapt")
 NAME = "capture"
@@ -55,10 +56,6 @@ def _data(data_dir: Path) -> dict:
 
 def named(data_dir: Path) -> list[str]:
     return _data(data_dir)["named"]
-
-
-def stored_tags(data_dir: Path) -> list[str]:
-    return [tag for f in _data(data_dir)["filed"] for tag in f["tags"]]
 
 
 def forget_tags(data_dir: Path, tags: set[str]) -> None:
@@ -236,7 +233,7 @@ def forget_deleted_tags(gone: set[str]) -> None:
 
 def learn_move(category: str) -> None:
     """A note moved by hand teaches the defaults where notes like it go."""
-    if category == "Uncategorised":
+    if category == UNCATEGORISED:
         return
     try:
         #: Asked for by name: the entry layer calls this and `core.deps` imports back to it (cycle lint).

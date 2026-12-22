@@ -29,7 +29,11 @@ from datetime import date, datetime
 from tessellate.ai import act_registry
 from tessellate.ai import recognise as rec
 from tessellate.ai import recognise_reminders, screensaver_asks
+from tessellate.core.request_words import PLACES
+from tessellate.core.database import UNCATEGORISED
+from tessellate.core.listing import listed
 from tessellate.core import text_memo
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval
@@ -299,7 +303,7 @@ def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str,
         #: A day with no time is asked, never filled with 9:00 (decision 50).
         day = slots["due_at"]
         return Reading(surface, slots, spans, SCORES["missing_slot"], "reminder",
-                       question=f"What time on {rec._WEEKDAY_NAMES[day.weekday()]} {day.day} {rec._MONTH_NAMES[day.month - 1]}?")
+                       question=f"What time on {WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}?")
     if confirm:
         return Reading(surface, slots, spans, SCORES["ambiguous"], "reminder", question=confirm)
     return _weigh(Reading(surface, slots, spans, SCORES["act"], "reminder"), used, context)
@@ -439,7 +443,6 @@ _REFER_SMALL = frozenset("the a an of to in on and or for my your note notes".sp
 #: without a verb; what follows it is only a particle and its object ("to Run
 #: log"), so "the second world war" names its own subject and is left alone
 #: (audit 1028 E14).
-_PLACES = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3, "fifth": 4, "5th": 4, "last": -1}
 _REFER_NTH = re.compile(
     rf"^{_REFER_FILLER}(?:(?P<head>{_REFER_HEAD}|what about|how about)\s+)?(?:the\s+)?"
     r"(?:(?P<word>first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)|(?:number|no\.?|#)\s*(?P<digit>[1-5]))"
@@ -459,7 +462,7 @@ def _joined(titles: list[str], last: str) -> str:
     """The titles as the sides of a comparison, comma-listed: a title is cut at its own comma, which would
     otherwise make more sides than there are notes (the note is still named by its first words)."""
     sides = [title.split(",")[0].strip() or title for title in titles]
-    return f"{', '.join(sides[:-1])} {last} {sides[-1]}"
+    return listed(sides, last)
 
 
 def _follow_place(low: str, raw: str, titles: list[str]) -> str | None:
@@ -467,7 +470,7 @@ def _follow_place(low: str, raw: str, titles: list[str]) -> str | None:
     "compare those": the sentence with the cited notes named."""
     nth = _REFER_NTH.match(low)
     if nth:
-        place = _PLACES[nth["word"]] if nth["word"] else int(nth["digit"]) - 1
+        place = PLACES[nth["word"]] if nth["word"] else int(nth["digit"]) - 1
         if place == -1 and len(titles) < 2:
             place = 0
         if place >= len(titles):
@@ -573,7 +576,7 @@ def _put_back(ran: dict | None) -> str | None:
         if ran.get("note_id") not in (None, kept["note_id"]) or (not ran.get("note_id") and not named <= words):
             continue
         if ran["intent"] == "move":
-            return f"move note {kept['note_id']} to {kept['category'] or 'Uncategorised'}"
+            return f"move note {kept['note_id']} to {kept['category'] or UNCATEGORISED}"
         return f"rename note {kept['note_id']} to {kept['title']}"
     return None
 
@@ -609,7 +612,7 @@ def _day_phrase(new, old) -> str:  # noqa: ANN001
     if new.kind != "date" or not isinstance(new.value, date):
         return new.text
     day = new.value
-    said = f"on {rec._WEEKDAY_NAMES[day.weekday()]} {day.day} {rec._MONTH_NAMES[day.month - 1]}"
+    said = f"on {WEEKDAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}"
     if old.kind in _CLOCKED and isinstance(old.value, datetime):
         said += f" at {old.value:%H:%M}"
     return said

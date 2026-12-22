@@ -39,6 +39,7 @@ import threading
 import time
 from pathlib import Path
 
+from tessellate.core.picture_kinds import READABLE
 from tessellate.core import jobs, ocr_prep, parse_guard
 from tessellate.core.subproc import NO_WINDOW
 
@@ -48,7 +49,7 @@ logger = logging.getLogger("tessellate.ocr")
 #: excludes PDF (`MEDIA_SUFFIXES` in routes_files.py allows it too), which
 #: would need page rasterisation (a poppler/pdf2image dependency this
 #: feature doesn't pull in) before Tesseract could see anything at all.
-OCR_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"})
+OCR_SUFFIXES = READABLE
 
 #: Where the Windows installers put `tesseract.exe` when they do not put
 #: it on PATH. Each entry is (environment variable, the rest of the path).

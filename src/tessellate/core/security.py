@@ -26,14 +26,14 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
-from tessellate.core import egress
+from tessellate.core import egress, netbind
 from tessellate.core.json_body_routes import parses_json
 
 # Loopback spellings that all mean this machine. A person who typed
 # "localhost:8000" and a desktop shell that loaded "127.0.0.1:8000" are the
 # same user on the same notebook, and neither should be told they are
 # cross-origin.
-LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+LOOPBACK_HOSTS = netbind.LOOPBACK_NAMES
 
 # Methods a browser will send cross-origin without a preflight, and which
 # therefore reach the app before CORS has any say. GET and HEAD are here too
@@ -80,8 +80,6 @@ def _is_same_site(candidate: str, host_header: str | None, scheme: str) -> bool:
     #: TESSELLATE_ALLOWED_HOSTS, on a standard port, is this app's own page.
     #: Only a name the operator chose, and never an odd port.
     if mine is not None and host == mine[1] and port in (80, 443):
-        from tessellate.core import netbind
-
         return host in netbind.extra_allowed_hosts()
     return False
 
@@ -128,8 +126,6 @@ class HostCheckMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send) -> None:  # noqa: ANN001  # ASGI
-        from tessellate.core import netbind
-
         if scope.get("type") != "http":
             await self.app(scope, receive, send)
             return
@@ -329,19 +325,19 @@ def _notebook_has_password() -> bool:
         return False
 
 
-#: The Python run sandbox's runtime (`api/run_sandbox.py`, `PYODIDE_PATH`): the page is
+#: The Python run sandbox's runtime (`api/run_sandbox.py`): the page is
 #: `sandbox allow-scripts`, so its fetches of these files say `Origin: null`. They are the
 #: installed extra's own files, open without the unlock already, and hold nothing of the notebook.
-_SANDBOX_RUNTIME_PREFIX = "/documents/pyodide/"
+PYODIDE_PATH = "/documents/pyodide/"
 
 
 def _sandbox_runtime_read(scope) -> bool:  # noqa: ANN001  # an ASGI scope
     """A GET or HEAD of one file directly under the sandbox runtime's folder."""
     path = scope.get("path", "")
-    name = path[len(_SANDBOX_RUNTIME_PREFIX):]
+    name = path[len(PYODIDE_PATH):]
     return (
         scope["method"].upper() in {"GET", "HEAD"}
-        and path.startswith(_SANDBOX_RUNTIME_PREFIX)
+        and path.startswith(PYODIDE_PATH)
         and bool(name)
         and "/" not in name
         and ".." not in name

@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import base64
 import binascii
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, time, timedelta
 from functools import partial
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -32,7 +32,7 @@ from sqlalchemy import Select, and_, func, or_
 from sqlalchemy.orm import Session
 
 from tessellate.api import reminder_events
-from tessellate.core import cjk
+from tessellate.core import cjk, clock
 from tessellate.core.database import Entry, EntryDate, utcnow
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
@@ -228,7 +228,7 @@ def _place_notes(
                 #: what a row opens); this is what identifies the row.
                 "kind": "board" if entry.is_board else "note",
                 "key": f"{'board' if entry.is_board else 'note'}:{entry.id}",
-                "_at": _naive(at),
+                "_at": clock.naive_utc(at),
                 **when,
                 "bucket": _bucket_start(at, scale),
                 # Said out loud so the view can be honest: this note is here
@@ -304,7 +304,7 @@ def _place_documents(documents_found: list, placed: list[dict], scale: str, spac
             "id": document.id,
             "kind": "document",
             "key": f"document:{document.id}",
-            "_at": _naive(document.created_at),
+            "_at": clock.naive_utc(document.created_at),
             "at": document.created_at.isoformat(),
             "bucket": _bucket_start(document.created_at, scale),
             "placed_by": "written",
@@ -337,7 +337,7 @@ def _place_reminders(session: Session, reminders_found: list, placed: list[dict]
             "id": reminder.id,
             "kind": "reminder",
             "key": f"reminder:{reminder.id}",
-            "_at": _naive(reminder.due_at),
+            "_at": clock.naive_utc(reminder.due_at),
             "at": reminder.due_at.isoformat(),
             "bucket": _bucket_start(reminder.due_at, scale),
             #: The same word a note gets when it sits on a date it only
@@ -744,14 +744,6 @@ def _first_line(text: str) -> str:
         if stripped:
             return stripped
     return ""
-
-
-def _naive(at: datetime) -> datetime:
-    """A comparable moment. Rows from three tables are sorted together, and
-    Python refuses to compare an aware datetime with a naive one: most rows
-    here are naive UTC, and one saved with an offset would otherwise raise a
-    500 on the merge rather than sort slightly oddly."""
-    return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
 
 
 def _with_placement(query: Select) -> tuple[Select, object, object]:

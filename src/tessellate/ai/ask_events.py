@@ -7,6 +7,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core.note_marks import NOTE_LINK
 from tessellate.ai import ask_claim, ask_compare, ask_field, ask_focus, ask_priced, ask_sentence, ask_shape, ask_slot
 
 
@@ -36,8 +37,7 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
     return [{"type": "answer", "delta": text}, *cited, {"type": "frame", "frame": frame}]
 
 
-#: The note an answer names (`_cited`) and the sentence it quotes, read back for the grounding row.
-_LINKED = re.compile(r"\]\(#/notes/(\d+)\)")
+#: The sentence an answer quotes, read back for the grounding row.
 _QUOTED = re.compile(r"“([^”]+)”")
 #: A line shown as the note wrote it: a quoted line or a list item.
 _SHOWN = re.compile(r"^(?:> |[-*+] |\d+\. )(?P<said>.*\S)", re.M)
@@ -45,7 +45,7 @@ _SHOWN = re.compile(r"^(?:> |[-*+] |\d+\. )(?P<said>.*\S)", re.M)
 
 def _rows(text: str) -> list[dict]:
     """The grounding rows of an answer: each sentence it quotes with the note named after it, else the lines it shows."""
-    led = [int(i) for i in _LINKED.findall(text)]
+    led = [int(i) for i in NOTE_LINK.findall(text)]
     quoted = _QUOTED.findall(text)
     if not led:
         return []

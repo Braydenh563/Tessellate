@@ -24,7 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import filing_errands, filing_noise, plain_words, recognise_units
-from tessellate.core.database import Category, Entry
+from tessellate.core.database import Category, Entry, UNCATEGORISED
 
 #: A category is chosen by its opening word only when its notes open with it this often.
 MIN_OPENERS = 2
@@ -194,7 +194,7 @@ def _home(kind: str, names: dict[int, str]) -> str | None:
 
 def read_first(session: Session, content: str, exclude_entry_id: int | None = None) -> First | None:
     """The category the note's opening or kind names, or None to vote."""
-    names = {i: n for i, n in session.execute(select(Category.id, Category.name)).all() if n != "Uncategorised"}
+    names = {i: n for i, n in session.execute(select(Category.id, Category.name)).all() if n != UNCATEGORISED}
     words = _lead_words(content.strip())
     if not words or not names:
         return None

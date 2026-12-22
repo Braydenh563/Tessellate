@@ -283,8 +283,6 @@ ACTIVITIES.update({
     "hang_by_feet": Activity("hang_feet", (7.0, 12.0), _k((0, 1, 1, 0), (1, 1, 1, 0)), (("play", -0.15),), likes="happy", where="hang"),
 })
 YIELD_TO_SIT = frozenset({"meditate", "lounge", "rest_head"})
-#: The ones that only make sense in place: all of them (a trip is a different table).
-IDLE_NAMES = tuple(ACTIVITIES)
 #: How much likelier a perch-only act is on a window's top than its catalogue weight says (it is the only place it can happen).
 PERCH_ACT_BOOST = 5.0
 #: L177: on a window top, peering down over its edge and corner is what a visitor does first: `peek_down` is this much likelier there.

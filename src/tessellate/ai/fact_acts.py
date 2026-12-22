@@ -13,14 +13,15 @@ import re
 
 from sqlalchemy import select
 
+from tessellate.core import first_line
+from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"fact_edit"})
 
-_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _Q = "[“\"']?"
 _READ = lazy_compile(
-    rf"{_LEAD}(?:change|update|set|correct|fix|make)\s+(?:my |the |our )?(?P<slot>[\w' -]{{2,50}}?)\s+(?:to|as|=)\s+{_Q}(?P<value>[^\n]{{1,160}}?){_Q}\W*$", re.I)
+    rf"{ACT_LEAD}(?:change|update|set|correct|fix|make)\s+(?:my |the |our )?(?P<slot>[\w' -]{{2,50}}?)\s+(?:to|as|=)\s+{_Q}(?P<value>[^\n]{{1,160}}?){_Q}\W*$", re.I)
 #: A slot that names an object, not a fact: those have their own acts, or none that a line edit could serve.
 _NOT_FACTS = frozenset({"note", "notes", "document", "doc", "goal", "reminder", "tag", "category", "theme", "persona", "setting", "settings", "title", "name", "board", "map", "tab", "it", "this", "that", "them", "everything"})
 _STOP = frozenset({"my", "the", "our", "a", "an"})
@@ -56,7 +57,7 @@ def _lines(session, words: list[str]) -> list[tuple]:  # noqa: ANN001
 
     found = []
     for entry in session.scalars(select(Entry).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False)).order_by(Entry.updated_at.desc())):
-        heading = {w.casefold() for w in re.findall(r"\w+", next((ln for ln in (entry.content or "").split("\n") if ln.strip()), ""))}
+        heading = {w.casefold() for w in re.findall(r"\w+", first_line.of(entry.content))}
         #: "the boiler pressure" in a note titled "Boiler" is its line "Pressure 1.5 bar": the title says the leading words.
         asked = [words, *(words[k:] for k in range(1, len(words)) if {w.casefold() for w in words[:k]} <= heading)]
         for number, line in enumerate((entry.content or "").split("\n")):

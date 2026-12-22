@@ -656,7 +656,7 @@ const ATT_KINDS = { pdf: "pdf", mp3: "audio", wav: "audio", ogg: "audio", m4a: "
 
 function attachmentKind(name, url) {
   const ext = attachmentExt(name, url);
-  return /^(png|jpe?g|gif|webp|bmp|svg|avif|heic|heif|ico)$/.test(ext) ? "image" : ATT_KINDS[ext] || "file";
+  return isPictureName(`.${ext}`) ? "image" : ATT_KINDS[ext] || "file";
 }
 
 //: Facts already known are written at once; a `/media` file's size and day
@@ -1502,10 +1502,8 @@ function loadEmbedDocuments() {
 // The inline half: [[wiki links]], emphasis, and search-term highlighting.
 // Appends to `parent`; does not clear it.
 function renderNoteInline(element, text, terms) {
-  const pattern = /\[\[([^[\]]{1,120})\]\]/g;
   let cursor = 0;
-  let match;
-  while ((match = pattern.exec(text)) !== null) {
+  for (const match of text.matchAll(wikiLinks.pattern)) {
     if (match.index > cursor) {
       const span = document.createElement("span");
       renderInlineMarkdown(span, text.slice(cursor, match.index), terms);
@@ -1527,7 +1525,7 @@ function renderNoteInline(element, text, terms) {
         type: "map",
       };
       element.appendChild(mapChip(board));
-      cursor = pattern.lastIndex;
+      cursor = match.index + match[0].length;
       continue;
     }
     const link = document.createElement("button");
@@ -1553,7 +1551,7 @@ function renderNoteInline(element, text, terms) {
     element.appendChild(link);
     //: A link to nothing says so and offers the note (audit 1029 N22).
     if (!mapTarget) appendMissingLinkChip(element, name);
-    cursor = pattern.lastIndex;
+    cursor = match.index + match[0].length;
   }
   if (cursor < text.length) {
     const span = document.createElement("span");

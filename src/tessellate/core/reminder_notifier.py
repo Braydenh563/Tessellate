@@ -30,12 +30,14 @@ import sys
 import threading
 import time
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable
 from xml.sax.saxutils import escape as xml_escape
 
+from tessellate.core import clock
 from tessellate.core.subproc import NO_WINDOW
+from tessellate.repo.reminders import PRIVATE_REMINDER
 
 logger = logging.getLogger(__name__)
 
@@ -82,21 +84,14 @@ def said(due: Due) -> str:
     return f"{text}, from your note \u201c{due.about}\u201d."
 
 
-def _naive_utc(value: datetime) -> datetime:
-    return value if value.tzinfo is None else value.astimezone(timezone.utc).replace(tzinfo=None)
-
-
 def _times(reminder) -> list[tuple[str, datetime, bool]]:  # noqa: ANN001  # a Reminder row
-    due = _naive_utc(reminder.due_at)
+    due = clock.naive_utc(reminder.due_at)
     stamp = due.isoformat(timespec="minutes")
     out = [(f"{reminder.id}@{stamp}", due, False)]
     if reminder.alert_minutes:
         out.append((f"e{reminder.id}@{stamp}", due - timedelta(minutes=reminder.alert_minutes), True))
     return out
 
-
-#: What a reminder from a private space says when it fires (INBOX 1727).
-PRIVATE_REMINDER = "A private reminder"
 
 
 def shown_text(session, reminder) -> str:  # noqa: ANN001

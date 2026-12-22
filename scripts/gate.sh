@@ -98,7 +98,7 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # only on CI on PR 225 (2026-11-12) after targeted tests and lints passed.
   tests/test_silent_mutations.py tests/test_undo_coverage.py tests/test_add_column_sites_1031.py
   tests/test_server_detail_wording.py tests/test_list_routes_by_shape.py tests/test_css_regex_anchor.py
-  tests/test_plural_helper.py
+  tests/test_plural_helper.py tests/test_one_source.py
   tests/test_css_invalidation.py
   # The :has() lints: an L903 rule passed gate --staged and went red only on CI
   # on PR 227 (2026-11-29), 26 minutes in (retro lines 2026-11-12b, 2026-11-29).
@@ -180,10 +180,10 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # Per-file ledgers that go stale when code moves between files or a split
   # lowers a function: each turned CI red once on 2026-11-01 after a gate had
   # passed (the complexity seed only shrinks, a toast or kebab table names the
-  # file it lives in, storage goes through prefs, a module's line cap). About
+  # file it lives in, storage goes through prefs, a file's line cap). About
   # 30 seconds, most of it the complexity walk.
   tests/test_complexity.py tests/test_error_toasts.py tests/test_icon_conventions.py
-  tests/test_prefs_module.py tests/test_module_line_caps.py
+  tests/test_prefs_module.py
   # The site's own checks, including that no retired docs/ copy of
   # CHANGELOG, CONTRIBUTING or SECURITY comes back (L787): the changed-test
   # heuristic matches on a test naming a changed *source* file, so it never

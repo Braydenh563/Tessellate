@@ -41,7 +41,10 @@ FTS_COLUMNS = ("title", "body", "tags")
 #: The old single table's columns, for `revert` and the old-shape test.
 OLD_COLUMNS = ("title", "body", "tags", "kind", "ref_id", "source", "space", "flags", "written")
 
-#: The kinds whose `ref_id` is an `entries.id` (`index.ENTRY_KINDS`).
+#: The kinds whose `ref_id` is an `entries.id`: the ones the embedding matrix
+#: and the link graph know, so the only ones cosine and graph distance can
+#: score. One name for it, because a place that forgot the map would score
+#: maps at zero silently.
 ENTRY_KINDS = ("note", "board", "map")
 
 _DOCS = (

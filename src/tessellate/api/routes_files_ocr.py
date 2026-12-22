@@ -802,7 +802,7 @@ def _vision_read_page(path: Path, index: int, reader: str = "vision") -> OcrPage
 #: stored readings and every older caller say it; `"rapidocr"` reads with
 #: RapidOCR even when Tesseract is ready, and is refused when it is missing.
 READERS = ("vision", "ocr", "tesseract", "rapidocr")
-LOCAL_READERS = ("tesseract", "rapidocr")
+LOCAL_READERS = ocr.LOCAL_ENGINES
 
 
 def _checked_reader(reader: str) -> str:

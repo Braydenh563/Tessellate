@@ -153,6 +153,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Quick sketch: More, Open on a board carries the sketch on as a new board, each mark an item of its own (strokes, shapes, text, pictures, the paper).
 - Quick sketch on its own page (`tools/sketch-standalone/`) opens again: it stopped at one of the app's helpers, which that page does not have.
 - Notes: a picture's size and alignment button is there from the first hover; it had waited for the Library to be opened (`notePicture`, a small bundle of its own).
+- Under the hood, one home each for rules the app had copied: month and day names, picture file types, a list in a sentence, a note's first line, this computer or another, UTC, shared values, how a dialog closes and the shape of a note link; dead code is gone. Also: .ico, .tif, .jfif, .apng and .heif files count as pictures everywhere, Lock everywhere and Only this machine say so when they fail, and a Stop on a scheduled job no longer ends its next run.
 - Reminders read "friday from 1 to 5", "tomorrow from 1", "today for 1", "at 1 o'clock", "at 1 this afternoon", "this arvo" and "today in an hour" as the time, and leave none of those words in the title.
 - Notes: the filter finds "Luís" for "luis" and "$18,500" for "18500", and marks the word in the row.
 - Notes: the sidebar's Most used names a note by its title line (checklist boxes showed), and a private note as "Private note".

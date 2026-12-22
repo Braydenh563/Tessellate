@@ -51,10 +51,7 @@
   function docLinksTo(title) {
     const wanted = (title || "").trim().toLowerCase();
     if (!wanted) return false;
-    const pattern = /\[\[([^[\]]{1,120})\]\]/g;
-    const text = docText();
-    let match;
-    while ((match = pattern.exec(text)) !== null) {
+    for (const match of docText().matchAll(wikiLinks.pattern)) {
       if (wikiLinkTarget(match[1]).trim().toLowerCase() === wanted) return true;
     }
     return false;

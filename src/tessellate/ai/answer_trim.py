@@ -24,6 +24,7 @@ from __future__ import annotations
 import re
 
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER
 
 #: A whole first sentence that only announces, greets or acknowledges. Anchored
 #: and fully matched, so "Hello there" goes and "Hello, the note about Hello
@@ -212,11 +213,10 @@ def to_last_sentence(text: str) -> str:
     return body[:cut].rstrip() if cut else body
 
 
-_MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
 #: A weekday beside a whole date, either way round: "Monday, 14 March 2027", "Monday, March 14, 2027".
 _DAY_AND_DATE = re.compile(
     rf"\b(?P<wd>(?:mon|tues|wednes|thurs|fri|satur|sun)day),?[ \t]+(?:the[ \t]+)?"
-    rf"(?:(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?(?:[ \t]+of)?[ \t]+(?P<m1>{_MONTHS})|(?P<m2>{_MONTHS})[ \t]+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?,?)"
+    rf"(?:(?P<d1>\d{{1,2}})(?:st|nd|rd|th)?(?:[ \t]+of)?[ \t]+(?P<m1>{MONTH_ALT_LOWER})|(?P<m2>{MONTH_ALT_LOWER})[ \t]+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?,?)"
     rf"[ \t]+(?P<y>\d{{4}})\b",
     re.IGNORECASE,
 )
@@ -226,11 +226,10 @@ def fix_weekdays(text: str) -> str:
     """A weekday the model put beside a whole date, made the date's own: handed "Sunday 14 March 2027" in the
     prompt, a 1.5B model wrote "Monday, 14 March 2027" (L-chat-953, real inference). The calendar is the
     app's to know; a date that is not a real day is left as written."""
-    import calendar
     from datetime import date
 
     def mend(m: re.Match) -> str:
-        month = [n.lower() for n in calendar.month_name].index((m.group("m1") or m.group("m2")).lower())
+        month = MONTHS_LOWER.index((m.group("m1") or m.group("m2")).lower()) + 1
         try:
             real = date(int(m.group("y")), month, int(m.group("d1") or m.group("d2"))).strftime("%A")
         except ValueError:

@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 5 | 0 | 1 | 2 | 5 |
 | documents | 0 | 27 | 0 | 0 | 1 | 27 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 42 | 0 | 0 | 10 | 42 |
+| ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 221 | 1 | 7 | 15 | 222 |
-| all | 0 | 401 | 8 | 10 | 63 | 409 |
+| general | 0 | 229 | 1 | 7 | 15 | 230 |
+| all | 0 | 410 | 8 | 10 | 63 | 418 |
 
 ## Dispatch
 
@@ -140,6 +140,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2956** `ui-modernisation` open, M: Every setting and tooltip shows its shortcut as the owner set it (w-shortcuts-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2958** `ui-modernisation` open, M: Quick sketch: custom colours shown, redesign (w-sketch-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2960** `ui-modernisation` open, L: DESIGN.md, tokens, recipes and structure analysed against what renders, and every fault fixed. From owner 2026-12-22, brief w-dsgn-system-1222 in .claude/briefs-1222.json.
+- [ ] **L-general-3735** `ui-modernisation` open, M: 98 CSS rules carry four or more `:not()`, the longest 32: each new button kind has to be added to them. From w-codehealth-1222. Evidence: 07-whiteboard-misc.css, 03-dashboard-widgets.css, board-lazy.css; a class for what a plain button is would end the lists
 - [ ] **L-ui-modernisation-3000** `ui-modernisation` open, S: Tour: at 900x420 the card covers part of a tall control it points at. From w-opening-1222 2026-12-22. Evidence: ux-auditor: 4883 square px of a tall control hidden; the placer already takes the least overlap
 - [ ] **L-ui-modernisation-3001** `ui-modernisation` open, S: Start: a notebook's search index failed its check after a stopped run. From w-opening-1222 2026-12-22. Evidence: seeded notebook, 13 notes, after SIGTERM restarts: quick_check said malformed inverted index for entries_fts and search_index; seen once, not reproduced
 - [ ] **L-ui-modernisation-3002** `ui-modernisation` open, S: Capture editor: say that Escape then Tab leaves it. From w-opening-1222 2026-12-22. Evidence: blind-tester: after a save the caret is back in the editor and 80 Tabs only indent; Escape then Tab leaves, nothing says so
@@ -239,6 +240,14 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3708** `general` open, M: One lazy surface loads as real modules, as the way out of one shared scope. From w-process-1222, the process review. Evidence: 686 JS files, 44 of them classic scripts in one scope; native modules need no build step. First step: one leaf surface behind the lazy loader
 - [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
 - [ ] **L-general-3710** `general` open, M: CHANGELOG and HISTORY are cut by month, and the app shows the newest part. From w-process-1222, the process review. Evidence: CHANGELOG.md 3,379,451 bytes, docs/roadmap/HISTORY.md 8,742,643
+- [ ] **L-general-3731** `general` open, M: The shape of a task line `- [ ]` is written about 60 ways in Python and the page. From w-codehealth-1222. Evidence: they differ (indent, `*`, `[X]`, `[/]`), so one reader changes what some lists count; a red test per difference first
+- [ ] **L-general-3732** `general` open, M: Small page helpers are written many times: a hex colour test (26), a regex escape (8), a scroller test (15), a slug (9), hex to rgb (4). From w-codehealth-1222. Evidence: grep `[0-9a-f]{6}` in frontend/js; one lint in tests/test_one_source.py per helper moved
+- [ ] **L-general-3733** `general` open, S: `1 note, 2 notes` has about 8 private `_plural`/`_counted` helpers beside `realise.counted`. From w-codehealth-1222. Evidence: stat_answer.py:88, facts.py:658, utilities.py:161, composer_lists.py:342, notebook_kind_counts.py:21, routes_document_story.py:100
+- [ ] **L-general-3734** `general` open, L: The ai package reaches up into api: 41 imports, most of them acts that call a route's function. From w-codehealth-1222. Evidence: act_steps, app_acts, board_acts, board_edit, commands, notebook_actions, open_acts, task_acts; the work belongs in entry, with the route and the act both calling it
+- [ ] **L-general-3736** `general` open, S: Eleven dialogs still end their own way, and two of them do not give the focus back. From w-codehealth-1222. Evidence: `ENDS_ITS_OWN_WAY` in tests/test_dialog_life.py; lightbox-actions.js:109 and whiteboard-map-stamps.js:306 remove the overlay and leave the focus on the page
+- [ ] **L-general-3737** `general` open, M: 258 page requests drop their failure with an empty catch, most rightly, not all checked. From w-codehealth-1222. Evidence: two that claimed success were fixed (tests/test_settings_say_failure.py); read the rest that write (POST, PUT, PATCH, DELETE) first
+- [ ] **L-general-3738** `general` open, S: About 45 Python names are read only by their own tests. From w-codehealth-1222. Evidence: tests/test_dead_names.py counts a test as a reader; either the app should call them or both go
+- [ ] **L-general-3739** `general` open, S: The name Uncategorised is typed about 40 times, and the user's clock without its zone 26 times. From w-codehealth-1222. Evidence: grep `user_now(...).replace(tzinfo=None)`; core/clock.py is the home for the second
 - [ ] **L-general-3760** `general` open, S: A length of time in compound number words is read as its last word, so a reminder comes twenty minutes early. From hub 13 worker w-screensaver-1222. Evidence: recognise('remind me in twenty five minutes') gives the span 'five minutes', 0:05:00; 'twenty-five' and 'fifty-five' the same; 'a quarter of an hour' without 'in' gives 'an hour'
 - [ ] **L-general-3822** `general` open, S: Fifty wrong passwords from one network device lock the person out on the computer itself. From the security review w-security-1222, 2026-12-22. Evidence: `api/routes_auth.py`: the overall counter is shared by loopback and the network (reviewer's probe: 50 tries from one address, then 429 on loopback). Count loopback apart.
 - [ ] **L-general-3823** `general` open, M: A page that drips its bytes holds a fetch past its time limit. From the security review w-security-1222, 2026-12-22. Evidence: `core/webclip.py`, `search/websearch.py`, `core/webimage.py`: the timeout is per read, not for the whole fetch (reviewer's probe with a slow local server).

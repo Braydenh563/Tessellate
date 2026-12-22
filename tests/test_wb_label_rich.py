@@ -71,6 +71,8 @@ const payload = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   await page.route('http://app.test/', (route) => route.fulfill({ contentType: 'text/html', body: '<div id="host"></div>' }));
   await page.goto('http://app.test/');
   await page.addScriptTag({ content: 'window.onSurface = () => {}; window.$ = () => null;' });
+  const shell = fs.readFileSync(payload.js + 'shell-reminders.js', 'utf8');
+  await page.addScriptTag({ content: /^const wikiLinks = \\{[^]*?^\\};/m.exec(shell)[0] });
   for (const f of ['settings-body.js', 'app.js', 'prefs.js', 'store.js', 'notes-list.js', 'markdown.js', 'navigation.js', 'navigation-tabs.js', 'chat-agent.js', 'att-chip.js', 'router.js']) {
     await page.addScriptTag({ content: fs.readFileSync(payload.js + f, 'utf8') }).catch(() => {});
   }

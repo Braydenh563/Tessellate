@@ -157,7 +157,7 @@
       const text = document.createElement("div");
       text.className = "random-note";
       //: renderMarkdown has no `[[...]]`; the list rows unwrap it the same way (L-ui-modernisation-67).
-      renderMarkdown(text, truncateMarkdownSafe(stripFrontmatter(note.content).replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"), 239));
+      renderMarkdown(text, truncateMarkdownSafe(wikiLinks.words(stripFrontmatter(note.content)), 239));
       body.appendChild(text);
 
       // A sketch's picture is never in `note.content` at all: the sketch pad

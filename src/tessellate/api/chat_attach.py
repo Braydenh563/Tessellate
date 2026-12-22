@@ -12,12 +12,12 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import timezone
 from pathlib import Path
 from sqlalchemy.orm import Session
 
+from tessellate.core.picture_kinds import PICTURE_ALT
 from tessellate.ai import starter_acts, vision_ocr
-from tessellate.core import ai_reads, deps, docview, sealed_files
+from tessellate.core import ai_reads, clock, deps, docview, first_line, sealed_files
 from tessellate.core.config import days_from_today
 from tessellate.core.database import MediaUpload
 from tessellate.repo import documents as documents_repo
@@ -85,7 +85,7 @@ _KEYED_APART = -10_000_000
 
 
 def _title_of(note: dict) -> str:
-    return str(note.get("title") or "").strip() or str(note.get("content") or "").strip().split("\n", 1)[0].lstrip("# ").strip()
+    return str(note.get("title") or "").strip() or first_line.unmarked(note.get("content"))
 
 
 def cited_by_kind(grounding: list[dict], candidates: list[dict]) -> list[dict]:
@@ -467,8 +467,7 @@ def _note_dates(entry, zone) -> str:  # noqa: ANN001
     def day(when):  # noqa: ANN001, ANN202
         if when is None:
             return ""
-        if when.tzinfo is None:
-            when = when.replace(tzinfo=timezone.utc)
+        when = clock.aware_utc(when)
         when = when.astimezone(zone)
         #: With the time: notes written the same day are told apart only by
         #: it (measured: the model picked the wrong one of two on one day).
@@ -586,7 +585,7 @@ def _files_on(session: Session, entry_ids: list[int]) -> dict[int, list[str]]:
     return out
 
 
-_FILE_PICTURE = re.compile(r"^(.+\.(?:png|jpe?g|gif|webp|heic|avif|bmp)) \((.+)\)$", re.I)
+_FILE_PICTURE = re.compile(rf"^(.+\.(?:{PICTURE_ALT})) \((.+)\)$", re.I)
 
 
 def _file_pictures(files: list[str]) -> str:

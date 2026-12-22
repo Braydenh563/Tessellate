@@ -480,7 +480,7 @@ def test_counts_are_totals_and_a_search_reaches_past_the_page(client, session):
     ciphertext is never matched."""
     from datetime import datetime, timedelta
 
-    from tessellate.api.routes_library import PER_KIND_LIMIT
+    from tessellate.api.library_found import PER_KIND_LIMIT
 
     start = datetime(2020, 1, 1)
     for i in range(PER_KIND_LIMIT + 5):

@@ -15,9 +15,9 @@ question back last; any other answer keeps its words as they were.
 
 from __future__ import annotations
 
-import calendar
 import re
 
+from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.ai import act_registry, personal, realise, recognise
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.core.lazyre import lazy_compile
@@ -50,7 +50,7 @@ _CARE_FOR = lazy_compile(
 )
 _CAPITAL = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][\w']+")
 #: A month or a weekday is a date, not a typed name ("what is happening on 24 November", L-chat-557).
-_CALENDAR = {w.lower() for w in (*calendar.month_name[1:], *calendar.day_name)}
+_CALENDAR = {*MONTHS_LOWER, *WEEKDAYS_LOWER}
 #: A body paragraph that only says nothing was found: the lead's own no already said it (L-chat-557).
 _SAYS_NOTHING = lazy_compile(
     r"^(?:i can'?t find anything|(?:there is|there'?s) nothing|nothing (?:i found|in your notes)|none of your notes|"

@@ -20,6 +20,11 @@ def _function(file: str, name: str) -> str:
     return found.group(0)
 
 
+def _links() -> str:
+    """The shape of a note link, which every preview reads."""
+    return re.search(r"^const wikiLinks = \{.*?^\};", frontend_text("shell-reminders.js"), re.S | re.M).group(0)
+
+
 def _node(script: str):
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
@@ -225,6 +230,7 @@ def test_the_dashboard_rows_show_a_table_and_a_task_as_words(content, title, res
     body = re.sub(r"const image = .*?(?=\n\s*const flat)", "", body, flags=re.S)
     got = _node(f"""
 {_DOM}const stripFrontmatter = (t) => t;
+{_links()}
 {_function("shell-reminders.js", "previewBlocks")}
 const entry = {{ content: {json.dumps(content)} }};
 {body}
@@ -241,6 +247,7 @@ process.stdout.write(JSON.stringify([heading, rest]));
 def test_most_used_shows_no_checkbox_or_table_marks(content, wanted):
     got = _node(f"""
 {_DOM}const stripFrontmatter = (t) => t;
+{_links()}
 {_function("shell-reminders.js", "previewBlocks")}
 const apiJson = async () => [{{ id: 1, content: {json.dumps(content)}, access_count: 4 }}];
 {_function("chat-attach.js", "noteNamePlain")}

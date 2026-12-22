@@ -859,6 +859,17 @@ function wikiLinkLabel(name) {
 //: opens with the whole string (found by the deepflows sweep). A board
 //: reference (`board:12|House jobs`) uses the bar for the board's title and is
 //: read by `boardEmbedRef`, so it comes back whole from both.
+//: Every reader of a note link takes its shape from here: `pattern` finds them (for `replace`, `matchAll` and `search`,
+//: which leave its `lastIndex` alone), `shown` finds the words one is drawn with (after its first bar), `words` is a text with each link as those, `name` is one written
+//: `[[name]]` without the brackets, and `embed` the name on a line that is only `![[name]]`.
+const wikiLinks = {
+  pattern: /\[\[([^[\]]{1,120})\]\]/g,
+  shown: /\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g,
+  words: (text) => text.replace(wikiLinks.shown, "$1"),
+  name: (value) => String(value).replace(/^\[\[|\]\]$/g, ""),
+  embed: (line) => /^\s*!\[\[([^[\]]{1,120})\]\]\s*$/.exec(line)?.[1].trim(),
+};
+
 function wikiLinkTarget(name) {
   const text = String(name ?? "");
   if (boardEmbedRef(text)) return text;
@@ -921,7 +932,7 @@ function notePreviewText(content) {
   return footnoteMarks(previewBlocks(stripFrontmatter(content || "")), true)
     .replace(/[\u202a-\u202e\u2066-\u2069]/g, "") // bidi controls reorder a label (N20)
     .replace(/^#{1,6}\s+/gm, "")
-    .replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1")
+    .replace(wikiLinks.shown, "$1")
     .replace(
       new RegExp(INLINE_MD.source, "g"),
       // m[10]/m[12] are the image/link *URLs*, only checked for "which branch

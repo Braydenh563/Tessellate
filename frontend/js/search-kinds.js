@@ -114,7 +114,7 @@
       snippet,
       own
         .slice(0, 200)
-        .replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1")
+        .replace(wikiLinks.shown, "$1")
         .replace(/(^|\s)#{1,6}\s+/g, "$1")
         .replace(/(^|\s)>\s+/g, "$1"),
       null,

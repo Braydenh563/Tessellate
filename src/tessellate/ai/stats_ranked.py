@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.stat_answer import _plural, _tags_of, _visible
+from tessellate.core.listing import listed
 from tessellate.core.database import Category, Entry
 
 
@@ -31,7 +32,7 @@ def leads(names: list[str], n: int, total: int, noun: str) -> str:
     of = f"{n} of {total} notes" if total else _plural(n, "note")
     if len(names) == 1:
         return f"{names[0]} leads with {of}."
-    return f"{' and '.join([', '.join(names[:-1]), names[-1]] if len(names) > 2 else names)} lead with {of} each."
+    return f"{listed(names)} lead with {of} each."
 
 
 #: Names a "per category" sentence counts out before it says how many are left to the cards.
@@ -44,7 +45,7 @@ def each(counts: list[tuple[str, int]]) -> str:
     said = [f"{name} ({n})" for name, n in counts[:_EACH]]
     if len(counts) > _EACH:
         said.append(f"{len(counts) - _EACH} more")
-    names = f"{', '.join(said[:-1])} and {said[-1]}" if len(said) > 1 else said[0]
+    names = listed(said)
     return f"{names}, {sum(n for _name, n in counts)} in all" if len(counts) > 1 else names
 
 

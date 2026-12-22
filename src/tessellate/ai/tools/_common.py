@@ -16,13 +16,15 @@ import contextvars
 import json
 import logging
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, time, timedelta
 from typing import Callable
 
 
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.provider import DEFAULT_CONTEXT_TOKENS
+from tessellate.core.calendar_words import day_said
 from tessellate.core import clock, deps, events, mcp_scope
 from tessellate.repo import memberships
 from tessellate.core.config import days_from_today, user_now
@@ -192,9 +194,6 @@ PREVIEW_CHARS = 200
 FULL_NOTE_CHARS = 4_000
 DEFAULT_LIST_LIMIT = 10
 MAX_LIST_LIMIT = 25
-
-#: What `search_notes` assumes when the caller could not report a real window.
-DEFAULT_CONTEXT_TOKENS = 4_096
 
 #: The share of the model's window one search may fill by default. Only the
 #: default scales with the window, `MAX_LIST_LIMIT` still caps the result.
@@ -555,10 +554,7 @@ def _since_window(value) -> tuple[datetime, datetime | None] | None:
     ends = [closed[1]] if closed and closed[1] < now - timedelta(minutes=1) else []
     first = datetime.combine(now.date() - timedelta(days=days), time.min, now.tzinfo)
 
-    def stored(at: datetime) -> datetime:
-        return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
-
-    return stored(first), (stored(ends[0]) if ends else None)
+    return clock.naive_utc(first), (clock.naive_utc(ends[0]) if ends else None)
 
 
 #: **Written, or edited by a person; never `updated_at`** (L-chat-299): that
@@ -596,8 +592,7 @@ def _since_said(value) -> str:
 
 def _day_said(day) -> str:
     """"3 October", with the year when it is not this one ("1 August 2025")."""
-    this_year = user_now(deps.get_config()).year
-    return f"{day.day} {day:%B}" + (f" {day.year}" if day.year != this_year else "")
+    return day_said(day, user_now(deps.get_config()))
 
 
 def written_on(entry: Entry) -> str:
@@ -605,8 +600,7 @@ def written_on(entry: Entry) -> str:
     made = entry.created_at
     if made is None:
         return ""
-    if made.tzinfo is None:
-        made = made.replace(tzinfo=timezone.utc)
+    made = clock.aware_utc(made)
     return _day_said(made.astimezone(user_now(deps.get_config()).tzinfo).date())
 
 

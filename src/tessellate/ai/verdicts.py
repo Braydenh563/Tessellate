@@ -28,16 +28,11 @@ from tessellate.core import clock
 WRONG = "wrong"
 PINNED = "pinned"
 VERDICTS = (WRONG, PINNED)
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 
 
 def norm(text: str) -> str:
     """A sentence as compared: spacing, case and end marks do not count."""
     return " ".join(str(text or "").split()).strip(" .!?;:,").lower()
-
-
-def day_words(on: date) -> str:
-    return realise.localised_days(f"{on.day} {_MONTHS[on.month - 1]}")
 
 
 @dataclass(frozen=True)
@@ -133,7 +128,7 @@ def for_model(notes: list[dict], verdicts: Known, *, id_key: str = "id") -> list
                 changed = _replace(changed, sentence, "")
         for (owner, sentence), on in verdicts.pinned.items():
             if owner == nid:
-                changed = _replace(changed, sentence, None, f" [pinned as true by the person, {day_words(on)}]")
+                changed = _replace(changed, sentence, None, f" [pinned as true by the person, {realise.day_and_month(on)}]")
         out.append({**note, "content": changed} if changed != content else note)
     return out
 
