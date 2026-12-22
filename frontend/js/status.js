@@ -1388,7 +1388,8 @@ function integrityWords() {
   return "Your notebook file failed its check at start. Restore the newest backup in Settings, Import & export.";
 }
 
-function noteDamagedNotebook(check) {
+async function noteDamagedNotebook() {
+  const check = await apiJson("/backups/integrity", { silent: true }).catch(() => null);
   if (!check || check.ok !== false) return;
   toastAction(integrityWords(), "Open backups", () => openSettingsModal("data", "backup-now"), {
     go: { settings: "data", focus: "backup-now" },

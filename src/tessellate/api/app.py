@@ -68,6 +68,7 @@ from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and
     RequestPulse,
     SpaceGuard,
     _register_error_handlers,
+    storable_text,
 )
 
 wiring.register()
@@ -1623,6 +1624,7 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
+        dependencies=[Depends(storable_text)],
     )
     _register_error_handlers(app)
     _add_middleware(app)

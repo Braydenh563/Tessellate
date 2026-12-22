@@ -43,6 +43,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, spacelock, vault
+from tessellate.core.atomic_io import loads_stored
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import impersonate_workspace
 from tessellate.core.deps import get_config, get_session
@@ -72,7 +73,7 @@ def _path(config: ConfigManager):  # noqa: ANN202
 def _load(config: ConfigManager, dek: bytes) -> dict:
     """The file's contents, or none. An unreadable file (another key) reads as none."""
     try:
-        data = json.loads(crypto.decrypt(dek, _path(config).read_text(encoding="utf-8")))
+        data = loads_stored(crypto.decrypt(dek, _path(config).read_text(encoding="utf-8")))
     except (crypto.DecryptionError, ValueError, OSError):
         data = {}
     return {"fields": data.get("fields", {}), "held": data.get("held", {}), "at": data.get("at")}

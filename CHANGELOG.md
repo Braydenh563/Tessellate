@@ -99,6 +99,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Uploading says where each file went ("under Images", "under Files") with Show when that list is not on screen. Create, Upload a file opens the list that has it, and the command palette has Upload a file.
 - Library: a picture or file pasted on the page is added, and a HEIC or TIFF picture is told to be saved as a JPEG or PNG first.
 - A picture put into a note you are saving as private is sealed as it arrives: it was readable on disk until the note was saved, and a picture over 1 MB passed through the system's temporary folder.
+- On a computer with SQLite 3.46.0 or older, deleting or editing notes no longer damages the search index, which made every backup fail its check. An index already damaged is filled again at the next start.
+- A model that Ollama runs on its own servers is refused while Keep the AI on this machine is on, and is never picked for you. With it off, Settings, Models says your notes go over the internet.
+- A web search that writes a note's number or name with other breaks, or run together, now waits for your OK like any other.
+- After a restore the notebook is always opened again, even when the disk is full, and every session is ended in memory before anything is written.
+- Another device can no longer push out your backups by making more of them. It can keep three, apart from yours, and a skill run's own copies no longer count against yours either.
+- A full backup now puts its attached files back when the uploads or media folder is on another drive. They were left out before, after the notes had already been replaced.
+- Notes: saving a long page full of weekdays no longer holds the app (80,000 characters took 30 s, now 0.4 s), and neither does a very long repeated chat message.
+- Agent: a web search that carries words from your notes asks first however they are written: at the start of a line, with accents, in Chinese, Japanese or Cyrillic, or as a number in other groups.
+- Agent: a skill or plan that read a web page or an imported note in one step now asks before it changes or sends anything in the steps after it, and the task, everything, history and past-chat lists count as outside text when they carry some.
+- Boards: making a note private also drops the saved pictures of the boards that show it; the library kept showing its card's words.
+- Other devices: a phone or tablet can no longer delete or replace backups, clear the activity and speed logs, or start the first download of a dictation model; these stay on the computer Tessellate runs on. Every signed-in device is listed, however it signed in, and Lock everywhere, a new password and a new recovery key also end the connections of outside AI programs.
+- Deleting a file, emptying the bin, clearing unused pictures and saving a text file no longer lose the file when the disk fills or the database refuses half way: the file goes only once the delete is saved.
+- Importing a zip or opening a Word file that lies about its size stops at the limit instead of filling the computer's memory; a zip of more than 50,000 files is refused, and one damaged file in an import is named and skipped instead of failing the rest.
+- A full backup is restored whole or not at all: every file in it is unpacked and checked before the notebook is replaced, so a damaged file or a full disk changes nothing, and everyone is signed out the moment the notebook is swapped.
+- Restoring a full backup no longer brings tool servers, tool tokens, network sharing or any setting the app does not know: only the settings on a list come back, and a full backup no longer carries tool keys.
+- Changing something another tab deleted a moment ago says so, where it said something went wrong inside the app.
+- Settings: text cut through the middle of an emoji is refused instead of saved; saved, it made every setting unreadable, over restarts too. A settings file that already holds one reads again.
 - Reminders read "friday from 1 to 5", "tomorrow from 1", "today for 1", "at 1 o'clock", "at 1 this afternoon", "this arvo" and "today in an hour" as the time, and leave none of those words in the title.
 - Notes: the filter finds "Luís" for "luis" and "$18,500" for "18500", and marks the word in the row.
 - Notes: the sidebar's Most used names a note by its title line (checklist boxes showed), and a private note as "Private note".

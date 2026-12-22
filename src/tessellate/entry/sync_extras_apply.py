@@ -27,7 +27,7 @@ from typing import Any
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, events, sealed_files, sync_state, vault
+from tessellate.core import crypto, events, file_drop, sealed_files, sync_state, vault
 from tessellate.core.database_base import SealOrHide, note_private
 from tessellate.core.database import (
     Attachment,
@@ -401,7 +401,7 @@ class Apply:
         local = self.names.local("file", sid)
         att = self.session.get(Attachment, local) if local is not None else None
         if att is not None:
-            (self.data_dir / "uploads" / att.stored_name).unlink(missing_ok=True)
+            file_drop.after_commit(self.session, self.data_dir / "uploads" / att.stored_name)
             self.session.delete(att)
             manager.log_action(self.session, "edited", "entry", att.entry_id, f"a file removed on the other computer: {att.filename}")
         if not sid.startswith(f"{self.me}:"):

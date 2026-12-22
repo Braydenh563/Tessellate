@@ -341,6 +341,8 @@ Tessellate/
 │   │   ├── secrets_store.py # secret settings (the model API key, the MCP
 │   │   │                    #   token): the OS keyring, else a 0600 file
 │   │   ├── crypto.py        # scrypt key derivation, encrypt/decrypt
+│   │   ├── file_drop.py     # deletes a file once the row that named it is gone on disk
+│   │   ├── zipread.py       # reads a zip against the bytes it unpacks to, not the size it claims
 │   │   ├── atomic_io.py     # temp-file + fsync + rename for preferences.json
 │   │   ├── logbuffer.py     # in-memory log capture + safe_value()
 │   │   ├── subproc.py       # spawn a child process without a console

@@ -69,5 +69,5 @@ def test_an_outside_skill_runs_unapproved_and_tainted(monkeypatch):
         turn = skill_runner._turn_for(None, [], None, None, "", "", None, ["edit_note"], True, outside)
         list(turn("Tidy", [], None))
         assert seen["approved"] is (not outside)
-        assert seen["outside"] is outside
+        assert seen["seen"].outside is outside
 

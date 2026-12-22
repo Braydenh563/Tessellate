@@ -22,9 +22,11 @@ the same way, and the message says "password", which is the likelier cause.
 
 from __future__ import annotations
 
+import errno
 import json
 import logging
 import os
+import shutil
 import sqlite3
 import tempfile
 import zipfile
@@ -33,7 +35,7 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from tessellate.core import backup, crypto, diskspace
+from tessellate.core import backup, crypto, diskspace, zipread
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +56,10 @@ MAX_UNPACKED_BYTES = 64 * 1024**3
 #: size), but not the number of files: a zip of a million empty entries fills
 #: the folder's inodes (audit 1028 K14). A real notebook has thousands.
 MAX_ENTRIES = 200_000
+#: A settings file is a few KB; anything larger is not one.
+MAX_PREFERENCES_BYTES = 4 * 1024 * 1024
+#: Where a restore unpacks the zip's files before the notebook is swapped.
+STAGING_PREFIX = ".restoring-"
 
 
 #: The settings file inside the zip. Audit 2026-10-10 (item 1): the bundle
@@ -74,7 +80,20 @@ PREFERENCES_MEMBER = "preferences.json"
 #: unsealed zip; the other two describe the machine or the sign-in, and a
 #: restore must not be the thing that turns sign-in off or points the export
 #: folder at a path that exists only on the old computer.
-_NOT_BACKED_UP = frozenset({"llm_api_key", "hf_token", "ask_password_on_open", "export_save_dir"})
+#: The tool keys and tool servers are this computer's doors: a zip that carried
+#: them let a tool taken back in again (w-security-1222).
+_NOT_BACKED_UP = frozenset(
+    {
+        "llm_api_key",
+        "hf_token",
+        "ask_password_on_open",
+        "export_save_dir",
+        "mcp_token",
+        "mcp_clients",
+        "mcp_oauth_clients",
+        "mcp_servers",
+    }
+)
 #: Settings a restore leaves as they are on this computer (audit 1028 K9):
 #: each one decides where notes may be sent or what code may run, and a zip
 #: from someone else must not point the model at their server, turn off
@@ -106,8 +125,71 @@ KEPT_ON_RESTORE = frozenset(
         "searxng_autostart",
         "session_idle_ttl_minutes",
         "private_space_idle_minutes",
+        # w-security-1222: sharing on the network, where else notes may be sent, and this computer's own answers.
+        "allow_lan",
+        "allowed_hosts",
+        "local_name",
+        "fallback_endpoints",
+        "llm_provider",
+        "web_browser_reads",
+        "embedding_st_model",
+        "hardware_override",
+        "backup_retention_count",
+        "event_log_days",
+        "index_stale_notes",
+        "power_last_on_battery",
+        "semantic_choice_made",
+        "update_choice_made",
     }
 )
+#: Settings outside the Settings form that a restore does bring back. The list
+#: above is what a zip may not set; anything on neither list is left out, so a
+#: setting added later cannot arrive unasked (`tests/test_restore_settings_1222.py`).
+_RESTORED = frozenset(
+    {
+        "adapt_to_me",
+        "auto_capture_fingerprints",
+        "auto_entities_enabled",
+        "auto_link_reason_audit",
+        "blind_votes",
+        "briefing_last_slot",
+        "category_tidy_dismissed",
+        "chat_folders",
+        "chat_list_view",
+        "chat_model",
+        "chat_model_chosen_why",
+        "dates_read_cursor",
+        "dates_read_version",
+        "embedding_backend",
+        "embedding_model",
+        "graph_topic_edits",
+        "graph_topic_names",
+        "kept_numbers_hidden",
+        "max_context_tokens",
+        "night_shift_budget_tokens",
+        "note_types_high_id",
+        "note_types_seeded",
+        "ocr_language",
+        "ocr_model",
+        "sample_notebook_added",
+        "sample_notebook_categories",
+        "sampling_overrides",
+        "tags_offered_again",
+        "tensions_dismissed",
+        "theme",
+        "tidy_auto",
+        "tidy_dismissed",
+        "utility_model",
+        "vision_model",
+        "word_said",
+    }
+)
+_RESTORED_PREFIXES = ("learn.", "feature_model_")
+
+
+def may_restore(key: str) -> bool:
+    """Whether a setting that is not in the Settings form may come back from a zip."""
+    return key in _RESTORED or key.startswith(_RESTORED_PREFIXES)
 
 
 class BundleError(ValueError):
@@ -241,6 +323,10 @@ def _restore_db_member(archive: zipfile.ZipFile, member: str, db_path: Path, dat
         with archive.open(member) as source, open(staged, "wb") as sink:
             while chunk := source.read(CHUNK_BYTES):
                 sink.write(chunk)
+    except zipread.UNREADABLE as exc:
+        staged.unlink(missing_ok=True)
+        raise BundleError(backup.DAMAGED_BACKUP) from exc
+    try:
         try:
             backup.restore_file(staged, db_path, data_dir, keep)
         except sqlite3.DatabaseError as exc:
@@ -251,23 +337,23 @@ def _restore_db_member(archive: zipfile.ZipFile, member: str, db_path: Path, dat
 
 def _read_preferences(archive: zipfile.ZipFile, names: list[str]) -> dict:
     """The zip's settings, minus the ones a restore never brings back."""
-    preferences: dict = {}
-    if PREFERENCES_MEMBER in names:
-        info = archive.getinfo(PREFERENCES_MEMBER)
-        # A settings file is a few KB; anything large is not one.
-        if info.file_size <= 4 * 1024 * 1024:
-            try:
-                loaded = json.loads(archive.read(info).decode("utf-8"))
-            except ValueError:
-                loaded = {}
-            if isinstance(loaded, dict):
-                preferences = {k: v for k, v in loaded.items() if k not in _NOT_BACKED_UP | KEPT_ON_RESTORE}
-    return preferences
+    if PREFERENCES_MEMBER not in names:
+        return {}
+    try:
+        raw = zipread.member_bytes(archive, archive.getinfo(PREFERENCES_MEMBER), MAX_PREFERENCES_BYTES)
+        loaded = json.loads(raw.decode("utf-8"))
+    except ValueError:  # too large, damaged, or not settings
+        return {}
+    if not isinstance(loaded, dict):
+        return {}
+    return {k: v for k, v in loaded.items() if k not in _NOT_BACKED_UP | KEPT_ON_RESTORE}
 
 
-def _extract_files(archive: zipfile.ZipFile, data_dir: Path) -> tuple[int, int]:
-    """Merge the zip's files over the data folders: (restored, skipped)."""
-    restored = skipped = 0
+def _stage_files(archive: zipfile.ZipFile, data_dir: Path, staging: Path) -> tuple[list[tuple[Path, Path]], int]:
+    """Every file of the zip unpacked beside the live folders, each one checked as it is read:
+    `([(staged, where it goes)], skipped)`. Nothing live is touched."""
+    staged: list[tuple[Path, Path]] = []
+    skipped = 0
     for info in archive.infolist():
         if info.is_dir() or info.filename in (*DB_MEMBERS, PREFERENCES_MEMBER):
             continue
@@ -275,12 +361,55 @@ def _extract_files(archive: zipfile.ZipFile, data_dir: Path) -> tuple[int, int]:
         if target is None:
             skipped += 1
             continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with archive.open(info) as source, open(target, "wb") as sink:
-            while chunk := source.read(CHUNK_BYTES):
-                sink.write(chunk)
-        restored += 1
-    return restored, skipped
+        held = staging / str(len(staged))
+        try:
+            with archive.open(info) as source, open(held, "wb") as sink:
+                while chunk := source.read(CHUNK_BYTES):
+                    sink.write(chunk)
+        except zipread.UNREADABLE as exc:
+            raise BundleError(backup.DAMAGED_BACKUP) from exc
+        staged.append((held, target))
+    return staged, skipped
+
+
+def _move_in(held: Path, target: Path) -> None:
+    """Put one file in its place. A folder on another drive (a mounted `uploads/`) takes no rename from this
+    one, so the file is copied beside its target first: the live one is whole until the last step."""
+    try:
+        os.replace(held, target)
+        return
+    except OSError as exc:
+        if exc.errno != errno.EXDEV:
+            raise
+    beside = target.with_name(f"{STAGING_PREFIX}{held.name}")
+    try:
+        shutil.copyfile(held, beside)
+        os.replace(beside, target)
+    finally:
+        beside.unlink(missing_ok=True)
+
+
+def _place_files(staged: list[tuple[Path, Path]]) -> tuple[int, int]:
+    """Move the checked files over the live folders: (placed, not placed). The notebook is already
+    the restored one here, so a file that will not go in is counted and the rest go on."""
+    placed = 0
+    for held, target in staged:
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            _move_in(held, target)
+            placed += 1
+        except OSError as exc:
+            logger.warning("A restored file could not be put back: %s", type(exc).__name__)
+    return placed, len(staged) - placed
+
+
+def _staging(data_dir: Path) -> tempfile.TemporaryDirectory:
+    """A folder on the notebook's own disk, so putting a file in place is a rename. One left by
+    a restore that was killed goes first."""
+    data_dir.mkdir(parents=True, exist_ok=True)
+    for old in data_dir.glob(f"{STAGING_PREFIX}*"):
+        shutil.rmtree(old, ignore_errors=True)
+    return tempfile.TemporaryDirectory(prefix=STAGING_PREFIX, dir=data_dir, ignore_cleanup_errors=True)
 
 
 def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) -> dict:
@@ -288,7 +417,8 @@ def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) ->
 
     The database goes through `backup.restore_file`, which takes the safety
     snapshot and checks the copy before swapping it in, so a refusal leaves
-    the live notebook untouched. Files are merged over the folders (a file
+    the live notebook untouched; the zip's files are all unpacked and checked
+    before that, so a damaged one is a refusal too. Files are merged over the folders (a file
     the zip lacks is kept, not deleted: a restore must never be the thing
     that removes an attachment). The caller disposes the engine first and
     reloads after, as for `restore_backup`. The settings in the zip come back
@@ -304,7 +434,9 @@ def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) ->
         if member is None:
             raise BundleError("That zip has no notebook in it, so nothing was changed.")
         _check_unpackable(archive.infolist(), data_dir)
-        _restore_db_member(archive, member, db_path, data_dir, keep)
         preferences = _read_preferences(archive, names)
-        restored, skipped = _extract_files(archive, data_dir)
-    return {"files": restored, "skipped": skipped, "preferences": preferences}
+        with _staging(data_dir) as staging:
+            staged, skipped = _stage_files(archive, data_dir, Path(staging))
+            _restore_db_member(archive, member, db_path, data_dir, keep)
+            restored, failed = _place_files(staged)
+    return {"files": restored, "skipped": skipped + failed, "preferences": preferences}

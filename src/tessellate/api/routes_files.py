@@ -33,6 +33,7 @@ from tessellate.core import (
     deps,
     diskspace,
     docview,
+    file_drop,
     jobs,
     media_gc,
     media_process,
@@ -46,9 +47,7 @@ from tessellate.core import (
 from tessellate.core.database import Attachment, MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
-from tessellate.entry import manager, private_files
-from tessellate.entry import manager_text
-from tessellate.entry import manager_purge
+from tessellate.entry import manager, manager_purge, manager_text, private_files
 from tessellate.repo import uploads as uploads_repo
 from tessellate.repo.content import FILES
 
@@ -1805,7 +1804,6 @@ def delete_media(
     cleaned: list[int] = []
     changed: dict = {}
     if strip_references:
-        #: Before the row goes: the url is built from `upload.filename`.
         cleaned = _strip_embeds(session, f"/media/{upload.filename}", changed)
     #: The row and its bytes go to the undo bin, not to nowhere (INBOX 898):
     #: `POST /media/restore` with this token puts both back.
@@ -1819,6 +1817,8 @@ def delete_media(
         },
         {"bytes": candidate} if candidate.is_relative_to(media_dir) else {},
     )
+    if candidate.is_relative_to(media_dir):
+        file_drop.after_commit(session, candidate)
     reading_bin.forget_page_reads(session, "upload", [upload.id])
     uploads_repo.delete_upload(session, upload)
     session.commit()
