@@ -333,12 +333,13 @@ def test_a_question_grounded_time_survives_the_notes_check_under_24_hour_time(ai
 
 def test_a_note_the_model_writes_keeps_its_own_spelling(ai_client, fake_ollama):
     fake_ollama.tool_script = [[{"name": "create_note", "arguments": {"content": "The color plan for the center"}}]]
-    fake_ollama.librarian_reply = "Saved the color plan."
+    fake_ollama.librarian_reply = "The color plan goes in your notes."
     history = [{"question": "use british spelling", "answer": "ok", "held": ["uk"]}]
     out = _ask(ai_client, "make a note about the color plan", history, use_tools=True)
-    #: The card's write is the model's words as they were; only the reply is reshaped.
+    #: The card's write is the model's words as they were; only the reply is reshaped. (The reply was "Saved the
+    #: color plan.", which a turn whose card still waits no longer says.)
     assert out["confirm"][0]["arguments"]["content"] == "The color plan for the center"
-    assert out["text"] == "Saved the colour plan."
+    assert out["text"].endswith("\n\nThe colour plan goes in your notes.")
 
 
 def test_popup_agent_and_chat_pages_echo_held_and_frame():
@@ -430,3 +431,76 @@ def test_documents_assistant_holds_and_never_changes_code(ai_client, fake_ollama
     assert "British spelling" in system and "never text you write into notes, documents or edits" in system
     stopped = ai_client.post(f"/documents/{doc['id']}/code-assist", json={"action": "ask", "question": "stop that", "last": last}).json()
     assert stopped["held"] == [] and stopped["text"] == "Back to normal."
+
+
+# The short-answers rule never loses part of an answer without saying so ----------
+
+
+def test_short_answers_keep_a_whole_list_and_say_what_they_left_out(client, session):
+    from tessellate.api import chat_held
+
+    for day in range(1, 7):
+        client.post("/entries", json={"content": f"# Portugal day {day}\n\nDay {day} is a walk in town {day}. The train leaves at {day}pm. #portugal"})
+    session.add(UserPreference(content="Keep answers short.", active=True))
+    session.commit()
+    listed = _ask(client, "list my notes about portugal")
+    assert all(f"town {n}" in listed["text"] for n in range(1, 7)), listed["text"]
+
+    turn = cd.begin("what do I know about portugal", [], session)
+    lines = [json.dumps(e) + "\n" for e in (
+        {"type": "meta", "ollama_running": False, "composed": True},
+        {"type": "answer", "delta": "You have 13 notes.\n\nThey go together.\n\nTen days in May.\n\nTwo in Sintra."},
+        {"type": "done"},
+    )]
+    sent = [json.loads(x) for x in chat_held.shaped(lines, turn)]
+    final = next(e["text"] for e in sent if e["type"] == "answer_final")
+    assert final == "You have 13 notes.\n\nThey go together.\n\nKept short: 2 more paragraphs left out."
+    assert next(e["offer"]["asks"] for e in sent if e["type"] == "offer") == [cd.WHOLE_ASK]
+    #: The tap asks the same question again with the rule off for that answer, saved or held.
+    for held in ([], ["brief"]):
+        again = cd.begin(cd.WHOLE_ASK, [{"question": "what do I know about portugal", "answer": final, "held": held}], session)
+        assert (again.question, again.reply, again.again) == ("what do I know about portugal", None, True) and "brief" not in again.keys
+        assert "brief" in cd.begin("and lisbon", [{"question": "x", "answer": "y", "held": held}], session).keys
+
+
+@pytest.mark.parametrize(
+    ("text", "kept", "left"),
+    [
+        ("One. Two.", "One. Two.", 0),
+        ("One. Two. Three.", "One. Two.", 1),
+        ("One.\n\nTwo.\n\nThree.\n\nFour.", "One.\n\nTwo.", 2),
+        ("Due:\n\n**Today**\n- a\n- b\n\n**Friday**\n- c\n- d\n- e\n\nMore.", "Due:\n\n**Today**\n- a\n- b\n\n**Friday**\n- c\n- d\n- e", 1),
+        ("Two due:\n- a\n- b\n- c\n- d\n- e", "Two due:\n- a\n- b\n- c\n- d\n- e", 0),
+        ("One.\n\nThese go with it:\n\n- a\n\nMore.", "One.\n\nThese go with it:\n\n- a", 1),
+        ("Two due. One late.\n\n- a\n- b\n- c\n- d", "Two due. One late.\n\n- a\n- b\n- c\n- d", 0),
+        ("One. Two. Three.\n\nFour.\n\n- a", "One. Two.", 3),
+    ],
+)
+def test_short_cuts_sentences_never_rows(text, kept, left):
+    from tessellate.ai.chat_directives_render import short
+
+    assert short(text) == (kept, left)
+
+
+def test_short_answers_never_cut_a_models_warning_or_its_failure_line(ai_client, session, fake_ollama):
+    """The model is told to be short; what it still writes is not cut (it lost "do not run it if you smell gas"),
+    and the line saying it stopped stays, or half an answer passes for a finished one."""
+    ai_client.post("/entries", json={"content": "The boiler sits at 1.5 bar and the service is due in May."})
+    session.add(UserPreference(content="Keep answers short.", active=True))
+    session.commit()
+    reply = "The boiler sits at 1.5 bar.\n\nDo not run it if you smell gas. Call the engineer first."
+    fake_ollama.librarian_reply = reply
+    said = _ask(ai_client, "what pressure is the boiler at?", use_tools=False)
+    assert said["text"].startswith(reply) and cd.WHOLE_ASK not in _asks(said), said["text"]
+
+    from tessellate.api import chat_held
+
+    turn = cd.Turn(keys=["brief"])
+    lines = [json.dumps(e) + "\n" for e in (
+        {"type": "meta", "ollama_running": True, "composed": False},
+        {"type": "answer", "delta": "The boiler sits at 1.5 bar, and the service is"},
+        {"type": "answer", "delta": "\n\nThe AI couldn't finish that. Check that it is running.", "offline": True},
+        {"type": "done"},
+    )]
+    sent = [json.loads(x) for x in chat_held.shaped(lines, turn)]
+    assert not [e for e in sent if e["type"] == "answer_final"] and "couldn't finish" in "".join(e.get("delta", "") for e in sent)
