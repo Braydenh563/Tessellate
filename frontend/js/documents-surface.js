@@ -650,8 +650,7 @@
     //: Whether anything asked for a document since the loader last settled (a
     //: link to `#/docs/2`, New document), before or while this list loads: then
     //: that is the one to show, not the last.
-    // Before the list, not after: the file-type table decides how the editor
-    // behaves, and openDocument below reads it. Awaited rather than fired off,
+    // Before the list: the file-type table decides how the editor behaves and openDocument below reads it. Awaited,
     // so the picker is never briefly empty on the first visit to this tab.
     //: The list is asked for first and awaited after the table: two round trips that were in a row are side by side (L-documents-47, cold open).
     const listing = apiPagedList("/documents", DOCUMENTS_PAGE_SIZE).catch(() => null);
@@ -671,6 +670,7 @@
     surfaceRecovered(failed);
     failed.classList.add("hidden");
     docs = loaded;
+    if (!selectId) await docLeaveIfGone();
     renderDocList();
     //: Block embeds drawn before this list existed redraw now (documents-embeds.js `docEmbedFill`).
     document.dispatchEvent(new Event("docs-landed"));
@@ -842,14 +842,14 @@
     docBlockBarClose();
     //: The place being left is written down first, while the surface still
     //: holds that document (see `docRememberPositionNow`).
-    await docSaveQueue.making;
     docRememberPositionNow();
     // Never lose unsaved work by switching away from it.
-    docSaveQueue.typed = false;
     //: A document waiting on its conflict asks now (not silently): leaving is
     //: the moment the answer is owed, and the banner is about to go.
+    await docSaveQueue.making;
     if (docDirty) await saveDocument({ silent: !docConflictPending });
     if (docSaveQueue.inFlight) await docSaveQueue.inFlight;
+    docSaveQueue.typed = false;
     //: A document restored with the page can get here while the Library bundle is still loading; the files later in it (documents-tabs.js, margin-reader.js)
     //: are reached by the steps below (INBOX 1530 f). The board code is not in this bundle (`boards`).
     await ensureModule("library");
@@ -861,12 +861,12 @@
     //: moment later, which is how the two would disagree on the very first
     //: paint. Failing is not an error path: `ensureDocEditor` resolves to null
     //: and everything below carries on against the textarea.
-    //: Typed while the page was on its way (a slow server): saved first, then read again.
-    if (doc && docSaveQueue.typed === true) return (openDocument.back = Boolean(from)), openDocument(id);
     //: The document is fetched while the bundle loads, not after it (L-documents-47, L-world-class-40).
     await ensureDocEditor();
     const doc = await (early || get());
     if (seq !== docOpenSeq) return;
+    //: Typed while the page was on its way (a slow server): saved first, then read again.
+    if (doc && docSaveQueue.typed === true) return (openDocument.back = Boolean(from)), openDocument(id);
     //: A fetch that failed says so (audit 1028 D35): the editor stays on the
     //: document it had, and the list goes back to marking that one.
     if (!doc) {

@@ -7,7 +7,8 @@ from under the editor, and is run here against the app's own functions in node:
 * typed on a blank page whose document was still being made (a slow POST), then another document opened: the
   other document's text was saved as a second document and the typed words were lost;
 * the open document deleted or archived after being opened by a click: it stayed on screen with nothing
-  behind it, and the next key made a duplicate of it.
+  behind it, and the next key made a duplicate of it;
+* the open document binned from the Library: every word typed into it was refused.
 """
 
 from __future__ import annotations
@@ -49,7 +50,7 @@ def _run(scenario: str) -> dict:
         "async function archiveDocumentWithUndo(doc",
     ]
     #: The doors the fix added; absent in an older tree, where the scenarios fail on their own terms.
-    heads += [head for head in ("function docLetGo(id) {", "async function docFlushBeforeLeaving(id) {") if head in source]
+    heads += [head for head in ("function docLetGo(id) {", "async function docFlushBeforeLeaving(id) {", "async function docLeaveIfGone() {") if head in source]
     lifted = "\n".join(
         _function(source, head).replace("async function ", "function ", 1).replace("function ", ("globalThis.%s = async function " if head.startswith("async") else "globalThis.%s = function ") % head.split("function ")[1].split("(")[0], 1)
         for head in heads
@@ -172,6 +173,22 @@ def test_words_in_the_autosave_pause_are_saved_before_the_document_leaves(act, c
     out = _run(f'await openDocument(2);\ntype(" and more");\nawait {act}(currentDoc);')
     assert call in out["log"], out
     assert out["rows"]["2"] == "two and more", out
+
+
+def test_a_document_binned_elsewhere_leaves_the_screen_when_the_page_is_read_again():
+    out = _run("await openDocument(2);\nserver.gone.add(2);\nawait loadDocumentsNow();\nawait wait(20);")
+    assert (out["open"], out["screen"]) == (1, "one"), out
+
+
+def test_a_document_binned_elsewhere_keeps_words_not_saved_yet_on_screen():
+    out = _run('await openDocument(2);\nserver.gone.add(2);\ntype(" and more");\nawait loadDocumentsNow();\nawait wait(20);')
+    assert out["screen"] == "two and more", out
+
+
+def test_a_document_only_missing_from_the_list_stays_open():
+    """One in another space, or archived: not in `docs`, still there to edit."""
+    out = _run("await openDocument(2);\ndocs = [{ id: 1 }];\nawait docLeaveIfGone();")
+    assert out["open"] == 2, out
 
 
 def test_what_the_word_menu_learned_is_not_announced_as_a_setting():

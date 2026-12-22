@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: a document binned from the Library or another window leaves the editor when you come back to Documents; it stayed open and every word typed into it was refused as in the bin.
 - Documents: deleting or archiving the open document opens another; opened by a click, it stayed on screen with nothing behind it, and the next key made a duplicate. Words typed in the last second are saved first, also by the page menu's Delete and by Archive, so Undo brings them back.
 - Documents: words typed while another document is on its way (a slow server) are saved to the document they were typed in; opening another while a new page was still being made saved that other's text as a second document and lost the words.
 - Documents: what the word menu learned while you type no longer raises "Word tune: 3 items to 4 items" with an Undo over the writing.
