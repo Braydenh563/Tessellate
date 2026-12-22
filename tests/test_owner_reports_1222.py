@@ -1,7 +1,6 @@
-"""The owner's reports of 2026-12-22, each held at its cause.
+"""Source text: every one of these was measured in a browser when it was fixed (CHANGELOG has the numbers).
 
-Source text: every one of these was measured in a browser when it was fixed
-(CHANGELOG has the numbers); what is held here is the line that caused it.
+The owner's reports of 2026-12-22; what is held here is the line that caused each.
 """
 
 import re
@@ -18,7 +17,7 @@ def _css(name: str) -> str:
 
 
 def _rules(text: str):
-    return [(s.strip(), b) for s, b in re.findall(r"([^{}]+)\{([^{}]*)\}", text)]
+    return [(s.strip(), b) for s, b in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", text)]
 
 
 def test_the_suggestions_grip_holds_its_own_hit_area():

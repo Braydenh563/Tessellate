@@ -277,7 +277,7 @@ MORE_TOPICS: list[dict] = [
             "everything else in one place. Timeline: everything by date. "
             "Reminders: what is due. Settings (the gear, or Ctrl+,) holds the "
             "rest, and Atlas the guide (this chat) answers how-to questions "
-            "from any tab. Press t then a letter to jump between tabs, also while an empty Chat or Ask box has the cursor (o opens the OCR workspace, y the tray, w a new note, f Find anything, k the calculator), and "
+            "from any tab. Press t then a letter to jump between tabs, also from an empty Chat or Ask box (o opens the OCR workspace, y the tray, w a new note, f Find anything, k the calculator), and "
             "Settings, Help starts the guided tour."
         ),
         "badge": {"label": "Help", "section": "help"},

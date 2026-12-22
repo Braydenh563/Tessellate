@@ -507,9 +507,7 @@
       if (!nat.width || !nat.height) return;
       st.nat = { width: nat.width, height: nat.height };
       panel.classList.add("panel-movable-on");
-      panel.addEventListener("pointermove", panelAdopt.rimHover);
-      const scrim = panelScrimOf(panel);
-      if (scrim && scrim !== panel) scrim.addEventListener("pointermove", panelAdopt.rimHover);
+      panelAdopt.rimWatch(panel);
       panelWatchOpen(panel);
       panelAdopt.rebase(panel, st);
       let saved = st.id && panelRestoreOn() ? panelStoreRead(st.id, panelLayout(panel)) : null;
@@ -695,77 +693,6 @@
     head.addEventListener("pointercancel", done);
   }
   //: Resize with the left and top edges held where they were.
-  //: **Every edge and corner resizes (INBOX 1536, the owner: "can you make the
-  //: edges and corners of popups resizable??")**: the outer 6 pixels of
-  //: a movable panel. The box is read once as the pointer comes in (`st.rim`,
-  //: dropped on every save), so a hover reads no layout; `data-rim` names the
-  //: edge for the cursor, and a press there resizes from it with the opposite
-  //: edge held still. The right edge of a panel that scrolls is 3px, so its
-  //: scrollbar keeps most of its width. The corner grip stays the keyboard route.
-  //: A property, not a name: the shared scope is at its cap (test_global_scope_ratchet).
-  //: The edge a point names: 6px on a side, 16px each way at a corner (INBOX
-  //: 1552). The card's rounded corner clips hit testing, so the last few pixels
-  //: of a corner belong to the backdrop; a corner reached from 16px in sits
-  //: inside the curve, and a press on the backdrop inside the box still counts.
-  //: A point outside the box names nothing: a select's list escaped into a dialog hangs past
-  //: it as its DOM child, and a row above it read as "n" and resized (INBOX 2026-12-13).
-  //: **The top edge is a wider catch** (the owner, 2026-12-22: "it is hard to adjust panel heights from the top edge
-  //: on all panels"): 6px sat inside a head that drags the panel, so a near miss moved it. Now it is 12px down to the
-  //: head's own controls, which keep 6 (`r.head`), and every edge also catches 8px out over the dimmed layer (`r.out`).
-  panelAdopt.rimEdge = (r, x, y) => {
-    const c = (a, b) => (a < 16 && b < 16);
-    const [t, b, l, rt] = [y - r.top, r.bottom - y, x - r.left, r.right - x];
-    if (Math.min(t, b, l, rt) < -(r.out || 0)) return "";
-    const corner = c(t, l) ? "nw" : c(t, rt) ? "ne" : c(b, l) ? "sw" : c(b, rt) ? "se" : "";
-    const v = t < (r.head || 6) ? "n" : b < 6 ? "s" : "";
-    const h = l < 6 ? "w" : rt < (r.bar ? 3 : 6) ? "e" : "";
-    return corner || v + h;
-  };
-  //: What the point is over decides how far the edges reach: the dimmed layer, a control, or the panel itself.
-  panelAdopt.rimOver = (rim, panel, target) => {
-    rim.out = target === panelScrimOf(panel) ? 8 : 0;
-    rim.head = target.closest(PANEL_SKIP) ? 6 : 12;
-    return rim;
-  };
-  panelAdopt.rimHover = (e) => {
-    const scrim = e.currentTarget;
-    const panel = scrim.classList.contains("panel-movable-on") ? scrim : scrim.querySelector(".panel-movable-on");
-    if (!panel || (scrim !== panel && e.target !== scrim)) return;
-    const st = panelSt(panel);
-    if (e.buttons || panel.classList.contains("panel-moving") || !panelMovableOn()) return;
-    if (!st.rim) {
-      const r = panel.getBoundingClientRect();
-      st.rim = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, bar: panel.scrollHeight > panel.clientHeight };
-    }
-    panelAdopt.rimOver(st.rim, panel, e.target);
-    const edge = scrim !== panel || e.target.closest(".panel-movable-on") === panel ? panelAdopt.rimEdge(st.rim, e.clientX, e.clientY) : "";
-    if (scrim !== panel) scrim.style.cursor = { n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize", ne: "nesw-resize", sw: "nesw-resize", nw: "nwse-resize", se: "nwse-resize" }[edge] || "";
-    if ((panel.dataset.rim || "") !== edge) {
-      if (edge) panel.dataset.rim = edge;
-      else delete panel.dataset.rim;
-    }
-  };
-  //: **The edge is named again at the press** (INBOX 1630, "chooses the wrong
-  //: edge resize like a corner for an edge"): the hover reads the box once, so a
-  //: panel that moved or changed size under a still pointer (the graph's panel
-  //: follows its note and grows as its body loads) kept naming the edge of its old
-  //: box. A press is the one moment a layout read is free, so it names the edge
-  //: from the box as it is now, and presses off every edge resize nothing.
-  panelAdopt.rimFresh = (panel, e) => {
-    const r = panel.getBoundingClientRect();
-    const st = panelSt(panel);
-    st.rim = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, bar: panel.scrollHeight > panel.clientHeight };
-    const edge = panelAdopt.rimEdge(panelAdopt.rimOver(st.rim, panel, e.target), e.clientX, e.clientY);
-    if (edge) panel.dataset.rim = edge;
-    else delete panel.dataset.rim;
-    return edge;
-  };
-  //: The click that ends the drag lands on the backdrop, which may close the dialog.
-  panelAdopt.eatClick = () => {
-    const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
-    document.addEventListener("click", eat, { capture: true, once: true });
-    document.addEventListener("pointerup", () => setTimeout(() => document.removeEventListener("click", eat, true), 80), { capture: true, once: true });
-  };
   function panelGripDown(e, rimmed) {
     const grip = rimmed || e.target.closest(".panel-grip");
     const panel = rimmed || (grip && grip.parentElement);
@@ -1213,6 +1140,8 @@
     onViewportResize({ write: panelWindowResized }); // the one resize phase (prefs.js); it debounces its own work
   }
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  //: What the panel system's other files share: panel-edges.js.
+  panelId.kit = { PANEL_SKIP, panelAdopt, panelMovableOn, panelScrimOf, panelSt };
   Object.assign(window, { panelId });
   //: Which panel a head moves, read by `scratchpad/ui-sweeps/panels1030.js`.
   panelId.sweep = { panelOf, panelAdopt };

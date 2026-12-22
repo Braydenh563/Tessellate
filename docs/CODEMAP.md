@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10336, frontend ids 3110, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32627, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10335, frontend ids 3110, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32627, plan headings 683, app scripts 44, boot scripts 59, script files 669.
 
-## Frontend functions (10336)
+## Frontend functions (10335)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8831,30 +8831,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `panelAdopt` | frontend/js/panel-movable.js:492 |
 | `panelApply` | frontend/js/panel-movable.js:284 |
-| `panelChip` | frontend/js/panel-movable.js:985 |
+| `panelChip` | frontend/js/panel-movable.js:912 |
 | `panelClamp` | frontend/js/panel-movable.js:315 |
 | `panelClampMove` | frontend/js/panel-movable.js:54 |
 | `panelClampSize` | frontend/js/panel-movable.js:60 |
-| `panelCloseBtn` | frontend/js/panel-movable.js:911 |
+| `panelCloseBtn` | frontend/js/panel-movable.js:838 |
 | `panelDock` | frontend/js/panel-movable.js:397 |
 | `panelFit` | frontend/js/panel-movable.js:382 |
 | `panelFull` | frontend/js/panel-movable.js:434 |
-| `panelGripDown` | frontend/js/panel-movable.js:769 |
-| `panelGripKey` | frontend/js/panel-movable.js:835 |
-| `panelGripRoom` | frontend/js/panel-movable.js:604 |
-| `panelHeadDown` | frontend/js/panel-movable.js:614 |
+| `panelGripDown` | frontend/js/panel-movable.js:696 |
+| `panelGripKey` | frontend/js/panel-movable.js:762 |
+| `panelGripRoom` | frontend/js/panel-movable.js:602 |
+| `panelHeadDown` | frontend/js/panel-movable.js:612 |
 | `panelHeadOf` | frontend/js/panel-movable.js:311 |
-| `panelHeadSettle` | frontend/js/panel-movable.js:895 |
+| `panelHeadSettle` | frontend/js/panel-movable.js:822 |
 | `panelId` | frontend/js/panel-movable.js:269 |
 | `panelInset` | frontend/js/panel-movable.js:361 |
 | `panelKeyDelta` | frontend/js/panel-movable.js:194 |
 | `panelLayout` | frontend/js/panel-movable.js:243 |
-| `panelMinHost` | frontend/js/panel-movable.js:881 |
-| `panelMinKey` | frontend/js/panel-movable.js:1081 |
-| `panelMinPlace` | frontend/js/panel-movable.js:972 |
-| `panelMinTray` | frontend/js/panel-movable.js:958 |
-| `panelMinimise` | frontend/js/panel-movable.js:1012 |
-| `panelModalSync` | frontend/js/panel-movable.js:937 |
+| `panelMinHost` | frontend/js/panel-movable.js:808 |
+| `panelMinKey` | frontend/js/panel-movable.js:1008 |
+| `panelMinPlace` | frontend/js/panel-movable.js:899 |
+| `panelMinTray` | frontend/js/panel-movable.js:885 |
+| `panelMinimise` | frontend/js/panel-movable.js:939 |
+| `panelModalSync` | frontend/js/panel-movable.js:864 |
 | `panelMovableOn` | frontend/js/panel-movable.js:248 |
 | `panelOf` | frontend/js/panel-movable.js:258 |
 | `panelPinned` | frontend/js/panel-movable.js:144 |
@@ -8862,11 +8862,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `panelPushOn` | frontend/js/panel-movable.js:141 |
 | `panelPushSide` | frontend/js/panel-movable.js:153 |
 | `panelPushSync` | frontend/js/panel-movable.js:156 |
-| `panelPushToggle` | frontend/js/panel-movable.js:1091 |
-| `panelReopen` | frontend/js/panel-movable.js:915 |
+| `panelPushToggle` | frontend/js/panel-movable.js:1018 |
+| `panelReopen` | frontend/js/panel-movable.js:842 |
 | `panelReset` | frontend/js/panel-movable.js:438 |
 | `panelResetSize` | frontend/js/panel-movable.js:452 |
-| `panelRestore` | frontend/js/panel-movable.js:1036 |
+| `panelRestore` | frontend/js/panel-movable.js:963 |
 | `panelRestoreOn` | frontend/js/panel-movable.js:191 |
 | `panelSafe` | frontend/js/panel-movable.js:102 |
 | `panelSave` | frontend/js/panel-movable.js:464 |
@@ -8882,10 +8882,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `panelStoreRead` | frontend/js/panel-movable.js:211 |
 | `panelStoreWrite` | frontend/js/panel-movable.js:219 |
 | `panelSync` | frontend/js/panel-movable.js:409 |
-| `panelTitle` | frontend/js/panel-movable.js:884 |
+| `panelTitle` | frontend/js/panel-movable.js:811 |
 | `panelUnsnap` | frontend/js/panel-movable.js:402 |
 | `panelWatchOpen` | frontend/js/panel-movable.js:416 |
-| `panelWindowResized` | frontend/js/panel-movable.js:1103 |
+| `panelWindowResized` | frontend/js/panel-movable.js:1030 |
 | `panelZoneFor` | frontend/js/panel-movable.js:187 |
 | `panelZoneRect` | frontend/js/panel-movable.js:81 |
 
@@ -9658,33 +9658,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `themeEyeButton` | frontend/js/settings-controls-maintenance.js:282 |
 | `themePreviewNotice` | frontend/js/settings-controls-maintenance.js:255 |
 
-### frontend/js/settings-controls-panes.js (23)
+### frontend/js/settings-controls-panes.js (22)
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:707 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:771 |
-| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:283 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:679 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:743 |
+| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:255 |
 | `ensurePaneTabs` | frontend/js/settings-controls-panes.js:107 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:65 |
-| `paneTabsFollow` | frontend/js/settings-controls-panes.js:238 |
-| `paneTabsStrip` | frontend/js/settings-controls-panes.js:210 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:622 |
-| `renderAccount` | frontend/js/settings-controls-panes.js:398 |
+| `paneTabsFollow` | frontend/js/settings-controls-panes.js:210 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:594 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:370 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
-| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:483 |
-| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:300 |
-| `renderPinSettings` | frontend/js/settings-controls-panes.js:454 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:608 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:455 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:272 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:426 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:580 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:596 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:570 |
-| `renderToolSettings` | frontend/js/settings-controls-panes.js:499 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:674 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:631 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:663 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:654 |
-| `toolGroupOpen` | frontend/js/settings-controls-panes.js:807 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:568 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:542 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:471 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:646 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:603 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:635 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:626 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:779 |
 
 ### frontend/js/settings-controls.js (24)
 

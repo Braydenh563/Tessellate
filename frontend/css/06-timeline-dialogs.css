@@ -904,7 +904,7 @@
   align-items: center;
   list-style: none;
   cursor: pointer;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
 }
 .log-live-btn::-webkit-details-marker {
   display: none;
