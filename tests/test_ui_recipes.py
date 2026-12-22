@@ -8782,7 +8782,7 @@ def test_the_capture_strip_recipe_holds() -> None:
     assert extras.index('"ph:plus Insert"') < extras.index("doc-toolbar-pair"), (
         "the row folds from its end, so Insert must come before the Undo and Indent pairs"
     )
-    assert "document.fonts?.ready?.then(fitDocToolbars)" in docs, "a late font must refit the strip"
+    assert 'document.fonts?.addEventListener?.("loadingdone", fitDocToolbars)' in docs, "a late font must refit the strip"
     #: The note's Live, Source and Read switch (L-documents-53) sat in the strip as a `.seg` well: 40px
     #: tall beside 32px tools, every segment filled and the chosen one rimmed (the owner: a grey pill that
     #: pushed Insert to a hidden line). In the strip it is the strip's own buttons, the chosen one in the

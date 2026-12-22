@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4964, tests 32608, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4965, tests 32610, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10334)
 
@@ -645,44 +645,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:881 |
-| `curtainShell` | frontend/js/shell-reminders.js:1704 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1613 |
-| `edgeFadeRead` | frontend/js/shell-reminders.js:445 |
-| `edgeFadeWire` | frontend/js/shell-reminders.js:482 |
-| `glideStrip` | frontend/js/shell-reminders.js:340 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1728 |
-| `loadReminders` | frontend/js/shell-reminders.js:976 |
-| `markScrollEdge` | frontend/js/shell-reminders.js:554 |
-| `markTabBarRecede` | frontend/js/shell-reminders.js:633 |
-| `notePreviewText` | frontend/js/shell-reminders.js:916 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1546 |
-| `onScrollEdge` | frontend/js/shell-reminders.js:669 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1372 |
-| `presetDate` | frontend/js/shell-reminders.js:1434 |
-| `previewBlocks` | frontend/js/shell-reminders.js:908 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1668 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1567 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1414 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1555 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1409 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1096 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1088 |
-| `reminderItem` | frontend/js/shell-reminders.js:1184 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1592 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1579 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1389 |
+| `clipText` | frontend/js/shell-reminders.js:875 |
+| `curtainShell` | frontend/js/shell-reminders.js:1698 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1607 |
+| `edgeFadeRead` | frontend/js/shell-reminders.js:438 |
+| `edgeFadeWire` | frontend/js/shell-reminders.js:475 |
+| `glideStrip` | frontend/js/shell-reminders.js:342 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1722 |
+| `loadReminders` | frontend/js/shell-reminders.js:970 |
+| `markScrollEdge` | frontend/js/shell-reminders.js:547 |
+| `markTabBarRecede` | frontend/js/shell-reminders.js:626 |
+| `notePreviewText` | frontend/js/shell-reminders.js:910 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1540 |
+| `onScrollEdge` | frontend/js/shell-reminders.js:662 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1366 |
+| `presetDate` | frontend/js/shell-reminders.js:1428 |
+| `previewBlocks` | frontend/js/shell-reminders.js:902 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1662 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1561 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1408 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1549 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1403 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1090 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1082 |
+| `reminderItem` | frontend/js/shell-reminders.js:1178 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1586 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1573 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1383 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
-| `safeMdSlice` | frontend/js/shell-reminders.js:795 |
-| `setDue` | frontend/js/shell-reminders.js:1483 |
+| `safeMdSlice` | frontend/js/shell-reminders.js:789 |
+| `setDue` | frontend/js/shell-reminders.js:1477 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:891 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1497 |
-| `syncEdgeFade` | frontend/js/shell-reminders.js:454 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1489 |
-| `syncScrollEdges` | frontend/js/shell-reminders.js:735 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:885 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1491 |
+| `syncEdgeFade` | frontend/js/shell-reminders.js:447 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1483 |
+| `syncScrollEdges` | frontend/js/shell-reminders.js:728 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
 | `tabBarRead` | frontend/js/shell-reminders.js:252 |
@@ -690,12 +690,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1427 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1509 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1149 |
-| `wikiLinkLabel` | frontend/js/shell-reminders.js:842 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:868 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:859 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1421 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1503 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1143 |
+| `wikiLinkLabel` | frontend/js/shell-reminders.js:836 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:862 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:853 |
 
 ### frontend/js/markdown.js (34)
 
@@ -1481,56 +1481,56 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `accentInk` | frontend/js/settings.js:1048 |
 | `accentTone` | frontend/js/settings.js:1052 |
 | `activeAccent` | frontend/js/settings.js:592 |
-| `activePalette` | frontend/js/settings.js:1534 |
+| `activePalette` | frontend/js/settings.js:1535 |
 | `activeThemePreset` | frontend/js/settings.js:929 |
 | `appearancePref` | frontend/js/settings.js:946 |
-| `applyAppearance` | frontend/js/settings.js:1274 |
+| `applyAppearance` | frontend/js/settings.js:1275 |
 | `applyCustomAccent` | frontend/js/settings.js:1076 |
 | `applyCustomCss` | frontend/js/settings.js:1120 |
 | `applyCustomCssLegacy` | frontend/js/settings.js:1143 |
 | `applyEffectiveAccent` | frontend/js/settings.js:654 |
 | `applyPageBackground` | frontend/js/settings.js:1093 |
-| `applyResolvedMode` | frontend/js/settings.js:1379 |
-| `applyThemeChoice` | frontend/js/settings.js:1401 |
-| `applyZoomVar` | frontend/js/settings.js:1270 |
-| `bgArtOn` | frontend/js/settings.js:1558 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1552 |
-| `bgArtStyle` | frontend/js/settings.js:1571 |
+| `applyResolvedMode` | frontend/js/settings.js:1380 |
+| `applyThemeChoice` | frontend/js/settings.js:1402 |
+| `applyZoomVar` | frontend/js/settings.js:1271 |
+| `bgArtOn` | frontend/js/settings.js:1559 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1553 |
+| `bgArtStyle` | frontend/js/settings.js:1572 |
 | `bgLuma` | frontend/js/settings.js:1034 |
 | `bumpLogErrorBadge` | frontend/js/settings.js:439 |
 | `closeSettingsModal` | frontend/js/settings.js:357 |
 | `currentAccentHex` | frontend/js/settings.js:609 |
 | `currentPageBackground` | frontend/js/settings.js:1104 |
 | `effectiveDensity` | frontend/js/settings.js:1187 |
-| `effectiveTheme` | frontend/js/settings.js:1341 |
+| `effectiveTheme` | frontend/js/settings.js:1342 |
 | `hexRatio` | frontend/js/settings.js:1039 |
 | `hexToHsl` | frontend/js/settings.js:976 |
 | `hexToRgbParts` | frontend/js/settings.js:1016 |
 | `hslToHex` | frontend/js/settings.js:997 |
-| `jobDurationWords` | frontend/js/settings.js:1849 |
-| `jobRunLine` | frontend/js/settings.js:1860 |
+| `jobDurationWords` | frontend/js/settings.js:1850 |
+| `jobRunLine` | frontend/js/settings.js:1861 |
 | `lessTransparencyWanted` | frontend/js/settings.js:1167 |
 | `logLevelRank` | frontend/js/settings.js:417 |
 | `measureLabelOptics` | frontend/js/settings.js:1226 |
-| `noticePerfMode` | frontend/js/settings.js:1792 |
+| `noticePerfMode` | frontend/js/settings.js:1793 |
 | `openSettingsModal` | frontend/js/settings.js:227 |
-| `paintJobLine` | frontend/js/settings.js:1892 |
+| `paintJobLine` | frontend/js/settings.js:1893 |
 | `perfModeOn` | frontend/js/settings.js:1173 |
-| `refreshJobRuns` | frontend/js/settings.js:1908 |
+| `refreshJobRuns` | frontend/js/settings.js:1909 |
 | `renderActiveLogView` | frontend/js/settings.js:432 |
 | `renderLogErrorBadge` | frontend/js/settings.js:445 |
-| `renderThemeToggle` | frontend/js/settings.js:1369 |
+| `renderThemeToggle` | frontend/js/settings.js:1370 |
 | `repaintThemeAtOnce` | frontend/js/settings.js:500 |
-| `resolvedTheme` | frontend/js/settings.js:1352 |
+| `resolvedTheme` | frontend/js/settings.js:1353 |
 | `scheduleThemeArt` | frontend/js/settings.js:519 |
 | `setSettingsPeek` | frontend/js/settings.js:203 |
 | `settingsScroller` | frontend/js/settings.js:71 |
 | `showSettingsSection` | frontend/js/settings.js:127 |
 | `smallMachine` | frontend/js/settings.js:1160 |
 | `sortLogRecords` | frontend/js/settings.js:423 |
-| `startBgArt` | frontend/js/settings.js:1576 |
-| `stopBgArt` | frontend/js/settings.js:1562 |
-| `taskLogButton` | frontend/js/settings.js:1769 |
+| `startBgArt` | frontend/js/settings.js:1577 |
+| `stopBgArt` | frontend/js/settings.js:1563 |
+| `taskLogButton` | frontend/js/settings.js:1770 |
 | `themeValue` | frontend/js/settings.js:939 |
 | `toggleTheme` | frontend/js/settings.js:531 |
 | `updatePeekAvailability` | frontend/js/settings.js:215 |
@@ -9779,21 +9779,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `findSettings` | frontend/js/settings-find.js:213 |
-| `helpAlternation` | frontend/js/settings-find.js:768 |
-| `helpApplySearch` | frontend/js/settings-find.js:901 |
-| `helpEmphasis` | frontend/js/settings-find.js:774 |
-| `helpFill` | frontend/js/settings-find.js:795 |
-| `helpMarks` | frontend/js/settings-find.js:808 |
-| `helpMatches` | frontend/js/settings-find.js:885 |
-| `helpQueryTerms` | frontend/js/settings-find.js:878 |
-| `helpSearchBind` | frontend/js/settings-find.js:959 |
-| `helpTopicLink` | frontend/js/settings-find.js:736 |
-| `helpTopicPaint` | frontend/js/settings-find.js:822 |
-| `helpTopicRow` | frontend/js/settings-find.js:844 |
-| `helpTopicsDrop` | frontend/js/settings-find.js:727 |
+| `helpAlternation` | frontend/js/settings-find.js:765 |
+| `helpApplySearch` | frontend/js/settings-find.js:898 |
+| `helpEmphasis` | frontend/js/settings-find.js:771 |
+| `helpFill` | frontend/js/settings-find.js:792 |
+| `helpMarks` | frontend/js/settings-find.js:805 |
+| `helpMatches` | frontend/js/settings-find.js:882 |
+| `helpQueryTerms` | frontend/js/settings-find.js:875 |
+| `helpSearchBind` | frontend/js/settings-find.js:956 |
+| `helpTopicLink` | frontend/js/settings-find.js:733 |
+| `helpTopicPaint` | frontend/js/settings-find.js:819 |
+| `helpTopicRow` | frontend/js/settings-find.js:841 |
+| `helpTopicsDrop` | frontend/js/settings-find.js:724 |
 | `openSettingRow` | frontend/js/settings-find.js:280 |
-| `renderCredits` | frontend/js/settings-find.js:981 |
-| `renderHelpTopics` | frontend/js/settings-find.js:1029 |
+| `renderCredits` | frontend/js/settings-find.js:978 |
+| `renderHelpTopics` | frontend/js/settings-find.js:1026 |
 | `renderSettingResults` | frontend/js/settings-find.js:329 |
 | `settingNearAdd` | frontend/js/settings-find.js:345 |
 | `settingQueryAlts` | frontend/js/settings-find.js:194 |
@@ -9814,7 +9814,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settingsIndexList` | frontend/js/settings-find.js:440 |
 | `settingsIndexMark` | frontend/js/settings-find.js:494 |
 | `settingsIndexOffset` | frontend/js/settings-find.js:434 |
-| `settingsIndexWatchSection` | frontend/js/settings-find.js:682 |
+| `settingsIndexWatchSection` | frontend/js/settings-find.js:679 |
 | `settingsNavFollow` | frontend/js/settings-find.js:473 |
 | `settingsPaneTitleHead` | frontend/js/settings-find.js:426 |
 
@@ -40087,7 +40087,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32608)
+## Tests (32610)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40510,6 +40510,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_bookmarks_said_once.py | 2 |
 | tests/test_boot_budget.py | 4 |
 | tests/test_boot_diet3.py | 11 |
+| tests/test_boot_forced_layout_2442.py | 2 |
 | tests/test_boot_global_assign_order.py | 1 |
 | tests/test_boot_guards_late_scripts.py | 2 |
 | tests/test_boot_has_no_p5_or_d3.py | 4 |
