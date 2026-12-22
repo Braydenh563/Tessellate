@@ -517,7 +517,7 @@ function matchesSearch(entry) {
     if (flag === "private" && !entry.is_private) return false;
     //: A [[wiki link]] in the text is a link too (INBOX 432).
     //: A clipped row holds 300 characters: the server says whether the whole text has one (`wiki_linked`).
-    if (flag === "linked" && !(entry.links || []).length && !(entry.wiki_linked ?? /\[\[[^\]\n]{1,120}\]\]/.test(entry.content || ""))) return false;
+    if (flag === "linked" && !noteFold.links(entry) && !(entry.wiki_linked ?? /\[\[[^\]\n]{1,120}\]\]/.test(entry.content || ""))) return false;
     if ((flag === "draft" || flag === "drafts") && !entry.is_draft) return false;
     if (flag === "untagged" && tags.length) return false;
     if (flag === "untitled" && entry.title) return false;

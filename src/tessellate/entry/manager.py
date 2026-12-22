@@ -1067,6 +1067,7 @@ def links_for_entries_bulk(
             )
         )
     )
+    links.sort(key=lambda link: link.id)  # else a card's links change order with the number of notes asked for
     touched_ids = set()
     for link in links:
         touched_ids.add(link.target_entry_id)

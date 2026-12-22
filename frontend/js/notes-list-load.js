@@ -85,6 +85,7 @@ function noteFold(entry) {
   _noteFolds.set(entry, fold);
   return fold;
 }
+noteFold.links = (entry) => entry.links_total || entry.links?.length || 0; // a light row says how many, not which
 function warmNoteFilterIndex(rows) {
   for (const entry of rows || []) noteFold(entry);
 }
@@ -210,6 +211,7 @@ async function _loadEntries() {
   //: offset: a note saved while page one is on screen would push a row of
   //: page one onto page two as well, and the list would show it twice.
   let cursor = "";
+  let light = "";
   while (offset < total) {
     const after = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
     //: **The rest in one request, not page by page** (perf audit 1108 P10: 500 notes were three `/entries` fetches
@@ -219,7 +221,8 @@ async function _loadEntries() {
     const want = first ? ENTRIES_FIRST_PAGE : Math.min(1000, Math.max(ENTRIES_PAGE_SIZE, total - offset));
     if (!first) await notesListIdle();
     if (generation !== _entriesLoadGeneration) return; // superseded while it waited
-    const response = await api(`/entries?limit=${want}${after}&preview=300`);
+    //: The rows behind the first page leave their links and offers out (`light`, half the answer): a card reads its own (`answerFilingOffer.rest`).
+    const response = await api(`/entries?limit=${want}${after}&preview=300${light}`);
     const page = await response.json();
     if (generation !== _entriesLoadGeneration) return; // superseded mid-load
 
@@ -263,13 +266,14 @@ async function _loadEntries() {
       fillCategoryOptions(document.getElementById("entry-category"), null);
     }
     first = false;
+    light = "&light=1";
     if (page.length === 0) break; // safety: never loop forever on a stale total
   }
   if (generation === _entriesLoadGeneration) entriesComplete = true;
-  //: The page that lifted early filled in under the curtain's lift: the dashboard, drawn from the first page, is drawn again from the whole.
+  //: The page that lifted early filled in under the curtain's lift: the dashboard, drawn from the first page, catches up with the whole.
   if (entriesEarly.lifted && generation === _entriesLoadGeneration) {
     entriesEarly.lifted = false;
-    if (document.body.dataset.tab === "dashboard") renderDashboard();
+    if (document.body.dataset.tab === "dashboard") renderDashboard.grown();
   }
   notesListIdle().then(() => warmNoteFilterIndex(allEntries));
   nudgeUntaggedNotes();

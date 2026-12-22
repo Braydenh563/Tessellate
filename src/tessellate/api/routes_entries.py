@@ -444,6 +444,8 @@ def list_entries(
     #: for search and the card body still asks for. `content_truncated` marks
     #: a clipped row; `content_hash` stays the whole text's.
     preview: int = Query(default=0, ge=0, le=ENTRIES_PREVIEW_MAX),
+    #: The plain list's background pages: no links or filing offers, which a card reads when it is drawn (`trimmed`).
+    light: bool = False,
     session: Session = Depends(get_session),
 ) -> list[EntryOut]:
     """Normal list, the recycle bin when ?deleted=true, the archive when
@@ -475,7 +477,7 @@ def list_entries(
         boards=boards, limit=limit, offset=offset, cursor=cursor,
     )
     response.headers["X-Total-Count"] = str(total)
-    return entry_out.previewed(entry_out.to_out_bulk(session, entries), preview)
+    return entry_out.previewed(entry_out.to_out_bulk(session, entries, light=light), preview)
 
 
 @router.get("/query")

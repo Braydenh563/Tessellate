@@ -1136,13 +1136,12 @@
       li.appendChild(renderInlineAction(entry));
     }
 
-    if (entry.links.length > 0) {
+    const drawLinks = () => {
+      if (!entry.links.length) return;
       const linkRow = document.createElement("div");
       linkRow.className = "entry-links";
       for (const link of entry.links) {
-        // **A link is navigation, not content.** Measured: a card was 25px of its note, 23px of metadata and
-        // 21px of link chips, filled and bold, each carrying another note's whole first line. Clipped to a
-        // glanceable length, quiet by default, the full text on hover.
+        // **A link is navigation, not content**: clipped to a glanceable length, quiet, the full text on hover.
         //: An image in the other note's first line is markdown a chip cannot draw (it showed as raw `![...](...)`,
         //: the owner's screenshot), and the server's clip can cut one, or a heading's `#`, in half: all go, words stay.
         //: **Plain words** (INBOX 474: a chip showed "[something](https://..."):
@@ -1157,8 +1156,7 @@
         const short = label.length > LINK_CHIP_CHARS
           ? `${label.slice(0, LINK_CHIP_CHARS - 1).trimEnd()}…`
           : label;
-        // The label is plain text (a chip is navigation, not content; see
-        // above), so it needs no rendering and cannot show half a token.
+        // Plain text, so it needs no rendering and cannot show half a token.
         //
         // The click handler is built first and passed into chip()'s own
         // onClick param: every sibling chip() call site in this file does
@@ -1218,72 +1216,13 @@
         //: A title is a short name; the reason, kind and space are the description, and the Connections column shows the reason to a touch (L-ui-modernisation-600).
         linkChip.title = `${outgoing ? "Links to" : "Linked from"} ${label.length > 26 ? `${label.slice(0, 25).trimEnd()}…` : label}`;
         linkChip.setAttribute("aria-description", [reasonNote && `Reason: ${reasonNote}`, kindName && `Kind: ${kindName}`, link.space_name && `In the space ${link.space_name}`].filter(Boolean).join(". "));
-        //: **One chip and one menu per connection** (INBOX 319, the owner: "the
-        //: buttons in these connections in notes need a redesign and look").
-        //: Edit reason, clear reason and unlink were three round buttons of one
-        //: size inside every chip, so three connections were nine identical
-        //: circles with the labels reading as captions between them. They are
-        //: the `kebabMenu` recipe now (DESIGN.md, standing order 11), which also
-        //: gives the label the width the buttons took.
-        const putReason = async (reason) => {
-          await api(`/entries/${entry.id}/links/${link.link_id}/reason`, {
-            method: "PUT",
-            body: JSON.stringify({ reason }),
-          });
-          await refreshEntries([entry.id, link.entry_id]);
-        };
-        const editReason = async () => {
-          const next = await promptDialog("Why are these notes connected?", link.reason || "");
-          if (!next) return;
-          const was = link.reason || null;
-          await putReason(next);
-          pushUndo("Edited why two notes are connected", () => putReason(was), () => putReason(next));
-        };
-        const clearReason = async () => {
-          const was = link.reason || null;
-          await putReason(null);
-          pushUndo("Cleared why two notes are connected", () => putReason(was), () => putReason(null));
-        };
-        const unlink = async () => {
-          const otherId = link.entry_id;
-          const reason = link.reason;
-          let liveLinkId = link.link_id;
-          await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
-          await refreshEntries([entry.id, otherId]);
-          pushUndo(
-            "Removed a link between notes",
-            async () => {
-              const updated = await apiJson(`/entries/${entry.id}/links`, {
-                method: "POST",
-                body: JSON.stringify({ target_id: otherId, reason }),
-              });
-              liveLinkId = updated.links.find((l) => l.entry_id === otherId)?.link_id ?? liveLinkId;
-              await refreshEntries([entry.id, otherId]);
-            },
-            async () => {
-              await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
-              await refreshEntries([entry.id, otherId]);
-            }
-          );
-        };
+        //: **One chip and one menu per connection** (INBOX 319): three round buttons in every chip made nine identical
+        //: circles of three connections. They are the `kebabMenu` recipe now (DESIGN.md, standing order 11).
         const connection = document.createElement("span");
         connection.className = "link-connection";
         connection.appendChild(linkChip);
         if (options.actions) {
-          const items = [
-            {
-              label: link.reason ? "ph:pencil-simple Edit the reason" : "ph:pencil-simple Add a reason",
-              title: link.reason ? "Edit why these notes are connected" : "Say why these notes are connected",
-              run: editReason,
-              group: "reason",
-            },
-          ];
-          if (link.reason) {
-            items.push({ label: "ph:eraser Clear the reason", title: "Keep the link, drop its reason", run: clearReason, group: "reason" });
-          }
-          items.push({ label: "ph:tag Kind and properties…", title: "Link kind and properties", description: "What kind of link this is (Part of, Supports…) and its properties", run: () => openLinkTypeSheet(entry.id, link), group: "kind" });
-          items.push({ label: "ph:link-break Remove the link", title: "Remove this link (undoable)", run: unlink, group: "remove" });
-          connection.appendChild(linkKebab(items, `Actions for the link to ${label || "a note without a title"}`));
+          connection.appendChild(linkKebab(linkMenuItems(entry, link), `Actions for the link to ${label || "a note without a title"}`));
         }
         linkRow.appendChild(connection);
       }
@@ -1319,8 +1258,69 @@
         linkRow.appendChild(more);
       }
       li.appendChild(linkRow);
-    }
+    };
+    drawLinks();
+    if (entry.trimmed) answerFilingOffer.rest(entry, () => (drawLinks(), answerFilingOffer.late(entry, meta, rowOn, options)));
     return li;
+  }
+
+  //: What a connection's ⋯ offers: its reason, its kind, and taking the link away, each with its undo.
+  function linkMenuItems(entry, link) {
+    const putReason = async (reason) => {
+      await api(`/entries/${entry.id}/links/${link.link_id}/reason`, {
+        method: "PUT",
+        body: JSON.stringify({ reason }),
+      });
+      await refreshEntries([entry.id, link.entry_id]);
+    };
+    const editReason = async () => {
+      const next = await promptDialog("Why are these notes connected?", link.reason || "");
+      if (!next) return;
+      const was = link.reason || null;
+      await putReason(next);
+      pushUndo("Edited why two notes are connected", () => putReason(was), () => putReason(next));
+    };
+    const clearReason = async () => {
+      const was = link.reason || null;
+      await putReason(null);
+      pushUndo("Cleared why two notes are connected", () => putReason(was), () => putReason(null));
+    };
+    const unlink = async () => {
+      const otherId = link.entry_id;
+      const reason = link.reason;
+      let liveLinkId = link.link_id;
+      await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
+      await refreshEntries([entry.id, otherId]);
+      pushUndo(
+        "Removed a link between notes",
+        async () => {
+          const updated = await apiJson(`/entries/${entry.id}/links`, {
+            method: "POST",
+            body: JSON.stringify({ target_id: otherId, reason }),
+          });
+          liveLinkId = updated.links.find((l) => l.entry_id === otherId)?.link_id ?? liveLinkId;
+          await refreshEntries([entry.id, otherId]);
+        },
+        async () => {
+          await api(`/entries/${entry.id}/links/${liveLinkId}`, { method: "DELETE" });
+          await refreshEntries([entry.id, otherId]);
+        }
+      );
+    };
+    const items = [
+      {
+        label: link.reason ? "ph:pencil-simple Edit the reason" : "ph:pencil-simple Add a reason",
+        title: link.reason ? "Edit why these notes are connected" : "Say why these notes are connected",
+        run: editReason,
+        group: "reason",
+      },
+    ];
+    if (link.reason) {
+      items.push({ label: "ph:eraser Clear the reason", title: "Keep the link, drop its reason", run: clearReason, group: "reason" });
+    }
+    items.push({ label: "ph:tag Kind and properties…", title: "Link kind and properties", description: "What kind of link this is (Part of, Supports…) and its properties", run: () => openLinkTypeSheet(entry.id, link), group: "kind" });
+    items.push({ label: "ph:link-break Remove the link", title: "Remove this link (undoable)", run: unlink, group: "remove" });
+    return items;
   }
 
   //: Take a note to the graph and put it in the middle, lit. The graph is its

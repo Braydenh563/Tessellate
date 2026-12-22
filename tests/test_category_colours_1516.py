@@ -18,7 +18,7 @@ def _listener(js: str) -> str:
 
 def test_the_dashboard_asks_its_page_class_and_redraws_after_the_frames():
     body = _listener(frontend_text("dashboard.js"))
-    assert 'classList.contains("hidden")' in body and "afterFrames(renderDashboard)" in body
+    assert 'classList.contains("hidden")' in body and "afterFrames(renderDashboard.recolour)" in body
     assert "checkVisibility" not in body
 
 
@@ -33,4 +33,4 @@ def test_the_dashboard_waits_for_its_first_draw_before_a_colour_redraws_it():
     full render 80 ms later threw the first away (every widget fetched and built
     twice at boot). Counted by its guard; the boot sweep measured the renders."""
     body = _listener(frontend_text("dashboard.js"))
-    assert body.index("window.dashSettled") < body.index("afterFrames(renderDashboard)")
+    assert body.index("window.dashSettled") < body.index("afterFrames(renderDashboard.recolour)")

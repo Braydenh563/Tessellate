@@ -19,6 +19,36 @@ renderDashboard.fresh = () => {
     && last.seen === renderDashboard.seen(dashGridShape(dashLayout())) && Date.now() - last.at < 60_000;
 };
 document.addEventListener("notebook-written", () => { renderDashboard.drawn = null; });
+//: The grid once the draw that is filling it has taken its veil down (its settle reads `dashSettled`, which a refresh
+//: in place moves); null when the person has left the page, which is then drawn afresh on their return.
+renderDashboard.filled = async () => {
+  const grid = $("dash-grid");
+  while (grid.classList.contains("dash-filling")) await new Promise((done) => afterFrames(done, 1));
+  return renderDashboard.away() ? (renderDashboard.drawn = null) : grid;
+};
+//: A category's colour moved: the widgets that paint one, not the page. The categories land while the first draw fills,
+//: and the whole page was drawn again for it.
+renderDashboard.recolour = async () => {
+  const grid = await renderDashboard.filled();
+  if (grid) refreshDashWidgets(grid, (widget) => widget.colours);
+};
+//: **The rest of a big notebook lands under a page drawn from its first notes** (`entriesEarly`): the whole page was
+//: drawn a second time, every read with it. The widgets that read the list draw again, each in its place; the rest
+//: asked the server and stay. A draw that has not reached its grid reads the whole list by itself. A page drawn
+//: before this load (a space switch, an unlock) is drawn whole. Not one written to since: every start saves something
+//: of its own (a preference, a count), and a small notebook's page waits for the next visit then too.
+renderDashboard.grown = async () => {
+  const grid = await renderDashboard.filled();
+  if (!grid) return;
+  const cards = grid.querySelector(".dash-widget");
+  if (cards && (renderDashboard.load !== _entriesLoadGeneration || dashEditMode)) return renderDashboard();
+  renderDashGlance();
+  renderDashMore();
+  if (!cards) return;
+  if (renderDashboard.drawn) renderDashboard.drawn.seen = renderDashboard.seen(dashGridShape(dashLayout()));
+  if (dashGraphInflight) dashGraphAt = Date.now(); // the links it read are this load's: not asked for again
+  refreshDashWidgets(grid, (widget) => widget.whole);
+};
 
 //: **The grid's width is a sizing too** (L-ui-modernisation-477). The cards' own placements (`grid-column: 4 / span 1`, a
 //: row start) make implicit tracks, so a window resized from 1440 to 390 kept four columns of 28px widgets, and 2560 to
@@ -76,6 +106,7 @@ async function renderDashboard({ refresh = false } = {}) {
   const shape = dashGridShape(layout);
   //: Not while a full draw is still filling: its settle is what shows the grid.
   renderDashboard.drawn = { seen: renderDashboard.seen(shape), at: Date.now() };
+  renderDashboard.load = _entriesLoadGeneration;
   if (refresh && grid.dataset.shape === shape && grid.querySelector(".dash-widget") && !grid.classList.contains("dash-filling")) {
     refreshDashWidgets(grid);
     return;
@@ -681,7 +712,7 @@ function refreshArtForTheme() {
   //: The graph's canvas reads the theme's tokens once, so it is told here too.
   window.gcThemeChanged?.();
 }
-//: A colour chosen while the dashboard is showing redraws it, after the frames
+//: A colour chosen while the dashboard is showing repaints it, after the frames
 //: (INBOX 1516: asked by its class, not by `checkVisibility`, a layout flush
 //: that was billed to the list's `loadCategories` continuation).
 //: Not before the first draw (L603): categories load while the opening render is still
@@ -689,7 +720,7 @@ function refreshArtForTheme() {
 //: threw the first away (every widget fetched and built twice, 80 ms apart at boot).
 document.addEventListener("categorycolours", () => {
   if (!window.dashSettled) return;
-  if (!$("tab-dashboard")?.classList.contains("hidden")) afterFrames(renderDashboard);
+  if (!$("tab-dashboard")?.classList.contains("hidden")) afterFrames(renderDashboard.recolour);
 });
 
 
