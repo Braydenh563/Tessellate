@@ -74,5 +74,5 @@ def test_a_block_is_walked_once_a_placement() -> None:
 def test_the_words_walk_counts_elements_and_passes_drawings() -> None:
     assert "wordsEl: 1500" in AV
     assert "looked > nmb.budget.wordsEl || nmb.budget.noWords.test(node.localName)" in ROOT_WORDS
-    assert ROOT_WORDS.index("nmb.budget.noWords.test(node.localName)") < ROOT_WORDS.index("node.checkVisibility()"), "a drawing is passed before the visibility check"
+    assert ROOT_WORDS.index("nmb.budget.noWords.test(node.localName)") < ROOT_WORDS.index("node.checkVisibility("), "a drawing is passed before the visibility check"
     assert "looked <= nmb.budget.wordsEl" in ROOT_WORDS

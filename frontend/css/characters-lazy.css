@@ -1687,8 +1687,10 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* The figure and the emote say `none` themselves, not by inheriting the face's value: the face's state (hush on a tab
    switch, far, touring) is then one element's style, not the 950 parts under it (L-ui-modernisation-367: 17 to 24 ms
-   of style recalc a switch, twice, with Atlas on). The face is a box over the whole figure, so it takes the hit. */
-#nm-buddy .nm-buddy-face > :not(.nmb-size-grip) { pointer-events: none; }
+   of style recalc a switch, twice, with Atlas on). The face is a box over the whole figure, so it takes the hit.
+   The cursor too: nothing in the drawing is ever under the pointer, and the press's grab, grabbing, grab restyled all
+   715 parts twice (90 ms each at 4x CPU, the owner's lag log of 2026-12-22). */
+#nm-buddy .nm-buddy-face > :not(.nmb-size-grip) { pointer-events: none; cursor: default; }
 
 /* **The whole of it is the handle** (the owner: "I can only drag atlas
    around by the head, not the body"): the button's own box, the figure's

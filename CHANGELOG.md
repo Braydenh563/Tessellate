@@ -124,6 +124,17 @@ below). Versioning is `0.x` while the app stabilises.
 - Right-click menus close when you change view; a note dot's menu on the map has the same actions as its card; double-clicking a board in the gallery opens it without adding a sticky; searching Settings for dark finds Mode first.
 - Fixed: on a phone, a notice's Undo above an open sheet could not be pressed.
 
+- Library: its page is built ahead in small idle pieces, like the other tabs, and no longer in one go as its scripts arrive, which was while you typed in Chat (at 4x CPU: 118 to 47 ms, and a first visit from the Dashboard 216 to 184).
+- Dashboard art: a load lays the sky out once, at the card's own width; the first was drawn at a guessed width nobody saw, and a resize painted it twice (at 4x CPU: 358 to 306 ms a load).
+- Back to top: the arrow comes again after a visit to Settings. The closed window's buttons, still laid out but unseen, kept it away at 390 and 1024 px wide, and all 400 were measured on every scroll (at 4x CPU: 11 to 0 ms a scroll, and 40 to 11 when it rests).
+- Settings: five minutes after it closes its pages are put away one at a time, so the page you are on never waits for them (one 66 ms timer to none over 50, at 4x CPU).
+- Library: a visit no longer lays out the arriving page a second time to find its column count unchanged.
+- Companion: pressing it answers in half the time; the grabbing hand no longer restyles its whole drawing twice (at 4x CPU: 288 to 144 ms).
+- Companion: looking for a clear place after a tab press no longer reads every word of a long page (longest look at 4x CPU, 1,180 notes: 461 to 250 ms).
+- Library: Contents and Skills open sooner with many notes; only the rows and cards on screen are laid out, and coming back to Skills no longer builds its cards again (at 4x CPU, 1,180 notes: Contents 880 to 376 ms, Skills 320 to 200 ms).
+- Companion: a key pressed elsewhere no longer wakes the resting Atlas; each arrow or Escape played its hundred loops for two seconds (style work after an arrow at 4x CPU: 260 to 7 ms).
+- Menus: a ⋯ menu, a list and the dashboard's menu open in about half the time on a slow computer (traced at 4x CPU: 176 to 96 ms, 148 to 88 ms); each was styled three times on its way out of its card.
+- Settings: opening it no longer writes its lists again when nothing in them changed (359 elements restyled a press to 157).
 - Categories: each one gets an icon that fits its name, or its notes, chosen on your computer with no model; it stays the same from then on, two categories do not share one while another fits, and one that nothing fits keeps its colour dot.
 - Categories: Colour and icon is one sheet, on a category's menu, the badge on a note, New category and Manage categories: pick another, choose any icon or emoji, or use the colour dot. What you choose is never replaced.
 - Categories: the icon shows in the category's colour wherever the category is named: notes, the sidebar, Manage, menus, pickers, search, the Library, dashboard, Timeline, graph, boards and chat.

@@ -760,7 +760,7 @@
     newFolder, opened, pushAddedUndo, readText, readingFind: buildReadingFind, refresh, scopeBar, showPage, siteLook, siteOf, visit, wireChip, wireRow, withLook,
   };
 
-  onDomReady(() => {
+  onDomReady(() => onSurface("library", () => {
     $("bookmark-view")?.addEventListener("click", (event) => {
       const button = event.target.closest("[data-view]");
       if (!button) return;
@@ -768,5 +768,5 @@
       applyView();
     });
     applyView();
-  });
+  }));
 })();

@@ -356,9 +356,9 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
     resizePhase.observer ||= new ResizeObserver((entries) => {
       const now = new Map();
       for (const entry of entries) {
-        //: A box put away with its tab or its Settings pane reports 0 by 0: its jobs then wrote zeros (fades, arrows, jump rows)
+        //: A box put away with its tab, Settings pane or Library section reports 0 by 0: its jobs then wrote zeros (fades, arrows, jump rows)
         //: which the next show wrote back, restyling the arriving surface twice more. It reports again when shown.
-        if (!entry.contentRect?.width && entry.target.closest?.(".tab-page.hidden, .settings-section.hidden")) {
+        if (!entry.contentRect?.width && entry.target.closest?.(".tab-page.hidden, .settings-section.hidden, .library-view-section.hidden")) {
           resizePhase.size.delete(entry.target);
           continue;
         }

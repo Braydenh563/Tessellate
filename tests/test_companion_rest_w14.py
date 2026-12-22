@@ -96,7 +96,8 @@ def test_input_wakes_in_the_next_frame_and_typing_in_a_field_is_not_input() -> N
     # Intent unchanged, text moved (L-ui-modernisation-367): the wake goes through `rest.idle`, after the click's frame.
     assert "atlasTailCalm.rest.idle()" in wake, "the wake is not the input handler's cost"
     assert 'if (type === "wheel") r.stirLater = true;' in wake and "ATLAS_REST_MOVE_MS" in wake
-    assert 'type === "keydown" && event.key !== "Enter"' in wake and "input, textarea, select, [contenteditable]" in wake
+    # Intent widened (the owner's lag log, 2026-12-22): no key wakes it but its own and a field's Enter (run in test_companion_key_rest_1222.py).
+    assert 'if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;' in wake
 
 
 def test_a_key_does_not_rewrite_the_drowsy_class() -> None:

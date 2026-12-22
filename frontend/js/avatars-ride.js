@@ -314,16 +314,28 @@
 
   //: The box a panel scrolls in: its nearest ancestor that scrolls, or the
   //: window.
-  function nameMarkBuddyScroller(el) {
+  //: `known` (a Map one sweep keeps): what each ancestor led to, so a page of words asks each ancestor's style once.
+  function nameMarkBuddyScroller(el, known = null) {
     //: Found by the placement's read, before its writes (`nmb.place.read`): walked again after
     //: them, each ancestor's overflow and scroll height was a forced restyle (owner log
     //: 2026-11-30: release 87ms, 77 of it layout; 96 to 209ms of 919 elements at 4x).
     if (nmb.place.areas?.has(el)) return nmb.place.areas.get(el);
+    const passed = [];
+    let found = null;
     for (let node = el?.parentElement; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+      if (known?.has(node)) {
+        found = known.get(node);
+        break;
+      }
+      passed.push(node);
       const cs = getComputedStyle(node);
-      if (/(auto|scroll|overlay)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight + 1) return node;
+      if (/(auto|scroll|overlay)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+        found = node;
+        break;
+      }
     }
-    return null;
+    if (known) for (const node of passed) known.set(node, found);
+    return found;
   }
 
   //: The band a perch can be seen in: between the top bar and the bottom

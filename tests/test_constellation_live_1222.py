@@ -19,6 +19,8 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 STAGE = """
 let clock = 1000; let frames = []; let filling = false; let still = false; let outlined = 0; let painted = 0;
+//: The observer reports once to whoever starts to watch, as the browser's does: the sky is built from that width.
+let wide = 300;
 const watchers = [];
 globalThis.performance = { now: () => clock };
 globalThis.requestAnimationFrame = (f) => frames.push(f);
@@ -46,7 +48,7 @@ const wired = (el) => { const add = el.classList; add.add = (c) => { el.classNam
 globalThis.document = { createElement: (t) => wired(node(t)), createTextNode: (t) => t, querySelector: () => null, body: {}, documentElement: { dataset: {} }, fonts: { status: "loaded" } };
 globalThis.window = globalThis; globalThis.matchMedia = () => ({ matches: false }); globalThis.getComputedStyle = () => ({ fontFamily: "x" });
 Object.assign(globalThis, { reducedMotionWanted: () => still, batteryModeOn: () => false, Power: { allows: () => true }, resolvedTheme: () => "dark", currentAccentHex: () => "#336699",
-  categoryDotColour: () => "#884422", categoryMark: () => wired(node("i")), observeSize: Object.assign(() => {}, { stop() {} }), afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
+  categoryDotColour: () => "#884422", categoryMark: () => wired(node("i")), observeSize: Object.assign((el, job) => { Promise.resolve().then(() => job.write(job.read([{ contentRect: { width: wide, height: 280 } }]))); }, { stop() {} }), afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
   smallButton: (label, title, run) => Object.assign(wired(node("button")), { label, title, run }) });
 let sky = [{ id: 1, category: "Work", title: "a", length: 40, created_at: "2026-12-01" }, { id: 2, category: "Work", title: "b", length: 90, created_at: "2026-12-01" }, { id: 3, category: "Home", title: "c", length: 60, created_at: "2026-12-01" }];
 let fetchDashStats = async () => ({ total_entries: 3, categories: [{ name: "Work", count: 2 }, { name: "Home", count: 1 }] });
@@ -136,3 +138,16 @@ sky = []; await renderArtWidget(body); out.sealed = said(); out.noRetry = !retry
     assert out["failed"] == "The notes behind the stars didn't load." and "Retry" in out["retry"]
     assert out["named"] and out["after"].startswith("Press a star")
     assert out["sealed"].startswith("Private notes stay unnamed") and out["noRetry"]
+
+
+def test_a_load_builds_the_sky_once_at_the_width_the_observer_gives() -> None:
+    # It was built and painted at a guess of 300 px and again a frame later: 119 of 215 ms at 4x CPU for a sky nobody saw.
+    out = _run(
+        """
+wide = 818; await renderArtWidget(body);
+out.widths = [...new Set(all.filter((x) => x.tag === "canvas" && x.width >= 300).map((x) => x.width))];
+out.stars = art().artStars().length;
+"""
+    )
+    assert out["stars"] == 3
+    assert out["widths"] == [818], "a sky was laid out at a width the card never had"

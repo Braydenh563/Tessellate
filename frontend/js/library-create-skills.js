@@ -778,6 +778,9 @@ function watchSkillColumns(grid) {
   skillColumnsObserver?.disconnect();
   skillColumnsObserver = new ResizeObserver(() => {
     if (!grid.isConnected) return skillColumnsObserver.disconnect();
+    //: Put away with its sub-tab it is 0 wide: that dealt one column nobody saw, and the next visit built every card again
+    //: into three (the owner's lag log, 2026-12-22). `watchLibraryColumns` waits the same way.
+    if (!grid.clientWidth) return;
     if (String(skillColumnCount(grid)) !== grid.dataset.cols) renderSkillCards($("skills-search")?.value || "");
   });
   skillColumnsObserver.observe(grid);

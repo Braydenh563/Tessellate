@@ -63,6 +63,14 @@
     underFigure(px, py) {
       return document.elementsFromPoint(px, py).find((node) => !node.closest("#nm-buddy"));
     },
+    //: **The words a page draws, and nothing inside what the browser is skipping** (`content-visibility: auto`: a row of
+    //: Contents, a Library card off the window): `checkVisibility` without `contentVisibilityAuto` lays such a row out to
+    //: answer, 1,200 of them one at a time, 2.5 s of one look at 4x CPU. The elements are walked so a hidden or skipped
+    //: one is passed with all it holds.
+    drawnWords(root) {
+      const drawn = (node) => node.nodeType !== 1 || (!nmb.budget.noWords.test(node.localName) && node.checkVisibility?.({ contentVisibilityAuto: true }) !== false);
+      return document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: (node) => (drawn(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+    },
     //: **A block's line boxes, read once a placement** (INBOX 1575): the perches along a ledge sit
     //: over the same few blocks, and every one of them walked the block again and read every line's
     //: rects again (37 calls and 1.3 s of one Timeline switch at 4x CPU). `nmb.wordsCache` lives for one
@@ -93,7 +101,7 @@
           if (node.nodeType !== 1) return NodeFilter.FILTER_ACCEPT;
           looked += 1;
           if (looked > nmb.budget.wordsEl || nmb.budget.noWords.test(node.localName)) return NodeFilter.FILTER_REJECT;
-          return typeof node.checkVisibility === "function" && !node.checkVisibility() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+          return typeof node.checkVisibility === "function" && !node.checkVisibility({ contentVisibilityAuto: true }) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
         },
       });
       for (let n = walker.nextNode(); n && seen < 400 && looked <= nmb.budget.wordsEl; n = walker.nextNode()) {

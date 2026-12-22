@@ -315,8 +315,11 @@
       if (settingsControlState.themeHold) releaseThemeHold();
       //: Closed, panes stay five minutes, then park (L-general-498: parked at 600 ms, a reopen rebuilt 3,180 nodes).
       clearTimeout(settingsControlState.parkTimer);
-      settingsControlState.parkTimer = setTimeout(() => {
-        if ($("settings-modal").classList.contains("hidden")) for (const name of SETTINGS_SECTIONS) SURFACES.park(`settings-${name}`);
+      const left = [...SETTINGS_SECTIONS]; //: one a task: all of them in one held the page 66 ms at 4x
+      settingsControlState.parkTimer = setTimeout(function park() {
+        if (!left.length || !$("settings-modal").classList.contains("hidden")) return;
+        SURFACES.park(`settings-${left.shift()}`);
+        settingsControlState.parkTimer = setTimeout(park, 50);
       }, 300000);
       return close();
     };

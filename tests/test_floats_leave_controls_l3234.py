@@ -26,13 +26,15 @@ def _lifted(controls: list[dict], hover: bool = False) -> str:
     fn = source[at : source.index("\n}\n", at) + 3]
     script = f"""
 const controls = {json.dumps(controls)};
-const button = {{ offsetLeft: 900, offsetTop: 500, style: {{ translate: "0 -12px" }}, matches: () => {json.dumps(not hover)}, contains: (el) => el === button }};
-const document = {{ elementsFromPoint: (x, y) => {{
+const button = {{ offsetLeft: 900, offsetTop: 500, style: {{ translate: "0 -12px", pointerEvents: "" }}, matches: () => {json.dumps(not hover)}, contains: (el) => el === button }};
+const document = {{ elementFromPoint: (x, y) => {{
+  if (button.style.pointerEvents !== "none") return button;
   const hit = controls.find((c) => y >= c.top && y <= c.bottom);
-  return [button, {{ closest: () => (hit ? {{ offsetWidth: hit.width }} : null) }}];
+  return {{ closest: () => (hit ? {{ offsetWidth: hit.width }} : null) }};
 }} }};
 {fn}
 restScrollTop(button);
+if (button.style.pointerEvents) throw new Error("the arrow no longer takes a press");
 console.log(JSON.stringify(button.style.translate));
 """
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)

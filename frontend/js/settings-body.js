@@ -161,7 +161,7 @@ const SURFACES = Object.assign(new Map(), {
   firstPress: ["notesWire", "statusQuick", "captureAskMore", "askCompose", "notesSidebar", "notesRail", "categories", "connections", "featureModelSheet"],
   warm() {
     //: A tab page already parsed goes into the page now, hidden (L-ui-modernisation-391: its insert and sweeps were 90 to 135 ms of the first press at 4x).
-    const ready = ["notes", "chat", "reminders"].find((name) => SURFACES.get(name)?.frag && !SURFACES.get(name).done);
+    const ready = ["notes", "chat", "reminders", "library"].find((name) => SURFACES.get(name)?.frag && !SURFACES.get(name).done);
     //: In pieces (L-general-1894): the insert was one 70 to 100 ms task at 4x; each slot now moves about 8 ms of it.
     if (ready) return (SURFACES.insertSlice(ready), SURFACES.warmLater(30));
     //: Its hooks one a slot (L-general-1894: the wiring of Notes was 37 ms and Chat's 50 ms in the slot that built them).
@@ -176,10 +176,11 @@ const SURFACES = Object.assign(new Map(), {
     //: Notes before Settings (L603): the Notes press is the first interaction, and parsing
     //: its surface inside the press was 41 to 105ms of a 55 to 124ms click at 5,000 notes.
     //: The pages a tab press builds come next (L-ui-modernisation-391: Chat and Reminders parsed inside their first press, 38 to 61 ms of style at 4x).
-    const next = ["notes", "chat", "reminders", "timeline", "settings"].map((want) => waiting.find(([name]) => name === want)).find(Boolean) ?? waiting[0];
+    //: The Library with them: its own scripts used to build it in one task as they arrived; after Settings its first press paid 80 ms at 4x.
+    const next = ["notes", "chat", "reminders", "library", "timeline", "settings"].map((want) => waiting.find(([name]) => name === want)).find(Boolean) ?? waiting[0];
     //: **Notes' first-press bundles, one per slot, once the tab pages are in** (L-ui-modernisation-391, the owner: only a tab's first switch is slow).
     //: The first Notes press fetched and ran nine small bundles and four sheets in its own frame, 9 to 12 ms of script each at 4x. The heavy tabs stay on intent.
-    const bundle = !["notes", "chat", "reminders", "timeline"].includes(next?.[0]) && SURFACES.firstPress.shift();
+    const bundle = !["notes", "chat", "reminders", "library", "timeline"].includes(next?.[0]) && SURFACES.firstPress.shift();
     if (bundle) return Promise.resolve(window.ensureModule?.(bundle)).then(() => SURFACES.warmLater(300));
     //: Nothing left to warm: a sweep that counts growth waits for this (leaks.js), as warming is one-time work.
     if (!next) return void (SURFACES.warmed = true);

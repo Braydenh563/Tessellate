@@ -788,11 +788,11 @@ function watchLibraryColumns(grid) {
   // The re-deal waits a frame: rendering inside the callback resizes the
   // grid it observes, which the browser reports as "ResizeObserver loop
   // completed with undelivered notifications".
+  // The count is read here, where the page is laid out: read in the frame, it
+  // laid out the arriving page on every visit, to find the same count.
+  const moved = () => grid.clientWidth && libraryColumnCount(grid) !== libraryColumnsShown;
   libraryColumnsObserver = new ResizeObserver(() => {
-    requestAnimationFrame(() => {
-      if (!grid.clientWidth) return;
-      if (libraryColumnCount(grid) !== libraryColumnsShown) renderLibrary({ quiet: true });
-    });
+    if (moved()) requestAnimationFrame(() => moved() && renderLibrary({ quiet: true }));
   });
   libraryColumnsObserver.observe(grid);
 }

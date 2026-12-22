@@ -80,7 +80,7 @@ def test_closing_parks_the_panes_and_the_close_button_goes_through_the_wrapper()
     # lazy file never ran from it: every way out must call the name, not hold the function.
     assert '$("settings-close").addEventListener("click", closeSettingsModal)' not in SETTINGS
     wrapper = CONTROLS[CONTROLS.index("function closeSettingsModalEndingPreview(") :][:700]
-    assert "SURFACES.park(`settings-${name}`)" in wrapper
+    assert "SURFACES.park(`settings-${left.shift()}`)" in wrapper
     assert 'classList.contains("hidden")' in wrapper, "a window opened again before the park must keep its panes"
 
 
@@ -90,6 +90,41 @@ def test_closed_panes_stay_five_minutes_so_a_reopen_reuses_them():
     assert "clearTimeout(settingsControlState.parkTimer)" in wrapper, "one timer, restarted by each close"
     assert "}, 300000);" in wrapper
     assert "}, 600);" not in wrapper
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_the_panes_park_one_a_task_and_stop_when_settings_opens():
+    # The owner's lag log, 2026-12-22: the park of every pane was one timer of 90 to 108 ms, over the Graph or the Library.
+    start = CONTROLS.index("closeSettingsModal = function closeSettingsModalEndingPreview(")
+    code = (
+        """
+let closeSettingsModal; const close = () => {}; const parked = []; const timers = []; let open = false;
+const SETTINGS_SECTIONS = ["a", "b", "c", "d"]; const settingsControlState = {};
+const SURFACES = { park: (name) => parked.push(name) };
+const $ = () => ({ classList: { contains: () => !open } });
+const clearTimeout = (id) => { if (timers[id - 1]) timers[id - 1] = null; };
+const setTimeout = (fn) => timers.push(fn);
+const run = () => { const at = timers.findIndex(Boolean); const fn = timers[at]; if (!fn) return 0; timers[at] = null; const had = parked.length; fn(); return parked.length - had; };
+"""
+        + CONTROLS[start : CONTROLS.index("\n    };\n", start) + 7]
+        + """
+closeSettingsModal();
+const first = [run(), run()];
+open = true;
+const opened = run();
+open = false; closeSettingsModal(); closeSettingsModal();
+const again = [run(), run(), run(), run(), run(), run()];
+console.log(JSON.stringify({ first, opened, again, parked: parked.slice(2).join("") }));
+"""
+    )
+    run = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30)
+    assert run.returncode == 0, run.stderr[-1500:]
+    assert json.loads(run.stdout) == {
+        "first": [1, 1],
+        "opened": 0,
+        "again": [1, 1, 1, 1, 0, 0],
+        "parked": "settings-asettings-bsettings-csettings-d",
+    }
 
 
 def test_the_search_index_reading_stops_when_the_window_is_closed():
