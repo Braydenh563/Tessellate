@@ -69,8 +69,8 @@ GAPS_TOPICS.extend([
             "- Do this once per phone; a trusted address never warns again.\n"
             "- On iPhone, press Install the certificate in Safari on the lock screen and choose Allow.\n"
             "- Then in the iPhone's Settings: General, VPN and Device Management, Tessellate, Install.\n"
-            "- Then General, About, Certificate Trust Settings, and switch it on.\n"
-            "- On Android: Settings, Security, Encryption and credentials, Install a certificate, CA certificate.\n"
+            "- Then switch it on in General, About, Certificate Trust Settings.\n"
+            "- On Android, open the phone's own security settings: Encryption and credentials, Install a certificate, CA certificate.\n"
             "## Sign in and networks\n- The first sign-in waits, up to three minutes, until you choose Allow on this computer.\n"
             "- On a network you have not trusted (a cafe, an airport) nothing can reach the notebook until you trust it.\n"
             "- The wifi icon (Alt+L) shows open, closed or off, with the switch, address and networks.\n"
@@ -89,7 +89,7 @@ GAPS_TOPICS.extend([
     },
     {
         "id": "two-computers",
-        "keywords": ("two computers", "another computer", "second computer", "sync", "syncing", "laptop and desktop",
+        "keywords": ("keep two computers in step", "same notes on two computers", "two computers", "another computer", "second computer", "sync", "syncing", "laptop and desktop",
                      "move to a new computer", "new computer", "other computer", "use it on two"),
         "body": (
             "One notebook lives on one computer, in its data folder (Settings, Import & export shows where).\n"
@@ -482,8 +482,8 @@ GAPS_TOPICS.extend([
             "## What changes\n- It leaves search, the graph, the timeline and Atlas until you open it again.\n"
             "- Make readable takes it back.\n"
             "## Copies and exports\n- A backup made before still has the text: Make private counts them and offers a fresh one in their place.\n"
-            "- An export says how many private notes it would write as readable text.\n"
-            "- It unlocks first and can leave them out; a board's card only reads Private note.\n"
+            "- Exports made while unlocked can hold its text: they say how many notes, and can leave them out.\n"
+            "- A board's card only reads Private note.\n"
             "- python -m tessellate --export writes them without text; --leave-private drops them.\n"
             "## Many notes\n- To keep many notes private, use a private space (Private spaces).\n"
             "- Atlas cannot make a note private from Chat; use the menu."
@@ -614,7 +614,7 @@ GAPS_TOPICS.append(
             "lock all my notes", "list my private notes",
         ),
         "body": (
-            "To have every new note sealed from its first save, turn on New notes start private in Settings, Account & security (off by default).\n"
+            "New notes start private (Settings, Account & security) seals every new note from its first save. It is off by default.\n"
             "- Such a note is not filed and not indexed.\n"
             "- The Private row in the Notes sidebar lists them.\n"
             "- Make all notes private, beside it, locks every ordinary note after a confirm.\n"

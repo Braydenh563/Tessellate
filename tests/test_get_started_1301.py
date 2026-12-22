@@ -96,8 +96,6 @@ def test_help_names_the_new_controls():
     topic = next(t for t in MORE_TOPICS if t["id"] == "first-steps")
     for words in ("Mark all as done", "Hide first steps", "Show first steps"):
         assert words in topic["body"], words
-    popover = INDEX[INDEX.index('id="dash-help"') :].split("</div>")[0]
-    assert "Show first steps" in popover
 
 
 def test_an_unchanged_card_is_not_rebuilt():

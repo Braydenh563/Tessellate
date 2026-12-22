@@ -181,7 +181,7 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Reminders groups items into Overdue / Today / Upcoming / Done.\n"
             "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
-            "- Hedges like “probably around 7pm” read as the time, and \"when I get home\" is left out of the title.\n"
+            "- Hedges like “probably around 7pm” read as the time, and “when I get home” is left out of the title.\n"
             "- Press a chip's pencil to edit it, or a dashed chip to add one. More options has each field.\n"
             "- Quick set adds your usual times.\n"
             "- A time unclear or gone, or a repeat that ends, is asked about.\n"
@@ -223,7 +223,7 @@ HELP_TOPICS: list[dict] = [
             "## Widgets\n- Widgets include reminders, recent notes, stats, your streak, Most opened this month and Filings to check.\n"
             "- Cards due is there too, off until you add it.\n"
             "- Customise, beside the search box, has Edit layout and Widgets to show, hide and rearrange them.\n"
-            "- Drag a card into any column, or use its menu's Move left and Move right. The layout is remembered per user.\n"
+            "- Drag a card into any column; its menu has Move left and Move right. The layout is remembered per user.\n"
             "## The Digest widget\n- The Digest widget is your day with no AI: what is due, open questions and what changed since yesterday.\n"
             "- It also has new lows and highs in numbers you keep and quiet topics. Each opens its note.\n"
             "- With a model running and Save power off, it rewords the counted lines, keeping every number and link.\n"
@@ -280,13 +280,12 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "The document editor opens from Library, Documents, and writes text, data, diagrams and code.\n"
-            "## Write and view\n- It has four views: Live (renders as you write), Source, Split and Read.\n"
+            "## Write and view\n- The four document views are Live (renders as you write), Source, Split and Read.\n"
             "- Enter in the title moves to the body.\n"
             "- Insert opens the / menu (Image opens a file picker; it takes MP4 or WebM video as a player).\n"
             "- A mermaid code block draws as a picture in Read, Live, chat, Ask replies, prints and the HTML export.\n"
             "- The \"/\" menu's Flowchart makes one, or write any Mermaid diagram: sequence, class, state, ER, Gantt, pie, mind map or timeline.\n"
             "- Press a diagram in Live to edit it. A block it cannot read stays as code, with the reason.\n"
-            "- Pictures: see document pictures.\n"
             "## Find and name\n- The Library list's ... menu has Suggest a name.\n"
             "- Search documents reads a time window: \"harbor last week\".\n"
             "- The menu's Map the headings turns its headings into a new mind map.\n"
@@ -297,10 +296,10 @@ HELP_TOPICS: list[dict] = [
             "- Share a document by sending that file, or with Copy app link in the ⋯ menu.\n"
             "- Ctrl+P opens it too. A code file prints as monospaced code with line numbers.\n"
             "- A note has no PDF export of its own. Press Select, then More, Write a document, and download that as PDF.\n"
-            "## The status bar\n- The status bar counts characters, words, lines and reading time, as the note composer does. An emoji is one character.\n"
+            "## The status bar\n- The status bar counts characters, words, lines and reading time. An emoji is one character.\n"
             "- A code file shows lines, characters and language instead. Past 200 lines, the caret's place adds how far through you are.\n"
             "- The type button lists file types; Markdown is rich text, a .mmd diagram opens beside its picture (Library, Diagrams).\n"
-            "- Code files show line numbers in a monospace face. Tab and Shift+Tab indent, and Ctrl+/ comments.\n"
+            "- Code files show line numbers in a monospace face, and Tab and Shift+Tab indent.\n"
             "- The status bar shows the indent (Spaces: 4 or Tabs). Press it to change it for that document, or detect it from the file."
         ),
         "badge": {"label": "Library", "tab": "library"},
@@ -494,7 +493,7 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "The status bar is the strip along the bottom of every screen.\n"
             "## When it hides\n- It hides until the pointer meets the bottom edge when the window is under 650 pixels tall.\n"
-            "- Settings, Appearance, Hide until needed does the same at any height.\n"
+            "- Hide until needed (Settings, Appearance) does the same at any height.\n"
             "## What it shows\n- It shows what the local model is doing. A grey sparkle with a slash means no model is connected.\n"
             "- The notebook works with no model.\n"
             "- At rest it shows note count and open reminders. A job, timer or something needing you replaces them.\n"
@@ -529,12 +528,13 @@ HELP_TOPICS: list[dict] = [
             "- Ctrl+, settings, Ctrl+Shift+L light or dark, Ctrl+Shift+Y companion (show or hide the companion).\n"
             "- Ctrl+R or F5 reload, Ctrl+Alt+R reload clearing cached files.\n"
             "- Press t then a letter to jump to a tab (m works too).\n"
-            "## Make something\n- Ctrl+Shift+N new note, Alt+N Quick note, Ctrl+Shift+D new document (in code, Debug), Ctrl+D today's note.\n"
+            "## Make something\n- Ctrl+Shift+N new note, Alt+N Quick note, Ctrl+Shift+D new document (in code, Debug), Ctrl+D today's note, Ctrl+S save.\n"
             "- Ctrl+Shift+V paste as a note, Ctrl+Shift+R record a meeting, Alt+L other devices.\n"
             "- Ctrl+Shift+K sketch pad, Ctrl+Shift+B whiteboard.\n"
             "## AI\n- Ctrl+Shift+A popup agent (Ctrl+/ away from writing adds the command list; its menu has Open in chat).\n"
             "- Ctrl+Shift+H Ask Atlas, Ctrl+Shift+O new chat, Ctrl+Shift+G Agent mode.\n"
             "- Ctrl+. stop the answer, Ctrl+Shift+P clip a note to your next question.\n"
+            "- Ctrl+J write at the cursor, Ctrl+Shift+E act on selected text.\n"
             "## Fixed keys\n- Escape and the other keys every app shares cannot be rebound, so you can always close the dialog you rebind in."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
@@ -904,7 +904,7 @@ HELP_TOPICS: list[dict] = [
             "- Also from the command palette (Ask the Guide), the Help pane in Settings and, on a phone, More.\n"
             "## Buttons and models\n- An answer's open button lands on the control it is about, ringed.\n"
             "- A question an answer suggests is a button under it: one press asks it, here and in Chat and Ask.\n"
-            "- It answers on the utility model in Settings, Models, whether smart model routing is on or off.\n"
+            "- It answers on the utility model (Settings, Models), whether smart model routing is on or off.\n"
             "- Settings, Models can also give the guide a model of its own."
         ),
         "badge": {"label": "Help", "section": "help"},

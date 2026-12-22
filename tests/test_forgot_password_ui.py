@@ -17,6 +17,7 @@ from tests import _js_scope
 
 from tests._app_js import app_js_text, with_pieces
 from tests._app_js import index_html_text
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = index_html_text()
@@ -59,11 +60,11 @@ def test_the_card_offers_both_paths_and_the_command():
         'id="lock-reset-send"',
         'id="lock-reset-code"',
         'id="lock-reset-submit" type="button" class="danger lock-forgot-action" disabled',
-        "sealed backup still opens",
         'data-help-for="lock-forgot-help"',
         'id="lock-forgot-remote"',
     ):
         assert needle in card, needle
+    assert "a sealed backup still opens with its password" in guide("recovery-keys")
 
 
 def test_the_code_is_lazy():

@@ -432,6 +432,7 @@ FRONT_TOPICS: list[dict] = [
             "## In Chat\n- With no model, say make a goal called Learn Spanish with steps vocab and verbs.\n"
             "- add grammar to the Learn Spanish goal, or tick vocab on the Learn Spanish goal.\n"
             "- finish the Learn Spanish goal, delete the Learn Spanish goal or delete the list \"Groceries\".\n"
+            "- make the Learn Spanish goal long term, or repeat the Groceries list weekly.\n"
             "- rename the goal Learn Spanish to Learn Italian, add milk to the shopping list.\n"
             "- how far am I on my goals. Changes wait for Confirm and have Undo.\n"
             "- what goals do I have shows X of Y done; what's left on a goal names open steps.\n"

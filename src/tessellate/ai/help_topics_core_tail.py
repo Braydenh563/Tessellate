@@ -490,7 +490,7 @@ TAIL_TOPICS.extend(
         },
         {
             "id": "board-connectors",
-            "keywords": (
+            "keywords": ("draw a link between cards on a board",
                 "elbow",
                 "entity relation line",
                 "isometric line",
@@ -857,7 +857,7 @@ TAIL_TOPICS.extend(
         },
         {
             "id": "mind-map-controls",
-            "keywords": (
+            "keywords": ("draw a cross-link on a mind map",
                 "cross-link",
                 "cross link",
                 "outdent",
@@ -1009,8 +1009,7 @@ TAIL_TOPICS.extend(
                 "## Notes and comments\n- A topic's menu adds a note behind it: its mark opens it; on a topic that is one of your notes, Edit the note's text… changes the note itself.\n"
                 "- Comment… starts a thread, counted on its corner. The Branch group draws a boundary or summarises topics.\n"
                 "- Templates, import and export: see Mind map import and export.\n"
-                "- A selected topic shows + (add a child), a bookmark (add a child pointing at a note, document, file or link) and a chevron.\n"
-                "- Its corner square resizes it, and Shift scales the words. The chevron collapses or expands the branch."
+                "- A selected topic shows + (add a child), a bookmark (add a child pointing at a note, document, file or link) and a chevron."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1087,7 +1086,7 @@ TAIL_TOPICS.extend(
                 "## Start and find commands\n- Ctrl+Shift+D starts a document. In one, ? shows the commands that have keys.\n"
                 "- Ctrl+K lists every document command. On selected text it makes a link.\n"
                 "## Format and structure\n- Ctrl+S saves. Ctrl+B is bold, Ctrl+I italic, Ctrl+U underline, Ctrl+E inline code, Ctrl+Shift+S strike through.\n"
-                "- Ctrl+1, Ctrl+2, Ctrl+3 or Ctrl+Alt+1 to 6 make headings. Ctrl+Shift+8, 7 and 9 make bulleted, numbered and task lists.\n"
+                "- Ctrl+1, Ctrl+2, Ctrl+3 or Ctrl+Alt+1 to 6 make headings. Ctrl+Shift+8, Ctrl+Shift+7 and Ctrl+Shift+9 make bulleted, numbered and task lists.\n"
                 "- Ctrl+; , Ctrl+Shift+; , Ctrl+' , Alt+= and Ctrl+Shift+' open emoji, icon, symbol, equation and calculator.\n"
                 "- Tab and Shift+Tab indent and outdent, and Esc then Tab leaves the editor. Alt+Up and Alt+Down move the block.\n"
                 "- Ctrl+/ comments the selection (Enter ends the remark). Ctrl+Alt+E adds a footnote.\n"
@@ -1479,7 +1478,7 @@ TAIL_TOPICS.extend(
                 "## The other sections\n- Show has Similarity, Entities, Documents, Boards, Tags, Attachments, Unwritten links and Hide unlinked.\n"
                 "- Filter has a time slider you can play, and Groups paint notes matching some words one colour.\n"
                 "- Display has Labels, Label backgrounds, Curved links, Cluster glow, Arrows, Fit on view change and the minimap.\n"
-                "- Physics has Reshuffle layout, Gravity, Spread and Tidy spacing. More graph controls has the rest.\n"
+                "- Physics has Reshuffle layout, Gravity, Spread and Tidy spacing. More graph controls has Link force, Length by similarity and Group by category.\n"
                 "- Reset restores layout, colours, physics, switches, time filter and minimap, keeping groups and saved views.\n"
                 "- Saved views keep the layout, filters and position under a name."
             ),
@@ -1594,7 +1593,9 @@ TAIL_TOPICS.extend(
                 "select all notes on the map",
             ),
             "body": (
-                "On the map, Ctrl+S or Ctrl+Enter saves the New note form and an open note. Esc or a click outside asks before typed text is thrown away.\n"
+                "On the map, Ctrl+S or Ctrl+Enter saves the New note form and an open note.\n"
+                "- Atlas files a new note in the background, and a #tag in its text is kept. Private seals that one note.\n"
+                "- Esc or a click outside asks before typed text is thrown away.\n"
                 "## Views and Reset\n- Reset to defaults puts the Shape back too.\n"
                 "- A saved view keeps every option in the panel, the groups, the pan and zoom and where each note sits.\n"
                 "- That includes layout, Shape, colour, size, physics, the switches, the time filter and the minimap.\n"
@@ -1772,7 +1773,8 @@ TAIL_TOPICS.extend(
                 "## Messages and header\n- Each message's menu can copy it, edit your question, regenerate from here, save as note or read aloud.\n"
                 "- The header names the model (press to switch) and shows how full its context is.\n"
                 "- Its ⋯ menu forks the chat, compresses earlier messages or exports Markdown.\n"
-                "## Check an answer\n- Hover or focus a source mark to preview its note; a press keeps it open, Open note goes there.\n"
+                "## Check an answer\n- The numbered marks in an answer are its sources. Hover or focus one to preview its note.\n"
+                "- A press keeps the preview open, and Open note goes there.\n"
                 "- The preview shows the passage, full or partial support, and bars: Words it shares, Meaning, Links.\n"
                 "- The button after Grounded in says how many sentences came from your notes (\"9 of 11 from your notes\").\n"
                 "- It shows each sentence beside its passage; No note says this marks the unbacked ones.\n"
@@ -1832,7 +1834,7 @@ TAIL_TOPICS.extend(
                 "- Ctrl+J asks Atlas to write at the cursor, and selected text shows an actions menu (Ctrl+Shift+E).\n"
                 "## Keys in the list\n- Anywhere: Ctrl+Shift+N new note, Ctrl+D today's note, Ctrl+Shift+R record a meeting.\n"
                 "- In the list, Up and Down move note to note and Tab walks that note's buttons.\n"
-                "## Filter the list\n- The filter box takes operators such as tag:work, with no AI.\n"
+                "## Filter the list\n- The filter box takes an exact \"quoted phrase\" and operators such as tag:work, with no AI.\n"
                 "- is:review lists filings to check: Atlas was under 50% sure, or left them Uncategorised.\n"
                 "- Each has Accept, Refile and Split, and the dashboard's Categories widget counts them.\n"
                 "- before: leaves its own day out unless Settings, General, Search counts it.\n"

@@ -208,7 +208,7 @@ MID_LATE_TOPICS.extend(
                 "nickname", "nicknames", "also called", "another name", "other names",
             ),
             "body": (
-                "To mention someone, type @ and a name wherever you write.\n"
+                "Type @ and a name to mention someone, wherever you write.\n"
                 "## Mentions\n- Contacts come first, then people in your notes, and New contact makes one with Undo.\n"
                 "- A mention opens the contact and shows who on hover. Renaming offers to change its mentions.\n"
                 "- In Chat and Ask, a question with @Name in it reads the notes that name them.\n"

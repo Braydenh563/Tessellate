@@ -539,8 +539,7 @@
     //: The topic's one line (INBOX 1612), first under its title.
     const lead = document.createElement("p");
     lead.className = "help-topic-lead";
-    const page = document.createElement("div");
-    page.className = "help-topic-page";
+    const page = Object.assign(document.createElement("div"), { className: "help-topic-page" });
     details.append(summary, lead, page);
     //: A link to Help from inside Help goes nowhere.
     const link = topic.id === "manual" ? { manual: true, label: "the manual" } : topic.link && topic.link.section !== "help" ? topic.link : null;

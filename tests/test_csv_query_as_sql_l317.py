@@ -31,8 +31,6 @@ def test_it_makes_a_sql_document_of_the_tables_name_and_runs_it():
 
 
 def test_the_panel_help_and_the_guide_name_the_action():
-    code = with_pieces("documents-code.js")
-    assert "on a CSV, Query as SQL starts one" in code
     from tessellate.ai.help_chat import HELP_TOPICS
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "code-run"))

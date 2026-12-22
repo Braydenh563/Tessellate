@@ -18,7 +18,8 @@ def test_the_view_section_has_one_help_button_covering_all_four_pickers():
     head = view[: view.index('id="graph-layout"')]
     assert head.count("data-help-for=") == 1 and 'data-help-for="graph-layout-help"' in head
     box = view[view.index('id="graph-layout-help"') :].split("</div>")[0]
-    for word in ("Shape is Force", "Colour paints", "Size makes", "Match strength"):
+    #: One row a picker (docs/DESIGN.md, Words); Match strength has its own line in the Guide.
+    for word in ("<b>Layout</b>", "<b>Shape</b>", "<b>Colour</b>", "<b>Size</b>"):
         assert word in box
 
 

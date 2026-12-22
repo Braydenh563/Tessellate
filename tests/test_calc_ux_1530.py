@@ -160,8 +160,7 @@ def test_the_palette_tiles_are_a_roving_tab_stop_per_group() -> None:
 def test_the_dialog_has_one_head_help_and_the_editor_has_none_of_its_own() -> None:
     build = _build()
     assert 'setAttribute("data-help-for", helpId)' in build and 'setAttribute("aria-controls", helpId)' in build
-    assert "dialog-head-btn" in build and "help-body hidden" in build
-    assert "REPLY_CALC_HELP" in _kit()
+    assert "dialog-head-btn" in build and "helpCard(helpId," in build
     opener = _kit().split("function openCalculator(", 1)[1].split("function replyCalcBuild(", 1)[0]
     assert "sub:" not in opener, "the sub line is replaced by the help"
     editor = _read("math-editor.js")

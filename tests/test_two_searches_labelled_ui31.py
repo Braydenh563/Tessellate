@@ -11,6 +11,7 @@ with filters. Each help names the other, and so does the Guide topic.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
@@ -22,11 +23,12 @@ def _block(open_tag: str) -> str:
 
 
 def test_the_palette_help_points_to_find_anything() -> None:
-    assert "use Find anything (Ctrl+P)" in _block('id="palette-help"')
+    block = _block('id="palette-help"')
+    assert "Find anything searches all you keep" in block and 'data-key="findAnything"' in block
 
 
 def test_find_anything_help_points_to_the_palette() -> None:
-    assert "the command palette (Ctrl+K) is quicker" in _block('id="finder-help"')
+    assert "command palette" in guide("find-anything", "search")
 
 
 def test_the_guide_topic_says_which_is_for_what() -> None:

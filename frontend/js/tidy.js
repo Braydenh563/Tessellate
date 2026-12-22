@@ -281,7 +281,7 @@
     const helpBody = helpCard("tidy-help", "About Tidy", "Finds small clean-up jobs in your notes, with no AI.", [
       ["Do it", "Open a job, tick what you agree with, press its button."],
       ["Undo", "One press puts the whole batch back."],
-      ["Not right", "Hides one for good."],
+      ["A bad idea", "Not right hides it, and Undo brings it back."],
     ], "tidy#Run a review");
     head.after(helpBody);
   }

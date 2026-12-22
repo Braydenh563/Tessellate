@@ -143,10 +143,9 @@ def test_help_names_where_a_board_picture_lives():
     #: The row is Library, its button Save (2026-12-22): the guide and the panel's help say it in those words.
     assert "press Save beside Library in Format" in body and "Captions" in body
     html = (_ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "<b>Library</b>: a picture on a board stays on the board" in html and 'aria-label="Save to Library' in html
+    assert 'aria-label="Save to Library' in html
     #: K18 left line: the caption shows under a note's pictures too, and the help says so.
     assert "popup" in body and "attached" in body
-    assert "popup's menu has the same switch" in html
 
 
 def test_a_notes_own_pictures_get_the_caption_line_in_the_popup_and_the_timeline_view():

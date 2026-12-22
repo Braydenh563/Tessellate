@@ -22,7 +22,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "search-operators",
-        "keywords": ("operator", "before:", "has:image", "recent searches",),
+        "keywords": ("operator", "before:", "has:image",),
         "badge": {"label": "Notes", "tab": "notes", "target": "note-search"},
         "body": (
             "The words that narrow a search, alone or together.\n"
@@ -45,7 +45,7 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "notes-filter",
-        "keywords": ("has:link", "prop:",),
+        "keywords": ("has:link", "prop:", "filter notes by date", "filter my notes", "filter the notes list",),
         "badge": {"label": "Notes", "tab": "notes"},
         "body": (
             "What the Notes filter box understands, with no AI.\n"
@@ -208,7 +208,8 @@ PAGE_TOPICS: list[dict] = [
             "- Type @ and a name to pick a contact or make one. The name opens the contact.\n"
             "- #word anywhere tags the note when saved, and #project/garden nests. The tags field takes them too, comma separated.\n"
             "## Styles\n- A # title on the first line becomes the note's title, like the \"Optional title\" box.\n"
-            "- **bold**, *italic*, `code`, ~~struck~~, ==highlight==, [text](url) and $x^2$ all show on the saved note.\n"
+            "- On the saved note, two asterisks each side of a word make it bold, and one makes it italic.\n"
+            "- Backticks make code, two tildes strike out, two equals signs highlight, [text](url) links and $x^2$ is maths.\n"
             "- ==green|highlight== picks a colour, also blue, pink, purple or orange, or use the formatting bar.\n"
             "- Cards draw tables, code, quotes, callouts and tasks. Later headings show as plain text, and lists as bullets.\n"
             "## Beside Save\n- Private seals just this note, out of search and Atlas. It shows Private on with a filled lock.\n"
@@ -357,7 +358,7 @@ PAGE_TOPICS: list[dict] = [
             "- With your own SearXNG the words stay on your network and no third party sees them.\n"
             "## How it sends\n- The request looks like an ordinary browser's and never names Tessellate.\n"
             "- No cookies are kept between searches.\n"
-            "- Words go in the body of the request, not the web address, so they stay out of access logs.\n"
+            "- Words go in the body of the request and are not in the web address, so they stay out of access logs.\n"
             "- Tracking parameters are stripped from result addresses before you see them.\n"
             "- The full model is in docs/PRIVACY.md.\n"
             "- Read walled sites like a browser asks a page again the way a browser would, when it refuses the plain reader. It needs a package from Settings, Packages."
@@ -642,6 +643,7 @@ PAGE_TOPICS: list[dict] = [
             "## The ring and the bar\n- Click a topic: its ring adds a topic under it or beside it, folds, deletes, connects, or opens More.\n"
             "- A topic's bar sets bold, core idea, size, colour, icon, shape and the line's own weight.\n"
             "- Right-click a topic, More, Topic colour (Branch colour past the first trunk).\n"
+            "- Its corner square resizes it, and Shift scales the words. The chevron collapses or expands the branch.\n"
             "## Lines and branches\n- Right-click a line to reverse, label or cut it. Double-click it to label it, and its grip straightens it.\n"
             "- More, Branch draws a boundary or summarises a topic; select several side by side to summarise them together.\n"
             "- More, Topic, Comment… starts a thread. Present, in the top bar, shows one branch at a time, and Esc ends.\n"
@@ -657,13 +659,13 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Graph", "tab": "graph"},
         "body": (
             "What you are looking at on the graph.\n"
-            "## Lines and dots\n- Solid lines are links you or Atlas made, dashed ones trains of thought and dotted ones similar.\n"
+            "## Lines and dots\n- Solid lines are links you or Atlas made. Dashed ones are trains of thought, and coloured dashed ones join similar notes.\n"
             "- A bigger dot has more links, and a small dark spot on it means the note has references.\n"
             "## Layouts\n- Force lets links pull notes together. Tree, Radial and Arc lay them out from one note.\n"
             "- Treemap boxes notes by category, sized by their links. Tessellation gives each note a cell of a tiled plane.\n"
             "- Matrix lists notes down and across, a filled square where two link. Past 300 notes it groups by category.\n"
             "- Timeline runs left to right by when notes were made, with links as arcs above.\n"
-            "- Subway, under More, draws each category as a line and each note as a station.\n"
+            "- Subway draws each category as a line and each note as a station. It is under More.\n"
             "## Shape, colour and size\n- Organic follows the links, Clusters gathers each category and Galaxy puts the best-connected in the middle.\n"
             "- Colour paints dots by category, topic, note type, age, tag or another rule.\n"
             "- Size grows a dot for more connections, a longer note or a more recent one.\n"
@@ -681,9 +683,13 @@ PAGE_TOPICS: list[dict] = [
             "- Similarity joins each note to its two closest matches with a faint dashed line, darker when stronger.\n"
             "- Point at a note to see how close each match is, and raise Match strength to keep only the closest.\n"
             "## Filter and Groups\n- Show up to hides notes made after the slider's date, and Play replays them in order.\n"
+            "- Kinds of link has a chip per kind of line. Press one to hide that kind, and again to bring it back.\n"
+            "- Properties has a chip per value your notes carry. Press one to light those notes and dim the rest.\n"
             "- Type words under Groups and press Add, and matching notes, later ones too, take one colour.\n"
             "- A group's colour wins over Colour, and the x beside it removes it.\n"
             "## Display\n- Labels name the best-connected notes and favourites, more as you zoom. Off, only the pointed-at note is named.\n"
+            "- Text fade sets how far out names stay visible, and Link thickness how thick the lines are.\n"
+            "- Cluster glow washes colour behind each cluster, and Label backgrounds puts a plate behind each name.\n"
             "- The minimap shows the whole map. Pick its corner or Off, drag on it to move, or fold it.\n"
             "- Skin is Plain, Night sky (notes as stars) or Sea chart (ink on parchment).\n"
             "## Physics\n- Gravity pulls notes to the middle, Spread sets how far apart linked notes sit and Link force how hard they pull.\n"
@@ -708,7 +714,7 @@ PAGE_TOPICS: list[dict] = [
     {
         "id": "desktop-window",
         "keywords": ("system tray", "tray icon", "close to tray", "keep running", "console window", "dev view", "user view", "quit the app", "x button",),
-        "badge": {"label": "Desktop companion", "section": "appearance", "target": "desktop-companion-row"},
+        "badge": {"label": "General", "section": "general"},
         "body": (
             "In the desktop app, choose what closing the window does and whether a console shows.\n"
             "## Close the window\n- Closing the window keeps Tessellate in the tray: the X button hides the window and the app keeps running.\n"
@@ -740,7 +746,7 @@ PAGE_META: dict[str, dict] = {
     "skill-build": {"title": "Writing your own skill", "path": "Settings, Skills, New skill"},
     "adapt-quiet": {"title": "More of this and quiet hours", "path": "Settings, What it knows about you, Learned from you"},
     "model-jobs": {"title": "A model for each job", "path": "Settings, Models"},
-    "tools-budget": {"title": "Small models and run limits", "path": "Settings, Tools it can use, Budget"},
+    "tools-budget": {"title": "Small models and run limits", "path": "Settings, Tools it can use"},
     "web-private": {"title": "What a web search sends", "path": "Settings, Web search"},
     "search-models": {"title": "Tuning and repairing search", "path": "Settings, Search and index"},
     "phone-certificate": {"title": "The phone certificate", "path": "Settings, Account & security, Other devices"},
@@ -809,42 +815,42 @@ PAGE_AFTER: dict[str, str] = {
 
 PAGE_LEADS: dict[str, str] = {
     "writing-keys": "The keys for writing, and for walking the category list.",
-    "search-operators": "The words that narrow a search, alone or together.",
-    "notes-filter": "What the Notes filter box understands, with no AI.",
+    "search-operators": "Narrow a search by tag, kind, date or exact words.",
+    "notes-filter": "Show only the notes you want, by word, tag, date or kind.",
     "connections-column": "What is joined to the note you are reading.",
     "recordings-library": "Play, mark, trim and label what you recorded.",
-    "tray-cards": "Hold cards across pages, and reach a card menu's submenus.",
-    "picker-extras": "What the emoji and icon picker remembers.",
+    "tray-cards": "Keep cards at hand while you move between pages.",
+    "picker-extras": "Get back to the emoji and icons you use most.",
     "popup-agent": "Ask or act from any tab, without leaving it.",
     "attach-picker": "Tick the things your next message should read.",
     "ask-quoted": "How an answer with no AI is put together.",
     "goal-cards": "What the cards on Goals and Tasks can do.",
     "note-formatting": "A note is plain text, with a few things that do something extra.",
-    "export-details": "What each export holds, and what an import brings along.",
+    "export-details": "Know what is in an export before you make or import one.",
     "search-strictness": "The two numbers that decide what a search by meaning shows.",
     "answer-progress": "The line under a coming answer says what is happening.",
-    "composer-badge": "The badge by the name says who wrote an answer: Composer, or Atlas with the model's name.",
+    "composer-badge": "See who wrote an answer: a model, or the app from your notes.",
     "skill-build": "A skill of your own says what to do, in what steps, with which tools.",
-    "adapt-quiet": "You can steer how often the app offers you things unasked.",
-    "model-jobs": "Each job can run on the chat model, a small utility model or one of its own.",
+    "adapt-quiet": "Choose how often the app offers you things unasked.",
+    "model-jobs": "Give small jobs a small model, and keep the big one for chat.",
     "tools-budget": "Two settings help small models and stop a run that goes wrong.",
-    "web-private": "Web search is the one part of Tessellate that goes online.",
-    "search-models": "Search by meaning can be tuned, repaired and rebuilt.",
-    "phone-certificate": "The phone trusts a small certificate authority made on this computer.",
-    "backup-details": "A full backup or a daily one can be restored, and the current notebook is saved first.",
-    "recovery-keys": "A recovery key is a second way to open your private notes.",
-    "document-ai-edit": "The Edit mode of the AI panel proposes a change to a document, which you accept or discard.",
-    "code-run-panel": "The panel under the editor holds a run's output and the tools beside it.",
-    "code-snippets": "The Snippets tab keeps ready-made code and your own.",
-    "documents-sidebar": "The sidebar beside a document lists your recent documents and what is in the open one.",
-    "documents-toolbar": "The bar over a document holds its views, tools and menus.",
-    "documents-more-menu": "The ⋯ menu in a document's bar holds its downloads, page settings and writing switches.",
-    "diagram-window": "The builder window draws with blocks, and the picture follows.",
-    "board-format-line": "The Style tab sets how a shape is filled and how its lines are drawn.",
-    "board-format-text": "The Text tab sets the words in a shape, box or connector label.",
-    "board-picture-format": "A picture on a board can be cropped, adjusted and filed from the Format panel.",
-    "mind-map-ring": "Every action on a map has one place, starting at the topic's ring.",
-    "graph-lines": "What you are looking at on the graph.",
+    "web-private": "See exactly what leaves this computer when you search the web.",
+    "search-models": "Get better results from search by meaning.",
+    "phone-certificate": "Let your phone open the notebook without a security warning.",
+    "backup-details": "Put a backup back safely, with a copy of today's notebook kept.",
+    "recovery-keys": "Get into your private notes if you forget the password.",
+    "document-ai-edit": "Ask for a change to a document, then accept it or throw it away.",
+    "code-run-panel": "Run code and read what it printed, under the editor.",
+    "code-snippets": "Reuse pieces of code without typing them again.",
+    "documents-sidebar": "Move between documents, and around a long one.",
+    "documents-toolbar": "Find every button over a document.",
+    "documents-more-menu": "Download a document, set its page and change how you write.",
+    "diagram-window": "Draw a diagram from blocks in its own window.",
+    "board-format-line": "Change a shape's fill, its line and its corners.",
+    "board-format-text": "Change how the words in a shape look.",
+    "board-picture-format": "Crop, adjust or save a picture that is on a board.",
+    "mind-map-ring": "Do anything to a topic from the ring around it.",
+    "graph-lines": "Read the dots, lines and colours on the graph.",
     "graph-show": "Extra nodes, filters, groups and physics.",
     "reminder-after": "What happens after a reminder falls due, and calendar files.",
     "desktop-window": "Choose what closing the window does, and whether a console shows beside it.",

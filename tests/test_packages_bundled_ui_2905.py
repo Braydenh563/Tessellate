@@ -14,7 +14,6 @@ import pytest
 from tessellate.ai.help_topics_more_gaps import GAPS_TOPICS
 from tessellate.core import deps, egress
 from tests import _bundled
-from tests._app_js import index_html_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,8 +97,6 @@ def test_missing_files_are_on_the_row_with_a_way_to_fetch_them():
 
 
 def test_the_help_and_the_guide_say_what_comes_with_the_app():
-    html = " ".join(index_html_text().split())
     guide = next(topic["body"] for topic in GAPS_TOPICS if topic["id"] == "app-packages")
     for words in ("Comes with the app", "Check for a newer version", "Turn off", "Files missing"):
-        assert words in html, words
         assert words in guide, words

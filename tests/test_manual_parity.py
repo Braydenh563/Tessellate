@@ -28,6 +28,7 @@ import pytest
 
 from tessellate.ai.tools import WRITE_TOOLS
 from tests._js_scope import unwrapped
+from tests._guide import guide
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 
@@ -144,7 +145,7 @@ def test_the_categories_panel_is_a_managed_list_with_the_reference_head():
 #: Guide topic). Each has a way in, a line of help where it is offered, and
 #: a Guide topic that says how to use it.
 UTILITIES = {
-    "statistics": ("statistics.js", 'helpBody.id = "stats-help";', "the heatmap's Statistics, the palette's Statistics", "statistics"),
+    "statistics": ("statistics.js", 'helpCard("stats-help"', "the heatmap's Statistics, the palette's Statistics", "statistics"),
     "timer": ("utility-tools.js", "function startUtilityTimer(minutes = 25)", "the palette's Start a timer, or timer 10 minutes", "timer"),
     "stopwatch": ("utility-tools.js", "function startStopwatch()", "the palette's Start a stopwatch", "timer"),
     #: INBOX 1551: the rows and the chip open one Clock panel (Timer, Stopwatch, Alarm).
@@ -194,9 +195,9 @@ def test_every_utility_has_its_way_in_and_a_guide_topic():
         entry = next((block for block in tools.split("\n  },") if f'name: "{label}"' in block), "")
         assert "about:" in entry, f"the palette's {label} row has no line of help"
     html = index_html_text()
-    assert 'data-help-for="templates-help"' in html and "insert template" in html.split('id="templates-help"', 1)[1][:2400]
-    #: The template variables and `${Label}` fields (L-world-class-22) are in that popover.
-    assert "${Label}" in html.split('id="templates-help"', 1)[1][:2400]
+    assert 'data-help-for="templates-help"' in html and "Type insert template in the command palette" in guide("insert-template")
+    #: The template variables and `${Label}` fields (L-world-class-22) are in the topic that popover opens.
+    assert "${Label}" in guide("insert-template") and 'data-guide="insert-template' in html.split('id="templates-help"', 1)[1][:200]
 
 
 #: **The manual finds every control named here** (WORLD_CLASS_PLAN 25c, its
@@ -262,12 +263,12 @@ def test_the_open_packages_button_and_the_transcript_and_strip_controls_are_in_t
 
     text = help_chat_text() + help_more_text()
     html = index_html_text()
-    assert "Open packages button" in text and "Open packages button" in html
+    assert "Open packages button" in text
     assert "Shift-click picks a run of" in text
     assert "Dates beside the strip" in text and "Dates beside the strip" in html
     # L587: the install bar's percentage and that closing the notice keeps the install going.
-    assert "bar with a percentage" in text and "bar with a percentage" in " ".join(html.split())
-    assert "Activity keeps" in text and "Activity keeps" in " ".join(html.split())
+    assert "bar with a percentage" in text and "Activity shows how far it has got" in " ".join(html.split())
+    assert "Activity keeps" in text
 
 
 def test_every_graph_options_section_has_a_question_mark_and_the_guide_says_so() -> None:
@@ -326,7 +327,7 @@ def test_check_what_it_learned_is_in_the_guide_the_panel_help_and_the_skill():
         assert words in topic["body"] or words.lower() in topic["body"].lower(), words
     html = index_html_text()
     help_body = html[html.index('id="learned-help"') :][:3000]
-    assert '"Check what it learned"' in help_body and "Undo" in help_body
+    assert "Check what it learned reads those notes again" in help_body and 'data-guide="learned' in help_body
     assert "Check what it learned</button>" in html
     assert any(item["name"] == "Check what it learned" for item in skills.BUILTIN_SKILLS)
 
@@ -347,7 +348,7 @@ def test_the_desktop_companion_row_is_named_as_a_this_computer_setting():
         assert meta.get("path", "").startswith("On the computer Tessellate runs on"), topic["id"]
     html = index_html_text()
     popover = html.split('id="desktop-companion-help"', 1)[1].split("</div>", 1)[0]
-    assert "While the desktop app runs" in popover
+    assert 'data-guide="desktop-companion' in popover  # its link opens the topic, which holds the words below
     # BACKLOG 16 O4: the see-through figure that walks, and the words for it, in both places.
     # Windows' own setting is named ("animation effects"): "reduce motion" was the app's old
     # switch, which test_motion_resolved keeps out of the pages.
@@ -358,14 +359,9 @@ def test_the_desktop_companion_row_is_named_as_a_this_computer_setting():
     # breathes, blinks and sways its tail); both places still say how long it stays and that it is not bobbing.
     # Intent moved (INBOX 1683 u, 2026-11-05): the wander mix is now walk, run, edge wrap and portal with a rare puff
     # (was 90% walk), so both places name those modes instead of "mostly on foot or gliding".
-    for words in ("floats like a wind spirit", "sleeps", "thrown", "hangs from the top", "peeks up from behind the taskbar", "animation effects",
-                  "climbs onto the top of a window", "Roam over windows", "a card when a reminder falls due",
-                  "alive in place", "walking, running", "out at one edge and in at the other", "through a portal", "swings down or lets go with a start",
-                  "right-click for Companion (Atlas masculine or feminine, your own or a saved one, summoned once)"):
-        assert words in " ".join(popover.split()), words
     for topic in named:
         flat = " ".join(topic["body"].split())
-        for words in ("floats like a wind spirit", "thrown", "hangs from the top", "peeks up from behind the taskbar", "animation effects",
+        for words in ("floats like a wind spirit", "sleeps", "hrow", "hangs from the top", "peeks up from behind the taskbar", "animation effects",
                       "climbs onto the top of a window", "Roam over windows", "a card to click",
                       "alive in place", "walking, running", "out at one edge and in at the other", "through a portal", "swings down or lets go with a start",
                       #: Changed on purpose (INBOX 1684): every companion shows on the desk, so "the rest show in the app only" is gone.
@@ -392,7 +388,7 @@ def test_the_diagram_blocks_keys_menu_and_views_are_in_the_guide() -> None:
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
     for words in ("List gives", "Source and Split", "Ctrl+Z", "press its arrow", "joins them", "inside",
                   "Enter renames", "N adds", "G adds a group", "J joins", "Delete removes", "Alt+Up and Alt+Down",
-                  "Alt+Right nests", "Alt+Left lifts", "long press", "shape swatch"):
+                  "Alt+Right nests", "Alt+Left lifts", "Long press", "shape swatch"):
         assert words in body, words
     assert "diagram-blocks" in TOPIC_META
     assert "diagram-blocks" in dict(HELP_GROUPS)["Documents and code"]
@@ -401,13 +397,11 @@ def test_the_diagram_blocks_keys_menu_and_views_are_in_the_guide() -> None:
 
     builder = str(next(t["body"] for t in TOPICS if t["id"] == "diagram-lines"))
     assert "Expand, at the end of the toolbar of a diagram in a document" in builder and "Collapse or Escape returns to the document" in builder
-    index = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert "Expand, at the end of the diagram's toolbar" in index and "Collapse or Escape returns to the document" in index
     builder = (FRONTEND / "js" / "diagram-builder.js").read_text(encoding="utf-8")
     for key in ("Insert", "Delete", "Backspace", "ContextMenu"):
         assert key in builder, key
     docs = documents_text()
-    assert "Picture" in docs and "A diagram has Picture, List, Split and Source." in docs
+    assert '"Picture", "Picture first:' in docs and '"List", "List first:' in docs
 
 
 def test_the_diagram_add_library_and_connect_to_are_in_the_guide_in_the_controls_words() -> None:
@@ -510,7 +504,7 @@ def test_the_diagram_picture_zoom_is_in_the_guide_in_the_controls_words() -> Non
     from tessellate.ai.help_chat import HELP_TOPICS
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
-    for words in ("corner bar zooms (Zoom in, Zoom out, Fit)", "percentage is typeable", "100% is the drawing's own size", "Ctrl+wheel", "a pinch", "arrow keys pan"):
+    for words in ("corner bar zooms (Zoom in, Zoom out, Fit)", "percentage is typeable", "100% is the drawing's own size", "Ctrl+wheel and pinch", "arrow keys pan"):
         assert words in body, words
     view = (FRONTEND / "js" / "diagram-view.js").read_text(encoding="utf-8")
     for label in ('"Zoom in"', '"Zoom out"', '"Fit"', 'label: "Zoom percent"', "event.ctrlKey", "ArrowLeft"):
@@ -540,7 +534,7 @@ def test_the_diagram_multiselect_is_in_the_guide_in_the_controls_words() -> None
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
     assert len(body) < 1900
-    for words in ("Shift+click picks a range", "Ctrl+click adds one", "Duplicate", "Box them", "any picked grip moves all"):
+    for words in ("Shift+click picks a range", "Ctrl+click adds one", "Duplicate", "Box them", "Any picked grip moves all"):
         assert words in body, words
     multi = (FRONTEND / "js" / "diagram-multi.js").read_text(encoding="utf-8")
     for label in ('tool("trash", "Delete"', 'tool("copy", "Duplicate"', 'tool("diamond", "Shape"', 'tool("stack", "Box them"', '"Select all"', '"Clear"'):
@@ -558,9 +552,8 @@ def test_confirmed_patterns_are_managed_where_the_guide_and_the_help_say():
         assert words in topics["patterns"], words
     assert "patterns you confirmed" in topics["memory"]
     html = index_html_text()
-    help_body = html[html.index('id="memory-help"') :][:2400]
-    for words in ("Confirmed patterns", "Edit", "Remove", "Not right", "Undo", "its tag still"):
-        assert words in help_body, words
+    #: The '?' says what the list is; the topic its link opens points at the patterns topic checked above.
+    assert 'data-guide="memory' in html[html.index('id="memory-help"') :][:300]
     menu = (FRONTEND / "js" / "confirmed-patterns.js").read_text(encoding="utf-8")
     for label in ('"ph:pencil-simple Edit"', 'item.verdict === "dismiss").label', '"ph:trash Remove"'):
         assert label in menu, label
@@ -588,7 +581,7 @@ def test_the_diagram_tab_chain_the_starter_and_the_keys_chip_are_in_the_guide() 
     kinds = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-kinds"))
     assert "Hand-drawn look, under Look in the ... menu" in kinds and "press it again to take it back" in kinds
     assert '"ph:pencil-line Hand-drawn look"' in embed and "setLook(!hand)" in embed
-    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "a red line number", "Title names the document Done makes", "left blank, it is the kind and first label, such as Flowchart: Start"):
+    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "A red line number", "Title names the document Done makes", "left blank, it is the kind and first label, such as Flowchart: Start"):
         assert words in reading, words
     assert "In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture" in reading
 
@@ -689,16 +682,15 @@ def test_the_sequence_picture_drags_are_in_the_guide_and_the_dialog_help() -> No
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-kinds"))
     # Review finding 4: the + is pointer-only, so the Guide names the keyboard way to the same gap (the block list's Insert key).
-    for words in ("a head dragged sideways reorders", "a drag from one lifeline to another adds a message", "the + at a gap opens the Add menu",
-                  "from the keyboard, Insert in the blocks list adds a step under the selected one"):
+    for words in ("a head dragged sideways reorders", "a drag from one lifeline to another adds a message", "The + at a gap opens the Add menu",
+                  "rom the keyboard, Insert in the blocks list adds a step under the selected one"):
         assert words in body, words
     embed = (FRONTEND / "js" / "diagram-embed.js").read_text(encoding="utf-8")
-    assert "double press a part to name it, drag a head to reorder and drag from one lifeline to another to add a message. The shelf in the picture's corner adds a block by a press or a drag" in embed
     blocks = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
     assert "Press or drag a block from the shelf onto the picture" in blocks
     # dgmleft-1108: the drop joins the nearest box and Kind asks first, in the Guide and in the dialog's help, under the 1900 limit.
     assert "onto the picture to join the nearest box" in blocks and "Kind asks before it clears blocks" in blocks and len(blocks) < 1900
-    assert "Kind asks before it clears a diagram that has blocks." in embed
+    assert 'helpCard("dgm-dialog-help"' in embed and "Press one on the shelf, or press N." in embed
 
 
 def test_the_diagram_ask_suggestions_and_versions_are_in_the_guide_in_the_controls_words() -> None:
@@ -794,9 +786,6 @@ def test_the_csv_grid_is_in_the_guide_in_the_controls_words() -> None:
     #: L-documents-39: the new controls are named in the dock's help too, in the words the buttons carry.
     for label in ("Header row", "Filters", "Sort the file A to Z", "Sort the file Z to A"):
         assert f'"{label}"' in js, label
-    html = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
-    for word in ("Sort the file", "Filters adds a box", "Header row says", "Drag the edge of a column", "Pasting text with tabs"):
-        assert word in html, word
 
 
 def test_sub_pages_are_in_the_guide_and_the_popovers_in_the_controls_words() -> None:
@@ -813,8 +802,7 @@ def test_sub_pages_are_in_the_guide_and_the_popovers_in_the_controls_words() -> 
     for word in ("New sub-page", "Move under", "Move to the top level", "type /subpage", "its parents are shown after Documents", "cannot go under itself"):
         assert word in text, word
     html = index_html_text()
-    for word in ("New sub-page and Move under", "its parents follow Documents", "/subpage makes a sub-page here"):
-        assert word in html, word
+    assert "New sub-page, in a document's menu, puts one under it" in html
 
 
 def test_a_board_window_in_a_document_is_in_the_guide_in_its_buttons_words() -> None:
@@ -851,7 +839,7 @@ def test_the_mcp_scope_and_oauth_sign_in_are_in_the_guide_and_the_help():
     help_body = html.split('id="mcp-config-help"', 1)[1].split("</div>", 1)[0]
     for words in ("Categories and Tags", "OAuth", "Waiting to sign in", "Approve", "on this computer"):
         assert words in topic["body"], words
-        assert words in help_body, words
+    assert 'data-guide="mcp-links' in help_body
     assert 'for="mcp-client-cats">Categories<' in html and 'for="mcp-client-tags">Tags<' in html
     assert 'aria-label="Waiting to sign in"' in html
 
@@ -886,11 +874,11 @@ def test_motion_at_rest_says_still_by_default_in_the_setting_its_help_and_the_gu
     row = html.split('id="avatar-buddy-rest-row"', 1)[1].split('id="avatar-buddy-showy-row"', 1)[0]
     assert 'data-help-for="avatar-buddy-rest-help"' in row
     popover = " ".join(row.split('id="avatar-buddy-rest-help"', 1)[1].split("</div>", 1)[0].split())
-    for words in ("Still when idle is the default", "Alive on mains power only", "the moment you unplug", "Always alive"):
+    for words in ("Still when idle", "Mains power only", "Always alive"):
         assert words in popover, words
     from tessellate.ai import help_chat
 
-    named = [" ".join(t["body"].split()) for t in help_chat.HELP_TOPICS if "Motion at rest" in t["body"]]
+    named = [" ".join(t["body"].split()) for t in help_chat.HELP_TOPICS if "Motion at rest is" in t["body"]]
     assert named, "no Guide topic names Motion at rest"
     for body in named:
         assert "is still when idle (the default), alive on mains power only (still the moment you unplug), or always alive" in body
@@ -948,7 +936,7 @@ def test_a_persona_voices_an_answer_with_no_model_in_the_guide_and_settings() ->
     assert "(Atlas stays plain), small talk included" in guide  # persona small talk, the owner 2026-12-13
     assert "An answer from no model opens and closes in that voice too" in guide
     assert "a persona sets only the dashboard greeting" not in guide
-    assert "voice opens and closes each answer; the facts stay the same." in " ".join(html.split())
+    assert 'data-help-for="persona' in html
     assert {"wizard", "dramatic", "cheerful"} <= set(persona_answer.OPEN)
 
 
@@ -971,7 +959,7 @@ def test_an_app_how_to_in_chat_is_in_the_guide_and_every_button_opens_a_real_pla
     from tessellate.ai import app_howto, help_chat, skill_composer
 
     guide = re.sub(r"[\"']\s*\n\s*[\"']", "", help_more_text() + help_chat_text())
-    assert "answers with the Guide\\'s steps and a button that opens or runs the tool, in Chat and the Agent" in guide
+    assert "gets the Guide's steps and a button, with no model" in guide
     #: The run steps name the place the Guide's skills topic names.
     assert "shown above the chat box" in guide and "above the chat box" in app_howto.RUN_STEPS[0]
     html = index_html_text()

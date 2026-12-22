@@ -427,7 +427,7 @@ MORE_TOPICS: list[dict] = [
             "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
-            "Settings, Import & export, Import from another app (under Import notes) brings notes in.\n"
+            "Import from another app (Settings, Import & export, Import notes) brings notes in from Notion, Obsidian, Evernote and more.\n"
             "## Sources\n- From Notion (its Markdown & CSV zip), From Obsidian (the vault folder), From Evernote (.enex).\n"
             "- From Apple Notes (an exporter's folder of HTML, Markdown or text files).\n"
             "- From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight.\n"
@@ -556,7 +556,7 @@ MORE_TOPICS: list[dict] = [
             "## Where rates come from\n- The answer says, for example, \"at the built-in rates from 1 June 2025\".\n"
             "- Or it says \"at your rate from 1 October 2026\".\n"
             "- Nothing is fetched. The built-in rates are approximate market rates typed in by hand.\n"
-            "## Set your own\n- Open Settings, Search and index, Currency rates, change a line, give the date and press Save rates.\n"
+            "## Set your own\n- Open Settings, Search and index, Currency rates. Change a line, give the date and press Save rates.\n"
             "- Each line is a code and how many of it make one US dollar, as in EUR 0.92.\n"
             "- Only the lines you changed carry that date. The rest stay built in.\n"
             "- Use the built-in table resets."
@@ -622,7 +622,7 @@ MORE_TOPICS: list[dict] = [
     },
     {
         "id": "timer",
-        "keywords": (
+        "keywords": ("open the clock",
             "timer", "clock panel", "countdown", "stopwatch", "pomodoro", "set a timer", "start a timer",
             "stop the timer", "time how long", "clock", "alarm", "set an alarm", "laps", "pause a timer",
             "lock screen timers", "show reminders on the lock screen",
@@ -647,7 +647,7 @@ MORE_TOPICS: list[dict] = [
             "- The Dashboard's Focus timer is a separate ring of 5, 15, 25, 50 or 60 minutes, or 1 to 180.\n"
             "- Its minus and plus step one minute below 10 and five above. It has a chime, Breaks and today's minutes.\n"
             "- While the app is locked nothing is announced; a timer that ran out speaks after you unlock.\n"
-            "- Settings, Account & security, Show timers and reminders on the lock screen is off by default.\n"
+            "- Show timers and reminders on the lock screen (Settings, Account & security) is off by default.\n"
             "- It lists timers and next reminders by title and time, except private notes', never a note's text."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
@@ -680,7 +680,7 @@ MORE_TOPICS: list[dict] = [
             "- The card's menu also has Take the tour.\n"
             "## Hide it or bring it back\n- The steps leave once all three are done and the sample notes are gone.\n"
             "- Mark all as done ticks every step and puts the card away; Hide first steps hides the card.\n"
-            "- Show first steps brings them back, from Settings, Help, Customise, the palette (Ctrl+K) or the hide notice's Show again.\n"
+            "- Show first steps brings them back, from Settings, Help, or Customise, the palette (Ctrl+K) or the hide notice's Show again.\n"
             "- The same checklist is the first row of the notifications bell until all three are done."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
@@ -706,7 +706,7 @@ MORE_TOPICS: list[dict] = [
     },
     {
         "id": "live-captions",
-        "keywords": (
+        "keywords": ("live subtitles", "while someone talks",
             "live captions", "captions", "subtitles", "live transcription", "transcribe live",
             "write what i say", "speech to text live", "stop the captions",
             "how do i get live captions", "where are live captions", "open live captions",
@@ -756,7 +756,7 @@ MORE_TOPICS: list[dict] = [
             "- Pick about 1, 3 or 5 minutes, or tick A brief before a meeting for a short run-down.\n"
             "- Nothing is added to your words, only First, Next and Last. No AI, and private or binned notes are never read.\n"
             "- Stop ends it and keeps nothing.\n"
-            "## The natural voice\n- It needs the Natural voice package from Settings, Packages, a 64 MB voice fetched once.\n"
+            "## The natural voice\n- It needs the Natural voice package (Settings, Packages). That is a 64 MB voice, fetched once.\n"
             "- With it, Settings, General, Read aloud, Voice switches Read aloud from this browser's voices to it.\n"
             "- The speaking speed applies to the browser's voices only.\n"
             "- Browser voice picks one of this computer's voices. Automatic follows the page's language."
@@ -1795,6 +1795,7 @@ MORE_TOPICS.append({
         "- Press the X, or Escape when nothing on the board needs cancelling, to close. The card shows the board as it now is.\n"
         "- While the panel is open the board is not in the Library. Closing puts the Library back as it was.\n"
         "## Good to know\n- Each card keeps its own zoom, selection and undo, and two cards of one board show each other's edits.\n"
+        "- Refresh, at the top of that window, reads the board again.\n"
         "- Typing there never goes into the document's undo. Escape returns to the button; pressing Edit in place again closes it.\n"
         "- If the board's tools cannot load, the card shows the board to read, with zoom and pan by corner buttons, Ctrl+wheel or plus and minus.\n"
         "- A board's Board menu, Write as a document, drafts a heading per frame and a paragraph per sticky, text box or note card."
