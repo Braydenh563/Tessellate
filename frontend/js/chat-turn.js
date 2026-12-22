@@ -390,6 +390,7 @@
         return { done: true, value: chatWriteRecord("chatHistoryTyped", /^undo/i.test(typed)) };
       }
 
+      opts = chatSendTurn.stage.keepDraft(preset, opts, input, typed);
 
       // Plan mode is applied here, on the way out, rather than by whatever control
       // was pressed: so Send, Enter and a suggestion chip all get planned when the

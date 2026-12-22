@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a half-typed message stays in the box when you press Regenerate, a follow up, a skill or Rewrite this shorter. Each emptied it.
 - Chat: a message with a picture or a file is sent once, into its own chat. A second Enter during the upload sent it twice, and opening another chat meanwhile put it there; now the words come back to the box with a line saying why.
 - Chat: after a message sent with Plan mode on, or with a selection or a web page attached, the next message is answered. Every later one in that chat waited in the queue for good.
 - Chat: opening a second chat while the first is still loading stays on the second. The slow one took the screen back when it arrived, over a new chat too.

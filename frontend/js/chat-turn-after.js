@@ -361,6 +361,13 @@
     pageRead(t, turnSources) {
       if (t.viewing()) chatWeb.lastUrl = turnSources.find((source) => source.kind === "web" && source.url)?.url || null;
     },
+    //: A chip, a retry or a skill sends its own words: what is half typed in the box is not theirs to clear, unless
+    //: the skill was offered for that very draft (`renderChatNudge.taken`).
+    keepDraft(preset, opts, input, typed) {
+      const draft = input.value.trim();
+      const its = preset == null || !draft || chatTidyTyped(draft) === typed || draft === window.renderChatNudge?.taken;
+      return its ? opts : { ...opts, keepBox: true };
+    },
     //: The words leave the box and the chat is busy before the uploads: a second Enter during a slow one sent the same
     //: message twice, and one sent as another chat was opened landed in that chat. Neither sent, the words come back.
     async upload(opts, input, status) {
