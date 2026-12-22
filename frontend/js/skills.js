@@ -306,10 +306,8 @@ function buildSkillsPanel(box, label, select, run, trigger) {
     if (event.key === "Escape") close(true);
   }, { signal });
   // Running one is the end of the interaction, so the menu gets out of the way.
-  run.addEventListener("click", () => {
-    close(true);
-    chatDockMoreSheetClose?.(); // a phone's sheet lay over the run it had started
-  });
+  run.addEventListener("click", () => close(true));
+  run.addEventListener("click", () => chatDockMoreSheetClose?.()); // a phone's sheet lay over the run
 
   // The trigger says which skill is armed, so the dock still answers "what is
   // this about to do?" without being opened.
