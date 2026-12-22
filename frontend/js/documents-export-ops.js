@@ -477,6 +477,7 @@
   //: Ctrl+Z puts back, byte for byte, the text and title that were on screen.
   async function restoreDocVersionWithUndo(entry) {
     const docId = currentDoc.id;
+    await docFlushBeforeLeaving(docId); //: or the version the restore keeps misses the words typed last.
     const before = { content: docText(), title: $("doc-title").value.trim() || undefined, revision_source: "restore" };
     const restore = async () =>
       docShowSaved(await apiJson(`/documents/${docId}/revisions/${entry.id}/restore`, { method: "POST" }));
