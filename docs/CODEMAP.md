@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10564, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16601, test files 5044, tests 33366, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10564, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16601, test files 5044, tests 33368, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10564)
 
@@ -40737,7 +40737,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `names_a_number` | src/tessellate/search/query_habits.py:35 |
 | `private_notice` | src/tessellate/search/query_habits.py:25 |
 | `read_shouted` | src/tessellate/search/query_habits.py:20 |
-| `without_lone_digits` | src/tessellate/search/query_habits.py:46 |
+| `without_lone_digits` | src/tessellate/search/query_habits.py:48 |
 
 ### src/tessellate/search/related_match.py (3)
 
@@ -41045,7 +41045,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33366)
+## Tests (33368)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45060,7 +45060,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_search_engine_spec.py | 5 |
 | tests/test_search_every_kind.py | 13 |
 | tests/test_search_explain_meaning.py | 4 |
-| tests/test_search_finds_1222.py | 13 |
+| tests/test_search_finds_1222.py | 15 |
 | tests/test_search_hit_category.py | 3 |
 | tests/test_search_how_much_1212.py | 2 |
 | tests/test_search_index_store.py | 6 |

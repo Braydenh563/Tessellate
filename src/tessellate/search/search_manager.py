@@ -149,7 +149,7 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     This matters most with no AI running: keyword search is then the whole of
     search, not a fallback. `related` (Chat's find) ORs in related words.
     """
-    terms = _meaningful_terms(query)
+    terms = query_understanding.search_terms(query, numbers=True)
     if not terms:
         # Nothing to match on, a question made entirely of common words
         # ("what have I saved so far?") isn't a keyword search at all, and
