@@ -28,7 +28,7 @@ from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
 from tessellate.entry import importer, manager
-from tessellate.entry import frontmatter_keys, manager_text, manager_wiki
+from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, note_file
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import relation_types, relations
 from tessellate.api.routes_settings_audit import _csv_safe
@@ -184,40 +184,9 @@ def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfi
     if ids is not None:
         wanted = set(ids)
         entries = [entry for entry in entries if entry.id in wanted]
-    category_names = manager.bulk_category_names(session, entries)
-    also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
-    for entry in entries:
-        cat_name = category_names.get(entry.category_id, manager.UNCATEGORISED)
-        folder = (
-            "_recycle-bin"
-            if entry.is_deleted
-            else paths.slug(cat_name)
-        )
-        tags = manager.entry_tags(entry)
-        front = [
-            "---",
-            f"category: {cat_name}",
-            f"created: {entry.created_at.isoformat()}",
-        ]
-        if tags:
-            front.append(f"tags: [{', '.join(tags)}]")
-        if also_in.get(entry.id):
-            front.append(f"also-in: [{', '.join(also_in[entry.id])}]")
-        if in_groups.get(entry.id):
-            front.append(f"note-groups: [{', '.join(in_groups[entry.id])}]")
-        if entry.pinned:
-            front.append("pinned: true")
-        readable = manager_text.readable_content(entry)
-        #: KG4: the note's own properties join the app's in one block.
-        from tessellate.entry import properties as note_properties
-
-        end = note_properties.block_end(readable)
-        if end:
-            front.extend(line for line in readable[:end].rstrip("\n").split("\n")[1:-1] if line.strip())
-            readable = readable[end:].lstrip("\n")
-        front.append("---")
-        body = "\n".join(front) + f"\n\n{readable}\n"
-        archive.writestr(f"{prefix}{folder}/{entry.id}-{paths.slug(readable, 30)}.md", body)
+    for entry, category, words, text in note_file.markdown_files(session, entries):
+        folder = "_recycle-bin" if entry.is_deleted else paths.slug(category)
+        archive.writestr(f"{prefix}{folder}/{entry.id}-{paths.slug(words, 30)}.md", text)
     detail = "markdown" if ids is None else f"markdown, {len(entries)} selected"
     manager.log_action(session, "exported", "data", detail=detail)
     session.commit()

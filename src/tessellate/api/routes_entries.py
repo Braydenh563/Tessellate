@@ -46,7 +46,7 @@ from tessellate.core.deps import get_session
 from tessellate.core.validation_copy import Said
 from tessellate.entry import manager, private_space
 from tessellate.entry import assist, capture, editing, filing_background, listing, manager_wiki
-from tessellate.entry import manager_links, manager_text
+from tessellate.entry import manager_links, manager_text, note_file
 from tessellate.entry import manager_purge
 from tessellate.entry import service as entry_service
 from tessellate.repo import content as content_repo
@@ -673,8 +673,9 @@ def _refuse_while_sealed(entry) -> None:  # noqa: ANN001
 
 @router.get("/{entry_id}/export.md")
 def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Response:
-    """One note's own text, as a download, BACKLOG.md §95 item D.14: "Full
-    export exists. There is no way to hand one note to someone."
+    """One note as a download, BACKLOG.md §95 item D.14: "Full export
+    exists. There is no way to hand one note to someone." The same file the
+    whole-notebook export writes (`note_file`): tags, date and category travel.
 
     Mirrors `routes_documents.py`'s `export_markdown` (same route shape,
     same `Content-Disposition` filename sanitising) rather than reusing it
@@ -690,15 +691,11 @@ def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Resp
     if entry.is_deleted:
         raise HTTPException(status_code=404, detail="That note could not be found.")
     _refuse_while_sealed(entry)
-    content = manager_text.readable_content(entry)
-    found = manager_text.extract_title(content)
-    title = manager_text.display_title(content, 60)
-    #: A derived title is a filename, not a heading: the note's own words already start with it (L-general-617).
-    body = content if found else content.strip()
+    [(_, _, words, text)] = note_file.markdown_files(session, [entry])
     return Response(
-        content=body,
+        content=text,
         media_type="text/markdown; charset=utf-8",
-        headers=attachment_headers(safe_filename(title, "md")),
+        headers=attachment_headers(safe_filename(manager_text.display_title(words, 60), "md")),
     )
 
 
