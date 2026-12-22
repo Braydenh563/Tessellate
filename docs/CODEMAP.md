@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16591, test files 5044, tests 33353, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5044, tests 33355, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10566)
 
@@ -18617,7 +18617,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16591)
+## Backend modules (16593)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21835,17 +21835,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_stems` | src/tessellate/ai/composer_guide.py:44 |
 | `answer` | src/tessellate/ai/composer_guide.py:103 |
 
-### src/tessellate/ai/composer_happened.py (7)
+### src/tessellate/ai/composer_happened.py (9)
 
 | Name | File:line |
 |---|---|
-| `_clauses` | src/tessellate/ai/composer_happened.py:81 |
+| `_clauses` | src/tessellate/ai/composer_happened.py:103 |
+| `_has_verb` | src/tessellate/ai/composer_happened.py:47 |
 | `_name` | src/tessellate/ai/composer_happened.py:36 |
-| `_said` | src/tessellate/ai/composer_happened.py:70 |
-| `_sentences` | src/tessellate/ai/composer_happened.py:43 |
-| `_telling` | src/tessellate/ai/composer_happened.py:52 |
-| `happened` | src/tessellate/ai/composer_happened.py:91 |
-| `recap_lead` | src/tessellate/ai/composer_happened.py:105 |
+| `_said` | src/tessellate/ai/composer_happened.py:92 |
+| `_sentences` | src/tessellate/ai/composer_happened.py:65 |
+| `_telling` | src/tessellate/ai/composer_happened.py:74 |
+| `happened` | src/tessellate/ai/composer_happened.py:113 |
+| `recap_lead` | src/tessellate/ai/composer_happened.py:127 |
+| `top_places` | src/tessellate/ai/composer_happened.py:57 |
 
 ### src/tessellate/ai/composer_help.py (33)
 
@@ -41037,7 +41039,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33353)
+## Tests (33355)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42029,7 +42031,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_audit_1212_runs.py | 1 |
 | tests/test_composer_audit_1212_slots.py | 3 |
 | tests/test_composer_audit_1212_summaries.py | 2 |
-| tests/test_composer_audit_1212_summarise.py | 8 |
+| tests/test_composer_audit_1212_summarise.py | 10 |
 | tests/test_composer_audit_1212_voice.py | 3 |
 | tests/test_composer_audit_1212_week.py | 4 |
 | tests/test_composer_audit_1212_week_detail.py | 1 |
