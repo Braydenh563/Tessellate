@@ -1774,6 +1774,7 @@ class BoardLibraryMark(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
+from tessellate.core.database_models_jobs import ActivityRun, DurableJob, JobRun, JobRunLog  # noqa: E402, F401
 from tessellate.core.database_models_promises import PromiseMark  # noqa: E402, F401
 from tessellate.core.database_models_review import ReviewCard  # noqa: E402, F401
 from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved whole)
@@ -1783,9 +1784,7 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     DocumentAiEdit, DocumentAskTurn,
     DocumentLink,
     DocumentRevision,
-    DurableJob,
-    ActivityRun, JobRun,
-    JobRunLog, MediaUpload,
+    MediaUpload,
     PageRead,
     Recording,
     UserPreference,

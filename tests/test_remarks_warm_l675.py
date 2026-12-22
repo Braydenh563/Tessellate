@@ -57,7 +57,7 @@ def test_nothing_is_built_for_a_dashboard_that_was_never_opened(client, session,
 
 def test_the_job_run_log_does_not_retire_the_memo():
     from tessellate.core import database
-    from tessellate.core.database_models_more import JobRun, JobRunLog
+    from tessellate.core.database_models_jobs import JobRun, JobRunLog
 
     before = remarks_warm.writes_total()
     database._bump_writes({JobRun, JobRunLog})  # noqa: SLF001
