@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Sketch pad: on a tall screen the page is upright (600 by 960), and a picture brings its own shape to a clean page.
 - Setup: the password screen says Private notes are lost if the password is forgotten and there is no recovery key.
 - Library: a picture uploaded from Files (or a file from Images) says which tab it is under, with Open; the empty Files line no longer points at an Upload above.
 - Writing room: grammar marks in Your thoughts sit under their words (they were drawn above the box).
