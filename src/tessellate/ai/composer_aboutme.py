@@ -17,7 +17,9 @@ from tessellate.core.lazyre import lazy_compile
 #: What makes a message about the person's own notes, whatever else it says.
 _NOTE_ANCHOR = lazy_compile(r"\b(?:my|mine|notes?|wrote|written|saved|noted|reminders?|todo|entries|entry|last (?:week|month)|yesterday)\b")
 #: A question that wants something found, not a remark to the assistant.
-_WANTS_FOUND = lazy_compile(r"\b(?:what|when|where|which|who|how many|how much)\b")
+#: "How do you say thank you in Portuguese" and "translate thank you" ask for the words, they do not thank.
+_WANTS_FOUND = lazy_compile(
+    r"\b(?:what|when|where|which|who|how many|how much)\b|\bhow (?:do|does|would|can|should|to) ?(?:you|i|we|one|they)? ?(?:say|spell|write|pronounce)\b|^(?:translate|find|look up|define)\b")
 
 _ATTRIBUTE = r"(?:name|age|birthday|birth ?date|boss|employer|employeer|manager|supervisor|creator|maker|owner|parents?|gender|company)"
 _SELF = lazy_compile(

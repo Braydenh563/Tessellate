@@ -24,6 +24,9 @@ _SPENT_OF = re.compile(r"\b(?:spent|used|paid|gone)\b[^.;]*?\bof\b|\bof\b[^.;]*?
 _DONE = re.compile(rf"{_LEAD}what(?: \w+)? (?:have|did) (?:i|we) (?:already |just )?(?:finish|finished|complete|completed|tick off|ticked off|done|get done|tick|ticked)(?: so far)? (?:on|for|in|from) (?P<of>.+?)(?: so far)?{_END}"
                    rf"|{_LEAD}what(?:'s| is| has been) (?:already )?(?:done|finished|completed|ticked(?: off)?) (?:on|for|in) (?P<of2>.+?){_END}", re.I)
 _TODO = re.compile(rf"{_LEAD}what(?:'s| is| are)(?: still)? (?:on|in) (?P<of>.+?)(?:'s)? (?:to[- ]?do|task|check)[- ]?(?:lists?|s)?{_END}", re.I)
+#: "What's on my reading list": the plain items of the one note so titled; a packing or shopping list with boxes is the composer's.
+_ITEMS = re.compile(rf"{_LEAD}what(?:'s| is| do i have)(?: still)? (?:on|in) (?:my|the|our) (?P<of>.+? list){_END}", re.I)
+_BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?!\[[ xX]\])(?P<text>\S.*)$")
 _OFTEN = re.compile(rf"{_LEAD}how often (?:should|must|do|does|shall) (?P<what>.+?){_END}", re.I)
 _SHOULD = re.compile(r"\b(?:should|must|shall)\b|\bneed\b", re.I)
 _RATE = re.compile(
@@ -72,6 +75,17 @@ def _checklist(notes: list[Row], thing: str, words: ask_claim.Words, *, done: bo
     if not asked:
         return f"{'Nothing is ticked yet' if done else 'Nothing is left to do'} in your {name} note: {len(tasks)} item{'s' if len(tasks) != 1 else ''}, {'none' if done else 'all'} done.", note_id, thing
     return f"{len(asked)} {what} in your {name} note:\n\n" + "\n".join(f"- {t}" for t in asked), note_id, thing
+
+
+def _items(notes: list[Row], thing: str, words: ask_claim.Words) -> Said | None:
+    """The items of a plain list, all of them: one was named and the rest went under "Also" (audit 1222)."""
+    note = _titled(notes, thing, words, _BULLET)
+    if note is None or any(_TASK.match(line) for line in note[1].splitlines()):
+        return None
+    note_id, content = note
+    items = [m["text"].strip() for m in map(_BULLET.match, content.splitlines()) if m]
+    count = f"{len(items)} things" if len(items) != 1 else "One thing"
+    return f"{count} on your [{study.note_title(content, size=60)}](#/notes/{note_id}):\n\n" + "\n".join(f"- {t}" for t in items), note_id, thing
 
 
 def _heading_words(text: str) -> set[str]:
@@ -217,6 +231,8 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
         return _checklist(_notes(session), m["of"] or m["of2"], words, done=True)
     if m := _TODO.match(asked):
         return _checklist(_notes(session), m["of"], words, done=False)
+    if m := _ITEMS.match(asked):
+        return _items(_notes(session), m["of"], words)
     if m := _OFTEN.match(asked):
         return _often(session, _notes(session), asked, m["what"], words)
     if m := _SAFE.match(asked):

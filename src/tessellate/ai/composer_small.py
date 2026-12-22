@@ -51,6 +51,8 @@ _COMMANDISH = lazy_compile(r"^(?:(?:that\s+)?(?:i|we)\s+)?(?:to\s+)?(?:translate
 
 NO_FACT = "Your notes do not say what would happen."
 MAX_QUOTES = 2
+#: A quoted line that names a result ("No caffeine after 2pm, it ruins your sleep") has said what happens (audit 1222).
+_RESULT = lazy_compile(r"\b(?:ruins?|causes?|caused|makes?|made (?:me|it|my)|leads? to|led to|means|gives? me|gave me|costs? me|breaks?|cracks?|spoils?|triggers?|upsets?|keeps? me|kept me|or (?:it|they|else|you)|otherwise)\b", re.I)
 
 
 def _subject_words(premise: str) -> list[str]:
@@ -106,10 +108,13 @@ def what_if(question: str, notes: list[dict], *, today: date | None = None) -> d
     out.parts.append(("template", f"Your notes say this about {_spoken(words)}: "))
     for i, sentence in enumerate(quotes):
         if i:
+            out._end_the_quote()  # noqa: SLF001
             out.parts.append(("template", " "))
         out.q(sentence, words)
     out.cite(view)
-    out.parts.append(("template", f" {NO_FACT}"))
+    if not any(_RESULT.search(s.text) for s in quotes):
+        out._end_the_quote()  # noqa: SLF001
+        out.parts.append(("template", f" {NO_FACT}"))
     return _result(out.parts, "what", out.rows)
 
 

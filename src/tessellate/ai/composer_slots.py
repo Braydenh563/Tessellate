@@ -18,7 +18,7 @@ from datetime import date
 from typing import NamedTuple
 
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
+from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days
@@ -1008,7 +1008,7 @@ def _slot_line(slot: Slot, value: str, view, s, today: date) -> str:  # noqa: AN
     value, the note and its line ("Your notes say 50 minutes, in Banana bread: ...")."""
     said = s.text.strip()
     day = composer_lists._day(view.written, today) if view.written else ""  # noqa: SLF001
-    when = f" {day}" if day in ("today", "yesterday") else f" on {day}" if day else ""
+    when = "" if composer_digest_words.is_a_step(said) else f" {day}" if day in ("today", "yesterday") else f" on {day}" if day else ""
     if pace := re.fullmatch(r"(.+?) in (\d{1,2}:\d{2}), (.+)", value) if slot.kind == "pace" else None:
         return f"Your {pace[1]} took {pace[2]}, {pace[3]}{',' if when else ''}{when}."
     if not getattr(view, "titled", False):

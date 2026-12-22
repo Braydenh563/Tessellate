@@ -116,7 +116,9 @@ def _shaped(text: str, q: Query, src: Source) -> tuple[Query, Source]:
     q = _next(text, q) if _NEXT.search(text) else replace(q, only=only)
     if when == "made" and q.pick:
         q = replace(q, only="")
-    columns = q.columns or (("text", when) if when != "due" else ())
+    #: "A table of my reminders" names the rows, not a column to show alone: it had no due day (audit 1222).
+    named = () if q.columns == ("text",) and not re.search(r"\b(?:just|only|names?|titles?)\b", text, re.I) else q.columns
+    columns = named or (("text", when) if when != "due" else ())
     columns = columns if not columns or "text" in columns else ("text", *columns)
     order = q.order or ("oldest" if when == "due" and not q.pick else "")
     return replace(q, columns=columns, order=order), replace(src, when=when, say=None)

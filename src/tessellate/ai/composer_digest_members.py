@@ -642,11 +642,12 @@ def asks_for_a_topic(question: str) -> bool:
 
 def only_one_line(question: str) -> str:
     """The "only note" closing, or "". With several notes read the Sources footer counts them all, so
-    "your only note on it" contradicted it (the owner, 2026-12-13): it then says one of those read."""
+    "your only note on it" contradicts it (the owner, 2026-12-13), and "of the notes I read, just the one mentions
+    that" after a right answer reads as a doubt of it (audit 1222): nothing is said then."""
     views = _VIEWS.get()
     if not asks_for_a_topic(question) or len(_scored_members(_subject(question), views)) > 1:
         return ""
-    return PHRASES["only_note"] if len(views) <= 1 else "Of the notes I read, just the one note mentions that."
+    return PHRASES["only_note"] if len(views) <= 1 else ""
 
 
 _DECISION_ASK = lazy_compile(r"\b(?:decid\w*|chose|choose|choice|pick\w*|settle\w*|going with|landed|plans?|plan(?:ned|ning)|conclu\w+|verdict|outcome|result|agree\w*)\b", re.I)

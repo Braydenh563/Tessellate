@@ -99,14 +99,19 @@ def _roles(words: ask_claim.Words, asked: Asked, content: str, about: set[str]) 
             yield m["name"], m.group()
 
 
+#: A dish feeds, serves or makes for the same number of people.
+_SERVES = {"serve", "feed", "make"}
+
+
 def _counts(words: ask_claim.Words, asked: Asked, content: str, about: set[str]) -> Iterator[tuple[str, str]]:
     """"Serves 4" for "how many does the soup serve"."""
     if asked.shape != "many" or not _all_held(asked.held, about):
         return
-    verb = (words(asked.verb) or [asked.verb])[0]
+    verbs = _SERVES if asked.verb.rstrip("s") in _SERVES else {asked.verb}
+    verbs = {w for v in verbs for w in words(v) or [v]}
     for sentence in ask_focus._sentences(content):  # noqa: SLF001
         m = re.search(r"\b(?P<verb>[A-Za-z]+)\s+(?:about\s+|up to\s+|around\s+)?(?P<n>\d+(?:\s?(?:-|–|to)\s?\d+)?)\b", sentence)
-        if m and ask_claim.same(verb, set(words(m["verb"]))):
+        if m and any(ask_claim.same(v, set(words(m["verb"])) | {m["verb"].lower().removesuffix("s")}) for v in verbs):
             yield m["n"], sentence
 
 

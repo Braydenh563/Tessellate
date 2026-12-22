@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 0 | 0 | 1 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 7 | 1 | 5 | 60 | 8 |
-| all | 0 | 26 | 7 | 11 | 232 | 33 |
+| general | 0 | 11 | 1 | 5 | 60 | 12 |
+| all | 0 | 30 | 7 | 11 | 232 | 37 |
 
 ## Dispatch
 
@@ -114,6 +114,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2906** `general` open, S: "last october" and "last march" are not read as a month of writing, in search and in Ask. From hub 13, 2026-12-22. Evidence: query.understand('bread last october') gives no window (since None); 'last march' the same
 - [ ] **L-general-2907** `general` open, M: The Tasks add line drops a repeat written in the words. From w-l2791-1222. Evidence: tasks-view.js readTask takes slots.title; typed 'Water the fern every friday 9am', task and reminder read 'Water the fern', recurring 'none'
 - [ ] **L-general-2908** `general` open, M: Tasks: focus falls to the page after Undo on the tick or delete notice. From w-l2791-1222. Evidence: tasks-view.js send() toastAction; after ticking a task and pressing Undo document.activeElement is BODY
+- [ ] **L-general-3260** `general` open, S: "Is the export fix done" over "Shipped the export fix" gives the line without a yes. From audit 1222 composer asks. Evidence: asked over that note, the answer is 'You shipped the export fix' with no yes
+- [ ] **L-general-3261** `general` open, M: "What did I decide about the database" says nothing found when the decision names Postgres. From audit 1222 composer asks. Evidence: composer_decisions.py matches words only; the note 'Decision: Postgres over Mongo' never says database
+- [ ] **L-general-3262** `general` open, S: "What colour is the bathroom paint" is called general knowledge when the notes hold other rooms' paint. From audit 1222 composer asks. Evidence: Asked over a note that gives the hall and bedroom paints; the answer is 'That is general knowledge'
+- [ ] **L-general-3263** `general` open, S: A note with the topic's own word is called only loosely related in "tell me about harbor". From audit 1222 composer asks. Evidence: composer_digest overview: 'The harbor wall walk takes an hour at low tide' under 'One more note touches on harbor only loosely'
 
 ## Owner calls
 

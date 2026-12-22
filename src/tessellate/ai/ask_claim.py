@@ -50,6 +50,9 @@ Words = Callable[[str], list[str]]
 _TWO_WAY = frozenset({"owe", "pay", "lend", "borrow", "give", "send", "tell", "call", "email", "text"})
 _BOX = re.compile(r"\s*[-*]\s*\[[ xX]\]")
 _ME = re.compile(r"\b(?:me|us)\b", re.I)
+#: "is the pricing page done": the state asked, and a line that gives it ("pricing page: done"), not one that plans it.
+_STATE_ASKED = re.compile(r"\b(?P<state>done|finished|complete|completed|ready|paid|booked|fixed|shipped|sorted)$", re.I)
+_PLANNED = re.compile(r"\b(?:when|once|until|after|if|before|by|to be|needs?|should|must|will|get|almost|nearly|half|\w+ly)\b", re.I)
 _I = re.compile(r"\b(?:i|we)\b", re.I)
 
 
@@ -64,6 +67,7 @@ class Claim:
     agent: str  # "i", or the stem of who does it, for "do I owe Tom" against "Tom owes me"
     verb: str
     past: bool  # "is my passport expired": a state the sentence's date must already have reached
+    state: str = ""  # "done" of "is the pricing page done"
 
 
 def _day(value) -> date | None:  # noqa: ANN001
@@ -122,7 +126,8 @@ def read(question: str, now: datetime, words: Words) -> Claim | None:
         return None
     agent, verb = _doer(aux, rest, words)
     past = aux in ("is", "are") and rest.split()[-1].lower().endswith("ed") and not mark
-    return Claim(about, slot, mark, days, agent, verb, past)
+    state = _STATE_ASKED.search(rest) if aux in ("is", "are") and not mark and not days else None
+    return Claim(about, slot, mark, days, agent, verb, past, state["state"] if state else "")
 
 
 def same(asked: str, said: set[str]) -> bool:
@@ -199,11 +204,19 @@ def _filled_another_way(words: Words, claim: Claim, slot: set[str], sentence: st
     return False if not any(w.isdigit() for w in missing) or re.search(r"\d", sentence) else None
 
 
+def _state_given(claim: Claim, sentence: str) -> bool:
+    """The sentence gives the state asked ("pricing page: done", "the deck is not finished"), in a clause that plans nothing."""
+    given = re.search(rf"(?P<lead>[^,;:.]*)(?:[:,]\s*|\b(?:is|are|was|were|now|all|not|isn['’]t|aren['’]t)\s+){re.escape(claim.state)}\b(?!\s+(?:by|when|once|if|after)\b)", sentence, re.I) if claim.state else None
+    return bool(given and not _PLANNED.search(given["lead"]))
+
+
 def _verdict(words: Words, claim: Claim, sentence: str, title: tuple[str, ...], now: datetime) -> bool | None:
     about, slot = _held(words, claim, sentence, title)
     if len(about) < len(claim.about) or not (about or slot):
         return None
     said_days = _days(sentence, now)
+    if _state_given(claim, sentence):
+        return not _NOT.search(sentence)
     if not _judged(claim, bool(said_days)):
         return None
     if len(slot) == len(claim.slot) and len(claim.about) + len(claim.slot) + len(claim.days) >= 2:

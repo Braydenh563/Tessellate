@@ -5,7 +5,7 @@ the two numbers side by side. Here the question is read into what is compared an
 each side is read off the notes' sentences, and the answer gives the verdict with both figures and quotes the line.
 
 A verdict is given only when the figures are of one kind (one currency or none, one unit, one period) and, for a
-change over time, when the notes date both readings. Otherwise None: the turn goes on to the readers as before.
+change over time, when the notes date both readings (a note that is one reading and no day was read the day it was written). Otherwise None: the turn goes on to the readers as before.
 """
 
 from __future__ import annotations
@@ -216,12 +216,29 @@ def _dated(sentence: str, now: datetime) -> list[tuple[date, Figure]]:
     return [(d, f) for d, f in found if d]
 
 
-def _trend(m: re.Match, rows: list, now: datetime, words: ask_claim.Words):  # noqa: ANN202
-    """"Is my blood pressure going down": two dated readings of the thing, the older against the newer."""
-    about, found = words(m["what"]), []
+def _written(session: Session) -> dict[int, date]:
+    from tessellate.repo import visible_notes
+
+    return {row.id: row.created_at.date() for row in visible_notes.all_rows(session, boards=False) if row.created_at}
+
+
+def _readings(rows: list, about: list[str], written: dict[int, date], now: datetime, words: ask_claim.Words) -> list[tuple]:
+    """Each dated reading of the thing; "Blood pressure 122/79", a note that is one reading and no day, was read the day it was written."""
+    found = []
     for note_id, content, title, sentence in rows:
-        if _holds(about, set(words(sentence)) | set(title)):
-            found += [(day, figure, sentence, note_id, content) for day, figure in _dated(sentence, now)]
+        if not _holds(about, set(words(sentence)) | set(title)):
+            continue
+        dated = _dated(sentence, now)
+        if not dated and note_id in written and len(alone := _amounts(content, now)) == 1 and not _days(content, now):
+            dated = [(written[note_id], figure) for figure in _amounts(sentence, now) if figure.value == alone[0].value]
+        found += [(day, figure, sentence, note_id, content) for day, figure in dated]
+    return found
+
+
+def _trend(m: re.Match, session: Session, now: datetime, words: ask_claim.Words):  # noqa: ANN202
+    """"Is my blood pressure going down": two dated readings of the thing, the older against the newer."""
+    about = words(m["what"])
+    found = _readings(_rows(session, words), about, _written(session), now, words)
     found.sort(key=lambda row: row[0])
     if len({row[0] for row in found}) < 2 or not all(_like(found[0][1], row[1]) for row in found):
         return None
@@ -241,7 +258,7 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
     """(the verdict and its figures, the note it quotes, what was compared), else None."""
     asked = " ".join((question or "").split())
     if m := _TREND.match(asked):
-        return _trend(m, _rows(session, words), now, words)
+        return _trend(m, session, now, words)
     if m := _WHICH.match(asked):
         return _sides(m["a"], m["b"], m["way"], _rows(session, words), now, words)
     if m := _THAN.match(asked):
