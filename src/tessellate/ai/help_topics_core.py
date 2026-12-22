@@ -555,7 +555,7 @@ HELP_TOPICS: list[dict] = [
             "companion, Ctrl+R or F5 reload, Ctrl+Alt+R reload clearing "
             "cached files. Make: Ctrl+Shift+N a new note, Alt+N a quick note "
             "in place, Ctrl+Shift+D a new "
-            "document, Ctrl+D today's note, Ctrl+Shift+V paste what you copied as a "
+            "document (in an open code file, its Debug tab), Ctrl+D today's note, Ctrl+Shift+V paste what you copied as a "
             "new note, Ctrl+Shift+R record a meeting, Alt+L the other devices panel, "
             "Ctrl+Shift+K the quick sketch pad, Ctrl+Shift+B the whiteboard. "
             "Writing: Ctrl+S save, Ctrl+/ the blocks and commands menu (in a "

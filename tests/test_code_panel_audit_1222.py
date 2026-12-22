@@ -123,3 +123,10 @@ def test_a_run_on_screen_does_not_open_activity_and_a_preview_is_not_a_job():
     """A run opened Activity over the file list, and an HTML preview counted as "1 running"."""
     assert jobruns.lane_of("code-run") == "user"
     assert "if (!prepared.shows || prepared.debug) docRunJobArm(id);" in frontend_text("documents-code.js")
+
+
+def test_an_open_code_files_chords_come_before_the_apps():
+    """Ctrl+Shift+D, pressed after clicking Run, started a new document instead of showing the Debug tab."""
+    wiring = frontend_text("settings-wiring.js")
+    assert wiring.index("window.docPanelAppChord?.(e)") < wiring.index("for (const [id, def] of Object.entries(shortcuts)) {\n      if ((id === \"undo\"")
+    assert "return docPanelChord(event);" in frontend_text("documents-ide.js")

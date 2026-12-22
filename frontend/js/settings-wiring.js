@@ -622,6 +622,7 @@ document.addEventListener("keydown", (e) => {
       runShortcut("redo");
       return;
     }
+    if (!behindModal() && window.docPanelAppChord?.(e)) return void e.preventDefault();
     for (const [id, def] of Object.entries(shortcuts)) {
       if ((id === "undo" || id === "redo" || id === "pasteNote") && inTextField) continue;
       if (typingBurst.skips(id, e)) continue;

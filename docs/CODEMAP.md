@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10472, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33165, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10473, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33166, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10472)
+## Frontend functions (10473)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1141,41 +1141,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeOverlay` | frontend/js/settings-wiring.js:872 |
-| `captureCountText` | frontend/js/settings-wiring.js:1479 |
-| `captureShortcutKey` | frontend/js/settings-wiring.js:1198 |
-| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1124 |
-| `closeShortcuts` | frontend/js/settings-wiring.js:1228 |
-| `comboFromEvent` | frontend/js/settings-wiring.js:1160 |
-| `fileDropBox` | frontend/js/settings-wiring.js:1730 |
-| `hideChordGuide` | frontend/js/settings-wiring.js:1142 |
-| `inEditable` | frontend/js/settings-wiring.js:870 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1330 |
-| `loadShortcuts` | frontend/js/settings-wiring.js:994 |
-| `localizeStaticChords` | frontend/js/settings-wiring.js:1037 |
+| `activeOverlay` | frontend/js/settings-wiring.js:873 |
+| `captureCountText` | frontend/js/settings-wiring.js:1480 |
+| `captureShortcutKey` | frontend/js/settings-wiring.js:1199 |
+| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1125 |
+| `closeShortcuts` | frontend/js/settings-wiring.js:1229 |
+| `comboFromEvent` | frontend/js/settings-wiring.js:1161 |
+| `fileDropBox` | frontend/js/settings-wiring.js:1731 |
+| `hideChordGuide` | frontend/js/settings-wiring.js:1143 |
+| `inEditable` | frontend/js/settings-wiring.js:871 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1331 |
+| `loadShortcuts` | frontend/js/settings-wiring.js:995 |
+| `localizeStaticChords` | frontend/js/settings-wiring.js:1038 |
 | `lockFail` | frontend/js/settings-wiring.js:288 |
 | `lockFailed` | frontend/js/settings-wiring.js:300 |
 | `lockOpened` | frontend/js/settings-wiring.js:379 |
 | `lockRequest` | frontend/js/settings-wiring.js:424 |
-| `mapEditorShown` | frontend/js/settings-wiring.js:867 |
-| `matchesShortcut` | frontend/js/settings-wiring.js:1178 |
+| `mapEditorShown` | frontend/js/settings-wiring.js:868 |
+| `matchesShortcut` | frontend/js/settings-wiring.js:1179 |
 | `notebookLocked` | frontend/js/settings-wiring.js:545 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1444 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1411 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1652 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1445 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1412 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1653 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
-| `restampShortcutHints` | frontend/js/settings-wiring.js:1047 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1818 |
+| `restampShortcutHints` | frontend/js/settings-wiring.js:1048 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1819 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
-| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1148 |
+| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1149 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:1850 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:1811 |
-| `stampShortcutTitles` | frontend/js/settings-wiring.js:1023 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1851 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:1812 |
+| `stampShortcutTitles` | frontend/js/settings-wiring.js:1024 |
 | `submitLockForm` | frontend/js/settings-wiring.js:328 |
-| `textCounts` | frontend/js/settings-wiring.js:1469 |
-| `wordCount` | frontend/js/settings-wiring.js:1464 |
+| `textCounts` | frontend/js/settings-wiring.js:1470 |
+| `wordCount` | frontend/js/settings-wiring.js:1465 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -5217,7 +5217,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderDocHistoryList` | frontend/js/documents-history.js:429 |
 | `toggleDocHistoryDiff` | frontend/js/documents-history.js:635 |
 
-### frontend/js/documents-ide.js (37)
+### frontend/js/documents-ide.js (38)
 
 | Name | File:line |
 |---|---|
@@ -5257,6 +5257,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docIdeToggleSplit` | frontend/js/documents-ide.js:480 |
 | `docIdeVim` | frontend/js/documents-ide.js:49 |
 | `docIdeVimChip` | frontend/js/documents-ide.js:42 |
+| `docPanelAppChord` | frontend/js/documents-ide.js:780 |
 | `formatDocHistoryWhen` | frontend/js/documents-ide.js:207 |
 
 ### frontend/js/documents-instruments.js (15)
@@ -40822,7 +40823,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33165)
+## Tests (33166)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41606,7 +41607,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_lint_js.py | 7 |
 | tests/test_code_lows_2129.py | 5 |
 | tests/test_code_open_cost_292.py | 1 |
-| tests/test_code_panel_audit_1222.py | 7 |
+| tests/test_code_panel_audit_1222.py | 8 |
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_phone_polish.py | 2 |
 | tests/test_code_split_l232.py | 3 |

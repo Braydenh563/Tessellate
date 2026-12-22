@@ -1070,7 +1070,7 @@ TAIL_TOPICS.extend(
                 "find in every document",
             ),
             "body": (
-                "Ctrl+Shift+D starts a document; while one is open, Ctrl+K lists every document "
+                "Ctrl+Shift+D starts a document (in an open code file it shows the Debug tab); while one is open, Ctrl+K lists every document "
                 "command (on selected text it makes a link) and ? shows the ones with keys. Ctrl+S saves, Ctrl+B "
                 "bold, Ctrl+I italic, Ctrl+U underline, Ctrl+E inline code, Ctrl+Shift+S strike "
                 "through, Ctrl+1, Ctrl+2, Ctrl+3 or Ctrl+Alt+1 to 6 headings, Ctrl+Shift+8, "

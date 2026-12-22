@@ -775,7 +775,14 @@
     return true;
   }
 
+  //: The panel's chords reach an open code file from anywhere in the window (audit a3): after pressing Run, Ctrl+Shift+D
+  //: was the app's "new document" and swapped the code for a blank page. False leaves the key to the app.
+  function docPanelAppChord(event) {
+    if (!docCmView?.dom.getClientRects().length || !$("settings-modal").classList.contains("hidden")) return false;
+    return docPanelChord(event);
+  }
+
   //: Sweeps read the split view here (scratchpad/ui-sweeps/ide-split.js); the state itself stays in this closure.
   docIdeToggleSplit.sweep = { get split() { return docIde.split; } };
-  Object.assign(window, { docIdeCompareMenu, docIdeCompareWith, docIdeExtensions: Object.assign(docIdeExtensions, { reconfigure: docIdeReconfigure }), docIdeFoldAll, docIdeOpenKeys, docIdeProblemsInline, docIdeOpenPalette, docIdeRevertAtCaret, docIdeRunGrip, docIdeStopCompare, docIdeToggleMinimap, docIdeToggleSplit });
+  Object.assign(window, { docIdeCompareMenu, docIdeCompareWith, docIdeExtensions: Object.assign(docIdeExtensions, { reconfigure: docIdeReconfigure }), docIdeFoldAll, docIdeOpenKeys, docPanelAppChord, docIdeProblemsInline, docIdeOpenPalette, docIdeRevertAtCaret, docIdeRunGrip, docIdeStopCompare, docIdeToggleMinimap, docIdeToggleSplit });
 })();
