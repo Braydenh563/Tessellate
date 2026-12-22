@@ -28,6 +28,7 @@ import importlib.util
 import logging
 import re
 import tempfile
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -455,28 +456,42 @@ def _paragraphs(page: Page) -> list[list[Piece]]:
     as one piece."""
     blocks: list[list[Piece]] = []
     for row in page.rows:
-        line = Piece(
-            min(p.x0 for p in row), min(p.y0 for p in row), max(p.x1 for p in row), max(p.y1 for p in row),
-            line_text(row), sum(p.score for p in row) / len(row),
-        )
-        last = blocks[-1][-1] if blocks else None
-        tall = max(line.height, last.height) if last else 0.0
-        joins = (
-            last is not None
-            and -0.5 * tall <= line.y0 - last.y1 <= 0.6 * tall
-            and max(line.height, last.height) < REGION_HEADING_RATIO * min(line.height, last.height)
-            and line.x0 < max(p.x1 for p in blocks[-1])
-            and line.x1 > min(p.x0 for p in blocks[-1])
-        )
-        if joins:
+        line = Piece(*_around(row), line_text(row), sum(p.score for p in row) / len(row))
+        if blocks and _goes_on(blocks[-1], line):
             blocks[-1].append(line)
         else:
             blocks.append([line])
     return blocks
 
 
+def _around(found: Sequence[Piece]) -> tuple[float, float, float, float]:
+    """The box round every piece."""
+    return min(p.x0 for p in found), min(p.y0 for p in found), max(p.x1 for p in found), max(p.y1 for p in found)
+
+
+def _goes_on(block: list[Piece], line: Piece) -> bool:
+    """Whether `line` is the paragraph's next: close under its last, much the same size, and over or under it."""
+    last = block[-1]
+    small, tall = sorted((line.height, last.height))
+    left, _top, right, _foot = _around(block)
+    close = -0.5 * tall <= line.y0 - last.y1 <= 0.6 * tall
+    return close and tall < REGION_HEADING_RATIO * small and line.x0 < right and line.x1 > left
+
+
 def _middle(values: list[float]) -> float:
     return sorted(values)[len(values) // 2] if values else 0.0
+
+
+def _region(page: Page, block: list[Piece], usual: float) -> dict:
+    x0, y0, x1, y1 = page.on_picture(*_around(block))
+    box = word_box("", x0, y0, x1 - x0, y1 - y0, page.width, page.height)
+    large = usual and _middle([p.height for p in block]) >= usual * REGION_HEADING_RATIO
+    return {
+        "kind": "heading" if large else "text",
+        "text": "\n".join(line.text for line in block),
+        "confidence": round(100 * sum(line.score for line in block) / len(block), 1),
+        "box": {side: box[side] for side in ("x", "y", "w", "h")},
+    }
 
 
 def regions(path: Path) -> dict | None:
@@ -487,20 +502,8 @@ def regions(path: Path) -> dict | None:
     usual = _middle([max(p.height for p in row) for row in page.rows])
     out, rows = [], iter(page.rows)
     for block in _paragraphs(page):
-        x0, y0, x1, y1 = page.on_picture(
-            min(p.x0 for p in block), min(p.y0 for p in block), max(p.x1 for p in block), max(p.y1 for p in block)
-        )
-        box = word_box("", x0, y0, x1 - x0, y1 - y0, page.width, page.height)
-        out.append(
-            {
-                "index": len(out),
-                "kind": "heading" if usual and _middle([p.height for p in block]) >= usual * REGION_HEADING_RATIO else "text",
-                "text": "\n".join(line.text for line in block),
-                "confidence": round(100 * sum(line.score for line in block) / len(block), 1),
-                "box": {side: box[side] for side in ("x", "y", "w", "h")},
-                "words": [word for _ in block for piece in next(rows) for word in words(page, piece)],
-            }
-        )
+        said = [word for _ in block for piece in next(rows) for word in words(page, piece)]
+        out.append({"index": len(out), **_region(page, block, usual), "words": said})
     return {
         "width": int(page.width),
         "height": int(page.height),

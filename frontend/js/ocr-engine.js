@@ -224,17 +224,24 @@
       select.append(Object.assign(document.createElement("option"), { value, textContent: name }));
     }
     select.value = engine.prefer === "tesseract" ? "tesseract" : "";
+    const choose = async (value) => {
+      const status = await apiJson("/ocr/engine", { method: "POST", body: JSON.stringify({ engine: value }) });
+      if (ocrEngineLatest) ocrEngineLatest.engine = status;
+      opts.onChange?.(status);
+      ocrEnginePaintAll();
+      return status;
+    };
+    const before = select.value;
     select.addEventListener("change", async () => {
+      const after = select.value;
       select.disabled = true;
       try {
-        const status = await apiJson("/ocr/engine", { method: "POST", body: JSON.stringify({ engine: select.value }) });
-        if (ocrEngineLatest) ocrEngineLatest.engine = status;
-        toast(`${status.engine_name} reads new pictures from now on.`);
-        opts.onChange?.(status);
+        const status = await choose(after);
+        offerUndo("Reader for new pictures", `${status.engine_name} reads new pictures from now on.`, () => choose(before), () => choose(after));
       } catch (error) {
         toast(error.message || "That reader could not be chosen.", true);
+        ocrEnginePaintAll();
       }
-      ocrEnginePaintAll();
     });
     wrap.append(label, select);
     return wrap;

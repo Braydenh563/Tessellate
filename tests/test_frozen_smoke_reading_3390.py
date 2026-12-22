@@ -1,4 +1,6 @@
-"""Reading a picture with nothing installed by hand (L-general-3390), as the build proves it: from the
+"""Source text: the pins a build is checked against are read from their file, as the build reads them.
+
+Reading a picture with nothing installed by hand (L-general-3390), as the build proves it: from the
 build folder's own file list, then by the running app with the Offline lock on. Here against stand-in
 files and canned answers; the real ones run in package-check.yml and release.yml on Windows."""
 

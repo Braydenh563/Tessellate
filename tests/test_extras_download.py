@@ -558,7 +558,8 @@ def test_every_language_pack_says_its_size_and_is_fetched_only_when_asked(client
 @pytest.mark.parametrize("pack", ocr_packs.PACKS, ids=lambda pack: pack.key)
 def test_a_language_pack_is_downloaded_checked_and_then_read_with(client, monkeypatch, server, pack):
     _point_at(monkeypatch, pack.id, server, PACK_FILES)
-    assert client.post(f"/extras/{pack.id}/install").json()["started"] is True
+    started = client.post(f"/extras/{pack.id}/install").json()
+    assert started["started"] is True
     _wait()
     assert extras.current().outcome == "completed", extras.current().step
     assert ocr_rapid.packs_here() == [pack]

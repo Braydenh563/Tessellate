@@ -272,9 +272,12 @@ def test_the_engine_is_chosen_in_settings_and_remembered(monkeypatch, client):
     _install(monkeypatch, "rapidocr", _Reader2)
     monkeypatch.setattr(ocr, "tesseract_available", lambda: True)
     monkeypatch.setattr(ocr, "packages_available", lambda: True)
-    assert client.post("/ocr/engine", json={"engine": "tesseract"}).json()["engine"] == "tesseract"
+    answer = client.post("/ocr/engine", json={"engine": "tesseract"})
+    assert answer.json()["engine"] == "tesseract"
     status = client.get("/ocr-readers").json()["engine"]
     assert status["prefer"] == "tesseract" and status["tesseract"] is True and status["rapidocr"] is True
-    assert client.post("/ocr/engine", json={"engine": "nonsense"}).status_code == 422
-    assert client.post("/ocr/engine", json={"engine": ""}).json()["engine"] == "rapidocr"
+    answer = client.post("/ocr/engine", json={"engine": "nonsense"})
+    assert answer.status_code == 422
+    answer = client.post("/ocr/engine", json={"engine": ""})
+    assert answer.json()["engine"] == "rapidocr"
     ocr_rapid.reader.cache_clear()
