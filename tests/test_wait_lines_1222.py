@@ -9,8 +9,8 @@ from tests._app_js import with_pieces
 
 def _lines(is_local, web) -> list[str]:
     src = with_pieces("chat-progress.js")
-    start = src.index("  const PROGRESS_MUSINGS = [")
-    block = src[start : src.index("  //: How long to wait before showing one.", start)]
+    start = src.index("const PROGRESS_MUSINGS = [")
+    block = src[start : src.index("//: How long to wait before showing one.", start)]
     pre = f"const modelStatus = {json.dumps(is_local)} === null ? null : {{ is_local: {json.dumps(is_local)} }}; const prefsCache = {{ web_search_enabled: {json.dumps(web)} }};"
     out = subprocess.run(["node", "-e", f"{pre}\n{block}\nconsole.log(JSON.stringify(progressMusings()))"], capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
