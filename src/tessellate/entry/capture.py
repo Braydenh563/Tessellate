@@ -29,13 +29,13 @@ from tessellate.entry import (
     manager_private,
     manager_wiki,
     private_space,
+    private_tags,
     tag_suggestions,
 )
 from tessellate.entry import meetings as meeting_shape
 from tessellate.entry import properties as note_properties
 from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.repo import documents as documents_repo
-from tessellate.repo import tags as tags_repo
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -252,11 +252,13 @@ def known_guesses(session: Session, ids: list[str]) -> list[str]:
     space has (or that the person named in Adapt to me), and none at all in a private space."""
     if not ids or private_space.is_private_space(session, session.info.get("workspace_id")):
         return []
+    split = [(item, *item.partition(":")[::2]) for item in ids]
+    named = {tag.lower() for tag in adapt_capture.named(deps.get_config().data_dir)}
+    #: Ordinary notes only, locked or not: a tag only a private note has is not offered.
     has = {
         "category": set(session.scalars(select(Category.name))),
-        "tag": {tag.lower() for tag in (*tags_repo.counts(session), *adapt_capture.named(deps.get_config().data_dir))},
+        "tag": named | private_tags.ordinary(session, {value.lower() for _, kind, value in split if kind == "tag"}),
     }
-    split = [(item, *item.partition(":")[::2]) for item in ids]
     return [item for item, kind, value in split if (value.lower() if kind == "tag" else value) in has.get(kind, ())]
 
 

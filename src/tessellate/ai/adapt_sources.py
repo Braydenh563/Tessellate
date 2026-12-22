@@ -6,6 +6,7 @@ Nothing here commits: the route does. Rows about a private note are left out of 
 
 from __future__ import annotations
 
+import importlib
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
@@ -258,7 +259,10 @@ def capture_removed(item_id: str):  # noqa: ANN201
 
 def _capture_list(session: Session) -> list[dict]:
     data_dir, now = _where()
-    return [{"id": r["id"], "text": f"{r['label']}: {r['value']}", "why": r["why"]} for r in adapt_capture.list_items(data_dir, now)]
+    rows = adapt_capture.list_items(data_dir, now)
+    #: By name: the entry layer imports back into `ai` (cycle lint). The same filter the chips pass.
+    known = set(importlib.import_module("tessellate.entry.capture").known_guesses(session, [r["id"] for r in rows]))
+    return [{"id": r["id"], "text": f"{r['label']}: {r['value']}", "why": r["why"]} for r in rows if r["id"] in known]
 
 
 def _capture_change(change) -> object:  # noqa: ANN001

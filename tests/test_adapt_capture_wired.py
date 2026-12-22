@@ -1,6 +1,9 @@
 """Capture defaults are wired (L-general-2322): learned from the person's saves and moves, offered, removable."""
 
+from datetime import datetime
+
 from tessellate.ai import adapt, adapt_capture
+from tessellate.core import deps, vault
 
 
 NONE = {"category": None, "tags": []}
@@ -100,3 +103,52 @@ def test_the_adapt_page_lists_edits_removes_resets_and_undoes(client):
     changed = client.post("/adapt/capture/reset").json()["changed"]
     assert changed == 2
     assert _guess(client) == NONE
+
+
+def _stored_tags() -> set:
+    data = adapt_capture._data(deps.get_config().data_dir)
+    return {t for row in data["filed"] for t in row["tags"]}
+
+
+def _listed(client) -> str:
+    return client.get("/adapt").text
+
+
+def _unlock(session) -> None:
+    vault.close()
+    vault.create(session, "test-passphrase")
+    session.commit()
+
+
+def test_a_tag_only_a_private_note_has_is_forgotten_when_it_is_sealed(client, session):
+    """Audit 2026-12-22: the tag stayed in capture.json and in GET /adapt."""
+    _unlock(session)
+    _save(client, content="A shared one", tags=["garden"])
+    secret = [_save(client, content=f"The clinic {n}", tags=["clinicvisit", "garden"]).json() for n in range(3)]
+    assert "clinicvisit" in _stored_tags()
+    for note in secret:
+        sealed = client.post(f"/entries/{note['id']}/privacy", json={"private": True})
+        assert sealed.status_code == 200
+    assert _stored_tags() == {"garden"}
+    assert "clinicvisit" not in _listed(client)
+
+
+def test_sealing_a_space_forgets_its_tags(client, session):
+    _unlock(session)
+    space = client.post("/spaces", json={"name": "Health"}).json()["id"]
+    headers = {"X-Workspace-Id": space}
+    for n in range(3):
+        client.post("/entries", json={"content": f"The clinic {n}", "tags": ["clinicvisit"]}, headers=headers)
+    assert "clinicvisit" in _stored_tags()
+    sealed = client.put(f"/spaces/{space}/private", json={"private": True})
+    assert sealed.status_code == 200
+    assert "clinicvisit" not in _stored_tags()
+    vault.close()
+
+
+def test_what_an_older_version_kept_is_not_listed(client):
+    _save(client, content="One", tags=["garden"])
+    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
+    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
+    adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
+    assert "ghost" not in _listed(client)
