@@ -9819,3 +9819,18 @@ def test_a_checklist_is_one_component_on_goals_and_tasks_l2782():
     assert ".list-add-open {" in css and ".list-add-form input:focus {" in css
     assert ".goal-add" not in css and ".task-add" not in css
     assert "list-add" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_filing_field_wears_its_label_above_its_row() -> None:
+    """Capture's labels sat in a loose left column with their controls wrapped raggedly under them (design pass,
+    2026-12-22). Each `.capture-field` is a label, then one row, and the label names what is under it."""
+    page = (ROOT / "frontend" / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    fields = re.findall(r'<div class="capture-field(?: [^"]*)?"([^>]*)>\s*<(label|span)([^>]*)>[^<]+</\2>\s*<div class="capture-field-row', page)
+    assert len(fields) == len(re.findall(r'class="capture-field[ "]', page)) == 3
+    for field, tag, label in fields:
+        assert "capture-field-label" in label
+        if tag == "label":
+            assert 'for="' in label
+        else:
+            named = re.search(r'id="([^"]+)"', label).group(1)
+            assert 'role="group"' in field and f'aria-labelledby="{named}"' in field

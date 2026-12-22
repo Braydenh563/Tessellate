@@ -453,7 +453,7 @@ noteMetaFit.decide = (line, kept, width) => {
   if (kept.first && line.fold.includes(kept.first)) over += kept.gap;
   //: On a phone the line wraps, so the category keeps its name (a bare dot named nothing). Under a finger "+ Tag"
   //: keeps its word too: it is no wider than the 44px its icon alone takes.
-  const keep = [matchMedia("(max-width: 599.98px)").matches && ".category", matchMedia("(pointer: coarse)").matches && ".tag-add"].filter(Boolean).join();
+  const keep = [matchMedia("(max-width: 599.98px)").matches && ".category", matchMedia("(max-width: 819.98px), (pointer: coarse)").matches && ".tag-add"].filter(Boolean).join();
   for (const [text, w] of kept.words) {
     if (over <= 0) break;
     if (keep && text.parentElement.matches(keep)) continue;

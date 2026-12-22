@@ -464,12 +464,8 @@ function updateCaptureSpaceLabel() {
   const filingId = active === SPACE_ALL ? "default" : active;
   const space = spacesCache.find((s) => s.id === filingId);
   const name = space ? space.name : "Default space";
-  label.textContent =
-    active === SPACE_ALL
-      ? `Filing into ${name}. Pick a space above to change it.`
-      : `Filing into ${name}.`;
-  //: The row keeps one line beside a window's width and the hint takes the
-  //: ellipsis (07-whiteboard-misc.css), so the whole sentence is its title.
+  //: One line beside Save, so where the note goes is all it says; how to change it is in Capture's help.
+  label.textContent = `Filing into ${name}`;
   label.title = label.textContent;
 }
 

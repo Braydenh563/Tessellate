@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Capture: the folded formatting strip's Live, Source and Read stand level with its other buttons on touch, and the line beside Save says only where the note files (Capture's help says how to change it), so it is no longer cut short.
 - Your notes: a held note's category chip itself reads "Needs a category" in the warning colour (it stood beside "Uncategorised", one fact twice).
 - Your notes: Tidy says its word with the count beside it, folding into the ⋯ menu when the bar is tight as Select does; on touch and phones the bulk bar is two rows with Done at the end of the first; a selected card keeps one even outline and its tint, and picking hides the add row.
 - Your notes: a link pill's own ⋮ shows on hover over the pill's end, always on touch, so pills keep one gap; cards take 12px above and below, and a gallery card's details no longer drop a lone "+" to a second row.
