@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import paging
 from tessellate.core.deps import get_session
+from tessellate.entry import manager_private
 from tessellate.repo import contacts
 
 #: One page of the contacts list; the app's own list reads further pages until `X-Total-Count` is met.
@@ -119,6 +120,8 @@ def update_contact(contact_id: int, body: ContactUpdate, session: Session = Depe
 def set_privacy(contact_id: int, body: PrivacyIn, session: Session = Depends(get_session)) -> dict:
     contact = contacts.set_private(session, contacts.get(session, contact_id), body.private)
     session.commit()
+    if body.private:
+        manager_private.scrub_private_leftovers(session)  # no plain name left in the file or its log
     return contacts.page(session, contact)
 
 

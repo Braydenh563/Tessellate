@@ -483,6 +483,7 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
         return contact
     contact.is_private = bool(private)
     if private:
+        session.connection().exec_driver_sql("PRAGMA secure_delete=ON")  # before the plain cells are freed
         drop_own_entity(session, contact)
     log = list(session.scalars(select(ContactInteraction).where(ContactInteraction.contact_id == contact.id)))
     for item in (contact, *log):
