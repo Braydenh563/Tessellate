@@ -68,3 +68,9 @@ def test_the_palettes_help_sits_with_its_field() -> None:
 
 def test_back_to_top_waits_under_an_open_status_bar_panel() -> None:
     assert "visibility: hidden;" in _rule('#status-bar:has([aria-expanded="true"]) ~ .scroll-top')
+
+
+def test_a_topics_chosen_shadow_can_be_seen():
+    """A panel's 40px blur vanished round a 44px topic in light; the effect somebody picked has to show."""
+    rule = re.search(r'\.wb-map-node\[data-effect="shadow"\][^{]*\{(.*?)\n\}', (ROOT / "frontend/css/library-lazy.css").read_text(), re.S)
+    assert "box-shadow: 0 1px 3px" in rule.group(1)

@@ -10525,7 +10525,8 @@ body.printing-doc #doc-preview p,
    nothing to cast either from. Later than the shape rules, so a shape's own
    `box-shadow: none` does not take a chosen effect away. */
 .wb-map-node[data-effect="shadow"]:not([data-shape="none"]) {
-  box-shadow: var(--shadow-lg);
+  /* Tight, not `--shadow-lg`: a panel's 40px blur at 15% cannot be seen round a 44px topic, and this one was asked for. */
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.14), 0 8px 18px -6px rgb(0 0 0 / 0.3);
 }
 
 .wb-map-node[data-effect="glow"]:not([data-shape="none"]) {
