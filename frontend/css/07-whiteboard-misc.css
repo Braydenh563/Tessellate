@@ -8036,17 +8036,14 @@ summary > .ph-lead,
     column-gap: var(--space-4);
     overflow: visible;
   }
-  #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .untagged {
-    display: none;
-  }
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta > .entry-date {
     margin-inline-end: 0;
   }
-  /* Four facts beside a tick box at 360: the category's name shortens before the time is cut. */
+  /* Beside a tick box at 360 the category's name shortens before the time is cut, and keeps most of a word. */
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:not(.is-measuring) > .category,
   #entry-list.is-rows > li:not(.row-expanded, :has(textarea)) > .entry-meta:not(.is-measuring) > .category > .ph-text {
     flex-shrink: 1;
-    min-width: 0;
+    min-width: calc-size(max-content, min(size, 5em));
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -8387,6 +8384,13 @@ header#top-bar {
      row now wraps there instead, as the note above says a basis this small
      risks. */
   min-width: min-content;
+}
+/* From 600 to 640 that floor was the one thing over (119 title, 188 search and Filter, 162 actions in 498px) and the
+   dock stood two rows, 114px; the field takes the slack back wherever there is any. */
+@media (max-width: 819.98px) {
+  [data-dock-name="notes"] .dock-find > .dock-search {
+    min-width: 6rem;
+  }
 }
 /* --- band 3: 600-820, iPad portrait, and the sheet that band 4 inherits ---
    One column, and the sidebar stops being a row of the page.
@@ -9175,6 +9179,9 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-lg);
     padding-inline: var(--space-6);
+  }
+  .dock-fab.bar-in-sight {
+    visibility: hidden;
   }
   /* **The button never hides what the keyboard is on** (WCAG 2.4.11, INBOX
      433: zoom.js at 320, Tab reached a filter and a row's button sitting
@@ -14826,6 +14833,31 @@ input[type="file"]:active::file-selector-button {
       pushed the chips and the time 9.6px down; the row grew to fit it. */
 #entry-list.is-rows > li:not(.row-expanded):not(.list-window-sentinel) > .entry-meta.entry-meta {
   margin-top: 0;
+}
+/* A closed row is a line of a table: where the note is filed, its state, its tags, when. What asks for something or
+   counts something (suggestions, "Add tags", links, dates it mentions) waits for the open row and the cards: six
+   glyphs with no words on every row named nothing. */
+#entry-list.is-rows > li:not(.row-expanded) > .entry-meta > :is(.untagged, .untagged-ai, .suggested-tag, .refs, .when, [data-offer]) {
+  display: none;
+}
+@media (min-width: 600px) {
+  #entry-list.is-rows > li:not(.row-expanded) > .entry-meta.note-meta > .chip.category {
+    flex: 0 0 8rem;
+    justify-content: flex-start;
+  }
+}
+/* The star is the word on every surface that lists notes; its name stays for a screen reader and on its title. */
+.entry-meta.note-meta > .chip.favourite > .ph-text {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+/* "+ Tag" is an offer, not a fact of the note, so a mouse sees it on the card it points at. Under a finger it stays. */
+@media (hover: hover) and (pointer: fine) {
+  #entry-list > li:not(:hover, :focus-within) > .entry-meta > .tag-add:not([aria-expanded="true"]) {
+    opacity: 0;
+  }
 }
 @media (max-width: 819.98px), (pointer: coarse) {
   /* A 44px suggested tag's box hangs out of the line both ways (01-forms-settings.css): without the top

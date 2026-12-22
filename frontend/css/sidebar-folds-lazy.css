@@ -16,6 +16,18 @@
 #saved-finds-box[data-folded] > ul {
   display: none;
 }
+@media (min-width: 600px) {
+  #sidebar #category-list > li.category-first {
+    margin-top: calc(2 * var(--space-4) + 1px);
+    position: relative;
+  }
+  #sidebar #category-list > li.category-first::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-4) - 1px) 0 auto;
+    border-top: 1px solid var(--border);
+  }
+}
 #sidebar li.category-empty {
   opacity: 0.6;
 }

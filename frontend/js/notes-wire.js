@@ -20,7 +20,21 @@ function selectNoteRange(list, fromId, toId, on) {
   updateBatchCount();
 }
 
+//: The two ways a note is begun here: the floating button's turn, and the title's Enter.
+initEntryListKeyboardNav.adding = () => {
+  //: Notes says "Add a note" at the top of its list, so its floating New note waits until that bar has scrolled away:
+  //: both in sight were two buttons for one job, and this one lay over a row's date.
+  new IntersectionObserver(([seen]) => $("notes-new-note").classList.toggle("bar-in-sight", seen.isIntersecting)).observe($("capture-bar"));
+  //: Enter in the title goes on to the note, as in every editor; Ctrl+Enter still saves (L-general-4672).
+  $("entry-title").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    focusCaptureBox();
+  });
+};
+
 function initEntryListKeyboardNav() {
+  initEntryListKeyboardNav.adding();
   const list = $("entry-list");
   //: The card a Tab or an arrow moved the focus onto in the same task, else null: a click, or the focus put back
   //: after a dialog or a save, is not the keyboard choosing it (read by the Enter branch).

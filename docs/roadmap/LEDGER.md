@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 223 | 1 | 7 | 17 | 224 |
-| all | 0 | 407 | 8 | 10 | 66 | 415 |
+| general | 0 | 221 | 1 | 7 | 17 | 222 |
+| all | 0 | 405 | 8 | 10 | 66 | 413 |
 
 ## Dispatch
 
@@ -286,8 +286,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4667** `general` open, S: The launcher splash (scripts/splash.ps1) draws at the screen's own resolution and wears Windows 11 corners: run it on Windows at 100, 150 and 200 percent, with Details, minimise, close and the failure card. From hub 13, 2026-12-22.
 - [ ] **L-library-4300** `general` open, M: A bookmark's page draws the site from its icon, name and colour; keep the picture the page itself offers (og:image) when it is fetched, on this computer like the icon, and show it there. From w-libpages-1222, 2026-12-22. Evidence: frontend/js/library-bookmark-page.js coverOf; no og:image is read under src/tessellate
 - [ ] **L-general-4100** `general` open, S: The Category mix pie and the Statistics charts name a category beside a colour swatch, not its icon: the chart's own legend is SVG text and has no place for the mark. From w-caticons-1222. Evidence: frontend/js/ask-chart.js
-- [ ] **L-general-4672** `general` open, S: Capture: Enter in the title does not move to the body. Evidence: the design audit's Capture page, 2026-12-22. From design audit 2026-12-22.
-- [ ] **L-general-4673** `general` open, S: Row heights differ side by side: Dashboard goal rows 56 and 78.1px, Reminders month cells 40 and 42.8px. Evidence: measured in the design audit, 2026-12-22. From design audit 2026-12-22.
 - [ ] **L-general-3600** `general` open, M: The companion's perch choice hit-tests the page in one task. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU, DSF 2: nameMarkBuddyLook up to 188 ms in one task (elementsFromPoint and checkVisibility over candidate seats), longest run 250 ms after the fixes (461 before); split it over frames
 - [ ] **L-general-3601** `general` open, S: A pose or mood change on the companion restyles its whole drawing. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU, DSF 2: a custom property on the figure's root restyles about 930 parts, 90 to 206 ms, a beat after a companion press
 - [ ] **L-general-3602** `general` open, M: Opening a Library card draws the Notes tab with the note open in one frame. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU: click on #library-grid 520 ms median, 71 to 75 ms of it the handler, the rest style, layout and paint of about 1,700 elements

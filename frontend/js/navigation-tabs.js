@@ -504,7 +504,6 @@ function showNotesSection(name, { focus = false } = {}) {
   // loaded: a stale list is how "add to document" ends up offering nothing.
   if (name === "capture") {
     loadCaptureDocuments();
-    extraNoticeMount($("xn-voice"), "voice");
     //: The strip's More, line numbers and fold buttons are mounted by the Library bundle, which
     //: waited for the box's first focus, so they were missing until the owner clicked in
     //: (L-ui-modernisation-305). Fetched on showing Capture, they are there at rest.

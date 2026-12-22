@@ -1040,9 +1040,16 @@
   //: `foldSide("tags")` is the Tags row pressed, before this bundle came or after.
   function foldSide(pressed) {
     if (pressed === "tags") return sidebarTags();
+    //: Once a drawing: the bundle's arrival and the drawing that asked for it both call, and a second pass gave Tags
+    //: two carets, a Right key that undid itself, and took "Show 3 empty" away.
+    const drawn = $("category-list").firstElementChild;
+    if (!drawn || drawn.dataset.folded) return;
+    drawn.dataset.folded = "1";
     sidebarFoldsWire();
     sidebarTags.nest();
     sidebarEmptyRows();
+    //: Where the ways of looking (All, Drafts, Tags) end and the notebook's own categories begin.
+    $("category-list").querySelector("li:has(.category-row-dot)")?.classList.add("category-first");
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

@@ -3,6 +3,8 @@
 // cap. Loads straight after app.js: later scripts name these functions at
 // load (a widget table's `render`, a listener), so the stand-ins must exist.
 Object.assign(LAZY_MODULES, {
+  //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
+  noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded by app.js.
   quickNote: ["/js/notes-list-late.js", "/js/quick-note-files.js", "/js/quick-note.js", "/js/router-overlays.js", "/js/chat-ghost.js", "/js/composer-lint.js"],
   //: The one way a file goes into the Library: its Upload, Create, the palette, a drop and a paste (library-add-files.js).

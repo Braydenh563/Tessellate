@@ -28,11 +28,13 @@ def test_every_dock_folds_by_width_and_never_by_count():
     #: `dockTight` before the unfold and write nothing (INBOX 1534); a folded one
     #: unfolds before it asks.
     unfold = fit.index("foldDockArrange(dock, false)")
-    assert unfold < fit.index("dockTight(dock)", unfold) < fit.index("foldDockArrange(dock, true)")
+    assert unfold < fit.index("dockTight(dock)", unfold) < fit.index("dockFits.step(dock, 1)")
     assert '!dock.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") && !dockTight(dock)' in fit
     #: L-ui-modernisation-400: the same two steps, now also recording how far it folded (`level`).
-    arrange = fit.index("foldDockArrange(dock, true)")
-    assert arrange < fit.index("dockFits.note(dock, width, 1, dockTight(dock))", arrange) < fit.index("foldDockActions(dock, true)")
+    arrange = fit.index("dockFits.step(dock, 1)")
+    assert arrange < fit.index("dockFits.note(dock, width, 1, dockTight(dock))", arrange) < fit.index("dockFits.step(dock, 2)")
+    #: The two steps are the arrange zone then the actions, or the other way round for a dock that asks (Notes, 2026-12-22).
+    assert '((n === 1) === !dock.matches?.("[data-fold-actions-first]") ? foldDockArrange : foldDockActions)(dock, true)' in text
     assert "new ResizeObserver" in text and "contentRect.width" in text
 
 

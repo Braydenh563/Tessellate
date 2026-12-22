@@ -415,13 +415,13 @@ function referenceCountChip(entry, options = {}) {
   if ((!options.actions && !options.facts) || entry.is_board || entry.is_draft) return null;
   const counts = referenceCountsCache.get(entry.id);
   if (!counts || !counts.total) return null;
-  const refChip = chip(`ph:graph ${referenceCountText(counts)}`, "refs", (event) => {
+  //: The link pills above the line already name every note that links here: said once, not counted again under them.
+  const named = entry.links.filter((link) => link.direction === "in").length;
+  const text = referenceCountText(counts.note > named ? counts : { ...counts, note: 0 });
+  if (!text) return null;
+  const refChip = chip(`ph:graph ${text}`, "refs", (event) => {
     event.stopPropagation();
-    ensureModule("connections").then(() => openConnections(
-      "entries",
-      entry.id,
-      entry.title || noteNamePlain(entry.content, 80)
-    ));
+    ensureModule("connections").then(() => openConnections("entries", entry.id, entry.title || noteNamePlain(entry.content, 80)));
   });
   refChip.title = "Open Connections";
   return refChip;
@@ -595,7 +595,7 @@ function ensureOneCardCount(list, generation, source) {
         const entry = allEntries.find((e) => e.id === id);
         const built = entry && source.chip(entry);
         if (!built) continue;
-        meta.insertBefore(built, meta.querySelector(":scope > .entry-date, :scope > .entry-meta-end"));
+        meta.insertBefore(built, meta.querySelector(":scope > .tag-add, :scope > .entry-date, :scope > .entry-meta-end"));
         fitted.push(meta);
       }
       fitNoteMetas(fitted);

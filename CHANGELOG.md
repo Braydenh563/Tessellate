@@ -7,6 +7,13 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Notes as rows: every category starts at the same place, and a closed row shows its category, state, tags and date only. Suggestions, dates it mentions and "+ Tag" are on the open row.
+- Notes: sort and the view switch stay in the bar when Connections is open; Select and Tidy go into the ⋯ first. The bar is one row down to 600 wide, not two.
+- Capture: Enter in the title goes on to the note. (L-general-4672)
+- Capture no longer opens with the voice package notice; pressing Dictate shows it there.
+- Notes on a phone: the floating New note waits until "Add a note" has scrolled away, so it no longer covers dates.
+- Notes: a link already named under a note is no longer counted again as "Linked by 2 notes".
+- Notes sidebar: Tags no longer sometimes shows two arrows, and its Right key opens it.
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.

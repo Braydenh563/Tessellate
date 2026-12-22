@@ -370,6 +370,8 @@ const noteMetaFit = new ResizeObserver((seen) => {
 //: Reset first, as a refit is, every fit in a 30-step wheel forced a layout of the rows the window had just built
 //: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn,
 //: and so is a phone's: it wraps rather than folds (L-ui-modernisation-439), so it is never over as drawn.
+//: What may fold into the "+N". A closed row shows no suggestions, so it counts tags alone.
+noteMetaFit.folds = (meta) => [...meta.querySelectorAll(meta.closest(".is-rows > li:not(.row-expanded)") ? ":scope > [data-tag]" : ":scope > :is([data-tag], [data-offer])")];
 noteMetaFit.observe = (meta) => {
   const more = meta.querySelector(":scope > .note-meta-more");
   if (more && !noteMetaFitWidth.has(meta) && !matchMedia("(max-width: 599.98px)").matches) {
@@ -417,9 +419,10 @@ noteMetaFit.measure = (line, right, before) => {
   const words = [...meta.querySelectorAll(":scope > .chip:not(.category, [data-tag], [data-offer], .note-meta-more) > .ph-text")]
     .reverse().sort((x, y) => isLast(x) - isLast(y));
   //: The category folds to its dot after every other fact and before those last ones: on a 273px card the offer
-  //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below).
+  //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below). A closed row's
+  //: category is a column of its own width, so it never folds.
   const lastAt = words.findIndex(isLast);
-  words.splice(lastAt < 0 ? words.length : lastAt, 0, ...[...meta.querySelectorAll(":scope > .chip.category > .ph-text")].reverse());
+  words.splice(lastAt < 0 ? words.length : lastAt, 0, ...[...meta.querySelectorAll(":scope > .chip.category > .ph-text")].reverse().filter(() => !meta.closest(".is-rows > li:not(.row-expanded)")));
   return {
     fitAt,
     natural: scroll > fitAt ? scroll : end > fitAt - 12 ? end : null,
@@ -497,12 +500,17 @@ function fitNoteMetas(metas) {
         };
         row.addEventListener("contentvisibilityautostatechange", drawnAgain);
       }
-    } else drawn.push({ meta, more, folds: [...meta.querySelectorAll(":scope > :is([data-tag], [data-offer])")] });
+    } else drawn.push({ meta, more, folds: noteMetaFit.folds(meta) });
   }
   const right = (el) => el.getBoundingClientRect().right;
   //: A first child has no left neighbour (a phone resize, seen in the perch
   //: sweep): measure from its parent's left edge instead.
-  const before = (el) => (el.previousElementSibling ? right(el.previousElementSibling) : el.parentElement.getBoundingClientRect().left);
+  //: A fact the view does not draw (a closed row's suggestions) has no box: its neighbour is the one before it.
+  const before = (el) => {
+    let near = el.previousElementSibling;
+    while (near && !near.getClientRects().length) near = near.previousElementSibling;
+    return near ? right(near) : el.parentElement.getBoundingClientRect().left;
+  };
   const span = (el) => right(el) - before(el);
   const foldNoun = (fold) => (fold.some((el) => el.dataset.offer) ? nounCount(fold.length, "more suggestion", "more suggestions") : nounCount(fold.length, "more tag", "more tags"));
   //: Most lines fit as drawn: nothing folded, nothing cut, nothing over.

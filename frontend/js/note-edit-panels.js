@@ -41,10 +41,7 @@
     // while this was in flight.
     if (appState.get("note") !== entry.id || !panel.isConnected) return;
     panel.replaceChildren();
-    if (!related.length) {
-      panel.textContent = "No related notes yet.";
-      return;
-    }
+    if (!related.length) return panel.remove(); // nothing to offer is not worth a line in the form
     //: **Folded into one line until asked for** (INBOX 616, the owner: Related
     //: was "three large rows" under the text): "3 suggested links" with a caret,
     //: and the notes as compact chips with a + each once it is opened.

@@ -257,6 +257,11 @@
   //: is known to need level 2 with no unfold. A change of content (a zone that resized with the dock's own
   //: width the same) files the record by content (`swap`). One object, so one name in the shared scope.
   const dockFits = {
+    //: The two folds in the dock's own order: one whose sort and view are pressed more than its extra actions
+    //: (`data-fold-actions-first`, Notes) gives the actions up first.
+    step(dock, n) {
+      ((n === 1) === !dock.matches?.("[data-fold-actions-first]") ? foldDockArrange : foldDockActions)(dock, true);
+    },
     records: new WeakMap(),
     note(dock, width, at, tight) {
       let was = dockFits.records.get(dock);
@@ -295,8 +300,8 @@
       const was = dockFits.records.get(dock);
       if (typeof plan !== "number" || !was) return;
       was.at = null; // folded further than the full fit left it
-      if (was.level < 1 && plan > 0) foldDockArrange(dock, true);
-      if (was.level < 2 && plan > 1) foldDockActions(dock, true);
+      if (was.level < 1 && plan > 0) dockFits.step(dock, 1);
+      if (was.level < 2 && plan > 1) dockFits.step(dock, 2);
       was.level = plan;
     },
 
@@ -338,10 +343,10 @@
     foldDockActions(dock, false);
     let level = 0;
     if (dockFits.note(dock, width, 0, dockTight(dock)).t[0] >= width) {
-      foldDockArrange(dock, true);
+      dockFits.step(dock, 1);
       level = 1;
       if (dockFits.note(dock, width, 1, dockTight(dock)).t[1] >= width) {
-        foldDockActions(dock, true);
+        dockFits.step(dock, 2);
         level = 2;
       }
     }

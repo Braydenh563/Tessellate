@@ -24,7 +24,7 @@ def _read(name: str) -> str:
 def test_every_remaining_feature_mounts_its_notice() -> None:
     # documents, semantic and searxng moved with loadPrefs into settings-prefs.js (Sh1 P12, fc806ad6d).
     where = {
-        "voice": "navigation-tabs.js",
+        "voice": "gesture-kit.js",  # where Dictate is pressed, not on every visit to Capture (2026-12-22)
         "translate": "translate.js",
         "languagetool": "documents-dictionary.js",  # the sheet moved out of documents.js (L327)
         "documents": "settings-prefs.js",
