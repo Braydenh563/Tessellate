@@ -46,4 +46,4 @@ console.log(JSON.stringify({{ said, sent }}));"""
 
 def test_the_chat_opened_takes_its_waiting_messages_back():
     body = (JS_DIR / "chat-list.js").read_text(encoding="utf-8").split("async function openConversation(")[1]
-    assert body.index("releaseChatComposer();") < body.index("chatConv = live ?") < body.index("chatQueue.enter();")
+    assert body.index("releaseChatComposer();") < body.index("if (live) chatConv = live.conv;") < body.index("chatQueue.enter();")

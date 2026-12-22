@@ -19,7 +19,7 @@ from tests._app_js import JS_DIR, app_js_text
 
 
 def _upload(steps: str) -> dict:
-    stage = re.search(r"^    async (upload\(opts, input, status\) \{.*?^    \}),", (JS_DIR / "chat-turn-after.js").read_text(encoding="utf-8"), re.S | re.M).group(1)
+    stage = re.search(r"^    async (upload\(opts, input, status, importFiles\) \{.*?^    \}),", (JS_DIR / "chat-turn-after.js").read_text(encoding="utf-8"), re.S | re.M).group(1)
     script = f"""globalThis.window = globalThis;
 var chatConv = {{ id: 1 }}, chatQueue = {{ finishing: new Set() }}, attachedImages = [{{ file: 1 }}], attachedDocuments = [], said = [], fails = false;
 const autoGrow = () => {{}}, resetChatNudge = () => {{}}, toast = (t) => said.push(t), voiceLine = (...a) => a.join(" ");
@@ -49,4 +49,4 @@ def test_leaving_the_chat_or_a_failed_upload_gives_the_words_back():
 
 
 def test_the_send_waits_on_that_stage():
-    assert "if (!(await chatSendTurn.stage.upload(opts, input, status))) return { done: true };" in app_js_text()
+    assert "if (!(await chatSendTurn.stage.upload(opts, input, status, importFiles))) return { done: true };" in app_js_text()

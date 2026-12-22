@@ -373,7 +373,7 @@
     },
     //: The words leave the box and the chat is busy before the uploads: a second Enter during a slow one sent the same
     //: message twice, and one sent as another chat was opened landed in that chat. Neither sent, the words come back.
-    async upload(opts, input, status) {
+    async upload(opts, input, status, importFiles) {
       const conv = chatConv;
       const words = input.value;
       //: A queued send (`keepBox`) leaves the box to what is being typed now.
@@ -394,7 +394,7 @@
       status.textContent = "Uploading what you attached…";
       try {
         if (images) await Kit.commitStagedImages();
-        if (files) await commitStagedDocuments();
+        if (files) await importFiles();
         if (chatConv === conv) return true;
         toast("You opened another chat before the upload ended, so that message was not sent. Its words are in the box.");
       } catch (error) {
@@ -410,7 +410,7 @@
       return false;
     },
     // The turn as the open conversation keeps it, and as the next question's history sends it.
-    record: (t) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(t.turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) }),
+    record: ({ turnSources, ...t }) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) }),
     //: Not on the server, so no saved turn is this one's: counted as one, a delete or an edit would land on another.
     saveFailed(t, turnRecord) {
       if (!t.opts.replaceLast && !t.checkpointed) {

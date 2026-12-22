@@ -1968,7 +1968,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `loadAskHistoryPage` | frontend/js/ask-history.js:86 |
 | `toggleAskHistoryPanel` | frontend/js/ask-history.js:122 |
 | `toggleAskHistoryPin` | frontend/js/ask-history.js:269 |
-| `viewAskHistoryTurn` | frontend/js/ask-history.js:148 |
+| `viewAskHistoryTurn` | frontend/js/ask-history.js:151 |
 
 ### frontend/js/assistant-avatar.js (1)
 
@@ -3181,34 +3181,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addBubble` | frontend/js/chat-turn.js:1114 |
-| `appendRunResumeControls` | frontend/js/chat-turn.js:992 |
-| `assistantMessageActions` | frontend/js/chat-turn.js:1332 |
-| `chatAttachmentStrip` | frontend/js/chat-turn.js:851 |
-| `chatCapableModels` | frontend/js/chat-turn.js:1220 |
+| `addBubble` | frontend/js/chat-turn.js:1117 |
+| `appendRunResumeControls` | frontend/js/chat-turn.js:995 |
+| `assistantMessageActions` | frontend/js/chat-turn.js:1335 |
+| `chatAttachmentStrip` | frontend/js/chat-turn.js:854 |
+| `chatCapableModels` | frontend/js/chat-turn.js:1223 |
 | `chatSendTurn` | frontend/js/chat-turn.js:22 |
 | `chatTurnPayload` | frontend/js/chat-turn.js:57 |
-| `commitStagedImages` | frontend/js/chat-turn.js:751 |
-| `continueRunControls` | frontend/js/chat-turn.js:1536 |
-| `deleteChatTurn` | frontend/js/chat-turn.js:1473 |
-| `forkFromBubble` | frontend/js/chat-turn.js:1585 |
-| `manualPauseControls` | frontend/js/chat-turn.js:1616 |
-| `markAnswerNotRight` | frontend/js/chat-turn.js:1272 |
-| `markFollowup` | frontend/js/chat-turn.js:1642 |
-| `mountChatTimer` | frontend/js/chat-turn.js:805 |
-| `offerFollowups` | frontend/js/chat-turn.js:683 |
-| `offerReminder` | frontend/js/chat-turn.js:621 |
-| `paintChatTimer` | frontend/js/chat-turn.js:792 |
-| `regenerateAsItems` | frontend/js/chat-turn.js:1302 |
-| `regenerateWithItems` | frontend/js/chat-turn.js:1317 |
-| `removeChatBubble` | frontend/js/chat-turn.js:1666 |
-| `renderRecordsDetails` | frontend/js/chat-turn.js:1428 |
-| `revalidateSelection` | frontend/js/chat-turn.js:565 |
-| `saveFollowups` | frontend/js/chat-turn.js:777 |
-| `selectionContextBlock` | frontend/js/chat-turn.js:724 |
-| `settlePendingAgentQuestion` | frontend/js/chat-turn.js:835 |
-| `startChatTimer` | frontend/js/chat-turn.js:818 |
-| `stopChatTimer` | frontend/js/chat-turn.js:826 |
+| `commitStagedImages` | frontend/js/chat-turn.js:754 |
+| `continueRunControls` | frontend/js/chat-turn.js:1539 |
+| `deleteChatTurn` | frontend/js/chat-turn.js:1476 |
+| `forkFromBubble` | frontend/js/chat-turn.js:1588 |
+| `manualPauseControls` | frontend/js/chat-turn.js:1619 |
+| `markAnswerNotRight` | frontend/js/chat-turn.js:1275 |
+| `markFollowup` | frontend/js/chat-turn.js:1645 |
+| `mountChatTimer` | frontend/js/chat-turn.js:808 |
+| `offerFollowups` | frontend/js/chat-turn.js:686 |
+| `offerReminder` | frontend/js/chat-turn.js:624 |
+| `paintChatTimer` | frontend/js/chat-turn.js:795 |
+| `regenerateAsItems` | frontend/js/chat-turn.js:1305 |
+| `regenerateWithItems` | frontend/js/chat-turn.js:1320 |
+| `removeChatBubble` | frontend/js/chat-turn.js:1669 |
+| `renderRecordsDetails` | frontend/js/chat-turn.js:1431 |
+| `revalidateSelection` | frontend/js/chat-turn.js:568 |
+| `saveFollowups` | frontend/js/chat-turn.js:780 |
+| `selectionContextBlock` | frontend/js/chat-turn.js:727 |
+| `settlePendingAgentQuestion` | frontend/js/chat-turn.js:838 |
+| `startChatTimer` | frontend/js/chat-turn.js:821 |
+| `stopChatTimer` | frontend/js/chat-turn.js:829 |
 
 ### frontend/js/chat-undo.js (11)
 

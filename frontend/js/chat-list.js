@@ -432,12 +432,13 @@ async function openConversation(id, turn = null) {
   // back/forward. Recorded here rather than at each of this function's
   // call sites (the sidebar, the Library) so neither has to remember to.
   recordTabVisit("chat", `conv:${full.id}`, full.title || "");
+  chatConv = { id: full.id, turns: [] };
+  loadConversationList.current();
   //: The thread still being answered is the same object its turn holds, so the turn knows it is on screen again.
-  chatConv = live ? live.conv : { id: full.id, turns: [] };
+  if (live) chatConv = live.conv;
   const held = chatConv.turns;
   chatConv.turns = [];
   chatQueue.enter();
-  loadConversationList.current();
   syncChatPrivate();
   chatAwaitingAgentAnswer = false; // a saved thread's own pending ask, if any, isn't answerable live
   // Not carried across conversations, and not persisted: re-deriving it is one

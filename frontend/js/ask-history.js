@@ -140,6 +140,9 @@
     askTrailPending = null;
     renderAskTrail();
     show("ask-answer-more");
+    show("retry-btn", "copy-btn", "speak-btn", "new-chat-btn");
+    //: Its CSS carries the head buttons' pressed states too (INBOX 1423).
+    ensureModule("askCompose").then(() => askQuestion.menu()).catch(() => {});
   }
 
   // Reopen a past turn exactly where a live answer renders, no re-asking the
@@ -260,10 +263,7 @@
     $("chat-results").classList.remove("hidden");
     $("ask-idle")?.classList.add("hidden");
     $("ask-status").textContent = "";
-    show("retry-btn", "copy-btn", "speak-btn", "new-chat-btn");
     askTurnInHand(turn);
-    //: Its CSS carries the head buttons' pressed states too (INBOX 1423).
-    ensureModule("askCompose").then(() => askQuestion.menu()).catch(() => {});
   }
 
   async function toggleAskHistoryPin(id, pinned) {
