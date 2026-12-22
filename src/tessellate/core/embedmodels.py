@@ -41,7 +41,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tessellate.core import egress
+from tessellate.core import bundled, egress
 from tessellate.core.embedmodels_table import (  # noqa: F401  (re-exported: callers and tests read them here)
     CONFIG_FILES,
     DEFAULT_REPO,
@@ -114,6 +114,8 @@ def catalogue() -> list[dict]:
                 "missing": health["missing"],
                 "state": snapshot_state(model.repo),
                 "on_disk": disk_size_of(model.repo),
+                "bundled": bundled_copy(model.repo) is not None,
+                "own_copy": _model_dir(model).is_dir(),
             }
         )
     rows.extend(
@@ -137,6 +139,8 @@ def catalogue() -> list[dict]:
             "missing": [],
             "state": "absent",
             "on_disk": "",
+            "bundled": False,
+            "own_copy": False,
         }
         for model in OLLAMA_EMBED_MODELS
     )
@@ -242,6 +246,13 @@ def _model_dir(model: EmbedModel) -> Path:
     return _folder_for((model.onnx or build_for(model.repo)).source)
 
 
+def bundled_copy(repo: str) -> Path | None:
+    """The copy of `repo` that came with the app (LEDGER 2900), or None: the
+    search model in a packaged build, nothing in a source checkout."""
+    default = EMBED_MODELS_BY_ID[bundled.SEARCH_MODEL]
+    return bundled.folder(bundled.SEARCH_MODEL) if repo == default.repo else None
+
+
 def snapshot_state(repo: str) -> str:
     """"ready" when a snapshot holds the model's ONNX file and its config,
     "partial" when the cache folder exists without them (the folder an
@@ -252,6 +263,8 @@ def snapshot_state(repo: str) -> str:
     alone fail with `EmbeddingCacheBroken` and the person is told to reinstall
     (INBOX 1288)."""
     build = build_for(repo)
+    if bundled_copy(repo) is not None:
+        return "ready"
     if not _folder_for(build.source).is_dir():
         return "absent"
     for snapshot in _snapshots(build.source):
@@ -270,6 +283,8 @@ def is_downloaded(repo: str) -> bool:
 def disk_size_of(repo: str) -> str:
     """What the model's cache folder takes on disk, in words, or "" for none."""
     folder = model_folder(repo)
+    if not folder.is_dir():
+        folder = bundled_copy(repo) or folder
     return _human_size(_dir_size(folder)) if folder.is_dir() else ""
 
 
@@ -432,6 +447,14 @@ def _snapshot_missing(snapshot: Path, build: OnnxBuild, floor: int) -> list[str]
 
 
 def cache_health(repo: str) -> dict:
+    """Whether `repo` can load: `_downloaded_health`, or `complete` when the app
+    came with it, whatever state a downloaded copy is in."""
+    if bundled_copy(repo) is not None:
+        return {"state": "complete", "missing": []}
+    return _downloaded_health(repo)
+
+
+def _downloaded_health(repo: str) -> dict:
     """Whether `repo`'s cache can load: `absent` (no folder), `complete`, or
     `incomplete` with `missing` naming what is not there (101c).
 
@@ -464,15 +487,21 @@ def cache_health(repo: str) -> dict:
 
 def snapshot_path(repo: str) -> Path | None:
     """The whole snapshot fastembed loads `repo` from, or None: the folder the
-    loader hands over, so a load never touches the network."""
+    loader hands over, so a load never touches the network.
+
+    A download at the pinned commit first, then the copy that came with the app,
+    then a download from before the pin."""
     build = build_for(repo)
-    if cache_health(repo)["state"] != "complete":
-        return None
+    shipped = bundled_copy(repo)
+    if _downloaded_health(repo)["state"] != "complete":
+        return shipped
     floor = _weights_floor(repo)
     #: The pinned commit's snapshot first (L-world-class-320): one fetched
     #: from `main` before the pin stays usable until the verified one is there.
     snapshots = sorted(_snapshots(build.source), key=lambda snap: snap.name != build.revision)
-    return next((snap for snap in snapshots if not _snapshot_missing(snap, build, floor)), None)
+    if shipped is not None:
+        snapshots = [snap for snap in snapshots if snap.name == build.revision]
+    return next((snap for snap in snapshots if not _snapshot_missing(snap, build, floor)), shipped)
 
 
 def _read_json(path: Path) -> dict:
@@ -723,7 +752,7 @@ def _arrival_problem(model: EmbedModel) -> str:
     Verified, not assumed (INBOX 700, "Reinstall re-downloads and verifies"):
     the weights must be in the snapshot, and a pinned build's must hash to
     its pins (L-world-class-320)."""
-    arrived = cache_health(model.repo)
+    arrived = _downloaded_health(model.repo)
     if arrived["state"] != "complete":
         gaps = ", ".join(arrived["missing"][:3]) or "its files"
         return f"{model.label} arrived without {gaps}. Reinstall fetches it again."
@@ -1047,11 +1076,16 @@ def remove(model_id: str) -> tuple[bool, str]:
     if _state.running and _state.model_id == model.id:
         return False, "That model is downloading right now."
     #: Never the one search uses (INBOX 700): switch first, then remove.
-    if _in_use(model.repo):
+    shipped = bundled_copy(model.repo) is not None
+    if shipped and not _model_dir(model).is_dir():
+        return False, f"{model.label} comes with the app, so it stays. Turn search by meaning off in Settings, Packages."
+    if _in_use(model.repo) and not shipped:
         return False, f"{model.label} is in use for search: switch to another model first, then remove it."
     cleared, message = _clear_directory(model)
     if not cleared:
         return False, message
+    if shipped:
+        return True, f"Your copy of {model.label} is removed. The one that came with the app takes over."
     return True, f"{model.label} removed. Downloading it again is one click."
 
 

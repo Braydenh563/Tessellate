@@ -97,6 +97,7 @@ KEPT_ON_RESTORE = frozenset(
         "update_channel",
         "update_beta",
         "semantic_auto_install",
+        "bundled_off",
         "desktop_companion",
         "show_console_on_startup",
         "close_to_tray",

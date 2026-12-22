@@ -8,7 +8,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from tessellate.core import deps, embedmodels, extras
+from tessellate.core import bundled_extras, deps, embedmodels, extras
+from tessellate.api import settings_apply
 from tessellate.api.this_computer import this_computer_only
 
 router = APIRouter(tags=["settings"])
@@ -80,6 +81,26 @@ def uninstall_extra(extra_id: str) -> dict:
     """Remove one extra, by the same allowlist id the install uses."""
     started, message = extras.remove(extra_id)
     return {"started": started, "message": message}
+
+
+class BundledBody(BaseModel):
+    on: bool
+
+
+@router.post("/extras/{extra_id}/bundled", dependencies=[Depends(this_computer_only)])
+def switch_bundled_extra(extra_id: str, body: BundledBody) -> dict:
+    """Turn a package that came with the app off, or on again. Nothing is
+    downloaded or removed either way."""
+    config = deps.get_config()
+    changed = bundled_extras.set_off(
+        extra_id, not body.on, config.get_preference("bundled_off", []), lambda ids: config.set_preference("bundled_off", ids)
+    )
+    if not changed:
+        raise HTTPException(status_code=400, detail="That package didn't come with the app.")
+    if extra_id == "semantic":
+        settings_apply.search_by_meaning_switched(body.on)
+    label = extras.EXTRAS_BY_ID[extra_id].label
+    return {"on": body.on, "message": f"{label} is {'on' if body.on else 'off'}."}
 
 
 # --- embedding models ---------------------------------------------------------

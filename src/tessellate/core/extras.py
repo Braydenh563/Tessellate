@@ -50,7 +50,7 @@ from tessellate.core.extras_translate_data import (
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
 
-from tessellate.core import egress, extra_downloads, jobs, ocr, parse_guard
+from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, parse_guard
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
     EXTRAS,
@@ -581,6 +581,8 @@ def is_installed(extra: Extra) -> bool:
     A download extra has no module: it is installed when its folder holds
     the pinned version (`extra_downloads.is_installed`), a disk look.
     """
+    if bundled.extra_bundled(extra.id):
+        return not bundled.switched_off(extra.id)
     if extra.kind == "download":
         return extra_downloads.is_installed(extra)
     try:
@@ -645,6 +647,7 @@ def _status_row(extra: Extra) -> dict:
         "installing": _state.running and _state.extra_id == extra.id,
         "step": _state.step if _state.running and _state.extra_id == extra.id else "",
         "fraction": _state.fraction if _state.running and _state.extra_id == extra.id else None,
+        **bundled_extras.facts(extra, frozen_extras_dir()),
     }
 
 
@@ -700,6 +703,8 @@ def _found_distributions(wanted: list[str], target) -> dict:  # noqa: ANN001
 
 
 def _read_footprint(extra: Extra) -> tuple[str, int | None]:
+    if bundled.extra_bundled(extra.id):
+        return bundled_extras.footprint(extra)
     if extra.kind == "download":
         folder = extra_downloads.folder(extra)
         if not folder.is_dir():
@@ -724,7 +729,7 @@ def installed_bytes() -> int:
     total = 0
     for extra in EXTRAS:
         try:
-            if is_installed(extra):
+            if is_installed(extra) and not bundled.extra_bundled(extra.id):
                 total += footprint(extra)[1] or 0
         except Exception:  # noqa: BLE001  # a number for a bar must never fail the page
             _logger.debug("couldn't weigh %s", extra.id, exc_info=True)
@@ -777,7 +782,7 @@ def removal_locked(extra: Extra) -> str:
     """
     if extra.id == "desktop" and getattr(sys, "frozen", False):
         return "The desktop window is how the packaged app opens, so it stays. Reinstall it if it misbehaves."
-    return ""
+    return bundled_extras.removal_refusal(extra, frozen_extras_dir())
 
 
 def _no_build(extra: Extra) -> bool:
@@ -1513,9 +1518,9 @@ def _install_refusal(extra: Extra, reinstall: bool) -> str:
         return f"{extra.label} isn't ready to install yet. {extra.unavailable}"
     if unavailable_reason(extra):
         return f"{extra.label} can't be installed here. {unavailable_reason(extra)}"
-    if reinstall:
+    if reinstall and not bundled.extra_bundled(extra.id):
         return _loaded_in_process_reason(extra)
-    return ""
+    return bundled_extras.install_refusal(extra, reinstall)
 
 
 def remove(extra_id: str) -> tuple[bool, str]:
