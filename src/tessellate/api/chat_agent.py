@@ -303,6 +303,22 @@ def _declined_events(session, found: dict, label: str, what: str) -> list[dict]:
     ]
 
 
+def _agreed_events(session, consent_id: str, proposal: dict, label: str, what: str) -> list[dict]:  # noqa: ANN001
+    """A typed yes: what the server parked under the card runs, or the line that the card is gone (an empty proposal)."""
+    if proposal.get("handoff"):
+        #: The page's own skill or plan card: the hand-over goes again, already agreed, and the card settles.
+        return [
+            {"type": "answer", "delta": f"Starting: {what.rstrip('?.')}."},
+            {"type": "act", "settle": True, "label": label, "consent_id": consent_id},
+            {**proposal["handoff"], "consented": True},
+        ]
+    if proposal.get("steps") and all(str(step.get("name") or "") in commands.RUNNABLE for step in proposal["steps"]):
+        return run_card_events(session, label, proposal["steps"], proposal["skipped"], proposal.get("say"), consent_id)
+    if (ran := _typed_tool_events(session, proposal.get("tool"), consent_id, label)) is not None:
+        return ran
+    return [{"type": "answer", "delta": composer_compose.said_plain("card_gone", what)}]
+
+
 def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     """The events for a typed yes or no to the card that waits (`ai/consent.py`).
 
@@ -319,15 +335,4 @@ def consent_events(session, found: dict) -> list[dict]:  # noqa: ANN001
     what = label[:1].lower() + label[1:]
     if found["verdict"] == "no":
         return _declined_events(session, found, label, what)
-    if proposal and proposal.get("handoff"):
-        #: The page's own skill or plan card: the hand-over goes again, already agreed, and the card settles.
-        return [
-            {"type": "answer", "delta": f"Starting: {what.rstrip('?.')}."},
-            {"type": "act", "settle": True, "label": label, "consent_id": found["id"]},
-            {**proposal["handoff"], "consented": True},
-        ]
-    if proposal and proposal.get("steps") and all(str(step.get("name") or "") in commands.RUNNABLE for step in proposal["steps"]):
-        return run_card_events(session, label, proposal["steps"], proposal["skipped"], proposal.get("say"), found["id"])
-    if (ran := _typed_tool_events(session, (proposal or {}).get("tool"), found["id"], label)) is not None:
-        return ran
-    return [{"type": "answer", "delta": composer_compose.said_plain("card_gone", what)}]
+    return _agreed_events(session, found["id"], proposal or {}, label, what)

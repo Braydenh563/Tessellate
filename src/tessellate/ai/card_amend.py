@@ -23,8 +23,8 @@ _DAY_KINDS = frozenset(("date", "datetime", "range"))
 
 
 def _names_day(phrase: str, now: datetime) -> bool:
-    """Whether the phrase names a day; without one the card keeps its date. A bare "21st" is read as "the 21st"."""
-    return any(span.kind in _DAY_KINDS for said in (phrase, f"the {phrase}") for span in recognise.recognise(said, now=now))
+    """Whether the phrase names a day; without one the card keeps its date."""
+    return any(span.kind in _DAY_KINDS for span in recognise.recognise(phrase, now=now))
 
 
 def _reminder_step(proposal: dict | None) -> dict | None:

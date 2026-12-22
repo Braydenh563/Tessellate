@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10370, frontend ids 3111, CSS sections 559, backend routes 887, backend modules 16336, test files 4992, tests 32777, plan headings 683, app scripts 44, boot scripts 59, script files 674.
+Counts: frontend functions 10370, frontend ids 3111, CSS sections 559, backend routes 887, backend modules 16337, test files 4992, tests 32777, plan headings 683, app scripts 44, boot scripts 59, script files 674.
 
 ## Frontend functions (10370)
 
@@ -18341,7 +18341,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16336)
+## Backend modules (16337)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29885,11 +29885,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `name_of` | src/tessellate/api/bounds.py:32 |
 | `squeeze_blanks` | src/tessellate/api/bounds.py:69 |
 
-### src/tessellate/api/chat_agent.py (15)
+### src/tessellate/api/chat_agent.py (16)
 
 | Name | File:line |
 |---|---|
 | `_agent_events` | src/tessellate/api/chat_agent.py:51 |
+| `_agreed_events` | src/tessellate/api/chat_agent.py:306 |
 | `_close_quietly` | src/tessellate/api/chat_agent.py:213 |
 | `_declined_events` | src/tessellate/api/chat_agent.py:295 |
 | `_first_agent_event` | src/tessellate/api/chat_agent.py:113 |
@@ -29900,7 +29901,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_stoppable` | src/tessellate/api/chat_agent.py:222 |
 | `_typed_tool_events` | src/tessellate/api/chat_agent.py:277 |
 | `_undo_steps` | src/tessellate/api/chat_agent.py:251 |
-| `consent_events` | src/tessellate/api/chat_agent.py:306 |
+| `consent_events` | src/tessellate/api/chat_agent.py:322 |
 | `run_card_events` | src/tessellate/api/chat_agent.py:257 |
 | `stop_when_gone` | src/tessellate/api/chat_agent.py:155 |
 | `with_dry_run` | src/tessellate/api/chat_agent.py:43 |
