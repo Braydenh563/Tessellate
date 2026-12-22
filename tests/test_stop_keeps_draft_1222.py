@@ -23,6 +23,7 @@ def _stop(first_word: bool) -> dict:
     fail = re.search(r"    fail\(t, error\) \{.*?\n    \},\n", source, re.S).group(0)
     script = f"""
 let drawn = null;
+const chatQueue = {{ leaving: false }};
 const renderAnswerGrounding = (...args) => {{ drawn = args; }};
 {keep}
 const stage = {{ {fail} }};

@@ -105,7 +105,7 @@ MORE_TOPICS: list[dict] = [
             "needed; merging keeps every tag, bins the rest. Import "
             "markdown files, a .zip of them or a folder under Import notes, or a PDF, Word file or "
             "slide deck, one note per chapter or slide (once installed). The .zip Export writes reads back; "
-            "Obsidian frontmatter is understood, and a preview lists the notes first, so you can untick any. "
+            "Obsidian frontmatter is understood, and a preview lists the notes first, to untick any; Stop keeps what is in. "
             "The same group brings notes in from another app. "
             "To keep a file whole as a document you can edit instead, open "
             "Library, Documents, the more menu, Import a file as a document. "

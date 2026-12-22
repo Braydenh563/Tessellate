@@ -23,17 +23,21 @@
     }
   };
 
+  //: The one save of a note's words from a board, over the text whose hash is `base`.
+  function wbPutNoteText(id, content, base) {
+    return apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content, base_hash: base }) });
+  }
+
   //: A note's text written from a board goes only over the text it was read as (`wrote`), so
   //: a step or panel from before a link rename or another window's edit never puts old words
   //: back. `{ was, now }` as stored, or null when the note was left.
   async function wbWriteNoteText(entryId, content, wrote) {
-    const put = (base) => apiJson(`/entries/${entryId}`, { method: "PUT", body: JSON.stringify({ content, base_hash: base }) });
     const current = await apiJson(`/entries/${entryId}`);
     if (wrote !== undefined && current.content !== wrote) {
-      toastAction("That note has changed since, so it was left as it is.", "Replace it", () => put().then(() => refreshEntries([entryId])));
+      toastAction("That note has changed since, so it was left as it is.", "Replace it", () => wbPutNoteText(entryId, content).then(() => refreshEntries([entryId])));
       return null;
     }
-    const saved = await put(current.content_hash);
+    const saved = await wbPutNoteText(entryId, content, current.content_hash);
     return { was: current.content, now: saved.content };
   }
   wbMapOpenNote.write = wbWriteNoteText;
@@ -43,7 +47,7 @@
   //: `{ was, now }` when saved, `{ now }` for theirs, `{ held }` (the newer text) for Not now.
   async function wbSaveCardText(opened, id, text) {
     try {
-      const saved = await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content: text, base_hash: opened.content_hash }) });
+      const saved = await wbPutNoteText(id, text, opened.content_hash);
       return { was: opened.content, now: saved.content };
     } catch (error) {
       if (!isEditConflict(error)) throw error;

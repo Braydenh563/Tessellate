@@ -23,8 +23,8 @@ def _engine() -> str:
 
 
 def _fold() -> str:
-    text = with_pieces("notes-list-load.js")
-    return "\n".join(re.search(p, text, re.M | re.S).group(0) for p in (r"^const _noteFolds =.*?;\n", r"^function noteFold\(.*?^\}\n"))
+    text = with_pieces("notes-list-load.js") + with_pieces("notes-list.js")
+    return "\n".join(re.search(p, text, re.M | re.S).group(0) for p in (r"^const _noteFolds =.*?;\n", r"^function noteFold\(.*?^\}\n", r"^function foldText\(.*?^\}\n"))
 
 
 def _node(body: str):

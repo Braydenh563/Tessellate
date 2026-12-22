@@ -557,12 +557,6 @@ def _import_directory_files(directory_path: str, run: "jobruns.Run"):
                     logging.getLogger("tessellate.import").warning("skipped %s", frontmatter_keys.LOCKED_PRIVATE)
                     n["skipped"] += 1
                     continue
-                    n["already"] += 1
-                    continue
-                if frontmatter_keys.locked_out(meta):
-                    logging.getLogger("tessellate.import").warning("skipped %s", frontmatter_keys.LOCKED_PRIVATE)
-                    n["skipped"] += 1
-                    continue
                 made.append(_note_from_vault_file(session, meta, body, relative))
                 n["imported"] += 1
                 known.setdefault(relative, set()).add(_text_hash(body.strip()))

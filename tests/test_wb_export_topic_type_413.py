@@ -42,7 +42,7 @@ def test_a_link_is_exported_as_its_words():
     script = _wrap_source() + "console.log(JSON.stringify(wbSvgWrapLines('Ask [[@Sam Lee#3|@Sam Lee]] and [[Budget]]', 400)));"
     lines = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert lines == ["Ask @Sam Lee and Budget"]
-    assert "const chars = wbRunChars(String(text).replace(" in SRC
+    assert "wbRunChars(String(text).replace(" in SRC
 
 
 def test_the_topic_label_wraps_at_its_own_size():

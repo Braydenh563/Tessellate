@@ -128,7 +128,7 @@ def test_a_picture_in_a_document_has_the_pictures_own_menu() -> None:
 
 def test_marks_on_the_paper_do_not_take_the_themes_lightness() -> None:
     """Source text: the sweep measures 5.8:1 light and 5.6:1 dark; the theme's own accent was 1.5:1 on paper in the dark."""
-    for colour in ("oklch(from var(--accent) min(l, 0.5) c h)", "oklch(from var(--warn) min(l, 0.48) c h)"):
+    for colour in ("oklch(from var(--accent-text) min(l, 0.5) c h)", "oklch(from var(--warn) min(l, 0.48) c h)"):
         assert colour in CSS, colour
     box = re.search(r"button\.ocr-box \{([^}]*)\}", CSS)
     assert box and "border: 1px solid currentcolor" in box.group(1)

@@ -165,7 +165,7 @@ def test_a_late_tag_list_does_not_open_after_the_tag_was_entered():
     # the late list then opened with every tag over the form's Save button.
     source = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "tag-suggest.js").read_text(encoding="utf-8")
     start = source.index("async function openTagSuggest(input) {")
-    body = source[start : source.index("\n}\n", start)]
+    body = source[start : source.index("\n  }\n", start)]
     waiting = body.index("if (tagSuggestOpening?.input === input) {")
     assert "if (input.value !== tagSuggestOpening.value) tagSuggestOpening.typed = true;" in body[waiting : waiting + 260]
     after = body[body.index('await apiJson("/tags"') :]

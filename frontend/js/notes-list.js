@@ -1650,10 +1650,21 @@ function highlightInto(element, text, terms) {
   if (!ordered.length) return void (element.textContent = text);
   //: Not the first half of a letter written apart (が, 한): the filter does not match those either.
   const parts = text.normalize("NFD").split(new RegExp(`((?:${ordered.map(loose).join("|")})(?![\\p{M}\\u1160-\\u11ff]))`, "giu"));
+  //: Each piece as the note wrote it: a note typed on a Mac keeps its accents apart, and copies as it is.
+  let at = 0;
+  const written = (length) => {
+    const from = at;
+    for (let done = 0; done < length; ) {
+      const letter = String.fromCodePoint(text.codePointAt(at));
+      done += letter.normalize("NFD").length;
+      at += letter.length;
+    }
+    return text.slice(from, at);
+  };
   parts.forEach((part, i) => {
     if (!part) return;
     const piece = i % 2 ? document.createElement("mark") : document.createTextNode("");
-    piece.textContent = part.normalize("NFC");
+    piece.textContent = written(part.length);
     element.appendChild(piece);
   });
 }
