@@ -1265,7 +1265,7 @@
   #settings-modal .settings-group .setting-row.is-act > .setting-label {
     display: contents;
   }
-  #settings-modal .settings-group .setting-row.is-act > .setting-label > :not(:first-child) {
+  #settings-modal .settings-group .setting-row.is-act > .setting-label > small {
     grid-column: 1 / -1;
   }
   #settings-modal .settings-group .setting-row.is-act > .setting-control {

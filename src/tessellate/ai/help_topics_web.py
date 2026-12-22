@@ -72,7 +72,7 @@ REVIEW_QUEUE: dict = {
     "id": "review-queue",
     "title": "Review cards from your notes",
     "keywords": ("review", "spaced repetition", "flashcards due", "study queue", "review due cards", "memorise"),
-    "badge": {"label": "Study", "section": "tools"},
+    "badge": {"label": "Notes", "tab": "notes"},
     "body": (
         "Press Ctrl+K and choose Review due cards. Each card is a question your notes already answer, shown with the "
         "answer hidden; press Show answer, then Again, Hard, Good or Easy. Again brings it back in ten minutes, and the "

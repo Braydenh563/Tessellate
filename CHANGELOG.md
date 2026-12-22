@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Guide: the answer about review cards opens Notes, where the cards come from, not Settings, Tools it can use.
 - Settings on a phone: a hint beside a long button runs the row's full width, and a '?' no longer opens up the lines of a name that wraps.
 - Settings, Account: the list of signed-in sessions shows the six used last, with the rest behind one press.
 - Settings, Import & export: Your settings has one '?', not two.

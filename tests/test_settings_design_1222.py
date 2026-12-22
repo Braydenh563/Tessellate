@@ -140,5 +140,5 @@ def test_the_settings_file_row_has_one_question_mark():
 
 def test_a_press_rows_hint_runs_the_full_width_on_a_phone():
     """Beside a long button the hint was a 144px column of three-word lines."""
-    rule = LAZY_CSS.split(".setting-row.is-act > .setting-label > :not(:first-child) {", 1)[1].split("}", 1)[0]
+    rule = LAZY_CSS.split(".setting-row.is-act > .setting-label > small {", 1)[1].split("}", 1)[0]
     assert "grid-column: 1 / -1" in rule
