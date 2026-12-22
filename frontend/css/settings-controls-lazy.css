@@ -187,7 +187,8 @@
   /* A head that keeps its title ends where a collapsed one does, so "Account & security" and its action share a line. */
   #settings-modal .settings-section > .dock.settings-pane-title:not(:has(h3.jump-echo)) {
     padding-inline-end: 0;
-    column-gap: 0;
+    /* A token, not nothing: "Reset 2 changes" wraps onto the actions' line and met "Expand all". */
+    column-gap: var(--space-1);
   }
   /* `--ring-room` down from the top: flush with the pane's scrolling edge,
      the buttons' rings lost their top 4px to it (wrapzoom at 768). */
@@ -383,6 +384,10 @@
    tint and ring lost 4px; and a button inside a sentence (Clear kept pages, the Logs'
    filtered-out count) pulled its tint 4px over the word before it. Both keep their own box. */
 :root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+/* Nor beside its label: hung from the control column it met the label's '?' at 390 (Export notebook folder). */
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group) .setting-row > .setting-control > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
 /* Only the first control on a row hangs: one after a sibling took the -8px out of the row's

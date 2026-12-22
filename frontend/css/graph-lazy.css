@@ -773,7 +773,7 @@
   }
   .dock[data-dock-name="graph"] > .dock-actions {
     flex: none;
-    gap: 0;
+    gap: var(--space-1);
   }
   .dock[data-dock-name="graph"] #graph-options-toggle {
     padding-inline: var(--space-2);

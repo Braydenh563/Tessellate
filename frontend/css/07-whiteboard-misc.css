@@ -11211,8 +11211,12 @@ body .chip.item-label,
   --control-h: var(--control-h-lg);
 }
 @media (max-width: 599.98px) {
+  /* A token apart, so two edged buttons never touch; the icon cluster's pull-in is for the wider gap. */
   .dash-dock > .dock-actions {
-    gap: 0;
+    gap: var(--space-1);
+  }
+  .dash-dock > .dock-actions > .dock-more {
+    margin-left: 0;
   }
 }
 /* **The Focused hero is a hero again** (INBOX 675, the owner, with a

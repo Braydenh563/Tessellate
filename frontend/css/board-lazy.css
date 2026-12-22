@@ -1242,11 +1242,14 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   #wb-tools-panel > #wb-tool-group {
     flex: 1 1 auto;
     justify-content: space-evenly;
+    column-gap: var(--space-1);
   }
-  #wb-tools-panel > #wb-tool-group .wb-tool-section {
-    border: 0;
-    padding: 0;
-    margin: 0;
+  /* The groups are the sheet's; on the bar every tool is its neighbours' neighbour, a token apart. */
+  #wb-tools-panel > #wb-tool-group :is(.wb-tool-section, .wb-tool-section-row) {
+    display: contents;
+  }
+  #wb-tools-panel > #wb-tools-opener {
+    padding-inline: var(--space-2);
   }
   #wb-tools-panel > #wb-tool-group :is(.wb-tool-section:not(:has([data-wb-quick])), .wb-tool-section-row > :not([data-wb-quick])) {
     display: none;
@@ -1270,6 +1273,24 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
      either side of it. */
   #wb-tools-panel .wb-shape-picker {
     position: static;
+  }
+}
+/* Six tools and More's word need 390. Under it the word goes (it stays the button's name), and at
+   320 Text waits in More too: Undo stood 17px under More at 360 and wholly under it at 320. */
+@media (max-width: 389.98px) {
+  #wb-tools-panel {
+    padding-inline: var(--space-1);
+  }
+  #wb-tools-panel #wb-tools-opener-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 359.98px) {
+  #wb-tools-panel > #wb-tool-group [data-tool="text"] {
+    display: none;
   }
 }
 /* Two rows of a like length (1440 at 200% zoom is this width): the second held only Undo, Redo and More. */
