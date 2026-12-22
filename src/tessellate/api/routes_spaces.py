@@ -206,7 +206,8 @@ def restore_space(
         raise HTTPException(400, "The default spaces cannot be made again.")
     if space_repo.find(session, sid) is not None:
         raise HTTPException(409, "A space with that id already exists.")
-    _refuse_locked_private(bool(body.space.is_private), x_auth_token)
+    out_of = space_repo.find(session, body.move_to) if body.move_to else None
+    _refuse_locked_private(bool(body.space.is_private or (out_of and out_of.is_private)), x_auth_token)
     #: Checked, but stored as it was: an undo never renames the space.
     _validate_name(body.space.name, restoring=True)
     name = body.space.name
@@ -217,6 +218,11 @@ def restore_space(
     if body.space.is_private:
         backup_tidy.owe_scrub(session.connection())
         _seal_restored(session, sid, body)
+    elif out_of and out_of.is_private:
+        from tessellate.entry import private_space
+
+        session.expire_all()  # what the private space sealed as it came in is ordinary again
+        private_space.unseal_space_members(session, sid)
     session.commit()
     if body.space.is_private:
         from tessellate.entry import manager_private
@@ -269,11 +275,24 @@ def _delete_space_moving(session: Session, space: Space, move_to: str) -> SpaceD
 
         private_space.unseal_space_files(session, space_id)
         forgotten, forgotten_documents, forgotten_contacts = private_space.forget_sealed_by_space(session, space_id)
+    #: Into a private one: sealed now, in the same commit, not at that space's next unlock.
+    sealing = target.is_private and not space.is_private
+    if sealing:
+        backup_tidy.owe_scrub(session.connection())
     manifest = _move_space_contents(session, space_id, move_to)
+    if sealing:
+        from tessellate.entry import private_space
+
+        session.expire_all()  # moved by statement: read them where they are now
+        private_space.seal_space_members(session, move_to)
     if opening:
         private_space.open_filing(session, move_to, manifest["moved"])
     space_repo.delete(session, space)
     session.commit()
+    if sealing:
+        from tessellate.entry import manager_private
+
+        manager_private.scrub_private_leftovers(session)
     file_bin.leave_space(deps.get_config().data_dir, space_id, move_to)
     from tessellate.search import index as search_index
 
@@ -382,6 +401,8 @@ def delete_space(
         raise HTTPException(400, "Choose either moving the contents or deleting them, not both.")
     if purge:
         return _purge_space(session, space)
+    into = space_repo.find(session, move_to) if move_to else None
+    _refuse_locked_private(bool(into and into.is_private), x_auth_token)
     return _delete_space_moving(session, space, move_to or "default")
 
 

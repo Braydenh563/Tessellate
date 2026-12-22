@@ -104,9 +104,16 @@ def rewrite_old_pages(engine) -> bool:  # noqa: ANN001  # SQLAlchemy Engine
 
 
 def _open(path: Path) -> sqlite3.Connection:
-    connection = sqlite3.connect(path, isolation_level=None, timeout=5)
+    #: `rw`: one that has gone (another program's clean-up) is an error, never made again empty and put in the notebook's place.
+    connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=rw", uri=True, isolation_level=None, timeout=5)
     connection.execute("PRAGMA secure_delete=ON")
     return connection
+
+
+def _held(connection: sqlite3.Connection) -> dict[str, int]:
+    """Every table and how many rows it has, the search tables' own left out: a merge changes those."""
+    names = connection.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%fts%' AND name NOT LIKE 'search_index%'")
+    return {name: connection.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0] for (name,) in names.fetchall()}  # noqa: S608  # the notebook's own names
 
 
 def _swap_in_a_clean_copy(database: Path, fresh: Path) -> None:
@@ -130,6 +137,10 @@ def _swap_in_a_clean_copy(database: Path, fresh: Path) -> None:
             damage, _index = filecheck.check(copy)
             if damage:
                 raise sqlite3.DatabaseError(f"the rewritten copy did not pass its check: {damage[0]}")
+            if _held(copy) != _held(live):
+                if watch.execute(version).fetchone() != taken:
+                    raise _WrittenMeanwhile
+                raise sqlite3.DatabaseError("the rewritten copy does not hold what the notebook does")
 
             def unchanged(_status: int, left: int, _pages: int) -> None:
                 #: Nothing left: it is committed, and the change `watch` sees is this one.

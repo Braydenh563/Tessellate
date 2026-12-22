@@ -19,6 +19,10 @@ below). Versioning is `0.x` while the app stabilises.
 - A power cut takes at most the last second of saves; it could take the last half minute. An attached file is on the disk before its note names it.
 - Undo of a deleted chat turn or fact survives a day the computer's clock is wrong.
 - The start clears half-saved files a stopped app left; Check and repair also removes attached files no note names.
+- Check and repair keeps the attached files, pictures and recordings of a locked private space, of a space hidden from All spaces, and of an older notebook kept beside this one.
+- Private spaces: what was typed for a note stays in its private space when you leave, and is back when you return; a note waiting for the server goes into its own space with its files and its reminder.
+- Drafts and unsent private notes on this device still open after the vault is given a new key, and typing before an old draft is back no longer replaces it.
+- A space deleted into a private one is encrypted at once, names included, and Undo makes it ordinary again.
 - Clearing old copies of text from an older notebook no longer makes saves wait: the work is done on a copy, and only putting it back holds the file (0.33 s for 188 MB, was 3.0 s).
 - Privacy: a private note's old words are cleared at the next start when the app was stopped, or the disk was full, before that was done; a full disk no longer fails the switch.
 - Guide: says that older reminders on private notes are sealed at the first unlock after an update.

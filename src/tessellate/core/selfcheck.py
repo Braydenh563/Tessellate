@@ -39,6 +39,7 @@ from tessellate.core.aside import set_aside_database
 import logging
 import os
 import re
+import sqlite3
 import threading
 import time
 from datetime import datetime
@@ -209,33 +210,43 @@ def stray_files(session, data_dir: Path) -> dict[str, int]:  # noqa: ANN001  # a
     (binned rows included), older than `STRAY_AGE_S`; answers how many of each."""
     from tessellate.core.database import Attachment, Recording
 
+    data_dir = Path(data_dir)
+    #: None: one could not be read, so what it names is not known and nothing goes.
+    aside = _named_by_notebooks_aside(data_dir)
+    if aside is None:
+        return {}
     return {
-        "recording": _strays(session, Path(data_dir) / "recordings", Recording.filename),
-        "attached": _strays(session, Path(data_dir) / "uploads", Attachment.stored_name),
+        "recording": _strays(session, data_dir / "recordings", Recording.filename, aside),
+        "attached": _strays(session, data_dir / "uploads", Attachment.stored_name, aside),
     }
 
 
-def _strays(session, folder: Path, column) -> int:  # noqa: ANN001
-    from sqlalchemy import select
+def _named_by_notebooks_aside(data_dir: Path) -> set[str] | None:
+    """The files named by the notebooks kept beside this one (`core/aside.py`: a damaged one, an older version's):
+    their notes can still be brought back, and these folders hold the only copy of what was attached to them."""
+    from tessellate.core import aside, backup_files
 
-    from tessellate.core.database import INCLUDE_BINNED, impersonate_workspace
+    named: set[str] = set()
+    for kept in aside.kept_beside(data_dir):
+        try:
+            named |= backup_files.named_by(kept, whole=True)
+        except sqlite3.Error:
+            logger.warning("%s could not be read, so files no note names are left", kept.name)
+            return None
+    return named
+
+
+def _strays(session, folder: Path, column, aside: set[str]) -> int:  # noqa: ANN001
+    from sqlalchemy import select
 
     found = _names(folder)
     if not found:
         return 0
-    # Every space and the bin: a binned recording's audio is still its own.
-    # Set by hand: `entry.bin` imports `core.recordings`, which imports `core.deps`, which reaches here.
-    was = session.info.get(INCLUDE_BINNED)
-    session.info[INCLUDE_BINNED] = True
-    try:
-        with impersonate_workspace(session, "all"):
-            rows = session.execute(select(column)).all()
-    finally:
-        if was is None:
-            session.info.pop(INCLUDE_BINNED, None)
-        else:
-            session.info[INCLUDE_BINNED] = was
-    named = {Path(name).name for (name,) in rows if name}
+    # On the connection, not the session: a session's reads leave out the bin, a locked private
+    # space and a space hidden from All spaces, and every file of those looked like nobody's.
+    table = column.property.columns[0]
+    named = {Path(name).name for (name,) in session.connection().execute(select(table)) if name}
+    named |= {Path(name).name for name in aside if name.startswith(f"{folder.name}/")}
     return _remove_old([folder / name for name in found - named])
 
 

@@ -298,14 +298,17 @@ def space(backups: Path) -> dict[str, int]:
 _NAMED = (("media", "media_uploads", "filename"), ("uploads", "attachments", "stored_name"), ("recordings", "recordings", "filename"))
 
 
-def named_by(plain_db: Path) -> set[str]:
-    """The files a notebook's rows name, as paths in the data folder. A table an older notebook lacks names none."""
+def named_by(plain_db: Path, whole: bool = False) -> set[str]:
+    """The files a notebook's rows name, as paths in the data folder. A table an older notebook lacks names none.
+    `whole`: raises for a table that is there and cannot be read, instead of naming fewer."""
     found: set[str] = set()
     with closing(sqlite3.connect(f"file:{plain_db}?mode=ro", uri=True)) as connection:
         for folder, table, column in _NAMED:
             try:
                 rows = connection.execute(f"SELECT {column} FROM {table}").fetchall()  # noqa: S608  # fixed names
-            except sqlite3.Error:
+            except sqlite3.Error as exc:
+                if whole and "no such" not in str(exc):
+                    raise
                 continue
             found.update(f"{folder}/{name}" for (name,) in rows if isinstance(name, str) and name)
     return found

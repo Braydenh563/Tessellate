@@ -14,7 +14,6 @@ from pathlib import Path
 from tessellate.core import clock
 
 
-
 def _now() -> datetime:
     """The clock, one seam for the tests' fixed one."""
     return clock.utc()
@@ -37,6 +36,14 @@ def set_aside(path: Path, label: str) -> Path:
         target = path.with_name(f"{stem}-{number}")
     os.replace(path, target)
     return target
+
+
+def kept_beside(data_dir: Path) -> list[Path]:
+    """The notebooks kept beside this one under any label, and an older version's not looked at yet (`older_notebook`)."""
+    from tessellate.core.config import OLD_DB_NAME
+
+    found = [path for path in Path(data_dir).glob("*.db.*-*") if not path.name.endswith(("-wal", "-shm")) and ".db.partial" not in path.name]
+    return [path for path in [*sorted(found), Path(data_dir) / OLD_DB_NAME] if path.is_file()]
 
 
 def set_aside_database(db_path: Path, label: str = "damaged") -> Path:
