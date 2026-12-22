@@ -101,7 +101,7 @@
     }));
     rows.push({
       label: "ph:arrow-counter-clockwise Put back in the middle", group: "place", radio: true, current: !moved,
-      title: "Settings, Appearance stops remembering", run: () => panelReset(panel),
+      title: "The title bar's double-click does it too", run: () => panelReset(panel),
     });
     if (panelPinned(panel)) rows.push({
       label: "ph:columns Move the app aside", group: "app", current: panelPushOn(),
