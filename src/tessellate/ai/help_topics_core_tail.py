@@ -668,9 +668,9 @@ TAIL_TOPICS.extend(
                 "Layout, Rack stacks the two or more selected things in one column, each in a slot of whole 24-unit steps "
                 "with a gap between, like a server rack; it needs no connectors, and one Undo takes it back. "
                 "Import reads GraphML (yEd too), Miro API items JSON and PlantUML (class, sequence, activity or named boxes) "
-                "into shapes and connectors; the Mermaid export has a PlantUML twin in the Diagram menu. A Mermaid mindmap comes in as a tree of boxes (a map imports it whole), and a frame's right-click, Copy as Mermaid, copies the connectors inside it. An EMF cannot be drawn "
+                "into shapes and connectors; the Mermaid export has a PlantUML twin in the Board menu, Share and save. A Mermaid mindmap comes in as a tree of boxes (a map imports it whole), and a frame's right-click, Copy as Mermaid, copies the connectors inside it. An EMF cannot be drawn "
                 "here, so it lands as a note with its size and a link to the original, kept as a note's file; open it in Inkscape or LibreOffice and save a PNG or SVG. "
-                "Files over the size cap or with XML entities are refused. Export board configuration saves the default styles, "
+                "Files over the size cap or with XML entities are refused. In the same place, Export board configuration saves the default styles, "
                 "grid, paper, palettes and which shape libraries are off as JSON, and Import board configuration applies one "
                 "after a check. It is data only; no plugin code runs. A connector hung on another connector travels with it in a board export and comes back joined; a .drawio file gets its end as a free point."
             ),

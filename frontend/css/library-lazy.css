@@ -19706,7 +19706,7 @@ input[type="color"].wb-mixed {
 
 /* Rows are 36px with their own inset, so the 4px between them was 40px a row:
    eleven rows came to 452px, two over the 450px ceiling. */
-.wb-menu-two-col .wb-menu-section {
+.wb-menu-cols .wb-menu-section {
   gap: 0;
 }
 
