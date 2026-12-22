@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16151, test files 4963, tests 32611, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10335, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16151, test files 4964, tests 32613, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10335)
 
@@ -1478,62 +1478,62 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `accentInk` | frontend/js/settings.js:1048 |
-| `accentTone` | frontend/js/settings.js:1052 |
-| `activeAccent` | frontend/js/settings.js:592 |
-| `activePalette` | frontend/js/settings.js:1534 |
-| `activeThemePreset` | frontend/js/settings.js:929 |
-| `appearancePref` | frontend/js/settings.js:946 |
-| `applyAppearance` | frontend/js/settings.js:1274 |
-| `applyCustomAccent` | frontend/js/settings.js:1076 |
-| `applyCustomCss` | frontend/js/settings.js:1120 |
-| `applyCustomCssLegacy` | frontend/js/settings.js:1143 |
-| `applyEffectiveAccent` | frontend/js/settings.js:654 |
-| `applyPageBackground` | frontend/js/settings.js:1093 |
-| `applyResolvedMode` | frontend/js/settings.js:1379 |
-| `applyThemeChoice` | frontend/js/settings.js:1401 |
-| `applyZoomVar` | frontend/js/settings.js:1270 |
-| `bgArtOn` | frontend/js/settings.js:1558 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1552 |
-| `bgArtStyle` | frontend/js/settings.js:1571 |
-| `bgLuma` | frontend/js/settings.js:1034 |
-| `bumpLogErrorBadge` | frontend/js/settings.js:439 |
-| `closeSettingsModal` | frontend/js/settings.js:357 |
-| `currentAccentHex` | frontend/js/settings.js:609 |
-| `currentPageBackground` | frontend/js/settings.js:1104 |
-| `effectiveDensity` | frontend/js/settings.js:1187 |
-| `effectiveTheme` | frontend/js/settings.js:1341 |
-| `hexRatio` | frontend/js/settings.js:1039 |
-| `hexToHsl` | frontend/js/settings.js:976 |
-| `hexToRgbParts` | frontend/js/settings.js:1016 |
-| `hslToHex` | frontend/js/settings.js:997 |
-| `jobDurationWords` | frontend/js/settings.js:1849 |
-| `jobRunLine` | frontend/js/settings.js:1860 |
-| `lessTransparencyWanted` | frontend/js/settings.js:1167 |
-| `logLevelRank` | frontend/js/settings.js:417 |
-| `measureLabelOptics` | frontend/js/settings.js:1226 |
-| `noticePerfMode` | frontend/js/settings.js:1792 |
-| `openSettingsModal` | frontend/js/settings.js:227 |
-| `paintJobLine` | frontend/js/settings.js:1892 |
-| `perfModeOn` | frontend/js/settings.js:1173 |
-| `refreshJobRuns` | frontend/js/settings.js:1908 |
-| `renderActiveLogView` | frontend/js/settings.js:432 |
-| `renderLogErrorBadge` | frontend/js/settings.js:445 |
-| `renderThemeToggle` | frontend/js/settings.js:1369 |
-| `repaintThemeAtOnce` | frontend/js/settings.js:500 |
-| `resolvedTheme` | frontend/js/settings.js:1352 |
-| `scheduleThemeArt` | frontend/js/settings.js:519 |
-| `setSettingsPeek` | frontend/js/settings.js:203 |
+| `accentInk` | frontend/js/settings.js:1053 |
+| `accentTone` | frontend/js/settings.js:1057 |
+| `activeAccent` | frontend/js/settings.js:597 |
+| `activePalette` | frontend/js/settings.js:1539 |
+| `activeThemePreset` | frontend/js/settings.js:934 |
+| `appearancePref` | frontend/js/settings.js:951 |
+| `applyAppearance` | frontend/js/settings.js:1279 |
+| `applyCustomAccent` | frontend/js/settings.js:1081 |
+| `applyCustomCss` | frontend/js/settings.js:1125 |
+| `applyCustomCssLegacy` | frontend/js/settings.js:1148 |
+| `applyEffectiveAccent` | frontend/js/settings.js:659 |
+| `applyPageBackground` | frontend/js/settings.js:1098 |
+| `applyResolvedMode` | frontend/js/settings.js:1384 |
+| `applyThemeChoice` | frontend/js/settings.js:1406 |
+| `applyZoomVar` | frontend/js/settings.js:1275 |
+| `bgArtOn` | frontend/js/settings.js:1563 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1557 |
+| `bgArtStyle` | frontend/js/settings.js:1576 |
+| `bgLuma` | frontend/js/settings.js:1039 |
+| `bumpLogErrorBadge` | frontend/js/settings.js:444 |
+| `closeSettingsModal` | frontend/js/settings.js:362 |
+| `currentAccentHex` | frontend/js/settings.js:614 |
+| `currentPageBackground` | frontend/js/settings.js:1109 |
+| `effectiveDensity` | frontend/js/settings.js:1192 |
+| `effectiveTheme` | frontend/js/settings.js:1346 |
+| `hexRatio` | frontend/js/settings.js:1044 |
+| `hexToHsl` | frontend/js/settings.js:981 |
+| `hexToRgbParts` | frontend/js/settings.js:1021 |
+| `hslToHex` | frontend/js/settings.js:1002 |
+| `jobDurationWords` | frontend/js/settings.js:1854 |
+| `jobRunLine` | frontend/js/settings.js:1865 |
+| `lessTransparencyWanted` | frontend/js/settings.js:1172 |
+| `logLevelRank` | frontend/js/settings.js:422 |
+| `measureLabelOptics` | frontend/js/settings.js:1231 |
+| `noticePerfMode` | frontend/js/settings.js:1797 |
+| `openSettingsModal` | frontend/js/settings.js:232 |
+| `paintJobLine` | frontend/js/settings.js:1897 |
+| `perfModeOn` | frontend/js/settings.js:1178 |
+| `refreshJobRuns` | frontend/js/settings.js:1913 |
+| `renderActiveLogView` | frontend/js/settings.js:437 |
+| `renderLogErrorBadge` | frontend/js/settings.js:450 |
+| `renderThemeToggle` | frontend/js/settings.js:1374 |
+| `repaintThemeAtOnce` | frontend/js/settings.js:505 |
+| `resolvedTheme` | frontend/js/settings.js:1357 |
+| `scheduleThemeArt` | frontend/js/settings.js:524 |
+| `setSettingsPeek` | frontend/js/settings.js:208 |
 | `settingsScroller` | frontend/js/settings.js:71 |
-| `showSettingsSection` | frontend/js/settings.js:127 |
-| `smallMachine` | frontend/js/settings.js:1160 |
-| `sortLogRecords` | frontend/js/settings.js:423 |
-| `startBgArt` | frontend/js/settings.js:1576 |
-| `stopBgArt` | frontend/js/settings.js:1562 |
-| `taskLogButton` | frontend/js/settings.js:1769 |
-| `themeValue` | frontend/js/settings.js:939 |
-| `toggleTheme` | frontend/js/settings.js:531 |
-| `updatePeekAvailability` | frontend/js/settings.js:215 |
+| `showSettingsSection` | frontend/js/settings.js:132 |
+| `smallMachine` | frontend/js/settings.js:1165 |
+| `sortLogRecords` | frontend/js/settings.js:428 |
+| `startBgArt` | frontend/js/settings.js:1581 |
+| `stopBgArt` | frontend/js/settings.js:1567 |
+| `taskLogButton` | frontend/js/settings.js:1774 |
+| `themeValue` | frontend/js/settings.js:944 |
+| `toggleTheme` | frontend/js/settings.js:536 |
+| `updatePeekAvailability` | frontend/js/settings.js:220 |
 
 ### frontend/js/account-recovery.js (20)
 
@@ -3418,7 +3418,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openConnections` | frontend/js/connections.js:11 |
 | `withBacklinks` | frontend/js/connections.js:100 |
 
-### frontend/js/contacts.js (26)
+### frontend/js/contacts.js (25)
 
 | Name | File:line |
 |---|---|
@@ -3441,12 +3441,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `contactSection` | frontend/js/contacts.js:121 |
 | `contactWhen` | frontend/js/contacts.js:28 |
 | `contactsEmpty` | frontend/js/contacts.js:34 |
-| `dayValue` | frontend/js/contacts.js:584 |
+| `dayValue` | frontend/js/contacts.js:581 |
 | `deleteContact` | frontend/js/contacts.js:299 |
-| `focusAddedRow` | frontend/js/contacts.js:484 |
 | `openContact` | frontend/js/contacts.js:332 |
-| `openContactEditor` | frontend/js/contacts.js:490 |
-| `openInteractionEditor` | frontend/js/contacts.js:591 |
+| `openContactEditor` | frontend/js/contacts.js:484 |
+| `openInteractionEditor` | frontend/js/contacts.js:588 |
 | `renderContacts` | frontend/js/contacts.js:106 |
 
 ### frontend/js/dash-art.js (22)
@@ -4825,12 +4824,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `applyChanges` | frontend/js/documents-csvgrid.js:120 |
 | `applyWidth` | frontend/js/documents-csvgrid.js:312 |
-| `atEdge` | frontend/js/documents-csvgrid.js:543 |
+| `atEdge` | frontend/js/documents-csvgrid.js:544 |
 | `barButton` | frontend/js/documents-csvgrid.js:241 |
-| `build` | frontend/js/documents-csvgrid.js:611 |
+| `build` | frontend/js/documents-csvgrid.js:612 |
 | `cellAt` | frontend/js/documents-csvgrid.js:263 |
 | `clipRows` | frontend/js/documents-csvgrid.js:186 |
-| `close` | frontend/js/documents-csvgrid.js:759 |
+| `close` | frontend/js/documents-csvgrid.js:760 |
 | `colLabel` | frontend/js/documents-csvgrid.js:301 |
 | `colName` | frontend/js/documents-csvgrid.js:295 |
 | `columnMenu` | frontend/js/documents-csvgrid.js:356 |
@@ -4840,21 +4839,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `cycleSort` | frontend/js/documents-csvgrid.js:338 |
 | `delimiterOf` | frontend/js/documents-csvgrid.js:56 |
 | `describe` | frontend/js/documents-csvgrid.js:284 |
-| `edited` | frontend/js/documents-csvgrid.js:512 |
+| `edited` | frontend/js/documents-csvgrid.js:513 |
 | `el` | frontend/js/documents-csvgrid.js:234 |
 | `fillBody` | frontend/js/documents-csvgrid.js:437 |
 | `focusCell` | frontend/js/documents-csvgrid.js:275 |
-| `onKey` | frontend/js/documents-csvgrid.js:559 |
-| `open` | frontend/js/documents-csvgrid.js:741 |
+| `onKey` | frontend/js/documents-csvgrid.js:560 |
+| `open` | frontend/js/documents-csvgrid.js:742 |
 | `parse` | frontend/js/documents-csvgrid.js:20 |
 | `pasteBlock` | frontend/js/documents-csvgrid.js:193 |
-| `pasteBlockAt` | frontend/js/documents-csvgrid.js:603 |
+| `pasteBlockAt` | frontend/js/documents-csvgrid.js:604 |
 | `quote` | frontend/js/documents-csvgrid.js:62 |
 | `reload` | frontend/js/documents-csvgrid.js:487 |
 | `render` | frontend/js/documents-csvgrid.js:452 |
 | `rowEl` | frontend/js/documents-csvgrid.js:415 |
 | `selectAll` | frontend/js/documents-csvgrid.js:267 |
-| `setButton` | frontend/js/documents-csvgrid.js:734 |
+| `setButton` | frontend/js/documents-csvgrid.js:735 |
 | `setWidth` | frontend/js/documents-csvgrid.js:321 |
 | `sizeCell` | frontend/js/documents-csvgrid.js:307 |
 | `sortFile` | frontend/js/documents-csvgrid.js:169 |
@@ -4863,7 +4862,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `sortView` | frontend/js/documents-csvgrid.js:331 |
 | `structural` | frontend/js/documents-csvgrid.js:493 |
 | `text` | frontend/js/documents-csvgrid.js:232 |
-| `undoRedo` | frontend/js/documents-csvgrid.js:504 |
+| `undoRedo` | frontend/js/documents-csvgrid.js:505 |
 | `viewOrder` | frontend/js/documents-csvgrid.js:133 |
 | `widthOf` | frontend/js/documents-csvgrid.js:327 |
 | `write` | frontend/js/documents-csvgrid.js:253 |
@@ -5454,7 +5453,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docFrontmatterSetListEdits` | frontend/js/documents-props.js:256 |
 | `docFrontmatterStrip` | frontend/js/documents-props.js:332 |
 | `docFrontmatterTypeFields` | frontend/js/documents-props.js:345 |
-| `docInsertProperties` | frontend/js/documents-props.js:814 |
+| `docInsertProperties` | frontend/js/documents-props.js:817 |
 | `docLoadNoteTypes` | frontend/js/documents-props.js:551 |
 | `docPropsAddRow` | frontend/js/documents-props.js:627 |
 | `docPropsAdder` | frontend/js/documents-props.js:500 |
@@ -5463,11 +5462,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docPropsField` | frontend/js/documents-props.js:531 |
 | `docPropsHost` | frontend/js/documents-props.js:440 |
 | `docPropsIconButton` | frontend/js/documents-props.js:461 |
-| `docPropsLookRow` | frontend/js/documents-props.js:676 |
+| `docPropsLookRow` | frontend/js/documents-props.js:679 |
 | `docPropsNow` | frontend/js/documents-props.js:428 |
 | `docPropsShowing` | frontend/js/documents-props.js:432 |
 | `docPropsTypeRows` | frontend/js/documents-props.js:571 |
-| `renderDocProperties` | frontend/js/documents-props.js:756 |
+| `renderDocProperties` | frontend/js/documents-props.js:759 |
 
 ### frontend/js/documents-prose-check.js (42)
 
@@ -6381,23 +6380,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleDictation` | frontend/js/gesture-kit.js:423 |
 | `wireChatModelPanelDismiss` | frontend/js/gesture-kit.js:71 |
 
-### frontend/js/goals-view.js (19)
+### frontend/js/goals-view.js (20)
 
 | Name | File:line |
 |---|---|
 | `addLine` | frontend/js/goals-view.js:185 |
-| `addStepRow` | frontend/js/goals-view.js:288 |
+| `addStepRow` | frontend/js/goals-view.js:297 |
 | `change` | frontend/js/goals-view.js:31 |
-| `emptyState` | frontend/js/goals-view.js:228 |
-| `goalCard` | frontend/js/goals-view.js:200 |
+| `emptyState` | frontend/js/goals-view.js:229 |
+| `goalCard` | frontend/js/goals-view.js:201 |
 | `goalMenu` | frontend/js/goals-view.js:79 |
 | `historyBlock` | frontend/js/goals-view.js:67 |
-| `initGoalsView` | frontend/js/goals-view.js:347 |
+| `initGoalsView` | frontend/js/goals-view.js:356 |
 | `itemRow` | frontend/js/goals-view.js:167 |
-| `loadGoals` | frontend/js/goals-view.js:248 |
-| `makeOne` | frontend/js/goals-view.js:279 |
-| `newGoalDialog` | frontend/js/goals-view.js:319 |
+| `loadGoals` | frontend/js/goals-view.js:256 |
+| `makeOne` | frontend/js/goals-view.js:288 |
+| `newGoalDialog` | frontend/js/goals-view.js:328 |
 | `removeGoal` | frontend/js/goals-view.js:146 |
+| `revealNewItem` | frontend/js/goals-view.js:250 |
 | `send` | frontend/js/goals-view.js:21 |
 | `setDone` | frontend/js/goals-view.js:107 |
 | `settingMenu` | frontend/js/goals-view.js:43 |
@@ -10579,36 +10579,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addLine` | frontend/js/tasks-view.js:308 |
+| `addLine` | frontend/js/tasks-view.js:310 |
 | `addUnder` | frontend/js/tasks-view.js:106 |
-| `arrange` | frontend/js/tasks-view.js:396 |
+| `arrange` | frontend/js/tasks-view.js:398 |
 | `change` | frontend/js/tasks-view.js:36 |
 | `createDue` | frontend/js/tasks-view.js:83 |
-| `dueChip` | frontend/js/tasks-view.js:224 |
-| `emptyState` | frontend/js/tasks-view.js:377 |
+| `dueChip` | frontend/js/tasks-view.js:226 |
+| `emptyState` | frontend/js/tasks-view.js:379 |
 | `ensureNote` | frontend/js/tasks-view.js:64 |
-| `focusSpot` | frontend/js/tasks-view.js:389 |
+| `focusSpot` | frontend/js/tasks-view.js:391 |
 | `inView` | frontend/js/tasks-view.js:45 |
-| `initTasksView` | frontend/js/tasks-view.js:462 |
+| `initTasksView` | frontend/js/tasks-view.js:464 |
 | `isInbox` | frontend/js/tasks-view.js:61 |
-| `loadTasks` | frontend/js/tasks-view.js:423 |
+| `loadTasks` | frontend/js/tasks-view.js:425 |
 | `moveDue` | frontend/js/tasks-view.js:97 |
 | `named` | frontend/js/tasks-view.js:125 |
-| `newProject` | frontend/js/tasks-view.js:449 |
+| `newProject` | frontend/js/tasks-view.js:451 |
 | `openDetails` | frontend/js/tasks-view.js:148 |
 | `part` | frontend/js/tasks-view.js:57 |
 | `prioritySelect` | frontend/js/tasks-view.js:119 |
-| `projectCard` | frontend/js/tasks-view.js:331 |
-| `readTask` | frontend/js/tasks-view.js:275 |
-| `refocus` | frontend/js/tasks-view.js:404 |
+| `projectCard` | frontend/js/tasks-view.js:333 |
+| `readTask` | frontend/js/tasks-view.js:277 |
+| `refocus` | frontend/js/tasks-view.js:406 |
 | `remind` | frontend/js/tasks-view.js:75 |
 | `removeTask` | frontend/js/tasks-view.js:127 |
 | `send` | frontend/js/tasks-view.js:22 |
 | `setDue` | frontend/js/tasks-view.js:89 |
 | `shown` | frontend/js/tasks-view.js:53 |
-| `submitTask` | frontend/js/tasks-view.js:289 |
+| `submitTask` | frontend/js/tasks-view.js:291 |
 | `taskMenu` | frontend/js/tasks-view.js:131 |
-| `taskRow` | frontend/js/tasks-view.js:235 |
+| `taskRow` | frontend/js/tasks-view.js:237 |
 
 ### frontend/js/tidy.js (23)
 
@@ -40091,7 +40091,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32611)
+## Tests (32613)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43950,6 +43950,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_restore_roundtrip.py | 2 |
 | tests/test_restored_focus_opens_nothing.py | 2 |
 | tests/test_resurface_spec.py | 16 |
+| tests/test_reveal_added_row.py | 2 |
 | tests/test_review_5850946759.py | 3 |
 | tests/test_review_5883463715.py | 7 |
 | tests/test_review_5883496750.py | 13 |

@@ -211,7 +211,9 @@
           const text = sub.value.trim();
           sub.value = "";
           await change(() => send(project, "/add", { text, under_line: cur.line, under_text: cur.text }, "Added a sub-task"), "add that");
-          subs.append(part("li", "muted", text));
+          const added = part("li", "muted", text);
+          subs.append(added);
+          nearestScrollParent.revealAdded(added);
         });
         card.append(field("Task", title), field("Due", due), field("Priority", level), field("Project", where), field("Sub-tasks", part("div", "task-subs")), subs, sub, part("div", "task-details-actions"));
         card.querySelector(".task-subs").remove();
@@ -416,7 +418,7 @@
       const { project, text } = tasksView.added;
       tasksView.added = null;
       const rows = [...list.querySelectorAll(`[data-project="${project}"] .task-row`)].filter((row) => row.querySelector(".task-title")?.textContent === text);
-      rows.at(-1)?.scrollIntoView({ block: "nearest" });
+      nearestScrollParent.revealAdded(rows.at(-1));
     }
   }
 
