@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -103,3 +104,12 @@ def test_an_embed_by_name_shows_the_file_on_the_note():
     """L-general-4630: `![[cell.png]]` is the note's own file, never a note to create."""
     assert "renderNoteInline.files" in script_file_text("notes-list.js")
     assert "renderNoteInline.files = entry.attachments" in script_file_text("entry-card.js")
+
+
+def test_import_a_document_takes_many_and_names_the_others():
+    """L-general-4636."""
+    html = (ROOT / "frontend/surfaces/settings.html").read_text(encoding="utf-8")
+    assert re.search(r'id="import-document-file"[^>]*\bmultiple\b', html)
+    for app in ("OneNote", "Google Keep", "Bear"):
+        assert app in html, app
+    assert "for (const file of files)" in script_file_text("settings-data.js")

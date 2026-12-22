@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 315 | 1 | 7 | 17 | 316 |
-| all | 0 | 501 | 8 | 10 | 66 | 509 |
+| general | 0 | 314 | 1 | 7 | 17 | 315 |
+| all | 0 | 500 | 8 | 10 | 66 | 508 |
 
 ## Dispatch
 
@@ -327,7 +327,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4632** `general` open, S: The folders of a vault are dropped when no model is there to file. From audit2-a-gap1-1222. Evidence: medium, data; scratchpad/audit2-1222/a-gap1.md:85 (steps, numbers, cause, fix)
 - [ ] **L-general-4633** `general` open, S: A zip kept with a note does not come back from a notebook folder export. From audit2-a-gap1-1222. Evidence: low, data; scratchpad/audit2-1222/a-gap1.md:86 (steps, numbers, cause, fix)
 - [ ] **L-general-4634** `general` open, S: A note from another year shows no year. From audit2-a-gap1-1222. Evidence: medium, bug; scratchpad/audit2-1222/a-gap1.md:87 (steps, numbers, cause, fix)
-- [ ] **L-general-4636** `general` open, S: Word files come in one at a time and OneNote, Google Keep and Bear are not named. From audit2-a-gap1-1222. Evidence: low, missing; scratchpad/audit2-1222/a-gap1.md:89 (steps, numbers, cause, fix)
 - [ ] **L-general-4637** `general` open, M: A property can be put on a note but never used to find, sort or list notes. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:96 (steps, numbers, cause, fix)
 - [ ] **L-general-4638** `general` open, S: Two things cannot be looked at together: no document beside a note, no two documents. From audit2-a-gap1-1222. Evidence: medium, missing; scratchpad/audit2-1222/a-gap1.md:97 (steps, numbers, cause, fix)
 - [ ] **L-general-4639** `general` open, S: Ctrl+P opens Find anything, also inside a document, so the key everyone prints with does not print. From audit2-a-gap1-1222. Evidence: medium, unexpected; scratchpad/audit2-1222/a-gap1.md:98 (steps, numbers, cause, fix)

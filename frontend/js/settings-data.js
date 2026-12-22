@@ -684,27 +684,33 @@
   async function importDocument() {
     const input = $("import-document-file");
     const status = $("import-document-status");
-    const file = input.files[0];
-    if (!file) {
+    const files = [...input.files];
+    if (!files.length) {
       status.textContent = "Choose a file first.";
       return;
     }
-    const form = new FormData();
-    form.append("file", file);
     input.value = "";
-    setLabel(status, `ph:spin Importing ${file.name}…`);
-    try {
-      const response = await api.upload("/import/document", form);
-      const result = await response.json();
-      status.textContent =
-        `Imported ${nounCount(result.imported, "note")}` +
-        ` from ${result.filename}.` +
-        (result.truncated ? " (Stopped at the note limit, the rest wasn't imported.)" : "");
-      undoImport(result, status);
-      loadEntries().catch(() => {});
-    } catch (error) {
-      status.textContent = error.message;
+    //: One Undo for the lot (L-general-4636); a file that will not read is named and the rest still go in.
+    const all = { ids: [], imported: 0 };
+    const done = [];
+    const failed = [];
+    for (const file of files) {
+      const form = new FormData();
+      form.append("file", file);
+      setLabel(status, `ph:spin Importing ${file.name}…`);
+      try {
+        const result = await (await api.upload("/import/document", form)).json();
+        all.ids.push(...(result.ids || []));
+        all.imported += result.imported;
+        done.push(`${nounCount(result.imported, "note")} from ${result.filename}${result.truncated ? " (stopped at the note limit, the rest wasn't imported)" : ""}`);
+      } catch (error) {
+        failed.push(files.length > 1 ? `${file.name}: ${error.message}` : error.message);
+      }
     }
+    status.textContent = [done.length ? `Imported ${done.join(", ")}.` : "", ...failed].filter(Boolean).join(" ");
+    if (!done.length) return;
+    undoImport(all, status);
+    loadEntries().catch(() => {});
   }
 
   // Moved from settings-panes.js (boot gzip): every caller is in this file.

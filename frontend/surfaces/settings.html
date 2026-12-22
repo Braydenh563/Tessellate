@@ -4391,13 +4391,16 @@
                   <small class="muted">One note per chapter or slide when the file has that shape.</small>
                 </div>
                 <div class="row setting-control">
-                  <input id="import-document-file" aria-label="Choose a document to import" title="Choose a document to import" type="file" accept=".pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.html,.htm" class="hidden">
+                  <input id="import-document-file" aria-label="Choose a document to import" title="Choose a document to import" type="file" multiple accept=".pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.html,.htm" class="hidden">
                   <button id="import-document" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> Import a document</button>
                 </div>
               </div>
               <div class="help-body hidden" id="import-document-help" role="dialog" aria-label="About importing a document" data-guide="import-export">
-                <p>Turn a PDF, Word file or slide deck into notes.</p>
+                <p>Turn PDFs, Word files or slides into notes.</p>
                 <ul>
+                  <li><b>From OneNote</b> Export as Word or PDF.</li>
+                  <li><b>From Google Keep</b> Use the HTML from Takeout.</li>
+                  <li><b>From Bear</b> Export as Word or HTML.</li>
                   <li><b>How many</b> One for each chapter or slide, or one for the whole file.</li>
                 </ul>
               </div>
