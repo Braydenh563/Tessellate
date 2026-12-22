@@ -9,7 +9,7 @@ project follows a "waves and phases" development history (see the milestones
 - Reminders at large text: a row's buttons wrap instead of covering its words, and a long date wraps with them.
 - An open document in a narrower window: Focus mode, help and More stand apart; they touched.
 - Settings on a phone: a setting's name sits nearer its own field than the line above it.
-- Reminders: the buttons that come in beside a reminder are centred in its row; they sat 1px under the line above.
+- Reminders: the buttons that come in beside a reminder stand a step clear of the line above; they sat 1px under it.
 - Activity panel: the tabs, the headings and the empty line start on one edge, and an opened row's text starts under its title.
 - Dialogs: New space spaces its fields evenly, and Widgets, Attach and Extract notes no longer leave a double gap over their buttons.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".

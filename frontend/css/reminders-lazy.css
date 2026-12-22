@@ -389,10 +389,10 @@ li.priority-low .reminder-text {
 #reminder-groups .entry-actions {
   flex-wrap: wrap;
   justify-content: flex-end;
-  align-self: center;
   opacity: 1;
   align-items: center;
   margin-block: calc((1.4 * var(--text-md) - max(var(--button-min-h), var(--target-min))) / 2);
+  margin-block-start: calc(var(--space-1) - var(--space-3)); /* on the title's line, but a step clear of the row above */
 }
 #tab-reminders .entry-actions > button:not(:last-of-type) {
   opacity: 0;
