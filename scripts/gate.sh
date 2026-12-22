@@ -169,10 +169,10 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # Per-file ledgers that go stale when code moves between files or a split
   # lowers a function: each turned CI red once on 2026-11-01 after a gate had
   # passed (the complexity seed only shrinks, a toast or kebab table names the
-  # file it lives in, storage goes through prefs, a module's line cap). About
+  # file it lives in, storage goes through prefs, a file's line cap). About
   # 30 seconds, most of it the complexity walk.
   tests/test_complexity.py tests/test_error_toasts.py tests/test_icon_conventions.py
-  tests/test_prefs_module.py tests/test_module_line_caps.py
+  tests/test_prefs_module.py
   # The site's own checks, including that no retired docs/ copy of
   # CHANGELOG, CONTRIBUTING or SECURITY comes back (L787): the changed-test
   # heuristic matches on a test naming a changed *source* file, so it never

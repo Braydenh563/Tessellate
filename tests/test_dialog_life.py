@@ -1,4 +1,6 @@
-"""`dialogLife` (dialogs.js): how every dialog a script builds opens and ends.
+"""Source text: the last test reads every script, since no run can show a dialog that keeps its own copy.
+
+`dialogLife` (dialogs.js): how every dialog a script builds opens and ends.
 
 Fourteen dialogs each held their own copy of this: a flag so it ends once, the
 Escape listener, the backdrop, the focus put back. Run in node on a small page.
