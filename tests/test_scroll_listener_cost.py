@@ -124,7 +124,10 @@ def test_the_constellation_rests_when_unattended_and_resumes_where_it_stopped():
     # L-general-1764 moved the clock check into `artShouldRest` (complexity ratchet); same rule.
     assert "artShouldRest(" in draw and "attendUntil)" in draw
     assert "performance.now() > attendUntil" in src[src.index("function artShouldRest("):][:300]
-    assert "!reduceMotion" in draw, "a still sketch must not be woken into motion"
+    # Read live since the review of 2026-12-22 (a switch turned on while it drifted did nothing), so the build-time
+    # constant is gone; tests/test_constellation_live_1222.py runs the same rule.
+    assert "artHoldsStill()" in src[src.index("function artShouldRest("):][:300]
+    assert "if (!held && !artHoldsStill()) wake();" in src, "a still sketch must not be woken into motion"
     sketch = src[src.index("const rest = () => {"):src.index("p.draw = () => {")]
     assert "p.noLoop()" in sketch and "p.loop()" in sketch
     assert "artClock.epoch += performance.now() - p.rested" in sketch

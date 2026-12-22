@@ -137,8 +137,10 @@ def test_regenerate_retargets_the_live_sketch_rather_than_rebuilding_it():
 def test_interface_animations_off_and_reduced_motion_cross_fade():
     sketch = SOURCE[SOURCE.index("p.regenerate = ") :]
     sketch = sketch[: sketch.index("\n    };") ]
-    assert "dataset.uiMotion" in sketch
-    assert "reducedMotionWanted()" in sketch
+    # Asked when pressed, not when built, through the one list of switches (it named two of them itself; review 2026-12-22).
+    assert "if (artHoldsStill()) {" in sketch
+    still = SOURCE[SOURCE.index("function artHoldsStill() {") :][:400]
+    assert "reducedMotionWanted()" in still and "dataset.uiMotion" in still
     assert "crossFade();" in sketch and "fade = { snap:" in SOURCE, "the still path is a cross-fade of the old picture"
     assert "(now - fade.start) / ART_FADE_MS" in SOURCE
 

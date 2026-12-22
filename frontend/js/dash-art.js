@@ -32,6 +32,8 @@
   let artHolder = null;
   //: What it is drawn from: `[{ name, count, hue, notes }]`, the biggest categories first.
   let artGroups = [];
+  //: Whether the names were asked for and did not come (an empty answer is private notes, not a failure).
+  let artUnnamed = false;
 
   // Stable 0–359 hue from a category name, so a category keeps its colour.
   function hueFor(name) {
@@ -230,6 +232,7 @@
     let notes;
     try {
       [stats, notes] = await Promise.all([fetchDashStats(), apiJson("/insights/sky", { timeoutMs: ART_NAMES_MS }).catch(() => null)]);
+      artUnnamed = !notes;
       notes ||= []; //: the stars come from the counts then, unnamed; the caption says so
     } catch {
       if (run === artRun) artFailed(body, "The note counts this picture is drawn from didn't arrive.");
@@ -324,7 +327,13 @@
     const group = artGroups.find((g) => g.name === name);
     if (!caption) return;
     if (!group) {
-      if (artGroups.every((g) => !g.notes.length)) caption.textContent = "The notes behind the stars didn't load. Reload the page to name them.";
+      if (artUnnamed) {
+        const retry = smallButton("ph:arrow-clockwise Retry", "Ask for the notes again", async () => {
+          await renderArtWidget(body);
+          body.querySelector(".art-holder")?.focus({ preventScroll: true });
+        });
+        caption.replaceChildren("The notes behind the stars didn't load.", retry);
+      } else if (artGroups.every((g) => !g.notes.length)) caption.textContent = "Private notes stay unnamed here. Press a category to look closer.";
       else caption.textContent = window.matchMedia("(pointer: coarse)").matches ? "Tap a star for its name, again to open it. Tap a category to look closer." : "Press a star to open its note, or a category to look closer.";
       return;
     }
@@ -343,9 +352,10 @@
   //: How faint the other categories go while one is looked at.
   const ART_DIM = 0.14;
 
-  //: Whether the drift rests: nothing is moving to finish (`calm`) and the attention window ran out or a modal is open.
+  //: Whether the drift rests: nothing is moving to finish (`calm`) and the attention window ran out, a modal is open
+  //: or a switch that asks for stillness is on (read each frame: it can be turned on while the sky drifts).
   function artShouldRest(calm, attendUntil) {
-    return calm && (performance.now() > attendUntil || !!document.querySelector(".modal-overlay:not(.hidden)"));
+    return calm && (performance.now() > attendUntil || artHoldsStill() || !!document.querySelector(".modal-overlay:not(.hidden)"));
   }
 
   //: **Every switch that means "stop moving things", not only the OS hint**: the app's own Motion
@@ -385,7 +395,7 @@
 
   //: The way into the sky: the view as it is and as it is heading, and how lit each category is. `sx` and
   //: `sy` put a point of the sky on the screen; `moving` while it is on its way, `step` a frame of that.
-  function artCamera(height, still) {
+  function artCamera(height) {
     let width = 0;
     let view = null;
     let aim = null;
@@ -404,7 +414,7 @@
         camera.focused = name;
         aim = artView(width, height, clusters.find((c) => c.name === name));
         lightAim = Object.fromEntries(clusters.map((c) => [c.name, !name || c.name === name ? 1 : ART_DIM]));
-        camera.moving = !still && !cut;
+        camera.moving = !cut && !artHoldsStill();
         if (!camera.moving) [view, light] = [{ ...aim }, { ...lightAim }];
       },
       step() {
@@ -456,9 +466,10 @@
   //: holder and the sky, so there is no state in which the card can go on waiting (the owner's endless
   //: skeleton, 2026-12-22). What can still go wrong says so, with Retry.
   function startArt(holder) {
+    //: A recolour of the sky in hand keeps the category being looked at; a new card starts wide.
+    const looked = artHolder === holder && artInstance ? artInstance.focused() : null;
     stopArt();
     artHolder = holder;
-    const reduceMotion = artHoldsStill();
     // data-mode is always resolved to light or dark, including under "System".
     const dark = resolvedTheme() === "dark";
     // The wash is the palette's own accent, whatever the palette.
@@ -487,7 +498,7 @@
       let attendUntil = performance.now() + ART_SETTLE_MS;
       //: The star under the pointer or the keys.
       let held = null;
-      const camera = artCamera(height, reduceMotion);
+      const camera = artCamera(height);
 
       const arrange = () => {
         p.randomSeed(artSeed(artGroups) + artNonce * 997);
@@ -539,7 +550,7 @@
       };
       //: The drift's own time: page-lifetime, and standing still while the sketch rests, so a
       //: repaint at rest (a star pointed at, a resize) moves nothing.
-      const drift = () => (reduceMotion ? 0 : (artDriftMs() - (p.rested ? performance.now() - p.rested : 0)) * 0.0003);
+      const drift = () => (artDriftMs() - (p.rested ? performance.now() - p.rested : 0)) * 0.0003;
       const paint = () => scene(drift());
 
       //: The still path's change of picture: the old one fades off the new one.
@@ -560,7 +571,7 @@
         if (camera.focused) p.focus(null);
         const before = ground;
         const next = arrange();
-        if (reduceMotion || reducedMotionWanted() || document.documentElement.dataset.uiMotion === "off") {
+        if (artHoldsStill()) {
           crossFade();
           particles = next;
           return;
@@ -584,10 +595,11 @@
       p.focused = () => camera.focused;
       p.focus = (name) => {
         touch.clear();
-        if (reduceMotion) crossFade();
+        const still = artHoldsStill();
+        if (still) crossFade();
         camera.look(name, clusters, width);
         artSay(holder.parentElement, name);
-        if (reduceMotion) return;
+        if (still) return;
         attend();
         p.frameRate(ART_GLIDE_FPS);
       };
@@ -596,14 +608,14 @@
         width = artLastWidth || 300;
         p.createCanvas(width, height);
         particles = arrange();
-        camera.look(null, clusters, width, true);
+        camera.look(looked, clusters, width, true);
         //: **Thirty frames a second, for a drift that takes twenty seconds to
         //: go round.** A star moves about a fiftieth of a pixel between frames at sixty,
         //: which nobody can see and everybody's battery pays for. Halving is safe
         //: because `scene` runs off the clock below, not a frame count.
         p.frameRate(ART_FRAME_RATE);
         paint();
-        if (reduceMotion) p.noLoop(); // one still frame: no animation for reduced-motion users
+        if (artHoldsStill()) rest(); // one still frame: no animation for reduced-motion users
       };
       //: Resting stops the loop and the drift clock with it: the time spent
       //: resting is added to the epoch on waking, so the stars go on from where
@@ -622,7 +634,7 @@
       //: held: the sky stands still under a pointer that is on one, so it can be read and pressed.
       const attend = () => {
         attendUntil = performance.now() + ART_ATTEND_MS;
-        if (!held) wake();
+        if (!held && !artHoldsStill()) wake();
       };
       p.draw = () => {
         if (hiddenSince) {
@@ -630,8 +642,13 @@
           return;
         }
         //: Nothing is drawn behind a modal (INBOX 1620 f); attention ends the rest.
-        if (artShouldRest(!reduceMotion && !glide && !fade && !camera.moving, attendUntil)) {
+        if (artShouldRest(!glide && !fade && !camera.moving, attendUntil)) {
           rest();
+          return;
+        }
+        //: Nor while the cards settle, unseen (`.dash-filling`): the glimpse begins when the grid is shown.
+        if (holder.closest(".dash-filling")) {
+          attendUntil = Math.max(attendUntil, performance.now() + ART_SETTLE_MS);
           return;
         }
         if (camera.moving) {
@@ -644,10 +661,7 @@
           glide = null;
           if (!camera.moving) p.frameRate(ART_FRAME_RATE);
         }
-        if (fade && now - fade.start >= ART_FADE_MS) {
-          fade = null;
-          if (reduceMotion) p.noLoop();
-        }
+        if (fade && now - fade.start >= ART_FADE_MS) fade = null;
       };
       //: The width comes from the observer's own entry: it reports after layout,
       //: so reading `clientWidth` here forced another one when a keystroke or a
@@ -675,7 +689,6 @@
       //: screen). The clock moves on by the time away, as after the idle rest,
       //: so the drift picks up where it was last drawn.
       const sight = new IntersectionObserver(([entry]) => {
-        if (reduceMotion) return;
         if (!entry.isIntersecting) {
           hiddenSince ||= performance.now();
           return;
@@ -688,6 +701,7 @@
         //: Back in view with the window gone: no frame is drawn, the canvas
         //: kept its last (a tab click costs the art nothing).
         if (!p.rested) performance.now() > attendUntil ? rest() : p.loop();
+        else if (fade) p.loop(); // a cross-fade it left half way
       });
       sight.observe(holder);
       const ATTEND_EVENTS = ["pointerenter", "pointermove", "focusin", "touchstart"];
@@ -704,10 +718,13 @@
           held = star;
           paint();
           if (!star) attend();
-          else if (!reduceMotion && !glide && !camera.moving) rest();
+          else if (!glide && !fade && !camera.moving) rest();
         },
       });
       p.remove = ((original) => () => {
+        //: The time it stood still goes with it, so the next sketch (a theme change) draws these stars where they are.
+        const since = p.rested || hiddenSince;
+        if (since) artClock.epoch += performance.now() - since;
         observeSize.stop(holder, sizeJob);
         sight.disconnect();
         touch.stop();
