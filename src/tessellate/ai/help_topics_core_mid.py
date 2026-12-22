@@ -514,7 +514,7 @@ MID_TOPICS: list[dict] = [
             "- The command palette (Ctrl+K) has Emmet wrap and balance inward or outward.\n"
             "## Editing keys\n- Shift+Alt+F formats or trims, Ctrl+/ comments a line, Shift+Alt+A a block, Alt+Z wraps lines.\n"
             "- Ctrl+G goes to a line, F8 and Shift+F8 step through problems, Alt+Enter offers quick fixes.\n"
-            "- F12 goes to a definition, Shift+F12 lists uses, F2 renames. Ctrl+Shift+F finds in every document.\n"
+            "- F12 goes to a definition, Shift+F12 lists uses, F2 renames them (that name only, not another spelled alike). Ctrl+Shift+F finds in every document.\n"
             "- Ctrl+Alt+O or Ctrl+Shift+O goes to a symbol.\n"
             "- Alt+Up and Alt+Down move a line, Shift+Alt+Up and Shift+Alt+Down copy it, Ctrl+Shift+K deletes it.\n"
             "- Ctrl+D picks the next match, Alt+click adds a cursor, Ctrl+Space completes.\n"

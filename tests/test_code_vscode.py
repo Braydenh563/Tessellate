@@ -755,8 +755,8 @@ def test_f2_renames_every_use_and_the_status_after_a_kind_change_names_the_new_k
     assert '{ key: "F2", run: () => { docRenameSymbol(); return true; } }' in editing
     app = app_js_text()
     assert 'keys: "F2"' not in app.split("rename-symbol")[0].split("{ id:")[-1]
-    body = _function("docRenameSymbol")
-    assert "docReferencesOf(CM, view.state, word.name)" in body and "changes: refs.map" in body
+    names = (Path(__file__).resolve().parents[1] / "frontend/js/documents-code-names.js").read_text(encoding="utf-8")
+    assert "changes: changes(refs, next)" in names  # one transaction, so one undo; which uses: test_code_names_1222.py
     kb = (Path(__file__).resolve().parents[1] / "frontend/js/diagram-kindbar.js").read_text(encoding="utf-8")
     assert kb.index("A new ${NOUN[to]}") < kb.index("S.io.set(fresh(S.source, to))")
 

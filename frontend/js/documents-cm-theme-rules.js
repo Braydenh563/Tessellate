@@ -197,12 +197,22 @@
         boxShadow: "var(--shadow-sm)",
       },
       ".cm-sticky.hidden": { display: "none" },
-      ".cm-sticky-line": {
-        paddingLeft: "var(--sticky-pad, 0px)",
-        whiteSpace: "pre",
+      ".cm-sticky-line": { display: "flex", cursor: "pointer" },
+      ".cm-sticky-number": {
+        flex: "0 0 var(--sticky-gutter, 0px)",
+        boxSizing: "border-box",
+        paddingRight: "calc(var(--sticky-after, 0px) + var(--space-4))",
+        textAlign: "right",
+        fontSize: "0.8em",
+        fontVariantNumeric: "tabular-nums",
+        color: "var(--muted)",
+      },
+      ".cm-sticky-text": {
+        minWidth: "0",
         overflow: "hidden",
         textOverflow: "ellipsis",
-        cursor: "pointer",
+        whiteSpace: "pre",
+        textIndent: "calc(var(--sticky-shift, 0px) + var(--sticky-pad, 0px) + var(--sticky-steps, 0) * 2em)",
       },
       ".cm-sticky-line:hover": { backgroundColor: "var(--accent-soft)" },
       //: Shown whitespace (Alt+Z's neighbour in the menu): a dot per space and

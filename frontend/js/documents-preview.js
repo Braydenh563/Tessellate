@@ -181,7 +181,10 @@
     const lines = box.text.split("\n");
     const offset = lines.slice(0, lineIndex).reduce((n, l) => n + l.length + 1, 0);
     box.focus();
-    box.setSelection(offset, offset + (lines[lineIndex] || "").length);
+    //: Prose is marked to its end; in code only the caret goes there (its line is washed), or the selection bar covered the line.
+    const line = lines[lineIndex] || "";
+    const caret = docFileType().previewable ? null : offset + line.search(/\S|$/);
+    box.setSelection(caret ?? offset, caret ?? offset + line.length);
     if (box.kind === "codemirror") return; // the transaction above scrolled it
     // Approximate: scroll proportionally to where the line sits in the text.
     const ratio = lineIndex / Math.max(1, lines.length);

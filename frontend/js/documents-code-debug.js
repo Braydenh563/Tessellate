@@ -640,7 +640,7 @@ docRunPanel.parts = {
     list.dataset.empty = {
       Output: "What the file prints shows here.",
       Problems: "No problems found in this file.",
-      Tests: "Run tests to list each one here.",
+      Tests: `Run tests lists each one here. A test looks like this:\n${docFileType().ext === "py" ? "def test_adds():\n    assert 1 + 1 == 2" : 'test("adds", () => {\n  expect(1 + 1).toBe(2);\n});'}`,
       Console: "Type a line below to run it in what the last run left.",
     }[name] || "";
     return list;
@@ -663,6 +663,7 @@ docRunPanel.parts = {
     //: the shared one (`docPyHost`), and this frame stays blank until a
     //: language that needs it runs.
     frame.mmReady = false;
+    frame.mmAsked = performance.now();
     if (!pythonFile) {
       frame.src = DOC_RUN_SANDBOX_URL;
       frame.dataset.runner = DOC_RUN_SANDBOX_URL;

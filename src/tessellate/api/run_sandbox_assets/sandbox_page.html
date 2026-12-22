@@ -76,7 +76,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
       "M('group','log',C.group);M('groupCollapsed','log',C.group);M('groupEnd','log',C.groupEnd);" +
       "self.addEventListener('unhandledrejection',function(e){var r=e.reason,s=String(r&&r.stack||'').split('\\n'),n=null;" +
       "for(var i=0;i<s.length&&n===null;i++){var m=/(?:blob:|srcdoc)[^\\s)]*:(\\d+):\\d+\\)?\\s*$/.exec(s[i]);if(m)n=Number(m[1])}" +
-      "P({t:'log',level:'error',text:'Uncaught (in promise) '+C.fmt([r]),line:n})});})();";
+      "P({t:'log',level:'error',text:'Uncaught (in promise) '+C.fmt([r]),line:n,rejected:true})});})();";
   }
   function stop() {
     if (worker) { worker.terminate(); worker = null; }

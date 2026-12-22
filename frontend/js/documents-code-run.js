@@ -265,7 +265,7 @@ function docRunExtension(CM) {
       },
       provide: (field) => CM.view.showPanel.from(field, (open) => (open ? docRunPanel : null)),
     });
-    docRunPanelField = [docRunPanelField, CM.view.EditorView.updateListener.of((update) => {
+    docRunPanelField = [docRunPanelField, CM.view.EditorView.scrollMargins.of(docStickyScroll.margins), CM.view.EditorView.updateListener.of((update) => {
       if (update.docChanged) docRunLiveSchedule();
       //: Problems follows the checks: redrawn when their answer changes.
       if (update.transactions.some((tr) => tr.effects.some((e) => e.is(CM.lint.setDiagnosticsEffect)))) docProblemsRender();
@@ -345,6 +345,7 @@ function docRunClear() {
 //: the one place in the app that shows words a program chose.
 function docRunRow(level, text, line, into = null, follow = true) {
   if (!docRun) return;
+  if (line && docCmView) line = Math.min(line, docCmView.state.doc.lines); //: an unfinished last line is found in the runner's own words after it.
   //: `into` is another tab's list (Problems, Tests, Console); only Output's rows count toward its cap.
   const list = into || docRun.log;
   //: **The same line again is a count, not another row** (1031 CE6: a loop
@@ -603,6 +604,7 @@ function docRunArmTimeout(id) {
   clearTimeout(docRun.timer);
   docRun.timer = setTimeout(() => {
     if (docRun && docRun.id === id && docRun.running) {
+      if (!docRun.frame.mmReady) return docRunSelectFrame.lost();
       docRunStop(`Stopped after ${DOC_RUN_TIMEOUT_MS / 1000} seconds: the script was still running.`, "timeout");
     }
   }, DOC_RUN_TIMEOUT_MS);

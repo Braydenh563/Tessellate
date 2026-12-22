@@ -12010,6 +12010,7 @@ sheet-host.doc-history-dialog {
 .cm-run-log:empty::before {
   content: attr(data-empty);
   display: block;
+  white-space: pre-wrap;
   padding: var(--space-3) var(--space-3);
   color: var(--muted);
   font-family: var(--ui-font);

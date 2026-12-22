@@ -346,7 +346,8 @@ async function docRunCode(options = {}) {
   if (prepared.page === "python") {
     docRun.timer = setTimeout(() => {
       if (docRun && docRun.id === id && docRun.running) {
-        docRunStop("Stopped: Python did not start within a minute.");
+        if (docRun.frame.mmReady) docRunStop("Stopped: Python did not start within a minute.");
+        else docRunSelectFrame.lost();
       }
     }, DOC_RUN_START_MS);
   } else {
@@ -450,12 +451,12 @@ docRunCode.messages = {
     if (["css", "svg"].includes(docFileType().ext)) docRunSetStatus("Preview shown.", false);
     else if (docRun.dom.classList.contains("is-page")) docRunSetStatus("Page loaded.", true);
     else if (data.pending > 0) docRunSetStatus("Waiting on timers", true);
-    else docRunSetStatus("Finished.", false);
+    else docRunSetStatus(docRunSelectFrame.ended(), false);
   },
 
   idle() {
     clearTimeout(docRun.timer);
-    if (docRun.running) docRunSetStatus("Finished.", false);
+    if (docRun.running) docRunSetStatus(docRunSelectFrame.ended(), false);
   },
   test(data) {
     docRunTestRow(String(data.name || "test"), String(data.state || "fail"), Number(data.ms) || 0, String(data.text || ""), Number(data.line) || null);
@@ -476,7 +477,7 @@ docRunCode.messages = {
     if (data.uncaught && docRun.running && (!docRun.dom.classList.contains("is-page") || ["css", "svg"].includes(docFileType().ext))) {
       clearTimeout(docRun.timer);
       docRunSetStatus("Stopped by an error.", false);
-    }
+    } else if (data.rejected) docRunSelectFrame.rejected();
     docRunFloodCheck();
   },
 };

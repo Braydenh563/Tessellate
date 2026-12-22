@@ -955,7 +955,7 @@
 
   //: The deterministic tools: the editor's own commands, no model.
   const DOC_ASSIST_TOOL_NAMES = {
-    format_code: "Format", run_tests: "Run tests", run_file: "Run", find_usages: "Find usages",
+    format_code: "Format", run_tests: "Run tests", run_file: "Run", find_usages: "Find uses",
     quick_fix: "Quick fix", symbols: "the symbols in this file",
   };
 

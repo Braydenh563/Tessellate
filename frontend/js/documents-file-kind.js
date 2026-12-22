@@ -91,6 +91,8 @@
     const before = currentDoc.file_type || "md";
     if (before === ext) return;
     currentDoc = { ...currentDoc, file_type: ext };
+    //: A file nobody has named takes its new kind's name.
+    if (docNextName.unnamed($("doc-title").value)) $("doc-title").value = docNextName(ext);
     syncDocFileType();
     await saveDocument({ silent: true });
     //: A type change swaps the editor, the toolbar and the run panel, so it says so and can be taken back (L-documents-163).
@@ -649,6 +651,8 @@
   const DOC_CODE_PHONE_ROWS = [
     ["ph:arrow-line-down", "Go to line", () => window.CM6?.search.gotoLine(docCmView)],
     ["ph:tree-structure", "Go to symbol", () => docOpenSymbols()],
+    ["ph:list-magnifying-glass", "Find uses", () => docShowReferences()],
+    ["ph:pencil-simple", "Rename this name", () => docRenameSymbol()],
   ];
   //: After Assistant, before Find: Snippets, Format and Assistant are the menu's first code rows (L-documents-2081), these follow them.
   const anchor = document.querySelector('[data-click-proxy="doc-find-toggle"]');
@@ -718,10 +722,9 @@
   (() => {
     const list = docDownloadGroup?.parentElement;
     if (!list) return;
-    const [goLine, goSymbol] = docCodeRows;
     const [layout, writing] = syncDocFileType.groups;
     const groups = [
-      ["doc-ai", "doc-find-toggle", "doc-code-format", "doc-code-assist-open", "doc-code-snippets-open", goLine, goSymbol, "doc-csv-grid", "doc-focus-toggle"],
+      ["doc-ai", "doc-find-toggle", "doc-code-format", "doc-code-assist-open", "doc-code-snippets-open", ...docCodeRows, "doc-csv-grid", "doc-focus-toggle"],
       ["doc-filed-menu", docDownloadGroup, docObjectGroup, "doc-copy-link", "doc-history", "doc-connections"],
       ["doc-extract", "doc-map-headings", "doc-replace-everywhere", "doc-read-aloud"],
       [docViewsGroup, layout, writing, "doc-suggest-row", "doc-suggest-next", "doc-suggest-accept-all", "doc-suggest-reject-all", "doc-vim-row", "doc-ai-model", "#tab-documents .doc-actions > [data-help-for=doc-dock-help]"],

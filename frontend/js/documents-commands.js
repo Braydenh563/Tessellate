@@ -270,9 +270,9 @@
       code: true, run: () => docSetRunTimeout() },
     { id: "definition", icon: "ph:arrow-square-in", label: "Go to where the name at the caret is defined", keys: "F12",
       code: true, run: () => docGoToDefinition() },
-    { id: "references", icon: "ph:list-magnifying-glass", label: "List every use of the name at the caret", keys: "Shift+F12",
+    { id: "references", icon: "ph:list-magnifying-glass", label: "Find uses of the name at the caret", words: "references usages list every use", keys: "Shift+F12",
       code: true, run: () => docShowReferences() },
-    { id: "rename-symbol", icon: "ph:pencil-simple", label: "Rename the name at the caret everywhere in this file", keys: "F2",
+    { id: "rename-symbol", icon: "ph:pencil-simple", label: "Rename the name at the caret everywhere in this file", words: "symbol variable function refactor", keys: "F2",
       code: true, run: () => docRenameSymbol() },
     //: Every find chord named in one list, since Ctrl+G reads by file type
     //: (VS Code's Go to line in code, find next in prose, where F3 does it
@@ -409,6 +409,7 @@
     return DOC_COMMANDS.filter((command) => command.run && docCommandFits(command, docFileType())).map((command) => ({
       group: "This document",
       label: `${command.icon} ${command.label}`,
+      keywords: command.words || "",
       keys: command.keys === "none" ? "" : (command.alt || command.keys),
       run: command.run,
     }));

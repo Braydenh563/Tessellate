@@ -393,7 +393,7 @@ function inlineAiSyncModel() {
   const off = aiIsOff();
   run.dataset.needsModel = "Rewriting with Atlas needs a model";
   run.dataset.modelOffer = inlineAiIsCode()
-    ? "Quick fix (Alt+Enter), Format (Shift+Alt+F) and Find usages work without one."
+    ? "Quick fix (Alt+Enter), Format (Shift+Alt+F) and Find uses work without one."
     : "The spelling and grammar fixes, find and the outline work without one.";
   input.readOnly = off;
   input.setAttribute("aria-disabled", String(off));

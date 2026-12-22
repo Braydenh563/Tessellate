@@ -203,12 +203,12 @@ const SNIP = `Sum a range ${Date.now() % 100000}`;
     await page.waitForTimeout(1500);
     const said = await page.evaluate(() => document.getElementById("doc-assist-answer").textContent);
     ok("with no model a question says plainly what needs one", shape.modelLine && /needs a model/.test(said), J({ said, line: shape.modelLine }));
-    // Find usages, a tool with no model.
+    // Find uses, a tool with no model.
     await page.evaluate(() => { const v = docCmView; v.dispatch({ selection: { anchor: 5 } }); });
     await page.evaluate(() => document.querySelector('[data-assist-tool="find_usages"]').click());
     await page.waitForTimeout(800);
     const refs = await page.evaluate(() => [...document.querySelectorAll(".action-menu")].filter((m) => !m.classList.contains("hidden") && m.getBoundingClientRect().width > 0).map((m) => m.getAttribute("aria-label") || m.textContent.slice(0, 60)).join(" | "));
-    ok("Find usages runs with no model", /uses of add|Line 1/.test(refs), refs);
+    ok("Find uses runs with no model", /uses of add|Line 1/.test(refs), refs);
     await page.keyboard.press("Escape");
     // A model's change, faked at the network: the diff, Apply, one Ctrl+Z.
     await page.route("**/code-assist", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ kind: "change", text: "Add now adds.", code: "def add(a, b):\n    return a + b\n", answered_by: "test-model" }) }));

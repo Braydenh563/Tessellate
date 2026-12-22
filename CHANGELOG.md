@@ -7,6 +7,14 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Code: Rename (F2) and Find uses (Shift+F12) take only the name the caret is on: a parameter, a loop's variable, a method and a property spelled alike are told apart in JavaScript, TypeScript and Python. Both are in a phone's More menu, and Ctrl+K finds them by "references" or "usages".
+- Code: going to an error's line on a phone no longer lands behind the output panel, or under the pinned lines.
+- Code: a JavaScript function with no body is a problem before the run, and an error past the last line names the last line.
+- Code: if the app was out of reach when a file first ran, the next run loads the runner again instead of failing until a reload.
+- Code: a run with a promise nobody caught ends "Stopped by an error."
+- Code: the lines pinned at the top show their own line numbers and their own indent.
+- Code: Notebook data can write the lines that read it, part of a file that misses a name offers to run the whole file, and an empty Tests tab shows what a test looks like.
+- Code: a new file without a name is called by its kind (`untitled.js`), and New code file starts on JavaScript, which runs with nothing to install.
 - Code: every way to run is behind the arrow beside Run: selected lines, a cell, tests, Debug, input lines and the time limit. The panel's own Run again is gone.
 - Code: the status line counts the problems, and pressing the count opens the list, with the panel open or closed.
 - Code: the panel's head shows only what its tab can do, in words, on one row on a phone; a problem or an error is a line with an icon, and pressing it goes there.

@@ -35,9 +35,33 @@
       show();
       $("doc-code-run")?.focus();
     });
-    line.append(words, drop);
+    line.append(words, example(chosen.kind), drop);
     if (old) old.replaceWith(line);
     else docRun.stdinWrap.before(line);
+  }
+
+  //: The lines that read it, written where the caret is: the name alone did not say it holds rows.
+  const EXAMPLES = {
+    csv: { py: "for row in notebook.csv:\n    print(row)\n", js: "for (const row of notebook.csv) {\n  console.log(row);\n}\n" },
+    notes: { py: "for note in notebook.notes:\n    print(note.title)\n", js: "for (const note of notebook.notes) {\n  console.log(note.title);\n}\n" },
+  };
+  function example(kind) {
+    const press = document.createElement("button");
+    press.type = "button";
+    press.className = "ghost small";
+    press.textContent = "Add an example";
+    press.title = `Write the lines that go through ${field(kind)}, under the caret's line`;
+    press.addEventListener("click", () => {
+      const view = docCmView;
+      if (!view) return;
+      const lines = EXAMPLES[kind][docFileType().ext === "py" ? "py" : "js"];
+      const at = view.state.doc.lineAt(view.state.selection.main.head);
+      const insert = at.text.trim() ? `\n${lines}` : lines;
+      const from = at.text.trim() ? at.to : at.from;
+      view.dispatch({ changes: { from, insert }, selection: { anchor: from + insert.length }, scrollIntoView: true, userEvent: "input.complete" });
+      view.focus();
+    });
+    return press;
   }
 
   function rows(choices) {
@@ -144,7 +168,10 @@
     if (!name || !docRun) return;
     if (name === "notebook" && docRun.preview) return void docRunRow("info", SKETCH, null, log, false);
     if (name === "notebook") return void offer("A run reads your notebook only when you pick what it may read.", "Pick notebook data", choose, log, "cm-run-hint-pick");
-    if (!typed || !madeAt(name)) return;
+    if (!madeAt(name)) return;
+    //: Run this statement, Run selection and Run cell leave the rest of the file out.
+    if (!typed && docRun.options?.range) return void offer(`${name} is made elsewhere in this file, and only the part you chose ran.`, "Run the whole file", () => docRunCode(), log);
+    if (!typed) return;
     offer(`${name} is in this file, which has not run yet.`, "Run the file, then this line", () => runThen(typed), log);
   }
 
