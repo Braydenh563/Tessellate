@@ -606,8 +606,13 @@ def loaded_user_now() -> datetime:
     `deps` is read from `sys.modules`, not imported: it pulls in the embedding
     stack (1.2 s on a composed answer's first call), and when it is not loaded
     there are no settings to read."""
+    return loaded_users_clock(datetime.now(timezone.utc))
+
+
+def loaded_users_clock(stored: datetime) -> datetime:
+    """A stored moment (UTC, naive or not) on that same clock."""
     deps = sys.modules.get("tessellate.core.deps")
-    return user_now(deps.peek_config() if deps else None)
+    return on_users_clock(deps.peek_config() if deps else None, stored if stored.tzinfo else stored.replace(tzinfo=timezone.utc))
 
 
 def user_now(config: "ConfigManager | None") -> datetime:

@@ -592,7 +592,7 @@ def welcome_line(session: Session, now: datetime, *, question: str = "", voice: 
         facts = greeting_compose.NotebookFacts()
         total = len(notes)
     #: The count is `due_summary`'s: today's and the overdue are said apart, as the dashboard says them.
-    counted = due_summary.of(_reminders(session), now)
+    counted = due_summary.of(_reminders(session), now.replace(tzinfo=None))
     last = study.title_of(notes[0]["content"]) if notes else ""
     mood = composer_compose.mood_of(question, voice=voice, seed=seed, said=said or [], intent="welcome")
     #: In Chat the last note is a link the client opens (INBOX 1485: "didnt

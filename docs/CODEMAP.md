@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10339, frontend ids 3107, CSS sections 559, backend routes 877, backend modules 16157, test files 4966, tests 32628, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10339, frontend ids 3107, CSS sections 559, backend routes 877, backend modules 16160, test files 4966, tests 32631, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
 ## Frontend functions (10339)
 
@@ -18271,7 +18271,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16157)
+## Backend modules (16160)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24090,16 +24090,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `asks_draft` | src/tessellate/ai/drafting.py:23 |
 | `draft_notes` | src/tessellate/ai/drafting.py:31 |
 
-### src/tessellate/ai/due_summary.py (6)
+### src/tessellate/ai/due_summary.py (7)
 
 | Name | File:line |
 |---|---|
 | `Due` | src/tessellate/ai/due_summary.py:23 |
-| `_get` | src/tessellate/ai/due_summary.py:38 |
-| `_naive` | src/tessellate/ai/due_summary.py:34 |
-| `day_of` | src/tessellate/ai/due_summary.py:42 |
-| `of` | src/tessellate/ai/due_summary.py:50 |
-| `say` | src/tessellate/ai/due_summary.py:57 |
+| `_get` | src/tessellate/ai/due_summary.py:47 |
+| `_naive` | src/tessellate/ai/due_summary.py:43 |
+| `day_of` | src/tessellate/ai/due_summary.py:51 |
+| `of` | src/tessellate/ai/due_summary.py:59 |
+| `say` | src/tessellate/ai/due_summary.py:66 |
+| `wall` | src/tessellate/ai/due_summary.py:34 |
 
 ### src/tessellate/ai/embeddings.py (34)
 
@@ -29869,20 +29870,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_boards` | src/tessellate/api/chat_loaders.py:119 |
-| `_documents` | src/tessellate/api/chat_loaders.py:112 |
-| `_documents_made` | src/tessellate/api/chat_loaders.py:60 |
-| `_documents_of` | src/tessellate/api/chat_loaders.py:71 |
-| `_documents_read` | src/tessellate/api/chat_loaders.py:78 |
-| `_goals` | src/tessellate/api/chat_loaders.py:93 |
-| `_links` | src/tessellate/api/chat_loaders.py:106 |
-| `_near` | src/tessellate/api/chat_loaders.py:133 |
-| `_notes` | src/tessellate/api/chat_loaders.py:34 |
-| `_older_open` | src/tessellate/api/chat_loaders.py:43 |
-| `_open_more` | src/tessellate/api/chat_loaders.py:54 |
-| `_reminders` | src/tessellate/api/chat_loaders.py:100 |
-| `_shaped` | src/tessellate/api/chat_loaders.py:22 |
-| `_tags` | src/tessellate/api/chat_loaders.py:84 |
+| `_boards` | src/tessellate/api/chat_loaders.py:124 |
+| `_documents` | src/tessellate/api/chat_loaders.py:117 |
+| `_documents_made` | src/tessellate/api/chat_loaders.py:61 |
+| `_documents_of` | src/tessellate/api/chat_loaders.py:72 |
+| `_documents_read` | src/tessellate/api/chat_loaders.py:79 |
+| `_goals` | src/tessellate/api/chat_loaders.py:94 |
+| `_links` | src/tessellate/api/chat_loaders.py:111 |
+| `_near` | src/tessellate/api/chat_loaders.py:138 |
+| `_notes` | src/tessellate/api/chat_loaders.py:35 |
+| `_older_open` | src/tessellate/api/chat_loaders.py:44 |
+| `_open_more` | src/tessellate/api/chat_loaders.py:55 |
+| `_reminders` | src/tessellate/api/chat_loaders.py:101 |
+| `_shaped` | src/tessellate/api/chat_loaders.py:23 |
+| `_tags` | src/tessellate/api/chat_loaders.py:85 |
 
 ### src/tessellate/api/chat_meta.py (3)
 
@@ -34092,7 +34093,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `prepping` | src/tessellate/core/concurrency.py:87 |
 | `take_turn` | src/tessellate/core/concurrency.py:61 |
 
-### src/tessellate/core/config.py (11)
+### src/tessellate/core/config.py (12)
 
 | Name | File:line |
 |---|---|
@@ -34103,9 +34104,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `days_from_today` | src/tessellate/core/config.py:572 |
 | `default_preferences` | src/tessellate/core/config.py:388 |
 | `loaded_user_now` | src/tessellate/core/config.py:604 |
-| `on_users_clock` | src/tessellate/core/config.py:629 |
+| `loaded_users_clock` | src/tessellate/core/config.py:612 |
+| `on_users_clock` | src/tessellate/core/config.py:634 |
 | `resolved_data_dir` | src/tessellate/core/config.py:352 |
-| `user_now` | src/tessellate/core/config.py:613 |
+| `user_now` | src/tessellate/core/config.py:618 |
 | `week_first_day` | src/tessellate/core/config.py:588 |
 
 ### src/tessellate/core/conversation_text.py (1)
@@ -39373,19 +39375,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `renamed_by_person` | src/tessellate/repo/vision.py:42 |
 | `review_page` | src/tessellate/repo/vision.py:16 |
 
-### src/tessellate/repo/voice.py (9)
+### src/tessellate/repo/voice.py (10)
 
 | Name | File:line |
 |---|---|
-| `_window` | src/tessellate/repo/voice.py:83 |
-| `as_notes` | src/tessellate/repo/voice.py:22 |
-| `by_ids` | src/tessellate/repo/voice.py:76 |
-| `recent` | src/tessellate/repo/voice.py:37 |
-| `stale_plans` | src/tessellate/repo/voice.py:65 |
-| `this_day_before` | src/tessellate/repo/voice.py:41 |
-| `week_counts` | src/tessellate/repo/voice.py:89 |
-| `written_on` | src/tessellate/repo/voice.py:51 |
-| `written_with` | src/tessellate/repo/voice.py:98 |
+| `_starts` | src/tessellate/repo/voice.py:23 |
+| `_window` | src/tessellate/repo/voice.py:85 |
+| `as_notes` | src/tessellate/repo/voice.py:29 |
+| `by_ids` | src/tessellate/repo/voice.py:78 |
+| `recent` | src/tessellate/repo/voice.py:44 |
+| `stale_plans` | src/tessellate/repo/voice.py:67 |
+| `this_day_before` | src/tessellate/repo/voice.py:48 |
+| `week_counts` | src/tessellate/repo/voice.py:90 |
+| `written_on` | src/tessellate/repo/voice.py:59 |
+| `written_with` | src/tessellate/repo/voice.py:99 |
 
 ### src/tessellate/repo/whiteboard.py (43)
 
@@ -40102,7 +40105,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32628)
+## Tests (32631)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42485,7 +42488,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_greeting_commas_l766.py | 1 |
 | tests/test_greeting_compose.py | 5 |
 | tests/test_greeting_empty_l792.py | 5 |
-| tests/test_greeting_fact.py | 6 |
+| tests/test_greeting_fact.py | 9 |
 | tests/test_greeting_facts_l767.py | 1 |
 | tests/test_greeting_grammar_pg.py | 12 |
 | tests/test_greeting_name.py | 9 |

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Dashboard, digest and Chat: "due today", "overdue", "yesterday" and a reminder's hour are read on your clock, not UTC (in the evening the hero, the digest and the badge gave three counts).
 - Contacts: removing a detail or field counts as a change and keeps the focus; a slow search answer no longer replaces a newer one; Enter keeps the form; deleting a locked contact says it can't be brought back.
 - Reminders: the words typed in a reminder's edit form stay when the list redraws, comes due, is filtered, or another reminder is edited; a tick, snooze or delete that fails says so and puts the box back.
 - Goals: a goal or list just made is always shown (it was hidden behind Finished); the New goal dialog keeps its name and steps when the save fails; a step taken out has an Undo; a deleted finished goal comes back finished.

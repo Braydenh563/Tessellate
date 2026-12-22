@@ -12,11 +12,18 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import LIKE_ESCAPE, Category, Entry, like_escape
 from tessellate.entry import manager
 
 #: No private note, draft, board or bin.
 SHOWN = (Entry.is_deleted == False, Entry.is_private == False, Entry.is_draft == False, Entry.is_board == False)  # noqa: E712
+
+
+def _starts(day: date) -> datetime:
+    """The first moment of the person's `day`, as the naive UTC the columns hold: a UTC midnight put an evening's notes in tomorrow."""
+    midnight = datetime.combine(day, datetime.min.time())
+    return midnight - (loaded_users_clock(midnight + timedelta(hours=12)).utcoffset() or timedelta(0))
 
 
 def as_notes(session: Session, rows: list[Entry]) -> list[dict]:
@@ -26,7 +33,7 @@ def as_notes(session: Session, rows: list[Entry]) -> list[dict]:
         {
             "id": e.id,
             "content": e.content or "",
-            "created_at": e.created_at.date().isoformat() if e.created_at else "",
+            "created_at": loaded_users_clock(e.created_at).date().isoformat() if e.created_at else "",
             "tags": manager.shown_tags(e),
             "category": "" if cats.get(e.category_id, "").lower().startswith("uncategori") else cats.get(e.category_id, ""),
         }
@@ -40,9 +47,10 @@ def recent(session: Session, limit: int = 120) -> list[Entry]:
 
 def this_day_before(session: Session, today: date, limit: int = 10) -> list[Entry]:
     """Notes written on today's month and day in an earlier year."""
+    shift = f"{(datetime.combine(today, datetime.min.time()) - _starts(today)).total_seconds():+.0f} seconds"
     return list(session.scalars(
         select(Entry)
-        .where(*SHOWN, Entry.created_at < datetime(today.year, 1, 1), func.strftime("%m-%d", Entry.created_at) == today.strftime("%m-%d"))
+        .where(*SHOWN, Entry.created_at < _starts(date(today.year, 1, 1)), func.strftime("%m-%d", Entry.created_at, shift) == today.strftime("%m-%d"))
         .order_by(Entry.created_at.desc())
         .limit(limit)
     ).all())
@@ -51,17 +59,11 @@ def this_day_before(session: Session, today: date, limit: int = 10) -> list[Entr
 def written_on(session: Session, today: date, asked: list[str]) -> dict[date, int]:
     """How many shown notes were written on each of the `asked` days (today and yesterday), counted in SQL.
 
-    The created-at range lets `ix_entries_created_order` serve the day filter,
-    which on its own is `date()` of every note's column: a SCAN of the table
-    at 5,000 notes (L-world-class-125).
+    A created-at range a day, which `ix_entries_created_order` serves: `date()`
+    of every note's column was a SCAN of the table at 5,000 notes (L-world-class-125).
     """
-    day = func.date(Entry.created_at)
-    rows = session.execute(
-        select(day, func.count())
-        .where(*SHOWN, Entry.created_at >= datetime.combine(today - timedelta(days=1), datetime.min.time()), day.in_(asked))
-        .group_by(day)
-    ).all()
-    return {date.fromisoformat(d): n for d, n in rows}
+    counts = {day: session.scalar(select(func.count()).select_from(Entry).where(*_window(day, 1))) or 0 for day in map(date.fromisoformat, asked)}
+    return {day: n for day, n in counts.items() if n}
 def stale_plans(session: Session, before: date, limit: int = 20) -> list[Entry]:
     """Notes written before `before` that still hold an unticked checklist
     item, oldest first (the companion's drift remark, CHAT_PLAN P5)."""
@@ -82,8 +84,7 @@ def by_ids(session: Session, ids: list[int]) -> list[Entry]:
 
 def _window(today: date, days: int) -> tuple:
     """Shown notes written in the `days` up to and including today (`composer_voice._this_week`'s days)."""
-    first = datetime.combine(today - timedelta(days=days - 1), datetime.min.time())
-    return (*SHOWN, Entry.created_at >= first, Entry.created_at < datetime.combine(today + timedelta(days=1), datetime.min.time()))
+    return (*SHOWN, Entry.created_at >= _starts(today - timedelta(days=days - 1)), Entry.created_at < _starts(today + timedelta(days=1)))
 
 
 def week_counts(session: Session, today: date, days: int) -> tuple[int, dict[str, int]]:
