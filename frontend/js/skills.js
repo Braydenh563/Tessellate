@@ -506,8 +506,8 @@ async function offerFreshBackup(since = "") {
 
 //: **A private note goes out readable**, so the person says first how many and may leave them out (audit
 //: 2026-12-22). Resolves null for cancel, else whether to leave them out. `ids` narrows it to those notes.
-async function askPrivateExport(ids = [], kind = "markdown") {
-  const { count } = await apiJson(`/export/private?${new URLSearchParams(ids.length ? { ids: ids.join(","), kind } : { kind })}`);
+async function askPrivateExport(ids = [], kind = "markdown", space = "") {
+  const { count } = await apiJson(`/export/private?${new URLSearchParams({ kind, ...(space && { space }), ...(ids.length && { ids: ids.join(",") }) })}`);
   if (!count) return { leave: false };
   const answer = await confirmDialog(`Export private notes?\n\n${nounCount(count, "private note")} will be written as readable text.`, {
     confirmLabel: "Export",

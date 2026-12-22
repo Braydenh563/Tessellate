@@ -92,7 +92,7 @@ def space_summary(space_id: str, session: Session = Depends(get_session)):
 
 
 @router.get("/spaces/{space_id}/export")
-def export_space(space_id: str, background_tasks: BackgroundTasks, session: Session = Depends(get_session)):
+def export_space(space_id: str, background_tasks: BackgroundTasks, session: Session = Depends(get_session), leave_private: bool = False):
     """One space as a notebook folder zip (L-world-class-22): its notes,
     documents and boards and nothing from any other space, the same files
     as Settings' folder export. A locked private space is refused (its notes
@@ -104,7 +104,7 @@ def export_space(space_id: str, background_tasks: BackgroundTasks, session: Sess
         raise HTTPException(status_code=423, detail="Unlock your private spaces first.")
     name = paths.slug(space.name, 40, ascii_only=True, fallback="space")
     with impersonate_workspace(session, space.id):
-        return folder_zip(session, background_tasks, f"tessellate-{name}.zip", f"folder, space {space.id}")
+        return folder_zip(session, background_tasks, f"tessellate-{name}.zip", f"folder, space {space.id}", leave_private)
 
 
 @router.post("/spaces", response_model=SpaceResponse)

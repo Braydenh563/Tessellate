@@ -254,3 +254,30 @@ def test_the_command_line_export_runs_in_its_own_process(tmp_path):
         capture_output=True, text=True, env=env, timeout=90,
     )
     assert done.returncode == 0 and target.exists(), done.stdout + done.stderr
+
+
+def test_a_space_export_can_leave_its_private_notes_out(client):
+    token = client.post("/auth/setup", json={"password": "first-pass"}).json()["token"]
+    client.headers.update({"X-Auth-Token": token})
+    space = client.post("/spaces", json={"name": "Ledger room"}).json()["id"]
+    headers = {"X-Workspace-ID": space}
+    made = client.post("/entries", json={"content": "Qarasecret plan"}, headers=headers).json()
+    marked = client.post(f"/entries/{made['id']}/privacy", json={"private": True}, headers=headers)
+    assert marked.status_code == 200, marked.text
+    assert client.get(f"/export/private?kind=folder&space={space}").json() == {"count": 1}
+    elsewhere = client.get("/export/private?kind=folder&space=default", headers=headers).json()
+    assert elsewhere == {"count": 0}, "not the space asked about"
+
+    def words(query=""):
+        got = client.get(f"/spaces/{space}/export{query}")
+        with zipfile.ZipFile(io.BytesIO(got.content)) as archive:
+            return b"".join(archive.read(n) for n in archive.namelist())
+
+    assert b"Qarasecret" in words()
+    assert b"Qarasecret" not in words("?leave_private=true")
+
+
+def test_the_space_export_asks_first():
+    source = frontend_text("private-spaces.js")
+    run = source[source.index("async function exportSpace(") :][:1400]
+    assert run.index("askPrivateExport(") < run.index("/export?leave_private=")

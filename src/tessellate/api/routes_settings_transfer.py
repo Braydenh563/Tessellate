@@ -5,6 +5,7 @@ Split out of routes_settings.py (K24); mounted in app.py beside that module's ro
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import io
 import json
@@ -24,7 +25,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock
 from tessellate import __version__
 from tessellate.core import backup_bundle, deps, jobruns, jobs, logbuffer, parse_guard, paths
-from tessellate.core.database import utcnow
+from tessellate.core.database import impersonate_workspace, utcnow
 from tessellate.core.deps import get_session
 from tessellate.repo import memberships, promises
 from tessellate.entry import importer, manager
@@ -71,11 +72,15 @@ def export_private_count(
     session: Session = Depends(get_session),
     ids: str = Query(default="", max_length=6000),
     kind: str = "markdown",
+    space: str = "",
 ) -> dict:
     """How many private notes an export would write readable, so the person is asked first."""
     chosen = {int(part) for part in ids.split(",") if part.strip().isdigit()}
     kinds = ("note",) if kind == "markdown" else ("note", "board")  # only Markdown writes no board
-    return {"count": sum(1 for e in export_rows(session, kinds)[1] if e.is_private and (not chosen or e.id in chosen))}
+    if space in (session.info.get("sealed_workspaces") or ()):
+        raise HTTPException(status_code=423, detail="Unlock your private spaces first.")
+    with impersonate_workspace(session, space) if space else contextlib.nullcontext():
+        return {"count": sum(1 for e in export_rows(session, kinds)[1] if e.is_private and (not chosen or e.id in chosen))}
 
 
 @router.get("/export/json")
