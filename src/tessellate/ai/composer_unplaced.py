@@ -226,7 +226,7 @@ def notes_reading(message: str, notes: list) -> float:
         if tier < len(_TIER):
             best = max(best, _TIER[tier])
             continue
-        have = set(note_rank._stems(re.findall(r"[a-z0-9']+", note_rank._content(note).lower())))  # noqa: SLF001
+        have = set(note_rank.word_stems(re.findall(r"[a-z0-9']+", note_rank._content(note).lower())))
         best = max(best, _MENTION * len(set(stems) & have) / len(stems))
     return best
 

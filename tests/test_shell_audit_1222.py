@@ -63,3 +63,30 @@ def test_a_connector_between_shapes_follows_a_group_move():
     assert "item._dragLiveD ?? item._liveD" in (JS_DIR / "whiteboard-connectors.js").read_text()
     frames = (JS_DIR / "whiteboard-frames.js").read_text()
     assert "for (const entry of origin.values()) if (entry.linked?.length) wbUpdateLinkedSketches(entry.id, entry.linked);" in frames
+
+
+def test_group_by_theme_counts_a_shared_word_in_any_of_its_forms():
+    """Audit a2: "Deploys take too long" and "Deploy pipeline is slow" both sat in Other. The group
+    is named by the shortest form that was written."""
+    from tessellate.api.routes_board_affinity import _by_words
+
+    rows = [
+        (1, "Deploys take too long on Fridays"),
+        (2, "Deploy pipeline is slow"),
+        (3, "Budget review slipped"),
+        (4, "Budgets need an owner"),
+        (5, "Login page errors"),
+        (6, "New logins fail"),
+        (7, "Standups run over time"),
+        (8, "Office plants"),
+    ]
+    groups = dict(_by_words(rows))
+    assert groups["Deploy"] == [1, 2]
+    assert groups["Budget"] == [3, 4] and groups["Login"] == [5, 6]
+
+
+def test_group_by_theme_brings_the_new_frames_into_view():
+    """Audit a2: the frames start right of the rightmost sticky, off a 1440px screen, and nothing moved the view."""
+    stamps = (JS_DIR / "whiteboard-map-stamps.js").read_text()
+    run = stamps[stamps.index("async function wbAffinityRun(") : stamps.index("// --- AI board actions")]
+    assert "wbZoomToFit({ bounds: wbAffinityBounds(frames), refit: false })" in run

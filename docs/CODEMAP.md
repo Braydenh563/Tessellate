@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16594, test files 5044, tests 33361, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10567, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16595, test files 5044, tests 33363, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10566)
+## Frontend functions (10567)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -12969,37 +12969,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapToggleCollapse` | frontend/js/whiteboard-map-record.js:721 |
 | `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1035 |
 
-### frontend/js/whiteboard-map-stamps.js (38)
+### frontend/js/whiteboard-map-stamps.js (39)
 
 | Name | File:line |
 |---|---|
+| `wbAffinityBounds` | frontend/js/whiteboard-map-stamps.js:374 |
 | `wbAffinityDialog` | frontend/js/whiteboard-map-stamps.js:255 |
 | `wbAffinityRun` | frontend/js/whiteboard-map-stamps.js:332 |
 | `wbAffinityStickies` | frontend/js/whiteboard-map-stamps.js:245 |
-| `wbAiDraft` | frontend/js/whiteboard-map-stamps.js:396 |
-| `wbAiExplainLink` | frontend/js/whiteboard-map-stamps.js:425 |
-| `wbAiFrame` | frontend/js/whiteboard-map-stamps.js:390 |
-| `wbAiItemText` | frontend/js/whiteboard-map-stamps.js:383 |
-| `wbAiLinkTarget` | frontend/js/whiteboard-map-stamps.js:420 |
-| `wbAiOutline` | frontend/js/whiteboard-map-stamps.js:436 |
-| `wbAiStickiesToMap` | frontend/js/whiteboard-map-stamps.js:442 |
-| `wbAiSummariseFrame` | frontend/js/whiteboard-map-stamps.js:407 |
-| `wbBoundaryDraw` | frontend/js/whiteboard-map-stamps.js:492 |
-| `wbBoundarySetBox` | frontend/js/whiteboard-map-stamps.js:466 |
-| `wbBoundaryTargets` | frontend/js/whiteboard-map-stamps.js:481 |
-| `wbGrammarApply` | frontend/js/whiteboard-map-stamps.js:747 |
-| `wbGrammarAvailable` | frontend/js/whiteboard-map-stamps.js:657 |
-| `wbGrammarFixes` | frontend/js/whiteboard-map-stamps.js:736 |
-| `wbGrammarPaint` | frontend/js/whiteboard-map-stamps.js:704 |
-| `wbGrammarRepaint` | frontend/js/whiteboard-map-stamps.js:726 |
-| `wbGrammarRun` | frontend/js/whiteboard-map-stamps.js:662 |
-| `wbGrammarSoon` | frontend/js/whiteboard-map-stamps.js:691 |
-| `wbMapCrossLinkToBranch` | frontend/js/whiteboard-map-stamps.js:581 |
-| `wbMapCrossLinkToBranchNow` | frontend/js/whiteboard-map-stamps.js:585 |
-| `wbMapCutCrossLink` | frontend/js/whiteboard-map-stamps.js:610 |
-| `wbMapCutCrossLinkNow` | frontend/js/whiteboard-map-stamps.js:614 |
-| `wbMapReverseCrossLink` | frontend/js/whiteboard-map-stamps.js:534 |
-| `wbMapReverseCrossLinkNow` | frontend/js/whiteboard-map-stamps.js:538 |
+| `wbAiDraft` | frontend/js/whiteboard-map-stamps.js:404 |
+| `wbAiExplainLink` | frontend/js/whiteboard-map-stamps.js:433 |
+| `wbAiFrame` | frontend/js/whiteboard-map-stamps.js:398 |
+| `wbAiItemText` | frontend/js/whiteboard-map-stamps.js:391 |
+| `wbAiLinkTarget` | frontend/js/whiteboard-map-stamps.js:428 |
+| `wbAiOutline` | frontend/js/whiteboard-map-stamps.js:444 |
+| `wbAiStickiesToMap` | frontend/js/whiteboard-map-stamps.js:450 |
+| `wbAiSummariseFrame` | frontend/js/whiteboard-map-stamps.js:415 |
+| `wbBoundaryDraw` | frontend/js/whiteboard-map-stamps.js:500 |
+| `wbBoundarySetBox` | frontend/js/whiteboard-map-stamps.js:474 |
+| `wbBoundaryTargets` | frontend/js/whiteboard-map-stamps.js:489 |
+| `wbGrammarApply` | frontend/js/whiteboard-map-stamps.js:755 |
+| `wbGrammarAvailable` | frontend/js/whiteboard-map-stamps.js:665 |
+| `wbGrammarFixes` | frontend/js/whiteboard-map-stamps.js:744 |
+| `wbGrammarPaint` | frontend/js/whiteboard-map-stamps.js:712 |
+| `wbGrammarRepaint` | frontend/js/whiteboard-map-stamps.js:734 |
+| `wbGrammarRun` | frontend/js/whiteboard-map-stamps.js:670 |
+| `wbGrammarSoon` | frontend/js/whiteboard-map-stamps.js:699 |
+| `wbMapCrossLinkToBranch` | frontend/js/whiteboard-map-stamps.js:589 |
+| `wbMapCrossLinkToBranchNow` | frontend/js/whiteboard-map-stamps.js:593 |
+| `wbMapCutCrossLink` | frontend/js/whiteboard-map-stamps.js:618 |
+| `wbMapCutCrossLinkNow` | frontend/js/whiteboard-map-stamps.js:622 |
+| `wbMapReverseCrossLink` | frontend/js/whiteboard-map-stamps.js:542 |
+| `wbMapReverseCrossLinkNow` | frontend/js/whiteboard-map-stamps.js:546 |
 | `wbStampClear` | frontend/js/whiteboard-map-stamps.js:91 |
 | `wbStampMenu` | frontend/js/whiteboard-map-stamps.js:83 |
 | `wbStampPaint` | frontend/js/whiteboard-map-stamps.js:40 |
@@ -17820,7 +17821,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/boards/import` | POST | `import_board` | src/tessellate/api/wb_make.py:391 |
 | `/boards/propose` | POST | `propose_map` | src/tessellate/api/wb_make.py:123 |
 | `/boards/{board_id}` | PUT | `rename_board` | src/tessellate/api/wb_boards.py:464 |
-| `/boards/{board_id}/affinity` | POST | `affinity_sort` | src/tessellate/api/routes_board_affinity.py:195 |
+| `/boards/{board_id}/affinity` | POST | `affinity_sort` | src/tessellate/api/routes_board_affinity.py:202 |
 | `/boards/{board_id}/binds/sync` | POST | `sync_board_binds` | src/tessellate/api/wb_binds.py:140 |
 | `/boards/{board_id}/draft` | POST | `draft_board_document` | src/tessellate/api/wb_make.py:311 |
 | `/boards/{board_id}/duplicate` | POST | `duplicate_board` | src/tessellate/api/wb_boards.py:290 |
@@ -18617,7 +18618,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16594)
+## Backend modules (16595)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26356,13 +26357,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_content` | src/tessellate/ai/note_rank.py:35 |
 | `_defines` | src/tessellate/ai/note_rank.py:64 |
 | `_size` | src/tessellate/ai/note_rank.py:118 |
-| `_stems` | src/tessellate/ai/note_rank.py:58 |
 | `_written` | src/tessellate/ai/note_rank.py:99 |
 | `key` | src/tessellate/ai/note_rank.py:82 |
 | `lead` | src/tessellate/ai/note_rank.py:141 |
 | `lead_by` | src/tessellate/ai/note_rank.py:124 |
 | `stems_of` | src/tessellate/ai/note_rank.py:53 |
 | `subject` | src/tessellate/ai/note_rank.py:41 |
+| `word_stems` | src/tessellate/ai/note_rank.py:58 |
 
 ### src/tessellate/ai/note_recency.py (12)
 
@@ -31603,21 +31604,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unvote` | src/tessellate/api/routes_blind.py:115 |
 | `vote` | src/tessellate/api/routes_blind.py:91 |
 
-### src/tessellate/api/routes_board_affinity.py (11)
+### src/tessellate/api/routes_board_affinity.py (12)
 
 | Name | File:line |
 |---|---|
-| `AffinityBody` | src/tessellate/api/routes_board_affinity.py:49 |
-| `_all_groups` | src/tessellate/api/routes_board_affinity.py:181 |
-| `_ask_model` | src/tessellate/api/routes_board_affinity.py:106 |
-| `_backing` | src/tessellate/api/routes_board_affinity.py:150 |
-| `_by_words` | src/tessellate/api/routes_board_affinity.py:57 |
-| `_model_groups` | src/tessellate/api/routes_board_affinity.py:128 |
-| `_stem` | src/tessellate/api/routes_board_affinity.py:146 |
-| `_sticky_rows` | src/tessellate/api/routes_board_affinity.py:165 |
-| `_words` | src/tessellate/api/routes_board_affinity.py:53 |
-| `affinity_sort` | src/tessellate/api/routes_board_affinity.py:196 |
-| `bounded_chat` | src/tessellate/api/routes_board_affinity.py:88 |
+| `AffinityBody` | src/tessellate/api/routes_board_affinity.py:51 |
+| `_all_groups` | src/tessellate/api/routes_board_affinity.py:188 |
+| `_ask_model` | src/tessellate/api/routes_board_affinity.py:113 |
+| `_backing` | src/tessellate/api/routes_board_affinity.py:157 |
+| `_by_words` | src/tessellate/api/routes_board_affinity.py:70 |
+| `_model_groups` | src/tessellate/api/routes_board_affinity.py:135 |
+| `_stem` | src/tessellate/api/routes_board_affinity.py:153 |
+| `_stemmed` | src/tessellate/api/routes_board_affinity.py:59 |
+| `_sticky_rows` | src/tessellate/api/routes_board_affinity.py:172 |
+| `_words` | src/tessellate/api/routes_board_affinity.py:55 |
+| `affinity_sort` | src/tessellate/api/routes_board_affinity.py:203 |
+| `bounded_chat` | src/tessellate/api/routes_board_affinity.py:95 |
 
 ### src/tessellate/api/routes_board_convert.py (4)
 
@@ -41040,7 +41042,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33361)
+## Tests (33363)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45193,7 +45195,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sheet_survives_surface_build.py | 1 |
 | tests/test_shell2_copy_434.py | 17 |
 | tests/test_shell_audit_1206.py | 11 |
-| tests/test_shell_audit_1222.py | 6 |
+| tests/test_shell_audit_1222.py | 8 |
 | tests/test_shell_band_gaps_icons.py | 3 |
 | tests/test_shell_fixes.py | 14 |
 | tests/test_shell_halfwindow.py | 9 |
