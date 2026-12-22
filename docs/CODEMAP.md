@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10499, frontend ids 3138, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33199, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10503, frontend ids 3138, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33202, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10499)
+## Frontend functions (10503)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11704,53 +11704,55 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stop` | frontend/js/whiteboard-export-more.js:150 |
 | `textChunk` | frontend/js/whiteboard-export-more.js:52 |
 
-### frontend/js/whiteboard-export.js (43)
+### frontend/js/whiteboard-export.js (45)
 
 | Name | File:line |
 |---|---|
-| `uploadToLibrary` | frontend/js/whiteboard-export.js:1089 |
-| `wbBase64` | frontend/js/whiteboard-export.js:923 |
-| `wbBoardTitleForExport` | frontend/js/whiteboard-export.js:1032 |
-| `wbBuildExportSvg` | frontend/js/whiteboard-export.js:474 |
-| `wbClippedCardCount` | frontend/js/whiteboard-export.js:1555 |
-| `wbCopyAsImage` | frontend/js/whiteboard-export.js:1222 |
-| `wbCopyAsSvg` | frontend/js/whiteboard-export.js:1234 |
-| `wbExportBoard` | frontend/js/whiteboard-export.js:1593 |
-| `wbExportBox` | frontend/js/whiteboard-export.js:466 |
-| `wbExportColour` | frontend/js/whiteboard-export.js:141 |
-| `wbExportCopyImage` | frontend/js/whiteboard-export.js:1204 |
-| `wbExportDescription` | frontend/js/whiteboard-export.js:1076 |
-| `wbExportFileName` | frontend/js/whiteboard-export.js:1041 |
-| `wbExportFormatList` | frontend/js/whiteboard-export.js:1464 |
-| `wbExportFrame` | frontend/js/whiteboard-export.js:1571 |
-| `wbExportLabelTop` | frontend/js/whiteboard-export.js:136 |
-| `wbExportLook` | frontend/js/whiteboard-export.js:255 |
-| `wbExportMapText` | frontend/js/whiteboard-export.js:871 |
-| `wbExportPaint` | frontend/js/whiteboard-export.js:182 |
-| `wbExportPdf` | frontend/js/whiteboard-export.js:1246 |
-| `wbExportPicture` | frontend/js/whiteboard-export.js:1189 |
-| `wbExportPng` | frontend/js/whiteboard-export.js:1144 |
-| `wbExportPngPrefs` | frontend/js/whiteboard-export.js:1051 |
-| `wbExportReturnFocus` | frontend/js/whiteboard-export.js:1587 |
-| `wbExportRow` | frontend/js/whiteboard-export.js:1513 |
-| `wbExportSaid` | frontend/js/whiteboard-export.js:1526 |
-| `wbExportSegment` | frontend/js/whiteboard-export.js:1433 |
-| `wbExportSvg` | frontend/js/whiteboard-export.js:1000 |
-| `wbExportSwitch` | frontend/js/whiteboard-export.js:1533 |
-| `wbExportTopicEffect` | frontend/js/whiteboard-export.js:210 |
-| `wbExportTopicGlyph` | frontend/js/whiteboard-export.js:227 |
-| `wbImportOutlineFile` | frontend/js/whiteboard-export.js:930 |
-| `wbInlineSvgImages` | frontend/js/whiteboard-export.js:797 |
-| `wbPaperPaint` | frontend/js/whiteboard-export.js:175 |
-| `wbPngBlob` | frontend/js/whiteboard-export.js:1135 |
-| `wbRasterizeSvg` | frontend/js/whiteboard-export.js:821 |
-| `wbSaveToLibrary` | frontend/js/whiteboard-export.js:1175 |
-| `wbSetExportPngPrefs` | frontend/js/whiteboard-export.js:1068 |
+| `uploadToLibrary` | frontend/js/whiteboard-export.js:1099 |
+| `wbBase64` | frontend/js/whiteboard-export.js:933 |
+| `wbBoardTitleForExport` | frontend/js/whiteboard-export.js:1042 |
+| `wbBuildExportSvg` | frontend/js/whiteboard-export.js:497 |
+| `wbClippedCardCount` | frontend/js/whiteboard-export.js:1565 |
+| `wbCopyAsImage` | frontend/js/whiteboard-export.js:1232 |
+| `wbCopyAsSvg` | frontend/js/whiteboard-export.js:1244 |
+| `wbExportBoard` | frontend/js/whiteboard-export.js:1603 |
+| `wbExportBox` | frontend/js/whiteboard-export.js:489 |
+| `wbExportColour` | frontend/js/whiteboard-export.js:164 |
+| `wbExportCopyImage` | frontend/js/whiteboard-export.js:1214 |
+| `wbExportDescription` | frontend/js/whiteboard-export.js:1086 |
+| `wbExportFileName` | frontend/js/whiteboard-export.js:1051 |
+| `wbExportFormatList` | frontend/js/whiteboard-export.js:1474 |
+| `wbExportFrame` | frontend/js/whiteboard-export.js:1581 |
+| `wbExportLabelTop` | frontend/js/whiteboard-export.js:159 |
+| `wbExportLook` | frontend/js/whiteboard-export.js:278 |
+| `wbExportMapText` | frontend/js/whiteboard-export.js:881 |
+| `wbExportPaint` | frontend/js/whiteboard-export.js:205 |
+| `wbExportPdf` | frontend/js/whiteboard-export.js:1256 |
+| `wbExportPicture` | frontend/js/whiteboard-export.js:1199 |
+| `wbExportPng` | frontend/js/whiteboard-export.js:1154 |
+| `wbExportPngPrefs` | frontend/js/whiteboard-export.js:1061 |
+| `wbExportReturnFocus` | frontend/js/whiteboard-export.js:1597 |
+| `wbExportRow` | frontend/js/whiteboard-export.js:1523 |
+| `wbExportSaid` | frontend/js/whiteboard-export.js:1536 |
+| `wbExportSegment` | frontend/js/whiteboard-export.js:1443 |
+| `wbExportSvg` | frontend/js/whiteboard-export.js:1010 |
+| `wbExportSwitch` | frontend/js/whiteboard-export.js:1543 |
+| `wbExportTopicEffect` | frontend/js/whiteboard-export.js:233 |
+| `wbExportTopicGlyph` | frontend/js/whiteboard-export.js:250 |
+| `wbImportOutlineFile` | frontend/js/whiteboard-export.js:940 |
+| `wbInlineSvgImages` | frontend/js/whiteboard-export.js:807 |
+| `wbPaperPaint` | frontend/js/whiteboard-export.js:198 |
+| `wbPngBlob` | frontend/js/whiteboard-export.js:1145 |
+| `wbRasterizeSvg` | frontend/js/whiteboard-export.js:831 |
+| `wbSaveToLibrary` | frontend/js/whiteboard-export.js:1185 |
+| `wbSetExportPngPrefs` | frontend/js/whiteboard-export.js:1078 |
+| `wbSvgBoxWords` | frontend/js/whiteboard-export.js:124 |
 | `wbSvgEscape` | frontend/js/whiteboard-export.js:17 |
-| `wbSvgRunLines` | frontend/js/whiteboard-export.js:64 |
-| `wbSvgText` | frontend/js/whiteboard-export.js:48 |
+| `wbSvgFace` | frontend/js/whiteboard-export.js:49 |
+| `wbSvgRunLines` | frontend/js/whiteboard-export.js:67 |
+| `wbSvgText` | frontend/js/whiteboard-export.js:51 |
 | `wbSvgWrapLines` | frontend/js/whiteboard-export.js:29 |
-| `wbSyncExportSeg` | frontend/js/whiteboard-export.js:1450 |
+| `wbSyncExportSeg` | frontend/js/whiteboard-export.js:1460 |
 
 ### frontend/js/whiteboard-format-colour-menu.js (6)
 
@@ -13591,17 +13593,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbThumbSvg` | frontend/js/whiteboard-templates.js:354 |
 | `wbUntitledNames` | frontend/js/whiteboard-templates.js:422 |
 
-### frontend/js/whiteboard-text-more.js (10)
+### frontend/js/whiteboard-text-more.js (12)
 
 | Name | File:line |
 |---|---|
 | `hasMath` | frontend/js/whiteboard-text-more.js:122 |
 | `hasScripts` | frontend/js/whiteboard-text-more.js:40 |
+| `lineUp` | frontend/js/whiteboard-text-more.js:174 |
 | `looksLikeMath` | frontend/js/whiteboard-text-more.js:106 |
 | `markScripts` | frontend/js/whiteboard-text-more.js:87 |
 | `mathLabel` | frontend/js/whiteboard-text-more.js:129 |
 | `mathPieces` | frontend/js/whiteboard-text-more.js:109 |
 | `paintScripts` | frontend/js/whiteboard-text-more.js:43 |
+| `screenLines` | frontend/js/whiteboard-text-more.js:189 |
 | `scriptSpans` | frontend/js/whiteboard-text-more.js:67 |
 | `splitScripts` | frontend/js/whiteboard-text-more.js:13 |
 | `wrapScript` | frontend/js/whiteboard-text-more.js:28 |
@@ -40874,7 +40878,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33199)
+## Tests (33202)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41256,7 +41260,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_format_panel_movable.py | 2 |
 | tests/test_board_format_switch_target.py | 1 |
 | tests/test_board_gallery_scrolls.py | 1 |
-| tests/test_board_hands.py | 7 |
+| tests/test_board_hands.py | 10 |
 | tests/test_board_history.py | 15 |
 | tests/test_board_inward_grips.py | 2 |
 | tests/test_board_keyed_placement_cascades.py | 2 |

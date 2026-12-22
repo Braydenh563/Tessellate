@@ -131,3 +131,23 @@ def test_a_presented_board_draws_no_text_box_outline():
     css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     start = css.index(".wb-object-text:is(:hover, .wb-selected, .wb-text-editing")
     assert ":not(.wb-presenting *)" in css[start : css.index("{", start)]
+
+
+@needs_node
+def test_a_picture_of_a_board_takes_the_screens_line_breaks():
+    source = _file("whiteboard-text-more.js")
+    start = source.index("  function lineUp(")
+    body = source[start : source.index("\n  }\n", start) + 5] + """
+const word = (text, left, top) => ({ text, left, right: left + text.length * 8, top, height: 20 });
+console.log(JSON.stringify(lineUp([word("Store", 10, 10), word("review", 58, 10), word("week:", 10, 34),
+  word("wor", 58, 34), word("ld", 82, 35)]).map((l) => [l.text, l.left, l.top])));
+"""
+    result = subprocess.run(["node", "-e", body], capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == [["Store review", 10, 10], ["week: world", 10, 34]]
+
+
+def test_a_picture_of_a_board_writes_in_the_boards_face():
+    source = _file("whiteboard-export.js")
+    words = source[: source.index("  function wbExportPaint(")]
+    assert 'fontFamily = "sans-serif"' not in words and 'font-family="sans-serif"' not in words
