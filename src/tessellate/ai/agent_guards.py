@@ -17,7 +17,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent_outbound, tool_says, tools
+from tessellate.ai import agent_outbound, edit_lock, tool_says, tools
 from tessellate.ai.agent_policy import (
     _RECOVERY_HINTS,
     _WRITE_TOOLS,
@@ -177,6 +177,7 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     c.state.waiting_calls.add(c.signature)
     _audit_parked(c)
     label = tools.confirm_label(c.name, arguments, c.session)
+    arguments = edit_lock.locked(c.session, c.name, arguments)
     c.state.waiting_labels.append(label)
     #: "why" is the person's own typed words (L-world-class-181), never the assembled prompt: that holds
     #: note text and outside text, and a clipped page could write the line that approves its own request.

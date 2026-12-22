@@ -296,6 +296,7 @@ def _edit_document(session: Session, args: dict) -> dict:
     skip hunks (`ToolExecuteBody.skip_hunks`, narrowed with `core/linediff` before
     this runs). The old text goes into the document's history first, as a save from
     the editor does, and the Undo is this same tool with the old text."""
+    from tessellate.ai.tools.tool_write import _refuse_stale
     from tessellate.core.database import Document, utcnow
     from tessellate.repo import documents as document_repo
 
@@ -304,6 +305,7 @@ def _edit_document(session: Session, args: dict) -> dict:
         raise ToolError(f"No document with id {args.get('document_id')}")
     if document.is_private:
         raise ToolError(f"Document #{document.id} is private, so it isn't available to the AI")
+    _refuse_stale(document, args, "document")
     content = str(args.get("content") or "")
     if not content.strip():
         raise ToolError("Send the whole new text in `content`; to remove a document use delete_document.")

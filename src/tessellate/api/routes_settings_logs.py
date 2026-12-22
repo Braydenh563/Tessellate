@@ -14,7 +14,7 @@ from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import StreamingResponse
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import this_computer_only, without_folders
 from pydantic import BaseModel, Field
 
 from tessellate.core import logbuffer
@@ -28,9 +28,9 @@ open_router = APIRouter(tags=["settings"])
 
 
 @router.get("/logs")
-def server_logs(limit: int = Query(default=200, ge=1, le=logbuffer.MAX_RECORDS)) -> list[dict]:
+def server_logs(request: Request, limit: int = Query(default=200, ge=1, le=logbuffer.MAX_RECORDS)) -> list[dict]:
     """Recent server-side log records for the Settings, Logs viewer."""
-    return logbuffer.recent(limit=limit)
+    return without_folders(request, logbuffer.recent(limit=limit))
 
 
 class ClientError(BaseModel):
@@ -191,7 +191,7 @@ async def stream_server_logs(request: Request, after: int = 0) -> StreamingRespo
             # inside the buffer but behind it, so they are never sent at all.
             for record in logbuffer.since(cursor):
                 cursor = record.get("seq", cursor)
-                yield json.dumps({"type": "record", "record": record}) + "\n"
+                yield json.dumps({"type": "record", "record": without_folders(request, record)}) + "\n"
                 last_sent = now
             if now - started > LOG_STREAM_SECONDS:
                 # Hand back to the client's own reconnect rather than holding a

@@ -24,7 +24,7 @@ from tessellate.api import routes_auth, routes_debug
 from tessellate.core import backup, backup_bundle, backup_records, backup_tidy, deps, diskspace, extras, jobruns, jobs, selfcheck, stream_steps, sync_state
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.api.this_computer import is_another_device, this_computer_only
+from tessellate.api.this_computer import is_another_device, this_computer_only, without_folders
 
 router = APIRouter(tags=["settings"])
 
@@ -55,7 +55,7 @@ class RetentionBody(BaseModel):
 
 
 @router.get("/storage")
-def storage_location() -> dict:
+def storage_location(request: Request) -> dict:
     """Where everything actually lives on disk.
 
     "Where are my documents stored?" was asked outright, and the app had no
@@ -67,11 +67,11 @@ def storage_location() -> dict:
     config = deps.get_config()
     db_path = Path(config.db_path)
     return {
-        "data_dir": str(Path(config.data_dir).resolve()),
-        "database": str(db_path.resolve()),
+        "data_dir": without_folders(request, str(Path(config.data_dir).resolve())),
+        "database": without_folders(request, str(db_path.resolve())),
         #: The file with its write-ahead log (audit 1029 X17), as About health counts it.
         "database_bytes": routes_debug.db_footprint(db_path)["size_bytes"],
-        "backups_dir": str(backup.backups_dir(config.data_dir).resolve()),
+        "backups_dir": without_folders(request, str(backup.backups_dir(config.data_dir).resolve())),
         #: What the folders beside the database weigh (a cached walk,
         #: `diskspace.dir_bytes`): attached files, pictures and the backups
         #: themselves, so "where did my disk go" has an answer in the app.

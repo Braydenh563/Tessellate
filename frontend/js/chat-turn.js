@@ -1021,6 +1021,7 @@
         sendChatMessage(`${spec.skill}: step ${index + 1}`, {
           skill: spec.skill,
           skillInputs: spec.skillInputs || {},
+          skillCleanSig: spec.cleanSig,
           skillOnlyStep: index,
           skillStepText: text.trim(),
           skipPlanMode: true,
@@ -1039,6 +1040,7 @@
             sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
               skill: spec.skill,
               skillInputs: spec.skillInputs || {},
+              skillCleanSig: spec.cleanSig,
               skillFromStep: stoppedAtStep,
               skipPlanMode: true,
             }),
@@ -1073,6 +1075,7 @@
             sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
               skill: spec.skill,
               skillInputs: spec.skillInputs || {},
+              skillCleanSig: spec.cleanSig,
               skillFromStep: stoppedAtStep,
               skillManual: true,
               skillManualNote: note,
@@ -1090,6 +1093,7 @@
             sendChatMessage(`${spec.skill}: from step ${stoppedAtStep + 1}`, {
               skill: spec.skill,
               skillInputs: spec.skillInputs || {},
+              skillCleanSig: spec.cleanSig,
               skillFromStep: stoppedAtStep,
               skipPlanMode: true,
             }),

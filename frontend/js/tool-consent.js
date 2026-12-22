@@ -44,6 +44,10 @@
     if (!where || typeof after !== "string") return null;
     const [loaded, current] = await Promise.all([lazyScript("/js/documents-history.js"), apiJson(where(event.arguments)).catch(() => null)]);
     if (!loaded || !current) return null;
+    //: The text this edit was asked over is not the one there now: said on the card, whose changes are
+    //: drawn against the newer words, so each can be kept or skipped with both in front of the person (L-general-3832).
+    const base = event.arguments.base_hash;
+    const changed = Boolean(base && current.content_hash && base !== current.content_hash);
     const ops = docDiffLines(current.content || "", after);
     const hunks = docDiffHunks(ops);
     const skipped = new Set();
@@ -52,7 +56,7 @@
     const view = document.createElement("div");
     view.className = "tool-consent-diff";
     //: `kept` is the text the press saves, built here where documents-history.js is known loaded.
-    const suggestion = { before: current.content || "", ops, skipped, hunks, onChange: () => {}, kept: () => docDiffApply(ops, hunks, skipped), redraw: () => draw() };
+    const suggestion = { changed, seenHash: current.content_hash || null, before: current.content || "", ops, skipped, hunks, onChange: () => {}, kept: () => docDiffApply(ops, hunks, skipped), redraw: () => draw() };
     const draw = () => {
       const kept = hunks.length - skipped.size;
       head.textContent = hunks.length === 1 ? "One change. Skip it to leave the text as it is." : `${kept} of ${nounCount(hunks.length, "change")} kept. Skip any you don't want.`;
@@ -66,7 +70,11 @@
       else skipped.add(index);
       draw();
     }
-    host.replaceChildren(head, view);
+    const newer = document.createElement("p");
+    newer.className = "tool-consent-newer";
+    newer.textContent = changed ? `This ${event.name === "edit_document" ? "document" : "note"} was changed after Atlas prepared this edit. The changes below would replace the newer words: skip one to keep yours there.` : "";
+    newer.hidden = !changed;
+    host.replaceChildren(newer, head, view);
     draw();
     return suggestion;
   }
@@ -173,7 +181,7 @@
       try {
         const result = await apiJson("/chat/tools/execute", {
           method: "POST",
-          body: JSON.stringify({ name: event.name, arguments: event.arguments, consent_id: event.consent_id || null, skip_hunks: skip }),
+          body: JSON.stringify({ name: event.name, arguments: event.arguments, consent_id: event.consent_id || null, skip_hunks: skip, seen_hash: suggestion?.seenHash || null }),
         });
         chatHistoryToSend.settle(card, event, "done");
         toolConsentMarkWrote(card);
@@ -181,13 +189,14 @@
         //: A tool's label carries its own glyph; the chip leads with the tick, so the glyph goes.
         card.replaceWith(toolChip(`${said}${String(result.label || event.label || event.name).replace(/^ph:[\w-]+ /, "")}`));
         //: On the undo stack, its redo the call as it ran: the kept changes only, never the skipped ones.
-        const ran = suggestion ? { ...event.arguments, content: suggestion.kept() } : event.arguments;
+        const ran = suggestion ? { ...event.arguments, content: suggestion.kept(), ...(event.arguments.base_hash && { base_hash: suggestion.seenHash }) } : event.arguments;
         if (inEditor) inEditor.saved(result, ran);
-        else pushAgentChangeUndo({ undo: result.undo, label: result.label, tool: event.name }, { name: event.name, arguments: ran });
+        else pushAgentChangeUndo({ undo: result.undo, label: result.label, tool: event.name, redo_sig: result.redo_sig }, { name: event.name, arguments: ran });
         refreshAfterToolChanges();
         toolConsentFocusBack();
       } catch (error) {
         for (const button of row.querySelectorAll("button")) button.disabled = false;
+        if (error.body?.code === "stale_edit") await suggest();
         allowButton.focus();
         toast(error.message, true);
       }
@@ -201,10 +210,20 @@
       chatHistoryToSend.settle(card, event, "cancelled");
       toolConsentInstead(card, event);
     };
-    row.appendChild(smallButton("Decline", "Don't do this, and say what to do instead", decline));
+    const declineButton = smallButton("Decline", "Don't do this, and say what to do instead", decline);
+    row.appendChild(declineButton);
     if (toolConsentRemembers(event) && toolConsentAlways.has(toolConsentKey(event.name))) return allow(true);
-    suggestion = await toolConsentSuggestion(event, contentArea).catch(() => null);
-    if (suggestion) {
+    //: Drawn once with the card, and again when a press finds the text changed since.
+    async function suggest() {
+      inEditor?.end();
+      inEditor = null;
+      suggestion = await toolConsentSuggestion(event, contentArea).catch(() => null);
+      if (!suggestion) return;
+      if (suggestion.changed) {
+        setLabel(allowButton, "ph:check Use Atlas's version");
+        setLabel(declineButton, "Keep the newer text");
+        allowButton.title = "Save the kept changes";
+      }
       suggestion.onChange = () => {
         const none = suggestion.skipped.size >= suggestion.hunks.length && suggestion.hunks.length > 0;
         allowButton.disabled = none;
@@ -215,6 +234,7 @@
       inEditor = await toolConsentInEditor(event, suggestion, { onAccept: () => allow(false), onReject: decline }).catch(() => null);
       if (inEditor) contentArea.prepend(Object.assign(document.createElement("p"), { className: "muted tool-consent-head", textContent: "Also marked in the open document, to accept or reject there." }));
     }
+    await suggest();
     chatScrollToEnd();
   }
 

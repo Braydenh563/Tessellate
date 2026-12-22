@@ -57,6 +57,8 @@ def _first_line(text: str) -> str:
 
 def _call(session, run, name: str, args: dict) -> tuple[dict, dict]:
     result = tools.execute_tool(session, name, args)
+    #: An imported note read here speaks in the next step's prompt, as one a model's call read does.
+    run.seen.outside |= bool(result.pop("from_outside", False))
     event = _tool_event(name, args, result)
     run.kit.absorb(run.known, event)
     return result, event

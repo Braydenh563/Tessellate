@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import line_kind
-from tessellate.core.database import Entry
+from tessellate.core.database import Document, Entry
 
 _BULLET_LINE = re.compile(r"^\s*[-*+]\s+(?!\[)")
 _ITEM_LEAD = re.compile(r"^\s*(?:[-*+]\s+)?(?:\[[ xX]\]\s+)?")
@@ -67,12 +67,12 @@ def lock_undo(session: Session, name: str, args: dict, undo: object) -> object:
     """The undo of a write locked to the text it read (`base_hash`), locked in
     turn to the text that write left: text typed after the act is not lost to
     an Undo that puts the whole old text back; it is refused as stale."""
-    if name != "edit_note" or not args.get("base_hash") or not isinstance(undo, dict) or undo.get("tool") != "edit_note":
+    if name not in ("edit_note", "edit_document") or not args.get("base_hash") or not isinstance(undo, dict) or undo.get("tool") != name:
         return undo
     from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
 
-    entry = session.get(Entry, int(args["note_id"]))
-    return undo if entry is None else {**undo, "arguments": {**undo.get("arguments", {}), "base_hash": content_hash(entry.content)}}
+    kept = session.get(Entry, int(args["note_id"])) if name == "edit_note" else session.get(Document, int(args["document_id"]))
+    return undo if kept is None else {**undo, "arguments": {**undo.get("arguments", {}), "base_hash": content_hash(kept.content)}}
 
 
 def text_hash(text: str | None) -> str:

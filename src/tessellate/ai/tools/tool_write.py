@@ -61,16 +61,16 @@ def _create_note(session: Session, args: dict) -> dict:
     return result
 
 
-def _refuse_stale(entry: Entry, args: dict) -> None:
-    """The edit-conflict lock for a card that appends to a note's text it read
-    earlier (`base_hash`, CHAT_PLAN X10): if the note changed in between, the
-    append would overwrite that change, so it is refused, not merged."""
+def _refuse_stale(entry, args: dict, noun: str = "note") -> None:  # noqa: ANN001  # an Entry or a Document
+    """The edit-conflict lock for a card that rewrites a text it read earlier
+    (`base_hash`, CHAT_PLAN X10): if the text changed in between, the write
+    would overwrite that change, so it is refused, not merged."""
     base = args.get("base_hash")
     if base:
         from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
 
         if content_hash(entry.content) != str(base):
-            raise ToolError("That note changed since this was prepared, so nothing was written. Ask again to add to the latest text.")
+            raise ToolError(f"That {noun} changed since this was prepared, so nothing was written. Ask again to add to the latest text.")
 
 
 def _edit_note(session: Session, args: dict) -> dict:
