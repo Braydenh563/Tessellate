@@ -9486,6 +9486,10 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .tab-label {
     display: none;
   }
+  /* The board's bar at 320: Text waits in More, where Undo stood wholly under it. */
+  #wb-tools-panel > #wb-tool-group [data-tool="text"] {
+    display: none;
+  }
   /* **Below 360 the phone header's air gives, not its buttons.** The six targets
      are 44px each (264px) and a 320 window leaves 291 after the bar's side
      padding, with the space switcher wider than a square and three 10px gaps
