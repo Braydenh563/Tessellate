@@ -144,7 +144,7 @@ function dashDragOverCard(e, card, dragged, grid) {
     heading.textContent = "Quick access";
     const count = document.createElement("span");
     count.className = "muted launch-count";
-    count.textContent = `${ids.length} of ${QUICK_ACCESS_MAX}`;
+    count.textContent = `${ids.length} of ${QUICK_ACCESS_MAX} tiles`;
     const head = document.createElement("div");
     head.className = "launch-head";
     //: The mode's Done is the edit bar's, above this row; the resets stay a press away.

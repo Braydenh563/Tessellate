@@ -2607,10 +2607,7 @@ dialog[data-panel-moved]::backdrop {
    app.js. Wider than the other .space-dialog uses because it holds a
    scrolling list rather than a couple of fields. */
 .dash-widgets-dialog {
-  /* Wider since the rows grew move-up/move-down: at 34rem the control
-     cluster (4 buttons) and the description fought over the same line and
-     the descriptions wrapped to three lines each, which is what turned a
-     19-row list into a 3-screen scroll. */
+  /* Wide enough that most descriptions take one line beside their controls. */
   width: min(44rem, calc(100vw - var(--space-8)));
 }
 .dash-widgets-dialog .dash-widgets-search {
@@ -2618,7 +2615,8 @@ dialog[data-panel-moved]::backdrop {
 }
 
 .dash-widgets-list {
-  max-height: min(28rem, 60vh);
+  /* One height whatever the filter leaves: the dialog is centred, so a shorter list moved the box being typed in. */
+  height: min(28rem, 60vh);
   overflow-y: auto;
   /* Scrollbar space reserved up front so a row's controls don't jump
      sideways the moment the list grows past one screenful. */
@@ -10268,6 +10266,11 @@ button.finder-row:is(:focus-visible, :has(:focus-visible)) {
 .dash-widget-row-controls button:focus-visible,
 .dash-widget-row-controls button:is(:focus-visible, :has(:focus-visible)):not(:disabled) {
   background: var(--ghost-btn-bg);
+}
+
+/* Wide while on stands on a tint: its word alone, in the accent, read as on in every row. */
+.entry-actions.dash-widget-row-controls button.ghost[aria-pressed="true"] {
+  background: var(--accent-soft);
 }
 
 /* Remove keeps the danger colour on its glyph and loses the resting tint that

@@ -555,7 +555,7 @@ function renderDashWidgetsList(filterText = "") {
   });
 
   const addGroup = (label, list, shown) => {
-    if (!list.length) return;
+    if (!list.length && !shown) return;
     const heading = document.createElement("h4");
     heading.className = "dash-widgets-group-label";
     heading.textContent = `${label} (${list.length})`;
@@ -564,6 +564,13 @@ function renderDashWidgetsList(filterText = "") {
       line.className = "row space-between";
       line.append(heading, dashWidgetsReset());
       container.appendChild(line);
+      //: A notebook with no notes shows only the first steps and Quick capture, whatever is listed here.
+      if (entriesEverLoaded && !allEntries.length && list.length) {
+        const wait = document.createElement("p");
+        wait.className = "muted dash-widget-row-desc";
+        wait.textContent = "They appear once you have a note.";
+        container.appendChild(wait);
+      }
     } else container.appendChild(heading);
     container.append(...list.map((name) => dashWidgetRow(name, layout)));
   };
@@ -573,7 +580,7 @@ function renderDashWidgetsList(filterText = "") {
   addGroup(
     "On your dashboard",
     onDashboard.filter((n) => names.includes(n)),
-    true,
+    !onDashboard.length || onDashboard.some((n) => names.includes(n)),
   );
   //: **The rest, grouped by what they are for.** Thirteen hidden widgets in one
   //: flat list called "Available" is a wall: you scroll it once, take nothing

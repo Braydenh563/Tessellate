@@ -4100,7 +4100,8 @@ html.modal-open body {
 
 /* A finger holds a widget for its menu; it has nothing to drag with. */
 @media (hover: none) {
-  .dash-hint-drag {
+  .dash-hint-drag,
+  .dash-edit-actions .drag-handle {
     display: none;
   }
   .dash-hint-badge {

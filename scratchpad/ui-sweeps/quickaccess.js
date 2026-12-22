@@ -58,7 +58,7 @@ const check = (label, ok, detail = '') => {
   // Customise.
   await clickMenu('#dash-quicklinks .launch-head', 'Edit quick access');
   check('editing: five wrapped tiles + add', (await page.locator('.quick-edit-tile').count()) === 5 && (await page.locator('.quick-edit-add').count()) === 1);
-  check('count shown', (await page.textContent('.launch-count')) === '5 of 8');
+  check('count shown', (await page.textContent('.launch-count')) === '5 of 8 tiles');
   await shot('editing');
 
   // Add from the manager (INBOX 524: a checklist dialog with one Done, no

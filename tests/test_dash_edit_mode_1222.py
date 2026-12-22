@@ -153,3 +153,10 @@ def test_each_control_of_the_list_names_its_widget_and_goes_where_it_says():
 
 def test_a_filter_with_no_match_names_it_and_clears():
     assert "No widgets match “${filterText.trim()}”." in WIDGETS and '"Clear the filter"' in WIDGETS
+
+
+def test_the_list_offers_reset_with_every_widget_off_and_stays_still_while_filtering():
+    assert "if (!list.length && !shown) return;" in WIDGETS and "!onDashboard.length || onDashboard.some(" in WIDGETS
+    rule = CSS[CSS.index(".dash-widgets-list {") :][:300]
+    assert re.search(r"\n  height: min\(28rem, 60vh\);", rule), "a shorter list moved the centred dialog under the typing"
+    assert "They appear once you have a note." in WIDGETS
