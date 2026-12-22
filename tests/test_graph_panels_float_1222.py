@@ -7,9 +7,12 @@ Measured before at 2000x1000: a layout picked with Options open kept the panel's
 Runs the real `gcFitInsets` and `gcOverlayBoxes` on a stand-in page with the panel open and shut."""
 
 import json
+import re
 import subprocess
 
+from tests._css_paths import css_text
 from tests._js_scope import canvas_text
+from tests._repo_files import ROOT
 
 JS = canvas_text()
 
@@ -46,3 +49,17 @@ def test_a_fit_is_balanced_on_the_same_names_with_the_panel_open() -> None:
     """The balance after a fit centres on the names drawn; with the panel's box blocking names it measured
     fewer: radial picked with Options open sat 32 px right of the same pick with it shut at 1024x768."""
     assert _run(True, waiting=2)["names"] == _run(False, waiting=2)["names"]
+
+
+def test_under_1100_the_open_panel_takes_at_most_two_fifths_of_the_map():
+    """L-graph-2700. Read from the sheet, since node lays nothing out: floating, the panel is in front of notes
+    (arc 15 of 45 at 1024x768 under 290 px of it), so on a small window it is capped lower and scrolls."""
+    css = css_text()
+    base = css.index(".graph-overlay .graph-options {\n")
+    cap = re.search(r"@media \(max-width: 1099\.98px\) \{\s*\.graph-overlay \.graph-options \{\s*max-height: max\(12rem, 40%\);\s*\}", css)
+    assert cap and cap.start() > base
+
+
+def test_one_section_is_open_at_a_time():
+    folds = re.findall(r"<details[^>]*graph-options-fold[^>]*>", (ROOT / "frontend/surfaces/graph.html").read_text(encoding="utf-8"))
+    assert len(folds) > 1 and all('name="graph-options-fold"' in fold for fold in folds)

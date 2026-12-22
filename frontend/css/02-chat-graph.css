@@ -4558,6 +4558,14 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
      `contain` keeps the last notch inside the panel. */
   overscroll-behavior: contain;
 }
+/* On a small window the open panel is in front of notes, and the map does not
+   move for it (L-graph-2700): at most two fifths of the map, the rest
+   scrolls. Under 600px it is a sheet (03-dashboard-widgets.css), not this. */
+@media (max-width: 1099.98px) {
+  .graph-overlay .graph-options {
+    max-height: max(12rem, 40%);
+  }
+}
 /* The legend: the map's key, floating bottom left, clear of the zoom strip at
    the bottom right. It keeps its single non-wrapping scrolling row (see
    `#graph-legend` in 04-chat-dock-appearance.css), so its cost is one row
