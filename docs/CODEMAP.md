@@ -1440,22 +1440,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activityActorName` | frontend/js/dashboard-activity.js:166 |
-| `activityActorRow` | frontend/js/dashboard-activity.js:264 |
-| `activityActorStarts` | frontend/js/dashboard-activity.js:247 |
-| `activityPlanText` | frontend/js/dashboard-activity.js:173 |
-| `dashActivityItems` | frontend/js/dashboard-activity.js:77 |
+| `activityActorName` | frontend/js/dashboard-activity.js:167 |
+| `activityActorRow` | frontend/js/dashboard-activity.js:265 |
+| `activityActorStarts` | frontend/js/dashboard-activity.js:248 |
+| `activityPlanText` | frontend/js/dashboard-activity.js:174 |
+| `dashActivityItems` | frontend/js/dashboard-activity.js:78 |
 | `dashEmpty` | frontend/js/dashboard-activity.js:9 |
-| `dashTensionRow` | frontend/js/dashboard-activity.js:470 |
-| `renderActivityWidget` | frontend/js/dashboard-activity.js:90 |
-| `renderBoardsWidget` | frontend/js/dashboard-activity.js:30 |
-| `renderBookmarksWidget` | frontend/js/dashboard-activity.js:332 |
-| `renderDocumentsWidget` | frontend/js/dashboard-activity.js:295 |
-| `renderOnThisDayWidget` | frontend/js/dashboard-activity.js:528 |
-| `renderPaceWidget` | frontend/js/dashboard-activity.js:603 |
-| `renderTensionsWidget` | frontend/js/dashboard-activity.js:406 |
-| `renderUnfinishedWidget` | frontend/js/dashboard-activity.js:358 |
-| `undoActorFrom` | frontend/js/dashboard-activity.js:191 |
+| `dashTensionRow` | frontend/js/dashboard-activity.js:471 |
+| `renderActivityWidget` | frontend/js/dashboard-activity.js:91 |
+| `renderBoardsWidget` | frontend/js/dashboard-activity.js:31 |
+| `renderBookmarksWidget` | frontend/js/dashboard-activity.js:333 |
+| `renderDocumentsWidget` | frontend/js/dashboard-activity.js:296 |
+| `renderOnThisDayWidget` | frontend/js/dashboard-activity.js:529 |
+| `renderPaceWidget` | frontend/js/dashboard-activity.js:604 |
+| `renderTensionsWidget` | frontend/js/dashboard-activity.js:407 |
+| `renderUnfinishedWidget` | frontend/js/dashboard-activity.js:359 |
+| `undoActorFrom` | frontend/js/dashboard-activity.js:192 |
 
 ### frontend/js/timeline-boot.js (3)
 
@@ -17751,9 +17751,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/library` | GET | `library` | src/tessellate/api/routes_library.py:810 |
 | `/link-offers` | POST | `document_link_offers` | src/tessellate/api/routes_documents.py:429 |
 | `/link-reasons/run` | POST | `tidy_link_reasons_run` | src/tessellate/api/routes_tidy.py:112 |
-| `/link-suggestions` | GET | `link_suggestions` | src/tessellate/api/routes_entries_relations.py:97 |
-| `/link-suggestions/reasons` | POST | `link_suggestion_reasons` | src/tessellate/api/routes_entries_relations.py:520 |
-| `/links/backfill-reasons` | POST | `backfill_link_reasons` | src/tessellate/api/routes_entries_relations.py:574 |
+| `/link-suggestions` | GET | `link_suggestions` | src/tessellate/api/routes_entries_relations.py:95 |
+| `/link-suggestions/reasons` | POST | `link_suggestion_reasons` | src/tessellate/api/routes_entries_relations.py:518 |
+| `/links/backfill-reasons` | POST | `backfill_link_reasons` | src/tessellate/api/routes_entries_relations.py:572 |
 | `/lock` | POST | `lock` | src/tessellate/api/routes_auth.py:1279 |
 | `/lock-all` | POST | `lock_all` | src/tessellate/api/routes_auth.py:1556 |
 | `/logs` | DELETE | `clear_server_logs` | src/tessellate/api/routes_settings_logs.py:133 |
@@ -18041,11 +18041,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/tasks/history/clear` | POST | `clear_history` | src/tessellate/api/routes_tasks.py:864 |
 | `/tasks/trigger-autonomous` | POST | `trigger_autonomous` | src/tessellate/api/routes_tasks.py:801 |
 | `/templates/draft` | POST | `draft_template` | src/tessellate/api/routes_settings.py:208 |
-| `/tensions` | GET | `find_tensions` | src/tessellate/api/routes_entries_relations.py:297 |
-| `/tensions/accept` | POST | `accept_tension` | src/tessellate/api/routes_entries_relations.py:423 |
-| `/tensions/dismiss` | POST | `dismiss_tension` | src/tessellate/api/routes_entries_relations.py:447 |
-| `/tensions/known` | GET | `known_tensions` | src/tessellate/api/routes_entries_relations.py:367 |
-| `/tensions/reopen` | POST | `reopen_tension` | src/tessellate/api/routes_entries_relations.py:474 |
+| `/tensions` | GET | `find_tensions` | src/tessellate/api/routes_entries_relations.py:295 |
+| `/tensions/accept` | POST | `accept_tension` | src/tessellate/api/routes_entries_relations.py:421 |
+| `/tensions/dismiss` | POST | `dismiss_tension` | src/tessellate/api/routes_entries_relations.py:445 |
+| `/tensions/known` | GET | `known_tensions` | src/tessellate/api/routes_entries_relations.py:365 |
+| `/tensions/reopen` | POST | `reopen_tension` | src/tessellate/api/routes_entries_relations.py:472 |
 | `/tidy-proposals` | GET | `tidy_proposals` | src/tessellate/api/routes_vision.py:224 |
 | `/tidy-proposals/dismiss` | POST | `dismiss_tidy` | src/tessellate/api/routes_vision.py:248 |
 | `/tidy-proposals/undismiss` | POST | `undismiss_tidy` | src/tessellate/api/routes_vision.py:260 |
@@ -18184,9 +18184,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}/add` | POST | `add` | src/tessellate/api/routes_note_tasks.py:161 |
 | `/{entry_id}/archive` | POST | `archive_entry` | src/tessellate/api/routes_entries.py:809 |
 | `/{entry_id}/backlinks` | GET | `entry_backlinks` | src/tessellate/api/routes_mentions.py:169 |
-| `/{entry_id}/bookmarks` | GET | `entry_bookmarks` | src/tessellate/api/routes_entries_relations.py:685 |
-| `/{entry_id}/bookmarks` | POST | `attach_bookmark` | src/tessellate/api/routes_entries_relations.py:700 |
-| `/{entry_id}/bookmarks/{bookmark_id}` | DELETE | `detach_bookmark` | src/tessellate/api/routes_entries_relations.py:710 |
+| `/{entry_id}/bookmarks` | GET | `entry_bookmarks` | src/tessellate/api/routes_entries_relations.py:683 |
+| `/{entry_id}/bookmarks` | POST | `attach_bookmark` | src/tessellate/api/routes_entries_relations.py:698 |
+| `/{entry_id}/bookmarks/{bookmark_id}` | DELETE | `detach_bookmark` | src/tessellate/api/routes_entries_relations.py:708 |
 | `/{entry_id}/claims` | GET | `claims_as_of` | src/tessellate/api/routes_entries_history.py:84 |
 | `/{entry_id}/connections` | GET | `entry_connections` | src/tessellate/api/routes_entries_links.py:42 |
 | `/{entry_id}/context` | POST | `add_context` | src/tessellate/api/routes_entries.py:345 |
@@ -18210,7 +18210,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}/purge` | DELETE | `purge_entry` | src/tessellate/api/routes_entries.py:828 |
 | `/{entry_id}/reevaluate` | POST | `reevaluate_entry` | src/tessellate/api/routes_entries_reevaluate.py:48 |
 | `/{entry_id}/references` | GET | `entry_references` | src/tessellate/api/routes_entries_history.py:48 |
-| `/{entry_id}/related` | GET | `related_entries` | src/tessellate/api/routes_entries_relations.py:637 |
+| `/{entry_id}/related` | GET | `related_entries` | src/tessellate/api/routes_entries_relations.py:635 |
 | `/{entry_id}/remove-title` | POST | `remove_entry_title` | src/tessellate/api/routes_entries.py:1016 |
 | `/{entry_id}/rename` | POST | `rename` | src/tessellate/api/routes_note_tasks.py:168 |
 | `/{entry_id}/restore` | POST | `restore_entry` | src/tessellate/api/routes_entries.py:802 |
@@ -31685,39 +31685,39 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `AttachBookmarkBody` | src/tessellate/api/routes_entries_relations.py:678 |
-| `BackfillReasonsBody` | src/tessellate/api/routes_entries_relations.py:566 |
-| `LinkSuggestionReasonPair` | src/tessellate/api/routes_entries_relations.py:502 |
-| `LinkSuggestionReasonsBody` | src/tessellate/api/routes_entries_relations.py:507 |
-| `TensionPair` | src/tessellate/api/routes_entries_relations.py:418 |
-| `TensionReopen` | src/tessellate/api/routes_entries_relations.py:468 |
-| `_LazyNoteFacts` | src/tessellate/api/routes_entries_relations.py:53 |
-| `_already_linked` | src/tessellate/api/routes_entries_relations.py:107 |
-| `_backfill_reasons` | src/tessellate/api/routes_entries_relations.py:611 |
-| `_count_flush` | src/tessellate/api/routes_entries_relations.py:87 |
-| `_count_statement` | src/tessellate/api/routes_entries_relations.py:92 |
-| `_dismissed_tensions` | src/tessellate/api/routes_entries_relations.py:251 |
-| `_known_tension_keys` | src/tessellate/api/routes_entries_relations.py:256 |
-| `_link_suggestions` | src/tessellate/api/routes_entries_relations.py:180 |
-| `_model_down` | src/tessellate/api/routes_entries_relations.py:516 |
-| `_recognised_pairs` | src/tessellate/api/routes_entries_relations.py:128 |
-| `_suggestion_row` | src/tessellate/api/routes_entries_relations.py:155 |
-| `_tension_key` | src/tessellate/api/routes_entries_relations.py:245 |
-| `_tension_row` | src/tessellate/api/routes_entries_relations.py:273 |
-| `_tension_scan_blocker` | src/tessellate/api/routes_entries_relations.py:288 |
-| `_with_reasons` | src/tessellate/api/routes_entries_relations.py:671 |
-| `accept_tension` | src/tessellate/api/routes_entries_relations.py:424 |
-| `attach_bookmark` | src/tessellate/api/routes_entries_relations.py:701 |
-| `backfill_link_reasons` | src/tessellate/api/routes_entries_relations.py:575 |
-| `detach_bookmark` | src/tessellate/api/routes_entries_relations.py:711 |
-| `dismiss_tension` | src/tessellate/api/routes_entries_relations.py:448 |
-| `entry_bookmarks` | src/tessellate/api/routes_entries_relations.py:686 |
-| `find_tensions` | src/tessellate/api/routes_entries_relations.py:298 |
-| `known_tensions` | src/tessellate/api/routes_entries_relations.py:368 |
-| `link_suggestion_reasons` | src/tessellate/api/routes_entries_relations.py:521 |
-| `link_suggestions` | src/tessellate/api/routes_entries_relations.py:98 |
-| `related_entries` | src/tessellate/api/routes_entries_relations.py:638 |
-| `reopen_tension` | src/tessellate/api/routes_entries_relations.py:475 |
+| `AttachBookmarkBody` | src/tessellate/api/routes_entries_relations.py:676 |
+| `BackfillReasonsBody` | src/tessellate/api/routes_entries_relations.py:564 |
+| `LinkSuggestionReasonPair` | src/tessellate/api/routes_entries_relations.py:500 |
+| `LinkSuggestionReasonsBody` | src/tessellate/api/routes_entries_relations.py:505 |
+| `TensionPair` | src/tessellate/api/routes_entries_relations.py:416 |
+| `TensionReopen` | src/tessellate/api/routes_entries_relations.py:466 |
+| `_LazyNoteFacts` | src/tessellate/api/routes_entries_relations.py:51 |
+| `_already_linked` | src/tessellate/api/routes_entries_relations.py:105 |
+| `_backfill_reasons` | src/tessellate/api/routes_entries_relations.py:609 |
+| `_count_flush` | src/tessellate/api/routes_entries_relations.py:85 |
+| `_count_statement` | src/tessellate/api/routes_entries_relations.py:90 |
+| `_dismissed_tensions` | src/tessellate/api/routes_entries_relations.py:249 |
+| `_known_tension_keys` | src/tessellate/api/routes_entries_relations.py:254 |
+| `_link_suggestions` | src/tessellate/api/routes_entries_relations.py:178 |
+| `_model_down` | src/tessellate/api/routes_entries_relations.py:514 |
+| `_recognised_pairs` | src/tessellate/api/routes_entries_relations.py:126 |
+| `_suggestion_row` | src/tessellate/api/routes_entries_relations.py:153 |
+| `_tension_key` | src/tessellate/api/routes_entries_relations.py:243 |
+| `_tension_row` | src/tessellate/api/routes_entries_relations.py:271 |
+| `_tension_scan_blocker` | src/tessellate/api/routes_entries_relations.py:286 |
+| `_with_reasons` | src/tessellate/api/routes_entries_relations.py:669 |
+| `accept_tension` | src/tessellate/api/routes_entries_relations.py:422 |
+| `attach_bookmark` | src/tessellate/api/routes_entries_relations.py:699 |
+| `backfill_link_reasons` | src/tessellate/api/routes_entries_relations.py:573 |
+| `detach_bookmark` | src/tessellate/api/routes_entries_relations.py:709 |
+| `dismiss_tension` | src/tessellate/api/routes_entries_relations.py:446 |
+| `entry_bookmarks` | src/tessellate/api/routes_entries_relations.py:684 |
+| `find_tensions` | src/tessellate/api/routes_entries_relations.py:296 |
+| `known_tensions` | src/tessellate/api/routes_entries_relations.py:366 |
+| `link_suggestion_reasons` | src/tessellate/api/routes_entries_relations.py:519 |
+| `link_suggestions` | src/tessellate/api/routes_entries_relations.py:96 |
+| `related_entries` | src/tessellate/api/routes_entries_relations.py:636 |
+| `reopen_tension` | src/tessellate/api/routes_entries_relations.py:473 |
 
 ### src/tessellate/api/routes_erase.py (3)
 

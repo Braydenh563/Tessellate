@@ -44,7 +44,7 @@
     //: A quiet hour (L-general-2321): no old note is offered, ranked or shuffled.
     if (cards?.quiet) {
       body.replaceChildren();
-      dashEmpty(body, "No old note is offered at this hour. Quiet hours are in Settings, Adapt to me.");
+      dashEmpty(body, "No old note is offered at this hour.", { label: "ph:moon Quiet hours", run: "tab", section: "adapt" });
       return;
     }
     const items = (cards && cards.items) || [];

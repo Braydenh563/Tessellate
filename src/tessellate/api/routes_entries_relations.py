@@ -41,8 +41,6 @@ router = APIRouter(tags=["entries"], prefix="/entries")
 
 # Notes this similar are almost certainly worth connecting.
 LINK_SUGGESTION_THRESHOLD = 0.55
-#: The most pairs one request suggests; the learned pace shows fewer.
-LINK_SUGGESTION_MAX = 12
 
 #: How many of the twelve suggestions any one note may anchor. See
 #: `link_suggestions` for the measurement that put this here: without a cap,
@@ -101,7 +99,7 @@ def link_suggestions(session: Session = Depends(get_session)) -> list[dict]:
     now = time.monotonic()
     if _link_cache["key"] != key or now - _link_cache["at"] >= _LINK_CACHE_SECONDS:
         _link_cache.update(key=key, at=now, value=_link_suggestions(session))
-    return _link_cache["value"][: adapt_feeds.limit("link", LINK_SUGGESTION_MAX)]
+    return _link_cache["value"][: adapt_feeds.limit("link", 12)]
 
 
 def _already_linked(session: Session, entries: list) -> set[frozenset[int]]:
@@ -223,7 +221,7 @@ def _link_suggestions(session: Session) -> list[dict]:
         appearances[a] = appearances.get(a, 0) + 1
         appearances[b] = appearances.get(b, 0) + 1
         suggestions.append(_suggestion_row(session, candidate, candidates))
-        if len(suggestions) == LINK_SUGGESTION_MAX:
+        if len(suggestions) == 12:
             break
     return suggestions
 

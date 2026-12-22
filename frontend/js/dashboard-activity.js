@@ -20,6 +20,7 @@ function dashEmpty(body, text, action) {
     button.dataset.emptyAction = action.run;
     if (action.tab) button.dataset.emptyTab = action.tab;
     if (action.sub) button.dataset.emptySub = action.sub;
+    if (action.section) button.dataset.gotoSection = action.section; // settings.js opens it
     box.appendChild(button);
   }
   body.appendChild(box);
