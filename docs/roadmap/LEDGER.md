@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 9 | 0 | 0 | 26 | 9 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 36 | 1 | 5 | 60 | 37 |
-| all | 0 | 62 | 7 | 7 | 232 | 69 |
+| general | 0 | 37 | 1 | 5 | 60 | 38 |
+| all | 0 | 63 | 7 | 7 | 232 | 70 |
 
 ## Dispatch
 
@@ -141,6 +141,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3253** `general` open, S: Undo of a deleted goal puts it at the top of the list and drops its note links. From hunt-daily 2026-12-22. Evidence: frontend/js/goals-view.js delete Undo; src/tessellate/api/routes_goals.py create
 - [ ] **L-general-3254** `general` open, S: [low] Code run panel on a 360px phone: the status is cut beside six 44px buttons. From w-codetwo-1222 (audit a3). Evidence: frontend/css/library-lazy.css phone .cm-run-status: 43px wide at 360, 'Stopped by an error.' cut after two lines (fits at 390)
 - [ ] **L-general-3255** `general` open, S: [low] CSS check underlines a valid one-letter unquoted url(). From w-codetwo-1222. Evidence: Problems on 'src: url(x)' inside @font-face: 'Unexpected x' at col 22; url(a.png) is clean
+- [ ] **L-general-3256** `general` open, S: [bug] Five backend tests fail on hub-1219-ledger. From w-codetwo-1222. Evidence: fail on aa33d0ed too: test_char_get_document.py (2), test_chat_api.py::test_suggestions_drop_what_ask_again_already_offers, test_search_engine.py::test_a_bulk_delete_of_an_indexed_model_forgets_its_rows, test_long_question_1528.py::test_the_ask_is_the_last_sentence_that_reads_as_a_request
 
 ## Owner calls
 
