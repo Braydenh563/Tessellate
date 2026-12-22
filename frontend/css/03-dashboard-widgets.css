@@ -640,7 +640,6 @@ header#top-bar select,
 :root[data-glass="off"] .graph-toolbar,
 :root[data-glass="off"] .library-toolbar,
 :root[data-glass="off"] .graph-options,
-:root[data-glass="off"] .graph-trace,
 :root[data-glass="off"] .whiteboard-floating-panel,
 :root[data-glass="off"] .wb-shape-menu,
 :root[data-glass="off"] .wb-stroke-width-badge,
@@ -666,15 +665,12 @@ header#top-bar select,
    off. Every one is here now; the lint fails on the next. */
 :root[data-glass="off"] .graph-fullscreen,
 :root[data-glass="off"] .library-image-menu-list,
-:root[data-glass="off"] .library-image-tile,
-:root[data-glass="off"] .library-image-tile .library-image-actions > .menu-wrap > button.ghost,
 :root[data-glass="off"] #global-find-bar,
 :root[data-glass="off"] #status-clock-detail,
 :root[data-glass="off"] .answer,
 :root[data-glass="off"] .modal-overlay,
 :root[data-glass="off"] #palette-overlay,
 :root[data-glass="off"] #sketch-overlay,
-:root[data-glass="off"] .lightbox-info,
 :root[data-glass="off"] #improve-overlay,
 :root[data-glass="off"] .help-popover,
 :root[data-glass="off"] .chat-dock-more-panel,
@@ -1532,8 +1528,8 @@ header#top-bar select,
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  /* Rhythm only: the gutter belongs to .tab-page. See .dash-stats above. */
-  margin: var(--space-6) 0 var(--space-6);
+  /* Rhythm only: the gutter belongs to .tab-page. */
+  margin: 0 0 var(--space-6);
 }
 
 .launch-group {
@@ -1565,6 +1561,7 @@ header#top-bar select,
 .launch-row-start {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--space-6); /* the widgets' own */
 }
 
 .quick-link {
@@ -3274,7 +3271,8 @@ button.answer-figure-open {
   box-shadow: none;
 }
 
-#chat-messages > .msg.assistant :is(.bubble-answer, .step-answer) {
+#chat-messages > .msg.assistant .bubble-answer,
+#chat-messages > .msg.assistant .step-answer {
   padding-inline: 0;
 }
 
@@ -3317,7 +3315,6 @@ button.answer-figure-open {
 :root[data-palette="utilitarian"] :where(.rich-picker-group):is(.rich-picker-group, #palette-list li.palette-group-header),
 :root[data-palette="utilitarian"] :where(.note-embed-head):is(.note-embed-head, #palette-list li.palette-group-header),
 :root[data-palette="utilitarian"] :where(.doc-prose-group):is(.doc-prose-group, #palette-list li.palette-group-header),
-:root[data-palette="utilitarian"] :where(.wb-export-card .wb-export-label):is(.wb-export-card .wb-export-label, #palette-list li.palette-group-header),
 :root[data-palette="utilitarian"] :where(.wb-tool-section-label):is(.wb-tool-section-label, #palette-list li.palette-group-header),
 :root[data-palette="utilitarian"] :where(.dash-widgets-group-label):is(.dash-widgets-group-label, #palette-list li.palette-group-header),
 :root[data-palette="utilitarian"] :where(.wb-panel-group-label):is(.wb-panel-group-label, #palette-list li.palette-group-header),
@@ -3953,7 +3950,7 @@ button.answer-figure-open {
   overflow: visible;
 }
 
-/* Trace and Legend, Unpin all, Suggest links and Reset: the panel's actions
+/* Legend, Unpin all, Suggest links and Reset: the panel's actions
    are menu rows (`.doc-dock-menu-item`), the popover recipe's row, icon and
    words at the row's left edge. They were bordered tonal buttons, two to a
    row, one at each end, which is a dialog's footer inside a list. A mode
@@ -4567,7 +4564,11 @@ button.answer-figure-open {
   font-size: var(--text-sm);
 }
 
-.faded-dismiss {
+/* Pacing menu, then the dismiss, in the card's one control column. */
+.faded-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   justify-self: end;
 }
 
@@ -4600,11 +4601,6 @@ button.answer-figure-open {
    weight, not size: the clock is ink rather than accent, and the secondary
    pills are quiet and their own width. Full keeps its labels over their rows,
    its two-line hints and its spacing; Compact is the view that folds. */
-#tab-dashboard[data-density="full"] .dash-clock-time {
-  font-size: var(--text-h1);
-  font-weight: 600;
-  color: var(--ink);
-}
 
 /* **The tool list as a grid, not a page** (INBOX 424 m): fifty-odd tools, one
    full-width row each with its whole description, made Tools 6,901px tall at
@@ -4624,16 +4620,6 @@ button.answer-figure-open {
   gap: var(--space-1) calc(var(--space-5) + 2 * (var(--space-3) + 1px));
 }
 
-/* A group's head (INBOX 71) spans both columns; the space above it is what
-   separates one group from the last, so the first has none. */
-#tool-list > li.tool-group-head {
-  grid-column: 1 / -1;
-  margin-top: var(--space-3);
-  display: flex;
-  justify-content: space-between;
-}
-
-
 /* A small gap between a note card's text and its metadata row (reported at
    release: the chips sat flush under the last line of text). */
 #entry-list > li > .entry-meta {
@@ -4648,16 +4634,6 @@ button.answer-figure-open {
   margin-bottom: var(--space-3);
 }
 
-#tool-list > li.tool-group-head:first-child {
-  margin-top: 0;
-}
-
-#tool-list .tool-group-fold {
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  min-height: var(--target-min);
-}
 #tool-list:not(.is-filtering) > li.is-folded {
   display: none;
 }

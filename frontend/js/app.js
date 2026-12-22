@@ -618,7 +618,7 @@ function showLockScreen(setupMode) {
   // One field in two modes (no separate setup form), autocomplete has to
   // switch with it, or a password manager offers to fill an *existing*
   // saved password into a first-run "choose a new one" field.
-  if (setupMode) $("lock-password").setAttribute("aria-label", "Choose a password");
+  if (setupMode) Object.assign($("lock-password"), { ariaLabel: null, placeholder: "" });
   $("lock-password").autocomplete = setupMode ? "new-password" : "current-password";
   if (!setupMode && autoSessionOffered && !lockedByHand) resumeWithoutPassword();
   //: A PIN set or forgotten since the last look (Settings, or five wrong
@@ -1164,7 +1164,7 @@ function smallButton(label, title, onClick, ghost = true) {
 //: **A tab's code arrives when the tab does** (WORLD_CLASS_PLAN A1). Measured on this head before the change: 13 blocking scripts and 1,699 KB of compressed JS parsed before the first tab could draw, of which whiteboard (678 KB), documents (640 KB), library (404 KB) and the two graph files (334 KB) are surfaces most sessions never open. `ensureP5` above is the same idea for the one decoration that was bigger than all of them.  Two bundles, not five, because the five files are not five independent modules: library.js renders the boards gallery from whiteboard.js and the documents list from documents.js, whiteboard.js calls back into both, and documents.js renders the library's own filters. That cycle is real (it is one surface split across three files, not three surfaces), so splitting it further would only mean loading two thirds of it and waiting for the rest. The graph pair has no edge into it at all once `formatFileSize` moved to this file, so it stands alone.  `async = false` on a dynamically inserted script is what keeps them in document order: a dynamic script defaults to async, and library.js running before documents.js would be a different program.
 const LAZY_MODULES = {
   //: The image viewer (2026-09-27, the boot-script gzip budget): see lightbox-view.js's header.
-  lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/value-field.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
+  lightbox: ["/css/lightbox-lazy.css", "/css/value-field.css", "/js/value-field.js", "/js/lightbox-view.js", "/js/lightbox-film.js", "/js/lightbox-zoom.js", "/js/lightbox-pages.js", "/js/lightbox-read.js", "/js/lightbox-info.js", "/js/lightbox-doc.js", "/js/lightbox-keys.js"],
   //: Run, preview and test for a code document (DOCUMENTS_PLAN 23, D1): the protocol and its languages, loaded on the first Run.
   run: ["/js/run-core.js", "/js/run-tests.js", "/js/run-debug.js"],
   editConflict: ["/js/edit-conflict.js"],
@@ -1184,7 +1184,6 @@ const LAZY_MODULES = {
   askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
-  reminders: ["/css/reminders-lazy.css"],
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/goals-view.js"],
   settingsData: ["/js/settings-data.js"],

@@ -337,8 +337,8 @@ $("tab-bar")?.addEventListener("scroll", () => syncTabOverflowFade());
 //: is wired the first time the pointer or the focus reaches it (the top bar
 //: at boot); a class, `aria-selected` or `aria-current` change moves it, and
 //: a resize or the webfont re-places it.
-const GLIDE_STRIPS = "#tab-bar, #settings-nav, .settings-nav-groups, .tabs-line, .seg:not(.seg-multi):not(.wb-export-seg)";
-const GLIDE_CHOSEN = ':scope > .active, :scope > [aria-selected="true"], :scope > [role="group"] > .active, :scope > [aria-current="location"]';
+const GLIDE_STRIPS = "#tab-bar, #settings-nav, .tabs-line, .seg:not(.seg-multi):not(.wb-export-seg)";
+const GLIDE_CHOSEN = ':scope > .active, :scope > [aria-selected="true"], :scope > [role="group"] > .active';
 function glideStrip(strip) {
   if (!strip || strip.glide) return;
   let at = null;
@@ -386,8 +386,8 @@ function glideStrip(strip) {
   };
   strip.glide = true;
   //: `childList` too (the owner, 2026-10-10: "There's overlap on these
-  //: settings tabs in the sidebar"): a page's "On this page" list opening or
-  //: closing above the chosen row moves the row and not its size, so neither
+  //: settings tabs in the sidebar"): a block opening or closing above the
+  //: chosen row moves the row and not its size, so neither
   //: observer saw it and the fill stayed where the row had been (measured: 20
   //: px under it after an 18 px insert).
   //: Placed when the frame's layout is done, by the observer's own report: not
@@ -895,7 +895,7 @@ function stripFrontmatter(text) {
 }
 
 //: What a one-line preview cannot draw (audit 1031 N38): a fence's own line,
-//: a block formula, a table's divider row and its pipes. One pass for both
+//: a block formula, a table's divider row and its pipes, a task's box. One pass for both
 //: preview helpers (`notePreviewText` here, `stripMarkdownPreview` in
 //: navigation.js), so a table reads "a · b" in the timeline, the rail, the
 //: dashboard and chat alike, and never as "| a | b | |---|---|".
@@ -903,6 +903,7 @@ function previewBlocks(text) {
   return String(text || "")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
+    .replace(/^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+/gm, "$1")
     .replace(/^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/gm, "")
     .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm, (_row, cells) => cells.split("|").map((cell) => cell.trim()).filter(Boolean).join(" · "));
 }

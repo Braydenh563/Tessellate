@@ -15,6 +15,7 @@ from __future__ import annotations
 TOPIC_LEADS: dict[str, str] = {
     "search-wording-rerank": "Two switches that sharpen a search.",
     "skill-backup": "A backup is taken before a skill that writes.",
+    "change-password": "Type the current password, then the new one twice.",
     "import-files": "Imports keep the files a note carries.",
     # Getting started
     "tabs-overview": "A map of the seven tabs and what each one is for.",

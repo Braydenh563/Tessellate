@@ -10,7 +10,8 @@ import re
 
 from tests._app_js import frontend_text
 
-STEPS = ("thumb", "caption", "ocr", "visionOcr", "actions", "fields", "usage", "frame")
+#: Its last step is one of two: a picture is framed, any other file is a row (2026-12-22, files left the picture grid).
+STEPS = ("thumb", "caption", "ocr", "visionOcr", "actions", "fields", "usage", "frame", "fileRow")
 
 
 def _steps() -> str:

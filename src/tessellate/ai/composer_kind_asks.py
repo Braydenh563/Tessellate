@@ -109,6 +109,8 @@ def listing(session: Session, typed: str) -> str | None:
         return None
     kind = asked[0]
     rows = _all_contacts(session) if kind == "contact" else _all_bookmarks(session)
+    if not rows and re.search(r"\bpeople\b", typed, re.I):
+        return None  # "my people" with no contacts kept: the people the notes name (`list_entities`)
     if not rows:
         return f"You have no {kind}s yet."
     return f"You have {_counted(kind, len(rows))}:\n\n" + _lines(rows)
@@ -171,14 +173,14 @@ def _hits(session: Session, subject: str, kinds: tuple[str, ...]) -> list:
 
 
 def _found(session: Session, kind: str, subject: str) -> list[str]:
-    from tessellate.ai import composer_kinds
+    from tessellate.ai import composer_items
 
     kinds = next(kinds for name, _, kinds in _KINDS if name == kind)
     out = []
     for hit in _hits(session, subject, kinds):
-        said = composer_kinds._hit_kind(session, hit)
-        #: A picture on a note is addressed as the attachment it is (`composer_kinds._address`).
-        link = _link(composer_kinds._address(said, hit), hit.ref_id, hit.title)
+        said = composer_items.hit_kind(session, hit)
+        #: A picture on a note is addressed as the attachment it is (`composer_items.hit_address`).
+        link = _link(composer_items.hit_address(said, hit), hit.ref_id, hit.title)
         out.append(f"the {said} {link}" if kind == "task" else link)
     return out
 

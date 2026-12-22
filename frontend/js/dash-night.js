@@ -215,14 +215,16 @@
       li.append(Object.assign(document.createElement("span"), { className: "dash-list-text", textContent: `${card.title} (${year})` }));
       list.append(li);
     }
-    body.append(lead, list);
+    const head = Object.assign(document.createElement("div"), { className: "row align-center" });
+    head.append(lead, adaptPace.menu("resurface", "this pair of notes"));
+    body.append(head, list);
   }
 
   async function renderNightWidget(body) {
     //: **The three reads leave together** (dashstay): one after another, the card grew a row three round trips
     //: after its first paint, past the first snapshot when a server answers each in 2s.
     const latest = apiJson("/night/latest", { silent: true });
-    const connection = apiJson("/resurface/connection", { silent: true }).catch(() => null);
+    const connection = apiJson("/resurface/connection?unprompted=1", { silent: true }).catch(() => null);
     const questions = apiJson("/questions/summary", { silent: true }).catch(() => null);
     await renderNightCard(body, latest);
     await renderForgottenConnection(body, connection);

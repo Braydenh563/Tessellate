@@ -95,6 +95,12 @@
     return (at < 0 ? said : said.slice(at + 2)).slice(0, 40);
   }
 
+  //: A card that points at something is named for what it points at: a file's was read out as "Topic: shot-list.csv".
+  function wbCardWord(item, isTopic) {
+    const points = { note: "Linked note", document: "Document", file: "File", link: "Link" }[item.kind];
+    return points || (isTopic ? "Topic" : item.data?.bg ? "Sticky note" : "Text box");
+  }
+
   //: A picture in words: the words the `<img>` itself carries (`wbBuildObjectImage`).
   function wbPictureWords(data) {
     const alt = String(data?.alt || data?.name || data?.title || "").trim().slice(0, 60);
@@ -764,5 +770,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbLinkData, wbLinkEndWords, wbPictureWords, wbDiagramWords, wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
+  Object.assign(window, { wbLinkData, wbLinkEndWords, wbPictureWords, wbDiagramWords, wbCardWord, wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
 })();

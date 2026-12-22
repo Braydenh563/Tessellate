@@ -83,8 +83,9 @@ def test_the_dashboard_sky_does_not_parse_a_p5_colour_per_shape():
     scene = DASH[start : DASH.index("\n    };\n", start)]
     for call in ("p.fill(", "p.stroke(", "p.rect(", "p.circle(", "p.line(", "p.color("):
         assert call not in scene, call
-    assert "createLinearGradient" in scene
-    assert "washHue" in DASH[start - 600 : start] or "washHue ??=" in scene
+    #: The wash is painted once per arrangement and copied each frame, so no gradient is made in one.
+    assert "createLinearGradient" not in scene and "ctx.drawImage(ground, 0, 0, width, height)" in scene
+    assert "currentAccentHex()" not in scene
 
 
 FRONTEND = JS.parent

@@ -1063,6 +1063,8 @@ function toastLift(arriving = false) {
     box?.style.removeProperty("bottom");
     box?._keepClear?.();
   }
+  //: Clear of the focused field, Send and the surface's title, at any width (toast-place.js, lazy).
+  if (box?.children.length) globalThis.lazyScript?.("/js/toast-place.js").then((ok) => ok && toastPlace());
   //: The width test first: it needs no layout, and the rect read forced one on every tab switch (L-ui-modernisation-421).
   if (innerWidth >= 600 || !box?.children.length || !foot?.getClientRects().length) return;
   const r = box.getBoundingClientRect(), f = foot.getBoundingClientRect();
@@ -1434,12 +1436,11 @@ const INSIGHT_VERDICT_ITEMS = [
   { verdict: "dismiss", label: "ph:x Not right", title: "Not right: never show this again", description: "Not right: never show this or anything like it again" },
 ];
 
-//: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
-const INSIGHT_DONE_ITEM = { verdict: "done", label: "ph:check-circle Done", title: "Finished: stop saying it is open", description: "This plan is finished: stop saying it is open" };
-
 function insightVerdictItems({ rule, confirmed } = {}) {
   const base = confirmed ? [] : INSIGHT_VERDICT_ITEMS;
-  return rule === "drift" ? [...base, INSIGHT_DONE_ITEM] : base;
+  //: Done is for a plan line (INBOX 1412); a confirmed one keeps only it.
+  const done = { verdict: "done", label: "ph:check-circle Done", title: "Finished: stop saying it is open", description: "This plan is finished: stop saying it is open" };
+  return rule === "drift" ? [...base, done] : base;
 }
 
 function insightSend(insight, verdict) {

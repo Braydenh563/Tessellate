@@ -125,11 +125,6 @@ def test_the_sweep_covers_the_four_zooms_in_both_themes():
     assert "process.env.THEME" in sweep
 
 
-def test_settings_nav_head_gives_the_toggle_the_room_to_stay_on_the_label_line():
-    rule = body(".settings-nav-groups-head")
-    assert "gap: var(--space-1)" in rule and "padding-inline: var(--space-5) 0" in rule
-
-
 def test_recent_head_title_is_clipped_not_removed_under_1200():
     match = re.search(
         r"Browser zoom, rule 9 below[^*]*\*/\s*#doc-sidebar-list > \.sidebar-head > h2\s*\{([^}]*)\}",

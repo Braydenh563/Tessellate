@@ -46,3 +46,15 @@ def test_a_note_rows_task_box_goes_with_its_bullet():
     script = f"process.stdout.write(JSON.stringify({json.dumps(raw)}.replace({line}, '')))"
     flat = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert flat.split("\n") == ["Reading list", "email Sam", "book the hall", "plain bullet", "a quote", "first"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_lists_items_stay_apart_on_the_one_line():
+    """A note's list read "Book the crane Send the plan" in Recently added."""
+    body = _function(_dash(), "miniEntryList")
+    line = re.search(r"\.replace\((/\(\[\^\\s\.:.*?/g), \"\$1 ·\\n\"\)", body).group(1)
+    raw = "Plan\n- Book the crane\n- Send the plan.\n1. Ring Sam\nA plain line\nand its next"
+    script = f"process.stdout.write({json.dumps(raw)}.replace({line}, '$1 ·\\n'))"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert out == "Plan ·\n- Book the crane ·\n- Send the plan.\n1. Ring Sam\nA plain line\nand its next"
+    assert '.replace(/ ·$/, "")' in body, "the title never keeps the mark"

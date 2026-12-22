@@ -498,13 +498,12 @@ FRONT_TOPICS: list[dict] = [
             "Dates like 3/4 mean (day first or month first; automatic follows your region; answers say a day the same way round), "
             "Clock (a 12 or 24 hour clock everywhere), and My birthday, which \"on my birthday\" in a reminder uses. "
             "Search: Count the day itself in before: searches (off, before:2026-03-10 stops at the 9th). "
-            "The welcome's preferences card offers the same choices once, and Skip passes them by. "
             "Bin: auto-clear binned notes, documents, reminders and OCR readings after a "
             "number of days. Chat history: delete saved chats after a number "
             "of days (0 keeps every chat; pinned chats are never deleted). "
             "Notifications: mute everything except reminders. Writing: New starts with (short notes, the default, or long "
             "documents: New then opens a blank document, which reads in a serif until you choose otherwise; the Notes "
-            "tab's own New note button still makes a note; the welcome asks it too), smart "
+            "tab's own New note button still makes a note), smart "
             "quotes and dashes in documents, Check link text (spelling and grammar skip the words "
             "of a link unless it is on), Kinds of suggestion in a document's writing sheet (switch off style, "
             "punctuation, capital letters or word choice), and offers to turn a named note or document into a link "
@@ -715,9 +714,9 @@ FRONT_TOPICS: list[dict] = [
         "id": "maintenance",
         "keywords": (
             "maintenance", "check this computer", "doctor", "doctor.sh", "doctor.bat", "start --doctor",
-            "reinstall", "reinstall on next start", "rebuild", "venv", "reinstall.sh", "tools.sh",
-            "launcher logs", "open the launcher logs", "desktop shortcut", "make a desktop shortcut",
-            "uninstall", "uninstall steps", "remove the app", "how do i uninstall",
+            "reinstall", "rebuild", "venv", "reinstall.sh", "tools.sh",
+            "launcher logs", "desktop shortcut", "make a desktop shortcut",
+            "uninstall", "remove the app", "how do i uninstall",
         ),
         "body": (
             "Settings, About, Maintenance runs the launcher's own actions from "

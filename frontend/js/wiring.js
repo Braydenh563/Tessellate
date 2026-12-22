@@ -505,7 +505,7 @@ function openGlobalFind(opts = {}) {
   // overlay it's not even visible through, the lightbox's find is real
   // extracted text with nothing else underneath it, the same job this bar
   // does for a tab.
-  const lightboxFind = document.querySelector(".lightbox .lightbox-find:not(.hidden)");
+  const lightboxFind = document.querySelector(".lightbox-find:not(.hidden) input");
   if (lightboxFind) {
     lightboxFind.focus();
     return;
@@ -965,6 +965,7 @@ document.addEventListener("keydown", (event) => {
   // press that closes a panel and leaves full screen at the same time is the
   // bug that sentence was written to prevent.
   event.stopImmediatePropagation();
+  if (panel.contains(document.activeElement)) $("graph-options-toggle").focus(); // hidden with the panel, it fell to the page
   setGraphOptionsOpen(false);
 });
 //: The search box's own listener is in graph.js, with the match set it reads.

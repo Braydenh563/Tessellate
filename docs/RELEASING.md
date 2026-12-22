@@ -225,6 +225,10 @@ people who press it (the app reads the pins file on `main`).
   `PINS_FORMAT` in `core/bundled_updates.py` together. An app that knows only the
   older format then offers an app update in place of a model it could not run.
 
+- **Old against new.** The files pinned now are measured with the engine pinned now
+  (`tests/_bundled_evals.py` writes the answers to a file), then the new engine is
+  installed and compared with that file.
+
 To try the quality tests by hand, see the top of
 `tests/test_bundled_model_evals_2907.py`.
 

@@ -8,6 +8,51 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: Undo on "Marked it done" (or "Set it aside") puts the focus back on the restored row's box; it fell to the page.
 - Tasks: the add line no longer offers "Add a priority" or "Add a repeat" chips (the picker sets the priority and a task keeps no repeat), and on a narrow card its field takes the whole line, with the priority below.
 - Tasks: a project whose note opens on a checkbox is named by the words ("Buy milk"), not "- [ ] Buy milk"; every other place that names such a note drops the box too.
+- Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
+- Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
+- Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.
+- Settings, Appearance: palettes are a compact swatch and name, so they no longer read as a second set of themes; colour wells are 44px tall on a phone; the animated backgrounds drop a figure that was cut off.
+- Settings, Keyboard shortcuts: every list's keys share one column, so the descriptions start on one edge.
+- Settings: help for the desktop companion, other devices and MCP is a third of its length, in short headed paragraphs.
+- Settings: a finished task's Logs button shows without hovering, Health's buttons end their rows, the microphone's name is read whole on a phone, and a short window (200% zoom) gives the page its whole height.
+- Atlas guide: an answer opens at its first line, not its last, and how to change your password is answered directly.
+- First steps: Take the tour is a button on the card, so the notice no longer covers it on a phone; the tour's first step there points at the phone's own tabs.
+- Guide: how to back up or export the notebook is answered in one short line, not a 70-word one.
+- Settings on a phone: Expand all and Pop out no longer float over the page as it scrolls, and Account's title and button share a line.
+- Settings on a phone: a hint beside a long button runs the row's full width, and a '?' no longer opens up the lines of a name that wraps.
+- Settings, Account: the list of signed-in sessions shows the six used last, with the rest behind one press.
+- Settings, Import & export: Your settings has one '?', not two.
+- Settings on a phone: a skill's facts sit on their own line under its name, the microphone's switches line up with every other row, and an embedding model's details read as words, not code.
+- Settings, Packages, Help and Privacy on a phone: quieter rows, buttons that fill or share a line on purpose, and each shortcut's name before its keys.
+- Settings, About: the '?' for Running copies and for Speed sits beside the words it explains.
+- Ctrl+K reaches Settings, Adapt to me.
+- First run: the password card names both of its fields in labels that stay, and says what is wrong above the button, not under it.
+- First run: the welcome card is one form (your name, where your notes are kept, the recovery key) with one filled button, and no longer repeats the title of the screen before it.
+- First steps: the name and its field share a line, the fold arrow is quiet, and a phone is not told a keyboard shortcut.
+- Tour: notices are put away as it opens, so its own offer no longer covers it on a phone, and Skip lines up with the text.
+- Forgot your password: both choices fit on one line on a phone, and the key icon no longer touches the title.
+- Settings, Search and index: the engine is two choice cards with its model, token and rebuild as rows under them; Embedding models has its own section and tab, and a package is said to be missing once.
+- Settings, Web search: the switches carry their hints, the pages kept so far are one row with Clear beside it, and the SearXNG card says once how it will run.
+- Settings, Adapt and What it learned: sources with nothing yet are one line, the nightly check sits with what may run, and each action is a row.
+- Settings, Models: Server and Address are rows with Connect's answer right under them; a missing package is said in the group it affects, not above the page.
+- Settings, Personas, Skills, Writing guides and Templates: every field in Add your own has a visible label, and the button comes last.
+- Settings, Tools: which tools are offered is two choice cards; a tool group's head has a caret and its count; an app's own link asks for its app, categories, tags and password as rows, then Make a link.
+- Settings, Memory: the instructions, their field and the empty line are one group.
+- Settings: every value, switch and action is one row (the name and its hint at the start, the control at the end); the boxed cards inside General, Background tasks, Import & export and the microphone group are gone.
+- Settings, General and Background tasks: groups follow what a person comes for; job kinds that never ran are one closing line instead of fifteen rows.
+- Settings, Import & export: fourteen folds became nine; every import sits in Import notes, and Back up now's word is not repeated by the schedule line.
+- Settings, Account & security: Signing in and locking, then Password and recovery, then private notes; the recovery key sits beside the password it stands in for.
+- Settings, Account & security: opened first, it now shows the saved auto-lock time (it read 5 minutes, whatever was saved).
+- Settings, About: facts as a two-column list, Health in three short lists, updates and maintenance as rows, and one Find your way group for the tour, Help and shortcuts.
+- Settings, Privacy: what can reach out is a table with On or Off at each row's end; "nothing left" is said once; Offline lock leads its group.
+- Settings, Help: the search box, the topics and the manual are one group, with the topic groups as hairline rows.
+- Settings: long hints fold behind their ? on the first page opened too (the pass ran before that page was built).
+- Settings: a page names its sections once, in its tab row; the "On this page" list is gone from the sidebar and the section names from the phone picker, which now always shows the page (at 390 it read "Bin, dates and c...").
+- Settings on a phone: the jump list names the pane you are on; it showed the group being read, cut off ("What it learned ..." on Adapt to me). Its group rows still jump there.
+- Adapt to me: the answer style picker opens on "Pick one", not on "Pirate talk".
+- Adapt to me: focus stays on the changed row, or in the add box, after Add, Suggest more or less often, Edit, Remove and Reset.
+- Adapt to me: a word you typed in says you added it, and a pace, answer length, default, style or filing rule you set yourself says so.
+- Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows and cards (Rediscover, forgotten connection, patterns, suggested tags) set how many of each kind show; in a quiet hour, learned or set on Settings, Adapt to me, the Dashboard cards, Tidy count and nudges offer nothing while lists you open still show (L-general-2321).
 - Search: words inside Settings are found again before Settings has been opened; the new jump row had stopped the search's own part from loading.
 - Promises: the list pages with the same cursor as every other list, and its New note button floats on a phone.
 - Documents: in Read, the outline and the trail above the page follow what you scroll to; they stayed on the section the caret was left in.
@@ -35,12 +80,85 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: two amounts owed to one person for the same kind of thing are two debts, and "I told Jordan I will call him back" is not filed under what you owe Jordan.
 - Notices: a plain notice with something to press shows its button again ("Undo", "Where you left off", "All keys", "Open packages").
 - Chat: "create a board", "make a mind map" and "set up a whiteboard" open the board gallery again instead of saying chat cannot do it.
+- Notices: on Chat, Notes and Documents a toast moves off the field you are typing in, Send and the page title; on a short window the model notice sat over a chat's title.
+- Settings, Adapt to me: Suggest less often (or more often) on a word steps past neutral, so the word's row stays and says which way it now leans; it used to vanish.
+- Chat: the buttons under each message are one Tab stop (Left, Right, Home and End move among them); a thread of 8 answers went from 72 Tab stops in those rows to 16, one for each answer and question.
 - Composer: "when does the marathon start" says the day ("14 March") as well as the start time, and the line that leads is not said again under Also.
 - Composer: "the first one" and "and the other" after an answer pick the notes or checklist items it showed, not its sentences (L-chat-2424).
 - Composer: "how many notes per category" gives each category's count in the words, not only on the cards.
 - Chat: "how should I do eye contact" over a note on it is the note's answer, not the Contacts page (L-chat-2423).
 - Guide: "how do I tie a tie?" is said to be outside the app; a word one Help topic only borrows no longer claims the question.
 +- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
+- Tasks: a task moves among its list by a grip (mouse or finger) or Alt+Up and Alt+Down, with its sub-tasks and notes, and the details sheet has a Notes field written as indented lines under the task; adding and deleting keep those lines with their task (L-general-2780; measured: third row dragged to first, grip 28 px, 44 px at 390).
+- Boards: a board being opened shows its own name and an opening line at once, and one with hundreds of items is built in steps, so the app stays live (1,501 items at 4x CPU: longest step while building 1.36 s to 0.2 s).
+- Boards: Escape closes the board's sidebar and puts you back on the button that opened it (on a phone, the canvas); the Library's group heads are full-size to tap on a phone.
+- Boards: every shape in the Shapes list has its name under its picture, in one grid of five; Connect and More tools use the same rows as the header's menus.
+- Boards: black connectors are drawn white on a dark board, as black shapes are, and the colour swatch shows the colour you see.
+- Boards: presenting right after closing a panel no longer starts off the slide, and leaving it returns to a fitted view that still fits.
+- Boards: the copy arrows go away on an item too small to hold them, a phone's zoom buttons step aside for the pen's options, and the Edit menu fits a 768px window (label, comment and style are one row that opens).
+- Boards: on a phone the Format panel takes the lower half and the board slides up, so what you style stays in view; Copy, Paste and Save a look are words, not three icons.
+- Mind maps: This map in the sidebar leads with what you can do, then lists its counts as rows (Topics, Levels, Ends) in place of six boxes, with its help behind the ? at the top.
+- Boards: an empty board opens at 100% (it kept the last board's zoom), its Present button is readable, and the dock's two rows on a narrow window are of a like length.
+- Boards: a command that cannot run says what to select (Crop said "That is not on a mind map" on a board), and the canvas menu opens with what you can add.
+- Boards: on a phone the board's name has room for one line, Fit uses the screen's width, zoom is the level, Fit and Full screen (pinch or the level's list zooms), and each row of the boards list lines its name up with its counts.
+- Boards: presenting shows one slide; the frames around it fade back, a card that sticks out of its frame is shown whole, and the bar has a worded End, the outline switch in its menu, and two tidy rows on a phone.
+- Boards: the Layers panel names each thing by its own name and kind (a file is no longer a Topic), says New layer in words, and shows the selected count only while something is selected; the sidebar's help is behind a ? in its head, and templates in the Library are big enough to read.
+- Boards: the View menu is three aligned columns with a name over each group, the same on a board and a map; every board menu parts its groups with one line; PlantUML export and the board configuration moved from Insert to Board, Share and save.
+- Mind maps: a selected topic shows the grips of its own line, not of every line that leaves it; its bar is one row on a phone and says which stepper is the text size.
+- Boards: an empty board offers Add a sticky note and Use a template, with the keys and the off switch as links under them, and nothing else on the page competes with it.
+- Boards: a selection's bar leads with what the item is for, in words (Open, Crop and Replace, Add row and Add column, Rename, Fit and Export); order is four named rows in More, and align, spread and match size are one Align menu.
+- Boards: the tool dock is ordered Move, Add, Shapes and links, Draw, Edit, More, with a word under every tool in the sheet; Delete moved to More, and a phone's quick bar and tool sheet share one left-aligned grid.
+- Boards: the header names the board alone in bold (its kind is an icon, its size a chip), and Present is the one filled button; the separate Map chip is gone.
+- Boards: a tool's hint is a line over the dock that goes with the tool, no longer a toast in the corner; the pen and shape strips centre on the dock.
+- Boards: a text box shows its dashed edge only while it is empty, pointed at or selected.
+- Boards: the right-click menu has an icon on every row, its shortcuts at the end, hairlines between groups, Duplicate, and Delete last in the danger colour.
+- Boards: Export is a list of formats grouped as Picture, Document and For other apps, a word beside each, with the chosen one's options in rows at the right: Size says the pixels it makes, Print dpi the paper size, Save to replaces the library tick box and the library "format", Copy image moved to the foot. The PNG dialog is 615px tall (was 926px in a 900px window), the head and foot hold still, a GIF that is off says it needs pen strokes, and Enter on Cancel no longer exports. A picture saved to the library alone now takes the border, dpi and editable copy too.
+- Boards: New board gives the template list the wide column, so its hints are read whole, with the picture and the name beside it; Bring in a diagram says what to do in one line and lists the file kinds under the box.
+- Boards: the Format panel is on one grid (every control starts at one line, fields one height), with only the tabs and rows the selection takes, one help button for the panel, named board styles, opacity presets in a menu beside the slider, switches for every on/off setting, X, Y and Blur on one line, and the settings used least under a More in each group; a shape's Style tab went from 1,114 to 585px.
+- Dashboard: on a phone the clock wraps instead of running off the screen and its position leads Clock and text look; the dial in Focused is large enough to read; Tab past the panel's end goes back to the greeting.
+- Dashboard: the constellation's line says what a press does, and on a touch screen what a tap and a second tap do.
+- Timeline, calendar: both arrows stand together before the date, so they no longer move as it changes, and a five-week month fits at 1024 by 768.
+- Timeline, phone: the three views are named in Options (the names had stopped showing), and an opened row's buttons share a left edge.
+- Dashboard: a ... beside the greeting writes it again, changes the greeting's voice (the same setting as Settings, Personas) and opens Clock and text look; the command palette has all three.
+- Dashboard: Clock and text look sets the clock's style (digits, tiles or a dial), typeface, size, weight, colour, position, date and seconds, with the app's 12 or 24 hour setting and a Reset; the default is today's look, and it is kept with the other preferences.
+- Dashboard: the clock is in ink in every view (it was in the accent outside Full), and the greeting's due time follows the 12 or 24 hour setting like the rest of the app.
+- Dashboard: a greeting from a model that arrived late for another voice is dropped instead of shown.
+- Dashboard: the Notebook constellation is a night sky of your notes. Every star is a note, sized by its length, with each category named under its own figure. Point at a star for its note, press it to open it, press a category to look closer; the arrow keys and Enter do the same.
+- Dashboard: the constellation drifts whenever motion is on, not only with an animated background, and no longer downloads a megabyte of drawing library first. If it can't be drawn it says so, with Retry.
+- Dashboard: a list in a note keeps its items apart in Recently added and the other note rows.
+- Timeline: the calendar's all-day band has no blank row above its notes, and Add and the Month, Week and Day choice sit at the end of their row.
+- Dashboard: a widget whose code couldn't be fetched says so and offers Retry; it was an empty card.
+- Dashboard: the Notebook constellation is still there when you come back to the tab; it was left on its loading shimmer for good.
+- Timeline: a row's category and tags start in a column near its title, where they stood 877px from it at the far edge.
+- Timeline: Tab lands on the first row in view; it went to the newest one and threw the list back to its top.
+- Timeline: the week strip is named Day pages, since its days open pages and do not move the list; its help says so.
+- Timeline, calendar: a month's weeks share the pane, so the last one is whole; the count no longer repeats the month, and a reminder wears the same alarm clock as in the feed.
+- Timeline, table: Words and Links stay away up to 1100px so titles are whole at 1024, and a note with no links shows a blank, not a 0.
+- Timeline, phone: the last row scrolls clear of the Today button, and Options names the three views (Feed, Table, Calendar) under View.
+- Timeline: an opened reminder says it is not done and when it is due; it said "Open."
+- Dashboard, Compact: below 820px Quick access keeps its title on its own line, so no button's words are cut at 200% zoom; its row uses the widgets' gap.
+- Timeline: a row's time or date stands beside its mark, before the title, where it stood 1,200px away at the far edge; today is named, and a week prints each day once.
+- Timeline: the count in the bar is the count alone; the kinds it is made of are its hover and the Kinds menu, whose button reads Kinds until it is filtering.
+- Timeline: the strip beside the list is filled bars, one per stretch with something in it, on a scale that leaves one busy day from flattening the rest.
+- Timeline, table: the Space column stays away when everything is in one space, and titles get the room; an open row no longer narrows them where columns are hidden.
+- Timeline, phone: search takes a full row with Kinds, Options and help under it, and a row's date sits under its title.
+- Timeline: an opened note no longer says its title twice, shows its date, and its button starts under its words.
+- Timeline: a search with no match hides the date strip, which jumped to the left edge.
+- Timeline: the help behind the ? is five short lists under headings instead of three long paragraphs.
+- Timeline: an empty notebook's bar starts at its edge instead of a gap where the count goes.
+- Previews of a checklist say the task and not its "[ ]" box, in the Timeline, Notes, Chat's note cards and history.
+- Dashboard: the greeting and the search row are one panel instead of two stacked bands, and the search field stands at the large control's height.
+- Dashboard, phone: Search is a field with its word instead of a lone glyph, and Quick access is one grid with every action on screen (it was a strip that hid two of five).
+- Dashboard: a two-column widget counts as two when the default columns are shared out, so the widgets fill the row instead of leaving a hole beside the constellation.
+- Dashboard: the greeting says what is due once, and the pattern line sits on its own with its menu beside it.
+- Dashboard, Focused: the four glance tiles are always two by two (they broke three and one at 1024).
+- Dashboard: widget bodies start on their title's edge, quiet buttons included; a quoted title in the Digest ends in an ellipsis; the constellation's legend comes before its note and buttons.
+- Dashboard, first steps: the second First steps menu beside Customise is gone (the card, Customise, the palette, Settings and the bell each hold them), the name tile has the other tiles' shape, a new notebook has its Quick capture card again, and "Write your first note" is offered once.
+- Dashboard, Edit layout: Widgets and Done keep their size on a phone, and the bar no longer names a width control the cards do not draw.
+- Contacts: a contact with no fields offers "Add a field" in that section; it said Edit adds one, with Edit only inside the actions menu.
+- Documents on a phone: a csv file's name is no longer cut ("inventory" read "invent..."): its grid button is the header menu's "Edit as a grid" row there.
+- Phones: a contact's row and a one-line chat in the list are 44px tall, and two source marks side by side each take a tap on their own figure (the first was wholly covered by the second).
+- Sort into categories: a category named from a shared phrase keeps the capitals the notes write ("Jordan Ellis", not "Jordan ellis"), and a pair with a verb or a bare word ("owe Jordan", "allotment number") names none.
 - Review cards: a queue or category list that cannot be read says "Couldn't load your review cards" with Try again, instead of "Nothing is due".
 - Help: the Review cards topic opens the Dashboard, where the Cards due widget is; its button said Study and opened the assistant's tools.
 - Desktop companion: back from time out it walks home from the side it came in by; it could blink home instead.
@@ -52,6 +170,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Capture: a guessed category or tag you deleted is not made again by Save.
 - Capture: a save that beats the guesses no longer doubles the chips on the next note.
 - Spaces: the week's counts, tidy proposals, spending sums and the other remembered figures belong to the space they were read in.
+- Spaces: link suggestions belong to the space they were read in; the next space could be shown the last one's for five minutes.
 - Adapt to me: it learns from your own moves and edits only, not from Tidy running by itself or the assistant's edits.
 - Private notes: making a note private, or locking the vault, empties every cache that held note text.
 - Adapt to me: each Undo takes back its own change and leaves what was learned since, and an old Undo can no longer revert another change.
@@ -68,7 +187,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: an entry past the second line of a list is answered ("how much is the gym" said Netflix): "Gym 30" was read as a date heading.
 - Reminders: Quick set offers your usual times, learned from done and snooze (L-chat-2238).
 - Adapt to me: asking for shorter, longer or plainer answers three times alike moves the default, said once with "Undo that default"; reminder done and snooze hours are learned; both show and undo in Settings, Adapt to me (L-chat-2238).
-- Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows are learned, listed and resettable in Settings, Adapt to me, and its switch stops it (L-general-2321, partly).
 - Chat: a sum or conversion, a list of several jobs and "ask me which" now offer a small model that one tool and require it on the first round (L-chat-1904; not yet rerun on a real 7B).
 - Tidy proposals: category names are embedded and compared once per set of names, not on every read (L-general-2441).
 - Desktop companion: its frames are read on a worker at app start, so the first minimise is not a cold read (L-general-2324).
@@ -255,6 +373,49 @@ below). Versioning is `0.x` while the app stabilises.
 - Look: a chosen tab, segment or chip is the accent's tint, label and ring everywhere (`--accent-soft`, `--pick-ring`), not a grey box with a dark edge; the phone's tab bar marks its tab by colour alone again.
 - Notifications: a toast is a plain card without the accent stripe, a fault leads with its glyph, and "+N more" is a small pill instead of a button inside a card.
 - Installers: search by meaning works offline from the first launch. The Windows and Linux apps and the Docker image carry BGE Small, Silero VAD (v5.1.2 to v6.3) and ONNX Runtime, fetched at build time by commit and sha256, licences included (Linux tar.gz 96 to 210 MB). Settings, Packages says Comes with the app and can turn each off, replace it or, when pressed and never under the Offline lock, check for a newer version. `model-pins.yml` looks upstream weekly and opens a pull request only when the quality tests pass. `scratchpad/ui-sweeps/bundled-packages.js` drove the page at 1440 and 390 wide, 24 of 24 (L-general-2900).
+- Installers: search by meaning works offline from the first launch. The Windows and Linux apps and the Docker image carry BGE Small, Silero VAD (v5.1.2 to v6.3) and ONNX Runtime, fetched at build time by commit and sha256, licences included (Linux tar.gz 96 to 210 MB). Settings, Packages says Comes with the app and can turn each off, replace it or, when pressed and never under the Offline lock, check for a newer version. `model-pins.yml` looks upstream weekly and opens a pull request only when the quality tests pass, measured against the engine pinned before. An earlier No thanks to that download stays a no: search by meaning is then turned off until Turn on in Packages. Files missing, on the row and in the error, says when the shipped files are gone, with Download the missing files. A Silero v5.1.2 already downloaded still works (L-general-2900).
+- Library: every tab's toolbar is one shape, name and count, search, sort, view, then one filled button; New diagram moved into Documents' more menu, and on a phone each tab's button floats with its word.
+- Library: Files is a table, the name over its facts, one reading button (Text or Read this), the date and the ⋯ in columns (it was up to five blocks a row).
+- Library: Images shows each picture whole in a frame, with its name, ⋯ and facts under it; nothing sits on the picture but its tick.
+- Library: Recordings, Bookmarks and Contacts take the Library's row, a hairline between rows and no boxes; a recording's name, wave, time, speed and mark are one line.
+- Library: Bookmarks keep one button a row, the ⋯, which now has Pin; on a phone the folder and tag chips are one line that scrolls (it was six lines before the first bookmark).
+- Library: a skill that needs a model says so in one quiet button beside Run (it was a boxed notice on each card).
+- Library: on a phone the bar of a selection is one line, its acts as icons with their names kept.
+- Library: an empty tab says so in one place at one height, with its own buttons as the only way in (Boards, Recordings and Contacts showed the toolbar's button as well).
+- Library: the heading counts what is showing ("26 chats", "3 of 20 documents") for a chip, a filter or a search on every tab but Contents; Bookmarks' separate "Showing 3 of 20" line is gone.
+- Library: a search that finds nothing looks the same on every tab, with a button that clears it (four tabs had a grey line, Recordings and Contacts no way out).
+- Library: choosing a chip with the keyboard keeps the focus on it on All, Boards and maps, and Bookmarks (it fell back to the page).
+- Library: a phone's rows on All, Documents, and Boards and maps are 60 to 80px (they were 82 to 102), and a bookmark's name has the row's width.
+- Library: Bookmarks has the Rows and Cards switch of the other tabs (it was a dropdown), one line of chips at every width, and a ⋯ that is always there.
+- Library: a recording's marks are behind their count, and the Bin and Activity notes are a plain line (they looked like a selection's bar).
+- Library: a board has one icon everywhere it is listed.
+- Attach from Library: a video shows a video icon, not a broken picture.
+- Library: a checklist's preview reads as its words ("Passport, Charger" with no "[ ]").
+- Library: Rows on All, Documents, and Boards and maps is one table with the same columns in the same order (it was three layouts, a box round every row); a document's card shows its opening lines at reading size, and phones open every list in rows.
+- Library: a document's word count on All leaves out the marks, as Documents and the editor already did ("7 words" beside "2 words" for one checklist).
+- Viewer: redesigned as one opaque frame: a one-row bar, the details in a panel beside the file (a sheet under it on a phone), and the filmstrip and zoom in one foot. The page behind no longer shows through, and a picture's place no longer moves with its caption.
+- Viewer: the details are a labelled table (size, dimensions, added, where it is used, mark) with Pages, Caption and Text under it; the RapidOCR offer is a line in Text, not the first thing in the panel.
+- Viewer: every file has a ⋯ with its actions named and grouped (copy, export, open in a new tab, read, rename, delete); a picture opened from a note can be described and read there too.
+- Viewer: a video or a sound file plays in it.
+- Viewer: deleting a picture moves on to the next one, or closes on the last (the check read the menu's rows, not the files).
+- Viewer: an edit to a file is asked about before it is lost: Escape is the editor's Cancel, and the X, a click beside the file and the arrows ask when something changed (each closed the viewer and dropped the text). Save changes is the filled button, last, and wakes on the first change.
+- Viewer: a PDF without its package, or a file with no viewer, says so in one sentence with Install and Download under it (a PDF had two sentences and two Install buttons).
+- Viewer: Details and Fit look pressed when they are on (a tint and the accent; at rest the icon is quiet).
+- Graph: Tab moves on from a note's text to the next field in the note card and New note, and still nests a list item (it indented the words, with no way out by keyboard).
+- Graph: a small map names fewer notes, each beside its dot; the names and lines no longer tangle on a phone or in a short window.
+- Graph: on a phone the search box shows what you type, with a short count; a completion that does not fit is not drawn.
+- Graph: Trace is in the ⋯ menu, and a search can pick either end: type a note and press Enter.
+- Graph: the legend names the blue line (a link with a reason) and the ring on a favourite, and stays one row up to a small laptop.
+- Graph: Options opens one section at a time, its button shows it is open, and Escape goes back to it.
+- Viewer: Find is offered only when the file has text, and an unreadable file says so once.
+- API: `GET /media/meta/{filename}?usage=true` says where an upload is used, and `GET /files/{id}/meta` gives an attached file's facts.
+- Graph: on a phone the x that clears a highlight stays in the toolbar's one row (it wrapped under the search and took the bar from 62 to 114px at 390px), and every line of a topic's card starts on one edge.
+- Graph: the card a link opens is one quiet row of actions under its reason, at 32px (Edit reason and Two-way wrapped onto two lines in 52px bordered boxes), and its two notes start on the same edge as the words over them.
+- Graph: the New note box drops the line that said what its button says, keeps one gap between every field, and ends in the dialog foot: Private, then Add to map at the right (422px to 378px tall at 1440; a note grown from another still says it will be linked). It opens 8px under the toolbar at every width (it lay 7px over it at 390px).
+- Graph: Options is five folds of one rank under View, in the order you reach for them (Show, Filter, Groups, Display, Physics), not seven inside a More fold: every setting is one press nearer and none is indented (446px closed at 1440x900, cap 547px). The time slider has a line to itself inside Filter, with its date at the end of "Show up to"; link kinds and properties are drawn only when the map has some; the minimap is two rows in Display; Unpin all is in the ⋯ menu alone. On a phone, Trace closes the sheet it was pressed in, so the map can be pressed.
+- Graph: the toolbar is one row at every width (1440 to 390px): the note count leads in ink with the rest quiet, the search field holds its own match count, so typing no longer moves the row, and below 600px the field takes the width, then Options, then the rest in the ⋯ menu, which works there again. The ⋯ menu shows saved views and Delete only once a view is saved, and Reload the map sits in it. In its phone sheet Options is no longer a card inside a card.
+- Graph: Trace is one bar instead of two cards saying the same thing: the notes picked, then one line, which is the next click to make until there is an answer and the route after that; Swap and Clear sit with the answer (390px, one end picked: 131px tall to 86px; a found route 243px, no wrapped jumble).
+- Graph: a note's card on the map reads title, one line of facts, the words, then its files, topic, tags and properties. The note's own title line is no longer drawn a second time under the head, the text has no box and one scroller, and a note with no properties shows only Add property beside its tags (on a phone the peek now opens on the note's words; it showed none of them).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.
@@ -340,7 +501,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Skip to the list: on chat, graph, timeline and reminders it focuses the tab panel instead of doing nothing.
 - Boards: Present no longer draws resize and rotate handles on a hovered frame (the select hover rule outranked it), and a double press on New board makes one board.
 - Documents: HTML, Word and slides export, the table menu's Sum/Average/Count and reopening a resolved comment threw a ReferenceError (private functions of wrapped files called bare from another); each is reached through an exported neighbour now. A NUL in a title or text is refused (422); the template dialog is named.
-- Documents: word suggestions tune themselves to each writer, on the device. A word taken rises, a word typed past falls, a word taken and put back falls further; small decayed weights (at most 300, each within 4) are kept in the data folder as the `word_tune` preference, and Settings, General, Writing has Reset word suggestions with help and Undo. A simulated user's first-row hit rate rose from 0.25 to 1.0 over eight short sessions (L-documents-314).
 - Settings, Adapt to me: one page lists everything learned (filing corrections, dismissed suggestions, search lessons, What it remembers, answer style), each with why, Edit, Remove, Reset and Undo, behind one switch that stops learning and makes the app ignore it; sources register with one `adapt.register` call; a Guide topic (L-world-class-2074).
 - Dashboard: the digest lines' links are 44px touch targets on a phone (were 15px tall; the row stays 44px); a note card's chips and More actions were already 44px targets by overhang (L-ui-modernisation-2133).
 - Boards: Present's page is announced once instead of reading the whole page list, a new whiteboard on a phone no longer opens the keyboard on its title, and Export clears a tool hint off the dialog; six stale board sweeps refreshed (L-whiteboard-2132).
@@ -363,8 +523,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: two open documents with the same name get numbered tab titles ("t.js (1 of 2)") in the tab and its accessible name (L-documents-2081, part).
 - Faster boot: the seven big pages (Reminders, Timeline, Chat, Graph, Documents, Notes, Library) are files fetched in idle time (`data-warm`), not inlined in the page: / drops 671,867 to 200,374 bytes (L-general-1630).
 - Map PNG: a folded non-root topic keeps its line to its parent, now pinned by a node test (L-mindmap-2190; the blind test's missing line did not reproduce).
-- Companion: a tuck behind the bottom bar stays where it was chosen (it was clamped 14 px higher, over words) and a fitted companion is re-chosen at its own size instead of flipping between 0.75 and 1 every 3 s; Library scroll 101 at 1093x614: 768 px of words settled, now 57; 7 bad of 38 perches, now 6 (L-ui-modernisation-2029).
-- Screensaver: the companion uses the room, walking to the rug (lies down), the lamp (reads) and the window (looks out) from the existing walk-and-rest loop; reduced motion and the still kind stay at rest (L-general-562).
 - Boot: the characters bundle is loaded as runs of at most eight files, so it evaluates as separate tasks (median 43 to 33 ms at 4x CPU) (L-world-class-2073).
 - Chat: a turn reads the newest-notes pool once per write and retrieval runs two turns at a time; /statistics beside 4 chats 2.4 to 1.3 s (L-general-2206).
 - Graph projection and the duplicates scan are rebuilt in the background after a write; a duplicate group sends at most 20 notes and its real count (L-general-2210).
@@ -408,10 +566,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph on a phone (360 to 599): the zoom strip stands at the map's bottom-left on the New note button's line and the legend steps down with it, about 51px of furniture back (L-graph-1807).
 - Documents: dock order measured (prose and code share slots, Run closes the row) and the phone debug lane stays 44px so the first Run moves nothing; no change (L-documents-2055, L-documents-2056).
 - Documents: the tabs and the heading trail share one row (editor 644 to 673px at 1440) and the missing Python runner is a status-bar chip, not a 59px banner above the code (L-documents-1545).
-- Graph timeline: a notebook whose notes all fall in December is labelled with its own year, not the next one.
-- Skip to the list: on chat, graph, timeline and reminders it focuses the tab panel instead of doing nothing.
-- Boards: Present no longer draws resize and rotate handles on a hovered frame (the select hover rule outranked it), and a double press on New board makes one board.
-- Documents: HTML, Word and slides export, the table menu's Sum/Average/Count and reopening a resolved comment threw a ReferenceError (private functions of wrapped files called bare from another); each is reached through an exported neighbour now. A NUL in a title or text is refused (422); the template dialog is named.
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Property tests for the undo diff range and graph cooling rate (graph layout and search highlight left as L-general-2083) (L-general-2041).
 - OCR: a picture Tesseract read and found nothing in is stored as empty, so a restart does not read it again (L-general-2054).
@@ -585,7 +739,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Companion: the flat figure's copy reads its styles in a frame's rAF, not a timer task, so a tab switch no longer makes each 4 ms slice restyle every running animation on the page; forced style and layout in the copy over 8 tab visits at 4x, 2,000 notes: 122 to 444 ms before, 41 to 85 ms after (L-general-1110).
 - Library: the "Opening the library…" status (and the graph's, documents') sits centred in the list area, not as a bar in the dock row under the top bar; at 1440 it was top 52, left 8, 545px wide, now centred (720, 497) in a 139 to 855 area, same at 390 (L-ui-modernisation-1368; tests/test_lazy_skeletons_598.py).
 - Graph and categories: automatic category colours come from a ring made for the number of categories (one OKLCH lightness and chroma, no olive or mustard, Uncategorised grey); at the owner's eleven the closest pair is 25.7 degrees of hue and 0.070 OKLab apart, from 18.6 and 0.056, legend, dots and map pixels alike in both themes (L-graph-1806, tests/test_category_colour.py).
-- Tests: the suite runs on httpx2 and fastembed 0.10 (Starlette no longer warns); the egress guards name httpx2; more property tests (title ranking, snippets), which found `clip_words` at limit 1 returning two characters, fixed (L-general-1568, 558; tests/test_properties_l558.py).
 - Activity log: a note body in an event payload is stored compressed, an edit's after against its before, and read back whole by undo, replay and history; old rows convert on upgrade (L-general-1571, 1563: payload bytes 47% of before on 300 edited notes; tests/test_audit_payload_packed.py).
 - Companion: its beat keeps which guard skipped it (`nmb.beatLog`) and asks again when a skip leaves its perch lost, so a dock perch cannot float for the rest of a visit (L-general-1560, tests/test_companion_beat_log_1560.py).
 - Reminders: the form (More options) and a reminder's edit carry details, a place, people and an importance for any reminder, not only an event; the Guide and the Reminders help say so (L-general-1565, tests/test_reminder_form_1565.py).
@@ -629,9 +782,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Ledger: L-chat-715 traced: 'as you told me on <date>' is the day the person confirmed the insight, not the cited note's date; the wording call stays with L-chat-1563.
 - Chat: 'do I need a model?' and 'do I have to use a model' are about the app, so the Models Guide topic answers instead of notes that hold the word (L-chat-1653).
 - Chat: 'most common topics', 'my top topics' and 'most frequent subjects' read the notebook's subjects (tags, then words) instead of asking what the topics were after (L-chat-716).
-- Chat: a routine ("Monday legs, Wednesday push", "most weeks") is said under Usually, never as that date's dated item, and "am I free on Thursday night" compares the asked part of the day with item times (L-chat-942; tests/test_routines_not_dated_942.py).
-- Study cards: a term needs one to four words and a description of four or more (five to turn it round) that does not hold the term, and a slot label (Lecturer, Room, Due) is a fact, not a term, so "Name the term described as: Dr Helen Marsh" is no longer asked (L-chat-950; tests/test_study_card_quality_950.py).
-- Chat: a reminder's day is said as "due", not "written on" ("Submit database assignment 2, due on 23 November"; L-chat-735, tests/test_reminder_due_735.py).
 
 - Diagrams: a plain flowchart is laid out by the app itself (documents-flow-layout.js, lazy), not by Mermaid's frame: ranks by longest path, blocks over their parents and children, right-angled arrows, the ranks above an edit kept as they were; anything else (groups, classes, cycles, other kinds) still goes to Mermaid. Measured on 8791 against base 8792, 40-block flowchart, add a block and Enter: at 390 unthrottled, long tasks 91 to 143 ms in 4 of 5 adds down to none in 5, the picture in about 140 ms, not 300 to 400; at 1440 and 4x CPU the draw is layout 7 to 8 ms plus 7 ms of reading; pan p95 at 1440 and 4x CPU (vsync off) 6.1 to 12.8 ms (L-documents-311).
 - Documents: a long code file opens without one long task: past 50,000 characters the editor is built without its grammar, which arrives a task later, and the background parse takes at most 30 ms of an idle period (measured on 8791, 5,000-line .py, 1440, unthrottled, 4 runs each: the open's reset 34 to 46 ms down to 14 to 15, long tasks on a first open in 3 of 4 runs (51 to 69 ms) down to 1 of 4 (51 ms, 1.8 s later)) (L-documents-1340).
@@ -678,9 +828,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: without a model, Coach ends an answer with a next step from the nearest open reminder that shares a word with it, and Analyst lists the answer's figures; openers and closers were already limited to one turn in three and a goodbye (L-chat-952).
 - Chat: "lock the app" says where the padlock is, "translate X to Y" and "draft a text to ..." reach the utility and generate lines instead of small talk, and a plan asked of the no-model composer says it cannot write one and lists free days with dates (L-chat-948).
 - Chat: reminder time arithmetic reads the reminder's or the event's own date: "remind me about jess's party the day before" offers that note's date less a day and asks the time (never a guessed 9am; asks which day when no note dates it), "move the cake reminder to monday" keeps its time of day, "snooze the rent reminder by a week" adds to its due time (L-chat-946, tests/test_reminder_arithmetic_l946.py).
-- Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).
-- Filing: a small model's pick for a note of four words or fewer that the notebook's words say nothing about is held under the unsure line (60), so ask-when-unsure lets the person choose; "i like ai" no longer files to Sketches at 84 (L-general-1541, tests/test_filing_certainty.py).
-- Backup: restoring a plain file that is not a database now says the backup is damaged and leaves the notebook alone, as a gzip already did (L-general-1891); rolling backups are gzipped (L-general-1562, tests/test_backup_gzip.py).
 - The companion's lean-on-the-edge act now leans on a low wall: the hand rests on its sill (1 px off, was 3 to 7), the free hand props the chin and the raised arm that read as a wave is gone (L-general-594).
 - Typing: the companion no longer rescans the page on every key in an editor (CodeMirror and contenteditable text, counts rewritten as text and hidden tabs are not content), so a 190k-character document at 4x has 5 long tasks in 40 keys, not 10 (L-general-671).
 - Atlas's blink lids stay on the eyes mid-act: the hidden lids' pose now eases after an act's lean as the body's does (pushups, dance, sneeze, skyfloat were 6 to 18 px off, now 1.5 or under; L-general-1779).
@@ -696,12 +843,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Ledger: three motion remainders from the 2026-12-21 motion pass: the Library first-open long task, the whiteboard frame width/height glide, phone (390) motion unmeasured (L-ui-modernisation-1421 to 1423).
 - Motion: a focus ring shows at once instead of fading in over 120ms (the outline was alpha 0 on the first frame); a notes row closes as it opens, its content clipped shut while the rows below slide up, where it used to vanish in one frame and leave a gap; a toast fades in over 180ms with its 180ms slide, not 240 (ux audit of the motion pass, L-ui-modernisation-1369, tests/test_ui_recipes.py, tests/test_rows_676.py).
 - Motion: the interface runs on two curves and three durations (`--ease-out` to enter or change, `--ease-in` to leave; 120, 180 and 240ms, read by scripts through `uiTiming()`), and a notes row expands with a clip and a slide instead of animating `height`; measured over 49 interactions with `MODE=app scratchpad/ui-sweeps/animcost.js`, durations 100, 120, 180, 240, 480 and 1400ms to 120, 180, 240 (plus the app mark's decorative 1.4s), curves four to two plus `linear`, layout-property animations 4 to 0; the settings sheet's scrim no longer fades in on exit timing (L-ui-modernisation-1369, tests/test_ui_recipes.py).
-- Library: the "Opening the library…" status (and the graph's, documents') sits centred in the list area, not as a bar in the dock row under the top bar; at 1440 it was top 52, left 8, 545px wide, now centred (720, 497) in a 139 to 855 area, same at 390 (L-ui-modernisation-1368; tests/test_lazy_skeletons_598.py).
-- Graph and categories: automatic category colours come from a ring made for the number of categories (one OKLCH lightness and chroma, no olive or mustard, Uncategorised grey); at the owner's eleven the closest pair is 25.7 degrees of hue and 0.070 OKLab apart, from 18.6 and 0.056, legend, dots and map pixels alike in both themes (L-graph-1806, tests/test_category_colour.py).
-- Chat: a question after a first-person lead-in ("i need to plan this week, what exams are coming up?") is answered from its last clause instead of offered as a journal entry; "actually never mind", "forget it", "scrap that" and "ty" are closers (L-chat-949).
 - Chat: "idk" and "not sure" get their own line and offer nothing on the last subject; a bare "yes" after a next-step offer runs it; a world fact with a year ("who won the world cup in 2022") is out of scope beside a note that names the cup; "am I working on christmas day?" quotes the day note (L-chat-739, L-chat-746). A sentence opening on "her" names its note, a lower-case name takes the notes' casing (L-chat-939). A past "when is it" says "That was N days ago", "when did I start golf" answers the event, the figures name a title-less note by its noun phrase and skip written days (L-chat-941).
-- Chat: "tell me more" and "go on" no longer name a subject for the next step ("more details on “more”", L-chat-739); "acounting" is read as the notebook's own word before an article split ("a counting", L-chat-747).
-- Chat: "add a task: buy golf tees" with no time is a line on the to-do note, offered when there is none, never "what time" (L-chat-763); a day a note names ("Christmas Day off") is a topic, not an empty window (L-chat-746); "Accrued expenses are liabilities" is no diary line (L-chat-939); a past distance says "41 days ago", no minus sign (L-chat-941).
 - A fold head is at least the touch target: Library's Background workers was 40px on a phone, now 44.
 - Search fields end a long placeholder in an ellipsis (Notes sidebar at 1024), the Library page has its heading for screen readers, and a background's frame cost shows in full on hover.
 - Settings jump rows wrap at every width instead of scrolling sideways with a hidden bar (Appearance hid tabs 6 to 8 at 1440), and a row past two lines no longer sticks (Data was a 140px sticky block at 1024).
@@ -714,8 +856,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Lock screen: the card has one 24px inset on all sides (it was 13 above the emblem and 21 under the Forgot link) and the password field and Unlock are one height, 40px or 44 under touch (they were 45 and 38); Home's "First steps" title is 16px like the other card titles (it was 14.7).
 - Settings, Library, Dashboard, Reminders, Timeline, lock and welcome: a paragraph takes `--space-3` (8px) above and below, not the browser's 1em (13.6 and 14.7px, about 60 in Settings), so it follows density (UI pass, L-ui-modernisation-1369).
 - Spacing: 458 margin, padding and gap values written as the rem of a scale step now read the `--space-*` token, so the density setting moves them (compact used to leave them comfortable); a new lint keeps it so (UI pass, L-ui-modernisation-1369, tests/test_style_scale.py).
-- Library: the "Opening the library…" status (and the graph's, documents') sits centred in the list area, not as a bar in the dock row under the top bar; at 1440 it was top 52, left 8, 545px wide, now centred (720, 497) in a 139 to 855 area, same at 390 (L-ui-modernisation-1368; tests/test_lazy_skeletons_598.py).
-- Graph and categories: automatic category colours come from a ring made for the number of categories (one OKLCH lightness and chroma, no olive or mustard, Uncategorised grey); at the owner's eleven the closest pair is 25.7 degrees of hue and 0.070 OKLab apart, from 18.6 and 0.056, legend, dots and map pixels alike in both themes (L-graph-1806, tests/test_category_colour.py).
 - Composer: a verb the question itself asks about ("who teaches piano", "what does Ana teach") is no longer named as a missing topic after a found answer (L-chat-1657; the hobby hedge stays by owner decision).
 - Filing: a meeting note that names a study setting (a study group, uni, a tutorial, a group at the library) files with study, not Work; the 30-note score is 28 of 30, the 2 left are held as sensitive (L-general-1000, tests/test_filing30.py).
 - Dashboard: a layout nobody has arranged shows four widgets, the constellation (wide), digest, Recently added and Reminders, not eleven; saved layouts are untouched (L-ui-modernisation-511).
@@ -744,28 +884,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Companion: clicking the desktop figure shows the top remark from your notes (the same `/insights/remarks` the in-app click asks) above Quick note, with its Set a reminder action; left out when the switch is off, locked, empty or slow; tests/test_desk_remark_l1103.py (L-general-1103).
 - Companion: both figures rest their timers while the page is hidden and draw less while you type (the blink, the micro-moves, the glance and the outfit change in the app; the rest and spell loops on the desktop, 536 to 97 draws in 120 s of typing); tests/test_figures_pause_l1103.py (L-general-1103).
 - Companion: after a note is saved and filed the in-app figure says "Filed under “X”." with a Move button that opens the category list; quiet when the figure is off, asleep, in a menu, or the Say something from your notes switch is off (L-general-1103, tests/test_companion_filed_say_l1103.py). The atlas SVG namespace is a literal in its one caller, so the shared scope stays at 5,828 names. Six older figure and filing tests gained the stubs the new pause and filed line call.
-- Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).
-- Filing: a small model's pick for a note of four words or fewer that the notebook's words say nothing about is held under the unsure line (60), so ask-when-unsure lets the person choose; "i like ai" no longer files to Sketches at 84 (L-general-1541, tests/test_filing_certainty.py).
-- Backup: restoring a plain file that is not a database now says the backup is damaged and leaves the notebook alone, as a gzip already did (L-general-1891); rolling backups are gzipped (L-general-1562, tests/test_backup_gzip.py).
-- Notes: a card's category chip menu leads with why the note is there ("Filed from your words, 59% sure", "You filed it here", "Waiting for a category") and "Not right? Move it", reachable by touch and keyboard (L-general-615, partly: a visible waiting badge on the card is left).
-- Atlas: the eased looks a board gesture held (a crossfade mid-way) play on when it ends while the figure still rests, not frozen until input (L-general-1780; tests/test_companion_rest_w14.py).
 
 - Companion: a tab switch no longer redraws the resting companion's picture: the switch's pointer hush draws nothing, so it no longer counts as a new pose (Layout events on three Chat and Dashboard flip pairs at 4x: 40 to 33 with Atlas, as with it off; 95 to 39 with clicks; L-ui-modernisation-515).
 - Companion: tab flips re-measured; the pacer's periodic look no longer forces style on a flip (0 forced in six 4x runs; it reads after the frame's layout), so no change was needed (L-ui-modernisation-514).
 - Companion: an act restyles the head's path and the eased parts, not the whole figure: the head's two pose numbers pass only along the groups above the head, and the easing class no longer invalidates every element under the companion (an act's forced restyle 449 to 930 elements before, 126 to 182 after; forced companion style per six-act run 912 to 1,025 ms before, 551 to 697 ms after at 4x; L-ui-modernisation-469).
-- Faster start: the Notes and Chat pages are no longer built inside the first layout (1,408 fewer elements at one second; the longest 4x boot task median 243 to 195 ms).
 - Companion: with no clean perch it takes the one over the fewest words (the covered perch, the small size's last resort, the peeks and the corner compete on their words), and a scroll makes the look read the words under it once and run the chooser again; perchwords at 1093x614: 52 notes 6 bad of 38 to 0, fresh 2 to 0, a row counting bad only when a cleaner perch existed (L-ui-modernisation-1360).
-- Settings: a pane switch records its history entry without the browser saving 580 controls' form state on the click frame (the controls carry `autocomplete="off"`; pushState 13 to 15 ms at 4x), so the switch is median 178 to 134 ms at 4x CPU (3 runs each, 21 panes twice; setswitch sweep).
-- Search fields: the Finder, Settings, Find on this page, the board find, Ask history, the Web panel, the widget, template, graph-group, outline, OCR, learned and tool filters are the one `.search-field` well with its magnifier (one box, the ring on the well, icon centred within 0.01px); a lint refuses a bare `input[type=search]` (L-ui-modernisation-486).
-- Tooltips: 354 long titles in the main page, 26 in Settings and 7 in the OCR page are a short name with the sentence as the description, and the Timeline's 'meant' dates likewise (title-length baseline 574 to 186).
 - Atlas: mood effects meet their budget, the atlasmoodfx median at 1.5 paints and 1 to 1.25 layouts a second in 3 of 3 runs (from 1.5 to 23 paints); proud still draws its tail between acts (L-world-class-1034).
 - Atlas: a delighted or proud tail's wag rests on the compositor as the calm sways do, at the wag's own beat and its tip's arc (about 9 degrees a beat peak to peak, drawn and swayed alike), not path-drawn 30 times a second; atlasmoodfx (3 runs) delighted 60 to 135 paints a second to 1.5 (L-world-class-1560).
-- Page width: the dashboard's hero and search dock and the Timeline's table take the page's one 1,800px column (at 2560: hero 8 to 2552 now 380 to 2180, Timeline table Title 924px wide); a tab's loading skeleton sits on its column and no longer runs 16px past the right gutter; Graph and the Timeline feed stay full width (L-ui-modernisation-479).
-- Menus: a ⋯ built on first press (Library cards, model cards, note links) is filled in place by `kebabMenu.fill`, so its opener keeps its node through open and Escape (surfaceconventions.js: Library redrawn true to false, 12 of 12 pass); notekeys.js walks the category chip's menu to Move (L-ui-modernisation-1367).
-- Density: 458 on-scale margin, padding and gap literals are `--space-*` steps now, so Compact and Spacious move them; at the default density computed spacing is identical on 5 surfaces, and compact moves 1,039 elements against 921 before; a lint refuses a new literal (L-ui-modernisation-484).
-- Documents and code: the workspace is larger and calmer. The head is a flat strip (28px controls, one divider, no box inside the card), the status bar is one 30px row, the card's frame is 8px, the keys lines moved into the dock's help, and a code file's status bar spans its editor instead of a centred 78ch; at 1440x900 the writing area went from 1120x583 (50.4%) to 1130x679 (59.2%), a code file from 42.8% to 50.8%, the head 46 to 35px (L-ui-modernisation-1369).
-- Graph: the legend is one row at 1440 with ten categories, on the zoom strip's edge, corner, height and bottom line (1248x77 to 1239x42, 6.7 to 4.6% of the map), label plates are a quiet gap at 0.6 instead of a near-black box at 0.88, two names keep 2px apart (0.2 to 2.4px at the phone fit), and the minimap is gone, not a ghost box, while it shows nothing new (L-ui-modernisation-1369, tests/test_graph_furniture_1369.py).
-- Chat: the thread and composer share a 56rem column, so an answer line is about 92 characters at 1440 (was 109); a phone answer takes the whole column (288 to 352px at 390, its foot chips no longer clip); a question sits nearer its own answer than the answer before it (40 and 56px at 1440, was 40 and 40; 8 and 26px at 390 touch, was 8 and 10); the answer foot's chips and the Next chips are one 28px height (29 and 24 before); the head says "Atlas, model" once, not "Atlas" beside it; the context pill has a 44px touch band; the composer keeps its labelled Skills, Web and Plan in the narrower column (L-ui-modernisation-1369, chatpass sweeps).
 - Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).
 - No model: Ask's hover names an unanswering server in Settings, Models' own words ("Nothing answered at <url>."); every no-model banner already comes from one builder in one shape, measured at 1440: the Chat line and its Connect button end at x 1321 of 1440 (L-ui-modernisation-492).
 - Appearance: Note text and Code pick a note's face (Same as the app, Serif, Readable, Mono) and the code face (Monospace, Courier New) apart from the app's Font; measured at 1440: the note box reads Georgia with Serif, code reads Courier New, both kept over a reload (L-ui-modernisation-507).

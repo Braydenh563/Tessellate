@@ -757,10 +757,8 @@ def editability(path: Path, viewed: ViewedFile) -> tuple[bool, str]:
     if suffix not in EDITABLE_SUFFIXES:
         if suffix in CONVERTED_SUFFIXES:
             return False, (
-                f"A {suffix} file isn't the text pulled out of it. Saving this back "
-                "would replace the document with a plain-text copy, because its "
-                "formatting, images and layout are not in what you can see here. "
-                "Import it to a document if you want a version you can edit."
+                f"A {suffix} file holds formatting and images this text does not, "
+                "and saving would lose them. Import it to a document to edit it."
             )
         return False, f"There's no editor for {suffix or 'this kind of'} files yet."
     if not path.is_file():

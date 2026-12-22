@@ -566,18 +566,28 @@ def _read_window(remainder: str, today: date, locale: str | None, operator_dates
 _HASHTAG = lazy_compile(r"(?<!\S)#([^\W\d_][\w-]*)(?!\S)")
 
 
-def understand(question: str, now: datetime | date | None = None, locale: str | None = None) -> Understood:
+def _day_of(now: datetime | date | None) -> date:
+    return (now.date() if isinstance(now, datetime) else now) or clock.today()
+
+
+def _is_the_topic(text: str, phrase: str, quoted: list[str]) -> bool:
+    """Whether a time phrase is searched for, not read as a day of writing: "about Christmas", or words in quotes."""
+    return recognise.a_topic_phrase(text, phrase) or any(phrase.lower() in said.lower() for said in quoted)
+
+
+def understand(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True) -> Understood:
     """Read a question for a time range and a subject.
 
     Never raises and never returns nothing: a question it cannot read comes
     back as its own subject with no range, which is exactly what searching did
     before this existed. `locale` (a browser tag such as "en-US") orders a
     numeric date: "3/4" is 3 April, or 4 March where the month is written first.
+    `dates=False` leaves a day or month in the text as the word it is.
     """
     text = (question or "").strip()
     if not text:
         return Understood(subject="")
-    today = (now.date() if isinstance(now, datetime) else now) or clock.today()
+    today = _day_of(now)
 
     # Operators first: they carry their own dates, and a `before:2026-01-01`
     # left in the text would be read a second time by the time pass below.
@@ -590,28 +600,19 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     remainder, filters, phrases, excluded, since, until = _parse_operators(text, today, locale)
     operator_dates = since is not None or until is not None
     kept = remainder
-    remainder, since, until, phrase, soft = _read_window(remainder, today, locale, operator_dates, since, until)
-    if phrase and recognise.a_topic_phrase(text, phrase):
-        #: "what do I know about Christmas": the holiday is what the notes
-        #: talk about, so it is searched for, not read as a day of writing.
+    remainder, since, until, phrase, soft = _read_window(remainder, today, locale, operator_dates or not dates, since, until)
+    if phrase and _is_the_topic(text, phrase, phrases):
         remainder, since, until, phrase, soft = kept, None, None, "", False
 
     subject = _strip_scaffolding(_OWN_THOUGHT.sub(" ", remainder))
-    #: **A window that has not happened yet filters nothing**: no note was
-    #: written next month, so "my running plan for next month" found no notes
-    #: while a half marathon plan sat in the notebook (1324). The subject
-    #: searches; the date stays in the question for the composer to read.
+    #: **A window that has not happened yet filters nothing** (1324): no note was written next month, so "my running
+    #: plan for next month" searches for its subject; the date stays in the question for the composer to read.
     if since is not None and since > today and not operator_dates and _has_content(subject):
         since = until = None
         phrase = ""
-    # Nothing left but filler once the date came out: the question was *only*
-    # about time. Say so, so the caller lists the range instead of ranking
-    # noise: "what did I save last week" has no subject to be similar to.
-    #
-    # An operator query is never "time only", even when it names nothing but a
-    # range: `kind:document before:2026-01-01` has a constraint to apply, and
-    # answering it with "every note in the window" would drop the one thing
-    # the person actually typed.
+    # Only filler left once the date came out: the question was *only* about time ("what did I save last week"),
+    # so the caller lists the range instead of ranking noise. An operator query is never that, even one that names
+    # nothing but a range: "every note in the window" would drop the constraint the person typed.
     time_only = since is not None and not _has_content(subject) and not _constrained(filters, without, phrases, excluded, categories + without_categories + groups, tag_count)
     return Understood(
         subject=subject if _has_content(subject) else "",

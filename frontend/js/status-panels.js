@@ -134,13 +134,15 @@ function renderSearchEngineHealth(status) {
   } else if (status.semantic_turned_off) {
     state = "turned off, search uses keywords (turn it on under Packages)";
   } else if (status.semantic_off) {
-    state = "off until you allow the download (Settings, Search and index)";
+    state = "off, search uses keywords until you switch the download on";
+    //: Nothing is coming, so no ring: the amber spinner read as a wait (2026-12-22).
+    cls = "";
   } else if (status.embedding_backend !== "ollama" && status.builtin_embedding_installed === false) {
     //: "not ready" read as "wait", when nothing was coming (INBOX 431 (3)).
     state = "not installed, search uses keywords (install it under Packages)";
     cls = "error";
   } else if (status.embedding_error) {
-    state = "Unavailable: using keyword search (details below)";
+    state = "not working, search uses keywords";
     cls = "error";
   }
   //: **In words: is it working, and how well** (INBOX 431 (3), the owner:

@@ -166,7 +166,7 @@
 .timeline-feed .timeline-row {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* Mark, date, title, facts: the columns are below, by width. */
   align-items: center;
   gap: var(--space-3);
   /* **The inset a row needs is the one it needs while it is open.** Reported
@@ -310,6 +310,16 @@
   align-self: flex-start;
   max-width: 100%;
 }
+/* **The facts stand near the title, in a column of their own.** At the row's far end they were 877px from it (the
+   median of 25 rows at 1440), too far to read across; the title's column stops at a reading measure instead. */
+@media (min-width: 600px) {
+  .timeline-feed .timeline-row {
+    grid-template-columns: auto 4.25rem minmax(0, 40rem) minmax(max-content, 1fr);
+  }
+  .timeline-feed[data-density="compact"] .timeline-row {
+    grid-template-columns: auto 6rem minmax(0, 40rem) minmax(max-content, 1fr);
+  }
+}
 .timeline-row-meta {
   display: flex;
   align-items: center;
@@ -317,10 +327,29 @@
   min-width: 0;
 }
 .timeline-row-when {
+  align-self: start;
   font-size: var(--text-xs);
+  line-height: var(--timeline-title-line);
   color: var(--muted);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+.timeline-row-when.is-today {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+/* A week prints each day once, on its first row (an opened row says its own); the words stay for a screen reader. */
+@media (min-width: 600px) {
+  .timeline-row:not([data-open]) > .timeline-row-when.is-repeat {
+    opacity: 0;
+  }
+}
+.timeline-feed[data-density="compact"] .timeline-rows {
+  gap: 0;
+}
+/* One line a row: the inset for a snippet's second line made a 48px row of a 17px title. */
+.timeline-feed[data-density="compact"] .timeline-row {
+  padding-block: var(--space-3);
 }
 /* Opened in place (decision 8). **It starts in the title's column, not at the
    row's left edge**, which is the other half of INBOX 146: "the vertical line
@@ -331,7 +360,7 @@
    56.4px). Starting at column 2 lines the note up under its own title and
    leaves the spine running down beside it, which is what a spine is for. */
 .timeline-row-detail {
-  grid-column: 2 / -1;
+  grid-column: 3 / -1;
   margin-top: var(--space-4);
   padding-top: var(--space-4);
   border-top: 1px solid var(--divider);
@@ -358,9 +387,11 @@
   border-radius: var(--radius-inner);
   cursor: zoom-in;
 }
+/* A quiet button's word starts under the note's words, not its own padding in; every wrapped line of them does. */
 .timeline-row-actions {
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-block-start: var(--space-3);
+  margin-inline-start: calc(-1 * var(--space-5));
 }
 /* Density follows the bucket (decision 4). A day's rows carry their snippet; a
    week's drop it (the renderer does not build one); a month's and a year's are
@@ -389,11 +420,22 @@
    246px of a 358px row rather than 96px. */
 @media (max-width: 599.98px) {
   .timeline-feed .timeline-row {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto auto minmax(0, 1fr);
+    row-gap: var(--space-1);
+  }
+  .timeline-row-main {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+  .timeline-row-when {
+    grid-column: 2;
   }
   .timeline-row-meta {
-    grid-column: 2;
+    grid-column: 3;
     flex-wrap: wrap;
+  }
+  .timeline-row-detail {
+    grid-column: 2 / -1;
   }
 }
 
@@ -423,7 +465,7 @@
 
 /* --- empty states that sit where they should ------------------------------------
    1. Timeline: the empty state came after `.timeline-body`, which grows to
-      fill the card even with nothing in it, so "Nothing to plot yet" sat at
+      fill the card even with nothing in it, so "Nothing here yet" sat at
       the card's foot under 421px of blank. With the empty state showing, the
       body takes no room and the empty state centres in what is left.
    2. Graph: the empty state's action stretched across the whole map (790px
@@ -432,13 +474,16 @@
 .timeline-body.is-empty {
   flex: 0 0 auto;
 }
+/* No rows to jump through: with the feed gone the strip stood at the card's left edge. */
+.timeline-body.is-empty > .timeline-scrubber {
+  display: none;
+}
 .timeline-scrubber {
   position: relative;
   flex: 0 0 auto;
   width: 2.5rem;
   align-self: stretch;
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
+  border-inline-end: 1px solid var(--divider);
   cursor: pointer;
   /* A drag down the strip is a jump through the range, not a text selection or
      a page scroll on a touch screen. */
@@ -451,13 +496,8 @@
   height: 100%;
 }
 .timeline-density-path {
-  fill: var(--accent-soft);
-  stroke: var(--accent);
-  stroke-width: 1;
-  /* The path is drawn in the viewBox's own units and stretched to the strip's
-     height, so a stroke would stretch with it: this keeps the outline one
-     pixel whatever the window does. */
-  vector-effect: non-scaling-stroke;
+  fill: var(--accent);
+  opacity: 0.55;
 }
 /* Where the reader is: a layer of its own, placed by `transform` (drawTimelineWindow), so a move is the
    compositor's and repaints nothing. As an SVG rect each move repainted the strip and the page, 15 of a
@@ -542,14 +582,19 @@
   /* Kind: "Document" and "Reminder" in full (L-ui-modernisation-493: "Docum..." while Title had slack). */
   width: 7rem;
 }
+.timeline-table.timeline-this-year th:nth-child(2) {
+  width: 6rem;
+}
+/* Category and tags as wide as their usual words: at 1024 they held 320px
+   while the title had 170 and cut "Pick up the parcel" short. */
 .timeline-table th:nth-child(5) {
-  width: 9rem;
+  width: 8rem;
 }
 .timeline-table th:nth-child(6) {
   width: 8rem;
 }
 .timeline-table th:nth-child(7) {
-  width: 11rem;
+  width: 9rem;
 }
 .timeline-table th:nth-child(8),
 .timeline-table th:nth-child(9) {
@@ -692,6 +737,14 @@
   margin-top: 0;
   border-top: 0;
 }
+/* Nothing counted, nothing to stand in the dock: the search box starts at the bar's own edge. */
+.dock[data-dock-name="timeline"] > .dock-identity:has(> #timeline-count:empty) {
+  display: none;
+}
+/* One space in the whole list: a column repeating its name says nothing. */
+.timeline-one-space .timeline-col-space {
+  display: none;
+}
 /* **Below 600px the table is two columns** (decision 6). Eight columns on a
    phone is either a horizontal scrollbar or eight unreadable slivers; date and
    title are the two that answer "which note is this". */
@@ -729,7 +782,7 @@
    title, kind and category are what is left, and the title is never one of the
    ones that leaves. Measured after: the title is 375px at 1024, 176px at 820
    and 242px at 700, with no horizontal scroll at any width. */
-@media (min-width: 600px) and (max-width: 1023.98px) {
+@media (min-width: 600px) and (max-width: 1099.98px) {
   .timeline-table .timeline-col-space,
   .timeline-table .timeline-col-number {
     display: none;
@@ -910,6 +963,7 @@
   display: none;
 }
 .log-live-btn:hover > .log-live,
+.log-live-btn:focus-visible > .log-live,
 .log-live-menu[open] .log-live {
   background: color-mix(in srgb, currentColor 20%, transparent);
 }
@@ -1561,71 +1615,6 @@
   font-weight: 500;
   cursor: default;
   user-select: none;
-}
-/* **The current page's sections are one short block** (INBOX 698, the owner:
-   "annoying when I am trying to flick through multiple settings pages"). Open,
-   a page used to push the next one 463px down (Help, thirteen links). Now it
-   shows its "On this page" head and the section you are reading, with a toggle
-   for the rest, remembered per device. */
-.settings-nav-groups-head {
-  display: flex;
-  /* The label and the toggle stack when the rail is too narrow for both on a
-     line, rather than the toggle being clipped to "Show all 8 sectio..." and
-     the label breaking in two (unslop 1103, 10: 110px of text in 105). */
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3) 0 calc(var(--space-6) + var(--space-3));
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-.settings-nav-groups-head > * {
-  white-space: nowrap;
-}
-.settings-nav-groups-head .linklike {
-  flex: none;
-  /* Its veil's padding is in settings-controls-lazy.css (boot budget). */
-  padding: 0;
-  font-size: var(--text-xs);
-  overflow: visible;
-  text-overflow: clip;
-}
-
-/* 8. **Settings' "On this page" head stays on one line.** The label (72px) and
-      "Show all 8 sections" (116px) need 194px and the rail's head had 180 after
-      its link indent, so the toggle dropped under the label at 125 to 175 %.
-      The head's indent closes up a step and its gap and right edge give way. */
-.settings-nav-groups-head {
-  gap: var(--space-1);
-  padding-inline: var(--space-5) 0;
-}
-/* The id's weight: `#settings-nav .settings-nav-group` sets `display: block` for its
-   one-line ellipsis (01-forms-settings.css), which outranked a class-only hide, so
-   neither the short list nor the fold below hid a link. */
-#settings-nav .settings-nav-groups:not(.is-open) .settings-nav-group:not([aria-current="location"]) {
-  display: none;
-}
-/* The head is a disclosure that folds the whole list (settings-find.js): it keeps the
-   head's own small muted words, so only the caret is new. */
-.settings-nav-groups-head button.ghost.settings-nav-fold {
-  width: auto;
-  gap: var(--space-1);
-  /* Room either side of the words under the hover veil (the owner: "no gap on sides of
-     text"); the negative margins give it back, so the head's line is as wide as before. */
-  padding: 0 var(--space-2);
-  /* The caret hangs in the head's gutter, so the words and Show all keep the one
-     line they had (at 1440: 90 + 4 + 110px wanted 199 and wrapped the head to 72px). */
-  margin-inline: calc(-1 * (var(--space-4) + var(--space-2))) 0;
-  color: inherit;
-  font: inherit;
-}
-.settings-nav-fold[aria-expanded="false"] .contents-caret {
-  transform: rotate(-90deg);
-}
-#settings-nav .settings-nav-groups.is-folded .settings-nav-group,
-#settings-nav .settings-nav-groups.is-folded .settings-nav-groups-head .linklike {
-  display: none;
 }
 /* --- the chat toolbar, grouped (§36B) ---------------------------------------
    Eight controls used to sit as peers in one row despite answering four
@@ -2709,27 +2698,6 @@
   max-height: 100%;
   overflow-y: auto;
 }
-.wb-empty-hint-inner>* {
-  max-width: 26rem;
-  text-align: center;
-  color: var(--muted);
-}
-/* Part of the content flow, not absolutely positioned over it, an
-   absolutely-placed corner is exactly the "sits under a floating panel"
-   problem this hint was just fixed for, just moved to a different corner. */
-.wb-empty-hint-close {
-  pointer-events: auto;
-  margin-top: var(--space-2);
-}
-.wb-empty-hint-title {
-  color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  margin-bottom: var(--space-3);
-}
-.wb-empty-hint p {
-  margin: var(--space-2) 0;
-}
 
 .whiteboard-floating-panel {
   position: absolute;
@@ -3478,6 +3446,11 @@ aside[data-resizable="1"] {
   gap: var(--space-3) var(--space-5);
   margin: 0 0 var(--space-4);
 }
+.timeline-daystrip-name {
+  margin-inline-end: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
 .timeline-daystrip-head {
   display: flex;
   flex: 0 0 auto;
@@ -3487,6 +3460,7 @@ aside[data-resizable="1"] {
 /* A fixed width: walking from "September 2026" to "Sep to Oct 2026" never
    moves the later arrow from under the pointer. */
 .timeline-daystrip-label.ghost.small {
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3618,6 +3592,23 @@ aside[data-resizable="1"] {
     flex-basis: 19rem;
   }
 }
+/* The Timeline's dock on a phone is two rows, search and then what narrows and
+   shows it: Kinds sat on a third row of its own (165px of dock before the
+   first day), since the find zone is the full width and Options is the
+   arrange zone's. The zone dissolves, so its menu shares Options' row. */
+@media (max-width: 599.98px) {
+  .dock[data-dock-name="timeline"] .dock-find {
+    display: contents;
+  }
+  .dock[data-dock-name="timeline"] .dock-find > .dock-search {
+    order: -1;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .dock[data-dock-name="timeline"] #timeline-kinds-menu {
+    max-width: 55%;
+  }
+}
 /* On a phone the arrows take the row's two ends and the month the middle. And
    the strip's own spacing steps down a token (the head to the days, the strip
    to the list): the list began at y=340 of 844, 2.4px past the first-screen
@@ -3626,6 +3617,13 @@ aside[data-resizable="1"] {
   .timeline-daystrip {
     gap: var(--space-2) var(--space-5);
     margin-bottom: var(--space-2);
+  }
+  .timeline-daystrip-name {
+    display: none;
+  }
+  /* Room to scroll the last row clear of the floating Today button. */
+  #timeline-scroll {
+    padding-bottom: calc(var(--target-min) + var(--space-5));
   }
   .timeline-daystrip-head {
     flex: 1 1 100%;

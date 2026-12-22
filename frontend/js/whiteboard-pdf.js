@@ -114,11 +114,11 @@
   function openFileLink(link) {
     const [, kind, id] = /^#\/library\/(file|image)\/(\d+)$/.exec(link) || [];
     if (!id) return false;
-    apiPagedList(kind === "file" ? "/files/gallery" : "/media", 200, { silent: true }).catch(() => []).then((rows) => {
+    apiPagedList(kind === "file" ? "/files/gallery" : "/media", 200, { silent: true }).then((rows) => {
       const row = (rows || []).find((r) => r.id === Number(id));
       if (!row) location.hash = link;
       else openLightbox([{ filename: row.original_name || row.filename, getUrl: () => mediaSrc(kind === "file" ? `/files/${id}` : row.url) }], 0);
-    });
+    }).catch(() => toast(voiceLine("failed", "open that file"), true, { action: ["Try again", () => openFileLink(link)] }));
     return true;
   }
 

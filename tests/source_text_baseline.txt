@@ -964,7 +964,6 @@ test_settings_bugs_1017.py
 test_settings_field_edge.py
 test_settings_group_heads.py
 test_settings_help_lazy_1029.py
-test_settings_index_layout_free.py
 test_settings_lag_1696.py
 test_settings_no_sideways.py
 test_settings_open_weight_1108.py

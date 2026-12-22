@@ -25,7 +25,7 @@ let dragWidget = null; // widget name being dragged
 const DASH_WIDGETS = {
   stats: { title: "ph:chart-bar Stats", description: "Note count, tags, categories and other totals at a glance.", render: (...args) => renderStatsWidget(...args) },
   streak: { title: "ph:flame Streak", description: "How many days in a row you've added or edited a note.", render: (...args) => renderStreakWidget(...args) },
-  art: { title: "ph:palette Notebook constellation", description: "A generative starfield: one cluster per category, sized by note count.", render: renderArtWidget },
+  art: { title: "ph:palette Notebook constellation", description: "Your notes as a night sky: a star for each, a cluster for each category.", render: renderArtWidget },
   //: The key stays `pinned`, it is a stored widget id, and renaming it would
   //: silently drop the widget off every dashboard that has it turned on. Only
   //: what a person reads changes, which is the half that was inconsistent:
@@ -336,7 +336,7 @@ async function refreshAiGreeting(forced = false) {
   const now = new Date();
   if (!forced && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
   const block = greetingBlock(now.getHours());
-  const rotate = forced ? (refreshAiGreeting.rotation = (refreshAiGreeting.rotation || 0) + 1) : 0;
+  const rotate = forced ? ++refreshAiGreeting.rotation : 0;
   const body = await apiJson(`/insights/greeting?block=${block}&rotate=${rotate}`, { silent: true }).catch(
     () => null
   );
@@ -346,13 +346,15 @@ async function refreshAiGreeting(forced = false) {
   const appendName = !(body && body.append_name === false);
   prefs.set(
     "greetingCache",
-    JSON.stringify({ slot: greetingCacheSlot(now), phrase, punctuation, appendName, fact: body.fact?.text || "" })
+    JSON.stringify({ slot: greetingCacheSlot(now), phrase, punctuation, appendName, fact: body.fact?.text || "", said: body.fact?.said, at: body.fact?.at })
   );
   const el = $("dash-greeting");
   if (el) el.textContent = withDisplayName(phrase, punctuation, appendName);
   return refreshAiGreeting.paintFact(), true;
 }
 
+refreshAiGreeting.rotation = 0;
+refreshAiGreeting.closeLook = () => {}; //: dash-hero.js's, once loaded
 //: The stopper `startMinuteTicker` (shell-reminders.js) hands back, not a timer id: a
 //: chained timeout has a new id every tick, so an id could not cancel it.
 let dashClockTimer = null;
@@ -373,7 +375,7 @@ function startDashClock() {
   //: so 59 of every 60 runs wrote the string already on screen. See
   //: `startMinuteTicker` in shell-reminders.js for why it is a wall-clock-aligned
   //: timeout chain and not a 60,000 ms interval (INBOX 266, item 7).
-  dashClockTimer = startMinuteTicker(paintDashClock);
+  dashClockTimer = paintDashClock.look?.seconds?.(paintDashClock) || startMinuteTicker(paintDashClock);
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -394,16 +396,11 @@ function paintDashClock() {
   const dateEl = $("dash-clock-date");
   if (!timeEl || !dateEl) return;
   const now = new Date();
-  timeEl.textContent = now.toLocaleTimeString([], {
-    hour: "numeric",
-    minute: "2-digit",
-    ...clockOptions(),
-  });
-  dateEl.textContent = now.toLocaleDateString([], {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  if (paintDashClock.look) paintDashClock.look.paint(timeEl, dateEl, now);
+  else {
+    timeEl.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+    dateEl.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  }
   //: The sub line rotates (INBOX 1300) once its bucket has passed, not within a minute of a draw (L-general-516: six reads 6 s after boot's).
   if (dashLine.bucket && dashLineDraw() !== dashLine.bucket && Date.now() - dashLine.at > 60000) renderDashSubmessage().catch(() => {});
 }
@@ -517,8 +514,8 @@ async function renderDashSubmessage() {
     openReminders().catch(() => []),
     //: The Patterns line (CHAT_PLAN decision 32), its short form here and
     //: the measured sentence on hover; Tidy shows it whole.
-    apiJson("/insights/patterns", { silent: true }).catch(() => null),
-    dashTodayLine(dashLine.bucket).catch(() => ""),
+    apiJson("/insights/patterns?unprompted=1", { silent: true }).catch(() => null),
+    dashTodayLine(dashLine.bucket + refreshAiGreeting.rotation).catch(() => ""),
     spaceLine,
     //: `cacheMs`: the glance and the Goals widget ask the same at the same draw (L-general-516).
     apiJson("/goals?kind=goal&state=open", { silent: true, cacheMs: 4000 }).then((data) => data?.goals || []).catch(() => null), // null: no goal days counted, the reminders still are
@@ -526,7 +523,7 @@ async function renderDashSubmessage() {
   const bits = [];
   if (space) bits.push(["space", space]);
   const n = stats && noteEngine.shownTotal(stats.total_entries); // the status bar's number (L-general-470)
-  if (n === 0 && !space) bits.push(["first", "Write your first note."]);
+  if (n === 0 && !space) bits.push(["first", "Write your first note"]);
   else if (composed) bits.push(["notes", composed]);
   else if (stats && !space) bits.push(["notes", `You have ${nounCount(n, "note")}`]);
   //: One count for every surface that says it (ai/due_summary.py, audit 2 G3).
@@ -556,7 +553,7 @@ async function renderDashSubmessage() {
       const bit = document.createElement("span");
       bit.className = "dash-sub-bit";
       bit.dataset.bit = kind;
-      bit.textContent = (i ? " · " : "") + (i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
+      bit.textContent = (i && kind !== "patterns" ? " · " : "") + (i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
       if (whole) bit.title = whole;
       //: B84: its words open its notes; its ⋯ asks if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
@@ -593,6 +590,7 @@ function renderDashboardGreeting() {
   //: The opening curtain waits for these as well (`dashShown`): the line
   //: grows one row to four as its reads land, above the grid.
   window.dashHeroDrawn = Promise.allSettled([renderDashSubmessage(), renderDashGlance()]);
+  window.dashHeroDrawn = Promise.allSettled([window.dashHeroDrawn, ensureModule("dashHero").then(() => refreshAiGreeting.dressHero?.())]);
 }
 
 //: **The Focused hero's glance** (INBOX 675, the owner, with a screenshot at
@@ -883,7 +881,9 @@ function sizeDashWidgets(plan = sizeDashWidgets.read()) {
       let col = pinOf(i);
       if (col < 0) for (let c = (col = 0) + 1; c + spans[i] <= cols; c++) if (loadAt(c) < loadAt(col)) col = c;
       columnOf.set(card.dataset.widget, col);
-      load.fill(loadAt(col) + 1, col, col + spans[i]);
+      //: A wide card weighs two: counted as one, the constellation (455px) shared its columns out as if it were as
+      //: short as the Digest beside it, and the fourth card went under it, below the fold, with two columns empty.
+      load.fill(loadAt(col) + spans[i], col, col + spans[i]);
     });
   }
   placed.set(shape, columnOf);
@@ -1580,10 +1580,10 @@ function dashCustomiseItems() {
     run: () => $("dash-edit").click(),
   });
   //: The way back from Get started's Hide or Mark all as done (INBOX 1301 D3).
-  if (prefs.get("getStartedHidden", null) === "1" || prefs.get("getStartedDone", null) === "1") {
+  if (["getStartedHidden", "getStartedDone", "firstStepsHidden"].some((key) => prefs.get(key, null) === "1")) {
     items.push({
       label: "ph:list-checks Show first steps",
-      title: "Show the first steps card", description: "The first steps card and button, as they were",
+      title: "Show the first steps card", description: "The first steps card, as it was",
       group: "page",
       run: () => lazyScript("/js/first-run.js").then(() => getStartedShow()),
     });
@@ -1672,13 +1672,9 @@ function closeFeatures() {
 function renderFirstStepsLazy() {
   const host = $("dash-first-steps");
   if (!host || !entriesEverLoaded) return;
-  //: Hide Get started (INBOX 1301 D3) puts the menu away too: nothing to load.
-  if (prefs.get("getStartedHidden", null) === "1") return void host.replaceChildren();
-  const skip = dashEditMode || (allEntries.length && prefs.get("firstStepsHidden", null) === "1");
-  //: The Get started menu beside Customise is drawn whether or not the card is.
-  dashLine.steps = lazyScript("/js/first-run.js")
-    .then((ok) => ok && renderFirstSteps(host, skip))
-    .then(() => dashLine.menu);
+  //: Hidden (INBOX 1301 D3), finished, or a layout being edited: nothing to load.
+  if (prefs.get("getStartedHidden", null) === "1" || dashEditMode || (allEntries.length && prefs.get("firstStepsHidden", null) === "1")) return void host.replaceChildren();
+  dashLine.steps = lazyScript("/js/first-run.js").then((ok) => ok && renderFirstSteps(host));
 }
 
 //: A widget that throws, or never draws, says so and offers Retry (INBOX
@@ -1727,7 +1723,11 @@ function mountWidgetBody(widget, body) {
   //: in that slice's continuation (56 ms at 4x on 500 notes).
   const drawn = mountWidgetBody.yield()
     .then(() => widget.render(body))
-    .then(done)
+    .then(() => {
+      //: A widget whose file never arrived draws nothing and throws nothing (its stand-in only says so in a toast).
+      if (!body.querySelector(":scope > :not(.skeleton)") && !body.textContent.trim()) throw new Error("nothing drawn");
+      done();
+    })
     .catch(() => { done(); failed("Couldn't load this widget."); });
   stall = setTimeout(() => {
     if (!settled && !body.querySelector(":scope > :not(.skeleton)")) {

@@ -507,6 +507,12 @@ def file_readings(
     return [FileReadingOut(kind=r[0], page=r[1] or 0, text=r[2], model=r[3] or "", ts=str(r[4]) if r[4] else None) for r in rows]
 
 
+@router.get("/files/{attachment_id}/meta", response_model=AttachmentGalleryOut)
+def attachment_meta(attachment_id: int, session: Session = Depends(get_session)) -> AttachmentGalleryOut:
+    """One attached file's facts, `/media/meta`'s sibling: what the viewer's details panel says of it."""
+    return rf._attachment_out(session, rf._existing_attachment(session, attachment_id))
+
+
 @router.get("/files/{attachment_id}/page-reads", response_model=OcrRangeReadOut)
 def attachment_page_reads(
     attachment_id: int,

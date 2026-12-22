@@ -27,6 +27,9 @@ _ANYONE = r"(?:people|anyone|anybody|someone|somebody|everyone|everybody|others|
 _WHO = r"(?P<who>(?:(?:my|the) )?[^\W\d_][\w'’-]*(?: [^\W\d_][\w'’-]*)??)"
 _END = rf"(?: (?:right )?now| still| (?:at|for) the moment| currently| {NEAR_WINDOWS['today']}| {NEAR_WINDOWS['thisweek']})?\W*$"
 
+#: A thing owed that is an amount: "20 for lunch", "£40", "40 dollars for the tickets".
+_SUM = re.compile(r"[£$€]\s?\d|\d")
+
 #: The two lists that are only about things to hand back.
 _BORROWED, _LENT = "borrowed", "lent"
 
@@ -127,11 +130,33 @@ def _everyone(ledger: Ledger, side: str) -> str:
         tail = f"\n\nNobody has mentioned {'this' if len(quiet) == 1 else 'these'} for two months or more:\n\n{_rows(ledger, quiet)}" if quiet else ""
         return _NONE[side] + tail
     parts = []
+    (sum_mine, mine), (sum_theirs, theirs) = _sum_first(ledger, mine), _sum_first(ledger, theirs)
+    also = " also" if sum_mine else ""
+    if sum_mine:
+        parts.append(sum_mine)
     if mine:
-        parts.append(f"You owe {_people(mine)} {_count(mine)}:\n\n{_rows(ledger, mine)}")
+        parts.append(f"You{also} owe {_people(mine)} {_count(mine)}:\n\n{_rows(ledger, mine)}")
+    also = " also" if sum_theirs else ""
+    if sum_theirs:
+        parts.append(sum_theirs)
     if theirs:
-        parts.append(f"You are waiting on {_people(theirs)} for {_count(theirs)}:\n\n{_rows(ledger, theirs)}")
+        parts.append(f"You are{also} waiting on {_people(theirs)} for {_count(theirs)}:\n\n{_rows(ledger, theirs)}")
     return "\n\n".join(parts)
+
+
+def _sum_first(ledger: Ledger, found: list[Promise]) -> tuple[str, list[Promise]]:
+    """The one sum of money among what is owed, said as a sentence ahead of the list ("You owe Priya 20 for lunch"),
+    and what is left. Two sums or more stay in the list, which adds nothing up."""
+    sums = [p for p in found if _SUM.match(p.what)]
+    if len(sums) != 1:
+        return "", found
+    return _owes(ledger, sums[0]), [p for p in found if p is not sums[0]]
+
+
+def _owes(ledger: Ledger, promise: Promise) -> str:
+    name = ledger.people.name(promise.person)
+    who = f"You owe {name}" if promise.side == MINE else f"{name} owes you"
+    return f"{who} {promise.what}, {_when(ledger, promise)} ({_link(ledger, promise.said[-1])})."
 
 
 def _people(found: list[Promise]) -> str:
@@ -147,8 +172,14 @@ def _one(ledger: Ledger, side: str, said_name: str) -> str | None:
     found = {way: [*ledger.of("open", way, key), *ledger.of("quiet", way, key)] for way in (MINE, THEIRS) if side in ("", way)}
     heads = {MINE: f"You owe {name} {{}}:", THEIRS: f"{name} owes you {{}}:"}
     parts = [f"{heads[way].format(_count(rows))}\n\n{_rows(ledger, rows, name=False)}" for way, rows in found.items() if rows]
-    if parts:
-        return "\n\n".join(parts)
+    only = [p for rows in found.values() for p in rows]
+    if len(only) == 1 and _SUM.match(only[0].what):
+        return _owes(ledger, only[0])
+    return "\n\n".join(parts) or _nothing_open(ledger, side, key, name)
+
+
+def _nothing_open(ledger: Ledger, side: str, key: str, name: str) -> str:
+    """Nothing is open with this person: said plainly, with the last thing that was settled."""
     nothing = {MINE: f"Your notes show nothing open that you owe {name}.", THEIRS: f"Your notes show nothing open that {name} owes you."}
     done = next((p for p in ledger.of("settled", side or None, key) if p.evidence is not None), None)
     tail = f" The last thing was to {_thing(done)}, settled on {_day(ledger, done.settled_at)} ({_link(ledger, done.evidence)})." if done and done.settled_at else ""
@@ -201,7 +232,7 @@ def _happened(ledger: Ledger, promise: Promise) -> str:
         return f"Yes, on {_day(ledger, there.at)}: “{there.line.quote}” ({_link(ledger, there)})"
     if promise.settled_by:
         return f"Yes, it was ticked off. It began on {_day(ledger, promise.said[0].at)}: “{promise.said[0].line.quote}” ({_link(ledger, promise.said[0])})"
-    return f"Not that your notes say. The last word on it is from {_day(ledger, said.at)}: “{said.line.quote}” ({_link(ledger, said)})"
+    return f"Not yet, from what your notes say. The last word on it is from {_day(ledger, said.at)}: “{said.line.quote}” ({_link(ledger, said)})"
 
 
 def answer(session: Session, question: str) -> str | None:
