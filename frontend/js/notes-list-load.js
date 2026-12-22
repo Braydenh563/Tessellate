@@ -270,10 +270,10 @@ async function _loadEntries() {
     if (page.length === 0) break; // safety: never loop forever on a stale total
   }
   if (generation === _entriesLoadGeneration) entriesComplete = true;
-  //: The page that lifted early filled in under the curtain's lift: the dashboard, drawn from the first page, is drawn again from the whole.
+  //: The page that lifted early filled in under the curtain's lift: the dashboard, drawn from the first page, catches up with the whole.
   if (entriesEarly.lifted && generation === _entriesLoadGeneration) {
     entriesEarly.lifted = false;
-    if (document.body.dataset.tab === "dashboard") renderDashboard();
+    if (document.body.dataset.tab === "dashboard") renderDashboard.grown();
   }
   notesListIdle().then(() => warmNoteFilterIndex(allEntries));
   nudgeUntaggedNotes();

@@ -80,7 +80,7 @@ def test_a_return_to_the_dashboard_refreshes_in_place():
     dash = frontend_text("dashboard.js")
     render = dash.split("async function renderDashboard(", 1)[1].split("\n}\n", 1)[0]
     assert "refreshDashWidgets(grid)" in render
-    refresh = _block(dash, "function refreshDashWidgets(grid) {")
+    refresh = _block(dash, "function refreshDashWidgets(grid, only = () => true) {")
     # Drawn beside the old body, unseen, and swapped in only once it is done.
     assert 'visibility: "hidden"' in refresh and "old.replaceWith(next)" in refresh
 
@@ -89,7 +89,7 @@ def test_two_refreshes_in_flight_leave_one_body_per_card():
     """L-general-441: a second refresh that began before the first landed picked the same
     `old`, so both drawn bodies stayed in the card and every widget showed twice. A new refresh
     drops a pending body first, and a body whose `old` is gone drops itself."""
-    refresh = _block(frontend_text("dashboard.js"), "function refreshDashWidgets(grid) {")
+    refresh = _block(frontend_text("dashboard.js"), "function refreshDashWidgets(grid, only = () => true) {")
     assert 'querySelectorAll(":scope > .dash-body-next")' in refresh
     assert "!old.isConnected" in refresh and "next.remove()" in refresh
 

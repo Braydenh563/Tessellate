@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10564, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16596, test files 5046, tests 33368, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10565, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16597, test files 5047, tests 33373, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
-## Frontend functions (10564)
+## Frontend functions (10565)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -363,36 +363,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `_loadEntries` | frontend/js/notes-list-load.js:178 |
+| `_loadEntries` | frontend/js/notes-list-load.js:179 |
 | `clearSkeletons` | frontend/js/notes-list-load.js:25 |
-| `dockConnectionsInRail` | frontend/js/notes-list-load.js:767 |
-| `ensureCardCounts` | frontend/js/notes-list-load.js:553 |
-| `ensureMapChipsFor` | frontend/js/notes-list-load.js:607 |
-| `ensureOneCardCount` | frontend/js/notes-list-load.js:564 |
-| `entriesFirstPage` | frontend/js/notes-list-load.js:160 |
-| `entryListOrder` | frontend/js/notes-list-load.js:297 |
-| `loadEntries` | frontend/js/notes-list-load.js:164 |
+| `dockConnectionsInRail` | frontend/js/notes-list-load.js:770 |
+| `ensureCardCounts` | frontend/js/notes-list-load.js:556 |
+| `ensureMapChipsFor` | frontend/js/notes-list-load.js:610 |
+| `ensureOneCardCount` | frontend/js/notes-list-load.js:567 |
+| `entriesFirstPage` | frontend/js/notes-list-load.js:161 |
+| `entryListOrder` | frontend/js/notes-list-load.js:300 |
+| `loadEntries` | frontend/js/notes-list-load.js:165 |
 | `noteFold` | frontend/js/notes-list-load.js:77 |
-| `noteTopicChip` | frontend/js/notes-list-load.js:476 |
+| `noteTopicChip` | frontend/js/notes-list-load.js:479 |
 | `notesListIdle` | frontend/js/notes-list-load.js:71 |
-| `notesRailFocusSubject` | frontend/js/notes-list-load.js:760 |
-| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:661 |
-| `notesRailSync` | frontend/js/notes-list-load.js:672 |
-| `notesRailWanted` | frontend/js/notes-list-load.js:702 |
-| `paintEntriesProgress` | frontend/js/notes-list-load.js:99 |
-| `referenceCountChip` | frontend/js/notes-list-load.js:405 |
-| `referenceCountText` | frontend/js/notes-list-load.js:393 |
-| `refreshEntries` | frontend/js/notes-list-load.js:305 |
-| `reminderCountChip` | frontend/js/notes-list-load.js:448 |
-| `renderEntriesWhenShown` | frontend/js/notes-list-load.js:132 |
-| `renderNotesRail` | frontend/js/notes-list-load.js:720 |
-| `scheduleEntriesProgress` | frontend/js/notes-list-load.js:147 |
-| `scheduleNotesRail` | frontend/js/notes-list-load.js:687 |
-| `setNotesRailHidden` | frontend/js/notes-list-load.js:773 |
+| `notesRailFocusSubject` | frontend/js/notes-list-load.js:763 |
+| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:664 |
+| `notesRailSync` | frontend/js/notes-list-load.js:675 |
+| `notesRailWanted` | frontend/js/notes-list-load.js:705 |
+| `paintEntriesProgress` | frontend/js/notes-list-load.js:100 |
+| `referenceCountChip` | frontend/js/notes-list-load.js:408 |
+| `referenceCountText` | frontend/js/notes-list-load.js:396 |
+| `refreshEntries` | frontend/js/notes-list-load.js:308 |
+| `reminderCountChip` | frontend/js/notes-list-load.js:451 |
+| `renderEntriesWhenShown` | frontend/js/notes-list-load.js:133 |
+| `renderNotesRail` | frontend/js/notes-list-load.js:723 |
+| `scheduleEntriesProgress` | frontend/js/notes-list-load.js:148 |
+| `scheduleNotesRail` | frontend/js/notes-list-load.js:690 |
+| `setNotesRailHidden` | frontend/js/notes-list-load.js:776 |
 | `skeletonRemember` | frontend/js/notes-list-load.js:4 |
-| `syncNotesRailToggle` | frontend/js/notes-list-load.js:709 |
-| `topicRepeatsTag` | frontend/js/notes-list-load.js:470 |
-| `warmNoteFilterIndex` | frontend/js/notes-list-load.js:88 |
+| `syncNotesRailToggle` | frontend/js/notes-list-load.js:712 |
+| `topicRepeatsTag` | frontend/js/notes-list-load.js:473 |
+| `warmNoteFilterIndex` | frontend/js/notes-list-load.js:89 |
 
 ### frontend/js/capture-ask.js (10)
 
@@ -1303,79 +1303,79 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDashDensity` | frontend/js/dashboard.js:1340 |
-| `cachedGreetingPhrase` | frontend/js/dashboard.js:312 |
-| `closeFeatures` | frontend/js/dashboard.js:1662 |
-| `dashContinueNote` | frontend/js/dashboard.js:1489 |
-| `dashCustomiseItems` | frontend/js/dashboard.js:1556 |
-| `dashDensity` | frontend/js/dashboard.js:1208 |
-| `dashDensityChosen` | frontend/js/dashboard.js:1214 |
-| `dashEntries` | frontend/js/dashboard.js:471 |
-| `dashGlanceFacts` | frontend/js/dashboard.js:614 |
-| `dashGridShape` | frontend/js/dashboard.js:1780 |
-| `dashLayout` | frontend/js/dashboard.js:165 |
-| `dashLineDraw` | frontend/js/dashboard.js:485 |
-| `dashMarkMenu` | frontend/js/dashboard.js:1308 |
-| `dashMeetingWhen` | frontend/js/dashboard.js:714 |
-| `dashMoreItems` | frontend/js/dashboard.js:1515 |
-| `dashboardGreetingText` | frontend/js/dashboard.js:292 |
-| `dashboardMarkSeed` | frontend/js/dashboard.js:1244 |
-| `fallbackGreetingPhrase` | frontend/js/dashboard.js:260 |
-| `fetchDashGraph` | frontend/js/dashboard.js:449 |
-| `fetchDashStats` | frontend/js/dashboard.js:423 |
-| `greetingBlock` | frontend/js/dashboard.js:251 |
-| `greetingCacheSlot` | frontend/js/dashboard.js:299 |
-| `mountWidgetBody` | frontend/js/dashboard.js:1686 |
-| `noteSkillRun` | frontend/js/dashboard.js:1072 |
-| `openAskFromDashboard` | frontend/js/dashboard.js:976 |
-| `openFeatures` | frontend/js/dashboard.js:1646 |
-| `paintDashClock` | frontend/js/dashboard.js:394 |
-| `paintDashEmblem` | frontend/js/dashboard.js:1269 |
-| `paintDashFace` | frontend/js/dashboard.js:1257 |
-| `quickLinkButton` | frontend/js/dashboard.js:1408 |
-| `quickTintColours` | frontend/js/dashboard.js:1402 |
-| `quickTintKey` | frontend/js/dashboard.js:1391 |
-| `quickTints` | frontend/js/dashboard.js:1458 |
-| `recentSkillLinks` | frontend/js/dashboard.js:1143 |
-| `refreshAiGreeting` | frontend/js/dashboard.js:335 |
-| `refreshDashWidgets` | frontend/js/dashboard.js:1753 |
-| `renderDashGlance` | frontend/js/dashboard.js:731 |
-| `renderDashMore` | frontend/js/dashboard.js:1616 |
-| `renderDashSubmessage` | frontend/js/dashboard.js:487 |
-| `renderDashboardGreeting` | frontend/js/dashboard.js:566 |
-| `renderFirstStepsLazy` | frontend/js/dashboard.js:1672 |
-| `renderNameNudge` | frontend/js/dashboard.js:796 |
-| `saveDashLayout` | frontend/js/dashboard.js:203 |
-| `saveQuickAccess` | frontend/js/dashboard.js:1446 |
-| `saveQuickTints` | frontend/js/dashboard.js:1463 |
-| `sizeDashWidgetSpan` | frontend/js/dashboard.js:855 |
-| `sizeDashWidgets` | frontend/js/dashboard.js:860 |
-| `skillRunTimes` | frontend/js/dashboard.js:1063 |
-| `startDashClock` | frontend/js/dashboard.js:367 |
-| `stopDashClock` | frontend/js/dashboard.js:362 |
-| `toggleDashWidgetHidden` | frontend/js/dashboard.js:225 |
-| `toggleDashWidgetWide` | frontend/js/dashboard.js:233 |
-| `watchDashWidgets` | frontend/js/dashboard.js:933 |
-| `wireDashDensity` | frontend/js/dashboard.js:1376 |
-| `withDisplayName` | frontend/js/dashboard.js:275 |
-| `withoutLeadingEmoji` | frontend/js/dashboard.js:1129 |
+| `applyDashDensity` | frontend/js/dashboard.js:1342 |
+| `cachedGreetingPhrase` | frontend/js/dashboard.js:314 |
+| `closeFeatures` | frontend/js/dashboard.js:1664 |
+| `dashContinueNote` | frontend/js/dashboard.js:1491 |
+| `dashCustomiseItems` | frontend/js/dashboard.js:1558 |
+| `dashDensity` | frontend/js/dashboard.js:1210 |
+| `dashDensityChosen` | frontend/js/dashboard.js:1216 |
+| `dashEntries` | frontend/js/dashboard.js:473 |
+| `dashGlanceFacts` | frontend/js/dashboard.js:616 |
+| `dashGridShape` | frontend/js/dashboard.js:1783 |
+| `dashLayout` | frontend/js/dashboard.js:167 |
+| `dashLineDraw` | frontend/js/dashboard.js:487 |
+| `dashMarkMenu` | frontend/js/dashboard.js:1310 |
+| `dashMeetingWhen` | frontend/js/dashboard.js:716 |
+| `dashMoreItems` | frontend/js/dashboard.js:1517 |
+| `dashboardGreetingText` | frontend/js/dashboard.js:294 |
+| `dashboardMarkSeed` | frontend/js/dashboard.js:1246 |
+| `fallbackGreetingPhrase` | frontend/js/dashboard.js:262 |
+| `fetchDashGraph` | frontend/js/dashboard.js:451 |
+| `fetchDashStats` | frontend/js/dashboard.js:425 |
+| `greetingBlock` | frontend/js/dashboard.js:253 |
+| `greetingCacheSlot` | frontend/js/dashboard.js:301 |
+| `mountWidgetBody` | frontend/js/dashboard.js:1688 |
+| `noteSkillRun` | frontend/js/dashboard.js:1074 |
+| `openAskFromDashboard` | frontend/js/dashboard.js:978 |
+| `openFeatures` | frontend/js/dashboard.js:1648 |
+| `paintDashClock` | frontend/js/dashboard.js:396 |
+| `paintDashEmblem` | frontend/js/dashboard.js:1271 |
+| `paintDashFace` | frontend/js/dashboard.js:1259 |
+| `quickLinkButton` | frontend/js/dashboard.js:1410 |
+| `quickTintColours` | frontend/js/dashboard.js:1404 |
+| `quickTintKey` | frontend/js/dashboard.js:1393 |
+| `quickTints` | frontend/js/dashboard.js:1460 |
+| `recentSkillLinks` | frontend/js/dashboard.js:1145 |
+| `refreshAiGreeting` | frontend/js/dashboard.js:337 |
+| `refreshDashWidgets` | frontend/js/dashboard.js:1755 |
+| `renderDashGlance` | frontend/js/dashboard.js:733 |
+| `renderDashMore` | frontend/js/dashboard.js:1618 |
+| `renderDashSubmessage` | frontend/js/dashboard.js:489 |
+| `renderDashboardGreeting` | frontend/js/dashboard.js:568 |
+| `renderFirstStepsLazy` | frontend/js/dashboard.js:1674 |
+| `renderNameNudge` | frontend/js/dashboard.js:798 |
+| `saveDashLayout` | frontend/js/dashboard.js:205 |
+| `saveQuickAccess` | frontend/js/dashboard.js:1448 |
+| `saveQuickTints` | frontend/js/dashboard.js:1465 |
+| `sizeDashWidgetSpan` | frontend/js/dashboard.js:857 |
+| `sizeDashWidgets` | frontend/js/dashboard.js:862 |
+| `skillRunTimes` | frontend/js/dashboard.js:1065 |
+| `startDashClock` | frontend/js/dashboard.js:369 |
+| `stopDashClock` | frontend/js/dashboard.js:364 |
+| `toggleDashWidgetHidden` | frontend/js/dashboard.js:227 |
+| `toggleDashWidgetWide` | frontend/js/dashboard.js:235 |
+| `watchDashWidgets` | frontend/js/dashboard.js:935 |
+| `wireDashDensity` | frontend/js/dashboard.js:1378 |
+| `withDisplayName` | frontend/js/dashboard.js:277 |
+| `withoutLeadingEmoji` | frontend/js/dashboard.js:1131 |
 
 ### frontend/js/dashboard-widgets.js (12)
 
 | Name | File:line |
 |---|---|
-| `dashFillingSkeleton` | frontend/js/dashboard-widgets.js:351 |
-| `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:407 |
-| `dashStatsButton` | frontend/js/dashboard-widgets.js:720 |
-| `dashStreak` | frontend/js/dashboard-widgets.js:708 |
-| `dashWidgetRow` | frontend/js/dashboard-widgets.js:469 |
-| `dashWidgetToggle` | frontend/js/dashboard-widgets.js:443 |
-| `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:581 |
-| `moveDashWidget` | frontend/js/dashboard-widgets.js:450 |
-| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:679 |
-| `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:610 |
-| `renderDashboard` | frontend/js/dashboard-widgets.js:44 |
-| `renderStreakWidget` | frontend/js/dashboard-widgets.js:726 |
+| `dashFillingSkeleton` | frontend/js/dashboard-widgets.js:382 |
+| `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:438 |
+| `dashStatsButton` | frontend/js/dashboard-widgets.js:751 |
+| `dashStreak` | frontend/js/dashboard-widgets.js:739 |
+| `dashWidgetRow` | frontend/js/dashboard-widgets.js:500 |
+| `dashWidgetToggle` | frontend/js/dashboard-widgets.js:474 |
+| `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:612 |
+| `moveDashWidget` | frontend/js/dashboard-widgets.js:481 |
+| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:710 |
+| `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:641 |
+| `renderDashboard` | frontend/js/dashboard-widgets.js:74 |
+| `renderStreakWidget` | frontend/js/dashboard-widgets.js:757 |
 
 ### frontend/js/dashboard-cards.js (22)
 
@@ -6362,7 +6362,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openEntityPage` | frontend/js/entity-page.js:72 |
 | `toastEntityMerge` | frontend/js/entity-page.js:44 |
 
-### frontend/js/entry-card.js (23)
+### frontend/js/entry-card.js (24)
 
 | Name | File:line |
 |---|---|
@@ -6373,6 +6373,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `favouriteButton` | frontend/js/entry-card.js:1383 |
 | `heldCategoryMark` | frontend/js/entry-card.js:316 |
 | `linkKebab` | frontend/js/entry-card.js:1336 |
+| `linkMenuItems` | frontend/js/entry-card.js:1270 |
 | `meetingGlance` | frontend/js/entry-card.js:76 |
 | `noteClampRefit` | frontend/js/entry-card.js:11 |
 | `noteMetaMore` | frontend/js/entry-card.js:1456 |
@@ -18615,7 +18616,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16596)
+## Backend modules (16597)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31212,20 +31213,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `refuse_if_tags_stale` | src/tessellate/api/edit_conflicts.py:103 |
 | `refuse_unless_match` | src/tessellate/api/edit_conflicts.py:150 |
 
-### src/tessellate/api/entry_out.py (10)
+### src/tessellate/api/entry_out.py (11)
 
 | Name | File:line |
 |---|---|
-| `_heading_count` | src/tessellate/api/entry_out.py:249 |
-| `_offer` | src/tessellate/api/entry_out.py:145 |
+| `_heading_count` | src/tessellate/api/entry_out.py:254 |
+| `_lighten` | src/tessellate/api/entry_out.py:230 |
+| `_offer` | src/tessellate/api/entry_out.py:139 |
 | `_paced_tags` | src/tessellate/api/entry_out.py:32 |
-| `attachment_outs` | src/tessellate/api/entry_out.py:188 |
-| `date_outs` | src/tessellate/api/entry_out.py:154 |
-| `link_outs` | src/tessellate/api/entry_out.py:166 |
-| `previewed` | src/tessellate/api/entry_out.py:260 |
-| `similar_out` | src/tessellate/api/entry_out.py:287 |
+| `attachment_outs` | src/tessellate/api/entry_out.py:182 |
+| `date_outs` | src/tessellate/api/entry_out.py:148 |
+| `link_outs` | src/tessellate/api/entry_out.py:160 |
+| `previewed` | src/tessellate/api/entry_out.py:265 |
+| `similar_out` | src/tessellate/api/entry_out.py:292 |
 | `to_out` | src/tessellate/api/entry_out.py:37 |
-| `to_out_bulk` | src/tessellate/api/entry_out.py:201 |
+| `to_out_bulk` | src/tessellate/api/entry_out.py:195 |
 
 ### src/tessellate/api/library_clip.py (3)
 
@@ -34165,7 +34167,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `SpaceCreate` | src/tessellate/api/schemas.py:27 |
 | `SpaceResponse` | src/tessellate/api/schemas.py:48 |
 | `SpaceUpdate` | src/tessellate/api/schemas.py:39 |
-| `TurnFrame` | src/tessellate/api/schemas.py:495 |
+| `TurnFrame` | src/tessellate/api/schemas.py:491 |
 | `known_note_colour` | src/tessellate/api/schemas.py:83 |
 | `not_blank` | src/tessellate/api/schemas.py:16 |
 
@@ -38519,30 +38521,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_shown_link` | src/tessellate/entry/manager.py:1044 |
 | `_update_entry_fields` | src/tessellate/entry/manager.py:706 |
 | `_with_stand_ins` | src/tessellate/entry/manager.py:1039 |
-| `archive_entry` | src/tessellate/entry/manager.py:1171 |
-| `bulk_category_names` | src/tessellate/entry/manager.py:1209 |
-| `came_from_outside` | src/tessellate/entry/manager.py:1256 |
+| `archive_entry` | src/tessellate/entry/manager.py:1172 |
+| `bulk_category_names` | src/tessellate/entry/manager.py:1210 |
+| `came_from_outside` | src/tessellate/entry/manager.py:1257 |
 | `category_label` | src/tessellate/entry/manager.py:172 |
-| `category_name_for` | src/tessellate/entry/manager.py:1201 |
+| `category_name_for` | src/tessellate/entry/manager.py:1202 |
 | `category_space` | src/tessellate/entry/manager.py:127 |
 | `count_archived_entries` | src/tessellate/entry/manager.py:581 |
 | `count_deleted_entries` | src/tessellate/entry/manager.py:558 |
 | `count_notes` | src/tessellate/entry/manager.py:461 |
 | `create_entry` | src/tessellate/entry/manager.py:301 |
-| `document_came_from_outside` | src/tessellate/entry/manager.py:1293 |
+| `document_came_from_outside` | src/tessellate/entry/manager.py:1294 |
 | `documents_for_entries_bulk` | src/tessellate/entry/manager.py:984 |
 | `documents_for_entry` | src/tessellate/entry/manager.py:970 |
-| `entries_for_document` | src/tessellate/entry/manager.py:1119 |
+| `entries_for_document` | src/tessellate/entry/manager.py:1120 |
 | `entry_dates` | src/tessellate/entry/manager.py:766 |
 | `entry_dates_bulk` | src/tessellate/entry/manager.py:777 |
 | `entry_id_scope` | src/tessellate/entry/manager.py:491 |
 | `entry_space` | src/tessellate/entry/manager.py:146 |
-| `entry_tags` | src/tessellate/entry/manager.py:1231 |
+| `entry_tags` | src/tessellate/entry/manager.py:1232 |
 | `get_entry` | src/tessellate/entry/manager.py:589 |
 | `get_or_create_category` | src/tessellate/entry/manager.py:180 |
-| `holds_pasted_mail` | src/tessellate/entry/manager.py:1284 |
+| `holds_pasted_mail` | src/tessellate/entry/manager.py:1285 |
 | `link_document` | src/tessellate/entry/manager.py:928 |
-| `links_count_bulk` | src/tessellate/entry/manager.py:1090 |
+| `links_count_bulk` | src/tessellate/entry/manager.py:1091 |
 | `links_for_entries_bulk` | src/tessellate/entry/manager.py:1048 |
 | `list_archived_entries` | src/tessellate/entry/manager.py:564 |
 | `list_deleted_entries` | src/tessellate/entry/manager.py:544 |
@@ -38553,20 +38555,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `mark_edited` | src/tessellate/entry/manager.py:256 |
 | `most_accessed_entries` | src/tessellate/entry/manager.py:527 |
 | `note_filter` | src/tessellate/entry/manager.py:447 |
-| `note_is_sealed` | src/tessellate/entry/manager.py:1236 |
+| `note_is_sealed` | src/tessellate/entry/manager.py:1237 |
 | `record_dates` | src/tessellate/entry/manager.py:841 |
 | `record_filing` | src/tessellate/entry/manager.py:618 |
-| `record_revision` | src/tessellate/entry/manager.py:1324 |
+| `record_revision` | src/tessellate/entry/manager.py:1325 |
 | `reindex_properties` | src/tessellate/entry/manager.py:801 |
-| `restore_entry` | src/tessellate/entry/manager.py:1151 |
+| `restore_entry` | src/tessellate/entry/manager.py:1152 |
 | `review_queue_count` | src/tessellate/entry/manager.py:49 |
-| `revisions_for` | src/tessellate/entry/manager.py:1361 |
+| `revisions_for` | src/tessellate/entry/manager.py:1362 |
 | `sealed_stand_ins` | src/tessellate/entry/manager.py:1007 |
 | `set_category` | src/tessellate/entry/manager.py:269 |
-| `shown_tags` | src/tessellate/entry/manager.py:1246 |
-| `soft_delete_entry` | src/tessellate/entry/manager.py:1133 |
-| `tags_from_json` | src/tessellate/entry/manager.py:1220 |
-| `unarchive_entry` | src/tessellate/entry/manager.py:1188 |
+| `shown_tags` | src/tessellate/entry/manager.py:1247 |
+| `soft_delete_entry` | src/tessellate/entry/manager.py:1134 |
+| `tags_from_json` | src/tessellate/entry/manager.py:1221 |
+| `unarchive_entry` | src/tessellate/entry/manager.py:1189 |
 | `unlink_document` | src/tessellate/entry/manager.py:951 |
 | `update_entry` | src/tessellate/entry/manager.py:649 |
 
@@ -41045,7 +41047,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33368)
+## Tests (33373)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43560,6 +43562,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_holiday_region_l20.py | 9 |
 | tests/test_holidays_l64.py | 11 |
 | tests/test_home_adapts.py | 8 |
+| tests/test_home_drawn_once.py | 5 |
 | tests/test_hotkey_999.py | 8 |
 | tests/test_hotkey_x11_1100.py | 9 |
 | tests/test_hover_focus_pairs.py | 4 |
