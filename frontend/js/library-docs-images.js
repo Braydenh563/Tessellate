@@ -434,11 +434,11 @@ function stopLibraryImagesPoll() {
 //: the *url* rather than a stored mime: `MediaUpload` has never carried one
 //: (it stores a filename and nothing about content type), and the extension
 //: is what the allowlist that let the file in already validated.
-//: Whether an address is a picture's (`isPictureName`, att-chip.js). Read up to a `?` or `#`: an
-//: Attachment's url can carry a cache-busting query. A HEIC or a TIFF counts even where the browser
+//: Whether an address is a picture's (`isPictureName`, att-chip.js). Read up to each `?` or `#`: an
+//: Attachment's url can carry a cache-busting query, and a file's own name can hold a `#`. A HEIC or a TIFF counts even where the browser
 //: cannot draw one: the gallery drops a tile whose `<img>` decodes to nothing (`filterLibraryImagesGallery`).
 function isImageUrl(url) {
-  return isPictureName((url || "").split(/[?#]/)[0]);
+  return (url || "").split(/[?#]/).some(isPictureName);
 }
 
 //: **Preview art or type icon, the viewer's choice.** Asked for: "make it

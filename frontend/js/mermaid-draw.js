@@ -555,7 +555,7 @@
   //: `mermaidShow`, not a global.
   mermaidShow.links = (figure, svg, source) => {
     const model = window.diagramModel?.parse(source);
-    const linked = (model?.nodes || []).filter((n) => wikiLinks.safe(n.href || ""));
+    const linked = (model?.nodes || []).filter((n) => window.diagramModel.safeTarget(n.href || ""));
     if (!linked.length) return;
     const svgDoc = new DOMParser().parseFromString(svg, "image/svg+xml");
     const view = (svgDoc.documentElement.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);

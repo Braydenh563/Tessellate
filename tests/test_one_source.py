@@ -191,5 +191,6 @@ JS_LINK = re.compile(r"\\\[\\\[\(?\[\^\[\\\]\]\{1,120\}|/\^\\\[\\\[\|\\\]\\\]\$/
 
 def test_the_page_reads_a_note_link_one_way():
     again = {p.name: len(found) for p in JS.glob("*.js") if (found := JS_LINK.findall(p.read_text(encoding="utf-8")))}
-    assert again.pop("shell-reminders.js") == 4, "the pattern, a written link, the embed line and the safe address"
+    assert again.pop("shell-reminders.js") == 3, "the pattern, a written link and the embed line"
+    assert again.pop("documents-mermaid.js") == 1, "a block's safe address, which its grammar gives out as `diagramModel.safeTarget`"
     assert not again, f"`wikiLinks` (shell-reminders.js) finds, names and checks a note link: {again}"

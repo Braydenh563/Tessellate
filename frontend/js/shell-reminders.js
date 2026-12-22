@@ -852,14 +852,12 @@ function wikiLinkLabel(name) {
 //: read by `boardEmbedRef`, so it comes back whole from both.
 //: Every reader of a note link takes its shape from here: `pattern` finds them (for `replace`, `matchAll` and `search`,
 //: which leave its `lastIndex` alone), `words` is a text with each link as its own words, `name` is one written
-//: `[[name]]` without the brackets, `embed` the name on a line that is only `![[name]]`, and `safe` whether a
-//: diagram's block may lead there (a web address or a note, never `javascript:`).
+//: `[[name]]` without the brackets, and `embed` the name on a line that is only `![[name]]`.
 const wikiLinks = {
   pattern: /\[\[([^[\]]{1,120})\]\]/g,
   words: (text) => text.replace(wikiLinks.pattern, "$1"),
   name: (value) => String(value).replace(/^\[\[|\]\]$/g, ""),
   embed: (line) => /^\s*!\[\[([^[\]]{1,120})\]\]\s*$/.exec(line)?.[1].trim(),
-  safe: (url) => /^(?:https?:\/\/[^\s"]+|\[\[[^\]"\n]+\]\])$/i.test(url),
 };
 
 function wikiLinkTarget(name) {

@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10660, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17123, test files 5200, tests 34218, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17123, test files 5201, tests 34220, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
-## Frontend functions (10660)
+## Frontend functions (10662)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -638,43 +638,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:887 |
-| `curtainShell` | frontend/js/shell-reminders.js:1688 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1597 |
+| `clipText` | frontend/js/shell-reminders.js:885 |
+| `curtainShell` | frontend/js/shell-reminders.js:1686 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1595 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:438 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:475 |
 | `glideStrip` | frontend/js/shell-reminders.js:342 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1712 |
-| `loadReminders` | frontend/js/shell-reminders.js:983 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1710 |
+| `loadReminders` | frontend/js/shell-reminders.js:981 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:547 |
 | `markTabBarRecede` | frontend/js/shell-reminders.js:626 |
-| `notePreviewText` | frontend/js/shell-reminders.js:923 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1530 |
+| `notePreviewText` | frontend/js/shell-reminders.js:921 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1528 |
 | `onScrollEdge` | frontend/js/shell-reminders.js:662 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1356 |
-| `presetDate` | frontend/js/shell-reminders.js:1418 |
-| `previewBlocks` | frontend/js/shell-reminders.js:914 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1652 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1551 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1398 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1539 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1393 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1104 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1096 |
-| `reminderItem` | frontend/js/shell-reminders.js:1194 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1576 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1563 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1373 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1354 |
+| `presetDate` | frontend/js/shell-reminders.js:1416 |
+| `previewBlocks` | frontend/js/shell-reminders.js:912 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1650 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1549 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1396 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1537 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1391 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1102 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1094 |
+| `reminderItem` | frontend/js/shell-reminders.js:1192 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1574 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1561 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1371 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
 | `safeMdSlice` | frontend/js/shell-reminders.js:789 |
-| `setDue` | frontend/js/shell-reminders.js:1467 |
+| `setDue` | frontend/js/shell-reminders.js:1465 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:897 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1481 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:895 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1479 |
 | `syncEdgeFade` | frontend/js/shell-reminders.js:447 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1473 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1471 |
 | `syncScrollEdges` | frontend/js/shell-reminders.js:728 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
@@ -683,12 +683,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1411 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1493 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1158 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1409 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1491 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1156 |
 | `wikiLinkLabel` | frontend/js/shell-reminders.js:836 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:874 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:865 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:872 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:863 |
 
 ### frontend/js/markdown.js (34)
 
@@ -2071,11 +2071,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasTailShape` | frontend/js/atlas-life.js:222 |
 | `atlasTailUnrest` | frontend/js/atlas-life.js:984 |
 
-### frontend/js/atlas-looks.js (3)
+### frontend/js/atlas-looks.js (4)
 
 | Name | File:line |
 |---|---|
 | `atlasBuild` | frontend/js/atlas-looks.js:415 |
+| `atlasRetune` | frontend/js/atlas-looks.js:750 |
 | `atlasScalePathX` | frontend/js/atlas-looks.js:742 |
 | `atlasTuneSegs` | frontend/js/atlas-looks.js:392 |
 
@@ -5486,40 +5487,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `shiftDocIndent` | frontend/js/documents-md-actions.js:481 |
 | `wrapDocSelection` | frontend/js/documents-md-actions.js:529 |
 
-### frontend/js/documents-mermaid.js (30)
+### frontend/js/documents-mermaid.js (31)
 
 | Name | File:line |
 |---|---|
-| `chooseDiagram` | frontend/js/documents-mermaid.js:644 |
+| `chooseDiagram` | frontend/js/documents-mermaid.js:647 |
 | `dgmChain` | frontend/js/documents-mermaid.js:170 |
-| `dgmCleanTitle` | frontend/js/documents-mermaid.js:442 |
+| `dgmCleanTitle` | frontend/js/documents-mermaid.js:445 |
 | `dgmDecode` | frontend/js/documents-mermaid.js:72 |
-| `dgmEdgeProps` | frontend/js/documents-mermaid.js:384 |
+| `dgmEdgeProps` | frontend/js/documents-mermaid.js:387 |
 | `dgmEscape` | frontend/js/documents-mermaid.js:77 |
-| `dgmFence` | frontend/js/documents-mermaid.js:425 |
-| `dgmFirstLabel` | frontend/js/documents-mermaid.js:449 |
-| `dgmFreshTitle` | frontend/js/documents-mermaid.js:444 |
-| `dgmFront` | frontend/js/documents-mermaid.js:300 |
-| `dgmLift` | frontend/js/documents-mermaid.js:402 |
+| `dgmFence` | frontend/js/documents-mermaid.js:428 |
+| `dgmFirstLabel` | frontend/js/documents-mermaid.js:452 |
+| `dgmFreshTitle` | frontend/js/documents-mermaid.js:447 |
+| `dgmFront` | frontend/js/documents-mermaid.js:303 |
+| `dgmLift` | frontend/js/documents-mermaid.js:405 |
 | `dgmLink` | frontend/js/documents-mermaid.js:151 |
-| `dgmParse` | frontend/js/documents-mermaid.js:307 |
-| `dgmPrint` | frontend/js/documents-mermaid.js:273 |
+| `dgmParse` | frontend/js/documents-mermaid.js:310 |
+| `dgmPrint` | frontend/js/documents-mermaid.js:276 |
 | `dgmRef` | frontend/js/documents-mermaid.js:125 |
 | `dgmRows` | frontend/js/documents-mermaid.js:212 |
+| `dgmSafeTarget` | frontend/js/documents-mermaid.js:272 |
 | `dgmShapeText` | frontend/js/documents-mermaid.js:109 |
 | `dgmStatements` | frontend/js/documents-mermaid.js:88 |
 | `dgmSubgraph` | frontend/js/documents-mermaid.js:203 |
 | `dgmTint` | frontend/js/documents-mermaid.js:261 |
-| `dgmTitle` | frontend/js/documents-mermaid.js:462 |
+| `dgmTitle` | frontend/js/documents-mermaid.js:465 |
 | `dgmUnquote` | frontend/js/documents-mermaid.js:81 |
-| `diagramDoor` | frontend/js/documents-mermaid.js:662 |
-| `diagramMadeKnown` | frontend/js/documents-mermaid.js:655 |
-| `docMermaidBlocks` | frontend/js/documents-mermaid.js:503 |
-| `docMermaidField` | frontend/js/documents-mermaid.js:512 |
-| `docMermaidWhenDrawn` | frontend/js/documents-mermaid.js:490 |
-| `docRenderMermaidIn` | frontend/js/documents-mermaid.js:482 |
-| `openDiagramBuilder` | frontend/js/documents-mermaid.js:637 |
-| `wireToolbarRoving` | frontend/js/documents-mermaid.js:732 |
+| `diagramDoor` | frontend/js/documents-mermaid.js:665 |
+| `diagramMadeKnown` | frontend/js/documents-mermaid.js:658 |
+| `docMermaidBlocks` | frontend/js/documents-mermaid.js:506 |
+| `docMermaidField` | frontend/js/documents-mermaid.js:515 |
+| `docMermaidWhenDrawn` | frontend/js/documents-mermaid.js:493 |
+| `docRenderMermaidIn` | frontend/js/documents-mermaid.js:485 |
+| `openDiagramBuilder` | frontend/js/documents-mermaid.js:640 |
+| `wireToolbarRoving` | frontend/js/documents-mermaid.js:735 |
 
 ### frontend/js/documents-notes.js (10)
 
@@ -41917,7 +41919,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34218)
+## Tests (34220)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45219,6 +45221,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_menu_groups_129.py | 4 |
 | tests/test_note_meta_born_508.py | 5 |
 | tests/test_note_meta_line.py | 11 |
+| tests/test_note_named_by_its_day.py | 2 |
 | tests/test_note_offer_calendar.py | 3 |
 | tests/test_note_offers.py | 14 |
 | tests/test_note_open_cap_467.py | 3 |
