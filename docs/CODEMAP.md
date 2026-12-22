@@ -22164,16 +22164,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_a_clause` | src/tessellate/ai/composer_happened.py:76 |
-| `_clauses` | src/tessellate/ai/composer_happened.py:119 |
-| `_finite` | src/tessellate/ai/composer_happened.py:68 |
+| `_a_clause` | src/tessellate/ai/composer_happened.py:75 |
+| `_clauses` | src/tessellate/ai/composer_happened.py:118 |
+| `_finite` | src/tessellate/ai/composer_happened.py:67 |
 | `_name` | src/tessellate/ai/composer_happened.py:38 |
-| `_said` | src/tessellate/ai/composer_happened.py:108 |
-| `_sentences` | src/tessellate/ai/composer_happened.py:49 |
-| `_telling` | src/tessellate/ai/composer_happened.py:87 |
-| `happened` | src/tessellate/ai/composer_happened.py:129 |
-| `most_filed` | src/tessellate/ai/composer_happened.py:142 |
-| `recap_lead` | src/tessellate/ai/composer_happened.py:153 |
+| `_said` | src/tessellate/ai/composer_happened.py:107 |
+| `_sentences` | src/tessellate/ai/composer_happened.py:48 |
+| `_telling` | src/tessellate/ai/composer_happened.py:86 |
+| `happened` | src/tessellate/ai/composer_happened.py:128 |
+| `most_filed` | src/tessellate/ai/composer_happened.py:141 |
+| `recap_lead` | src/tessellate/ai/composer_happened.py:152 |
 
 ### src/tessellate/ai/composer_help.py (33)
 

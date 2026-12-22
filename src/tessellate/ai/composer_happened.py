@@ -42,7 +42,6 @@ def _name(word: str) -> bool:
     return low not in WORDS and _stem(low) not in WORDS and low not in _CALENDAR
 
 
-_AUX = frozenset("is are was were am has have had will would can could should must may might did does".split())
 _RATING = lazy_compile(r"^\s*rat(?:ed|ing)\b", re.I)
 
 
