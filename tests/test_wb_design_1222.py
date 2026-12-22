@@ -150,7 +150,7 @@ def test_a_slide_stands_alone_and_shows_its_cards_whole():
     )
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index(".wb-present-stage {") :].split("}")[0]
-    assert "var(--wb-stage" in rule and "pointer-events: none" in rule
+    assert "color-mix(in srgb, currentColor 90%" in rule and "pointer-events: none" in rule
 
 
 def test_a_slide_grows_for_a_card_over_its_edge_but_not_for_a_line_to_the_next_frame():
@@ -177,7 +177,7 @@ def test_a_phone_gives_the_board_its_width():
     css = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
     phone = css[css.index("  .wb-map-first-hint {\n    display: none;") :][:900]
     assert re.search(r"#wb-zoom-out,\s*#wb-zoom-in \{\s*display: none;", phone)
-    assert re.search(r"\.select-opener > \.ph:first-child \{\s*display: none;", phone)
+    assert re.search(r"#wb-board-select \+ \.select-opener > \.ph:first-child \{\s*display: none;", phone)
     # What the two buttons did stays reachable without a pinch: the level's own list.
     assert "presets: [25, 50, 75, 100, 150, 200, 400" in _js("whiteboard-view.js")
     assert "padding ??= wbMapFrameScales(container).pad;" in _js("whiteboard-groups.js")

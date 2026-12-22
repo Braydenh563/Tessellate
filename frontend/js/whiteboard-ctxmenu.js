@@ -24,7 +24,13 @@
     return rows;
   }
 
-  const WB_CTX_ICONS = { copy: "ph:copy-simple", cut: "ph:scissors", duplicate: "ph:copy" };
+  //: Copy, Cut and Duplicate, from the command table so the key shown is the key that works.
+  function wbCtxEditRows(item) {
+    for (const [id, icon] of [["copy", "ph:copy-simple"], ["cut", "ph:scissors"], ["duplicate", "ph:copy"]]) {
+      const row = wbCommandMenuRow(id);
+      if (row) item(`${icon} ${row[0]}`, "", row[2], row[1]);
+    }
+  }
 
   //: One row: an icon, the words, and the key at the end where it has one
   //: (`keys`), the shape every other menu on this bar has.
@@ -127,12 +133,7 @@
       for (const [subLabel, title, fn] of rows) item(picture ? `${picture} ${subLabel}` : subLabel, title, fn);
     };
     if (kind === "node" && wbSelectedItem?.kind === "node") item("ph:note Open the note", "Opens it in Notes; the toast brings you back", () => wbMapOpenReference.card(wbSelectedItem.id));
-    if (kind !== "node") {
-      for (const id of ["copy", "cut", "duplicate"]) {
-        const row = wbCommandMenuRow(id);
-        if (row) item(`${WB_CTX_ICONS[id]} ${row[0]}`, "", row[2], row[1]);
-      }
-    }
+    if (kind !== "node") wbCtxEditRows(item);
     rule();
     //: **The whole of what a topic can do, in words** (MINDMAP_PLAN §12.5, INBOX
     //: 200: "how the item radials are used is confusing and doesnt feel clean").

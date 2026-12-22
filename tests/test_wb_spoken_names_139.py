@@ -37,7 +37,7 @@ def _say(items: str) -> list[str]:
         + _fn(inter, "wbMermaidKind")
         + _fn(clip, "wbMermaidTitle")
         + _fn(clip, "wbLinkEndWords")
-        + _fn(clip, "wbLinkData") + _fn(clip, "wbPictureWords") + _fn(clip, "wbDiagramWords")
+        + _fn(clip, "wbLinkData") + _fn(clip, "wbPictureWords") + _fn(clip, "wbDiagramWords") + _fn(clip, "wbCardWord")
         + _fn(bar, "wbItemSpokenName")
         + "const WB_MAP_KINDS = new Set(['topic', 'note', 'document', 'file', 'link']); const wbMapLabel = (i) => i.data.label; const wbFrameTitle = (i) => i.data.title;\n"
         "const noteNamePlain = (t, n) => String(t || '').slice(0, n); const allEntries = [{ id: 7, content: 'Budget' }];\n"

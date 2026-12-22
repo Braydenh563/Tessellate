@@ -324,7 +324,7 @@ button.wb-export-format:disabled {
     display: none;
   }
   /* The kind's icon took 28px of the name's 123, and broke "Website relaunch" in two. */
-  .wb-topbar .select-shell:has(#wb-board-select) > .select-opener > .ph:first-child {
+  #wb-board-select + .select-opener > .ph:first-child {
     display: none;
   }
 }

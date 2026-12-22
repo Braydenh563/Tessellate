@@ -12,6 +12,26 @@ const wbToolFolds = () => ["shape", "connect", "more"].map((name) => {
   return { name, menu, icon, tools, toggle: document.getElementById(`wb-${name}-toggle`), rest: icon?.innerHTML, last: name === "connect" ? "link-straight" : null };
 }).filter((fold) => fold.menu && fold.toggle);
 
+//: A fold's button shows the tool of its list that is in hand and reads as on, as any tool does. Shapes and Connect keep
+//: the last one drawn; More goes back to its three dots.
+function wbShowToolFolds(folds, tool, close) {
+  for (const fold of folds) {
+    close(fold.menu, fold.toggle);
+    const on = fold.tools.has(tool);
+    fold.toggle.classList.toggle("active", on);
+    if (on && fold.name !== "more") fold.last = tool;
+    const chosen = on && fold.menu.querySelector(`button[data-tool="${tool}"] svg`);
+    if (chosen) fold.icon.innerHTML = chosen.innerHTML;
+    else if (fold.name === "more") fold.icon.innerHTML = fold.rest;
+  }
+}
+
+//: A press picks what the button shows; with that tool already in hand it opens the list, so a finger (no caret on a
+//: phone's bar) reaches the other kinds too.
+function wbWireToolFolds(folds, wire) {
+  for (const fold of folds) wire(fold.toggle, fold.menu, () => (fold.tools.has(window.currentTool) ? null : fold.last));
+}
+
 //: **The whole bundle before the wiring** (owner report on #222): a board restored with the
 //: page opens while the later files are still arriving, and the wiring reaches into them
 //: (`wbFmtState` in whiteboard-format.js); a throw there left no handler wired, stuck on one
@@ -438,18 +458,6 @@ async function initWhiteboard() {
   }
 
   const toolFolds = wbToolFolds();
-  //: A fold's button shows the tool of its list that is in hand and reads as on, as any tool does. Shapes and Connect keep
-  //: the last one drawn; More goes back to its three dots.
-  function showToolFold(fold, tool) {
-    wbCloseDockedMenu(fold.menu, fold.toggle);
-    const on = fold.tools.has(tool);
-    fold.toggle.classList.toggle("active", on);
-    if (on && fold.name !== "more") fold.last = tool;
-    const chosen = on && fold.menu.querySelector(`button[data-tool="${tool}"] svg`);
-    if (chosen) fold.icon.innerHTML = chosen.innerHTML;
-    else if (fold.name === "more") fold.icon.innerHTML = fold.rest;
-  }
-
   // The one place a tool switch happens, so the toolbar click and the
   // keyboard shortcuts below can never drift out of sync with each other.
   function selectWbTool(tool) {
@@ -476,7 +484,7 @@ async function initWhiteboard() {
   //: reload swaps boards for its draw, mid-stroke included), and no first-use hint is shown.
   function showWbTool(tool) {
     //: Closed first: an open list in the side dock hangs off <body>, outside the group the next line marks.
-    for (const fold of toolFolds) showToolFold(fold, tool);
+    wbShowToolFolds(toolFolds, tool, wbCloseDockedMenu);
     if (toolGroup) {
       //: The active tool is a state, not only a colour (L-whiteboard-92).
       toolGroup.querySelectorAll("button[data-tool]").forEach((b) => b.setAttribute("aria-pressed", String(b.classList.toggle("active", b.dataset.tool === tool))));
@@ -508,9 +516,7 @@ async function initWhiteboard() {
   //: Tools sheet and docked menus (whiteboard-toolsheet.js): it shares only the names passed and returned here.
   const { wbCloseDockedMenu, wbWireToggleGestures } = wbInitToolsSheet({ toolGroup, wbToolsOpenerSync, selectWbTool });
 
-  //: A press picks what the button shows; with that tool already in hand it opens the list, so a finger (no caret on a
-  //: phone's bar) reaches the other kinds too.
-  for (const fold of toolFolds) wbWireToggleGestures(fold.toggle, fold.menu, () => (fold.tools.has(window.currentTool) ? null : fold.last));
+  wbWireToolFolds(toolFolds, wbWireToggleGestures);
 
   //: Board menus and keyboard shortcuts (whiteboard-menus.js): it shares only the names passed and returned here.
   wbInitMenus({ updateWbCursor, undoBtn, selectWbTool });

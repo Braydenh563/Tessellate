@@ -136,7 +136,7 @@
     const stage = Object.assign(document.createElement("div"), { className: "wb-present-stage" });
     const top = Math.max(0, ...[...layer.children].map((el) => Number(el.style.zIndex) || 0));
     Object.assign(stage.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`, zIndex: top + 1 });
-    stage.style.setProperty("--wb-stage", getComputedStyle(wbInstances.container()).backgroundColor);
+    stage.style.color = getComputedStyle(wbInstances.container()).backgroundColor;
     layer.append(stage);
   }
 
