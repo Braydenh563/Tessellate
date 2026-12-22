@@ -32,17 +32,15 @@ def test_library_all_documents_and_bookmarks_docks_carry_a_help_popover():
 
 
 def test_reminders_card_has_one_worded_add():
-    # The magic field's button is the sparkle alone, named by title and
-    # aria-label; the form's "Add" is the card's one worded Add.
+    """One worded Add at a time (2026-12-22). The sentence box is the form until More options opens, so its button
+    is worded and filled; open, the fold's own field holds the words and the sentence row steps out."""
     magic = re.search(r'<button[^>]*id="reminder-magic-add"[^>]*>(.*?)</button>', HTML, re.S)
-    assert magic
-    tag = re.search(r'<button[^>]*id="reminder-magic-add"[^>]*>', HTML).group(0)
-    assert "icon-only" in tag
-    assert 'aria-label="Add from this sentence"' in tag
-    assert re.sub(r"<[^>]+>", "", magic.group(1)).strip() == ""
-    card = HTML[HTML.index('id="reminder-compose"') : HTML.index('id="reminder-presets"')]
-    worded = re.findall(r"<button[^>]*>(?:\s*<i[^>]*></i>)?\s*Add\s*</button>", card)
-    assert len(worded) == 1
+    assert magic and re.sub(r"<[^>]+>", "", magic.group(1)).strip() == "Add"
+    assert "ghost" not in re.search(r'<button[^>]*id="reminder-magic-add"[^>]*>', HTML).group(0)
+    fold = HTML[HTML.index('id="reminder-more"') : HTML.index("</details>", HTML.index('id="reminder-add"'))]
+    assert len(re.findall(r"<button[^>]*>(?:\s*<i[^>]*></i>)?\s*Add\s*</button>", fold)) == 1
+    css = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "reminders-lazy.css").read_text(encoding="utf-8")
+    assert "#reminder-compose:has(> #reminder-more[open]) :is(#reminder-magic-row, #reminder-magic-status) {\n  display: none;" in css
 
 
 def test_boards_and_maps_dock_has_one_new_split_button():

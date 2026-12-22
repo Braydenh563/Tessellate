@@ -305,7 +305,7 @@ def _goals_edited(session: Session, args: dict, result: dict) -> str | None:
 
 
 def _tasks_edited(session: Session, args: dict, result: dict) -> str | None:
-    """The note's text now shows the task as the action says: there, ticked or not, parked or not."""
+    """The note's text now shows the task as the action says: there or gone, ticked or not, parked or not."""
     from tessellate.entry import manager_text, task_lines
 
     entry = session.get(Entry, int(args.get("note_id") or 0))

@@ -1184,11 +1184,10 @@ const LAZY_MODULES = {
   askCompose: ["/css/ask-compose-lazy.css", "/js/capture-ask-late.js", "/js/status-late.js", "/js/chat-late.js", "/js/notes-list-late.js", "/js/timeline-late.js", "/js/notes-list-view-late.js", "/js/chat-attach-late.js", "/js/note-cards-late.js", "/js/chat-agent-late.js", "/js/citation-peek.js", "/js/shell-reminders-late.js", "/js/entry-card.js", "/js/answer-kit.js", "/js/answer-cite.js", "/js/answer-ground.js", "/js/answer-tools.js", "/js/ask-compose.js", "/js/ask-digest.js", "/js/ask-browser.js"],
   //: Notes, Questions (questions-view.js), behind two stand-ins.
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
+  reminders: ["/css/reminders-lazy.css"],
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/goals-view.js"],
   tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/list-kit.js", "/js/tasks-view.js"],
-  //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
-  promisesView: ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"],
   settingsData: ["/js/settings-data.js"],
   //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
@@ -1368,7 +1367,7 @@ function whenScriptsLoaded() {
   return new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
 }
 
-const TAB_MODULES = { graph: "graph", library: "libraryList", documents: "library" };
+const TAB_MODULES = { graph: "graph", library: "libraryList", documents: "library", reminders: "reminders" };
 
 const lazyModuleLoads = new Map();
 
@@ -1637,4 +1636,4 @@ installStandIns(LAZY_ENTRY_POINTS);
 //: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
 //: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
 //: After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
-whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000));
+whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications", "reminders"].forEach(ensureModule), 3000));

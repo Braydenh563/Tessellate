@@ -103,11 +103,8 @@
       return;
     }
 
-    if (target instanceof Node) {
-      for (const open of openMenus) {
-        if (open.contains(target)) return;
-      }
-    }
+    //: Its own scroll, or a box that does not hold the opener, moves no menu off its row.
+    if (target instanceof Node && openMenus.some((menu) => menu.contains(target) || (menu._escapedOpener?.isConnected && !target.contains(menu._escapedOpener)))) return;
     closeActionMenus();
   }
   window.addEventListener("scroll", closeActionMenusOnScroll, true);
