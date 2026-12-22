@@ -122,6 +122,7 @@ def nothing_found_meta(prepared: dict, missed: bool = True) -> list[dict]:
     if not missed:
         return []
     listed = [row for row in prepared.get("raw_results") or [] if getattr(row, "kind", None) in chat_items.MATCHED_KINDS]
+    prepared.update(raw_results=listed)  # what is shown now; an item the words go on to link is added to these
     return [meta_event(web=False, search_mode=prepared["search_mode"], composed=True, **({"raw_results": [lean_row(row.model_dump(mode="json")) for row in listed]} if listed else {}))]
 
 

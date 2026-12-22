@@ -962,7 +962,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
         if (grounded?.size && ["document", "diagram", "code"].includes(entry.kind) && !quotes.has(entry.id)) continue;
         const doc = ["document", "diagram", "code"].includes(entry.kind) && entry.kind_source !== "snippets";
         const key = doc ? null : `${entry.kind}:${entry.kind_source}:${entry.id}`;
-        add({ kind: entry.kind, id: entry.id, key, label: entry.title || entry.category, snippet: preview(entry.content), open: () => Kit.openRecordItem(entry) });
+        add({ kind: entry.kind, id: entry.id, key, label: entry.title || entry.category, snippet: preview(entry.content), open: () => Kit.openRecordItem(entry), record: entry });
         continue;
       }
       if (grounded?.size && !grounded.has(entry.id)) continue;
@@ -1337,6 +1337,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
       }
       grid.appendChild(card);
     });
+    clickableResult.amongSources(grid, sources, numbering, row);
     body.appendChild(grid);
     chatKeptPagesRow(body, sources);
     details.appendChild(body);
