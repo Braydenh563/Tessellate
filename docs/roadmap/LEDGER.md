@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 5 | 0 | 0 | 26 | 5 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 34 | 1 | 5 | 60 | 35 |
-| all | 0 | 57 | 7 | 7 | 232 | 64 |
+| general | 0 | 33 | 1 | 5 | 60 | 34 |
+| all | 0 | 56 | 7 | 7 | 232 | 63 |
 
 ## Dispatch
 
@@ -105,7 +105,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## general
 - [ ] **L-general-3252** `general` open, S: Done pressed on a system notification does not tick the reminder's task in its note. From hunt-daily 2026-12-22. Evidence: src/tessellate/api/routes_reminders.py act_from_notification: ungated scoped-token route that answers without reading the note Owner, 2026-12-22: go with the recommendation (yes, tick the task too, without the route answering with the note's words).
-- [ ] **L-general-3131** `general` open, S: Timeline feed at the shared page width on wide screens. From audit 1222 b3. Evidence: 2560x1440: feed rows run x40 to x2510; 00-tokens-shell.css gives the non-table Timeline no --content-max on purpose (L-ui-modernisation-479 capped only the table) Owner, 2026-12-22: go with the recommendation (yes, the shared page width).
 - [ ] **L-general-3210** `general` open, L: Keep the notes list on the device between starts: every start reads every note's first 300 characters again, because audit 1028 K12 bars note text from a browser cache; a copy encrypted with a key the server gives only after unlock would keep that rule. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/notes-list-load.js:225, src/tessellate/core/security.py:637; 345 KB of 390 KB at a start on 2,000 notes, every start Owner, 2026-12-22: go with the recommendation (yes, a copy encrypted with a key the server gives only after unlock; security review before merge).
 - [ ] **L-general-3170** `general` open, S: A board card shows a private note's words while the vault is open, live and in the board's picture export: mask it as Private note, or keep the board as one of the note's own places. From w-private-1222. Evidence: frontend/js/whiteboard.js:906 fills a card from allEntries, whiteboard-export.js:522 the exported one; 1 of 1 private card readable on an open board Owner, 2026-12-22: go with the recommendation (mask it as Private note on the board and in the export, unlocked or not).
 - [ ] **L-general-553** `general` owner-call, S: Dashboard and Notes tab press forced layout (65 to 102ms in the owner's log) not reproduced at 1280x752; needs the owner's trace stack. From owner lag log 2026-12-13, item 2. Evidence: scratchpad probe tabclick.js at 1280x752 and 1000x752, 4x: #tab-btn-dashboard and #tab-btn-notes onclick forced 0ms (graph tab fixed in 1b3ddee72)

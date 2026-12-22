@@ -11123,64 +11123,64 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `appendTimelineRows` | frontend/js/timeline.js:911 |
-| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1542 |
-| `closeTimelineRow` | frontend/js/timeline.js:1756 |
+| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1541 |
+| `closeTimelineRow` | frontend/js/timeline.js:1755 |
 | `dailyNoteTitle` | frontend/js/timeline.js:235 |
 | `fillTimelineBandOptions` | frontend/js/timeline.js:962 |
-| `focusTimelineRow` | frontend/js/timeline.js:1707 |
+| `focusTimelineRow` | frontend/js/timeline.js:1706 |
 | `newTimelineWindow` | frontend/js/timeline.js:868 |
-| `openDayPage` | frontend/js/timeline.js:1209 |
-| `openTimelineRowDetail` | frontend/js/timeline.js:1769 |
-| `openTimelineTab` | frontend/js/timeline.js:2007 |
+| `openDayPage` | frontend/js/timeline.js:1208 |
+| `openTimelineRowDetail` | frontend/js/timeline.js:1768 |
+| `openTimelineTab` | frontend/js/timeline.js:2006 |
 | `paintTimeline` | frontend/js/timeline.js:1025 |
-| `paintTimelineFeed` | frontend/js/timeline.js:1070 |
+| `paintTimelineFeed` | frontend/js/timeline.js:1069 |
 | `renderTimeline` | frontend/js/timeline.js:613 |
-| `renderTimelineDayStrip` | frontend/js/timeline.js:1297 |
+| `renderTimelineDayStrip` | frontend/js/timeline.js:1296 |
 | `renderTimelineKinds` | frontend/js/timeline.js:371 |
-| `renderTimelineMonthPop` | frontend/js/timeline.js:1453 |
+| `renderTimelineMonthPop` | frontend/js/timeline.js:1452 |
 | `renderTimelineRecall` | frontend/js/timeline.js:704 |
-| `startDayNote` | frontend/js/timeline.js:1243 |
-| `startTodaysNote` | frontend/js/timeline.js:1239 |
+| `startDayNote` | frontend/js/timeline.js:1242 |
+| `startTodaysNote` | frontend/js/timeline.js:1238 |
 | `syncTimelineFilterChip` | frontend/js/timeline.js:992 |
 | `syncTimelineKindsLabel` | frontend/js/timeline.js:427 |
 | `syncTimelineYears` | frontend/js/timeline.js:757 |
-| `timelineAheadBuckets` | frontend/js/timeline.js:1125 |
+| `timelineAheadBuckets` | frontend/js/timeline.js:1124 |
 | `timelineAutoScale` | frontend/js/timeline.js:485 |
 | `timelineBodyEmpty` | frontend/js/timeline.js:609 |
 | `timelineBucketLabel` | frontend/js/timeline.js:257 |
-| `timelineBucketSection` | frontend/js/timeline.js:1139 |
+| `timelineBucketSection` | frontend/js/timeline.js:1138 |
 | `timelineCountLine` | frontend/js/timeline.js:835 |
 | `timelineDailyNote` | frontend/js/timeline.js:248 |
-| `timelineDayKeys` | frontend/js/timeline.js:1397 |
-| `timelineDayLabel` | frontend/js/timeline.js:1292 |
-| `timelineDayPages` | frontend/js/timeline.js:1276 |
-| `timelineDensitySpan` | frontend/js/timeline.js:1862 |
+| `timelineDayKeys` | frontend/js/timeline.js:1396 |
+| `timelineDayLabel` | frontend/js/timeline.js:1291 |
+| `timelineDayPages` | frontend/js/timeline.js:1275 |
+| `timelineDensitySpan` | frontend/js/timeline.js:1861 |
 | `timelineFocusFirstIn` | frontend/js/timeline.js:900 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:345 |
-| `timelineJumpToDay` | frontend/js/timeline.js:1440 |
+| `timelineJumpToDay` | frontend/js/timeline.js:1439 |
 | `timelineKindChoice` | frontend/js/timeline.js:323 |
 | `timelineKindsText` | frontend/js/timeline.js:824 |
 | `timelineLoadMore` | frontend/js/timeline.js:782 |
-| `timelineMonthKeys` | frontend/js/timeline.js:1507 |
-| `timelineMonthShift` | frontend/js/timeline.js:1434 |
-| `timelineMonthStart` | frontend/js/timeline.js:1430 |
+| `timelineMonthKeys` | frontend/js/timeline.js:1506 |
+| `timelineMonthShift` | frontend/js/timeline.js:1433 |
+| `timelineMonthStart` | frontend/js/timeline.js:1429 |
 | `timelineQuery` | frontend/js/timeline.js:578 |
 | `timelineResolvedScale` | frontend/js/timeline.js:512 |
 | `timelineRow` | frontend/js/timeline.js:127 |
 | `timelineRowByKey` | frontend/js/timeline.js:893 |
-| `timelineRowElement` | frontend/js/timeline.js:1604 |
+| `timelineRowElement` | frontend/js/timeline.js:1603 |
 | `timelineRowEls` | frontend/js/timeline.js:888 |
 | `timelineRowGroups` | frontend/js/timeline.js:948 |
-| `timelineRowIsOpen` | frontend/js/timeline.js:1562 |
+| `timelineRowIsOpen` | frontend/js/timeline.js:1561 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
-| `timelineRowStop` | frontend/js/timeline.js:1559 |
+| `timelineRowStop` | frontend/js/timeline.js:1558 |
 | `timelineScaleChoice` | frontend/js/timeline.js:469 |
-| `timelineSetRowOpen` | frontend/js/timeline.js:1565 |
-| `timelineStepScale` | frontend/js/timeline.js:1789 |
+| `timelineSetRowOpen` | frontend/js/timeline.js:1564 |
+| `timelineStepScale` | frontend/js/timeline.js:1788 |
 | `timelineUnitText` | frontend/js/timeline.js:817 |
 | `timelineVisibleRows` | frontend/js/timeline.js:1005 |
 | `toggleTimelineKind` | frontend/js/timeline.js:449 |
-| `toggleTimelineRow` | frontend/js/timeline.js:1732 |
+| `toggleTimelineRow` | frontend/js/timeline.js:1731 |
 
 ### frontend/js/toast-place.js (7)
 
@@ -17402,7 +17402,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | assistant message layout | frontend/css/05-sidebars-themes.css:4335 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2689 |
 | audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:17439 |
-| back / forward through pages | frontend/css/00-tokens-shell.css:3211 |
+| back / forward through pages | frontend/css/00-tokens-shell.css:3206 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2462 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:95 |
 | band 2: 820-1100, iPad landscape and small laptops | frontend/css/07-whiteboard-misc.css:8589 |
@@ -17414,7 +17414,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:250 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1347 |
 | board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:18656 |
-| boot splash | frontend/css/00-tokens-shell.css:3233 |
+| boot splash | frontend/css/00-tokens-shell.css:3228 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1327 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2557 |
 | chat dock density pass (§37C) | frontend/css/04-chat-dock-appearance.css:1204 |
@@ -17523,7 +17523,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:14302 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:5057 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2259 |
-| one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3390 |
+| one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3385 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1794 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2033 |
 | position (Full and Compact; Focused keeps its one line) | frontend/css/dash-hero-lazy.css:156 |
@@ -17633,7 +17633,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:11828 |
 | the foot | frontend/css/lightbox-lazy.css:571 |
 | the formatting strip says what the caret is already in | frontend/css/09-editor.css:1121 |
-| the glass card | frontend/css/00-tokens-shell.css:2908 |
+| the glass card | frontend/css/00-tokens-shell.css:2903 |
 | the graph node panel becomes a sheet (GRAPH_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:9198 |
 | the graph's floating controls clear its New note (INBOX 430) | frontend/css/03-dashboard-widgets.css:3545 |
 | the graph's legend: one container, not a pill in a box | frontend/css/03-dashboard-widgets.css:3530 |
@@ -17727,7 +17727,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 
 | File | Lines |
 |---|---|
-| frontend/css/00-tokens-shell.css | 3420 |
+| frontend/css/00-tokens-shell.css | 3415 |
 | frontend/css/01-forms-settings.css | 6718 |
 | frontend/css/02-chat-graph.css | 4881 |
 | frontend/css/03-dashboard-widgets.css | 4996 |
@@ -47559,12 +47559,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:149 |
+| Needs hardware | docs/roadmap/LEDGER.md:148 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:141 |
+| Owner calls | docs/roadmap/LEDGER.md:140 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -47747,7 +47747,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:369 |
+| Plan session briefs | docs/roadmap/LEDGER.md:368 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -47805,27 +47805,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:385 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:469 |
+| chat | docs/roadmap/LEDGER.md:384 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:468 |
 | documents | docs/roadmap/LEDGER.md:70 |
 | documents | docs/roadmap/LEDGER.md:90 |
-| documents | docs/roadmap/LEDGER.md:409 |
+| documents | docs/roadmap/LEDGER.md:408 |
 | general | docs/roadmap/LEDGER.md:106 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:373 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:481 |
+| graph | docs/roadmap/LEDGER.md:372 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:480 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:83 |
 | mindmap | docs/roadmap/LEDGER.md:92 |
-| mindmap | docs/roadmap/LEDGER.md:421 |
+| mindmap | docs/roadmap/LEDGER.md:420 |
 | timeline | docs/roadmap/LEDGER.md:100 |
-| timeline | docs/roadmap/LEDGER.md:445 |
+| timeline | docs/roadmap/LEDGER.md:444 |
 | ui-modernisation | docs/roadmap/LEDGER.md:94 |
-| ui-modernisation | docs/roadmap/LEDGER.md:433 |
+| ui-modernisation | docs/roadmap/LEDGER.md:432 |
 | whiteboard | docs/roadmap/LEDGER.md:67 |
-| whiteboard | docs/roadmap/LEDGER.md:397 |
+| whiteboard | docs/roadmap/LEDGER.md:396 |
 | world-class | docs/roadmap/LEDGER.md:102 |
-| world-class | docs/roadmap/LEDGER.md:457 |
+| world-class | docs/roadmap/LEDGER.md:456 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
