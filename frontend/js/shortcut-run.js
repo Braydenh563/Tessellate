@@ -29,7 +29,7 @@ function runShortcut(id, keys) {
     findAnything: () => {
       //: Ctrl+P is the key everyone prints with: on an open document it opens "Print or export", and nothing is
       //: printed unasked (L-general-4639). Only the chord: the buttons that find still find.
-      if (keys === "Ctrl+P" && !$("tab-documents").classList.contains("hidden") && typeof currentDoc !== "undefined" && currentDoc) return $("doc-export-pdf").click();
+      if (keys === DEFAULT_SHORTCUTS.findAnything.keys && !$("tab-documents").classList.contains("hidden") && typeof currentDoc !== "undefined" && currentDoc) return $("doc-export-pdf").click();
       const overlay = $("finder-overlay");
       if (overlay?.classList.contains("hidden")) openFinder();
       else closeFinder();
