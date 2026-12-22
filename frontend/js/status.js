@@ -1062,6 +1062,8 @@ function toastLift(arriving = false) {
     box?.style.removeProperty("bottom");
     box?._keepClear?.();
   }
+  //: Clear of the focused field, Send and the surface's title, at any width (toast-place.js, lazy).
+  if (box?.children.length) globalThis.lazyScript?.("/js/toast-place.js").then((ok) => ok && toastPlace());
   //: The width test first: it needs no layout, and the rect read forced one on every tab switch (L-ui-modernisation-421).
   if (innerWidth >= 600 || !box?.children.length || !foot?.getClientRects().length) return;
   const r = box.getBoundingClientRect(), f = foot.getBoundingClientRect();

@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10407, frontend ids 3118, CSS sections 556, backend routes 890, backend modules 16446, test files 5012, tests 32980, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10413, frontend ids 3118, CSS sections 556, backend routes 890, backend modules 16446, test files 5013, tests 32986, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
-## Frontend functions (10407)
+## Frontend functions (10413)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -878,10 +878,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `agentActivityNotice` | frontend/js/status.js:719 |
 | `agentActivityQuiet` | frontend/js/status.js:711 |
 | `announcedReminders` | frontend/js/status.js:37 |
-| `appStackIsNewer` | frontend/js/status.js:1544 |
+| `appStackIsNewer` | frontend/js/status.js:1546 |
 | `armReminderTimer` | frontend/js/status.js:499 |
 | `askNotificationPermission` | frontend/js/status.js:359 |
-| `boardHistoryActive` | frontend/js/status.js:1509 |
+| `boardHistoryActive` | frontend/js/status.js:1511 |
 | `checkDueReminders` | frontend/js/status.js:565 |
 | `closeNotifications` | frontend/js/status.js:329 |
 | `dismissToast` | frontend/js/status.js:909 |
@@ -889,77 +889,77 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `forcedReadIds` | frontend/js/status.js:150 |
 | `forcedUnreadIds` | frontend/js/status.js:119 |
 | `infoOff` | frontend/js/status.js:849 |
-| `insightSend` | frontend/js/status.js:1442 |
-| `insightVerdictItems` | frontend/js/status.js:1437 |
-| `integrityWords` | frontend/js/status.js:1374 |
+| `insightSend` | frontend/js/status.js:1444 |
+| `insightVerdictItems` | frontend/js/status.js:1439 |
+| `integrityWords` | frontend/js/status.js:1376 |
 | `isNotificationUnread` | frontend/js/status.js:174 |
-| `jobsRunning` | frontend/js/status.js:1783 |
+| `jobsRunning` | frontend/js/status.js:1785 |
 | `keepToastAction` | frontend/js/status.js:298 |
 | `lockFieldWants` | frontend/js/status.js:965 |
-| `noteDamagedNotebook` | frontend/js/status.js:1378 |
+| `noteDamagedNotebook` | frontend/js/status.js:1380 |
 | `notificationsMuted` | frontend/js/status.js:696 |
 | `notificationsReadAt` | frontend/js/status.js:106 |
 | `notify` | frontend/js/status.js:440 |
-| `offerUndo` | frontend/js/status.js:1451 |
+| `offerUndo` | frontend/js/status.js:1453 |
 | `openLanPanel` | frontend/js/status.js:647 |
 | `openReminderList` | frontend/js/status.js:546 |
 | `paintReminderList` | frontend/js/status.js:534 |
 | `paintTitle` | frontend/js/status.js:473 |
-| `paintUndoDoor` | frontend/js/status.js:1646 |
-| `performRedo` | frontend/js/status.js:1565 |
-| `performRedoNow` | frontend/js/status.js:1596 |
-| `performUndo` | frontend/js/status.js:1559 |
-| `performUndoNow` | frontend/js/status.js:1571 |
-| `plainHttpError` | frontend/js/status.js:1108 |
+| `paintUndoDoor` | frontend/js/status.js:1648 |
+| `performRedo` | frontend/js/status.js:1567 |
+| `performRedoNow` | frontend/js/status.js:1598 |
+| `performUndo` | frontend/js/status.js:1561 |
+| `performUndoNow` | frontend/js/status.js:1573 |
+| `plainHttpError` | frontend/js/status.js:1110 |
 | `playReminderChime` | frontend/js/status.js:402 |
 | `pollReminders` | frontend/js/status.js:528 |
 | `primeReminderAudio` | frontend/js/status.js:375 |
-| `pushEntryPutUndo` | frontend/js/status.js:1484 |
-| `pushUndo` | frontend/js/status.js:1407 |
+| `pushEntryPutUndo` | frontend/js/status.js:1486 |
+| `pushUndo` | frontend/js/status.js:1409 |
 | `recordNotification` | frontend/js/status.js:91 |
 | `rememberAnnounced` | frontend/js/status.js:45 |
 | `reminderNoticeKey` | frontend/js/status.js:191 |
 | `renderAgentActivityMode` | frontend/js/status.js:741 |
 | `renderNotifMuteToggle` | frontend/js/status.js:230 |
 | `renderNotificationBadge` | frontend/js/status.js:210 |
-| `renderUndoBar` | frontend/js/status.js:1628 |
-| `renderWebSearchToggle` | frontend/js/status.js:1815 |
-| `resetStatusCadence` | frontend/js/status.js:1735 |
-| `sayChatModelChosen` | frontend/js/status.js:1703 |
-| `scheduleUndoBar` | frontend/js/status.js:1620 |
+| `renderUndoBar` | frontend/js/status.js:1630 |
+| `renderWebSearchToggle` | frontend/js/status.js:1817 |
+| `resetStatusCadence` | frontend/js/status.js:1737 |
+| `sayChatModelChosen` | frontend/js/status.js:1705 |
+| `scheduleUndoBar` | frontend/js/status.js:1622 |
 | `setForcedReadIds` | frontend/js/status.js:159 |
 | `setForcedUnreadIds` | frontend/js/status.js:128 |
 | `setTitleCount` | frontend/js/status.js:480 |
 | `setTitleView` | frontend/js/status.js:485 |
-| `settingsOpen` | frontend/js/status.js:1751 |
-| `settleUndoFromToast` | frontend/js/status.js:1472 |
+| `settingsOpen` | frontend/js/status.js:1753 |
+| `settleUndoFromToast` | frontend/js/status.js:1474 |
 | `startReminderWatch` | frontend/js/status.js:658 |
 | `storedNotifications` | frontend/js/status.js:78 |
-| `surfaceHistory` | frontend/js/status.js:1526 |
+| `surfaceHistory` | frontend/js/status.js:1528 |
 | `syncNotifBlocked` | frontend/js/status.js:347 |
-| `toast` | frontend/js/status.js:1197 |
-| `toastAction` | frontend/js/status.js:1349 |
-| `toastActionButton` | frontend/js/status.js:1328 |
-| `toastActions` | frontend/js/status.js:1319 |
+| `toast` | frontend/js/status.js:1199 |
+| `toastAction` | frontend/js/status.js:1351 |
+| `toastActionButton` | frontend/js/status.js:1330 |
+| `toastActions` | frontend/js/status.js:1321 |
 | `toastAtTop` | frontend/js/status.js:765 |
 | `toastClear` | frontend/js/status.js:1041 |
 | `toastCloseButton` | frontend/js/status.js:930 |
 | `toastHold` | frontend/js/status.js:919 |
-| `toastHost` | frontend/js/status.js:1075 |
+| `toastHost` | frontend/js/status.js:1077 |
 | `toastLayout` | frontend/js/status.js:779 |
 | `toastLift` | frontend/js/status.js:1058 |
 | `toastLive` | frontend/js/status.js:769 |
 | `toastMark` | frontend/js/status.js:855 |
 | `toastMerge` | frontend/js/status.js:822 |
-| `toastName` | frontend/js/status.js:1174 |
-| `toastProgress` | frontend/js/status.js:1283 |
+| `toastName` | frontend/js/status.js:1176 |
+| `toastProgress` | frontend/js/status.js:1285 |
 | `toastReduced` | frontend/js/status.js:867 |
 | `toastStack` | frontend/js/status.js:871 |
 | `toastYield` | frontend/js/status.js:984 |
 | `toggleNotificationMute` | frontend/js/status.js:246 |
 | `unreadNotifications` | frontend/js/status.js:204 |
-| `voiceLine` | frontend/js/status.js:1180 |
-| `whenText` | frontend/js/status.js:1168 |
+| `voiceLine` | frontend/js/status.js:1182 |
+| `whenText` | frontend/js/status.js:1170 |
 
 ### frontend/js/status-banners.js (10)
 
@@ -10927,6 +10927,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineVisibleRows` | frontend/js/timeline.js:993 |
 | `toggleTimelineKind` | frontend/js/timeline.js:448 |
 | `toggleTimelineRow` | frontend/js/timeline.js:1732 |
+
+### frontend/js/toast-place.js (6)
+
+| Name | File:line |
+|---|---|
+| `focused` | frontend/js/toast-place.js:25 |
+| `over` | frontend/js/toast-place.js:7 |
+| `place` | frontend/js/toast-place.js:36 |
+| `rect` | frontend/js/toast-place.js:19 |
+| `soon` | frontend/js/toast-place.js:69 |
+| `top` | frontend/js/toast-place.js:11 |
 
 ### frontend/js/tool-consent.js (10)
 
@@ -40622,7 +40633,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32980)
+## Tests (32986)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45102,6 +45113,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_toast_clear_of_capture_save_314.py | 4 |
 | tests/test_toast_clear_of_settings_94.py | 3 |
 | tests/test_toast_hidden_when_locked.py | 1 |
+| tests/test_toast_keeps_clear.py | 6 |
 | tests/test_toast_lift_no_layout_421.py | 4 |
 | tests/test_toast_over_sheets.py | 2 |
 | tests/test_toast_peek_1767.py | 1 |
@@ -46047,12 +46059,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:109 |
+| Needs hardware | docs/roadmap/LEDGER.md:108 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:102 |
+| Owner calls | docs/roadmap/LEDGER.md:101 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -46235,7 +46247,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:328 |
+| Plan session briefs | docs/roadmap/LEDGER.md:327 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -46293,27 +46305,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:344 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:428 |
+| chat | docs/roadmap/LEDGER.md:343 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:427 |
 | documents | docs/roadmap/LEDGER.md:68 |
 | documents | docs/roadmap/LEDGER.md:77 |
-| documents | docs/roadmap/LEDGER.md:368 |
-| general | docs/roadmap/LEDGER.md:90 |
+| documents | docs/roadmap/LEDGER.md:367 |
+| general | docs/roadmap/LEDGER.md:89 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:332 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:440 |
+| graph | docs/roadmap/LEDGER.md:331 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:439 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:71 |
 | mindmap | docs/roadmap/LEDGER.md:79 |
-| mindmap | docs/roadmap/LEDGER.md:380 |
-| timeline | docs/roadmap/LEDGER.md:84 |
-| timeline | docs/roadmap/LEDGER.md:404 |
+| mindmap | docs/roadmap/LEDGER.md:379 |
+| timeline | docs/roadmap/LEDGER.md:83 |
+| timeline | docs/roadmap/LEDGER.md:403 |
 | ui-modernisation | docs/roadmap/LEDGER.md:81 |
-| ui-modernisation | docs/roadmap/LEDGER.md:392 |
+| ui-modernisation | docs/roadmap/LEDGER.md:391 |
 | whiteboard | docs/roadmap/LEDGER.md:65 |
-| whiteboard | docs/roadmap/LEDGER.md:356 |
-| world-class | docs/roadmap/LEDGER.md:86 |
-| world-class | docs/roadmap/LEDGER.md:416 |
+| whiteboard | docs/roadmap/LEDGER.md:355 |
+| world-class | docs/roadmap/LEDGER.md:85 |
+| world-class | docs/roadmap/LEDGER.md:415 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
