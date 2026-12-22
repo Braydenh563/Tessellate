@@ -510,11 +510,11 @@
   //: An element, a surface, or nothing, as a surface. Call sites handed an
   //: `event.target` need this; ones that already hold a surface pass through.
   function asSurface(box) {
-    if (!box) return null;
-    if (box.kind === "textarea" || box.kind === "codemirror") return box;
+    if (!box || box.kind === "textarea" || box.kind === "codemirror") return box || null;
     //: documents.js declares the view after this file runs (L-documents-120).
     const view = typeof docCmView !== "undefined" ? docCmView : null;
     if (view && box instanceof Node && view.dom.contains(box)) return docSurface();
+    const half = window.docIdeToggleSplit?.sweep.split; if (half && box instanceof Node && half.dom.contains(box)) return cmSurface(half); //: the split's second half
     //: A note editor that has mounted the engine (Phase 8): the textarea is
     //: still the form's value carrier and still the thing every caller holds,
     //: so it has to resolve to the view that is editing for it. Both

@@ -204,8 +204,37 @@ docCmKeymap.home = {
   },
 };
 
-function docCmKeymap(CM) {
-  const surface = () => docSurface();
+//: How the hands work in the editor, the same in both halves of a split code file: several cursors,
+//: a line that dedents as its bracket closes, and Escape then Tab as the way out.
+function docCmHands(CM) {
+  return [
+    CM.state.EditorState.allowMultipleSelections.of(true),
+    CM.language.indentOnInput(),
+    //: Alt+click adds a cursor, as VS Code's does (L-documents-2043); a column of them is Shift+Alt and a drag, so the crosshair
+    //: shows while both are held. Ctrl or Cmd+click adds one too, the library's own.
+    CM.view.EditorView.clickAddsSelectionRange.of((event) => event.altKey || event.ctrlKey || event.metaKey),
+    CM.view.rectangularSelection({ eventFilter: (event) => event.altKey && event.shiftKey && event.button === 0 }),
+    CM.view.crosshairCursor({ key: "Shift" }),
+    //: The disarming half of Escape-then-Tab: any other key, or a press, means the writer went back to
+    //: writing, and a flag still armed would send the next Tab to the toolbar. Highest precedence, because
+    //: a key the keymap handles ends the event before a default-precedence handler is asked, which left
+    //: the flag armed after "Escape, arrow, Tab" (DX4, audit 1102). Never handles the event.
+    CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({
+      keydown: (event) => {
+        if (!["Tab", "Shift", "Escape"].includes(event.key)) docTabEscapes = false;
+        //: Ctrl+Shift+V: the paste that follows is plain text (FEAT-04).
+        docPastePlain = (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "v";
+        return false;
+      },
+      mousedown: () => (docTabEscapes = false),
+    })),
+    //: Described (W26): Tab indents here, so the way out is said where a screen reader finds it.
+    CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
+  ];
+}
+
+//: `surface` is where the keys write: a split code file's second half passes its own (documents-ide.js).
+function docCmKeymap(CM, surface = docSurface) {
   return [
     //: A Live table's own Enter and arrows, first so they are asked before
     //: anything that would treat a row as a line of text; each declines
@@ -416,8 +445,6 @@ function docCmExtensions(CM) {
     CM.commands.history(),
     ...docCmParts.drawSelectionWhenNeeded(CM, docCmParts.select),
     CM.view.dropCursor(),
-    CM.state.EditorState.allowMultipleSelections.of(true),
-    CM.language.indentOnInput(),
     CM.language.syntaxHighlighting(CM.language.defaultHighlightStyle, { fallback: true }),
     CM.language.bracketMatching(),
     CM.search.highlightSelectionMatches(),
@@ -426,11 +453,7 @@ function docCmExtensions(CM) {
     //: fallback. Its chrome is restyled in 09-editor.css onto this app's
     //: field and button recipe.
     docCmSearch(CM, { scopes: true }),
-    //: Alt+click adds a cursor, as VS Code's does (L-documents-2043); a column of them is Shift+Alt and a drag, so the crosshair
-    //: shows while both are held. Ctrl or Cmd+click adds one too, the library's own.
-    CM.view.EditorView.clickAddsSelectionRange.of((event) => event.altKey || event.ctrlKey || event.metaKey),
-    CM.view.rectangularSelection({ eventFilter: (event) => event.altKey && event.shiftKey && event.button === 0 }),
-    CM.view.crosshairCursor({ key: "Shift" }),
+    ...docCmHands(CM),
     docCmParts.wrap.of(docCmDrawFor(CM, type)),
     docCmParts.language.of(docCmViewLanguage(CM)),
     docCmParts.theme.of(docCmThemeKept(CM)),
@@ -445,29 +468,6 @@ function docCmExtensions(CM) {
       ...CM.commands.historyKeymap,
       ...CM.commands.defaultKeymap,
     ]),
-    //: The disarming half of the Escape-then-Tab hatch. Anything that is not
-    //: part of that chord means the writer went back to writing, and a flag
-    //: still armed then would send the next Tab to the toolbar instead of
-    //: into the line. A plain DOM handler, because a keymap can only match keys
-    //: it names, and at the highest precedence, because a key the keymap
-    //: handles (an arrow, a letter's own binding) ends the event before a
-    //: default-precedence handler is asked, which left the flag armed after
-    //: "Escape, arrow, Tab" (DX4, audit 1102). A pointer press disarms it too,
-    //: whatever else answers the press. Never handles the event (always false).
-    CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({
-      keydown: (event) => {
-        if (event.key !== "Tab" && event.key !== "Shift" && event.key !== "Escape") {
-          docTabEscapes = false;
-        }
-        //: Ctrl+Shift+V: the paste that follows is plain text (FEAT-04).
-        docPastePlain = (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "v";
-        return false;
-      },
-      mousedown: () => {
-        docTabEscapes = false;
-        return false;
-      },
-    })),
     CM.view.EditorView.domEventHandlers({
       mousedown: (event, view) => docTableCellClick(event, view),
     }),
@@ -494,8 +494,6 @@ function docCmExtensions(CM) {
     docCmParts.spell.of(docCmSpellcheck(CM)),
     //: Named (WCAG 4.1.2, INBOX 433: axe, aria-input-field-name): the
     //: editable had a role of textbox and no name at all.
-    //: And described (W26): Tab indents here, so the way out is said where a screen reader finds it.
-    CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
   ];
 }
 
