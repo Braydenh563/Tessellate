@@ -68,14 +68,11 @@
 @container first-steps (min-width: 1100px) {
   .start-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-3);
     border-top: 1px solid var(--divider);
   }
   .start-step {
-    padding-inline: var(--space-4);
     border-top: 0;
-  }
-  .start-step + .start-step {
-    border-inline-start: 1px solid var(--divider);
   }
 }
 /* A done step stays readable and pressable (it still goes somewhere), but
