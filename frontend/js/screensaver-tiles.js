@@ -3,7 +3,7 @@
 // over one after another, out from where the companion stands, into another way of covering the ground.
 (() => {
   const P = screensaverPaint;
-  const L = screensaverLife;
+  const L = screensaverPaint.life;
   const { css, tone, clamp, ease, mix } = P;
   const WIDE = 2500;
   const LINE = 640; // where the wall meets the floor

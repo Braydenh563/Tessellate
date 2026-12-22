@@ -218,9 +218,9 @@
       if (!run.on) return;
       const began = performance.now();
       now?.stop();
-      view.querySelector(".screensaver-card")?.remove();
+      view.querySelector(".screensaver-frame")?.remove();
       const card = document.createElement("div");
-      card.className = "screensaver-card";
+      card.className = "screensaver-frame";
       view.prepend(card);
       const share = run.small || run.preview ? 0.86 : 0.62;
       const [w, h] = [view.clientWidth, view.clientHeight];

@@ -4,7 +4,7 @@
 // it (screensaver-control.js) are how long a note is, what it links to and a category's colour, never a word or a name.
 (() => {
   const P = screensaverPaint;
-  const L = screensaverLife;
+  const L = screensaverPaint.life;
   const { css, tone, clamp, ease, mix } = P;
   const [NEAR, FAR] = [260, 5200];
   const PACE = 46; // how much nearer a second

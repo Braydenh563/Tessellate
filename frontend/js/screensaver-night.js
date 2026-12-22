@@ -2,7 +2,7 @@
 // a hill above a sleeping valley, a fire, a tent with its lamp on, far too many stars, and now and then a slow aurora.
 (() => {
   const P = screensaverPaint;
-  const L = screensaverLife;
+  const L = screensaverPaint.life;
   const { css, tone, ease } = P;
   const WIDE = 2700;
   const LINE = 640;

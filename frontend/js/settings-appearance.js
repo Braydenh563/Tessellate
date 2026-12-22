@@ -335,7 +335,7 @@
   function renderBgStyleHint() {
     const hint = $("bg-style-hint");
     if (!hint) return;
-    if (typeof bgArtStrains !== "function") {
+    if (typeof bgArtSeedText !== "function") {
       ensureModule("bgArt").then((ok) => ok && renderBgStyleHint());
       return;
     }
@@ -343,6 +343,7 @@
     let text = "";
     if ((style === "microbes" || style === "mycelium")) {
       const seed = bgArtSeedText();
+      const { bgArtSpeciesName, bgArtStrainCount, bgArtStrains } = window.BgArtKit;
       const names = bgArtStrains(seed, bgArtStrainCount(seed)).map(bgArtSpeciesName);
       const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
       text = `Grown from "${seed}": ${list}. A new display name grows a new one.`;

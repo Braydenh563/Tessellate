@@ -3,7 +3,7 @@
 // the grass and the drops are the background's own (screensaver-art.js); what is before and behind them is drawn here.
 (() => {
   const P = screensaverPaint;
-  const L = screensaverLife;
+  const L = screensaverPaint.life;
   const { art, clamp, css, ease } = P;
 
   const moonOn = (kit, stage) => {

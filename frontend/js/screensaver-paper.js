@@ -3,7 +3,7 @@
 // apricot to white to honey and never gets dark. What is on it folds up out of the page.
 (() => {
   const P = screensaverPaint;
-  const L = screensaverLife;
+  const L = screensaverPaint.life;
   const { css, tone, clamp, ease, mix } = P;
   const WIDE = 2300;
   const DAY = 780; // seconds from one morning to the next

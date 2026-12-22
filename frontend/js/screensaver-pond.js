@@ -3,7 +3,7 @@
 // ring. Pen strokes is meant to feel like a good pen on good paper, with nothing that has to be written.
 (() => {
   const P = screensaverPaint;
-  const L = screensaverLife;
+  const L = screensaverPaint.life;
   const { art, css, ease } = P;
   const DAY = { amb: [1, 1, 1], key: [0, 0, 0], air: [1, 1, 1], rim: [0, 1, 0], rimC: [0, 0, 0], season: [0, 0, 0, 0] };
   const flat = (kit, more) => ({ world: false, line: 700, wide: 0, ink: "dark", camera: () => {}, light: () => DAY, ...more });

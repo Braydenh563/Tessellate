@@ -3,7 +3,7 @@
 // have been put down and not put away. The companion lives here, and the plant remembers being watered.
 (() => {
   const P = screensaverPaint;
-  const L = screensaverLife;
+  const L = screensaverPaint.life;
   const { css, tone, clamp, ease, mix } = P;
   const WIDE = 2420;
   const FLOOR = 720; // where the wall meets the floor

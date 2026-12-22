@@ -2,7 +2,7 @@
 // water that gives everything back, hills going blue one behind another. The companion has the bank to itself.
 (() => {
   const P = screensaverPaint;
-  const L = screensaverLife;
+  const L = screensaverPaint.life;
   const { css, tone, clamp, ease, mix } = P;
   const WIDE = 2900;
   const LINE = 545; // the far shore's waterline

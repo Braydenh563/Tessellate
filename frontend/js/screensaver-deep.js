@@ -3,7 +3,7 @@
 // business. By night the light is the moon's and the water makes its own.
 (() => {
   const P = screensaverPaint;
-  const L = screensaverLife;
+  const L = screensaverPaint.life;
   const { css, tone, clamp, ease, mix } = P;
   const WIDE = 2800;
   const floorAt = (x) => 858 + 14 * Math.sin(x * 0.0021 + 0.6) + 6 * Math.sin(x * 0.0083);

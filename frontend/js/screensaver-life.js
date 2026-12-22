@@ -236,5 +236,5 @@ void main(){ vec2 q = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y);
       return beat;
     },
   };
-  window.screensaverLife = life;
+  screensaverPaint.life = life;
 })();
