@@ -1,6 +1,6 @@
 # Code map
 
-Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
 Counts: frontend functions 10334, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16148, test files 4963, tests 32607, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
@@ -2536,9 +2536,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyCleanAnywhere` | frontend/js/avatars-spots.js:196 |
 | `nameMarkBuddyFewest` | frontend/js/avatars-spots.js:217 |
 | `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:239 |
+| `nameMarkBuddyRestSettle` | frontend/js/avatars-spots.js:172 |
 | `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:286 |
 | `nameMarkBuddySelector` | frontend/js/avatars-spots.js:249 |
-| `nameMarkBuddySettle` | frontend/js/avatars-spots.js:172 |
 | `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:271 |
 | `nameMarkBuddySpots` | frontend/js/avatars-spots.js:230 |
 | `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:334 |
@@ -6667,28 +6667,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:564 |
-| `gcBoxResized` | frontend/js/graph-canvas-render.js:633 |
+| `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:575 |
+| `gcBoxResized` | frontend/js/graph-canvas-render.js:644 |
 | `gcBridgeCat` | frontend/js/graph-canvas-render.js:21 |
 | `gcCellsWidth` | frontend/js/graph-canvas-render.js:177 |
-| `gcFrameSaved` | frontend/js/graph-canvas-render.js:585 |
+| `gcFrameSaved` | frontend/js/graph-canvas-render.js:596 |
 | `gcHideOrphans` | frontend/js/graph-canvas-render.js:68 |
-| `gcIndex` | frontend/js/graph-canvas-render.js:543 |
+| `gcIndex` | frontend/js/graph-canvas-render.js:554 |
 | `gcKeepStraight` | frontend/js/graph-canvas-render.js:171 |
-| `gcKeepVisit` | frontend/js/graph-canvas-render.js:642 |
+| `gcKeepVisit` | frontend/js/graph-canvas-render.js:653 |
 | `gcMapTopics` | frontend/js/graph-canvas-render.js:12 |
 | `gcOrphansLabel` | frontend/js/graph-canvas-render.js:81 |
 | `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:115 |
 | `gcSeedSpiral` | frontend/js/graph-canvas-render.js:155 |
 | `gcShowEmpty` | frontend/js/graph-canvas-render.js:39 |
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:90 |
-| `gcSimRange` | frontend/js/graph-canvas-render.js:595 |
+| `gcSimRange` | frontend/js/graph-canvas-render.js:606 |
 | `gcStatsIdle` | frontend/js/graph-canvas-render.js:182 |
-| `gcTreeRefits` | frontend/js/graph-canvas-render.js:625 |
-| `gcVisitHolds` | frontend/js/graph-canvas-render.js:616 |
-| `gcVisitKey` | frontend/js/graph-canvas-render.js:604 |
-| `gcYield` | frontend/js/graph-canvas-render.js:536 |
-| `renderGraphCanvas` | frontend/js/graph-canvas-render.js:186 |
+| `gcTreeRefits` | frontend/js/graph-canvas-render.js:636 |
+| `gcVisitHolds` | frontend/js/graph-canvas-render.js:627 |
+| `gcVisitKey` | frontend/js/graph-canvas-render.js:615 |
+| `gcYield` | frontend/js/graph-canvas-render.js:547 |
+| `renderGraphCanvas` | frontend/js/graph-canvas-render.js:197 |
 
 ### frontend/js/graph-canvas-scene.js (26)
 
@@ -10342,8 +10342,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `openReview` | frontend/js/srs.js:22 |
-| `reviewButton` | frontend/js/srs.js:13 |
+| `openReview` | frontend/js/srs.js:24 |
+| `reviewButton` | frontend/js/srs.js:15 |
 | `reviewCategories` | frontend/js/srs.js:7 |
 
 ### frontend/js/standalone-undo.js (2)
