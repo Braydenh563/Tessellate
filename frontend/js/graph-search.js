@@ -57,12 +57,17 @@ function graphPreviewLower(node) {
   return node._lc;
 }
 
+//: In its words, or the word is one of its tags (audit b3: `thesis` found half of what `#thesis` did).
+function graphNodeHolds(node, word) {
+  return graphPreviewLower(node).includes(word) || (node.tags || []).some((tag) => String(tag).toLowerCase() === word);
+}
+
 function graphNodeMatches(node, query) {
   const held = graphPhrase.q === query && Boolean(graphPhrase.words?.has(node.id));
   if (graphPhrase.ids && graphPhrase.q === query) {
-    return graphPhrase.ids.has(node.id) && (!graphPhrase.rest || held || graphPreviewLower(node).includes(graphPhrase.rest));
+    return graphPhrase.ids.has(node.id) && (!graphPhrase.rest || held || graphNodeHolds(node, graphPhrase.rest));
   }
-  return !query || held || graphPreviewLower(node).includes(query);
+  return !query || held || graphNodeHolds(node, query);
 }
 
 //: The notes `query` lights: `list` newest first (the order Enter walks them

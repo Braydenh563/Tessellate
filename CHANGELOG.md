@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Graph: Map of meaning groups are no longer named by words most of the notebook says.
 - Graph: the Map of meaning's "Placed by shared words" line stands above the legend and zoom strip instead of behind them.
+- Graph: highlighting a plain word also lights the notes tagged with it.
 - Graph: zooming out stops at half the fitted map, not at 5%.
 - Graph: Enter in the note card's Tags box saves it.
 - Counts over 999 carry a thousands separator (Library cards, the document list, the graph header).
