@@ -203,6 +203,12 @@
         ? `/files/${attachmentId}/text`
         : `/media/text/${encodeURIComponent(name)}`;
       const isPdf = /\.pdf$/i.test(item.filename || name || "");
+      const turn = lb.turn;
+      //: Already carried by a native document (its own markdown), asked for otherwise.
+      const readText = async () =>
+        item.kind && item.text != null
+          ? { kind: item.kind, text: item.text, source: item.source || "file" }
+          : apiJson(textUrl).catch(() => null);
 
       async function loadExtractedText() {
         // **The pages stay.** Reported directly: "when I select to read the
@@ -223,19 +229,8 @@
         lb.showZoomControls(hasPages);
         if (!hasPages) lb.setZoom(1);
         setLabel(lb.docBody, "ph:spin Reading…");
-        let payload = null;
-        // See the doc-viewer comment block above `doc`'s own creation: a
-        // native document already has its text, set by the Documents list's
-        // "Preview" action: nothing to fetch.
-        if (item.kind && item.text != null) {
-          payload = { kind: item.kind, text: item.text, source: item.source || "file" };
-        } else {
-          try {
-            payload = await apiJson(textUrl);
-          } catch {
-            payload = null;
-          }
-        }
+        const payload = await readText();
+        if (turn !== lb.turn) return;
         if (!payload) {
           lb.docBody.textContent = "";
           lb.docNote.textContent =
@@ -346,15 +341,12 @@
         const infoUrl = attachmentId ? `/files/${attachmentId}/pdf-info` : `/media/pdf-info/${encodeURIComponent(name)}`;
         const pageUrl = (i) =>
           attachmentId ? `/files/${attachmentId}/pdf-page/${i}` : `/media/pdf-page/${encodeURIComponent(name)}/${i}`;
-        let info = null;
-        try {
-          info = await apiJson(infoUrl);
-        } catch {
-          info = null;
-        }
+        let info = await apiJson(infoUrl).catch(() => null);
+        if (turn !== lb.turn) return;
         //: A locked PDF asks for its password once a visit (L-world-class-133);
         //: once it opens, the server keeps it in memory and never asks again.
         if (info?.locked) info = await askPdfPassword(infoUrl.replace("/pdf-info", "/pdf-unlock"));
+        if (turn !== lb.turn) return;
         if (info && info.available && info.pages > 0) {
           lb.docBody.classList.add("hidden");
           lb.find.classList.add("hidden"); // nothing here is text to search yet
@@ -426,6 +418,10 @@
     async function show(i) {
       lb.index = (i + lb.items.length) % lb.items.length;
       const item = lb.items[lb.index];
+      //: Each showing takes a turn, and one overtaken by a newer arrow press
+      //: draws nothing more: a PDF that answered late put its own name, pages
+      //: and page stepper over the picture paged to since.
+      const turn = (lb.turn = {});
       // **`Promise.resolve()`, not a bare `.catch()` on the call.** Found live,
       // not by reading: this crashed the entire lightbox, not just the new
       // document detection: for the Library's own gallery, whose `getUrl` is
@@ -438,6 +434,7 @@
       // what makes `.catch()` safe to chain regardless of which shape a
       // caller returns.
       const rawUrl = await Promise.resolve(item.getUrl()).catch(() => "");
+      if (turn !== lb.turn) return;
       const name = (/\/media\/([^/?#]+)/.exec(rawUrl || "") || [])[1] || "";
       // A note's own attached file (the `Attachment` model, `/files/{id}`), 
       // distinct from a `/media/{name}` upload, and until now the only file
@@ -478,8 +475,9 @@
         lb.openDocBtn.classList.toggle("hidden", !item.documentId);
         lb.syncMoreMenu(item);
         await showDocument(item, name, attachmentId);
+        if (turn !== lb.turn) return;
         syncDock();
-        hydrate(lb.index, item, true);
+        hydrate(turn, item, true);
         return;
       }
       lb.doc.classList.add("hidden");
@@ -521,47 +519,19 @@
         () => true,
         () => false
       );
+      if (turn !== lb.turn) return;
       lb.img.classList.toggle("hidden", !ok);
       lb.broken.classList.toggle("hidden", ok);
       if (!ok) lightboxPictureBroken(lb, item);
       lb.overlay.setAttribute("aria-label", item.filename || "Image preview");
-      lb.syncTitle(item);
-      const caption = (item.caption || "").trim();
-      const text = (item.text || "").trim();
-      lb.infoCaption.textContent = caption;
-      lb.infoCaption.classList.toggle("hidden", !caption);
-      lb.infoCaptionByline.textContent = caption ? item.captionByline || "" : "";
-      lb.infoCaptionByline.classList.toggle("hidden", !caption || !item.captionByline);
-      lb.infoText.textContent = text;
-      lb.infoText.classList.toggle("hidden", !text);
-      lb.infoByline.textContent = item.byline || "";
-      lb.infoByline.classList.toggle("hidden", !item.byline);
-      lb.renderAltReading(item.altText, item.altByline);
-      lb.syncReadingDeletes(item, { text, alt: (item.altText || "").trim() });
-      lb.info.classList.toggle("hidden", !caption && !text && !item.filename);
-      // The picture's own facts, which the app knew and never showed. Asked
-      // for: "maybe it can have the image information and other info about it
-      // below the image with the caption and ocr text??" Dimensions come from
-      // the decoded image rather than from the server, it is the one fact the
-      // browser already has and the API does not carry.
-      const facts = [];
-      if (ok && lb.img.naturalWidth) facts.push(`${lb.img.naturalWidth} × ${lb.img.naturalHeight}`);
-      if (item.addedAt) {
-        const when = new Date(item.addedAt);
-        if (!Number.isNaN(when.valueOf())) facts.push(`Added ${when.toLocaleDateString()}`);
-      }
-      facts.push(...window.openLightbox.photoFacts(item), ...(item.filename ? [item.filename] : []));
-      lb.infoFacts.textContent = facts.join("  ·  ");
-      lb.infoFacts.classList.toggle("hidden", !facts.length);
+      renderInfo(item, ok);
       // Paging to another picture starts it at fit, the same way opening one
       // does: carrying a 400% zoom onto the next image lands you somewhere
       // arbitrary in a picture you have not seen yet.
       lb.setZoom(1);
-      lb.copyBtn.classList.toggle("hidden", !text);
       // Nothing to act on when the file itself failed to load.
       lb.actions.classList.toggle("hidden", !ok);
       lb.syncMoreMenu(item);
-      lb.syncInfoWanted();
       syncDock();
 
       // **Fill in whatever the caller did not know.** Reported directly: the
@@ -578,13 +548,13 @@
       // anything. Only ever *fills*: a caller that did pass a caption keeps
       // the one it passed, so the gallery's own (possibly just-edited,
       // not-yet-saved) values still win.
-      hydrate(lb.index, item, ok);
+      hydrate(turn, item, ok);
     }
 
     // Looked up once per filename per lightbox, then remembered: paging back
     // and forth across a gallery would otherwise refetch the same rows.
     const metaCache = new Map();
-    async function hydrate(forIndex, item, ok) {
+    async function hydrate(turn, item, ok) {
       if (item.caption && item.text && item.addedAt) return;
       let url;
       try {
@@ -611,12 +581,12 @@
       // it). No metadata simply means no panel, exactly as before.
       if (!row) return;
       // The picture may have been paged away from while this was in flight.
-      if (forIndex !== lb.index) return;
+      if (turn !== lb.turn) return;
 
       //: The two stored readings come from `GET /files/readings` (F10), so the
       //: panel and the search index agree; the row is the fallback if it fails.
       const stored = row.id ? await apiJson(`/files/readings?source=upload&id=${row.id}`).catch(() => null) : null;
-      if (forIndex !== lb.index) return;
+      if (turn !== lb.turn) return;
       const of = (kind) => (Array.isArray(stored) ? stored : []).find((r) => r.kind === kind && !r.page);
       const readings = lightboxReadingsFor(stored ? { vision_ocr_text: of("vision")?.text, vision_ocr_model: of("vision")?.model, ocr_text: of("ocr")?.text } : row);
       if (!item.caption && row.caption) item.caption = row.caption;

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Picture viewer: a file that answers late (a slow PDF, a locked one) no longer draws its name, facts and page stepper over the picture paged to since, and its pages are never drawn twice.
 - Picture viewer: Delete takes the picture out of the viewer (the next one shows, the strip and the count follow, the last one closes it), and the gallery behind follows a rename or delete.
 - Library, Images and Files: the six-second look no longer swaps the rows out from under the tiles, so a flag or star shows at once and a deleted picture leaves the grid; a rename or mark made elsewhere now redraws.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
