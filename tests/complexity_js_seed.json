@@ -70,7 +70,7 @@
  "chat-turn-after.js::paint#0": 43,
  "chat-turn.js::chatTurnPayload#0": 45,
  "citation-peek.js::kindPeekSource#0": 29,
- "citation-peek.js::openCitationPeek#0": 32,
+ "citation-peek.js::openCitationPeek#0": 31,
  "code-colour.js::codeColourParser#0": 26,
  "companion-menu.js::after#0": 28,
  "companion-menu.js::move#0": 26,

@@ -55,7 +55,7 @@ def test_the_choice_is_kept_and_read_safely() -> None:
 
 
 def test_a_row_is_a_mark_a_title_and_one_line_of_facts() -> None:
-    body = _body("function contentsRowBody(link, mark, title, facts)")
+    body = _body('function contentsRowBody(link, mark, title, facts, category = "")')
     assert 'metaLine(facts, "contents-meta")' in body
     assert "link.append(mark, body)" in body
     note = _body("function contentsNoteRow(entry)")
