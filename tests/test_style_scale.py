@@ -1034,7 +1034,8 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: 408 (L-ui-modernisation-266): `--bg` and `--font-sans`, root-only aliases of
 #: `--page` and `--ui-font`, gave their sites to the tokens they named.
 #: 405 (L-general-173): `--layer-stuck` came in, and the three `--sw-*` defaults no preview ever read went.
-TOKEN_BUDGET = 405
+#: 404 (L-ui-modernisation-3060): `--quote-bar` came in; a second chat hairline and the tour's glow went.
+TOKEN_BUDGET = 404
 
 
 def test_the_token_count_only_falls():

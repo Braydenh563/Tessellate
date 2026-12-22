@@ -398,7 +398,8 @@ select:focus {
 /* Not inherited: a hover restyled every button hold (L367). */
 @property --button-ground { syntax: "*"; inherits: false; }
 button {
-  padding: var(--space-3) var(--space-6);
+  /* The height is the control height, whatever the font: a padding drew 38 and 40px beside 32s. */
+  padding: max(0px, calc((max(var(--control-h), var(--target-min)) - 1lh) / 2)) var(--space-6);
   border: none;
   /* `--radius-md`, the tier DESIGN.md gives buttons. A late rule in
      04-chat-dock-appearance.css used to re-set every button to
@@ -1388,10 +1389,8 @@ progress:indeterminate::-moz-progress-bar {
 .dash-body blockquote {
   margin: 0 0 var(--space-4);
   padding: var(--space-1) var(--space-6);
-  border-left: 3px solid var(--accent);
+  border-left: var(--quote-bar);
   color: var(--muted);
-  background: var(--chip-bg);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 /* A composed answer (INBOX 688): its blockquote is the answer itself, the
    note's own words under the line naming the note, so it reads in ink, not

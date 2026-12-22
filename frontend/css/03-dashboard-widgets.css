@@ -3253,7 +3253,6 @@ button.answer-figure-open {
 .msg.assistant {
   border-radius: var(--radius) var(--radius) var(--radius) var(--radius-sm);
   background: var(--card);
-  border-left: 3px solid var(--accent-soft);
 }
 
 /* **In the transcript an answer is the page, not a card on it.** A bordered,
@@ -3374,7 +3373,6 @@ button.answer-figure-open {
   min-width: 0;
 }
 
-/* Conversation list: a clear active row with an accent spine. */
 #chat-sidebar h2 {
   margin: 0;
 }
@@ -3382,7 +3380,6 @@ button.answer-figure-open {
 #conversation-list li {
   padding: var(--space-2) var(--space-4);
   margin-bottom: 0.15rem;
-  border-left: 3px solid transparent;
 }
 
 /* **The open chat has to be findable at a glance, not inferred.** Reported:
@@ -3393,13 +3390,8 @@ button.answer-figure-open {
    own ground, a 13% tint is close to nothing. Half the report was a dead click
    target (see `loadConversationList`) and this is the other half.
 
-   Three signals instead of two, all reading the same way as the rest of the
-   app's selected states: a wider accent rail, a fill at the strength a
-   selected row elsewhere uses, and the title itself in the accent colour so
-   the eye lands on the *name* rather than on a stripe in the margin. */
+   The mark is every sidebar's: the selected fill and the name in the accent. */
 #conversation-list li.active-conv {
-  border-left-color: var(--accent);
-  border-left-width: 4px;
   background: var(--accent-soft);
 }
 

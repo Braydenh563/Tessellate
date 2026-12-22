@@ -2021,16 +2021,17 @@ math .math-xcancel {
 }
 /* **The four sidebars' and the Web panel's handle is itself the 24px target** (L-general-2071): the 11.2px box with a
    24px ::after was read as 11.2x801 by pointer-target audits. Its 2px line is a gradient, from the edge touching the
-   content it resizes (right for the three left sidebars, left for Skills and the Web panel); hover widens the line,
+   content it resizes (right for the three left sidebars, left for Skills and the Web panel). At rest it is a short grip
+   at mid-height: a line the whole way down drew a second edge inside every sidebar. Hover draws the full line,
    not the 24px box. Other `.sidebar-resize` users (diagram, code and prose splits) size themselves. */
 :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize,
 .web-panel-resize {
   width: 1.5rem;
-  background: linear-gradient(to left, transparent 0.28rem, var(--border) 0.28rem, var(--border) 0.42rem, transparent 0.42rem);
+  background: linear-gradient(var(--control-edge), var(--control-edge)) right 0.28rem center / 0.14rem 2rem no-repeat;
 }
 :is(#skills-sidebar) > .sidebar-resize,
 .web-panel-resize {
-  background: linear-gradient(to right, transparent 0.28rem, var(--border) 0.28rem, var(--border) 0.42rem, transparent 0.42rem);
+  background-position: left 0.28rem center;
 }
 :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) > .sidebar-resize:is(:hover, :focus-visible) {
   background: linear-gradient(to left, transparent 0.28rem, var(--accent) 0.28rem, var(--accent) 0.58rem, transparent 0.58rem);
@@ -2053,7 +2054,7 @@ math .math-xcancel {
    the 24px target, the 2px line is a centred gradient, and no ::after reaches out. */
 .notes-rail-resize {
   width: 1.5rem;
-  background: linear-gradient(to right, transparent calc(50% - 0.07rem), var(--border) calc(50% - 0.07rem), var(--border) calc(50% + 0.07rem), transparent calc(50% + 0.07rem));
+  background: linear-gradient(var(--control-edge), var(--control-edge)) center / 0.14rem 2rem no-repeat;
 }
 .notes-rail-resize:is(:hover, :focus-visible) {
   background: linear-gradient(to right, transparent calc(50% - 0.15rem), var(--accent) calc(50% - 0.15rem), var(--accent) calc(50% + 0.15rem), transparent calc(50% + 0.15rem));
@@ -2608,9 +2609,6 @@ body.resizing-sidebar {
 .hint-inline {
   display: block;
   margin-top: var(--space-1);
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--accent);
-  opacity: 0.85;
 }
 /* --- chat: an organised sidebar, readable code, correctable answers -------------
    The list was flat and grew forever, code blocks had to be selected by hand,
@@ -2733,7 +2731,6 @@ body.resizing-sidebar {
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-md);
   background: var(--chip-bg);
-  border-left: 3px solid var(--accent);
   font-size: var(--text-md);
 }
 .persona-prompt p {
@@ -3467,14 +3464,14 @@ body.resizing-sidebar {
   --card: #ffffff;
   --inner: #f7f6f4;
   --input-bg: #ffffff;
-  --glass-border: #e3e1dd;
+  --glass-border: var(--border);
   --modal-bg: #ffffff;
   --glass-shadow: 0 1px 2px rgba(28, 28, 26, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))), 0 2px 8px rgba(28, 28, 26, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
   --ink: #1c1c1a;
   --muted: #66645f;
   --accent: #2f5bd3;
   --accent-soft: rgba(47, 91, 211, 0.1);
-  --border: rgba(28, 28, 26, 0.1);
+  --border: rgba(28, 28, 26, 0.12);
   --chip-bg: rgba(28, 28, 26, 0.05);
 }
 :root[data-palette="utilitarian"][data-mode="dark"] {
@@ -3484,7 +3481,7 @@ body.resizing-sidebar {
   --card: #1e1e1c;
   --inner: #242422;
   --input-bg: #1a1a19;
-  --glass-border: #2f2f2c;
+  --glass-border: var(--border);
   --modal-bg: #1e1e1c;
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t))), 0 4px 12px rgba(0, 0, 0, calc(0.25 * var(--shadow-low) + 0.65 * var(--shadow-t)));
   --ink: #ecebe8;
@@ -3500,7 +3497,7 @@ body.resizing-sidebar {
   --muted: #b5b3ad;
   --accent: #78a8ff;
   --accent-soft: rgba(120, 168, 255, 0.16);
-  --border: rgba(236, 235, 232, 0.1);
+  --border: rgba(236, 235, 232, 0.12);
   --chip-bg: rgba(236, 235, 232, 0.06);
 }
 /* --- Editorial paper: off-white paper, black type, one red-orange for what
@@ -3514,14 +3511,14 @@ body.resizing-sidebar {
   --card: #faf9f6;
   --inner: #f3f1ec;
   --input-bg: #ffffff;
-  --glass-border: rgba(17, 17, 17, 0.16);
+  --glass-border: var(--border);
   --modal-bg: #faf9f6;
   --glass-shadow: none;
   --ink: #111111;
   --muted: #57544e;
   --accent: #c63d17;
   --accent-soft: rgba(198, 61, 23, 0.1);
-  --border: rgba(17, 17, 17, 0.14);
+  --border: rgba(17, 17, 17, 0.16);
   --chip-bg: rgba(17, 17, 17, 0.05);
 }
 :root[data-palette="paper"][data-mode="dark"] {
@@ -3531,14 +3528,14 @@ body.resizing-sidebar {
   --card: #141312;
   --inner: #1c1b19;
   --input-bg: #1a1917;
-  --glass-border: rgba(242, 239, 233, 0.16);
+  --glass-border: var(--border);
   --modal-bg: #181715;
   --glass-shadow: none;
   --ink: #f2efe9;
   --muted: #a49f95;
   --accent: #ff7a4d;
   --accent-soft: rgba(255, 122, 77, 0.14);
-  --border: rgba(242, 239, 233, 0.14);
+  --border: rgba(242, 239, 233, 0.16);
   --chip-bg: rgba(242, 239, 233, 0.06);
 }
 /* --- Technical mono: a cool graphite ground, monospace for the numbers and
@@ -3551,14 +3548,14 @@ body.resizing-sidebar {
   --card: #f8f9fa;
   --inner: #f0f2f4;
   --input-bg: #ffffff;
-  --glass-border: #d5dae0;
+  --glass-border: var(--border);
   --modal-bg: #f8f9fa;
   --glass-shadow: 0 1px 2px rgba(21, 25, 30, calc(0.08 * var(--shadow-low) + 0.42 * var(--shadow-t)));
   --ink: #15191e;
   --muted: #56606b;
   --accent: #1a7f45;
   --accent-soft: rgba(26, 127, 69, 0.1);
-  --border: rgba(21, 25, 30, 0.13);
+  --border: rgba(21, 25, 30, 0.14);
   --chip-bg: rgba(21, 25, 30, 0.06);
 }
 :root[data-palette="mono"][data-mode="dark"] {
@@ -3568,7 +3565,7 @@ body.resizing-sidebar {
   --card: #161a1f;
   --inner: #1c2127;
   --input-bg: #12161a;
-  --glass-border: #262c33;
+  --glass-border: var(--border);
   --modal-bg: #161a1f;
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.5 * var(--shadow-low) + 0.4 * var(--shadow-t)));
   --ink: #e6eaee;
@@ -4086,7 +4083,8 @@ button.is-on {
 @media (min-width: 600px) and (min-height: 480px) {
   #tab-notes .dock[data-dock-name="notes"] {
     position: sticky;
-    top: var(--notes-sticky-top);
+    /* Against the strip: its margin (`--space-4`, in the token) stays above the card, not over the rows. */
+    top: calc(var(--notes-sticky-top) - var(--space-4) - 1px);
     z-index: calc(var(--layer-stuck) + 1);
   }
   /* While a selection bar is up it takes the dock's band: both were sticky at
@@ -4102,7 +4100,6 @@ button.is-on {
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {
     background: var(--modal-bg-opaque);
-    box-shadow: inset 0 -1px 0 var(--border);
   }
 }
 /* **Nothing the keyboard reaches scrolls in under the strip** (WCAG 2.4.11,

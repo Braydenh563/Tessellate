@@ -262,7 +262,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 
 /* INBOX 571: the column follows the note being read (notes-rail-spy.js), so
    a change of subject cross-fades rather than snapping, and the card it is
-   about wears a left accent hairline, inset from the card's rounded corners. */
+   about takes the quiet second tone; the accent stays for picked and hovered. */
 .notes-rail-body {
   transition: opacity var(--ui-fast) var(--ease-out);
 }
@@ -271,21 +271,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   opacity: 0.4;
 }
 
-#entry-list > li.rail-subject {
-  position: relative;
-}
-
-/* Not in select mode: there the outline says which card, and means picked. */
-#entry-list > li.rail-subject:not(.selectable)::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: var(--space-3);
-  bottom: var(--space-3);
-  width: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  pointer-events: none;
+#entry-list > li.rail-subject:not(.selectable) {
+  background: var(--surface-2);
 }
 
 .notes-rail-body .connection-group + .connection-group {
@@ -3069,9 +3056,8 @@ span > .chip {
   gap: var(--space-2);
   margin: 0 0 var(--space-2);
   padding: var(--space-1) var(--space-3);
-  border-left: 2px solid var(--accent);
   border-radius: var(--radius-sm);
-  background: var(--card);
+  background: var(--surface-2);
   font-size: var(--text-md);
 }
 
@@ -5456,8 +5442,7 @@ input.doc-title-input:focus-visible {
      outline. No spread past a few pixels: this element is no longer the dim. */
   box-shadow:
     0 0 0 2px var(--accent) inset,
-    0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent),
-    var(--shadow-spot-glow);
+    0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
   /* The cut-out never takes a press: the four `.tour-block-panel`s above are
      what stop the page being used mid-step, and a spot that swallowed presses
      would put a dead rectangle over the control it is pointing at. */

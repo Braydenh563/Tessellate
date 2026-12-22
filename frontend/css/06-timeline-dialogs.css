@@ -236,8 +236,7 @@
   width: var(--timeline-mark);
   height: var(--timeline-mark);
   border-radius: var(--radius-pill);
-  background: var(--page);
-  box-shadow: 0 0 0 1px var(--divider) inset;
+  background: var(--modal-bg-opaque);
   color: var(--muted);
   font-size: var(--text-xs);
 }
@@ -883,7 +882,6 @@
      actually shown (dropped log lines during this session). */
   margin: var(--space-3) 0 var(--space-3);
   padding: var(--space-2) var(--space-4);
-  border-left: 3px solid var(--warn);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--warn) 12%, transparent);
   /* Was var(--text-muted, inherit): a token that is declared nowhere, so

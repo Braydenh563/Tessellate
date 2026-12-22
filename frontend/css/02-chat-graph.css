@@ -217,7 +217,7 @@
   /* A hairline, not `--shadow-sm`: this row hangs two pixels under a bubble
      that has a shadow of its own, and the two stacked into the "excessive
      shadow" the owner reported (03-dashboard-widgets.css, `.msg`). */
-  box-shadow: var(--shadow-hair-md);
+  box-shadow: var(--shadow-hair);
   opacity: 0;
   /* Not clickable while invisible, an unhovered bubble must not swallow a
      click aimed at the text under this. */
@@ -506,7 +506,7 @@
 }
 /* --- Wave B: threads, inline actions, templates ------------------------------ */
 .entry-list li.thread-child {
-  border-left: 3px solid var(--accent-soft);
+  border-left: 1px solid var(--border);
 }
 .inline-action {
   margin-top: var(--space-3);
@@ -4059,13 +4059,11 @@ details[open] > .fold-summary::after {
    highlights the passage"). Shown under the card's own two-line preview while
    a mark in the answer is hovered or focused, and removed when it is not, so
    the panel at rest is the list of sources it was. Not clamped: the point of
-   it is to be readable, and a passage is forty words. The accent rail is what
-   ties it to the mark that opened it, the same rail an active row wears
-   elsewhere in this app. */
+   it is to be readable, and a passage is forty words. */
 .chat-source-passage {
   margin: var(--space-2) 0 0;
   padding-left: var(--space-3);
-  border-left: 2px solid var(--accent);
+  border-left: var(--quote-bar);
   color: var(--ink);
   font-size: var(--text-sm);
 }

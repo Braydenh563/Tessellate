@@ -481,15 +481,11 @@ textarea.drag-over {
    floats over the corner and the page keeps its layout and scroll height (tests/test_floating_panel_room_1122.py). */
 .monitor-log-item {
   animation: fade-in var(--ui-slow) var(--ease-out);
-  border-left: 3px solid var(--accent);
-  padding-left: var(--space-3);
 }
 .monitor-log-item.error {
-  border-left-color: var(--error);
   color: var(--error);
 }
 .monitor-log-item.warn {
-  border-left-color: var(--warn);
   color: var(--warn);
 }
 @keyframes slide-up {
@@ -1383,7 +1379,7 @@ html.is-farewell {
 .memory-proposal-text {
   margin: var(--space-3) 0;
   padding-left: var(--space-4);
-  border-left: 3px solid var(--accent);
+  border-left: var(--quote-bar);
   font-size: var(--text-md);
   overflow-wrap: anywhere;
 }
@@ -1690,8 +1686,10 @@ html.is-farewell {
   margin-inline-start: 0.35em;
 }
 .ph {
-  /* Optical size: Phosphor's glyphs sit slightly small against text at 1em. */
+  /* Optical size: Phosphor's glyphs sit slightly small against text at 1em. On a whole even pixel, so a glyph
+     centres in an even box and five type sizes draw three icon sizes, not five a fraction apart. */
   font-size: 1.15em;
+  font-size: round(1.15em, 2px);
   line-height: 1;
   /* Icons are decorative next to a label; they must never be the thing that
      sets a button's line box height, or every labelled button grows by the
@@ -3737,12 +3735,10 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
    not an error (a toast), not help (`data-help-for`), and not an empty state
    (`.empty-state`, which replaces content rather than annotating it). One
    short line, an icon from the vendored set, and a tone.
-   Two tones and no more, because a third would need a rule for when to use it:
-   `.notice` is something worth knowing, on the accent ground the app already
-   uses for "there is something useful to do here"; `.notice-warn` is something
-   worth doubting, and takes the warn edge. Neither uses a warn *fill*: a
-   filled warning band over an answer reads as a failure, and the answer is
-   not a failure, it is an answer with less behind it than usual. */
+   Two tones and no more: `.notice` is something worth knowing, `.notice-warn`
+   something worth doubting. Both are the quiet second ground with one hairline;
+   the icon's colour is the tone. It was an accent tint with a strong amber edge:
+   the selected row's fill and an alarm on one box. */
 .notice {
   display: flex;
   /* One row, every part on its centre line (the owner 2026-11-22: "the icon
@@ -3753,7 +3749,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--accent-soft);
+  background: var(--surface-2);
   color: var(--ink);
   font-size: var(--text-sm);
   line-height: 1.45;
@@ -9950,6 +9946,15 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   border-radius: var(--radius-lg);
   background: var(--card);
 }
+/* A dock that opens a card is the card's head: edge to edge, its title on the content's left edge, one
+   hairline under it. It was a bordered box inside a bordered box on 17 of 17 card docks (L-ui-modernisation-3060). */
+.card > .dock:first-child {
+  margin: calc(-1 * var(--card-pad-y)) calc(-1 * var(--card-pad-x)) var(--card-pad-y);
+  padding-inline: var(--card-pad-x);
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: none;
+}
 
 .dock .dock-identity h2 {
   flex: 0 0 auto;
@@ -13631,10 +13636,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   margin-top: var(--space-6);
 }
 
-.notice-warn {
-  border-color: var(--warn);
-}
-
 /* --- the accessible card: the title opens it (INBOX 433) -------------------
    axe-core's nested-interactive (WCAG 4.1.2): a Library card, a board card
    and a Documents row were each a control by role holding a tick and a ⋯,
@@ -15882,9 +15883,7 @@ header#top-bar[data-scrolled="1"],
 /* The capture bar is its own zone (INBOX 1572; tests/test_capture_bar_zone_a30s.py): a divider and a gap below the dock, one quiet row, its card over the list. */
 .capture-bar {
   position: relative;
-  margin: var(--space-6) 0;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--divider);
+  margin: var(--space-4) 0;
 }
 
 .capture-bar-row {

@@ -313,7 +313,7 @@
 #entry-list blockquote {
   margin: var(--space-4) 0;
   padding: 0 0 0 var(--space-5);
-  border-left: 3px solid color-mix(in srgb, var(--muted) 70%, transparent);
+  border-left: var(--quote-bar);
   color: var(--muted);
 }
 

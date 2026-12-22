@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._design import design_text
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -106,7 +108,7 @@ def test_a_slash_word_that_matches_nothing_says_so():
     #: L-ui-modernisation-476 widened the guard: the `[[` menu keeps its empty row too.
     assert 'if (!items.length && trigger !== "[[" && !(trigger === "/" && query)) return editorCloseMenu();' in body
     assert '"No command matches"' in body and '"No notes yet"' in body and '"No match"' in body and 'none.setAttribute("aria-disabled", "true");' in body
-    design = (JS.parents[1] / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "`.editor-menu-empty` row" in design
 
 

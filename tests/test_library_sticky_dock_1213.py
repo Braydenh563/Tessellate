@@ -41,10 +41,9 @@ def test_the_all_view_dock_sticks_inside_the_card_that_holds_its_list():
 
 def test_the_stuck_dock_takes_the_opaque_ground_and_fades_its_edges():
     sel = '.library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]'
-    assert f"{sel} {{\n    background: var(--modal-bg-opaque);\n    box-shadow: inset 0 -1px 0 var(--border);" in BLOCK
+    assert f"{sel} {{\n    background: var(--modal-bg-opaque);" in BLOCK
     assert "linear-gradient(to bottom, var(--modal-bg-opaque), transparent)" in BLOCK
-    # The bands' geometry (above, below and the corners) is pinned in tests/test_dock_bleed_1214.py.
-    assert "bottom: calc(100% - var(--radius-lg) + 1px);" in BLOCK and "top: calc(100% - var(--radius-lg) + 1px);" in BLOCK
+    # The geometry is pinned in tests/test_dock_bleed_1214.py.
     assert "backdrop-filter" not in BLOCK
 
 

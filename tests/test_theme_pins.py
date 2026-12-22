@@ -57,14 +57,14 @@ QUIET_LIGHT = {
     '--card': '#ffffff',
     '--inner': '#f7f6f4',
     '--input-bg': '#ffffff',
-    '--glass-border': '#e3e1dd',
+    '--glass-border': 'var(--border)',
     '--modal-bg': '#ffffff',
     '--glass-shadow': '0 1px 2px rgba(28, 28, 26, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))), 0 2px 8px rgba(28, 28, 26, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)))',
     '--ink': '#1c1c1a',
     '--muted': '#66645f',
     '--accent': '#2f5bd3',
     '--accent-soft': 'rgba(47, 91, 211, 0.1)',
-    '--border': 'rgba(28, 28, 26, 0.1)',
+    '--border': 'rgba(28, 28, 26, 0.12)',
     '--chip-bg': 'rgba(28, 28, 26, 0.05)',
 }
 
@@ -75,14 +75,14 @@ QUIET_DARK = {
     '--card': '#1e1e1c',
     '--inner': '#242422',
     '--input-bg': '#1a1a19',
-    '--glass-border': '#2f2f2c',
+    '--glass-border': 'var(--border)',
     '--modal-bg': '#1e1e1c',
     '--glass-shadow': '0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t))), 0 4px 12px rgba(0, 0, 0, calc(0.25 * var(--shadow-low) + 0.65 * var(--shadow-t)))',
     '--ink': '#ecebe8',
     '--muted': '#b5b3ad',
     '--accent': '#78a8ff',
     '--accent-soft': 'rgba(120, 168, 255, 0.16)',
-    '--border': 'rgba(236, 235, 232, 0.1)',
+    '--border': 'rgba(236, 235, 232, 0.12)',
     '--chip-bg': 'rgba(236, 235, 232, 0.06)',
 }
 

@@ -8233,15 +8233,12 @@ Here rather than in `docCmTheme`: a CodeMirror theme injects a stylesheet
 Every other embed in this editor draws an *object* through the renderer
    that owns it: a note card, a map chip, a file tile. A block is not an
    object, it is a paragraph of this notebook's own writing, so it is drawn as
-   what it is: quoted text with a line saying where it came from. The quote
-   bar is the same 3px accent the callout and the blockquote use, so the three
-   quoted things in this editor agree. */
+   what it is: quoted text with a line saying where it came from, behind the
+   app's one quote bar. */
 .doc-embed-block {
   margin: var(--space-2) 0;
   padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--accent);
-  background: var(--surface-2);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border-left: var(--quote-bar);
 }
 
 .doc-margin-card {
@@ -9392,7 +9389,6 @@ body.printing-doc #doc-preview p,
    panel entirely, because the tokens already are the visual grouping. */
 .skill-fact-list-steps {
   border: 1px solid var(--border);
-  border-left: 2px solid var(--accent);
   padding: var(--space-3) var(--space-4);
   /* No generated markers at all - the numbers are real spans (library.js).
      See that comment for why: an `outside` marker hangs into the padding by
@@ -19155,37 +19151,17 @@ input[type="color"].wb-mixed {
   }
   .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"] {
     background: var(--modal-bg-opaque);
-    box-shadow: inset 0 -1px 0 var(--border);
   }
   /* The edge fade, as the Notes dock (DESIGN.md "A sticky bar that content scrolls under"): a gradient, never a blur. */
-  .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before,
   .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::after {
     content: "";
     position: absolute;
-    inset-inline: -1px;
+    inset-inline: 0;
+    top: 100%;
+    height: var(--space-6);
+    margin-top: 1px;
+    background: linear-gradient(to bottom, var(--modal-bg-opaque), transparent);
     pointer-events: none;
-  }
-  .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before {
-    /* Band: the gap the strip keeps above the dock (`--space-4`) plus 1px, because the sticky offset is the strip's
-       height plus that margin rounded, so the dock can sit half a pixel lower than the
-       margin says (a 10px gap under a 9.6px band showed the top of the next title). The box reaches `--radius-lg`
-       down into the dock: its rounded corners are bare ground, and a hovered card's accent border showed through
-       them. The corner tiles are the ground outside the dock's arc (a radial gradient, clear inside the radius), so
-       the dock's own border is not painted over. The pseudo-element's box starts at the padding edge, hence the 1px; the band overlaps the border row by 1px so a fractional tile edge never leaves a half-pixel of row showing. */
-    bottom: calc(100% - var(--radius-lg) + 1px);
-    height: calc(var(--space-4) + 1px + var(--radius-lg));
-    background:
-      radial-gradient(circle at 100% 100%, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) left bottom / var(--radius-lg) var(--radius-lg) no-repeat,
-      radial-gradient(circle at 0 100%, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) right bottom / var(--radius-lg) var(--radius-lg) no-repeat,
-      linear-gradient(var(--modal-bg-opaque), var(--modal-bg-opaque)) left top / 100% calc(100% - var(--radius-lg) + 1px) no-repeat;
-  }
-  .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::after {
-    top: calc(100% - var(--radius-lg) + 1px);
-    height: calc(var(--space-6) + var(--radius-lg));
-    background:
-      radial-gradient(circle at 100% 0, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) left top / var(--radius-lg) var(--radius-lg) no-repeat,
-      radial-gradient(circle at 0 0, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) right top / var(--radius-lg) var(--radius-lg) no-repeat,
-      linear-gradient(to bottom, var(--modal-bg-opaque), transparent) left bottom / 100% calc(100% - var(--radius-lg)) no-repeat;
   }
 }
 
