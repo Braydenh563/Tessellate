@@ -627,6 +627,10 @@
       (filterBox.closest(".search-field") || filterBox).classList.toggle("hidden", !wanted);
     }
   };
+  //: A code file has no headings to write: its outline is its functions and classes.
+  renderDocOutline.emptyWords = () => (docFileType().previewable
+    ? "Headings you write appear here, and each one jumps to its place in the document."
+    : "Functions, classes and other named parts appear here, and each one jumps to its line.");
   function renderDocOutline() {
     const list = $("doc-outline");
     const wrap = $("doc-outline-wrap");
@@ -722,7 +726,7 @@
       empty.classList.toggle("hidden", headings.length > 0);
       empty.textContent = headings.length
         ? ""
-        : "Headings you write appear here, and each one jumps to its place in the document.";
+        : renderDocOutline.emptyWords();
     }
     docOutlineRows = [];
     //: Built off the page and put in once (L-documents-26): the pass over a 20k-word document's

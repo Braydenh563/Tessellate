@@ -210,7 +210,7 @@
     //: A diagram's seg is Picture, List and Source (R7; Canvas and Blocks until INBOX 1661 i): the Edit and Read well gives way to it.
     if ($("doc-diagram-seg")) ($("doc-diagram-seg").hidden = type.ext !== "mmd", $("doc-view-seg").hidden = type.ext === "mmd" || !docViewState.allows(type, "rendered"));
     //: A file with no rendered form has one view, so Edit and Read are not drawn (a phone gave its name 10 px, L-documents-210).
-    docViewState.syncCluster();
+    docViewState.syncCluster(type.ext);
     //: A diagram opens in Blocks the first time its type is synced after another type.
     const toDiagram = type.ext === "mmd" && docViewState.type !== "mmd";
     docViewState.type = type.ext;
@@ -251,7 +251,6 @@
     const code = !type.previewable;
     docBoxEl()?.classList.toggle("doc-content-code", code);
     $("tab-documents")?.classList.toggle("doc-is-code", code);
-    $("tab-documents")?.classList.toggle("doc-is-data", type.ext === "csv");
     //: A diagram's page is its own (INBOX 1679): the prose editor's Format, Assistant, Snippets, How to edit and Focus go (library-lazy.css), and the
     //: preview, which holds the builder, is no tab stop of its own, so Tab runs title, the seg, About, More, Add box, first block.
     $("tab-documents")?.classList.toggle("doc-is-diagram", type.ext === "mmd");

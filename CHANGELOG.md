@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: a remark written against its word no longer takes the space after it, so Read and every export keep the two words apart (they read "covered spacefor").
+- Documents: at tablet width and at 200% zoom the name keeps its room, the status bar drops whole facts instead of cutting each one, and Focus mode and the help are in the ⋯ menu.
+- Documents: the empty outline of a code file speaks of functions and classes, not headings.
 - Documents: the formatting strip sits directly on the page it formats, under the tabs and the heading trail instead of above them, and its list buttons read as split buttons.
 - Documents: a callout starts and ends as one box, with room above its title and under its last line.
 - Documents: Print or export shows the page beside its settings, one line on what each format gives, and the page number rows only while page numbers are on. It opens at its top.

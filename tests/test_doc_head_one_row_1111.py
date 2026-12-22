@@ -27,7 +27,7 @@ def test_the_tools_group_is_marked_in_the_markup():
 def test_a_narrow_sidebar_folds_the_icons_into_a_kebab_then_sheds_the_word():
     assert "container: doc-sidebar / inline-size" in DOCK
     fold = DOCK.split("@container doc-sidebar (max-width: 16rem)", 1)[1].split("\n}\n", 1)[0]
-    shed = DOCK.split("@container doc-sidebar (max-width: 14rem)", 1)[1].split("\n}\n", 1)[0]
+    shed = LAZY.split("@container doc-sidebar (width < 14rem)", 1)[1].split("\n}\n", 1)[0]
     assert ".toolbar-word" in shed and ".toolbar-word" not in fold
     assert "#doc-new-template" in fold and "#doc-new-diagram" in fold
     # The kebab's own two rules moved to library-lazy.css (L-ui-modernisation-51), the fold in range syntax.

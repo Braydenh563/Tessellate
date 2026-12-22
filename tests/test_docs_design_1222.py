@@ -119,3 +119,19 @@ def test_the_outline_has_one_heading():
     tab = HTML[HTML.index('id="doc-sidebar-outline"') :]
     tab = tab[: tab.index('id="doc-outline"')]
     assert tab.count("Outline <span") == 1 and "This document" not in tab
+
+
+def test_a_remark_against_its_word_does_not_join_the_next_one():
+    """Read and every export showed "covered spacefor the kiln"."""
+    from tessellate.core import docexport
+
+    assert docexport.strip_comments("a ==covered space==%%why?%% for the kiln") == "a ==covered space== for the kiln"
+    assert docexport.strip_comments("a word %%why?%% for the kiln") == "a word for the kiln"
+    assert docexport.strip_comments("%%why?%% For the kiln") == "For the kiln"
+
+
+def test_the_empty_outline_speaks_of_the_file_it_is_in():
+    commands = _js("documents-commands.js")
+    assert "renderDocOutline.emptyWords" in commands
+    words = commands.split("renderDocOutline.emptyWords = ", 1)[1][:400]
+    assert "previewable" in words and "Headings you write" in words

@@ -8503,6 +8503,14 @@ input.doc-title-input::placeholder {
   flex-shrink: 4;
 }
 
+/* A tablet, and a laptop at 200% zoom: the words and the reading time go before anything is cut
+   ("2 …", "Set a g…", "Ln 1, …" at 720). */
+@media (max-width: 819.98px) {
+  #doc-counts > :is(.doc-count-chars, .doc-count-more) {
+    display: none;
+  }
+}
+
 @media (max-width: 599.98px) {
   .doc-statusbar > .doc-statusbar-button {
     flex-shrink: 1;
@@ -8510,8 +8518,6 @@ input.doc-title-input::placeholder {
   /* A phone drops facts rather than cutting every item short: the words
      alone, and an unset goal as its flag (its title names it). At 390 the
      strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
-  #doc-counts > .doc-count-chars,
-  #doc-counts > .doc-count-more,
   #doc-word-goal[aria-pressed="false"] > #doc-goal-label {
     display: none;
   }
@@ -8600,7 +8606,15 @@ input.doc-title-input::placeholder {
   gap: var(--space-1);
 }
 
+/* New keeps its plus at every width and gives up only its word (owner bug on #257: the plus was
+   hidden everywhere), and only where the row has no room for it: the default 260 has (14.5rem). */
 @container doc-sidebar (width < 14rem) {
+  .doc-sidebar .doc-new-split .toolbar-word {
+    display: none;
+  }
+  .doc-sidebar .doc-new-split #doc-new .ph-lead {
+    margin-inline-end: 0;
+  }
 .doc-sidebar-tabs {
     margin-top: calc(var(--sidebar-toggle-inset) + var(--sidebar-toggle-size) + var(--space-2) - var(--space-6));
     padding-right: 0;
@@ -18764,6 +18778,21 @@ input[type="color"].wb-mixed {
     display: none;
   }
   #tab-documents.doc-is-code .doc-phone-only[data-click-proxy*="doc-dock-help"] {
+    display: flex;
+  }
+}
+/* A name longer than its room says so. */
+#tab-documents .doc-dock-identity > .doc-title-input {
+  text-overflow: ellipsis;
+}
+
+/* With 44px targets the name had 60px of a 650px dock ("Kiln clu"): the help and Focus mode are the
+   menu's rows there too. */
+@media (max-width: 819.98px) {
+  #tab-documents .doc-actions > :is(#doc-focus-toggle, .graph-help-toggle) {
+    display: none;
+  }
+  #tab-documents .doc-phone-only:is([data-click-proxy*="doc-dock-help"], [data-click-proxy="doc-focus-toggle"]) {
     display: flex;
   }
 }

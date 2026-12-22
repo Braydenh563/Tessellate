@@ -167,7 +167,8 @@
     //: behind it reads as a typo in the sentence the comment was about, which is
     //: the one thing a resolve must not do to a finished passage.
     if (!keep && body[from - 1] === " ") from -= 1;
-    else if (!keep && body[to] === " ") to += 1;
+    //: Only where the remark opens its line: written against a word, the space after it is what parts the two words.
+    else if (!keep && body[to] === " " && (!from || body[from - 1] === "\n")) to += 1;
     const lineStart = body.lastIndexOf("\n", Math.max(0, from - 1)) + 1;
     const lineBreak = body.indexOf("\n", to);
     const lineEnd = lineBreak === -1 ? body.length : lineBreak;

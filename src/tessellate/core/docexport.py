@@ -108,7 +108,9 @@ def strip_comments(text: str) -> str:
         #: behind it reads as a typo in the sentence it was about.
         if start and out[start - 1] == " ":
             start -= 1
-        elif end < len(out) and out[end] == " ":
+        #: Only where the remark opens its line: written against a word, the space
+        #: after it is what parts the two words.
+        elif end < len(out) and out[end] == " " and (not start or out[start - 1] == "\n"):
             end += 1
         line_start = out.rfind("\n", 0, max(0, start)) + 1
         line_break = out.find("\n", end)

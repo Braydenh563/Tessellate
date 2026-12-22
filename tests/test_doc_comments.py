@@ -141,6 +141,9 @@ const FIXTURE = __FIXTURE__;
   check('strip/frontmatter is left alone', stripped.includes('status: draft %%not a comment, a property%%'), '');
   check('strip/the standing remark took its line with it', !stripped.includes('\n\n\nInline'), JSON.stringify(stripped.slice(stripped.indexOf('A standing'), stripped.indexOf('Inline'))));
   check('strip/empty text is empty', docCommentStrip(null) === '', '');
+  //: Written against its word, the remark has no space of its own: the one after it parts the two words.
+  check('strip/a glued remark leaves the words apart', docCommentStrip('a ==covered space==%%why?%% for the kiln') === 'a ==covered space== for the kiln', '');
+  check('strip/a remark that opens a line takes its space', docCommentStrip('%%why?%% For the kiln') === 'For the kiln', '');
 }
 
 // --- footnotes -------------------------------------------------------------

@@ -59,7 +59,9 @@ const DOC_VIEWS_UNRENDERED = ["source", "plain"];
 const docViewState = {
   //: The Edit and Read well's chevron goes with it: on its own it was an arrow with nothing to say what it opened, and the
   //: More menu's Editing view has its rows.
-  syncCluster() {
+  //: A CSV file's page is its own too (`doc-is-data`).
+  syncCluster(ext) {
+    $("tab-documents")?.classList.toggle("doc-is-data", ext === "csv");
     const seg = $("doc-view-seg");
     seg?.parentElement.classList.toggle("hidden", seg.hidden && $("doc-diagram-seg")?.hidden !== false);
   },
@@ -75,6 +77,7 @@ const docViewState = {
   //: versions in it, each with a Restore.
   closeOverlays(id) {
     if (currentDoc && currentDoc.id !== id && $("doc-history-dialog")?.open) $("doc-history-dialog").close();
+    if ($("doc-dock-menu")?.open) $("doc-dock-menu").open = false;
     if (editorMenuState.open) editorCloseMenu();
     if (selectionBarState.textarea) selectionBarHide();
   },
