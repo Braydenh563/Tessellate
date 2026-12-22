@@ -405,11 +405,11 @@ function libraryImagesFingerprint(rows) {
   return JSON.stringify(
     (rows || []).map((row) => [
       row.url,
-      row.name,
+      row.original_name,
       row.caption || "",
       row.ocr_text || "",
       row.vision_ocr_text || "",
-      row.usage_count ?? null,
+      [row.usage_count ?? null, row.rating || 0, Boolean(row.flagged)],
     ]),
   );
 }

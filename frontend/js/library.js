@@ -71,12 +71,14 @@ async function renderLibraryImagesGallery({ ifUnchanged = "render" } = {}) {
     item.caption = item.caption || "";
     item.vision_ocr_text = item.vision_ocr_text || "";
   }
-  libraryImagesCache = [...(images || []), ...(attachments || [])];
+  const rows = [...(images || []), ...(attachments || [])];
   libraryImagesLoaded = true;
-  const fingerprint = libraryImagesFingerprint(libraryImagesCache);
+  const fingerprint = libraryImagesFingerprint(rows);
   const unchanged = fingerprint === libraryImagesSignature;
   libraryImagesSignature = fingerprint;
+  //: Kept before the cache is replaced: the tiles on screen act on the rows they were built from.
   if (unchanged && ifUnchanged === "skip") return;
+  libraryImagesCache = rows;
   if (!images && !attachments?.length) {
     grid.replaceChildren();
     if (!images && empty) surfaceFailed(empty, "your images", renderLibraryImagesGallery);
