@@ -724,5 +724,5 @@
     } else graphGlide(svg, zoomBehavior, "transform", [framed], 500).on("end", balance);
   }
 
-  Object.assign(window, { graphResolveGroups, graphRenderGroups, initGraphGroups, graphSyncFocusChip, renderGraph, graphCalmScheme, graphLocalQuery, graphEndpoint, graphFill, graphNodeById, focusGraphNode, graphNodeScreenPoint, initGraphKeyboard, fitGraphToView, graphZoomFloor, gcFitFloor, graphFitFrame, graphFitClear });
+  Object.assign(window, { graphResolveGroups, graphRenderGroups, initGraphGroups, graphSyncFocusChip, renderGraph, graphCalmScheme, graphFarApartScheme, graphLocalQuery, graphEndpoint, graphFill, graphNodeById, focusGraphNode, graphNodeScreenPoint, initGraphKeyboard, fitGraphToView, graphZoomFloor, gcFitFloor, graphFitFrame, graphFitClear });
 })();

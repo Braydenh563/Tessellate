@@ -8,8 +8,9 @@ import dataclasses
 import re
 from datetime import timedelta
 
+from tessellate.ai import composer_day_part, realise
 from tessellate.ai import composer_plan as plan
-from tessellate.ai.recognise_questions import day_part, in_day_part
+from tessellate.ai.recognise_questions import day_part
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.core.lazyre import lazy_compile
 
@@ -38,16 +39,28 @@ def _free(ctx: Ctx, text: str) -> Reply | None:
     yes_no = bool(_AM_I_FREE.match(text))
     part = day_part(text)
     span = plan._range_words(start, end, said, today)  # noqa: SLF001
-    if yes_no and start == end and _free_part(found, part):
-        return _free_then(ctx, win, part, span)
+    if yes_no and start == end and part and found:
+        held = _in_part(ctx, found, part)
+        if not held:
+            return _free_then(ctx, win, _part_said(ctx, start, part))
+        if len(held) < len(found):
+            return Reply("\n".join([f"No. {realise.counted(len(held), 'dated item').capitalize()} for {_part_said(ctx, start, part)}:", "", *(e.line() for e in held)]))
     if found or usual:
         return _verdict(plan._due(ctx, win), yes_no, bool(found), span)  # noqa: SLF001
     return Reply(f"{'Yes, nothing' if yes_no else 'Nothing'} is dated {span}, so you look free.")
 
 
-def _free_part(found: list, part) -> bool:  # noqa: ANN001
-    """Dated items, none in the part of the day asked about."""
-    return bool(found and part and not any(in_day_part(e.text, part) for e in found))
+def _in_part(ctx: Ctx, found: list, part: str) -> list:
+    """The dated items in the part of the day asked about: by a reminder's own time, which its words do not
+    hold (audit 1222 b1: a 6pm "Gym" made tomorrow morning busy), and an item with no time could be any."""
+    inside, untimed, _rest = composer_day_part.split(found, part.replace("tonight", "night"), ctx.now)
+    return [*inside, *untimed]
+
+
+def _part_said(ctx: Ctx, day, part: str) -> str:  # noqa: ANN001
+    """"tomorrow morning", "tonight", "the night of Thursday 24 December"."""
+    near = {0: "today", 1: "tomorrow"}.get((day - ctx.now.date()).days)
+    return composer_day_part.said(near or plan._long(day), part.replace("tonight", "night"))  # noqa: SLF001
 
 
 def _verdict(reply: Reply | None, yes_no: bool, dated: bool, span: str) -> Reply | None:
@@ -58,10 +71,10 @@ def _verdict(reply: Reply | None, yes_no: bool, dated: bool, span: str) -> Reply
     return dataclasses.replace(reply, text=f"{'Yes, nothing' if yes_no else 'Nothing'} is dated {span}, so you look free.\n{routines}")
 
 
-def _free_then(ctx: Ctx, win: tuple, part: str, span: str) -> Reply:
+def _free_then(ctx: Ctx, win: tuple, said: str) -> Reply:
     """"am I free on Thursday night" with only a 2pm item: the asked part of the day is free (L-chat-942)."""
     reply = plan._due(ctx, win)  # noqa: SLF001
-    head = f"Yes, nothing is dated on the {part.replace('tonight', 'night')} of {span}, so you look free then."
+    head = f"Yes, nothing is dated {'on ' if said.startswith('the ') else ''}{said}, so you look free then."
     return Reply(f"{head} The day has other items:\n" + reply.text.split("\n", 1)[-1].lstrip("\n"), asks=reply.asks) if reply is not None else Reply(head)
 
 

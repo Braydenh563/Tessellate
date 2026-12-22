@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer_versus, recognise as rec, recognise_questions
+from tessellate.ai import composer_versus, recognise as rec, recognise_questions, when
 from tessellate.ai.composer_ask import _holds
 from tessellate.ai.composer_read import NoteView
 
@@ -15,6 +15,12 @@ from tessellate.ai.composer_read import NoteView
 def _days_named(view: NoteView, today: date, tense: str) -> list[tuple[date, int]]:
     """The days a note names on the side of today `tense` asks ("future" or
     "past"), each with where it is written."""
+    if getattr(view, "kind", "note") == "reminder" and view.written:
+        return _due_day(view.written, today, tense == "future")
+    return _note_days(view, today, tense)
+
+
+def _note_days(view: NoteView, today: date, tense: str) -> list[tuple[date, int]]:
     from tessellate.ai import factgraph
 
     ahead = tense == "future"
@@ -30,10 +36,27 @@ def _days_named(view: NoteView, today: date, tense: str) -> list[tuple[date, int
             continue
         if _open_start(fact, ahead) or (ahead and told_as_past(content, fact.start)) or _a_schedule_day(content, fact):
             continue
-        day = composer_versus.fact_day(fact, today, tense, content) if ahead else fact.when[0]
+        day = _day_ahead(fact, view.written, today, content) if ahead else fact.when[0]
         if day >= today if ahead else day <= today:
             dated.append((day, fact.start))
     return dated
+
+
+def _due_day(due: date, today: date, ahead: bool) -> list[tuple[date, int]]:
+    """A reminder's day is when it falls due (audit 1222 b1: "when do I fly" named the reminder and said it had no date)."""
+    return [(due, 0)] if due == today or (due > today) == ahead else []
+
+
+def _day_ahead(fact, written: date | None, today: date, content: str) -> date:  # noqa: ANN001
+    return _weekday_ahead(fact, written) or composer_versus.fact_day(fact, today, "future", content)
+
+
+def _weekday_ahead(fact, written: date | None) -> date | None:  # noqa: ANN001
+    """"Report due Friday" is the Friday after the note was written: the fact graph reads a bare weekday back a
+    week, so what was due on Friday was denied (audit 1222 c1). A line told as past never gets here."""
+    said = re.sub(r"^(?:on|by|this|until|till|before)\s+", "", fact.text.strip().lower())
+    found = when.span(said, written, "future") if written and said in _WEEKDAY_WORDS else None
+    return found[0] if found else None
 
 
 def _open_start(fact, ahead: bool) -> bool:  # noqa: ANN001
@@ -51,6 +74,11 @@ def _a_schedule_day(content: str, fact) -> bool:  # noqa: ANN001
 
 
 _WEEKDAY_WORDS = frozenset("monday tuesday wednesday thursday friday saturday sunday".split())
+
+
+def on_day(said: str) -> str:
+    """A window as a sentence says it: "on Friday" for a bare weekday, any other as it is."""
+    return f"on {said.capitalize()}" if said.lower() in _WEEKDAY_WORDS else said
 
 
 def told_as_past(content: str, at: int) -> bool:

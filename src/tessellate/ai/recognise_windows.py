@@ -15,7 +15,7 @@ from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from tessellate.ai.recognise_around import AROUND_RX, unit_around
+from tessellate.ai.recognise_around import AROUND_RX, same_day_months_on, unit_around  # noqa: F401  # read by recognise_questions
 from tessellate.ai.recognise_years import nearest_year
 from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of, holiday_day, holiday_said, region_subdiv
 from tessellate.core.lazyre import lazy_compile
@@ -182,7 +182,8 @@ _TO_DATE = (
 _PART_OF_DAY = (
     r"last night",
     r"yesterday (?:morning|afternoon|evening|night)",
-    r"this (?:morning|afternoon|evening)",
+    r"(?:this|tomorrow) (?:morning|afternoon|evening)",
+    r"tomorrow night",
     r"the other day",
     r"(?:this time|the same day|same day) last (?:week|month|year)",
 )
@@ -544,6 +545,7 @@ _FIXED_DAYS = {
     "day after tomorrow": 2, "the day before yesterday": -2, "day before yesterday": -2, "end of day": 0,
     "the end of the day": 0, "end of the day": 0, "eod": 0,
     "last night": -1, "yesterday morning": -1, "yesterday afternoon": -1, "yesterday evening": -1, "yesterday night": -1,
+    "tomorrow morning": 1, "tomorrow afternoon": 1, "tomorrow evening": 1, "tomorrow night": 1,
     "this morning": 0, "this afternoon": 0, "this evening": 0, "earlier today": 0,
 }
 

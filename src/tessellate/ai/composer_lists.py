@@ -682,8 +682,7 @@ def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tupl
 
     if window:
         said, days = window
-        start = today + timedelta(days=7) if said == "next week" else today
-        return start, _until_day(said, days, today), said
+        return today + timedelta(days=7) if said == "next week" else today, _until_day(said, days, today), said
     bound = _BEFORE.search(asked)
     span = when_words.span(bound.group("when").strip(), today, "future") if bound else None
     if bound and span:
@@ -692,7 +691,7 @@ def _due_window(asked: str, window: tuple[str, int] | None, today: date) -> tupl
     planned = composer_plan.window(asked, today)
     #: A bare "coming up" names no day (`window` reads it as seven for the gate): the whole list.
     if planned and planned[1] >= today and planned[2] != "coming up":
-        return planned[0], planned[1], planned[2]
+        return planned[0], planned[1], composer_named_days.on_day(planned[2])
     return today, today + timedelta(days=3650), "ahead in your notes"
 
 
@@ -728,7 +727,7 @@ def _due_for(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     if named is None:
         return False
     start, end, said = _due_window(asked, window, today)
-    inside = [i for i in items if start <= i[0] <= end]
+    inside = [i for i in items if start <= i[0] <= end] or _due_said(views, wanted, (start, end), today)
     label = " ".join([*(w for w in asked.lower().split() if composer._stem(w) in wanted)]) or " ".join(kinds)
     if not inside:
         if not named or not (subject or kinds) or not _DUE_WORD.search(asked):
@@ -739,11 +738,16 @@ def _due_for(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     return True
 
 
+def _due_said(views: list, wanted: set, span: tuple, today: date) -> list:
+    """The dated lines that say the subject: a note filed "Reports" is not the only one with a report due (audit 1222 c1)."""
+    return [i for i in _upcoming(views, today) if span[0] <= i[0] <= span[1] and wanted <= {composer._stem(w) for w in i[2].words}] if wanted else []
+
+
 def _say_due(out, inside: list, label: str, said: str, today: date) -> None:  # noqa: ANN001
     """The header and the dated lines (at most `SHOWN`) of what is due."""
     first, last = _day(inside[0][0], today), _day(inside[-1][0], today)
     count = realise.count_word(len(inside)).capitalize()
-    header = f"One date is {said}: {first}." if len(inside) == 1 else f"{count} dates are {said} for {label or 'your notes'}, {first} to {last}:"
+    header = f"One date is {said}: {first}." if len(inside) == 1 else f"{count} dates are {said} for {label or 'your notes'}, {first if first == last else f'{first} to {last}'}:"
     lines = []
     for day, view, sentence in inside[:SHOWN]:
         text = _trim(sentence.text)

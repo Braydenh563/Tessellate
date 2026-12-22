@@ -25,7 +25,7 @@ def _month_end(day: date) -> date:
     return day.replace(day=calendar.monthrange(day.year, day.month)[1])
 
 
-def _same_day_months_on(day: date, months: int) -> date:
+def same_day_months_on(day: date, months: int) -> date:
     """The same day of the month `months` on (or back), or that month's last day."""
     index = day.year * 12 + day.month - 1 + months
     first = date(index // 12, index % 12 + 1, 1)
@@ -60,9 +60,9 @@ def unit_around(unit: str, word: str, day: date) -> tuple[date, date, str]:
         return monday, monday + timedelta(days=6 if unit == "week" else 13), "week" if unit == "week" else "day"
     length = {"week": timedelta(days=7), "fortnight": timedelta(days=14)}
     if word in ("before", "leading up to"):
-        return (_same_day_months_on(day, -1) if unit == "month" else day - length[unit]), day - _ONE, "day"
+        return (same_day_months_on(day, -1) if unit == "month" else day - length[unit]), day - _ONE, "day"
     if word in ("after", "following"):
-        return day + _ONE, (_same_day_months_on(day, 1) if unit == "month" else day + length[unit]), "day"
+        return day + _ONE, (same_day_months_on(day, 1) if unit == "month" else day + length[unit]), "day"
     return day - timedelta(days=_HALF[unit]), day + timedelta(days=_HALF[unit]), "day"
 
 
