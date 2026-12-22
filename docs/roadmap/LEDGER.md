@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 16 | 0 | 0 | 26 | 16 |
 | timeline | 0 | 1 | 0 | 1 | 6 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
-| general | 0 | 107 | 1 | 8 | 61 | 108 |
-| all | 0 | 161 | 8 | 10 | 233 | 169 |
+| general | 0 | 107 | 1 | 6 | 61 | 108 |
+| all | 0 | 161 | 8 | 8 | 233 | 169 |
 
 ## Dispatch
 
@@ -252,8 +252,6 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-timeline-3160** `timeline` owner-call, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control.
 - [ ] **L-general-3201** `general` open, S: Take the filing score (Aa 59%) off the cards. From audit b1 notes, w-filing-1222. Evidence: entry-card.js filing-sure, set by INBOX 440; the audit asks for no mark when filing is sure and one Check this chip with the reason and the runner-up when it is not. Recommendation: take it
 - [ ] **L-general-3703** `general` owner-call, S: CI runs one Python version per push, and all three on main and nightly. From w-process-1222, the process review. Evidence: 739 failures compared: 701 failed on all three versions, 38 on fewer, mostly timing; the other two versions cost about 5,400 runner-minutes in three days. The main branch ruleset names all three checks
-- [ ] **L-general-3704** `general` owner-call, S: The branch merges to main at every green run, not after weeks. From w-process-1222, the process review. Evidence: PR 391: 3,484 commits, 3,474 files, no approval; PR 222: 8,394 commits. None can be reviewed or undone as one piece
-- [ ] **L-general-3706** `general` owner-call, S: Two weeks of repairs only, then features the owner never uses are removed. From w-process-1222, the process review. Evidence: routes 440 (2026-10-05), 644, 794, 908; 21% of 4,439 rows came from an owner report. Settings, General, What you use names the unused ones
 
 ## Needs hardware
 
