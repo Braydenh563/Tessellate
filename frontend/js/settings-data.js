@@ -513,8 +513,7 @@
     if (Array.isArray(older)) return apiJson("/backups/replace", { method: "POST", body: JSON.stringify({ names: older }) }).finally(() => $("backup-list") && renderBackups());
     const status = $("backup-status"), button = Object.assign($("backup-now"), { disabled: true });
     try {
-      const made = await apiJson("/backups", { method: "POST" });
-      status.textContent = `Saved ${made.name}.`;
+      status.textContent = `Saved ${(await apiJson("/backups", { method: "POST" })).name}.`;
       renderBackups();
     } catch (error) {
       status.textContent = error.message;

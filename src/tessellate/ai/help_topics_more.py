@@ -632,7 +632,7 @@ MORE_TOPICS: list[dict] = [
         "id": "private-spaces",
         "keywords": (
             "private space", "vault space", "lock a space", "locked space", "unlock private spaces",
-            "make a space private", "seal a space", "secret space", "new notes start private", "private by default",
+            "make a space private", "seal a space", "secret space", 
         ),
         "body": (
             "A private space seals everything in it with your vault password, "
@@ -660,11 +660,7 @@ MORE_TOPICS: list[dict] = [
             "shows Locked picture, unlock to see it. A locked private space cannot "
             "be deleted or brought back with Undo. An export leaves it out "
             "unless unlocked and you ask, and backups keep it encrypted. "
-            "Recordings and files are read while open; pictures on Read again. "
-            "New notes start private (Account & security, off by default) seals "
-            "each new note from its first save, unfiled and unindexed. Make all "
-            "notes private, beside it, locks every ordinary note after a confirm, "
-            "and the Private row in the Notes sidebar lists them."
+            "Recordings and files are read while open; pictures on Read again."
         ),
         "badge": {"label": "Account & security", "section": "account"},
     },
@@ -1297,7 +1293,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
         "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "reminders",
-        "reminders-controls", "dashboard", "dashboard-controls", "patterns", "notifications", "spaces", "private-spaces", "statistics",
+        "reminders-controls", "dashboard", "dashboard-controls", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (
         "timer", "calculator", "currency-rates", "count-words", "insert-template",

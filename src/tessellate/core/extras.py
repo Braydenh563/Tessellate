@@ -506,8 +506,7 @@ class BulkState:
 
 _bulk = BulkState()
 
-#: A person's installs asked for while the installer was busy, in that order
-#: (`_next_queued`): the second was refused and forgotten.
+#: A person's installs asked for while the installer was busy, in order (`_next_queued`): the second was forgotten.
 _queue: list[tuple[Extra, bool]] = []
 
 #: An installed extra's version and its own files' size, by id. Reading

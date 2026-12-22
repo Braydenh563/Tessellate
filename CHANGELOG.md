@@ -3,23 +3,6 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
-- Find boxes: the first search by meaning reads its rows a little at a time, so it no longer holds the app for seconds.
-- Companion: left alone over a crowded page it no longer searches for a new place every three seconds (a quarter second each time); it asks less and less until something changes.
-- Documents: the Suggestions header fills its panel while the list scrolls, and the reading line stops where that panel starts.
-- Library: scrolled, the bar at the top stands 8px clear of the panel's edge with its own border and a shadow; it was flush, its top edge cut off. The Notes bar has the same shadow.
-- Settings, About, Health: Search index runs full width under its name, the largest kinds first, and says in a line whether search by meaning is ready.
-- Settings, Packages: installing one package shows one bar, and several share one that moves with the package in hand; an empty bar sat above the moving one.
-- Settings, Account, Address names: Reset to default, with Undo; ".localhost" sits beside its field and both fields are one width.
-- Guide: everyday how-to questions (turning the AI off, locking a note, setting a PIN, uninstalling, merging and duplicating notes, shortcuts, categories, chats, downloads, language, Markdown and about 30 more) are answered with their own sentences instead of another subject.
-- Guide: new help entries for Needle, Plan mode, Markdown and the / menu, merging and duplicating notes, and the app's language.
-- Help: making a note private no longer says it leaves exports; JSON, CSV and Markdown exports made while unlocked hold it as readable text.
-- Help: Chat is no longer said to need a model, privacy no longer says web search is the only way anything leaves, and Chat's help no longer names a Librarian mode.
-- Chat: asked to merge notes, it names Tidy's near-duplicate review rather than a Merge button that is not there.
-- Guide: "what is on Friday?" is handed to Chat.
-- Settings, Search and index: a search engine that is not installed or not yet downloaded is no longer called "in use".
-- Guide: "how do I see what changed?" leads with a shorter line.
-- Chat: the greyed Agent button and the web panel say Agent mode needs a model or the Needle extra, as Help does.
-- Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
 - Reminders read "friday from 1 to 5", "tomorrow from 1", "today for 1", "at 1 o'clock", "at 1 this afternoon", "this arvo" and "today in an hour" as the time, and leave none of those words in the title.
 - Notes: the filter finds "Luís" for "luis" and "$18,500" for "18500", and marks the word in the row.

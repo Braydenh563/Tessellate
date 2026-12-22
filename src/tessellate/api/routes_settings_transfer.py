@@ -179,9 +179,7 @@ def build_markdown_export(session: Session, ids: list[int] | None = None, leave_
     return buffer.getvalue()
 
 
-def write_markdown_notes(
-    session: Session, ids: list[int] | None, archive: zipfile.ZipFile, prefix: str = "", leave_private: bool = False
-) -> None:
+def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfile.ZipFile, prefix: str = "", leave_private: bool = False) -> None:
     """The export's .md files written into `archive` under `prefix`, and its
     audit line. The board folder writes them straight into its spool (review
     of #222): it used to build this zip in memory and copy it note by note."""

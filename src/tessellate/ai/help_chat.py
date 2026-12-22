@@ -55,6 +55,7 @@ from tessellate.ai.provider import ProviderError
 from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_title_keywords, help_words, presets, variants
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
+from tessellate.ai.help_words import normalise_keys as _normalise_keys  # a leaf: chords in one spelling
 from tessellate.ai.help_images import image_for  # the manual's few pictures (L-world-class-785)
 from tessellate.ai.help_leads import TOPIC_LEADS
 from tessellate.ai.help_topics_more import HELP_GROUPS, TOPIC_META
@@ -242,24 +243,6 @@ def _keyword_pattern(keyword: str) -> re.Pattern[str]:
     start = r"(?<![\w+])" if "+" in keyword else (r"(?<!\w)" if keyword[0].isalnum() else "")
     end = r"(?!\w)" if keyword[-1].isalnum() else ""
     return re.compile(rf"{start}{stem}{end}")
-
-
-#: A chord as people type it ("ctrl shift f", "Cmd-K", "control k") spelt the
-#: way the entries spell it ("ctrl+shift+f"), so a chord keyword can match.
-#: The lookahead insists on a key after the modifier, so "shift and drag" and
-#: "the control panel" are left alone. The separator is one bounded choice
-#: (CodeQL 426: `\s*(?:\+|-|\s)\s*` let a run of tabs split three ways).
-_MODIFIER = lazy_compile(
-    r"\b(ctrl|control|cmd|shift|alt|option)(?:\s{0,3}[+\-]\s{0,3}|\s{1,3})"
-    r"(?=(?:ctrl|control|cmd|shift|alt|option)\b|f\d{1,2}\b|enter\b|tab\b|up\b|down\b|"
-    r"left\b|right\b|[a-z0-9](?![a-z0-9])|[/.,=\-\[\]])"
-)
-_MODIFIER_NAMES = {"control": "ctrl", "cmd": "ctrl", "option": "alt"}
-
-
-@functools.lru_cache(maxsize=8192)  # 3,100 keywords a question: 1.5 million calls a 600-turn eval (CI time 1102)
-def _normalise_keys(lowered: str) -> str:
-    return _MODIFIER.sub(lambda m: _MODIFIER_NAMES.get(m.group(1), m.group(1)) + "+", lowered)
 
 
 #: The chord keywords, added here rather than beside `_CHORD` because they are

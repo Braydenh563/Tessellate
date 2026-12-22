@@ -545,3 +545,20 @@ GAPS_TOPICS.append(
     }
 )
 GAPS_META["app-packages"] = {"title": "What comes with the app", "path": "Settings, Packages"}
+
+GAPS_TOPICS.append(
+    {
+        "id": "private-by-default",
+        "keywords": (
+            "new notes start private", "private by default", "make all notes private", "every new note private",
+            "lock all my notes", "list my private notes",
+        ),
+        "body": (
+            "To have every new note sealed from its first save, turn on New notes start private in Settings, Account & "
+            "security (off by default). Such a note is not filed and not indexed. Make all notes private, beside it, "
+            "locks every ordinary note after a confirm. The Private row in the Notes sidebar lists them."
+        ),
+        "badge": {"label": "Account & security", "section": "account"},
+    }
+)
+GAPS_META["private-by-default"] = {"title": "New notes start private", "path": "Settings, Account & security"}

@@ -94,6 +94,7 @@ TOPIC_LEADS: dict[str, str] = {
     "markdown": "Write with Markdown, or type / for the block menu.",
     "merge-duplicate": "Merge near-duplicate notes from Tidy and duplicate one from its menu.",
     "app-language": "The interface is English only, with its own spelling and translation choices.",
+    "private-by-default": "Every new note sealed from its first save.",
     "private-spaces": "A space whose notes, documents and boards stay sealed until you unlock it.",
     "chat-attach-cards": "Check which notes and files went with a message, and open them from it.", "pinned-chat-context": "Keep a note in every chat, three at most, until you stop it.",
     "chat-model-picker": "Pick which model answers in Chat, Ask or Writing, right beside the box.",

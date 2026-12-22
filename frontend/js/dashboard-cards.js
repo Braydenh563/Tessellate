@@ -130,8 +130,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
     // itself doesn't know `[[...]]`, only the full note-body renderer does.
     //: A `---` properties block is never the note's words (stripFrontmatter).
     //: A private note is "Private note" outside its own row and editor (Library, Connections, the graph; L-general-464).
-    //: `previewBlocks`: a table's cells read "a · b", never its pipes.
-    //: A list's items stay apart on the one line, as a table's cells do ("Book the crane Send the plan" ran together).
+    //: A table's cells (`previewBlocks`) and a list's items stay apart on the one line: "a · b".
     //: A picture's own markup is not words: the thumbnail shows it, and its alt read "Fern|360|left" (2026-12-22).
     const raw = entry.is_private ? "Private note" : previewBlocks(stripFrontmatter(entry.content || "").replace(/\[\[(?:[^[\]|]{0,119}\|)?([^[\]]{1,120}?)\|?\]\]/g, "$1"))
       .replace(/!\[[^\]\n]{0,300}\]\([^)\n]{1,500}\)/g, "").replace(/([^\s.:;,!?])[ \t]*\n(?=[ \t]*(?:[-*+]|\d+\.)[ \t])/g, "$1 ·\n");
@@ -577,8 +576,7 @@ async function renderRemindersWidget(body) {
   body.appendChild(ul);
 }
 
-//: Open goals (kind "goal", not lists), newest first, each a button to
-//: itself with "X of Y done" and the bar the Goals tab draws.
+//: Open goals (kind "goal", not lists), newest first: a button each, with "X of Y done" and the Goals tab's bar.
 DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
   const data = await apiJson("/goals?kind=goal&state=open", { cacheMs: 4000 }).catch(() => null);
   const goals = (data?.goals || []).slice(0, 4);

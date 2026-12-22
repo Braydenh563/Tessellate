@@ -540,7 +540,7 @@ def _already_here(session, keys: list[str]) -> set[str]:  # noqa: ANN001
         existing.update(session.scalars(live.where(Entry.source_path.in_(keys[at : at + 500]))).all())
     #: A sealed note remembers a digest of its key, not the key (`provenance.sealed_path`).
     hidden = {provenance.hidden_path(key): key for key in keys}
-    for stored in session.scalars(live.where(Entry.source_path.like(f"%{provenance.SEALED_PATH}%"))):
+    for stored in session.scalars(live.where(Entry.source_path.contains(provenance.SEALED_PATH, autoescape=True))):
         if (key := hidden.get(provenance.path_key(stored))) is not None:
             existing.add(key)
     return existing
