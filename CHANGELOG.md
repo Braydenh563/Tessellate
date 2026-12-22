@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: opening a document closes the block hover bar first (the pin's window is the first lines after the sequence number).
 - Goals: the add-item hover and focus words use the text-safe accent.
 - Review sheet: a failed category read shows Try again instead of an empty picker.
 - Help: the review cards answer's badge read "Study" and opened Tools it can use; it now opens the Dashboard.
