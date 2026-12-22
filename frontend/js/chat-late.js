@@ -62,3 +62,19 @@ async function compressChatContext() {
     if (panel.run === mine) setBusy(apply, false);
   }
 }
+
+// The summary, before it is used, editable, because a summary you cannot
+// correct is one you have to trust blindly, and this one is about to be the
+// model's only memory of the first half of the conversation.
+function showCompressReview(result, covered) {
+  const panel = $("chat-compress-panel");
+  const box = $("chat-compress-text");
+  box.value = result.summary;
+  $("chat-compress-stats").textContent =
+    `${covered} messages → ${compressSizeText(result.chars_after)} ` +
+    `(was ${compressSizeText(result.chars_before)}). Edit it if it missed something.`;
+  panel.classList.remove("hidden");
+  panel.dataset.covered = String(covered);
+  panel.conv = chatConv;
+  box.focus();
+}

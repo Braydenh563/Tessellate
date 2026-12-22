@@ -1,5 +1,5 @@
 // pick-things.js: the things beside notes, documents, files, bookmarks and boards that text can point at (a meeting, a
-// goal, a reminder, a recording), as sources of the one picker (`LIBRARY_PICK_SOURCES`, selection.js), and what the "/"
+// goal, a reminder, a recording), as sources of the one picker (`LIBRARY_PICK_SOURCES`, library-pick.js), and what the "/"
 // menu's rows and the `[[` list write for each kind. In the `libraryPick` bundle, after library-pick.js.
 (() => {
   const quiet = { silent: true };

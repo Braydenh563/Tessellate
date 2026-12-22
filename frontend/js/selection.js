@@ -210,7 +210,7 @@ function pickEntryDialog(message, leaveOut) {
           about: pickerNoteAbout(entry), category: entry.category,
           value: entry,
         }));
-      box.fill(items, term, pickerEmpty("notes", term, "ph:note", LIBRARY_PICK_SOURCES[0].hint));
+      box.fill(items, term, pickerEmpty("notes", term, "ph:note", NOTE_PICK_HINT));
     };
     shell.search.addEventListener("input", paint);
     paint();
@@ -238,53 +238,8 @@ function noteFieldPickButton(input, after) {
   return button;
 }
 
-//: **Choose any one thing the library holds**, a note, a document, a file or
-//: a saved link, as `{kind, id, label, row}`. Not `pickEntryDialog` (notes
-//: only), `pickMediaDialog` (an upload) or the chat's Attach picker (a
-//: multi-select bound to the composer). `kind` is the *server's* vocabulary
-//: (`MAP_REFERENCE_KINDS` in routes_whiteboard.py), so a map's reference node
-//: posts it as is and the server resolves the label (MINDMAP_PLAN.md §9.2).
-//: **`optIn` keeps a source out of the default set**: a board is a fine thing
-//: to point at from a note (INBOX 309), but not from a map's reference node,
-//: so only a caller that names it in `sources` is shown it.
-//: `icon` is per row where the row says more than its source does: a file by
-//: its type (`attachmentIconClass`, the file surfaces' own table), a link by
-//: what it points at (`bookmarkKind`), a board by whether it is a map; then
-//: `empty` is the source's own glyph for its empty state. `hint` is that
-//: state's sentence: where this kind of thing comes from.
-const LIBRARY_PICK_SOURCES = [
-
-  { kind: "note", label: "Notes", icon: "ph:note", placeholder: "Search your notes…", hint: "Notes you write show up here." },
-  {
-    kind: "document", label: "Documents", icon: "ph:file-text", path: "/documents",
-    placeholder: "Search your documents…", hint: "Documents you write in the Library show up here.",
-  },
-  {
-    kind: "file", label: "Files", placeholder: "Search your files…",
-    icon: (row) => `ph:${(attachmentIconClass("", row?.original_name || row?.filename || "file") || "ph-file").slice(3)}`,
-    empty: "ph:paperclip", hint: "Files you upload or attach to notes show up here.",
-  },
-  {
-    kind: "link", label: "Bookmarks", path: "/bookmarks", placeholder: "Search your bookmarks…",
-    icon: (row) => bookmarkKind(row?.url).icon,
-    empty: "ph:link-simple", hint: "Links you save in the Library show up here.",
-  },
-  {
-    kind: "board",
-    label: "Boards & maps",
-    //: Per row: a whiteboard and a mind map sit in one list, and a list of
-    //: bare titles gave no way to tell them apart.
-    icon: (row) => (row?.type === "board" ? "ph:squares-four" : "ph:tree-structure"),
-    empty: "ph:tree-structure",
-    hint: "Boards and maps you make show up here.",
-    path: "/whiteboard/boards",
-    placeholder: "Search your boards and maps…",
-    //: The unnamed scratch board (`id: null`) is where things land when nobody
-    //: chose a board, not somewhere to point at (`renderAttachToBoard`).
-    keep: (row) => row && row.id != null,
-    optIn: true,
-  },
-];
+//: The note picker's empty line, the same in every list of notes to choose from (the library picker's sources are library-pick.js's).
+const NOTE_PICK_HINT = "Notes you write show up here.";
 
 //: What kind of thing a link points at, from its address alone: this app
 //: fetches nothing from the internet, so there is no favicon, but a tile that

@@ -4,9 +4,7 @@
 function skeletonRemember(container) {
   const rows = [...container.children].filter((el) => !el.matches(".skeleton, .empty-state"));
   //: The mean, not the first row: a group's heading would make every one short.
-  //: Rows run down the page, so the walk stops at the first one below the
-  //: fold; measuring every row of a long list read the whole list's layout
-  //: (INBOX 1426 L6, the notes list's 255 to 372ms response frame).
+  //: Rows run down the page, so the walk stops at the first one below the fold: every row read the whole list's layout (INBOX 1426 L6).
   const shown = [];
   for (const el of rows) {
     if (el.getBoundingClientRect().top >= innerHeight) break;
@@ -34,10 +32,8 @@ function clearSkeletons(container) {
   const held = container.querySelectorAll(":scope > .skeleton");
   for (const el of held) el.remove();
   //: The caller draws its rows right after this in the same task; a timer past the next frame sees them and reads
-  //: a clean page (K1; no observer or frame loop, test_frontend_wake_sources). The microtask this was read the
-  //: rows' layout inside the press: 96ms style and 55 layout at 4x on opening Logs, 677 elements (INBOX 1111).
-  //: In an idle moment, not 80 ms on (L-general-652): with Settings opening, the timer's reads forced 227 ms of layout at 4x
-  //: on 239 notes; an idle callback waits until the page has been laid out by the frame that was already coming.
+  //: a clean page (K1; no observer or frame loop, test_frontend_wake_sources), in an idle moment, not 80 ms on (L-general-652):
+  //: with Settings opening, the timer's reads forced 227 ms of layout at 4x; idle waits for the frame already coming.
   if (asked && container.id) {
     if (window.requestIdleCallback) requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 });
     else setTimeout(skeletonRemember, 80, container);

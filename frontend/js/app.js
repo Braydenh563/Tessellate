@@ -767,12 +767,10 @@ async function refreshActiveTab() {
   //: The tab on screen may be one whose code arrives on demand (A1), and this
   //: is the boot-time call that loads its data: `renderGraph`, `loadDocuments`
   //: and `loadLibrary` below are all defined in a file that is fetched here.
-  const lazy = TAB_MODULES[name];
-  if (lazy) await ensureModule(lazy);
+  if (TAB_MODULES[name]) await ensureModule(TAB_MODULES[name]);
 
   // Relocate the back-to-top button so it aligns with the chat area bounds
-  const scrollTopBtn = document.querySelector(".scroll-top");
-  if (scrollTopBtn) (name === "chat" ? document.querySelector(".chat-dock") : document.body)?.appendChild(scrollTopBtn);
+  document.querySelector(name === "chat" ? ".chat-dock" : "body")?.append(...document.querySelectorAll(".scroll-top"));
 
   if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
   if (name === "graph") return renderGraph();
@@ -783,8 +781,7 @@ async function refreshActiveTab() {
     refreshReminderDefaults();
     return loadReminders();
   }
-  if (name === "chat") return loadChatSuggestions();
-  return; // the notes tab is covered by loadEntries above
+  if (name === "chat") return loadChatSuggestions(); // the notes tab is covered by loadEntries above
 }
 
 // --- rendering ---------------------------------------------------------------

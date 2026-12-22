@@ -52,13 +52,9 @@ async function startSkill(skill, values) {
   // Both entry points land here, the Skill dropdown and a run the agent started
   // itself (§33): so the dashboard's recent-skill buttons cover both.
   noteSkillRun(skill.name);
-  // **And so does the dashboard's Skill chip, which is why this is here.**
-  // Reported: *"when I click on the suggested skills in the dashboard, it runs
-  // the skill but doesn't navigate me to it."* Exactly right: the run started,
-  // the answer streamed into a tab nobody was looking at, and the dashboard sat
-  // there as though the button had done nothing. A skill *is* a message in the
-  // conversation, so starting one has to take you to the conversation. From
-  // the Skill dropdown, where you are already here, this is a no-op.
+  // **So does the dashboard's Skill chip.** Reported: *"when I click on the suggested skills in the dashboard, it runs
+  // the skill but doesn't navigate me to it."* A skill is a message in the conversation, so starting one goes there;
+  // from the Skill dropdown, already here, this is a no-op.
   switchTab("chat");
   //: **A skill runs in Agent mode, and says so** (INBOX 39, the owner's
   //: decision).

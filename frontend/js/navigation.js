@@ -1214,12 +1214,10 @@ function restoreTimelineView(entry) {
 async function openHistoryEntry(entry, { from = null } = {}) {
   if (await window.overlayGo?.(entry)) return;
   // Settings is a modal overlay, not one of the tab-pages switchTab knows
-  // about: asked for directly: "the back and forward buttons should cover
-  // going in and out of settings too", which they didn't, because nothing
-  // ever called recordTabVisit for it. Restoring a settings entry opens the
-  // modal (or moves it to a different section) instead of going through
-  // switchTab at all; restoring anything else closes it first if it was
-  // kept open, the same way clicking Close would.
+  // about: asked for directly ("the back and forward buttons should cover
+  // going in and out of settings too"). Restoring a settings entry opens the
+  // modal (or moves it to another section) and never goes through switchTab;
+  // restoring anything else closes it first, the way clicking Close would.
   if (entry.tab === "settings") {
     await openSettingsModal(entry.section || "models");
     paintTabHistory();

@@ -546,22 +546,6 @@ function compressSizeText(n) {
   return n < 1000 ? `${Math.round(n)} characters` : `${Math.round(n / 10) / 100}k characters`;
 }
 
-// The summary, before it is used, editable, because a summary you cannot
-// correct is one you have to trust blindly, and this one is about to be the
-// model's only memory of the first half of the conversation.
-function showCompressReview(result, covered) {
-  const panel = $("chat-compress-panel");
-  const box = $("chat-compress-text");
-  box.value = result.summary;
-  $("chat-compress-stats").textContent =
-    `${covered} messages → ${compressSizeText(result.chars_after)} ` +
-    `(was ${compressSizeText(result.chars_before)}). Edit it if it missed something.`;
-  panel.classList.remove("hidden");
-  panel.dataset.covered = String(covered);
-  panel.conv = chatConv;
-  box.focus();
-}
-
 function applyCompression() {
   const text = $("chat-compress-text").value.trim();
   const covered = Number($("chat-compress-panel").dataset.covered || 0);

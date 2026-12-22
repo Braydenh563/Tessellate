@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 235 | 1 | 7 | 17 | 236 |
-| all | 0 | 422 | 8 | 10 | 66 | 430 |
+| general | 0 | 241 | 1 | 7 | 17 | 242 |
+| all | 0 | 428 | 8 | 10 | 66 | 436 |
 
 ## Dispatch
 
@@ -710,3 +710,8 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-4804** `general` open, S: Chat with no model: "what did I say about budget last week" with nothing on budget that week quotes a note of another subject; it should say there is none. From w-stats-1222.
 - [ ] **L-general-4805** `general` open, S: How often do I write about a word: the Statistics ask box averages the notes that mention it, Chat counts the notes titled or tagged so; pick one rule for both. From w-stats-1222. Evidence: tests/test_composer_slots_1029b.py; stats_say._for_the_notes
 - [ ] **L-general-4761** `general` open, S: With motion off, a space switch can show 50 ms of empty page before its outline. From page arrival, 2026-12-22. Evidence: scratchpad/ui-sweeps/pagearrive.js REDUCED=1: library space-back 50 ms under 8% detail before the outline in two full runs (reminders in one), none in 9 runs alone, API 0 and 400; frontend/js/space-swap.js spaceHeld
+- [ ] **L-general-4806** `general` open, M: Library Contents reads every note, a page at a time, before it draws: read the outline's own rows in one request. From page arrival, 2026-12-22. Evidence: frontend/js/library-contents-more.js:renderContents awaits loadEntries: at 2,200 notes the first Contents shows at 1332 ms, in two pieces (plain, 1440)
+- [ ] **L-general-4807** `general` open, S: Board library: on a slow server a board's thumbnail comes after its card. From page arrival, 2026-12-22. Evidence: ux audit finding 8, pagearrive.js lib-boards at API 400: card at one frame, its picture up to 300 ms later
+- [ ] **L-general-4808** `general` open, M: Graph: the first map of a big notebook takes 0.6 s longer to show, whole, than it took to show in pieces. From page arrival, 2026-12-22. Evidence: pagearrive.js graph cold, 2,200 notes, 1440: whole map at 2285 ms (base 1651, in 8 pieces); it waits for the layout to settle
+- [ ] **L-general-4809** `general` open, M: Page arrival: six pages still come in three steps on a first visit with a slow computer or server. From page arrival, 2026-12-22. Evidence: pagearrive.js at CPU 4 or API 400: Notes, Chat, Timeline, Documents, Skills and Boards show 3 (previous page, outline, late part)
+- [ ] **L-general-4810** `general` open, S: Notes rail counts All 0 when the notes could not be read. From page arrival, 2026-12-22. Evidence: frontend/js/notes-rail*.js with GET /entries answering 500: the list says Try again, the rail counts All 0

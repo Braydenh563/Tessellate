@@ -1754,7 +1754,7 @@ function pickNotesDialog(message, { confirmLabel = "Continue", limit = 40 } = {}
         .filter((entry) => !term || noteLabel(entry, 200).toLowerCase().includes(term.toLowerCase()))
         .slice(0, 60);
       if (!rows.length) {
-        const empty = pickerEmpty("notes", term, "ph:note", LIBRARY_PICK_SOURCES[0].hint);
+        const empty = pickerEmpty("notes", term, "ph:note", NOTE_PICK_HINT);
         return pickerListState(list, empty.text, empty);
       }
       list.replaceChildren(
