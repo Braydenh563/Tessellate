@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 323 | 1 | 7 | 17 | 324 |
-| all | 0 | 509 | 8 | 10 | 66 | 517 |
+| general | 0 | 322 | 1 | 7 | 18 | 323 |
+| all | 0 | 508 | 8 | 10 | 67 | 516 |
 
 ## Dispatch
 
@@ -349,7 +349,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4647** `general` open, S: After a restore the panel says the daily backup never ran. From audit2-a-gap1-1222. Evidence: low, bug; scratchpad/audit2-1222/a-gap1.md:118 (steps, numbers, cause, fix)
 - [ ] **L-general-4648** `general` open, M: Two search boxes sit side by side on Notes and act differently. From audit2-a-gap1-1222. Evidence: low, ux; scratchpad/audit2-1222/a-gap1.md:219 (steps, numbers, cause, fix)
 - [ ] **L-general-4649** `general` open, S: Ctrl+Shift+V does one thing outside a document and another inside it. From audit2-a-gap1-1222. Evidence: low, unexpected; scratchpad/audit2-1222/a-gap1.md:220 (steps, numbers, cause, fix)
-- [ ] **L-general-4650** `general` open, L: Screensaver scenes look very basic ("can you make them really impressive?? have some light and energy/battery saver ones as well"; "impress me with them. make them true environments and very dynamic. very detailed. lots of aspects. integrated with the companion"): a set of rich scenes, light ones and battery-saver ones, chosen from live previews; the saver picks a low-power scene on battery. From owner 2026-12-22.
 - [ ] **L-general-4653** `general` open, S: A note added while a category, tag or Favourites is open does not go there, and is not in the list in view. From audit2-b-gap1-1222. Evidence: high, unexpected; scratchpad/audit2-1222/a-gap1.md:302 (steps, numbers, cause, fix).
 - [ ] **L-general-4654** `general` open, S: Double-click does nothing on a note card or a sidebar category. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:267 (steps, numbers, cause, fix).
 - [ ] **L-general-4655** `general` open, S: Enter does not continue a list in a note, as it does in a document. From audit2-b-gap1-1222. Evidence: medium, ux; scratchpad/audit2-1222/a-gap1.md:268 (steps, numbers, cause, fix).
@@ -654,6 +653,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-3530** `general` open, S: Owner check, Windows 200%: maximise the app, Documents focus mode, Fill the whole screen, then Leave full screen: still maximised (no visible second jump), title bar restore gives the earlier smaller window. Repeat from a smaller window: same size and place back. Then maximised, minimise or close to tray, reopen: maximised. Send the 'app window:' log lines if any differ. From owner Windows log 2026-12-22 (window worker, hub 13). Evidence: fake form only: tests/test_window_fit.py; core/window_fit.py fullscreen_toggle Can be done on GitHub runner (windows-desktop): Script fullscreen, leave, restore, tray and reopen and read geometry; the visible jump at 200% is left to the owner.
 - [ ] **L-documents-4201** `documents` blocked-hardware, S: Copies, both sides and black and white from the Windows app have not been seen on a paper printer. From w-print-1222, 2026-12-22 (item 7). Evidence: packaging/print_check.py on a Windows runner: PDFs of 210x297 and 210x148 mm, and a print to a Microsoft Print To PDF printer on a file port arrived with two pages; copies, both sides and grayscale were only checked with a stand-in window
 - [ ] **L-general-4668** `general` blocked-hardware, S: Read a picture on real Windows with nothing else installed. From L-general-3390, w-rapidocr-1222. Evidence: Not run on Windows here. Steps: 1. on a Windows 10 or 11 machine with no Python and no Tesseract, run the installer from Actions, Package check (or the release) and note its size against the one before (about 27 MB more expected). 2. Turn the network off. 3. Open Tessellate, Settings, Packages: Read text in pictures (RapidOCR) says Comes with the app. 4. Library, Upload a photo of a printed page, open it, See text: the words are there and the reader is RapidOCR. 5. Upload the same photo turned on its side: the same words. 6. Network on, install Read Greek in pictures, press Cancel once, then Install again; read a Greek page. 7. Check for a newer version, then Turn off and Turn on: it reads again. 8. In Task Manager, note memory while a page is read.
+- [ ] **L-general-5401** `general` blocked-hardware, S: Screensaver: check the full scenes reach 60 frames a second on a real graphics card. From w-screensavertwo-1222. Evidence: drawn by the processor at 1440 (no graphics card here): 9 to 29 frames a second; the frame rate and size step down by themselves; 60 is reached only where a real card draws, not measured
 
 ## Plan session briefs
 

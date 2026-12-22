@@ -249,6 +249,11 @@ def test_nothing_stands_behind_the_time_or_in_the_fire(live: dict) -> None:
     assert got["crossed"] == [0, True]
 
 
+def test_no_frame_is_drawn_from_pictures_that_are_not_back_yet(live: dict) -> None:
+    """When a lost context came back the scene went on drawing while its pictures were painted again one by one."""
+    assert live["rest"]["errors"] == []
+
+
 def test_a_start_leaves_nothing_behind(live: dict) -> None:
     """Every figure a scene had drawn stayed in memory by its waker (atlas-morph.js): 988 nodes and 33 listeners a start."""
     nodes, listeners = live["rest"]["left"]

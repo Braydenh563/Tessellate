@@ -15,8 +15,14 @@ void main(){ vec3 c = vec3(0.0);
   for (int i = 0; i < 3; i++) { float s = float(i) * 1.7 + turn; float x = uv.x * 1.5 * wide + s;
     float fold = texture(noise, vec2(x * 0.1 + time * 0.0021, s * 0.37 + time * 0.0012)).r;
     float foot = 0.4 + (fold - 0.5) * 0.8 + float(i) * 0.06; float up = foot - uv.y;
-    float ray = smoothstep(0.32, 0.72, texture(noise, vec2(x * 0.8 + fold * 1.4 + time * 0.004, s + time * 0.003)).g);
+    //: Most of it is dark, and costs nothing more.
     float there = smoothstep(0.4, 0.68, texture(noise, vec2(x * 0.06 - time * 0.0019, s * 0.7 + 0.3)).r);
+    if (there < 0.01 || up < -0.01 || uv.y > 0.72) continue;
+    //: Rays lean, and have no hard side: a broad light with a soft edge and fine streaks in it, spaced evenly whatever the fold.
+    float along = x * 0.8 + up * sin(s * 2.7 + time * 0.006) * 0.3 + time * 0.004, broad = 0.0;
+    for (int j = -1; j < 2; j++) broad += texture(noise, vec2(along + float(j) * 0.045, s + time * 0.003)).g / 3.0;
+    float fine = texture(noise, vec2(along * 2.3, s + 0.4 + time * 0.005)).g;
+    float ray = smoothstep(0.3, 0.72, broad) * (0.5 + 0.6 * smoothstep(0.25, 0.75, fine));
     float b = smoothstep(-0.01, 0.075, up) * exp(-max(up, 0.0) * mix(8.5, 3.4, ray)) * (0.3 + ray) * there;
     c += b * mix(vec3(0.16, 0.72, 0.42), vec3(0.46, 0.2, 0.44), smoothstep(0.08, 0.42, up)); }
   c *= power * smoothstep(0.72, 0.5, uv.y); o = vec4(c, 0.0); }`;

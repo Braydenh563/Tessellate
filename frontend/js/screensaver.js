@@ -233,7 +233,7 @@
       next();
     };
     const frame = (now) => {
-      if (kit.back.lost || (pace.gap && now < due)) return;
+      if (kit.back.lost || kit.front.lost || kit.remaking || (pace.gap && now < due)) return;
       due = now + pace.gap - 4;
       const ms = last ? now - last : 16;
       last = now;
@@ -282,9 +282,18 @@
     if (!(await painted(kit))) return;
     if (rec.who !== "none" && place.spots) kit.guest = screensaverPaint.guest(kit);
     loop(kit);
+    //: A lost context is back: its pictures one by one, and no frame till the last is there. Both are lost together as a
+    //: rule and come back one after the other, so the second one's return does it.
+    let turn = 0;
     const remake = async () => {
+      if (kit.back.lost || kit.front.lost) return;
+      const mine = (turn += 1);
+      kit.remaking = true;
       kit.pictures = {};
-      if (!kit.back.lost && !kit.front.lost && (await painted(kit))) kit.guest?.again();
+      if (!(await painted(kit)) || mine !== turn) return;
+      kit.remaking = false;
+      kit.guest?.again();
+      if (run.quiet) kit.once(0.016);
       kit.go();
     };
     kit.back.onback = kit.front.onback = remake;
