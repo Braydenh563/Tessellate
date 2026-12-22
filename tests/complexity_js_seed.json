@@ -299,7 +299,7 @@
  "whiteboard-map-look.js::wbRenderMapLegend#0": 26,
  "whiteboard-map-node.js::keys#0": 30,
  "whiteboard-map-node.js::wbPaintMapNode#0": 31,
- "whiteboard-map-notes.js::wbPaintMapNodeStyle#0": 53,
+ "whiteboard-map-notes.js::wbPaintMapNodeStyle#0": 50,
  "whiteboard-map-record.js::wbMapFreshPlace#0": 26,
  "whiteboard-map-strip.js::wbSyncMapFill#0": 33,
  "whiteboard-map-strip.js::wbSyncMapStrip#0": 38,

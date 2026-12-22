@@ -25251,8 +25251,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1352 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1346 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1353 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1347 |
 
 ### src/tessellate/ai/help_words.py (7)
 
