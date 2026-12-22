@@ -86,6 +86,7 @@ def test_an_add_line_fills_its_day_and_time_chips_with_what_was_read():
 
 
 def test_the_pickers_times_keep_their_room_and_tab_leaves_from_either_end():
+    """Source text: a flex item shrinking to nothing and a Tab leaving a panel need a layout engine."""
     js = frontend_text("date-field.js")
     css = (ROOT / "frontend" / "css" / "date-field-lazy.css").read_text(encoding="utf-8")
     assert "flex: none" in css[css.index(".date-pop .dt-times {") :].split("}")[0]
@@ -93,5 +94,6 @@ def test_the_pickers_times_keep_their_room_and_tab_leaves_from_either_end():
 
 
 def test_long_words_stay_beside_the_plus():
+    """Source text: a wrapped flex line needs a layout engine."""
     css = (ROOT / "frontend" / "css" / "goals-lazy.css").read_text(encoding="utf-8")
     assert "position: absolute" in css[css.index(".list-add-form > i {") :].split("}")[0]

@@ -86,12 +86,14 @@ def test_the_details_sheet_has_a_notes_field():
     assert 'document.createElement("textarea")' in view and '"/notes"' in view
 
 
-def test_the_add_row_has_a_priority_picker():
+def test_the_add_row_sets_a_priority_by_chip():
+    """Source text: the chip is drawn by a browser. The select beside the field became one of the row's chips
+    (2026-12-22); the details sheet keeps the select."""
     view = frontend_text("tasks-view.js")
-    assert 'level.setAttribute("aria-label", "Priority")' in view
-    assert "priority picker" in next(t for t in help_chat.HELP_TOPICS if t["id"] == "note-tasks")["body"]
+    assert 'adds: ["date", "time", "priority"]' in view and "const level = prioritySelect();" in view
+    assert "Priority chips" in next(t for t in help_chat.HELP_TOPICS if t["id"] == "note-tasks")["body"]
 
 
 def test_an_open_select_list_does_not_close_the_add_row():
     #: The list is moved to the body on open, so focus leaves the row without the person leaving it.
-    assert 'held?.closest(".select-menu")' in frontend_text("list-kit.js")
+    assert 'held?.closest(".select-menu, .date-pop")' in frontend_text("list-kit.js")

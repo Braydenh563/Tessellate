@@ -61,7 +61,7 @@ def test_n_is_a_new_task_only_while_tasks_is_on_screen():
 
 def test_a_task_changes_project_whole_and_today_is_never_a_time_gone_by():
     assert '"/move"' in TASKS
-    assert "when < Date.now()" in _fn(TASKS, "async function readTask(", "\n}\n")
+    assert "when < Date.now()" in _fn(TASKS, "function dueOf(", "\n}\n")
 
 
 def test_a_new_goal_dialog_closes_only_once_the_goal_is_kept():
