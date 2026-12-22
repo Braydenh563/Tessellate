@@ -48,7 +48,7 @@ def test_l340_link_offer_ignores_are_kept_on_the_notebook():
 
 def test_l_documents_13_the_selection_bar_carries_the_note_button_on_a_phone():
     editor = frontend_text("editor.js")
-    assert '{ note: true, label: "ph:note-pencil"' in editor
+    assert '{ note: true, label: "ph:note"' in editor
     shown = editor.split("const note = bar.querySelector", 1)[1][:200]
     assert "editorSurfaceKind" in shown and "innerWidth" not in shown and "matchMedia" not in shown
     assert "[data-note]" not in "".join(p.read_text(encoding="utf-8") for p in CSS.glob("*.css"))

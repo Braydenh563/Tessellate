@@ -221,14 +221,15 @@ async function actOnReminder(data, action) {
   for (const page of await appWindows()) page.postMessage({ type: "reminders-changed" });
 }
 
-async function openReminders() {
+//: The reminder the notification is about, in its list (its own address when the app is shut).
+async function openReminder(id) {
   const [page] = await appWindows();
   if (page) {
     await page.focus();
-    page.postMessage({ type: "reminders-open" });
+    page.postMessage({ type: "reminders-open", id });
     return;
   }
-  await self.clients.openWindow("/#/reminders");
+  await self.clients.openWindow(Number.isInteger(id) ? `/#/reminders/${id}` : "/#/reminders");
 }
 
 self.addEventListener("notificationclick", (event) => {
@@ -236,8 +237,8 @@ self.addEventListener("notificationclick", (event) => {
   const action = event.action;
   event.notification.close();
   if ((action === "done" || action === "snooze") && Number.isInteger(data.id)) {
-    event.waitUntil(actOnReminder(data, action).catch(() => openReminders()));
+    event.waitUntil(actOnReminder(data, action).catch(() => openReminder(data.id)));
     return;
   }
-  event.waitUntil(openReminders());
+  event.waitUntil(openReminder(data.id));
 });

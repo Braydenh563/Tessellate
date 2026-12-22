@@ -113,7 +113,7 @@
           // safeHref(): same scheme guard as library.js's bookmark rows
           // (INBOX 310), so an already-stored bad-scheme bookmark can't reach
           // window.open() from this chip either.
-          const bmChip = chip(`ph:link ${bookmark.title || bookmark.url}`, "link", () =>
+          const bmChip = chip(`${thingIcon("bookmark")} ${bookmark.title || bookmark.url}`, "link", () =>
             window.open(safeHref(bookmark.url), "_blank", "noopener,noreferrer")
           );
           bmChip.title = bookmark.url;

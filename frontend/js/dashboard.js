@@ -1017,7 +1017,7 @@ const QUICK_START = [
     hint: "Answered from your notes",
     run: () => openAskFromDashboard(),
   },
-  { id: "sketch", icon: "ph:palette", label: "Sketch", hint: "Draw, then keep it as a note", run: () => openSketch() },
+  { id: "sketch", icon: thingIcon("sketch"), label: "Sketch", hint: "Draw, then keep it as a note", run: () => openSketch() },
   {
     id: "remind-me",
     icon: "ph:alarm",

@@ -249,7 +249,7 @@ def redo_undo(body: RedoBody, session: Session = Depends(get_session)) -> dict:
 def event_feed(
     since: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=500),
-    entity_type: str = Query(default="", max_length=40),
+    entity_type: str = Query(default="", max_length=200),
     include_quiet: bool = Query(default=False),
     tail: int = Query(default=0, ge=0, le=100),
     session: Session = Depends(get_session),

@@ -14,7 +14,7 @@
   }
 
   const NIGHT_ACCEPT = {
-    date: { icon: "ph:bell", title: "Remind me on this date", undo: "Made a reminder", done: "Reminder made", fail: "make that reminder" },
+    date: { icon: "ph:alarm", title: "Remind me on this date", undo: "Made a reminder", done: "Reminder made", fail: "make that reminder" },
     duplicate: { icon: "ph:arrows-merge", title: "Merge into the earlier note", undo: "Merged a repeated note", done: "Merged into the earlier note", fail: "merge those notes" },
   };
 

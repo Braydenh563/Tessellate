@@ -111,12 +111,6 @@
     return part("Details", facts);
   }
 
-  const NAMED_BY = {
-    note: { icon: "ph:note", open: (id) => filterLibraryImagesGallery.use.open({ kind: "note", id }) },
-    document: { icon: "ph:file-text", open: (id) => filterLibraryImagesGallery.use.open({ kind: "document", id }) },
-    chat: { icon: "ph:chat-circle", open: (id) => openConversation(id) },
-  };
-
   function namedOf(bookmark) {
     const named = part("In your notebook", line("Looking through your notes…"));
     //: After a rest, so walking a long list down asks for the last one only.
@@ -128,10 +122,9 @@
       if (!body) return named.append(line("Your notes could not be looked through just now."));
       if (!body.items.length) return named.append(line("No note, document or chat names it."));
       for (const item of body.items) {
-        const { icon, open } = NAMED_BY[item.kind];
-        const row = act(`${icon} ${item.title}`, `Open this ${item.kind}`, () => {
+        const row = act(`${thingIcon(item.kind)} ${item.title}`, `Open this ${item.kind}`, () => {
           sheet?.close();
-          open(item.id);
+          openThing(item.kind, item.id);
         });
         row.className = "linklike bookmark-page-named";
         named.append(row);
@@ -306,7 +299,7 @@
       title: url,
       where: notes > 1 ? `in “${note.title}” and ${notes - 1} more` : `in “${note.title}”`,
       openTitle: "Open this note",
-      open: () => NAMED_BY.note.open(note.id),
+      open: () => openThing("note", note.id),
       addTitle: `Save ${url} as a bookmark`,
     }),
     async add({ url, title }) {

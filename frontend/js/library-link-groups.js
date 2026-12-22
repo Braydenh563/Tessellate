@@ -497,7 +497,7 @@
     const quick = document.createElement("form");
     quick.className = "search-field library-create-quick";
     const mark = document.createElement("i");
-    mark.className = "ph ph-note-pencil search-field-icon";
+    mark.className = "ph ph-note search-field-icon";
     mark.setAttribute("aria-hidden", "true");
     const field = document.createElement("input");
     field.type = "text";

@@ -106,10 +106,10 @@
   //: the kinds are the four the owner named and a missing one should be
   //: obvious rather than silently falling through to "note".
   const REFERENCE_KIND_LABELS = {
-    document: ["ph:file-text", "document"],
-    note: ["ph:note", "note"],
-    board: ["ph:squares-four", "board"],
-    map: ["ph:tree-structure", "map"],
+    document: [thingIcon("document"), "document"],
+    note: [thingIcon("note"), "note"],
+    board: [thingIcon("board"), "board"],
+    map: [thingIcon("map"), "map"],
   };
 
   //: **The faded notes nearest this one** (INBOX 261). `GET

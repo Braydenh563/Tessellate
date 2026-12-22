@@ -94,5 +94,7 @@ def test_the_menu_the_selection_and_opening_all_use_that_door():
     assert "`/files/${item.id}`" not in menu.replace(_block(menu, "libraryActions.door = (item) => {", "\n};\n"), "")
     chosen = script_file_text("library-create-skills.js")
     assert "libraryActions.door(item)" in chosen and "`/files/${item.id}`" not in chosen
-    assert 'openCitationPeek.openAddress(`#/library/image/${item.id}`)' in script_file_text("library-cards.js")
+    #: The card opens through the app's one opener, which finds an upload's address by its table (things-open.js).
+    assert "item.kind, item.id, item)" in script_file_text("library-cards.js")
+    assert "routeHashFor(kind, id, item.source || item.store)" in script_file_text("things-open.js")
     assert 'item.kind === "file" && item.source !== "media"' in script_file_text("citation-peek.js")

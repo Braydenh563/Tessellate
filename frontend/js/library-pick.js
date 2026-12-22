@@ -16,28 +16,28 @@
   //: `empty` is the source's own glyph for its empty state. `hint` is that
   //: state's sentence: where this kind of thing comes from.
   const LIBRARY_PICK_SOURCES = [
-    { kind: "note", label: "Notes", icon: "ph:note", placeholder: "Search your notes…", hint: NOTE_PICK_HINT },
+    { kind: "note", label: "Notes", icon: thingIcon("note"), placeholder: "Search your notes…", hint: NOTE_PICK_HINT },
     {
-      kind: "document", label: "Documents", icon: "ph:file-text", path: "/documents",
+      kind: "document", label: "Documents", icon: thingIcon("document"), path: "/documents",
       placeholder: "Search your documents…", hint: "Documents you write in the Library show up here.",
     },
     {
       kind: "file", label: "Files", placeholder: "Search your files…",
       icon: (row) => `ph:${(attachmentIconClass("", row?.original_name || row?.filename || "file") || "ph-file").slice(3)}`,
-      empty: "ph:paperclip", hint: "Files you upload or attach to notes show up here.",
+      empty: thingIcon("file"), hint: "Files you upload or attach to notes show up here.",
     },
     {
       kind: "link", label: "Bookmarks", path: "/bookmarks", placeholder: "Search your bookmarks…",
       icon: (row) => bookmarkKind(row?.url).icon,
-      empty: "ph:link-simple", hint: "Links you save in the Library show up here.",
+      empty: thingIcon("link"), hint: "Links you save in the Library show up here.",
     },
     {
       kind: "board",
       label: "Boards & maps",
       //: Per row: a whiteboard and a mind map sit in one list, and a list of
       //: bare titles gave no way to tell them apart.
-      icon: (row) => (row?.type === "board" ? "ph:squares-four" : "ph:tree-structure"),
-      empty: "ph:tree-structure",
+      icon: (row) => (thingIcon(row?.type === "board" ? "board" : "map")),
+      empty: thingIcon("map"),
       hint: "Boards and maps you make show up here.",
       path: "/whiteboard/boards",
       placeholder: "Search your boards and maps…",

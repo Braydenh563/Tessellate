@@ -759,7 +759,7 @@
         tag.addEventListener("pointerdown", (event) => event.stopPropagation());
         paper.appendChild(tag);
       }
-      setLabel(tag, `${day.reminder ? "ph:bell-simple" : "ph:calendar-blank"} ${day.short}`);
+      setLabel(tag, `${day.reminder ? thingIcon("reminder") : "ph:calendar-blank"} ${day.short}`);
       tag.title = day.reminder ? `Read as ${day.read_as}. Press to set a reminder.` : `Read as ${day.read_as}.`;
       tag.setAttribute("aria-label", tag.title);
     }

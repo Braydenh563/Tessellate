@@ -760,6 +760,21 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   color: color-mix(in oklab, var(--accent-text) 70%, var(--ink));
 }
 
+/* A thing's name on another thing (`thingLink`, things.js): the line's own ink, underlined when it can be pressed.
+   Above the cover a card's title lays over the whole card (`.card-open::after`). */
+.link-button.is-name {
+  position: relative;
+  z-index: 2;
+  color: inherit;
+  text-align: start;
+  text-decoration-color: transparent;
+}
+
+.link-button.is-name:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+  text-decoration-color: currentcolor;
+}
+
 /* These three followed the controls down into the dock, `select` especially,
    because the base rule is `width: 100%` and without an override each picker
    becomes as wide as the row allows. Written for both surfaces rather than

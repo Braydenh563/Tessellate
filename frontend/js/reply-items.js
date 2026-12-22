@@ -11,7 +11,7 @@
   const Kit = window.ReplyKit;
   if (!Kit) return;
 
-  const ICON = { table: "ph:table", image: "ph:image", file: "ph:file", figure: "ph:flow-arrow", checklist: "ph:check-square" };
+  const ICON = { table: "ph:table", image: thingIcon("image"), file: thingIcon("file"), figure: "ph:flow-arrow", checklist: "ph:check-square" };
   //: The server's own-store rule (`composer_items._OWN`), read again here: a card never loads a remote address.
   const OWN = /^\/(?:media|files)\/[^\s"'<>()\\]{1,500}$/;
 

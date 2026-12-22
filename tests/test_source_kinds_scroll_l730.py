@@ -6,6 +6,7 @@ L-chat-20: accessed web links lead the sources, and a reply bubble fades in (red
 import re
 
 from tests._app_js import frontend_text
+from tests._things import table_kinds
 from pathlib import Path
 
 KIT = frontend_text("answer-kit.js")
@@ -13,9 +14,9 @@ CSS = Path("frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
 
 
 def test_every_source_kind_has_a_group():
-    groups = frontend_text("chat-agent.js")
+    groups = table_kinds(frontend_text("chat-agent.js").split("const CHAT_SOURCE_GROUPS = [")[1].split("];")[0])
     for kind in ("web", "note", "document", "file", "map", "board"):
-        assert f'key: "{kind}"' in groups
+        assert kind in groups
 
 
 def test_web_pages_lead_the_sources():

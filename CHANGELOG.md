@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Each kind of thing has one icon and one name everywhere (a reminder was a bell, an alarm or a check; pictures were photos or images). (L-general-3334)
+- A name on another thing opens it: a task group's note, the note a Library file is on, the people of a meeting, and every row of Recent activity, which now lists bookmarks, contacts and recordings too. (L-general-3325)
+- A due reminder in Chat's welcome, the Dashboard's day and a notification opens that reminder, not the Reminders tab. (L-general-3326)
+- Find anything opens the template you choose, on its row in Settings. (L-general-3328)
 - "How much has my rent changed" gives the amounts again, "my smallest board" names the board, and "how many boards" counts the mind maps too, in one sentence.
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
 - In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.

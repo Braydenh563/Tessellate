@@ -39,10 +39,7 @@ const WB_MAP_REFERENCE_KINDS = new Set(["note", "document", "file", "link"]);
 //: picking a second icon for a document here is exactly how it stops doing so.
 const WB_MAP_ICONS = {
   topic: "ph-circle",
-  note: "ph-note",
-  document: "ph-file-text",
-  file: "ph-paperclip",
-  link: "ph-link-simple",
+  ...Object.fromEntries(["note", "document", "file", "link", "goal", "reminder", "recording", "contact", "board", "map", "upload"].map((kind) => [kind, thingIcon.glyph(kind)])),
 };
 
 //: How far apart `wbMapTidy` puts things: the gap between two siblings on the

@@ -111,7 +111,10 @@ def _due(session: Session, now: datetime) -> list[dict]:
     if late:
         parts.append(f"{realise.count_word(late)} overdue")
     lines = [{"part": "due", "kind": "count", "text": " and ".join(parts).capitalize() + ".",
-              "counts": [n for n in (today, late) if n], "links": parts}]
+              "counts": [n for n in (today, late) if n], "links": parts,
+              #: What each counted part opens: the first of them, in its list (L-general-3326).
+              "opens": [first[0].id for first in (
+                  [r for r in rows if due_summary.day_of(r, now) == now.date()], [r for r in rows if (due_summary.day_of(r, now) or now.date()) < now.date()]) if first]}]
     lines.extend({"part": "due", "kind": "quote", "quote": _cut(row.text), "source": {"reminder_id": row.id},
                   "text": f"“{_cut(row.text)}”"} for row in rows[:QUOTES])
     return lines

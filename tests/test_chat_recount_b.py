@@ -99,7 +99,7 @@ def test_finder_draws_the_answer_line_above_the_results_l170():
 
     js = app_js_text()
     body = js[js.index("async function finderAnswerLine") :]
-    assert "/read/answer?q=" in body and "run !== finderState.run" in body and "FINDER_OPEN.note" in body
+    assert "/read/answer?q=" in body and "run !== finderState.run" in body and 'openThing("note"' in body
     assert "finderAnswerLine(query, run);" in js
 
 

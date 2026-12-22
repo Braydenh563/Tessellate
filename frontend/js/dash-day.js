@@ -19,7 +19,8 @@
     const list = document.createElement("ul");
     list.className = "dash-list digest-day-lines";
     const opens = {
-      due: () => switchTab("reminders"),
+      //: The reminder a line quotes, or the first of the ones a number counts (`opens`), in its list.
+      due: (line, at = 0) => openThing("reminder", line.source?.reminder_id ?? line.opens?.[at]),
       questions: async () => {
         await switchTab("notes");
         showNotesSection("questions");
@@ -130,7 +131,7 @@
     const spans = [];
     for (const phrase of line.links || []) {
       const at = text.toLowerCase().indexOf(String(phrase).toLowerCase());
-      if (at !== -1 && !spans.some((s) => at < s.end && at + phrase.length > s.at)) spans.push({ at, end: at + phrase.length });
+      if (at !== -1 && !spans.some((s) => at < s.end && at + phrase.length > s.at)) spans.push({ at, end: at + phrase.length, nth: line.links.indexOf(phrase) });
     }
     spans.sort((a, b) => a.at - b.at);
     if (!spans.length) {
@@ -138,7 +139,7 @@
       return li;
     }
     let from = 0;
-    for (const { at, end } of spans) {
+    for (const { at, end, nth } of spans) {
       li.appendChild(document.createTextNode(text.slice(from, at)));
       const link = document.createElement("a");
       link.href = "#";
@@ -146,7 +147,7 @@
       link.textContent = text.slice(at, end);
       link.addEventListener("click", (event) => {
         event.preventDefault();
-        opens[line.part](line);
+        opens[line.part](line, nth);
       });
       li.appendChild(link);
       from = end;

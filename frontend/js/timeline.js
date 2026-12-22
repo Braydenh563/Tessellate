@@ -287,16 +287,16 @@ function timelineBucketLabel(key, scale) {
 //: because the chips, the marker and the `kind=` the endpoint is asked for have
 //: to agree, and three copies of a list of four is how they stop agreeing.
 const TIMELINE_KINDS = [
-  { key: "note", label: "Notes", glyph: "ph-note" },
+  { key: "note", label: "Notes", glyph: thingIcon.glyph("note") },
   //: A map is a board too (its row says "Map" and opens it as one), so the
   //: kind names both rather than leaving a map under "Boards" alone.
-  { key: "board", label: "Boards & maps", glyph: "ph-tree-structure" },
-  { key: "document", label: "Documents", glyph: "ph-file-text" },
-  { key: "reminder", label: "Reminders", glyph: "ph-alarm" },
+  { key: "board", label: "Boards & maps", glyph: thingIcon.glyph("board") },
+  { key: "document", label: "Documents", glyph: thingIcon.glyph("document") },
+  { key: "reminder", label: "Reminders", glyph: thingIcon.glyph("reminder") },
   //: An open goal with a target day, on that day (L-timeline-15).
-  { key: "goal", label: "Goals", glyph: "ph-target" },
+  { key: "goal", label: "Goals", glyph: thingIcon.glyph("goal") },
   //: A picture on the day its EXIF says it was taken; off until chosen, so a camera roll cannot bury the notes (L-general-727).
-  { key: "photo", label: "Photos", glyph: "ph-camera" },
+  { key: "photo", label: "Images", glyph: thingIcon.glyph("photo") },
 ];
 const TIMELINE_KIND_GLYPHS = Object.fromEntries(
   TIMELINE_KINDS.map((kind) => [kind.key, kind.glyph])
@@ -309,7 +309,7 @@ const TIMELINE_KIND_NAMES = {
   document: "Document",
   reminder: "Reminder",
   goal: "Goal",
-  photo: "Photo",
+  photo: "Image",
 };
 const TIMELINE_KINDS_STORE = "timeline-kinds";
 //: Set the first time the reader picks kinds with Goals in the list: a choice stored before it
@@ -431,8 +431,8 @@ function syncTimelineKindsLabel(chosen = timelineKindChoice()) {
   const words = TIMELINE_KINDS.filter((kind) => chosen.includes(kind.key)).map((kind) =>
     kind.label.toLowerCase()
   );
-  //: The caption speaks only when it is filtering: photos are off until chosen, so the usual set is the resting state,
-  //: and "Kinds: all but photos" on an untouched journal was 175px saying nothing had been chosen.
+  //: The caption speaks only when it is filtering: images are off until chosen, so the usual set is the resting state,
+  //: and "Kinds: all but images" on an untouched journal was 175px saying nothing had been chosen.
   const usual = !all && chosen.length === TIMELINE_KINDS.length - 1 && !chosen.includes("photo");
   label.textContent = all || usual ? "Kinds" : `Kinds: ${words.join(", ")}`;
   const button = $("timeline-kinds-btn");

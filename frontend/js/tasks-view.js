@@ -179,7 +179,7 @@
         { label: "ph:pencil-simple Details", run: () => openDetails(project, task), group: "task" },
         { label: "ph:plus Add a sub-task", run: () => addUnder(project, task), group: "task" },
         { label: "ph:check-square-offset Select", title: "Pick several (Ctrl+click)", run: () => document.dispatchEvent(new CustomEvent("rows:select", { detail: li })), group: "order" },
-        ...(task.done || task.due_at ? [] : [{ label: "ph:bell Remind me", run: () => remind(project, task), group: "task" }]),
+        ...(task.done || task.due_at ? [] : [{ label: "ph:alarm Remind me", run: () => remind(project, task), group: "task" }]),
         ...(task.done ? [] : [task.someday
           ? { label: "ph:arrow-u-up-left Bring back", title: "Back to the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: false }, "Brought a task back"), "bring that back"), group: "task" }
           : { label: "ph:hourglass Someday", title: "Park it out of the open list", run: () => change(() => send(project, "/someday", { ...named(task), someday: true }, "Parked a task"), "park that"), group: "task" }]),
@@ -320,7 +320,7 @@
     const late = when && when.getTime() < Date.now() && !task.done;
     const chip = part("span", `task-chip task-due${late ? " is-late" : ""}`);
     const glyph = document.createElement("i");
-    glyph.className = "ph ph-bell ph-lead";
+    glyph.className = "ph ph-alarm ph-lead";
     glyph.setAttribute("aria-hidden", "true");
     chip.append(glyph, document.createTextNode(reminderDueText(task.due_at)));
     return chip;
@@ -558,7 +558,7 @@
     const facts = total ? [`${counts.done} of ${total} done`, counts.someday ? `${counts.someday} for someday` : "", project.someday ? "Tagged someday" : ""].filter(Boolean) : [];
     const head = listHead({
       lead: fold,
-      title: project.title,
+      title: project.entry_id ? thingKind.link("note", project.entry_id, project.title) : project.title,
       facts,
       bar: total ? [total, counts.done, `${project.title}: ${counts.done} of ${total} done`] : null,
       menu: project.entry_id ? kebabMenu([

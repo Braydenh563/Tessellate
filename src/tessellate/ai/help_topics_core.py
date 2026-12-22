@@ -372,7 +372,7 @@ HELP_TOPICS: list[dict] = [
             "The Timeline tab lists what you wrote newest first, grouped by day, week, month or year. Auto picks the finest grouping that reads well.\n"
             "## Views and filters\n- The feed opens on today with the week ahead above it. An empty day ahead has an Add.\n"
             "- It shows as a feed, a sortable table, or a calendar of a month, a week or a day.\n"
-            "- Kinds chooses notes, boards and maps, documents, reminders, goals and photos (off until you pick them).\n"
+            "- Kinds chooses notes, boards and maps, documents, reminders, goals and images (off until you pick them).\n"
             "- Options sets the grouping, Group by (category, tag or thread), Show group and the Time range.\n"
             "- Time range has On this day. On this day shows today's date in earlier months and years.\n"
             "## Zoom and jump\n- In the feed, Ctrl and the wheel, a pinch, or plus and minus on a row make the date groups finer or coarser.\n"

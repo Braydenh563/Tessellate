@@ -40,10 +40,13 @@
 
   //: A card's head, a goal's and a project's alike: its mark, its name over one line of facts and
   //: the bar those facts add up to, and its menu.
+  //: `title` is words, or the link that opens what the group is of (`thingLink`).
   //: `bar` is the thin bar's [max, value, spoken name].
   function listHead({ lead, title, facts = [], bar = null, menu = null }) {
     const head = el("div", "goal-head");
-    head.append(lead, el("h3", "goal-title", title));
+    const name = el("h3", "goal-title");
+    name.append(title);
+    head.append(lead, name);
     if (menu) head.append(menu);
     if (facts.length || bar) {
       const line = el("p", "goal-facts muted");

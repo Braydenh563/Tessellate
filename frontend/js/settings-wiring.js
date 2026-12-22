@@ -1124,7 +1124,7 @@ const TAB_JUMP_KEYS = {
 //: here appears in the guide with no other change.
 const CHORD_ACTIONS = {
   s: { label: "Settings", icon: "ph:gear", run: () => openSettingsModal() },
-  q: { label: "Quick sketch", icon: "ph:palette", run: () => openSketch() },
+  q: { label: "Quick sketch", icon: thingIcon("sketch"), run: () => openSketch() },
   v: { label: "Record a meeting", icon: "ph:microphone", run: () => openMeetingRecorder() },
   //: The two assistants (INBOX 249, the owner: "is there a hotkey ot keybind,
   //: as well as an 'm' key navigation to open the atlas window and popup
@@ -1143,7 +1143,7 @@ const CHORD_ACTIONS = {
   y: { label: "Tray", icon: "ph:tray", run: () => $("status-tray")?.click() },
   //: Three more the owner asked might belong here ("should more stuff be added to the quick nav
   //: menu?", INBOX 1604): the app's three most-used acts, on letters the sheet left free.
-  w: { label: "New note", icon: "ph:note-pencil", run: () => startNewNote() },
+  w: { label: "New note", icon: "ph:note", run: () => startNewNote() },
   f: { label: "Find anything", icon: "ph:magnifying-glass", run: () => revealFeature("finder") },
   k: { label: "Calculator", icon: "ph:calculator", run: () => popupToolMaths() },
 };

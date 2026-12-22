@@ -1220,7 +1220,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   if (sub) {
     const subLine = document.createElement("p");
     subLine.className = "muted sheet-sub";
-    subLine.textContent = sub;
+    subLine.append(sub); // words, or a node holding links
     card.appendChild(subLine);
   }
 

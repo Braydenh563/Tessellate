@@ -354,12 +354,6 @@
     return { title: page.name, what: "contact", glyph: "ph-address-book", entry: { content: says.join("\n") || "No details yet." } };
   }
 
-  const ELSEWHERE = {
-    document: { icon: "ph-file-text", open: (id) => openDocument(id) },
-    board: { icon: "ph-chalkboard", open: (id) => openWhiteboardBoard(id) },
-    reminder: { icon: "ph-alarm", open: (id) => flashReminder(id) },
-  };
-
   /** A row of the contact's or the person's page: a document, board or reminder that mentions them. */
   function mentionedInRow({ kind, id, title, at, done }, leave) {
     const row = document.createElement("div");
@@ -367,11 +361,11 @@
     const open = document.createElement("button");
     open.type = "button";
     open.className = "linklike inbox-row-title";
-    const icon = Object.assign(document.createElement("i"), { className: `ph ${ELSEWHERE[kind].icon} ph-lead` });
+    const icon = Object.assign(document.createElement("i"), { className: `ph ${thingIcon.glyph(kind)} ph-lead` });
     icon.setAttribute("aria-hidden", "true");
     open.append(icon, title);
     open.title = `Open this ${kind}`;
-    open.addEventListener("click", () => (leave(), ELSEWHERE[kind].open(id)));
+    open.addEventListener("click", () => (leave(), openThing(kind, id)));
     const when = document.createElement("span");
     when.className = "muted entity-row-sub";
     when.textContent = [kind[0].toUpperCase() + kind.slice(1), at && new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), done && "done"].filter(Boolean).join(", ");

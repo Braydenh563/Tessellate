@@ -9,7 +9,7 @@
   //: Which icon a kind gets. Colour alone is never the signal (DESIGN.md), and
   //: these read as a list of *kinds* rather than a list of times.
   const NOTIFICATION_ICONS = {
-    reminder: "ph:alarm",
+    reminder: thingIcon("reminder"),
     task: "ph:gear",
     run: "ph:strategy",
     error: "ph:warning",
@@ -30,14 +30,14 @@
   //: Where a stored `go` leads, found again by id when pressed: a target that
   //: has gone since says so rather than opening an empty view.
   const NOTICE_TARGETS = {
-    entry: [(id) => apiJson(`/entries/${id}`, { silent: true }), (id) => flashEntry(id), "note"],
-    conversation: [(id) => apiJson(`/conversations/${id}`, { silent: true }), (id) => { switchTab("chat"); return openConversation(id); }, "chat"],
-    doc: [(id) => apiJson(`/documents/${id}`, { silent: true }), (id) => { switchTab("documents"); return openDocument(id); }, "document"],
-    board: [(id) => apiJson("/whiteboard/boards", { silent: true }).then((all) => all.find((b) => b.id === id)), (id) => openWhiteboardBoard(id), "board"],
+    entry: [(id) => apiJson(`/entries/${id}`, { silent: true }), (id) => openThing("note", id), "note"],
+    conversation: [(id) => apiJson(`/conversations/${id}`, { silent: true }), (id) => openThing("chat", id), "chat"],
+    doc: [(id) => apiJson(`/documents/${id}`, { silent: true }), (id) => openThing("document", id), "document"],
+    board: [(id) => apiJson("/whiteboard/boards", { silent: true }).then((all) => all.find((b) => b.id === id)), (id) => openThing("board", id), "board"],
     reminder: [null, (id) => { editingReminderId = id; return flashReminder(id); }, "reminder"],
     capture: [null, () => startNewNote(), ""],
     //: A transcription that ended while nobody was looking (V1).
-    recording: [(id) => apiJson(`/recordings/${id}`, { silent: true }), (id) => ensureModule("meetings").then(() => openRecordings(id)), "recording"],
+    recording: [(id) => apiJson(`/recordings/${id}`, { silent: true }), (id) => openThing("recording", id), "recording"],
   };
 
   async function runNotificationGo(action) {

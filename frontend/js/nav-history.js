@@ -70,25 +70,25 @@
       const image = note && !note.is_private ? noteRowImage(note) : null;
       row = {
         kind: "note",
-        icon: prefix === "focus" ? "graph" : "note",
+        icon: prefix === "focus" ? "graph" : thingIcon("note").slice(3),
         title: note ? navHistoryNoteTitle(note) : navHistoryPlain(named, "A note"),
         sub: tab,
         image,
       };
     } else if (prefix === "doc") {
-      row = { kind: "document", icon: "file-text", title: navHistoryPlain(named, "A document"), sub: tab, image: null };
+      row = { kind: "document", icon: thingIcon("document").slice(3), title: navHistoryPlain(named, "A document"), sub: tab, image: null };
     } else if (prefix === "board") {
       const board = mapBoardById(Number(id)) || mapBoardById(id);
       const isMap = !!board && board.type !== "board";
       row = {
         kind: isMap ? "map" : "board",
-        icon: isMap ? "tree-structure" : "squares-four",
+        icon: thingIcon(isMap ? "map" : "board").slice(3),
         title: navHistoryPlain(board?.title || named, isMap ? "A map" : "A board"),
         sub: tab,
         image: null,
       };
     } else if (prefix === "conv") {
-      row = { kind: "chat", icon: "chat-circle", title: navHistoryPlain(named, "A chat"), sub: tab, image: null };
+      row = { kind: "chat", icon: thingIcon("chat").slice(3), title: navHistoryPlain(named, "A chat"), sub: tab, image: null };
     } else {
       //: A sub-tab names itself ("Library: Images"): the sub-tab is the title and
       //: the tab the muted line. A bare tab is its own title.

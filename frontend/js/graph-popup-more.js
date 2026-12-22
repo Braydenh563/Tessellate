@@ -417,7 +417,7 @@ function graphPopupActionList(entry) {
     {
       key: "open",
       group: "read",
-      icon: "note-pencil",
+      icon: "note",
       word: "Open",
       title: "Open this note in the Notes tab",
       primary: true,

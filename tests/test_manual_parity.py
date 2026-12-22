@@ -170,7 +170,7 @@ UTILITIES = {
     "look inside a backup": ("settings-backups.js", "async function lookInside(item)", "Settings, Import & export, Backups, a backup's menu, Look inside", "import-export"),
     "uninstall steps": ("settings-controls.js", "function openUninstallSteps()", "Settings, About, Maintenance, Uninstall", "maintenance"),
     "private chat": ("chat-private.js", "function chatPrivateToggle()", "Chat, the gear under the message box, Private chat", "chat-private"),
-    "insert template": ("palette-utility.js", "label: `ph:note-blank Insert template: ${template.name}`,", "the palette's insert template", "insert-template"),
+    "insert template": ("palette-utility.js", "label: `ph:file-dashed Insert template: ${template.name}`,", "the palette's insert template", "insert-template"),
 }
 
 

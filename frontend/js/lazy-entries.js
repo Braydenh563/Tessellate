@@ -295,6 +295,7 @@ Object.assign(LAZY_MODULES, {
   editor: ["/js/picture-name.js", "/js/editor.js"],
   //: Saving a note and watching it get filed (capture-save.js; L-general-153): the first Save, Ctrl+Enter or filing watch brings it.
   captureSave: ["/js/capture-save.js"],
+  things: ["/js/things-open.js"],
   //: The capture box's document chips and tag suggestions, the Ask box's stop, retry and copy, a note's highlight and the Ask history badge (capture-ask-more.js; L-general-153): the first gesture brings it.
   captureAskMore: ["/js/picture-name.js", "/js/sheets-selects-late.js", "/js/editor.js", "/js/capture-ask-more.js"],
   //: The picture controls of a note (image-layout.js), without the Library: a card or the Timeline wants them first.
@@ -359,6 +360,8 @@ installStandIns({
   //: Every caller ignores the value or awaits it; the synchronous readers are in palette-boot.js.
   //: Nobody reads its return value.
   editor: ["editorPickGlyph"],
+  things: ["openThing"],
+  noteHistory: ["undoActorFrom"],
   mention: ["openMention", "mentionLayer", "mentionSays"],
   //: Opened or drawn for their effect (the Library tab, the entity page, the palette).
   contacts: ["openContact", "openContactEditor", "renderContacts"],

@@ -74,7 +74,7 @@
     ocrSplitCaret(slot, [
       { label: "ph:note Save as a new note", title: "With the picture and a link to the file", run: ocrSaveNote },
       { label: "ph:file-text Save as a document", title: "For a long text you will write on", run: ocrSaveDocument },
-      { label: "ph:note-pencil Add to an existing note", title: "Add the text to a note you already have", run: ocrAppendToNote },
+      { label: "ph:note Add to an existing note", title: "Add the text to a note you already have", run: ocrAppendToNote },
     ], { id: "ocr-save-menu", label: "More ways to save", title: "Save somewhere else", ghost: false });
   }
 

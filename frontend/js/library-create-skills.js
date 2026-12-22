@@ -318,15 +318,15 @@ const LIBRARY_CREATE_BY_KIND = {
 //: dialog is the recipe: a title, a line, a column of rows with a name and
 //: one line under it, Cancel at the foot.
 const LIBRARY_CREATE_HINTS = {
-  note: ["ph:note-pencil", "A quick thought. Atlas files it and links it for you."],
-  document: ["ph:file-text", "A long page: headings, an outline, templates, export."],
-  code: ["ph:code", "A script, a page or a notebook with a Run button."],
-  diagram: ["ph:flow-arrow", "A flowchart, mind map, timeline or sequence diagram built from blocks, saved as a .mmd file."],
+  note: [thingIcon("note"), "A quick thought. Atlas files it and links it for you."],
+  document: [thingIcon("document"), "A long page: headings, an outline, templates, export."],
+  code: [thingIcon("code"), "A script, a page or a notebook with a Run button."],
+  diagram: [thingIcon("diagram"), "A flowchart, mind map, timeline or sequence diagram built from blocks, saved as a .mmd file."],
   map: ["ph:graph", "A board of note cards you branch with Tab and Enter; each topic is saved as a note."],
   mindmap: ["ph:tree-structure", "A tree of topics round one central idea, with branches you fold and colour."],
-  board: ["ph:squares-four", "A canvas of cards, sketches and links you arrange freely."],
-  chat: ["ph:chats", "A conversation grounded in your notes."],
-  meeting: ["ph:users-three", "A meeting note: agenda, notes, decisions, action items."],
+  board: [thingIcon("board"), "A canvas of cards, sketches and links you arrange freely."],
+  chat: [thingIcon("chat"), "A conversation grounded in your notes."],
+  meeting: [thingIcon("meeting"), "A meeting note: agenda, notes, decisions, action items."],
   file: ["ph:upload-simple", "A PDF, an image or any file you already have."],
 };
 

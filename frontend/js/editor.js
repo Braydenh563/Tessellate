@@ -621,7 +621,7 @@ function editorBlockRows(context) {
   thing("meeting", "ph:users-three", "Meeting", "Link a meeting you have", "call", "sync");
   thing("new-meeting", "ph:users-three", "New meeting", "Start one now and link it here", "call", "sync", "start");
   thing("goal", "ph:target", "Goal", "Link one of your goals", "target", "progress");
-  thing("reminder", "ph:bell", "Reminder", "Link a reminder you set", "remind", "due");
+  thing("reminder", "ph:alarm", "Reminder", "Link a reminder you set", "remind", "due");
   thing("recording", "ph:microphone", "Recording", "Link audio you recorded", "audio", "voice", "sound");
   add({ id: "link-card", group: "Embeds", icon: "ph:cursor-click", label: "Link card", about: "A web link drawn as a card you press", keys: "[Title](url)", keywords: ["link", "card", "button", "bookmark", "url", "web", "preview"], run: (t) => editorBlock(t, "[", "Title", "](https://)") });
   add({ id: "weblink", group: "Embeds", icon: "ph:globe", label: "Web link", about: "A link inside the sentence", keys: "[text](url)", keywords: ["url", "web", "href", "external", "link"], run: (t) => editorWebLink(t) });
@@ -638,7 +638,7 @@ function editorBlockRows(context) {
   if (inDocument) { add({ id: "cite", group: "Advanced", icon: "ph:quotes", label: "Citation", about: "A source, listed at the foot", keys: "[@]", keywords: ["cite", "source"], run: (t) => editorApplyNamed(t, "cite") }); docNotesRows().forEach((row) => add(row)); }
   add({ id: "comment", group: "Advanced", icon: "ph:eye-slash", label: "Hidden comment", about: "Hidden while reading, a footnote in exports", keys: "%% %%", keywords: ["comment", "private", "hidden", "note to self"], run: (t) => editorApplyNamed(t, "comment") });
   if (inDocument) {
-    add({ id: "remind", group: "Advanced", icon: "ph:bell", label: "Remind me about this", about: "Opens this document when due", keys: "", keywords: ["remind", "reminder", "follow up"], run: () => (currentDoc?.id ? ensureModule("library").then((ok) => ok && remindAbout({ title: currentDoc.title || "this document", documentId: currentDoc.id })) : toast("Save the document first.", "info")) });
+    add({ id: "remind", group: "Advanced", icon: "ph:alarm", label: "Remind me about this", about: "Opens this document when due", keys: "", keywords: ["remind", "reminder", "follow up"], run: () => (currentDoc?.id ? ensureModule("library").then((ok) => ok && remindAbout({ title: currentDoc.title || "this document", documentId: currentDoc.id })) : toast("Save the document first.", "info")) });
     add({ id: "edit-tighten", group: "Edit", icon: "ph:scissors", label: "Tighten the selection", about: "Wordy phrases and fillers out, nothing added; Undo puts it back", keywords: ["tighten", "shorten", "concise", "wordy", "edit"], run: (t) => editorNoModelEdit(t, "tighten") });
   add({ id: "edit-summarise", group: "Edit", icon: "ph:text-align-left", label: "Summarise the selection", about: "Its first and last sentence in place of the whole; Undo puts it back", keywords: ["summarise", "summarize", "summary", "shorten", "edit"], run: (t) => editorNoModelEdit(t, "summarise") });
   add({ id: "edit-continue", group: "Edit", icon: "ph:list-plus", label: "Continue the list", about: "The next line of the list the caret ends, with days, months and counting filled in", keywords: ["continue", "list", "next", "more", "edit"], run: (t) => editorNoModelEdit(t, "continue") });
@@ -1549,4 +1549,3 @@ editorHandleInput.fenceOpens = (textarea, typed) => {
   const above = String(textarea.value || "").slice(0, token.start);
   return (above.match(/^```/gm) || []).length % 2 === 0;
 };
-

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import frontend_text
+from tests._things import THINGS_JS, table_kinds
 from tests._clock import SUITE_NOW, pin_clock
 
 from tessellate.core import deps
@@ -100,7 +101,7 @@ const made = [];
 
 def _things(body: str):
     source = (JS / "pick-things.js").read_text(encoding="utf-8")
-    script = f"{_WORLD}\n{source}\n(async () => {{ const wait = () => new Promise((r) => setTimeout(r, 5)); const rows = pickLibraryItemDialog.linkRows; {body} }})();"
+    script = f"{THINGS_JS}{_WORLD}\n{source}\n(async () => {{ const wait = () => new Promise((r) => setTimeout(r, 5)); const rows = pickLibraryItemDialog.linkRows; {body} }})();"
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
 
@@ -346,16 +347,16 @@ def test_a_meeting_is_found_with_words_not_its_properties_fence(client):
     ("name", "wanted"),
     [
         ("dashboard-cards.js", "flashReminder(reminder.id)"),
-        ("chat-agent.js", "open: (item) => flashReminder(item.id)"),
+        ("chat-agent.js", "openThing("),
         ("dashboard-cards.js", 'flashReminder.one("goal", goal.id)'),
         ("timeline-detail.js", "flashReminder(row.id)"),
         ("timeline-detail.js", 'flashReminder.one("goal", row.id)'),
-        ("timeline-calendar.js", 'flashReminder.one("goal", row.id)'),
+        ("timeline-calendar.js", "openThing(row.kind"),
         ("notifications.js", 'action: { open: "reminder", id: reminder.id }'),
         ("status.js", 'action: { open: "reminder", id: reminder.id }'),
         ("meetings.js", "flashReminder(item.reminder_id)"),
         ("contact-page.js", "flashReminder(e.id)"),
-        ("reply-kit.js", "reminder: () => flashReminder(item.id)"),
+        ("reply-kit.js", "openThing(item.kind"),
         ("meetings-recordings.js", "flashEntry(rec.note.id)"),
         ("reminder-edit.js", 'editField("About"'),
     ],
@@ -366,7 +367,8 @@ def test_a_row_opens_the_thing_it_names(name, wanted):
 
 def test_the_palette_knows_every_kind_the_finder_does():
     finder = frontend_text("search.js").split("const FINDER_KINDS = [")[1].split("\n];")[0]
-    kinds = set(re.findall(r'key: "(\w+)"', finder)) - {"action"}
+    kinds = table_kinds(finder) - {"action"}
+    assert "goal" in kinds
     palette = (JS / "palette-objects.js").read_text(encoding="utf-8").split("const PALETTE_OPEN = {")[1].split("\n  };")[0]
     assert kinds <= set(re.findall(r"^    (\w+): \{", palette, re.M))
 

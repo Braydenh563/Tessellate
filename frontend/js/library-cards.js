@@ -96,6 +96,31 @@ const LIBRARY_EMPTY_SAYS = {
   shelved: "Nothing archived yet.",
 };
 
+//: The foot's first fact: the category or what the file is, and the note a file is on, which opens it (L-general-3325).
+function libraryFootDetail(item, isNoteKind) {
+  //: **"Uncategorised" is not a fact.** It was printed on the foot of every
+  //: note card that has no category, eleven identical copies on one seeded
+  //: screen, each as loud as a real category on the card beside it. An
+  //: unset property is left out, which is how Linear and Notion draw one; a
+  //: real category is drawn the way the note's own meta row draws it (a dot
+  //: in the category's colour, then its name in ink), so a note reads the
+  //: same in the Library as in the list.
+  const detail = document.createElement("span");
+  if (item.detail === "Uncategorised") {
+    detail.classList.add("library-card-detail-none");
+  } else {
+    setLabel(detail, item.detail);
+    if (isNoteKind && item.detail) {
+      detail.className = "library-card-category";
+      paintCategoryDot(detail, item.detail);
+    }
+  }
+  if (item.note_title && item.entry_id) {
+    detail.append(" · in ", thingKind.link("note", item.entry_id, item.note_title));
+  }
+  return detail;
+}
+
 //: What the grid's delegated listeners need of a card: its item, and the rows and name of its ⋯ menu.
 function libraryCard(item) {
   // An `<article>` rather than a `<button>`: the card carries its own ⋯ menu,
@@ -222,24 +247,8 @@ function libraryCard(item) {
 
   const foot = document.createElement("div");
   foot.className = "library-card-meta";
-  //: **"Uncategorised" is not a fact.** It was printed on the foot of every
-  //: note card that has no category, eleven identical copies on one seeded
-  //: screen, each as loud as a real category on the card beside it. An
-  //: unset property is left out, which is how Linear and Notion draw one; a
-  //: real category is drawn the way the note's own meta row draws it (a dot
-  //: in the category's colour, then its name in ink), so a note reads the
-  //: same in the Library as in the list.
   const isNoteKind = item.kind === "note" || item.kind === "shelved" || item.kind === "archived";
-  const detail = document.createElement("span");
-  if (item.detail === "Uncategorised") {
-    detail.classList.add("library-card-detail-none");
-  } else {
-    setLabel(detail, item.detail);
-    if (isNoteKind && item.detail) {
-      detail.className = "library-card-category";
-      paintCategoryDot(detail, item.detail);
-    }
-  }
+  const detail = libraryFootDetail(item, isNoteKind);
   const when = document.createElement("span");
   when.className = "library-card-when";
   //: A chat shows when it was last spoken in (`last_at`), not when its row last changed (a pin or a rename moves that).
@@ -395,39 +404,12 @@ function openLibraryItem(item) {
     //: A quiz or deck opens in Chat, taken again from its notes (decision 82).
     switchTab("chat");
     sendChatMessage(item.retake || `Quiz me on ${item.title}`);
-  } else if (libraryIsDoc(item.kind)) {
-    openDocumentFromNote(item.id); // the Documents page, on this document
-  } else if (item.kind === "chat") {
-    switchTab("chat");
-    openConversation(item.id, item.turn);
-  } else if (item.source === "media") {
-    //: No note holds an upload: it opens in the app, a picture in the viewer and a file beside its text, never as a bare
-    //: file in a tab of its own (which the desktop window hands to a browser with no key to it).
-    ensureModule("replyKit").then(() => openCitationPeek.openAddress(`#/library/image/${item.id}`));
-  } else if (item.kind === "image") {
-    //: A picture on a note opens the note it was attached to.
-    flashEntry(item.entry_id);
-  } else if (item.kind === "recording") {
-    ensureModule("meetings").then(() => openRecordings(item.id));
   } else if (item.kind === "link") {
     if (item.url) window.open(item.url, "_blank", "noopener");
-  } else if (item.kind === "file") {
-    // The note, not the raw file: a download is one click further and the note
-    // is the thing that says why the file was kept.
-    flashEntry(item.entry_id);
-  } else if (item.kind === "board" || item.kind === "map") {
-    //: The board, not the entry behind it. Opening the note would show the
-    //: row a board happens to be stored in, which is an empty note, and is
-    //: the same class of mistake as drawing it with a pencil icon.
-    if (typeof openWhiteboardBoard === "function") openWhiteboardBoard(item.id);
-    else flashEntry(item.id);
-  } else if (item.kind === "note" || item.kind === "draft") {
-    // Drafts open exactly like notes. flashEntry already knows how, it turns
-    // the Drafts filter on when its target is one, because drafts are excluded
-    // from every other view. What was missing was this branch: the "draft"
-    // kind arrived with the Library's new Drafts chip and nothing routed it,
-    // so selecting a draft and pressing Open did nothing at all.
-    flashEntry(item.id);
+  } else if (thingKind(item.kind)) {
+    //: As every other list opens it (things.js): a file and a picture their own page, the note that holds one behind its
+    //: name on the card (L-general-3325); a chat at the turn that was searched for (L-library-78).
+    openThing(libraryIsDoc(item.kind) ? "document" : item.kind, item.id, item);
   } else if (item.kind === "tag") {
     // A tag's job is finding the notes that carry it, so opening one does
     // exactly that rather than opening a tag editor nobody asked for.

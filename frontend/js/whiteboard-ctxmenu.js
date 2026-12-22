@@ -103,7 +103,7 @@
     //: short already and keeps its hairline groups.
     const WB_MAP_GROUP_LABELS = {
       Add: "ph:plus Add",
-      Content: "ph:note-pencil Topic",
+      Content: "ph:note Topic",
       Lines: "ph:path Line",
       Branch: "ph:tree-structure Branch",
       Order: "ph:stack Order",

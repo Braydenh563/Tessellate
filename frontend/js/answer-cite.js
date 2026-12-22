@@ -45,20 +45,16 @@
     return !!entry?.kind && !["note", "board", "map"].includes(entry.kind);
   }
 
-  //: The finder's own opener for that kind (search.js `FINDER_OPEN`), so a row opens where Find anything opens it.
   function openRecordItem(entry) {
-    return ensureModule("search").then(() => FINDER_OPEN[entry.kind]?.({ id: entry.kind_ref ?? entry.id, source: entry.kind_source, title: entry.title, snippet: entry.content }));
+    return openThing(entry.kind, entry.kind_ref ?? entry.id, { source: entry.kind_source, title: entry.title, snippet: entry.content });
   }
 
-  //: What the item is, in words at once and with the finder's glyph once its table is loaded.
+  //: What the item is, with its kind's glyph (things.js).
   function kindChip(entry) {
     const label = document.createElement("span");
     label.className = "record-cat";
     const words = entry.category || entry.kind;
-    label.textContent = words;
-    ensureModule("search")
-      .then(() => setLabel(label, `${FINDER_KINDS.find((k) => k.key === entry.kind)?.icon || "ph:file"} ${words}`))
-      .catch(() => {});
+    setLabel(label, `${thingIcon(entry.kind)} ${words}`);
     return label;
   }
 

@@ -598,12 +598,12 @@
   function timelineCalGlyph(row) {
     if (row.span) return "ph:arrows-horizontal";
     if (row.also) return "ph:arrow-bend-down-right";
-    if (row.kind === "reminder") return row.event ? "ph:calendar-check" : "ph:alarm";
-    if (row.kind === "goal") return "ph:target";
-    if (row.kind === "photo") return "ph:camera";
-    if (row.placedBy === "meeting") return "ph:users-three";
-    if (row.kind === "document") return "ph:file-text";
-    if (row.kind === "board") return "ph:graph";
+    if (row.kind === "reminder") return row.event ? "ph:calendar-check" : thingIcon("reminder");
+    if (row.kind === "goal") return thingIcon("goal");
+    if (row.kind === "photo") return thingIcon("image");
+    if (row.placedBy === "meeting") return thingIcon("meeting");
+    if (row.kind === "document") return thingIcon("document");
+    if (row.kind === "board") return thingIcon("map");
     return row.placedBy === "mentioned" ? "ph:clock-countdown" : "ph:note";
   }
 
@@ -682,14 +682,9 @@
 
   //: A row opens where it lives, as the feed's row actions do.
   function timelineCalOpenRow(row) {
-    if (row.kind === "reminder") return flashReminder(row.id);
-    if (row.kind === "goal") return ensureModule("captureAskMore").then(() => flashReminder.one("goal", row.id));
     if (row.kind === "photo") return openLightbox([{ filename: row.title, url: row.url, getUrl: () => row.url, takenAt: row.whenIso, addedAt: row.writtenAt || "" }], 0);
-    if (row.kind === "document") {
-      switchTab("documents");
-      return openDocument(row.id);
-    }
-    if (row.kind === "board" && row.board) return openWhiteboardBoard(row.board.id);
+    if (["reminder", "goal", "document"].includes(row.kind)) return openThing(row.kind, row.id);
+    if (row.kind === "board" && row.board) return openThing("board", row.board.id);
     switchTab("notes");
     showNotesSection("browse");
     return flashEntry(row.id);

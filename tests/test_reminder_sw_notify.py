@@ -42,8 +42,9 @@ def test_the_worker_does_done_and_snooze_through_the_scoped_route():
     assert re.search(r"token: data\.token \|\| \"\", action", SW)
     assert "X-Auth-Token" not in SW
     # A refused act (the session ended) opens the app rather than failing quietly.
-    assert "actOnReminder(data, action).catch(() => openReminders())" in SW
-    assert 'self.clients.openWindow("/#/reminders")' in SW
+    assert "actOnReminder(data, action).catch(() => openReminder(data.id))" in SW
+    # What it opens is run in `test_names_open_1222.py`.
+    assert "self.clients.openWindow(" in SW
 
 
 def test_the_worker_still_never_runs_on_a_timer():

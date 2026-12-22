@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 from tests import _js_scope
+from tests._things import in_context
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -162,7 +163,7 @@ def slots(tmp_path_factory):
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = tmp_path_factory.mktemp("qa") / "harness.js"
-    script.write_text(NODE_HARNESS, encoding="utf-8")
+    script.write_text(in_context(NODE_HARNESS), encoding="utf-8")
     run = subprocess.run(
         [node, str(script), str(QUICKADD)],
         capture_output=True,

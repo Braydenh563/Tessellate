@@ -39,7 +39,7 @@ from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
 from tessellate.entry import meetings
 from tessellate.entry.manager import shown_tags
-from tessellate.entry.manager_text import extract_title, remove_title
+from tessellate.entry.manager_text import display_title, extract_title, remove_title
 from tessellate.api import library_found, study_sets
 from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url
 from tessellate.repo import content as content_repo
@@ -214,6 +214,7 @@ def _images(rows: list, q: str = "", found: dict | None = None) -> list[dict]:
                 "detail": f"{library_found.human_size(attachment.size)} · {kind_word}",
                 "size": attachment.size,
                 "entry_id": entry.id,
+                "note_title": display_title(entry.content),
                 "mime": attachment.mime,
                 "pinned": False,
             }

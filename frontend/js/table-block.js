@@ -333,7 +333,7 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
         run: () => copyToClipboard(rawTable.join("\n")),
       },
       {
-        label: "ph:note-pencil Save as a note",
+        label: "ph:note Save as a note",
         title: "Save the table as a new note", description: "File this table in your notebook as a new note",
         run: () => saveSelectionAsNote(rawTable.join("\n"), { from: block.classList.contains("is-full") ? fromNote : noteIdOf(actions) }),
       },

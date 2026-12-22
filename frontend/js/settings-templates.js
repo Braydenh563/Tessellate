@@ -123,5 +123,14 @@
 
   wire("template-add").addEventListener("click", addTemplate);
 
+  //: A template found by search is shown in its own row (L-general-3328), with the keyboard on its Edit button.
+  openSettingsModal.template = async (name) => {
+    await renderTemplateSettings();
+    const row = [...$("template-list").children].find((li) => li.dataset.rowKey === name);
+    if (!row) return toast("That template is not here any more.", "info");
+    flashRevealed(row);
+    row.querySelector("button").focus({ preventScroll: true });
+  };
+
   Object.assign(window, { renderTemplateSettings });
 })();

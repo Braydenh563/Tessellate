@@ -695,7 +695,7 @@
       kebabMenu(
         [
           {
-            label: "ph:note-pencil Save as a note",
+            label: "ph:note Save as a note",
             title: "Keep this answer as a new note",
             run: () => askKept && saveSelectionAsNote(askKept.text),
           },

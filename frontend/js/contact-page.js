@@ -252,7 +252,7 @@
         window.location.href = CONTACT_DETAIL_KINDS[way.kind].href(way.value);
       }, false));
     }
-    acts.append(smallButton("ph:note-pencil Add a note about them", `Start a note that names ${page.name}`, () => {
+    acts.append(smallButton("ph:note Add a note about them", `Start a note that names ${page.name}`, () => {
       on.leave();
       openQuickNote();
       setTimeout(() => {

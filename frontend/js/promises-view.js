@@ -107,7 +107,7 @@
   function menuFor(item) {
     const items = [];
     if (item.state === "open" || item.state === "quiet") {
-      items.push({ label: "ph:bell Remind me", title: "Set a reminder about this", run: () => remind(item) });
+      items.push({ label: "ph:alarm Remind me", title: "Set a reminder about this", run: () => remind(item) });
     }
     if (item.state === "open" || item.state === "quiet") {
       items.push({ label: "ph:minus-circle Set aside", title: "Not a promise, or no longer one", run: () => say(item, "dropped") });

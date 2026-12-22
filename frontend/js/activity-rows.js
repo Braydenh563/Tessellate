@@ -48,21 +48,12 @@
     for (const [index, node] of nodes.entries()) if (list.children[index] !== node) list.insertBefore(node, list.children[index] || null);
   }
 
-  const ABOUT_OPENERS = {
-    note: (item) => flashEntry(item.id),
-    board: (item) => openWhiteboardBoard(item.id),
-    document: (item) => openDocumentFromNote(item.id),
-    file: (item) => focusLibraryFile(item.name, item.name),
-    chat: (item) => {
-      switchTab("chat");
-      openConversation(item.id);
-    },
-  };
-
   function openAbout(item) {
     //: A phone's panel is a sheet over the page: it steps aside for what it opened.
     if (window.matchMedia("(max-width: 599.98px)").matches) $("agent-monitor-close").click();
-    ABOUT_OPENERS[item.kind](item);
+    //: A picture's job knows its stored name, not the table its id is in.
+    if (item.kind === "file") return focusLibraryFile(item.name, item.name);
+    return openThing(item.kind, item.id);
   }
 
   //: The run's own words, and what it worked on once: a chat's title is the question the words already quote.

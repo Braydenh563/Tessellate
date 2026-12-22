@@ -10,32 +10,32 @@
   //: node and Attach keep the kinds the server knows. A private note's or a private space's row is left out of every one.
   LIBRARY_PICK_SOURCES.push(
     {
-      kind: "meeting", label: "Meetings", icon: "ph:users-three", optIn: true,
+      kind: "meeting", label: "Meetings", icon: thingIcon("meeting"), optIn: true,
       placeholder: "Search your meetings…", hint: "Meetings you start show up here.",
       read: async () => allEntries.filter((entry) => isMeeting(entry) && !entry.is_private && !entry.is_draft && !entry.is_deleted),
       about: (row) => pickerNoteAbout(row),
     },
     {
-      kind: "goal", label: "Goals", icon: "ph:target", optIn: true,
+      kind: "goal", label: "Goals", icon: thingIcon("goal"), optIn: true,
       placeholder: "Search your goals…", hint: "Goals you set in Notes show up here.",
       read: async () => (await apiJson("/goals", quiet)).goals,
       about: (row) => goalKept(row),
     },
     {
-      kind: "reminder", label: "Reminders", icon: "ph:bell", optIn: true,
+      kind: "reminder", label: "Reminders", icon: thingIcon("reminder"), optIn: true,
       placeholder: "Search your reminders…", hint: "Reminders you set show up here.",
       read: async () => (await apiPagedList("/reminders?include_done=false", 200, quiet)).filter((row) => !row.private && !row.notice),
       about: (row) => (row.due_at ? reminderDueText(row.due_at) : ""),
     },
     {
-      kind: "recording", label: "Recordings", icon: "ph:microphone", optIn: true,
+      kind: "recording", label: "Recordings", icon: thingIcon("recording"), optIn: true,
       placeholder: "Search your recordings…", hint: "Audio you record shows up here.",
       read: async () => (await apiJson("/recordings?limit=500", quiet)).recordings.filter((row) => !row.note?.private),
       about: (row) => notePickerFacts(relativeTime(row.created_at), row.note?.title || ""),
     },
     //: The two a document's live blocks read: a saved search's name, and a type the notes really have.
     {
-      kind: "view", label: "Saved searches", icon: "ph:funnel", optIn: true,
+      kind: "view", label: "Saved searches", icon: thingIcon("view"), optIn: true,
       placeholder: "Search your saved searches…", hint: "Searches you save show up here.",
       read: async () => [...(prefsCache?.saved_finds || []), ...(prefsCache?.saved_searches || [])].map((row) => ({ ...row, title: row.name })),
       about: (row) => row.query || row.q || "",
@@ -152,7 +152,7 @@
     return ["note", "document"].map((kind) => ({
       id: `create-${kind}`,
       group: "New",
-      icon: kind === "note" ? "ph:note" : "ph:file-text",
+      icon: thingIcon(kind),
       label: `Create ${kind} “${clipText(wanted, 40)}”`,
       hint: "new",
       value: wanted,

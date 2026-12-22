@@ -98,9 +98,9 @@
     }
     const whenRow = rows.length;
     const who = (entry.properties?.attendees || []).map((name) => String(name).trim()).filter(Boolean);
-    const withWho = who.length > 3 ? `${who.slice(0, 3).join(", ")} and ${who.length - 3} more` : who.join(", ");
+    const withWho = [...thingKind.people(who.slice(0, 3)), ...(who.length > 3 ? [` and ${who.length - 3} more`] : [])];
     //: One line for both, so a card grows by one row, not two.
-    if (who.length && whenRow) rows[0].text += ` · with ${withWho}`;
+    if (who.length && whenRow) rows[0].text = [`${rows[0].text} · with `, ...withWho];
     else if (who.length) rows.push({ label: "With", text: withWho });
     const framed = rows.length;
     if (sections.agenda.length) rows.push({ label: "Agenda", text: plain(sections.agenda[0]) + (sections.agenda.length > 1 ? ` (+${sections.agenda.length - 1})` : "") });
@@ -569,7 +569,7 @@
           label.textContent = row.label;
           line.append(label, " ");
         }
-        line.append(row.text);
+        line.append(...[row.text].flat());
         box.appendChild(line);
       }
       li.classList.add("meeting-card");
@@ -709,7 +709,7 @@
     } else if (entry.board_kind) {
       //: A board or a mind map says so where a note says its category (the
       //: owner: "a whitebaord showed as a note"); it has none of its own.
-      meta.appendChild(chip(entry.board_kind === "map" ? "ph:tree-structure Mind map" : "ph:pencil-circle Board", "category"));
+      meta.appendChild(chip(entry.board_kind === "map" ? `${thingIcon("map")} Mind map` : `${thingIcon("board")} Board`, "category"));
     } else {
       //: `category` names the chip for the meta line's styles (08-consistency.css): the old rule, "a chip with none of these
       //: variants", caught every later variant ("No tags yet", "Linked by 5 notes") as accent pills too.
