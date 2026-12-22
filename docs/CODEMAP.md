@@ -1315,11 +1315,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dashCustomiseItems` | frontend/js/dashboard.js:1560 |
 | `dashDensity` | frontend/js/dashboard.js:1212 |
 | `dashDensityChosen` | frontend/js/dashboard.js:1218 |
-| `dashEntries` | frontend/js/dashboard.js:476 |
+| `dashEntries` | frontend/js/dashboard.js:475 |
 | `dashGlanceFacts` | frontend/js/dashboard.js:618 |
 | `dashGridShape` | frontend/js/dashboard.js:1887 |
 | `dashLayout` | frontend/js/dashboard.js:165 |
-| `dashLineDraw` | frontend/js/dashboard.js:490 |
+| `dashLineDraw` | frontend/js/dashboard.js:489 |
 | `dashMarkMenu` | frontend/js/dashboard.js:1312 |
 | `dashMeetingWhen` | frontend/js/dashboard.js:718 |
 | `dashMoreItems` | frontend/js/dashboard.js:1519 |
@@ -1328,8 +1328,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fallbackGreetingPhrase` | frontend/js/dashboard.js:258 |
 | `featureRow` | frontend/js/dashboard.js:1677 |
 | `featuresPaint` | frontend/js/dashboard.js:1695 |
-| `fetchDashGraph` | frontend/js/dashboard.js:454 |
-| `fetchDashStats` | frontend/js/dashboard.js:428 |
+| `fetchDashGraph` | frontend/js/dashboard.js:453 |
+| `fetchDashStats` | frontend/js/dashboard.js:427 |
 | `greetingBlock` | frontend/js/dashboard.js:249 |
 | `greetingCacheSlot` | frontend/js/dashboard.js:297 |
 | `mountWidgetBody` | frontend/js/dashboard.js:1797 |
@@ -1348,8 +1348,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `refreshDashWidgets` | frontend/js/dashboard.js:1860 |
 | `renderDashGlance` | frontend/js/dashboard.js:735 |
 | `renderDashMore` | frontend/js/dashboard.js:1620 |
-| `renderDashSubmessage` | frontend/js/dashboard.js:492 |
-| `renderDashboardGreeting` | frontend/js/dashboard.js:571 |
+| `renderDashSubmessage` | frontend/js/dashboard.js:491 |
+| `renderDashboardGreeting` | frontend/js/dashboard.js:570 |
 | `renderFeatures` | frontend/js/dashboard.js:1729 |
 | `renderFirstStepsLazy` | frontend/js/dashboard.js:1783 |
 | `renderNameNudge` | frontend/js/dashboard.js:800 |
@@ -17114,7 +17114,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3488 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1789 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2159 |
-| position (Full and Compact; Focused keeps its one line) | frontend/css/dash-hero-lazy.css:153 |
+| position (Full and Compact; Focused keeps its one line) | frontend/css/dash-hero-lazy.css:158 |
 | previews on the Library's document and board cards | frontend/css/library-lazy.css:10853 |
 | radio groups as choices, not as a list of dots (§35L) | frontend/css/06-timeline-dialogs.css:1441 |
 | reading a scan against its own pages | frontend/css/lightbox-lazy.css:82 |
@@ -17194,7 +17194,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the chat sidebar on a phone | frontend/css/02-chat-graph.css:5026 |
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1682 |
 | the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3926 |
-| the clock: size, weight, colour. Two ids, so a choice outranks the | frontend/css/dash-hero-lazy.css:46 |
+| the clock: size, weight, colour. Two ids, so a choice outranks the | frontend/css/dash-hero-lazy.css:51 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8322 |
 | the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14868 |
 | the composer dock (asked for directly) | frontend/css/04-chat-dock-appearance.css:887 |
@@ -17205,7 +17205,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the dashboard and the labels, de-vibecoded | frontend/css/07-whiteboard-misc.css:11573 |
 | the dashboard's three densities | frontend/css/07-whiteboard-misc.css:11283 |
 | the desk's own rows (WORLD_CLASS_PLAN D16) | frontend/css/04-chat-dock-appearance.css:3735 |
-| the dial | frontend/css/dash-hero-lazy.css:100 |
+| the dial | frontend/css/dash-hero-lazy.css:105 |
 | the dialog | frontend/css/sketch-pad.css:9 |
 | the dock (UI_MODERNISATION_PLAN.md Phase 8) | frontend/css/07-whiteboard-misc.css:8044 |
 | the dock above the editor | frontend/css/04-chat-dock-appearance.css:4237 |
@@ -17238,7 +17238,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the live action line | frontend/css/02-chat-graph.css:4255 |
 | the lock screen | frontend/css/07-whiteboard-misc.css:14241 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:910 |
-| the look panel: not modal, the hero behind it is the preview | frontend/css/dash-hero-lazy.css:182 |
+| the look panel: not modal, the hero behind it is the preview | frontend/css/dash-hero-lazy.css:187 |
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5048 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12745 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7796 |
@@ -17295,14 +17295,14 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the whiteboard's panels are one surface each | frontend/css/board-lazy.css:241 |
 | the whiteboard's tools become a bottom strip | frontend/css/07-whiteboard-misc.css:9986 |
 | the writing room | frontend/css/04-chat-dock-appearance.css:3531 |
-| tiles | frontend/css/dash-hero-lazy.css:78 |
+| tiles | frontend/css/dash-hero-lazy.css:83 |
 | tools & features browser | frontend/css/03-dashboard-widgets.css:1791 |
 | tools and page | frontend/css/sketch-pad.css:413 |
 | top bar polish | frontend/css/05-sidebars-themes.css:4320 |
 | transcluded notes (![[note]]) | frontend/css/05-sidebars-themes.css:1686 |
 | two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:9436 |
 | type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:16288 |
-| typeface: the greeting and the clock together | frontend/css/dash-hero-lazy.css:35 |
+| typeface: the greeting and the clock together | frontend/css/dash-hero-lazy.css:40 |
 | user-tunable corner rounding | frontend/css/04-chat-dock-appearance.css:1975 |
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:984 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:2831 |
@@ -17350,7 +17350,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/companion-throw-lazy.css | 54 |
 | frontend/css/companion-travel-lazy.css | 411 |
 | frontend/css/connections-lazy.css | 141 |
-| frontend/css/dash-hero-lazy.css | 257 |
+| frontend/css/dash-hero-lazy.css | 262 |
 | frontend/css/dash-night-lazy.css | 29 |
 | frontend/css/dash-orphans-lazy.css | 68 |
 | frontend/css/desk-companion-lazy.css | 244 |

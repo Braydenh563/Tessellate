@@ -393,8 +393,7 @@ function paintDashClock() {
   const dateEl = $("dash-clock-date");
   if (!timeEl || !dateEl) return;
   const now = new Date();
-  if (paintDashClock.look) paintDashClock.look.paint(timeEl, dateEl, now);
-  else {
+  if (paintDashClock.look) paintDashClock.look.paint(timeEl, dateEl, now); else {
     timeEl.textContent = now.toLocaleTimeString([], {
       hour: "numeric",
       minute: "2-digit",
@@ -594,7 +593,8 @@ function renderDashboardGreeting() {
   startDashClock();
   //: The opening curtain waits for these as well (`dashShown`): the line
   //: grows one row to four as its reads land, above the grid.
-  window.dashHeroDrawn = Promise.allSettled([renderDashSubmessage(), renderDashGlance(), ensureModule("dashHero").then(() => refreshAiGreeting.dressHero?.())]);
+  window.dashHeroDrawn = Promise.allSettled([renderDashSubmessage(), renderDashGlance()]);
+  window.dashHeroDrawn = Promise.allSettled([window.dashHeroDrawn, ensureModule("dashHero").then(() => refreshAiGreeting.dressHero?.())]);
 }
 
 //: **The Focused hero's glance** (INBOX 675, the owner, with a screenshot at
