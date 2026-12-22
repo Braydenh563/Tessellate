@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph: the 690 ms Tree-after-Radial frame no longer reproduces at 2,000 notes (1x, six switches each at 0.6 s, 2 s and 7 s spacing: max 229 ms), no code change (L-graph-2600).
 - Tests: two graph tests red at baseline follow the shortened Shape title and the chained popup-drag reset.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
