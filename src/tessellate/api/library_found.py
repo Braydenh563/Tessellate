@@ -59,8 +59,10 @@ def pictures(session: Session, q: str, found: dict[str, dict[int, object]], rows
         hit = hits.get(att.id)
         items.append(_picture(att.id, "attachment", att.filename, _text(att.caption, att.ocr_text), att.created_at, att.size, att.mime, att.entry_id, hit, thumb_attachment_id=att.id))
     ids = found.get("media_images", {})
-    for media in library_repo.found_media(session, list(ids) if q else None, PER_KIND_LIMIT, index_kinds._IMAGE_SUFFIXES, having=True):
-        items.append(_picture(media.id, "media", media.original_name or media.filename, _text(media.caption, media.ocr_text), media.created_at, 0, "image/" + media.filename.rsplit(".", 1)[-1].lower(), None, ids.get(media.id), thumb_url=f"/media/{media.filename}"))
+    items.extend(
+        _picture(media.id, "media", media.original_name or media.filename, _text(media.caption, media.ocr_text), media.created_at, 0, "image/" + media.filename.rsplit(".", 1)[-1].lower(), None, ids.get(media.id), thumb_url=f"/media/{media.filename}")
+        for media in library_repo.found_media(session, list(ids) if q else None, PER_KIND_LIMIT, index_kinds._IMAGE_SUFFIXES, having=True)
+    )
     return items
 
 

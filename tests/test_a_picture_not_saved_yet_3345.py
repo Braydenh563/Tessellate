@@ -1,7 +1,8 @@
-"""A picture waiting for its note is a picture in the editor, and a box that is full says what it left out.
+"""Source text: the functions are lifted out of the page's scripts and run in node, as no browser runs in this suite.
 
-L-general-3345: `![shot.png](staged:ab12)` was on screen as words until the note was saved. Runs the page's own code in
-node with stubs: no browser runs in this suite.
+A picture waiting for its note is a picture in the editor, and a box that is full says what it left out.
+
+L-general-3345: `![shot.png](staged:ab12)` was on screen as words until the note was saved.
 """
 
 from __future__ import annotations
@@ -47,7 +48,8 @@ def test_a_staged_picture_is_drawn_and_is_one_step_for_the_caret():
 
 def test_the_caret_on_its_line_does_not_bring_the_address_back():
     source = (JS_DIR / "documents-cm.js").read_text(encoding="utf-8")
-    assert 'if (!src.startsWith("staged:") && widgetRevealed(node.from, node.to))' in source
+    assert '!src.startsWith("staged:") && c.widgetRevealed(node.from, node.to)' in source
+    assert "if (pictureRevealed(c, src, node))" in source
     assert "EditorView.atomicRanges.of((view) => stagedAtoms(" in source
 
 

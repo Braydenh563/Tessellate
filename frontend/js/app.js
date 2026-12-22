@@ -813,11 +813,8 @@ function startApp() {
   if (draftBox) draftBox.held = "";
   //: Files the last page held for something not saved yet go back at once, not with the 3 s list (held-files.js).
   if (prefs.has("heldFilesWaiting")) whenScriptsLoaded().then(() => ensureModule("heldFiles"));
-  // Whatever the shell was last saying about being unable to reach the server
-  // is now provably false, we are about to talk to it. Left uncleared, the
-  // "check it's running, then refresh" line sat under the capture form for the
-  // whole session after one slow start, telling the user the app was broken
-  // while it worked perfectly. Screenshotted.
+  // Whatever the shell last said about not reaching the server is false now: uncleared, "check it's running, then
+  // refresh" sat under the capture form for the whole session after one slow start, over an app that worked.
   const shellStatus = document.getElementById("save-status");
   if (shellStatus) shellStatus.textContent = "";
   // Warm the filing model, retry stand-ins (routes_models.warm_filing).

@@ -55,6 +55,10 @@
     return Decoration.set(found.map((hit) => Decoration.replace({}).range(hit.index, hit.index + hit[0].length)));
   };
 
+  //: A staged picture never turns to its source: its address means nothing to a reader and goes when the note is saved
+  //: (L-general-3345), so the picture stands for it wherever the caret is, and moves and deletes as one (`stagedAtoms`).
+  const pictureRevealed = (c, src, node) => !src.startsWith("staged:") && c.widgetRevealed(node.from, node.to);
+
   //: The callout kinds the rest of the app already renders (`CALLOUT_KINDS` in
   //: editor.js) and the syntax GitHub, Obsidian and Typora all understand.
   //: The capture is the whole `[!kind]`, so the marker can be hidden the way
@@ -149,9 +153,7 @@
           //: at the end of a note whose last line was the picture, so the
           //: line revealed as source and the picture went, which read as an
           //: image that never rendered. A widget after the source keeps it.
-          //: Not for a staged one: its address means nothing to a reader and goes when the note is saved (L-general-3345),
-          //: so the picture stands for it wherever the caret is, and moves and deletes as one (`stagedAtoms`).
-          if (!src.startsWith("staged:") && widgetRevealed(node.from, node.to)) {
+          if (pictureRevealed(c, src, node)) {
             ranges.push(
               Decoration.widget({ widget: new DocImageWidget(src, text.slice(2, close), true), side: 1 }).range(node.to)
             );

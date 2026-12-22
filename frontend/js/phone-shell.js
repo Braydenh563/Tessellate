@@ -502,6 +502,7 @@ new MutationObserver((_, seen) => {
   tabFromTop();
 }).observe(document.body, { childList: true });
 new MutationObserver(() => {
+  document.dispatchEvent(new Event("lockscreen")); // shown or gone, for whoever would watch it too (held-files.js)
   if ($("lock-overlay").classList.contains("hidden")) tabFromTop();
 }).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class"] });
 $("skip-link").addEventListener("click", (e) => {
