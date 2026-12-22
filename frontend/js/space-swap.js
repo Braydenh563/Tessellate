@@ -170,6 +170,9 @@
       wbShowBoardsLanding();
     }
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    //: What was typed for a private note is sealed under the lock of the space it was typed in.
+    document.dispatchEvent(new CustomEvent("spaceleave"));
+    await globalThis.keepWords?.settled?.();
     closeSpaceMenu();
   }
 

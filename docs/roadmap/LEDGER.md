@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 222 | 1 | 7 | 17 | 223 |
-| all | 0 | 407 | 8 | 10 | 66 | 415 |
+| general | 0 | 223 | 1 | 7 | 17 | 224 |
+| all | 0 | 408 | 8 | 10 | 66 | 416 |
 
 ## Dispatch
 
@@ -341,6 +341,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-4800** `general` open, S: A save that fails while offline shows the same notice twice (seen in Capture): one notice, with Try again. From INBOX 2026-12-22.
 - [ ] **L-general-4811** `general` open, S: Connections says "Nothing is joined to this note yet" for a note that shows a document in place and links to its heading: count and list the documents and files its [[links]] and ![[embeds]] name. Evidence: note "![[Trip plan]] see [[Trip plan#Flights]]" with that document there; GET /entries/{id}/connections total 0 (entry/service.py connections). From hub 13 driving the merged app, 2026-12-22.
 - [ ] **L-general-5401** `general` open, S: The desk window's Quick note keeps its draft as plain text even when new notes start private: seal it as the app does. From w-privatedisk-1222, L-general-3722. Evidence: frontend/js/capture-card.js keepCaptureDraft: noteBoxPrivate and keepWords are not on frontend/desktop-companion.html (desk-env.js ensureModule)
+- [ ] **L-general-5402** `general` open, S: Files and pictures waiting in Capture's tray stay there when a private space is left for an ordinary one: hold them back with the words. From w-privatedisk-1222, review of L-general-3722. Evidence: captureStagedFiles and captureStagedImages are not emptied on words-away (settings-wiring.js); they predate the sealed drafts
 
 ## Owner calls
 

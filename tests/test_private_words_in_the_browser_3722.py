@@ -21,8 +21,8 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 #: That page, with every listener kept (three scripts hear the lock), `prefs` in full (prefs.js itself) and the little
 #: that quick-note.js reads. `fire` is an event on the document.
 PAGE = (
-    HARNESS.replace("addEventListener: (t, f) => { state.on[t] = f; }, dispatchEvent() {} },", "addEventListener: hear, dispatchEvent: (e) => fire(e.type, e) },")
-    .replace("CustomEvent: class { constructor(type) { this.type = type; } }", "CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } }")
+    HARNESS.replace("addEventListener: (t, f) => { state.on[t] = f; }, dispatchEvent() {} },", "addEventListener: hear, dispatchEvent: (e) => (fire(e.type, e), !e.no) },")
+    .replace("CustomEvent: class { constructor(type) { this.type = type; } }", "CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } preventDefault() { this.no = true; } }")
     .replace("  const chips = {};", "  const chips = {}, heard = {}, hear = (t, f) => { (heard[t] ||= []).push(f); }, fire = (t, e = {}) => { for (const f of heard[t] || []) f(e); }; state.fire = fire;")
     .replace("vm.createContext(ctx);", "Object.assign(ctx, more(ctx, state)); vm.createContext(ctx);")
     + """
@@ -33,7 +33,7 @@ const more = (ctx, state) => ({
   activeSpaceId: () => state.space || "home", authToken: () => "t", onSurface() {}, loadEntries: async () => {}, pushEntryCreateUndo() {}, rewriteStagedUrls: (t) => t,
   apiJson: async (path, init) => {
     if (path !== "/kept-words/file-key" && state.gone) throw new TypeError("Failed to fetch");
-    if (path === "/kept-words/file-key") return { ...(await ctx.fileKey()), ...(state.space === "shed" ? { use: "space", space: keyFor(2) } : {}) };
+    if (path === "/kept-words/file-key") return { ...(await ctx.fileKey()), ...(state.keys || {}), ...(state.space === "shed" ? { use: "space", space: keyFor(2) } : {}) };
     state.sent.push([init.method, path, JSON.parse(init.body).content, init.headers || {}]);
     return { id: 9 };
   },
@@ -42,7 +42,7 @@ const more = (ctx, state) => ({
 const atRest = () => JSON.stringify([...stored]);
 """
 )
-assert PAGE.count("state.fire = fire") == PAGE.count("more(ctx, state)); vm") == PAGE.count("dispatchEvent: (e) => fire") == PAGE.count("init?.detail") == 1
+assert PAGE.count("state.fire = fire") == PAGE.count("more(ctx, state)); vm") == PAGE.count("dispatchEvent: (e) => (fire") == PAGE.count("init?.detail") == 1
 
 
 def _page(tmp_path, script: str, *files: str):
@@ -111,6 +111,84 @@ const two = page(); await rest();
 const outside = two.ctx.keepWords.read("captureDraft") ?? null;
 two.space = "shed"; two.fire("spacechange"); await rest();
 say([outside, two.ctx.keepWords.read("captureDraft"), atRest().includes("captureDraft|space")])""", *WORDS) == [None, "osprey nest", True]
+
+
+def test_what_a_private_space_had_typed_stays_there_when_it_is_left(tmp_path):
+    """It stayed in the one box on the page, and the ordinary space's next pause wrote it to storage readable."""
+    assert _page(tmp_path, """
+const one = page(), seen = [], go = (id, from) => { one.space = id; one.fire("spacechange", { detail: { id, from } }); };
+for (const name of ["words-away", "words-back"]) one.ctx.document.addEventListener(name, (e) => seen.push([name, e.detail.text]));
+await rest(); go("shed", "home"); await rest();
+one.ctx.keepWords("captureDraft", "osprey nest", true); await one.ctx.keepWords.settled();
+go("home", "shed"); await rest(); const outside = one.ctx.keepWords.read("captureDraft") ?? null;
+one.ctx.keepWords("captureDraft", "", false); await rest(); // the emptied box: not the draft let go
+go("shed", "home"); await rest();
+say([outside, seen, one.ctx.keepWords.read("captureDraft")])""", *WORDS) == [
+        None, [["words-away", "osprey nest"], ["words-back", "osprey nest"]], "osprey nest"]
+
+
+def test_words_no_key_could_seal_come_back_with_their_private_space(tmp_path):
+    assert _page(tmp_path, """
+const one = page({ key: "gone" }), go = (id, from) => { one.space = id; one.fire("spacechange", { detail: { id, from } }); };
+await rest(); go("shed", "home"); await rest();
+one.ctx.keepWords("captureDraft", "osprey nest", true); await rest(); go("home", "shed"); await rest();
+const outside = [one.ctx.keepWords.read("captureDraft") ?? null, atRest().includes("osprey")];
+one.key = "open"; go("shed", "home"); await rest(); await rest();
+say([outside, one.ctx.keepWords.read("captureDraft"), atRest().includes("captureDraft|space")])""", *WORDS) == [
+        [None, False], "osprey nest", True]
+
+
+def test_a_draft_is_sealed_with_the_lock_of_the_space_it_was_typed_in(tmp_path):
+    assert _page(tmp_path, """
+const one = page(); await rest();
+one.ctx.keepWords("captureDraft", "osprey nest", true); one.space = "shed"; one.fire("spacechange", { detail: { id: "shed", from: "home" } }); await rest();
+say(Object.keys(JSON.parse(stored.get("sealedWords"))))""", *WORDS) == ["captureDraft|vault"]
+
+
+def test_typing_before_the_old_draft_is_open_does_not_write_over_it(tmp_path):
+    assert _page(tmp_path, """
+const one = page(); await rest(); one.ctx.keepWords("captureDraft", "osprey nest", true); await rest();
+const two = page(); two.ctx.document.addEventListener("words-back", (e) => e.preventDefault());
+two.ctx.keepWords("captureDraft", "new words", true); await rest();
+const both = Object.keys(JSON.parse(stored.get("sealedWords"))).sort();
+two.ctx.keepWords("captureDraft", "", false); await rest(); // the new words are saved
+const three = page(); await rest();
+say([both, three.ctx.keepWords.read("captureDraft")])""", *WORDS) == [
+        ["captureDraft|vault", "captureDraft|vault|1"], "osprey nest"]
+
+
+def test_a_draft_whose_box_is_in_use_waits(tmp_path):
+    assert _page(tmp_path, """
+const one = page(); await rest(); one.ctx.keepWords("captureDraft", "osprey nest", true); await rest();
+const two = page(); two.ctx.document.addEventListener("words-back", (e) => e.preventDefault()); await rest();
+const held = two.ctx.keepWords.read("captureDraft") ?? null; two.ctx.keepWords("captureDraft", "", false); await rest();
+stored.set("captureDraft", "shopping"); const three = page(); await rest(); const beside = three.ctx.keepWords.read("captureDraft") ?? null;
+stored.delete("captureDraft"); const four = page(); await rest();
+say([held, beside, four.ctx.keepWords.read("captureDraft")])""", *WORDS) == [None, None, "osprey nest"]
+
+
+def test_after_the_vault_has_a_new_key_the_old_drafts_still_open(tmp_path):
+    assert _page(tmp_path, """
+const one = page(); await rest(); one.ctx.keepWords("captureDraft", "osprey nest", true); await rest();
+const two = page(); two.keys = { vault: keyFor(7), older: [{ vault: keyFor(6), space: null }, { vault: keyFor(1), space: null }] }; await rest();
+const back = two.ctx.keepWords.read("captureDraft"); two.ctx.keepWords("captureDraft", "osprey nests", true); await rest();
+one.keys = two.keys; // a page still open with the old key asks again
+say([back, await one.ctx.heldFilesKeep.unseal(JSON.parse(stored.get("sealedWords"))["captureDraft|vault"])])""", *WORDS) == [
+        "osprey nest", "osprey nests"]
+
+
+def test_everything_of_a_held_note_goes_to_the_space_it_was_written_in(tmp_path):
+    """The words, its pictures, its files and its reminder: with any of the last three it went to the open space."""
+    assert _page(tmp_path, """
+const one = page(); one.space = "barn"; await rest(); one.gone = true;
+await one.ctx.createNoteSafely({ content: "osprey nest" });
+const row = JSON.parse(stored.get("noteOutbox")); row[0].held_reminder = { title: "look", due: "2026-12-24T09:00:00Z", recurring: "none" }; row[0].blobs = true;
+stored.set("noteOutbox", JSON.stringify(row)); const told = [];
+one.ctx.quickNoteFiles = { get: async () => ({ images: [1], files: [2] }), drop: async () => {}, upload: async (i, p, headers) => { told.push(headers); return {}; } };
+one.ctx.uploadStagedFiles = async (id, files, headers) => { told.push(headers); }; one.ctx.stripStagedUrls = (t) => t;
+one.gone = false; one.space = "home"; await one.ctx.flushNoteOutbox(); await rest();
+say([told, one.sent.map((s) => [s[1], s[3]])])""", *OUTBOX) == [
+        [{"X-Workspace-ID": "barn"}] * 2, [["/entries", {"X-Workspace-ID": "barn"}], ["/reminders", {"X-Workspace-ID": "barn"}]]]
 
 
 def test_a_private_note_waits_for_the_server_sealed_and_goes_in_whole(tmp_path):

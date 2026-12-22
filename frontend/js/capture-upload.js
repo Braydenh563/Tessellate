@@ -58,13 +58,13 @@ async function commitCaptureImages(content, asked = createNoteSafely.lock?.ask()
 
 //: The one sender of a new note's pictures: the Capture page's, the capture card's and a quick note's. Each picture
 //: (`{ file }`) is left with its address in `uploaded`, so a save pressed again does not send it twice.
-commitCaptureImages.send = async (images, isPrivate, silent = false) => {
+commitCaptureImages.send = async (images, isPrivate, silent = false, headers = {}) => {
   for (const image of images) {
     if (image.uploaded && (image.sealed || !isPrivate)) continue;
     const form = new FormData();
     form.append("file", image.file);
     if (isPrivate) form.append("private", "true");
-    const sent = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form, silent });
+    const sent = await apiJson("/media/upload", { method: "POST", headers: { ...authHeaders(), ...headers }, body: form, silent });
     if (!sent?.url) throw new Error("Couldn't upload a picture. Nothing was saved.");
     Object.assign(image, { uploaded: sent.url, sealed: isPrivate });
   }
@@ -72,7 +72,7 @@ commitCaptureImages.send = async (images, isPrivate, silent = false) => {
 
 //: The note is saved and the box is on to the next one by now, so a file the
 //: server refused is offered again from its notice (`again`), to this same note.
-async function uploadStagedFiles(entryId, again = null) {
+async function uploadStagedFiles(entryId, again = null, headers = {}) {
   if (!again && !captureStagedFiles.length) return;
   const staged = again || captureStagedFiles;
   if (!again) {
@@ -85,10 +85,10 @@ async function uploadStagedFiles(entryId, again = null) {
     form.append("file", file);
     // `api.upload` (F5): multipart keeps its own type, and both headers ride.
     try {
-      await heldFilesKeep("uploads", file, () => api.upload(`/entries/${entryId}/files`, form));
+      await heldFilesKeep("uploads", file, () => api.upload(`/entries/${entryId}/files`, form, { headers }));
     } catch (error) {
       failures++;
-      toastAction(`${file.name}: ${error.message}`, "Try again", () => uploadStagedFiles(entryId, [file]));
+      toastAction(`${file.name}: ${error.message}`, "Try again", () => uploadStagedFiles(entryId, [file], headers));
     }
   }
   // Only mentioned when it worked; a failure already said so, per file, and

@@ -362,6 +362,20 @@
   //: A private one is sealed at rest and read from memory (kept-words.js).
   const heldCaptureDraft = () => globalThis.keepWords?.read?.(CAPTURE_DRAFT_KEY);
   document.addEventListener("words-open", () => captureDraftCue());
+  //: An open card with words keeps them and the sealed ones wait; an open, empty one takes them.
+  document.addEventListener("words-back", (event) => {
+    if (event.detail.key !== CAPTURE_DRAFT_KEY || !captureCard.root || captureCard.root.hidden) return;
+    const { title, body, tags, items } = captureCardDraft();
+    if ([title, body, tags, ...items].some((words) => words.trim())) return event.preventDefault();
+    queueMicrotask(() => restoreCaptureDraft() && setCaptureMode(captureCard.mode));
+  });
+  //: Its private space was left: the words stay there, and the card is empty for the next space.
+  document.addEventListener("words-away", ({ detail }) => {
+    if (detail.key !== CAPTURE_DRAFT_KEY || !captureCard.root) return;
+    restoreCaptureDraft();
+    captureCardStatus("");
+    if (!captureCard.root.hidden) closeCaptureCard(false);
+  });
 
   //: A held draft is said where it will reopen: the bar's own line (L-general-487).
   function captureDraftCue() {

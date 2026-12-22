@@ -165,8 +165,8 @@
       for (const item of noteOutbox()) {
         const { queued_at: _queuedAt, edit_id: editId, blobs: hasFiles, held_reminder: heldReminder, held_space: space, sealed: _sealed, shut, ...payload } = item;
         //: Sealed, and its lock is shut; or a private space's, which only goes in from there.
-        if (shut || (space !== undefined && space !== activeSpaceId() && spaceIsPrivate(space))) continue;
-        const headers = space === undefined || hasFiles || heldReminder ? {} : { "X-Workspace-ID": space };
+        if (shut || (space !== undefined && space !== activeSpaceId() && (!spacesCache.length || spaceIsPrivate(space)))) continue;
+        const headers = space === undefined ? {} : { "X-Workspace-ID": space };
         let files = [];
         let bytes = null;
         try {
@@ -183,17 +183,17 @@
             bytes = await quickNoteFiles.get(item.client_key);
             if (!bytes) break; // sealed, and the key is not here yet
             files = bytes.files;
-            const urls = await quickNoteFiles.upload(bytes.images, noteIsPrivate(payload));
+            const urls = await quickNoteFiles.upload(bytes.images, noteIsPrivate({ ...payload, held_space: space }), headers);
             payload.content = stripStagedUrls(rewriteStagedUrls(payload.content, urls));
           }
           const saved = await apiJson("/entries", { method: "POST", body: JSON.stringify(payload), silent: true, headers });
           writeNoteOutbox(noteOutbox().filter((held) => held.client_key !== item.client_key));
           hasFiles && (await quickNoteFiles.drop(item.client_key));
-          if (files.length) await uploadStagedFiles(saved.id, files); // `/files`, each offered again if it fails
+          if (files.length) await uploadStagedFiles(saved.id, files, headers); // `/files`, each offered again if it fails
           sent += 1;
           pushEntryCreateUndo(saved, "Saved a note kept on this device");
           if (heldReminder) {
-            const said = await quickNoteReminder(saved.id, { ...heldReminder, due: new Date(heldReminder.due) });
+            const said = await quickNoteReminder(saved.id, { ...heldReminder, due: new Date(heldReminder.due) }, headers);
             if (said) toast(said.trim());
           }
           if (saved.filing_state === "pending") watchFiling(saved, { quiet: true });
@@ -481,11 +481,12 @@
   }
 
   //: The reminder the note's chips said, on the note itself: answers the words the toast adds.
-  async function quickNoteReminder(entryId, slots) {
+  async function quickNoteReminder(entryId, slots, headers = {}) {
     try {
       const text = (slots.title.split("\n")[0] || "Quick note").slice(0, 100);
       const reminder = await apiJson("/reminders", {
         method: "POST",
+        headers,
         body: JSON.stringify({ text, due_at: slots.due.toISOString(), entry_id: entryId, priority: "normal", recurring: slots.recurring || "none" }),
       });
       loadReminders();
@@ -590,10 +591,16 @@
     $("quick-note-private").addEventListener("lock-toggled", keepQuickNoteDraft);
     $("quick-note-close").addEventListener("click", () => $("quick-note").close());
     //: Its draft, opened after the dialog was: into the box if that is still empty.
-    document.addEventListener("words-back", ({ detail }) => {
-      if (detail.key !== QUICK_NOTE_DRAFT_KEY || !$("quick-note").open || quickNoteBox().value) return;
+    document.addEventListener("words-back", (event) => {
+      const { detail } = event;
+      if (detail.key !== QUICK_NOTE_DRAFT_KEY || quickNoteBox().value === detail.text) return;
+      if (quickNoteBox().value.trim()) return event.preventDefault(); // other words are in it: the draft waits
+      if (!$("quick-note").open) return;
       quickNoteBox().value = detail.text;
       if (detail.scope === "vault") createNoteSafely.lock.sync($("quick-note-private"), true);
+    });
+    document.addEventListener("words-away", ({ detail }) => {
+      if (detail.key === QUICK_NOTE_DRAFT_KEY && quickNoteBox().value === detail.text) quickNoteBox().value = "";
     });
   });
 

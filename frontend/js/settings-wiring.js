@@ -1520,6 +1520,7 @@ onSurface("notes", () => {
     box.draftTimer = setTimeout(flush, 400);
   });
   window.addEventListener("pagehide", flush);
+  document.addEventListener("spaceleave", flush);
   document.addEventListener("visibilitychange", () => document.hidden && flush());
 });
 
@@ -1588,9 +1589,11 @@ onSurface("notes", () => { for (const [id, key] of [["entry-title", "captureDraf
   //: Private pressed or let go: the draft moves into the seal, or out of it.
   $("entry-private")?.addEventListener("lock-toggled", () => noteBoxPrivate.keep());
   //: The sealed draft of the last page (kept-words.js opens it): into its box if that is empty, the lock on with it.
-  document.addEventListener("words-back", ({ detail }) => {
+  document.addEventListener("words-back", (event) => {
+    const { detail } = event;
     const [id] = noteBoxPrivate.draft.find((one) => one[1] === detail.key) || [];
-    if (!id || $(id).value.trim()) return;
+    if (!id || $(id).value === detail.text) return;
+    if ($(id).value.trim()) return event.preventDefault(); // other words are in it: the draft waits
     if (detail.scope === "vault") {
       prefs.set("captureDraftPrivate", true);
       createNoteSafely.lock?.sync($("entry-private"), true);
@@ -1599,8 +1602,22 @@ onSurface("notes", () => { for (const [id, key] of [["entry-title", "captureDraf
     $(id).dispatchEvent(new Event("input", { bubbles: true }));
     if (id === "entry-content") $("save-status").textContent = "Restored your unsaved draft.";
   });
-  //: A private draft an older version left readable goes into the seal once there is a key.
-  document.addEventListener("words-open", () => noteBoxPrivate($("entry-private"), "captureDraftPrivate") && noteBoxPrivate.keep());
+  //: Its private space was left: the words stay there (kept-words.js), not in the box of the next space.
+  document.addEventListener("words-away", ({ detail }) => {
+    const [id] = noteBoxPrivate.draft.find((one) => one[1] === detail.key) || [];
+    if (!id || $(id).value !== detail.text) return;
+    $(id).value = "";
+    if (id === "entry-content") clearTimeout($(id).draftTimer);
+    if (id === "entry-content") $("entry-count").textContent = captureCountText("");
+    renderEntryAttachmentChips();
+    autoGrow($("entry-content"));
+  });
+  //: A private draft an older version left readable goes into the seal once there is a key. Words brought along from
+  //: an ordinary space stay its own until they are typed on here.
+  document.addEventListener("words-open", () => {
+    const inside = spacesCache.find((space) => space.id === activeSpaceId())?.is_private;
+    if (!inside && noteBoxPrivate($("entry-private"), "captureDraftPrivate")) noteBoxPrivate.keep();
+  });
   });
 
 onSurface("notes", () => {

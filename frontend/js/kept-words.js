@@ -7,16 +7,24 @@
 //
 // **Sealed, or not written.** With no key (locked, or the server gone before it gave one) the words stay in their box
 // and the person is told once. What is stored is `{"captureDraft|vault": "<sealed>"}`: a private space's drafts are
-// sealed with its own key and come back only there, so they are never put into an ordinary space's box.
+// sealed with its own key and come back only there. The box is one on the page, so on the way out of a private space
+// what was typed in it is taken out of the box (`words-away`), never carried into an ordinary space's.
+//
+// **A draft is never written over unseen.** One this window has not opened (typed over before it was back, or the box
+// was in use) is set beside as `captureDraft|vault|1`, and comes back the next time that box is empty.
 
 (() => {
   const KEY = "sealedWords";
-  const live = new Map(); // a draft's key to its text, here in memory while the notebook is open
-  const own = new Map(); // a draft's key to the scopes this window wrote or opened: only those are ever removed
+  const live = new Map(); // a draft's key to its `{ text, scope }`, here in memory while the notebook is open
+  const own = new Map(); // a draft's key to the slots this window wrote or opened: only those are ever removed
+  const away = new Map(); // the same as `live`, of a private space that was left before its words could be sealed
   const told = new Set();
   let turn = Promise.resolve();
 
   const locked = () => !document.getElementById("lock-overlay")?.classList.contains("hidden");
+  const isPrivate = (id) => Boolean(spacesCache.find((space) => space.id === id)?.is_private);
+  //: The lock of the space open now; null while the spaces are not known yet, and the server's answer says.
+  const scopeHere = () => (spacesCache.length ? (isPrivate(activeSpaceId()) ? "space" : "vault") : null);
   const stored = () => prefs.json(KEY, {});
   function store(change) {
     const all = stored();
@@ -33,26 +41,32 @@
     if (!shut || !text.trim()) {
       live.delete(key);
       told.delete(key);
-      const scopes = own.get(key);
+      const slots = own.get(key);
       own.delete(key);
-      if (scopes) store((all) => scopes.forEach((scope) => delete all[`${key}|${scope}`]));
+      if (slots) store((all) => slots.forEach((slot) => delete all[slot]));
       return turn;
     }
-    if (live.get(key) === text && own.has(key)) return turn;
-    live.set(key, text);
-    return (turn = turn.then(() => write(key, text), () => write(key, text)));
+    if (live.get(key)?.text === text && own.has(key)) return turn;
+    const words = { text, scope: scopeHere() };
+    live.set(key, words);
+    const go = () => write(key, words);
+    return (turn = turn.then(go, go));
   }
 
-  async function write(key, text) {
-    if (live.get(key) !== text) return true; // typed on since: a later turn writes that
-    const sealed = await heldFilesKeep.seal(text).catch(() => null);
-    if (live.get(key) !== text) return true; // saved, or locked, while it was sealed
+  async function write(key, words) {
+    if (live.get(key) !== words) return true; // typed on since: a later turn writes that
+    const sealed = await heldFilesKeep.seal(words.text, words.scope).catch(() => null);
+    if (live.get(key) !== words) return true; // saved, or locked, while it was sealed
+    const slot = sealed && `${key}|${sealed.scope}`;
     const kept = sealed && store((all) => {
-      for (const scope of own.get(key) || []) delete all[`${key}|${scope}`];
-      all[`${key}|${sealed.scope}`] = sealed;
+      const mine = own.get(key) || new Set();
+      if (all[slot] && !mine.has(slot)) all[beside(all, slot)] = all[slot];
+      for (const old of mine) delete all[old];
+      all[slot] = sealed;
     });
     if (kept) {
-      own.set(key, new Set([sealed.scope]));
+      words.scope = sealed.scope;
+      own.set(key, new Set([slot]));
       told.delete(key);
       return true;
     }
@@ -61,35 +75,66 @@
     return false;
   }
 
+  function beside(all, slot) {
+    let number = 1;
+    while (all[`${slot}|${number}`]) number += 1;
+    return `${slot}|${number}`;
+  }
+
+  //: The box of this draft is told, and answers (`preventDefault`) that it holds other words: then the draft waits.
+  const offered = (key, text, scope) => document.dispatchEvent(new CustomEvent("words-back", { cancelable: true, detail: { key, text, scope } }));
+
   //: The drafts of the last page, or from before a lock, opened into memory; the boxes hear `words-back` and take
   //: theirs if they are empty. One that will not open (its lock is shut) stays where it is.
   async function back() {
     if (locked()) return;
     const use = await heldFilesKeep.scope();
-    const inside = (slot) => slot.endsWith("|space");
-    //: A private space's draft comes back in a private space alone, and before another of the same box.
-    const slots = Object.entries(stored()).filter(([slot]) => !inside(slot) || use === "space");
-    for (const [slot, sealed] of slots.sort(([a], [b]) => inside(b) - inside(a))) {
-      const [key, scope] = slot.split("|");
-      if (live.has(key)) continue;
+    if (use === "space") {
+      for (const [key, words] of away) {
+        if (live.has(key) || prefs.has(key) || !offered(key, words.text, "space")) continue;
+        away.delete(key);
+        keepWords(key, words.text, true);
+      }
+    }
+    //: A private space's draft comes back in a private space alone, and before another of the same box; one that was
+    //: set beside another comes last.
+    const parts = (slot) => slot.split("|");
+    const rank = (slot) => (parts(slot)[2] ? 2 : 0) + (parts(slot)[1] === "space" ? 0 : 1);
+    const slots = Object.entries(stored()).filter(([slot]) => parts(slot)[1] !== "space" || use === "space");
+    for (const [slot, sealed] of slots.sort(([a], [b]) => rank(a) - rank(b))) {
+      const [key, scope] = parts(slot);
+      if (live.has(key) || prefs.has(key)) continue; // or an ordinary draft of the same box is waiting
       const text = await heldFilesKeep.unseal(sealed);
-      if (text === null || locked() || live.has(key)) continue;
-      live.set(key, text);
-      own.set(key, new Set([scope]));
-      document.dispatchEvent(new CustomEvent("words-back", { detail: { key, text, scope } }));
+      if (!text || locked() || live.has(key) || (scope === "space" && scopeHere() === "vault")) continue;
+      if (!offered(key, text, scope)) continue;
+      live.set(key, { text, scope });
+      own.set(key, new Set([slot]));
     }
     document.dispatchEvent(new CustomEvent("words-open"));
   }
 
+  //: Out of a private space: its drafts leave the boxes and the memory, and stay where they are sealed.
+  function left() {
+    for (const [key, words] of [...live]) {
+      if (words.scope !== "space") continue;
+      if (!own.has(key)) away.set(key, words);
+      live.delete(key);
+      own.delete(key);
+      document.dispatchEvent(new CustomEvent("words-away", { detail: { key, text: words.text } }));
+    }
+  }
+
   document.addEventListener("lockscreen", () => {
     if (!locked()) return void back();
-    live.clear();
-    own.clear();
+    for (const map of [live, own, away]) map.clear();
   });
-  document.addEventListener("spacechange", () => back());
+  document.addEventListener("spacechange", ({ detail }) => {
+    if (isPrivate(detail?.from) && !isPrivate(detail.id)) left();
+    back();
+  });
 
-  //: `read`: a private draft's words, or undefined.
-  Object.assign(keepWords, { read: (key) => live.get(key), back });
+  //: `read`: a private draft's words, or undefined. `settled`: everything typed so far is sealed (space-swap.js).
+  Object.assign(keepWords, { read: (key) => live.get(key)?.text, back, settled: () => turn });
   window.keepWords = keepWords;
   back();
 })();
