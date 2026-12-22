@@ -2,36 +2,67 @@
    show: a card per goal or list, its progress bar, items and add line. */
 .goals-list {
   display: grid;
+  /* Two cards to a line where there is room: a card is a short list of short
+     lines, and one alone was 1,100px wide with its count at the far end. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
   gap: var(--space-3);
-  margin: var(--space-2) 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
 
+.goals-list > .empty-state {
+  grid-column: 1 / -1;
+}
+
 .goal-card {
   display: grid;
+  /* Never wider than its column: a chip that cannot wrap pushed the card past the panel at 390. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--space-2);
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
 
+/* The head (list-kit.js `listHead`): the mark, the name and the menu on one line, then the facts and their
+   bar under the name, in its column. */
 .goal-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--target-min) minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-2);
+  column-gap: var(--space-2);
 }
 
-.goal-title {
-  flex: 1 1 auto;
+.goal-head > :first-child {
+  justify-self: center;
+}
+
+.goal-head > .goal-title {
   min-width: 0;
   margin: 0;
-  font-size: var(--text-md);
+  font-size: var(--text-body);
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
+.goal-head > .menu-wrap {
+  grid-column: 3;
+}
+
 .goal-facts {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
   margin: 0;
+  font-size: var(--text-sm);
+}
+
+.goal-late {
+  color: var(--warn);
+  font-weight: 600;
 }
 
 .goal-notes {
@@ -87,18 +118,8 @@
 }
 
 /* The Tasks view (L-general-992, tasks-view.js) is the same card, bar, item
-   and add line; these four rules are what a tree of tasks adds. */
-.task-project-head {
-  gap: var(--space-2);
-}
-
-.task-project-head .goal-title {
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-
-.task-project-head .task-fold {
-  flex: none;
+   and add line; these rules are what a tree of tasks adds. */
+.goal-head > button.task-fold.icon-only[aria-expanded] {
   width: var(--target-min);
   min-width: 0;
   height: var(--target-min);
@@ -107,23 +128,34 @@
   border: 0;
   box-shadow: none;
   background: transparent;
+  color: var(--muted);
 }
 
-.task-project-head .goal-facts {
-  flex: 0 0 auto;
-  font-size: var(--text-sm);
-  white-space: nowrap;
+.goal-head > .task-bar {
+  grid-column: 2;
+  width: 100%;
+  margin-top: var(--space-1);
 }
 
-/* The bar is sized to the line it sits in, not the card: a thin rule beside the count. */
-.task-bar {
-  flex: 0 0 auto;
-  width: 6rem;
-  max-width: 30%;
-}
-
-.task-project.is-folded .task-project-head {
+.task-project.is-folded .goal-head {
   opacity: 0.8;
+}
+
+/* The empty Inbox: its name and its add line on one row across the list. */
+.task-project.is-empty {
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  padding-block: var(--space-1);
+}
+
+.task-project.is-empty :is(.task-fold, .task-items) {
+  display: none;
+}
+
+.task-project.is-empty .goal-head {
+  grid-template-columns: auto;
+  padding-inline-start: var(--space-2);
 }
 
 .task-items,
@@ -131,8 +163,9 @@
   gap: 0;
 }
 
+/* A sub-task's box starts under its task's words. */
 .task-children {
-  padding-left: var(--space-5);
+  padding-left: calc(var(--target-min) + var(--space-2));
 }
 
 .task-row {
@@ -143,8 +176,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--control-h-touch);
-  padding: 0 var(--space-2);
+  min-height: max(var(--control-h-lg), var(--target-min));
+  padding: 0;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background var(--ui-fast) var(--ease-out);
@@ -208,7 +241,7 @@
   flex: 1 1 auto;
   justify-content: flex-start;
   min-width: 0;
-  min-height: 0;
+  min-height: var(--target-min);
   padding: var(--space-1) 0;
   border: 0;
   box-shadow: none;
@@ -278,8 +311,7 @@
 .list-add-open {
   justify-content: flex-start;
   min-height: var(--control-h-touch);
-  margin: 0 var(--space-2);
-  padding: 0 var(--space-2);
+  padding: 0 calc((var(--target-min) - 1em) / 2);
   border: 0;
   box-shadow: none;
   background: transparent;
@@ -335,8 +367,22 @@
   gap: var(--space-2);
 }
 
-.task-sub-list {
-  padding-left: var(--space-3);
+.task-field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.task-sub-list:empty {
+  display: none;
+}
+
+/* Delete is a word at the far end: it weighed the same as Open the note beside it. */
+.task-details-actions > button.ghost.danger {
+  margin-inline-start: auto;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
 }
 
 .goals-empty .accent {
@@ -358,10 +404,12 @@
   .task-meta {
     order: 3;
     flex-basis: 100%;
-    padding: 0 0 var(--space-1) calc(var(--target-min) + var(--space-3));
+    padding: 0 0 var(--space-1) calc(var(--target-min) + var(--space-2));
   }
+}
 
-  .task-bar {
-    display: none;
-  }
+/* The date's face starts after its icon, where every other field's value starts. */
+.task-details .date-field > .select-opener {
+  justify-content: flex-start;
+  gap: var(--space-2);
 }

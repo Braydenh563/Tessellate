@@ -193,8 +193,22 @@
         const open = smallButton("ph:note Open the note", "Show the note this task is written in", () => { close(); flashEntry(project.entry_id); });
         const drop = smallButton("ph:trash Delete", "Take it out of the note", async () => { close(); await removeTask(project, cur); });
         drop.classList.add("danger");
+        //: The sub-tasks are the list's own rows: ticked here, or added at the foot.
         const subs = part("ul", "goal-items task-sub-list");
-        for (const kid of cur.children || []) subs.append(part("li", "muted", kid.text));
+        const subRow = (kid) => {
+          const li = part("li", `task-row${kid.done ? " is-done" : ""}`);
+          const line = part("div", "task-line");
+          line.append(
+            listCheck(kid.done, `Done: ${kid.text}`, (box) => {
+              li.classList.toggle("is-done", box.checked);
+              change(() => send(project, "/tick", { ...named(kid), done: box.checked }, box.checked ? "Ticked a task" : "Unticked a task", box.checked), "tick that");
+            }),
+            part("span", "task-title", kid.text)
+          );
+          li.append(line);
+          return li;
+        };
+        subs.append(...(cur.children || []).map(subRow));
         const sub = document.createElement("input");
         sub.type = "text";
         sub.maxLength = 300;
@@ -206,11 +220,17 @@
           const text = sub.value.trim();
           sub.value = "";
           await change(() => send(project, "/add", { text, under_line: cur.line, under_text: cur.text }, "Added a sub-task"), "add that");
-          subs.append(part("li", "muted", text));
+          //: Its line number is the note's, so the row comes from the list just reloaded.
+          const kids = [...flatTasks(tasksView.projects.find((one) => one.entry_id === project.entry_id)?.tasks || [])].find((one) => one.line === cur.line)?.children || [];
+          subs.replaceChildren(...kids.map(subRow));
         });
-        card.append(field("Task", title), field("Due", due), field("Priority", level), field("Project", where), field("Sub-tasks", part("div", "task-subs")), subs, sub, part("div", "task-details-actions"));
-        card.querySelector(".task-subs").remove();
-        card.querySelector(".task-details-actions").append(open, drop);
+        const group = part("div", "task-field");
+        group.append(part("span", "task-field-label muted", "Sub-tasks"), subs, sub);
+        const pair = part("div", "task-field-pair");
+        pair.append(field("Priority", level), field("Project", where));
+        const actions = part("div", "task-details-actions");
+        actions.append(open, drop);
+        card.append(field("Task", title), field("Due", due), pair, group, actions);
         title.focus();
       },
     });
@@ -325,7 +345,6 @@
     const folded = tasksView.folded.has(String(project.entry_id));
     li.className = `goal-card task-project${folded ? " is-folded" : ""}`;
     li.dataset.project = project.entry_id;
-    const head = part("div", "goal-head task-project-head");
     const fold = document.createElement("button");
     fold.type = "button";
     fold.className = "ghost small icon-only task-fold";
@@ -341,20 +360,21 @@
       else tasksView.folded.add(key);
       loadTasks();
     });
-    const title = part("h3", "goal-title", project.title);
     const counts = project.counts;
     const total = counts.open + counts.done + counts.someday;
-    const facts = [`${counts.done} of ${total} done`, counts.someday ? `${counts.someday} for someday` : "", project.someday ? "tagged someday" : ""].filter(Boolean).join(", ");
-    head.append(fold, title);
-    if (total) {
-      head.append(part("span", "goal-facts muted", facts), listBar(total, counts.done, `${project.title}: ${counts.done} of ${total} done`));
-    }
-    if (project.entry_id) {
-      head.append(kebabMenu([
+    const facts = total ? [`${counts.done} of ${total} done`, counts.someday ? `${counts.someday} for someday` : "", project.someday ? "Tagged someday" : ""].filter(Boolean) : [];
+    const head = listHead({
+      lead: fold,
+      title: project.title,
+      facts,
+      bar: total ? [total, counts.done, `${project.title}: ${counts.done} of ${total} done`] : null,
+      menu: project.entry_id ? kebabMenu([
         { label: "ph:note Open the note", run: () => flashEntry(project.entry_id) },
         { label: "ph:plus Add a task", run: () => document.querySelector(`[data-project="${project.entry_id}"] .list-add-open`)?.click() },
-      ], `Menu for ${project.title}`));
-    }
+      ], `Menu for ${project.title}`) : null,
+    });
+    //: An Inbox with nothing in it is a name and an Add a task on one line across the list, not a card of its own height.
+    li.classList.toggle("is-empty", !project.tasks.length && isInbox(project));
     li.append(head);
     if (!folded) {
       const list = document.createElement("ul");
@@ -370,7 +390,7 @@
     const [glyph, heading, sentence] = EMPTY[tasksView.show];
     const li = listEmpty(glyph, heading, sentence);
     if (tasksView.show === "open") {
-      const first = smallButton("ph:plus Add a task", "Write your first task", () => { tasksView.compose = true; loadTasks(); }, false);
+      const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); }, false);
       first.classList.add("accent");
       li.append(first);
     }

@@ -201,15 +201,16 @@
     const li = document.createElement("li");
     li.className = "goal-card";
     li.dataset.goal = goal.id;
-    const head = evidenceSpan("goal-head", "", "div");
     const icon = document.createElement("i");
-    icon.className = `ph ${goal.kind === "goal" ? "ph-target" : "ph-list-checks"} ph-lead`;
+    icon.className = `ph ${goal.kind === "goal" ? "ph-target" : "ph-list-checks"}`;
     icon.setAttribute("aria-hidden", "true");
-    const title = evidenceSpan("goal-title", goal.title, "h3");
     const { total, done, percent } = goal.progress;
-    const facts = [total ? `${done} of ${total} done` : "No items yet", goal.target_date && `by ${targetWords(goal.target_date)}`, goal.term && `${goal.term === "someday" ? "someday" : `${goal.term} term`}`, goal.repeat && `repeats ${goal.repeat}`, goal.done_at && "finished"].filter(Boolean).join(", ");
-    head.classList.add("task-project-head");
-    head.append(icon, title, evidenceSpan("goal-facts muted", facts), listBar(100, percent, `${goal.title}: ${facts}`), goalMenu(goal));
+    //: A day already gone on an open goal is said, not just shown as a date.
+    const late = goal.target_date && !goal.done_at && goal.target_date < new Date().toLocaleDateString("sv");
+    const day = goal.target_date && evidenceSpan(late ? "goal-late" : "", late ? `Was due ${targetWords(goal.target_date)}` : `By ${targetWords(goal.target_date)}`);
+    const facts = [total ? `${done} of ${total} done` : "Nothing in it yet", day, goal.term && (goal.term === "someday" ? "Someday" : TERMS.find(([value]) => value === goal.term)[1]), goal.repeat && `Repeats ${goal.repeat}`, goal.done_at && "Finished"].filter(Boolean);
+    const bar = total ? [100, percent, `${goal.title}: ${done} of ${total} done`] : null;
+    const head = listHead({ lead: icon, title: goal.title, facts, bar, menu: goalMenu(goal) });
     const list = document.createElement("ul");
     list.className = "goal-items task-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
@@ -236,7 +237,7 @@
     for (const [kind, label] of actions) {
       const add = document.createElement("button");
       add.type = "button";
-      add.className = "ghost small";
+      add.className = kind === "goal" || actions.length === 1 ? "small" : "ghost small";
       add.dataset.emptyAction = `new-${kind}`;
       setLabel(add, label);
       add.addEventListener("click", () => makeOne(kind));
