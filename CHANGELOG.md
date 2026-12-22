@@ -10,6 +10,7 @@ project follows a "waves and phases" development history (see the milestones
 - Chat: asked to merge notes, it names Tidy's near-duplicate review rather than a Merge button that is not there.
 - Guide: "what is on Friday?" is handed to Chat.
 - Settings, Search and index: a search engine that is not installed or not yet downloaded is no longer called "in use".
+- Guide: "how do I see what changed?" leads with a shorter line.
 - Chat: a short notes question ("health notes", "plant watering") is no longer given a pointer to an unrelated Help topic.
 below). Versioning is `0.x` while the app stabilises.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
