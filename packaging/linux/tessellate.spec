@@ -46,6 +46,13 @@ ICON = str(FRONTEND_DIR / "icon-512.png")
 # by name is invisible to the analysis; `ai/needle_provider.py` was missing).
 SRC_DIR = REPO_ROOT / "src"
 
+# Search by meaning and speech detection come with the app: the engine, its
+# packages whole, and the models (packaging/bundled_engine.py says why).
+sys.path.insert(0, str(REPO_ROOT / "packaging"))
+import bundled_engine  # noqa: E402
+
+ENGINE = bundled_engine.collect(REPO_ROOT)
+
 
 def _app_modules():
     found = []
@@ -132,7 +139,7 @@ def _without_bytecode(datas):
 a = Analysis(
     [str(ENTRY_SCRIPT)],
     pathex=[str(REPO_ROOT / "src")],
-    binaries=[],
+    binaries=ENGINE.binaries,
     datas=[
         # Bundled at the extraction root as "frontend" — api/app.py's
         # FRONTEND_DIR and __main__.py's icon lookup both expect exactly
@@ -177,6 +184,7 @@ a = Analysis(
         # The Run sandbox's pages, workers and Python runner (api/run_sandbox.py
         # reads them at import from beside the module).
         (str(REPO_ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets"), "tessellate/api/run_sandbox_assets"),
+        *ENGINE.datas,
     ],
     hiddenimports=[
         # uvicorn picks its event loop / protocol implementations at
@@ -215,15 +223,14 @@ a = Analysis(
         "tessellate.search.searxng_process",
         *APP_MODULES,
         *STDLIB_MODULES,
+        *ENGINE.hiddenimports,
     ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
-        # Never bundled: search by meaning is an optional install from
-        # Settings > Packages, as in the Windows spec (see its comment).
-        "fastembed",
-        "onnxruntime",
+        # The engine before ONNX Runtime: listed so a stray install on the
+        # build machine is never picked up.
         "torch",
         "sentence_transformers",
         # No tray on this build (see the module docstring above) — pystray

@@ -59,6 +59,13 @@ TZDATA_FILES = collect_data_files("tzdata")
 # _desktop_entry` takes care never to import.
 SRC_DIR = REPO_ROOT / "src"
 
+# Search by meaning and speech detection come with the app: the engine, its
+# packages whole, and the models (packaging/bundled_engine.py says why).
+sys.path.insert(0, str(REPO_ROOT / "packaging"))
+import bundled_engine  # noqa: E402
+
+ENGINE = bundled_engine.collect(REPO_ROOT)
+
 
 def _app_modules():
     found = []
@@ -145,7 +152,7 @@ def _without_bytecode(datas):
 a = Analysis(
     [str(ENTRY_SCRIPT)],
     pathex=[str(REPO_ROOT / "src")],
-    binaries=[],
+    binaries=ENGINE.binaries,
     datas=[
         # Bundled at the extraction root as "frontend" — api/app.py's
         # FRONTEND_DIR and __main__.py's icon lookup both expect exactly
@@ -193,6 +200,7 @@ a = Analysis(
         # The Run sandbox's pages, workers and Python runner (api/run_sandbox.py
         # reads them at import from beside the module).
         (str(REPO_ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets"), "tessellate/api/run_sandbox_assets"),
+        *ENGINE.datas,
         *TZDATA_FILES,
     ],
     hiddenimports=[
@@ -244,20 +252,14 @@ a = Analysis(
         "tessellate.search.searxng_process",
         *APP_MODULES,
         *STDLIB_MODULES,
+        *ENGINE.hiddenimports,
     ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
-        # Never bundled: search by meaning is an optional install from
-        # Settings > Packages (core/extras.py id="semantic"), and the app
-        # falls back to keywords without it. fastembed and ONNX Runtime are
-        # about 60 MB; torch and sentence-transformers, the engine before
-        # it, stay listed so a stray install on the build machine is never
-        # picked up. (Nothing imports them at module level; this makes the
-        # intent explicit.)
-        "fastembed",
-        "onnxruntime",
+        # The engine before ONNX Runtime: listed so a stray install on the
+        # build machine is never picked up.
         "torch",
         "sentence_transformers",
     ],

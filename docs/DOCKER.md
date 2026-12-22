@@ -68,7 +68,7 @@ Those the image or compose file sets, and the ones the code reads that make sens
 | `TESSELLATE_EMBED_THREADS` | `1` | Threads for the built-in search model |
 | `TESSELLATE_LAN_PORT` | `8443` | HTTPS port for LAN mode; not used in a container |
 
-The default image has no built-in search engine (search by keyword, plus an Ollama embedder). `--build-arg WITH_EMBEDDER=1` (or `WITH_EMBEDDER: "1"` in compose) adds fastembed and ONNX Runtime, about 120 MB more; the model (67 MB) downloads after a yes in the app.
+Search by meaning comes with the image (ONNX Runtime, fastembed and the models, about 200 MB) and works with no network. `--build-arg WITH_EMBEDDER=0` (or `WITH_EMBEDDER: "0"` in compose) leaves it out: search by keyword, plus an Ollama embedder.
 
 ## Connect a model server on the host
 

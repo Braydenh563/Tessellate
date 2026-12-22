@@ -3,25 +3,31 @@
 # tests/test_docker_files.py reads these files as text. Build from the repo root:
 #   docker build -f docker/Dockerfile -t memorymap .
 #
-# Two variants from one file: the default has no built-in search model (the
-# deterministic engine, FTS5 search, an Ollama embedder on the host);
-# --build-arg WITH_EMBEDDER=1 adds fastembed and ONNX Runtime (about +120 MB
-# installed; the model itself, 67 MB, downloads after a yes in the app).
+# Two variants from one file: the default carries search by meaning (ONNX
+# Runtime, fastembed and the pinned models, about 200 MB), so it works with no
+# network; --build-arg WITH_EMBEDDER=0 leaves it out (the deterministic
+# engine, FTS5 search, an Ollama embedder on the host).
 FROM python:3.13-slim AS build
-ARG WITH_EMBEDDER=0
+ARG WITH_EMBEDDER=1
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
 COPY requirements.txt pyproject.toml ./
-# requirements.txt lists fastembed, which pulls ONNX Runtime. The default
-# image filters it out; the embedder build keeps it.
+COPY requirements/extras/semantic.txt ./requirements/extras/
+# requirements.txt lists fastembed, which pulls ONNX Runtime. Search by meaning
+# is installed from its own lock instead, at the versions and hashes the app pins.
 RUN python -m venv /venv \
+ && grep -vE '^(fastembed|pytest|httpx)' requirements.txt > /tmp/req.txt \
+ && /venv/bin/pip install --no-cache-dir -r /tmp/req.txt \
  && if [ "$WITH_EMBEDDER" = "1" ]; then \
-      /venv/bin/pip install --no-cache-dir -r requirements.txt; \
-    else \
-      grep -vE '^(fastembed|pytest|httpx)' requirements.txt > /tmp/req.txt \
-      && /venv/bin/pip install --no-cache-dir -r /tmp/req.txt; \
+      /venv/bin/pip install --no-cache-dir --require-hashes --no-deps -r requirements/extras/semantic.txt; \
     fi
 COPY src ./src
+# The models, from the pinned commit and checked against their hashes. The folder
+# is there and empty in the slim image: the app then behaves as a source checkout.
+COPY packaging/fetch_bundled.py ./packaging/
+COPY packaging/licences ./packaging/licences
+RUN mkdir -p bundled-models \
+ && if [ "$WITH_EMBEDDER" = "1" ]; then python packaging/fetch_bundled.py; fi
 COPY frontend ./frontend
 COPY migrations ./migrations
 COPY alembic.ini ./
@@ -50,6 +56,7 @@ ENV PATH=/venv/bin:$PATH \
     PYTHONPATH=/app/src \
     TESSELLATE_DATA_DIR=/data \
     HF_HOME=/models/hf \
+    TESSELLATE_BUNDLED_MODELS=/app/bundled-models \
     OLLAMA_URL=http://host.docker.internal:11434
 VOLUME ["/data", "/models"]
 EXPOSE 8000 8443
