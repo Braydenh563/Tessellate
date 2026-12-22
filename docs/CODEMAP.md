@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10582, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16737, test files 5052, tests 33472, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10582, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16737, test files 5053, tests 33474, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10582)
 
@@ -9899,28 +9899,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:683 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:747 |
-| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:255 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:684 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:748 |
+| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:256 |
 | `ensurePaneTabs` | frontend/js/settings-controls-panes.js:107 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:65 |
-| `paneTabsFollow` | frontend/js/settings-controls-panes.js:210 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:598 |
-| `renderAccount` | frontend/js/settings-controls-panes.js:370 |
+| `paneTabsFollow` | frontend/js/settings-controls-panes.js:211 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:599 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:371 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
-| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:455 |
-| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:272 |
-| `renderPinSettings` | frontend/js/settings-controls-panes.js:426 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:584 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:456 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:273 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:427 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:585 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:572 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:546 |
-| `renderToolSettings` | frontend/js/settings-controls-panes.js:471 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:650 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:607 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:639 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:630 |
-| `toolGroupOpen` | frontend/js/settings-controls-panes.js:783 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:573 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:547 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:472 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:651 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:608 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:640 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:631 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:784 |
 
 ### frontend/js/settings-controls.js (24)
 
@@ -17190,7 +17190,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Settings form rows share a label column (Phase 5.1) | frontend/css/07-whiteboard-misc.css:7058 |
 | Settings headings sit at one left edge | frontend/css/07-whiteboard-misc.css:1077 |
 | Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/07-whiteboard-misc.css:9757 |
-| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:669 |
+| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:673 |
 | Settings: a section's intro sits under its heading, not above it | frontend/css/04-chat-dock-appearance.css:4909 |
 | TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:265 |
 | THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5345 |
@@ -17459,7 +17459,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | text inputs (§36B) | frontend/css/01-forms-settings.css:232 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:907 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5606 |
-| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:784 |
+| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:788 |
 | the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:19058 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1652 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1422 |
@@ -17618,7 +17618,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:980 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:2733 |
 | what each run can do and say (L-chat-860) | frontend/css/agent-runs-lazy.css:224 |
-| what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:462 |
+| what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:466 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1340 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:4897 |
 | what the answering model is | frontend/css/02-chat-graph.css:4202 |
@@ -17714,7 +17714,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/screensaver-lazy.css | 87 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 1333 |
+| frontend/css/settings-controls-lazy.css | 1342 |
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 96 |
 | frontend/css/sketch-pad.css | 793 |
@@ -41243,7 +41243,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33472)
+## Tests (33474)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45373,6 +45373,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_panes_indexed_1111.py | 1 |
 | tests/test_settings_path_wording.py | 1 |
 | tests/test_settings_personas_sh12.py | 2 |
+| tests/test_settings_phone_actions.py | 2 |
 | tests/test_settings_phone_reach_ui26.py | 1 |
 | tests/test_settings_prefs_split.py | 3 |
 | tests/test_settings_read_after_press.py | 2 |
