@@ -29,7 +29,9 @@ def test_the_view_is_lazy_and_shown_by_its_event():
     assert 'LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"]' in js
     # one line for the three lazy sub-tabs: the module and the event are named from the sub-tab
     assert 'if (["goals", "tasks", "promises"].includes(name)) {' in js
-    assert "ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(new Event(`${name}:show`)))" in js
+    #: The event is kept, so its listener can hand back the read it began.
+    assert "const show = new Event(`${name}:show`);" in js
+    assert "ensureModule(`${name}View`).then((ok) => ok && document.dispatchEvent(show) && show.drawn)" in js
     assert '"notes-tasks": { tab: "notes", open: () => showNotesSection("tasks")' in js
 
 

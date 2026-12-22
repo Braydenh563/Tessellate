@@ -71,9 +71,12 @@ def test_z2_stopping_a_clock_is_offered_back() -> None:
 
 def test_z5_a_pickable_chart_has_full_size_chips_on_a_phone() -> None:
     js = _js_scope.unwrapped(frontend_text("ask-chart.js"))
-    assert "function askChartChips" in js and "chart.interactive && chart.onPick" in js
+    #: Every chart `drawAskChart` draws is interactive, so `onPick` alone decides the chips (the plain list is chips too).
+    assert "function askChartChips" in js and "chart = { ...chart, interactive: true };" in js
+    assert "...(chart.onPick ? [chart.plain ? askChartEach(chart) : askChartChips(chart)] : [])" in js
+    assert "askChartChips(chart)" in js.split("function askChartEach", 1)[1].split("\n  }\n", 1)[0]
     css = Path("frontend/css/utilities-lazy.css").read_text(encoding="utf-8")
-    assert ".ask-chart-chips {\n  display: none;" in css
+    assert ".ask-chart-chips,\n.ask-chart-each {\n  display: none;" in css
     assert "min-height: var(--target-min);" in css
 
 
