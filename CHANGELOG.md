@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Writing room, with no model: Tidy, Formal, Plain, bullets and Refine take your new thoughts into the draft (they reported on the old one); loose lines are no longer joined with "Also," and "On top of that,"; known names, days and months get capitals.
 - Meetings: after Start the meeting the keyboard is in the note, under Notes; the first words typed were lost to the list's shortcuts.
 - Meetings: a meeting's card says when and who once.
 - Tasks: a day in a task's words ("by Friday") shows on its row and is offered by Remind me; a template's empty box is not a task.

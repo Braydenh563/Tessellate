@@ -4,8 +4,8 @@ libr-1011 row 1238). `meetingGlance` is run in node on the writer's own shape
 
 from __future__ import annotations
 
-import re
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
