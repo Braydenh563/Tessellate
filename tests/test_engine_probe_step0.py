@@ -38,7 +38,8 @@ def test_p1_a_name_is_matched_as_a_word_not_inside_same(client, session):
     _seed(session)
     out = _ask(client, "who is Sam", **NOTES_ONLY)
     assert "Same breakfast" not in out["text"]
-    assert any(f"{lead}“Sam”." in out["text"] for lead in composer_phrases.phrase_options("none_found"))
+    #: The word is named as typed, straight after the lead, with no quote marks: those are kept for a note's own words (L-chat-1906).
+    assert any(f"{lead}Sam." in out["text"] for lead in composer_phrases.phrase_options("none_found")), out["text"]
 
 
 @pytest.mark.parametrize("message", ["hello", "thanks", "ok", "what is your name", "what can you do", "are you an AI"])
@@ -100,7 +101,8 @@ def test_p7_a_subject_with_no_note_is_said_to_be_missing_not_answered_with_the_n
     _seed(session)
     out = _ask(client, "summarise my gym notes", **NOTES_ONLY)
     assert "newest notes" not in out["text"]
-    assert "“gym”" in out["text"]
+    #: No quote marks round a word no note holds (L-chat-1906); the line must still be the one that says it is missing.
+    assert any(out["text"].startswith(f"{lead}gym.") for lead in composer_phrases.phrase_options("none_found")), out["text"]
 
 
 def test_p7_what_i_write_most_about_is_measured(client, session):
