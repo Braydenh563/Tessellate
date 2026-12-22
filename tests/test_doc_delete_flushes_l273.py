@@ -6,5 +6,8 @@ OPS = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "documents-e
 
 
 def test_delete_flushes_a_pending_save_before_the_delete_request():
+    """The flush is `docFlushBeforeLeaving` since archive and Redo take it too; the order is run in node by test_doc_lost_words_1222.py."""
     body = OPS.split("async function deleteDocumentWithUndo", 1)[1]
-    assert body.index("saveDocument({ silent: true })") < body.index('method: "DELETE"')
+    assert body.index("await docFlushBeforeLeaving(doc.id)") < body.index('method: "DELETE"')
+    flush = OPS.split("async function docFlushBeforeLeaving", 1)[1].split("\n  }\n", 1)[0]
+    assert "await saveDocument({ silent: true })" in flush

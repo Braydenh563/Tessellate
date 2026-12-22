@@ -770,10 +770,6 @@
           }),
           makeMenuItem("ph:trash Delete", "Delete this document", async () => {
             if ((await deleteDocumentWithUndo(doc, true).catch((e) => toast(e.message, true))) === false) return;
-            // Cleared, not just left stale: loadDocuments() only opens a
-            // replacement when `currentDoc` is falsy - leaving it pointing at
-            // the doc that was just deleted would keep the editor showing it.
-            if (currentDoc && currentDoc.id === doc.id) currentDoc = null;
             loadDocuments(currentDoc?.id);
           }),
         ],
