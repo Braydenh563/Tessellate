@@ -3,23 +3,20 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+below). Versioning is `0.x` while the app stabilises.
 - Composer: "anything more?" after an answer reads as "what else"; six more multi-turn scripts (acts, features, vague asks).
 - Composer: "what does the mid sem cover" answers with the sentence that says what it covers.
-- Agent: a 7B-size model is now offered `calculate` for "15% of 240" and `make_plan` for a request spelt out in steps.
 - Composer: "key points of X" no longer adds that no note mentions "key".
 - Composer: asked about three things, a line naming one of them is listed under its own heading, so the lead's note counts match the lists.
 - Composer: an entry past the second line of a list is answered ("how much is the gym" said Netflix): "Gym 30" was read as a date heading.
-below). Versioning is `0.x` while the app stabilises.
 - Suggestion pacing: accepts, dismisses and More of this or Less of this on suggestion rows are learned, listed and resettable in Settings, Adapt to me, and its switch stops it (L-general-2321, partly).
 - Chat: a sum or conversion, a list of several jobs and "ask me which" now offer a small model that one tool and require it on the first round (L-chat-1904; not yet rerun on a real 7B).
 - Tidy proposals: category names are embedded and compared once per set of names, not on every read (L-general-2441).
 - Desktop companion: its frames are read on a worker at app start, so the first minimise is not a cold read (L-general-2324).
-- Documents: keystroke cost in a 10,000-line file re-measured; the size-dependent part is the code parser (L-documents-2581, partly).
 - Documents: what the word suggestions learn while you type no longer raises a "Word tune" settings toast, history row and undo step (L-documents-2122).
 - Documents: re-measured the layout shift on opening a .py without the Python package: none (editor top 137 px before and after; L-documents-2580).
 - Editor: a note's slash menu finds every popup tool by the command its hint names (`/calc` lists Convert units beside the calculator).
 - Notes: the first draw builds one screenful of cards, not twelve (L-general-780; first layout at 4x on 300 notes: 26 to 20 ms at 1440, 25 to 18 ms at 390, rendered elements restyled 1,236 to 871 and 1,228 to 519).
-- Code editor: opening a Python file without the Python package re-measured, no layout shift (editor top 137 px at 1440 and 183 px at 390, the same as a Markdown file).
 - Slash menu: the Convert units row shows /convert, which finds it (it showed /calc, which lists the calculator row only). The menu already leads with up to four recently used rows.
 - Code editor: a key in a long code file no longer copies the whole text to look for a p5 sketch; the answer is kept per unchanged block (L-documents-2581, partly).
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
