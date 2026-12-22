@@ -610,26 +610,12 @@ def _said_once(only: list[list], stems: list[set[str]]) -> list[list]:
     return [[s for s in side if not twice(s) or names(s) == [i]] for i, side in enumerate(only)]
 
 
-def _under_the_side_named(only: list[list], stems: list[set[str]]) -> None:
-    """Among three or more sides, a line that names one other side and not its own ("pasteis in Lisbon" in the
-    Food note) is listed there, so each heading holds the notes the lead counted for it (L-chat-2421). Two sides
-    keep it: "cheaper than Lisbon" is about Porto."""
-    for i, side in enumerate(only):
-        for s in list(side):
-            named = [j for j in range(len(stems)) if stems[j] & set(s.words)]
-            if len(named) == 1 and named[0] != i and len(side) > 1:
-                side.remove(s)
-                only[named[0]].append(s)
-
-
 def _compare_shares(stems, own, picks) -> tuple[list, list]:  # noqa: ANN001
     """What is said of each side only, then what speaks of two or more."""
     n = len(picks)
     others = [set().union(*(stems[j] for j in range(n) if j != i)) for i in range(n)]
     only = [[s for s in picks[i] if own[i] or not (others[i] & set(s.words))][:3] for i in range(n)]
-    only = _said_once(only, stems)
-    if n > 2:
-        _under_the_side_named(only, stems)
+    only = composer_sides.under_the_side_named(_said_once(only, stems), stems)
     #: What speaks of two sides is not a line already said under a side.
     said = {id(s) for side in only for s in side}
     both = [s for s in picks[0] if others[0] & set(s.words) and id(s) not in said][:2] if n == 2 else _shared(picks, others, said)
