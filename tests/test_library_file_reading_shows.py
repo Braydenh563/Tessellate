@@ -7,11 +7,11 @@ rule hid its body for good and the button opened an empty strip
 
 import re
 
-from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 from tests._css_paths import css_text
 
 
 def test_only_a_details_reading_is_hidden_for_being_closed():
-    assert 'createElement(image._isImage ? "details" : "div")' in app_js_text()
+    assert 'createElement(image._isImage ? "details" : "div")' in frontend_text("library.js")
     selectors = re.findall(r"[^\s{},]*\.library-image-reading:not\(\[open\]\)", css_text())
     assert selectors == ["details.library-image-reading:not([open])"]
