@@ -206,7 +206,7 @@ MORE_TOPICS: list[dict] = [
         "id": "background-art",
         "keywords": (
             "animated background", "background animation", "moving background",
-            "wallpaper", "background style", "constellation", "fireflies",
+            "wallpaper", "background style", "constellation", "watch it grow", "fireflies",
             "rain background", "lightest background", "background cost",
             "wander", "drift", "pen strokes", "paused background",
         ),
@@ -221,9 +221,11 @@ MORE_TOPICS: list[dict] = [
             "how strong it is. Page background in Theme & colour sets the "
             "colour under it. Performance mode and Battery-efficient mode both "
             "stop it, and so does Motion off. The dashboard's constellation "
-            "is separate: a star is a note, sized by its length. Point at one for its name, press it to "
-            "open the note, press a category to look closer. It appears "
-            "once three notes are written and one is filed in a category."
+            "is separate: a star is a note, sized by its length, a line is a link between two notes, "
+            "and this week's notes shine. Point at a star for its name, press it to open the note, press a "
+            "category to look closer. Larger view, under it, names the stars near the pointer, has a list of "
+            "categories, a slider for the sky on any day since the first star and Watch it grow; Save PNG "
+            "is large enough to print. It appears once three notes are written and one is filed in a category."
         ),
         "badge": {"label": "Animated background", "section": "appearance", "target": "bg-style-row"},
     },

@@ -84,6 +84,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: the minimap draws each layout where its notes land, with the map's own lines (it showed the layout before, 15 to 352 px off, and straight chords for a tree).
 - Graph: in a window under 1100 px the open Options panel takes at most two fifths of the map and scrolls (62% at 1024x768 before); the map still never moves for it.
 - Graph: a Tree of 2,000 notes opens in a 7.9 ms frame, 11.5 before, with the same picture: a trunk is drawn once, not once a note, and name plates in one fill.
+- Notebook constellation: a line between two stars is a link between those notes, and a long faint one a link across categories; a category with few links keeps a dotted figure.
+- Notebook constellation: this week's notes shine, today's the most.
+- Notebook constellation: each category is named once, in the sky with its count; the row under it holds only names the sky had to cut and categories past the eight it draws.
+- Notebook constellation: a Larger view, with the names of the stars near the pointer, every name in a category you enter, and a way to every note by keyboard and screen reader.
+- Notebook constellation: the larger view shows the sky as it was on any day since its first star, and Watch it grow fills it from the start (never on its own; with less motion, only the slider).
+- Notebook constellation: a notebook with one category gets the whole sky, its oldest note on the left and its newest on the right.
+- Notebook constellation: Save PNG is 3200 pixels wide, enough to print.
+- Notebook constellation: Space looks closer at a category from the keyboard, and back.
 - Private notes: a tag only private notes carry leaves the tags offered while capturing, and their file.
 - Security: a private note's file name is kept sealed and comes back when the note is readable again; its reminders are sealed with it; the search indexes drop deleted words at once; space and board exports ask about private notes; the command line export runs again; replacing backups covers copies only your second folder holds.
 - Security: a private note's file name (often its first words) is kept out of exports, the database and the import log; replacing older backups keeps the second folder's copies unless the fresh one reached it; the board and notebook folders ask about private notes and an export with them unlocks first; a made-up X-Forwarded-For no longer buys more password tries when a domain name is saved; the one-time rewrite works on disk, not in memory, and waits when space is short.
