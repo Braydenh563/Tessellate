@@ -289,8 +289,10 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     if (message.content) handles.timeline.answer(message.content);
   }
   //: A turn stopped before its first word reloads with the line it had live (L-chat-535).
-  if (message.stopped && !message.content && !message.steps?.length && !message.tools?.length) {
-    handles.bubble.append(Object.assign(document.createElement("div"), { className: "msg-meta", textContent: "Stopped before an answer." }));
+  //: So does one a reload or an error ended there; it was an empty card.
+  if (![message.content, message.steps, message.tools, message.panels, message.acts].some((part) => part?.length) && !message.chart) {
+    const textContent = message.stopped && !message.content ? "Stopped before an answer." : "This question got no answer. Regenerate asks it again.";
+    handles.bubble.append(Object.assign(document.createElement("div"), { className: "msg-meta", textContent }));
   }
   handles.timeline.finalise();
   //: …and the step group, so a replayed turn does not reopen with

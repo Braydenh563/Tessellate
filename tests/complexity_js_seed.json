@@ -67,7 +67,7 @@
  "type-focus.js::chatTypeTarget#0": 35,
  "chat-attach.js::notePickerKeydown#0": 29,
  "chat-list.js::loadConversationList#0": 30,
- "chat-list.js::replaySavedAssistantMessage#0": 46,
+ "chat-list.js::replaySavedAssistantMessage#0": 44,
  "chat-turn-after.js::paint#0": 43,
  "chat-turn-agent.js::markStep#0": 30,
  "chat-turn.js::chatTurnPayload#0": 47,
