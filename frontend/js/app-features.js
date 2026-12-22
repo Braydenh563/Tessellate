@@ -1,10 +1,6 @@
-// app-features.js: the rows "Tools and features" lists, as data. Moved out
-// of dashboard.js (Brief bootdiet, 2026-10-10): about 195 lines of strings the
-// first screen never reads. Lazy (app.js `LAZY_MODULES.appPalette`); the
-// palette's bundle names it too, so `paletteFeatureRows` always finds it, and
-// `openFeatures`, Quick access and `paletteAbouts` (below) wait
-// for it. It is not a `LAZY_ENTRY_POINTS` stand-in on purpose: its callers read
-// the array straight away, and a stand-in returns a promise.
+// app-features.js: the rows "Tools and features" lists, the palette's registry and the Quick access row that reads it,
+// as data the first screen never needs. Lazy (app.js `LAZY_MODULES.appPalette`, `quickAccess`), so `paletteFeatureRows`,
+// `openFeatures` and `paletteAbouts` (below) wait for it. Not a `LAZY_ENTRY_POINTS` stand-in: callers read the array at once.
 //: What the palette caught from the field it was opened over (`paletteCaught`,
 //: app-palette.js, lazy): nothing yet when that file is not in, so a caller
 //: other than the palette (Tools and features, audit 1031 Z17) cannot throw,
@@ -367,13 +363,6 @@ paletteCommands.filterRows = function () {
   }));
 };
 
-//: **The palette's registry, and the Quick access row that reads it** (boot diet
-//: 3, 2026-11-01): `paletteCommands` and the dashboard's Quick access draw were
-//: 5 KB and 3 KB gzipped of boot script that only a dashboard draw, the palette
-//: and the lists of what the app can do read. `renderQuickLinks` is a
-//: `LAZY_ENTRY_POINTS` stand-in (bundle `featureRows`, nobody reads its return),
-//: so the dashboard draws the tiles once this file is in, as it did before when
-//: it waited for `featureCatalog`.
 //: The bell's count in words, for the palette's Open notifications row (L693).
 function notificationsUnreadSaid() {
   const readAt = notificationsReadAt();
