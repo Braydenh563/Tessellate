@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 1 | 6 | 2 |
 | documents | 0 | 5 | 0 | 0 | 2 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 8 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 26 | 1 |
+| ui-modernisation | 0 | 3 | 0 | 0 | 26 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 11 | 1 | 5 | 59 | 12 |
-| all | 0 | 34 | 2 | 6 | 231 | 36 |
+| all | 0 | 36 | 2 | 6 | 231 | 38 |
 
 ## Dispatch
 
@@ -84,6 +84,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## mindmap
 
 ## ui-modernisation
+- [ ] **L-ui-modernisation-2862** `ui-modernisation` open, M: A tab press is the arriving page's own first style, layout and paint: cut the elements a surface builds and restyles on arrival (Chat, Library and Graph worst); no handler forces layout. From owner's lag log 2026-12-22 (rows 4, 5, 9). Evidence: navigation-tabs.js switchTab, 160 to 430ms pointerdown at 4x CPU; styles over 938 to 3,692 elements, 2,341 rules, no selector over 8ms
+- [ ] **L-ui-modernisation-2863** `ui-modernisation` open, S: The first Settings open and each panel open read layout between writes in panel-movable.js. From owner's lag log 2026-12-22 (row 7). Evidence: panel-movable.js:146 panelPinned then panelAdopt:500, 105 + 17ms at 4x CPU; panelShown:151 then panelPushSync:162, 13 to 21ms
 
 ## timeline
 
