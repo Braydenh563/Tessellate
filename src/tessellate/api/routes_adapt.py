@@ -111,12 +111,13 @@ def home_view(
     }
 
 
-@router.patch("/{source}/{item}")
+# An item's id may hold a slash (a category "Work/Home"), and a path parameter without `:path` stops at one.
+@router.patch("/{source}/{item:path}")
 def edit_item(source: str, item: str, body: TextBody, session: Session = Depends(get_session)) -> dict:
     return {"undo": _run(session, lambda: adapt.edit(session, source, item, body.text))}
 
 
-@router.delete("/{source}/{item}")
+@router.delete("/{source}/{item:path}")
 def remove_item(source: str, item: str, session: Session = Depends(get_session)) -> dict:
     return {"undo": _run(session, lambda: adapt.remove(session, source, item))}
 
@@ -132,7 +133,7 @@ def add_item(source: str, body: TextBody, session: Session = Depends(get_session
     return {"undo": _run(session, lambda: adapt.add(session, source, body.text))}
 
 
-@router.post("/{source}/{item}/adjust")
+@router.post("/{source}/{item:path}/adjust")
 def adjust_item(source: str, item: str, body: StepBody, session: Session = Depends(get_session)) -> dict:
     return {"undo": _run(session, lambda: adapt.adjust(session, source, item, body.step))}
 

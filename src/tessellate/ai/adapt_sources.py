@@ -265,9 +265,7 @@ def _capture_list(session: Session) -> list[dict]:
 def _capture_change(change) -> object:  # noqa: ANN001
     """Run `change(data_dir, now)` and hand back the undo."""
     data_dir, now = _where()
-    before = adapt_capture.snapshot(data_dir)
-    change(data_dir, now)
-    return lambda session: adapt_capture.restore(data_dir, before)
+    return adapt_capture.undoable(data_dir, lambda: change(data_dir, now))
 
 
 def _capture_has(session: Session, item_id: str) -> None:

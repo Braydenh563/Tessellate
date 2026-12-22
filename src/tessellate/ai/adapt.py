@@ -33,6 +33,7 @@ brings it back. A source that changes behaviour should ask `adapt.ignoring()` at
 from __future__ import annotations
 
 import logging
+import secrets
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -171,7 +172,8 @@ _UNDO_KEEP = 50
 def keep_undo(undo: Any) -> str | None:
     if not callable(undo):
         return None
-    token = f"u{len(_UNDO)}-{id(undo)}"
+    #: Random, never built from the undo itself: a token whose undo was dropped must not come round again for another.
+    token = secrets.token_urlsafe(16)
     _UNDO[token] = undo
     while len(_UNDO) > _UNDO_KEEP:
         _UNDO.popitem(last=False)

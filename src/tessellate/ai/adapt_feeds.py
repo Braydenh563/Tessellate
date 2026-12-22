@@ -60,38 +60,22 @@ def limit(kind: str, most: int) -> int:
 # --- the registry ---------------------------------------------------------------------
 
 
-def _undo_of(name: str):  # noqa: ANN202
-    """A callable that puts one store's file back as it is now."""
-    before = store.read(_dir(), name, None)
-
-    def undo(_session) -> None:  # noqa: ANN001
-        if before is None:
-            store.wipe(_dir(), name)
-        else:
-            store.write(_dir(), name, before)
-
-    return undo
-
-
 def _rows(items: list[dict]) -> list[dict]:
     return [{"id": r["id"], "text": f"{r['label']}: {r['value']}", "why": r["why"]} for r in items]
 
 
 def _store_source(module, listed, remove, edit=None):  # noqa: ANN001, ANN202
+    def changed(change):  # noqa: ANN001, ANN202
+        return store.undoable_file(_dir(), module.NAME, module.EMPTY, change)
+
     def removed(_session, item_id: str):  # noqa: ANN001, ANN202
-        undo = _undo_of(module.NAME)
-        remove(item_id)
-        return undo
+        return changed(lambda: remove(item_id))
 
     def reset(_session):  # noqa: ANN001, ANN202
-        count, undo = len(listed()), _undo_of(module.NAME)
-        module.reset(_dir())
-        return count, undo
+        return len(listed()), changed(lambda: module.reset(_dir()))
 
     def edited(_session, item_id: str, text: str):  # noqa: ANN001, ANN202
-        undo = _undo_of(module.NAME)
-        edit(item_id, text.strip())
-        return undo
+        return changed(lambda: edit(item_id, text.strip()))
 
     return {"list": lambda _session: _rows(listed()), "remove": removed, "reset": reset, "edit": edited if edit else None}
 

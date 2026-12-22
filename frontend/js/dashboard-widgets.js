@@ -49,7 +49,7 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The catalogue (app-features.js) loads beside the preferences, for Quick access.
   lazyScript("/js/app-features.js");
   await loadPreferences().catch(() => null);
-  if (await lazyScript("/js/dash-home.js")) await dashLayout.home.load();
+  await lazyScript("/js/dash-home.js").then((came) => came && dashLayout.home.load());
   if (refresh && renderDashboard.fresh()) return;
   if (renderDashboard.away()) return void (renderDashboard.drawn = null);
   const dashYield = mountWidgetBody.yield;

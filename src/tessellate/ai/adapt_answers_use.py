@@ -81,10 +81,8 @@ def suggested_hours() -> list[int]:
 
 
 def _keeping(data_dir, change) -> object:  # noqa: ANN001
-    """Run `change`, return the undo that puts the store file back."""
-    before = adapt_store.read(data_dir, adapt_answers.NAME, {})
-    change()
-    return lambda _session: adapt_store.write(data_dir, adapt_answers.NAME, before)
+    """Run `change`, return the undo of it."""
+    return adapt_store.undoable_file(data_dir, adapt_answers.NAME, adapt_answers.EMPTY, change)
 
 
 def _list(_session) -> list[dict]:  # noqa: ANN001

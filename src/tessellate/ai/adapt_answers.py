@@ -19,11 +19,11 @@ STYLES = ("shorter", "longer", "plainer")
 AFTER = 3
 #: Three recent acts at one hour, with room for the days they are spread over (two never reach it).
 NEEDED = 2.5
-_EMPTY = {"asks": [], "default": None, "told": False, "previous": None, "times": []}
+EMPTY = {"asks": [], "default": None, "told": False, "previous": None, "times": []}
 
 
 def _data(data_dir: Path) -> dict:
-    return {**_EMPTY, **store.read(data_dir, NAME, {})}
+    return {**EMPTY, **store.read(data_dir, NAME, {})}
 
 
 def record_ask(data_dir: Path, style: str, now: datetime) -> dict:
