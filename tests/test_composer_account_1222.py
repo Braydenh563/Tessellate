@@ -148,3 +148,9 @@ def test_a_job_to_do_is_not_what_the_month_held():
         ("Book the Alfa Pendular from Lisbon to Porto, 60 days ahead", 26), ("Useful phrases for the Portugal trip: Uma bica is an espresso in Lisbon", 25),
         ("Dana agreed to move the launch to 15 January", 24))]
     assert composer_happened.happened(notes, [], "in November") == "In November: Dana agreed to move the launch to 15 January."
+
+
+def test_a_one_line_job_is_quoted_not_named(ask):
+    said = ask([("Water the ferns every three days", 9), ("Ferns: brown tips mean dry air", 7), ("Moved the ferns to the bathroom", 5), ("Ferns bought from the market, 12 pounds", 20)],
+               "what do I know about ferns")
+    assert "“Water the ferns every three days”" in said and "every three days note" not in said, said

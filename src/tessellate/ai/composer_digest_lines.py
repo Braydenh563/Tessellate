@@ -510,7 +510,8 @@ def _said_body(f: Fact, label: str) -> str:
     """A fact's words as a line says them; a note that is only its title
     is named, never said as if spoken ("you noted atlas retro meeting", C2)."""
     if _title_only(f.view) and f.body.strip().rstrip(".") == f.view.title.strip():
-        return f"you started {_note_called(f.view.title)}"
+        #: "Water the ferns every three days" is a job in the note's words, no name to start a note under (audit 1222).
+        return f"you wrote “{f.view.title.strip()}”" if _verb_led(f.view.title) else f"you started {_note_called(f.view.title)}"
     #: Under that day's own label the day is said once, by the label; with
     #: no label said (a question not about time) the day stays (INBOX 1461:
     #: "had design class today" lost its day).
