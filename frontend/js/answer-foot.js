@@ -59,9 +59,11 @@
   //: its group, and a group of several keeps each fold's own head.
   const FOOT_SOURCES = new Set(["sources", "grounding"]);
   const footGroup = (spec) => (FOOT_SOURCES.has(spec.key) ? "sources" : "evidence");
-  function footGroupLabel(key, items) {
-    if (key === "sources") return answerFootChipLabel(items[0].spec, items[0].parts);
+  function footGroupLabel(key, items, none) {
+    //: What was read and backs none of the answer is not its sources.
+    if (key === "sources") return answerFootChipLabel(items[0].spec, items[0].parts).replace("Sources:", none ? "It read:" : "Sources:");
     const press = items.find((item) => item.spec.press);
+    if (press && none) return "ph:list-checks None of this is from your notes";
     const count = press?.parts[0].textContent.trim().match(/^\d+ of \d+/)?.[0];
     return `ph:list-checks Evidence${count ? `: ${count} from your notes` : ""}`;
   }
@@ -112,6 +114,7 @@
     //: now a chip's words and state change in place, only when they differ.
     const had = new Map([...bar.querySelectorAll(":scope > .answer-foot-chip")].map((chip) => [chip.dataset.foot, chip]));
     const groups = [];
+    const none = found.some(({ spec, parts }) => spec.press && parts[0].matches(".answer-evidence-zero"));
     for (const item of found) {
       const key = footGroup(item.spec);
       const group = groups.find((g) => g.key === key) || groups[groups.push({ key, items: [] }) - 1];
@@ -126,7 +129,7 @@
         button.dataset.foot = key;
         button.addEventListener("click", () => answerFootToggle(scope, key));
       }
-      const label = footGroupLabel(key, items);
+      const label = footGroupLabel(key, items, none);
       if (button.dataset.label !== label) {
         button.dataset.label = label;
         setLabel(button, label);

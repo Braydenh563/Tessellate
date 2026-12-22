@@ -479,7 +479,7 @@ def _turn_messages(turn: TurnBody) -> list[dict]:
         assistant["elapsed_ms"] = turn.elapsed_ms
     assistant.update(_search_fields(turn))
     assistant.update(_picture_fields(turn))
-    if turn.sentence_grounding:
+    if turn.sentence_grounding is not None:  # [] is a model's answer no note backs
         assistant["sentence_grounding"] = turn.sentence_grounding
         #: How much of the answer the notebook backs, from the one counter
         #: (`grounding.support`) the live stream used, so a reopened chat keeps

@@ -27,7 +27,7 @@
     Kit.renderAnswerSupport(answerEl, support);
     //: A model's answer sends the threads of the notes it cited too (L-chat-277, decision 75); the chips filter the
     //: same Matching records column, and the row clears when the next question is asked.
-    if (support.threads?.length) ensureModule("askCompose").then(() => digestMore.threads?.(support.threads)).catch(() => {});
+    if (support?.threads?.length) ensureModule("askCompose").then(() => digestMore.threads?.(support.threads)).catch(() => {});
     // The markers go in the answer itself; the chip row below is their key.
     // Both are built from the same `sentences` and the same numbering
     // (`citationNumbers`), so they cannot disagree about which note is number 2,
@@ -35,6 +35,8 @@
     Kit.addInlineCitations(answerEl, sentences, rawResults, orderedSources);
     target.replaceChildren();
     if (!sentences || !sentences.length) {
+      //: None of it backed is a count too: the evidence view with every sentence marked.
+      if (support?.sentences) return evidenceFoot(target, [], rawResults, answerEl, support, new Map());
       target.classList.add("hidden");
       return;
     }
@@ -101,6 +103,10 @@
         body.appendChild(chip);
       }
     }
+    evidenceFoot(target, sentences, rawResults, answerEl, support, numberFor);
+  }
+
+  function evidenceFoot(target, sentences, rawResults, answerEl, support, numberFor) {
     const foot = document.createElement("div");
     foot.className = "ev-foot";
     foot.appendChild(evidenceToggle(target, sentences, rawResults, answerEl, support, numberFor));
@@ -129,7 +135,8 @@
   function evidenceToggle(target, sentences, rawResults, answerEl, support, numberFor) {
     target.parentElement?.querySelector(":scope > .answer-evidence")?.remove();
     const counted = support && Number.isInteger(support.sentences) && support.sentences > 0;
-    const label = counted
+    const none = counted && !support.supported;
+    const label = none ? "ph:list-checks None of this is from your notes" : counted
       ? `ph:list-checks ${support.supported} of ${support.sentences} from your notes`
       : "ph:list-checks Show the evidence";
     const button = smallButton(label, "Show each sentence beside the passage it came from", () => {
@@ -153,6 +160,7 @@
       button.setAttribute("aria-expanded", "true");
     });
     button.classList.add("answer-evidence-toggle");
+    button.classList.toggle("answer-evidence-zero", Boolean(none));
     button.setAttribute("aria-expanded", "false");
     return button;
   }

@@ -18,10 +18,10 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, memory, question_noise, verdicts, why
-from tessellate.ai import cite_marks, composer_digest_sentences, drafting
+from tessellate.ai import cite_marks, composer_digest_sentences, drafting, fact_check
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import fix_weekdays, to_last_sentence, trim_assistant_padding
-from tessellate.ai.grounding import SentenceGrounder, composed_support
+from tessellate.ai.grounding import SentenceGrounder, composed_support, support as grounding_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ONLINE_TOOLS
 from tessellate.api import chat_degrade, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
@@ -502,6 +502,20 @@ def model_chips(session: Session, t: "_Turn", grounding: list[dict]) -> list[dic
     return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks[:4]}}] if asks else []
 
 
+def unbacked(req: _StreamRequest, prepared: dict, t: "_Turn") -> dict | None:
+    """The `grounding` event of a model's answer no sentence of which a note backs: the count of none, sent like
+    any other (audit 2026-12-22 b1 ai: an invented garden stood over "Sources: 6 notes" with nothing said).
+    Not for an answer that says it found nothing, one the app worked out, an act, or one read from a tool that
+    read no note (a reminders list is the app's own record)."""
+    #: `stats` is the model's own count of tokens: without it the app wrote the words.
+    if t.written_by_app or "stats" not in t.sent_kinds or t.sent_kinds & {"confirm", "act", "offer"} or ("tool" in t.sent_kinds and not t.touched_note_ids):
+        return None
+    if prepared["stats"] is not None or prepared.get("tool_read") or fact_check.says_nothing_found(t.answer_text, req.question or ""):
+        return None
+    support = grounding_support(t.answer_text, [])
+    return {"type": "grounding", "sentences": [], "support": support} if support["sentences"] else None
+
+
 def _uncut(title: str) -> str:
     return title.rstrip("…. ").lower()
 
@@ -699,7 +713,7 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
         yield _event({"type": "answer", "delta": "\n\nThat did not work. Nothing was changed."})
 
 
-def _trim_answer(t: _Turn) -> Iterator[str]:
+def _trim_answer(t: _Turn, prepared: dict) -> Iterator[str]:
     """**The greeting and the sign-off come off before anything else reads it**
     (the owner, 2026-09-21). Here, not in the browser: grounding marks
     sentences by their offsets in this string, the saved turn stores it, and an
@@ -708,6 +722,9 @@ def _trim_answer(t: _Turn) -> Iterator[str]:
     answer: its opening line is a fixed phrase, and its quotes are the
     person's words, which no trim may touch."""
     trimmed = t.answer_text if t.composing else fix_weekdays(trim_assistant_padding(t.answer_text))
+    if not t.composing and not t.written_by_app:
+        prepared["numbered_cites"] = why.numbered_cites(trimmed, prepared.get("notes") or [])
+        trimmed = cite_marks.without_numbers(trimmed)
     if trimmed != t.answer_text:
         t.answer_text = trimmed
         #: The browser has already drawn the untrimmed text, so it is sent the
@@ -727,7 +744,7 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
     """B30's lines for this turn (`ai/why.py`). A note the answer links is a
     note it used, whether or not retrieval or a grounding row counted it
     (audit 1028 E72: a summary read its note and said "nothing matched")."""
-    linked = set(re.findall(r"\(#/notes/(\d+)\)", text or "")) | why.numbered_cites(text, prepared.get("notes") or [])
+    linked = set(re.findall(r"\(#/notes/(\d+)\)", text or "")) | set(prepared.get("numbered_cites") or ())
     return why.lines(
         intent=prepared["intent"],
         mode=prepared.get("search_mode"),

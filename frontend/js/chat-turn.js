@@ -112,7 +112,7 @@
       // The "Grounded in" chips' own data: same reasoning as raw_results
       // just above. Only meaningful alongside raw_results (renderAnswerGrounding
       // looks note content up in it), so there's nothing to persist without it.
-      sentence_grounding: t.groundingSentences?.length ? t.groundingSentences : null,
+      sentence_grounding: t.groundingSentences?.length || t.groundingSupport ? t.groundingSentences || [] : null,
       support: t.meta?.composed ? t.groundingSupport : null,
       acts: t.actCards?.length ? t.actCards : null,
       chart: t.chart || null, panels: t.panels || null,

@@ -1300,7 +1300,7 @@
           related: relatedItems,
           stats: answerStats,
         });
-        if (groundedSentences.length) {
+        if (groundedSentences.length || groundedSupport?.sentences) {
           renderAnswerGrounding(
             $("ai-answer-grounding"),
             groundedSentences,

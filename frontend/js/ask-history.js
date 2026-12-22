@@ -203,7 +203,7 @@
       grounding: groundingRows,
       meta: historyMeta,
     });
-    if (groundingRows.length) {
+    if (groundingRows.length || (turn.support?.sentences && turn.support.by_model !== false)) {
       renderAnswerGrounding(
         $("ai-answer-grounding"),
         groundingRows,

@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- A model's answer that nothing in your notes backs says “None of this is from your notes”, live and after a reload; it looked exactly like a sourced one.
+- A model's own [1] is taken off its answer, so a number beside a sentence is always the app's own link to a note.
 - Chat: Regenerate on "when is the launch?" words the right answer again, and no longer swaps it for a line of another note.
 - Chat: the lines shown while you wait no longer say your notes are files on disk, and say nothing is sent anywhere only while the model is on this computer and web search is off.
 - Chat: "tag the boiler note as urgent and pin it" gets a card for each, never a tag called pin-it.
