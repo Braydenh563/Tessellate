@@ -554,7 +554,7 @@ textarea.drag-over {
      are the ones that scroll; the head, the input and the foot never move. */
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 15vh - var(--space-6));
+  max-height: calc(100vh - 15vh - var(--status-bar-h) - var(--space-3));
 }
 /* `min-height: 0` on both, or a flex child refuses to shrink below its
    content and the ceiling above does nothing. */
@@ -675,13 +675,16 @@ textarea.drag-over {
      scroll threshold. */
   scrollbar-gutter: stable;
 }
+.command-palette-results:empty {
+  display: none;
+}
 /* Replaced the single centred "Press Enter to send." line. That sentence
    told a reader how to operate the box and nothing about what the box is
    for, which is the half that was reported missing. */
 .command-palette-intro {
   padding: var(--space-4) var(--card-pad-x);
 }
-.command-palette-intro p {
+.command-palette-intro > p {
   margin: 0 0 var(--space-3);
 }
 /* **Two columns, not a wrap.** Four example prompts in a wrapping flex row
@@ -802,6 +805,17 @@ textarea.drag-over {
   min-width: 0;
   flex: 1 0 100%;
   flex-wrap: nowrap;
+}
+/* Nothing open, nothing asked, nothing running: no foot. */
+.command-palette-foot:not(:has(> :not(.hidden, :empty))) {
+  display: none;
+}
+/* No status yet: the toggle and the menu are one row, not a lone ⋯ under it. */
+.command-palette-foot:has(> #command-palette-status:empty) > #command-palette-use-note-label {
+  flex: 1 1 0;
+}
+.command-palette-foot > #command-palette-status:empty {
+  display: none;
 }
 .command-palette-foot > #command-palette-use-note-label > #command-palette-use-note-text,
 .command-palette-foot > #command-palette-status {
@@ -1915,9 +1929,6 @@ html.is-farewell {
   top: calc(100% + var(--space-3));
   left: 0;
   z-index: var(--layer-panel);
-  /* Wide enough that a name never sits against the edge, and wide enough that
-     the row's four trailing buttons (hide, rename, export, delete) leave a name room. Reported: popup
-     text with no gap from the edge. */
   min-width: 17rem;
   max-width: min(20rem, calc(100vw - var(--space-8)));
   max-height: 60vh;
@@ -1943,9 +1954,6 @@ html.is-farewell {
 }
 .space-option {
   width: 100%;
-  /* The trailing padding is bigger than the leading one because the row's
-     hover actions live in it; without the reserve, the actions appear on
-     hover and shove the name sideways. */
   padding: 0 var(--space-2) 0 var(--space-3);
   border-radius: var(--radius-sm);
   font-size: var(--text-md);
@@ -1960,7 +1968,7 @@ html.is-farewell {
   flex: 1 1 auto;
   align-self: stretch;
   min-width: 0;
-  min-height: var(--target-min);
+  min-height: max(var(--control-h-lg), var(--target-min));
   padding: 0;
   border: 0;
   background: none;
@@ -1988,33 +1996,19 @@ html.is-farewell {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* A private space's lock (INBOX 1727). */
-.space-option .space-option-lock {
+/* What a space is (private, hidden from All spaces), after its name. */
+.space-option .space-option-mark {
   color: var(--muted);
 }
-/* Rename/delete for a space, revealed on hover or keyboard focus. Kept in the
-   flow with opacity rather than display:none so the row does not change width
-   when they appear. */
-.space-option-actions>button {
-  padding: var(--space-1);
-  min-width: var(--target-min);
-  min-height: var(--target-min);
-}
-.space-option-actions {
-  display: flex;
-  gap: var(--space-1);
+/* The row's kebab, revealed on hover or keyboard focus. In the flow with
+   opacity, so the row does not change width; always shown where there is no
+   hover, which would hide the feature. */
+.space-option > .menu-wrap {
   flex: 0 0 auto;
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
 }
-.space-option:is(:hover, :focus-within) .space-option-actions {
-  opacity: 1;
-}
-/* Touch and keyboard have no hover, so hiding the actions there hides the
-   feature. Reveal them permanently where hover is not available. */
-@media (hover: none) {
-  .space-option-actions {
-    opacity: 1;
+@media (hover: hover) {
+  .space-option:not(:hover, :focus-within, :has([aria-expanded="true"])) > .menu-wrap {
+    opacity: 0;
   }
 }
 .space-menu-divider {
@@ -4658,16 +4652,6 @@ rect.board-minimap-card,
   flex-shrink: 0;
 }
 
-/* The error toast's Report this: the toast's own button rule sized it to a
-   43px control in a 65px toast (measured, scratchpad/ui-sweeps/toasthelp.js);
-   a toast action is a small ghost, the same height as its close button. */
-.toast .toast-help {
-  white-space: nowrap;
-  /* Never squeezed by the message: at 390 the flex row shrank this button to
-     44px and its words ran out of its box (the owner, with a screenshot). */
-  flex: 0 0 auto;
-}
-
 /* **One line, never two** (INBOX 455 (1)). The line is `nowrap`; tags and
    suggestions that do not fit fold into the "+N" (`fitNoteMetas`,
    note-cards.js, which measures with `.is-measuring` on, every fact at its
@@ -7295,6 +7279,14 @@ header#top-bar > #tab-bar {
   overflow-x: clip;
   overscroll-behavior: contain;
 }
+/* More below the cut: a shade at the foot, covered by the panel's own ground at the end of its scroll. */
+:is(.action-menu, .help-body.help-popover, .dock-menu-list):not(.hidden) {
+  background-image: linear-gradient(transparent, var(--modal-bg-opaque) 70%), linear-gradient(transparent, color-mix(in srgb, var(--ink) 16%, transparent));
+  background-size: 100% 2rem, 100% 0.75rem;
+  background-position: bottom;
+  background-repeat: no-repeat;
+  background-attachment: local, scroll;
+}
 
 /* --- the help popover is a popover, not a page (INBOX 206) -----------------
    Reported with a screenshot of the capture box's '?' running the whole
@@ -7853,14 +7845,16 @@ input[type="file"] {
 /* One padding on the shell, so the gap above the first row equals the gap
    beside it. `.wb-board-menu` was on `--space-3` with a `--space-3` row gap
    between sections, which put more air between two rows than around the
-   whole list. */
+   whole list. The rows nearly touch: a row's height already holds its air,
+   and with 6.4px more between them the note menu's rows stood 41px apart,
+   so a group read no closer than the hairline between two groups. */
 .action-menu,
 .select-menu,
 .doc-dock-menu-list,
 .nav-history-menu,
 .wb-board-menu {
   padding: var(--space-2);
-  gap: var(--space-2);
+  gap: 2px;
 }
 
 /* ---------------------------------------------------------------------------
@@ -9872,8 +9866,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    option draw it (INBOX 464, 621). */
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) :where(.seg):is(.seg, #tab-bar),
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar {
-  --glide-fill: color-mix(in srgb, var(--ink) 11%, transparent);
-  --glide-ring: inset 0 0 0 1px var(--control-edge);
+  --glide-fill: var(--accent-soft);
+  --glide-ring: var(--pick-ring);
 }
 /* --- the primary action floats, where a dock has one ----------------------
    Three docks in the app have a single filled action, and only three:
@@ -10877,7 +10871,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   flex-direction: column;
   /* The overlay drops it 15vh (`.finder-overlay`), so the ceiling takes 15vh
      off: at 12vh a full list ran 11px past a 900px window (Brief 47's sweep). */
-  max-height: calc(100vh - 15vh - var(--space-6));
+  max-height: calc(100vh - 15vh - var(--status-bar-h) - var(--space-3));
 }
 .finder-head {
   padding: var(--space-4) var(--card-pad-x);
@@ -12257,19 +12251,20 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
    Measured on Notes at 1440 in Quiet: three accent fills on one screen, the
    active top tab, the active sub-tab and "New note", so the one button that
    acts was the third loudest thing in its own row. In the flat looks the
-   accent is kept for what acts; a selected tab or segment is a raised
-   neutral ground with ink text, which is how Linear, GitHub and the macOS
-   segmented control say "you are here". Classic and the colour looks keep
-   their filled tabs exactly (the owner's "the current look" option). */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #tab-bar button.active,
+   accent *fill* is kept for what acts; a selected tab, segment or chip is the
+   accent's tint with an accent label and ring, the same "you are here" the
+   sidebars and menus draw. It was a grey box with a dark edge, which read as
+   a second kind of button beside them. Classic and the colour looks keep
+   their filled tabs exactly (the owner's "the current look" option).
+   `#top-bar`: on a phone the strip is in the tab dock, where the chosen tab
+   is a colour and never a box. */
+:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #top-bar #tab-bar button.active,
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .seg button:is(.active, [aria-pressed="true"]),
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .library-chip.active {
   border-color: transparent;
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
-  color: var(--ink);
-  /* The selected segment's ring is the control edge (3:1), not an 8% ink
-     tint: the 11% fill alone measured 1.25:1 against its well (INBOX 464). */
-  box-shadow: inset 0 0 0 1px var(--control-edge);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: var(--pick-ring);
 }
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) #dash-name-nudge button:hover,
@@ -14727,6 +14722,15 @@ input[type="file"]:active::file-selector-button {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+/* A title with its "?" is one group: the group takes the room, not the title
+   in it, so the "?" stays by the words and Close at the right edge (the popup
+   agent on a phone had its X 106px into a 362px head). */
+.sheet-head > .help-head {
+  flex: 1 1 auto;
+}
+.sheet-head > .help-head > .sheet-title {
+  flex: 0 1 auto;
 }
 
 /* **One row, always** (INBOX 549 and 552, the owner: "wrapping elements at

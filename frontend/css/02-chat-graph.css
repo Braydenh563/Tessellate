@@ -1424,10 +1424,11 @@ body.graph-fullscreen-on .sidebar-panel {
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }
-#palette-input {
+.palette-head > .search-field {
   flex: 1;
   min-width: 0;
-  margin: 0;
+}
+#palette-input {
   font-size: var(--text-body);
 }
 /* A rich picker (rich-picker.js, DESIGN.md's recipe index): the list and,
@@ -1461,15 +1462,7 @@ body.graph-fullscreen-on .sidebar-panel {
 }
 .palette-hint {
   font-size: var(--text-sm);
-  margin: 0;
-}
-/* The key hints and, right after them, the '?' (DESIGN.md "A help '?'"); on a
-   phone the hints go and the '?' stays. */
-.palette-foot {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
+  margin: var(--space-2) 0 0;
 }
 /* --- Wave F: mobile / PWA responsive pass --------------------------------------- */
 @media (max-width: 599.98px) {
@@ -1789,9 +1782,7 @@ kbd {
   padding: 0;
 }
 .shortcut-list li {
-  margin-bottom: var(--space-2);
-  color: var(--muted);
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
 }
 /* --- Wave J: generative art + note tools + undo toast --------------------------- */
 .art-holder {
@@ -2005,6 +1996,7 @@ kbd {
    padding, so the side padding the pull-back above assumes is set here. */
 .toast > .toast-actions > button {
   padding-inline: var(--space-2);
+  font-size: var(--text-base);
 }
 .toast.toast button {
   height: var(--target-min);
@@ -2725,16 +2717,11 @@ kbd {
 .menu-item.menu-item-unavailable:focus-visible {
   background: none;
 }
-/* Grouped submenus: a side flyout for related actions. */
-.menu-item.has-submenu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-}
+/* A submenu's arrow stands at the row's trailing edge, so the arrows of a
+   menu line up whatever the words' lengths are. */
 .menu-submenu-arrow {
-  opacity: 0.6;
+  margin-inline-start: auto;
+  color: var(--muted);
 }
 /* Opens upward when the menu would spill past its scrolling ancestor. */
 .action-menu.action-menu-flip {

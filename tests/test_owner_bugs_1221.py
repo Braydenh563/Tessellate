@@ -21,4 +21,5 @@ def test_the_private_switch_has_a_gap_above_it() -> None:
 def test_the_folder_row_keeps_room_for_the_kebab_and_draws_one_ring() -> None:
     css = (CSS / "chat-folders-lazy.css").read_text(encoding="utf-8")
     assert "padding: 0 calc(var(--target-min) + var(--space-1)) 0 0;" in css
+    # Only while the field holds the focus: a ring is dropped only where another one is drawn (test_hover_focus_pairs).
     assert ".conv-folder-toggle:has(.conv-folder-input:focus) {\n  outline: none;" in css

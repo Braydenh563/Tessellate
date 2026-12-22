@@ -28,10 +28,12 @@ const POPUP_GLYPHS = [
   [/translate/i, "translate"],
   [/propert|query table|note types/i, "list-bullets"],
   [/source|attach|file/i, "paperclip"],
-  [/tray|snapshot|history|earlier/i, "clock-counter-clockwise"],
+  [/^tray$/i, "tray"],
+  [/^agent$/i, "strategy"],
+  [/snapshot|history|earlier/i, "clock-counter-clockwise"],
   [/remind/i, "bell"],
   [/add to/i, "calendar-plus"],
-  [/agent|answer|explain|suggest|tidy/i, "sparkle"],
+  [/answer|explain|suggest|tidy/i, "sparkle"],
   [/device|network/i, "devices"],
   [/map|graph|tools|board/i, "graph"],
   [/people|things|merge|split|move/i, "users-three"],
@@ -48,7 +50,9 @@ function popupGlyphFor(title) {
 
 function popupGlyphHead(head) {
   const title = head.querySelector(".dialog-head-title");
-  if (!title || head.querySelector(".pop-glyph")) return;
+  //: A menu's sheet is its rows, each with an icon of its own; its title names
+  //: the thing acted on, and a glyph guessed from a note's name meant nothing.
+  if (!title || head.querySelector(".pop-glyph") || head.closest('[data-sheet="action-menu"]')) return;
   const own = title.querySelector(":scope > .ph");
   if (own) {
     own.classList.remove("ph-lead");

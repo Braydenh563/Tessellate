@@ -158,6 +158,25 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: in Split at 1100px and up the side panel (Suggestions, Assistant, Comments) sits after the preview instead of between the text and its preview.
 - Documents: a selection or a found word inside a table cell no longer shifts the row's columns.
 - Documents: the slash menu and the selection bar close when another document opens.
+- On a short window (a laptop at 200% zoom, a phone on its side) the hidden status bar drops in whole on hover, focus or a tap: it was 1px tall, with its icons lying across the page.
+- On a phone, a message stands above an open sheet instead of ghosting over it; it also steps off the Guide's box, which it covered at 390 wide.
+- A menu or help panel too long for its room shades its last visible edge, so the rows under it are not missed. On a phone a menu uses up to 80% of the window (Quit was cut off) and the same rows as the More sheet.
+- The command palette's '?' sits beside its field, not on a row of its own on a phone, and its prompt fits at 390 wide.
+- The popup agent's ⋯ appears with the first question; before that its empty foot is gone. The panel stops above the status bar.
+- Find on this page keeps one width as you type; the field gives the match count its room.
+- The Tray sheet on a phone has one title and the tray's own icon, a focused row shows its whole ring, and Back to top hides while a status bar panel is open over it.
+- Notifications: Read all and Clear all are words at the panel's foot instead of two bare icons, a row's toggle shows what it does, and the silence bell lights up instead of changing shape.
+- Find on this page: on a phone the bar spans the screen under the header, and its arrows and close are 44px.
+- Command palette: its field has the magnifier every other search field has.
+- Agent popup: each group's heading sits on its own suggestions, and on a phone Close is at the right edge like every sheet's.
+- Tray: Clear all appears only when the tray holds something. A menu opened as a phone sheet no longer guesses an icon for its title.
+- Tools and features: its parts are listed down the side with how many things each holds, pressing one shows that part alone, and rows sit in two columns where there is room.
+- Keyboard shortcuts: grouped by what they are for, words first and keys lined up at the right, and rows stay on one line on a phone.
+- Menus: rows sit closer so groups read as groups, submenu arrows line up at the right edge, and Copy and arrange no longer sits against Move to bin.
+- Spaces: each space in the switcher has one named actions menu instead of up to four small icon buttons, and shows at rest whether it is private or hidden from All spaces.
+- Undo: the list of recent actions (right-click or hold Undo) is a real menu again: no bullets, the keyboard walks it, Escape closes it, and on a phone it opens under its button.
+- Look: a chosen tab, segment or chip is the accent's tint, label and ring everywhere (`--accent-soft`, `--pick-ring`), not a grey box with a dark edge; the phone's tab bar marks its tab by colour alone again.
+- Notifications: a toast is a plain card without the accent stripe, a fault leads with its glyph, and "+N more" is a small pill instead of a button inside a card.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.
 - Boot: the first press, key or input runs the hooks a late-built tab page still owes (865b903f left Edit layout dead until an idle slot; `dashstay` first, done and reloaded now match: 4 cards, first steps 130px, edit bar hidden).
 - Code scanning: alert 2720 (`_POOL_MEMO` read from `chat_loaders`, its home) and the llama server test's side-effect asserts assign their call first.

@@ -407,6 +407,11 @@ select optgroup {
      on a settings group's grey well as often as on a card, and 0.52 measured
      2.91:1 there in the Paper look. Dark restates the button's own 0.40. */
   --control-edge: rgba(31, 36, 48, 0.58);
+  /* The flat looks' one chosen state (tabs, segments, chips): the tint the
+     sidebars and menus use, and a ring that measures 3.3:1 on it in light and
+     3.7:1 in dark (the tint alone is under 1.3:1). DESIGN.md, "The edge of
+     anything you aim at". */
+  --pick-ring: inset 0 0 0 1px color-mix(in srgb, var(--accent-text) 70%, transparent);
   /* Where a quiet button rests: near-white with a breath of the accent.
      Plain white (0.72) was the field's own face, and the owner's screenshot
      of the reminder form showed why that fails: "Add" beside the magic-add

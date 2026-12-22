@@ -1326,9 +1326,8 @@
     setLabel(labelSpan, label);
     labelSpan.className = "menu-item-words";
     const arrow = document.createElement("span");
-    arrow.className = "menu-submenu-arrow";
+    arrow.className = "ph ph-caret-right menu-submenu-arrow";
     arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "›";
     trigger.append(labelSpan, arrow);
 
     const submenu = document.createElement("div");

@@ -251,56 +251,40 @@ function spaceMenuOption({ id, name, icon, deletable, hiddenFromAll, isPrivate }
   label.textContent = name;
 
   option.append(glyph, label);
-  //: A private space shows its name behind a lock; nothing of what is in it (INBOX 1727).
-  if (isPrivate) {
-    const lock = document.createElement("i");
-    lock.className = "ph ph-lock-simple space-option-lock";
-    lock.setAttribute("aria-hidden", "true");
-    option.appendChild(lock);
-    option.title = `${name}, a private space`;
-  }
+  //: What a space is, after its name: private (its name behind a lock, nothing of what is in it, INBOX 1727), or left out of All spaces.
+  const mark = (icon, said) => {
+    const sign = document.createElement("i");
+    sign.className = `ph ${icon} space-option-mark`;
+    sign.setAttribute("aria-hidden", "true");
+    option.appendChild(sign);
+    option.title += `, ${said}`;
+  };
+  if (isPrivate) mark("ph-lock-simple", "a private space");
+  if (hiddenFromAll) mark("ph-eye-slash", "hidden from All spaces");
   option.addEventListener("click", () => setActiveSpace(id));
   row.appendChild(option);
 
-  //: Every space exports itself (WORLD_CLASS_PLAN 27.1, Spaces), the default one too.
-  const tools = [["ph-export", `Export ${name} as a zip`, () => privateSpaces("export", id)]];
+  if (id === SPACE_ALL) return row;
+  //: One kebab per row, not a strip of up to four unnamed icon buttons (they
+  //: took more of a phone's row than the name did). Every space exports itself
+  //: (WORLD_CLASS_PLAN 27.1, Spaces), the default one too.
+  const act = (run) => () => {
+    closeSpaceMenu();
+    run();
+  };
+  const items = [{ label: "ph:export Export as a zip", group: "file", run: act(() => privateSpaces("export", id)) }];
   if (deletable) {
-    //: Hide from All spaces (the glyph carries the state, the title says what
-    //: pressing does), rename, delete, each naming its space (audit 1030 Y4).
-    tools.unshift(
-      [
-        hiddenFromAll ? "ph-eye-slash" : "ph-eye",
-        hiddenFromAll ? `${name} is hidden from All spaces, show it there again` : `Hide ${name} from All spaces`,
-        () => toggleSpaceHidden(id, !hiddenFromAll),
-      ],
-      ["ph-pencil-simple", `Rename ${name}`, () => privateSpaces("edit", id)]
+    items.unshift(
+      { label: "ph:pencil-simple Rename", group: "file", run: act(() => privateSpaces("edit", id)) },
+      hiddenFromAll
+        ? { label: "ph:eye Show in All spaces", group: "file", run: act(() => toggleSpaceHidden(id, false)) }
+        : { label: "ph:eye-slash Hide from All spaces", group: "file", run: act(() => toggleSpaceHidden(id, true)) }
     );
-    tools.push(["ph-trash", `Delete ${name}`, () => rmSpace(id)]);
+    items.push({ label: "ph:trash Delete", group: "end", danger: true, run: act(() => rmSpace(id)) });
   }
-  if (id !== SPACE_ALL) {
-    const actions = document.createElement("span");
-    actions.className = "space-option-actions";
-    actions.setAttribute("role", "none");
-    //: They close the menu before they run.
-    for (const [glyphName, title, run] of tools) {
-      const action = document.createElement("button");
-      action.type = "button";
-      action.className = "ghost small";
-      action.setAttribute("role", "menuitem");
-      action.title = title;
-      action.setAttribute("aria-label", title);
-      const actionIcon = document.createElement("i");
-      actionIcon.className = `ph ${glyphName}`;
-      actionIcon.setAttribute("aria-hidden", "true");
-      action.appendChild(actionIcon);
-      action.addEventListener("click", () => {
-        closeSpaceMenu();
-        run();
-      });
-      actions.appendChild(action);
-    }
-    row.appendChild(actions);
-  }
+  const actions = kebabMenu(items, `Actions for ${name}`);
+  actions.firstElementChild.setAttribute("role", "menuitem");
+  row.appendChild(actions);
   return row;
 }
 
