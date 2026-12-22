@@ -457,7 +457,7 @@ MORE_TOPICS: list[dict] = [
             "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
-            "Settings, Import & export, Import notes. Under Import from another app: "
+            "Settings, Import & export, Import from another app (under Import notes): "
             "From Notion (the zip from Notion's Export, Markdown & CSV), From Obsidian (the vault folder), From Evernote (the .enex files), "
             "From Apple Notes (the folder an exporter app wrote, one HTML, Markdown or text file per note), "
             "From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight; a re-import adds only new ones and keeps edits, and "
@@ -1042,7 +1042,7 @@ TOPIC_META: dict[str, dict] = {
     "model-bench": {"title": "Test my models", "path": "Settings, Models, Test my models", "target": "bench-box"},
     "margin-reader": {"title": "The margin reader", "path": "A document's menu, While you write, Margin reader"},
     "web-clipper-bookmark": {"title": "Clip a page from your browser", "path": "Settings, Import & export, Web clipper", "target": "web-clip-box"},
-    "import-apps": {"title": "Import from another app", "path": "Settings, Import & export, Import notes", "target": "import-app-box"},
+    "import-apps": {"title": "Import from another app", "path": "Settings, Import & export, Import from another app", "target": "import-app-box"},
     "simple-mode": {"title": "Simple mode", "path": "Settings, General, Simple mode", "target": "simple-mode-box"},
     "usage-ledger": {"title": "What you use", "path": "Settings, General, What you use", "target": "usage-box"},
     "statistics": {"title": "Statistics", "path": "Dashboard, Activity heatmap, Statistics"},
