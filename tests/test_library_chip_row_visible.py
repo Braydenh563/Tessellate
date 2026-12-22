@@ -28,4 +28,4 @@ def test_the_remind_me_tile_focuses_after_the_tab_has_arrived():
     left the caret on the body (clicks.js, L-world-class-402)."""
     js = (FRONTEND_DIR / "js" / "dashboard.js").read_text(encoding="utf-8")
     tile = js[js.index('id: "remind-me"') :][:400]
-    assert re.search(r'run:\s*async[^{]*\{\s*await switchTab\("reminders"\);\s*\$\("reminder-magic"\)\.focus\(\)', tile), tile
+    assert re.search(r'run:\s*async[^{]*\{\s*await switchTab\("reminders"\);\s*openReminderCompose\(\)', tile), tile

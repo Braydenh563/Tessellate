@@ -6,6 +6,7 @@ from __future__ import annotations
 from tessellate.ai import adapt, adapt_answers, adapt_capture, adapt_pacing, learning
 from tessellate.core import deps
 from tessellate.core.database import UserPreference, utcnow
+from tests._clock import SUITE_NOW, pin_clock
 
 
 def _whys(session, source_id):
@@ -97,7 +98,8 @@ def test_an_answer_length_the_person_typed_is_one_they_chose(session):
     assert _whys(session, "answers")["style"] == "You chose this."
 
 
-def test_a_pace_the_person_typed_says_so_until_their_answers_move_it(session):
+def test_a_pace_the_person_typed_says_so_until_their_answers_move_it(session, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
     data_dir = deps.get_config().data_dir
     adapt_pacing.record(data_dir, "tag", "accept", utcnow())
     adapt.edit(session, "pacing", "tag", "0.5")

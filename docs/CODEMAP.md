@@ -41003,9 +41003,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_says` | src/tessellate/search/date_words.py:31 |
-| `names_a_date` | src/tessellate/search/date_words.py:23 |
-| `with_the_words` | src/tessellate/search/date_words.py:36 |
+| `_says` | src/tessellate/search/date_words.py:33 |
+| `names_a_date` | src/tessellate/search/date_words.py:25 |
+| `with_the_words` | src/tessellate/search/date_words.py:45 |
 
 ### src/tessellate/search/derived_is.py (5)
 

@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import random
 import sys
-import time
 from datetime import timezone
 
 import pytest
@@ -15,7 +14,7 @@ import pytest
 from tessellate.ai import lexical_filing, name_reading, offers, recognise, taxonomy
 from tessellate.api.schemas import EntryUpdate
 from tessellate.entry import editing, link_offers, manager, timewords
-from tests._clock import SUITE_NOW
+from tests._clock import SUITE_NOW, cpu_now
 from tests.fixtures import long_note
 
 CATEGORIES = ("Running Money Work Garden Health Family Travel Recipes Books Films Music House Car Study Friends Ideas "
@@ -95,10 +94,10 @@ def test_a_name_is_read_from_the_notes_words_as_before():
 def test_a_long_run_of_figures_is_read_once():
     """60 KB of "1+1+1" held the editor's offers for 30 s: read again from each number, looking for its "="."""
     text = "1+" * 10_000 + "1"
-    started = time.process_time()
+    started = cpu_now()
     assert list(offers._sums(text, [])) == []
     assert list(offers._totals("Total:" + " " * 4000 + "x", [])) == []
-    assert time.process_time() - started < 0.5
+    assert cpu_now() - started < 0.5
 
 
 def test_only_the_offers_the_row_can_show_are_worked_out(session, monkeypatch):
