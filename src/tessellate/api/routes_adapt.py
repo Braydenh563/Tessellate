@@ -13,6 +13,7 @@ from tessellate.core.deps import get_session
 
 # The route owns loading the built-in sources: `adapt` imports none, so the registry closes no import cycle.
 importlib.import_module("tessellate.ai.adapt_sources")
+importlib.import_module("tessellate.ai.adapt_answers_use")
 
 router = APIRouter(prefix="/adapt", tags=["adapt"])
 

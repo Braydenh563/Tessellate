@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
-from tessellate.ai import recognise as rec
+from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.core import activity, deps, ics_import, reminder_token
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
@@ -101,6 +101,8 @@ class ReminderUpdate(DetailEdit):
     #: back to is the old one, which is usually already past (an overdue
     #: reminder is what gets snoozed), so the past-date rule must not refuse it.
     restore: bool = False
+    #: A snooze, so the hour it was put off teaches the suggested times (L-chat-2238).
+    snoozed: bool = False
 
     @field_validator("text")
     @classmethod
@@ -623,6 +625,12 @@ class SuggestBody(BaseModel):
     tz_offset_minutes: int | None = Field(default=None, ge=-840, le=840)
 
 
+@router.get("/suggested-times")
+def suggested_times() -> dict:
+    """The clock hours the person tends to act on reminders, for the Quick set menu (L-chat-2238)."""
+    return {"hours": adapt_answers_use.suggested_hours()}
+
+
 @router.post("/suggest")
 def suggest_reminder(body: SuggestBody) -> dict:
     """The reminder a chat message reads as, or `{"suggestion": null}`.
@@ -776,8 +784,13 @@ def update_reminder(
         reminder.alert_minutes = body.alert_minutes or None
     for field, value in reminder_detail.stored_edit(body.model_dump(exclude_unset=True)).items():
         setattr(reminder, field, value)
+    was_done = reminder.done
     _apply_done(session, reminder, body.done, tz_offset_minutes)
     session.commit()
+    if body.snoozed:
+        adapt_answers_use.acted("snooze", tz_offset_minutes)
+    elif body.done and not was_done:
+        adapt_answers_use.acted("done", tz_offset_minutes)
     return _to_out(session, reminder)
 
 
@@ -816,6 +829,7 @@ def complete_reminder(
     was = reminder.due_at.isoformat()
     complete_or_refuse(session, reminder, tz_offset_minutes)
     session.commit()
+    adapt_answers_use.acted("done", tz_offset_minutes)
     #: A reminder that names a task on its note ticks it (L-general-992).
     from tessellate.api.routes_note_tasks import task_of_reminder
 
@@ -860,6 +874,7 @@ def act_from_notification(
     else:
         reminder_repo.snooze(session, reminder, NOTIFICATION_SNOOZE)
     session.commit()
+    adapt_answers_use.acted(body.action, body.tz_offset_minutes)
     return {"ok": True, "action": body.action}
 
 
