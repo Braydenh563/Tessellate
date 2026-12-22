@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16503, test files 5019, tests 33089, plan headings 683, app scripts 44, boot scripts 59, script files 676.
+Counts: frontend functions 10415, frontend ids 3118, CSS sections 555, backend routes 893, backend modules 16503, test files 5020, tests 33089, plan headings 683, app scripts 44, boot scripts 59, script files 676.
 
 ## Frontend functions (10415)
 
@@ -45135,7 +45135,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tidy_own_titles.py | 2 |
 | tests/test_tidy_peer_count.py | 1 |
 | tests/test_tidy_proposals_memo_2441.py | 2 |
-| tests/test_tidy_shelves.py | 21 |
+| tests/test_tidy_shelves.py | 20 |
+| tests/test_tidy_shelves_screen.py | 1 |
 | tests/test_tidy_ui.py | 14 |
 | tests/test_tie_chip_b9.py | 5 |
 | tests/test_time_format.py | 4 |

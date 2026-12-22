@@ -7,8 +7,6 @@ that one Undo puts the notebook back as it was.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 PILE = [
     "Bread attempt one: dense, under-proved. Try a longer second rise.",
     "Bread attempt two: much better crust. Crumb still tight.",
@@ -377,12 +375,3 @@ def test_a_note_the_person_placed_is_not_refiled_by_the_background_job(client, m
     filing_background._file_entry_in_background(note["id"], workspace)
 
     assert _categories(client)[note["id"]] == "Baking"
-
-
-def test_the_screen_counts_and_offers_what_the_server_will_do():
-    css = Path("frontend/css/tidy-lazy.css").read_text(encoding="utf-8")
-    tick = css.split(".shelf-tick {", 1)[1].split("}", 1)[0]
-    assert "var(--target-min)" in tick
-    js = Path("frontend/js/tidy-shelves.js").read_text(encoding="utf-8")
-    assert 'toLowerCase() !== "uncategorised"' in js
-    assert "waiting for your tick" in js
