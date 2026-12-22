@@ -130,5 +130,6 @@ def test_the_constellation_rests_when_unattended_and_resumes_where_it_stopped():
     assert "if (!held && !artHoldsStill()) wake();" in src, "a still sketch must not be woken into motion"
     sketch = src[src.index("const rest = () => {"):src.index("p.draw = () => {")]
     assert "p.noLoop()" in sketch and "p.loop()" in sketch
-    assert "artClock.epoch += performance.now() - p.rested" in sketch
-    assert "const artClock = { epoch" in src
+    assert "artClock.skip(p.rested)" in sketch
+    assert re.search(r"const artClock = \{\s*epoch: performance\.now\(\),", src)
+    assert "if (since) artClock.epoch += performance.now() - since" in src

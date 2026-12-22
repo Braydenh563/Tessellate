@@ -11,6 +11,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Dashboard: Escape closes Clock and text look from where it opens, the panel no longer covers the status bar, and a change that could not be saved no longer undoes a later one that was.
 - Dashboard: a very long name cut short in the greeting ends in an ellipsis alone, not an ellipsis and a full stop.
 - Timeline: the first row under a date range says its day again.
+- Timeline: when it can't load, the month and the week strip still show, and no day is said to have no page.
 - Dashboard: on a phone the clock wraps instead of running off the screen and its position leads Clock and text look; the dial in Focused is large enough to read; Tab past the panel's end goes back to the greeting.
 - Dashboard: the constellation's line says what a press does, and on a touch screen what a tap and a second tap do.
 - Timeline, calendar: both arrows stand together before the date, so they no longer move as it changes, and a five-week month fits at 1024 by 768.

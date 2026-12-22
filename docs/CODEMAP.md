@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10507, frontend ids 3117, CSS sections 560, backend routes 895, backend modules 16541, test files 5032, tests 33191, plan headings 683, app scripts 44, boot scripts 59, script files 681.
+Counts: frontend functions 10509, frontend ids 3117, CSS sections 560, backend routes 895, backend modules 16541, test files 5032, tests 33192, plan headings 683, app scripts 44, boot scripts 59, script files 681.
 
-## Frontend functions (10507)
+## Frontend functions (10509)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3533,32 +3533,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `artTip` | frontend/js/dash-art-touch.js:13 |
 
-### frontend/js/dash-art.js (22)
+### frontend/js/dash-art.js (24)
 
 | Name | File:line |
 |---|---|
-| `artApproach` | frontend/js/dash-art.js:383 |
-| `artCamera` | frontend/js/dash-art.js:398 |
-| `artCopy` | frontend/js/dash-art.js:440 |
-| `artDriftMs` | frontend/js/dash-art.js:24 |
-| `artEaseOut` | frontend/js/dash-art.js:160 |
-| `artEaseSoft` | frontend/js/dash-art.js:167 |
-| `artFailed` | frontend/js/dash-art.js:202 |
-| `artHexHue` | frontend/js/dash-art.js:55 |
-| `artHoldsStill` | frontend/js/dash-art.js:364 |
-| `artLineFade` | frontend/js/dash-art.js:175 |
-| `artPlaceStars` | frontend/js/dash-art.js:452 |
-| `artRetarget` | frontend/js/dash-art.js:185 |
-| `artSay` | frontend/js/dash-art.js:324 |
-| `artSeed` | frontend/js/dash-art.js:72 |
-| `artShouldRest` | frontend/js/dash-art.js:357 |
-| `artView` | frontend/js/dash-art.js:376 |
-| `categoryHue` | frontend/js/dash-art.js:49 |
-| `hueFor` | frontend/js/dash-art.js:39 |
-| `refreshArtForTheme` | frontend/js/dash-art.js:100 |
-| `renderArtWidget` | frontend/js/dash-art.js:222 |
-| `startArt` | frontend/js/dash-art.js:468 |
-| `stopArt` | frontend/js/dash-art.js:80 |
+| `artApproach` | frontend/js/dash-art.js:398 |
+| `artAttention` | frontend/js/dash-art.js:35 |
+| `artCamera` | frontend/js/dash-art.js:413 |
+| `artCopy` | frontend/js/dash-art.js:455 |
+| `artDriftAt` | frontend/js/dash-art.js:33 |
+| `artDriftMs` | frontend/js/dash-art.js:30 |
+| `artEaseOut` | frontend/js/dash-art.js:175 |
+| `artEaseSoft` | frontend/js/dash-art.js:182 |
+| `artFailed` | frontend/js/dash-art.js:217 |
+| `artHexHue` | frontend/js/dash-art.js:70 |
+| `artHoldsStill` | frontend/js/dash-art.js:379 |
+| `artLineFade` | frontend/js/dash-art.js:190 |
+| `artPlaceStars` | frontend/js/dash-art.js:467 |
+| `artRetarget` | frontend/js/dash-art.js:200 |
+| `artSay` | frontend/js/dash-art.js:339 |
+| `artSeed` | frontend/js/dash-art.js:87 |
+| `artShouldRest` | frontend/js/dash-art.js:372 |
+| `artView` | frontend/js/dash-art.js:391 |
+| `categoryHue` | frontend/js/dash-art.js:64 |
+| `hueFor` | frontend/js/dash-art.js:54 |
+| `refreshArtForTheme` | frontend/js/dash-art.js:115 |
+| `renderArtWidget` | frontend/js/dash-art.js:237 |
+| `startArt` | frontend/js/dash-art.js:483 |
+| `stopArt` | frontend/js/dash-art.js:95 |
 
 ### frontend/js/dash-boards.js (4)
 
@@ -10987,65 +10989,65 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendTimelineRows` | frontend/js/timeline.js:905 |
-| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1536 |
-| `closeTimelineRow` | frontend/js/timeline.js:1750 |
+| `appendTimelineRows` | frontend/js/timeline.js:907 |
+| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1538 |
+| `closeTimelineRow` | frontend/js/timeline.js:1752 |
 | `dailyNoteTitle` | frontend/js/timeline.js:235 |
-| `fillTimelineBandOptions` | frontend/js/timeline.js:956 |
-| `focusTimelineRow` | frontend/js/timeline.js:1701 |
-| `newTimelineWindow` | frontend/js/timeline.js:864 |
-| `openDayPage` | frontend/js/timeline.js:1203 |
-| `openTimelineRowDetail` | frontend/js/timeline.js:1763 |
-| `openTimelineTab` | frontend/js/timeline.js:2001 |
-| `paintTimeline` | frontend/js/timeline.js:1019 |
-| `paintTimelineFeed` | frontend/js/timeline.js:1064 |
+| `fillTimelineBandOptions` | frontend/js/timeline.js:958 |
+| `focusTimelineRow` | frontend/js/timeline.js:1703 |
+| `newTimelineWindow` | frontend/js/timeline.js:866 |
+| `openDayPage` | frontend/js/timeline.js:1205 |
+| `openTimelineRowDetail` | frontend/js/timeline.js:1765 |
+| `openTimelineTab` | frontend/js/timeline.js:2003 |
+| `paintTimeline` | frontend/js/timeline.js:1021 |
+| `paintTimelineFeed` | frontend/js/timeline.js:1066 |
 | `renderTimeline` | frontend/js/timeline.js:613 |
-| `renderTimelineDayStrip` | frontend/js/timeline.js:1291 |
+| `renderTimelineDayStrip` | frontend/js/timeline.js:1293 |
 | `renderTimelineKinds` | frontend/js/timeline.js:371 |
-| `renderTimelineMonthPop` | frontend/js/timeline.js:1447 |
-| `renderTimelineRecall` | frontend/js/timeline.js:700 |
-| `startDayNote` | frontend/js/timeline.js:1237 |
-| `startTodaysNote` | frontend/js/timeline.js:1233 |
-| `syncTimelineFilterChip` | frontend/js/timeline.js:986 |
+| `renderTimelineMonthPop` | frontend/js/timeline.js:1449 |
+| `renderTimelineRecall` | frontend/js/timeline.js:702 |
+| `startDayNote` | frontend/js/timeline.js:1239 |
+| `startTodaysNote` | frontend/js/timeline.js:1235 |
+| `syncTimelineFilterChip` | frontend/js/timeline.js:988 |
 | `syncTimelineKindsLabel` | frontend/js/timeline.js:427 |
-| `syncTimelineYears` | frontend/js/timeline.js:753 |
-| `timelineAheadBuckets` | frontend/js/timeline.js:1119 |
+| `syncTimelineYears` | frontend/js/timeline.js:755 |
+| `timelineAheadBuckets` | frontend/js/timeline.js:1121 |
 | `timelineAutoScale` | frontend/js/timeline.js:485 |
 | `timelineBodyEmpty` | frontend/js/timeline.js:609 |
 | `timelineBucketLabel` | frontend/js/timeline.js:257 |
-| `timelineBucketSection` | frontend/js/timeline.js:1133 |
-| `timelineCountLine` | frontend/js/timeline.js:831 |
+| `timelineBucketSection` | frontend/js/timeline.js:1135 |
+| `timelineCountLine` | frontend/js/timeline.js:833 |
 | `timelineDailyNote` | frontend/js/timeline.js:248 |
-| `timelineDayKeys` | frontend/js/timeline.js:1391 |
-| `timelineDayLabel` | frontend/js/timeline.js:1286 |
-| `timelineDayPages` | frontend/js/timeline.js:1270 |
-| `timelineDensitySpan` | frontend/js/timeline.js:1856 |
-| `timelineFocusFirstIn` | frontend/js/timeline.js:896 |
+| `timelineDayKeys` | frontend/js/timeline.js:1393 |
+| `timelineDayLabel` | frontend/js/timeline.js:1288 |
+| `timelineDayPages` | frontend/js/timeline.js:1272 |
+| `timelineDensitySpan` | frontend/js/timeline.js:1858 |
+| `timelineFocusFirstIn` | frontend/js/timeline.js:898 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:345 |
-| `timelineJumpToDay` | frontend/js/timeline.js:1434 |
+| `timelineJumpToDay` | frontend/js/timeline.js:1436 |
 | `timelineKindChoice` | frontend/js/timeline.js:323 |
-| `timelineKindsText` | frontend/js/timeline.js:820 |
-| `timelineLoadMore` | frontend/js/timeline.js:778 |
-| `timelineMonthKeys` | frontend/js/timeline.js:1501 |
-| `timelineMonthShift` | frontend/js/timeline.js:1428 |
-| `timelineMonthStart` | frontend/js/timeline.js:1424 |
+| `timelineKindsText` | frontend/js/timeline.js:822 |
+| `timelineLoadMore` | frontend/js/timeline.js:780 |
+| `timelineMonthKeys` | frontend/js/timeline.js:1503 |
+| `timelineMonthShift` | frontend/js/timeline.js:1430 |
+| `timelineMonthStart` | frontend/js/timeline.js:1426 |
 | `timelineQuery` | frontend/js/timeline.js:578 |
 | `timelineResolvedScale` | frontend/js/timeline.js:512 |
 | `timelineRow` | frontend/js/timeline.js:127 |
-| `timelineRowByKey` | frontend/js/timeline.js:889 |
-| `timelineRowElement` | frontend/js/timeline.js:1598 |
-| `timelineRowEls` | frontend/js/timeline.js:884 |
-| `timelineRowGroups` | frontend/js/timeline.js:942 |
-| `timelineRowIsOpen` | frontend/js/timeline.js:1556 |
+| `timelineRowByKey` | frontend/js/timeline.js:891 |
+| `timelineRowElement` | frontend/js/timeline.js:1600 |
+| `timelineRowEls` | frontend/js/timeline.js:886 |
+| `timelineRowGroups` | frontend/js/timeline.js:944 |
+| `timelineRowIsOpen` | frontend/js/timeline.js:1558 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
-| `timelineRowStop` | frontend/js/timeline.js:1553 |
+| `timelineRowStop` | frontend/js/timeline.js:1555 |
 | `timelineScaleChoice` | frontend/js/timeline.js:469 |
-| `timelineSetRowOpen` | frontend/js/timeline.js:1559 |
-| `timelineStepScale` | frontend/js/timeline.js:1783 |
-| `timelineUnitText` | frontend/js/timeline.js:813 |
-| `timelineVisibleRows` | frontend/js/timeline.js:999 |
+| `timelineSetRowOpen` | frontend/js/timeline.js:1561 |
+| `timelineStepScale` | frontend/js/timeline.js:1785 |
+| `timelineUnitText` | frontend/js/timeline.js:815 |
+| `timelineVisibleRows` | frontend/js/timeline.js:1001 |
 | `toggleTimelineKind` | frontend/js/timeline.js:449 |
-| `toggleTimelineRow` | frontend/js/timeline.js:1726 |
+| `toggleTimelineRow` | frontend/js/timeline.js:1728 |
 
 ### frontend/js/tool-consent.js (10)
 
@@ -40887,7 +40889,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33191)
+## Tests (33192)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45358,7 +45360,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_timeline_query_count.py | 5 |
 | tests/test_timeline_rail_centre.py | 1 |
 | tests/test_timeline_recall_hold.py | 2 |
-| tests/test_timeline_render_superseded.py | 1 |
+| tests/test_timeline_render_superseded.py | 2 |
 | tests/test_timeline_scroll_160.py | 1 |
 | tests/test_timeline_scroll_cost_160.py | 8 |
 | tests/test_timeline_scroll_flag_160.py | 4 |

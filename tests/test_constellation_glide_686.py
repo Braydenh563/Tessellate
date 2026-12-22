@@ -188,7 +188,7 @@ def test_the_constellation_keeps_its_shape_and_its_height_across_a_theme_change(
     js = SOURCE
     # The drift is read off a page-lifetime clock, never a sketch's own (moved
     # on only by an idle rest, so the stars go on from where they stopped).
-    assert "const artClock = { epoch: performance.now() };" in js
+    assert re.search(r"const artClock = \{\s*epoch: performance\.now\(\),", js)
     assert "p.millis() * 0.0003" not in js
     # One place reads it, `drift`, which every draw goes through (the frame, Save PNG, the repaint after a
     # resize or under a pointer), so none of them can move the stars by reading it differently.

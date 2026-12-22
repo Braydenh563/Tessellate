@@ -1,4 +1,4 @@
-"""The constellation's sketch, run: the real files over a stand-in canvas and a clock the test turns.
+"""Source text: read only to be run, never matched. The constellation's sketch: the real files over a stand-in canvas and a clock the test turns.
 
 Review of 2026-12-22, each reproduced in the app first: a switch that asks for stillness turned on while the sky
 drifted did nothing until the card was drawn again; a theme change dropped the category being looked at but left its

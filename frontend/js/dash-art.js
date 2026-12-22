@@ -20,8 +20,23 @@
   //: INBOX 838) carries on instead of restarting every star's drift at phase 0.
   //: A rest while idle moves it on by the rest, so the stars go on from where
   //: they stopped rather than jumping.
-  const artClock = { epoch: performance.now() };
+  const artClock = {
+    epoch: performance.now(),
+    //: Time stood still since `since` (0: none) is not the stars' time.
+    skip: (since) => {
+      if (since) artClock.epoch += performance.now() - since;
+    },
+  };
   const artDriftMs = () => performance.now() - artClock.epoch;
+  //: The drift's angle. It stands still while the sketch rests (`rested`, when that began), so a
+  //: repaint at rest (a star pointed at, a resize) moves nothing.
+  const artDriftAt = (rested) => (artDriftMs() - (rested ? performance.now() - rested : 0)) * 0.0003;
+  //: Everything that says somebody is at the card; the answer stops listening.
+  function artAttention(holder, attend) {
+    const events = ["pointerenter", "pointermove", "focusin", "touchstart"];
+    for (const type of events) holder.addEventListener(type, attend, { passive: true });
+    return () => events.forEach((type) => holder.removeEventListener(type, attend));
+  }
   //: Bumped by every render: one that finds it changed after its wait was overtaken and draws nothing,
   //: or two would each add a sky to the card (four or five stacked constellations were screenshotted, §35G).
   let artRun = 0;
@@ -548,9 +563,7 @@
           ctx.globalAlpha = 1;
         }
       };
-      //: The drift's own time: page-lifetime, and standing still while the sketch rests, so a
-      //: repaint at rest (a star pointed at, a resize) moves nothing.
-      const drift = () => (artDriftMs() - (p.rested ? performance.now() - p.rested : 0)) * 0.0003;
+      const drift = () => artDriftAt(p.rested);
       const paint = () => scene(drift());
 
       //: The still path's change of picture: the old one fades off the new one.
@@ -617,16 +630,15 @@
         paint();
         if (artHoldsStill()) rest(); // one still frame: no animation for reduced-motion users
       };
-      //: Resting stops the loop and the drift clock with it: the time spent
-      //: resting is added to the epoch on waking, so the stars go on from where
-      //: they stood. `p.rested` is the moment it began, 0 while it draws.
+      //: Resting stops the loop and the drift clock with it (`artClock.skip`): the stars go on from
+      //: where they stood. `p.rested` is the moment it began, 0 while it draws.
       const rest = () => {
         p.noLoop();
         p.rested ||= performance.now();
       };
       const wake = () => {
         if (!p.rested) return;
-        artClock.epoch += performance.now() - p.rested;
+        artClock.skip(p.rested);
         p.rested = 0;
         if (!hiddenSince) p.loop();
       };
@@ -696,7 +708,7 @@
         if (!hiddenSince) return;
         //: A sketch that rested before it left the view keeps its rest's own count
         //: of the time away (`wake`), so the two are not added twice.
-        if (!p.rested) artClock.epoch += performance.now() - hiddenSince;
+        if (!p.rested) artClock.skip(hiddenSince);
         hiddenSince = 0;
         //: Back in view with the window gone: no frame is drawn, the canvas
         //: kept its last (a tab click costs the art nothing).
@@ -704,8 +716,7 @@
         else if (fade) p.loop(); // a cross-fade it left half way
       });
       sight.observe(holder);
-      const ATTEND_EVENTS = ["pointerenter", "pointermove", "focusin", "touchstart"];
-      for (const type of ATTEND_EVENTS) holder.addEventListener(type, attend, { passive: true });
+      const unattend = artAttention(holder, attend);
       const touch = artStill.touch(holder, {
         stars: () => particles,
         clusters: () => clusters,
@@ -723,12 +734,11 @@
       });
       p.remove = ((original) => () => {
         //: The time it stood still goes with it, so the next sketch (a theme change) draws these stars where they are.
-        const since = p.rested || hiddenSince;
-        if (since) artClock.epoch += performance.now() - since;
+        artClock.skip(p.rested || hiddenSince);
         observeSize.stop(holder, sizeJob);
         sight.disconnect();
         touch.stop();
-        for (const type of ATTEND_EVENTS) holder.removeEventListener(type, attend);
+        unattend();
         original.call(p);
       })(p.remove);
     };
