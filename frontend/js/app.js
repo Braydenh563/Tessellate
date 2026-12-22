@@ -298,12 +298,7 @@ async function api(path, options = {}) {
       ...fetchOptions,
       headers: {
         ...(fetchOptions.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-        "X-Auth-Token": authToken(),
-        // Which space this request is scoped to. The server reads it in
-        // get_session() and adds a loader criterion for it, so leaving it off
-        // means every request silently sees every space, the switcher would
-        // change the label in the header and nothing else.
-        "X-Workspace-ID": activeSpaceId(),
+        ...authHeaders(),
         ...fetchOptions.headers,
       },
     });
@@ -1203,7 +1198,7 @@ const LAZY_MODULES = {
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
   inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/mention.js", "/js/other-names.js", "/js/entity-page.js", "/js/kept-numbers.js", "/js/link-types.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
-  reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js"],
+  reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js", "/js/shortcut-fixed.js"],
   onboarding: ["/js/onboarding.js"],
   tour: ["/js/tour-sections.js", "/js/tour.js"],
   updates: ["/js/update-dialogs.js"],
@@ -1540,7 +1535,7 @@ const LAZY_ENTRY_POINTS = {
   semanticNotice: ["semanticOffer"],
   questionsView: ["initQuestionsView", "loadQuestions"],
   //: 2026-10-05, the next six: async or unread, reached by a gesture.
-  reveal: ["revealFeature", "packagesNoticeOpen", "openShortcuts", "flashRevealed", "renderShortcutList"],
+  reveal: ["revealFeature", "packagesNoticeOpen", "openShortcuts", "openShortcutRow", "flashRevealed", "renderShortcutList"],
   onboarding: ["openOnboarding", "maybeShowConsoleViewIntro"],
   tour: ["openTour", "renderTourReplay"],
   updates: ["checkForUpdate", "applyUpdateNow", "showSourceUpdatedDialog", "askUpdateChoiceOnce"],

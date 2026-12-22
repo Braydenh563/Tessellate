@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 4 | 0 | 1 | 2 | 4 |
 | documents | 0 | 18 | 0 | 0 | 1 | 18 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 31 | 0 | 0 | 10 | 31 |
+| ui-modernisation | 0 | 32 | 0 | 0 | 10 | 32 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 138 | 1 | 5 | 14 | 139 |
-| all | 0 | 296 | 8 | 8 | 62 | 304 |
+| all | 0 | 297 | 8 | 8 | 62 | 305 |
 
 ## Dispatch
 
@@ -129,6 +129,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-2956** `ui-modernisation` open, M: Every setting and tooltip shows its shortcut as the owner set it (w-shortcuts-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2958** `ui-modernisation` open, M: Quick sketch: custom colours shown, redesign (w-sketch-1222). From owner 2026-12-22.
 - [ ] **L-ui-modernisation-2960** `ui-modernisation` open, L: DESIGN.md, tokens, recipes and structure analysed against what renders, and every fault fixed. From owner 2026-12-22, brief w-dsgn-system-1222 in .claude/briefs-1222.json.
+- [ ] **L-ui-modernisation-3040** `ui-modernisation` open, S: Back from a shortcut's row (opened from a setting's key chip) puts the focus on the dialog's Close, not on the chip it was pressed from. From shortcut chips audit 2026-12-22. Evidence: frontend/js/shortcut-fixed.js openShortcutRow; measured at 1440, 1024 and 390
 
 ## timeline
 

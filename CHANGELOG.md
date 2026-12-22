@@ -6,6 +6,14 @@ project follows a "waves and phases" development history (see the milestones
 - Timeline table: "Open in editor" starts on the note's own edge, so its hover fill is no longer cut off by the panel.
 - Notes with one very long line (a pasted file) are named at once instead of after reading the whole line.
 - Code editor: a key pressed while the editor is still loading no longer raises an error behind the page.
+- Settings: a setting with a shortcut (Theme, Corner companion, Other devices) shows its keys beside its name; press them to change them.
+- Shortcuts: a shortcut can have no keys (Remove keys, or Backspace while setting it), and Back to default says so when another action has taken them.
+- Shortcuts: help, tooltips, toasts, menus and Tools and features say the keys you have set, not the ones the app came with, and change with them at once; on a Mac they read ⌘, ⌥ and ⇧.
+- Shortcuts: the keys that cannot be changed are one list, the same in Settings and the ? sheet; Settings had half of them.
+- Shortcuts: Tab leaves a shortcut you are changing instead of becoming it, and the focus stays on the row after you set, remove or reset its keys.
+- Command palette: Undo and Redo show their keys.
+- Atlas and the manual: help says the shortcuts you have set, finds a feature by your own keys, and leaves out keys you removed.
+- Help: a recording is saved every 2 seconds (it said 10), and Other devices no longer names a port that can differ.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

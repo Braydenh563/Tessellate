@@ -17,7 +17,7 @@ from tessellate.ai import chat_directives, help_chat
 from tessellate.ai.provider import ProviderError
 from tessellate.api import chat_held, sample_seed
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.core import activity, deps
+from tessellate.core import activity, deps, shortcut_keys
 from tessellate.core.deps import get_session
 from tessellate.entry import manager, sample_notebook
 
@@ -62,7 +62,9 @@ class AskBody(BaseModel):
     actions: list[str] = Field(default_factory=list, max_length=10)
 
 
-_TOPICS_CACHE: dict[str, tuple[bytes, str]] = {}
+#: By (slim or full, the person's own shortcuts): the text names their keys. A few at most, one a browser.
+_TOPICS_CACHE: dict[tuple, tuple[bytes, str]] = {}
+_TOPICS_CACHE_MAX = 8
 
 
 #: A word a topic's keywords say more often than this is said once in the slim index: "companion" stood 45 times
@@ -90,7 +92,7 @@ def topics(request: Request, slim: bool = False, q: str | None = Query(default=N
     """Every help entry, grouped, for Settings, Help to list (INBOX 448): one
     source for the page and the Guide, where the page used to be a copy.
 
-    The listing is fixed for the life of the process, so it is encoded once and
+    The listing is fixed for the life of the process and one set of shortcuts, so it is encoded once and
     answered 304 to a repeat ask (L-general-120: 445 KB, built and encoded per call)."""
     #: `slim=true` leaves out each entry's text and picture: the Settings search lists and matches the titles, leads and keywords from
     #: 129 KB instead of 454 KB (L-general-514); the Help pane and the Guide ask for the whole.
@@ -102,14 +104,17 @@ def topics(request: Request, slim: bool = False, q: str | None = Query(default=N
             for g in help_chat.help_listing()["groups"]
         ]
         return JSONResponse({"groups": [g for g in found if g["topics"]]} if terms else {"groups": []})
-    key = "slim" if slim else "full"
-    if key not in _TOPICS_CACHE:
+    key = (slim, shortcut_keys.current())
+    if (made := _TOPICS_CACHE.get(key)) is None:
         listing = help_chat.help_listing()
         if slim:
             listing = {"groups": [{"title": g["title"], "topics": [_slim(t) for t in g["topics"]]} for g in listing["groups"]]}
         raw = json.dumps(listing, separators=(",", ":")).encode()
-        _TOPICS_CACHE[key] = (raw, '"' + hashlib.sha1(raw).hexdigest()[:16] + '"')
-    raw, tag = _TOPICS_CACHE[key]
+        made = (raw, '"' + hashlib.sha1(raw).hexdigest()[:16] + '"')
+        if len(_TOPICS_CACHE) >= _TOPICS_CACHE_MAX:
+            _TOPICS_CACHE.clear()
+        _TOPICS_CACHE[key] = made
+    raw, tag = made
     headers = {"ETag": tag, "Cache-Control": "no-cache"}
     if request.headers.get("if-none-match") == tag:
         return Response(status_code=304, headers=headers)
@@ -139,7 +144,7 @@ def ask(body: AskBody, session: Session = Depends(get_session)) -> dict:
             return help_chat.offline_answer(question, body.tab, body.context)
 
     #: Held directives, the stream's own hook in one piece (`api/chat_held.py`).
-    return chat_held.guide_once(body.question, history, session, answered)
+    return chat_held.guide_once(shortcut_keys.by_name(body.question), history, session, answered)
 
 
 @router.post("/ask/stream")
@@ -174,7 +179,7 @@ def ask_stream(body: AskBody, session: Session = Depends(get_session)) -> Stream
 
     def lines():
         #: Held directives, one hook (`api/chat_held.py`).
-        for event in chat_held.guide(body.question, history, session, answered):
+        for event in chat_held.guide(shortcut_keys.by_name(body.question), history, session, answered):
             yield json.dumps(event) + "\n"
 
     stop = activity.StopEvent()

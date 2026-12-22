@@ -242,7 +242,7 @@
     const asked = onlySelection
       ? `Put the ${keys.length === 1 ? "selected item" : `${keys.length} selected items`} back as ${keys.length === 1 ? "it was" : "they were"} ${words}?`
       : `Put the whole board back as it was ${words}?`;
-    if (!(await confirmDialog(`${asked}\n\nUndo (Ctrl+Z) takes it back, and the change is in the history too.`))) return;
+    if (!(await confirmDialog(`${asked}\n\n${shortcutTitle("Undo", "undo")} takes it back, and the change is in the history too.`))) return;
     const boardId = wbHist.boardId;
     await wbCloseHistory({ refetch: false });
     if ((window.currentBoardId ?? null) !== boardId) return;
@@ -266,7 +266,7 @@
     }
     renderWhiteboardNow();
     const done = counts ? [counts.made && `${counts.made} made`, counts.changed && `${counts.changed} changed`, counts.removed && `${counts.removed} removed`].filter(Boolean).join(", ") : "";
-    const said = `${onlySelection ? "Selection" : "Board"} put back as it was ${words}${done ? `: ${done}` : ""}. Ctrl+Z undoes it.`;
+    const said = `${onlySelection ? "Selection" : "Board"} put back as it was ${words}${done ? `: ${done}` : ""}. ${keysOr("undo", "Undo")} takes it back.`;
     wbAnnounce(said);
     toast(said);
   }
@@ -406,7 +406,7 @@
         const dropped = wbDropStaleSteps(rowsBefore, wbBoardRows(), entry);
         wbUpdateUndoRedoButtons();
         renderWhiteboardNow();
-        const said = `${entry.label} on this board. Ctrl+Z takes it back.${dropped ? ` ${dropped} earlier ${dropped === 1 ? "step" : "steps"} on the same ${dropped === 1 ? "item" : "items"} left the history.` : ""}`;
+        const said = `${entry.label} on this board. ${keysOr("undo", "Undo")} takes it back.${dropped ? ` ${dropped} earlier ${dropped === 1 ? "step" : "steps"} on the same ${dropped === 1 ? "item" : "items"} left the history.` : ""}`;
         wbAnnounce(said);
         toast(said);
       }
@@ -522,11 +522,11 @@
     when.className = "muted";
     when.textContent = relativeTime(snap.at);
     words.append(name, when);
-    const restore = smallButton("ph:arrow-counter-clockwise Restore", `Put the board back as it was at "${snap.name}"; Ctrl+Z takes it back`, async () => {
+    const restore = smallButton("ph:arrow-counter-clockwise Restore", `Put the board back as it was at "${snap.name}"; ${keysOr("undo", "Undo")} takes it back`, async () => {
       close();
       try {
         await wbRestoreToEvent(boardId, snap.event_id);
-        const said = `Board put back as it was at "${snap.name}". Ctrl+Z undoes it.`;
+        const said = `Board put back as it was at "${snap.name}". ${keysOr("undo", "Undo")} takes it back.`;
         wbAnnounce(said);
         toast(said);
       } catch (err) {

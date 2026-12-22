@@ -61,7 +61,7 @@ FRONT_TOPICS: list[dict] = [
             "meditates. Right-click it, or press Shift+F10 on it, for its "
             "menu: Say hello, Enlarge, Stay here on every page, Let it choose "
             "its spot here, a size, Quieter (only blinks and looks; Livelier undoes it), "
-            "Call back and reset its place, and Hide. Ctrl+Shift+Y, the command palette and Find anything show or hide "
+            "Call back and reset its place, and Hide. {keys:toggleCompanion}, the command palette and Find anything show or hide "
             "it from anywhere, and the palette's Focus companion puts the keyboard on it. If it "
             "is ever out of reach, Call back (in the setting, its menu or the palette) brings it back."
         ),
@@ -238,7 +238,7 @@ FRONT_TOPICS: list[dict] = [
             "Atlas is the assistant inside Tessellate. It answers questions from your notes and cites them, "
             "files new notes, sets reminders, finds, tags, moves and links notes (a change that cannot be "
             "taken back waits for your Confirm), and opens the part of the app you name. Ask lives in Notes, "
-            "Chat has its own tab, and Ctrl+Shift+A opens it over any tab, where its paperclip, a drop or a paste adds files as chips, saved only when you send. With no model connected it "
+            "Chat has its own tab, and {keys:askAgent} opens it over any tab, where its paperclip, a drop or a paste adds files as chips, saved only when you send. With no model connected it "
             "answers from your notes by itself. An empty Chat greets you with what is due today or your newest note, and its starters, some from your tags, ask in Chat."
         ),
         "badge": {"label": "Chat", "tab": "chat"},

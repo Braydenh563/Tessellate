@@ -1031,7 +1031,7 @@ class TestOneDesignThreeSurfaces:
         shared = "Your notes never leave this machine."
         assert shared in main and shared in ps1 and shared in html
         for tip in (
-            "Ctrl+K opens the command palette.",
+            "The command palette runs any command by name.",
             "The first run installs about 300 MB once. Later starts take seconds.",
         ):
             assert tip in main, tip

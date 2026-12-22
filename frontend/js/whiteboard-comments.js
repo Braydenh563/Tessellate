@@ -623,14 +623,14 @@
         comment.resolved ? "Reopen this comment" : "Resolve this comment",
         () => change(
           (list) => list.map((c) => (c.id === comment.id ? { ...c, resolved: comment.resolved ? undefined : true } : c)),
-          comment.resolved ? "Comment reopened." : "Comment resolved. Ctrl+Z reopens it."
+          comment.resolved ? "Comment reopened." : `Comment resolved. ${keysOr("undo", "Undo")} reopens it.`
         )
       );
       tools.appendChild(resolve);
     }
     const del = smallButton("ph:trash", "Delete this comment", async () => {
       //: Its replies go with it: an answer to nothing reads as a stray.
-      await change((list) => list.filter((c) => c.id !== comment.id && c.reply_to !== comment.id), "Comment deleted. Ctrl+Z brings it back.");
+      await change((list) => list.filter((c) => c.id !== comment.id && c.reply_to !== comment.id), `Comment deleted. ${keysOr("undo", "Undo")} brings it back.`);
       //: The focus goes where the reader is: the button, or the box when
       //: the last comment went and the thread is empty again.
       const button = state.panel.querySelector(".wb-comments-new");

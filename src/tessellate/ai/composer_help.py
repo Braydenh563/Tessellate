@@ -21,6 +21,7 @@ from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
 from tessellate.ai.help_surface import ABOUT_AN_ANSWER, FEATURE_FILLER, surface_word  # shared with feature_link, outside the composer
+from tessellate.core import shortcut_keys
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 
@@ -80,14 +81,19 @@ def _named_for(topic_id: str, words: list[str]) -> bool:
     return bool(_undo_lead(words)) or listed or {_stem(w) for w in words} <= title
 
 
+def _or_keys(action: str) -> str:
+    keys = shortcut_keys.hint(action)
+    return f", or {keys}" if keys else ""
+
+
 def _undo_lead(words: list[str]) -> str:
     """Typed "undo" or "redo" after a change asks for the thing itself, so the
     keys come first, not a note that the word is not in the notes (round 2 E7)."""
     said = [w for w in words if w not in FEATURE_FILLER and w not in ("change", "changes", "action")]
     if said == ["undo"]:
-        return "Press Undo in the status bar, or Ctrl+Z when you are not typing in a box, to take back your last change. "
+        return f"Press Undo in the status bar{_or_keys('undo')} when you are not typing in a box, to take back your last change. "
     if said == ["redo"]:
-        return "Press Redo in the status bar, or Ctrl+Shift+Z or Ctrl+Y when you are not typing in a box, to bring back what you undid. "
+        return f"Press Redo in the status bar{_or_keys('redo')} when you are not typing in a box, to bring back what you undid. "
     return ""
 
 

@@ -69,7 +69,7 @@ TAIL_TOPICS.extend(
                 "auto size",
             ),
             "body": (
-                "A key picks each tool (Ctrl+Shift+B opens Boards & maps). "
+                "A key picks each tool ({keys:whiteboard} opens Boards & maps). "
                 "Tools: V or S select, H hand, K lasso, P pen, M highlighter, E "
                 "eraser, B fill, L line, A arrow, R rectangle, O circle, G "
                 "triangle, D diamond, T text, N sticky note (Ctrl+Enter in one starts the next beside it), F frame, C connector (Shift+C "
@@ -79,7 +79,7 @@ TAIL_TOPICS.extend(
                 "zooms too, a drag on empty canvas boxes (Shift adds; touch: hold, drag), a right or middle drag or Space and drag pans (a plain right-click opens the menu), a drag to an edge pans, Ctrl+= and Ctrl+- zoom the board about the selection's centre (else the view's), "
                 "Ctrl+0 fits all (or Shift+1), Ctrl+1 is 100% Shift+2 zooms to the selection, Shift+N shows the "
                 "overview, / or Ctrl+F finds, Ctrl+H replaces, Tab walks the "
-                "items. Ctrl+K also finds select all shapes or connectors, select similar, turn 90 degrees, remove from "
+                "items. {keys:palette} also finds select all shapes or connectors, select similar, turn 90 degrees, remove from "
                 "the group, copy, paste and swap the size, grow to fit the words, reverse a connector and clear its bends. "
                 "Groups nest (Ungroup takes off one level, a double-click goes in). "
                 "Selecting, menus, presenting: Whiteboard selection and menus."
@@ -148,7 +148,7 @@ TAIL_TOPICS.extend(
                 "menu exports it or fits it to its contents, and a double-click on a resize "
                 "handle fits that edge to what it holds. Ctrl+Shift+L "
                 "locks the selection. Right-click an item, Comment…, starts a thread. View, Present frames: one frame at a "
-                "time from the selected one, the bar lists pages; ? shows every key; Ctrl+K finds a board action. Menus: Insert, Edit, "
+                "time from the selected one, the bar lists pages; ? shows every key; {keys:palette} finds a board action. Menus: Insert, Edit, "
                 "Arrange opens as submenus: Order, Align, Distribute, Tidy, Group, View (panels, background, grid, "
                 "snap, zoom) and Board (new, export). Rename a board: Board, Rename or Suggest a name."
             ),
@@ -199,7 +199,7 @@ TAIL_TOPICS.extend(
                 "save a version of the board",
             ),
             "body": (
-                "Board, History… (or Ctrl+K, History) puts a slider at the foot of the board. Drag it "
+                "Board, History… (or {keys:palette}, History) puts a slider at the foot of the board. Drag it "
                 "back, or press Left, Home and End, and the board is drawn as it was at each moment, a "
                 "moment being a run of changes up to two minutes long; the bar says when and what it "
                 "added, changed and removed. Nothing can be changed while the past is shown. Put back "
@@ -211,7 +211,7 @@ TAIL_TOPICS.extend(
                 "in summary, and such a moment cannot be shown. Board, Snapshots… names the board as it is "
                 "now (Snapshot and the time unless you type a name); each one shows its picture, and "
                 "Restore puts the board back as one Undo step. When Atlas or another tab changes an item, "
-                "earlier Undo steps on that item leave the list so Ctrl+Z never undoes their work."
+                "earlier Undo steps on that item leave the list so {keys:undo} never undoes their work."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -473,7 +473,7 @@ TAIL_TOPICS.extend(
                 "line and letter spacing, direction (right to left or vertical), text opacity, alignment and vertical place of a box's or shape's words, and for a shape's words a background, outline, outside place, own width, wrap and per-side spacing, and for a connector where its label sits; Clear text formatting and larger or smaller text are in the command palette. Arrange: Position (X, Y), Size (W, H, with a ratio lock), an Aspect menu, "
                 "angle, flip, and the order, align, spacing, group and lock buttons. The ? says what each control on show does. With "
                 "several items selected, a value they differ on reads Mixed. Every "
-                "change is one undo step. Drag its head to move or dock it, an edge to resize. Reset style (right-click menu or Ctrl+K) restores the defaults. "
+                "change is one undo step. Drag its head to move or dock it, an edge to resize. Reset style (right-click menu or {keys:palette}) restores the defaults. "
                 "Colours are in Fill, border and recent colours; bends and imports in Connector bends and importing."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -626,12 +626,12 @@ TAIL_TOPICS.extend(
                 "Arrange, lays the selected shapes out along the connectors between them, top to bottom or "
                 "left to right: a shape no connector points into is a root, siblings keep their order, and "
                 "one Undo takes it back. It is offered once the selection holds a connector. Change the "
-                "shape…, in a closed shape's More, the right-click Arrange and Ctrl+K, turns it into another "
+                "shape…, in a closed shape's More, the right-click Arrange and {keys:palette}, turns it into another "
                 "kind (rectangle, ellipse, cloud and the rest) in the same box, keeping "
                 "its text, colours, line and connectors. Link…, in a shape's, text box's or picture's More "
                 "and its right-click menu, links it to one of your notes, a page (frame) of this board or a web page (or an app link "
                 "from Copy app link); a small mark in its bottom-left corner opens it, and the same Link… changes or removes it. Fit, in the Format "
-                "panel's Text tab for a shape (or Ctrl+K, Shrink the text to fit), shrinks long words "
+                "panel's Text tab for a shape (or {keys:palette}, Shrink the text to fit), shrinks long words "
                 "to fit the shape, never past the size you gave them. "
                 "Home goes back to the top left of what is drawn at the zoom you have, and Shift+Home resets the view to 100% there. "
                 "Shift+Delete clears the labels of the selected shapes and connectors; one Undo puts them back. "
@@ -696,7 +696,7 @@ TAIL_TOPICS.extend(
                 "arrange on a phone",
             ),
             "body": (
-                "Keys on a board that draw.io has too: Ctrl+M edits the data, F2 writes in the shape like Enter, Ctrl+Shift+I selects all shapes, Ctrl+R turns 90 degrees, Ctrl+Shift+U ungroups, Ctrl+Shift+End opens a group and Ctrl+Shift+Home leaves it, Ctrl+Shift+Plus and Ctrl+Shift+Minus change the text size, Ctrl+Alt+X and Ctrl+Alt+Shift+X copy as an image or as SVG, Alt+Shift+F and V copy and paste a size, Alt+Shift+B and E copy and paste the data (properties, tooltip and link), Alt+Shift+R clears a connector's bends, Alt+Shift+L, T and N edit the link, the tooltip and the comment, Alt+Shift+K edits the tags (Ctrl+K stays the command palette), Ctrl+arrows resize by 1 px (Ctrl+Shift: further) and / goes to the Library search; Ctrl+F finds on the board. Ctrl+Shift+A, E, R and Y stay the app's keys, so select none, select all connectors, grow to fit and clear the default style are in the palette; Ctrl+R still reloads the page when nothing is selected. On a phone the Arrange groups (Order, Align, Distribute, Layout, Tidy, Group) are in the top bar's More sheet, each opening as its own level with a back row."
+                "Keys on a board that draw.io has too: Ctrl+M edits the data, F2 writes in the shape like Enter, Ctrl+Shift+I selects all shapes, Ctrl+R turns 90 degrees, Ctrl+Shift+U ungroups, Ctrl+Shift+End opens a group and Ctrl+Shift+Home leaves it, Ctrl+Shift+Plus and Ctrl+Shift+Minus change the text size, Ctrl+Alt+X and Ctrl+Alt+Shift+X copy as an image or as SVG, Alt+Shift+F and V copy and paste a size, Alt+Shift+B and E copy and paste the data (properties, tooltip and link), Alt+Shift+R clears a connector's bends, Alt+Shift+L, T and N edit the link, the tooltip and the comment, Alt+Shift+K edits the tags ({keys:palette} stays the command palette), Ctrl+arrows resize by 1 px (Ctrl+Shift: further) and / goes to the Library search; Ctrl+F finds on the board. {keys:askAgent}, {keys:selectionActions}, {keys:recordMeeting} and {keys:toggleCompanion} stay the app's keys, so select none, select all connectors, grow to fit and clear the default style are in the palette; Ctrl+R still reloads the page when nothing is selected. On a phone the Arrange groups (Order, Align, Distribute, Layout, Tidy, Group) are in the top bar's More sheet, each opening as its own level with a back row."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -725,7 +725,7 @@ TAIL_TOPICS.extend(
             "body": (
                 "Voting dots and a timer, for a workshop. Select notes, text boxes, pictures or frames and "
                 "choose Board, Workshop, Add a vote dot: each takes a dot, drawn as a count on its top-right "
-                "corner, and each press adds one (up to 99). Ctrl+K, Take a vote dot off, removes one; "
+                "corner, and each press adds one (up to 99). {keys:palette}, Take a vote dot off, removes one; "
                 "Clear all vote dots empties the board; one Undo takes back a press. React with a stamp adds "
                 "a thumb, heart, star, tick, question or flame chip under the item (a press on it takes yours "
                 "back), as on a mind map topic. Group by theme… sorts the selected stickies into named themes and shows "
@@ -760,7 +760,7 @@ TAIL_TOPICS.extend(
                 "open it: Stickies (S), One text box (T), Bullet list in a shape (B), Mind map branch (M, "
                 "indentation is depth, joined by connectors), Table (A, from tabs or CSV) or Plain text (P). "
                 "A choice replaces the paste and is one Undo step; Esc, typing or a click closes the chip. "
-                "Paste special, in the Edit menu and Ctrl+K, pastes on purpose in one of those forms, and "
+                "Paste special, in the Edit menu and {keys:palette}, pastes on purpose in one of those forms, and "
                 "Paste into the selected shape's text writes the clipboard into the shape or connector. "
                 "Paste without comments (Ctrl+Alt+Shift+V, or right-click the canvas) drops copied comment threads; Paste keeps them. "
                 "A pasted picture keeps its own size, shrunk only to fit the view, and a picture copied as "
@@ -899,7 +899,7 @@ TAIL_TOPICS.extend(
                 "chevron), Alt+1 to Alt+9 show that many levels "
                 "(Alt+1: the trunks alone), Alt+= and Alt+- show one more or one less level, draw a cross-link (menu), a letter names it, F shows "
                 "only this branch and its neighbours (F again: all), Shift+F10 "
-                "opens every action. Ctrl+Z undoes (100 steps, kept across a reload), Ctrl+Shift+Z redoes. "
+                "opens every action. {keys:undo} undoes (100 steps, kept across a reload), {keys:redo} redoes. "
                 "Right-click a topic for the ring: Add child, Add beside, Fold, "
                 "Delete, Move under, Cross-link and More; hold Alt on the ring to remove "
                 "instead of add. Dragging a topic onto another moves its whole "
@@ -911,7 +911,7 @@ TAIL_TOPICS.extend(
                 "topics (drag round them, or Shift-click) and the bar and the right-click menu act on all of them: colour, bold, tasks, "
                 "fold, and a summary when they share a parent. A topic's menu "
                 "has Summarise this branch: a few sentences about everything "
-                "under it go into the topic's note, yours to change or keep. Ctrl+K finds Sort branches."
+                "under it go into the topic's note, yours to change or keep. {keys:palette} finds Sort branches."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1032,13 +1032,13 @@ TAIL_TOPICS.extend(
                 "one of your notes, Add, Expand from my notes… offers that note's "
                 "own headings and the notes it links to (no model needed); "
                 "the suggestions appear faded under the topic: Tab takes one, Enter adds "
-                "the taken ones, Escape drops them, and Ctrl+Z takes them back; export it as "
+                "the taken ones, Escape drops them, and {keys:undo} takes them back; export it as "
                 "OPML, FreeMind, XMind, Markdown, Mermaid or text as well as a picture, or write it as "
                 "a document (the board menu's Write as a document: branches become headings, deeper topics lists, notes paragraphs); a "
                 "document's menu, Map the headings, goes the other way. One "
                 "branch alone: a topic's Branch menu, Copy this branch as an "
                 "outline (Markdown, ready to paste) or Export this branch… (a picture or PDF of it). With a "
-                "map open, the command palette (Ctrl+K) lists the map's commands: "
+                "map open, the command palette ({keys:palette}) lists the map's commands: "
                 "add, rename, fold, focus, tidy, layout, look, numbering, present and export."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1069,7 +1069,7 @@ TAIL_TOPICS.extend(
                 "find in every document",
             ),
             "body": (
-                "Ctrl+Shift+D starts a document; while one is open, Ctrl+K lists every document "
+                "{keys:newDocument} starts a document; while one is open, {keys:palette} lists every document "
                 "command (on selected text it makes a link) and ? shows the ones with keys. Ctrl+S saves, Ctrl+B "
                 "bold, Ctrl+I italic, Ctrl+U underline, Ctrl+E inline code, Ctrl+Shift+S strike "
                 "through, Ctrl+1, Ctrl+2, Ctrl+3 or Ctrl+Alt+1 to 6 headings, Ctrl+Shift+8, "
@@ -1132,7 +1132,7 @@ TAIL_TOPICS.extend(
                 "bulk replace", "go to heading",
             ),
             "body": (
-                "Replace in every document (the document's ⋯ menu or Ctrl+K). "
+                "Replace in every document (the document's ⋯ menu or {keys:palette}). "
                 "Type what to find, and the list shows every document that has "
                 "it, with the first match in its line. Untick a document to leave it out. When more than one document would change, the "
                 "first press of Replace all asks and the second does it; the "
@@ -1140,7 +1140,7 @@ TAIL_TOPICS.extend(
                 "does not read says so before anything runs. The find panel "
                 "(Ctrl+F) floats at the editor's top right: the arrow opens Replace, and Aa, ab and .* set Match case, Whole word and Regular expression. "
                 "The Replace row has Keep case (found Cat or CAT is written as Dog or DOG) and In selection (Replace and Replace all touch only the text that was selected when you pressed it). "
-                "Its ... menu has Find in all documents and Replace in all documents: they open these with what you typed, its replacement and its options. Go to a heading (Ctrl+K) lists the headings: type a few letters, press Enter."
+                "Its ... menu has Find in all documents and Replace in all documents: they open these with what you typed, its replacement and its options. Go to a heading ({keys:palette}) lists the headings: type a few letters, press Enter."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1282,7 +1282,7 @@ TAIL_TOPICS.extend(
                 "to-do list, quote, callout or code block, taking the old marker "
                 "off first. Select text and press the swap button on a document's selection "
                 "bar or a note's formatting bar, press Turn into on a phone's formatting bar, or choose Turn "
-                "into in the palette (Ctrl+K). One Ctrl+Z puts the block back. A "
+                "into in the palette ({keys:palette}). One Ctrl+Z puts the block back. A "
                 "caret inside a code block is left alone. The / menu's Edit group tightens or "
                 "summarises the selected words and continues a list, with no model; "
                 "Ctrl+Z puts the original back."
@@ -1306,7 +1306,7 @@ TAIL_TOPICS.extend(
                 "existing note and append it. Both are on the selection bar (the "
                 "note button) and in the right-click menu. The text lands as a "
                 "quote, or as a code block in a code file, with a From [[Title]] "
-                "line under it that links back to the document. Undo on the notice, or Ctrl+Z, takes it back."
+                "line under it that links back to the document. Undo on the notice, or {keys:undo}, takes it back."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1734,7 +1734,7 @@ TAIL_TOPICS.extend(
                 "named with, and the dates its notes mention. The line under its name says which model found it, and when. Its ⋯ sets the Kind, "
                 "Renames it and "
                 "Merges it into another, moving every mention; Undo in the toast, "
-                "or Ctrl+Z, splits the two back as they were. Suggestions, Names "
+                "or {keys:undo}, splits the two back as they were. Suggestions, Names "
                 'offers the merges that look right ("Sam" and "Sam Lee"). Type @ before a name anywhere you write to pick a contact, or a person your notes name; the last row makes them a contact.'
             ),
             "badge": {"label": "Graph", "tab": "graph"},
@@ -1772,11 +1772,11 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Enter sends, Shift+Enter starts a new "
-                "line; Escape or Ctrl+. stops the answer (what was written stays, with a Continue button; before a word, Try again), Ctrl+Shift+O starts a new chat, "
+                "line; Escape or {keys:stopAI} stops the answer (what was written stays, with a Continue button; before a word, Try again), {keys:newChat} starts a new chat, "
                 "and one sent mid-answer queues above the box (Edit, Remove). "
-                "Ctrl+Shift+G turns agent mode on or off, Ctrl+Shift+P clips a note "
-                "to your next question, and Ctrl+Shift+A opens the same agent over "
-                "any tab (Ctrl+/ away from any writing opens it with the command list, and its menu's Open in chat brings the conversation here). Typing / in the box opens the chat menu: attach a note, a "
+                "{keys:agentMode} turns agent mode on or off, {keys:attachNote} clips a note "
+                "to your next question, and {keys:askAgent} opens the same agent over "
+                "any tab ({keys:editorMenu} away from any writing opens it with the command list, and its menu's Open in chat brings the conversation here). Typing / in the box opens the chat menu: attach a note, a "
                 "document, a file or an image, upload one, Web search, Plan first, Skills, Commands, "
                 "and Agent or Ask mode. Attach under the box opens Upload a file and "
                 "a tab per kind (mind maps too), with a search; the arrows move, Space "
@@ -1811,7 +1811,7 @@ TAIL_TOPICS.extend(
                 "reads, and a line under the reply says how many; a message too long "
                 "for the window loses its middle, and the line says so. Compress in the header's "
                 "⋯ menu summarises the earlier messages so the gist stays in view; "
-                "a new chat (Ctrl+Shift+O) starts empty. Ask about your other things "
+                "a new chat ({keys:newChat}) starts empty. Ask about your other things "
                 "the same way as notes: documents about the harbor, boards from "
                 "June, files named invoice, which documents mention the quay."
             ),
@@ -1846,10 +1846,10 @@ TAIL_TOPICS.extend(
             "body": (
                 "In Capture a thought, Ctrl+Enter saves, "
                 "the strip's Live, Source and Read buttons change how the box shows (Live by default, Read is the finished note), "
-                "/ (or Ctrl+/) opens the blocks and commands menu (your goals, meetings and files too), Ctrl+J asks "
+                "/ (or {keys:editorMenu}) opens the blocks and commands menu (your goals, meetings and files too), {keys:inlineAi} asks "
                 "Atlas to write at the cursor, and selecting text shows an actions "
-                "menu (Ctrl+Shift+E). From anywhere, Ctrl+Shift+N "
-                "starts a note, Ctrl+D opens today's note and Ctrl+Shift+R records a "
+                "menu ({keys:selectionActions}). From anywhere, {keys:newNote} "
+                "starts a note, {keys:todaysNote} opens today's note and {keys:recordMeeting} records a "
                 "meeting. In the list, Up and Down move note to note and Tab walks "
                 "that note's buttons. The filter box understands, with no AI: two words (both, "
                 'in any order, with or without accents), "a quoted phrase", tag:work, cat:recipes, '

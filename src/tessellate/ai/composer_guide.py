@@ -36,7 +36,7 @@ _FRAME = frozenset(
 #: Guide's topic on a word it shares ("voice", L-chat-562).
 _NOTES_COMPARE = re.compile(r"\b(?:my|our)\b.*\b(?:differ|differs|different|difference|compare|versus|vs)\b", re.I)
 _PLACE = re.compile(r"\b(?:Library|menu|filter|tab|Settings|sidebar|panel|bar|button|section|list)\b")
-_KEYS = re.compile(r"\b(?:Ctrl|Cmd|Alt|Shift)\b")
+_KEYS = re.compile(r"\b(?:Ctrl|Cmd|Alt|Shift)\b|[⌘⌥⇧]")
 _SENTENCE = re.compile(SENTENCE_END + r"\s+(?=[A-Z“\"])")
 _SHOWN = 2
 _LONG = 320
@@ -58,11 +58,6 @@ def _not_in_notes(session: Session, words: list[str]) -> list[str]:
     return [word for word in words if session.scalar(
         select(Entry.id).where(Entry.is_deleted == False, Entry.content.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE)).limit(1)  # noqa: E712
     ) is None]
-
-
-def _keys_said(sentence: str) -> str:
-    """"Ctrl/Cmd+K" said as "Ctrl+K (Cmd+K on a Mac)"."""
-    return re.sub(r"Ctrl/Cmd\+([\w+]+)", r"Ctrl+\1 (Cmd+\1 on a Mac)", sentence)
 
 
 def _scored(question: str, words: list[str], topics: list[dict]) -> tuple[list[tuple[float, int, int, str, dict]], dict]:
@@ -131,7 +126,7 @@ def answer(session: Session, typed: str) -> str | None:
     if not scored:
         return None
     picked = _picked(scored, bodies)
-    said = " ".join(_keys_said(row[3]) for row in picked)
+    said = " ".join(row[3] for row in picked)
     return f"{said}\n\nThe Guide's {help_chat.topic_title(picked[0][4])} topic has the rest."
 
 
