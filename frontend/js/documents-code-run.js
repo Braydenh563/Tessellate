@@ -76,7 +76,7 @@ function docProblemsRender() {
   const found = [];
   lint.forEachDiagnostic(state, (d, from) => found.push({ d, from }));
   found.sort((a, b) => a.from - b.from);
-  docProblemsChip(found.length, found.some(({ d }) => d.severity === "error"), state.doc.length > DOC_CHECK_MAX_CHARS);
+  docRunBits.problems(found.length, found.some(({ d }) => d.severity === "error"), state.doc.length > DOC_CHECK_MAX_CHARS);
   if (!docRun) return;
   const count = docRun.tabs.get("problems")?.querySelector(".cm-panel-count");
   if (count) count.textContent = found.length ? String(found.length) : "";
@@ -364,7 +364,7 @@ function docRunRow(level, text, line, into = null, follow = true) {
   if (last && level !== "input" && level !== "result" && last.dataset.said === `${level}\u0000${line || 0}\u0000${text}`) {
     return docRunRow.again(last);
   }
-  if (level === "error" && / is not defined/.test(text)) docRunNameHint(text, list);
+  if (level === "error" && / is not defined/.test(text)) docRunBits.nameHint(text, list);
   const row = document.createElement("li");
   row.dataset.said = `${level}\u0000${line || 0}\u0000${text}`;
   row.className = `cm-run-row is-${["error", "warn", "info", "debug"].includes(level) ? level : "log"}`;

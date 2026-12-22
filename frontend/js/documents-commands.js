@@ -311,7 +311,7 @@
     { id: "run-selection", icon: "ph:text-indent", label: "Run the selected lines", keys: "Shift+Enter",
       code: true, runs: true, run: () => docRunSelection() },
     { id: "run-data", icon: "ph:notebook", label: "Pick the CSV file or tagged notes the next run may read", keys: "none",
-      code: true, runs: true, run: () => docRunDataLoad((data) => data.choose()) },
+      code: true, runs: true, run: () => docRunBits.data((data) => data.choose()) },
     //: The code panel (INBOX 788, documents-codekit.js).
     { id: "assistant", icon: "ph:sparkle", label: "Assistant: explain, fix, write tests or refactor", keys: "none",
       code: true, run: () => docCodeSideFrom("assist") },

@@ -771,5 +771,5 @@
     return best ? " ".repeat(Number(best[0])) : fallback;
   }
 
-  Object.assign(window, { docProblemsChip, docRunNameHint, docRunDataLoad, docDetectIndent, docTypeState, loadDocFileTypes, docFileType, docMaxChars, docBlankPlaceholder, syncDocFileType });
+  Object.assign(window, { docRunBits: { problems: docProblemsChip, nameHint: docRunNameHint, data: docRunDataLoad }, docDetectIndent, docTypeState, loadDocFileTypes, docFileType, docMaxChars, docBlankPlaceholder, syncDocFileType });
 })();

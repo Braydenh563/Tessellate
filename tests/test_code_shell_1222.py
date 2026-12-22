@@ -119,7 +119,7 @@ def test_the_problem_count_is_kept_with_the_panel_closed():
     run = _js("documents-code-run.js")
     ext = _fn(run, "docRunExtension")
     assert "docRun && update.transactions" not in ext and "docProblemsRender()" in ext
-    assert "docProblemsChip(" in _fn(run, "docProblemsRender").split("if (!docRun")[0]
+    assert "docRunBits.problems(" in _fn(run, "docProblemsRender").split("if (!docRun")[0]
 
 
 def test_a_row_says_its_tone_on_an_icon_not_a_band():
