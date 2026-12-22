@@ -1012,7 +1012,8 @@ TOPIC_META: dict[str, dict] = {
     "graph": {"title": "The graph", "path": "Graph tab"},
     "reminders": {"title": "Reminders", "path": "Reminders tab", "steps": (
         "Open the Reminders tab (t then r).", "Type it under Add a reminder, with a time such as \"tomorrow at 5pm\".",
-        "Press Add; More options has a priority, a repeat and the rest.")},
+        "Press Add; More options has a priority, a repeat and the rest.",
+        "In a wide window, press a day in the month under the form to see its reminders or add one for it.")},
     "dashboard": {"title": "The dashboard", "path": "Dashboard tab"},
     "library": {"title": "The Library", "path": "Library tab"},
     "documents": {"title": "Documents", "path": "Library tab, Documents"},

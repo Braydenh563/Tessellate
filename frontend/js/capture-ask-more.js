@@ -396,14 +396,15 @@ function openNoteAtPassage(id, from) {
   ensureModule("reveal").then(() => markNotePassage(id, from));
 }
 
-async function flashReminder(id) {
+async function flashReminder(id, keepFilter = false) {
   switchTab("reminders");
   // The change that brought us here (setting or completing a reminder) may
   // not match whatever filter was last active, "open" is the default, and
   // completing one is exactly the case where it would just have vanished.
-  reminderFilter = "all";
+  // (`keepFilter`: the month beside the list names a row it can see is there.)
+  if (!keepFilter) reminderFilter = "all";
   for (const b of $("reminder-filter").querySelectorAll("button")) {
-    setActiveChoice(b, b.dataset.filter === "all");
+    setActiveChoice(b, b.dataset.filter === reminderFilter);
   }
   await loadReminders();
   //: **The row is waited for, not assumed** (L-ui-modernisation-429, 425): a calendar click drew no mark

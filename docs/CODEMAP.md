@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10662, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17164, test files 5197, tests 34205, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10673, frontend ids 3134, CSS sections 551, backend routes 908, backend modules 17164, test files 5198, tests 34208, plan headings 683, app scripts 44, boot scripts 59, script files 687.
 
-## Frontend functions (10662)
+## Frontend functions (10673)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -114,15 +114,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `charactersLost` | frontend/js/lazy-entries.js:439 |
 | `emblemHead` | frontend/js/lazy-entries.js:447 |
 | `installCharacterStandIns` | frontend/js/lazy-entries.js:476 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:637 |
-| `lazyFiles` | frontend/js/lazy-entries.js:656 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:639 |
+| `lazyFiles` | frontend/js/lazy-entries.js:658 |
 | `lazyLoadFailed` | frontend/js/lazy-entries.js:509 |
 | `loadCharactersIdle` | frontend/js/lazy-entries.js:470 |
 | `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:497 |
 | `onDomReady` | frontend/js/lazy-entries.js:521 |
 | `plainHead` | frontend/js/lazy-entries.js:453 |
 | `runCharacterJob` | frontend/js/lazy-entries.js:461 |
-| `screensaverArm` | frontend/js/lazy-entries.js:618 |
+| `screensaverArm` | frontend/js/lazy-entries.js:620 |
 | `warmOnFirst` | frontend/js/lazy-entries.js:536 |
 | `warmOnLabel` | frontend/js/lazy-entries.js:563 |
 
@@ -638,42 +638,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
 | `clipText` | frontend/js/shell-reminders.js:875 |
-| `curtainShell` | frontend/js/shell-reminders.js:1676 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1585 |
+| `curtainShell` | frontend/js/shell-reminders.js:1679 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1588 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:438 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:475 |
 | `glideStrip` | frontend/js/shell-reminders.js:342 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1700 |
-| `loadReminders` | frontend/js/shell-reminders.js:971 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1703 |
+| `loadReminders` | frontend/js/shell-reminders.js:973 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:547 |
 | `markTabBarRecede` | frontend/js/shell-reminders.js:626 |
 | `notePreviewText` | frontend/js/shell-reminders.js:911 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1518 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1521 |
 | `onScrollEdge` | frontend/js/shell-reminders.js:662 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1344 |
-| `presetDate` | frontend/js/shell-reminders.js:1406 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1347 |
+| `presetDate` | frontend/js/shell-reminders.js:1409 |
 | `previewBlocks` | frontend/js/shell-reminders.js:902 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1640 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1539 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1386 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1527 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1381 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1092 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1084 |
-| `reminderItem` | frontend/js/shell-reminders.js:1182 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1564 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1551 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1361 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1643 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1542 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1389 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1530 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1384 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1095 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1087 |
+| `reminderItem` | frontend/js/shell-reminders.js:1185 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1567 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1554 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1364 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
 | `safeMdSlice` | frontend/js/shell-reminders.js:789 |
-| `setDue` | frontend/js/shell-reminders.js:1455 |
+| `setDue` | frontend/js/shell-reminders.js:1458 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
 | `stripFrontmatter` | frontend/js/shell-reminders.js:885 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1469 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1472 |
 | `syncEdgeFade` | frontend/js/shell-reminders.js:447 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1461 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1464 |
 | `syncScrollEdges` | frontend/js/shell-reminders.js:728 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
@@ -682,9 +682,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1399 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1481 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1146 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1402 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1484 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1149 |
 | `wikiLinkLabel` | frontend/js/shell-reminders.js:836 |
 | `wikiLinkShown` | frontend/js/shell-reminders.js:862 |
 | `wikiLinkTarget` | frontend/js/shell-reminders.js:853 |
@@ -2833,19 +2833,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `clearAskAnswerFoot` | frontend/js/capture-ask-more.js:489 |
+| `clearAskAnswerFoot` | frontend/js/capture-ask-more.js:490 |
 | `clearCaptureTagSuggestions` | frontend/js/capture-ask-more.js:187 |
-| `copyAnswer` | frontend/js/capture-ask-more.js:537 |
+| `copyAnswer` | frontend/js/capture-ask-more.js:538 |
 | `createDocumentNamed` | frontend/js/capture-ask-more.js:19 |
-| `evidenceSwitchReset` | frontend/js/capture-ask-more.js:473 |
-| `flashCategory` | frontend/js/capture-ask-more.js:461 |
+| `evidenceSwitchReset` | frontend/js/capture-ask-more.js:474 |
+| `flashCategory` | frontend/js/capture-ask-more.js:462 |
 | `flashEntry` | frontend/js/capture-ask-more.js:298 |
 | `flashReminder` | frontend/js/capture-ask-more.js:399 |
 | `focusCaptureBox` | frontend/js/capture-ask-more.js:153 |
-| `loadAskHistoryBadge` | frontend/js/capture-ask-more.js:559 |
+| `loadAskHistoryBadge` | frontend/js/capture-ask-more.js:560 |
 | `loadCaptureDocuments` | frontend/js/capture-ask-more.js:7 |
-| `loadSuggestions` | frontend/js/capture-ask-more.js:541 |
-| `newChat` | frontend/js/capture-ask-more.js:513 |
+| `loadSuggestions` | frontend/js/capture-ask-more.js:542 |
+| `newChat` | frontend/js/capture-ask-more.js:514 |
 | `noteTemplateForUse` | frontend/js/capture-ask-more.js:115 |
 | `openDocumentFromNote` | frontend/js/capture-ask-more.js:138 |
 | `openNoteAtPassage` | frontend/js/capture-ask-more.js:394 |
@@ -2854,10 +2854,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderCaptureTagSuggestions` | frontend/js/capture-ask-more.js:198 |
 | `resetCaptureForm` | frontend/js/capture-ask-more.js:161 |
 | `resolveNotePage` | frontend/js/capture-ask-more.js:290 |
-| `retryAnswer` | frontend/js/capture-ask-more.js:533 |
+| `retryAnswer` | frontend/js/capture-ask-more.js:534 |
 | `scheduleCaptureTagSuggestions` | frontend/js/capture-ask-more.js:224 |
 | `scrollEditingEntryIntoView` | frontend/js/capture-ask-more.js:251 |
-| `stopAnswer` | frontend/js/capture-ask-more.js:509 |
+| `stopAnswer` | frontend/js/capture-ask-more.js:510 |
 
 ### frontend/js/capture-card-more.js (13)
 
@@ -3653,14 +3653,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `renderOrphanNotesWidget` | frontend/js/dash-orphans.js:4 |
 
-### frontend/js/date-field.js (4)
+### frontend/js/date-field.js (6)
 
 | Name | File:line |
 |---|---|
+| `dateFieldButton` | frontend/js/date-field.js:47 |
 | `dateFieldKey` | frontend/js/date-field.js:11 |
 | `dateFieldKeydown` | frontend/js/date-field.js:16 |
+| `dateFieldMonth` | frontend/js/date-field.js:59 |
 | `dateFieldShift` | frontend/js/date-field.js:12 |
-| `dateFieldWire` | frontend/js/date-field.js:47 |
+| `dateFieldWire` | frontend/js/date-field.js:105 |
 
 ### frontend/js/desk-companion.js (41)
 
@@ -9408,6 +9410,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `snoozeReminderTo` | frontend/js/reminder-edit.js:189 |
 | `usualTimes` | frontend/js/reminder-edit.js:351 |
 
+### frontend/js/reminder-month.js (9)
+
+| Name | File:line |
+|---|---|
+| `addFor` | frontend/js/reminder-month.js:60 |
+| `byDay` | frontend/js/reminder-month.js:17 |
+| `dayName` | frontend/js/reminder-month.js:14 |
+| `dayPanel` | frontend/js/reminder-month.js:67 |
+| `dayRow` | frontend/js/reminder-month.js:35 |
+| `draw` | frontend/js/reminder-month.js:95 |
+| `heldFocus` | frontend/js/reminder-month.js:87 |
+| `openRows` | frontend/js/reminder-month.js:15 |
+| `quietWords` | frontend/js/reminder-month.js:27 |
+
 ### frontend/js/reminder-notify.js (14)
 
 | Name | File:line |
@@ -14025,7 +14041,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3133)
+## Frontend ids (3134)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -15730,7 +15746,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `notif-mute-toggle` | frontend/index.html:219 |
 | `notif-panel` | frontend/index.html:202 |
 | `notif-unread` | frontend/index.html:216 |
-| `notif-x` | frontend/surfaces/reminders.html:178 |
+| `notif-x` | frontend/surfaces/reminders.html:182 |
 | `notifications-help` | frontend/surfaces/settings.html:3681 |
 | `obj-tray` | frontend/index.html:1822 |
 | `ocr-boxes` | frontend/surfaces/ocr.html:194 |
@@ -16081,53 +16097,54 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `reindex-stale` | frontend/surfaces/settings.html:847 |
 | `reindex-start` | frontend/surfaces/settings.html:853 |
 | `rekey-help` | frontend/surfaces/settings.html:5611 |
-| `reminder-add` | frontend/surfaces/reminders.html:103 |
-| `reminder-clear-done` | frontend/surfaces/reminders.html:137 |
-| `reminder-clock` | frontend/surfaces/reminders.html:6 |
-| `reminder-compose` | frontend/surfaces/reminders.html:3 |
-| `reminder-date` | frontend/surfaces/reminders.html:49 |
-| `reminder-description` | frontend/surfaces/reminders.html:95 |
-| `reminder-due` | frontend/surfaces/reminders.html:51 |
-| `reminder-due-day-down` | frontend/surfaces/reminders.html:55 |
-| `reminder-due-day-up` | frontend/surfaces/reminders.html:58 |
-| `reminder-due-nudge-down` | frontend/surfaces/reminders.html:62 |
-| `reminder-due-nudge-up` | frontend/surfaces/reminders.html:65 |
-| `reminder-due-readout` | frontend/surfaces/reminders.html:69 |
-| `reminder-due-row` | frontend/surfaces/reminders.html:29 |
-| `reminder-end-date` | frontend/surfaces/reminders.html:99 |
-| `reminder-end-time` | frontend/surfaces/reminders.html:101 |
-| `reminder-event-fields` | frontend/surfaces/reminders.html:97 |
-| `reminder-filter` | frontend/surfaces/reminders.html:185 |
-| `reminder-form-error` | frontend/surfaces/reminders.html:105 |
-| `reminder-groups` | frontend/surfaces/reminders.html:190 |
-| `reminder-importance` | frontend/surfaces/reminders.html:85 |
-| `reminder-is-event` | frontend/surfaces/reminders.html:96 |
-| `reminder-list-card` | frontend/surfaces/reminders.html:110 |
-| `reminder-location` | frontend/surfaces/reminders.html:91 |
-| `reminder-magic` | frontend/surfaces/reminders.html:14 |
-| `reminder-magic-add` | frontend/surfaces/reminders.html:16 |
-| `reminder-magic-row` | frontend/surfaces/reminders.html:13 |
-| `reminder-magic-status` | frontend/surfaces/reminders.html:18 |
-| `reminder-more` | frontend/surfaces/reminders.html:21 |
-| `reminder-people` | frontend/surfaces/reminders.html:93 |
-| `reminder-presets` | frontend/surfaces/reminders.html:33 |
-| `reminder-presets-menu` | frontend/surfaces/reminders.html:31 |
-| `reminder-priority` | frontend/surfaces/reminders.html:79 |
-| `reminder-recurring` | frontend/surfaces/reminders.html:72 |
-| `reminder-search` | frontend/surfaces/reminders.html:127 |
-| `reminder-text` | frontend/surfaces/reminders.html:25 |
-| `reminder-time` | frontend/surfaces/reminders.html:50 |
-| `reminder-view-calendar` | frontend/surfaces/reminders.html:133 |
-| `reminder-when-label` | frontend/surfaces/reminders.html:30 |
-| `reminders-empty` | frontend/surfaces/reminders.html:191 |
-| `reminders-export-ics` | frontend/surfaces/reminders.html:148 |
-| `reminders-help` | frontend/surfaces/reminders.html:139 |
-| `reminders-help-toggle` | frontend/surfaces/reminders.html:120 |
-| `reminders-import-ics` | frontend/surfaces/reminders.html:153 |
-| `reminders-import-ics-file` | frontend/surfaces/reminders.html:156 |
-| `reminders-more-menu` | frontend/surfaces/reminders.html:142 |
-| `reminders-new` | frontend/surfaces/reminders.html:162 |
-| `reminders-notif-help` | frontend/surfaces/reminders.html:180 |
+| `reminder-add` | frontend/surfaces/reminders.html:104 |
+| `reminder-clear-done` | frontend/surfaces/reminders.html:141 |
+| `reminder-clock` | frontend/surfaces/reminders.html:7 |
+| `reminder-compose` | frontend/surfaces/reminders.html:4 |
+| `reminder-date` | frontend/surfaces/reminders.html:50 |
+| `reminder-description` | frontend/surfaces/reminders.html:96 |
+| `reminder-due` | frontend/surfaces/reminders.html:52 |
+| `reminder-due-day-down` | frontend/surfaces/reminders.html:56 |
+| `reminder-due-day-up` | frontend/surfaces/reminders.html:59 |
+| `reminder-due-nudge-down` | frontend/surfaces/reminders.html:63 |
+| `reminder-due-nudge-up` | frontend/surfaces/reminders.html:66 |
+| `reminder-due-readout` | frontend/surfaces/reminders.html:70 |
+| `reminder-due-row` | frontend/surfaces/reminders.html:30 |
+| `reminder-end-date` | frontend/surfaces/reminders.html:100 |
+| `reminder-end-time` | frontend/surfaces/reminders.html:102 |
+| `reminder-event-fields` | frontend/surfaces/reminders.html:98 |
+| `reminder-filter` | frontend/surfaces/reminders.html:189 |
+| `reminder-form-error` | frontend/surfaces/reminders.html:106 |
+| `reminder-groups` | frontend/surfaces/reminders.html:194 |
+| `reminder-importance` | frontend/surfaces/reminders.html:86 |
+| `reminder-is-event` | frontend/surfaces/reminders.html:97 |
+| `reminder-list-card` | frontend/surfaces/reminders.html:114 |
+| `reminder-location` | frontend/surfaces/reminders.html:92 |
+| `reminder-magic` | frontend/surfaces/reminders.html:15 |
+| `reminder-magic-add` | frontend/surfaces/reminders.html:17 |
+| `reminder-magic-row` | frontend/surfaces/reminders.html:14 |
+| `reminder-magic-status` | frontend/surfaces/reminders.html:19 |
+| `reminder-month` | frontend/surfaces/reminders.html:110 |
+| `reminder-more` | frontend/surfaces/reminders.html:22 |
+| `reminder-people` | frontend/surfaces/reminders.html:94 |
+| `reminder-presets` | frontend/surfaces/reminders.html:34 |
+| `reminder-presets-menu` | frontend/surfaces/reminders.html:32 |
+| `reminder-priority` | frontend/surfaces/reminders.html:80 |
+| `reminder-recurring` | frontend/surfaces/reminders.html:73 |
+| `reminder-search` | frontend/surfaces/reminders.html:131 |
+| `reminder-text` | frontend/surfaces/reminders.html:26 |
+| `reminder-time` | frontend/surfaces/reminders.html:51 |
+| `reminder-view-calendar` | frontend/surfaces/reminders.html:137 |
+| `reminder-when-label` | frontend/surfaces/reminders.html:31 |
+| `reminders-empty` | frontend/surfaces/reminders.html:195 |
+| `reminders-export-ics` | frontend/surfaces/reminders.html:152 |
+| `reminders-help` | frontend/surfaces/reminders.html:143 |
+| `reminders-help-toggle` | frontend/surfaces/reminders.html:124 |
+| `reminders-import-ics` | frontend/surfaces/reminders.html:157 |
+| `reminders-import-ics-file` | frontend/surfaces/reminders.html:160 |
+| `reminders-more-menu` | frontend/surfaces/reminders.html:146 |
+| `reminders-new` | frontend/surfaces/reminders.html:166 |
+| `reminders-notif-help` | frontend/surfaces/reminders.html:184 |
 | `reply-motion-row` | frontend/surfaces/settings.html:2593 |
 | `reply-motion-toggle` | frontend/surfaces/settings.html:2594 |
 | `response-mode-select` | frontend/surfaces/chat.html:537 |
@@ -17165,7 +17182,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `zoom-slider` | frontend/surfaces/settings.html:2349 |
 | `zoom-value` | frontend/surfaces/settings.html:2353 |
 
-## CSS sections (550)
+## CSS sections (551)
 
 Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 
@@ -17575,7 +17592,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the Skills dropdown | frontend/css/04-chat-dock-appearance.css:1072 |
 | the Sources panel | frontend/css/02-chat-graph.css:3837 |
 | the accessible card: the title opens it (INBOX 433) | frontend/css/07-whiteboard-misc.css:13638 |
-| the add form | frontend/css/reminders-lazy.css:71 |
+| the add form | frontend/css/reminders-lazy.css:76 |
 | the agent activity panel: nothing scrolls sideways, nothing folds onto | frontend/css/07-whiteboard-misc.css:10014 |
 | the agent's run, as a timeline | frontend/css/02-chat-graph.css:734 |
 | the app emblem, reused across the UI | frontend/css/03-dashboard-widgets.css:2862 |
@@ -17641,13 +17658,14 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the head: identity, one fact as a dot, an all-icon group | frontend/css/03-dashboard-widgets.css:1015 |
 | the help popover is a popover, not a page (INBOX 206) | frontend/css/07-whiteboard-misc.css:6978 |
 | the in-app confirm dialog (§35F) | frontend/css/06-timeline-dialogs.css:1349 |
-| the list: rows on one ground, a hairline between them | frontend/css/reminders-lazy.css:210 |
+| the list: rows on one ground, a hairline between them | frontend/css/reminders-lazy.css:264 |
 | the live action line | frontend/css/02-chat-graph.css:3620 |
 | the lock screen | frontend/css/07-whiteboard-misc.css:13771 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:918 |
 | the look panel: not modal, the hero behind it is the preview | frontend/css/dash-hero-lazy.css:208 |
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:4391 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:11209 |
+| the month under the add form | frontend/css/reminders-lazy.css:215 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7435 |
 | the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:18682 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1645 |
@@ -17801,7 +17819,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/quick-access-lazy.css | 105 |
 | frontend/css/quickadd-lazy.css | 65 |
 | frontend/css/recovery-lazy.css | 120 |
-| frontend/css/reminders-lazy.css | 389 |
+| frontend/css/reminders-lazy.css | 443 |
 | frontend/css/reply-items-lazy.css | 141 |
 | frontend/css/reply-kit-lazy.css | 1114 |
 | frontend/css/reveal-lazy.css | 19 |
@@ -17879,7 +17897,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `create_document` | src/tessellate/api/routes_documents.py:564 |
 |  | POST | `create_entry` | src/tessellate/api/routes_entries.py:151 |
 |  | POST | `create_goal` | src/tessellate/api/routes_goals.py:80 |
-|  | POST | `create_reminder` | src/tessellate/api/routes_reminders.py:531 |
+|  | POST | `create_reminder` | src/tessellate/api/routes_reminders.py:532 |
 |  | POST | `create_type` | src/tessellate/api/routes_relations.py:54 |
 |  | POST | `make_folder` | src/tessellate/api/routes_chat_folders.py:66 |
 |  | POST | `start` | src/tessellate/api/routes_bench.py:214 |
@@ -18315,7 +18333,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/openapi.json` | GET | `openapi_schema` | src/tessellate/api/app.py:1364 |
 | `/outline` | GET | `documents_outline` | src/tessellate/api/routes_documents.py:537 |
 | `/overview` | POST | `make_overview` | src/tessellate/api/routes_studio.py:95 |
-| `/parse` | POST | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:621 |
+| `/parse` | POST | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:622 |
 | `/password-check` | POST | `password_check` | src/tessellate/api/routes_auth_recovery.py:489 |
 | `/password-on-open` | POST | `set_password_on_open` | src/tessellate/api/routes_auth.py:1240 |
 | `/patterns` | GET | `patterns` | src/tessellate/api/routes_insights.py:468 |
@@ -18468,7 +18486,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/stop` | POST | `stop` | src/tessellate/api/routes_llama_server.py:41 |
 | `/storage` | GET | `storage_location` | src/tessellate/api/routes_backups.py:48 |
 | `/stream` | POST | `chat_stream` | src/tessellate/api/routes_chat.py:64 |
-| `/suggest` | POST | `suggest_reminder` | src/tessellate/api/routes_reminders.py:593 |
+| `/suggest` | POST | `suggest_reminder` | src/tessellate/api/routes_reminders.py:594 |
 | `/suggest-tags` | POST | `suggest_tags_for_draft` | src/tessellate/api/routes_entries.py:315 |
 | `/suggested` | GET | `suggested` | src/tessellate/api/routes_models.py:941 |
 | `/suggestion` | GET | `suggestion` | src/tessellate/api/routes_bench.py:269 |
@@ -18563,7 +18581,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/websearch/stored/ages` | POST | `web_stored_ages` | src/tessellate/api/routes_websearch.py:308 |
 | `/websearch/stored/refetch` | POST | `web_stored_refetch` | src/tessellate/api/routes_websearch.py:316 |
 | `/welcome` | GET | `chat_welcome` | src/tessellate/api/routes_chat_meta.py:111 |
-| `/when` | POST | `read_when` | src/tessellate/api/routes_reminders.py:569 |
+| `/when` | POST | `read_when` | src/tessellate/api/routes_reminders.py:570 |
 | `/whiteboard/boards/{board_id}/paste` | POST | `paste_board_items` | src/tessellate/api/routes_board_library.py:1291 |
 | `/whiteboard/boards/{board_id}/place` | POST | `place_library_item` | src/tessellate/api/routes_board_library.py:1176 |
 | `/{bookmark_id}` | DELETE | `delete_bookmark` | src/tessellate/api/routes_bookmarks.py:289 |
@@ -18716,17 +18734,17 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{name}/refresh` | POST | `refresh_server` | src/tessellate/api/routes_mcp_servers.py:52 |
 | `/{name}/tools` | PUT | `switch_tools` | src/tessellate/api/routes_mcp_servers.py:57 |
 | `/{promise_id}` | POST | `set_state` | src/tessellate/api/routes_promises.py:47 |
-| `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:830 |
-| `/{reminder_id}` | PUT | `update_reminder` | src/tessellate/api/routes_reminders.py:722 |
+| `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:831 |
+| `/{reminder_id}` | PUT | `update_reminder` | src/tessellate/api/routes_reminders.py:723 |
 | `/{reminder_id}/brief` | GET | `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:22 |
 | `/{reminder_id}/brief/promises` | GET | `reminder_promises` | src/tessellate/api/routes_reminder_brief.py:48 |
 | `/{reminder_id}/calendar-links` | GET | `calendar_links` | src/tessellate/api/routes_reminders.py:407 |
-| `/{reminder_id}/complete` | POST | `complete_reminder` | src/tessellate/api/routes_reminders.py:758 |
+| `/{reminder_id}/complete` | POST | `complete_reminder` | src/tessellate/api/routes_reminders.py:759 |
 | `/{reminder_id}/export.ics` | GET | `export_one_ics` | src/tessellate/api/routes_reminders.py:400 |
-| `/{reminder_id}/notification-act` | POST | `act_from_notification` | src/tessellate/api/routes_reminders.py:806 |
-| `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:789 |
-| `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:846 |
-| `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:839 |
+| `/{reminder_id}/notification-act` | POST | `act_from_notification` | src/tessellate/api/routes_reminders.py:807 |
+| `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:790 |
+| `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:847 |
+| `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:840 |
 | `/{run_id}` | DELETE | `remove_run` | src/tessellate/api/routes_activity_runs.py:71 |
 | `/{run_id}` | PUT | `keep_run` | src/tessellate/api/routes_activity_runs.py:58 |
 | `/{session_id}/audio` | POST | `audio` | src/tessellate/api/routes_captions.py:127 |
@@ -25897,8 +25915,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1333 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1327 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1334 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1328 |
 
 ### src/tessellate/ai/help_words.py (7)
 
@@ -34176,45 +34194,45 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `MagicAddBody` | src/tessellate/api/routes_reminders.py:82 |
-| `NotificationAct` | src/tessellate/api/routes_reminders.py:799 |
+| `NotificationAct` | src/tessellate/api/routes_reminders.py:800 |
 | `ReminderCreate` | src/tessellate/api/routes_reminders.py:58 |
 | `ReminderUpdate` | src/tessellate/api/routes_reminders.py:93 |
-| `SuggestBody` | src/tessellate/api/routes_reminders.py:588 |
-| `WhenBody` | src/tessellate/api/routes_reminders.py:564 |
+| `SuggestBody` | src/tessellate/api/routes_reminders.py:589 |
+| `WhenBody` | src/tessellate/api/routes_reminders.py:565 |
 | `_event_details` | src/tessellate/api/routes_reminders.py:331 |
 | `_existing` | src/tessellate/api/routes_reminders.py:222 |
 | `_ics_event` | src/tessellate/api/routes_reminders.py:343 |
 | `_ics_response` | src/tessellate/api/routes_reminders.py:378 |
 | `_ics_text` | src/tessellate/api/routes_reminders.py:315 |
 | `_ics_time` | src/tessellate/api/routes_reminders.py:326 |
-| `_move_start` | src/tessellate/api/routes_reminders.py:710 |
+| `_move_start` | src/tessellate/api/routes_reminders.py:711 |
 | `_notice` | src/tessellate/api/routes_reminders.py:162 |
 | `_outlook_time` | src/tessellate/api/routes_reminders.py:440 |
 | `_past_and_open` | src/tessellate/api/routes_reminders.py:454 |
 | `_reject_if_in_the_past` | src/tessellate/api/routes_reminders.py:117 |
 | `_repeat_words` | src/tessellate/api/routes_reminders.py:215 |
 | `_target` | src/tessellate/api/routes_reminders.py:132 |
-| `_tick_its_task` | src/tessellate/api/routes_reminders.py:703 |
+| `_tick_its_task` | src/tessellate/api/routes_reminders.py:704 |
 | `_to_out` | src/tessellate/api/routes_reminders.py:169 |
 | `_writable` | src/tessellate/api/routes_reminders.py:226 |
-| `act_from_notification` | src/tessellate/api/routes_reminders.py:807 |
+| `act_from_notification` | src/tessellate/api/routes_reminders.py:808 |
 | `calendar_links` | src/tessellate/api/routes_reminders.py:408 |
-| `complete_reminder` | src/tessellate/api/routes_reminders.py:759 |
-| `create_reminder` | src/tessellate/api/routes_reminders.py:532 |
-| `delete_reminder` | src/tessellate/api/routes_reminders.py:831 |
+| `complete_reminder` | src/tessellate/api/routes_reminders.py:760 |
+| `create_reminder` | src/tessellate/api/routes_reminders.py:533 |
+| `delete_reminder` | src/tessellate/api/routes_reminders.py:832 |
 | `export_ics` | src/tessellate/api/routes_reminders.py:393 |
 | `export_one_ics` | src/tessellate/api/routes_reminders.py:401 |
 | `import_ics` | src/tessellate/api/routes_reminders.py:464 |
 | `list_reminders` | src/tessellate/api/routes_reminders.py:494 |
-| `magic_add_reminder` | src/tessellate/api/routes_reminders.py:622 |
-| `notification_token` | src/tessellate/api/routes_reminders.py:790 |
-| `purge_reminder` | src/tessellate/api/routes_reminders.py:847 |
-| `read_when` | src/tessellate/api/routes_reminders.py:570 |
+| `magic_add_reminder` | src/tessellate/api/routes_reminders.py:623 |
+| `notification_token` | src/tessellate/api/routes_reminders.py:791 |
+| `purge_reminder` | src/tessellate/api/routes_reminders.py:848 |
+| `read_when` | src/tessellate/api/routes_reminders.py:571 |
 | `reminder_counts` | src/tessellate/api/routes_reminders.py:250 |
 | `reminders_due` | src/tessellate/api/routes_reminders.py:292 |
-| `restore_reminder` | src/tessellate/api/routes_reminders.py:840 |
-| `suggest_reminder` | src/tessellate/api/routes_reminders.py:594 |
-| `update_reminder` | src/tessellate/api/routes_reminders.py:723 |
+| `restore_reminder` | src/tessellate/api/routes_reminders.py:841 |
+| `suggest_reminder` | src/tessellate/api/routes_reminders.py:595 |
+| `update_reminder` | src/tessellate/api/routes_reminders.py:724 |
 
 ### src/tessellate/api/routes_resurface.py (8)
 
@@ -41013,32 +41031,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `by_ids` | src/tessellate/repo/reminders.py:32 |
-| `complete` | src/tessellate/repo/reminders.py:257 |
-| `count` | src/tessellate/repo/reminders.py:136 |
-| `counts_for_notes` | src/tessellate/repo/reminders.py:140 |
-| `create` | src/tessellate/repo/reminders.py:221 |
-| `due_by` | src/tessellate/repo/reminders.py:172 |
-| `due_days` | src/tessellate/repo/reminders.py:167 |
-| `due_in` | src/tessellate/repo/reminders.py:161 |
-| `every` | src/tessellate/repo/reminders.py:104 |
-| `find` | src/tessellate/repo/reminders.py:28 |
-| `get` | src/tessellate/repo/reminders.py:43 |
-| `get_any` | src/tessellate/repo/reminders.py:50 |
-| `import_event` | src/tessellate/repo/reminders.py:229 |
-| `its_note` | src/tessellate/repo/reminders.py:37 |
-| `matches` | src/tessellate/repo/reminders.py:97 |
-| `matching` | src/tessellate/repo/reminders.py:155 |
-| `move_to_bin` | src/tessellate/repo/reminders.py:290 |
-| `on_note` | src/tessellate/repo/reminders.py:151 |
-| `open_on_notes` | src/tessellate/repo/reminders.py:313 |
-| `open_stamp` | src/tessellate/repo/reminders.py:114 |
-| `page` | src/tessellate/repo/reminders.py:61 |
-| `people_links` | src/tessellate/repo/reminders.py:198 |
-| `purge` | src/tessellate/repo/reminders.py:304 |
-| `restore` | src/tessellate/repo/reminders.py:297 |
-| `snooze` | src/tessellate/repo/reminders.py:280 |
-| `twin` | src/tessellate/repo/reminders.py:184 |
+| `by_ids` | src/tessellate/repo/reminders.py:34 |
+| `complete` | src/tessellate/repo/reminders.py:262 |
+| `count` | src/tessellate/repo/reminders.py:141 |
+| `counts_for_notes` | src/tessellate/repo/reminders.py:145 |
+| `create` | src/tessellate/repo/reminders.py:226 |
+| `due_by` | src/tessellate/repo/reminders.py:177 |
+| `due_days` | src/tessellate/repo/reminders.py:172 |
+| `due_in` | src/tessellate/repo/reminders.py:166 |
+| `every` | src/tessellate/repo/reminders.py:109 |
+| `find` | src/tessellate/repo/reminders.py:30 |
+| `get` | src/tessellate/repo/reminders.py:45 |
+| `get_any` | src/tessellate/repo/reminders.py:52 |
+| `import_event` | src/tessellate/repo/reminders.py:234 |
+| `its_note` | src/tessellate/repo/reminders.py:39 |
+| `matches` | src/tessellate/repo/reminders.py:102 |
+| `matching` | src/tessellate/repo/reminders.py:160 |
+| `move_to_bin` | src/tessellate/repo/reminders.py:295 |
+| `on_note` | src/tessellate/repo/reminders.py:156 |
+| `open_on_notes` | src/tessellate/repo/reminders.py:318 |
+| `open_stamp` | src/tessellate/repo/reminders.py:119 |
+| `page` | src/tessellate/repo/reminders.py:63 |
+| `people_links` | src/tessellate/repo/reminders.py:203 |
+| `purge` | src/tessellate/repo/reminders.py:309 |
+| `restore` | src/tessellate/repo/reminders.py:302 |
+| `snooze` | src/tessellate/repo/reminders.py:285 |
+| `twin` | src/tessellate/repo/reminders.py:189 |
 
 ### src/tessellate/repo/resurface.py (1)
 
@@ -41945,7 +41963,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34205)
+## Tests (34208)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -45960,6 +45978,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reminders_once_879.py | 1 |
 | tests/test_reminders_phone_layout.py | 4 |
 | tests/test_reminders_reschedule.py | 5 |
+| tests/test_reminders_room_1222.py | 3 |
 | tests/test_reminders_update_lchat1576.py | 1 |
 | tests/test_reminders_with_model.py | 2 |
 | tests/test_remote_image_note_1029.py | 5 |

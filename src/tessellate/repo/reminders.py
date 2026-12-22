@@ -23,6 +23,8 @@ MISSING = "That reminder could not be found."
 #: The order every list of reminders is read in: soonest first, the id the
 #: tiebreaker so two due in the same minute never swap between pages.
 ORDER = (Reminder.due_at, Reminder.id)
+#: The done ones, the last ticked first; one ticked before `done_at` was kept goes last.
+NEWEST_DONE = (Reminder.done_at.is_(None), Reminder.done_at.desc(), Reminder.due_at.desc(), Reminder.id.desc())
 
 
 def find(session: Session, reminder_id: int) -> Reminder | None:
@@ -69,12 +71,15 @@ def page(
     only_done: bool = False,
     due_before: datetime | None = None,
     q: str | None = None,
+    newest: bool = False,
 ) -> tuple[list[Reminder], int]:
     """A page soonest first and the total of the same filtered set: a total
     that answers a different question from the rows is worse than none.
     `q` (L-timeline-1723) matches the words, details, place and people in
     Python, after the read: those columns are sealed for a private owner,
-    where a SQL LIKE would compare against ciphertext."""
+    where a SQL LIKE would compare against ciphertext.
+    `newest` is the last ticked first (the group under a short open list)."""
+    order = NEWEST_DONE if newest else ORDER
     filters = []
     if entry_id is not None:
         filters.append(Reminder.entry_id == entry_id)
@@ -87,10 +92,10 @@ def page(
     if due_before is not None:
         filters.append(Reminder.due_at <= due_before)
     if q and q.strip():
-        found = [r for r in session.scalars(select(Reminder).where(*filters).order_by(*ORDER)) if matches(r, q)]
+        found = [r for r in session.scalars(select(Reminder).where(*filters).order_by(*order)) if matches(r, q)]
         return found[offset : offset + limit], len(found)
     total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
-    rows = session.scalars(select(Reminder).where(*filters).order_by(*ORDER).limit(limit).offset(offset))
+    rows = session.scalars(select(Reminder).where(*filters).order_by(*order).limit(limit).offset(offset))
     return list(rows), total
 
 
