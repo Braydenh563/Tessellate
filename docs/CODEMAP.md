@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10666, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17170, test files 5199, tests 34217, plan headings 683, app scripts 44, boot scripts 59, script files 686.
+Counts: frontend functions 10666, frontend ids 3133, CSS sections 550, backend routes 908, backend modules 17170, test files 5199, tests 34219, plan headings 683, app scripts 44, boot scripts 59, script files 686.
 
 ## Frontend functions (10666)
 
@@ -6017,35 +6017,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `asSurface` | frontend/js/documents-surface.js:512 |
 | `cmSurface` | frontend/js/documents-surface.js:274 |
 | `docActiveBox` | frontend/js/documents-surface.js:49 |
-| `docAfterFirstPaint` | frontend/js/documents-surface.js:817 |
+| `docAfterFirstPaint` | frontend/js/documents-surface.js:818 |
 | `docBoxEl` | frontend/js/documents-surface.js:180 |
 | `docEventFromCm` | frontend/js/documents-surface.js:469 |
 | `docIsOpen` | frontend/js/documents-surface.js:121 |
-| `docListMarkOpen` | frontend/js/documents-surface.js:785 |
+| `docListMarkOpen` | frontend/js/documents-surface.js:786 |
 | `docListen` | frontend/js/documents-surface.js:485 |
 | `docMirrorPoint` | frontend/js/documents-surface.js:86 |
 | `docPlaceholderFor` | frontend/js/documents-surface.js:197 |
-| `docPositionsRead` | frontend/js/documents-surface.js:945 |
-| `docPositionsWrite` | frontend/js/documents-surface.js:954 |
+| `docPositionsRead` | frontend/js/documents-surface.js:946 |
+| `docPositionsWrite` | frontend/js/documents-surface.js:955 |
 | `docPreviewShowing` | frontend/js/documents-surface.js:41 |
-| `docRememberPosition` | frontend/js/documents-surface.js:995 |
-| `docRememberPositionNow` | frontend/js/documents-surface.js:976 |
-| `docRestorePosition` | frontend/js/documents-surface.js:1003 |
+| `docRememberPosition` | frontend/js/documents-surface.js:996 |
+| `docRememberPositionNow` | frontend/js/documents-surface.js:977 |
+| `docRestorePosition` | frontend/js/documents-surface.js:1004 |
 | `docSetPlaceholder` | frontend/js/documents-surface.js:184 |
 | `docStr` | frontend/js/documents-surface.js:416 |
 | `docSurface` | frontend/js/documents-surface.js:404 |
 | `docSurfaceById` | frontend/js/documents-surface.js:454 |
 | `docSurfaceChanged` | frontend/js/documents-surface.js:397 |
 | `docText` | frontend/js/documents-surface.js:446 |
-| `docTopOffset` | frontend/js/documents-surface.js:969 |
+| `docTopOffset` | frontend/js/documents-surface.js:970 |
 | `loadDocuments` | frontend/js/documents-surface.js:638 |
 | `loadDocumentsNow` | frontend/js/documents-surface.js:651 |
 | `noteSurfaceFor` | frontend/js/documents-surface.js:16 |
 | `noteSurfaceMeta` | frontend/js/documents-surface.js:30 |
-| `openDocument` | frontend/js/documents-surface.js:828 |
+| `openDocument` | frontend/js/documents-surface.js:829 |
 | `renderDocList` | frontend/js/documents-surface.js:694 |
 | `setDocView` | frontend/js/documents-surface.js:529 |
-| `showNoDocument` | frontend/js/documents-surface.js:791 |
+| `showNoDocument` | frontend/js/documents-surface.js:792 |
 | `textareaSurface` | frontend/js/documents-surface.js:207 |
 
 ### frontend/js/documents-synced.js (5)
@@ -13402,13 +13402,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbInitPan` | frontend/js/whiteboard-pan.js:772 |
+| `wbInitPan` | frontend/js/whiteboard-pan.js:773 |
 | `wbInitPanPart1` | frontend/js/whiteboard-pan.js:4 |
 | `wbInitPanPart2` | frontend/js/whiteboard-pan.js:148 |
-| `wbInitPanPart5` | frontend/js/whiteboard-pan.js:297 |
-| `wbInitPanPart6` | frontend/js/whiteboard-pan.js:445 |
-| `wbInitPanPart7` | frontend/js/whiteboard-pan.js:568 |
-| `wbInitPanPart8` | frontend/js/whiteboard-pan.js:719 |
+| `wbInitPanPart5` | frontend/js/whiteboard-pan.js:298 |
+| `wbInitPanPart6` | frontend/js/whiteboard-pan.js:446 |
+| `wbInitPanPart7` | frontend/js/whiteboard-pan.js:569 |
+| `wbInitPanPart8` | frontend/js/whiteboard-pan.js:720 |
 
 ### frontend/js/whiteboard-pdf.js (16)
 
@@ -17936,16 +17936,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/board-library/{item_id}` | PUT | `update_library_item` | src/tessellate/api/routes_board_library.py:626 |
 | `/board-library/{item_id}/duplicate` | POST | `duplicate_library_item` | src/tessellate/api/routes_board_library.py:689 |
 | `/board-library/{item_id}/restore` | POST | `restore_library_item` | src/tessellate/api/routes_board_library.py:678 |
-| `/boards` | GET | `list_boards` | src/tessellate/api/wb_boards.py:78 |
-| `/boards` | POST | `create_board` | src/tessellate/api/wb_boards.py:249 |
+| `/boards` | GET | `list_boards` | src/tessellate/api/wb_boards.py:79 |
+| `/boards` | POST | `create_board` | src/tessellate/api/wb_boards.py:250 |
 | `/boards/generate` | POST | `generate_map` | src/tessellate/api/wb_make.py:329 |
 | `/boards/import` | POST | `import_board` | src/tessellate/api/wb_make.py:391 |
 | `/boards/propose` | POST | `propose_map` | src/tessellate/api/wb_make.py:123 |
-| `/boards/{board_id}` | PUT | `rename_board` | src/tessellate/api/wb_boards.py:464 |
+| `/boards/{board_id}` | PUT | `rename_board` | src/tessellate/api/wb_boards.py:465 |
 | `/boards/{board_id}/affinity` | POST | `affinity_sort` | src/tessellate/api/routes_board_affinity.py:195 |
 | `/boards/{board_id}/binds/sync` | POST | `sync_board_binds` | src/tessellate/api/wb_binds.py:140 |
 | `/boards/{board_id}/draft` | POST | `draft_board_document` | src/tessellate/api/wb_make.py:311 |
-| `/boards/{board_id}/duplicate` | POST | `duplicate_board` | src/tessellate/api/wb_boards.py:290 |
+| `/boards/{board_id}/duplicate` | POST | `duplicate_board` | src/tessellate/api/wb_boards.py:291 |
 | `/boards/{board_id}/export` | GET | `export_board` | src/tessellate/api/wb_export.py:706 |
 | `/boards/{board_id}/nodes` | POST | `create_map_node` | src/tessellate/api/wb_map.py:95 |
 | `/boards/{board_id}/nodes/clear-style` | POST | `clear_map_node_styles` | src/tessellate/api/wb_map.py:518 |
@@ -17956,7 +17956,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/boards/{board_id}/nodes/{node_id}/move` | PUT | `move_map_node` | src/tessellate/api/wb_map.py:259 |
 | `/boards/{board_id}/nodes/{node_id}/suggest` | POST | `suggest_branches` | src/tessellate/api/routes_map_suggest.py:199 |
 | `/boards/{board_id}/nodes/{node_id}/summary` | POST | `summarise_branch` | src/tessellate/api/routes_map_suggest.py:439 |
-| `/boards/{board_id}/suggest-title` | POST | `suggest_board_title` | src/tessellate/api/wb_boards.py:581 |
+| `/boards/{board_id}/suggest-title` | POST | `suggest_board_title` | src/tessellate/api/wb_boards.py:584 |
 | `/boards/{board_id}/thumbnail` | PUT | `put_thumbnail` | src/tessellate/api/wb_preview.py:930 |
 | `/boards/{board_id}/thumbnail/state` | GET | `thumbnail_state` | src/tessellate/api/wb_preview.py:919 |
 | `/boards/{board_id}/tree` | GET | `board_tree` | src/tessellate/api/wb_map.py:31 |
@@ -18169,7 +18169,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/home/view` | GET | `home_view` | src/tessellate/api/routes_adapt.py:109 |
 | `/hotkey/status` | GET | `hotkey_status` | src/tessellate/api/routes_settings.py:1180 |
 | `/image` | POST | `fetch_topic_image` | src/tessellate/api/routes_webclip.py:89 |
-| `/images` | GET | `list_images` | src/tessellate/api/wb_boards.py:185 |
+| `/images` | GET | `list_images` | src/tessellate/api/wb_boards.py:186 |
 | `/import` | POST | `import_bookmarks` | src/tessellate/api/routes_bookmarks.py:126 |
 | `/import` | POST | `import_document` | src/tessellate/api/routes_documents.py:682 |
 | `/import.ics` | POST | `import_ics` | src/tessellate/api/routes_reminders.py:463 |
@@ -35014,17 +35014,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `BoardImageOut` | src/tessellate/api/wb_boards.py:178 |
-| `BoardRename` | src/tessellate/api/wb_boards.py:419 |
-| `_apply_board_look` | src/tessellate/api/wb_boards.py:441 |
-| `_board_words` | src/tessellate/api/wb_boards.py:554 |
-| `_boards_for_page` | src/tessellate/api/wb_boards.py:42 |
-| `create_board` | src/tessellate/api/wb_boards.py:251 |
-| `duplicate_board` | src/tessellate/api/wb_boards.py:292 |
-| `list_boards` | src/tessellate/api/wb_boards.py:79 |
-| `list_images` | src/tessellate/api/wb_boards.py:186 |
-| `rename_board` | src/tessellate/api/wb_boards.py:465 |
-| `suggest_board_title` | src/tessellate/api/wb_boards.py:582 |
+| `BoardImageOut` | src/tessellate/api/wb_boards.py:179 |
+| `BoardRename` | src/tessellate/api/wb_boards.py:420 |
+| `_apply_board_look` | src/tessellate/api/wb_boards.py:442 |
+| `_board_words` | src/tessellate/api/wb_boards.py:557 |
+| `_boards_for_page` | src/tessellate/api/wb_boards.py:43 |
+| `create_board` | src/tessellate/api/wb_boards.py:252 |
+| `duplicate_board` | src/tessellate/api/wb_boards.py:293 |
+| `list_boards` | src/tessellate/api/wb_boards.py:80 |
+| `list_images` | src/tessellate/api/wb_boards.py:187 |
+| `rename_board` | src/tessellate/api/wb_boards.py:466 |
+| `suggest_board_title` | src/tessellate/api/wb_boards.py:585 |
 
 ### src/tessellate/api/wb_config.py (4)
 
@@ -41960,7 +41960,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (34217)
+## Tests (34219)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42391,7 +42391,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_sidebar_596.py | 6 |
 | tests/test_board_stamps.py | 3 |
 | tests/test_board_state_gone_lwb111.py | 3 |
-| tests/test_board_suggest_name.py | 5 |
+| tests/test_board_suggest_name.py | 7 |
 | tests/test_board_suggest_title.py | 7 |
 | tests/test_board_swap_everywhere_1377.py | 2 |
 | tests/test_board_swimlanes.py | 2 |

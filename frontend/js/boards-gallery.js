@@ -361,7 +361,7 @@ function drawLibraryBoardsGallery(listed) {
           //: L348, L280: the model names it from what is on it, else its first words do; renamed through Rename's undoable path.
           makeMenuItem("ph:sparkle Suggest a name", "A name from what is on this board", async () => {
             const got = await apiJson(`/whiteboard/boards/${board.id}/suggest-title`, { method: "POST" }).catch((e) => toast(e.message, true));
-            if (got?.title && got.title !== board.title) await renameBoardWithUndo(got.title);
+            if (got?.title) await (got.title === board.title ? toast("No better name found, so it keeps this one.") : renameBoardWithUndo(got.title));
           }),
           // ROADMAP.md item 8: creating, listing and renaming a map all
           // worked; duplicating did not exist, and it is the one that makes a

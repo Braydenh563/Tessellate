@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- **Suggest a name** skips a new map's "Untitled map" topic, and says so when the name would stay the same.
 - **Boards:** a plain text box left with no words is removed; an empty sticky note stays.
 - **Boards on a phone:** a tool's tip goes away when the tools sheet opens, and an empty board no longer says to press a key there.
 - **Mind maps on a phone:** a large map opens at 55% with its root at the left and its first branches beside it; at full size only the root was in view.
