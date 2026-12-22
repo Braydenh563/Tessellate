@@ -71,7 +71,7 @@
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip result-reason-chip result-reason-connected answer-grounding-chip";
-      setNoteLabel(chip, `ph:file-text ${n}`, entry?.content || labelFor.get(key) || "", 30);
+      setNoteLabel(chip, `ph:file-text ${n}`, noteNamePlain(entry?.content) || labelFor.get(key) || "", 40);
       // A tooltip prints characters: `plainText` (chat-attach.js, run at render).
       chip.title = plainText(forSentences.join(" "));
       chip.addEventListener("click", () => {
@@ -234,7 +234,8 @@
         const said = evidenceSpan("library-file-meta answer-evidence-meta", facts.join(" · "));
         if (entry?.category) paintCategoryDot(said, entry.category);
         if (facts.length) card.append(said);
-        card.setAttribute("aria-label", `Open source ${number}: ${title}`);
+        //: No `aria-label`: it replaced the passage and the verdict for a screen reader (audit 1222). The press is the title's.
+        card.title = "Open this source";
         const board = g.kind === "board" || g.kind === "map";
         card.addEventListener("click", () => (item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title }) : openNoteAtPassage(g.note_id, passage)));
         //: I7: the card and its verdict pair side by side, never a button in a button.

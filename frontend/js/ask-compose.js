@@ -213,7 +213,7 @@
     card.className = "tool-confirm";
     const lock = (row, on) => row?.querySelectorAll("button").forEach((button) => (button.disabled = on)); // a second press posted again: 409 (L-chat-2225)
     const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null, only: (steps === event.steps && card.picks?.()) || null }) })
-        .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), (card.querySelector("button") || document.getElementById("chat-input"))?.focus())) // a settled card never drops focus to BODY (L-chat-2222)
+        .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), settledFocus(holder, card))) // a settled card never drops focus to BODY (L-chat-2222)
         .catch((error) => (error.status === 409 ? card.replaceWith(toolChip("ph:check That was already done.")) : (lock(row, false), toast(error.message, true)))));
     const line = (label, ...more) => {
       const text = document.createElement("p");
@@ -291,7 +291,7 @@
         false),
         smallButton("Cancel", "Don't do this", () => {
           chatHistoryToSend.settle(card, event, "cancelled");
-          card.replaceWith(toolChip("ph:x Cancelled: nothing was changed.")), document.getElementById("chat-input")?.focus();
+          settledFocus(holder, toolChip("ph:x Cancelled: nothing was changed."), card);
         })
       );
       //: The line above the card already says the change (L57: the bubble read it twice); the label stays on the group for a screen reader.

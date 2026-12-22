@@ -975,7 +975,13 @@ function toastYield(target = document.activeElement) {
   if (!target || target === document.body) target = [...document.querySelectorAll("[data-sheet][role=dialog]")].pop() || target;
   if (bare(target)) target = [...document.querySelectorAll(".modal-overlay[role=dialog][aria-modal=true]:not(#settings-modal)")].pop() || target;
   //: Focus on a row of an open menu stands for the whole menu: the first row takes the focus, and a note's Undo toast sat on the menu's last row, Move to bin (E2E notes, 2026-12-20).
-  target = target?.closest?.(".action-menu:not(.hidden)") || target;
+  target = target?.closest?.(".action-menu:not(.hidden), .note-picker-panel:not(.hidden)") || target;
+  //: The button of an open panel stands for the panel: the gear keeps the focus, and a toast lay on the choices it opened.
+  const panelOf = (el) => {
+    const panel = el?.getAttribute?.("aria-expanded") === "true" && $(el.getAttribute("aria-controls"));
+    return panel && panel.matches("[role=dialog]:not(.hidden)") ? panel : el;
+  };
+  target = panelOf(target);
   //: Focus in the toast (a press on its button) leaves it where it is: dropping `is-above` moved it from under the finger.
   const inToast = () => box?.contains(target);
   if (inToast()) return box.classList.remove("is-yielding");
@@ -1013,6 +1019,7 @@ function toastYield(target = document.activeElement) {
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
+document.addEventListener("click", () => $("toast-box")?.children.length && toastYield());
 //: L-general-1767: hover or Alt draws a dimmed toast whole; clicks pass through.
 {
   const peek = (on) => $("toast-box")?.classList.toggle("is-peek", on);

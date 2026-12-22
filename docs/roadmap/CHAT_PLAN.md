@@ -335,6 +335,10 @@ and every run ends with a verification line and an Undo.
    keys (`agent._tidied_arguments`); a one-option ask is never shown and
    takes ask_user away for the turn.
 
+55c. **The area's arrangement** (the owner, 2026-12-22, L-chat-3248): an answer is one soft box with nothing framed in
+   it; one row a source; only Ask or Agent and Send are filled in the composer; Skills is a list, a press runs one;
+   the Agent shows this tab's own, then one kind at a time. What each replaced: HISTORY.md.
+
 ## 5. Phases
 
 ### Phase 1: grounding and marks (one session; Brief 12)

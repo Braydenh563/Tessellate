@@ -28,7 +28,14 @@ from tessellate.search import own_vocabulary, query, search_manager
 
 #: Words in quotes, a link's or in code are given letter by letter.
 _GIVEN = re.compile(r"“[^”]*”|\"[^\"]*\"|\[\[[^\]]*\]\]")
+#: A name being given to something: "add the tag blindtest" makes that tag, not the word it is one letter from.
+_NAMED = re.compile(
+    r"\b(?:add|put|give|create|make|start|new|apply)\b[^.?!]{0,30}?\b(?:tags?|category|space)\s+(?:(?:called|named)\s+)?(?P<made>\w+)"
+    r"|\b(?:tag|label|rename)\b[^.?!]*?\b(?:as|with|to)\s+(?P<given>\w+)\s*[.!]?$",
+    re.I,
+)
 _WORD = re.compile(r"[^\W\d_]{3,}")
+_JOINS = frozenset("a an and as called for from in it my named of on the this to with".split())
 #: How a note's word weighs against a title's (`typo_context`).
 _BODY, _TITLE = 0.5, 2.0
 
@@ -55,6 +62,7 @@ def _plain(text: str) -> bool:
 def _as_written(session: Session, text: str) -> set[str]:
     """The words that stand as they are: those in quotation marks, and those the notebook itself spells so."""
     given = {w.lower() for quoted in _GIVEN.findall(text) for w in re.findall(r"[^\W\d_]+", quoted)}
+    given |= {w for m in _NAMED.finditer(text) for w in [(m["made"] or m["given"]).lower()] if w not in _JOINS}
     slang = (question_noise.SLANG, question_noise.SOCIAL)
     unread = {w for w in re.findall(r"[^\W\d_]{2,}", text.lower()) if not (any(w in table for table in slang) or spelling.is_word(w))}
     return given | own_vocabulary.spelt_so(session, unread)

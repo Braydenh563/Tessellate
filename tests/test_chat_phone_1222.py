@@ -163,7 +163,9 @@ def test_skills_opens_inside_the_phones_sheet_and_run_shuts_it():
     css = (JS_DIR.parent / "css" / "09-editor.css").read_text(encoding="utf-8")
     rule = css.split("\n.chat-dock-more-toggles .chat-skills-panel {", 1)[1].split("}", 1)[0]
     assert "position: static;" in rule and "grid-column: 1 / -1;" in rule
-    assert 'run.addEventListener("click", () => chatDockMoreSheetClose?.());' in _read("skills.js")
+    assert "max-height: none;" in rule, "the sheet is the one scroller, not a list inside it"
+    run = _read("skills.js").split('list.addEventListener("skillrun"', 1)[1][:200]
+    assert "chatDockMoreSheetClose?.()" in run
 
 
 def test_plan_or_web_left_on_shows_on_the_phones_gear():

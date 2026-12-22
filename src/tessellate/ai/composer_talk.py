@@ -28,6 +28,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.calendar_words import WEEKDAYS
+from tessellate.repo import content as content_repo
 from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
 
@@ -507,6 +508,12 @@ def _empty_day_acts(session: Session, prev: Prev, today: date) -> list[str]:
     return acts
 
 
+def _generic_acts(session: Session) -> list[str]:
+    """The chips with no subject. Nothing kept yet: the week or the counts only answer "none" again (audit 1222)."""
+    kept = content_repo.anything_kept(session)
+    return ["What did I write this week?", "Notebook statistics", "What can you do?"] if kept else ["What can you do?"]
+
+
 def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True) -> list[str]:
     """What can be done with the subject of an answer: the chips under it."""
     others = [k for k in CHARTS if k not in prev.shown and drawing(session, k, today)]
@@ -526,7 +533,7 @@ def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True)
     if prev.kind in ("window", "notes", "chart"):
         return [*map(_chart_chip, others[:2]), "What did I write this week?"]
     #: The generic trio is for a first turn or a stumped one, never while an answer has a subject (F5).
-    return ["What did I write this week?", "Notebook statistics", "What can you do?"] if generic else []
+    return _generic_acts(session) if generic else []
 
 
 def _offers_chips(event: dict) -> bool:

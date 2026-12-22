@@ -903,7 +903,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls .chat-voice-pill,
 .chat-dock-controls .seg,
 .chat-dock-controls .seg button,
-.chat-dock-controls .chat-skill-mark,
 .chat-dock-bar>button,
 .chat-dock-bar>.note-picker>button {
   height: var(--control-h);
@@ -936,32 +935,28 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   max-width: 14rem;
 }
 
-/* **One family, not four.** Asked for: *"redesign the docked ui control
-   elements and how they are visualised."*
-
-   The strip already had one height and one gap, and it still read as
-   assembled: a native `<select>` with the platform's own square corners and
-   caret, beside a `.ghost` button with the app's radius, beside a `.seg` with
-   a pill radius, beside a bare emoji. Four borders, three corner radii, two
-   backgrounds: every one arriving from a different rule written for a
-   different surface. Consistent *size* is not consistent *form*.
-
-   So everything in here is drawn the same way: the app's pill radius, one
-   border, one background, one hover. The selects keep their function and give
-   up their chrome: `appearance: none` plus a caret drawn from the same colour
-   the text uses, so it dims and brightens with the control instead of staying
-   the operating system's grey. */
+/* **Words, not eight capsules** (the owner, 2026-12-22): what the message carries and who answers are quiet buttons,
+   their ground arriving with the pointer; only the Ask or Agent track and Send are filled at rest. */
 .chat-dock-controls select,
 .chat-dock-controls>.chat-tool-group>button,
 .chat-dock-bar>.note-picker>button,
 .chat-dock-controls .chat-dock-more>button,
-.chat-dock-controls .seg>button,
 .chat-dock-controls .chat-voice-pill {
-  border-radius: var(--radius-pill);
-  /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
-     one -- see `.segmented-control` in 03-dashboard-widgets.css. */
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
-  background: var(--chip-bg);
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+/* The one edge at rest is the dashed one: this control needs a model and there is none (05's rule, which the quiet edge hid). */
+.chat-dock-bar .chat-tool-group>button.ghost.ai-unavailable:not([aria-pressed="true"]),
+.chat-dock-controls .seg>button.ai-unavailable {
+  border: 1px dashed currentColor;
+  color: var(--muted);
+}
+.chat-dock-controls .seg>button {
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
   box-shadow: none;
   overflow: hidden;
 }
@@ -998,14 +993,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   background-size: 0.3rem 0.3rem, 0.3rem 0.3rem;
   background-position: right 0.75rem center, right 0.6rem center;
   background-repeat: no-repeat;
-}
-
-/* The settings gear is an icon-only button, so it takes the icon-button corner
-   (DESIGN.md, "An icon-only button": `--radius-md`, never a circle). The pill
-   above is for the strip's wide chips and fields; on a 32px square it drew a
-   perfect circle beside the composer row's rounded squares (INBOX 841). */
-.chat-dock-controls .chat-dock-more>button.icon-only {
-  border-radius: var(--radius-md);
 }
 
 .chat-dock-bar>.note-picker>button:is(:hover, :focus-visible),
@@ -1047,13 +1034,12 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   bottom: calc(100% + 0.5rem);
   left: 0;
   z-index: calc(var(--layer-bar) - 1);
-  width: max-content;
-  min-width: 18rem;
-  max-width: min(24rem, calc(100vw - var(--space-8)));
+  width: min(26rem, calc(100vw - var(--space-8)));
+  max-height: min(30rem, calc(100dvh - 12rem));
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-5);
+  padding: var(--space-4);
   border-radius: var(--radius);
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
@@ -1073,67 +1059,54 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   justify-content: space-between;
 }
 
-/* A fixed label column, so "Skill" and "Pace" line their controls up instead
-   of each setting its own left edge. */
-.chat-skills-row>.muted {
-  flex: 0 0 3.5rem;
+.chat-skills-row > button {
+  margin-inline-start: auto;
 }
 
-.chat-skills-row select {
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: none;
-}
-
-/* Run is the action the panel exists for, so it gets the full width and the
-   emphasis rather than sitting as a third peer in a row of settings. */
 .chat-skills-note {
   margin: 0;
 }
 
-.chat-skills-run {
-  display: flex;
-}
-
-.chat-skills-run>button {
+/* A skill is a row: its name over what it does, and a press runs it. */
+.chat-skill-list {
   flex: 1 1 auto;
-  justify-content: center;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
-
-/* The trigger names the armed skill, which can be long. */
-#chat-skills-btn {
-  /* Wider than the old 14rem: skill names like "Audit link reasons (edits
-     notes)" were clipped mid-word at that width. 18rem gives the full panel's
-     min-width of 18rem so the button never wraps the panel it opens, and
-     text-overflow still kicks in for anything longer. */
-  /* Removed text-overflow from here, applied to .ph-text child instead */
-  max-width: 18rem;
-  /* An inline-flex box with the default `align-items: normal` STRETCHES its
-     children, so the icon and the label were sized by the button's height
-     rather than centred in it, which is why this one control's text sat a
-     little high against Ask/Web/Plan beside it, all of which centre. Both
-     axes stated explicitly rather than inherited from a shared rule that does
-     not reach this button. */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.chat-skill-group:not(:has(.chat-skill:not([hidden]))) {
+  display: none;
 }
-
-#chat-skills-btn .ph-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  /* Flex items need min-width: 0 to shrink smaller than their content */
-  min-width: 0;
+.chat-skill-group > .eyebrow {
+  margin: var(--space-3) var(--space-2) var(--space-1);
 }
-
-.chat-tool-group-skills select {
-  /* Shrinks before anything else in the strip does, the skill names are the
-     longest text in the dock and the group has the most controls, so it is the
-     right one to give up width first. */
-  flex: 0 1 18rem;
-  min-width: 9rem;
-  max-width: 18rem;
+.chat-skill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 500;
+  text-align: left;
+}
+.chat-skill > * {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.chat-skill > .muted {
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.chat-skill:is(:hover, :focus-visible) {
+  background: var(--accent-soft);
+}
+.chat-skill[aria-disabled="true"] {
+  color: var(--muted);
 }
 
 /* Auto | Manual, beside the skill it applies to. This preference used to live
@@ -1148,17 +1121,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 
 .chat-skill-pace button {
   white-space: nowrap;
-}
-
-/* The group's mark, not a label. Sized and centred with the controls rather
-   than sitting on the text baseline, where a single glyph beside a select
-   reads as something that failed to load. */
-.chat-skill-mark {
-  display: inline-flex;
-  align-items: center;
-  height: var(--control-h);
-  font-size: var(--text-lg);
-  line-height: 1;
 }
 
 /* Hidden as a group, not as a row: `.hidden` has to beat the flex display the
@@ -1739,18 +1701,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border-radius: var(--radius-in-choice);
 }
 
-/* **One corner language per row.** Measured in the chat dock, the densest row
-   of toggles in the app: Skills, Web, Plan and ⋯ are pills, and the segmented
-   Ask/Agent between them came out at 2.2px from the tunable rule above, one
-   strip, two shapes, which is what reads as the app not having decided.
-   Scoped to the dock rather than changed above, because that rule is the
-   user's own corner-rounding preference and every other `.seg` in the app is
-   in a form, not in a row of pills. (0,2,1) beats the (0,2,0) above whatever
-   the source order.) */
-.chat-dock-controls .seg button {
-  border-radius: var(--radius-pill);
-}
-
 /* A segmented control is a choice, not a button run, so it keeps its well
    and its accent-filled selection (DESIGN.md: "on is the accent"). Only its
    corners join the rest of the bar - a 15.4px pill beside 8.4px buttons was
@@ -2216,10 +2166,8 @@ label.setting-check,
    streamed in. Chat's answers hold their width the same way. */
 .help-chat-msg.is-assistant {
   align-self: flex-start;
-  width: 82%;
-  background: var(--inner);
-  border: 1px solid var(--border);
-  border-bottom-left-radius: var(--radius-sm);
+  width: 100%;
+  max-width: 100%;
 }
 
 /* --- Chat: the user's bubble as a quiet surface, not an accent slab --- */
@@ -5042,21 +4990,19 @@ i.category-mark:not([data-emoji=""])::before {
   height: auto;
 }
 
-/* A finger's target without a taller badge: the pill stays its 20px line (INBOX
-   77, 07-whiteboard-misc.css) and an invisible band takes the touch floor
-   (20px to hit, chatpass 390 touch). */
-@media (pointer: coarse) {
-  .chat-context-pill {
-    position: relative;
-  }
-  .chat-context-pill::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 50%;
-    height: var(--target-min);
-    translate: 0 -50%;
-  }
+/* The target floor without a taller badge: the pill stays its 20px line (INBOX
+   77, 07-whiteboard-misc.css) and an invisible band takes the press, a mouse's
+   too (18px to hit at 1440, audit 1222). */
+.chat-context-pill {
+  position: relative;
+}
+.chat-context-pill::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--target-min);
+  translate: 0 -50%;
 }
 .chat-context-pill:is(:hover, :focus-visible) {
   color: var(--ink);

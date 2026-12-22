@@ -114,7 +114,7 @@ HELP_TOPICS: list[dict] = [
         "id": "skills",
         "keywords": ("skill",),
         "body": (
-            "Skills are one-click requests shown above the chat box (e.g. \"Summarise my week\").\n"
+            "Skills are saved requests (e.g. \"Summarise my week\"), in the Skills list under the chat box: find one and press it to run it.\n"
             "## Run one\n- Built-in skills ship with the app; add your own in Settings, Skills (New skill).\n"
             "- A skill uses the AI's tools, so it does the work, not just describes it.\n"
             "- Start a Chat message with dry run: and Agent says what it would change.\n"

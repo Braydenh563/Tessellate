@@ -584,14 +584,6 @@ onSurface("chat", () => {
   //: The context pill's popover is wired in usage-ledger.js, with its rows.
 
   $("chat-title").addEventListener("click", renameCurrentConversation);
-  $("chat-title").addEventListener("keydown", (event) => {
-    //: Space and Enter, because this is a focusable `<h2>` and the browser
-    //: only gives those two keys to a real `<button>` for free.
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      renameCurrentConversation();
-    }
-  });
   $("chat-compress-apply").addEventListener("click", applyCompression);
   $("chat-compress-cancel").addEventListener("click", () =>
     $("chat-compress-panel").classList.add("hidden")

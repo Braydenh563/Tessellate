@@ -127,3 +127,18 @@ def test_a_question_asked_before_is_not_the_notebooks_word(tmp_path) -> None:  #
         assert _text(events).split("\n\n")[0].endswith("“what is the wifi password”.")
     finally:
         close()
+
+
+@pytest.mark.parametrize(("typed", "word"), [
+    ("Add the tag blindtest to my bread note", "blindtest"),
+    ("tag my bread note as blindtest", "blindtest"),
+    ("create a category called Blindtest", "Blindtest"),
+])
+def test_a_name_being_given_is_kept_letter_by_letter(book, typed: str, word: str) -> None:  # noqa: ANN001
+    """"blindtest" was proposed, and tagged, as "blindest" (blind test 1222)."""
+    _, session = book
+    assert word in contextvars.copy_context().run(typed_line.read, typed, session).line
+
+
+def test_a_tag_only_looked_up_is_still_put_right(book) -> None:  # noqa: ANN001
+    assert not list(typed_line._NAMED.finditer("show my notes with the tag recipies"))  # noqa: SLF001

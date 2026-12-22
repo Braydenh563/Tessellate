@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 11 | 2 | 0 | 6 | 13 |
-| chat | 0 | 42 | 5 | 1 | 15 | 47 |
+| chat | 0 | 41 | 5 | 1 | 15 | 46 |
 | whiteboard | 0 | 4 | 0 | 1 | 2 | 4 |
 | documents | 0 | 28 | 0 | 0 | 2 | 28 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
-| ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
+| ui-modernisation | 0 | 47 | 0 | 0 | 10 | 47 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
 | general | 0 | 223 | 1 | 7 | 17 | 224 |
-| all | 0 | 407 | 8 | 10 | 66 | 415 |
+| all | 0 | 410 | 8 | 10 | 66 | 418 |
 
 ## Dispatch
 
@@ -76,7 +76,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-2882** `chat` open, M: Composer: a bare "the X" that no note names is called general knowledge, and a verb alone (change) still finds an unrelated note. From composer which 1222. Evidence: src/tessellate/ai/personal.py:449, 'when is the dentist' with no dentist note says general knowledge; 'how often should I change my oil' quotes 'Make the change easy'
 - [ ] **L-general-3111** `chat` open, M: The Guide can still call a word that is a button or menu label outside the app: ai/guide_table.py covers the audited questions only; test every visible label resolves to a topic. From audit-b1-1222.
 - [ ] **L-chat-3246** `chat` open, S: "who is Priya?" is led by a project note's line, not by the note titled with their name. From hub 13, 2026-12-22 (follow-up tests). Evidence: ask_sentence._who; tests/_seed_follow_1222.py: 'who is Priya?' says 'Priya is the PM' from Harbor project
-- [ ] **L-chat-3248** `chat` open, M: Chat answers sit in a box of their own. From owner 2026-12-22, brief w-dsgn-chat-1222 in .claude/briefs-1222.json.
 - [ ] **L-chat-3249** `chat` open, S: "How much is left in the Harbor budget" adds the wrong lines and answers a large negative figure. From hub 13, 2026-12-22, follow-up tests.
 - [ ] **L-chat-3250** `chat` open, S: "Who is on it?" after a project answers that the project comes up once, not who is on it. From hub 13, 2026-12-22, follow-up tests.
 - [ ] **L-chat-3400** `chat` open, M: The mistyped lines still answered differently from the clean one: 34 of 180. From w-typos-1222. Evidence: python -m tests._typo_lines -v: held-out acts 4 of 9, calculations 5 of 9, summaries 5 of 9. Open half still misses "whe id I plant the tomatoes", "whatt dis I write last week", two slips in "covert 5 milesto km"
@@ -152,6 +151,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3005** `ui-modernisation` open, S: Tour: go on from the step it was left at. From w-opening-1222 2026-12-22. Evidence: blind-tester: left at step 2 of 4, Take the tour starts at step 1 again
 - [ ] **L-ui-modernisation-3040** `ui-modernisation` open, S: Back from a shortcut's row (opened from a setting's key chip) puts the focus on the dialog's Close, not on the chip it was pressed from. From shortcut chips audit 2026-12-22. Evidence: frontend/js/shortcut-fixed.js openShortcutRow; measured at 1440, 1024 and 390
 - [ ] **L-ui-modernisation-3041** `ui-modernisation` open, S: Typed text in fields does not grow with 200% text on a phone (font-size is a flat 16px). From ux audit of Improve writing, 2026-12-22. Evidence: frontend/css/02-chat-graph.css:2679, 16px at a 32px root
+- [ ] **L-ui-modernisation-3103** `ui-modernisation` open, M: Atlas on a phone: with no clear place it tucks away instead of covering a control. From w-dsgn-chat blind test 2026-12-22. Evidence: 390px: Atlas sits over the chat title, Send or the composer's controls; no clear place is wide enough
+- [ ] **L-ui-modernisation-3104** `ui-modernisation` open, M: Opening a source from an answer shows that note itself, and Back returns to the answer. From w-dsgn-chat blind test 2026-12-22. Evidence: a source's Open note lands in the 75-note list with a faint outline; Back returns to the chat's end, not the answer
+- [ ] **L-ui-modernisation-3105** `ui-modernisation` open, S: Skills on a phone is in sight in the composer, not behind the gear. From w-dsgn-chat blind test 2026-12-22. Evidence: 390px: 4 presses, Skills sits behind the composer's gear, which has no word
+- [ ] **L-ui-modernisation-3106** `ui-modernisation` open, S: One count of sources under an answer, and an evidence passage without its title in it. From w-dsgn-chat ux audit 2026-12-22. Evidence: chat answer foot: Grounded in and Sources give the same number; evidence passage runs its title into its text
 
 ## timeline
 

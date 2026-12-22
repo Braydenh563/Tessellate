@@ -1248,10 +1248,10 @@ def test_the_skill_nudge_waits_for_a_model_and_tools() -> None:
     assert "aiIsOff()" in gate and '$("tools-toggle")?.checked' in gate
     # O7 (B69): the intent moved. The Skills button is no longer gated whole,
     # because the composer runs nine skills with no model; the menu disables
-    # only the ones it cannot (`skill.composer`), each marked "(needs a model)".
+    # only the ones it cannot (`skill.composer`), each saying "Needs a model".
     assert "needsModel" not in app.split("async function loadChatSkills(", 1)[1].split("\nfunction ", 1)[0]
-    fill = app.split("function fillSkillSelect(", 1)[1].split("\nfunction ", 1)[0]
-    assert "aiIsOff() && !skill.composer" in fill and "(needs a model)" in fill
+    fill = app.split("function fillSkillList(", 1)[1].split("\nfunction ", 1)[0]
+    assert "aiIsOff() && !skill.composer" in fill and '"Needs a model"' in fill
 
 
 def test_a_skill_that_needs_a_model_is_greyed_with_why() -> None:
@@ -1259,9 +1259,9 @@ def test_a_skill_that_needs_a_model_is_greyed_with_why() -> None:
     saying they are unavailable while a model isnt connected", and "I tried switching to reorganise
     my categories and it didnt work": a disabled row looked like the others and said nothing on a
     pick. The row is greyed, its tooltip says why, and the menu says it in a line under the list."""
-    fill = app_js_text().split("function fillSkillSelect(", 1)[1].split("\nfunction ", 1)[0]
-    assert "option.title = runSkill.why" in fill and 'runSkill.why = SKILL_NEEDS_MODEL' in app_js_text() and 'SKILL_NEEDS_MODEL = "Unavailable while no model is connected' in app_js_text()
+    fill = app_js_text().split("function fillSkillList(", 1)[1].split("\nfunction ", 1)[0]
+    assert "row.title = why" in fill and "? runSkill.why :" in fill and 'runSkill.why = SKILL_NEEDS_MODEL' in app_js_text() and 'SKILL_NEEDS_MODEL = "Unavailable while no model is connected' in app_js_text()
     assert "chat-skills-note" in fill
-    css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
-    rule = css.split("select option:disabled", 1)[1].split("}", 1)[0]
+    css = (ROOT / "frontend" / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    rule = css.split('.chat-skill[aria-disabled="true"]', 1)[1].split("}", 1)[0]
     assert "color: var(--muted)" in rule

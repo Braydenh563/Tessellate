@@ -41,22 +41,11 @@
 }
 .msg.assistant {
   align-self: flex-start;
-  border: 1px solid var(--border);
-  border-bottom-left-radius: 4px;
   white-space: normal;
-  width: 82%;
-  /* box-sizing so the padding above doesn't push 82% over the column, and a
-     hard cap because `width` alone is only a preference to a flex item. */
+  /* Its whole width from the first word, so it never grows as it streams; a phone gives it the column. */
   box-sizing: border-box;
-  max-width: 82%;
-}
-/* A phone answer takes the whole column: at 82% of a 364px pane it was 288px
-   and its foot chips clipped to "S..." (chatpass sweep, 390 dark). */
-@media (max-width: 599.98px) {
-  .msg.assistant {
-    width: 100%;
-    max-width: 100%;
-  }
+  width: 100%;
+  max-width: 48rem;
 }
 /* Turns read as pairs: a question sits nearer its own answer than the answer
    before it. Measured before at 1440: 40px either way; at 390 touch the answer
@@ -3546,7 +3535,7 @@ html {
   height: auto;
   min-height: 0;
   padding: var(--space-3);
-  border: 1px solid var(--border);
+  border: 0; /* a tone in the answer's box, never a card in a card */
   border-radius: var(--radius-md);
   background: var(--card);
   color: var(--ink);
@@ -3882,7 +3871,7 @@ details[open] > .fold-summary::after {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-2) 0 var(--space-1);
+  padding: var(--space-1) 0;
   /* Hung from its summary by a rail under the caret (INBOX 1300 C29, the
      owner: "hard to tell ... if the sources are actually part of that
      button's dropdown and if the button is open or not"). */
@@ -3945,20 +3934,11 @@ details[open] > .fold-summary::after {
   margin-top: var(--space-1);
   font-size: var(--text-sm);
 }
-/* **The sources, as cards.** Reported twice, "improve the ui of the sources
-   as well in the chat", then "what is shown about the sources, dropdown
-   previews, hyperlinks etc." It was a column of one-line strings, which says
-   only what each source is *called*.
-   A grid rather than a list: these are peers being compared ("which of these
-   do I want?"), not a sequence to read top to bottom, and at two or three
-   across a set of eight is one glance instead of a scroll. `auto-fill` with a
-   17rem floor collapses to one column in a narrow chat pane without a media
-   query. */
+/* **The sources, as rows** (CHAT_PLAN decision 4): number, title, what it is and when, then its words on the line
+   below. The answer's box is the one box here, so a source is a line of it and its ground arrives with the pointer. */
 .chat-sources-grid {
-  display: grid;
-  /* `min(17rem, 100%)`: the 17rem floor was wider than a phone bubble's 230px, so one card ran 42px past it (W34 sweep). */
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
-  gap: var(--space-2);
+  display: flex;
+  flex-direction: column;
   /* A long list of web pages scrolls inside the bubble instead of stretching it (L730, decision 37). */
   max-height: min(24rem, 55vh);
   overflow-y: auto;
@@ -4004,24 +3984,18 @@ details[open] > .fold-summary::after {
   font-size: var(--text-sm);
 }
 .chat-source-card {
-  display: flex;
-  flex-direction: column;
-  /* **Explicit, because a card that opens something is a `<button>`, and the
-     global `button` rule centres its flex children.** Measured: the head row
-     rendered 476px wide inside a 274px card, starting 101px to the *left* of
-     it: exactly half the difference, the signature of `align-items: center`
-     on a child wider than its container. Centred, the head is sized to its own
-     content rather than to the card, so the title never reached the width that
-     triggers its ellipsis and the row spilled out of both edges. The web cards
-     (`<a>`) were fine, which is why it looked like a data problem rather than
-     a cascade one: the two shapes of the same card were styled by different
-     rules. */
-  align-items: stretch;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  /* A source that opens is a `<button>`, and the global button rule centres its children. */
+  align-items: baseline;
+  justify-items: start;
+  flex: none;
+  column-gap: var(--space-3);
   padding: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--inner);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  box-shadow: none;
   color: var(--ink);
   font: inherit;
   font-size: var(--text-sm);
@@ -4029,17 +4003,17 @@ details[open] > .fold-summary::after {
   text-decoration: none;
   min-width: 0;
 }
-/* Openable cards are controls and say so, the same affordance rule the row
-   version of this panel already followed. A card that opens nothing keeps the
-   quieter, borderless look of a fact. */
+.chat-source-card > :not(.chat-source-head, .chat-source-meta) {
+  grid-column: 1 / -1;
+  /* Under the title: past the number and its gap. */
+  margin-inline-start: calc(1.25rem + var(--space-2));
+}
 .chat-source-card.is-openable {
   cursor: pointer;
-  transition: border-color var(--ui-fast) var(--ease-out), background var(--ui-fast) var(--ease-out);
+  transition: background var(--ui-fast) var(--ease-out);
 }
-.chat-source-card.is-openable:hover,
-.chat-source-card.is-openable:focus-visible {
-  border-color: var(--accent);
-  background: var(--chip-bg);
+.chat-source-card:is(.is-openable:hover, .is-openable:focus-visible, .is-cited) {
+  background: var(--card);
 }
 .chat-source-head {
   display: flex;
@@ -4076,7 +4050,7 @@ details[open] > .fold-summary::after {
 /* The preview. Two lines, clamped: enough to tell whether this is the source
    you meant, and never enough to become a second answer under the answer. */
 .chat-source-snippet {
-  margin: 0;
+  margin-block: 0;
   color: var(--muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -4101,35 +4075,16 @@ details[open] > .fold-summary::after {
   border-radius: var(--radius-sm);
   padding: 0 2px;
 }
-.chat-source-card.is-cited {
-  border-color: var(--accent);
-}
-
-/* --- Chat sources: every card reads from the top --- */
-/* Owner's screenshot: "the content in sources below ai chat responses is
-   centered and the elements arent aligned". A card that opens something is
-   a `<button>`, and the global button rule centres its column, so in a row
-   of unequal cards the shorter one floated its title down to the middle.
-   Top-anchored, with the kind line pinned to the foot, every card in a row
-   starts its title and ends its kind on the same lines. */
-.chat-source-card {
-  justify-content: flex-start;
-}
 .chat-source-foot {
   font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* **The picture the source is holding.** A source card is a note preview, and
-   the widget rows have shown a note's picture since `noteRowImage` shipped: 
-   these did not, which is half of "the sources ... dont render inline md,
-   images or files". A strip rather than a square: the card is 17rem wide and
-   two lines tall, so a thumbnail that keeps its own aspect ratio would decide
-   the card's height for it and the grid would go ragged. */
+/* The picture the source is holding, on a strip's fixed height so every row keeps its own. */
 .chat-source-thumb {
-  width: 100%;
   height: 4.5rem;
+  max-width: 100%;
   object-fit: cover;
   border-radius: var(--radius-sm);
   background: var(--chip-bg);
@@ -4225,6 +4180,24 @@ details[open] > .fold-summary::after {
 .chat-title:hover::after,
 .chat-title:focus-visible::after {
   opacity: 1;
+}
+/* The name is a button inside the heading: read as both, drawn as the heading. */
+.chat-title-line {
+  margin: 0;
+  min-width: 0;
+}
+.chat-title-line > .chat-title {
+  padding-block: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+}
+.chat-title-line > .chat-title:is(:hover, :focus-visible) {
+  background: var(--chip-bg);
 }
 /* --- what the answering model is ---------------------------------------------
    Asked for: "in chat I want more details in features, including model

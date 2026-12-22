@@ -578,8 +578,12 @@ def _note_kind(t: _Turn, kind: str, payload: dict) -> None:
 
 
 def _fold_break(t: _Turn, kind: str, payload: dict) -> None:
-    """A tool or step event ends the paragraph; a tool's touched notes are kept."""
+    """Ends the paragraph; keeps a tool's touched notes, and cuts the words of a skill step's refused try (1222)."""
     t.in_prose = False
+    if kind == "step" and payload.get("state") in ("retrying", "replanned"):
+        t.answer_text = t.answer_text[: t.try_from]
+    elif kind == "step" and payload.get("state") in ("running", "done"):
+        t.try_from = len(t.answer_text)
     if kind == "tool":
         if payload.get("ok") is False and payload.get("tool") in ONLINE_TOOLS:
             t.web_failed = t.web_failed or str(payload.get("error") or "the web could not be reached")

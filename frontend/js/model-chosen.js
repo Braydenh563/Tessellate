@@ -6,9 +6,9 @@ settingsReadouts.chosen = (s) => {
   const key = `chatModelChosen:${s.chat_model}`;
   if (prefs.get(key) || !prefs.set(key, "1")) return;
   const bg = s.utility_model_resolved || "the chat model";
-  const img = s.vision_model_resolved || "none installed";
+  const img = s.vision_model_resolved ? `pictures use ${s.vision_model_resolved}` : "no model that reads pictures is installed";
   toastAction(
-    `${aiNameNow()} now runs ${s.chat_model}: ${s.chat_model_chosen_why}. Background jobs use ${bg}; pictures use ${img}.`,
+    `${aiNameNow()} now runs ${s.chat_model}: ${s.chat_model_chosen_why}. Background jobs use ${bg}; ${img}.`,
     "Change",
     () => openSettingsModal("models", "chat-model-select"),
   );

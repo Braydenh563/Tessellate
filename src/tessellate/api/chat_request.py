@@ -871,6 +871,8 @@ class _Turn:
     started: float = 0.0
     marks: dict = field(default_factory=dict)
     answer_text: str = ""
+    #: Where in it the skill step's present try begins: a refused try's words are cut from here.
+    try_from: int = 0
     in_prose: bool = False
     #: L-chat-350: why a web step failed this turn, "" when none did.
     web_failed: str = ""

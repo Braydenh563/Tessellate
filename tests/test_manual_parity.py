@@ -963,7 +963,7 @@ def test_an_app_how_to_in_chat_is_in_the_guide_and_every_button_opens_a_real_pla
     guide = re.sub(r"[\"']\s*\n\s*[\"']", "", help_more_text() + help_chat_text())
     assert "gets the Guide's steps and a button, with no model" in guide
     #: The run steps name the place the Guide's skills topic names.
-    assert "shown above the chat box" in guide and "above the chat box" in app_howto.RUN_STEPS[0]
+    assert "Skills list under the chat box" in guide and "under the chat box" in app_howto.RUN_STEPS[0]
     html = index_html_text()
     reveal = (FRONTEND / "js" / "reveal-targets.js").read_text(encoding="utf-8")
     buttons = app_howto._buttons(help_chat.badges_for(help_chat.HELP_TOPICS))  # noqa: SLF001

@@ -359,8 +359,8 @@
       let top = Math.max(2, box.top + Math.min(box.height, 56) / 2 - grip.offsetHeight / 2);
       //: A card with its own tick in that corner (INBOX 1605, the owner: "the drag popup and the
       //: selection boxes clash"): the tick keeps the corner and the grip steps wholly outside the
-      //: card, or under the tick where the card is at the screen's edge. Any checkbox, so every card.
-      const tick = [...next.querySelectorAll('input[type="checkbox"]')].find((t) => {
+      //: card, or under the tick where the card is at the screen's edge. Any checkbox, and a source's number.
+      const tick = [...next.querySelectorAll('input[type="checkbox"], .chat-source-index')].find((t) => {
         const r = t.getBoundingClientRect();
         return r.width && r.left < left + grip.offsetWidth && r.right > left && r.top < top + grip.offsetHeight && r.bottom > top;
       });

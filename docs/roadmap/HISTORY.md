@@ -136,6 +136,20 @@ The Library list's six reader files are the `libraryOcr` bundle (lazy-entries.js
 ## Tasks redesign, 2026-12-21 (owner: "improve the design and ui/ux and process of tasks")
 
 Built (this branch): drawn 20px check, row chips (priority, due, sub-task count), kebab on hover or focus, title opens a details sheet, project heading with fold and a 96px bar, quiet add row with quick-add chips and `!high`/`!low`, New task and an Inbox note, keys n, x, arrows, Delete, Undo toasts; routes `rename`, `delete`, `priority`. Measured at 1280 and 360, light and dark: box 20x20 (was 28 and 44), row 40 (was 34 and 50), bar 96x4 (was 936x6), add row 40. Open: L-general-2780 (drag handle, notes field), L-general-2781.
+## Moved from the plans, 2026-12-22 (CHAT_PLAN L-chat-3248)
+
+55c. **The area's arrangement** (the owner, 2026-12-22, L-chat-3248 and the design round). Old, then new:
+   - Answer. Old: loose text on the page in Chat, an accent-tinted frame in Ask, a bordered bubble in the Guide, and in
+     each a bordered table, code box and notice. New: one soft box in all of them, nothing framed inside it.
+   - Sources. Old: a two-column grid of bordered cards beside a rail. New: one row a source (number, title, category and
+     date, a line of its words); the drag grip stands outside the row.
+   - Composer. Old: eight grey capsules in one row. New: Attach, Skills, Web, Plan and the persona are words with no
+     ground at rest; only the Ask or Agent track and Send are filled. Order, words and keys are unchanged.
+   - Skills. Old: a popover holding a select, a pace switch and Run (four presses). New: the list itself, a find field
+     over it; a press runs the skill (two presses). Pace and "Add or edit skills" are its foot.
+   - The agent. Old: fourteen starters and more in two ragged columns. New: this tab's own and the recent ones first,
+     then one row of kinds that opens its starters.
+
 ## Moved from the plans, 2026-12-21 (L-ui-modernisation-2029, L-general-562)
 
 L-ui-modernisation-2029: `nameMarkBuddyChoose` counted words under a perch from five sample points of the figure; words under a fade overlay or beside the sampled card read as 0. `nameMarkBuddyDenseWords` (avatars-shape.js) counts every line box of the page under the shape (read once a placement), used for the winning candidate, the tuck, the window's small perch and the fewest-words pick; over words, `nameMarkBuddyCleanAnywhere` reads on past the budget for the first clean perch. perchwords 1093x614, 52 notes: 6 bad of 38 before (dashboard 0: 24 px, library 68: 303 px, library 101: 42 px chosen, 57 settled), 0 bad of 38 after; Library choose 80 ms. No clean place at all still takes the fewest words (hide not needed in the sweep).
@@ -57418,6 +57432,7 @@ keystroke-to-margin update.
 - [x] **L-general-4729** `general` open, S: "1 run" in the bottom bar opens the agent's activity and shows "Loading the search model": a new user with no model has never run anything (low). Fix: count only work the person asked for, and leave the chip out at nought. Evidence: 1 run after no act by the person. From audit2 a-gap2 2026-12-22. Built: QUIET_TASK_KINDS runs are not counted on the chip or More badge; source test only
 - [x] **L-general-4728** `general` open, S: Ctrl+K cannot find some plain words for things the app has: "ics" and "calendar" miss the calendar import, "restore" gives chat sentences and no "Restore a full backup", "startup" and "what's new" give nothing or five rows starting with New (medium). Fix: add the words people use as keywords; put a setting or a page above "Say it in Chat" rows. Evidence: frontend/js/app-features.js holds the names, not these words; 5 of about 30 everyday words. From audit2 a-gap2 2026-12-22. Built: keywords and rows; Chat sentences rank under app rows; driven 1440 and 390
 - [x] **L-general-4726** `general` open, S: "Import a calendar (.ics)" is behind three unlabelled dots and Ctrl+K cannot find it: "ics", "calendar" and "import" give Copy diagnostics, Statistics and markdown (low). Fix: a palette row for import and export of a calendar, one for Calendar itself, and the import listed in Settings, Import & export. Evidence: app-features.js has no row for reminders-import-ics. From audit2 a-gap2 2026-12-22. Built: palette rows for calendar import and export; driven 1440 and 390; tests/test_newuser_1222.py
+- [x] **L-chat-3248** `chat` open, M: Chat answers sit in a box of their own. From owner 2026-12-22, brief w-dsgn-chat-1222 in .claude/briefs-1222.json. Built: this commit, tests/test_answer_box_1222.py
 - [x] **L-general-4670** `general` open, M: Start-up: the Dashboard stays an empty hero with only its search box and bare background for a couple of seconds, then tiles arrive one by one; wanted one composed first frame that fills in place (w-pageload-1222). From owner 2026-12-22 15:39Z, screenshot and Windows log. Built: w-pageload-1222: signing in shows the Dashboard in one piece, 2,717 ms blank to 0 (pagearrive.js)
 - [x] **L-general-4511** `documents` open, M: Documents: the find box keeps the page still when it grows, and Print has a preview and more choices (w-print-1222). From owner 2026-12-22. Built: w-print-1222 merged: printing dialog with a live preview, find box over a still page
 - [x] **L-general-4510** `graph` open, M: Graph: fit beside the legend, Timeline fits the screen, names on Arc, and the foot of a note's card (w-graphviews-1222). From owner 2026-12-22. Built: w-graphviews-1222 merged; left: L-graph-2800 to 2802

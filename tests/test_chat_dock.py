@@ -254,9 +254,9 @@ def test_the_settings_gear_takes_the_icon_button_corner_not_a_circle():
     strip's pill rule drew the 32px gear as a circle; DESIGN.md's icon-only row
     says `--radius-md`, never a circle."""
     css = _styles()
-    sel = ".chat-dock-controls .chat-dock-more>button.icon-only {"
-    rule = css[css.index(sel) :]
-    assert "border-radius: var(--radius-md);" in rule[: rule.index("\n}")]
+    rules = [r.split("}", 1)[0] for r in css.split(".chat-dock-controls .chat-dock-more>button,")[1:]]
+    assert any("border-radius: var(--radius-md);" in rule for rule in rules)
+    assert not any("--radius-pill" in rule for rule in rules)
 
 
 def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
