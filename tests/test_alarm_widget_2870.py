@@ -1,4 +1,6 @@
-"""L-ui-modernisation-2870: the dashboard's Alarm widget keeps Set alarm in view with alarms listed (at 1440 the
+"""Source text: where the button sits is layout, which only a browser measures (dashfit.js and the row's numbers).
+
+L-ui-modernisation-2870: the dashboard's Alarm widget keeps Set alarm in view with alarms listed (at 1440 the
 button sat 33px under a 328px body with one alarm): the list is capped in a widget and the form's button sticks
 to the widget's foot."""
 

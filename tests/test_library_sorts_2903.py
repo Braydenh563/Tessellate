@@ -23,7 +23,8 @@ def _recording(client, monkeypatch, title, ms, age_days):
     pin_clock(monkeypatch, NOW - timedelta(days=age_days))
     rid = client.post("/recordings", json={"title": title, "mime": "audio/webm"}).json()["id"]
     client.post(f"/recordings/{rid}/chunk", files={"file": ("c.webm", WEBM, "audio/webm")}, data={"duration_ms": str(ms)})
-    assert client.post(f"/recordings/{rid}/finish", json={"duration_ms": ms}).status_code == 200
+    done = client.post(f"/recordings/{rid}/finish", json={"duration_ms": ms})
+    assert done.status_code == 200
 
 
 def test_recordings_sort_four_ways(client, monkeypatch):
@@ -41,14 +42,16 @@ def test_recordings_sort_four_ways(client, monkeypatch):
     assert names("longest") == ["gamma", "beta", "Alpha"]
     assert names("az", limit=2, offset=2) == ["gamma"]
     assert names("longest", q="a", limit=1) == ["gamma"]
-    assert client.get("/recordings", params={"sort": "nope"}).status_code == 422
+    refused = client.get("/recordings", params={"sort": "nope"})
+    assert refused.status_code == 422
 
 
 def test_contacts_sort_three_ways(client):
     ids = {name: client.post("/contacts", json={"name": name}).json()["id"] for name in ("Bo", "Ali", "Cy")}
     for name, day in (("Cy", 1), ("Bo", 9)):
         at = (NOW - timedelta(days=day)).isoformat()
-        assert client.post(f"/contacts/{ids[name]}/interactions", json={"at": at, "text": "call"}).status_code == 201
+        logged = client.post(f"/contacts/{ids[name]}/interactions", json={"at": at, "text": "call"})
+        assert logged.status_code == 201
 
     def names(sort):
         return [c["name"] for c in client.get("/contacts", params={"sort": sort}).json()["contacts"]]

@@ -1,4 +1,6 @@
-"""L-ui-modernisation-2904 and 2905: the map's Options panel has one help button for its View pickers (the Layout
+"""Source text: the panel's buttons and its edges are markup and CSS, measured in a browser only.
+
+L-ui-modernisation-2904 and 2905: the map's Options panel has one help button for its View pickers (the Layout
 row's), and in the phone's sheet its content starts where the sheet's own head does."""
 
 from __future__ import annotations
