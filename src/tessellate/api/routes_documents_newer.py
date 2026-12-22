@@ -69,7 +69,7 @@ def _since(document: Document) -> datetime:
 def _notes(session: Session, limit: int, *where) -> list[newer_notes.Note]:  # noqa: ANN002
     rows = session.scalars(
         select(Entry)
-        .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None), *where)
+        .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_board.is_(False), Entry.is_draft.is_not(True), Entry.archived_at.is_(None), *where)
         .order_by(Entry.created_at.desc())
         .limit(limit)
     )
@@ -84,9 +84,11 @@ def newer(document_id: int, session: Session = Depends(get_session)) -> dict:
     if document.file_type in PROSE:
         skip = {int(i) for i in _state(document).get("skip", [])}
         skip.update(entry.id for entry in entries_for_document(session, document.id))
-        fresh = [n for n in _notes(session, CANDIDATES, Entry.created_at > since) if n.id not in skip]
+        #: The page's own space, whatever the request names: "All spaces" would otherwise bring another's notes to it.
+        here = Entry.workspace_id == document.workspace_id
+        fresh = [n for n in _notes(session, CANDIDATES, here, Entry.created_at > since) if n.id not in skip]
         if fresh:
-            out = newer_notes.find(document.title, document.content, fresh, _notes(session, CORPUS), limit=SHOWN)
+            out = newer_notes.find(document.title, document.content, fresh, _notes(session, CORPUS, here), limit=SHOWN)
     return {
         "since": since.replace(tzinfo=timezone.utc).isoformat(),
         "notes": [

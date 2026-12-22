@@ -274,3 +274,34 @@ def test_an_imported_page_skips_the_same_notes_under_their_new_ids():
     moved = newer_notes.moved('{"at": "2026-03-01T00:00:00+00:00", "skip": [4, 9]}', {4: 40})
     assert json.loads(moved) == {"at": "2026-03-01T00:00:00+00:00", "skip": [40]}
     assert newer_notes.moved("not json", {}) == ""
+
+
+def test_a_day_or_month_is_not_a_shared_word():
+    """Review: "Flight simulator session with Dad on Friday" was offered to a page that books a flight for Friday."""
+    page = "## Flights\n\nBook the flight for Friday.\n"
+    assert _find([_note(30, "Flight simulator session with Dad on Friday")], content=page, title="Lisbon flights") == []
+
+
+def test_someone_elses_finished_kitchen_is_not_this_refit():
+    page = "## Cabinets\n\nThe fitter finishes the cabinets in May. Kitchen worktop still to choose.\n"
+    note = _note(31, "Sam's kitchen is finally finished, their cabinets look great")
+    assert _find([note], content=page, title="Kitchen refit") == []
+
+
+def test_route_never_offers_a_draft(client, day):
+    _seed_filler(client)
+    doc = _doc(client)
+    day(2)
+    draft = client.post("/entries", json={"content": "Harbor store review rejected the screenshots", "is_draft": True})
+    assert draft.status_code == 201, draft.text
+    assert _ids(client, doc) == []
+
+
+def test_route_all_spaces_still_offers_only_the_pages_own_space(client, day):
+    _seed_filler(client)
+    doc = _doc(client)
+    day(2)
+    side = client.post("/spaces", json={"name": "Side", "icon": "ph-circles-four"}).json()["id"]
+    made = client.post("/entries", json={"content": "Harbor store review rejected the screenshots"}, headers={"X-Workspace-ID": side})
+    assert made.status_code == 201, made.text
+    assert client.get(f"/documents/{doc}/newer", headers={"X-Workspace-ID": "all"}).json()["notes"] == []

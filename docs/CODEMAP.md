@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10617, frontend ids 3135, CSS sections 550, backend routes 905, backend modules 16944, test files 5065, tests 33610, plan headings 683, app scripts 44, boot scripts 59, script files 685.
+Counts: frontend functions 10617, frontend ids 3135, CSS sections 550, backend routes 905, backend modules 16944, test files 5065, tests 33614, plan headings 683, app scripts 44, boot scripts 59, script files 685.
 
 ## Frontend functions (10617)
 
@@ -18574,7 +18574,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{document_id}/export.txt` | GET | `export_text` | src/tessellate/api/routes_documents.py:1100 |
 | `/{document_id}/export.zip` | GET | `export_bundle` | src/tessellate/api/routes_documents.py:1112 |
 | `/{document_id}/newer` | GET | `newer` | src/tessellate/api/routes_documents_newer.py:79 |
-| `/{document_id}/newer` | POST | `mark_newer` | src/tessellate/api/routes_documents_newer.py:108 |
+| `/{document_id}/newer` | POST | `mark_newer` | src/tessellate/api/routes_documents_newer.py:110 |
 | `/{document_id}/notes` | POST | `attach_note` | src/tessellate/api/routes_documents.py:932 |
 | `/{document_id}/notes/{entry_id}` | DELETE | `detach_note` | src/tessellate/api/routes_documents.py:945 |
 | `/{document_id}/purge` | DELETE | `purge_document` | src/tessellate/api/routes_documents.py:888 |
@@ -32651,7 +32651,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_notes` | src/tessellate/api/routes_documents_newer.py:69 |
 | `_since` | src/tessellate/api/routes_documents_newer.py:62 |
 | `_state` | src/tessellate/api/routes_documents_newer.py:49 |
-| `mark_newer` | src/tessellate/api/routes_documents_newer.py:109 |
+| `mark_newer` | src/tessellate/api/routes_documents_newer.py:111 |
 | `newer` | src/tessellate/api/routes_documents_newer.py:80 |
 
 ### src/tessellate/api/routes_drafts.py (16)
@@ -41564,7 +41564,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33610)
+## Tests (33614)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44702,7 +44702,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_new_note_called_1102.py | 3 |
 | tests/test_new_notes_recency_1102.py | 5 |
 | tests/test_new_untitled.py | 2 |
-| tests/test_newer_notes.py | 25 |
+| tests/test_newer_notes.py | 29 |
 | tests/test_newer_notes_page.py | 6 |
 | tests/test_newest_notes_clause_671.py | 1 |
 | tests/test_night_bar_614.py | 4 |

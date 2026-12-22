@@ -53,11 +53,11 @@ _PLAIN = frozenset(
     sure take takes talk talked tell than that thing things think thinks thought three through time today
     together told tomorrow too try two under until use used very want wants was way week weeks well went were what
     when where which while who why will with without work would year years yesterday yet you your
-    hour hours minute minutes night nights morning evening afternoon tonight people person know knew""".split()
+    hour hours minute minutes night nights morning evening afternoon tonight people person know knew
+    finally finish finished
+    january february march april june july august september october november december
+    monday tuesday wednesday thursday friday saturday sunday""".split()
 )
-
-#: A date is not a subject: "April" in a title is no reason to offer everything that happens in April.
-_DATES = frozenset("january february march april june july august september october november december monday tuesday wednesday thursday friday saturday sunday".split())
 
 _WORD = lazy_compile(r"[^\W_]+(?:['’][^\W_]+)?")
 _HEADING = lazy_compile(r"^ {0,3}(#{1,6})[ \t]+(\S.*)$")
@@ -163,7 +163,7 @@ def _elsewhere(text: str, page: dict[str, str]) -> set[str]:
     theirs: set[str] = set()
     for found in _OWNED.finditer(text):
         owner = _read(found.group(1))
-        if owner and owner not in page and found.group(1).casefold() not in _DATES:
+        if owner and owner not in page:
             theirs.update(_terms(found.group(2)))
     return theirs - _terms(_OWNED.sub(" ", text)).keys()
 
@@ -253,7 +253,7 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
     sections = [(name, nth, _terms(body)) for name, nth, body in _sections(title, content)]
     linked = {manager_text.wiki_target(inner).casefold() for inner in _WIKI.findall(content or "")}
     page = _flat(content)
-    anchors = (set(titled) | _names(content)) - {_key(d) for d in _DATES}
+    anchors = set(titled) | _names(content)
 
     mentioned = _terms(f"{title}\n{content}")
 
