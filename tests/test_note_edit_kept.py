@@ -134,22 +134,26 @@ def test_opening_the_note_restores_its_kept_edit_instead_of_wiping_it():
     assert "Discard them" in form
 
 
-def _send(kept: dict, answer: str = "", on_screen: int | None = None) -> dict:
+def _send(kept: dict, answer: str = "", on_screen: int | None = None, undo: bool = False) -> dict:
     source = frontend_text("note-edit-panels.js")
     parts = [_function(source, head) for head in ("async function sendKeptDocuments() {", "async function sendKeptDocument(kept) {")]
     script = (
-        f"const store = {json.dumps({str(one['id']): one for one in [kept]})}, ANSWER = {json.dumps(answer)};\n"
+        f"const store = {json.dumps({str(one['id']): one for one in [kept]})}, ANSWER = {json.dumps(answer)}, UNDO = {json.dumps(undo)};\n"
         f"const currentDoc = {json.dumps({'id': on_screen} if on_screen else None)}, SPACE_ALL = 'all', said = [], sent = [];\n"
         """
 const prefs = { json: () => store, setJSON: () => {}, remove: () => {} };
 const toast = (text) => said.push(text), toastAction = (text, label) => said.push(text + " " + label), clipText = (t) => t;
 const apiJson = async (route, init) => {
+  if (!init.body) return { title: "Was", content: "before" };
   sent.push([route, JSON.parse(init.body)]);
   if (ANSWER) throw Object.assign(new Error("x"), JSON.parse(ANSWER));
+  return { content_hash: `h${sent.length}` };
 };
+let step = null;
+const offerUndo = (label, text, undo, redo) => { said.push(text); step = [undo, redo]; };
 """
         + "\n".join(parts)
-        + "\nsendKeptDocuments().then(() => console.log(JSON.stringify({ said, sent, kept: Object.keys(store) })));"
+        + "\nsendKeptDocuments().then(async () => { if (UNDO) for (const run of step) await run(); }).then(() => console.log(JSON.stringify({ said, sent, kept: Object.keys(store) })));"
     )
     result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
@@ -165,6 +169,12 @@ def test_a_documents_kept_words_go_in_when_the_server_is_back():
     out = _send(KEPT)
     assert out["sent"] == [["/documents/7", {"title": "Plan", "content": "one\r\ntwo", "base_hash": "abc"}]]
     assert out["said"] == ["Your unsaved changes to “Plan” are in your notebook now."] and out["kept"] == []
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_kept_words_that_went_in_can_be_taken_back_and_put_in_again():
+    sent = [body for _, body in _send(KEPT, undo=True)["sent"]]
+    assert sent[1:] == [{"title": "Was", "content": "before", "base_hash": "h1"}, {"title": "Plan", "content": "one\r\ntwo", "base_hash": "h2"}]
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

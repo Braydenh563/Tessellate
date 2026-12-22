@@ -127,9 +127,17 @@
   async function sendKeptDocument(kept) {
     const name = clipText(kept.title || "Untitled", 40);
     const content = kept.content.replace(/\n/g, kept.eol || "\n");
-    const body = JSON.stringify({ title: kept.title || undefined, content, base_hash: kept.base });
+    const headers = { "X-Workspace-ID": SPACE_ALL };
+    let was = null, base = kept.base;
+    //: The words in, and either text back in for Undo and Redo, each over the text the last one left.
+    const back = async (title, text) => {
+      const body = JSON.stringify({ title: title || undefined, content: text, base_hash: base });
+      base = (await apiJson(`/documents/${kept.id}`, { method: "PUT", body, silent: true, headers })).content_hash;
+      if (typeof currentDoc !== "undefined" && currentDoc?.id === kept.id) await openDocument(kept.id); // on screen: drawn again
+    };
     try {
-      await apiJson(`/documents/${kept.id}`, { method: "PUT", body, silent: true, headers: { "X-Workspace-ID": SPACE_ALL } });
+      was = await apiJson(`/documents/${kept.id}`, { silent: true, headers });
+      await back(kept.title, content);
     } catch (error) {
       if (!error.status || error.isLockout || error.status >= 500) return false;
       if (error.status !== 404) toastAction(`Your unsaved changes to “${name}” were kept.`, "Open them", async () => {
@@ -143,7 +151,7 @@
     if (all[kept.id]?.at === kept.at) delete all[kept.id];
     if (Object.keys(all).length) prefs.setJSON("doc-edit-drafts", all);
     else prefs.remove("doc-edit-drafts");
-    toast(`Your unsaved changes to “${name}” are in your notebook now.`);
+    offerUndo(`Saved kept changes to “${name}”`, `Your unsaved changes to “${name}” are in your notebook now.`, () => back(was.title, was.content), () => back(kept.title, content));
     return true;
   }
   sendKeptDocuments();
