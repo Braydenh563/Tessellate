@@ -8,6 +8,7 @@ recogniser itself reads it.
 
 from __future__ import annotations
 
+import functools
 import re
 from datetime import date, datetime, time, timedelta
 
@@ -441,6 +442,7 @@ def logged_day(sentence: str, title: str = "") -> bool:
     return bool(_LOG_TITLE.search(title or "") or _MEASURE.search(text))
 
 
+@functools.lru_cache(maxsize=2048)
 def dated_sentence(text: str) -> bool:
     """Whether a sentence may name a day or a deadline at all."""
     return bool(_DATED_WIDE.search(text or ""))
