@@ -117,6 +117,22 @@ below). Versioning is `0.x` while the app stabilises.
 - Restoring a full backup no longer brings tool servers, tool tokens, network sharing or any setting the app does not know: only the settings on a list come back, and a full backup no longer carries tool keys.
 - Changing something another tab deleted a moment ago says so, where it said something went wrong inside the app.
 - Settings: text cut through the middle of an emoji is refused instead of saved; saved, it made every setting unreadable, over restarts too. A settings file that already holds one reads again.
+- High contrast works in every look: quiet text is full ink and panels, fields and buttons get their edges back. Only the Classic look changed before; the default look barely did.
+- An open document's head sits inside its card again, instead of 4 px outside it.
+- On a phone the tab bar keeps its words when Timeline opens. They fold away only when you scroll.
+- The Timeline's title is its count, in the same type as the Graph's and the Library's.
+- The Settings search box looks like every other search box in a side panel.
+- The note you jumped to, a picked recording line, the current layer and the current Help topic take the selected fill, not a stripe down the side.
+- Tapping a button twice quickly on a phone no longer zooms the page.
+- A side panel's title and buttons are level with the page's own title beside them.
+- For developers: 90 stylesheet lines that a later line always overrode are gone, with 124 selector exclusions that could never apply (32 KB of the Library's sheet); nothing on screen moved.
+- Every look: hover, border and divider greys come from the look's own ink, so the default look's greys are warm like its page (they were blue-grey). Titles are one weight, and rows and hints share the same few line heights.
+- Every page: small group labels are in sentence case in the default look (a few still shouted in capitals); the Classic look keeps its capitals. The two smallest text sizes, half a pixel apart, are one.
+- Every page: the bar at the top of a page is the page's own head (title on the same left edge as the content, one line under it) instead of a box inside a box; while a list scrolls, nothing shows above or beside it.
+- Every page: the coloured stripes down the side of rows, notices and quotes are gone; a chosen row takes the chosen fill, and quoted words one quiet grey bar.
+- For developers: the design guide is a five-minute read again (docs/DESIGN.md), and its 333 recipes are a separate, grouped index (docs/DESIGN_RECIPES.md).
+- Notices are one quiet grey line with the icon carrying the tone, not a blue box with an amber edge.
+- Sidebars show a short grip to drag, not a second line down their whole edge; plain buttons share one height, and icons land on whole pixels.
 - Reminders read "friday from 1 to 5", "tomorrow from 1", "today for 1", "at 1 o'clock", "at 1 this afternoon", "this arvo" and "today in an hour" as the time, and leave none of those words in the title.
 - Notes: the filter finds "Luís" for "luis" and "$18,500" for "18500", and marks the word in the row.
 - Notes: the sidebar's Most used names a note by its title line (checklist boxes showed), and a private note as "Private note".

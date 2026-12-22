@@ -1153,7 +1153,9 @@
 /* **The Settings row** (DESIGN.md "A row in a Settings list"): a list sits in a group and the group is the card, so a
    box, a tone or a margin per row was a box inside a box. Hairlines between rows, the row's text on the group's own
    edge. Every list takes this one rule: personas, templates, skills, guides, memory, exports, backups, sessions, jobs. */
-#settings-modal .settings-group :is(.entry-list > li, .memory-row, .exports-row) {
+#settings-modal .settings-group .entry-list > li,
+#settings-modal .settings-group .memory-row,
+#settings-modal .settings-group .exports-row {
   margin: 0;
   padding: var(--space-3) 0;
   border: 0;
@@ -1162,7 +1164,9 @@
   background: none;
   box-shadow: none;
 }
-#settings-modal .settings-group :is(.entry-list > li, .memory-row, .exports-row):last-child {
+#settings-modal .settings-group .entry-list > li:last-child,
+#settings-modal .settings-group .memory-row:last-child,
+#settings-modal .settings-group .exports-row:last-child {
   border-bottom: 0;
 }
 /* A suggestion nobody has answered yet is the one row asking for something: a tint says so, never a box. */
@@ -1292,9 +1296,6 @@
 #settings-modal .settings-group :where(.job-runs-never):is(#task-history-box > p, .job-runs-never) {
   font-size: var(--text-md);
 }
-#settings-modal .settings-section input[type="range"] {
-  accent-color: var(--accent);
-}
 /* Help's topics are one group like every other: its head, the box that filters it, and the topic folds as hairline rows. */
 #settings-modal .help-topics-group .help-search {
   margin-block: var(--space-3);
@@ -1313,7 +1314,8 @@
 #settings-modal .settings-section .settings-group > .setting-check + :not(.setting-check, .setting-row, .help-body) {
   margin-top: var(--space-4);
 }
-#settings-modal :is(#mcp-skill-toggle, .setting-check:has(> #skill-verify-untagged)) {
+#settings-modal #mcp-skill-toggle,
+#settings-modal .setting-check:has(> #skill-verify-untagged) {
   margin-top: var(--space-2);
 }
 /* A field and its one button stay on one line; the field gives way. */

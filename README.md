@@ -344,7 +344,7 @@ slowest of four runs' medians, and the budget is 1.5 times it.
 | [VS Code extension](editors/vscode/README.md) | Save a selection and search notes from VS Code |
 | [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) | Common problems and fixes |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How the pieces fit together |
-| [DESIGN](docs/DESIGN.md) | The design system |
+| [DESIGN](docs/DESIGN.md) | The design system; its [recipe index](docs/DESIGN_RECIPES.md) |
 | [ROADMAP](docs/ROADMAP.md) | Direction and plans |
 | [RELEASING](docs/RELEASING.md) | How a release is cut |
 | [CHANGELOG](CHANGELOG.md) | Changes by release |

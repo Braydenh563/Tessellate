@@ -16,6 +16,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._design import design_text
 from tests._js_scope import gc_frame, canvas_text
 from tests._app_js import index_html_text, with_pieces
 
@@ -107,7 +108,7 @@ def test_the_card_is_on_the_recipe_and_styled_with_tokens() -> None:
     rule = CSS[CSS.index(".graph-hovercard {") :][:900]
     assert "var(--modal-bg-opaque)" in rule and "backdrop-filter" not in rule
     assert "px" not in rule.split("}")[0].replace("1px solid", ""), "sizes and shadows from tokens; the hairline is the one px"
-    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    design = design_text()
     assert "`gcHoverCardFacts`" in design
 
 

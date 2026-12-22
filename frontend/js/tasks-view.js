@@ -553,8 +553,7 @@
     const [glyph, heading, sentence] = EMPTY[tasksView.show];
     const li = listEmpty(glyph, heading, sentence);
     if (tasksView.show === "open") {
-      const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); }, false);
-      first.classList.add("accent");
+      const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); });
       li.append(first);
     }
     return li;

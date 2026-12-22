@@ -649,6 +649,9 @@ function markTabBarRecede(region) {
   //: something moved, and a region starts at the top. Without this the first
   //: flick of a list is swallowed and the bar recedes on the second.
   const delta = top - (last ?? 0);
+  //: Only a reader's own scroll folds the captions: Timeline scrolls itself to today as it opens, and
+  //: arrived with five bare icons and nothing on screen naming the page.
+  if (delta > 0 && performance.now() - markTabBarRecede.movedAt > 1500) return;
   //: A dead band in both directions, so a finger resting on a list does not
   //: flicker the bar between its two heights.
   if (delta > markTabBarRecede.RECEDE_PX) dock.setAttribute("data-receded", "1");
@@ -657,6 +660,11 @@ function markTabBarRecede(region) {
 //: Kept on the function (shared-scope ratchet): the dead band in px, and each region's last reading.
 markTabBarRecede.RECEDE_PX = 12;
 markTabBarRecede.lastTop = new WeakMap();
+//: When a finger or a wheel last moved.
+markTabBarRecede.movedAt = -Infinity;
+for (const kind of ["touchmove", "wheel"]) {
+  document.addEventListener(kind, () => (markTabBarRecede.movedAt = performance.now()), { capture: true, passive: true });
+}
 
 //: The frame queued and the regions that scrolled in it (one object: shared-scope ratchet).
 const scrollEdgeQueue = { frame: 0, pending: new Set() };

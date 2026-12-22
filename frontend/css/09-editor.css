@@ -313,7 +313,7 @@
 #entry-list blockquote {
   margin: var(--space-4) 0;
   padding: 0 0 0 var(--space-5);
-  border-left: 3px solid color-mix(in srgb, var(--muted) 70%, transparent);
+  border-left: var(--quote-bar);
   color: var(--muted);
 }
 
@@ -608,7 +608,7 @@ sheet-host[hidden] {
   padding: var(--space-1) var(--space-2);
   color: var(--muted);
   font-family: var(--ui-font, inherit);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-style: italic;
 }
 
@@ -627,7 +627,7 @@ sheet-host[hidden] {
   border-top: 1px solid var(--glass-border);
   background: var(--inner);
   font-family: var(--ui-font, inherit);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .doc-diff-empty {
@@ -941,7 +941,7 @@ sheet-host[hidden] {
     max-width: 100%;
     /* The title's own inset, so the two lines start on one edge. */
     padding-inline-start: var(--space-1);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     overflow: hidden;
   }
   /* The model and the exchanges leave the head: the model is named and chosen in the "How it
@@ -1606,7 +1606,6 @@ sheet-host[hidden] {
       nothing that is not a field moves. */
 @media (pointer: coarse) {
   :is(input, textarea, select) {
-    --text-xs: var(--text-body);
     --text-sm: var(--text-body);
     --text-base: var(--text-body);
     --text-md: var(--text-body);

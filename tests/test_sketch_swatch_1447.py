@@ -69,5 +69,5 @@ def test_the_remove_x_is_a_quiet_glyph_not_a_badge() -> None:
     """INBOX 1450, the owner: "that x delete button is off in design". A 12.9px
     glyph filled its 16px disc, and a tap on a touch screen left the hover fill
     on. The glyph is the smallest text step and the fill comes only with a real hover."""
-    assert re.search(r"\.sp-unpick > :is\(i, svg\) \{\s*font-size: var\(--text-xs\);", CSS)
+    assert re.search(r"\.sp-unpick > :is\(i, svg\) \{\s*font-size: var\(--text-sm\);", CSS)
     assert re.search(r"@media \(hover: hover\) \{\s*\.sp-unpick:hover \{\s*background: var\(--ghost-btn-bg\);", CSS)

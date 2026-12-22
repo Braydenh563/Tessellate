@@ -44,6 +44,7 @@ DOCS = [
     "docs/RELEASING.md",
     "docs/ARCHITECTURE.md",
     "docs/DESIGN.md",
+    "docs/DESIGN_RECIPES.md",
     "docs/ROADMAP.md",
 ]
 

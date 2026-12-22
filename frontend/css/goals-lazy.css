@@ -225,7 +225,7 @@
   border: 1.5px solid var(--control-edge);
   border-radius: var(--radius-sm);
   color: transparent;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   transition:
     background var(--ui-fast) var(--ease-out),
     border-color var(--ui-fast) var(--ease-out);
@@ -432,7 +432,8 @@
 }
 
 /* At rest the field is alone. A picker open or a day chosen keeps the rest in sight. */
-.list-add-form:not(.is-active, .has-words, :has(.qa-chip-host, .qa-chip-add.is-set)) > .qa-chips, .list-add-form:not(.is-active, .has-words, :has(.qa-chip-host, .qa-chip-add.is-set)) > .list-add-go {
+.list-add-form:not(.is-active, .has-words, :has(.qa-chip-host, .qa-chip-add.is-set)) > .qa-chips,
+.list-add-form:not(.is-active, .has-words, :has(.qa-chip-host, .qa-chip-add.is-set)) > .list-add-go {
   display: none;
 }
 
