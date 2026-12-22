@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 #: The one list of scenes, which every way in reads (JSON between its brackets).
 _LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
 SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}
-PARTS = ("presses", "record", "waits", "quiet", "read1", "read2", "read3", "seen", "settings", "doors", "chat", "rest")
+PARTS = ("presses", "record", "waits", "quiet", "read1", "read2", "read3", "seen", "settings", "doors", "chat", "rest", "phone")
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -226,3 +226,17 @@ def test_the_group_says_what_is_off_and_keeps_the_focus(live: dict) -> None:
 def test_a_wait_out_of_range_says_the_range(live: dict) -> None:
     """0 went back to the usual three minutes and 999 became 60, without a word; an empty box keeps what was set."""
     assert live["seen"]["waits"] == [["0", "1", True], ["999", "60", True], ["", "60", True]]
+
+
+def test_on_a_phone_the_companion_stays_in_view_and_a_night_sky_stays_dark(live: dict) -> None:
+    """The view followed a walk as late as on a wide screen, so on a phone it went off the edge; and one star behind the
+    time put a pale fog over the night, the shade chosen by the brightest point and not by the picture."""
+    got = live["phone"]
+    assert {k: v for k, v in got.items() if v["from"] < 0.2 or v["to"] > 0.8} == {}
+    assert {k: v["ink"] for k, v in got.items() if k != "paper"} == dict.fromkeys(["home", "lake", "night", "sky", "deep", "tiles"], "light")
+
+
+def test_a_start_leaves_nothing_behind(live: dict) -> None:
+    """Every figure a scene had drawn stayed in memory by its waker (atlas-morph.js): 988 nodes and 33 listeners a start."""
+    nodes, listeners = live["rest"]["left"]
+    assert (nodes < 200, listeners < 15) == (True, True), (nodes, listeners)

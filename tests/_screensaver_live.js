@@ -420,6 +420,29 @@ async function rest(out) {
   out.found = await colours();
   await page.keyboard.press('k'); await wait(page, 400);
   out.canvases = await page.evaluate(() => document.querySelectorAll('.screensaver canvas').length);
+  //: What five starts leave behind, once the scene's own pictures are made: nodes and listeners after a collection.
+  const cdp = await page.context().newCDPSession(page);
+  const left = async () => {
+    await wait(page, 700);
+    await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage');
+    const got = await cdp.send('Memory.getDOMCounters');
+    return [got.nodes, got.jsEventListeners];
+  };
+  const up = async () => {
+    await start(page, { scene: 'night' });
+    await page.waitForFunction(() => !!document.querySelector('body > .screensaver[data-ready]'));
+    await wait(page, 500); await page.keyboard.press('k'); await wait(page, 200);
+  };
+  //: The app goes on loading its own parts for some seconds after it opens: from where two counts agree.
+  let before = [0, 0];
+  for (let i = 0; i < 12; i += 1) {
+    await up();
+    const now = await left();
+    if (Math.abs(now[0] - before[0]) < 50) break;
+    before = now;
+  }
+  for (let i = 0; i < 5; i += 1) await up();
+  out.left = (await left()).map((n, i) => n - before[i]);
   out.flat = {};
   await page.evaluate(() => { screensaverScene.flat = true; });
   for (const id of await page.evaluate(() => screensaverScenes.filter((one) => one.group !== 'saver').map((one) => one.id))) {
@@ -430,9 +453,26 @@ async function rest(out) {
   await browser.close();
 }
 
+// On a phone, by night: where the companion is in the view over a made-up minute, and the ink and shade of the time.
+async function phone(out) {
+  const { browser, page } = await boot({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  for (const scene of ['home', 'lake', 'night', 'sky', 'deep', 'tiles', 'paper']) {
+    await start(page, { scene, hour: 'night' });
+    await page.waitForSelector('body > .screensaver[data-ready]', { timeout: 20000 });
+    out[scene] = await page.evaluate(async () => {
+      const kit = screensaverScene.now, at = [];
+      for (let i = 0; i < 600; i += 1) { kit.once(0.1); at.push((kit.guest.x - kit.cam.x) / kit.size[0]); }
+      const time = document.querySelector('body > .screensaver .screensaver-time');
+      return { from: +Math.min(...at).toFixed(2), to: +Math.max(...at).toFixed(2), ink: time.dataset.ink, shade: Number(time.querySelector('.screensaver-shade').style.opacity) };
+    });
+    await page.keyboard.press('k'); await wait(page, 200);
+  }
+  await browser.close();
+}
+
 (async () => {
   const out = {};
   const third = (n) => (into) => read(into, n);
-  await { presses, record, waits, quiet, read1: third(0), read2: third(1), read3: third(2), seen, settings, doors, chat, rest }[process.env.PART](out);
+  await { presses, record, waits, quiet, read1: third(0), read2: third(1), read3: third(2), seen, settings, doors, chat, rest, phone }[process.env.PART](out);
   console.log(JSON.stringify(out));
 })().catch((error) => { console.error(error); process.exit(1); });

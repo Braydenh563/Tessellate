@@ -306,7 +306,7 @@
     const step = () => {
       clearTimeout(m.timer);
       const box = rig.box;
-      if (!box.isConnected) return;
+      if (!box.isConnected) return void atlasTailCalm.rest.wake.delete(m.wake);
       //: **Not while a page is arriving** (L-general-1106; `uiSettlingUntil`, as `atlasRigWake.look`): `rest.sync` below asks
       //: `getAnimations`, which restyles the whole page, and the first step after Settings closed paid that (105ms at 4x).
       const arriving = (globalThis.uiSettlingUntil || 0) - performance.now();
@@ -373,7 +373,8 @@
     m.timer = setTimeout(step, 1500);
     atlasTailCalm.rest.wake.delete(m.wake);
     m.wake = () => {
-      if (!rig.box.isConnected) return;
+      //: A figure that is gone takes its waker with it: kept, every figure ever drawn stayed in memory with its thousand nodes.
+      if (!rig.box.isConnected) return void atlasTailCalm.rest.wake.delete(m.wake);
       //: An input's wake in the window waits it out, as the step does (it syncs the rest by the same `getAnimations`).
       const arriving = (globalThis.uiSettlingUntil || 0) - performance.now();
       if (arriving > 0) {

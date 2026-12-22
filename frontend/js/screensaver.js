@@ -19,10 +19,11 @@
   const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const INK = { light: [1, 1.05], dark: [0.011, 0.061] };
   function inkFor(pixels, wants) {
-    let [low, high] = [1, 0];
+    let [low, high, tone] = [1, 0, 0];
     for (let i = 0; i < pixels.length; i += 4) {
       const lum = 0.2126 * linear(pixels[i] / 255) + 0.7152 * linear(pixels[i + 1] / 255) + 0.0722 * linear(pixels[i + 2] / 255);
       [low, high] = [Math.min(low, lum), Math.max(high, lum)];
+      tone += (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 765 / (pixels.length / 4);
     }
     const onDark = INK.light[1] / 4.9 - 0.05; // light words need no more than this under them
     const onLight = INK.dark[1] * 4.9 - 0.05; // dark ones no less
@@ -33,7 +34,8 @@
       return 0.95;
     };
     const [dark, pale] = [veil(high, 0.03, (v) => v <= onDark), veil(low, 0.98, (v) => v >= onLight)];
-    return (wants ? wants === "dark" : pale < dark) ? { ink: "dark", veil: pale } : { ink: "light", veil: dark };
+    //: The shade that changes the picture least: one star in a night sky asks for a deep shade, and a pale one there is a fog.
+    return (wants ? wants === "dark" : pale * (0.98 - tone) < dark * (tone - 0.03)) ? { ink: "dark", veil: pale } : { ink: "light", veil: dark };
   }
   //: The app's own mark (phone-shell.js), as big as the view asks for; it settles in as the scene comes up.
   screensaverPaint.mark = (kit, share, arrive = true) => {
@@ -255,11 +257,13 @@
     const { cam, guest, place, size, wide } = kit;
     const room = Math.max(0, wide - size[0]);
     const drift = Math.sin(kit.t * 0.021 + kit.seed % 7) * 0.5 + 0.5;
-    const goal = guest ? guest.x + guest.facing * size[0] * 0.05 - size[0] * (place.keep || 0.5) + Math.sin(kit.t * 0.05) * 40 : room * drift;
+    const goal = guest ? guest.x + guest.facing * size[0] * 0.05 - size[0] * (place.keep || 0.5) + Math.sin(kit.t * 0.05) * Math.min(40, size[0] * 0.03) : room * drift;
     const to = clamp(goal, 0, room);
     if (cam.x === null || cam.fresh === undefined) cam.x = to;
     cam.fresh = false;
-    cam.v = (cam.v || 0) + ((to - cam.x) * 0.16 - (cam.v || 0)) * Math.min(1, dt * 0.9);
+    //: A narrow view follows closer: as late as on a wide one, a walk went off its edge.
+    const near = Math.max(1, 1600 / size[0]);
+    cam.v = (cam.v || 0) + ((to - cam.x) * 0.16 * near ** 1.5 - (cam.v || 0)) * Math.min(1, dt * 0.9 * near);
     cam.x = clamp(cam.x + cam.v * dt, 0, room);
     cam.y = Math.sin(kit.t * 0.037) * 4;
   }

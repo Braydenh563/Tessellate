@@ -173,13 +173,13 @@ void main(){ vec2 q = vec2(uv.x * 1.6 + drift, uv.y);
         k.cam.x = 0;
         k.cam.sway = Math.sin(t * 0.041) * 150 + Math.sin(t * 0.0173) * 190;
         k.cam.lift = Math.sin(t * 0.031 + 1) * 70;
-        Object.assign(ship, { x: k.size[0] * 0.4 + Math.sin(t * 0.037) * 46, y: 838 + Math.sin(t * 0.62) * 7 + Math.sin(t * 0.27) * 9, a: Math.sin(t * 0.53 + 0.6) * 0.022 + Math.sin(t * 0.21) * 0.02 });
+        Object.assign(ship, { x: Math.max(260, k.size[0] * 0.4) + Math.sin(t * 0.037) * 46, y: 838 + Math.sin(t * 0.62) * 7 + Math.sin(t * 0.27) * 9, a: Math.sin(t * 0.53 + 0.6) * 0.022 + Math.sin(t * 0.21) * 0.02 });
         if (k.guest) k.guest.x = ship.x - 116 + (k.guest.spot?.id === "bow" ? 214 : 0);
       },
       light: () => look,
       lamps: () => [{ x: ship.x + 262, y: ship.y - 190, reach: 420, power: 0.95 + 0.05 * Math.sin(kit.t * 5), colour: [1.1, 0.72, 0.36] }],
       lightOn: () => [0.78, 0.7, 0.72],
-      start: () => ({ x: kit.size[0] * 0.4 - 116 }),
+      start: () => ({ x: Math.max(260, kit.size[0] * 0.4) - 116 }),
       ground: () => ({ y: seat(), size: 0.86, tilt: ship.a }),
       spots: [["sit", 0, ["look", "daydream"], 2], ["read", 0, ["read", "sketch"], 1], ["stars", 0, ["stars", "look"], 2], ["nap", 0, ["nap"], 0.8], ["tea", 0, ["tea", "rest"], 1]]
         .map(([id, , acts, often]) => ({ id, get x() { return kit.guest ? kit.guest.x : ship.x; }, y: seat, pose: "sit", secs: [28, 70], acts, when: () => often })),
