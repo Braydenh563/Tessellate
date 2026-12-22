@@ -9,6 +9,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
+from tessellate.ai import adapt_feeds
 from tessellate.core import deps, usage
 
 router = APIRouter(prefix="/usage", tags=["usage"])
@@ -52,7 +53,8 @@ def offer(known: list[str] = Query(default_factory=list, max_length=2000)) -> di
     """The one feature to try this week, or none (`usage.weekly_offer`). A GET
     because it only notes which name it said (names, never user data), so the
     page asks again without a body and nothing a person made is written."""
-    return {"name": usage.weekly_offer(deps.get_config().data_dir, known)}
+    #: An offer nobody asked for: none in a quiet hour, and the week's pick is not spent.
+    return {"name": "" if adapt_feeds.quiet() else usage.weekly_offer(deps.get_config().data_dir, known)}
 
 
 @router.delete("")

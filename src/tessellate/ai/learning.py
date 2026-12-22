@@ -266,7 +266,7 @@ def record(
     session.flush()
     from tessellate.ai import adapt_feeds  # noqa: PLC0415  # it reaches config, which reaches this module
 
-    adapt_feeds.decision(kind)
+    adapt_feeds.decision(kind, payload["subject"])
     return _as_correction(row)
 
 

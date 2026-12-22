@@ -198,7 +198,7 @@
   async function renderForgottenConnection(body) {
     let found;
     try {
-      found = await apiJson("/resurface/connection", { silent: true });
+      found = await apiJson("/resurface/connection?unprompted=1", { silent: true });
     } catch {
       return;
     }
@@ -220,7 +220,9 @@
       li.append(Object.assign(document.createElement("span"), { className: "dash-list-text", textContent: `${card.title} (${year})` }));
       list.append(li);
     }
-    body.append(lead, list);
+    const head = Object.assign(document.createElement("div"), { className: "row align-center" });
+    head.append(lead, adaptPace.menu("resurface", "this pair of notes"));
+    body.append(head, list);
   }
 
   async function renderNightWidget(body) {

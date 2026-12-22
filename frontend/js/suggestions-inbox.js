@@ -262,22 +262,9 @@
     wrap.classList.add("link-suggestion-actions");
     //: The row's one accept keeps its edge; the rest are quiet (as in Links).
     wrap.querySelector("button")?.classList.remove("quiet");
-    if (kind) wrap.appendChild(inboxPaceMenu(kind, label));
+    if (kind) wrap.appendChild(adaptPace.menu(kind, label));
     row.append(text, facts, wrap);
     return row;
-  }
-
-  //: "More of this" and "Less of this" (L-general-2321): the pace of a kind. Undo is the opposite press.
-  function inboxPaceMenu(kind, label) {
-    const send = (action) => apiJson("/adapt/signal", { method: "POST", body: JSON.stringify({ kind, action }) });
-    const row = (action, other, icon, name) => ({
-      label: `ph:${icon} ${name}`,
-      title: `Show ${action} suggestions like this one`,
-      run: async () => {
-        await send(action).then(() => pushUndo(name, () => send(other), () => send(action)), (error) => toast(error.message, true));
-      },
-    });
-    return kebabMenu([row("more", "less", "thumbs-up", "More of this"), row("less", "more", "thumbs-down", "Less of this")], `How often: ${label}`);
   }
 
   // --- Names: two names for one thing (KG5's merge, decided here) -------------
@@ -497,7 +484,7 @@
       }
       tensionResolve(card, "Dismissed: this pair won't come back.");
     });
-    actions.append(accept, dismiss, inboxPaceMenu("tension", "this contradiction"));
+    actions.append(accept, dismiss, adaptPace.menu("tension", "this contradiction"));
     card.append(why, gap, pair, actions);
     return card;
   }
@@ -774,7 +761,7 @@
     //: edge (the row's one accept), the dismiss a quiet cross.
     dismiss.classList.add("quiet");
     const actions = inboxEl("span", "link-suggestion-actions");
-    actions.append(addReason, link, dismiss);
+    actions.append(addReason, link, dismiss, adaptPace.menu("link", "this link"));
     row.append(text, facts, actions, reason);
     return row;
   }

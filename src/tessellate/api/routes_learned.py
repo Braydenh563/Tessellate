@@ -26,7 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from tessellate.api import paging
 from sqlalchemy.orm import Session
 
-from tessellate.ai import facts, learning
+from tessellate.ai import adapt_feeds, facts, learning
 from tessellate.core import deps, undo_bin
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
@@ -508,6 +508,8 @@ def remove_correction(correction_id: int, session: Session = Depends(get_session
     row = audit_repo.find(session, correction_id)
     if row is None or row.action != "correction":
         raise HTTPException(status_code=404, detail="That correction could not be found.")
+    said = dict(row.payload or {})
     audit_repo.delete(session, row)
     session.commit()
+    adapt_feeds.undone(str(said.get("kind") or ""), said.get("subject") or {})
     return {"removed": correction_id}

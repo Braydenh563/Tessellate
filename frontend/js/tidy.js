@@ -42,9 +42,11 @@
     const now = Date.now();
     if (!force && now - TIDY.badgeAt < 20000) return;
     TIDY.badgeAt = now;
-    const body = await apiJson("/tidy", { silent: true }).catch(() => null);
+    let body = await apiJson("/tidy", { silent: true }).catch(() => null);
     if (!body) return;
     if (TIDY.state) tidyCounts(body);
+    //: No count in a quiet hour (L-general-2321); the sheet still lists everything.
+    if (body.quiet) body = { ...body, total: 0 };
     const count = document.getElementById("notes-tidy-count");
     const button = document.getElementById("notes-tidy");
     if (!count || !button) return;

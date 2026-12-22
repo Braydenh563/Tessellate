@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import adapt_feeds
 from tessellate.core import deps, jobs, jobruns
 from tessellate.core.config import user_now
 from tessellate.core.database import writes_total
@@ -60,7 +61,11 @@ class AutoBody(BaseModel):
 def tidy_summary(session: Session = Depends(get_session)) -> dict:
     # The Notes list asks on every draw for its badge (L-general-158: 0.18 s at 2,000 notes
     # warm): kept until a write lands or the day changes.
-    return copy.deepcopy(_summary(session))
+    found = copy.deepcopy(_summary(session))
+    #: A quiet hour puts no count on the Notes dock; the sheet still lists everything.
+    if adapt_feeds.quiet():
+        found["quiet"] = True
+    return found
 
 
 def _summary(session: Session) -> dict:

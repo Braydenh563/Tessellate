@@ -13,11 +13,23 @@ from pathlib import Path
 from tessellate.ai import adapt_store as store
 
 NAME = "pacing"
+#: How a kind is said on Settings; one not listed is shown as it is.
+KIND_WORDS = {
+    "insight": "patterns",
+    "link": "links",
+    "link_type": "link types",
+    "merge": "name merges",
+    "resurface": "old notes",
+    "tag": "tags",
+    "tension": "contradictions",
+}
 #: A "less"/"more" press is a stronger word than one dismiss.
 WEIGHTS = {"accept": 1.0, "dismiss": -1.0, "more": 2.0, "less": -2.0}
 #: Least ignored suggestions in an hour before it counts as quiet.
 QUIET_MIN = 3
 RATE_RANGE = (0.2, 1.5)
+#: The registry row for quiet hours; hours the person set are kept under "quiet".
+QUIET = "quiet-hours"
 
 
 def record(data_dir: Path, kind: str, action: str, now: datetime, private: bool = False) -> bool:
@@ -45,12 +57,28 @@ def rate(data_dir: Path, kind: str, now: datetime) -> float:
     return round(min(high, max(low, 1.0 + score / 8.0)), 3)
 
 
+def forget(data_dir: Path, kind: str, action: str) -> None:
+    """Take back the newest matching event: its decision was undone."""
+    data = store.read(data_dir, NAME, {"events": []})
+    for i in range(len(data["events"]) - 1, -1, -1):
+        if data["events"][i]["kind"] == kind and data["events"][i]["action"] == action:
+            del data["events"][i]
+            store.write(data_dir, NAME, data)
+            return
+
+
 def quiet_hours(data_dir: Path, now: datetime) -> list[int]:
-    """Hours in which most decayed suggestions were dismissed or pressed "less", not accepted."""
+    """The hours the person set, else those in which most decayed suggestions were
+    dismissed or pressed "less", not accepted."""
     if not store.is_on(data_dir):
         return []
+    data = store.read(data_dir, NAME, {"events": []})
+    if "quiet" in data:
+        return data["quiet"]
     tally: dict[int, list[float]] = {}
-    for e in store.read(data_dir, NAME, {"events": []})["events"]:
+    for e in data["events"]:
+        if int(e["hour"]) < 0:  # a pinned pace, not something ignored at a time of day
+            continue
         slot = tally.setdefault(int(e["hour"]), [0.0, 0.0])
         slot[0 if e["action"] in ("accept", "more") else 1] += store.decay(1.0, e["at"], now)
     return sorted(h for h, (good, bad) in tally.items() if bad >= QUIET_MIN and bad > 2 * good)
@@ -62,24 +90,25 @@ def is_quiet(data_dir: Path, now: datetime) -> bool:
 
 def list_items(data_dir: Path, now: datetime) -> list[dict]:
     """One row per kind: what was learned and why, for the registry."""
-    kinds = sorted({e["kind"] for e in store.read(data_dir, NAME, {"events": []})["events"]})
+    data = store.read(data_dir, NAME, {"events": []})
+    kinds = sorted({e["kind"] for e in data["events"]})
     rows = [
         {
             "id": k,
-            "label": f"Suggestions: {k}",
+            "label": f"Suggestions: {KIND_WORDS.get(k, k)}",
             "value": rate(data_dir, k, now),
             "why": "From your accepts, dismisses and Less / More presses.",
         }
         for k in kinds
     ]
     hours = quiet_hours(data_dir, now)
-    if hours:
+    if hours or "quiet" in data:
         rows.append(
             {
-                "id": "quiet-hours",
+                "id": QUIET,
                 "label": "Quiet hours",
-                "value": hours,
-                "why": "Suggestions shown in these hours were mostly ignored.",
+                "value": ", ".join(f"{h:02d}:00" for h in hours) or "none",
+                "why": "Set by you." if "quiet" in data else "Suggestions shown in these hours were mostly ignored.",
             }
         )
     return rows
@@ -104,10 +133,19 @@ def edit(data_dir: Path, kind: str, rate_value: float, now: datetime) -> None:
     store.write(data_dir, NAME, data)
 
 
+def set_quiet(data_dir: Path, hours: list[int]) -> None:
+    """The person's own quiet hours; an empty list means never quiet."""
+    data = store.read(data_dir, NAME, {"events": []})
+    data["quiet"] = sorted({int(h) for h in hours if 0 <= int(h) <= 23})
+    store.write(data_dir, NAME, data)
+
+
 def remove(data_dir: Path, kind: str) -> None:
     data = store.read(data_dir, NAME, {"events": []})
-    if kind == "quiet-hours":
-        data["events"] = [e for e in data["events"] if e["hour"] < 0]
+    if kind == QUIET:
+        # Forget the times of day, not the decisions: the pace of each kind stays.
+        data.pop("quiet", None)
+        data["events"] = [{**e, "hour": -1} for e in data["events"]]
     else:
         data["events"] = [e for e in data["events"] if e["kind"] != kind]
     store.write(data_dir, NAME, data)
