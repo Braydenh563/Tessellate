@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_subject, realise, recognise
+from tessellate.ai import composer_subject, factgraph, realise, recognise
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_digest_words import _verb_led
@@ -42,6 +42,28 @@ def _name(word: str) -> bool:
     return low not in WORDS and _stem(low) not in WORDS and low not in _CALENDAR
 
 
+_AUX = frozenset("is are was were am has have had will would can could should must may might did does".split())
+_RATING = lazy_compile(r"^\s*rat(?:ed|ing)\b", re.I)
+
+
+def _has_verb(sentence: str) -> bool:
+    """A clause, not a label, a bill line or a to-do ("rent 1,450 due on the 1st", "talk to Marcus")."""
+    factgraph._tables()  # noqa: SLF001
+    words = [w.lower() for w in re.findall(r"[A-Za-z']+", sentence)]
+    if any(w in _AUX or composer_subject.did(w) for w in words) or _DECIDED.search(sentence):
+        return True
+    #: "goes", "wants": a present verb after its subject, so never the first word.
+    return any(w.endswith("s") and {w[:-1], w[:-2]} & factgraph._LEMMAS for w in words[1:])  # noqa: SLF001
+
+
+def top_places(ranked: list[tuple[str, int]]) -> list[tuple[str, int]]:
+    """The one or two categories "Most went under" names, from the three biggest: a second place shared with
+    a third is no "then", and three level at the top are no "most"."""
+    if len(ranked) > 2 and ranked[1][1] == ranked[2][1]:
+        return [] if ranked[0][1] == ranked[1][1] else ranked[:1]
+    return ranked[:2]
+
+
 def _sentences(content: str) -> list[str]:
     out = []
     for part in _SPLIT.split(content or ""):
@@ -55,7 +77,7 @@ def _telling(sentence: str) -> bool:
     """Whether a sentence says something that happened: a decision, an amount, a person."""
     #: "Thinking about whether to move to ..." weighs a move, it decided nothing; "Idea: a bike route ..."
     #: and "Pros: more time" are a note's labels, not something that happened (the month recap, hub 12-13).
-    if _MUSING.match(sentence):
+    if _MUSING.match(sentence) or _RATING.match(sentence) or not _has_verb(sentence):
         return False
     #: "Book the Alfa Pendular, 60 days ahead" is a job the note leaves to do, never what the month held (audit b1).
     if _verb_led(sentence) and not composer_subject.did(sentence.split()[0].lower()):

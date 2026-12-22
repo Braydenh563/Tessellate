@@ -26,8 +26,8 @@
     const groups = graphGroups();
     if (!groups.length) {
       const empty = document.createElement("p");
-    empty.className = "muted empty-line";
-    empty.textContent = "No groups yet.";
+      empty.className = "muted empty-line";
+      empty.textContent = "No groups yet.";
       list.appendChild(empty);
       return;
     }
@@ -221,7 +221,7 @@
   function graphFill(data) {
     //: The whole answer, before the legend and the other filters take notes off the map: the search counts what they hid (L-graph-70).
     graphLate.fullNodes = data?.nodes || [];
-  for (const n of graphLate.fullNodes) {
+    for (const n of graphLate.fullNodes) {
       if (n.kind && n.kind !== "note") continue;
       n.kind ??= "note";
       n.note_type ??= null;

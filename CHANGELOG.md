@@ -85,6 +85,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: a map of up to 100 notes names every dot whose name fits (20 of 56 before); hub names are no longer led out across the map, and a note off screen is not named.
 - Graph: the saved PNG has the page's background (it was transparent), and its caption writes the date as the app does.
 - Graph: coming back to Force from another layout or shape puts every note where it was; adding a note while Tree showed no longer leaves Force in columns, and the corner map follows a layout's glide.
+- Boards: History replays a delete or restore of several things item by item, and a deleted map branch leaves every later moment; both used to bring things back.
+- Documents: New document takes the address and tab name off the old one, so a reload finds the new document; six templates put each label line in a list.
+- Digest with no model: a line of bill, title and to-do fragments is no longer "what happened", and a tie for second place is not named as "then".
+- Library: Select all and Select none in the All view change the selection, not only the ticks.
+- Backups: after a restore, Settings no longer says the backup is still running.
+- Import files: a file that will not come in (not Markdown, not text, over 1 MB) is named in the preview and the result.
 - Search: a day or month finds the notes that say it ("Thursday demo notes", "3 January", "March"), then the notes written then; it used to find only the second kind, so most came back empty. Words in quotes are never read as a date.
 - Settings, Privacy: Offline lock's question mark stays beside its name on a phone, and links inside a sentence are 24px tall there.
 - Settings, Packages: a page title, a row of section tabs and three groups (Bundles, Each package, Dictation) in place of one fold holding everything.

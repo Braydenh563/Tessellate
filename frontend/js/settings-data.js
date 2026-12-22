@@ -595,7 +595,7 @@
 
   //: What to send, `{files, exclude}`, or null when the preview was closed. A loose file's row is read here, from its
   //: first 400 characters; a zip's come from the server (`inside`), and those unticked go along as `exclude`.
-  async function markdownPreview(files, status, zips, inside) {
+  async function markdownPreview(files, status, zips, inside, skipped) {
     if (!(await ensureModule("appImport"))) return { files, exclude: [] };
     files = files.filter((file) => !zips.includes(file));
     const shown = files.slice(0, 1000);
@@ -608,12 +608,12 @@
       return { key: String(at), title: heading ? heading[1].trim() : name.split("/").pop(), snippet: body.replace(/\s+/g, " ").trim().slice(0, 140), already: false };
     }));
     if (!rows.length && !inside.notes.length) {
-      status.textContent = `No notes to import. ${inside.skipped.slice(0, 5).join("; ")}`;
+      status.textContent = `No notes to import. ${[skipped, ...inside.skipped.slice(0, 5)].filter(Boolean).join("; ")}`;
       return null;
     }
-    const left = await importPreview({ label: "your files", rows: [...rows, ...inside.notes], more: files.length - shown.length + inside.more });
-    status.textContent = left === null ? "Nothing was imported." : "";
-    if (left === null) return null;
+    const left = await importPreview({ label: "your files", rows: [...rows, ...inside.notes], more: files.length - shown.length + inside.more, skipped });
+    status.textContent = left ? "" : "Nothing was imported.";
+    if (!left) return null;
     const skip = new Set(left);
     return { files: [...files.filter((file, at) => !skip.has(String(at))), ...zips], exclude: left.filter((key) => key.includes("//")) };
   }
@@ -633,29 +633,26 @@
       status.textContent = inputId === "import-md-folder" ? "Choose a folder first." : "Choose .md files, or a .zip of them, first.";
       return;
     }
-    //: The third argument is the filename the server sees; `webkitRelativePath` is the only place a folder picker puts the
-    //: path (`file.name` is the bare name), and sending it lets an imported vault keep its tree (`Entry.source_path`) and
-    //: its `[[wiki links]]`. A vault holds far more than markdown (`.obsidian/`, images, PDFs), filtered here.
-    const chosen = [...input.files].filter((file) =>
-      /\.(md|markdown|txt|zip)$/i.test(file.webkitRelativePath || file.name),
-    );
+    //: The filename sent is `webkitRelativePath`, the only place a folder picker puts the path, so an imported vault keeps
+    //: its tree (`Entry.source_path`) and its `[[wiki links]]`. What cannot come in (`.obsidian/`, images, PDFs) is left out
+    //: here, by app-import.js's test and words; without it (a failed load) the names alone are checked.
+    const { chosen, skipped } = (await ensureModule("appImport"))
+      ? await pickedMarkdown([...input.files])
+      : { chosen: [...input.files].filter((file) => /\.(md|markdown|txt|zip)$/i.test(file.name)), skipped: "" };
+    input.value = "";
     if (!chosen.length) {
-      status.textContent = "No markdown files in that folder.";
+      status.textContent = `No notes to import. ${skipped}`;
       return;
     }
-    input.value = "";
-    //: The preview step (INBOX 1520, S36): each file's name and first words, a
-    //: tick on each; the files left unticked are never sent.
+    //: The preview step (INBOX 1520, S36): a tick on each file; those left unticked are never sent.
     const zips = chosen.filter((file) => /\.zip$/i.test(file.name));
     const total = { imported: 0, already: 0, binned: 0, skipped: [], ids: [] };
     try {
       const inside = await zippedNotes(zips, status, (form) => api.upload("/import/markdown/preview", form));
-      const ticked = await markdownPreview(chosen, status, zips, inside);
+      const ticked = await markdownPreview(chosen, status, zips, inside, skipped);
       if (!ticked) return;
       const { files: keep, exclude } = ticked;
-      //: One request takes at most this many files (`MAX_IMPORT_FILES`; the multipart
-      //: reader refuses a thousand), so a folder of thousands goes in batches and
-      //: the counts are added up (L979: 5,000 files came back "did not work").
+      //: One request takes at most this many files (`MAX_IMPORT_FILES`), so thousands go in batches (L979).
       const IMPORT_MARKDOWN_BATCH = 500;
       for (let at = 0; at < keep.length; at += IMPORT_MARKDOWN_BATCH) {
         const form = new FormData();
@@ -664,8 +661,7 @@
         }
         if (exclude.length) form.append("exclude", JSON.stringify(exclude));
         setLabel(status, `ph:spin Importing ${nounCount(keep.length, "file")}…` + (at ? ` ${at} done` : ""));
-        // `api.upload` (F5): the multipart type from the browser, and
-        // X-Workspace-ID, without which the notes land in the default space.
+        // `api.upload` (F5) sends X-Workspace-ID, without which the notes land in the default space.
         const part = await (await api.upload("/import/markdown", form)).json();
         total.imported += part.imported;
         total.already += part.already || 0;
@@ -678,6 +674,7 @@
         (total.binned ? ` ${total.binned} went to the bin, where ${total.binned === 1 ? "it was" : "they were"} when exported.` : "") +
         //: Passed over because the same file and text are already a note.
         (total.already ? ` ${total.already} already in your notebook, left as they are.` : "") +
+        (skipped ? ` ${skipped}` : "") +
         (total.skipped.length ? ` Skipped: ${total.skipped.slice(0, 20).join("; ")}${total.skipped.length > 20 ? ` and ${total.skipped.length - 20} more` : ""}` : "");
       undoImport(total, status);
       loadEntries().catch(() => {});
