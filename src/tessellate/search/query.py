@@ -566,6 +566,15 @@ def _read_window(remainder: str, today: date, locale: str | None, operator_dates
 _HASHTAG = lazy_compile(r"(?<!\S)#([^\W\d_][\w-]*)(?!\S)")
 
 
+def _day_of(now: datetime | date | None) -> date:
+    return (now.date() if isinstance(now, datetime) else now) or clock.today()
+
+
+def _is_the_topic(text: str, phrase: str, quoted: list[str]) -> bool:
+    """Whether a time phrase is what the notes talk about ("about Christmas", or anything in quotes), not when."""
+    return recognise.a_topic_phrase(text, phrase) or any(phrase.lower() in said.lower() for said in quoted)
+
+
 def understand(question: str, now: datetime | date | None = None, locale: str | None = None, dates: bool = True) -> Understood:
     """Read a question for a time range and a subject.
 
@@ -578,7 +587,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     text = (question or "").strip()
     if not text:
         return Understood(subject="")
-    today = (now.date() if isinstance(now, datetime) else now) or clock.today()
+    today = _day_of(now)
 
     # Operators first: they carry their own dates, and a `before:2026-01-01`
     # left in the text would be read a second time by the time pass below.
@@ -592,7 +601,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
     operator_dates = since is not None or until is not None
     kept = remainder
     remainder, since, until, phrase, soft = _read_window(remainder, today, locale, operator_dates or not dates, since, until)
-    if phrase and (recognise.a_topic_phrase(text, phrase) or any(phrase.lower() in said.lower() for said in phrases)):
+    if phrase and _is_the_topic(text, phrase, phrases):
         #: "what do I know about Christmas": the holiday is what the notes talk about, so it is searched for,
         #: not read as a day of writing. Words in quotes are too: they are asked for as they stand.
         remainder, since, until, phrase, soft = kept, None, None, "", False

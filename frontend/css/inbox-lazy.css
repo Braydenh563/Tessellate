@@ -332,13 +332,11 @@
    the other. A contact's sheet is the entity page's sections, with a section
    head that can carry one action (Log). */
 .contacts-list {
-  display: grid;
-  gap: var(--row-gap);
   margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
-.contacts-row:not(:last-child) {
+.contacts-row {
   border-bottom: 1px solid var(--divider);
 }
 .contacts-empty > .empty-actions {
@@ -351,8 +349,8 @@
   justify-items: start;
   gap: var(--space-1) var(--space-4);
   width: 100%;
-  min-height: max(var(--row-h), var(--target-min));
-  padding: var(--space-2);
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
   background: none;

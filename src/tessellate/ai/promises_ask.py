@@ -175,8 +175,11 @@ def _one(ledger: Ledger, side: str, said_name: str) -> str | None:
     only = [p for rows in found.values() for p in rows]
     if len(only) == 1 and _SUM.match(only[0].what):
         return _owes(ledger, only[0])
-    if parts:
-        return "\n\n".join(parts)
+    return "\n\n".join(parts) or _nothing_open(ledger, side, key, name)
+
+
+def _nothing_open(ledger: Ledger, side: str, key: str, name: str) -> str:
+    """Nothing is open with this person: said plainly, with the last thing that was settled."""
     nothing = {MINE: f"Your notes show nothing open that you owe {name}.", THEIRS: f"Your notes show nothing open that {name} owes you."}
     done = next((p for p in ledger.of("settled", side or None, key) if p.evidence is not None), None)
     tail = f" The last thing was to {_thing(done)}, settled on {_day(ledger, done.settled_at)} ({_link(ledger, done.evidence)})." if done and done.settled_at else ""

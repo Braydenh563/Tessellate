@@ -17,6 +17,7 @@ import re
 from datetime import date, timedelta
 
 from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, utilities
+from tessellate.ai.composer_metadata import is_metadata
 from tessellate.core.lazyre import lazy_compile
 
 #: At most this many lines under the opening; the rest are on the right.
@@ -266,14 +267,6 @@ _WITHOUT_LEAD = frozenset(
 )
 
 
-#: "notes without tags", "without a title": what a note carries beside its text.
-#: These are not words a note mentions, so a note without them is a count
-#: of the notebook (`notebook_stats`), never a "do not mention" list.
-_METADATA_WORDS = frozenset(
-    "tag tags title titles category categories folder folders space spaces link links label labels attachment attachments reminder reminders".split()
-)
-
-
 #: A question has to ask for notes (or say "about") before "not" is read as leaving a word out:
 #: "what is not ticked" and "why did I not go" are not.
 _WITHOUT_NOTES = lazy_compile(r"\b(?:notes?|entries|about)\b|^(?:nothing|without|anything|everything)\b", re.I)
@@ -299,24 +292,9 @@ def without_ask(question: str) -> tuple[str, str] | None:
     left = re.sub(r"^(?:the\s+word\s+|the\s+|my\s+)", "", q[found.end() :].strip(" ,\"'"), flags=re.I)
     if not left or len(left.split()) > 4 or len(kept.split()) > 5:
         return None
-    if _is_metadata(left):
+    if is_metadata(left):
         return None
     return kept, left
-
-
-def _is_metadata(words: str) -> bool:
-    return all(w in _METADATA_WORDS for w in re.findall(r"[a-z]+", words.lower()) if w not in ("a", "an", "any", "no", "the"))
-
-
-#: "notes without links", "notes have no category", "any untagged notes": the end names what a note carries.
-_LACKS = lazy_compile(r"\bnotes?\b.*?\b(?:without|missing|with no|(?:have|has) no) (?P<what>[a-z ]{3,30})$|\b(?:untagged|untitled) notes?$", re.I)
-
-
-def lacks_metadata(question: str) -> bool:
-    """Whether a question is about notes that carry no tag, title, category or link: none of those is a word to say
-    the notes leave out."""
-    found = _LACKS.search(_q(question).strip(" ?.!"))
-    return bool(found) and (not found.group("what") or _is_metadata(found.group("what")))
 
 
 def kind(question: str) -> str | None:

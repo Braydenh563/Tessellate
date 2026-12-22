@@ -17238,11 +17238,11 @@ input[type="color"].wb-mixed {
 }
 /* What only an open editor can use is not offered in Read: both pressed and did
    nothing there. */
-#tab-documents:has(#doc-panes.reading) :where(#doc-format-show):is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar),
-#tab-documents:has(#doc-panes.reading) :where(#doc-format-toggle):is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar),
-#tab-documents:has(#doc-panes.reading) :where(#doc-code-snippets-open):is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar),
-#tab-documents:has(#doc-panes.reading) :where([data-click-proxy="doc-code-snippets-open"]):is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar),
-#tab-documents:has(#doc-panes.reading) :where(#doc-toolbar):is(#doc-format-show, #doc-format-toggle, #doc-code-snippets-open, [data-click-proxy="doc-code-snippets-open"], #doc-toolbar) {
+#tab-documents:has(#doc-panes.reading) #doc-format-show,
+#tab-documents:has(#doc-panes.reading) #doc-format-toggle,
+#tab-documents:has(#doc-panes.reading) #doc-code-snippets-open,
+#tab-documents:has(#doc-panes.reading) .doc-dock-menu-item[data-click-proxy="doc-code-snippets-open"],
+#tab-documents:has(#doc-panes.reading) #doc-toolbar {
   display: none;
 }
 
@@ -19847,8 +19847,8 @@ input[type="color"].wb-mixed {
 }
 
 /* No words about it: the name and its facts take their column. */
-.library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > :where(figcaption):is(figcaption, .library-file-facts),
-.library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > :where(.library-file-facts):is(figcaption, .library-file-facts) {
+.library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > .library-file-name,
+.library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > .library-file-facts {
   grid-column: 2 / 4;
 }
 
@@ -19898,8 +19898,8 @@ input[type="color"].wb-mixed {
   }
   .library-file-rows .library-image-tile > :where(figcaption):is(figcaption, .library-file-facts),
   .library-file-rows .library-image-tile > :where(.library-file-facts):is(figcaption, .library-file-facts),
-  .library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > :where(figcaption):is(figcaption, .library-file-facts),
-  .library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > :where(.library-file-facts):is(figcaption, .library-file-facts) {
+  .library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > .library-file-name,
+  .library-file-rows .library-image-tile:has(> .library-image-describe.hidden) > .library-file-facts {
     grid-column: 2;
   }
   .library-file-rows .library-image-describe {

@@ -1240,6 +1240,7 @@ filterLibraryImagesGallery.steps = {
     const { image, grid, fig, img, cap, actions, links, usageFact, visionField } = t;
     const facts = fileMetaLine(image, usageFact);
     facts.classList.add("library-file-facts");
+    cap.classList.add("library-file-name");
     if (links.length || image.usage_incomplete) {
       facts.lastChild.title = links.length ? "Open the menu to go to any" : "A locked note could not be checked";
     }

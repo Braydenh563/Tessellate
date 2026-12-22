@@ -23,7 +23,8 @@ def notebook(client, monkeypatch):
     monkeypatch.setattr(clock, "now", lambda *a, **k: NOW, raising=False)
     monkeypatch.setattr(clock, "today", lambda *a, **k: NOW.date())
     for text in NOTES:
-        assert client.post("/entries", json={"content": text}).status_code in (200, 201)
+        saved = client.post("/entries", json={"content": text})
+        assert saved.status_code in (200, 201)
     return client
 
 
