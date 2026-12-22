@@ -1336,7 +1336,9 @@
 
   function assistantMessageActions({ bubble, text, question, onEdit, message }) {
     const off = aiIsOff();
+    //: What the row's buttons act on is read at the press: an edit or another version changes the words after it is built.
     bubble.answerText = text;
+    const words = () => bubble.answerText;
     const row = chatMessageActions([
       {
         label: "ph:copy",
@@ -1344,7 +1346,7 @@
         onClick: async (e) => {
           const button = e.currentTarget;
           await ensureModule("gestureKit"); // chatTurnTranscript lives there, off the boot scripts
-          copyToClipboard(chatTurnTranscript(bubble, text), button);
+          copyToClipboard(chatTurnTranscript(bubble, words()), button);
         },
       },
       {
@@ -1385,7 +1387,7 @@
         //: Turns to Stop reading for as long as it speaks, the icon button and the same
         //: item in the ⋯ menu alike (both carry `data-speak`, chatMessageActions).
         onClick: () => {
-          const said = speakText(text);
+          const said = speakText(words());
           const paint = (on) => {
             for (const row of document.querySelectorAll("[data-speak]")) {
               row.title = on ? "Stop reading" : "Read aloud";
@@ -1400,12 +1402,12 @@
       {
         label: "ph:note-pencil",
         title: "Save this answer as a draft note",
-        onClick: () => saveChatAnswerAsNote(question, text),
+        onClick: () => saveChatAnswerAsNote(question, words()),
       },
-      { label: "ph:file-doc", title: "Download this answer as Word", onClick: () => ensureModule("skills").then(() => downloadBlob.asWord(question ? noteNamePlain(question, 60) : "Answer", text)) },
+      { label: "ph:file-doc", title: "Download this answer as Word", onClick: () => ensureModule("skills").then(() => downloadBlob.asWord(question ? noteNamePlain(question, 60) : "Answer", words())) },
       //: Under a sentence there is no outline to draw (the server says 422).
-      String(text || "").trim().split(/\s+/).length < 4 ? null : { label: "ph:tree-structure", title: "Mind map this", onClick: () => chatKeep("map", text) },
-      { label: "ph:alarm", title: "Set a reminder from this answer", onClick: () => reminderFromChatAnswer(text) },
+      String(text || "").trim().split(/\s+/).length < 4 ? null : { label: "ph:tree-structure", title: "Mind map this", onClick: () => chatKeep("map", words()) },
+      { label: "ph:alarm", title: "Set a reminder from this answer", onClick: () => reminderFromChatAnswer(words()) },
       //: **This answer is wrong, on the whole answer** (audit 1028 E59; not worded "Not right", that pair is status.js's): only where it cites a note, and never in a private chat (nothing is learned there).
       !chatConv?.private && question && bubble.querySelector(".chat-source-card[data-note-id]")
         ? { label: "ph:thumbs-down", title: "This answer is wrong", onClick: () => markAnswerNotRight(bubble, question) }

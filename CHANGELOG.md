@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: Edit this answer saves to the answer it was opened on after a message above was deleted (it wrote over the next answer), and a second edit, Copy, Read aloud and Save as a note use the words as they now stand.
 - Chat: deleting a message that failed removes only that message; it used to delete the next saved exchange. Fork, Regenerate, follow-up chips and act cards after a failed message land on their own turn too.
 - Chat: Try again on a question that failed adds its answer to the chat; it used to be saved over the answer before it, which was gone after a reload. Pressed further up the thread it asks its own question, not the last one.
 - Tests: the dashboard row-target test reads a rule whose selector opens a comma group.

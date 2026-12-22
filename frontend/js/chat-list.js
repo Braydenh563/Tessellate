@@ -382,7 +382,6 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
       timeline: handles.timeline,
     });
   }
-  const turnIndex = chatConv.turns.length; // index this pair will occupy
   if (message.edited) handles.bubble.appendChild(editedMarker());
   //: The same list the live stream builds, see `assistantMessageActions`.
   //: These two paths had already drifted (this one had Edit and no fork or
@@ -393,7 +392,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     text: message.content,
     question: lastQuestionText,
     message,
-    onEdit: () => editChatAnswer(handles, turnIndex, message.content),
+    onEdit: () => editChatAnswer(handles),
   });
   if (lastQuestionText !== null) {
     chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held });
