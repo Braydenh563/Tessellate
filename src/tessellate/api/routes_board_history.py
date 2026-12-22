@@ -96,6 +96,17 @@ def _state_of(kind: str, row) -> dict:
     return events.object_state(row)
 
 
+def _share_branch_deletes(logs: dict[str, list[AuditLog]]) -> None:
+    """A branch delete is one row naming every topic that went (`delete_object`): each one's log gets it."""
+    rows = [r for key, log in logs.items() if key.startswith("object:") for r in log]
+    for row in rows:
+        for child in (row.payload or {}).get("ids") or []:
+            log = logs.get(f"object:{child}")
+            if log and row not in log:
+                log.append(row)
+                log.sort(key=lambda r: r.id)
+
+
 def _board_events(db: Session, board_id: int | None, current: dict[str, object]) -> dict[str, list[AuditLog]]:
     """Every event of every item that is or was on this board, by item key,
     oldest first."""
@@ -115,13 +126,7 @@ def _board_events(db: Session, board_id: int | None, current: dict[str, object])
             rows = whiteboard_repo.events_of(db, etype, chunk)
             for row in rows:
                 out.setdefault(f"{kind}:{row.entity_id}", []).append(row)
-    #: A branch delete is one row naming every topic that went (`delete_object`): each one's log gets it.
-    for row in [r for key, rows in out.items() if key.startswith("object:") for r in rows]:
-        for child in (row.payload or {}).get("ids") or []:
-            log = out.get(f"object:{child}")
-            if log and row not in log:
-                log.append(row)
-                log.sort(key=lambda r: r.id)
+    _share_branch_deletes(out)
     #: **Only this board's part of each log.** A database from before ids were permanent (L-general-126) gave a deleted row's id
     #: to the next row made, so one id's log can hold an
     #: item from another board before this one: each event is placed by the

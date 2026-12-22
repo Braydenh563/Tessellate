@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16593, test files 5044, tests 33360, plan headings 683, app scripts 44, boot scripts 59, script files 683.
+Counts: frontend functions 10566, frontend ids 3133, CSS sections 550, backend routes 899, backend modules 16594, test files 5044, tests 33360, plan headings 683, app scripts 44, boot scripts 59, script files 683.
 
 ## Frontend functions (10566)
 
@@ -18030,14 +18030,14 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/hf-token` | GET | `hf_token_status` | src/tessellate/api/routes_hf_token.py:28 |
 | `/hf-token` | PUT | `set_hf_token` | src/tessellate/api/routes_hf_token.py:34 |
 | `/hf-token/swap` | POST | `swap_hf_token` | src/tessellate/api/routes_hf_token.py:47 |
-| `/history` | GET | `board_history` | src/tessellate/api/routes_board_history.py:309 |
+| `/history` | GET | `board_history` | src/tessellate/api/routes_board_history.py:314 |
 | `/history` | GET | `tidy_history` | src/tessellate/api/routes_tidy.py:105 |
-| `/history/snapshots` | GET | `list_snapshots` | src/tessellate/api/routes_board_history.py:382 |
-| `/history/snapshots` | POST | `save_snapshot` | src/tessellate/api/routes_board_history.py:397 |
-| `/history/snapshots/{snapshot_id}` | DELETE | `delete_snapshot` | src/tessellate/api/routes_board_history.py:422 |
-| `/history/{event_id}` | GET | `board_at` | src/tessellate/api/routes_board_history.py:435 |
-| `/history/{event_id}/narrate` | POST | `narrate_change` | src/tessellate/api/routes_board_history.py:457 |
-| `/history/{event_id}/restore` | POST | `restore_board` | src/tessellate/api/routes_board_history.py:611 |
+| `/history/snapshots` | GET | `list_snapshots` | src/tessellate/api/routes_board_history.py:387 |
+| `/history/snapshots` | POST | `save_snapshot` | src/tessellate/api/routes_board_history.py:402 |
+| `/history/snapshots/{snapshot_id}` | DELETE | `delete_snapshot` | src/tessellate/api/routes_board_history.py:427 |
+| `/history/{event_id}` | GET | `board_at` | src/tessellate/api/routes_board_history.py:440 |
+| `/history/{event_id}/narrate` | POST | `narrate_change` | src/tessellate/api/routes_board_history.py:462 |
+| `/history/{event_id}/restore` | POST | `restore_board` | src/tessellate/api/routes_board_history.py:616 |
 | `/holidays` | GET | `public_holidays` | src/tessellate/api/routes_timeline.py:849 |
 | `/holidays/regions` | GET | `holiday_regions` | src/tessellate/api/routes_timeline.py:834 |
 | `/home/view` | GET | `home_view` | src/tessellate/api/routes_adapt.py:109 |
@@ -18617,7 +18617,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16593)
+## Backend modules (16594)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31628,45 +31628,46 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `check_board_config` | src/tessellate/api/routes_board_convert.py:42 |
 | `convert_board_file` | src/tessellate/api/routes_board_convert.py:33 |
 
-### src/tessellate/api/routes_board_history.py (35)
+### src/tessellate/api/routes_board_history.py (36)
 
 | Name | File:line |
 |---|---|
-| `RestoreBody` | src/tessellate/api/routes_board_history.py:492 |
-| `SnapshotBody` | src/tessellate/api/routes_board_history.py:366 |
-| `_begins` | src/tessellate/api/routes_board_history.py:167 |
-| `_board_events` | src/tessellate/api/routes_board_history.py:99 |
+| `RestoreBody` | src/tessellate/api/routes_board_history.py:497 |
+| `SnapshotBody` | src/tessellate/api/routes_board_history.py:371 |
+| `_begins` | src/tessellate/api/routes_board_history.py:172 |
+| `_board_events` | src/tessellate/api/routes_board_history.py:110 |
 | `_board_param` | src/tessellate/api/routes_board_history.py:78 |
-| `_board_settings` | src/tessellate/api/routes_board_history.py:371 |
+| `_board_settings` | src/tessellate/api/routes_board_history.py:376 |
 | `_current_rows` | src/tessellate/api/routes_board_history.py:83 |
-| `_drop_dangling_links` | src/tessellate/api/routes_board_history.py:257 |
-| `_drop_orphaned_links` | src/tessellate/api/routes_board_history.py:566 |
-| `_is_delete` | src/tessellate/api/routes_board_history.py:175 |
-| `_link_data` | src/tessellate/api/routes_board_history.py:501 |
-| `_link_ends` | src/tessellate/api/routes_board_history.py:497 |
-| `_moments` | src/tessellate/api/routes_board_history.py:272 |
-| `_named_board` | src/tessellate/api/routes_board_history.py:140 |
-| `_on_this_board` | src/tessellate/api/routes_board_history.py:150 |
-| `_opened_thread` | src/tessellate/api/routes_board_history.py:329 |
-| `_remove_gone` | src/tessellate/api/routes_board_history.py:512 |
-| `_replay` | src/tessellate/api/routes_board_history.py:194 |
-| `_repoint` | src/tessellate/api/routes_board_history.py:602 |
-| `_repoint_link` | src/tessellate/api/routes_board_history.py:581 |
-| `_require_board` | src/tessellate/api/routes_board_history.py:301 |
-| `_restore_one` | src/tessellate/api/routes_board_history.py:536 |
-| `_restore_order` | src/tessellate/api/routes_board_history.py:527 |
-| `_row_out` | src/tessellate/api/routes_board_history.py:344 |
-| `_snapshot_board` | src/tessellate/api/routes_board_history.py:375 |
-| `_state_before_log` | src/tessellate/api/routes_board_history.py:180 |
+| `_drop_dangling_links` | src/tessellate/api/routes_board_history.py:262 |
+| `_drop_orphaned_links` | src/tessellate/api/routes_board_history.py:571 |
+| `_is_delete` | src/tessellate/api/routes_board_history.py:180 |
+| `_link_data` | src/tessellate/api/routes_board_history.py:506 |
+| `_link_ends` | src/tessellate/api/routes_board_history.py:502 |
+| `_moments` | src/tessellate/api/routes_board_history.py:277 |
+| `_named_board` | src/tessellate/api/routes_board_history.py:145 |
+| `_on_this_board` | src/tessellate/api/routes_board_history.py:155 |
+| `_opened_thread` | src/tessellate/api/routes_board_history.py:334 |
+| `_remove_gone` | src/tessellate/api/routes_board_history.py:517 |
+| `_replay` | src/tessellate/api/routes_board_history.py:199 |
+| `_repoint` | src/tessellate/api/routes_board_history.py:607 |
+| `_repoint_link` | src/tessellate/api/routes_board_history.py:586 |
+| `_require_board` | src/tessellate/api/routes_board_history.py:306 |
+| `_restore_one` | src/tessellate/api/routes_board_history.py:541 |
+| `_restore_order` | src/tessellate/api/routes_board_history.py:532 |
+| `_row_out` | src/tessellate/api/routes_board_history.py:349 |
+| `_share_branch_deletes` | src/tessellate/api/routes_board_history.py:99 |
+| `_snapshot_board` | src/tessellate/api/routes_board_history.py:380 |
+| `_state_before_log` | src/tessellate/api/routes_board_history.py:185 |
 | `_state_of` | src/tessellate/api/routes_board_history.py:91 |
-| `_states_at` | src/tessellate/api/routes_board_history.py:225 |
-| `board_at` | src/tessellate/api/routes_board_history.py:436 |
-| `board_history` | src/tessellate/api/routes_board_history.py:310 |
-| `delete_snapshot` | src/tessellate/api/routes_board_history.py:423 |
-| `list_snapshots` | src/tessellate/api/routes_board_history.py:383 |
-| `narrate_change` | src/tessellate/api/routes_board_history.py:458 |
-| `restore_board` | src/tessellate/api/routes_board_history.py:612 |
-| `save_snapshot` | src/tessellate/api/routes_board_history.py:398 |
+| `_states_at` | src/tessellate/api/routes_board_history.py:230 |
+| `board_at` | src/tessellate/api/routes_board_history.py:441 |
+| `board_history` | src/tessellate/api/routes_board_history.py:315 |
+| `delete_snapshot` | src/tessellate/api/routes_board_history.py:428 |
+| `list_snapshots` | src/tessellate/api/routes_board_history.py:388 |
+| `narrate_change` | src/tessellate/api/routes_board_history.py:463 |
+| `restore_board` | src/tessellate/api/routes_board_history.py:617 |
+| `save_snapshot` | src/tessellate/api/routes_board_history.py:403 |
 
 ### src/tessellate/api/routes_board_library.py (82)
 
