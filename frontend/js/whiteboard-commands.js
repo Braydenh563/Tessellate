@@ -54,6 +54,12 @@
     return wbLinkTakesLabel(sketch, parsed) ? { sketch, kind: "link" } : null;
   }
 
+  //: The one selected object, when it is one of these kinds.
+  function wbSelectedOfKind(...kinds) {
+    const item = wbSelectedItem?.kind === "object" && wbMultiSelection.size <= 1 ? wbFindItem("object", wbSelectedItem.id) : null;
+    return item && kinds.includes(item.kind) ? item : null;
+  }
+
   const wbCommandNeeds = {
     link: () => wbCommandTextTarget()?.kind === "link",
     //: One more or one less level changes something (INBOX 1774).
@@ -62,7 +68,9 @@
     clone: () => Boolean(wbCloneSource()),
     selection: () => wbCommandSelectionCount() > 0,
     //: One note card selected: its note is the source it opens (`wbMapOpenReference.card`).
-    source: () => wbSelectedItem?.kind === "node" && wbMultiSelection.size <= 1,
+    source: () => wbMultiSelection.size <= 1 && (wbSelectedItem?.kind === "node" || Boolean(wbSelectedOfKind(...WB_MAP_REFERENCE_KINDS))),
+    picture: () => Boolean(wbSelectedOfKind("image")),
+    table: () => Boolean(wbSelectedOfKind("table")),
     //: A selected part that was placed from the library, and one placed linked (library-more.js `copies`).
     libraryCopy: () => wbCommandSelectionCount() > 0 && wbFmtState.libraryMore?.copies.collect(wbFmtState.libraryMore.copies.selectionRows()).length > 0,
     libraryLinked: () => wbCommandSelectionCount() > 0 && wbFmtState.libraryMore?.copies.collect(wbFmtState.libraryMore.copies.selectionRows()).some((c) => c.ref.linked),
@@ -203,8 +211,18 @@
     { id: "clone-down", group: "Item", icon: "ph:arrow-down", label: "Copy below and join", keys: "Alt+Shift+Down", surface: "board", needs: "clone", run: () => wbCloneConnect("down") },
     { id: "comment", group: "Item", icon: "ph:chat-teardrop-text", label: "Comment on the item", keys: "Alt+Shift+N", surface: "board", needs: "comment",
       run: () => wbOpenComments(wbSelectedItem.kind, wbSelectedItem.id) },
-    { id: "fit-frame", group: "Item", icon: "ph:arrows-in", label: "Fit this frame to its contents", keys: "", surface: "board", needs: "frame",
+    { id: "fit-frame", group: "Item", icon: "ph:arrows-in", label: "Fit this frame to its contents", bar: "ph:arrows-in Fit", keys: "", surface: "board", needs: "frame",
       run: () => wbFrameFit(wbFindItem("object", wbSelectedItem.id), "nesw") },
+    { id: "frame-rename", group: "Item", icon: "ph:pencil-simple", label: "Rename this frame", bar: "ph:pencil-simple Rename", keys: "", surface: "board", needs: "frame",
+      run: () => {
+        const title = wbInstances.query(`.wb-object[data-id="${wbSelectedItem.id}"] .wb-frame-title`);
+        if (title) wbEditFrameTitle(title, wbFindItem("object", wbSelectedItem.id));
+      } },
+    //: The Format panel's own two buttons, whose handlers read the selection.
+    { id: "image-crop", group: "Item", icon: "ph:crop", label: "Crop the picture by dragging its edges", menu: "Crop the picture", bar: "ph:crop Crop", keys: "", surface: "board", needs: "picture", run: wbClickId("wb-fmt-cropbox") },
+    { id: "image-replace", group: "Item", icon: "ph:swap", label: "Replace the picture with another file", menu: "Replace the picture…", bar: "ph:swap Replace", keys: "", surface: "board", needs: "picture", run: wbClickId("wb-fmt-replace") },
+    { id: "table-add-row", group: "Item", icon: "ph:rows-plus-bottom", label: "Add a row to the table", bar: "ph:rows-plus-bottom Add row", keys: "", surface: "board", needs: "table", run: () => wbTableMenuRows(wbSelectedOfKind("table"))[0][2]() },
+    { id: "table-add-column", group: "Item", icon: "ph:columns-plus-right", label: "Add a column to the table", bar: "ph:columns-plus-right Add column", keys: "", surface: "board", needs: "table", run: () => wbTableMenuRows(wbSelectedOfKind("table"))[2][2]() },
     { id: "collapse-frame", group: "Item", icon: "ph:caret-line-up", label: "Collapse this frame to its title bar", keys: "Ctrl+Home", surface: "board", needs: "foldable", run: () => wbFmtState.structure.setFolded(wbFmtState.structure.selectedFrame(), true) },
     { id: "expand-frame", group: "Item", icon: "ph:caret-line-down", label: "Expand this frame", keys: "Ctrl+End", surface: "board", needs: "folded", run: () => wbFmtState.structure.setFolded(wbFmtState.structure.selectedFrame(), false) },
     { id: "edit-tags", group: "Item", icon: "ph:tag", label: "Edit tags", keys: "Alt+Shift+K", surface: "board", needs: "taggable", run: () => wbFmtState.structure.editSelected() },
@@ -212,7 +230,7 @@
     { id: "edit-tooltip", group: "Item", icon: "ph:chat-centered-text", label: "Edit the tooltip", keys: "Alt+Shift+T", surface: "board", needs: "one", run: () => wbFmtState.dataKeys.tooltip() },
     { id: "filter-tag", group: "View", icon: "ph:funnel", label: "Show only one tag", keys: "", surface: "board", run: () => wbFmtState.structure.openFilter() },
     { id: "find-in-frame", group: "Edit", icon: "ph:frame-corners", label: "Find in this frame", keys: "", surface: "board", needs: "inFrame", run: () => { wbOpenBoardSearch(); wbFmtState.structure.setScope(true); } },
-    { id: "export-frame", group: "Item", icon: "ph:frame-corners", label: "Export this frame", keys: "", surface: "board", needs: "frame",
+    { id: "export-frame", group: "Item", icon: "ph:frame-corners", label: "Export this frame", bar: "ph:export Export", keys: "", surface: "board", needs: "frame",
       run: () => wbExportFrame(wbFindItem("object", wbSelectedItem.id)) },
     // The library (decision 25, whiteboard-library.js)
     { id: "open-library", group: "Library", icon: "ph:shapes", label: "Open the library", menu: "Shapes, icons and frames…", keys: "", surface: "both", run: () => wbOpenSidebar("library") },
@@ -314,7 +332,8 @@
     { id: "insert-diagram", group: "Insert", icon: "ph:flow-arrow", label: "Diagram builder", menu: "Diagram builder…", keys: "", surface: "both", run: () => wbEditDiagram() },
     //: draw.io's Edit data (Ctrl+M): the Format panel's Data tab.
     //: L-whiteboard-127: a note on a board opens its note, with a way back (`wbMapOpenReference.card`).
-    { id: "open-source", group: "Edit", icon: "ph:arrow-square-out", label: "Open the note", keys: "", surface: "board", needs: "source", run: () => wbMapOpenReference.card(wbSelectedItem.id) },
+    { id: "open-source", group: "Edit", icon: "ph:arrow-square-out", label: "Open what this card shows", menu: "Open it", bar: "ph:arrow-square-out Open", keys: "", surface: "board", needs: "source",
+      run: () => (wbSelectedItem.kind === "node" ? wbMapOpenReference.card(wbSelectedItem.id) : wbMapOpenReference(wbSelectedOfKind(...WB_MAP_REFERENCE_KINDS))) },
     { id: "edit-data", group: "Edit", icon: "ph:database", label: "Edit data", keys: "Ctrl+M", surface: "board", needs: "selection", run: () => wbFormatOpen("data") },
     { id: "insert-image", group: "Insert", icon: "ph:image", label: "Image from a file", keys: "I", surface: "board", run: wbClickId("wb-add-image") },
     { id: "insert-note", group: "Insert", icon: "ph:note-pencil", label: "A note from the library", keys: "", surface: "both", run: wbClickId("wb-add-note") },
@@ -463,7 +482,7 @@
   function wbCommandMenuRow(id) {
     const command = WB_COMMAND_BY_ID.get(id);
     if (!command || !wbCommandApplies(command)) return null;
-    return [command.label, command.keys || "", () => command.run()];
+    return [command.label, command.keys || "", () => command.run(), command.bar || ""];
   }
 
   //: Whether the board is the thing on screen, with a board in it: the

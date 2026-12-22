@@ -1,6 +1,17 @@
 // whiteboard-render.js: board init and the render passes.
 // Split out of whiteboard.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
 
+//: The dock's three folded lists (Shapes, Connect, More tools): the button that stands for each, its icon, and the
+//: tools its list holds, read from the markup so a tool added there needs no second edit. `last` is what a plain press
+//: picks: nothing until a shape is picked (L-whiteboard-1586), the link its button already draws, and never a tool for
+//: More, whose press always opens the list.
+const wbToolFolds = () => ["shape", "connect", "more"].map((name) => {
+  const menu = document.getElementById(`wb-${name}-menu`);
+  const icon = document.getElementById(`wb-${name}-toggle-icon`);
+  const tools = new Set([...(menu?.querySelectorAll("button[data-tool]") || [])].map((b) => b.dataset.tool));
+  return { name, menu, icon, tools, toggle: document.getElementById(`wb-${name}-toggle`), rest: icon?.innerHTML, last: name === "connect" ? "link-straight" : null };
+}).filter((fold) => fold.menu && fold.toggle);
+
 //: **The whole bundle before the wiring** (owner report on #222): a board restored with the
 //: page opens while the later files are still arriving, and the wiring reaches into them
 //: (`wbFmtState` in whiteboard-format.js); a throw there left no handler wired, stuck on one
@@ -230,16 +241,10 @@ async function initWhiteboard() {
       if (e.target.closest("input, select, textarea, [contenteditable=true]")) return;
       e.preventDefault();
     });
-    //: One step each (FEAT-07); the bar's two are the step pair, and the
-    //: Arrange menu and the right-click menu add the front and back.
     const actions = {
       "wb-selbar-duplicate": () => {
         wbDuplicateSelection();
       },
-      "wb-selbar-back": () => wbStepSelectionZOrder(-1),
-      "wb-selbar-forward": () => wbStepSelectionZOrder(1),
-      "wb-selbar-to-back": () => wbSendSelectionZOrder(false),
-      "wb-selbar-to-front": () => wbSendSelectionZOrder(true),
       "wb-selbar-delete": () => deleteWbSelection(),
       "wb-selbar-export": () => wbExportBoard(document.getElementById("wb-selbar-export")),
     };
@@ -432,17 +437,7 @@ async function initWhiteboard() {
     boardEl()?.style.setProperty("cursor", wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width));
   }
 
-  //: The dock's three folded lists (Shapes, Connect, More tools): the button that stands for each, its icon, and the
-  //: tools its list holds, read from the markup so a tool added there needs no second edit. `last` is what a plain press
-  //: picks: nothing until a shape is picked (L-whiteboard-1586), the link its button already draws, and never a tool for
-  //: More, whose press always opens the list.
-  const toolFolds = ["shape", "connect", "more"].map((name) => {
-    const menu = document.getElementById(`wb-${name}-menu`);
-    const icon = document.getElementById(`wb-${name}-toggle-icon`);
-    const tools = new Set([...(menu?.querySelectorAll("button[data-tool]") || [])].map((b) => b.dataset.tool));
-    return { name, menu, icon, tools, toggle: document.getElementById(`wb-${name}-toggle`), rest: icon?.innerHTML, last: name === "connect" ? "link-straight" : null };
-  }).filter((fold) => fold.menu && fold.toggle);
-
+  const toolFolds = wbToolFolds();
   //: A fold's button shows the tool of its list that is in hand and reads as on, as any tool does. Shapes and Connect keep
   //: the last one drawn; More goes back to its three dots.
   function showToolFold(fold, tool) {

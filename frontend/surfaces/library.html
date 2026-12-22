@@ -607,7 +607,7 @@
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">This map has no topics</p>
         <p class="muted">Add one topic, then press Tab for a branch.</p>
-        <button type="button" id="wb-map-empty-add" class="ghost small"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add the first topic</button>
+        <button type="button" id="wb-map-empty-add" class="small"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add the first topic</button>
       </div>
     <!-- A stop on the keyboard path since INBOX 445: Tab walks the items once
   the canvas has focus (`wbWalkItems`), and `#wb-announcer` reads out
@@ -666,14 +666,19 @@
   stays click-through so an empty board can be drawn on with the
   card up; the card itself takes the pointer. -->
         <div class="wb-empty-hint-inner" role="note" aria-label="An empty board">
-          <div class="wb-help-head">
-            <p class="wb-empty-hint-title">An empty board</p>
-            <button id="wb-empty-hint-close" class="ghost small icon-only" type="button" title="Close" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
+          <button id="wb-empty-hint-close" class="ghost small icon-only" type="button" title="Close" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
+          <div class="empty-state">
+            <i class="ph ph-shapes empty-icon" aria-hidden="true"></i>
+            <p class="empty-title">An empty board</p>
+            <p>Pick a tool below, paste or drop anything here, or drag notes in from the sidebar.</p>
+            <div class="row empty-actions">
+              <button id="wb-empty-hint-sticky" class="small" type="button"><i class="ph ph-note ph-lead" aria-hidden="true"></i> Add a sticky note</button>
+              <button id="wb-empty-hint-template" class="ghost small" type="button"><i class="ph ph-squares-four ph-lead" aria-hidden="true"></i> Use a template</button>
+            </div>
           </div>
-          <p class="wb-help-lead">Pick a tool below, paste or drop anything here, or drag notes in from the Library.</p>
           <div class="wb-empty-hint-actions" id="wb-empty-hint-actions">
-            <button id="wb-empty-hint-keys" class="ghost small" type="button" title="Every key and gesture on a board (?)"><i class="ph ph-keyboard ph-lead" aria-hidden="true"></i> Keys and controls</button>
-            <button id="wb-empty-hint-dismiss" class="ghost small" type="button" title="Keep this card off new boards">Don't show on new boards</button>
+            <button id="wb-empty-hint-keys" class="linklike" type="button" title="Every key and gesture on a board (?)">Keys and controls</button>
+            <button id="wb-empty-hint-dismiss" class="linklike" type="button" title="Keep this card off new boards">Don't show on new boards</button>
           </div>
         </div>
       </div>
@@ -1392,6 +1397,8 @@
   Ids are the old controls' ids, so whiteboard.js's listeners are unchanged; the long tail sits behind "...",
   a `.wb-board-menu-wrap` that escapes the canvas clip through `escapeAndCapMenu`. -->
     <div id="wb-context" class="wb-context card glass hidden" role="toolbar" aria-label="Selected item">
+      <!-- What the selected kind is there for, in words (`wbFillActs`). -->
+      <div class="wb-context-group hidden" data-wb-ctx="acts"></div>
       <!-- What a drawing tool is about to draw with, shown when one is held
   and nothing is selected. The colour is on the rail's ink swatch, so
   it is not repeated here. -->
@@ -1572,41 +1579,33 @@
       </div>
 
       <!-- The eleven arrange actions (decision 3), in the four questions they
-  answer: hold these together, line them up, space them out, make them
-  the same size. Icon-only with tooltips, never a label with an icon
-  drawn through it (INBOX 64). -->
-      <div class="wb-context-group hidden" data-wb-ctx="arrange" data-fold-label="Group">
-        <div class="wb-fold-controls">
-          <button type="button" id="wb-multi-group" class="ghost small icon-only" title="Group (Ctrl+G)" aria-label="Group"><i class="ph ph-link" aria-hidden="true"></i></button>
-          <button type="button" id="wb-multi-ungroup" class="ghost small icon-only" title="Ungroup (Ctrl+Shift+G)" aria-label="Ungroup"><i class="ph ph-link-break" aria-hidden="true"></i></button>
-        </div>
-      </div>
-      <div class="wb-context-group hidden" data-wb-ctx="arrange" data-fold-label="Align">
-        <div class="wb-fold-controls">
-          <button type="button" id="wb-align-left" class="ghost small icon-only" title="Align left edges" aria-label="Align left edges"><i class="ph ph-align-left-simple" aria-hidden="true"></i></button>
-          <button type="button" id="wb-align-hcenter" class="ghost small icon-only" title="Align horizontal centres" aria-label="Align horizontal centres"><i class="ph ph-align-center-vertical-simple" aria-hidden="true"></i></button>
-          <button type="button" id="wb-align-right" class="ghost small icon-only" title="Align right edges" aria-label="Align right edges"><i class="ph ph-align-right-simple" aria-hidden="true"></i></button>
-          <button type="button" id="wb-align-top" class="ghost small icon-only" title="Align top edges" aria-label="Align top edges"><i class="ph ph-align-top-simple" aria-hidden="true"></i></button>
-          <button type="button" id="wb-align-vcenter" class="ghost small icon-only" title="Align vertical centres" aria-label="Align vertical centres"><i class="ph ph-align-center-horizontal-simple" aria-hidden="true"></i></button>
-          <button type="button" id="wb-align-bottom" class="ghost small icon-only" title="Align bottom edges" aria-label="Align bottom edges"><i class="ph ph-align-bottom-simple" aria-hidden="true"></i></button>
-        </div>
-      </div>
-      <div class="wb-context-group hidden" data-wb-ctx="arrange" data-fold-label="Spread">
-        <div class="wb-fold-controls">
-          <button type="button" id="wb-distribute-h" class="ghost small icon-only" title="Even gaps, left to right" aria-label="Even gaps, left to right"><i class="ph ph-arrows-horizontal" aria-hidden="true"></i></button>
-          <button type="button" id="wb-distribute-v" class="ghost small icon-only" title="Even gaps, top to bottom" aria-label="Even gaps, top to bottom"><i class="ph ph-arrows-vertical" aria-hidden="true"></i></button>
-        </div>
-      </div>
-      <div class="wb-context-group hidden" data-wb-ctx="arrange" data-fold-label="Match size">
-        <div class="wb-fold-controls">
-          <button type="button" id="wb-same-width" class="ghost small icon-only" title="Same width as the widest" aria-label="Same width as the widest"><i class="ph ph-arrows-out-line-horizontal" aria-hidden="true"></i></button>
-          <button type="button" id="wb-same-height" class="ghost small icon-only" title="Same height as the tallest" aria-label="Same height as the tallest"><i class="ph ph-arrows-out-line-vertical" aria-hidden="true"></i></button>
-        </div>
-      </div>
-      <div class="wb-context-group hidden" data-wb-ctx="order" data-fold-label="Order">
-        <div class="wb-fold-controls">
-          <button type="button" id="wb-selbar-back" class="ghost small icon-only" title="Send backward ([)" aria-label="Send backward"><i class="ph ph-arrow-down" aria-hidden="true"></i></button>
-          <button type="button" id="wb-selbar-forward" class="ghost small icon-only" title="Bring forward (])" aria-label="Bring forward"><i class="ph ph-arrow-up" aria-hidden="true"></i></button>
+  answer: hold these together on the bar, and one Align menu to line
+  them up, space them out and make them the same size. -->
+      <div class="wb-context-group hidden" data-wb-ctx="arrange">
+        <button type="button" id="wb-multi-group" class="ghost small" title="Group (Ctrl+G)" aria-label="Group"><i class="ph ph-link ph-lead" aria-hidden="true"></i> Group</button>
+        <button type="button" id="wb-multi-ungroup" class="ghost small" title="Ungroup (Ctrl+Shift+G)" aria-label="Ungroup"><i class="ph ph-link-break ph-lead" aria-hidden="true"></i> Ungroup</button>
+        <div class="wb-board-menu-wrap">
+          <button type="button" class="ghost small wb-menu-toggle" data-wb-menu-toggle title="Line up, space or match these" aria-haspopup="true" aria-expanded="false" aria-controls="wb-align-menu"><i class="ph ph-align-left ph-lead" aria-hidden="true"></i> Align <i class="ph ph-caret-down wb-menu-caret" aria-hidden="true"></i></button>
+          <div id="wb-align-menu" class="wb-board-menu wb-context-menu hidden" role="menu" aria-label="Align">
+            <div class="wb-context-overflow">
+              <div class="wb-fold-row" data-fold-label="Align"><div class="wb-fold-controls">
+                <button type="button" id="wb-align-left" class="ghost small icon-only" title="Align left edges" aria-label="Align left edges"><i class="ph ph-align-left-simple" aria-hidden="true"></i></button>
+                <button type="button" id="wb-align-hcenter" class="ghost small icon-only" title="Align horizontal centres" aria-label="Align horizontal centres"><i class="ph ph-align-center-vertical-simple" aria-hidden="true"></i></button>
+                <button type="button" id="wb-align-right" class="ghost small icon-only" title="Align right edges" aria-label="Align right edges"><i class="ph ph-align-right-simple" aria-hidden="true"></i></button>
+                <button type="button" id="wb-align-top" class="ghost small icon-only" title="Align top edges" aria-label="Align top edges"><i class="ph ph-align-top-simple" aria-hidden="true"></i></button>
+                <button type="button" id="wb-align-vcenter" class="ghost small icon-only" title="Align vertical centres" aria-label="Align vertical centres"><i class="ph ph-align-center-horizontal-simple" aria-hidden="true"></i></button>
+                <button type="button" id="wb-align-bottom" class="ghost small icon-only" title="Align bottom edges" aria-label="Align bottom edges"><i class="ph ph-align-bottom-simple" aria-hidden="true"></i></button>
+              </div></div>
+              <div class="wb-fold-row" data-fold-label="Spread"><div class="wb-fold-controls">
+                <button type="button" id="wb-distribute-h" class="ghost small icon-only" title="Even gaps, left to right" aria-label="Even gaps, left to right"><i class="ph ph-arrows-horizontal" aria-hidden="true"></i></button>
+                <button type="button" id="wb-distribute-v" class="ghost small icon-only" title="Even gaps, top to bottom" aria-label="Even gaps, top to bottom"><i class="ph ph-arrows-vertical" aria-hidden="true"></i></button>
+              </div></div>
+              <div class="wb-fold-row" data-fold-label="Match size"><div class="wb-fold-controls">
+                <button type="button" id="wb-same-width" class="ghost small icon-only" title="Same width as the widest" aria-label="Same width as the widest"><i class="ph ph-arrows-out-line-horizontal" aria-hidden="true"></i></button>
+                <button type="button" id="wb-same-height" class="ghost small icon-only" title="Same height as the tallest" aria-label="Same height as the tallest"><i class="ph ph-arrows-out-line-vertical" aria-hidden="true"></i></button>
+              </div></div>
+            </div>
+          </div>
         </div>
       </div>
       <!-- **Several topics on a map** (INBOX 617): the map's verbs for a
@@ -1628,6 +1627,13 @@
           <div id="wb-context-menu" class="wb-board-menu wb-context-menu hidden" role="menu" aria-label="More">
             <button type="button" class="wb-menu-item" data-wb-cmd="format-panel"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Format panel</span><kbd>Ctrl+Shift+P</kbd></button>
             <button type="button" class="wb-menu-item hidden" data-wb-ctx="more-link" data-wb-cmd="item-link"><i class="ph ph-link-simple ph-lead" aria-hidden="true"></i><span>Link…</span><kbd>Alt+Shift+L</kbd></button>
+            <div class="wb-menu-section hidden" data-wb-ctx="more-order">
+              <span class="wb-panel-group-label">Order</span>
+              <button type="button" class="wb-menu-item" data-wb-cmd="order-front"><i class="ph ph-arrow-line-up ph-lead" aria-hidden="true"></i><span>Bring to front</span><kbd>Ctrl+]</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="order-forward"><i class="ph ph-arrow-up ph-lead" aria-hidden="true"></i><span>Bring forward</span><kbd>]</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="order-backward"><i class="ph ph-arrow-down ph-lead" aria-hidden="true"></i><span>Send backward</span><kbd>[</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="order-back"><i class="ph ph-arrow-line-down ph-lead" aria-hidden="true"></i><span>Send to back</span><kbd>Ctrl+[</kbd></button>
+            </div>
             <button type="button" class="wb-menu-item hidden" data-wb-ctx="more-shape" data-wb-cmd="change-shape"><i class="ph ph-shapes ph-lead" aria-hidden="true"></i><span>Change the shape…</span></button>
             <button type="button" class="wb-menu-item hidden" data-wb-ctx="more-shape" data-wb-cmd="replace-library"><i class="ph ph-swap ph-lead" aria-hidden="true"></i><span>Replace with a library shape…</span></button>
             <button type="button" class="wb-menu-item hidden" data-wb-ctx="more-shape" data-wb-cmd="edit-ports"><i class="ph ph-crosshair-simple ph-lead" aria-hidden="true"></i><span>Edit connection points</span><kbd>Alt+Shift+Q</kbd></button>

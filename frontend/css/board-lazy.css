@@ -112,6 +112,19 @@
   .wb-topbar .wb-menu-toggle:has(.wb-menu-label) .wb-menu-caret {
     display: none;
   }
+  /* The map's two pickers draw as tools here (see `.wb-tool-section-row`). */
+  @media (min-width: 600px) {
+    .wb-rail .wb-tool-section-row > .select-shell {
+      min-width: 0;
+    }
+    .wb-rail .wb-tool-section-row > .select-shell .select-value {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
 }
 /* The name is what the bar is about: heavier than the menus beside it. */
 .wb-topbar .select-shell:has(#wb-board-select) > .select-opener {
@@ -632,6 +645,41 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 .wb-context-menu {
   min-width: 15rem;
 }
+/* Align opens from the strip's left end, so it hangs from that end: hung from
+   the right, it slid under the panels rail at the window's edge. */
+#wb-align-menu {
+  left: 0;
+  right: auto;
+  min-width: 17rem;
+}
+#wb-align-menu > .wb-context-overflow {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+#wb-align-menu .wb-fold-row {
+  grid-template-columns: 5rem minmax(0, 1fr);
+}
+/* Words on the strips read as the header's menus do, ink and not link blue,
+   so a selection's bar and the board's bar are one kind of control. */
+.wb-context button.ghost:not(.active, .danger),
+.wb-map-strip button.ghost:not(.active, .danger) {
+  color: var(--text);
+}
+/* A finger's strip is one row: the words carry it, so their pictures go. */
+@media (max-width: 599.98px) {
+  .wb-context > .wb-context-group > button:not(.icon-only) > .ph-lead,
+  .wb-context > .wb-context-group > .wb-board-menu-wrap > button:not(.icon-only) > .ph:not(.wb-menu-caret),
+  .wb-context > [data-wb-ctx="ink"] .wb-context-label {
+    display: none;
+  }
+  .wb-context > .wb-context-group > button:not(.icon-only),
+  .wb-context > .wb-context-group > .wb-board-menu-wrap > button:not(.icon-only) {
+    padding-inline: var(--space-2);
+  }
+  .wb-context > [data-wb-ctx="acts"] {
+    gap: 0;
+  }
+}
 .wb-context input[type="color"].wb-color-picker:hover,
 .wb-context input[type="color"].wb-color-picker:focus-visible {
   border-color: var(--accent);
@@ -652,26 +700,45 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
    the next step, no key list. Still click-through outside the card so an
    empty board can be drawn on with it up. The keys are the help sheet's. */
 .wb-empty-hint-inner {
-  text-align: left;
-  max-width: 26rem;
-  padding: var(--space-3) var(--space-5);
+  position: relative;
+  inline-size: 26rem;
+  max-inline-size: 100%;
   border-radius: var(--radius);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
-.wb-empty-hint-inner > * {
-  max-width: none;
-  text-align: left;
+.wb-empty-hint-inner > .empty-state {
+  padding: var(--space-6) var(--space-5) var(--space-5);
 }
-.wb-help-head .wb-empty-hint-title {
-  margin: 0;
+.wb-empty-hint-inner .empty-actions {
+  margin-block-start: var(--space-4);
+}
+#wb-empty-hint-close {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
 }
 .wb-empty-hint-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-block-start: 1px solid var(--border);
+}
+@media (max-width: 599.98px) {
+  .wb-empty-hint-actions {
+    justify-content: center;
+  }
+}
+@media (pointer: coarse) {
+  .wb-empty-hint-actions {
+    padding-block: 0;
+  }
+  .wb-empty-hint-actions > .linklike {
+    min-block-size: var(--target-min);
+  }
 }
 /* What an emptied board says once its card is put away (audit 1028 B34): the
    `p.muted.empty-line` recipe, centred on the canvas and click-through so the
@@ -1005,18 +1072,6 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   background: none;
   border-color: transparent;
   box-shadow: none;
-}
-@media (min-width: 600px) and (max-width: 76rem) {
-  .wb-rail .wb-tool-section-row > .select-shell {
-    min-width: 0;
-  }
-  .wb-rail .wb-tool-section-row > .select-shell .select-value {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }
 /* A phone's bar: the tools a board is made with, 44px each, and More. */
 @media (max-width: 599.98px) {

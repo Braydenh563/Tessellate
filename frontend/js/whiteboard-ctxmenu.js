@@ -26,6 +26,37 @@
 
   const WB_CTX_ICONS = { copy: "ph:copy-simple", cut: "ph:scissors", duplicate: "ph:copy" };
 
+  //: One row: an icon, the words, and the key at the end where it has one
+  //: (`keys`), the shape every other menu on this bar has.
+  function wbCtxRow(menu, label, title, press, keys) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "menu-item";
+    button.setAttribute("role", "menuitem");
+    setLabel(button, label);
+    if (keys) {
+      const kbd = document.createElement("kbd");
+      kbd.textContent = keys;
+      button.append(kbd);
+    }
+    if (title) button.title = title;
+    button.addEventListener("click", (e) => {
+      e.stopPropagation();
+      press();
+    });
+    menu.appendChild(button);
+    return button;
+  }
+
+  //: A hairline between two groups of rows, never first and never doubled.
+  function wbCtxRule(menu) {
+    if (!menu.lastElementChild || menu.lastElementChild.className === "menu-sep") return;
+    const sep = document.createElement("div");
+    sep.className = "menu-sep";
+    sep.setAttribute("role", "separator");
+    menu.appendChild(sep);
+  }
+
   function wbBuildContextMenu(kind) {
     if (!wbCtxMenuEl) {
       const menu = document.createElement("div");
@@ -37,37 +68,12 @@
     const menu = wbCtxMenuEl;
     menu.replaceChildren();
     const mapNodeForMenu = wbIsMap() && wbMultiSelection.size <= 1 ? wbSelectedMapNode() : null;
-    //: One row: an icon, the words, and the key at the end where it has one
-    //: (`keys`), the shape every other menu on this bar has.
-    const item = (label, title, fn, keys = "") => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "menu-item";
-      button.setAttribute("role", "menuitem");
-      setLabel(button, label);
-      if (keys) {
-        const kbd = document.createElement("kbd");
-        kbd.textContent = keys;
-        button.append(kbd);
-      }
-      if (title) button.title = title;
-      button.addEventListener("click", (e) => {
-        e.stopPropagation();
-        wbCloseContextMenu();
-        if (mapNodeForMenu) wbCloseMapRadial();
-        fn();
-      });
-      menu.appendChild(button);
-      return button;
-    };
-    //: A hairline between two groups of rows, never first and never doubled.
-    const rule = () => {
-      if (!menu.lastElementChild || menu.lastElementChild.className === "menu-sep") return;
-      const sep = document.createElement("div");
-      sep.className = "menu-sep";
-      sep.setAttribute("role", "separator");
-      menu.appendChild(sep);
-    };
+    const item = (label, title, fn, keys = "") => wbCtxRow(menu, label, title, () => {
+      wbCloseContextMenu();
+      if (mapNodeForMenu) wbCloseMapRadial();
+      fn();
+    }, keys);
+    const rule = () => wbCtxRule(menu);
     //: **A long menu is grouped** (DESIGN.md, the recipe index: "past five rows
     //: it is grouped"). A group of two or more rows is one flyout row, on a
     //: board as on a map (1031 BD10: seventeen flat rows, 629 px): it opens

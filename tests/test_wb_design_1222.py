@@ -1,5 +1,6 @@
-"""The board's design pass of 2026-12-22: what a screenshot found, held as
-rules read from the source (the owner: "so many things that just feel off")."""
+"""Source text: the look itself was judged in a browser; what is held here is the markup, tables and rules it rests on.
+
+The board's design pass of 2026-12-22 (the owner: "so many things that just feel off")."""
 
 from __future__ import annotations
 
@@ -45,3 +46,49 @@ def test_a_text_box_shows_its_edge_only_when_it_is_being_used():
         r"\.wb-object-text:is\(:hover, \.wb-selected, \.wb-text-editing, :has\(> \.wb-text-content:empty\)\)",
         CSS,
     )
+
+
+def _js(name: str) -> str:
+    return (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
+
+
+def test_what_an_item_is_for_leads_its_bar_in_words():
+    """A picture, table, frame, note or file card's bar was two bare arrows,
+    Duplicate and Delete: nothing on it said what the thing could do."""
+    shapes, commands = _js("whiteboard-shapes.js"), _js("whiteboard-commands.js")
+    for kind in ("image", "table", "frame", "reference", "note"):
+        row = re.search(rf"\n  {kind}: \{{ bar: \[\"acts\"\], acts: \[([^\]]+)\]", shapes)
+        assert row, kind
+        for command in re.findall(r'"([\w-]+)"', row.group(1)):
+            entry = re.search(rf'\{{ id: "{command}".*?keys:', commands)
+            assert entry and re.search(r'bar: "ph:[\w-]+ \w', entry.group(0)), command
+
+
+def test_order_is_in_words_and_aligning_is_one_menu():
+    html = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
+    bar = html[html.index('id="wb-context"') : html.index('id="wb-map-strip"')]
+    assert "wb-selbar-forward" not in bar and "wb-selbar-back" not in bar
+    order = bar[bar.index('data-wb-ctx="more-order"') :]
+    for command in ("order-front", "order-forward", "order-backward", "order-back"):
+        assert f'data-wb-cmd="{command}"' in order
+    menu = bar[bar.index('id="wb-align-menu"') :]
+    for button in ("wb-align-left", "wb-align-bottom", "wb-distribute-h", "wb-same-height"):
+        assert f'id="{button}"' in menu
+
+
+def test_an_empty_board_says_so_with_the_recipe_and_one_filled_action():
+    """The card had no icon and two equal buttons, neither of which began a
+    board (keys, and a switch for the card), beside a filled Present."""
+    html = (ROOT / "frontend" / "surfaces" / "library.html").read_text(encoding="utf-8")
+    card = html[html.index('id="wb-empty-hint"') : html.index('id="wb-empty-cue"')]
+    assert 'class="empty-state"' in card and "empty-icon" in card and "empty-title" in card
+    filled = re.findall(r'<button id="([\w-]+)" class="small"', card)
+    assert filled == ["wb-empty-hint-sticky"]
+    assert re.search(r'id="wb-map-empty-add" class="small"', html)
+    assert 'getElementById("wb-present-btn")?.classList.toggle("ghost", wbBoardHolds === 0)' in _js("whiteboard-render-more.js")
+
+
+def test_the_select_hint_waits_for_something_to_select():
+    hints = _js("whiteboard-hints.js")
+    guard = hints.index('if (tool === "select" && !(wbState.nodes')
+    assert guard < hints.index('prefs.set(key, "seen")')

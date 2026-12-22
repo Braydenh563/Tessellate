@@ -70,6 +70,8 @@
     const line = hintFor(tool);
     const key = `wb-tool-hint-${tool}`;
     if (!line || prefs.get(key, null) === "seen") return "";
+    //: Nothing to select on an empty board, whose card is already talking: said later instead.
+    if (tool === "select" && !(wbState.nodes?.length || wbState.sketches?.length || wbState.objects?.length)) return "";
     prefs.set(key, "seen");
     showToolHint(line);
     return line;
@@ -107,7 +109,7 @@
     document.getElementById("wb-tool-hint")?.classList.add("hidden");
   }
   onSurface("board", () => {
-    document.getElementById("whiteboard-container")?.addEventListener("pointerdown", dropToolHints, true);
+    document.getElementById("whiteboard-container")?.addEventListener("pointerdown", dropToolHints, true); // page wiring, at load (L-whiteboard-53)
   });
   wbFmtState.hints = { toolHint, hintFor, TOOL_HINTS, dropToolHints, placeToolHint };
 })();

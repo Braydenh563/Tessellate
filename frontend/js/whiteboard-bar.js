@@ -560,14 +560,14 @@
   //: **A bar that would wrap folds its least-used groups into More** (the
   //: wb ledger, 10-25: two rows at 720, where the controls are 44px for a
   //: finger). draw.io and Figma do the same: the row stays one row, and the
-  //: order pair, the dash pattern and the arrange runs (last first) move into
+  //: dash pattern, the ends and the rest move into
   //: the "..." menu's own section, the same controls with the same handlers.
   //: Every placement puts them back first, so a wider window or a smaller
   //: selection gets them on the bar again.
   //: The groups a wrapped bar folds into More, first to last. Fill and text go
   //: last: they are what a shape or a text box is selected for, but a phone's
   //: text bar was four rows tall without them (INBOX 1354, 198px at 390).
-  const WB_CTX_FOLD = { order: ["order", "stroke", "arrange", "caps", "route", "fill", "text"], home: new Map(), sig: null, size: null };
+  const WB_CTX_FOLD = { order: ["stroke", "caps", "route", "fill", "text"], home: new Map(), sig: null, size: null };
 
   function wbFoldContextBar(bar) {
     const menu = document.getElementById("wb-context-menu");

@@ -1,6 +1,22 @@
 (() => {
   // The phone tools sheet, the docked tool menus and the toggle gestures, carved from initWhiteboard (L634).
   // Wrapped: initWhiteboard calls it once, passing the names it shares; nothing here runs at load.
+  //: A tool's name for a phone: no key, and a short word where the whole
+  //: name would not fit one line of a tile (still inside the full name).
+  const WB_TOOL_SHORT = {
+    "Upload an image onto the board": "Image",
+    "Emoji and icons": "Emoji",
+    "Lasso select": "Lasso",
+    "Sticky note": "Sticky",
+    "Straight link": "Straight",
+    "Curved link": "Curved",
+    Parallelogram: "Parallelo\u00adgram", // a place to break: thirteen letters are wider than a tile
+  };
+  function wbToolWord(button) {
+    const full = (button.getAttribute("aria-label") || button.title || "").replace(/\s*\(.*$/, "").replace(/ tool$/i, "").trim();
+    return WB_TOOL_SHORT[full] || full;
+  }
+
   function wbInitToolsSheet({ toolGroup, wbToolsOpenerSync, selectWbTool }) {
     // --- the tools as a sheet on a phone ---------------------------------------
     // UI_MODERNISATION_PLAN Phase 11 item 7, "creation tools in a sheet".
@@ -28,22 +44,6 @@
       //: The key in brackets is for a keyboard; on a phone it read "Select (V)".
       label.textContent = away ? wbToolWord(active) : "More";
       toolsOpener.classList.toggle("active", away);
-    }
-
-    //: A tool's name for a phone: no key, and a short word where the whole
-    //: name would not fit one line of a tile (still inside the full name).
-    const WB_TOOL_SHORT = {
-      "Upload an image onto the board": "Image",
-      "Emoji and icons": "Emoji",
-      "Lasso select": "Lasso",
-      "Sticky note": "Sticky",
-      "Straight link": "Straight",
-      "Curved link": "Curved",
-      Parallelogram: "Parallelo\u00adgram", // a place to break: thirteen letters are wider than a tile
-    };
-    function wbToolWord(button) {
-      const full = (button.getAttribute("aria-label") || button.title || "").replace(/\s*\(.*$/, "").replace(/ tool$/i, "").trim();
-      return WB_TOOL_SHORT[full] || full;
     }
 
     function wbOpenToolsSheet() {

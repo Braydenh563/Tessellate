@@ -20,6 +20,8 @@ renderWhiteboard.parts.wbSyncEmptyHint = function wbSyncEmptyHint() {
     document.getElementById("wb-empty-hint")?.classList.toggle("hidden", wbHintHidden);
     //: A card turned off still leaves one line on an empty board (audit 1028 B34).
     document.getElementById("wb-empty-cue")?.classList.toggle("hidden", !(wbHintHidden && !wbIsMap() && wbBoardHolds === 0));
+    //: Nothing to present yet, so the empty card's own button is the one filled action.
+    document.getElementById("wb-present-btn")?.classList.toggle("ghost", wbBoardHolds === 0);
   }
 };
 

@@ -2706,27 +2706,6 @@
   max-height: 100%;
   overflow-y: auto;
 }
-.wb-empty-hint-inner>* {
-  max-width: 26rem;
-  text-align: center;
-  color: var(--muted);
-}
-/* Part of the content flow, not absolutely positioned over it, an
-   absolutely-placed corner is exactly the "sits under a floating panel"
-   problem this hint was just fixed for, just moved to a different corner. */
-.wb-empty-hint-close {
-  pointer-events: auto;
-  margin-top: var(--space-2);
-}
-.wb-empty-hint-title {
-  color: var(--ink);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  margin-bottom: var(--space-3);
-}
-.wb-empty-hint p {
-  margin: var(--space-2) 0;
-}
 
 .whiteboard-floating-panel {
   position: absolute;

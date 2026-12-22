@@ -1163,7 +1163,7 @@ MID_TOPICS.extend(
                 "text size for some words", "different font for some words", "colour some words", "highlight colour on a board",
             ),
             "body": (
-                "A note from your notebook is a card, not a sticky: its note button, or right-click, Open the note, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
+                "A note from your notebook is a card, not a sticky: its note button, or right-click, Open what this card shows, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
                 "on the tool dock) is paper: its colour, a lift, and a folded "
                 "corner. A text box (T) is words on the board, with no fill and no edge; a "
                 "dashed one shows while it is empty, pointed at or selected. Select a sticky and its bar starts with a Paper "

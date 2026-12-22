@@ -305,7 +305,7 @@
  "whiteboard-map-strip.js::wbSyncMapStrip#0": 38,
  "whiteboard-map-tidy.js::wbMapLayoutPositions#0": 41,
  "whiteboard-map-tidy.js::wbMapRestoreRows#0": 39,
- "whiteboard-map-waypoints.js::wbSyncMapChrome#0": 33,
+ "whiteboard-map-waypoints.js::wbSyncMapChrome#0": 32,
  "whiteboard-map.js::wbRenderMapStructure#0": 40,
  "whiteboard-menus-keys.js::wbMenusKeydownPart3#0": 91,
  "whiteboard-menus-keys.js::wbMenusKeydownPart4#0": 103,

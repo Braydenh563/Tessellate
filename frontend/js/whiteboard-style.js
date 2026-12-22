@@ -168,7 +168,7 @@
     if (!reset) return toast("Nothing selected has a style of its own to reset.");
     wbAnnounce(reset === 1 ? "Style reset." : `Style reset on ${reset} items.`);
   }
-  const WB_CONTEXT_MENU_SECTIONS = ["more-style", "more-card", "more-guides", "more-notes", "more-mindmap", "more-tidy", "more-shape", "more-link"];
+  const WB_CONTEXT_MENU_SECTIONS = ["more-style", "more-card", "more-guides", "more-notes", "more-mindmap", "more-tidy", "more-shape", "more-link", "more-order"];
 
   //: Which row of the table a selection reads. Returns null when the bar has
   //: nothing to say, which is what closes it.
@@ -194,16 +194,38 @@
       return WB_FILLABLE_SHAPES.has(parsed.shape) ? "shape" : "line";
     }
     if (sel.kind === "node") return "note";
-    //: A frame has no style to set and no order to change: it stays below
-    //: what it holds (decision 14), so the bar has nothing to offer it.
-    if (sel.kind === "object" && item.kind === "frame") return null;
-    if (sel.kind === "object") return item.kind === "text" ? "text" : "image";
+    //: A frame has no order to change: it stays below what it holds (decision 14).
+    if (sel.kind === "object" && (item.kind === "frame" || item.kind === "table" || item.kind === "text")) return item.kind;
+    if (sel.kind === "object") return WB_MAP_REFERENCE_KINDS.has(item.kind) ? "reference" : "image";
     return null;
+  }
+
+  //: What the selected kind is there for, in words (Open, Crop, Add row): the
+  //: row's `acts`, each a command, so the key, the palette and the bar do one thing.
+  function wbFillActs(ids) {
+    const group = document.querySelector('#wb-context [data-wb-ctx="acts"]');
+    if (!group || group.dataset.acts === ids.join(" ")) return;
+    group.dataset.acts = ids.join(" ");
+    group.replaceChildren(...ids.map((id) => {
+      const [label, , run, bar] = wbCommandMenuRow(id) || [];
+      if (!run) return "";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ghost small";
+      button.title = label;
+      setLabel(button, bar || label);
+      button.addEventListener("click", (e) => {
+        e.stopPropagation();
+        run();
+      });
+      return button;
+    }));
   }
 
   //: Shows exactly the groups a row names and hides the rest, in one pass, so
   //: a control can never be left over from the last selection.
   function wbApplyContextRow(row) {
+    if (row?.acts) wbFillActs(row.acts);
     const bar = new Set(row?.bar || []);
     const more = new Set(row?.more || []);
     for (const name of WB_CONTEXT_GROUPS) {
@@ -233,7 +255,7 @@
   const WB_SELECTION_ONLY_CONTROLS = ["wb-selbar-duplicate", "wb-selbar-delete", "wb-copy-style-row"];
 
   function wbContextMoreWrap() {
-    return document.querySelector("#wb-context [data-wb-menu-toggle]")?.closest(".wb-board-menu-wrap") || null;
+    return document.querySelector('#wb-context [aria-controls="wb-context-menu"]')?.closest(".wb-board-menu-wrap") || null;
   }
 
   function wbHideSelectionActions(keepMore) {
