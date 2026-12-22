@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from tessellate.ai import due_summary, realise
+from tessellate.ai import due_summary, quote_marks, realise
 
 #: A streak or a note total worth saying once it is reached exactly.
 STREAKS = (7, 14, 30, 60, 100, 200, 365)
@@ -41,7 +41,7 @@ def _reminder_words(text: str) -> str:
 
 def _quoted(text: str) -> str:
     """A reminder's words are an instruction ("Send the invoice"), so they are quoted to read as a name."""
-    return f"\u201c{_reminder_words(text)}\u201d"
+    return f"\u201c{quote_marks.inner_quotes(_reminder_words(text))}\u201d"
 
 
 def _ago(day, today) -> str:  # noqa: ANN001

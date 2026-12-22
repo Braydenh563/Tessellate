@@ -10500,7 +10500,16 @@ body .chip.item-label,
    draws. It takes the small rank instead. */
 #tab-dashboard[data-density="compact"] .dash-submessage {
   font-size: var(--text-sm);
-  margin-top: 0;
+}
+#tab-dashboard[data-density="compact"] .dash-fact {
+  font-size: var(--text-sm);
+}
+#tab-dashboard:is([data-density="compact"], [data-density="focused"]) .dash-hero :is(.dash-fact, .dash-submessage, .dash-clock-date) {
+  line-height: var(--space-7);
+}
+#tab-dashboard[data-density="compact"] .dash-hero-emblem {
+  width: clamp(2 * var(--space-7), var(--dash-block) - 2 * var(--space-2), 3.5rem);
+  margin-top: clamp(0px, calc((var(--dash-block) - 2 * var(--space-7)) / 2), var(--space-2));
 }
 #tab-dashboard[data-density="compact"] .dash-head {
   padding: var(--space-4) var(--space-6);
@@ -10767,6 +10776,10 @@ body .chip.item-label,
   background: none;
   /* The page's doorway, so it stands at the large control's height. */
   --control-h: var(--control-h-lg);
+}
+/* The last ⋯'s dots end under the clock's last digit: its button keeps its size and gives up the empty side of it. */
+.dash-dock > .dock-actions {
+  margin-inline-end: calc((max(var(--control-h), var(--target-min)) - 0.625rem) / -2);
 }
 @media (max-width: 599.98px) {
   /* A token apart, so two edged buttons never touch; the icon cluster's pull-in is for the wider gap. */

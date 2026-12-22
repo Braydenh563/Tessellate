@@ -5609,7 +5609,6 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   --atl-rimh: none;
   --atl-rimb: none;
   --atl-riml: none;
-  --atl-sheen: white;
   --atl-aura: none;
   --atl-core: none;
   /* A chest star's brightness (atlas.js sets it per star). */

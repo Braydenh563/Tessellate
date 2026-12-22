@@ -75,7 +75,8 @@ TAIL_LATE_TOPICS.extend(
                 "continue where i left off",
             ),
             "body": (
-                "The ... beside the greeting has Write it again, the greeting's voice (Settings' own dashboard persona) "
+                "The ... beside the greeting has three rows: Write it again, Voice (Settings' own dashboard persona; the "
+                "row names the one in use and opens the list) "
                 "and Clock and text look: digits, tiles or a dial, typeface, size, weight, colour, position, date, seconds, "
                 "12 or 24 hour, and Reset. "
                 "Under the greeting is the search box (Ctrl+P), then Customise and a ... menu. The ... menu is for doing: "

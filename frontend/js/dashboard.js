@@ -561,13 +561,12 @@ async function renderDashSubmessage() {
       bit.dataset.bit = kind;
       bit.textContent = (i && kind !== "patterns" ? " · " : "") + (i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
       if (whole) bit.title = whole;
-      //: B84: its words open its notes; its ⋯ asks if it is right (dash-day.js).
+      //: B84: its words open its notes, the words after them ask if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
       if (kind === "first") refreshAiGreeting.firstNote(bit);
       return bit;
     })
   );
-  refreshAiGreeting.mountMenu?.(); // its rows for the last pattern go with it
 }
 
 function renderDashboardGreeting() {
@@ -1232,9 +1231,8 @@ function dashDensityChosen() {
 //: canvas of that many pixels: scaling the holder would either leave an 80px box
 //: around a 48px drawing or resample the canvas. 0 means the level does not
 //: carry it at all, and the CSS hides the holder to match.
-//: Full is about the height of the words beside it: at 46px it was 41% of them and read as squeezed into the corner
-//: (the owner, 2026-12-22, with a screenshot).
-const DASH_EMBLEM_SIZE = { full: 80, compact: 48, focused: 0 };
+//: The size it is drawn at: the most the level shows. css/01-forms-settings.css shows it as tall as the words beside it.
+const DASH_EMBLEM_SIZE = { full: 96, compact: 56, focused: 0 };
 
 //: **The dashboard has drawn its banner at least once.** Set by the render,
 //: read by the density switch, because the switch used to ask whether a canvas

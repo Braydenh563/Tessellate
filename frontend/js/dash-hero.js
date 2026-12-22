@@ -189,75 +189,89 @@
 
   async function writeAgain() {
     const line = $("dash-greeting");
-    const opener = document.querySelector("#dash-hero .dash-hero-menu .kebab-opener");
+    const button = opener();
     if (!line || line.getAttribute("aria-busy") === "true") return;
     const before = line.textContent;
     line.setAttribute("aria-busy", "true");
-    setBusy(opener, true, "");
+    setBusy(button, true, "");
     let written = await refreshAiGreeting(true).catch(() => false);
     //: The composer's step is counted from the page's load, so the first press
     //: after one can land on the line already there: take the next.
     if (written && line.textContent === before) written = await refreshAiGreeting(true).catch(() => false);
     await renderDashSubmessage().catch(() => {});
-    setBusy(opener, false);
+    setBusy(button, false);
     line.removeAttribute("aria-busy");
     if (!written) toast(voiceLine("failed", "write a new greeting", "the old one stays"), true, { action: ["Try again", writeAgain] });
   }
 
-  function voiceRows() {
+  const opener = () => document.querySelector("#dash-hero .dash-hero-menu .kebab-opener");
+
+  //: One row that says the voice in use, the list behind it (the owner, 2026-12-22: the menu of sixteen rows "feels
+  //: overloaded"). "Same as Chat" follows whoever Chat has, so it wears Chat's glyph: with that persona's face it and
+  //: the persona's own row were one face twice.
+  function voiceRow() {
     const off = prefsCache?.personas_off ? "personas are off" : prefsCache?.personal_wording === false ? "lines from your notes are off" : "";
-    if (off) {
-      return [
-        { heading: `Voice: ${off}`, group: "voice" },
-        { label: "ph:mask-happy Persona settings…", group: "voice", run: () => openSettingsModal("personas") },
-      ];
-    }
+    if (off) return { label: `ph:mask-happy Voice: ${off}`, title: "Open Persona settings", run: () => openSettingsModal("personas") };
     const current = prefsCache?.dashboard_persona || "";
-    const row = (value, label, face) => ({
+    const row = (value, label, more) => ({
       label,
       radio: true,
       current: value === current,
-      group: "voice",
-      lead: () => {
-        const mark = document.createElement("span");
-        mark.className = "persona-mark";
-        mark.setAttribute("aria-hidden", "true");
-        fillPersonaMark(mark, face, 18);
-        return mark;
-      },
+      ...more,
       run: async () => {
         if (value === current) return;
         await setVoice(value);
+        //: The menu was drawn again under the row that was pressed.
+        if (document.activeElement === document.body) opener()?.focus({ preventScroll: true });
       },
     });
+    const face = (name) => () => {
+      const mark = document.createElement("span");
+      mark.className = "persona-mark";
+      mark.setAttribute("aria-hidden", "true");
+      fillPersonaMark(mark, name, 18);
+      return mark;
+    };
     const chat = personaDisplayName(prefsCache?.active_persona);
-    return [{ heading: "Voice", group: "voice" }, row("", `Same as Chat (${chat})`, chat), ...voiceNames().map((name) => row(name, name, name))];
+    return {
+      label: `ph:mask-happy Voice: ${current || "Same as Chat"}`,
+      title: "Whose voice the greeting is written in",
+      items: [
+        row("", "ph:chat-circle Same as Chat", { group: "chat", title: `Chat speaks as ${chat} now` }),
+        ...voiceNames().map((name) => row(name, name, { group: "voice", lead: face(name) })),
+      ],
+    };
   }
 
-  //: The ⋯ beside the greeting. Drawn again with every greeting and after a
-  //: change, so its ticked voice is the stored one; focus stays on it.
+  //: The ⋯ after the greeting's last word. Drawn again with every greeting and after a change, so its ticked voice is
+  //: the stored one; focus stays on it.
   function mount() {
     const line = $("dash-greeting");
     if (!line) return;
     const old = line.parentElement.querySelector(":scope > .dash-hero-menu");
     const focused = old?.contains(document.activeElement);
-    //: The Pattern line's own rows (dash-day.js), under the greeting's: the banner has one ⋯.
-    const patternRows = document.querySelector('#dash-submessage [data-bit="patterns"]')?.heroRows;
     const menu = kebabMenu(
       [
-        { label: "ph:arrows-clockwise Write it again", group: "write", title: "A new greeting line in this voice", run: writeAgain },
-        ...voiceRows(),
-        { label: "ph:clock Clock and text look…", group: "look", run: () => openLook() },
-        ...(patternRows?.length ? [{ heading: "This pattern", group: "pattern" }, ...patternRows.map((row) => ({ ...row, group: "pattern" }))] : []),
+        { label: "ph:arrows-clockwise Write it again", title: "A new greeting line in this voice", run: writeAgain },
+        voiceRow(),
+        { label: "ph:clock Clock and text look…", run: () => openLook() },
       ],
-      patternRows?.length ? "Greeting, clock and pattern" : "Greeting and clock"
+      "Greeting and clock"
     );
     menu.classList.add("dash-hero-menu");
     if (old) old.replaceWith(menu);
     else line.after(menu);
     line.parentElement.classList.add("with-menu");
     if (focused) menu.querySelector(".kebab-opener").focus();
+    observeSize(line.parentElement, sizeMark, true);
   }
+
+  //: The mark is as tall as the words beside it, from the title's capitals to the last line (01-forms-settings.css,
+  //: which holds it between two sizes).
+  const sizeMark = {
+    read: () => $("dash-greeting")?.parentElement.offsetHeight,
+    write: (tall) => tall && observeSize.vars($("dash-hero"), { "--dash-block": `${tall}px` }),
+  };
 
   // --- the look panel ------------------------------------------------------
 
@@ -369,7 +383,7 @@
     if (!panel || name === "dashboard") return;
     const focused = panel.contains(document.activeElement);
     panel.remove();
-    if (focused) document.querySelector("#dash-hero .dash-hero-menu .kebab-opener")?.focus();
+    if (focused) opener()?.focus();
   }
 
   function buildLook() {
@@ -420,7 +434,7 @@
         const stops = [...panel.querySelectorAll("button, select, [tabindex='0']")].filter((el) => el.offsetParent && !el.disabled && el.tabIndex >= 0);
         if (event.target !== stops.at(event.shiftKey ? 0 : -1)) return;
         event.preventDefault();
-        document.querySelector("#dash-hero .dash-hero-menu .kebab-opener")?.focus();
+        opener()?.focus();
       }
     });
     return panel;
@@ -442,8 +456,7 @@
   refreshAiGreeting.setVoice = setVoice;
   refreshAiGreeting.closeLook = closeLook;
   refreshAiGreeting.openLook = openLook;
-  refreshAiGreeting.openMenu = () => document.querySelector("#dash-hero .dash-hero-menu .kebab-opener")?.click();
-  refreshAiGreeting.mountMenu = mount;
+  refreshAiGreeting.openMenu = () => opener()?.click();
   refreshAiGreeting.dressHero = () => {
     mount();
     dress();

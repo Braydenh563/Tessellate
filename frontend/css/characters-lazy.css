@@ -3227,7 +3227,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 .nm-atlas .atl-belly { fill: var(--atl-belly); }
 
-.nm-atlas .atl-sheen { fill: var(--atl-sheen); opacity: 0.55; }
+.nm-atlas .atl-sheen { fill: white; opacity: 0.55; }
 
 .nm-atlas .atl-sheen-dot { opacity: 0.8; }
 
