@@ -15,7 +15,7 @@ from __future__ import annotations
 import importlib.util
 from urllib.parse import urljoin, urlparse
 
-from tessellate.core import deps, egress
+from tessellate.core import deps, egress, fetch_deadline
 
 MAX_REDIRECTS = 5
 TIMEOUT = (4, 8)
@@ -59,7 +59,12 @@ def _assert_external(url: str) -> list:
 def _session(resolve: list[str]):  # noqa: ANN202
     from curl_cffi import CurlOpt, requests as curl_requests
 
-    return curl_requests.Session(impersonate=IMPERSONATE, curl_options={CurlOpt.RESOLVE: resolve})
+    options = {CurlOpt.RESOLVE: resolve}
+    left = fetch_deadline.left()
+    if left is not None:
+        # curl's own sockets are not seen by the shared limit; `TIMEOUT` alone starts again at every byte.
+        options[CurlOpt.TIMEOUT_MS] = int(left * 1000) + 1
+    return curl_requests.Session(impersonate=IMPERSONATE, curl_options=options)
 
 
 def _resolve_entry(url: str, address) -> str:  # noqa: ANN001
@@ -107,18 +112,22 @@ def get(url: str, addresses: list):  # noqa: ANN001, ANN201
 def read(url: str):  # noqa: ANN201
     """`(response, bytes)` as `_Host.module._fetch_page` returns them, or None when the page is still walled."""
     try:
-        response, final = get(url, _Host.module._assert_external(url))
+        with fetch_deadline.within(_Host.module.READER_DEADLINE_SECONDS) as limit:
+            response, final = get(url, _Host.module._assert_external(url))
+            try:
+                raw = b""
+                for chunk in response.iter_content():
+                    limit.check()
+                    raw += chunk
+                    if len(raw) >= _Host.module._READER_MAX_BYTES:
+                        raw = raw[: _Host.module._READER_MAX_BYTES]
+                        break
+            finally:
+                response.close()
     except StillWalled:
         return None
-    try:
-        raw = b""
-        for chunk in response.iter_content():
-            raw += chunk
-            if len(raw) >= _Host.module._READER_MAX_BYTES:
-                raw = raw[: _Host.module._READER_MAX_BYTES]
-                break
-    finally:
-        response.close()
+    except fetch_deadline.TookTooLong as exc:
+        raise _Host.module.too_slow(url) from exc
     content_type = response.headers.get("content-type", "")
     if "html" not in content_type and "text" not in content_type:
         raise _Host.module.WebSearchError("That link isn't a readable page.")

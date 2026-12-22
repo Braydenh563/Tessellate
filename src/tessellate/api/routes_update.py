@@ -44,7 +44,7 @@ import requests
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
-from tessellate.core import egress, update_verify
+from tessellate.core import egress, fetch_deadline, update_verify
 from tessellate import __version__
 from tessellate.api.this_computer import is_another_device, this_computer_only
 
@@ -55,6 +55,15 @@ DOWNLOAD_TIMEOUT = 300  # a ~150MB installer on a slow connection, generously
 CHUNK_SIZE = 1 << 16
 GITHUB_REPO_API = "https://api.github.com/repos/Braydenh563/Tessellate"
 GITHUB_HEADERS = {"Accept": "application/vnd.github+json"}
+#: The whole of one question to GitHub, and of a signature; `timeout=4` is for each read.
+GITHUB_DEADLINE_SECONDS = 15.0
+
+
+def _github(path: str, **params):  # noqa: ANN202
+    """GitHub's answer about this app's releases, whole and in time or an exception."""
+    asked = {"params": params} if params else {}
+    with fetch_deadline.within(GITHUB_DEADLINE_SECONDS):
+        return requests.get(f"{GITHUB_REPO_API}{path}", timeout=4, headers=GITHUB_HEADERS, **asked)
 ASSET_PREFIX = "Tessellate-Setup-"
 ASSET_SUFFIX = ".exe"
 
@@ -247,9 +256,10 @@ def _fetch_signature(url: str | None) -> bytes | None:
     if not url:
         return None
     try:
-        response = _open(url)
-        body = b"".join(response.iter_content(chunk_size=CHUNK_SIZE))
-        response.close()
+        with fetch_deadline.within(GITHUB_DEADLINE_SECONDS):
+            response = _open(url)
+            body = next(response.iter_content(chunk_size=CHUNK_SIZE), b"")
+            response.close()
     except Exception:
         logger.exception("update signature fetch failed")
         return None
@@ -546,16 +556,9 @@ def _fetch_release_answer(beta: bool):
     """
     try:
         if beta:
-            response = requests.get(
-                f"{GITHUB_REPO_API}/releases",
-                params={"per_page": 10},
-                timeout=4,
-                headers=GITHUB_HEADERS,
-            )
+            response = _github("/releases", per_page=10)
         else:
-            response = requests.get(
-                f"{GITHUB_REPO_API}/releases/latest", timeout=4, headers=GITHUB_HEADERS
-            )
+            response = _github("/releases/latest")
     except Exception:
         logger.info("update check could not reach GitHub", exc_info=True)
         return None, {
@@ -673,12 +676,7 @@ def list_releases() -> dict:
     if not _can_auto_apply():
         return {"available": False, "reason": "not_supported", "releases": []}
     try:
-        response = requests.get(
-            f"{GITHUB_REPO_API}/releases",
-            params={"per_page": 10},
-            timeout=4,
-            headers=GITHUB_HEADERS,
-        )
+        response = _github("/releases", per_page=10)
         response.raise_for_status()
         releases = response.json()
     except Exception:
@@ -811,9 +809,8 @@ def apply_update(tag: str | None = None) -> dict:
         # even with that validation in place, so this removes the
         # client-influenced value from the URL entirely rather than trust
         # a sanitizer its data-flow analysis doesn't recognise.
-        url = f"{GITHUB_REPO_API}/releases" if tag else f"{GITHUB_REPO_API}/releases/latest"
         try:
-            response = requests.get(url, timeout=4, headers=GITHUB_HEADERS)
+            response = _github("/releases" if tag else "/releases/latest")
             response.raise_for_status()
             body = response.json()
         except Exception as exc:

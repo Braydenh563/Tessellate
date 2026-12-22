@@ -63,7 +63,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
 
-from tessellate.core import egress
+from tessellate.core import egress, fetch_deadline
 
 
 #: The file that says an install finished, and which version it was.
@@ -284,12 +284,11 @@ def read_small(url: str, limit: int, what: str, seconds: float = 60) -> bytes:
     """A small file's bytes, for the checks a person presses for
     (`core/bundled_updates.py`, `ai/currency_update.py`). Longer than `limit` is
     not that file, and `seconds` is for the whole of it, not each piece."""
-    until, raw = time.monotonic() + seconds, b""
-    with egress.purpose(what), _open_url(url, seconds) as response:
+    raw = b""
+    with egress.purpose(what), fetch_deadline.within(seconds) as whole, _open_url(url, seconds) as response:
         while len(raw) <= limit and (piece := response.read1(limit + 1 - len(raw))):
             raw += piece
-            if time.monotonic() > until:
-                raise TimeoutError("too slow")
+            whole.check()
     if len(raw) > limit:
         raise ValueError("longer than expected")
     return raw
