@@ -18685,7 +18685,8 @@ button.library-image-text:is(:hover, :focus-visible) {
 @media (min-width: 1100px) {
   /* A group's sticky head stops under the bar, not behind it: with groups side by side it says which one you are in. */
   .library-view-section .contents-heading {
-    top: 2.75rem;
+    /* The bar's own height (a control, its padding and edge) and the least gap above and below it: a typed height left the head 6px under it. */
+    top: calc(var(--control-h) + 1rem + 2px + 2 * var(--space-1));
   }
 }
 

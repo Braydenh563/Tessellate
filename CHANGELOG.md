@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - "Open the whiteboard" (Ctrl+Shift+B, or your own key) opens the Library's boards; it showed an empty page.
+- In Contents, a group's name stops under the bar as you scroll instead of 6px behind it.
 - A file made just after the Library opens is in the list and in the open tabs at once.
 - A board's and a map's toolbars no longer start at the top of the page while it loads.
 - A sub-page's trail in the document head shows the whole focus ring on each parent.
