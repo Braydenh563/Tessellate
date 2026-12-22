@@ -1,0 +1,78 @@
+"""Source text: the panel's marks, versions and Ctrl+Z are browser gestures with no node harness here.
+
+The Improve writing panel (owner, 2026-12-22: "I have to write something to
+improve it and I cant edit it in the popup panel or undo or suggest changes").
+
+What the page promises before a model or a browser is asked; the behaviour is
+driven in the running app."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+JS = (ROOT / "frontend" / "js" / "improve-panel.js").read_text(encoding="utf-8")
+HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+PANEL = HTML[HTML.index('<div id="improve-overlay"') : HTML.index("<!-- Quick sketch: the host the pad builds")]
+
+
+def _function(name: str, code: str = JS) -> str:
+    start = re.search(rf"function {name}\(", code).start()
+    return code[start : code.index("\n  }\n" if code is JS else "\n}\n", start)]
+
+
+def test_both_texts_are_fields_and_the_lock_empties_them():
+    for name in ("improve-original", "improve-result"):
+        assert re.search(rf'<textarea id="{name}"[^>]*data-holds-notebook', PANEL), name
+    for name in ("improve-custom-input", "improve-ask"):
+        field = re.search(rf'<input id="{name}"[^>]*>', PANEL, re.S).group(0)
+        assert "data-holds-notebook" in field and 'maxlength="200"' in field, name
+
+
+def test_it_opens_on_an_empty_note():
+    opening = _function("openImprove")
+    assert "return" not in opening, "nothing in the note is a reason not to open"
+    assert "toast(" not in opening
+
+
+def test_a_mode_that_needs_a_model_says_so_before_start():
+    sync = _function("improveSync")
+    assert "aiIsOff(true)" in sync and "isPrivate()" in sync
+    assert 'id="improve-need"' in PANEL and 'id="improve-need-setup"' in PANEL
+    modes = re.findall(r'name="improve-mode" value="(\w+)"', PANEL)
+    needing = re.findall(r"(\w+): \"\w+ needs a model", JS)
+    from tessellate.entry import assist
+
+    assert set(modes) - set(needing) == set(assist.RULE_MODES), "the panel and the route agree on what needs a model"
+
+
+def test_only_a_models_words_are_called_an_ai_suggestion():
+    assert 'now.ai ? "AI suggestion" : "Suggestion"' in JS
+    assert 'body.by === "composer"' in JS
+    assert "AI suggestion" not in PANEL
+
+
+def test_private_words_are_sent_as_private():
+    assert "private: isPrivate()" in _function("improveRequest")
+
+
+def test_a_note_that_changed_is_never_written_over():
+    applying = _function("applyImprove")
+    guard = applying.index("if (changed && !below) return")
+    assert guard < applying.index("editorPutUndoable(")
+    assert ".value =" not in applying, "a field written by .value loses its own undo"
+    assert applying.index("mountNoteSurfaceNow(host)") < guard
+
+
+def test_closing_asks_only_over_unused_work():
+    closing = _function("closeImprove")
+    assert "confirmDialog(" in closing and "unapplied" in closing
+    assert "improve.run?.abort()" in closing
+
+
+def test_the_shared_undo_leaves_newer_words_alone():
+    editor = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    put = _function("editorPutUndoable", editor)
+    assert 'execCommand("insertText"' in put and "offerUndo(" in put
+    assert "nothing was undone" in put

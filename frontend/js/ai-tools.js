@@ -388,17 +388,6 @@ function wireFeatureModelSelects() {
 //: lives in settings-models.js (INBOX 444), loaded with the first open of
 //: Settings, and status.js calls it behind a `typeof` guard.
 
-// --- Wave N: AI improve-writing (before/after, user approves) -----------------------
-
-let improveMode = "proofread";
-let improveTarget = null; // the textarea to write the accepted result into
-let improveCustomInstruction = "";
-
-
-
-
-
-
 // --- keeping the look across restarts (§35E) --------------------------------
 //
 // Reported as two bugs: *"the theme resets to default on every start"* and

@@ -109,36 +109,9 @@ onSurface("notes", () => {
 });
 wireFeatureModelSelects();
 
-// Wave N: improve-writing, link suggestions.
+//: The panel wires itself when it loads (improve-panel.js).
 onSurface("notes", () => {
   $("improve-btn").addEventListener("click", () => openImprove($("entry-content")));
-});
-$("improve-close").addEventListener("click", closeImprove);
-$("improve-apply").addEventListener("click", applyImprove);
-$("improve-retry").addEventListener("click", runImprove);
-for (const button of document.querySelectorAll(".improve-mode")) {
-  button.addEventListener("click", () => {
-    improveMode = button.dataset.mode;
-    for (const b of document.querySelectorAll(".improve-mode"))
-      b.classList.toggle("active", b === button);
-    const isCustom = improveMode === "custom";
-    $("improve-custom-row").classList.toggle("hidden", !isCustom);
-    // Picking a mode only gets it ready; Start (or Go, for Custom) runs it
-    // (`improveReady`, ai-tools.js).
-    if (isCustom) $("improve-custom-input").focus();
-    improveReady();
-  });
-}
-
-$("improve-custom-go").addEventListener("click", () => {
-  improveCustomInstruction = $("improve-custom-input").value;
-  runImprove();
-});
-$("improve-custom-input").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    $("improve-custom-go").click();
-  }
 });
 $("status-back").addEventListener("click", () => stepTabHistory(-1));
 $("status-forward").addEventListener("click", () => stepTabHistory(1));

@@ -3,6 +3,9 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Improve writing opens on an empty note, and both your text and the suggestion can be edited. Changes are marked with a button to leave each one out; ask for something different, step back to an earlier version, copy, insert below, or use it. Undo and Ctrl+Z take it back in one step, and only the selected part is changed when something is selected. Rewrite and Custom say they need a model before you start.
+- Dialogs: the space under a dialog's heading is the same everywhere, and mode strips share one shape.
+- Make concise works with no model: wordy phrases to short ones, fillers and doubled words out, with names, numbers, quotes, links and code left alone. The document editor's Tighten uses the same rules, so it no longer cuts "just" or "kind of" where they mean something.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

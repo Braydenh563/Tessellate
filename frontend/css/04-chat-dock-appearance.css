@@ -1767,11 +1767,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 /* The track itself is the radius table's choice-control row
-   (`--radius-choice`, 03-dashboard-widgets.css) and its segments keep the
-   same corner. A chip is not a segment: it is a label with a small radius
+   (`--radius-choice`, 03-dashboard-widgets.css) and its segments the corner
+   concentric with it. A chip is not a segment: it is a label with a small radius
    (`.chip`, 01-forms-settings.css; DESIGN.md "Pills"). */
 .seg button {
-  border-radius: calc(var(--radius) * 0.5 + var(--radius-md));
+  border-radius: var(--radius-in-choice);
 }
 
 /* **One corner language per row.** Measured in the chat dock, the densest row
@@ -4488,23 +4488,6 @@ span > .chip {
   margin-bottom: 0;
 }
 
-/* The track is the strip height, and its segments fill it rather than floating
-   inside a taller well: measured, a 28px label in a 38px track. `--space-1` of
-   padding is what leaves the segment concentric with the track at
-   `--radius-inner`, which is the relationship INBOX 101 picked that token for. */
-.doc-ai-card > #doc-ai-verb {
-  height: var(--control-h);
-  padding: var(--space-1);
-}
-
-.doc-ai-card > #doc-ai-verb label {
-  /* The label's own height comes from the track less its padding, so one number
-     decides the strip and nothing restates it. */
-  display: inline-flex;
-  align-items: center;
-  padding-block: 0;
-}
-
 /* **And between 600 and 1100, the same decision** (round 2 hole-poking,
    `touch.js` at 820 and 1024 with a coarse pointer): the band still took
    its toasts from the top, full width under the header, and a due
@@ -4530,7 +4513,6 @@ span > .chip {
    largest type in the dialog and the field a reader types into was the
    smallest. One size for both, and it is the field's: a toggle states a mode,
    it does not need to shout. */
-.doc-ai-card > #doc-ai-verb label,
 .doc-ai-card > .doc-ai-scope {
   font-size: var(--text-md);
 }
@@ -4560,44 +4542,6 @@ span > .chip {
    (07-whiteboard-misc.css records finding ten rows written that way and drawing
    left), so a class that looks like alignment and is not would be the same trap
    a third time. */
-
-/* --- the assistant's head and its three verbs (the owner, 2026-09-24:
-   "redesign the top section of this panel, it is poorly structured and
-   there's definitely a better, more modern and professional way").
-
-   Measured before (scratchpad/ui-sweeps/docaihead.js, 1440x900): the head
-   held a 32px round bordered '?', a 97px tonal "History" and a 28px bordered
-   close, three shapes at two heights; the verb control was 318px of a 688px
-   column, its segments 30px tall in a 40px track; the unchosen verbs were
-   drawn in the muted ink, which is the colour this app gives a disabled
-   control, so "Write" read as unavailable; and the chosen one differed from
-   them by an 11% ink tint alone.
-
-   Now the head is one row: the title and its '?' on the left, History and
-   Close on the right, all three the same quiet icon button. The verbs
-   are the panel's full width in three equal segments that fill the track;
-   an unchosen verb is in the body ink, and the chosen one keeps the
-   segmented recipe's fill and ink (no lift: a segment sits in its track,
-   INBOX 101) and adds weight and a ring in the accent, so which mode is on
-   reads at a glance without any segment looking switched off.
-
-   The head itself is now `.dialog-head`/`.dialog-head-actions`/
-   `.dialog-head-btn` (07-whiteboard-misc.css): DESIGN.md's "A dialog's head"
-   recipe, rolled out to every modal head that carried a text "Close"
-   instead (INBOX 431 f). This panel keeps only what is specific to it, the
-   verb segments below. */
-.doc-ai-card > #doc-ai-verb {
-  display: flex;
-  align-self: stretch;
-  width: 100%;
-  margin: 0;
-}
-
-.doc-ai-card > #doc-ai-verb label {
-  flex: 1 1 0;
-  min-width: 0;
-  color: var(--ink);
-}
 
 /* --- settings: one column for every "?", and a pane title that is a title ---
    Owner, with screenshots: "some of the settings items were missed like one

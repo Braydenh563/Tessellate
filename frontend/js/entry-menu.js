@@ -138,7 +138,7 @@
       },
       {
         label: off ? "ph:text-aa Proofread" : "ph:sparkle Improve writing",
-        title: off ? "Fixes spelling and capitals, no model" : "Proofread or rewrite this note with AI",
+        title: off ? "Fix or shorten it, with no model" : "Proofread, shorten or rewrite this note",
         run: async () => {
           if (!(await openNoteEditor(entry.id))) return;
           // The edit textarea now exists, improve it in place.

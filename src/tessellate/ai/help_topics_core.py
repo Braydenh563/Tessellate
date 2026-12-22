@@ -32,7 +32,7 @@ HELP_TOPICS: list[dict] = [
             "dictate",
             "sketch",
             "improve",
-            "proofread",
+            "proofread", "make concise",
             "generate title",
             "generate a title",
             "title from its words",
@@ -51,7 +51,7 @@ HELP_TOPICS: list[dict] = [
             "Save as draft keeps it unfiled under Drafts instead, and after either, "
             "Write another takes you back to the box. "
             "Use a template, dictate with the microphone icon, sketch with the "
-            'palette icon, or run "Improve" to proofread first, which needs no model (rewording does). '
+            'palette icon, or run "Improve": Proofread and Make concise need no model, and each change can be left out. '
             "A note's ... menu has Generate title, which with no model takes the title from the "
             "note's first sentence and is named Title from its words; it is offered only on a note that has no title yet. A long note's card opens with a one-line gist, its own first sentence under 90 characters. The Writing room has "
             '"Split into notes", which turns a block of pasted text into several '

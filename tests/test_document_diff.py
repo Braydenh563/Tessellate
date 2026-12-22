@@ -26,6 +26,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENTS_JS = ROOT / "frontend" / "js" / "documents-history.js"  # the model moved out of documents.js (docs-1101, DC13)
+DIFF_WORDS_JS = ROOT / "frontend" / "js" / "diff-words.js"
 EDITOR_CSS = ROOT / "frontend" / "css" / "09-editor.css"
 
 BEGIN = "// DOC-DIFF-BEGIN"
@@ -38,7 +39,9 @@ def diff_source() -> str:
     stop = text.find(END)
     assert start != -1, f"{BEGIN} marker is missing from documents-history.js"
     assert stop > start, f"{END} marker is missing or before {BEGIN}"
-    return text[start + len(BEGIN) : stop]
+    words = DIFF_WORDS_JS.read_text(encoding="utf-8")
+    words = words[words.index("const DIFF_WORDS_MAX_CELLS") : words.index("// DIFF-WORDS-END")]
+    return text[start + len(BEGIN) : stop] + words
 
 
 DRIVER = r"""
@@ -125,6 +128,42 @@ const shape = (ops) => ops.map((o) => o.op).join('');
   const stat = docDiffStat(ops);
   check('cap/a rewrite that shares nothing is all out then all in', stat.added === 60 && stat.removed === 60, JSON.stringify(stat));
   check('cap/applying it reproduces the newer text', docDiffApply(ops, docDiffHunks(ops), []) === b.join('\n'), '');
+}
+
+// --- the same model over words, for prose (Improve writing) ---------------
+{
+  const both = (before, after) => {
+    const ops = docDiffWords(before, after);
+    const hunks = docDiffHunks(ops);
+    return { ops, hunks, kept: docDiffApply(ops, hunks, [], ''), none: docDiffApply(ops, hunks, hunks.map((_, i) => i), '') };
+  };
+  const pairs = [
+    ['We met in order to plan teh trip.', 'We met to plan the trip.'],
+    ['one  two\n\nthree', 'one two\nthree'],
+    ['', 'all new\ntext'],
+    ['gone\n', ''],
+    ["It's Zoë's café, 3.5 km away", "It is Zoë's cafe, 3.5 km away."],
+    ['日本語のメモ', '日本語のノート'],
+    ['The plan is late. Ana will call. We wait.', 'Our schedule slipped badly. Ana will call. We wait.'],
+  ];
+  for (const [a, b] of pairs) {
+    const got = both(a, b);
+    check('words/keeping all gives the newer text: ' + a, got.kept === b, JSON.stringify(got));
+    check('words/skipping all gives the older text: ' + a, got.none === a, JSON.stringify(got));
+    check('words/no empty piece: ' + a, got.ops.every((o) => o.text), JSON.stringify(got.ops));
+  }
+  const two = both('I recieved teh parcel on Monday, and it was fine.', 'I received the parcel on Monday, and it was fine.');
+  check('words/two words side by side are one change', two.hunks.length === 1, JSON.stringify(two.ops));
+  const apart = both('I recieved a parcel on Monday from teh shop.', 'I received a parcel on Monday from the shop.');
+  check('words/two words far apart are two', apart.hunks.length === 2, JSON.stringify(apart.ops));
+  check('words/one can be skipped', docDiffApply(apart.ops, apart.hunks, [0], '') === 'I recieved a parcel on Monday from the shop.', '');
+  const long = both('The bridge was closed because of the storm last week. Ana will call.', 'Heavy weather shut that crossing seven days ago. Ana will call.');
+  check('words/a rewritten sentence is one change, not confetti', long.hunks.length === 1 && long.ops.length === 3, JSON.stringify(long.ops));
+  check('words/the same text is no change', both('a b', 'a b').hunks.length === 0, '');
+  const big = 'word '.repeat(9000);
+  const at = Date.now();
+  const heavy = both(big + 'end', 'start ' + big.replace(/word word word /g, 'word wurd word ') + 'end');
+  check('words/a very long text still answers', heavy.kept.startsWith('start ') && Date.now() - at < 4000, String(Date.now() - at));
 }
 
 process.stdout.write(JSON.stringify(results));

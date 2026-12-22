@@ -13810,6 +13810,20 @@ input[type="file"]:active::file-selector-button {
   min-height: var(--control-h-lg);
 }
 
+/* **What follows a head never touches it** (the owner, 2026-12-22, of Improve writing: "also no vertical gap").
+   No specificity, so a dialog's own spacing still wins. A paragraph under the head gives up the browser's own top
+   margin, which a flex card would add on top. A card whose rows already have a `gap` is on the list below: its gap is
+   the distance. DESIGN.md, "A dialog's head". */
+:where(.dialog-head) {
+  margin-bottom: var(--space-3);
+}
+:where(.dialog-head + p) {
+  margin-top: 0;
+}
+:where(.sheet-card, .note-picker-panel, .doc-ai-card, .wb-help-card, .dash-widgets-dialog, .confirm-card, .copy-fallback-card, .nm-viewer-card, .doc-board-card, .entry-pick-card, .wb-info-card, .improve-card) > :where(.dialog-head) {
+  margin-bottom: 0;
+}
+
 /* The title row: the name on the left, the one visible way out on the right
    (INBOX 204). The title takes the slack, never `space-between`: with
    minimise and close the free space was split and minimise sat mid-head
@@ -13879,18 +13893,6 @@ input[type="file"]:active::file-selector-button {
    from Cancel and Use this template. */
 #note-template-manage {
   margin-inline-end: auto;
-}
-
-/* Improve writing's two actions at one height (the owner at release: the
-   filled and the ghost button drew 40 and 42px side by side). No
-   `min-height` of its own: the small button's floor (`max(--target-min,
-   --button-min-h)`, 01-forms-settings.css) beats `height`, so under touch
-   both are 44 like every other dialog foot; an id-weight min-height here
-   held them at 32 (design-rows-1005, `improvefoot.js`). */
-#improve-apply,
-#improve-retry {
-  height: var(--control-h);
-  padding-block: 0;
 }
 
 /* Quick note: Clear sits at the left of its action row, the actions at the

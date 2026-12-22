@@ -230,7 +230,6 @@ REACHED_AFTER_LOAD = {
     "palette.js:messageMetaLine": "called only inside cmdPaletteAsk, which awaits ensureModule('chatTurn') first (answer-kit.js rides in it)",
     "settings-panes.js:atlasAvatar": "a palette row's optional face: typeof-guarded, and the row's icon is the designed fallback (face null)",
     "settings-panes.js:ownNameMarkStyle": "the save payload: without the bundle the look controls were never mounted, so there is no change to send and undefined omits the field",
-    "settings-wiring.js:improveReady": "a click on .improve-mode, which is inside #improve-overlay; that is hidden until openImprove (improve-panel.js:18) shows it",
     "settings.js:bgArtSeedText": "bgArtRefreshSeed returns early unless bgArtSeedUsed is defined, and that is declared in bg-art.js",
     "settings.js:bgArtHalt": "halts what bgArtRun mounted, and bgArtRun runs only once bg-art.js is in (startBgArt's typeof gate)",
     #: INBOX 1301 D6: the release calls it only when `typeof nameMarkBuddyThrow
@@ -552,6 +551,10 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "documents-history.js:restoreDocVersionWithUndo": "the history dialog, the AI panel and version restore, which only documents.js opens; tool-consent.js loads documents-history.js for its diff model alone (docDiffLines, docDiffHunks, docDiffApply, docRenderDiff)",
     "documents-codekit.js:docDiffLines": "in docAssistPropose, reached only from docAssistShow after `await lazyScript(\"/js/documents-history.js\")` (docAssistAsk)",
     "documents-codekit.js:docRenderDiff": "in docAssistPropose, reached only from docAssistShow after `await lazyScript(\"/js/documents-history.js\")` (docAssistAsk)",
+    "improve-panel.js:docDiffWords": "reached only with a version on screen, and runImprove makes one only after improveRequest awaited the documents-history.js then diff-words.js load",
+    "improve-panel.js:docDiffHunks": "reached only with a version on screen, and runImprove makes one only after improveRequest awaited the documents-history.js then diff-words.js load",
+    "improve-panel.js:docRenderWordDiff": "reached only with a version on screen, and runImprove makes one only after improveRequest awaited the documents-history.js then diff-words.js load",
+    "improve-panel.js:docDiffApply": "reached only with a version on screen, and runImprove makes one only after improveRequest awaited the documents-history.js then diff-words.js load",
     "documents-export.js:mermaidInlineForExport": "after `await lazyModuleLoads.get(\"mermaid\")`: undefined (never asked for) skips it, a pending load is awaited",
     "documents-mermaid.js:renderDocList": "behind `if ($(\"doc-list\"))`: the list exists only once the documents page is built, which loads documents-surface.js (where renderDocList lives) before it; the Diagram builder door loads this file alone, with no page",
     "documents-mermaid.js:mermaidSettled": "after `await lazyModuleLoads.get(\"mermaid\")`: undefined (never asked for) skips it, a pending load is awaited",

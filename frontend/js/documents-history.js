@@ -84,8 +84,11 @@
     //: An empty text has no lines, not one empty line. `"".split("\n")` says
     //: `[""]`, which would draw the first version of a document as "one line
     //: removed, everything added": the removal is of a line that was never there.
-    const a = docDiffSplit(before);
-    const b = docDiffSplit(after);
+    return docDiffParts(docDiffSplit(before), docDiffSplit(after));
+  }
+
+  //: Two lists of parts (lines, words, sentences), as the ops that turn one into the other.
+  function docDiffParts(a, b) {
     let start = 0;
     while (start < a.length && start < b.length && a[start] === b[start]) start++;
     let endA = a.length;
@@ -184,7 +187,7 @@
     return hunks;
   }
 
-  function docDiffApply(ops, hunks, skipped) {
+  function docDiffApply(ops, hunks, skipped, glue = "\n") {
     const skip = skipped instanceof Set ? skipped : new Set(skipped || []);
     const rejected = new Set();
     hunks.forEach((hunk, index) => {
@@ -198,7 +201,7 @@
       else if (entry.op === "+" && !isRejected) out.push(entry.text);
       else if (entry.op === "-" && isRejected) out.push(entry.text);
     });
-    return out.join("\n");
+    return out.join(glue);
   }
   // DOC-DIFF-END
 
@@ -734,5 +737,5 @@
   });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { openDocHistory, docNameCurrentVersion, docRenderDiff, docDiffLines, docDiffHunks, docDiffApply, docDiffStat });
+  Object.assign(window, { openDocHistory, docNameCurrentVersion, docRenderDiff, docDiffLines, docDiffParts, docDiffHunks, docDiffApply, docDiffStat });
 })();

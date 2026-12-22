@@ -1,4 +1,4 @@
-/* The Improve sheet's styles, out of the boot sheets (gzip budget, 2026-10-12); loaded with improve-panel.js. */
+/* The Improve writing panel's own layout, loaded with improve-panel.js. Its strip, head, marks and foot are the shared recipes (DESIGN.md). */
 
 #improve-overlay {
   position: fixed;
@@ -20,91 +20,125 @@
 }
 
 #improve-card {
-  width: min(760px, 96vw);
-  max-height: 92vh;
-  overflow-y: auto;
+  /* One height for the strip, the fields and the buttons, as `.doc-ai-card` has. */
+  --control-h: var(--control-h-body);
+  width: min(760px, 100%);
+  gap: var(--space-4);
   background: var(--modal-bg);
 }
 
-.improve-mode.active {
-  background: var(--accent-surface);
-  color: var(--on-accent);
-}
-
-#improve-custom-row {
-  margin-top: var(--space-4);
-  margin-bottom: var(--space-4);
-  gap: var(--space-3);
-  align-items: stretch;
-}
-
-#improve-custom-input {
-  flex: 1;
+#improve-card > :is(p, .row, input),
+#improve-card textarea {
   margin: 0;
 }
 
-#improve-custom-go {
-  margin: 0;
-  height: auto;
+#improve-card > * {
+  flex-shrink: 0;
+}
+
+#improve-need {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+#improve-need.hidden {
+  display: none;
 }
 
 .improve-cols {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-5);
-  margin-top: var(--space-4);
+  gap: var(--space-4);
 }
 
-@media (max-width: 599.98px) {
-  .improve-cols {
-    grid-template-columns: 1fr;
-  }
+.improve-cols.is-pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
 }
 
-#improve-result {
-  border-color: var(--border);
-}
-
-/* Improve writing's modes are the document AI assistant's verb bar (the
-   owner at release: "change the pill selection bar to be the same"): one
-   full-width track, equal segments, the chosen one a quiet ground with an
-   accent ring rather than four separate bordered buttons and a filled one.
-   Same measures as `.doc-ai-card > #doc-ai-verb`. */
-#improve-modes {
+.improve-col {
   display: flex;
-  gap: 0.15rem;
-  height: var(--control-h);
-  padding: var(--space-1);
-  background: var(--chip-bg);
-  border-radius: var(--radius-choice);
-}
-:root[data-glass="off"] #improve-modes {
-  background: var(--card);
-  border: 1px solid var(--border);
-}
-#improve-modes > .improve-mode {
-  flex: 1 1 0;
-  /* Never square: `--radius-inner` is 0 at a small radius setting, and
-     the chosen segment drew square corners (the owner at release). */
-  border-radius: max(var(--radius-inner), var(--radius-sm));
+  flex-direction: column;
+  gap: var(--space-2);
   min-width: 0;
-  height: 100%;
-  padding-block: 0;
-  justify-content: center;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: var(--text-md);
-  font-weight: 500;
-  box-shadow: none;
 }
-#improve-modes > .improve-mode:not(.active):hover,
-#improve-modes > .improve-mode:not(.active):is(:focus-visible, :has(:focus-visible)) {
-  background: var(--ghost-btn-bg);
+
+.improve-col.hidden {
+  display: none;
 }
-#improve-modes > .improve-mode.active {
-  background: var(--ghost-btn-bg);
-  color: var(--ink);
+
+/* Both labels stand on one line, the version buttons' height, so the two boxes start level. */
+.improve-col-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--dialog-head-btn-size);
+}
+
+.improve-col-head > label {
+  margin: 0 auto 0 0;
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+#improve-versions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+#improve-versions.hidden {
+  display: none;
+}
+
+#improve-card textarea {
+  resize: vertical;
+}
+
+#improve-changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+#improve-changes.hidden {
+  display: none;
+}
+
+#improve-changes > p {
+  margin: 0;
+}
+
+#improve-ask-row {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+#improve-ask-row > input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+#improve-ask-row > button {
+  flex: none;
+  margin: 0;
+}
+
+/* No `min-height`: the touch floor (44) has to win over it, and an id would beat the floor. */
+#improve-ask-row > button,
+#improve-card input[type="text"] {
+  height: var(--control-h);
+  padding-block: 0;
+}
+
+/* Beside the two that use the suggestion, trying again is the quiet one at the start of the row. */
+#improve-start.quiet {
+  margin-inline-end: auto;
+}
+
+#improve-status:empty {
+  display: none;
 }
