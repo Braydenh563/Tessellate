@@ -27,8 +27,8 @@ def test_confirm_and_undo_pass_their_row_so_both_buttons_lock():
 def test_focus_goes_to_the_box_after_confirm_and_cancel_never_to_undo():
     """It went to the card's first button, which after Confirm is Undo: the next Space took the change back (blind test 1222)."""
     assert 'card.querySelector("button") ||' not in BODY
-    assert "settledFocus())) // a settled card never drops focus to BODY" in BODY
-    assert "card.replaceWith(chip), settledFocus(chip);" in BODY
-    settled = BODY.split("const settledFocus = ", 1)[1].split("};", 1)[0]
+    assert "settledFocus(holder, card))) // a settled card never drops focus to BODY" in BODY
+    assert 'settledFocus(holder, toolChip("ph:x Cancelled: nothing was changed."), card);' in BODY
+    settled = frontend_text("answer-tools.js").split("function settledFocus(", 1)[1].split("\n  }\n", 1)[0]
     assert '"command-palette-input"' in settled and '"question"' in settled and '"chat-input"' in settled
     assert "pointer: coarse" in settled, "a finger's press opens no keyboard"

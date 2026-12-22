@@ -274,6 +274,12 @@
       return el;
     };
 
+    //: A step that is a whole sentence is followed by another, never by ".,".
+    const afterStep = (step, said) => {
+      const whole = /[.!?]$/.test((step || "").trim());
+      return whole ? ` ${said.charAt(0).toUpperCase()}${said.slice(1)}` : `, ${said}`;
+    };
+
     // A step's state, shown on the plan itself. The timeline records what
     // happened; this is the only place that says how far through it got.
     const markStep = (entry, index, state, reason, event = {}) => {
@@ -335,9 +341,7 @@
         const why = document.createElement("span");
         why.className = "plan-step-reason";
         const said = state === "retrying" || state === "replanned" || state === "paging" ? stepStateWords(state, { ...event, reason }) : reason;
-        //: A step that is a whole sentence is followed by another, never by ".,".
-        const whole = /[.!?]$/.test((entry.plan.steps[index] || "").trim());
-        why.textContent = whole ? ` ${said.charAt(0).toUpperCase()}${said.slice(1)}` : `, ${said}`;
+        why.textContent = afterStep(entry.plan.steps[index], said);
         //: Right after the step's own words: after the writes line it began a line with its comma.
         item.insertBefore(why, item.querySelector(".plan-step-writes"));
       }

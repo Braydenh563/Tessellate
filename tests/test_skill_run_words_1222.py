@@ -105,9 +105,14 @@ def test_the_saved_answer_drops_a_refused_try_too():
     assert turn.answer_text == "Kept.\n\nNothing found."
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 def test_a_step_that_ends_in_a_full_stop_is_followed_by_a_sentence():
     source = with_pieces("chat-turn-agent.js")
-    assert "why.textContent = whole ?" in source
+    after = source[source.index("const afterStep = ") : source.index("};", source.index("const afterStep = ")) + 2]
+    script = after + 'console.log(afterStep("Read them.", "nothing changed") + "|" + afterStep("Read them", "nothing changed"));'
+    said = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.strip("\n")
+    assert said == " Nothing changed|, nothing changed"
+    assert "why.textContent = afterStep(" in source
 
 
 def test_the_plan_row_says_the_rewritten_call_in_words():

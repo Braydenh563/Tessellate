@@ -136,6 +136,20 @@ The Library list's six reader files are the `libraryOcr` bundle (lazy-entries.js
 ## Tasks redesign, 2026-12-21 (owner: "improve the design and ui/ux and process of tasks")
 
 Built (this branch): drawn 20px check, row chips (priority, due, sub-task count), kebab on hover or focus, title opens a details sheet, project heading with fold and a 96px bar, quiet add row with quick-add chips and `!high`/`!low`, New task and an Inbox note, keys n, x, arrows, Delete, Undo toasts; routes `rename`, `delete`, `priority`. Measured at 1280 and 360, light and dark: box 20x20 (was 28 and 44), row 40 (was 34 and 50), bar 96x4 (was 936x6), add row 40. Open: L-general-2780 (drag handle, notes field), L-general-2781.
+## Moved from the plans, 2026-12-22 (CHAT_PLAN L-chat-3248)
+
+55c. **The area's arrangement** (the owner, 2026-12-22, L-chat-3248 and the design round). Old, then new:
+   - Answer. Old: loose text on the page in Chat, an accent-tinted frame in Ask, a bordered bubble in the Guide, and in
+     each a bordered table, code box and notice. New: one soft box in all of them, nothing framed inside it.
+   - Sources. Old: a two-column grid of bordered cards beside a rail. New: one row a source (number, title, category and
+     date, a line of its words); the drag grip stands outside the row.
+   - Composer. Old: eight grey capsules in one row. New: Attach, Skills, Web, Plan and the persona are words with no
+     ground at rest; only the Ask or Agent track and Send are filled. Order, words and keys are unchanged.
+   - Skills. Old: a popover holding a select, a pace switch and Run (four presses). New: the list itself, a find field
+     over it; a press runs the skill (two presses). Pace and "Add or edit skills" are its foot.
+   - The agent. Old: fourteen starters and more in two ragged columns. New: this tab's own and the recent ones first,
+     then one row of kinds that opens its starters.
+
 ## Moved from the plans, 2026-12-21 (L-ui-modernisation-2029, L-general-562)
 
 L-ui-modernisation-2029: `nameMarkBuddyChoose` counted words under a perch from five sample points of the figure; words under a fade overlay or beside the sampled card read as 0. `nameMarkBuddyDenseWords` (avatars-shape.js) counts every line box of the page under the shape (read once a placement), used for the winning candidate, the tuck, the window's small perch and the fewest-words pick; over words, `nameMarkBuddyCleanAnywhere` reads on past the budget for the first clean perch. perchwords 1093x614, 52 notes: 6 bad of 38 before (dashboard 0: 24 px, library 68: 303 px, library 101: 42 px chosen, 57 settled), 0 bad of 38 after; Library choose 80 ms. No clean place at all still takes the fewest words (hide not needed in the sweep).

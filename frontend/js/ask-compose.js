@@ -211,16 +211,9 @@
     if (event.form) return void lazyScript("/js/ask-form.js").then(() => renderActCard.form(holder, event, (values) => apiJson("/chat/form/submit", { method: "POST", silent: true, body: JSON.stringify({ consent_id: event.consent_id, values }) }))).catch((e) => toast(e.message, true)); // a form to fill in (L-chat-2239)
     const card = document.createElement("div");
     card.className = "tool-confirm";
-    //: To the box the act was asked in, never the card's Undo: the next Space took the change back (blind test 1222). A
-    //: finger keeps the card, or the keyboard would open over it.
-    const settledFocus = (left = card) => {
-      const box = document.getElementById(holder.closest("#command-palette-overlay") ? "command-palette-input" : holder.closest("#tab-notes") ? "question" : "chat-input");
-      left.tabIndex = -1;
-      (box?.checkVisibility() && !matchMedia("(pointer: coarse)").matches ? box : left).focus({ preventScroll: true });
-    };
     const lock = (row, on) => row?.querySelectorAll("button").forEach((button) => (button.disabled = on)); // a second press posted again: 409 (L-chat-2225)
     const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null, only: (steps === event.steps && card.picks?.()) || null }) })
-        .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), settledFocus())) // a settled card never drops focus to BODY (L-chat-2222)
+        .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), settledFocus(holder, card))) // a settled card never drops focus to BODY (L-chat-2222)
         .catch((error) => (error.status === 409 ? card.replaceWith(toolChip("ph:check That was already done.")) : (lock(row, false), toast(error.message, true)))));
     const line = (label, ...more) => {
       const text = document.createElement("p");
@@ -298,8 +291,7 @@
         false),
         smallButton("Cancel", "Don't do this", () => {
           chatHistoryToSend.settle(card, event, "cancelled");
-          const chip = toolChip("ph:x Cancelled: nothing was changed.");
-          card.replaceWith(chip), settledFocus(chip);
+          settledFocus(holder, toolChip("ph:x Cancelled: nothing was changed."), card);
         })
       );
       //: The line above the card already says the change (L57: the bubble read it twice); the label stays on the group for a screen reader.

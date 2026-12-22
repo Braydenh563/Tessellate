@@ -693,6 +693,12 @@ textarea.drag-over {
   .command-palette-examples {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Five kinds in a phone's width: they share it, so the last is never past the edge. */
+  .command-palette-examples > .starter-kinds > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: var(--space-1);
+  }
 }
 /* The verb a group of starters belongs to (CHAT_PLAN.md decision 9's
    grouping), across both columns of the grid above so the chips under it read
@@ -715,14 +721,6 @@ textarea.drag-over {
 .starter-kinds {
   grid-column: 1 / -1;
   margin-top: var(--space-3);
-}
-/* Five kinds in a phone's width: they share it, so the last is never past the edge. */
-@media (max-width: 480px) {
-  .command-palette-examples > .starter-kinds > button {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding-inline: var(--space-1);
-  }
 }
 .starter-list,
 .command-palette-examples > .list-filter,

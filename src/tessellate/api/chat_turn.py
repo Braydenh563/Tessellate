@@ -578,8 +578,7 @@ def _note_kind(t: _Turn, kind: str, payload: dict) -> None:
 
 
 def _fold_break(t: _Turn, kind: str, payload: dict) -> None:
-    """A tool or step event ends the paragraph; a tool's touched notes are kept, and a skill step's refused try
-    takes its words with it (one sentence stood eight times in the saved answer, blind test 1222)."""
+    """Ends the paragraph; keeps a tool's touched notes, and cuts the words of a skill step's refused try (1222)."""
     t.in_prose = False
     if kind == "step" and payload.get("state") in ("retrying", "replanned"):
         t.answer_text = t.answer_text[: t.try_from]
