@@ -11,7 +11,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: more to choose when printing: A3, A5, Legal and own sizes, own margins, text size, font, spacing, columns, what stands in the header and footer, cover and contents pages, numbered headings, web addresses, some pages or the selection, black and white. Choices are kept, in named sets too, with Reset.
 - Documents: a print has its numbers beside tick boxes, dark ink whatever the theme, the name once instead of three times, a task's second line under its words, and even margins; no heading ends a page, no table row or picture is cut, and a long table says its head again on each page.
 - Documents: the print dialog's switches have room before them, and an option the chosen format cannot carry is not shown.
-- Documents: a code file prints in a code font again, and an embedded card or a second copy of a diagram keeps its words and arrowheads on paper.
+- Documents: a code file prints in a code font again, a diagram file prints as its picture instead of its source, and an embedded card or a second copy of a diagram keeps its words and arrowheads on paper.
 - Documents: in the Windows app, Save as PDF writes the file straight to the exports folder and Print sends to the printer, copies and sides you choose, with no Windows print window unless you ask for it.
 - Manual: it prints by the same dialog, with the same preview.
 - Help: a Guide topic on printing, and the find panel's help names its options menu.

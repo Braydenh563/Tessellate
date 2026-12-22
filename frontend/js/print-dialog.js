@@ -15,7 +15,7 @@
   //: page and the style and breaks its own pages, so a preview of ours would not be its pages.
   const ALL = null;
   const KINDS = {
-    pdf: { carries: ALL, words: "PDF" },
+    pdf: { carries: ALL, words: "Print or PDF" },
     docx: { carries: ["size", "own-size", "orientation", "margin", "own-margins", "style"], words: "Word", says: "A .docx for Word, Pages or LibreOffice." },
     html: { carries: ["style"], words: "HTML", says: "One web page, pictures included, that opens in any browser." },
     md: { carries: [], words: "Markdown", says: "The document as you typed it, markdown and all." },
@@ -432,8 +432,9 @@
       if (d.job) close(d.setup, how);
     };
     d.go.addEventListener("click", () => press(d.desk && d.to.printer !== WINDOWS ? "printer" : "browser"));
-    d.save = smallButton("ph:file-pdf Save as PDF", "Save the pages as a PDF in the exports folder", () => press("file"));
-    d.save.id = "doc-print-save";
+    d.save = Object.assign(el("button", "ghost"), { type: "button", id: "doc-print-save", title: "Save a PDF in the exports folder" });
+    setLabel(d.save, "ph:file-pdf Save as PDF");
+    d.save.addEventListener("click", () => press("file"));
     foot.append(cancel, d.save, d.go);
     return foot;
   }

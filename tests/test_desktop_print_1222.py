@@ -90,18 +90,22 @@ def core(monkeypatch):
 
 
 def test_with_no_window_the_page_is_told_to_print_as_a_browser_does(client):
-    assert client.get("/desktop/print").json() == {"available": False, "printers": [], "default": ""}
-    assert client.post("/desktop/print/pdf", json={**A4, "filename": "a.pdf"}).status_code == 409
-    assert client.post("/desktop/print", json={**A4, "printer": "Study"}).status_code == 409
+    state = client.get("/desktop/print")
+    saved = client.post("/desktop/print/pdf", json={**A4, "filename": "a.pdf"})
+    sent = client.post("/desktop/print", json={**A4, "printer": "Study"})
+    assert state.json() == {"available": False, "printers": [], "default": ""}
+    assert (saved.status_code, sent.status_code) == (409, 409)
 
 
 def test_a_window_that_cannot_answer_is_a_window_without_a_printer(client, core):
     core.form.webview.CoreWebView2 = None  # not loaded yet, or the old renderer
-    assert client.get("/desktop/print").json()["available"] is False
+    state = client.get("/desktop/print")
+    assert state.json()["available"] is False
 
 
 def test_the_printers_and_the_usual_one_are_named(client, core):
-    assert client.get("/desktop/print").json() == {"available": True, "printers": ["Study", "Hall"], "default": "Hall"}
+    state = client.get("/desktop/print")
+    assert state.json() == {"available": True, "printers": ["Study", "Hall"], "default": "Hall"}
     assert core.told == []
 
 
@@ -109,8 +113,8 @@ def test_a_pdf_goes_to_the_exports_folder_on_the_page_s_own_paper(client, core):
     first = client.post("/desktop/print/pdf", json={"width": 297, "height": 210, "filename": "../Field/guide.pdf"})
     assert first.status_code == 200, first.text
     saved = first.json()
-    assert Path(saved["path"]).read_bytes().startswith(b"%PDF") and saved["bytes"] == 17
-    assert Path(saved["path"]).name in {f["filename"] if "filename" in f else f["name"] for f in client.get("/files/exports").json()["files"]}
+    kept = client.get(f"/files/exports/{saved['filename']}")
+    assert kept.content == b"%PDF-1.7 stand-in" and saved["bytes"] == len(kept.content)
     told = core.told[0]
     assert (told.Orientation, round(told.PageWidth, 2), round(told.PageHeight, 2)) == ("Landscape", 8.27, 11.69)
     assert (told.MarginTop, told.MarginLeft, told.ScaleFactor) == (0, 0, 1)
@@ -123,12 +127,14 @@ def test_a_pdf_that_could_not_be_written_is_said_and_leaves_nothing(client, core
     core.write = False
     answer = client.post("/desktop/print/pdf", json={**A4, "filename": "never.pdf"})
     assert answer.status_code == 409 and answer.json()["detail"] == "The PDF could not be written."
-    assert "never" not in str(client.get("/files/exports").json()["files"])
+    exports = client.get("/files/exports")
+    assert "never" not in exports.text
 
 
 def test_a_print_is_told_its_printer_copies_sides_and_colour(client, core):
     body = {**A4, "printer": "Study", "copies": 3, "sides": "long", "colour": False}
-    assert client.post("/desktop/print", json=body).json() == {"sent": "Study"}
+    answer = client.post("/desktop/print", json=body)
+    assert answer.json() == {"sent": "Study"}
     told = core.told[0]
     assert (told.PrinterName, told.Copies, told.Duplex, told.ColorMode, told.MediaSize) == ("Study", 3, "TwoSidedLongEdge", "Grayscale", "Custom")
     assert (told.Orientation, round(told.PageWidth, 2), round(told.PageHeight, 2)) == ("Portrait", 8.27, 11.69)

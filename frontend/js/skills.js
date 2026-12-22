@@ -567,10 +567,8 @@ downloadBlob.asWord = async (title, markdown) => {
 //: the toast opens the folder ("I have to dig in the app data files to find them"), and a notification keeps the path when the
 //: toast has gone (INBOX 159). A property of `saveFile`: one name in the shared scope.
 saveFile.tell = (saved) => {
-  toastAction(`Saved to ${saved.path}`, "Open folder", () => {
-    apiJson("/files/open-exports-folder", { method: "POST" }).catch((error) => {
-      toast(error.message || voiceLine("failed", "open the exports folder"), true);
-    });
+  toastAction(`Saved to ${saved.path}`, "Open folder", async () => {
+    if (await ensureModule("notifications")) openNotifications.exportsFolder();
   }, { record: false });
   renderExportsList();
   recordNotification({

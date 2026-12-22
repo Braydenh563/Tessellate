@@ -190,6 +190,17 @@ const shown = () => {
     return { rows: rows.length, first: [...rows[0].children].map((node) => node.textContent), last: [...rows.at(-1).children].map((node) => node.textContent), font: getComputedStyle(rows[0].lastElementChild).fontFamily,
       align: getComputedStyle(rows[0].firstElementChild).textAlign };
   });
+  await page.evaluate(async () => {
+    printPages.unmount();
+    const made = await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'Tide chart', content: 'flowchart TD\n  A[Boat in] --> B{Tide high}\n  B -->|yes| C[Unload]\n', file_type: 'mmd' }) });
+    await openDocument(made.id);
+  });
+  await page.waitForTimeout(500);
+  await build({ size: 'A4' });
+  out.diagram = await page.evaluate(() => {
+    const picture = document.querySelector('.print-paper figure.md-mermaid :is(svg, img)');
+    return { drawn: !!picture, words: document.querySelector('.print-paper').textContent, lines: document.querySelectorAll('.print-paper .doc-code-print-line').length };
+  });
   await page.evaluate(async () => { printPages.unmount(); await openDocument(window.proseId); });
   await page.waitForTimeout(400);
 

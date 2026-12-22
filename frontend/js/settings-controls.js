@@ -652,12 +652,7 @@
   wire("exports-refresh").addEventListener("click", renderExportsList);
 
   wire("open-exports-folder").addEventListener("click", async () => {
-    try {
-      const result = await apiJson("/files/open-exports-folder", { method: "POST" });
-      toast(`Opened ${result.path}`);
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "open the exports folder"), true);
-    }
+    if (await ensureModule("notifications")) openNotifications.exportsFolder();
   });
 
   wire("pref-export-dir").addEventListener("blur", saveExportSaveDir);

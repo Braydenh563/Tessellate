@@ -72,6 +72,8 @@ SOURCES: tuple[Source, ...] = (
     Source("core/syntaxcheck.py", raises=("ValueError",), functions=("check",)),
     Source("ai/insights.py", raises=("ValueError",), functions=("confirm", "dismiss")),
     Source("core/webclip.py", raises=("ClipRefused",)),
+    Source("core/print_hook.py", raises=("PrintFailed",)),
+    Source("core/webview_print.py", raises=("PrintFailed",)),
     Source("ai/forms.py", raises=("Refused",)),
     Source(
         "core/security.py",
@@ -376,6 +378,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_entries_list.py", "str(exc)"): "SemanticNotReady from entry/listing.py, one fixed sentence (moved from routes_entries, L-world-class-916)",
     ("paging.py", "_BAD"): "a fixed sentence, the constant in api/paging.py",
     ("routes_entries.py", "librarian.AI_FAILED_MESSAGE"): "a constant in ai/librarian.py, checked there",
+    ("routes_desktop_print.py", "str(error)"): "PrintFailed from core/print_hook.py and core/webview_print.py, checked there",
     ("routes_files.py", "reason"): "core/ocr.py unavailable_reason",
     ("routes_files_exports.py", "reason"): "core/ocr.py unavailable_reason",  # moved with its route; same source
     ("routes_files_exports.py", "str(exc)"): "ValueError and FileExistsError from entry/manager.py, ValueError from core/ocr.py set_language",  # moved with its route; same source

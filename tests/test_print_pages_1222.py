@@ -163,6 +163,12 @@ def test_a_code_file_prints_as_its_listing(printed):
     assert "mono" in code["font"].lower() and code["align"] == "end"
 
 
+def test_a_diagram_file_prints_as_its_picture(printed):
+    diagram = printed["light"]["diagram"]
+    assert diagram["drawn"] is True and diagram["lines"] == 0, diagram
+    assert "Unload" in diagram["words"] and "flowchart TD" not in diagram["words"]
+
+
 def test_the_preview_stands_beside_the_options_and_follows_them(printed):
     dialog = printed["light"]["dialog"]
     assert dialog["beside"] == {"beside": True, "over": False}

@@ -89,8 +89,9 @@
   //: The text drawn into `host`, all but what is fetched.
   function docPaperFill(host, setup, picked) {
     const text = picked?.text ?? docText();
-    if (docIsCodeFile()) host.replaceChildren(...docCodePrintLines(text, picked?.line));
-    else if (docFileType().ext === "mmd") renderDocPreview.fill(host, `\`\`\`mermaid\n${text}\n\`\`\``);
+    //: A diagram file is its picture, the part chosen of one the lines chosen (half a diagram draws nothing).
+    if (docFileType().ext === "mmd" && !picked) renderDocPreview.fill(host, `\`\`\`mermaid\n${text}\n\`\`\``);
+    else if (docIsCodeFile()) host.replaceChildren(...docCodePrintLines(text, picked?.line));
     else if (picked?.part) {
       host.replaceChildren(picked.part.cloneNode(true));
       sourcesOver(picked.part, host);
