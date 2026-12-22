@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10605, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16949, test files 5066, tests 33621, plan headings 683, app scripts 44, boot scripts 59, script files 684.
+Counts: frontend functions 10605, frontend ids 3133, CSS sections 550, backend routes 903, backend modules 16949, test files 5066, tests 33624, plan headings 683, app scripts 44, boot scripts 59, script files 684.
 
 ## Frontend functions (10605)
 
@@ -1384,27 +1384,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `firstNoteImage` | frontend/js/dashboard-cards.js:82 |
-| `generateDigest` | frontend/js/dashboard-cards.js:367 |
-| `loadDigestCache` | frontend/js/dashboard-cards.js:353 |
+| `generateDigest` | frontend/js/dashboard-cards.js:368 |
+| `loadDigestCache` | frontend/js/dashboard-cards.js:354 |
 | `miniEntryList` | frontend/js/dashboard-cards.js:119 |
 | `noteRowFile` | frontend/js/dashboard-cards.js:114 |
 | `noteRowImage` | frontend/js/dashboard-cards.js:99 |
-| `renderCategoriesWidget` | frontend/js/dashboard-cards.js:724 |
-| `renderDigestWidget` | frontend/js/dashboard-cards.js:415 |
-| `renderHeatmapWidget` | frontend/js/dashboard-cards.js:604 |
-| `renderMostLinkedWidget` | frontend/js/dashboard-cards.js:271 |
-| `renderMostOpenedWidget` | frontend/js/dashboard-cards.js:220 |
-| `renderMostUsedWidget` | frontend/js/dashboard-cards.js:260 |
-| `renderPinnedWidget` | frontend/js/dashboard-cards.js:215 |
-| `renderQuestionsWidget` | frontend/js/dashboard-cards.js:322 |
-| `renderQuickCaptureWidget` | frontend/js/dashboard-cards.js:516 |
-| `renderRecentNotesWidget` | frontend/js/dashboard-cards.js:290 |
-| `renderRemindersWidget` | frontend/js/dashboard-cards.js:528 |
-| `renderReviewWidget` | frontend/js/dashboard-cards.js:239 |
+| `renderCategoriesWidget` | frontend/js/dashboard-cards.js:725 |
+| `renderDigestWidget` | frontend/js/dashboard-cards.js:416 |
+| `renderHeatmapWidget` | frontend/js/dashboard-cards.js:605 |
+| `renderMostLinkedWidget` | frontend/js/dashboard-cards.js:272 |
+| `renderMostOpenedWidget` | frontend/js/dashboard-cards.js:221 |
+| `renderMostUsedWidget` | frontend/js/dashboard-cards.js:261 |
+| `renderPinnedWidget` | frontend/js/dashboard-cards.js:216 |
+| `renderQuestionsWidget` | frontend/js/dashboard-cards.js:323 |
+| `renderQuickCaptureWidget` | frontend/js/dashboard-cards.js:517 |
+| `renderRecentNotesWidget` | frontend/js/dashboard-cards.js:291 |
+| `renderRemindersWidget` | frontend/js/dashboard-cards.js:529 |
+| `renderReviewWidget` | frontend/js/dashboard-cards.js:240 |
 | `renderStatsWidget` | frontend/js/dashboard-cards.js:38 |
-| `renderTopTagsWidget` | frontend/js/dashboard-cards.js:301 |
-| `streamDigest` | frontend/js/dashboard-cards.js:387 |
-| `todayStamp` | frontend/js/dashboard-cards.js:349 |
+| `renderTopTagsWidget` | frontend/js/dashboard-cards.js:302 |
+| `streamDigest` | frontend/js/dashboard-cards.js:388 |
+| `todayStamp` | frontend/js/dashboard-cards.js:350 |
 
 ### frontend/js/dashboard-focus.js (18)
 
@@ -24647,20 +24647,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_after_frontmatter` | src/tessellate/ai/day_digest.py:42 |
-| `_changed` | src/tessellate/ai/day_digest.py:131 |
-| `_cut` | src/tessellate/ai/day_digest.py:76 |
-| `_digits` | src/tessellate/ai/day_digest.py:213 |
-| `_due` | src/tessellate/ai/day_digest.py:92 |
-| `_empty` | src/tessellate/ai/day_digest.py:245 |
-| `_first_line` | src/tessellate/ai/day_digest.py:52 |
-| `_head` | src/tessellate/ai/day_digest.py:66 |
+| `_changed` | src/tessellate/ai/day_digest.py:138 |
+| `_cut` | src/tessellate/ai/day_digest.py:83 |
+| `_digits` | src/tessellate/ai/day_digest.py:220 |
+| `_due` | src/tessellate/ai/day_digest.py:99 |
+| `_empty` | src/tessellate/ai/day_digest.py:252 |
+| `_first_line` | src/tessellate/ai/day_digest.py:56 |
+| `_head` | src/tessellate/ai/day_digest.py:73 |
 | `_naive` | src/tessellate/ai/day_digest.py:38 |
-| `_notes` | src/tessellate/ai/day_digest.py:88 |
-| `_numbers` | src/tessellate/ai/day_digest.py:187 |
-| `_questions` | src/tessellate/ai/day_digest.py:116 |
-| `_quiet` | src/tessellate/ai/day_digest.py:164 |
-| `compose` | src/tessellate/ai/day_digest.py:198 |
-| `refine` | src/tessellate/ai/day_digest.py:217 |
+| `_notes` | src/tessellate/ai/day_digest.py:95 |
+| `_numbers` | src/tessellate/ai/day_digest.py:194 |
+| `_questions` | src/tessellate/ai/day_digest.py:123 |
+| `_quiet` | src/tessellate/ai/day_digest.py:171 |
+| `compose` | src/tessellate/ai/day_digest.py:205 |
+| `refine` | src/tessellate/ai/day_digest.py:224 |
 
 ### src/tessellate/ai/day_sense.py (2)
 
@@ -41543,7 +41543,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33621)
+## Tests (33624)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44785,7 +44785,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_filter_day_words_p16.py | 2 |
 | tests/test_notes_filter_on_s83.py | 1 |
 | tests/test_notes_filter_private_130.py | 1 |
-| tests/test_notes_findings_1222.py | 12 |
+| tests/test_notes_findings_1222.py | 15 |
 | tests/test_notes_first_screenful.py | 1 |
 | tests/test_notes_gallery_414.py | 12 |
 | tests/test_notes_last_card_open.py | 2 |

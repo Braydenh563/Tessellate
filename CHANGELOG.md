@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes: opening Capture with a mouse or the keyboard puts the cursor in the box; the first words typed ran single-key shortcuts.
 - Notes: "Referenced by" and the card's count include notes connected to this one, as Connections does.
 - Notes: the filter box finds a word with or without its accents ("luis" finds "Luís"), `has:task` finds notes with a checkbox (in Find anything too), and a filter it does not know is named.
+- Dashboard, its Digest and Most used: a table or a checklist in a note reads as words ("Item · Cost"), not as pipes and `[ ]`.
 - Notes: "Explain this note" starts with when it was written, where it is filed, its tags and open tasks, and links without a reason share one line.
 - Privacy: a tag whose last note is deleted for good is forgotten by Capture's defaults too; its name stayed readable in the data folder.
 - Sort them: a tag you gave a note is the first evidence for its shelf ("You tagged it #harbor"), and one stray word no longer names a group for a series of notes.

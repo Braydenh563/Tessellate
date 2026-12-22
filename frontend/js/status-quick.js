@@ -55,11 +55,12 @@ async function loadMostUsed() {
     // same gap the dashboard's mini-lists had, here too since this list uses
     // the same two-function combination.
     //: A picture's markdown is not words: cut at 25 characters it showed as a
-    //: raw `![Sketch...` (dog3-1026 row 15).
-    const flat = stripFrontmatter(entry.content)
+    //: raw `![Sketch...` (dog3-1026 row 15). The first line alone, a checkbox and a table as words
+    //: ("Checklist monster [ ] ite…").
+    const flat = previewBlocks(stripFrontmatter(entry.content))
       .replace(/!\[[^\]\n]{0,99}\]\([^)\n]{0,999}\)/g, "")
       .replace(/^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+\.\s+)/gm, "")
-      .trim() || "Picture";
+      .trim().split("\n", 1)[0] || "Picture";
     const { text: sliced, truncated } = safeMdSlice(flat, 25);
     renderInlineMarkdown(text, sliced, [], true);
     if (truncated) text.appendChild(document.createTextNode("…"));

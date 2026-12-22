@@ -197,3 +197,70 @@ process.stdout.write(JSON.stringify([
         "lines": ["“Tram”: Both name the 28 tram.", "“Budget” and “Hotel”, with no reason given."],
     }
     assert got[1] == {"lead": "Written 3 Jun 2026.", "head": "It links to no other notes yet.", "lines": []}
+
+
+#: What each list hands the inline renderer, with the DOM stubbed to a tree of plain objects.
+_DOM = """
+const made = () => ({ children: [], classList: { add() {}, toggle() {} }, dataset: {}, style: {}, appendChild(x) { this.children.push(x); },
+  append(...x) { this.children.push(...x); }, replaceChildren() { this.children = []; }, addEventListener() {}, setAttribute() {} });
+const said = [];
+const document = { createElement: made, createTextNode: (t) => t, getElementById: made };
+const renderInlineMarkdown = (_el, text) => said.push(text);
+const safeMdSlice = (text, n) => ({ text: text.slice(0, n), truncated: text.length > n });
+"""
+
+
+@needs_node
+@pytest.mark.parametrize(
+    ("content", "title", "rest"),
+    [
+        ("| Item | Cost |\n| --- | --- |\n| Rope | 12 |", "Item · Cost", "Rope · 12"),
+        ("Shed\n\n- [ ] buy paint", "Shed", "buy paint"),
+    ],
+)
+def test_the_dashboard_rows_show_a_table_and_a_task_as_words(content, title, rest):
+    source = frontend_text("dashboard-cards.js")
+    start = source.index("const raw = entry.is_private")
+    body = source[start : source.index("if (heading)", start)]
+    body = re.sub(r"const image = .*?(?=\n\s*const flat)", "", body, flags=re.S)
+    got = _node(f"""
+{_DOM}const stripFrontmatter = (t) => t;
+{_function("shell-reminders.js", "previewBlocks")}
+const entry = {{ content: {json.dumps(content)} }};
+{body}
+process.stdout.write(JSON.stringify([heading, rest]));
+""")
+    assert got == [title, rest]
+
+
+@needs_node
+@pytest.mark.parametrize(
+    ("content", "wanted"),
+    [("Kit [x]\n\n- [ ] item one", "Kit [x]"), ("- [ ] item one", "item one"), ("| Item | Cost |\n| --- | --- |", "Item · Cost")],
+)
+def test_most_used_shows_no_checkbox_or_table_marks(content, wanted):
+    got = _node(f"""
+{_DOM}const stripFrontmatter = (t) => t;
+{_function("shell-reminders.js", "previewBlocks")}
+const apiJson = async () => [{{ id: 1, content: {json.dumps(content)}, access_count: 4 }}];
+{_function("status-quick.js", "loadMostUsed")}
+loadMostUsed().then(() => process.stdout.write(JSON.stringify(said)));
+""")
+    assert got == [wanted]
+
+
+@pytest.mark.parametrize(
+    ("content", "said"),
+    [
+        ("| Item | Cost |\n| --- | --- |\n| Rope | 12 |", "Item · Cost"),
+        ("- [ ] item one\n- [x] two", "item one"),
+        ("* buy milk", "buy milk"),
+        ("-5 degrees tonight", "-5 degrees tonight"),
+        ("a | b", "a | b"),
+        ("# Shed", "Shed"),
+    ],
+)
+def test_the_digest_quotes_a_table_or_a_task_as_words(content, said):
+    from tessellate.ai.day_digest import _head
+
+    assert _head(content) == said
