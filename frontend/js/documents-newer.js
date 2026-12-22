@@ -203,7 +203,7 @@
     const why = document.createElement("p");
     why.className = "doc-backlink-context";
     why.textContent = [relativeTime(note.made), note.section && `under ${note.section}`].filter(Boolean).join(", ");
-    why.title = `Shares ${note.shared.join(", ")}`;
+    why.title = note.shared.length ? `Shares ${note.shared.join(", ")}` : "";
     const foot = document.createElement("div");
     foot.className = "doc-backlink-foot";
     const add = smallButton("Add to page", note.section ? `Quote it under ${note.section}` : "Quote it at the end of the page", () => newerAdd(note));

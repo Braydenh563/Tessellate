@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 1 | 0 | 9 | 1 |
 | chat | 0 | 3 | 5 | 0 | 51 | 8 |
 | whiteboard | 0 | 0 | 0 | 1 | 6 | 0 |
-| documents | 0 | 9 | 0 | 2 | 2 | 9 |
+| documents | 0 | 10 | 0 | 2 | 2 | 10 |
 | mindmap | 0 | 0 | 0 | 1 | 8 | 0 |
 | ui-modernisation | 0 | 8 | 0 | 1 | 26 | 8 |
 | timeline | 0 | 0 | 0 | 1 | 6 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 64 | 0 |
 | general | 0 | 7 | 1 | 5 | 60 | 8 |
-| all | 0 | 27 | 7 | 11 | 232 | 34 |
+| all | 0 | 28 | 7 | 11 | 232 | 35 |
 
 ## Dispatch
 
@@ -77,6 +77,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-2689** `documents` open, S: [low] Code run: the Line N link on an error row is under 4.5:1 in light. From audit a3 code 2026-12-22. Evidence: Line N link 4.46:1 on the light error tint, library-lazy.css
 - [ ] **L-documents-2690** `documents` open, M: [idea] Code Console sees the file's definitions before a run; Python member completion. From audit a3 code 2026-12-22. Evidence: add(2, 3) before a run: 'add is not defined'; no list for os.pa after import os
 - [ ] **L-documents-2960** `documents` open, S: Folder sync does not carry a page's "Since you wrote this" marks, so Caught up and Not about this are per computer. From free roam d, 2026-12-22. Evidence: src/tessellate/entry/sync_extras.py document_state does not send Document.newer_state
+- [ ] **L-documents-2961** `documents` open, S: Since you wrote this: the server should check the note's stamp at the write, not the page before it saves. From hub 13 third review of free roam d, 2026-12-22. Evidence: frontend/js/documents-newer.js newerAdd re-reads then PUTs
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.

@@ -193,3 +193,24 @@ ADVERSARIAL: list[str] = [
     "The dog ate a bay leaf and some celery in the garden.",
     "Saw Piranesi prints at the museum gift shop.",
 ]
+
+#: A third review's kinds, written from its descriptions before anything was measured on them.
+THIRD_NEAR: list[str] = [
+    "Hana is buying flower seeds for her balcony.",
+    "Hana ran the marathon in under four hours.",
+    "A new tablet costs 400 this week.",
+    "We are not buying the Kyoto sofa from the shop after all.",
+    "The school shed does not need a new lock.",
+    "Someday we should see Lisbon in April.",
+    "The school standpipe by the gate got painted.",
+    "My sister's website has a reading list and a book club page.",
+    "The TV show built walnut cabinets in a shed.",
+]
+THIRD_TRUE: list[tuple[tuple[str, ...], str]] = [
+    ((BUDGET,), "The plumber can do the boiler service on 14 May."),
+    ((BUDGET,), "Booked the roofer to repair the roof on the 3rd."),
+    ((TRIP,), "Metro strike in Tokyo on day 3, trains stop at noon."),
+    ((MEETING,), "The standpipe is fixed."),
+    ((MEETING,), "Two panels on the shed roof are cracked."),
+    ((TRIP,), "Not doing the Arashiyama bamboo grove after all, too far."),
+]

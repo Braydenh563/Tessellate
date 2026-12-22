@@ -1,14 +1,12 @@
 """"Since you wrote this": which notes written after a document bear on it, and where.
 
 A document is written once and the notebook keeps going, so a brief or an itinerary goes quietly out of date while
-the news sits in notes nobody carries back to it. This finds those notes with no model. A note is offered only when it
-shares at least `NEEDED` words with one heading of the page (the page's title counting for every heading) that are
-rare in this notebook, so "week" and "talked" connect nothing; under `ENOUGH` of them, names from the page have to make
-up the difference (`_enough`). What a note gives to someone else, or says of a dream or last year, is not counted: a
-wrong offer costs more than a missed one. Each offer says which words and under which heading, and
-quotes the note's own sentence; nothing is written anywhere.
+the news sits in notes nobody carries back to it. A note is offered on evidence, never on shared words alone:
+it links to the page or names its title or a heading, or the stored search vector of the note agrees with a line of
+the page (`AGREES`) and they share a name. Without vectors only the first holds: a wrong offer costs more than a
+missed one. Each offer quotes a whole paragraph of the note; nothing is written anywhere.
 
-The caller chooses the notes (newer than the page's mark, never private ones) and the corpus rarity is measured in.
+The caller chooses the notes (newer than the page's mark, never private ones) and supplies their vectors.
 """
 
 from __future__ import annotations
@@ -16,9 +14,9 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
-import math
+import re
 from collections import Counter
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -27,17 +25,12 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.entry import manager_text
 from tessellate.search.query import STOPWORDS
 
-#: Rare shared words a note needs before it is offered. One is a coincidence.
-NEEDED = 2
-#: Shared words that are enough by themselves. Under this, names from the page (its title's words, its proper nouns)
-#: have to make up the difference: two shared words that are both names, or three with one. A name and one ordinary
-#: word is as often the same person's other business, and silence costs less than that.
-ENOUGH = 4
-#: A word is rare while it is in at most this share of the notebook (never under `RARE_FLOOR` notes).
-RARE_SHARE = 0.08
-#: The page's own name (a project, a place) is allowed to be on far more notes and still count.
-TITLE_SHARE = 0.25
-RARE_FLOOR = 3
+#: The cosine a note and one line of the page need, for the built-in model (`MODEL`) only. Chosen on half of a made-up
+#: notebook as the highest recall with nothing wrong; the other half is `tests/test_newer_notes.py`'s eval.
+AGREES = 0.72
+MODEL = "BAAI/bge-small-en-v1.5"
+#: Lines of a page that are embedded.
+PAGE_LINES = 200
 #: The characters of a note that are read, and of the sentence quoted from it.
 NOTE_CHARS = 4000
 QUOTE_CHARS = 220
@@ -65,6 +58,8 @@ _WORD = lazy_compile(r"[^\W_]+(?:['’][^\W_]+)?")
 _HEADING = lazy_compile(r"^ {0,3}(#{1,6})[ \t]+(\S.*)$")
 _LEAD = lazy_compile(r"^(?:[#>]+[ \t]*|[-*+][ \t]+(?:\[[ xX]\][ \t]*)?|\d{1,3}[.)][ \t]+)+")
 _STOP_AT = lazy_compile(r"(?<=[.!?])[ \t]+")
+#: A line that starts a paragraph of its own; any other line carries on the one above (notes are hard-wrapped).
+_OPENS = lazy_compile(r"^\s*(?:[-*+][ \t]|\d{1,3}[.)][ \t]|#{1,6}[ \t]|\|)")
 #: A note about a dream, a programme, the people next door or a year ago says the page's words about something else.
 _ASIDE = lazy_compile(r"(?i)\b(dream(?:t|ed)?|episode|documentary|tv|neighbou?rs?|last year)\b")
 _OWNED = lazy_compile(r"\b([^\W\d_]+)['’]s[ \t]+([^\W_]+)")
@@ -179,25 +174,39 @@ def _own_words(text: str, page: dict[str, str]) -> dict[str, str]:
     return {k: w for k, w in _terms(text).items() if k not in theirs}
 
 
-def _sentences(text: str) -> list[tuple[bool, str]]:
-    """(is a heading, sentence) for each sentence of a note, its line marks taken off."""
-    out = []
-    for line in _prose(text):
-        heading = bool(_HEADING.match(line))
+def _blocks(text: str) -> list[tuple[bool, str]]:
+    """(is a heading, paragraph or list item) down a note, soft-wrapped lines rejoined, fenced code left out. Never
+    split at a full stop: an abbreviation's looks like a sentence's end, and half a sentence can say the opposite."""
+    out: list[tuple[bool, str]] = []
+    open_, quoted, fenced = False, False, False
+    for line in (text or "").split("\n"):
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced, open_ = not fenced, False
+            continue
+        quote = line.lstrip().startswith(">")
         bare = manager_text.wiki_plain(_LEAD.sub("", line.strip())).replace("**", "").strip()
-        out.extend((heading, part.strip()) for part in _STOP_AT.split(bare) if part.strip())
+        if fenced or not bare:
+            open_ = False
+            continue
+        heading = bool(_HEADING.match(line))
+        if open_ and quote == quoted and not _OPENS.match(line):
+            out[-1] = (False, f"{out[-1][1]} {bare}")
+        else:
+            out.append((heading, bare))
+        open_, quoted = not heading, quote
     return out
 
 
-def _quote(text: str, weights: dict[str, float]) -> str:
-    """The note's sentence that carries most of what it shares; its body's words before its heading's."""
-    best, held = "", (-1, -1, -1.0)
-    for heading, sentence in _sentences(text):
-        score = sum(weights.get(s, 0.0) for s in _terms(sentence))
-        rank = (int(score > 0 and not heading), int(not heading), score)
+def _quote(blocks: list[tuple[bool, str]], wanted: set[str], phrase: str) -> str:
+    """The paragraph that names the page or carries most of what is shared; the body before a heading. Whole or not
+    at all: a cut could drop the "not"."""
+    best, held = "", (-1, -1, -1)
+    for heading, block in blocks:
+        score = len(wanted & _terms(block).keys())
+        named = int(bool(phrase) and phrase in _flat(block))
+        rank = (int((named or score) and not heading), named, score)
         if rank > held:
-            best, held = sentence, rank
-    #: Never cut: the "not" may be past the cut.
+            best, held = block, rank
     return best if len(best) <= QUOTE_CHARS else ""
 
 
@@ -213,56 +222,76 @@ def _flat(text: str) -> str:
     return " ".join((text or "").split()).casefold()
 
 
-def _weights(corpus: Iterable[Note], titled: dict[str, str]) -> Callable[[str], float]:
-    """How much a shared word says: nothing once too many notes hold it, more the rarer it is."""
-    seen_in: Counter[str] = Counter()
-    total = 0
-    for other in corpus:
-        total += 1
-        seen_in.update(_terms(other.text[:NOTE_CHARS]).keys())
-
-    def weight(term: str) -> float:
-        share = TITLE_SHARE if term in titled else RARE_SHARE
-        if seen_in[term] > max(RARE_FLOOR, int(total * share)):
-            return 0.0
-        return math.log((total + 1) / (seen_in[term] + 1))
-
-    return weight
+def _phrase(flat: str, name: str) -> str:
+    """`name` as the note writes it, when it is two words or more and there in full. One word ("Money", "Method") is
+    said about anything."""
+    wanted = _flat(name)
+    if len(wanted.split()) < 2 or not re.search(rf"(?<!\w){re.escape(wanted)}(?!\w)", flat):
+        return ""
+    return wanted
 
 
-def _enough(shared: list[str], heading: dict[str, str] | None, anchors: set[str]) -> bool:
-    """Whether the shared words are more than a coincidence. Under a heading (`heading`, its words; None for the page
-    as a whole) at least one of them has to be in its own text."""
-    if len(shared) < NEEDED or (heading is not None and not any(s in heading for s in shared)):
-        return False
-    named = len(anchors.intersection(shared))
-    return len(shared) >= ENOUGH or named >= 2 or (named == 1 and len(shared) > NEEDED)
+def _named(text: str, title: str, sections: list) -> tuple[str, int, str] | None:
+    """(heading, which of that name, the words) when the note links to the page or names it or a heading of it."""
+    flat = _flat(manager_text.wiki_plain(text))
+    for name, nth, _ in sections:
+        if name and _phrase(flat, name):
+            return name, nth, _flat(name)
+    links = {manager_text.wiki_target(inner).casefold() for inner in _WIKI.findall(text)}
+    if (title or "").strip().casefold() in links - {""} or _phrase(flat, title):
+        return "", 0, _flat(title)
+    return None
 
 
-def _place(words: dict[str, str], sections: list, titled: dict[str, str], anchors: set[str], weight: Callable[[str], float]) -> tuple[float, str, int, list[str]]:
-    """(score, heading, which of that name, shared words) for where a note's words bear hardest; no words when it bears nowhere."""
-    best: tuple[float, str, int, list[str]] = (0.0, "", 0, [])
-    for name, nth, terms in sections:
-        shared = [s for s in words if (s in terms or s in titled) and weight(s) > 0]
-        if not _enough(shared, terms if name else None, anchors):
-            continue
-        score = sum(weight(s) * (1.5 if s in titled else 1.0) for s in shared) + (0.01 if name else 0.0)
-        if score > best[0]:
-            best = (score, name, nth, shared)
-    return best
+def page_lines(title: str, content: str) -> list[tuple[str, int, str]]:
+    """(heading, which of that name, "title: sentence") for each sentence of the page: what a note is compared with."""
+    out = []
+    for name, nth, body in _sections(title, content):
+        for heading, block in _blocks(body):
+            if not heading:
+                out.extend((name, nth, f"{title}: {part}") for part in _STOP_AT.split(block) if part.strip())
+    return out[:PAGE_LINES]
 
 
-def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note], limit: int = 8) -> list[Offer]:
-    """The notes among `notes` that bear on the page, the closest first."""
+@dataclass(frozen=True)
+class Meaning:
+    """The notes' stored vectors, and the embedder for the page's lines (both unit length)."""
+
+    vectors: Mapping[int, object]
+    embed: Callable[[str], object]
+
+    def nearest(self, note: int, lines: list[tuple[str, int, str]]) -> tuple[float, str, int]:
+        held = self.vectors.get(note)
+        best = (0.0, "", 0)
+        if held is None:
+            return best
+        for name, nth, line in lines:
+            other = self.embed(line)
+            if other is not None and len(other) == len(held):
+                cosine = float(held @ other)
+                if cosine > best[0]:
+                    best = (cosine, name, nth)
+        return best
+
+
+def names_of(title: str, content: str) -> set[str]:
+    """Keys of the page's names: its title's words and its proper nouns."""
+    return set(_terms(title)) | _names(content)
+
+
+def shares_a_name(text: str, title: str, content: str) -> bool:
+    return not names_of(title, content).isdisjoint(_terms(text[:NOTE_CHARS]))
+
+
+def find(title: str, content: str, notes: Sequence[Note], meaning: Meaning | None = None, limit: int = 8) -> list[Offer]:
+    """The notes among `notes` that bear on the page, the surest first."""
     if not notes:
         return []
-    titled = _terms(title)
-    weight = _weights(corpus, titled)
-    sections = [(name, nth, _terms(body)) for name, nth, body in _sections(title, content)]
+    sections = _sections(title, content)
+    lines = page_lines(title, content) if meaning else []
     linked = {manager_text.wiki_target(inner).casefold() for inner in _WIKI.findall(content or "")}
     page = _flat(content)
-    anchors = set(titled) | _names(content)
-
+    anchors = names_of(title, content)
     mentioned = _terms(f"{title}\n{content}")
 
     offers: list[Offer] = []
@@ -270,13 +299,25 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
         text = note.text[:NOTE_CHARS]
         if any(m.casefold() not in page for m in _ASIDE.findall(text)):
             continue
+        blocks = _blocks(text)
+        if len(note.text) > NOTE_CHARS:
+            blocks = blocks[:-1]  # the one the cut runs through
         words = _own_words(text, mentioned)
-        score, section, nth, shared = _place(words, sections, titled, anchors, weight)
-        if not shared:
-            continue
+        named = _named(text, title, sections)
+        if named:
+            section, nth, phrase = named
+            score = 1.0
+        else:
+            if meaning is None or anchors.isdisjoint(words):
+                continue
+            score, section, nth = meaning.nearest(note.id, lines)
+            phrase = ""
+            if score < AGREES:
+                continue
+        shared = sorted((s for s in words if s in mentioned), key=lambda s: (s not in anchors, s))
         link = _link_name(note.text)
-        quote = _quote(text, {s: weight(s) for s in shared})
-        if not quote or (link and link.casefold() in linked) or _flat(quote.rstrip("…")) in page:
+        quote = _quote(blocks, set(shared), phrase)
+        if not quote or (link and link.casefold() in linked) or _flat(quote) in page:
             continue
         offers.append(
             Offer(
@@ -285,7 +326,7 @@ def find(title: str, content: str, notes: Sequence[Note], corpus: Iterable[Note]
                 made=note.made,
                 section=section,
                 nth=nth,
-                shared=[words[s].casefold() for s in sorted(shared, key=lambda s: (-weight(s), s))][:4],
+                shared=[words[s].casefold() for s in shared][:4],
                 quote=quote,
                 link=link,
                 score=round(score, 3),

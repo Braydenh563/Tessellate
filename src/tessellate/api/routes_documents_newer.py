@@ -17,18 +17,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import newer_notes
-from tessellate.core.database import Document, Entry
+from tessellate.ai.embeddings import vector_from_blob
+from tessellate.core.database import Document, EmbeddingRecord, Entry
 from tessellate.core.database_base import utcnow
-from tessellate.core.deps import get_session
+from tessellate.core.deps import get_embeddings, get_session
 from tessellate.entry import manager_text
 from tessellate.entry.manager import entries_for_document
 from tessellate.repo import documents as document_repo
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
-#: Newer notes read, newest first, and the notes rarity is measured over.
+#: Newer notes read, newest first.
 CANDIDATES = 500
-CORPUS = 5000
 #: Offers shown at once, and how many dismissed ones are remembered per page.
 SHOWN = 8
 REMEMBERED = 500
@@ -76,6 +76,46 @@ def _notes(session: Session, limit: int, *where) -> list[newer_notes.Note]:  # n
     return [newer_notes.Note(id=row.id, text=manager_text.readable_content(row), made=row.created_at) for row in rows]
 
 
+#: The page's lines already embedded, so opening it again costs nothing.
+_LINES: dict[str, object] = {}
+_LINES_HELD = 2000
+
+
+def _unit(vector):  # noqa: ANN001, ANN202
+    import numpy as np
+
+    norm = float(np.linalg.norm(vector)) if vector is not None else 0.0
+    return vector / norm if norm else None
+
+
+def _meaning(session: Session, ids: list[int]) -> newer_notes.Meaning | None:
+    """The stored search vectors, when the built-in model is loaded; its threshold holds for no other."""
+    service = get_embeddings()
+    if not ids or not service.is_ready():
+        return None
+    backend = service.backend_id()
+    if not backend.endswith(f":{newer_notes.MODEL}") or backend.startswith("ollama:"):
+        return None
+    rows = session.execute(
+        select(EmbeddingRecord.entry_id, EmbeddingRecord.embedding).where(
+            EmbeddingRecord.model_version == backend, EmbeddingRecord.entry_id.in_(ids)
+        )
+    )
+    vectors = {i: _unit(vector_from_blob(blob)) for i, blob in rows}
+
+    def embed(line: str):  # noqa: ANN202
+        if line not in _LINES:
+            vector = _unit(service.embed_text(line))
+            if vector is None:
+                return None
+            if len(_LINES) >= _LINES_HELD:
+                _LINES.pop(next(iter(_LINES)))
+            _LINES[line] = vector
+        return _LINES[line]
+
+    return newer_notes.Meaning({i: v for i, v in vectors.items() if v is not None}, embed)
+
+
 @router.get("/{document_id}/newer")
 def newer(document_id: int, session: Session = Depends(get_session)) -> dict:
     document = document_repo.get(session, document_id)
@@ -88,7 +128,9 @@ def newer(document_id: int, session: Session = Depends(get_session)) -> dict:
         here = Entry.workspace_id == document.workspace_id
         fresh = [n for n in _notes(session, CANDIDATES, here, Entry.created_at > since) if n.id not in skip]
         if fresh:
-            out = newer_notes.find(document.title, document.content, fresh, _notes(session, CORPUS, here), limit=SHOWN)
+            #: Only notes that share a name with the page are compared, so most opens embed nothing.
+            near = [n.id for n in fresh if newer_notes.shares_a_name(n.text, document.title, document.content)]
+            out = newer_notes.find(document.title, document.content, fresh, _meaning(session, near), limit=SHOWN)
     return {
         "since": since.replace(tzinfo=timezone.utc).isoformat(),
         "notes": [

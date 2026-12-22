@@ -4,7 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
-- Documents: "Since you wrote this" lists the newer notes that bear on a page, with no model. Add to page puts the note's sentence and a link under the right heading; Not about this and Caught up keep the list short. Private notes are never read.
+- Documents: "Since you wrote this" lists the newer notes that bear on a page (ones that link to it or name it, or, with search by meaning, ones close to a line of it that share a name). Add to page puts the note's paragraph and a link under the right heading; Not about this and Caught up keep the list short. Private notes are never read.
 - Dashboard: the constellation stops as soon as Motion, Interface animations, Performance or battery saving asks for stillness; it went on until the card was drawn again.
 - Dashboard: changing the theme or accent keeps the constellation on the category you were looking at.
 - Dashboard: when the notes behind the stars don't load, the constellation offers Retry; a notebook of private notes is no longer told they failed to load.

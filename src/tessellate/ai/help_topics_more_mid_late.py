@@ -233,12 +233,13 @@ MID_LATE_TOPICS.extend(
                 "notes written after this document",
             ),
             "body": (
-                "A document lists the notes written after it that share its words "
-                "(four of its words, or fewer that include its names; a doubtful one is not offered), "
-                "with no model: a chip in the status bar says how many, and opens "
+                "A document lists the notes written after it that bear on it: ones "
+                "that link to it or name its title or a heading, and, with search by meaning "
+                "installed, ones close to a line of it that share a name (a doubtful one is not offered). "
+                "A chip in the status bar says how many, and opens "
                 "Since you wrote this in the Outline sidebar. Each row has the "
-                "note's sentence and the heading it belongs under. Add to page "
-                "writes that sentence and a link to the note there (Ctrl+Z takes it "
+                "note's paragraph and the heading it belongs under. Add to page "
+                "writes that paragraph and a link to the note there (Ctrl+Z takes it "
                 "back), Not about this never offers the note again, and Caught up "
                 "offers nothing written before now. Private, archived and attached "
                 "notes and notes the page already links are left out, and code "

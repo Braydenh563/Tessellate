@@ -1,17 +1,23 @@
 """"Since you wrote this": the notes newer than a document that bear on it (`ai/newer_notes.py` and its route).
 
-No model anywhere: a note is offered only when it shares words that are rare in this notebook, and each offer says
-which words, which heading they belong under, and quotes the note's own sentence. Private notes are never read.
+A note is offered when it links to the page or names it or a heading of it, or its stored vector agrees with a line
+of the page and they share a name. Here the vectors are made up (`_agreeing`); the last test measures the real model
+where it is installed (`pytest -m evals`). Private notes are never read.
 """
 
 from __future__ import annotations
 
+import functools
 import json
 from datetime import datetime, timedelta, timezone
 
+import numpy as np
 import pytest
 
 from tessellate.ai import newer_notes
+from tessellate.api import routes_documents_newer
+from tessellate.core import deps, embedmodels
+from tessellate.core.database import EmbeddingRecord
 from tests import newer_notes_corpus
 from tests._clock import pin_clock
 
@@ -31,52 +37,77 @@ def _note(i: int, text: str, days: int = 1):
     return newer_notes.Note(id=i, text=text, made=datetime(2026, 3, 1, tzinfo=timezone.utc) + timedelta(days=days))
 
 
-#: Enough unrelated notes that a shared word means something (rarity is measured against them).
+#: Unrelated notes for the routes' notebook.
 FILLER = [
     _note(100 + i, f"Watered the {w} this morning and sorted the shed shelves")
-    for i, w in enumerate(["beans", "tomatoes", "basil", "mint", "squash", "kale", "leeks", "chard", "figs", "pears", "plums", "dill"])
+    for i, w in enumerate(["beans", "tomatoes", "basil", "mint", "squash", "kale"])
 ]
 
 
-def _find(notes, content=DOC, title="Harbor launch brief", **kw):
-    return newer_notes.find(title, content, notes, [n for n in notes] + FILLER, **kw)
+def _agreeing(notes, cosine=0.9):
+    """Every note's stored vector at `cosine` from every line of the page."""
+    vector = np.array([cosine, (1 - cosine**2) ** 0.5])
+    return newer_notes.Meaning({n.id: vector for n in notes}, lambda line: np.array([1.0, 0.0]))
 
 
-def test_a_note_about_the_pricing_table_lands_under_pricing():
-    found = _find([_note(1, "Pricing: the comparison table is confusing testers, move the paid tier left")])
-    assert [f.id for f in found] == [1]
-    assert found[0].section == "Pricing"
-    assert "table" in found[0].shared and found[0].quote.startswith("Pricing: the comparison table")
+def _find(notes, content=DOC, title="Harbor launch brief", cosine=0.9, **kw):
+    return newer_notes.find(title, content, notes, _agreeing(notes, cosine), **kw)
 
 
-def test_the_quote_is_the_sentence_that_shares_the_words_not_the_first():
-    text = "Ate a sandwich. The Harbor store review came back rejected over the screenshots."
-    found = _find([_note(2, text)])
+def test_without_vectors_shared_words_offer_nothing():
+    """Third review: more word rules did not converge."""
+    note = _note(1, "Harbor store review: the pricing comparison table in the paid tier")
+    assert newer_notes.find("Harbor launch brief", DOC, [note]) == []
+
+
+def test_without_vectors_a_link_or_a_name_is_offered():
+    for i, text in enumerate(
+        ["See [[Harbor launch brief]], it slipped", "The harbor launch brief is out of date", "Launch risks: one more"]
+    ):
+        assert [o.id for o in newer_notes.find("Harbor launch brief", DOC, [_note(i, text)])] == [i], text
+    under = newer_notes.find("Harbor launch brief", DOC, [_note(9, "Another of the launch risks turned up")])
+    assert under[0].section == "Launch risks"
+
+
+def test_a_one_word_heading_or_a_part_of_a_word_is_not_a_name():
+    page = "## Money\n\nAnnual rent.\n\n## Book club\n\nMonthly.\n"
+    assert newer_notes.find("Allotment meetings", page, [_note(2, "Money is tight")]) == []
+    assert newer_notes.find("Allotment meetings", page, [_note(3, "The book clubhouse burned")]) == []
+
+
+def test_agreeing_vectors_and_a_name_from_the_page():
+    note = _note(4, "The Harbor listing was turned down")
+    assert [o.id for o in _find([note])] == [4]
+    assert _find([note], cosine=newer_notes.AGREES - 0.01) == []
+    assert _find([_note(5, "The listing was turned down")]) == [], "agreement alone"
+
+
+def test_a_negated_sentence_is_offered_whole():
+    text = "The Harbor store review did not reject the screenshots after all."
+    assert [o.quote for o in _find([_note(6, text)])] == [text]
+
+
+def test_a_hard_wrapped_sentence_or_an_abbreviation_is_not_cut():
+    wrapped = "Harbor rejected the screenshots is\nnot what happened."
+    assert _find([_note(7, wrapped)])[0].quote == "Harbor rejected the screenshots is not what happened."
+    short = "The Harbor review took approx. Ten days, not two."
+    assert _find([_note(8, short)])[0].quote == short
+    quoted = "> Harbor rejected the screenshots is\n> not what happened."
+    assert _find([_note(9, quoted)])[0].quote == "Harbor rejected the screenshots is not what happened."
+
+
+def test_the_paragraph_the_read_cuts_through_is_not_quoted():
+    """Third review: only the first `NOTE_CHARS` are read, and a sentence crossing the end was quoted short."""
+    head = "Ate a sandwich.\n\n" + "x" * (newer_notes.NOTE_CHARS - 70) + "\n\n"
+    text = head + "The Harbor review passed the screenshots, according to nobody who was there."
+    assert len(head) < newer_notes.NOTE_CHARS < len(text)
+    assert all("Harbor" not in o.quote for o in _find([_note(10, text)]))
+
+
+def test_the_quote_is_the_paragraph_that_shares_the_words_not_the_first():
+    text = "Ate a sandwich.\n\nThe Harbor store review came back rejected over the screenshots."
+    found = _find([_note(11, text)])
     assert found and found[0].quote == "The Harbor store review came back rejected over the screenshots."
-    assert found[0].section == "Launch risks"
-
-
-def test_one_shared_everyday_word_is_not_enough():
-    assert _find([_note(3, "Had a long week, slept badly")]) == []
-
-
-def test_an_unrelated_note_is_not_offered():
-    assert _find([_note(4, "Sourdough starter doubled after the second feed")]) == []
-
-
-def test_two_shared_words_need_a_name_from_the_page():
-    """Two ordinary words in common are as often another subject (someone else's store, another review)."""
-    assert _find([_note(8, "The store review of my blender took a star off")]) == []
-    named = _find([_note(9, "The Harbor store review is booked")])
-    assert [f.id for f in named] == [9]
-    many = _find([_note(10, "A comparison of each paid tier, as a table, is unreadable")])
-    assert [f.id for f in many] == [10], "four of the page's words are enough without a name"
-
-
-def test_a_name_inside_the_page_counts_but_a_month_does_not():
-    page = "Trip in April\n\n## Days\n\nStay in Asakusa near the temple, blossom in April.\n"
-    assert _find([_note(11, "Asakusa temple blossom is early")], content=page, title="Japan plan")
-    assert _find([_note(12, "Holiday club in April, the temple fete too")], content=page, title="Japan in April") == []
 
 
 def test_someone_elses_thing_is_not_the_pages():
@@ -88,14 +119,6 @@ def test_someone_elses_thing_is_not_the_pages():
     assert _find([_note(17, "Sunday's standpipe rota for the allotment gate")], content=page, title=title)
 
 
-def test_one_name_needs_two_more_words_and_two_names_need_none():
-    """Re-review: a name and one ordinary word was how the same person's other business got offered."""
-    page = "## Days\n\nStay in Asakusa. Ask Kenji about the ferry tickets.\n"
-    assert _find([_note(40, "Kenji sold a guitar and some tickets")], content=page, title="x") == []
-    assert _find([_note(41, "Kenji booked the ferry tickets")], content=page, title="x")
-    assert _find([_note(42, "Kenji loves Asakusa")], content=page, title="x")
-
-
 def test_a_dream_a_programme_a_neighbour_or_last_year_is_not_the_page():
     text = "The Harbor store review rejected the screenshots"
     for i, aside in enumerate(["Dreamt ", "TV episode: ", "Our neighbour says ", "Last year "]):
@@ -104,7 +127,7 @@ def test_a_dream_a_programme_a_neighbour_or_last_year_is_not_the_page():
     assert _find([_note(55, "Last year " + text)], content=DOC + "\nLast year it took a week.\n")
 
 
-def test_a_sentence_too_long_to_quote_whole_is_not_offered():
+def test_a_paragraph_too_long_to_quote_whole_is_not_offered():
     """A quote cut short can say the opposite: the "not" may be past the cut."""
     long = "The Harbor store review rejected the screenshots " + "and then some more words " * 12 + "but that was not true."
     assert _find([_note(60, long)]) == []
@@ -118,27 +141,14 @@ def test_any_change_to_a_note_changes_its_stamp():
     assert before.quote == after.quote and before.stamp != after.stamp
 
 
-def test_offers_on_a_made_up_notebook_are_rarely_wrong():
-    """The measure the rules are held to: six pages, everyday notes, and near misses that share their words."""
-    notes = [_note(i, text) for i, (_, text) in enumerate(newer_notes_corpus.NOTES)]
-    near = [_note(1000 + i, text) for i, text in enumerate(newer_notes_corpus.NEAR_MISSES)]
-    right = wrong = misled = 0
-    for key, (title, content) in newer_notes_corpus.PAGES.items():
-        for o in newer_notes.find(title, content, notes, notes, limit=999):
-            good = key in newer_notes_corpus.NOTES[o.id][0]
-            right, wrong = right + good, wrong + (not good)
-        misled += len(newer_notes.find(title, content, near, notes + near, limit=999))
-    other = [_note(2000 + i, text) for i, text in enumerate(newer_notes_corpus.ADVERSARIAL)]
-    held = [_note(3000 + i, text) for i, (_, text) in enumerate(newer_notes_corpus.HELD_OUT)]
-    fooled = found = 0
-    for key, (title, content) in newer_notes_corpus.PAGES.items():
-        fooled += len(newer_notes.find(title, content, other, notes + other, limit=999))
-        for o in newer_notes.find(title, content, held, notes + held, limit=999):
-            good = key in newer_notes_corpus.HELD_OUT[o.id - 3000][0]
-            found, wrong = found + good, wrong + (not good)
-    assert wrong == 0, "an everyday note was offered to a page it is not about"
-    assert misled <= 2 and fooled <= 2, "near misses offered"
-    assert right >= 13 and found >= 3, "true offers lost"
+def test_without_vectors_no_near_miss_is_offered():
+    misses = newer_notes_corpus.NEAR_MISSES + newer_notes_corpus.ADVERSARIAL + newer_notes_corpus.THIRD_NEAR
+    notes = [_note(i, text) for i, text in enumerate(misses)]
+    offered = [
+        (key, o.quote) for key, (title, content) in newer_notes_corpus.PAGES.items() for o in newer_notes.find(title, content, notes)
+    ]
+    #: The one that names a heading ("book club") of the page it is not about.
+    assert offered == [("books", "My sister's website has a reading list and a book club page.")]
 
 
 def test_a_note_the_page_already_quotes_or_links_is_left_out():
@@ -157,23 +167,15 @@ def test_a_note_with_its_own_title_can_be_linked_and_a_long_first_line_cannot():
 
 def test_best_first_and_capped():
     notes = [_note(i, f"Harbor store review update, build {i}", days=i) for i in range(1, 7)]
-    corpus = notes + FILLER * 6
-    found = newer_notes.find("Harbor launch brief", DOC, notes, corpus, limit=4)
-    assert [f.id for f in found] == [6, 5, 4, 3], "equal words: the newest first"
+    found = _find(notes, limit=4)
+    assert [f.id for f in found] == [6, 5, 4, 3], "equally sure: the newest first"
+    named = _note(20, "The harbor launch brief moved", days=0)
+    assert _find([*notes, named])[0].id == 20, "naming the page is surer than a vector"
 
 
-def test_the_pages_own_name_may_be_common_and_still_connect():
-    """A project's name is on many notes; it still counts, where an ordinary word that common would not."""
-    notes = [_note(i, f"Harbor standup {i}: nothing else to report", days=i) for i in range(1, 5)]
-    notes.append(_note(9, "Harbor launch moves to Friday", days=9))
-    found = newer_notes.find("Harbor launch brief", DOC, notes, notes + FILLER * 2)
-    assert [f.id for f in found] == [9]
-
-
-def test_a_words_endings_do_not_hide_it():
-    content = "Feed the starter, then launch the reviews."
-    found = _find([_note(11, "Feeding starters after the review launches")], content=content, title="x")
-    assert found and {"feeding", "starters"} <= set(found[0].shared)
+def test_a_words_endings_do_not_hide_a_shared_name():
+    found = _find([_note(11, "Kenjis starters after the review")], content="Ask Kenji about the starter.", title="x")
+    assert found and "starters" in found[0].shared
 
 
 def test_a_document_with_no_headings_has_no_section():
@@ -224,12 +226,12 @@ def _seed_filler(client):
 
 
 def test_route_offers_only_notes_written_after_the_page(client, day):
-    before = _make(client, "Harbor store review takes a week")
+    before = _make(client, "Harbor launch brief: the review takes a week")
     _seed_filler(client)
     day(2)
     doc = _doc(client)
     day(3)
-    after = _make(client, "Harbor store review rejected the screenshots")
+    after = _make(client, "Harbor launch brief: the screenshots were rejected")
     assert _ids(client, doc) == [after] and before != after
 
 
@@ -238,8 +240,8 @@ def test_route_dismiss_and_caught_up_keep_the_page_quiet_without_touching_it(cli
     doc = _doc(client)
     stamp = client.get(f"/documents/{doc}").json()["updated_at"]
     day(2)
-    a = _make(client, "Harbor store review rejected the screenshots")
-    b = _make(client, "Harbor pricing comparison table confuses testers")
+    a = _make(client, "Harbor launch brief: the screenshots were rejected")
+    b = _make(client, "Harbor launch brief: the pricing table confuses testers")
     answer = client.post(f"/documents/{doc}/newer", json={"skip": [a]})
     assert answer.status_code == 200
     assert _ids(client, doc) == [b]
@@ -255,7 +257,7 @@ def test_route_never_reads_a_private_note(client, day):
     _seed_filler(client)
     doc = _doc(client)
     day(2)
-    nid = _make(client, "Harbor store review rejected the screenshots")
+    nid = _make(client, "Harbor launch brief: the screenshots were rejected")
     token = client.post("/auth/setup", json={"password": "correct horse battery"}).json()["token"]
     client.headers["X-Auth-Token"] = token
     r = client.post(f"/entries/{nid}/privacy", json={"private": True})
@@ -267,7 +269,7 @@ def test_route_code_documents_have_nothing_to_offer(client, day):
     _seed_filler(client)
     doc = _doc(client, file_type="py")
     day(2)
-    _make(client, "Harbor store review rejected the screenshots")
+    _make(client, "Harbor launch brief: the screenshots were rejected")
     assert _ids(client, doc) == []
 
 
@@ -282,7 +284,7 @@ def test_each_mark_can_be_taken_back(client, day):
     _seed_filler(client)
     doc = _doc(client)
     day(2)
-    a = _make(client, "Harbor store review rejected the screenshots")
+    a = _make(client, "Harbor launch brief: the screenshots were rejected")
     client.post(f"/documents/{doc}/newer", json={"skip": [a]})
     client.post(f"/documents/{doc}/newer", json={"unskip": [a]})
     assert _ids(client, doc) == [a]
@@ -293,8 +295,12 @@ def test_each_mark_can_be_taken_back(client, day):
 
 def test_a_repeated_heading_is_told_apart():
     """"Food" under day one and under day two are two places: the offer says which."""
-    content = "## Day one\n### Food\nPasteis near the river.\n## Day two\n### Food\nSardines at the Belem harbour grill.\n"
-    found = _find([_note(20, "Book the grill for sardines by the harbour in Belem")], content=content, title="x")
+    content = "## Day one\n### Food\nPasteis near the river.\n## Day two\n### Food\nSardines at Belem.\n"
+    note = _note(20, "Sardines at Belem need booking")
+    meaning = newer_notes.Meaning(
+        {20: np.array([1.0, 0.0])}, lambda line: np.array([1.0, 0.0] if "Sardines" in line else [0.0, 1.0])
+    )
+    found = newer_notes.find("x", content, [note], meaning)
     assert [(o.section, o.nth) for o in found] == [("Food", 1)]
 
 
@@ -314,23 +320,11 @@ def test_an_imported_page_skips_the_same_notes_under_their_new_ids():
     assert newer_notes.moved("not json", {}) == ""
 
 
-def test_a_day_or_month_is_not_a_shared_word():
-    """Review: "Flight simulator session with Dad on Friday" was offered to a page that books a flight for Friday."""
-    page = "## Flights\n\nBook the flight for Friday.\n"
-    assert _find([_note(30, "Flight simulator session with Dad on Friday")], content=page, title="Lisbon flights") == []
-
-
-def test_someone_elses_finished_kitchen_is_not_this_refit():
-    page = "## Cabinets\n\nThe fitter finishes the cabinets in May. Kitchen worktop still to choose.\n"
-    note = _note(31, "Sam's kitchen is finally finished, their cabinets look great")
-    assert _find([note], content=page, title="Kitchen refit") == []
-
-
 def test_route_never_offers_a_draft(client, day):
     _seed_filler(client)
     doc = _doc(client)
     day(2)
-    draft = client.post("/entries", json={"content": "Harbor store review rejected the screenshots", "is_draft": True})
+    draft = client.post("/entries", json={"content": "Harbor launch brief: the screenshots were rejected", "is_draft": True})
     assert draft.status_code == 201, draft.text
     assert _ids(client, doc) == []
 
@@ -340,6 +334,62 @@ def test_route_all_spaces_still_offers_only_the_pages_own_space(client, day):
     doc = _doc(client)
     day(2)
     side = client.post("/spaces", json={"name": "Side", "icon": "ph-circles-four"}).json()["id"]
-    made = client.post("/entries", json={"content": "Harbor store review rejected the screenshots"}, headers={"X-Workspace-ID": side})
+    made = client.post("/entries", json={"content": "Harbor launch brief: the screenshots were rejected"}, headers={"X-Workspace-ID": side})
     assert made.status_code == 201, made.text
     assert client.get(f"/documents/{doc}/newer", headers={"X-Workspace-ID": "all"}).json()["notes"] == []
+
+
+def test_route_compares_stored_vectors_when_the_built_in_model_is_loaded(client, day, monkeypatch):
+    class Service:
+        lines: list[str] = []
+
+        def is_ready(self):
+            return True
+
+        def backend_id(self):
+            return f"fastembed:{newer_notes.MODEL}"
+
+        def embed_text(self, text):
+            self.lines.append(text)
+            return np.array([1.0, 0.0], dtype="float32")
+
+    service = Service()
+    monkeypatch.setattr(routes_documents_newer, "get_embeddings", lambda: service)
+    doc = _doc(client)
+    day(2)
+    nid = _make(client, "The Harbor listing was turned down")
+    with deps.get_db().session() as session:
+        session.query(EmbeddingRecord).delete()
+        session.add(EmbeddingRecord(entry_id=nid, model_version=service.backend_id(), embedding=np.array([1.0, 0.0], dtype="float32").tobytes(), dim=2))
+        session.commit()
+    assert _ids(client, doc) == [nid]
+    asked = len(service.lines)
+    assert _ids(client, doc) == [nid] and len(service.lines) == asked, "the page's lines are embedded once"
+
+
+@pytest.mark.evals
+def test_the_real_model_offers_nothing_wrong_on_either_half():
+    """`AGREES` was chosen on the even-numbered notes; the odd ones are the half it never saw."""
+    fastembed = pytest.importorskip("fastembed")
+    folder = embedmodels.bundled_copy(newer_notes.MODEL)
+    if folder is None:
+        pytest.skip("the built-in model is not on this computer")
+    model = fastembed.TextEmbedding(newer_notes.MODEL, specific_model_path=str(folder), local_files_only=True)
+
+    def embed(text):
+        vector = next(iter(model.embed([text])))
+        return vector / np.linalg.norm(vector)
+
+    corpus = newer_notes_corpus
+    items = [(set(k), t) for k, t in corpus.NOTES + corpus.HELD_OUT + corpus.THIRD_TRUE]
+    items += [(set(), t) for t in corpus.NEAR_MISSES + corpus.ADVERSARIAL + corpus.THIRD_NEAR]
+    notes = [_note(i, text) for i, (_, text) in enumerate(items)]
+    meaning = newer_notes.Meaning({n.id: embed(n.text) for n in notes}, functools.lru_cache(maxsize=None)(embed))
+    right, wrong = [0, 0], [0, 0]
+    for key, (title, content) in corpus.PAGES.items():
+        for o in newer_notes.find(title, content, notes, meaning, limit=999):
+            (right if key in items[o.id][0] else wrong)[o.id % 2] += 1
+            if key not in items[o.id][0]:
+                print("wrong:", key, o.score, items[o.id][1])
+    print(f"tuning half {right[0]} right, {wrong[0]} wrong; held out {right[1]} right, {wrong[1]} wrong")
+    assert wrong[0] == 0 and wrong[1] <= 1 and right[0] >= 9 and right[1] >= 3
