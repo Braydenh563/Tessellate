@@ -128,3 +128,30 @@ console.log(JSON.stringify([
     phone = css[css.index("On a phone the foot is one line") :]
     assert ".answer-foot-chip > .answer-foot-short {\n    display: inline;" in phone
     assert ".answer-foot-bar > .answer-foot-chip[data-short] > .ph-text {\n    display: none;" in phone
+
+
+def test_a_citation_mark_never_lands_inside_a_number():
+    """"go back to 75[1]%." (audit a1): the mark sat at the last letter or digit, before the unit."""
+    kit = with_pieces("answer-cite.js")
+    start = kit.index("function citationInsertionPoint")
+    code = kit[start : kit.index("function addInlineCitations", start)]
+    out = _node(
+        code
+        + r"""
+const CITATION_CLOSING = /[.!?:;,)\]"'”’…。！？）」』】〕]/, CITATION_INLINE_TAGS = new Set(), Node = { TEXT_NODE: 3 };
+const at = (data, word) => {
+  let head = data;
+  const node = { data, nextSibling: null, parentNode: null, splitText(end) { head = data.slice(0, end); return { parentNode: null }; } };
+  citationInsertionPoint(node, data.indexOf(word) + word.length - 1, []);
+  return head;
+};
+console.log(JSON.stringify([
+  at("go back to 75%. Then", "75"),
+  at("it costs 3,500 now", "3"),
+  at("bake at 230°C, then", "230"),
+  at("on floor 3. 5 people came", "3"),
+  at("the word only here", "word"),
+]));
+"""
+    )
+    assert out == ["go back to 75%.", "it costs 3,500", "bake at 230°C,", "on floor 3.", "the word"]
