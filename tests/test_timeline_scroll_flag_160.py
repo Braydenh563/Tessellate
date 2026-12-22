@@ -35,7 +35,8 @@ def test_the_empty_state_rule_is_a_class_not_a_has():
     assert "#timeline-empty:not(.hidden)" not in css
     assert ".timeline-body.is-empty {" in css
     js = (ROOT / "frontend/js/timeline.js").read_text(encoding="utf-8")
-    assert "timelineBodyEmpty(nothingLoaded)" in js
+    # Moved (layout pass, 2026-12-22): a search with no match draws no row either, and left the strip alone at the card's edge.
+    assert "timelineBodyEmpty(!calendar && rows.length === 0)" in js
     assert js.count("timelineBodyEmpty(") >= 4
 
 

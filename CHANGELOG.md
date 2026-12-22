@@ -4,6 +4,16 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Timeline: a row's time or date stands beside its mark, before the title, where it stood 1,200px away at the far edge; today is named, and a week prints each day once.
+- Timeline: the count in the bar is the count alone; the kinds it is made of are its hover and the Kinds menu, whose button reads Kinds until it is filtering.
+- Timeline: the strip beside the list is filled bars, one per stretch with something in it, on a scale that leaves one busy day from flattening the rest.
+- Timeline, table: the Space column stays away when everything is in one space, and titles get the room; an open row no longer narrows them where columns are hidden.
+- Timeline, phone: search takes a full row with Kinds, Options and help under it, and a row's date sits under its title.
+- Timeline: an opened note no longer says its title twice, shows its date, and its button starts under its words.
+- Timeline: a search with no match hides the date strip, which jumped to the left edge.
+- Timeline: the help behind the ? is five short lists under headings instead of three long paragraphs.
+- Timeline: an empty notebook's bar starts at its edge instead of a gap where the count goes.
+- Previews of a checklist say the task and not its "[ ]" box, in the Timeline, Notes, Chat's note cards and history.
 - Dashboard: the greeting and the search row are one panel instead of two stacked bands, and the search field stands at the large control's height.
 - Dashboard, phone: Search is a field with its word instead of a lone glyph, and Quick access is one grid with every action on screen (it was a strip that hid two of five).
 - Dashboard: a two-column widget counts as two when the default columns are shared out, so the widgets fill the row instead of leaving a hole beside the constellation.

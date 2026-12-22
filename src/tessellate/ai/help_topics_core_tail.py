@@ -1902,7 +1902,7 @@ TAIL_TOPICS.extend(
                 "add an event",
             ),
             "body": (
-                "Feed shows the newest first, grouped by date; Table shows every "
+                "Feed shows the newest first, grouped by date, each row's time or date before its title; Table shows every "
                 "column, sortable; Calendar shows a month, a week (hour rows) or a day: reminders and "
                 "meetings at their time, a day's page at the top of its day and a chip with its title for"
                 " each note (a dot each where a day is too short). Press a day to open it as a Day view; "

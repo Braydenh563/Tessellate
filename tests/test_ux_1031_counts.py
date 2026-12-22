@@ -44,9 +44,15 @@ def test_a_one_word_reply_is_not_a_greeting():
 def test_the_timeline_count_line_names_its_kinds():
     text = frontend_text("timeline.js")
     assert "function timelineKindsText(rows)" in text
-    assert "${timelineKindsText(rows)} · ${tail}" in text
-    # The feed (appended), the grid and the table all hand their rows over.
-    assert text.count("timelineCountLine(") == 4 and text.count(", rows)") >= 2 and "    shownRows);" in text
+    # Its intent moved (owner's layout pass, 2026-12-22): the kinds were a bracket inside the count, 400px of the dock's
+    # one row beside the search box. They are the count's hover now, and the Kinds menu's own count column.
+    show = text[text.index("timelineCountLine.show ="):]
+    assert '$("timeline-count").title = timelineKindsText(rows);' in show[: show.index("};")]
+    assert 'many.className = "muted timeline-kind-count";' in text
+    # The feed, a page added to it and the table all go through the one writer, with their rows.
+    calls = text.count("timelineCountLine.show(") + frontend_text("timeline-scrubber.js").count("timelineCountLine.show(")
+    assert calls >= 3 and "shownRows);" in text
+    assert "timelineKindsText(rows)" in frontend_text("timeline-calendar.js")
 
 
 def test_an_export_says_which_entries_are_a_boards_companion(client, session):

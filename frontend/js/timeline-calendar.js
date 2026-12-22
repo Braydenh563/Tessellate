@@ -242,6 +242,7 @@
     //: heights, so the trim moves nothing the reads below measure.
     feed.classList.toggle("hidden", span !== "agenda");
     $("timeline-count").textContent = `${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"} · ${period}`;
+    $("timeline-count").title = timelineKindsText(rows);
     let trim = null;
     if (span === "agenda") {
       timelineCalMount(box, head, window.timelineHolidays?.list());

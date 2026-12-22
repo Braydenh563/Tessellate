@@ -2,9 +2,9 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10332, frontend ids 3106, CSS sections 558, backend routes 876, backend modules 16148, test files 4963, tests 32608, plan headings 683, app scripts 44, boot scripts 59, script files 668.
+Counts: frontend functions 10333, frontend ids 3106, CSS sections 558, backend routes 876, backend modules 16148, test files 4964, tests 32612, plan headings 683, app scripts 44, boot scripts 59, script files 668.
 
-## Frontend functions (10332)
+## Frontend functions (10333)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -646,42 +646,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
 | `clipText` | frontend/js/shell-reminders.js:881 |
-| `curtainShell` | frontend/js/shell-reminders.js:1704 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1613 |
+| `curtainShell` | frontend/js/shell-reminders.js:1705 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1614 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:445 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:482 |
 | `glideStrip` | frontend/js/shell-reminders.js:340 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1728 |
-| `loadReminders` | frontend/js/shell-reminders.js:976 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1729 |
+| `loadReminders` | frontend/js/shell-reminders.js:977 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:554 |
 | `markTabBarRecede` | frontend/js/shell-reminders.js:633 |
-| `notePreviewText` | frontend/js/shell-reminders.js:916 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1546 |
+| `notePreviewText` | frontend/js/shell-reminders.js:917 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1547 |
 | `onScrollEdge` | frontend/js/shell-reminders.js:669 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1372 |
-| `presetDate` | frontend/js/shell-reminders.js:1434 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1373 |
+| `presetDate` | frontend/js/shell-reminders.js:1435 |
 | `previewBlocks` | frontend/js/shell-reminders.js:908 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1668 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1567 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1414 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1555 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1409 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1096 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1088 |
-| `reminderItem` | frontend/js/shell-reminders.js:1184 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1592 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1579 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1389 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1669 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1568 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1415 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1556 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1410 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1097 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1089 |
+| `reminderItem` | frontend/js/shell-reminders.js:1185 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1593 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1580 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1390 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
 | `safeMdSlice` | frontend/js/shell-reminders.js:795 |
-| `setDue` | frontend/js/shell-reminders.js:1483 |
+| `setDue` | frontend/js/shell-reminders.js:1484 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
 | `stripFrontmatter` | frontend/js/shell-reminders.js:891 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1497 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1498 |
 | `syncEdgeFade` | frontend/js/shell-reminders.js:454 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1489 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1490 |
 | `syncScrollEdges` | frontend/js/shell-reminders.js:735 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
@@ -690,9 +690,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1427 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1509 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1149 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1428 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1510 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1150 |
 | `wikiLinkLabel` | frontend/js/shell-reminders.js:842 |
 | `wikiLinkShown` | frontend/js/shell-reminders.js:868 |
 | `wikiLinkTarget` | frontend/js/shell-reminders.js:859 |
@@ -10662,59 +10662,60 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `paintTimelineCalendar` | frontend/js/timeline-calendar.js:185 |
-| `timelineCalAdd` | frontend/js/timeline-calendar.js:839 |
-| `timelineCalCell` | frontend/js/timeline-calendar.js:442 |
-| `timelineCalCellHead` | frontend/js/timeline-calendar.js:548 |
+| `timelineCalAdd` | frontend/js/timeline-calendar.js:840 |
+| `timelineCalCell` | frontend/js/timeline-calendar.js:443 |
+| `timelineCalCellHead` | frontend/js/timeline-calendar.js:549 |
 | `timelineCalDate` | frontend/js/timeline-calendar.js:81 |
-| `timelineCalDayLabel` | frontend/js/timeline-calendar.js:398 |
+| `timelineCalDayLabel` | frontend/js/timeline-calendar.js:399 |
 | `timelineCalDays` | frontend/js/timeline-calendar.js:133 |
-| `timelineCalDots` | frontend/js/timeline-calendar.js:570 |
-| `timelineCalDragEnd` | frontend/js/timeline-calendar.js:876 |
-| `timelineCalDragOver` | frontend/js/timeline-calendar.js:864 |
-| `timelineCalDragStart` | frontend/js/timeline-calendar.js:855 |
+| `timelineCalDots` | frontend/js/timeline-calendar.js:571 |
+| `timelineCalDragEnd` | frontend/js/timeline-calendar.js:877 |
+| `timelineCalDragOver` | frontend/js/timeline-calendar.js:865 |
+| `timelineCalDragStart` | frontend/js/timeline-calendar.js:856 |
 | `timelineCalDraw` | frontend/js/timeline-calendar.js:226 |
-| `timelineCalDrop` | frontend/js/timeline-calendar.js:883 |
-| `timelineCalDropTarget` | frontend/js/timeline-calendar.js:851 |
+| `timelineCalDrop` | frontend/js/timeline-calendar.js:884 |
+| `timelineCalDropTarget` | frontend/js/timeline-calendar.js:852 |
 | `timelineCalFetch` | frontend/js/timeline-calendar.js:117 |
-| `timelineCalFill` | frontend/js/timeline-calendar.js:481 |
-| `timelineCalFit` | frontend/js/timeline-calendar.js:498 |
-| `timelineCalFocus` | frontend/js/timeline-calendar.js:820 |
-| `timelineCalGlyph` | frontend/js/timeline-calendar.js:595 |
-| `timelineCalHead` | frontend/js/timeline-calendar.js:320 |
-| `timelineCalItem` | frontend/js/timeline-calendar.js:607 |
-| `timelineCalKeyMove` | frontend/js/timeline-calendar.js:804 |
-| `timelineCalKeys` | frontend/js/timeline-calendar.js:778 |
-| `timelineCalMonth` | frontend/js/timeline-calendar.js:407 |
-| `timelineCalMore` | frontend/js/timeline-calendar.js:470 |
-| `timelineCalMoreHint` | frontend/js/timeline-calendar.js:276 |
-| `timelineCalMount` | frontend/js/timeline-calendar.js:314 |
-| `timelineCalMove` | frontend/js/timeline-calendar.js:732 |
-| `timelineCalMovePage` | frontend/js/timeline-calendar.js:925 |
-| `timelineCalMoveReminder` | frontend/js/timeline-calendar.js:898 |
-| `timelineCalOpenDay` | frontend/js/timeline-calendar.js:709 |
-| `timelineCalOpenRow` | frontend/js/timeline-calendar.js:681 |
-| `timelineCalPick` | frontend/js/timeline-calendar.js:700 |
+| `timelineCalFill` | frontend/js/timeline-calendar.js:482 |
+| `timelineCalFit` | frontend/js/timeline-calendar.js:499 |
+| `timelineCalFocus` | frontend/js/timeline-calendar.js:821 |
+| `timelineCalGlyph` | frontend/js/timeline-calendar.js:596 |
+| `timelineCalHead` | frontend/js/timeline-calendar.js:321 |
+| `timelineCalItem` | frontend/js/timeline-calendar.js:608 |
+| `timelineCalKeyMove` | frontend/js/timeline-calendar.js:805 |
+| `timelineCalKeys` | frontend/js/timeline-calendar.js:779 |
+| `timelineCalMonth` | frontend/js/timeline-calendar.js:408 |
+| `timelineCalMore` | frontend/js/timeline-calendar.js:471 |
+| `timelineCalMoreHint` | frontend/js/timeline-calendar.js:277 |
+| `timelineCalMount` | frontend/js/timeline-calendar.js:315 |
+| `timelineCalMove` | frontend/js/timeline-calendar.js:733 |
+| `timelineCalMovePage` | frontend/js/timeline-calendar.js:926 |
+| `timelineCalMoveReminder` | frontend/js/timeline-calendar.js:899 |
+| `timelineCalOpenDay` | frontend/js/timeline-calendar.js:710 |
+| `timelineCalOpenRow` | frontend/js/timeline-calendar.js:682 |
+| `timelineCalPick` | frontend/js/timeline-calendar.js:701 |
 | `timelineCalRange` | frontend/js/timeline-calendar.js:95 |
-| `timelineCalRefocus` | frontend/js/timeline-calendar.js:299 |
-| `timelineCalSetSpan` | frontend/js/timeline-calendar.js:673 |
-| `timelineCalShowToday` | frontend/js/timeline-calendar.js:289 |
+| `timelineCalRefocus` | frontend/js/timeline-calendar.js:300 |
+| `timelineCalSetSpan` | frontend/js/timeline-calendar.js:674 |
+| `timelineCalShowToday` | frontend/js/timeline-calendar.js:290 |
 | `timelineCalSpan` | frontend/js/timeline-calendar.js:87 |
 | `timelineCalSpanKeys` | frontend/js/timeline-calendar.js:69 |
-| `timelineCalSpanSeg` | frontend/js/timeline-calendar.js:370 |
-| `timelineCalStop` | frontend/js/timeline-calendar.js:434 |
-| `timelineCalTimed` | frontend/js/timeline-calendar.js:543 |
+| `timelineCalSpanSeg` | frontend/js/timeline-calendar.js:371 |
+| `timelineCalStop` | frontend/js/timeline-calendar.js:435 |
+| `timelineCalTimed` | frontend/js/timeline-calendar.js:544 |
 | `timelineCalUrl` | frontend/js/timeline-calendar.js:109 |
-| `timelineCalWeek` | frontend/js/timeline-calendar.js:626 |
-| `timelineCalWeekHead` | frontend/js/timeline-calendar.js:660 |
-| `timelineCalendarOn` | frontend/js/timeline-calendar.js:755 |
-| `timelineCalendarReminders` | frontend/js/timeline-calendar.js:767 |
-| `timelineCalendarToday` | frontend/js/timeline-calendar.js:746 |
+| `timelineCalWeek` | frontend/js/timeline-calendar.js:627 |
+| `timelineCalWeekHead` | frontend/js/timeline-calendar.js:661 |
+| `timelineCalendarOn` | frontend/js/timeline-calendar.js:756 |
+| `timelineCalendarReminders` | frontend/js/timeline-calendar.js:768 |
+| `timelineCalendarToday` | frontend/js/timeline-calendar.js:747 |
 
-### frontend/js/timeline-detail.js (2)
+### frontend/js/timeline-detail.js (3)
 
 | Name | File:line |
 |---|---|
-| `renderTimelineRowMedia` | frontend/js/timeline-detail.js:143 |
+| `dropSaidTitle` | frontend/js/timeline-detail.js:147 |
+| `renderTimelineRowMedia` | frontend/js/timeline-detail.js:156 |
 | `timelineRowDetail` | frontend/js/timeline-detail.js:7 |
 
 ### frontend/js/timeline-late.js (2)
@@ -10730,25 +10731,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `drawTimelineScrubber` | frontend/js/timeline-scrubber.js:24 |
 | `drawTimelineWindow` | frontend/js/timeline-scrubber.js:54 |
-| `onTimelineViewPress` | frontend/js/timeline-scrubber.js:468 |
-| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:405 |
+| `onTimelineViewPress` | frontend/js/timeline-scrubber.js:470 |
+| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:407 |
 | `paintTimelineTable` | frontend/js/timeline-scrubber.js:194 |
-| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:393 |
-| `syncTimelineDetailSpans` | frontend/js/timeline-scrubber.js:247 |
-| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:422 |
-| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:440 |
-| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:435 |
+| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:395 |
+| `syncTimelineDetailSpans` | frontend/js/timeline-scrubber.js:249 |
+| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:424 |
+| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:442 |
+| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:437 |
 | `timelineDensitySpanOf` | frontend/js/timeline-scrubber.js:5 |
 | `timelineForgetRows` | frontend/js/timeline-scrubber.js:49 |
-| `timelineHoldWhileScrolling` | frontend/js/timeline-scrubber.js:514 |
-| `timelineKindName` | frontend/js/timeline-scrubber.js:285 |
-| `timelineRowKeys` | frontend/js/timeline-scrubber.js:526 |
-| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:486 |
+| `timelineHoldWhileScrolling` | frontend/js/timeline-scrubber.js:516 |
+| `timelineKindName` | frontend/js/timeline-scrubber.js:287 |
+| `timelineRowKeys` | frontend/js/timeline-scrubber.js:528 |
+| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:488 |
 | `timelineScrubTo` | frontend/js/timeline-scrubber.js:98 |
 | `timelineSortValue` | frontend/js/timeline-scrubber.js:165 |
 | `timelineSortedRows` | frontend/js/timeline-scrubber.js:176 |
-| `timelineTableColumnCount` | frontend/js/timeline-scrubber.js:227 |
-| `timelineTableRow` | frontend/js/timeline-scrubber.js:289 |
+| `timelineTableColumnCount` | frontend/js/timeline-scrubber.js:226 |
+| `timelineTableRow` | frontend/js/timeline-scrubber.js:291 |
 | `timelineViewMode` | frontend/js/timeline-scrubber.js:138 |
 | `timelineWatchRow` | frontend/js/timeline-scrubber.js:39 |
 
@@ -10767,65 +10768,65 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendTimelineRows` | frontend/js/timeline.js:898 |
-| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1531 |
-| `closeTimelineRow` | frontend/js/timeline.js:1756 |
+| `appendTimelineRows` | frontend/js/timeline.js:905 |
+| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1536 |
+| `closeTimelineRow` | frontend/js/timeline.js:1781 |
 | `dailyNoteTitle` | frontend/js/timeline.js:235 |
-| `fillTimelineBandOptions` | frontend/js/timeline.js:950 |
-| `focusTimelineRow` | frontend/js/timeline.js:1707 |
-| `newTimelineWindow` | frontend/js/timeline.js:857 |
-| `openDayPage` | frontend/js/timeline.js:1198 |
-| `openTimelineRowDetail` | frontend/js/timeline.js:1769 |
-| `openTimelineTab` | frontend/js/timeline.js:2007 |
-| `paintTimeline` | frontend/js/timeline.js:1013 |
-| `paintTimelineFeed` | frontend/js/timeline.js:1058 |
-| `renderTimeline` | frontend/js/timeline.js:612 |
-| `renderTimelineDayStrip` | frontend/js/timeline.js:1286 |
+| `fillTimelineBandOptions` | frontend/js/timeline.js:956 |
+| `focusTimelineRow` | frontend/js/timeline.js:1732 |
+| `newTimelineWindow` | frontend/js/timeline.js:864 |
+| `openDayPage` | frontend/js/timeline.js:1203 |
+| `openTimelineRowDetail` | frontend/js/timeline.js:1794 |
+| `openTimelineTab` | frontend/js/timeline.js:2032 |
+| `paintTimeline` | frontend/js/timeline.js:1019 |
+| `paintTimelineFeed` | frontend/js/timeline.js:1064 |
+| `renderTimeline` | frontend/js/timeline.js:613 |
+| `renderTimelineDayStrip` | frontend/js/timeline.js:1291 |
 | `renderTimelineKinds` | frontend/js/timeline.js:371 |
-| `renderTimelineMonthPop` | frontend/js/timeline.js:1442 |
-| `renderTimelineRecall` | frontend/js/timeline.js:699 |
-| `startDayNote` | frontend/js/timeline.js:1232 |
-| `startTodaysNote` | frontend/js/timeline.js:1228 |
-| `syncTimelineFilterChip` | frontend/js/timeline.js:980 |
+| `renderTimelineMonthPop` | frontend/js/timeline.js:1447 |
+| `renderTimelineRecall` | frontend/js/timeline.js:700 |
+| `startDayNote` | frontend/js/timeline.js:1237 |
+| `startTodaysNote` | frontend/js/timeline.js:1233 |
+| `syncTimelineFilterChip` | frontend/js/timeline.js:986 |
 | `syncTimelineKindsLabel` | frontend/js/timeline.js:427 |
-| `syncTimelineYears` | frontend/js/timeline.js:752 |
-| `timelineAheadBuckets` | frontend/js/timeline.js:1114 |
-| `timelineAutoScale` | frontend/js/timeline.js:484 |
-| `timelineBodyEmpty` | frontend/js/timeline.js:608 |
+| `syncTimelineYears` | frontend/js/timeline.js:753 |
+| `timelineAheadBuckets` | frontend/js/timeline.js:1119 |
+| `timelineAutoScale` | frontend/js/timeline.js:485 |
+| `timelineBodyEmpty` | frontend/js/timeline.js:609 |
 | `timelineBucketLabel` | frontend/js/timeline.js:257 |
-| `timelineBucketSection` | frontend/js/timeline.js:1128 |
-| `timelineCountLine` | frontend/js/timeline.js:829 |
+| `timelineBucketSection` | frontend/js/timeline.js:1133 |
+| `timelineCountLine` | frontend/js/timeline.js:831 |
 | `timelineDailyNote` | frontend/js/timeline.js:248 |
-| `timelineDayKeys` | frontend/js/timeline.js:1386 |
-| `timelineDayLabel` | frontend/js/timeline.js:1281 |
-| `timelineDayPages` | frontend/js/timeline.js:1265 |
-| `timelineDensitySpan` | frontend/js/timeline.js:1862 |
-| `timelineFocusFirstIn` | frontend/js/timeline.js:889 |
+| `timelineDayKeys` | frontend/js/timeline.js:1391 |
+| `timelineDayLabel` | frontend/js/timeline.js:1286 |
+| `timelineDayPages` | frontend/js/timeline.js:1270 |
+| `timelineDensitySpan` | frontend/js/timeline.js:1887 |
+| `timelineFocusFirstIn` | frontend/js/timeline.js:896 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:345 |
-| `timelineJumpToDay` | frontend/js/timeline.js:1429 |
+| `timelineJumpToDay` | frontend/js/timeline.js:1434 |
 | `timelineKindChoice` | frontend/js/timeline.js:323 |
-| `timelineKindsText` | frontend/js/timeline.js:818 |
-| `timelineLoadMore` | frontend/js/timeline.js:777 |
-| `timelineMonthKeys` | frontend/js/timeline.js:1496 |
-| `timelineMonthShift` | frontend/js/timeline.js:1423 |
-| `timelineMonthStart` | frontend/js/timeline.js:1419 |
-| `timelineQuery` | frontend/js/timeline.js:577 |
-| `timelineResolvedScale` | frontend/js/timeline.js:511 |
+| `timelineKindsText` | frontend/js/timeline.js:820 |
+| `timelineLoadMore` | frontend/js/timeline.js:778 |
+| `timelineMonthKeys` | frontend/js/timeline.js:1501 |
+| `timelineMonthShift` | frontend/js/timeline.js:1428 |
+| `timelineMonthStart` | frontend/js/timeline.js:1424 |
+| `timelineQuery` | frontend/js/timeline.js:578 |
+| `timelineResolvedScale` | frontend/js/timeline.js:512 |
 | `timelineRow` | frontend/js/timeline.js:127 |
-| `timelineRowByKey` | frontend/js/timeline.js:882 |
-| `timelineRowElement` | frontend/js/timeline.js:1591 |
-| `timelineRowEls` | frontend/js/timeline.js:877 |
-| `timelineRowGroups` | frontend/js/timeline.js:936 |
-| `timelineRowIsOpen` | frontend/js/timeline.js:1551 |
+| `timelineRowByKey` | frontend/js/timeline.js:889 |
+| `timelineRowElement` | frontend/js/timeline.js:1629 |
+| `timelineRowEls` | frontend/js/timeline.js:884 |
+| `timelineRowGroups` | frontend/js/timeline.js:942 |
+| `timelineRowIsOpen` | frontend/js/timeline.js:1556 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
-| `timelineRowStop` | frontend/js/timeline.js:1548 |
-| `timelineScaleChoice` | frontend/js/timeline.js:468 |
-| `timelineSetRowOpen` | frontend/js/timeline.js:1554 |
-| `timelineStepScale` | frontend/js/timeline.js:1789 |
-| `timelineUnitText` | frontend/js/timeline.js:812 |
-| `timelineVisibleRows` | frontend/js/timeline.js:993 |
-| `toggleTimelineKind` | frontend/js/timeline.js:448 |
-| `toggleTimelineRow` | frontend/js/timeline.js:1732 |
+| `timelineRowStop` | frontend/js/timeline.js:1553 |
+| `timelineScaleChoice` | frontend/js/timeline.js:469 |
+| `timelineSetRowOpen` | frontend/js/timeline.js:1559 |
+| `timelineStepScale` | frontend/js/timeline.js:1814 |
+| `timelineUnitText` | frontend/js/timeline.js:813 |
+| `timelineVisibleRows` | frontend/js/timeline.js:999 |
+| `toggleTimelineKind` | frontend/js/timeline.js:449 |
+| `toggleTimelineRow` | frontend/js/timeline.js:1757 |
 
 ### frontend/js/tool-consent.js (10)
 
@@ -16032,27 +16033,27 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `thinking-box` | frontend/surfaces/notes.html:872 |
 | `timeline-band` | frontend/surfaces/timeline.html:93 |
 | `timeline-band-section` | frontend/surfaces/timeline.html:91 |
-| `timeline-batch-bar` | frontend/surfaces/timeline.html:238 |
-| `timeline-batch-category-host` | frontend/surfaces/timeline.html:245 |
-| `timeline-batch-count` | frontend/surfaces/timeline.html:239 |
-| `timeline-batch-delete` | frontend/surfaces/timeline.html:247 |
-| `timeline-batch-done` | frontend/surfaces/timeline.html:252 |
-| `timeline-batch-more-host` | frontend/surfaces/timeline.html:251 |
-| `timeline-batch-select-all` | frontend/surfaces/timeline.html:240 |
-| `timeline-batch-tag` | frontend/surfaces/timeline.html:246 |
-| `timeline-calendar` | frontend/surfaces/timeline.html:267 |
-| `timeline-clear-search` | frontend/surfaces/timeline.html:319 |
+| `timeline-batch-bar` | frontend/surfaces/timeline.html:242 |
+| `timeline-batch-category-host` | frontend/surfaces/timeline.html:249 |
+| `timeline-batch-count` | frontend/surfaces/timeline.html:243 |
+| `timeline-batch-delete` | frontend/surfaces/timeline.html:251 |
+| `timeline-batch-done` | frontend/surfaces/timeline.html:256 |
+| `timeline-batch-more-host` | frontend/surfaces/timeline.html:255 |
+| `timeline-batch-select-all` | frontend/surfaces/timeline.html:244 |
+| `timeline-batch-tag` | frontend/surfaces/timeline.html:250 |
+| `timeline-calendar` | frontend/surfaces/timeline.html:271 |
+| `timeline-clear-search` | frontend/surfaces/timeline.html:323 |
 | `timeline-count` | frontend/surfaces/timeline.html:23 |
 | `timeline-custom-range` | frontend/surfaces/timeline.html:132 |
 | `timeline-days` | frontend/surfaces/timeline.html:120 |
-| `timeline-days-earlier` | frontend/surfaces/timeline.html:190 |
-| `timeline-days-later` | frontend/surfaces/timeline.html:197 |
-| `timeline-daystrip` | frontend/surfaces/timeline.html:188 |
-| `timeline-daystrip-days` | frontend/surfaces/timeline.html:208 |
-| `timeline-density-path` | frontend/surfaces/timeline.html:300 |
-| `timeline-empty` | frontend/surfaces/timeline.html:306 |
+| `timeline-days-earlier` | frontend/surfaces/timeline.html:194 |
+| `timeline-days-later` | frontend/surfaces/timeline.html:201 |
+| `timeline-daystrip` | frontend/surfaces/timeline.html:192 |
+| `timeline-daystrip-days` | frontend/surfaces/timeline.html:212 |
+| `timeline-density-path` | frontend/surfaces/timeline.html:304 |
+| `timeline-empty` | frontend/surfaces/timeline.html:310 |
 | `timeline-end-date` | frontend/surfaces/timeline.html:135 |
-| `timeline-feed` | frontend/surfaces/timeline.html:268 |
+| `timeline-feed` | frontend/surfaces/timeline.html:272 |
 | `timeline-filter-clear` | frontend/surfaces/timeline.html:49 |
 | `timeline-group` | frontend/surfaces/timeline.html:80 |
 | `timeline-help` | frontend/surfaces/timeline.html:142 |
@@ -16062,38 +16063,38 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `timeline-kinds-btn` | frontend/surfaces/timeline.html:41 |
 | `timeline-kinds-label` | frontend/surfaces/timeline.html:42 |
 | `timeline-kinds-menu` | frontend/surfaces/timeline.html:40 |
-| `timeline-month-btn` | frontend/surfaces/timeline.html:194 |
-| `timeline-month-grid` | frontend/surfaces/timeline.html:224 |
-| `timeline-month-next` | frontend/surfaces/timeline.html:222 |
-| `timeline-month-pop` | frontend/surfaces/timeline.html:218 |
-| `timeline-month-prev` | frontend/surfaces/timeline.html:220 |
-| `timeline-month-text` | frontend/surfaces/timeline.html:196 |
-| `timeline-month-title` | frontend/surfaces/timeline.html:221 |
-| `timeline-more` | frontend/surfaces/timeline.html:295 |
-| `timeline-no-match` | frontend/surfaces/timeline.html:315 |
+| `timeline-month-btn` | frontend/surfaces/timeline.html:198 |
+| `timeline-month-grid` | frontend/surfaces/timeline.html:228 |
+| `timeline-month-next` | frontend/surfaces/timeline.html:226 |
+| `timeline-month-pop` | frontend/surfaces/timeline.html:222 |
+| `timeline-month-prev` | frontend/surfaces/timeline.html:224 |
+| `timeline-month-text` | frontend/surfaces/timeline.html:200 |
+| `timeline-month-title` | frontend/surfaces/timeline.html:225 |
+| `timeline-more` | frontend/surfaces/timeline.html:299 |
+| `timeline-no-match` | frontend/surfaces/timeline.html:319 |
 | `timeline-options` | frontend/surfaces/timeline.html:64 |
 | `timeline-options-menu` | frontend/surfaces/timeline.html:62 |
-| `timeline-recall` | frontend/surfaces/timeline.html:217 |
+| `timeline-recall` | frontend/surfaces/timeline.html:221 |
 | `timeline-scale` | frontend/surfaces/timeline.html:67 |
 | `timeline-scale-group` | frontend/surfaces/timeline.html:65 |
-| `timeline-scroll` | frontend/surfaces/timeline.html:263 |
-| `timeline-scrubber` | frontend/surfaces/timeline.html:297 |
-| `timeline-scrubber-brush` | frontend/surfaces/timeline.html:301 |
-| `timeline-scrubber-window` | frontend/surfaces/timeline.html:303 |
+| `timeline-scroll` | frontend/surfaces/timeline.html:267 |
+| `timeline-scrubber` | frontend/surfaces/timeline.html:301 |
+| `timeline-scrubber-brush` | frontend/surfaces/timeline.html:305 |
+| `timeline-scrubber-window` | frontend/surfaces/timeline.html:307 |
 | `timeline-search` | frontend/surfaces/timeline.html:30 |
 | `timeline-select-btn` | frontend/surfaces/timeline.html:113 |
 | `timeline-span-btn` | frontend/surfaces/timeline.html:111 |
 | `timeline-start-date` | frontend/surfaces/timeline.html:133 |
-| `timeline-streak` | frontend/surfaces/timeline.html:206 |
-| `timeline-table` | frontend/surfaces/timeline.html:278 |
-| `timeline-table-body` | frontend/surfaces/timeline.html:292 |
-| `timeline-table-head` | frontend/surfaces/timeline.html:280 |
+| `timeline-streak` | frontend/surfaces/timeline.html:210 |
+| `timeline-table` | frontend/surfaces/timeline.html:282 |
+| `timeline-table-body` | frontend/surfaces/timeline.html:296 |
+| `timeline-table-head` | frontend/surfaces/timeline.html:284 |
 | `timeline-ticks-toggle` | frontend/surfaces/timeline.html:101 |
 | `timeline-view-calendar` | frontend/surfaces/timeline.html:60 |
 | `timeline-view-feed` | frontend/surfaces/timeline.html:58 |
 | `timeline-view-seg` | frontend/surfaces/timeline.html:57 |
 | `timeline-view-table` | frontend/surfaces/timeline.html:59 |
-| `timeline-year` | frontend/surfaces/timeline.html:202 |
+| `timeline-year` | frontend/surfaces/timeline.html:206 |
 | `toast-box` | frontend/index.html:2258 |
 | `tool-count` | frontend/surfaces/settings.html:1762 |
 | `tool-filter` | frontend/surfaces/settings.html:1759 |
@@ -16740,7 +16741,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/07-whiteboard-misc.css:1249 |
 | A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:15781 |
 | A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:8354 |
-| A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3445 |
+| A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3495 |
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:16235 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:16057 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2903 |
@@ -16828,7 +16829,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:15336 |
 | Rosewood: dusty rose and wine. Warm without being orange. | frontend/css/05-sidebars-themes.css:3419 |
 | Rows: the default way a list of notes is shown | frontend/css/01-forms-settings.css:1586 |
-| Rules that used to be inline style="" attributes. | frontend/css/06-timeline-dialogs.css:786 |
+| Rules that used to be inline style="" attributes. | frontend/css/06-timeline-dialogs.css:836 |
 | SETTINGS: one control height, one right edge | frontend/css/01-forms-settings.css:5378 |
 | SETTINGS: spacing, hierarchy and proximity | frontend/css/01-forms-settings.css:5533 |
 | SIDEBAR COLLAPSE & PEEK | frontend/css/07-whiteboard-misc.css:26 |
@@ -16882,14 +16883,14 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The two rows that still wrapped at 1024 | frontend/css/07-whiteboard-misc.css:4776 |
 | The viewer's chrome (INBOX 1300 C30) | frontend/css/lightbox-lazy.css:180 |
 | The whiteboard top bar's controls | frontend/css/07-whiteboard-misc.css:10345 |
-| Timeline rows with a snippet: mark and time on the title's line | frontend/css/06-timeline-dialogs.css:400 |
-| Timeline: the density strip (TIMELINE_PLAN.md Phase 3) | frontend/css/06-timeline-dialogs.css:410 |
+| Timeline rows with a snippet: mark and time on the title's line | frontend/css/06-timeline-dialogs.css:439 |
+| Timeline: the density strip (TIMELINE_PLAN.md Phase 3) | frontend/css/06-timeline-dialogs.css:449 |
 | Timeline: the feed (TIMELINE_PLAN.md Phase 1) | frontend/css/06-timeline-dialogs.css:1 |
-| Timeline: the table view (TIMELINE_PLAN.md Phase 2) | frontend/css/06-timeline-dialogs.css:506 |
+| Timeline: the table view (TIMELINE_PLAN.md Phase 2) | frontend/css/06-timeline-dialogs.css:543 |
 | Trace mode on the graph (§41) | frontend/css/07-whiteboard-misc.css:1517 |
 | Two floating buttons that sit over content: opaque, readable hover | frontend/css/04-chat-dock-appearance.css:2815 |
-| WCAG 2.5.8 target size | frontend/css/06-timeline-dialogs.css:3220 |
-| WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2499 |
+| WCAG 2.5.8 target size | frontend/css/06-timeline-dialogs.css:3270 |
+| WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2549 |
 | Wave B: threads, inline actions, templates | frontend/css/02-chat-graph.css:468 |
 | Wave E: graph view | frontend/css/02-chat-graph.css:1005 |
 | Wave F: command palette | frontend/css/02-chat-graph.css:1359 |
@@ -16938,7 +16939,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a note's connections: one pill each, its menu inside it | frontend/css/01-forms-settings.css:2462 |
 | a notice: one line the app says about what is on screen | frontend/css/07-whiteboard-misc.css:3953 |
 | a poke, a look, a large view and a companion (avatars.js) | frontend/css/01-forms-settings.css:3908 |
-| a segmented choice inside a dialog | frontend/css/06-timeline-dialogs.css:1193 |
+| a segmented choice inside a dialog | frontend/css/06-timeline-dialogs.css:1243 |
 | a settings group that says what depends on what | frontend/css/07-whiteboard-misc.css:4308 |
 | a settings row where nothing squashes anything else | frontend/css/07-whiteboard-misc.css:3836 |
 | a sheet (DESIGN.md's recipe index, "A sheet") | frontend/css/07-whiteboard-misc.css:13693 |
@@ -16994,14 +16995,14 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | drag to delete (INBOX 660) | frontend/css/library-lazy.css:13304 |
 | duplicate tidy-up | frontend/css/05-sidebars-themes.css:1824 |
 | editing a question in place | frontend/css/05-sidebars-themes.css:373 |
-| empty states that sit where they should | frontend/css/06-timeline-dialogs.css:424 |
+| empty states that sit where they should | frontend/css/06-timeline-dialogs.css:463 |
 | entry actions + links (Phase 4) | frontend/css/01-forms-settings.css:2428 |
 | entry lists | frontend/css/01-forms-settings.css:1544 |
 | every control in a dock takes the touch floor | frontend/css/07-whiteboard-misc.css:10212 |
 | every menu scrolls down, never sideways, and never runs off the page | frontend/css/07-whiteboard-misc.css:7314 |
 | fields answer the pointer too | frontend/css/07-whiteboard-misc.css:3169 |
 | filter help (the list inside `#search-help-hint`, a `.help-body`) | frontend/css/05-sidebars-themes.css:711 |
-| finding a setting (§36B) | frontend/css/06-timeline-dialogs.css:1505 |
+| finding a setting (§36B) | frontend/css/06-timeline-dialogs.css:1555 |
 | finding your way about inside Settings (INBOX 444) | frontend/css/01-forms-settings.css:5921 |
 | first-run onboarding tour | frontend/css/04-chat-dock-appearance.css:2445 |
 | forms | frontend/css/01-forms-settings.css:231 |
@@ -17066,7 +17067,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4888 |
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4896 |
 | narrow windows | frontend/css/sketch-pad.css:670 |
-| note card density (§36B) | frontend/css/06-timeline-dialogs.css:1726 |
+| note card density (§36B) | frontend/css/06-timeline-dialogs.css:1776 |
 | note history | frontend/css/05-sidebars-themes.css:1874 |
 | notes page polish | frontend/css/03-dashboard-widgets.css:2077 |
 | nothing interactive is bare text | frontend/css/07-whiteboard-misc.css:3658 |
@@ -17078,12 +17079,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6663 |
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:14780 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:5100 |
-| one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2262 |
+| one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2312 |
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3488 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1789 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2166 |
 | previews on the Library's document and board cards | frontend/css/library-lazy.css:10845 |
-| radio groups as choices, not as a list of dots (§35L) | frontend/css/06-timeline-dialogs.css:1372 |
+| radio groups as choices, not as a list of dots (§35L) | frontend/css/06-timeline-dialogs.css:1422 |
 | reading a scan against its own pages | frontend/css/lightbox-lazy.css:82 |
 | rebindable shortcuts | frontend/css/05-sidebars-themes.css:765 |
 | reminders page polish | frontend/css/03-dashboard-widgets.css:2831 |
@@ -17118,7 +17119,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:696 |
 | the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20351 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1647 |
-| the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1351 |
+| the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1401 |
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2550 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/07-whiteboard-misc.css:5071 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/connections-lazy.css:21 |
@@ -17157,9 +17158,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the boot splash: one progress indicator, not two | frontend/css/07-whiteboard-misc.css:8038 |
 | the bottom docks | frontend/css/07-whiteboard-misc.css:8916 |
 | the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6642 |
-| the chat page fills its height (§36A) | frontend/css/06-timeline-dialogs.css:1461 |
+| the chat page fills its height (§36A) | frontend/css/06-timeline-dialogs.css:1511 |
 | the chat sidebar on a phone | frontend/css/02-chat-graph.css:5026 |
-| the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1613 |
+| the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1663 |
 | the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3926 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8314 |
 | the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14850 |
@@ -17198,22 +17199,22 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the guided tour (DESIGN.md, "A guided tour step") | frontend/css/04-chat-dock-appearance.css:5776 |
 | the head: identity, one fact as a dot, an all-icon group | frontend/css/03-dashboard-widgets.css:1019 |
 | the help popover is a popover, not a page (INBOX 206) | frontend/css/07-whiteboard-misc.css:7346 |
-| the in-app confirm dialog (§35F) | frontend/css/06-timeline-dialogs.css:1273 |
+| the in-app confirm dialog (§35F) | frontend/css/06-timeline-dialogs.css:1323 |
 | the lightbox on a phone (INBOX 430) | frontend/css/02-chat-graph.css:3141 |
 | the live action line | frontend/css/02-chat-graph.css:4255 |
 | the lock screen | frontend/css/07-whiteboard-misc.css:14248 |
-| the log console (§1) | frontend/css/06-timeline-dialogs.css:860 |
+| the log console (§1) | frontend/css/06-timeline-dialogs.css:910 |
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5048 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12737 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7803 |
 | the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19913 |
-| the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1643 |
-| the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1819 |
+| the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1693 |
+| the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1869 |
 | the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:4889 |
 | the one generating animation | frontend/css/01-forms-settings.css:5042 |
 | the one map chip (MINDMAP_PLAN.md §5 item 12) | frontend/css/05-sidebars-themes.css:857 |
 | the one popover shell (UI_MODERNISATION_PLAN.md, Phase 2) | frontend/css/07-whiteboard-misc.css:7373 |
-| the orphan-row pattern, everywhere else it appears (§36B) | frontend/css/06-timeline-dialogs.css:1801 |
+| the orphan-row pattern, everywhere else it appears (§36B) | frontend/css/06-timeline-dialogs.css:1851 |
 | the overview strip | frontend/css/library-lazy.css:48 |
 | the pad | frontend/css/sketch-pad.css:42 |
 | the page scrollers scroll on the compositor | frontend/css/07-whiteboard-misc.css:10858 |
@@ -17247,9 +17248,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4822 |
 | the switch's hit target (MODERNISATION_AUDIT.md Brief 8) | frontend/css/07-whiteboard-misc.css:7574 |
 | the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:7188 |
-| the timeline, de-vibecoded | frontend/css/06-timeline-dialogs.css:288 |
+| the timeline, de-vibecoded | frontend/css/06-timeline-dialogs.css:290 |
 | the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) | frontend/css/board-lazy.css:852 |
-| the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2881 |
+| the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2931 |
 | the touch floor, for the two surfaces the dock rule cannot reach | frontend/css/03-dashboard-widgets.css:4757 |
 | the trace strip | frontend/css/04-chat-dock-appearance.css:1 |
 | the two radio-backed segmented bars | frontend/css/03-dashboard-widgets.css:3868 |
@@ -17288,7 +17289,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/03-dashboard-widgets.css | 5300 |
 | frontend/css/04-chat-dock-appearance.css | 6751 |
 | frontend/css/05-sidebars-themes.css | 6224 |
-| frontend/css/06-timeline-dialogs.css | 3785 |
+| frontend/css/06-timeline-dialogs.css | 3853 |
 | frontend/css/07-whiteboard-misc.css | 16865 |
 | frontend/css/09-editor.css | 1756 |
 | frontend/css/10-responsive.css | 641 |
@@ -40083,7 +40084,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32608)
+## Tests (32612)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -44505,6 +44506,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_timeline_ticks_switch.py | 1 |
 | tests/test_timeline_typed_day.py | 1 |
 | tests/test_timeline_wheel_has_160.py | 3 |
+| tests/test_timeline_when_column_1222.py | 4 |
 | tests/test_timeline_zones.py | 1 |
 | tests/test_timetravel_judge_evals.py | 2 |
 | tests/test_timetravel_yesterday_1114.py | 2 |

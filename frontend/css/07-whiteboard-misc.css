@@ -13553,7 +13553,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   display: none;
 }
 
-#timeline-empty:not(.hidden) {
+:is(#timeline-empty, #timeline-no-match):not(.hidden) {
   margin-block: auto;
 }
 /* Bring in a diagram (W5): the dialog head, one line, the source in a code

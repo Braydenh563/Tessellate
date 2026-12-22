@@ -195,13 +195,12 @@
     const body = $("timeline-table-body");
     body.replaceChildren();
     const column = TIMELINE_COLUMNS.find((c) => c.key === timelineSort.key);
-    $("timeline-count").textContent = rows.length
-      ? timelineCountLine(rows.length, timelineRows.length, `by ${(column ? column.label : "date").toLowerCase()}`, rows)
-      : "";
+    timelineCountLine.show(timelineRows.length, `by ${(column ? column.label : "date").toLowerCase()}`, rows);
     const sorted = timelineSortedRows(rows);
     const win = newTimelineWindow("table");
     win.add(body, sorted, (row, i) => i < TIMELINE_ROWS_BUILT_FIRST);
     //: No other year on the page: the Date column can be narrow (06-timeline-dialogs.css).
+    $("timeline-table").classList.toggle("timeline-one-space", new Set(sorted.map((row) => row.space || "")).size < 2);
     $("timeline-table").classList.toggle("timeline-this-year", sorted.every((row) => row.when.getFullYear() === new Date().getFullYear()));
 
     // The head says what it is sorted by, to the eye and to a screen reader.
@@ -225,7 +224,10 @@
   //: count is not `TIMELINE_COLUMNS.length + 1`: it is that, less the column that
   //: is not there.
   function timelineTableColumnCount() {
-    return TIMELINE_COLUMNS.length + (selectMode ? 1 : 0);
+    //: The columns drawn, not the columns there are: a narrow window hides up to
+    //: four and one space hides its own, and a span past the last drawn column is
+    //: the same phantom share as below.
+    return [...$("timeline-table-head").querySelectorAll("th")].filter((th) => th.offsetWidth).length || TIMELINE_COLUMNS.length;
   }
 
   //: **And the open detail row spans exactly that many, never one more.**

@@ -114,6 +114,7 @@
     }
     body.replaceChildren();
     renderMarkdown(body, entry.content || "");
+    dropSaidTitle(detail, body, row);
     //: A picture here takes the same grip and align menu as in the note form
     //: (image-layout.js), and the view draws itself again with the saved text.
     body.dataset.imageEdit = String(row.id);
@@ -127,6 +128,7 @@
       if (el && !timelineRowIsOpen(el)) toggleTimelineRow(el, row);
       else {
         renderMarkdown(body, content);
+        dropSaidTitle(detail, body, row);
         imageWireAll(body);
       }
     };
@@ -140,6 +142,17 @@
   //: transcript and the widgets use, so a file looks the same wherever the app
   //: shows it. Kept through the redesign on purpose: the popup went, the two
   //: fixes it carried did not.
+  //: The note's first line is its row's title, read a moment ago and 40px above. It is left out when the
+  //: row shows it whole and the note has more to say; a title cut short by the row is still said here.
+  function dropSaidTitle(detail, body, row) {
+    const holder = detail.closest(".timeline-row") || detail.closest("tr")?.previousElementSibling;
+    const title = holder?.querySelector(".timeline-row-title, .timeline-col-title");
+    const first = body.firstElementChild;
+    const cut = title && title.scrollWidth > title.clientWidth + 1;
+    const said = first && body.childElementCount > 1 && first.textContent.trim() === row.title.trim();
+    if (said && title && !cut) first.classList.add("hidden");
+  }
+
   function renderTimelineRowMedia(entry, box) {
     box.replaceChildren();
     const all = entry.attachments || [];
