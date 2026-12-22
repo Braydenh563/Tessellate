@@ -368,25 +368,15 @@
           <i class="ph ph-question" aria-hidden="true"></i>
         </button>
         <div class="help-body hidden" id="lock-lan-cert-help" role="dialog" aria-label="How to trust this notebook on a phone">
-          <p>
-            Do this once per phone, so this address is trusted and never warns again.
-          </p>
-          <p>
-            iPhone: press Install the certificate in Safari and choose Allow.
-            Then, in the iPhone's own Settings app, General, VPN and Device
-            Management, Tessellate, Install. Then General, About, Certificate
-            Trust Settings, and switch it on.
-          </p>
-          <p>
-            Android: open the downloaded file from the phone's own system
-            settings app (Security, Encryption and credentials, Install a certificate, CA
-            certificate).
-          </p>
-          <p>
-            The first time this phone signs in, the computer the notebook is
-            on asks whether to let it in: choose Allow there, and the phone
-            opens by itself (it waits up to three minutes).
-          </p>
+          <template>
+            <p>Do this once on each phone, and it opens the app without a warning.</p>
+            <ul>
+              <li><b>iPhone</b> Install the certificate in Safari. Then turn it on in iPhone Settings.</li>
+              <li><b>Where</b> General, VPN and Device Management. Then About, Certificate Trust Settings.</li>
+              <li><b>Android</b> Phone settings, Security, Install a certificate, CA certificate.</li>
+              <li><b>First sign-in</b> Choose Allow on the computer the notebook is on.</li>
+            </ul>
+          </template>
         </div>
       </div>
     </div>
@@ -414,23 +404,14 @@
         </span>
       </div>
       <div class="help-body hidden" id="lock-forgot-help" role="dialog" aria-label="About resetting your password">
-        <p>
-          Ordinary notes, documents, boards and settings are not encrypted
-          with your password, so neither path touches them. Private notes
-          are: only your password or your recovery key opens them.
-        </p>
-        <p>
-          With the recovery key you choose a new password and keep every
-          private note. The key you used stops working and a new one is shown
-          once, so save that one too. Every other open session is signed out.
-        </p>
-        <p>
-          Without it, a reset clears the password so you can set a new one.
-          Private notes stay sealed for good; a sealed backup still opens
-          with its own password. You need a six-digit code that Tessellate
-          prints in the terminal it runs in (or a file in the data folder, when there is no terminal), valid for ten minutes, one use. "Allow other devices on this network" is
-          turned off. Either way it can only be done on this computer.
-        </p>
+        <template>
+          <p>Get back into your notebook on this computer, with your ordinary notes safe.</p>
+          <ul>
+            <li><b>Recovery key</b> Choose a new password. Private notes stay readable.</li>
+            <li><b>No key</b> Reset with a code this computer shows. Private notes stay locked for good.</li>
+            <li><b>After the key</b> A new one is shown once. Save it.</li>
+          </ul>
+        </template>
       </div>
       <p id="lock-forgot-remote" class="notice hidden">
         <i class="ph ph-desktop" aria-hidden="true"></i>
@@ -505,22 +486,15 @@
           title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </div>
-    <div class="help-body hidden" id="recovery-key-dialog-help" role="dialog" aria-label="What a recovery key does">
-      <p>
-        If you forget your password, "Forgot your password?" on the lock
-        screen takes this key and a new password, and keeps your private
-        notes. Without it, a reset leaves them sealed for good.
-      </p>
-      <p>
-        The app never stores the key, so it can't show it again. Making a new
-        one in Settings, Account &amp; security replaces it, and the old one
-        stops working.
-      </p>
-      <p>
-        Download .txt asks where to save it. In the desktop app the Save
-        dialog starts in Documents and refuses the notebook's own folder,
-        since a key beside the notebook opens it for anyone who copies it.
-      </p>
+    <div class="help-body hidden" id="recovery-key-dialog-help" role="dialog" aria-label="What a recovery key does" data-guide="recovery-keys#The recovery key">
+      <template>
+        <p>This key opens your private notes if you forget your password.</p>
+        <ul>
+          <li><b>Save it now</b> It is shown once, and the app keeps no copy.</li>
+          <li><b>Where</b> Somewhere away from this computer, not beside the notebook.</li>
+          <li><b>Lost it</b> Make a new one in Settings while you know your password.</li>
+        </ul>
+      </template>
     </div>
     <div id="recovery-key-offer">
       <p class="muted">Forget your password, and a recovery key sets a new one with your private notes kept. Recommended.</p>
@@ -619,15 +593,15 @@
         </button>
         <span id="help-chat-menu" class="atlas-menu"></span>
       </form>
-      <div class="help-body hidden" id="help-chat-help" role="dialog" aria-label="About this chat">
-        <p>
-          Atlas is named for a book of maps: it is the reference you open to
-          find your way around this app. Quick "how do I…" answers about
-          Tessellate itself, not your notes, and nothing here is saved.
-          It answers on your utility model, with smart model routing on or
-          off, and Settings, Models can give the guide a model of its own. While it answers you can keep typing:
-          Enter queues the question above the box, with Edit and Remove.
-        </p>
+      <div class="help-body hidden" id="help-chat-help" role="dialog" aria-label="About this chat" data-guide="guide">
+        <template>
+          <p>Ask how to do something in this app.</p>
+          <ul>
+            <li><b>Ask</b> Type "how do I" and what you want to do.</li>
+            <li><b>Not your notes</b> For those, use Ask or Chat.</li>
+            <li><b>Private</b> Nothing you type here is saved.</li>
+          </ul>
+        </template>
       </div>
     </div>
   </script>
@@ -671,27 +645,16 @@
             aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
         </span>
       </div>
-      <div class="help-body hidden" id="command-palette-help" role="dialog" aria-label="About the agent">
-        <p>
-          Ctrl+Shift+A opens and closes this from any tab, or use Agent in
-          the status bar. Ctrl+/ where you are not writing opens it with the
-          command list showing. The ... menu's Open in chat keeps the
-          conversation and carries on in the Chat tab. Enter sends, Shift+Enter starts a line, Down moves into
-          the starters and Escape closes. It uses the same model, tools and
-          notebook the Chat tab does, so anything it writes or files is real,
-          and it answers from what you have written; tick the box below to
-          hand it whatever you have open. It remembers this conversation until
-          you press Start over. With no model it still runs: every starter
-          answers from your notes, and an act (remind me, tag, link, add to
-          today's note) comes as a card you confirm and can undo. A plan it
-          draws waits for Run the plan, each step's writes listed; Stop ends it
-          between two steps, and Ctrl+Z takes back its last write. While it
-          works the box stays open: Enter queues what you typed under it, with
-          Edit and Remove, and each goes when the run before it ends. The paperclip,
-          a drop or a paste adds files as chips (any kind, up to four); nothing is
-          saved until you send, and the x on a chip takes one back. On a phone
-          it opens as a sheet from More.
-        </p>
+      <div class="help-body hidden" id="command-palette-help" role="dialog" aria-label="About the agent" data-guide="popup-agent#Open and type">
+        <template>
+          <p>Ask the agent to look something up or do it for you, from any tab.</p>
+          <ul>
+            <li><b>Open it</b> Agent in the status bar, or <kbd data-key="askAgent"></kbd></li>
+            <li><b>Changes</b> You confirm each one first, and can undo it.</li>
+            <li><b>This page</b> Tick the box below to hand it what you have open.</li>
+            <li><b>Carry on</b> Open in chat, in the ... menu, moves it there.</li>
+          </ul>
+        </template>
       </div>
       <div class="command-palette-bar">
         <!-- A textarea, not an `<input>`. Reported directly: "the input bar
@@ -825,43 +788,16 @@
             aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
         </span>
       </div>
-      <div class="help-body hidden" id="finder-help" role="dialog" aria-label="How this searches">
-        <p>
-          Every kind of thing you keep here is searched at once, by the words
-          you typed and by what they mean, so a note that says the same thing
-          in different words still comes back. Each result says which of the
-          two found it. A note you open from a result has your words marked.
-        </p>
-        <p>Point at a result to see its handle, then drag it onto the chat, a board, a document or the tray.</p>
-        <p>The kinds under the box stay on one line: the ones your words found come first with how many, and More holds the rest.</p>
-        <p>To run a command or go to a place, the command palette (Ctrl+K) is quicker.</p>
-        <p>
-          Narrow it with operators, alone or together:
-        </p>
-        <ul class="finder-help-ops">
-          <li><code>tag:recipes</code> things tagged recipes</li>
-          <li><code>in:work</code> only the Work space</li>
-          <li><code>kind:chat</code> one kind: note, document, board, map, file, bookmark, reminder, chat or recording</li>
-          <li><code>before:2026-01</code> and <code>after:2025-06-30</code> by the day it was written; a day name works too, and before:tuesday leaves Tuesday out</li>
-          <li><code>has:image</code> with an image, a file, a link, a reminder, a task or a highlight</li>
-          <li><code>is:pinned</code> pinned, archived, done, open or a draft; <code>is:deleted</code> looks in the bin, which is otherwise left out</li>
-          <li><code>title:budget</code> only titles that say it</li>
-          <li><code>"exact phrase"</code> those words in that order</li>
-          <li><code>-word</code> leaves out anything that says it; <code>-tag:work</code>, <code>-kind:</code>, <code>-is:</code> or <code>-title:</code> leave out what matches</li>
-        </ul>
-        <p>
-          Spaces, saved searches and filters, templates, flashcard and quiz sets, meetings and contacts are found by name too, and each is a kind in the row under the box. A saved snippet opens on the snippet.
-          Up and Down walk the results, Enter opens one, Escape closes.
-          The star saves the search as a row in the Notes sidebar.
-          The suggestions under the box close on Escape, on a click outside
-          them, or when you scroll the results behind.
-        </p>
-        <p>
-          When nothing matches, the box says what it searched and offers one
-          way on: every kind when a kind is chosen, “Maybe you mean” with the
-          title nearest your words, the word spelled as the dictionary has it,
-          or the nearest feature by name.
-        </p>
+      <div class="help-body hidden" id="finder-help" role="dialog" aria-label="How this searches" data-guide="search#What it looks through">
+        <template>
+          <p>Search everything you keep, all at once.</p>
+          <ul>
+            <li><b>Search</b> Type any words. Notes that mean the same come up too.</li>
+            <li><b>Narrow it</b> Press a kind under the box, or type tag:recipes or before:2026-01.</li>
+            <li><b>Use a result</b> Press it to open it, or drag it onto a board or chat.</li>
+            <li><b>Keep it</b> The star saves the search in the Notes sidebar.</li>
+          </ul>
+        </template>
       </div>
       <div class="search-field finder-bar">
         <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
@@ -1156,20 +1092,16 @@
           title="Close (Esc)" aria-description="Close (Esc), your words are kept for next time" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </div>
-    <div class="help-body hidden" id="quick-note-help" role="dialog" aria-label="About quick notes">
-      <p>Alt+N opens this from any tab, and the note is saved without leaving
-        the page you are on. Ctrl+Enter saves; <code>#word</code> anywhere in
-        the text tags the note, and shows as a chip under the box with any day
-        or time it read; <code>[[</code> links to another note, <code>@</code> mentions a person and <code>/</code>
-        opens the block menu, as in Capture; press a day's chip to add a reminder on the note
-        (on already when the note starts "remind me"). It is filed in the background, by Atlas when a
-        model is running and from your own notes when not. Escape closes it and
-        keeps what you wrote for next time. If the server is not answering, the
-        note is kept on this device and goes in by itself when it is back.
-        Open in Capture moves the words to the full composer, for a title, a
-        category, files or a template. Private seals this one note, out of search
-        and Atlas; it starts on when Settings, Account &amp; security says new
-        notes start private.</p>
+    <div class="help-body hidden" id="quick-note-help" role="dialog" aria-label="About quick notes" data-guide="quick-note#Save one">
+      <template>
+        <p>Write a note without leaving the page you are on.</p>
+        <ul>
+          <li><b>Open it</b> From any tab <kbd data-key="quickNote"></kbd></li>
+          <li><b>Tag or link</b> Type #word to tag, [[ to link a note, @ to name someone.</li>
+          <li><b>Remind me</b> Type a day, then press its chip.</li>
+          <li><b>Need more</b> Open in Capture adds a title, a category and files.</li>
+        </ul>
+      </template>
     </div>
     <p class="muted">Saved where you are, filed in the background.</p>
     <textarea id="quick-note-text" data-autocorrect rows="5" aria-label="Quick note"
@@ -1460,8 +1392,13 @@
         <button type="button" id="dash-help-toggle" class="icon-only ghost small graph-help-toggle"
           data-help-for="dash-help" aria-controls="dash-help" aria-expanded="false"
           title="About the dashboard" aria-label="About the dashboard"><i class="ph ph-question" aria-hidden="true"></i></button>
-        <div class="help-body hidden" id="dash-help" role="dialog" aria-label="About the dashboard">
-          <p>Today at a glance: your recent notes, reminders and widgets. Under the greeting, one true line appears only when there is one: an overdue reminder, what is due today, a checklist left open, or a milestone. The ... beside the greeting writes it again, changes its voice, or opens Clock and text look for the clock's style, typeface, size, colour, place, date and seconds, with Reset. Search finds notes, documents, files and app actions, and Ctrl+K opens the command palette for commands and places. A new notebook shows a card of three first steps, ticked as you finish them; its menu can mark them all done or hide it, and Customise, Show first steps (or the palette's Show first steps) brings it back. Customise, then Edit layout, lets you add, move, resize and remove widgets; drag a card into any column, or use its menu's Move left and Move right. In the Focused view the greeting card shows what is due today, your meetings, the notes to file and the note you were last in.</p>
+        <div class="help-body hidden" id="dash-help" role="dialog" aria-label="About the dashboard" data-guide="dashboard">
+          <p>Your day at a glance: notes, reminders and what is due.</p>
+          <ul>
+            <li><b>Change what shows</b> Customise, Edit layout, then add, move or remove cards.</li>
+            <li><b>Find anything</b> Type in Search, above the cards.</li>
+            <li><b>The greeting</b> Its ... menu changes the words and the clock.</li>
+          </ul>
         </div>
         <span id="dash-more" class="dock-more dash-more"></span>
       </div>
@@ -1622,8 +1559,14 @@
     <div class="dock-actions">
       <button type="button" id="recording-dock-open" class="ghost small" title="Show the recorder"><i class="ph ph-arrows-out-simple ph-lead" aria-hidden="true"></i> Open</button>
       <button type="button" id="recording-dock-pause" class="ghost small" title="Pause the recording"><i class="ph ph-pause ph-lead" aria-hidden="true"></i> Pause</button>
-      <div class="help-body hidden" id="recording-dock-help" role="dialog" aria-label="About this bar">
-        <p>The recorder keeps recording while its dialog is closed, and this bar shows the clock. Open brings the recorder back, Pause holds the recording and Resume carries on, and Stop ends it: the audio is kept in Library, Recordings and transcribed on this computer when the Voice notes add-on is installed.</p>
+      <div class="help-body hidden" id="recording-dock-help" role="dialog" aria-label="About this bar" data-guide="recordings-library#The recorder">
+        <template>
+          <p>Your recording carries on here while its window is closed.</p>
+          <ul>
+            <li><b>Stop</b> Keeps the audio in Library, Recordings, and writes it out.</li>
+            <li><b>Open</b> Brings the recorder back.</li>
+          </ul>
+        </template>
       </div>
       <button type="button" id="recording-dock-stop" class="small" title="Stop and save the recording"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
     </div>
@@ -1649,8 +1592,16 @@
     <div class="dock-actions">
       <button type="button" id="captions-translate" class="ghost small hidden" aria-pressed="false" title="Translate to Spanish" aria-description="Show each finished line in Spanish too, translated on this computer"><i class="ph ph-translate ph-lead" aria-hidden="true"></i> Translate</button>
       <button type="button" id="captions-copy" class="ghost small" title="Copy everything said so far" disabled><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
-      <div class="help-body hidden" id="captions-help" role="dialog" aria-label="About live captions">
-        <p>Live captions write what the microphone hears as you go, on this computer: the audio goes to a small speech engine that runs here, never to the internet. The line at the bottom is still being written and settles after a pause; the three above it are done. Stop saves everything said as a note tagged captions, and Copy takes it without stopping. Translate, when the offline translator is installed (Settings, Packages), writes each finished line in Spanish under the captions; the note keeps what was said. With Keep the audio of live captions on (Settings, General, Microphone), Stop also keeps the audio in Library, Recordings, with these lines as its transcript. Start and stop them from the command palette, Live captions. They need Live captions, installed in one click from Settings, Packages (about 32 MB); the first caption starts it.</p>
+      <div class="help-body hidden" id="captions-help" role="dialog" aria-label="About live captions" data-guide="live-captions#Start and stop">
+        <template>
+          <p>Live captions write down what the microphone hears, on this computer only.</p>
+          <ul>
+            <li><b>Stop</b> Saves everything said as a note tagged captions.</li>
+            <li><b>Copy</b> Takes the words without stopping.</li>
+            <li><b>Last line</b> Still being written. It settles after a pause.</li>
+            <li><b>Translate</b> Adds a Spanish line, once the offline translator is installed.</li>
+          </ul>
+        </template>
       </div>
       <button type="button" id="captions-stop" class="small" title="Stop and save the captions as a note"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
     </div>
@@ -1926,43 +1877,16 @@
   it pushed the X onto a row of its own at 390. -->
     <p class="muted doc-dictionary-lead"><span id="doc-dictionary-count" class="muted doc-dictionary-count"></span>Never flagged as typos, in any document.</p>
     <div class="help-body hidden" id="doc-dictionary-help" role="dialog"
-      aria-label="About the writing suggestions">
-      <p>
-        These words are stored with your notebook rather than in this browser, so
-        they survive a cleared cache and they are the same in the desktop window
-        and in a tab. Adding one here is the same as pressing "Add to dictionary"
-        on a flagged word.
-      </p>
-      <p>
-        The checks themselves are spelling, spacing, repeated words and sentence
-        length, plus grammar (agreement, "a" or "an", its or it's and the like)
-        from Harper, a grammar checker that runs on this computer, and an
-        accessibility check (a skipped heading level, an image with no
-        description, link text like "click here"). They skip code, addresses,
-        file paths, email addresses, units after a number (10 min, 5 km) and
-        the words of a link; "Check link text" below puts the link words back.
-        They read the text, not its meaning. "Check with AI" in the suggestions panel is what
-        reads for meaning.
-      </p>
-      <p>
-        Spelling has a second opinion on this computer: a word is not flagged
-        when an Australian or British dictionary knows it or when your own
-        notes use it twice or more (a private note never counts). A suggestion
-        that would change more than a third of a short word is not offered, and
-        the rest come with the commonest word first. Until you choose, the
-        spelling follows this computer's language.
-      </p>
-      <p>
-        Kinds of suggestion turns whole groups of Harper's grammar suggestions off
-        (style and readability, punctuation, capital letters, word choice). Spelling
-        and plain mistakes such as a repeated word stay on.
-      </p>
-      <p>
-        In a document, autocorrect and word suggestions are per document, in
-        the editor's ⋯ menu; in notes, chat and titles autocorrect is one
-        switch in Settings, General, Writing. Import takes a .txt file with one word per line and
-        adds to the list; it never removes a word.
-      </p>
+      aria-label="About the writing suggestions" data-guide="spelling-check#Your dictionary">
+      <template>
+        <p>Choose how spelling and grammar are checked as you write.</p>
+        <ul>
+          <li><b>Add a word</b> It is not marked wrong again, anywhere in this notebook.</li>
+          <li><b>Fewer marks</b> Kinds of suggestion turns off whole groups, such as style.</li>
+          <li><b>Wrong spelling</b> Change the language if it marks British or American words.</li>
+          <li><b>Private</b> The checks run on this computer.</li>
+        </ul>
+      </template>
     </div>
     <div class="search-field doc-dictionary-field">
       <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
@@ -2302,15 +2226,15 @@
       </div>
       <p class="muted palette-hint">↑↓ to choose · Enter to run · Esc to close · ? for shortcuts</p>
     </div>
-    <div class="help-body hidden" id="palette-help" role="dialog" aria-label="About these commands">
-      <p>Type to find a command, a setting or a note. A few rows are small tools that run right here.</p>
-      <p>To search what you keep, with filters and every match, use Find anything (Ctrl+P).</p>
-      <ul>
-        <li><strong>Timer.</strong> Type timer 10 minutes (or 90s timer, countdown 2h) and press Enter. The time runs on the status bar; press that chip to stop it, and Undo brings it back.</li>
-        <li><strong>Stopwatch.</strong> Start a stopwatch counts up on the status bar; press it to stop.</li>
-        <li><strong>Count words.</strong> Words, characters and reading time of the selected text, or of the editor.</li>
-        <li><strong>A question.</strong> A line that ends in a question mark, or starts like one (how do I, where is, can I), is offered to Atlas first, with the commands that matched underneath.</li>
-      </ul>
+    <div class="help-body hidden" id="palette-help" role="dialog" aria-label="About these commands" data-guide="command-palette#Typed answers">
+      <template>
+        <p>Type to run a command, open a setting or go to a note.</p>
+        <ul>
+          <li><b>Timer</b> Type "timer 10 minutes" and press Enter.</li>
+          <li><b>Ask</b> End with a question mark to ask Atlas.</li>
+          <li><b>Find more</b> Find anything searches all you keep <kbd data-key="findAnything"></kbd></li>
+        </ul>
+      </template>
     </div>
   </div>
 
@@ -2443,12 +2367,10 @@
         </button>
       </div>
       <p class="muted">These aren't rebindable, the same in every app.</p>
-      <div class="help-body hidden" id="shortcuts-overlay-always-help" role="dialog" aria-label="Why these aren't rebindable">
-        <p>
-          These follow the conventions every app shares, so they aren't
-          rebindable: being unable to press Escape in the dialog you rebound it
-          in is not a state worth allowing.
-        </p>
+      <div class="help-body hidden" id="shortcuts-overlay-always-help" role="dialog" aria-label="Why these aren't rebindable" data-guide="writing-keys#Fixed keys">
+        <template>
+          <p>These keys work the same in every app, so they cannot be changed.</p>
+        </template>
       </div>
       <ul class="shortcut-list">
         <li><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Close any dialog, menu, or overlay</span></li>
@@ -2525,10 +2447,16 @@
             title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
         </span>
       </div>
-      <div class="help-body hidden" id="wb-help-about" role="dialog" aria-label="About boards">
-        <p>A board is a note you can draw on. Drop notes in from the Library, sketch, write in shapes and connect things: a connector follows whatever it joins, even rotated, and everything on the board stays searchable.</p>
-        <p>Paste or drop an image straight onto the board. Right-click anything (or hold it on a touch screen) for its menu, and Ctrl+K finds any board action by its name.</p>
-        <p>The top bar, left to right: Boards (back to the board list), which board or map to show, find a card on this board, board overview, the Edit menu (undo, select, duplicate, delete), View (how the board looks and which panels are open), Board (export, clear, help), the sidebar (shapes, icons and frames, your notes, and the layers), and toggle full screen; on a phone, More board commands holds the rest. A selected topic: + (add a child topic), the bookmark (add a child that points at a note, document, file or link), its corner square (resize this topic; Shift scales the words), and the chevron is collapse this branch or expand this branch.</p>
+      <div class="help-body hidden" id="wb-help-about" role="dialog" aria-label="About boards" data-guide="what-is-board#The top bar">
+        <template>
+          <p>A board is a big page where you draw, write and connect things.</p>
+          <ul>
+            <li><b>Add something</b> Use the shapes and pens at the side, or paste a picture.</li>
+            <li><b>Join two things</b> Draw a connector between them. It follows them.</li>
+            <li><b>Do more</b> Right-click anything, or hold it on a phone.</li>
+            <li><b>Look around</b> Drag empty space to move, and scroll to zoom.</li>
+          </ul>
+        </template>
       </div>
       <p class="muted wb-help-intro">Every key and gesture on a board. Ctrl+K finds any action by name.</p>
       <div class="search-field wb-help-search">
@@ -2626,33 +2554,16 @@
         </span>
       </div>
       <p class="muted"><span class="meeting-kind-meeting">Record a meeting or a lecture, saved as you go.</span><span class="meeting-kind-voice">A voice memo, kept in Library, Recordings.</span></p>
-      <div class="help-body hidden" id="meeting-help" role="dialog" aria-label="About meeting notes">
-        <p>
-          A meeting, a lecture, or anything the mic button in the composer is
-          too short for. The audio is saved as you record, every 10 seconds,
-          and kept in Library, Recordings whatever happens next. With the
-          Voice notes add-on Whisper transcribes it on this machine; without
-          it the recording is kept and the sheet says how long it is.
-        </p>
-        <p>
-          Microphone, under the name, chooses the input and switches the
-          browser's noise suppression, echo cancellation and automatic gain;
-          Test records three seconds and plays them back (the same controls
-          are in Settings, General), and Enhance on save cuts low rumble and
-          evens the loudness of the kept audio, keeping the original until the
-          transcript is saved. With Live captions installed the words appear under
-          the level line as you speak; the full transcript replaces them after.
-          Live captions, before you record, writes what is said without
-          recording it; the button is not shown until Live captions is installed
-          (Settings, Packages). Close this while recording and it keeps recording in a small bar at
-          the bottom with the clock, Pause, Stop and Open; Discard throws the
-          take away. Transcribing runs in the background: close this and a
-          notification says when it is done, with Open; Stop transcribing ends
-          it. The transcript comes back for you to read and trim before anything is
-          saved. Saved, this shows its first lines with Open. It is a meeting note with the transcript under Notes, or,
-          opened from a meeting's Record into it, it goes under that meeting's
-          Notes. An hour of talking can be a document instead.
-        </p>
+      <div class="help-body hidden" id="meeting-help" role="dialog" aria-label="About meeting notes" data-guide="recordings-library#The recorder">
+        <template>
+          <p>Record a meeting or lecture, and get it back as a note.</p>
+          <ul>
+            <li><b>While recording</b> Close this and it carries on in a small bar.</li>
+            <li><b>Afterwards</b> Read and trim the written text before it is saved.</li>
+            <li><b>Your audio</b> Kept in Library, Recordings, saved every 10 seconds.</li>
+            <li><b>Written text</b> Needs the Voice notes add-on, in Settings, Packages.</li>
+          </ul>
+        </template>
       </div>
       <label class="meeting-title-label" for="meeting-title">What is this recording?</label>
       <input type="text" id="meeting-title" maxlength="120" class="meeting-title"

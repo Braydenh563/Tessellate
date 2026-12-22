@@ -807,13 +807,6 @@
   margin: 0;
 }
 
-/* A key line is for a keyboard. */
-@media (hover: none) and (pointer: coarse) {
-  .ocr-help-keys {
-    display: none;
-  }
-}
-
 .ocr-check {
   font-variant-numeric: tabular-nums;
 }

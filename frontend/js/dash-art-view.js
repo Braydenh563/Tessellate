@@ -16,12 +16,6 @@
   const NAME_PX = 12;
   const NAME_ROOM = 190;
   const date = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" });
-  const HELP = [
-    "Each star is a note, bigger the more it says; notes from this week shine. A line is a link between two notes, a long faint thread is a link across categories, and a dotted figure only holds together a category with few links.",
-    "Move over the sky to read the names there. Press a star to open its note. Press a category, or pick it above the sky, to go closer.",
-    "With the keyboard: the arrow keys walk the notes, Enter opens one, Space goes closer to its category, and Escape comes back out.",
-    "The slider under the sky shows it as it was on any day since its first star.",
-  ];
   let up = null;
 
   const el = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
@@ -151,11 +145,12 @@
     help.classList.add("dialog-head-btn");
     help.type = "button";
     for (const [name, value] of [["data-help-for", "art-view-help"], ["aria-controls", "art-view-help"], ["aria-expanded", "false"]]) help.setAttribute(name, value);
-    const body = el("div", "help-body hidden");
-    body.id = "art-view-help";
-    body.setAttribute("role", "dialog");
-    body.setAttribute("aria-label", "About the constellation");
-    body.append(...HELP.map((line) => el("p", "", line)));
+    const body = helpCard("art-view-help", "About the constellation", "Your notes as a sky of stars.", [
+      ["Star", "A note. Press it to open."],
+      ["Line", "A link between two notes."],
+      ["Get closer", "Press a category's name."],
+      ["Go back", "Drag the slider under the sky."],
+    ], "background-art");
     const actions = el("span", "dialog-head-actions");
     actions.append(head.querySelector(".sheet-close"));
     head.querySelector(".sheet-title").after(help);

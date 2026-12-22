@@ -10,7 +10,7 @@ this list.
 
 from __future__ import annotations
 
-from tessellate.ai import help_targets, spelling
+from tessellate.ai import help_page, help_targets, spelling
 from tessellate.ai.help_topics_core_mid import MID_TOPICS
 from tessellate.ai.help_topics_core_tail import TAIL_TOPICS
 from tessellate.ai.help_topics_more import MORE_TOPICS
@@ -1415,6 +1415,7 @@ HELP_TOPICS.extend([*MID_TOPICS, *TAIL_TOPICS])
 #: (INBOX 430): the second half of the reference, in its own module
 #: (help_topics_more.py) so this one stays about how an answer is found.
 HELP_TOPICS.extend(MORE_TOPICS)
+help_page.apply(HELP_TOPICS)  # the page (headings, lists) and the running text the answers quote
 help_targets.apply(HELP_TOPICS)  # each tab-level topic rings its own control (L51)
 # The speller reads the help text for the app's own vocabulary (see spelling.set_topic_source).
 spelling.set_topic_source(lambda: [*HELP_TOPICS, *MORE_TOPICS])

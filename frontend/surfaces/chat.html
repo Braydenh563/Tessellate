@@ -191,8 +191,13 @@
               <button type="button" id="chat-help-toggle" class="icon-only ghost small graph-help-toggle"
                 data-help-for="chat-help" aria-controls="chat-help" aria-expanded="false"
                 title="About this chat" aria-label="About this chat"><i class="ph ph-question" aria-hidden="true"></i></button>
-              <div class="help-body hidden" id="chat-help" role="dialog" aria-label="About this chat">
-                <p id="chat-help-text">Atlas answers from your saved notes and shows the notes behind each answer; an empty chat greets you with what is due today or your newest note. In Agent mode it can also create, tag, link and organise notes for you, and asks before changing a note.</p>
+              <div class="help-body hidden" id="chat-help" role="dialog" aria-label="About this chat" data-guide="ask-chat#Let it change things">
+                <p>Ask about your notes in plain words and see which notes the answer used.</p>
+                <ul>
+                  <li><b>Check it</b> Press a source to open the note.</li>
+                  <li><b>Agent mode</b> Lets it add, tag and link notes for you <kbd data-key="agentMode"></kbd></li>
+                  <li><b>Your notes</b> It asks before it changes one.</li>
+                </ul>
               </div>
               <span id="chat-actions-menu" class="chat-actions-menu dock-more"></span>
             </div>
@@ -366,14 +371,13 @@
                       title="Close" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
                   </span>
                 </div>
-                <div class="help-body hidden" id="note-picker-help" role="dialog" aria-label="About attaching">
-                  <p>Tick what the next message should read: notes, documents, files,
-                    pictures or mind maps you already have. Upload a file adds something
-                    new from this device instead.</p>
-                  <p>Keys: the arrows move, Space or Enter ticks, Enter in the search box is Done and Escape closes.
-                    Each tab's count says how many of its kind are attached.</p>
-                  <p>What you tick shows as a card above the box, with an x to take it off. Press a card for a preview with Open.
-                    Once sent, the cards sit above your message.</p>
+                <div class="help-body hidden" id="note-picker-help" role="dialog" aria-label="About attaching" data-guide="attach-picker">
+                  <p>Pick what the next message should read.</p>
+                  <ul>
+                    <li><b>Tick</b> Notes, documents, files, pictures or mind maps you have.</li>
+                    <li><b>Something new</b> Upload a file adds one from this device.</li>
+                    <li><b>Changed your mind</b> Press the x on its card above the message box.</li>
+                  </ul>
                 </div>
                 <!-- Asked for directly: "I want to be able to attach not just
   existing notes to a chat for context, but also already

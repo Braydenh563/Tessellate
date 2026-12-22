@@ -86,14 +86,13 @@
                 aria-haspopup="dialog" aria-controls="doc-template-dialog"><i class="ph ph-layout" aria-hidden="true"></i></button>
             </span>
           </div>
-          <div class="help-body hidden" id="doc-list-help" role="dialog" aria-label="About the documents list">
-            <p>Recent lists the latest eight documents you changed. Press one to
-              open it; its ⋯ menu renames, archives or deletes it.</p>
-            <p>New starts an empty document, and the arrow on it starts an empty file of
-              another type (Documents, Data or Code). The layout button beside it starts one
-              from a template (a meeting, a plan, a lecture and more, or a code
-              file). The flow arrow beside that is the diagram button: it opens the Diagram builder on an empty diagram. On a narrow sidebar the help, template and diagram buttons sit in the More menu (three dots) beside New. All in Library opens every document, where you can search,
-              sort and manage them.</p>
+          <div class="help-body hidden" id="doc-list-help" role="dialog" aria-label="About the documents list" data-guide="documents-sidebar#Recent and new documents">
+            <p>The documents you changed last.</p>
+            <ul>
+              <li><b>New</b> Starts an empty one. Its arrow has other kinds of file.</li>
+              <li><b>Quick start</b> The layout button starts from a meeting, plan or lecture.</li>
+              <li><b>Older ones</b> All in Library opens every document.</li>
+            </ul>
           </div>
           <ul id="doc-list" data-holds-notebook class="doc-list"></ul>
           <p id="doc-empty" class="muted empty-line hidden">No documents yet: start typing on the right, or press New.</p>
@@ -111,18 +110,13 @@
               data-help-for="doc-outline-help" aria-controls="doc-outline-help" aria-expanded="false"
               title="About this tab" aria-label="About this tab"><i class="ph ph-question" aria-hidden="true"></i></button>
           </div>
-          <div class="help-body hidden" id="doc-outline-help" role="dialog" aria-label="About the outline tab">
-            <p>Outline lists this document's headings; press one to jump to it. Past
-              a screen of headings a filter box appears. Comments lists every
-              highlight that carries a remark. Section links lists each
-              [[#^name|reason]] link between labelled sections; press one to
-              select both.</p>
-            <p>Linked from shows the notes and documents that link here, with the
-              sentence each says it in, and the ones that only name this document;
-              Link turns those words into a [[link]]. Notes it draws on lists the
-              notes added to it. References holds saved links, and Attach a bookmark
-              adds one. Where are my documents kept? says where the files live.</p>
-            <p>A section with nothing in it is left out.</p>
+          <div class="help-body hidden" id="doc-outline-help" role="dialog" aria-label="About the outline tab" data-guide="documents-sidebar#Outline">
+            <p>See how this document is built, and what links to it.</p>
+            <ul>
+              <li><b>Outline</b> Press a heading to jump to it.</li>
+              <li><b>Linked from</b> Notes and documents that mention this one.</li>
+              <li><b>Draws on</b> Notes you added to it.</li>
+            </ul>
           </div>
           <!-- Built from the document's own headings: past two screens of text
   the scrollbar stops being a way to navigate. -->
@@ -362,42 +356,26 @@
             <button type="button" class="icon-only ghost small graph-help-toggle"
               data-help-for="doc-dock-help" aria-controls="doc-dock-help" aria-expanded="false"
               title="About these controls" aria-label="About these controls"><i class="ph ph-question" aria-hidden="true"></i></button>
-            <div class="help-body hidden" id="doc-dock-help" role="dialog" aria-label="About the document controls">
-              <!-- The keys line for this kind of file, first in the help rather than a permanent
-  line under the editor: two lines of chords cost the page 46px at 1440 (L-ui-modernisation-1369).
-  No "Saves automatically." first: the dock's own "Saved" says where the save is, live (INBOX 437 (4)). -->
-              <p class="muted doc-hint doc-hint-prose">
-                <kbd>Ctrl</kbd>+<kbd>S</kbd> saves now,
-                <kbd>Ctrl</kbd>+<kbd>B</kbd>/<kbd>I</kbd> wrap the selection in bold or italics,
-                <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> strikes it through.
-                <kbd>Tab</kbd> indents; <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves the editor.
-              </p>
-              <!-- A code file's line: the chords that mean something in code. -->
-              <p class="muted doc-hint doc-hint-code">
-                <kbd>Ctrl</kbd>+<kbd>S</kbd> saves now,
-                <kbd>Ctrl</kbd>+<kbd>J</kbd> shows or hides the panel,
-                <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> runs the file.
-                <kbd>Tab</kbd> indents; <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves the editor.
-              </p>
-              <!-- A diagram's line: the builder's keys, which every kind shares (audit 1206 row 12:
-  the code line named Ctrl+J and Ctrl+Shift+Enter, which do nothing here). -->
-              <p class="muted doc-hint doc-hint-diagram">
-                <kbd>Ctrl</kbd>+<kbd>S</kbd> saves now. On a block, <kbd>Enter</kbd> renames it,
-                <kbd>Insert</kbd> adds one after it, <kbd>Delete</kbd> removes it,
-                <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
-              </p>
-              <div class="doc-help-sec doc-help-view"><p>View: Edit shows the markdown as it will look (Live), the markdown itself (Source), a preview beside it (Split) or just the text (Plain), and Read shows the finished page.</p><details class="doc-help-more"><summary>More on this</summary><p>Formatting shows the formatting toolbar (Ctrl+Shift+X). AI edit asks Atlas to rewrite the document or the selection, and the pill beside it names the model it runs on: press it to pick another. In Live, a grip appears beside the block under the pointer: drag it to move the block, or press Alt+Up or Alt+Down. On a sub-page, its parents follow Documents at the start of the bar: press one to open it, and /subpage makes a sub-page here.</p></details></div>
-              <div class="doc-help-sec doc-help-code"><p>A code file adds Format (Shift+Alt+F), Run (Ctrl+Shift+Enter), Go to line (Ctrl+G), Assistant and Snippets. F1 opens the command list, each with its key.</p><details class="doc-help-more"><summary>More on this</summary><p>On a phone the bar at the foot holds Tab, Undo and the brackets instead of the writing buttons, and Snippets, Format and Assistant are the first rows of the ⋯ menu, one Tab apart. Beside prose, Snippets reads Sections. Focus hides everything but the page (F11).</p></details></div>
-              <details class="doc-help-more"><summary>Data files, diagrams and Vim keys</summary>
-              <p class="doc-help-csv">A .csv or .tsv file adds Grid: the file as a table of cells you type in.</p>
-              <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Tab and the arrow keys move between cells, Enter moves down, and Alt+Enter breaks a line inside a cell. Add row and Add column act on the cell you are in, and so do Delete row and Delete column in the ⋯ at the end of the bar. Click a column's name to sort the view (A to Z, Z to A, then the file's own order); the view never changes the file, but a column's ⋯ menu has Sort the file, which rewrites the rows and can be undone. Filters adds a box under each name that hides the rows without that text, and Header row says whether row 1 is the header (kept for this document). Drag the edge of a column to resize it, or focus the edge and press Left or Right (Home resets it). Pasting text with tabs and line breaks fills cells from the one you are in, adding rows and columns as needed. Every edit is a change to the text, so Ctrl+Z undoes it, and Escape goes back to the text.</p></details>
-              <p class="doc-help-diagram">A diagram (.mmd) opens the builder: blocks on one side, the picture on the other.</p>
-              <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Picture gives the drawing the room, List gives the blocks list the room, and Source is the text. Add puts a block in, Connect to… draws an arrow, and a drag on the picture reorders the blocks because the picture lays itself out. Shift, Ctrl or Cmd and click picks several blocks; Shift and drag on empty space picks the ones it touches; a press on empty space or Escape lets go of them. Expand, at the end of the diagram's toolbar, opens the diagram full screen with the same saving; Collapse or Escape returns to the document where you left it. Save as SVG or PNG, Copy as picture and Copy as Mermaid are under More for this diagram. In another document, type /diagram, or write a diagram's title in double square brackets after an exclamation mark to show one you already have.</p></details>
-              <p class="doc-help-vim">Vim keys, in the ⋯ menu (not on a touch screen), gives the editor Vim's modes and keys in code and in documents.</p>
-              <details class="doc-help-more doc-help-nested"><summary>More on this</summary><p>Esc is Normal, i inserts, v selects, dd deletes a line, and colon commands such as :w work. It is off until you turn it on, and the bar shows the mode (NORMAL, INSERT or VISUAL) while it is on.</p></details>
-              </details>
-              <div class="doc-help-sec doc-help-find"><p>Find and replace (Ctrl+F, the magnifier, or Find and replace in the ⋯ menu on a phone) opens the editor's search as a small panel at the top right.</p><details class="doc-help-more"><summary>More on this</summary><p>Every match is marked, Enter, F3 or Ctrl+G goes to the next and Shift+Enter or Ctrl+Shift+G to the previous, the arrow at its left opens Replace, the Aa, ab and .* buttons set match case, whole word and regular expression, Replace all is one undo step, and Esc closes it. To change a word across every document, use the panel's ⋯ menu.</p></details></div>
-              <div class="doc-help-sec doc-help-menu"><p>The type button in the foot (Markdown, Python and so on) opens the list of file types, Documents, Data and Code, with a filter field; Markdown is the rich text editor.</p><details class="doc-help-more"><summary>More on this</summary><p>The ⋯ menu holds Connections, History, Replace in every document, Copy app link, Paste special, Model for this feature, Extract notes and Map the headings; the downloads (.md, .html, slides (each heading starts one), with images, .docx, PDF, which all open the print dialog; a diagram adds .svg, .png and Copy as picture); the page width, Page view (the paper's width and a line where each page ends), text size, line spacing, toolbar row and code switches (wrap, whitespace, minimap, Vim keys); Dim all but this paragraph, Keep this line centred, Margin reader and Serif for reading; Autocorrect (and Autocorrect in this document, which keeps one document as typed), Suggest words and Suggest changes (with Review the next change, Accept all changes and Reject all changes once there are some); Read aloud; and Delete document.</p></details></div>
+            <div class="help-body hidden" id="doc-dock-help" role="dialog" aria-label="About the document controls" data-guide="documents-toolbar">
+              <p>A page for longer writing that saves by itself.</p>
+              <ul class="doc-help-view">
+                <li><b>Add things</b> Type / for headings, tables, pictures and more.</li>
+                <li><b>View</b> Read shows it finished. Edit shows it as you write.</li>
+                <li><b>Find a word</b> Press the magnifier <kbd data-key="find"></kbd></li>
+                <li><b>Everything else</b> The ... menu: download, print, page width, history.</li>
+              </ul>
+              <ul class="doc-help-code">
+                <li><b>Run it</b> Press Run. What it prints shows in the panel below.</li>
+                <li><b>Get help</b> Assistant explains or fixes the lines you select.</li>
+                <li><b>Tidy it</b> Format lines the code up.</li>
+                <li><b>Everything else</b> The ... menu: history, downloads and switches.</li>
+              </ul>
+              <ul class="doc-help-diagram">
+                <li><b>Add a box</b> Press Add, then Connect to draws an arrow.</li>
+                <li><b>Move things</b> Drag them on the picture.</li>
+                <li><b>More room</b> Expand fills the screen. Escape comes back.</li>
+                <li><b>Take it out</b> More saves a picture or copies one.</li>
+              </ul>
             </div>
             <button type="button" id="doc-focus-toggle" class="ghost small icon-only doc-focus-toggle"
               title="Focus mode (F11)" aria-pressed="false"
@@ -816,32 +794,14 @@
                 <button type="button" id="doc-code-side-close" class="icon-only ghost small dialog-head-btn"
                   title="Close the code panel" aria-label="Close the code panel"><i class="ph ph-x" aria-hidden="true"></i></button>
               </div>
-              <div class="help-body hidden" id="doc-code-side-help" role="dialog" aria-label="About the code panel">
-                <p>Assistant: Explain, Fix, Write tests and Refactor work on the
-                  selected lines, or the whole file when nothing is selected. A change
-                  comes back as a diff: Apply puts it in the editor, where Ctrl+Z takes
-                  it out, and Reject leaves the file as it is.</p>
-                <p>With no model, Fix applies the quick fix at the caret, and Quick fix,
-                  Format, Run tests and Find usages work as they are. A question those
-                  tools answer (format, run the tests, where a name is used, the symbols)
-                  runs the tool; any other goes to the needle extra when it is installed.
-                  Explain, Write tests and Refactor stay on screen, disabled, and say why.</p>
-                <p>A .json file with a "$schema" naming another JSON document in the Library
-                  (its title or file name) is checked against it, and a quote where a key goes
-                  lists the schema's keys with their descriptions. Nothing is fetched from the web.</p>
-                <p>Snippets: pick a row, or press Enter on it, to insert it at the
-                  caret, or drag it into the text, and a bar shows where it will land and
-                  the text scrolls at its top and bottom edge. Ctrl+Z takes it out.
-                  Built-in rows have stops that Tab walks.</p>
-                <p>Select some code and press Save to keep it; words with
-                  a # in its name become tags ("Read a file #io"). The search matches
-                  names, tags and languages, and this file's language is listed first.
-                  Snippets belong to the notebook, not to one document.</p>
-                <p>In a text document the same panel is Sections: ready-made blocks
-                  (a meeting block, a risk table, a callout) that go in at the caret or
-                  where you drop them, each on its own lines with a blank line round it.
-                  Tab walks the prompts. Select some text and press Save to keep your
-                  own, tagged with # words.</p>
+              <div class="help-body hidden" id="doc-code-side-help" role="dialog" aria-label="About the code panel" data-guide="code-panel">
+                <p>Help with this file, and pieces of code you can use again.</p>
+                <ul>
+                  <li><b>Assistant</b> Explains, fixes or tests the lines you select.</li>
+                  <li><b>You decide</b> Every change is shown first. Press Apply or Reject.</li>
+                  <li><b>Snippets</b> Press one to put it where your cursor is.</li>
+                  <li><b>Keep your own</b> Select some code and press Save.</li>
+                </ul>
               </div>
               <!-- **The coding assistant** (INBOX 788, the owner: "a way to better
   interact with the ai as a coding asistant like in vs code??").
@@ -1025,12 +985,12 @@
             <i class="ph ph-question" aria-hidden="true"></i>
           </button>
         </div>
-        <div class="help-body hidden" id="doc-ai-mode-help" role="dialog" aria-label="About Edit and Ask">
-          <p>Edit proposes a change to the document, which you accept or discard.</p>
-          <p>Ask answers a question about the document and never changes it. Atlas answers from the
-            document's text only, and says so when the document does not say.</p>
-          <p>Each question and answer is kept in a thread for this document. Clear, in the menu above
-            the thread, empties it.</p>
+        <div class="help-body hidden" id="doc-ai-mode-help" role="dialog" aria-label="About Edit and Ask" data-guide="document-ai-ask#Ask">
+          <p>Choose what Atlas does with this document.</p>
+          <ul>
+            <li><b>Edit</b> Suggests a change. You accept it or throw it away.</li>
+            <li><b>Ask</b> Answers a question from this document and changes nothing.</li>
+          </ul>
         </div>
         <!-- **The three verbs, with the icon each one already has elsewhere in
   the app** (INBOX 158, "redesign the edit write remove toggle, it is
@@ -1049,19 +1009,14 @@
           <label><input type="radio" name="doc-ai-verb" value="remove"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i> Remove</label>
         </div>
         <div class="help-body hidden" id="doc-ai-verb-help" role="dialog"
-          aria-label="About the Atlas edit panel">
-          <p>Edit rewrites what is selected, or the whole document when
-            nothing is.</p>
-          <p>Write adds new text at the caret, or at the end of the document.</p>
-          <p>Remove takes out what you name, and shows you what it took.</p>
-          <p>Type what you want and press Suggest an edit; Stop ends a run and
-            leaves the document untouched. The answer arrives as a suggestion
-            you accept or discard; nothing is written into the file until you
-            do.</p>
-          <p>The changed lines are listed so you can skip any of them, and
-            Atlas's version is a box you can edit before pressing Replace with
-            this. Cancel throws it away. History, at the top, lists every past AI
-            edit to this document and undoes one.</p>
+          aria-label="About the Atlas edit panel" data-guide="document-ai-edit#Run and accept">
+          <p>Say what to change, and nothing changes until you accept it.</p>
+          <ul>
+            <li><b>Edit</b> Rewrites what you selected, or the whole document.</li>
+            <li><b>Write</b> Adds new text where your cursor is.</li>
+            <li><b>Remove</b> Takes out what you name.</li>
+            <li><b>Changed your mind</b> History, at the top, undoes any past edit.</li>
+          </ul>
         </div>
         <p class="muted doc-ai-scope" id="doc-ai-scope" data-holds-notebook></p>
         <!-- A writing guide the edit follows (L-chat-842), chosen here, never by itself. -->

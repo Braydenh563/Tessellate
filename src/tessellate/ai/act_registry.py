@@ -457,32 +457,66 @@ _APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "no
 _OWN_TOPIC_INTENTS = frozenset({"doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "seed_examples", "fact_edit", "goal_progress", "board_rename", "board_copy", "note_export", "notes_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "fact_edit"})
 
 
+#: The acts pages' headings (docs/DESIGN.md, "Words"), the everyday ones first; an act under none goes to the last heading.
+_ACT_HEADS = (
+    ("Reminders and events", ("reminder", "event", "complete", "uncomplete", "snooze", "reschedule", "cancel", "reminder_rename", "to_reminders")),
+    ("Write and change notes", ("new_note", "meeting", "append", "edit_text", "rename", "pin", "unpin", "link", "unlink")),
+    ("File, archive and delete", ("move", "tag", "tag_many", "untag", "archive", "unarchive", "delete", "restore")),
+    ("Tags and categories", ("create_category", "rename_category", "merge_categories", "delete_category", "rename_tag", "delete_tag")),
+    ("Find and open", ("find", "similar", "open", "open_object", "navigate", "summarise")),
+    ("Everything else", ()),
+)
+_ACT_BOARD_HEADS = (
+    ("On the whiteboard", ("board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore")),
+    ("Mind maps and diagrams", ("map_node", "map_link", "make_diagram")),
+    ("Boards, documents and exports", ("board_rename", "board_copy", "make_document", "note_export", "notes_export")),
+    ("Everything else", ()),
+)
+
+
+def _acts_page(lead: str, acts: list, heads: tuple, *after: str, to_a_line: int = 3) -> str:
+    """The lead, then each heading's example sentences, a few to a line so none is a wall."""
+    placed = {intent for _, intents in heads for intent in intents}
+    page = [lead]
+    for head, intents in heads:
+        said = [f"\"{a.example}\"" for a in acts if (a.intent in intents if intents else a.intent not in placed)]
+        page += [f"## {head}"] + [f"- Say {', '.join(said[n:n + to_a_line])}." for n in range(0, len(said), to_a_line)]
+    return "\n".join([*page, *(["## After you ask", *(f"- {line}" for line in after)] if after else [])])
+
+
 def guide_topic() -> dict:
     """The Guide's topic on acts, generated from the registry."""
     #: The examples alone: each says what it does, and the labelled list outgrew the Guide's reply budget.
     #: Template, goal and document-edit acts are named in the Guide's templates, goals and documents topics instead (L-chat-289, 290, 296).
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent not in _BOARD_INTENTS | _OWN_TOPIC_INTENTS and not a.intent.startswith(("chat_", "contact_"))]
+    acts = [a for a in _ACTS if a.intent not in _BOARD_INTENTS | _OWN_TOPIC_INTENTS and not a.intent.startswith(("chat_", "contact_"))]
     return {
         "id": "chat-acts",
         "title": "Things Chat does for you",
         "keywords": ("what can chat do", "chat commands", "commands in chat", "do it for me", "acts", "an act",
                      "with no model running", "undo an act", "things chat does"),
         "badge": {"label": "Chat", "tab": "chat"},
-        "body": "Chat does these from one sentence, with no model: " + "; ".join(lines) + "."
-        + " Each waits for Confirm, or type yes; Cancel or no drops it. Undo on the card or Ctrl+Z takes it back. Say add buy milk to today's note for a bullet, or put it in today's note for a note. Board, map, document and skill sentences are under Boards, maps and documents by sentence.",
+        "body": _acts_page(
+            "Chat does these from one sentence, with no model.", acts, _ACT_HEADS,
+            "Each waits for Confirm, or type yes. Cancel or no drops it.",
+            "Undo on the card or Ctrl+Z takes it back.",
+            "Add buy milk to today's note makes a bullet. Put it in today's note makes a note.",
+        ),
     }
 
 
 def guide_topic_boards() -> dict:
     """The second acts topic: the whiteboard, mind map, document and skill sentences (L-chat-60), split off to stay in the reply budget."""
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent in _BOARD_INTENTS | _APP_BOARD_INTENTS]
     return {
         "id": "chat-acts-boards",
         "title": "Boards, maps and documents by sentence",
         "keywords": ("draw a shape by sentence", "connect two cards", "move a card on the board", "add a node to a mind map", "write a document in chat",
                      "save a skill in chat", "check what it learned", "board acts"),
         "badge": {"label": "Chat", "tab": "chat"},
-        "body": "Say one sentence and a board, map or document changes with no model, and each waits for Confirm and has Undo: " + "; ".join(lines) + ".",
+        "body": _acts_page(
+            "Say one sentence and a board, map or document changes, with no model.",
+            [a for a in _ACTS if a.intent in _BOARD_INTENTS | _APP_BOARD_INTENTS], _ACT_BOARD_HEADS,
+            "Each waits for Confirm and has Undo.", to_a_line=2,
+        ),
     }
 
 

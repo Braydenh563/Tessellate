@@ -479,15 +479,11 @@
     const about = document.createElement("p");
     about.className = "muted stats-lede";
     about.textContent = "Your notebook, your reminders and what you use, counted.";
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "stats-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About statistics");
-    const helpText = document.createElement("p");
-    helpText.textContent =
-      "Every number here is counted from your notes, reminders and this computer's usage counts, with no model. Private and binned notes are left out. This week runs from Monday on your clock; words written are the words in the notes made that week; a reminder counts as done in the week it was ticked off. Hover or focus a point or bar for its exact value, use the arrow keys to move between them, and click or press Enter to open it: a month opens the Timeline there, a feature bar opens that feature. The counts open what they count, the range picks how far back the growth chart goes, and the small line beside each week row is this week's days against last week's. The Ask box answers from these same counts, with no model: try the three starters. Usage is counted on this computer and never leaves it.";
-    helpBody.appendChild(helpText);
+    const helpBody = helpCard("stats-help", "About statistics", "Your notebook in numbers, counted on this computer.", [
+      ["Look closer", "Press a bar or point to open what it counts."],
+      ["Ask", "Type a question, or try one of the three."],
+      ["Left out", "Private notes and the bin."],
+    ], "statistics");
     const body = document.createElement("div");
     body.className = "stats-body";
     body.setAttribute("aria-busy", "true");

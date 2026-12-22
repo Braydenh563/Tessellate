@@ -18,12 +18,6 @@
 //: The '?' holds four short lines (INBOX 718: "massive"); what each review
 //: finds and changes is in that review's own description, not here.
 (() => {
-  const TIDY_HELP = [
-    "Tidy finds clean-up jobs by rule, with no AI.",
-    "Open a review, tick rows, press its button.",
-    "One Undo reverses a batch; the cross hides a row.",
-    "Confirm keeps a pattern; Not right hides it.",
-  ];
 
   //: The open sheet's state, and the count's last fetch and its pending
   //: redraw timer: one host object, not three top-level lets (the global-scope
@@ -284,16 +278,11 @@
     if (closeButton) actions.appendChild(closeButton);
     head.querySelector(".sheet-title")?.after(help);
     head.appendChild(actions);
-    const helpBody = document.createElement("div");
-    helpBody.className = "help-body hidden";
-    helpBody.id = "tidy-help";
-    helpBody.setAttribute("role", "dialog");
-    helpBody.setAttribute("aria-label", "About Tidy");
-    for (const line of TIDY_HELP) {
-      const p = document.createElement("p");
-      p.textContent = line;
-      helpBody.appendChild(p);
-    }
+    const helpBody = helpCard("tidy-help", "About Tidy", "Finds small clean-up jobs in your notes, with no AI.", [
+      ["Do it", "Open a job, tick what you agree with, press its button."],
+      ["Undo", "One press puts the whole batch back."],
+      ["Not right", "Hides one for good."],
+    ], "tidy");
     head.after(helpBody);
   }
 

@@ -40,24 +40,12 @@
         const sub = document.createElement("p");
         sub.className = "muted manage-cat-sub";
         sub.textContent = "Rename, merge, split or delete categories. Your notes are always kept.";
-        const helpBody = document.createElement("div");
-        helpBody.className = "help-body hidden";
-        helpBody.id = "manage-cat-help";
-        helpBody.setAttribute("role", "dialog");
-        helpBody.setAttribute("aria-label", "About managing categories");
-        for (const line of [
-          "Merge into folds one category into another: all its notes move across. Select several with Space, or Select all, to merge or delete them together.",
-          `Split moves some of a category's notes into a new one. Pick them yourself, or have groups suggested, by their tags or by ${aiNameNow()}, and review them first.`,
-          "Colour picks the dot a category wears on its notes, the graph and the timeline. Automatic goes back to a colour chosen from its name. Select several to colour them together. Icon puts an emoji or icon in place of the dot.",
-          "Sort by name, by how many notes a category holds, or by the one used most recently. Empty shows the categories with no notes. Categories that look like one (Recipe and recipes) are offered as one merge above the list, and the count after a name shows its notes.",
-          "Delete asks where its notes should go. Nothing you write is ever deleted here, and every change can be undone.",
-          "To move particular notes, tick them in the list and choose Move to, or drag a note's category label onto another category in the sidebar.",
-          "Keys: arrows move, Space selects, Enter shows the notes, F2 renames, Delete deletes.",
-        ]) {
-          const p = document.createElement("p");
-          p.textContent = line;
-          helpBody.appendChild(p);
-        }
+        const helpBody = helpCard("manage-cat-help", "About managing categories", "Tidy your categories without losing any notes.", [
+          ["Merge", "Puts all of one category's notes into another."],
+          ["Split", "Moves some of its notes into a new one."],
+          ["Delete", "Asks where the notes should go first."],
+          ["Several at once", "Tick them, then choose what to do."],
+        ], "manage-categories");
         const tools = document.createElement("div");
         tools.className = "manage-cat-tools";
         const filter = document.createElement("input");

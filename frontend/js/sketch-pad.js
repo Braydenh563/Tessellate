@@ -273,20 +273,13 @@
       "data-help-for": "sketch-help", "aria-controls": "sketch-help", "aria-expanded": "false",
       title: "About the sketch pad", "aria-label": "About the sketch pad",
     }, icon("question"));
-    //: One line per area, the tools as a key and a name: each tool's own tooltip says what Shift and Alt do, and the
-    //: panel fits without scrolling (it scrolled at 548px in a 510px popover with a line each).
-    const keys = TOOLS.map((t) => h("li", {}, h("kbd", {}, t.key), ` ${t.label}`));
-    const areas = [
-      ["Tools", "pick one on the left or press its letter. A shape runs corner to corner; Alt draws it from the centre, Shift keeps it square, round or at 45 degrees."],
-      ["Colours", "the ink well colours lines, text and the bucket, the fill well the inside of shapes. A swatch sets the ringed well; X swaps them. A recent colour's small x, or Delete on it, takes it off, with an Undo; the plus saves the colour you have as a swatch again."],
-      ["Shape style", "outline, outline and fill, or fill only, for rectangles, ellipses and polygons."],
-      ["Size", "[ and ] change it; with the Text tool it is the text size."],
-      ["More", "sets the paper colour or adds a picture under the ink; Clear keeps both."],
-      ["Keys", "+ and - zoom, 0 fits, Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes, Ctrl+A selects the page, Esc cancels a shape or places the text."],
-    ];
-    const panel = h("div", { class: "help-body hidden sp-help", id: "sketch-help", role: "dialog", "aria-label": "About the sketch pad" },
-      h("ul", { class: "sp-help-keys" }, keys),
-      h("ul", { class: "sp-help-areas" }, areas.map(([name, line]) => h("li", {}, h("strong", {}, name), `: ${line}`))));
+    const panel = helpCard("sketch-help", "About the sketch pad", "Draw something quickly and add it to a note.", [
+      ["Pick a tool", "Press it on the left. Point at one for its key."],
+      ["Colours", "One for lines, one for the inside of shapes."],
+      ["Straight lines", "Hold Shift while you draw."],
+      ["On a picture", "Add one under More."],
+    ], "quick-sketch");
+    panel.classList.add("sp-help");
     return { button, panel };
   }
 

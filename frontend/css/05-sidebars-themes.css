@@ -702,19 +702,6 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   :root:not([data-theme="light"]) .text-ink-orange { color: #fb923c; }
   :root:not([data-theme="light"]) .text-ink-red { color: #f87171; }
 }
-/* --- filter help (the list inside `#search-help-hint`, a `.help-body`) -------- */
-.search-help-list {
-  margin: 0;
-  padding-left: var(--space-6);
-  display: grid;
-  gap: 0.15rem;
-}
-.search-help-list code {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0 0.3em;
-}
 /* --- saved filters ----------------------------------------------------------- */
 .saved-searches {
   display: flex;

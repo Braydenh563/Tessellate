@@ -199,26 +199,16 @@
       mark.setAttribute("aria-hidden", "true");
       help.appendChild(mark);
       head.querySelector(".dialog-head-actions").before(help);
-      const body = document.createElement("div");
-      body.className = "help-body hidden";
-      body.id = `${prefix}-help`;
-      body.setAttribute("role", "dialog");
-      body.setAttribute("aria-label", "What a private space does");
-      for (const line of HELP) {
-        const p = document.createElement("p");
-        p.textContent = line;
-        body.appendChild(p);
-      }
+      const body = helpCard(`${prefix}-help`, "What a private space does", "Keeps everything in this space locked with your password.", [
+        ["Locked", "Notes, documents and boards. Search and Atlas cannot see them."],
+        ["Open it", "With your password, or your PIN on this computer."],
+        ["Locks again", "By itself after a while, and when you close the app."],
+      ], "private-spaces");
       head.after(body);
       initHelpToggles(head);
     }
     if (prefix === "space-create") $("space-create-private").checked = false;
   }
-
-  const HELP = [
-    "Everything in a private space is sealed with your vault password, as a private note is: notes, documents and boards. It stays out of search, the graph, the timeline, exports and Atlas until you unlock it, and it locks again after the idle minutes in Settings, Account & security, and when the window closes.",
-    "Your password opens every private space, and on this computer your PIN or Windows Hello does too. Moving a note out asks whether it stays private.",
-  ];
 
   function edit(id) {
     const { name, icon, is_private: isPrivate } = spacesCache.find((space) => space.id === id);

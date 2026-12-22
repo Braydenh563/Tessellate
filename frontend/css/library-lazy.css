@@ -12614,29 +12614,7 @@ sheet-host.doc-history-dialog {
 /* The status bar spans the editor's width for every kind of file: a code
    file's editor is no longer capped, so the 78ch cap the bar kept (from when it
    was) drew it 724px wide and centred under a 1120px editor at 1440
-   (L-ui-modernisation-1369). The keys lines live in the dock's help now; the
-   prose shortcuts (bold, italics) mean nothing in code, so its own line names
-   the chords that do. */
-.doc-hint-code,
-.doc-hint-diagram {
-  display: none;
-}
-#tab-documents.doc-is-code .doc-hint-prose {
-  display: none;
-}
-#tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code,
-#tab-documents.doc-is-diagram .doc-hint-diagram {
-  display: block;
-}
-/* The key hints stay hidden on a touch screen: the line above out-ranks the
-   touch rule in the sidebars sheet, so the code and diagram lines say it again
-   (L-documents-289). */
-@media (hover: none) and (pointer: coarse), (min-width: 600px) and (max-height: 720px) {
-  #tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code,
-  #tab-documents.doc-is-diagram .doc-hint-diagram {
-    display: none;
-  }
-}
+   (L-ui-modernisation-1369). */
 /* The head is a strip inside the panel, under the panel's own top edge: its
    own box (an edge all round and a radius) drew a second rule 7px below the
    panel's, so the panel opened with two lines and a gap between them. */
@@ -16256,17 +16234,6 @@ input[type="color"].wb-mixed {
   height: var(--target-min);
   padding: 0 var(--space-1);
 }
-/* The panel's help: a part per group on show, a line per control. */
-#wb-fmt-help {
-  font-size: var(--text-sm);
-}
-#wb-fmt-help h4,
-#wb-fmt-help p {
-  margin: 0 0 var(--space-2);
-}
-#wb-fmt-help section:not([hidden]) ~ section:not([hidden]) {
-  margin-top: var(--space-4);
-}
 .wb-fmt-tags {
   display: flex;
   flex-direction: column;
@@ -18349,29 +18316,12 @@ input[type="color"].wb-mixed {
   pointer-events: none;
 }
 
-/* The Documents help keeps one line per section; the rest folds behind "More on this" (L-documents-1546), and a
-   section names only what the open file has: the markdown views are not a Python file's (L-documents-1553). */
-.doc-help-sec > p {
-  margin-block-end: var(--space-1);
-}
-.doc-help-more {
-  margin-block: 0 var(--space-2);
-}
-.doc-help-more > summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
+/* The Documents card has a list per kind of file and shows the open one's (L-documents-1553): the views of a page are not a Python file's. */
 #doc-dock-help:not(.doc-is-code) .doc-help-code,
+#doc-dock-help.doc-is-diagram .doc-help-code,
 #doc-dock-help.doc-is-code .doc-help-view,
-#doc-dock-help.doc-is-code .doc-hint-prose,
-#doc-dock-help:not(.doc-is-code) .doc-hint-code,
-#doc-dock-help:not(.doc-is-diagram) .doc-hint-diagram {
+#doc-dock-help:not(.doc-is-diagram) .doc-help-diagram {
   display: none;
-}
-#doc-dock-help.doc-is-code:not(.doc-is-diagram) .doc-hint-code,
-#doc-dock-help.doc-is-diagram .doc-hint-diagram {
-  display: block;
 }
 
 /* --- The Library's row (design pass, 2026-12-22; DESIGN.md "A row in a Library list") ---------------------------------

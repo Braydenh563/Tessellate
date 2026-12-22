@@ -31,13 +31,10 @@
     const mark = make("i", { className: "ph ph-question" });
     mark.setAttribute("aria-hidden", "true");
     help.append(mark);
-    const body = make("div", { className: "help-body hidden", id: helpId });
-    body.setAttribute("role", "dialog");
-    body.setAttribute("aria-label", helpName);
-    body.append(
-      make("p", { textContent: "Six moments the app is held to: first paint, first click, the notes list, a search, opening a board and opening a document. Each limit is half again the time measured on a test notebook of 500 notes." }),
-      make("p", { textContent: "Check now times the server's part of each against this notebook, and this page's own first paint. Nothing leaves this computer." }),
-    );
+    const body = helpCard(helpId, helpName, "Shows if the app is as fast as it should be here.", [
+      ["Check now", "Times it with your own notebook."],
+      ["Private", "Nothing leaves this computer."],
+    ], "health");
     name.append(" ", help);
     control.append(line, run);
     row.append(label, control, list, body);
@@ -204,13 +201,11 @@
       head.append(help);
       const label = make("div", { className: "setting-label" });
       label.append(head, make("small", { className: "muted", textContent: "Missing folders made again, missing files listed. Nothing is deleted." }));
-      const body = make("div", { className: "help-body hidden", id: "health-selfcheck-help" });
-      body.setAttribute("role", "dialog");
-      body.setAttribute("aria-label", "About the data folder check");
-      body.append(
-        make("p", { textContent: "Each start checks the data folder. A missing uploads, media or backups folder is made again, empty, and a missing backups folder gets a fresh backup. A settings file the app cannot read is kept beside itself and the defaults are used." }),
-        make("p", { textContent: "A deleted or damaged notebook file is never replaced on its own: the lock screen offers the newest backup that holds notes, and a damaged file is kept aside. Attached files that are gone are listed here with their notes; a full backup file holds them." }),
-      );
+      const body = helpCard("health-selfcheck-help", "About the data folder check", "Checks that your notebook's files are all there.", [
+        ["Missing folder", "Made again, empty."],
+        ["Missing file", "Listed with its note. A full backup may have it."],
+        ["Damaged notebook", "The lock screen offers your newest backup."],
+      ], "data-folder-check");
       const control = make("span", { className: "setting-control row" });
       control.append(
         make("span", { id: "health-selfcheck", className: "muted", textContent: "Not checked yet" }),
