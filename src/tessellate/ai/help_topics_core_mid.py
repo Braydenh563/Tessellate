@@ -125,7 +125,7 @@ MID_TOPICS: list[dict] = [
             "- When nothing matches, it says what was searched and offers one way on: every kind, Maybe you mean, a spelling or a feature.\n"
             "## Suggestions as you type\n- Every search box suggests recent searches, then titles, tags and categories that start with your words.\n"
             "- Tab or Right takes the grey text, Down and Up walk the list, and Esc or a click outside closes it.\n"
-            "- A recent search has its own x. Settings, General, Search turns suggestions off.\n"
+            "- A recent search has its own x. Settings, Search and index, Search boxes turns suggestions off.\n"
             "- Settings, Import & export, Clear and forget clears every box's recent searches.\n"
             "## From Chat\n- Chat answers \"notes mentioning test\" from every matching note, one line and link each, with the same count the greeting offers.\n"
             "- Name a note's language (\"japanese note\", \"notes written in French\") to find it by script or everyday words, with no web search."

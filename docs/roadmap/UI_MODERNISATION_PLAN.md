@@ -881,6 +881,23 @@ inside a 4,000px section.
    accepted; a name carrying another registry's address is refused.
 10. **Closed 2026-12-05 (wc-lane-d): the Tools and Appearance panes stay one indexed pane each, not split;** moved to HISTORY.md ("W34 gap5, Back off the manual or Statistics").
 
+### The arrangement of 2026-12-22 (the design pass, L-general-4521)
+
+- **Old rail:** AI (Models, Search and index, Personas, Skills, Tools it can use, What it knows about you, Web search);
+  Notebook (Profile, General, Templates, Import & export); Look and feel (Appearance, Keyboard shortcuts); Privacy and
+  security; System (Packages, Background tasks, Logs); Help and About. Seven AI pages stood above the first everyday one, and
+  the switches that decide where a note is filed were two groups inside Background tasks, the 18th page of 20.
+- **New rail:** Everyday (General, Appearance, Keyboard shortcuts, Profile); Notebook (Filing and pictures, Search and
+  index, Templates, Import & export); AI (Models, Personas, Skills, Tools it can use, What it knows about you, Web
+  search); Privacy and security, System and Help and About as they were. This replaces decision 1's order.
+- **One new page, `filing` ("Filing and pictures"):** both groups of Background tasks that act on what you save, open.
+  Background tasks keeps what runs, its schedule, battery and Quit. The search boxes' two switches move from General to
+  Search and index, where the rest of search is. Every id and fold key is kept, so links and stored choices hold.
+- **Every row ends in its control:** switches moved to the edge the menus and buttons end on. A group that saves a value
+  has one way back, "Reset to default", with Undo.
+- **Kept for a reason:** six groups and the tab row in each page; both are how a page is found, and the presses below
+  did not improve by removing them.
+
 ## Placed from INBOX, 2026-11-11 (tray at its cap)
 
 - compalive-1109: built but for three desk acts, now L-ui-modernisation-287; text moved to HISTORY.md ("UI plan task 17 recount, 2026-12-05").

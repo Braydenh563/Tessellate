@@ -20,11 +20,11 @@
 //: `showSettingsSection` un-hides by iterating it, so a section left out is
 //: rendered, in the DOM, and never shown. Found by driving it: the Extras
 //: panel had five rows in it and a nav button that appeared to do nothing.
-const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "tasks", "data", "logs", "help", "about"];
+const SETTINGS_SECTIONS = ["models", "searchindex", "preferences", "personas", "skills", "tools", "memory", "websearch", "general", "appearance", "templates", "shortcuts", "account", "privacy", "extras", "filing", "tasks", "data", "logs", "help", "about"];
 
 // Which settings section is on screen. The Background tasks list polls while
 // it is open, and needs to know that it is.
-let currentSettingsSection = "models";
+let currentSettingsSection = "general";
 
 //: **Every pane opens with its own name** (the owner's de-vibecoding pass:
 //: seven panes began with a title and eleven began mid-thought, with a

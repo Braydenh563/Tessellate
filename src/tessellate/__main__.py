@@ -1583,7 +1583,7 @@ def _tray_menu_items(pystray, window, console_hwnd, console_hidden, console_targ
         ),
         pystray.MenuItem(
             "Settings",
-            _tray_go(window, "if (typeof openSettingsModal === 'function') openSettingsModal('models');"),
+            _tray_go(window, "if (typeof openSettingsModal === 'function') openSettingsModal();"),
         ),
         pystray.MenuItem("View Logs", lambda icon, item: _tray_view_logs(window)),
         pystray.Menu.SEPARATOR,

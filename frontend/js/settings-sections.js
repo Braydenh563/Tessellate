@@ -77,6 +77,12 @@
       if (prefsCache) $("pref-learned-audit").checked = prefsCache.learned_audit_enabled ?? true;
       comes(ensureModule("settingsControls").then(() => Promise.all([renderMemorySettings(), renderAdapt(), renderLearned()])));
     }
+    if (name === "filing") {
+      comes(setPreference.read().then((prefs) => {
+        prefsCache = prefs;
+        renderFilingSettings();
+      }));
+    }
     if (name === "tasks") {
       comes(renderAutonomousReview());
       setPreference.read()
@@ -105,8 +111,6 @@
     }
     if (name === "general") {
       comes(renderUsage());
-      //: Search suggestions are kept on this device (search-suggest.js).
-      $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
     }
     if (name === "appearance") renderAppearance();
     if (name === "shortcuts") {
@@ -133,6 +137,8 @@
     if (name === "tasks") comes(renderTasks()); // fill it in now, then poll
     if (name === "extras") comes(renderExtras());
     if (name === "searchindex") {
+      //: Search suggestions are kept on this device (search-suggest.js).
+      $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
       comes(renderEmbedChoices());
       comes(showSettingsSection.loadCurrencyRates());
     }

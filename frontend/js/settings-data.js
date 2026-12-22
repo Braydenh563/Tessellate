@@ -532,7 +532,7 @@
       //: The reminders a task list's dates made go and come back with its notes, or they would ring for tasks no longer here.
       await Promise.allSettled((result.reminders || []).map((id) => send(id, "reminders")));
       loadEntries().catch(() => {});
-      if ($("tasks")?.offsetParent) document.dispatchEvent(new CustomEvent("tasks:show"));
+      if ($("tasks")?.checkVisibility()) document.dispatchEvent(new CustomEvent("tasks:show"));
       return done;
     };
     //: Rule 1.8: the import is one entry on the undo stack (the bar, Ctrl+Z, the history menu) and the toast's Undo is that

@@ -1837,7 +1837,7 @@ TAIL_TOPICS.extend(
                 "## Filter the list\n- The filter box takes an exact \"quoted phrase\" and operators such as tag:work, with no AI.\n"
                 "- is:review lists filings to check: those marked Check this, and notes left in Uncategorised.\n"
                 "- Each has Accept, Refile and Split, and the dashboard's Categories widget counts them.\n"
-                "- before: leaves its own day out unless Settings, General, Search counts it.\n"
+                "- before: leaves its own day out unless Settings, Search and index, Search boxes counts it.\n"
                 "## Select several\n- Select ticks notes to move, tag or delete together, and Select all ticks the whole page.\n"
                 "- The selection bar's Tags adds or removes tags on all of them.\n"
                 "- Its ... menu adds to Favourites, archives, publishes drafts, sets properties, moves space or exports Markdown, undoably.\n"

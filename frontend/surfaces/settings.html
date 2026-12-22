@@ -1,7 +1,7 @@
 
 
           <!-- Models -->
-          <section class="settings-section" id="settings-models">
+          <section class="settings-section hidden" id="settings-models">
           <template data-surface="settings-models">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, the row wrapping; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="models-tabs" aria-label="Models sections">
@@ -518,6 +518,7 @@
               <button type="button" data-target='[data-fold-key="searchindex-embedding-models"]'><i class="ph ph-cube pop-tab-glyph ph-lead" aria-hidden="true"></i>Embedding models</button>
               <button type="button" data-target='[data-fold-key="searchindex-search-index"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>Search index</button>
               <button type="button" data-target='[data-fold-key="searchindex-search-relevance"]'><i class="ph ph-target pop-tab-glyph ph-lead" aria-hidden="true"></i>Search relevance</button>
+              <button type="button" data-target='[data-fold-key="searchindex-search-boxes"]'><i class="ph ph-textbox pop-tab-glyph ph-lead" aria-hidden="true"></i>Search boxes</button>
               <button type="button" data-target='[data-fold-key="searchindex-currency-rates"]'><i class="ph ph-currency-circle-dollar pop-tab-glyph ph-lead" aria-hidden="true"></i>Currency rates</button>
             </nav>
             <p id="search-engine-health" class="status"></p>
@@ -790,6 +791,41 @@
                   <span>Both numbers</span>
                 </div>
                 <button id="pref-search-reset" class="ghost small setting-control" type="button">Reset to default</button>
+              </div>
+            </details>
+            </div>
+            <!-- Search (Brief 86, CHAT_PLAN decision 69): the one switch for
+                 every box's suggestions; kept on this device like simple mode. -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="search-suggest-help" aria-controls="search-suggest-help" aria-expanded="false"
+                  title="About search suggestions" aria-label="About search suggestions">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" id="search-suggest-box" data-fold-key="searchindex-search-boxes">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3" data-synonyms="suggestions suggest as you type autocomplete before">Search boxes</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-search-suggest">
+                <span>Suggest as you type in search, chat and note boxes
+                  <small class="muted">Recent searches, then your note titles, tags and categories.</small>
+                </span>
+              </label>
+              <label class="setting-check">
+                <input type="checkbox" id="pref-before-includes-day">
+                <span>Count the day itself in before: searches
+                  <small class="muted">Off, before:2026-03-10 stops at the 9th. until: always includes its day.</small>
+                </span>
+              </label>
+              <div class="help-body hidden" id="search-suggest-help" role="dialog" aria-label="About search suggestions" data-guide="search-operators#Suggestions">
+                <p>Search boxes suggest your past searches and your own titles as you type.</p>
+                <ul>
+                  <li><b>Take it</b> Tab, or Down and Enter to choose from the list.</li>
+                  <li><b>Remove one</b> Shift+Delete on a past search.</li>
+                  <li><b>Private</b> Nothing is sent anywhere.</li>
+                </ul>
               </div>
             </details>
             </div>
@@ -3127,13 +3163,12 @@
                under Your notebook. Same fields, same ids, same autosave
                (PREFS_FIELD_IDS in app.js); the pointer heading that only
                linked to Web search is gone, since Web search is in the nav. -->
-          <section class="settings-section hidden" id="settings-general">
+          <section class="settings-section" id="settings-general">
           <template data-surface="settings-general">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="general-tabs" aria-label="General sections">
               <button type="button" data-target='[data-fold-key="general-dates"]'><i class="ph ph-calendar pop-tab-glyph ph-lead" aria-hidden="true"></i>Calendar and dates</button>
               <button type="button" data-target='[data-fold-key="general-writing"]'><i class="ph ph-pencil-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Writing</button>
-              <button type="button" data-target='[data-fold-key="general-search"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Search</button>
               <button type="button" data-target='[data-fold-key="general-notifications"]'><i class="ph ph-bell pop-tab-glyph ph-lead" aria-hidden="true"></i>Notifications and briefing</button>
               <button type="button" data-target='[data-fold-key="general-bin"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Bin and chat history</button>
               <button type="button" data-target='[data-fold-key="general-microphone"]'><i class="ph ph-microphone pop-tab-glyph ph-lead" aria-hidden="true"></i>Microphone</button>
@@ -3272,41 +3307,6 @@
                 </ul>
               </div>
             </details>
-            <!-- Search (Brief 86, CHAT_PLAN decision 69): the one switch for
-                 every box's suggestions; kept on this device like simple mode. -->
-            <div class="fold-help-wrap">
-              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
-                  data-help-for="search-suggest-help" aria-controls="search-suggest-help" aria-expanded="false"
-                  title="About search suggestions" aria-label="About search suggestions">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-            <details class="settings-group settings-fold" id="search-suggest-box" data-fold-key="general-search">
-              <summary><div class="row help-head">
-                <h3 class="inline-h3">Search</h3>
-                <span class="fold-help-slot" aria-hidden="true"></span>
-              </div></summary>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-search-suggest">
-                <span>Suggest as you type in search, chat and note boxes
-                  <small class="muted">Recent searches, then your note titles, tags and categories.</small>
-                </span>
-              </label>
-              <label class="setting-check">
-                <input type="checkbox" id="pref-before-includes-day">
-                <span>Count the day itself in before: searches
-                  <small class="muted">Off, before:2026-03-10 stops at the 9th. until: always includes its day.</small>
-                </span>
-              </label>
-              <div class="help-body hidden" id="search-suggest-help" role="dialog" aria-label="About search suggestions" data-guide="search-operators#Suggestions">
-                <p>Search boxes suggest your past searches and your own titles as you type.</p>
-                <ul>
-                  <li><b>Take it</b> Tab, or Down and Enter to choose from the list.</li>
-                  <li><b>Remove one</b> Shift+Delete on a past search.</li>
-                  <li><b>Private</b> Nothing is sent anywhere.</li>
-                </ul>
-              </div>
-            </details>
-            </div>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="notifications-help" aria-controls="notifications-help" aria-expanded="false"
@@ -3699,99 +3699,18 @@
           </template>
           </section>
 
-          <!-- Tasks: see and quit background jobs -->
-          <section class="settings-section hidden" id="settings-tasks">
-          <template data-surface="settings-tasks">
-            <nav class="tabs-line popup-kinds pane-tabs" id="tasks-tabs" aria-label="Tasks sections">
-              <button type="button" data-target='[data-fold-key="tasks-running-now"]'><i class="ph ph-activity pop-tab-glyph ph-lead" aria-hidden="true"></i>Running now<span class="pop-count" id="tasks-count">0</span></button>
-              <button type="button" data-target='[data-fold-key="tasks-background-jobs"]'><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Background jobs</button>
-              <button type="button" data-target='[data-fold-key="tasks-filing"]'><i class="ph ph-folder-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Filing notes</button>
-              <button type="button" data-target='[data-fold-key="tasks-pictures"]'><i class="ph ph-image pop-tab-glyph ph-lead" aria-hidden="true"></i>Pictures</button>
-              <button type="button" data-target='[data-fold-key="tasks-autonomous-background-ai"]'><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Autonomous background AI</button>
-              <button type="button" data-target='[data-fold-key="tasks-battery-efficient-mode"]'><i class="ph ph-battery-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Battery and power</button>
-              <button type="button" data-target='[data-fold-key="tasks-quit-tessellate"]'><i class="ph ph-power pop-tab-glyph ph-lead" aria-hidden="true"></i>Quit Tessellate</button>
-            </nav>
-            <!-- Boxed like the settings-groups below it (§ reported: a live
-                 task card visually blended into "Autonomous Background AI"
-                 underneath, with nothing to show where one ended and the
-                 other began). Its own group makes the running-now list read
-                 as status, not as another setting. -->
-            <div class="fold-help-wrap">
-              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
-                  data-help-for="tasks-live-help" aria-controls="tasks-live-help" aria-expanded="false"
-                  title="About running jobs" aria-label="About running jobs">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-            <details class="settings-group settings-fold" id="tasks-live-group" data-fold-key="tasks-running-now" open>
-              <summary><div class="row help-head">
-                <h3 class="inline-h3">Running now</h3>
-                <span class="fold-help-slot" aria-hidden="true"></span>
-              </div></summary>
-              <p class="muted">What the app is doing in the background right now.</p>
-              <div class="help-body hidden" id="tasks-live-help" role="dialog" aria-label="About running jobs" data-guide="background-tasks#Running jobs">
-                <p>What the app is doing in the background right now.</p>
-                <ul>
-                  <li><b>Stop</b> Ends a job that can stop safely.</li>
-                  <li><b>What it did</b> Open a job to read its lines.</li>
-                </ul>
-              </div>
-              <ul id="task-list" class="entry-list"></ul>
-              <p id="tasks-empty" class="muted empty-line">Nothing running right now.</p>
-
-              <!-- What stopped. The half that was missing: a job that FAILS used
-                   to vanish at the moment it became interesting, leaving the
-                   same empty list as one that finished. -->
-              <div id="task-history-box" class="hidden">
-                <h4 class="setting-subhead">Recently finished</h4>
-                <p class="muted">
-                  What stopped since the app started, and how it went; Logs opens its
-                  log. Cleared when you restart.
-                </p>
-                <ul id="task-history" class="entry-list"></ul>
-                <div class="row"><button id="task-history-clear" class="ghost small">Clear this list</button></div>
-              </div>
-            </details>
-            </div>
-
-            <!-- When each kind of job last ran and how it went (INBOX 438).
-                 Unlike "Recently finished" above, this is kept in the
-                 notebook, so it still answers after a restart: the question
-                 is usually "did last night's backup work?". The rows are
-                 built by renderJobOverview() in settings.js. -->
-            <div class="fold-help-wrap">
-              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
-                  data-help-for="job-runs-help" aria-controls="job-runs-help" aria-expanded="false"
-                  title="About background jobs" aria-label="About background jobs">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-            <details class="settings-group settings-fold" id="job-runs-group" data-fold-key="tasks-background-jobs">
-              <summary><div class="row help-head">
-                <h3 class="inline-h3">Background jobs</h3>
-                <span class="fold-help-slot" aria-hidden="true"></span>
-              </div></summary>
-              <p class="muted">When each job last ran, and whether it worked.</p>
-              <div class="help-body hidden" id="job-runs-help" role="dialog" aria-label="About background jobs" data-guide="background-tasks#Background jobs">
-                <p>When each background job last ran, and how it went.</p>
-                <ul>
-                  <li><b>Start one</b> Run now.</li>
-                  <li><b>It failed</b> The line says why.</li>
-                </ul>
-              </div>
-              <ul id="job-runs-list" class="entry-list"></ul>
-            </details>
-            </div>
-
-            <div class="fold-help-wrap">
-              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+          <!-- Filing and pictures: what happens to a note or a picture when it is saved. They were two groups inside Background tasks. -->
+          <section class="settings-section hidden" id="settings-filing">
+          <template data-surface="settings-filing">
+            <div class="settings-group">
+              <div class="row help-head">
+                <h3 data-synonyms="background tasks filing">Filing notes</h3>
+              <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="filing-help" aria-controls="filing-help" aria-expanded="false"
                   title="About filing notes" aria-label="About filing notes">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-            <details class="settings-group settings-fold" data-fold-key="tasks-filing">
-              <summary><div class="row help-head">
-                <h3 class="inline-h3">Filing notes</h3>
-                <span class="fold-help-slot" aria-hidden="true"></span>
-              </div></summary>
+              </div>
               <p class="muted">How a new note gets its category and tags.</p>
               <div class="help-body hidden" id="filing-help" role="dialog" aria-label="About filing notes" data-guide="filing#Without a model">
                 <p>How a note gets its category when you save it.</p>
@@ -3877,12 +3796,11 @@
                   <button id="pref-filing-wait-reset" class="ghost small" type="button">Reset to default</button>
                 </div>
               </div>
-            </details>
             </div>
 
             <!-- Their own group, not under the autonomous switch: they run on what you save, not on an interval. -->
-            <details class="settings-group settings-fold" data-fold-key="tasks-pictures">
-              <summary><h3 class="inline-h3">Pictures</h3></summary>
+            <div class="settings-group">
+              <h3>Pictures</h3>
               <p class="muted">What happens to a picture when you save it.</p>
               <label class="setting-check">
                 <input type="checkbox" id="pref-auto-caption-images">
@@ -3900,7 +3818,89 @@
                 <input type="checkbox" id="pref-file-pasted-pictures">
                 <span>File pictures pasted into documents and chats in the Library</span>
               </label>
+            </div>
+          </template>
+          </section>
+
+          <!-- Tasks: see and quit background jobs -->
+          <section class="settings-section hidden" id="settings-tasks">
+          <template data-surface="settings-tasks">
+            <nav class="tabs-line popup-kinds pane-tabs" id="tasks-tabs" aria-label="Tasks sections">
+              <button type="button" data-target='[data-fold-key="tasks-running-now"]'><i class="ph ph-activity pop-tab-glyph ph-lead" aria-hidden="true"></i>Running now<span class="pop-count" id="tasks-count">0</span></button>
+              <button type="button" data-target='[data-fold-key="tasks-background-jobs"]'><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Background jobs</button>
+              <button type="button" data-target='[data-fold-key="tasks-autonomous-background-ai"]'><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Autonomous background AI</button>
+              <button type="button" data-target='[data-fold-key="tasks-battery-efficient-mode"]'><i class="ph ph-battery-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Battery and power</button>
+              <button type="button" data-target='[data-fold-key="tasks-quit-tessellate"]'><i class="ph ph-power pop-tab-glyph ph-lead" aria-hidden="true"></i>Quit Tessellate</button>
+            </nav>
+            <!-- Boxed like the settings-groups below it (§ reported: a live
+                 task card visually blended into "Autonomous Background AI"
+                 underneath, with nothing to show where one ended and the
+                 other began). Its own group makes the running-now list read
+                 as status, not as another setting. -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="tasks-live-help" aria-controls="tasks-live-help" aria-expanded="false"
+                  title="About running jobs" aria-label="About running jobs">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" id="tasks-live-group" data-fold-key="tasks-running-now" open>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Running now</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted">What the app is doing in the background right now.</p>
+              <div class="help-body hidden" id="tasks-live-help" role="dialog" aria-label="About running jobs" data-guide="background-tasks#Running jobs">
+                <p>What the app is doing in the background right now.</p>
+                <ul>
+                  <li><b>Stop</b> Ends a job that can stop safely.</li>
+                  <li><b>What it did</b> Open a job to read its lines.</li>
+                </ul>
+              </div>
+              <ul id="task-list" class="entry-list"></ul>
+              <p id="tasks-empty" class="muted empty-line">Nothing running right now.</p>
+
+              <!-- What stopped. The half that was missing: a job that FAILS used
+                   to vanish at the moment it became interesting, leaving the
+                   same empty list as one that finished. -->
+              <div id="task-history-box" class="hidden">
+                <h4 class="setting-subhead">Recently finished</h4>
+                <p class="muted">
+                  What stopped since the app started, and how it went; Logs opens its
+                  log. Cleared when you restart.
+                </p>
+                <ul id="task-history" class="entry-list"></ul>
+                <div class="row"><button id="task-history-clear" class="ghost small">Clear this list</button></div>
+              </div>
             </details>
+            </div>
+
+            <!-- When each kind of job last ran and how it went (INBOX 438).
+                 Unlike "Recently finished" above, this is kept in the
+                 notebook, so it still answers after a restart: the question
+                 is usually "did last night's backup work?". The rows are
+                 built by renderJobOverview() in settings.js. -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="job-runs-help" aria-controls="job-runs-help" aria-expanded="false"
+                  title="About background jobs" aria-label="About background jobs">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" id="job-runs-group" data-fold-key="tasks-background-jobs">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Background jobs</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted">When each job last ran, and whether it worked.</p>
+              <div class="help-body hidden" id="job-runs-help" role="dialog" aria-label="About background jobs" data-guide="background-tasks#Background jobs">
+                <p>When each background job last ran, and how it went.</p>
+                <ul>
+                  <li><b>Start one</b> Run now.</li>
+                  <li><b>It failed</b> The line says why.</li>
+                </ul>
+              </div>
+              <ul id="job-runs-list" class="entry-list"></ul>
+            </details>
+            </div>
 
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"

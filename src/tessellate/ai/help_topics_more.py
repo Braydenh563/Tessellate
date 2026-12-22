@@ -182,7 +182,7 @@ MORE_TOPICS: list[dict] = [
             "- Its '?' lists the operators.\n"
             "- Kinds your words found come first with counts, on one line. More holds the rest.\n"
             "- It suggests recent searches, then titles, tags and categories. Tab or Right takes the grey one.\n"
-            "- Settings, General, Search turns that off.\n"
+            "- Settings, Search and index, Search boxes turns that off.\n"
             "## Ask instead\n- The command palette ({keys:palette}) is for commands and places. Its Search everything for row opens this box.\n"
             "- Chat and Ask find the same from a sentence, such as find the Signup flow diagram or find my saved graph view Weekly.\n"
             "- So does how many images do I have. Each find has an Open button, and a picture or file shows as a card.\n"
@@ -301,8 +301,8 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings opens from the gear in the top bar or {keys:settings}.\n"
-            "## What is where\n- AI: Models, Search and index, Personas, Skills, Tools it can use, What it knows about you and Web search.\n"
-            "- Notebook: Profile, General, Templates, and Import & export. Look and feel: Appearance and Keyboard shortcuts.\n"
+            "## What is where\n- Everyday: General, Appearance, Keyboard shortcuts and Profile.\n"
+            "- Notebook: Filing and pictures, Search and index, Templates, and Import & export. AI: Models, Personas, Skills, Tools it can use, What it knows about you and Web search.\n"
             "- Then Privacy and security (Account & security, Privacy), System (Packages, Background tasks, Logs), and Help and About.\n"
             "## Find a setting\n- The search box at the top finds a setting by any word in it or what it does, and lists matches to open.\n"
             "- Words that mean the same work (\"night\" finds the theme, \"battery\" the battery-efficient mode), and typos like \"chnage pasword\".\n"
@@ -1184,7 +1184,7 @@ TOPIC_META: dict[str, dict] = {
     "chat-list": {"title": "Finding and sorting your saved chats", "path": "Chat tab, the Chats list"},
     "queued-messages": {"title": "Messages that wait their turn", "path": "Chat, the popup agent or the Guide, the box while a reply is written"},
     "filing": {"title": "How a note is filed", "path": "A note's card, beside its category"},
-    "filing-settings": {"title": "Filing switches, and asking when unsure", "path": "Settings, Background tasks; Capture, the Filing options menu"},
+    "filing-settings": {"title": "Filing switches, and asking when unsure", "path": "Settings, Filing and pictures; Capture, the Filing options menu"},
     "suggested-tags": {"title": "Suggested tags, titles and links", "path": "A note's card"},
     "tag-manager": {"title": "Managing tags", "path": "Notes tab, the ... menu, Manage tags"},
     "note-groups": {"title": "Groups, and a note in more than one category", "path": "A note's category chip, then Add to a group or Also file under"},

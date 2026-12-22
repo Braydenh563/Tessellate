@@ -90,11 +90,12 @@ def _parse() -> _Settings:
 
 PARSED = _parse()
 
-#: The decision. A group is its label and its sections, in order.
+#: The decision. A group is its label and its sections, in order. Regrouped 2026-12-22
+#: (the owner: the structure is open): what is changed most comes first, and filing has a page.
 EXPECTED_NAV = [
-    ("AI", ["models", "searchindex", "personas", "skills", "tools", "memory", "websearch"]),
-    ("Notebook", ["preferences", "general", "templates", "data"]),
-    ("Look and feel", ["appearance", "shortcuts"]),
+    ("Everyday", ["general", "appearance", "shortcuts", "preferences"]),
+    ("Notebook", ["filing", "searchindex", "templates", "data"]),
+    ("AI", ["models", "personas", "skills", "tools", "memory", "websearch"]),
     ("Privacy and security", ["account", "privacy"]),
     ("System", ["extras", "tasks", "logs"]),
     ("Help and About", ["help", "about"]),

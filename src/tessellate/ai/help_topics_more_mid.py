@@ -209,7 +209,7 @@ MID_TOPICS.extend(
                 "- A picture pasted or dropped into the box stays private to that chat; the model still sees it.\n"
                 "- It is not in the Library, searched or read for text. Add to library files it, with Undo.\n"
                 "- Pictures pasted into a document are private the same way.\n"
-                "- In Settings, Background tasks, File pictures pasted into documents and chats in the Library files them."
+                "- In Settings, Filing and pictures, File pictures pasted into documents and chats in the Library files them."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -254,14 +254,14 @@ MID_TOPICS.extend(
                 "filing settings",
             ),
             "body": (
-                "Filing's switches, in Settings, Background tasks.\n"
+                "Filing's switches, in Settings, Filing and pictures.\n"
                 "## Choosing yourself\n- There is no switch that turns filing off. You can choose a note's category yourself in the Filing box on the Capture tab.\n"
                 "- File two by hand into one category and the saved line offers that as a rule. Stop is under the switch.\n"
                 "- Filings Atlas was unsure of wait in is:review, with Accept the filing on the note's menu.\n"
                 "## When unsure\n- Ask me when filing is not sure is off by default, also in Capture's Filing options menu beside Filing.\n"
                 "- It holds any filing under 70%: the note waits in Uncategorised and offers two or three choices.\n"
                 "- A note about health, money, family, law or identity is offered as a choice instead, without this next switch.\n"
-                "- In Settings, Background tasks: File health, money and family notes by their words too files them.\n"
+                "- In Settings, Filing and pictures: File health, money and family notes by their words too files them.\n"
                 "## Search model and style\n- Load the search model when the app starts readies filing by meaning at launch, else on the first note.\n"
                 "- Off, that first note waits a few seconds.\n"
                 "- Let the search model go after an idle hour frees its memory. The next search loads it again.\n"
@@ -401,7 +401,7 @@ MID_TOPICS.extend(
         "- It gives one of twelve swatches, or Automatic, and a mark, shown wherever the category is named.\n"
         "- An icon is chosen from its name and notes when one fits. Pick another, Choose and Use colour dot change it.\n"
         "- Your own choice is never replaced. Several can be coloured, merged or deleted at once.\n"
-        "- To turn automatic icons off, use Settings, Background tasks, Automatic category icons.\n"
+        "- To turn automatic icons off, use Settings, Filing and pictures, Automatic category icons.\n"
                 "## Sort and suggestions\n- Sort by name, notes or recent use. Empty lists those with no notes, and counts open the notes.\n"
                 "- Tidy suggestions merge alike names and remove categories empty for thirty days. Not these stops asking.\n"
                 "## Move notes\n- A note's category chip has Show notes in the category, Move to another category and Manage categories.\n"

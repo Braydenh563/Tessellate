@@ -314,7 +314,7 @@ _UNKNOWN_OPERATOR = lazy_compile(r'(?<!\S)([A-Za-z][A-Za-z-]{1,24}):(?=[A-Za-z0-
 _ON = ("on", "created", "date")  #: Made on that day or span (L-general-4640).
 _DATE_OPERATORS = ("before", "after", "since", "until", *_ON)
 RESERVED = (*_OPERATOR_NAMES, "cat", "category", "group", *_DATE_OPERATORS)  # never a property's name
-#: Whether `before:` counts its own day (Q25: Settings, General, Search; off by
+#: Whether `before:` counts its own day (Q25: Settings, Search and index, Search boxes; off by
 #: default). Kept here, set from Settings and at start (`configure_before`),
 #: because `understand` is called from a dozen places with no config in hand.
 _BEFORE = {"includes_day": False}
