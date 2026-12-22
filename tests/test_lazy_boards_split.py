@@ -10,7 +10,7 @@ call is one of three things, and this file reads every one:
   then calls the real function, for a call whose answer nobody reads;
 - a `typeof name === "function"` or `window.name` guard, for a call whose answer is
   read (it means "no board is open", which is true while the code is absent);
-- an `ensureModule("boards")` just before it.
+- an `ensureModule("boards")` just before it, or a `lazyScript` of the very file that defines the name.
 
 A call that is none of them is a silent dead button, which is what the 2026-11-11
 sweep (`docs/roadmap/agent-remaining/dec-1111-d2.md`) drove path by path.
@@ -120,6 +120,9 @@ def _calls_without_a_door() -> list[str]:
                 before = "\n".join(lines[max(0, i - DOOR_LINES) : i + 1])
                 if 'ensureModule("boards")' in before:
                     continue
+                own = re.findall(r'lazyScript\("/js/([\w-]+\.js)"\)', near)
+                if any(name in bundles._top_level_bindings(JS / file)[0] for file in own):
+                    continue  # it fetches the very file that defines the name first
                 if re.match(r"\s*\)?\s*[,;)\]]", tail) and not tail.lstrip().startswith("("):
                     continue  # named only, not called here
                 out.append(f"{f}:{i + 1}: {name}")
@@ -141,6 +144,8 @@ def test_the_detector_sees_a_bare_call_and_not_its_guards(monkeypatch):
         "typeof": ('if (typeof wbOnlyOnBoards === "function") wbOnlyOnBoards(1);\n', 0),
         "window": ("window.wbOnlyOnBoards?.(1);\n", 0),
         "door": ('await ensureModule("boards");\nwbOnlyOnBoards(1);\n', 0),
+        "its own file": ('lazyScript("/js/board.js").then((ok) => ok && wbOnlyOnBoards(1));\n', 0),
+        "another file": ('lazyScript("/js/fake.js").then((ok) => ok && wbOnlyOnBoards(1));\n', 1),
     }
     for label, (text, expected) in sources.items():
         monkeypatch.setattr(sys.modules[__name__], "_code", lambda name, t=text: t)
