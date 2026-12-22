@@ -12,6 +12,7 @@ from __future__ import annotations
 import errno
 import io
 import os
+import shutil
 import zipfile
 
 import pytest
@@ -162,7 +163,7 @@ def test_a_full_other_drive_keeps_the_live_file_whole(client, monkeypatch):
             sink.write(b"half")
         raise OSError(errno.ENOSPC, "No space left on device")
 
-    monkeypatch.setattr(backup_bundle.shutil, "copyfile", half)
+    monkeypatch.setattr(shutil, "copyfile", half)
     reply = _restore(client, good)
     assert reply.status_code == 200 and reply.json()["skipped"] >= 1
     assert (uploads / "scan.pdf").read_bytes() == LIVE

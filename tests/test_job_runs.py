@@ -526,14 +526,14 @@ def test_a_pass_run_through_the_pool_is_one_row_not_two(client, monkeypatch):
         passes.reset_for_tests()
 
 
-def test_a_backup_names_its_three_steps_and_checks_the_copy(client):
+def test_a_backup_names_its_steps_and_checks_the_copy(client):
     from tessellate.core import backup
 
     config = deps.get_config()
     with jobruns.job_run("backup") as run:
         backup.backup_now(config.db_path, config.data_dir, 5, run)
         shot = run.snapshot()
-    assert [s["label"] for s in shot["steps"]] == ["Copy the database", "Check the copy", "Remove old backups"]
+    assert [s["label"] for s in shot["steps"]] == ["Copy the database", "Check the copy", "Keep the pictures and files", "Remove old backups"]
     assert {s["outcome"] for s in shot["steps"]} == {"completed"}
     assert any("Checking the copy" in line for line in shot["log"])
 

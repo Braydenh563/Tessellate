@@ -283,7 +283,7 @@ def restore_backup(body: RestoreBody, request: Request) -> dict:
     config = deps.get_config()
     try:
         with _notebook_replaced(request):
-            backup.restore_backup(body.name, config.db_path, config.data_dir, _retention(config))
+            files = backup.restore_backup(body.name, config.db_path, config.data_dir, _retention(config))
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
@@ -298,7 +298,7 @@ def restore_backup(body: RestoreBody, request: Request) -> dict:
     finally:
         session.close()
     _recheck_data_folder()
-    return {"restored": body.name, "signed_out": True}
+    return {"restored": body.name, "signed_out": True, **files}
 
 
 @router.post("/backups/replace", dependencies=[Depends(this_computer_only)])
@@ -320,8 +320,7 @@ def delete_backup(name: str) -> dict:
     path = backup.backup_path(name, deps.get_config().data_dir)
     if path is None or not path.is_file():
         raise HTTPException(status_code=404, detail="That backup could not be found.")
-    path.unlink()
-    backup.forget_record(path)
+    backup.delete_backup(path)
     return {"deleted": name}
 
 

@@ -93,8 +93,9 @@ def test_with_no_folder_set_nothing_is_copied(client, tmp_path):
 
 def test_the_copy_folder_gets_the_database_and_its_record_and_no_secret(client, tmp_path):
     """Backups and exports never carry secrets (reminder token key, LAN
-    certificates and keys, the API key): the second copy is the database file
-    and its record, nothing else, whatever else sits in the data folder."""
+    certificates and keys, the API key): the second copy is the database file,
+    its record, and the pictures and files it names with their list, nothing
+    else, whatever else sits in the data folder."""
     from tessellate.core import lancert
 
     folder = tmp_path / "drive"
@@ -109,8 +110,8 @@ def test_the_copy_folder_gets_the_database_and_its_record_and_no_secret(client, 
     client.put("/preferences", json={"backup_copy_dir": str(folder)})
     backup.backup_now(config.db_path, config.data_dir, origin="manual")
     names = sorted(p.name for p in folder.iterdir())
-    assert names and all(n.endswith((".db.gz", ".db.gz.json")) for n in names), names
-    for p in folder.iterdir():
+    assert names and all(n.endswith((".db.gz", ".db.gz.json", ".db.gz.files.json")) or n == "backup-files" for n in names), names
+    for p in (path for path in folder.rglob("*") if path.is_file()):
         assert CANARY not in p.read_bytes(), p.name
 
 

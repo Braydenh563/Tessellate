@@ -100,13 +100,11 @@ def delete_named(data_dir: Path, names: list[str], fresh: str) -> tuple[int, str
         here = folder / name
         gone = here.is_file()
         if gone:
-            here.unlink()
-            backup.forget_record(here)
+            backup.delete_backup(here)
         if aside is not None and not trouble:
             try:
                 gone = gone or (aside / name).is_file()
-                (aside / name).unlink(missing_ok=True)
-                backup_records.record_path(aside / name).unlink(missing_ok=True)
+                backup.delete_backup(aside / name)
             except OSError as exc:
                 trouble = f"Copies in {aside} could not be deleted: {exc.strerror or exc}."
         deleted += gone

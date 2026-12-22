@@ -22,11 +22,9 @@ the same way, and the message says "password", which is the likelier cause.
 
 from __future__ import annotations
 
-import errno
 import json
 import logging
 import os
-import shutil
 import sqlite3
 import tempfile
 import zipfile
@@ -35,7 +33,7 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from tessellate.core import backup, crypto, diskspace, zipread
+from tessellate.core import backup, backup_files, crypto, diskspace, zipread
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +46,7 @@ _PREFIX_BYTES = 8
 #: `core/recordings.py`) and `skills` (skill files, `ai/skill_folder.py`) were
 #: missing, so a restore onto a new machine lost both (L-general-447).
 #: `backups` stays out: a backup of the backups doubles every zip.
-_FOLDERS = ("media", "uploads", "recordings", "skills")
+_FOLDERS = backup_files.FOLDERS
 #: A zip that claims more than this once unpacked is refused before anything
 #: is written (a zip bomb, or a notebook this app was never going to hold).
 MAX_UNPACKED_BYTES = 64 * 1024**3
@@ -59,7 +57,7 @@ MAX_ENTRIES = 200_000
 #: A settings file is a few KB; anything larger is not one.
 MAX_PREFERENCES_BYTES = 4 * 1024 * 1024
 #: Where a restore unpacks the zip's files before the notebook is swapped.
-STAGING_PREFIX = ".restoring-"
+STAGING_PREFIX = backup_files.STAGING_PREFIX
 
 
 #: The settings file inside the zip. Audit 2026-10-10 (item 1): the bundle
@@ -316,7 +314,7 @@ def _check_unpackable(infos: list[zipfile.ZipInfo], data_dir: Path) -> None:
         raise BundleError(f"Not enough free space to restore that backup: free up {diskspace.human_bytes(short)} and try again.")
 
 
-def _restore_db_member(archive: zipfile.ZipFile, member: str, db_path: Path, data_dir: Path, keep: int) -> None:
+def _restore_db_member(archive: zipfile.ZipFile, member: str, db_path: Path, data_dir: Path, keep: int, files: list[tuple[Path, Path]], held: Path) -> None:
     """Stage the zip's notebook beside the live one and hand it to `restore_file`."""
     staged = db_path.with_name(f"{db_path.name}.import-tmp")
     try:
@@ -328,7 +326,7 @@ def _restore_db_member(archive: zipfile.ZipFile, member: str, db_path: Path, dat
         raise BundleError(backup.DAMAGED_BACKUP) from exc
     try:
         try:
-            backup.restore_file(staged, db_path, data_dir, keep)
+            backup.restore_file(staged, db_path, data_dir, keep, prepare=lambda _copy: files, held=held)
         except sqlite3.DatabaseError as exc:
             raise BundleError(backup.DAMAGED_BACKUP) from exc
     finally:
@@ -372,44 +370,7 @@ def _stage_files(archive: zipfile.ZipFile, data_dir: Path, staging: Path) -> tup
     return staged, skipped
 
 
-def _move_in(held: Path, target: Path) -> None:
-    """Put one file in its place. A folder on another drive (a mounted `uploads/`) takes no rename from this
-    one, so the file is copied beside its target first: the live one is whole until the last step."""
-    try:
-        os.replace(held, target)
-        return
-    except OSError as exc:
-        if exc.errno != errno.EXDEV:
-            raise
-    beside = target.with_name(f"{STAGING_PREFIX}{held.name}")
-    try:
-        shutil.copyfile(held, beside)
-        os.replace(beside, target)
-    finally:
-        beside.unlink(missing_ok=True)
-
-
-def _place_files(staged: list[tuple[Path, Path]]) -> tuple[int, int]:
-    """Move the checked files over the live folders: (placed, not placed). The notebook is already
-    the restored one here, so a file that will not go in is counted and the rest go on."""
-    placed = 0
-    for held, target in staged:
-        try:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            _move_in(held, target)
-            placed += 1
-        except OSError as exc:
-            logger.warning("A restored file could not be put back: %s", type(exc).__name__)
-    return placed, len(staged) - placed
-
-
-def _staging(data_dir: Path) -> tempfile.TemporaryDirectory:
-    """A folder on the notebook's own disk, so putting a file in place is a rename. One left by
-    a restore that was killed goes first."""
-    data_dir.mkdir(parents=True, exist_ok=True)
-    for old in data_dir.glob(f"{STAGING_PREFIX}*"):
-        shutil.rmtree(old, ignore_errors=True)
-    return tempfile.TemporaryDirectory(prefix=STAGING_PREFIX, dir=data_dir, ignore_cleanup_errors=True)
+_place_files = backup_files.place
 
 
 def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) -> dict:
@@ -435,8 +396,8 @@ def restore_zip(archive_path: Path, db_path: Path, data_dir: Path, keep: int) ->
             raise BundleError("That zip has no notebook in it, so nothing was changed.")
         _check_unpackable(archive.infolist(), data_dir)
         preferences = _read_preferences(archive, names)
-        with _staging(data_dir) as staging:
+        with backup_files.staging(data_dir) as staging:
             staged, skipped = _stage_files(archive, data_dir, Path(staging))
-            _restore_db_member(archive, member, db_path, data_dir, keep)
+            _restore_db_member(archive, member, db_path, data_dir, keep, staged, Path(staging))
             restored, failed = _place_files(staged)
     return {"files": restored, "skipped": skipped + failed, "preferences": preferences}

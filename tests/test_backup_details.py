@@ -48,7 +48,7 @@ def test_pruning_and_deleting_take_the_record_with_the_backup(client):
         backup.backup_now(config.db_path, config.data_dir, origin="manual")
     backup.prune(config.data_dir, 1)
     records = list(backup.backups_dir(config.data_dir).glob("*.json"))
-    assert len(records) == 1
+    assert len(records) == 2  # what made it, and the list of its files
 
 
 def test_the_safety_copy_before_a_restore_says_so(client):
