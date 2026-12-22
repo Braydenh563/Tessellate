@@ -14,14 +14,13 @@
 // rows and pages draw it. Exits 1 when there is one.
 // Before the first fix (2026-12-22, light): 42 at 1440, 89 at 390.
 //
-//   BASE=http://127.0.0.1:8781 [THEME=dark] [W=1440|1024|390] [TEXT=200] [SHARD=1/4] node scratchpad/ui-sweeps/gaps.js
+//   BASE=http://127.0.0.1:8781 [THEME=dark] [W=1440,390] [TEXT=200] [SHARD=1/4] node scratchpad/ui-sweeps/gaps.js
 //   ONLY=settings narrows the views by name; STATES=rest,empty,error,busy picks the states; DEEP=0 presses no
 //   openers; JSON=<file> writes the findings with every place; TRACE=1 prints each opener pressed.
 const fs = require('fs');
 const { boot, newBoard } = require('./lib.js');
 
-const W = Number(process.env.W || 1440);
-const PHONE = W < 600;
+const WIDTHS = (process.env.W || '1440,390').split(',').map(Number);
 const TEXT = Number(process.env.TEXT || 100);
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const STATES = (process.env.STATES || 'rest,empty,error,busy').split(',');
@@ -31,7 +30,7 @@ const [SHARD, SHARDS] = (process.env.SHARD || '1/1').split('/').map(Number);
 
 //: **Joined on purpose**, one line per recipe: a pair inside one of these, or a thing at the edge of one, may touch.
 const JOINED = {
-  '.seg, .seg-multi, [role="radiogroup"], .doc-view-cluster': 'a segmented control: one track, its cells side by side',
+  '.seg, .seg-multi, [role="radiogroup"], .doc-view-cluster, #improve-modes': 'a segmented control: one track, its cells side by side',
   '[role="tablist"], .tab-bar, .tabs-line, #phone-tab-dock': 'a tab row: one strip',
   '[role="menu"], [role="listbox"], .action-menu, .doc-dock-menu-list, .sheet-list': 'menu rows: each row is a full-width hover target, the row pads the words',
   'table, [role="grid"], .timeline-days': 'table and calendar cells: the lines are the grid',
@@ -39,10 +38,13 @@ const JOINED = {
   '.chip, .link-connection, .log-source-tag, .log-live, .notif-unread-chip': 'a pill: one line in a set height, with its take and dismiss halves; the line box, not the ink, meets the edge',
   '.note-composer': 'a sheet of paper: title, words and tags are one writing surface with no box of their own',
   '.cm-editor': 'the text being edited',
+  '.atlas-mark': 'a picture in its disc: the disc is part of the drawing',
 };
 //: **Rows that meet on purpose**: a pair of the same recipe, one above the other, each row padding its own words.
 const ROWS = {
+  '.lightbox-topbar, .lightbox-info, .lightbox-bottom': 'the viewer\'s bars: panes of one frame, a hairline between them',
   '.setting-check': 'settings rows: a hairline divides them',
+  '.activity-row': 'activity rows: a hairline divides them',
   '.connection-row, .outline-row, .outline-link': 'full-width rows whose hover fill meets the next, as in a menu',
 };
 
@@ -53,7 +55,8 @@ const INSTALL = ([joinedList, rowList]) => {
   probe.style.cssText = 'position:absolute;height:0';
   document.body.append(probe);
   probe.style.width = 'var(--space-1)';
-  const S1 = probe.getBoundingClientRect().width;
+  // Larger text scales the token too; the floor is what it is at 100%, or every fixed 4px would read as a fault.
+  const S1 = Math.min(4, probe.getBoundingClientRect().width);
   probe.remove();
   const EPS = 0.55;
   const CONTROL = 'button, select, textarea, summary, input:not([type="hidden"]), [role="button"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"]';
@@ -144,6 +147,15 @@ const INSTALL = ([joinedList, rowList]) => {
     }
     return out;
   };
+  //: A tick with a bare frame is drawn by its `::before`, centred in a larger target: the mark is what is seen.
+  const faceOf = (el) => {
+    const r = el.getBoundingClientRect();
+    if (!el.matches('input[type="checkbox"], input[type="radio"]') || sidesOf(el).box) return r;
+    const b = getComputedStyle(el, '::before'), w = px(b.width), h = px(b.height);
+    if (b.content === 'none' || w < 4 || h < 4 || w > r.width || h > r.height) return r;
+    const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
+    return { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 };
+  };
   const atom = (el, kind, rect) => {
     if (!rect || rect.right - rect.left < 2 || rect.bottom - rect.top < 2) return [];
     const c = cut(rect, el, kind === 'text');
@@ -156,7 +168,7 @@ const INSTALL = ([joinedList, rowList]) => {
     memo.set(el, []);
     let out = [];
     if (el.matches(SKIP) || !shown(el) || el.getAttribute('aria-hidden') === 'true' && !el.matches('.ph, i') && !words(el)) out = [];
-    else if (isControl(el) && !inline(el)) out = atom(el, 'control', el.getBoundingClientRect());
+    else if (isControl(el) && !inline(el)) out = atom(el, 'control', faceOf(el));
     else if (el.matches(PICTURE)) out = atom(el, 'box', el.getBoundingClientRect());
     else if (sidesOf(el).box && !inline(el)) out = atom(el, 'box', el.getBoundingClientRect());
     else if (plainText(el)) out = atom(el, 'text', inkOf(el));
@@ -168,6 +180,23 @@ const INSTALL = ([joinedList, rowList]) => {
     }
     memo.set(el, out);
     return out;
+  };
+  //: In a scroller inside the box, with more to come on that side: where it stands now is no place of its own.
+  const passing = (from, box, side) => {
+    for (let e = from.nodeType === 3 ? from.parentElement : from; e && e !== box; e = e.parentElement) {
+      if (!/auto|scroll/.test(cssOf(e).overflow)) continue;
+      if (side === 'Top' ? e.scrollTop > 0 : side === 'Bottom' ? e.scrollTop + e.clientHeight < e.scrollHeight - 1 : side === 'Left' ? e.scrollLeft > 0 : e.scrollLeft + e.clientWidth < e.scrollWidth - 1) return true;
+    }
+    return false;
+  };
+  //: A bar stuck to its scroller's edge once that scroller has moved: the page passes under it, whatever the distance is now.
+  const stuck = (n, box) => {
+    let bar = n.nodeType === 3 ? n.parentElement : n;
+    while (bar && bar !== box && cssOf(bar).position !== 'sticky') bar = bar.parentElement;
+    if (!bar || bar === box) return false;
+    let s = bar.parentElement;
+    while (s && s !== document.documentElement && !(/auto|scroll/.test(cssOf(s).overflowY) && s.scrollHeight > s.clientHeight)) s = s.parentElement;
+    return (s || document.documentElement).scrollTop > 0;
   };
   const floats = (el) => /^(absolute|fixed)$/.test(cssOf(el).position);
   const joined = (el) => { const e = el.nodeType === 3 ? el.parentElement : el; return e.closest(JOIN); };
@@ -203,11 +232,12 @@ const INSTALL = ([joinedList, rowList]) => {
             if (-dx < Math.min(2, 0.3 * wide)) continue;
             if (b.top >= a.top ? a.cuts.b || b.cuts.t : b.cuts.b || a.cuts.t) continue;
             if (rowOf(a.el) >= 0 && rowOf(a.el) === rowOf(b.el)) continue;
+            if (stuck(a.el, el) !== stuck(b.el, el)) continue;
             add('touching', 'v', dy, a.el, b.el, el);
           } else if (dx > -0.3 * wide && dy < 0) {
             if (-dy < 0.3 * tall) continue;
             if (b.left >= a.left ? a.cuts.r || b.cuts.l : b.cuts.r || a.cuts.l) continue;
-            if (inSentence(a.el, b.el)) continue;
+            if (inSentence(a.el, b.el) || (a.kind === 'text' && b.kind === 'text' && a.el.parentNode === b.el.parentNode && [a.el, b.el].every((e) => e.nodeType === 3 || inline(e)))) continue;
             add('touching', 'h', dx, a.el, b.el, el);
           }
         }
@@ -225,7 +255,10 @@ const INSTALL = ([joinedList, rowList]) => {
             // A head or a bar flush with its box's edge is a bleed: it covers the hairline or stops at it, no nearer.
             // So is a control that fills an unpadded shell (a search field's input, a stepper's cells).
             if (pad >= S1 - EPS ? gap >= Math.min(pad, S1) - EPS : gap >= S1 - EPS) continue;
-            if (gap > -1.5 && gap < EPS && (a.kind === 'box' || (a.kind === 'control' && pad < S1 - EPS))) continue;
+            if (gap > -1.5 && gap < 1 && (a.kind === 'box' || (a.kind === 'control' && pad < S1 - EPS))) continue;
+            if (passing(a.el, el, side)) continue;
+            // The last tab of a strip as wide as its box ends where the words end, near the edge by chance.
+            if (pad < S1 - EPS && a.kind === 'control' && a.el.closest('[role="tablist"], .tabs-line')) continue;
             add('edge', side[0].toLowerCase(), gap, a.el, null, el);
           }
         }
@@ -290,8 +323,11 @@ const CSS_ID = (id) => id.replace(/([^\w-])/g, '\\$1');
 const TABS = ['dashboard', 'notes', 'chat', 'graph', 'timeline', 'reminders', 'documents', 'library'];
 const LIBRARY = ['documents', 'docs', 'whiteboard', 'media', 'recordings', 'skills', 'links', 'contents'];
 
-(async () => {
-  const t0 = Date.now();
+const found = new Map();
+let measured = 0, pressed = 0;
+
+async function sweep(W) {
+  const PHONE = W < 600;
   const { browser, ctx, page } = await boot({
     viewport: { width: W, height: PHONE ? 844 : 900 }, buddy: 'off', reducedMotion: 'reduce', serviceWorkers: 'block',
     ...(PHONE ? { hasTouch: true, isMobile: true } : {}),
@@ -299,8 +335,7 @@ const LIBRARY = ['documents', 'docs', 'whiteboard', 'media', 'recordings', 'skil
   page.setDefaultTimeout(8000);
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
   const wait = (ms) => page.waitForTimeout(ms);
-  const found = new Map();
-  let state = 'rest', measured = 0, pressed = 0;
+  let state = 'rest';
   const ready = async () => {
     await page.evaluate(INSTALL, [Object.keys(JOINED), Object.keys(ROWS)]);
   };
@@ -312,9 +347,9 @@ const LIBRARY = ['documents', 'docs', 'whiteboard', 'media', 'recordings', 'skil
   const record = (list, at) => {
     measured += 1;
     for (const f of list) {
-      const key = `${f.kind} ${f.dir} ${f.a} | ${f.b || 'edge of'} ${f.b ? '' : f.in}`;
+      const key = `${W} ${f.kind} ${f.dir} ${f.a} | ${f.b || 'edge of'} ${f.b ? '' : f.in}`;
       const row = found.get(key) || { ...f, key, places: new Set(), n: 0 };
-      row.n += 1; row.places.add(at);
+      row.n += 1; row.places.add(`${W} ${at}`);
       if (f.gap < row.gap) Object.assign(row, { gap: f.gap, text: f.text });
       found.set(key, row);
     }
@@ -517,8 +552,12 @@ const LIBRARY = ['documents', 'docs', 'whiteboard', 'media', 'recordings', 'skil
     await ctx.unrouteAll({ behavior: 'ignoreErrors' });
   }
   await browser.close();
-
   save();
+}
+
+(async () => {
+  const t0 = Date.now();
+  for (const w of WIDTHS) await sweep(w);
   const rows = [...found.values()].sort((a, b) => a.kind.localeCompare(b.kind) || b.places.size - a.places.size);
   for (const kind of ['touching', 'edge', 'cut']) {
     const list = rows.filter((r) => r.kind === kind);

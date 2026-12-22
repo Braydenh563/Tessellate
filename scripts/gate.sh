@@ -82,7 +82,7 @@ step() {  # name, command...
   elif [ "$rc" = 5 ]; then failed+=("$name (exit 5: no tests collected)")
   else failed+=("$name"); fi
 }
-LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
+LINTS=(tests/test_stack_recipe.py tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_braces.py
   # The cheap files that went red in CI three times or more on 2026-12-19 to 12-22 (scripts/ci_red.py says why that
   # matters), and three ratchets that were a hand list in CLAUDE.md 5a. All of them together are under a minute of CPU.
   tests/test_import_module_cycles.py tests/test_vendor_provenance.py tests/test_appearance_panel.py

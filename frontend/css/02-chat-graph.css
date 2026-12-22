@@ -1585,17 +1585,15 @@ button.recording.live-level {
 #meeting-overlay:not(.meeting-into) .meeting-save-into {
   display: none;
 }
-/* A bottom margin of its own, as `.space-dialog label`: with none the 2px focus ring at a 2px offset
-   drew 4px into "What is this recording?" (the owner, 2026-11-22). */
+/* The card's own step parts it from the field; one more above, so the two read as one thing. */
 .meeting-title-label {
   display: block;
-  margin-top: var(--space-5);
-  margin-bottom: var(--space-2);
+  margin-top: var(--space-2);
   font-size: var(--text-sm);
   color: var(--muted);
 }
 .meeting-title {
-  margin-bottom: var(--space-4);
+  margin-bottom: 0;
 }
 /* The clock is a readout, so it is drawn as one: `--ink` rather than the
    `muted` it carried, which put the one number on this surface a step quieter
@@ -2258,6 +2256,10 @@ kbd {
 .menu-wrap {
   position: relative;
   display: inline-block;
+}
+/* In a row of buttons its opener is one of them: as a line of text it stood 2px taller than the rest. */
+.entry-actions > .menu-wrap {
+  display: flex;
 }
 /* **A menu at the pointer** (INBOX 182: right-click or long-press a link).
    `kebabMenu` opens its menu under the button that was pressed, and a context

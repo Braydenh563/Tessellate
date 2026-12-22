@@ -3,6 +3,11 @@
 All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
+- Panels, dialogs, Settings pages, help popovers and opened disclosures: what follows something stands a step clear of it. In "How to allow" a button sat on the box under it; a new check found 42 such places on a desktop and 89 on a phone, now none.
+- Focus rings: the ones a scrolling list or a bar cut off (the activity panel, the document status bar, board menus, the icon picker) are whole again.
+- Help popovers: opening a section inside one no longer runs its lines out of the box; it is placed again for its new height.
+- Reminders at large text: a row's buttons wrap instead of covering its words, and a long date wraps with them.
+- An open document in a narrower window: Focus mode, help and More stand apart; they touched.
 - Chat: "fastest 5 km", "my fastest 5km run" and "my best 5 kilometre time" get the same linked answer and chart as "fastest 5k".
 - Long questions: a lettered part ("B. Why is it so?") is asked without its letter.
 - OCR workspace and Activity: rows, tabs and sections light up for the keyboard as they do for the mouse.

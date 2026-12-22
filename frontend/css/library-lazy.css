@@ -4562,6 +4562,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
 }
 
 .contents-label {
@@ -4841,7 +4842,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   align-items: center;
   flex-wrap: nowrap;
   justify-content: flex-end;
-  column-gap: 0;
+  column-gap: var(--space-1);
   flex: 0 0 auto;
   margin-inline-start: auto;
 }
@@ -6695,11 +6696,6 @@ textarea.has-gutter {
 @media (max-width: 599.98px) {
   .wb-map-strip {
     flex-wrap: nowrap;
-    gap: 0;
-  }
-  /* The one gap the row has room for: the well's ring touched the stepper's. */
-  .wb-map-strip > .wb-map-bar-size {
-    margin-inline-start: var(--space-1);
   }
   .wb-map-strip :where(.wb-topbar-divider):is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest),
   .wb-map-strip :where(.wb-menu-caret):is(.wb-topbar-divider, .wb-menu-toggle > .wb-menu-caret, .wb-map-size-sign, .wb-word-rest),
@@ -7412,6 +7408,9 @@ input.doc-title-input::placeholder {
   flex-direction: column;
   overflow-y: auto;
 }
+.doc-sidebar-section > .sidebar-head {
+  flex: none; /* its two rows at large text are never squeezed under the list */
+}
 .doc-sidebar-section.hidden {
   display: none;
 }
@@ -7733,7 +7732,7 @@ input.doc-title-input::placeholder {
 .outline-row {
   display: flex;
   align-items: center;
-  gap: 0;
+  gap: var(--space-1);
 }
 
 /* **Dragging a section to a new place** (DOCUMENTS_PLAN Phase 4 item 3). A
@@ -7915,7 +7914,7 @@ input.doc-title-input::placeholder {
 .doc-prose-empty {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   align-items: baseline;
   padding: var(--space-1) var(--space-2);
   font-size: var(--text-sm);
@@ -13391,6 +13390,7 @@ sheet-host.doc-history-dialog {
 
 .doc-code-side-head {
   display: flex;
+  flex-wrap: wrap; /* large text: the '?' takes a line of its own, the tabs never run under it */
   align-items: center;
   gap: var(--space-1);
 }
@@ -13402,7 +13402,6 @@ sheet-host.doc-history-dialog {
 
 .doc-code-side-head > .tabs-line {
   flex: 1 1 auto;
-  min-width: 0;
   box-shadow: none;
 }
 
@@ -14639,6 +14638,10 @@ input[type="color"].wb-mixed {
 @container docdock (max-width: 819.98px) {
   .doc-dock > .doc-actions {
     column-gap: var(--space-1);
+  }
+  /* The gap is already the tight step, so the pair takes no pull (07, `.dock-actions`): it would sit at 0. */
+  .doc-dock > .doc-actions > :is(.icon-only, .dock-more, [class*="help"]) {
+    margin-left: 0;
   }
   .doc-view-cluster .seg > button {
     padding-inline: var(--space-2);
@@ -16753,8 +16756,9 @@ input[type="color"].wb-mixed {
   flex-wrap: nowrap;
 }
 #doc-sidebar-list > .sidebar-head > .row {
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
+  /* One line wherever it fits; at large text it wraps inside the column (its ⋯ stood 20px past it). */
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   justify-content: flex-end;
   margin-inline-start: auto;
 }
@@ -18356,9 +18360,6 @@ input[type="color"].wb-mixed {
    section names only what the open file has: the markdown views are not a Python file's (L-documents-1553). */
 .doc-help-sec > p {
   margin-block-end: var(--space-1);
-}
-.doc-help-more {
-  margin-block: 0 var(--space-2);
 }
 .doc-help-more > summary {
   cursor: pointer;

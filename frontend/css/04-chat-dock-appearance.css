@@ -1812,10 +1812,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-top: var(--space-6);
 }
 
-.settings-group>h3:first-child {
-  margin-top: 0;
-}
-
 /* The sentence explaining why you would restart takes its own line rather
    than a third of the row. Reported with a screenshot: two buttons squeezed
    against the left edge with a two-line paragraph running off to the right,
@@ -1836,6 +1832,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   justify-content: space-between;
   gap: var(--space-6);
   padding: var(--space-4) 0;
+  /* The rows meet: each pads its own words and a hairline divides them. */
+  margin-block: 0;
   border-top: 1px solid var(--divider);
   flex-wrap: wrap;
 }
@@ -2799,6 +2797,7 @@ span > .chip {
 .note-picker-lines {
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -2836,6 +2835,7 @@ span > .chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  margin-inline-end: var(--space-1);
 }
 
 .note-picker-category::before {
@@ -5485,7 +5485,8 @@ input.doc-title-input:focus-visible {
 
 /* Words, not a box: they start on the text's own edge. */
 .tour-actions > .ghost {
-  margin-inline-start: calc(-1 * var(--space-5));
+  padding-inline: var(--space-3);
+  margin-inline-start: calc(-1 * var(--space-3));
 }
 
 .tour-actions-end {
@@ -5501,7 +5502,7 @@ input.doc-title-input:focus-visible {
 .tour-replay-buttons {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 0 var(--space-4);
+  gap: var(--space-1) var(--space-4);
   margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;

@@ -811,7 +811,7 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.15rem;
+  gap: var(--space-1);
 }
 .shortcut-list kbd.capturing {
   background: var(--accent-surface);
@@ -986,7 +986,9 @@ button.map-chip:focus-visible {
   gap: var(--space-2);
 }
 .note-tag-pop-head > strong {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .note-tag-pop-suggested {
   display: flex;

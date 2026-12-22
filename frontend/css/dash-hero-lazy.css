@@ -291,3 +291,9 @@
     border-end-end-radius: 0;
   }
 }
+/* Under touch the 44px ⋯ hangs 4px past its line: the line below keeps clear of it. */
+@media (pointer: coarse) {
+  .dash-hero-text.with-menu > .dash-submessage {
+    margin-top: var(--space-3);
+  }
+}

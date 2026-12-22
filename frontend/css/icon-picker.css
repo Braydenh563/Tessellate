@@ -122,7 +122,7 @@
 }
 
 .icon-picker-more {
-  margin-top: var(--space-1);
+  margin: var(--space-1) var(--ring-room) var(--ring-room);
 }
 
 .icon-picker-hint,

@@ -1570,7 +1570,8 @@
 .changelog-body {
   max-height: 22rem;
   overflow-y: auto;
-  padding-right: var(--space-3);
+  padding: var(--ring-room) var(--space-3) var(--space-3) var(--ring-room);
+  margin-inline-start: calc(-1 * var(--ring-room));
   font-size: var(--text-md);
 }
 .changelog-body h2 {
@@ -1928,6 +1929,7 @@
 }
 .notif-tools-acts {
   display: flex;
+  gap: var(--space-1);
   margin-inline-start: auto;
 }
 .notif-tools .notif-activity-mode {
@@ -3451,7 +3453,8 @@ aside[data-resizable="1"] {
 }
 .timeline-daystrip-head {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
 }

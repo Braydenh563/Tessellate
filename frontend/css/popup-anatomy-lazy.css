@@ -147,6 +147,7 @@
   flex-direction: column;
 }
 .activity-scroll {
+  padding: var(--ring-room);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;

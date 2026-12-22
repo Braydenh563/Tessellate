@@ -169,6 +169,17 @@
       for (const entry of openHelpPopovers) placeHelpPopover(entry.panel, entry.trigger);
     },
   });
+  //: "Other browsers" opened inside a popover that fitted (so its overflow was let show): the new lines ran 455px
+  //: out of its box at 200% text. It is placed again for its new height, at the scroll it had. `toggle` does not bubble.
+  document.addEventListener("toggle", (event) => {
+    for (const entry of openHelpPopovers) {
+      if (!entry.panel.contains(event.target)) continue;
+      const at = entry.panel.scrollTop;
+      Object.assign(entry.panel.style, { maxHeight: "", overflow: "" });
+      placeHelpPopover(entry.panel, entry.trigger);
+      entry.panel.scrollTop = at;
+    }
+  }, true);
   // A popover is anchored to a rect that scrolls away underneath it; every
   // other floating thing in this app closes rather than chasing it.
   //

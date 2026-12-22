@@ -4095,7 +4095,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
    stray tick beside a lone button rather than as a bracket -- visible in the
    About screenshot next to "Check now". */
 .settings-group .setting-dependent {
-  margin-top: var(--space-2);
   margin-left: var(--space-3);
   padding: var(--space-1) 0 var(--space-1) var(--space-4);
   border-left: 1px solid var(--border);
@@ -8682,7 +8681,7 @@ header#top-bar {
   #sidebar ul#category-list {
     flex-direction: column;
     flex-wrap: nowrap;
-    gap: 0;
+    gap: var(--space-1);
   }
 }
 
@@ -10138,11 +10137,14 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
    control. */
 .finder-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--card-pad-x);
 }
 .finder-filters {
+  display: flex;
+  gap: var(--space-2);
   flex: 1;
   min-width: 0;
 }
@@ -12665,6 +12667,10 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 #timeline-empty:not(.hidden),
 #timeline-no-match:not(.hidden) {
   margin-block: auto;
+  /* In a window too short for it, it scrolls in its place instead of running out of the card. */
+  min-height: 0;
+  padding-block: var(--ring-room);
+  overflow-y: auto;
 }
 /* Bring in a diagram (W5): the dialog head, one line, the source in a code
    well, the foot. */
@@ -13025,6 +13031,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .atlas-head-words {
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
   min-width: 0;
   line-height: 1.3;
 }
@@ -13525,7 +13532,8 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   width: auto;
   min-width: 0;
   max-width: none;
-  padding: 0;
+  padding: var(--ring-room);
+  margin: calc(-1 * var(--ring-room));
   border: 0;
   border-radius: 0;
   background: none;
@@ -14015,8 +14023,11 @@ input[type="file"]:active::file-selector-button {
   .entry-list li {
     --swipe-x: 0px;
     position: relative;
-    overflow: hidden;
     touch-action: pan-y;
+  }
+  /* Only while it slides: at rest it cut the focus ring of every button on a row's edge. */
+  .entry-list li:is(.swipe-right, .swipe-left, .is-settling) {
+    overflow: hidden;
   }
   .entry-list li > * {
     transform: translateX(var(--swipe-x));
@@ -14483,6 +14494,8 @@ input[type="file"]:active::file-selector-button {
   .phone-tab-more,
   .timeline-cal-cell .timeline-cal-item,
   .timeline-cal-cell .timeline-cal-more,
+  .activity-scroll summary,
+  .doc-statusbar-button,
   .dgm-panehead button,
   .dgm-listcol :is(.dgm-join, .dgm-menu > button, .dgm-swatch),
   .feature-row
@@ -14947,6 +14960,11 @@ input[type="file"]:active::file-selector-button {
    its chips (17px measured to the card's edge), so the row is given that:
    `--space-6` visible, less the 4px of ring room the padding already
    supplies. */
+#reminder-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 #library-boards-filter,
 #reminder-filter {
   margin-bottom: calc(var(--space-6) - var(--ring-room));
@@ -14960,7 +14978,7 @@ input[type="file"]:active::file-selector-button {
 
 /* Inset: the dock's quiet icon buttons on its scrolling row, a menu's rows,
    a table head's sort buttons (the head clips, and the button fills it). */
-:is(.chat-dock-controls .ghost, .menu-item, .timeline-sort):focus-visible {
+:is(.chat-dock-controls .ghost, .menu-item, .wb-menu-item, .timeline-sort):focus-visible {
   outline-offset: -2px;
 }
 
@@ -15729,7 +15747,7 @@ header#top-bar[data-scrolled="1"],
   display: flex;
   align-items: center;
   min-height: var(--target-min);
-  margin-block: calc(var(--space-2) - var(--space-3)) calc(var(--space-3) * -1);
+  margin-block: calc(var(--space-2) - var(--space-1)) calc(var(--space-1) * -1);
 }
 
 /* The class in :not() outranks the card views' padding (1,1,1). */
@@ -15811,6 +15829,10 @@ header#top-bar[data-scrolled="1"],
     border: 0;
     background: none;
     box-shadow: none;
+  }
+  /* Its dock keeps to the column: 14px past it, the pane cut the first button. */
+  #chat-main > .dock:first-child {
+    margin-inline: 0;
   }
   /* Through the tokens, so the dock at its head keeps to the column (it ran 14px past it on both sides). */
   #tab-notes #browse {
