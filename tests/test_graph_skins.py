@@ -15,7 +15,7 @@ def test_skin_is_a_display_choice_with_three_looks():
     display = HTML[HTML.index('id="graph-display"'):HTML.index('id="graph-labels"')]
     select = display[display.index('id="graph-skin"'):display.index("</select>", display.index('id="graph-skin"'))]
     assert re.findall(r'<option value="(\w+)">', select) == ["plain", "sky", "sea"]
-    assert "<li>Skin:" in display
+    assert "Skin has a night sky and a sea chart" in display, "the help card names both looks"
 
 
 def test_each_skin_sets_the_tokens_the_canvas_reads():

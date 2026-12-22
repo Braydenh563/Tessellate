@@ -36,7 +36,7 @@ MID_TOPICS: list[dict] = [
             "- Add notes as sources to ground it. A note dropped or pasted from the Tray into Your thoughts counts.\n"
             "- Press Draft. The pill in the bar names the model, so press it to pick another.\n"
             "- The model is also set on that row, or in Settings, Models.\n"
-            "- The draft stays in the box to edit; save it as a note when it reads right.\n"
+            "## Keep or undo a draft\n- The draft stays in the box to edit; save it as a note when it reads right.\n"
             "- Your words are never overwritten. Undo steps back, and every draft stays under the box.\n"
             "- The draft is kept for you, sealed once the notebook has a password; the line under it says when it could not be.\n- Saving words from a private note files a private note.\n## Without a model\n- With no model Atlas works by rule, marked From your words.\n"
             "- It offers tidy and spellcheck, your notes by date, plain or formal words, bullets and a diagram.\n"
