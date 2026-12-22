@@ -936,7 +936,7 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
     commit), so the picture is read once, by the better reader available.
     """
     deps = importlib.import_module("tessellate.core.deps")
-    from tessellate.core.database import MediaUpload
+    from tessellate.core.database import MediaUpload, seal_values
 
     with deps.get_db().session() as session:
         upload = session.get(MediaUpload, upload_id)
@@ -977,11 +977,14 @@ def extract_and_store(upload_id: int, image_path: Path, queued_at: int | None = 
     with deps.get_db().session() as session:
         if queued_at is not None and _hand_set_count(upload_id) != queued_at:
             return  # typed or cleared by hand while this pass ran: that stands too
+        upload = session.get(MediaUpload, upload_id)
+        if upload is None:
+            return
         session.execute(
             update(MediaUpload)
             .where(MediaUpload.id == upload_id)
             .where(or_(MediaUpload.ocr_text.is_(None), MediaUpload.ocr_text == ""))
-            .values(ocr_text=text)
+            .values(seal_values(session, upload, {"ocr_text": text}))
         )
         session.commit()
 

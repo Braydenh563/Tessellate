@@ -155,6 +155,7 @@ _RESTORED = frozenset(
         "briefing_last_slot",
         "category_tidy_dismissed",
         "chat_folders",
+        "chat_folders_private",
         "chat_list_view",
         "chat_model",
         "chat_model_chosen_why",

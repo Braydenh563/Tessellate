@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 43 | 0 | 0 | 10 | 43 |
 | timeline | 0 | 5 | 0 | 1 | 1 | 5 |
 | world-class | 0 | 47 | 0 | 0 | 9 | 47 |
-| general | 0 | 266 | 1 | 7 | 17 | 267 |
-| all | 0 | 447 | 8 | 10 | 65 | 455 |
+| general | 0 | 265 | 1 | 7 | 17 | 266 |
+| all | 0 | 446 | 8 | 10 | 65 | 454 |
 
 ## Dispatch
 
@@ -254,7 +254,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3827** `general` open, S: A phone is shown full folder paths with the computer's user name. From the security review w-security-1222, 2026-12-22. Evidence: `/storage`, `/capabilities`, `/files/exports` and `/support-bundle` answer another device with absolute paths; show the folder's name there.
 - [ ] **L-general-3831** `general` open, S: A waiting card's id approves any batch, not only its own calls. From the security review w-security-1222, 2026-12-22. Evidence: `api/routes_chat_meta.py`: the id is checked for being open, not against the calls sent with it (reviewer's probe). The caller is already signed in, so nothing is gained today.
 - [ ] **L-general-3832** `general` open, S: A waiting edit card overwrites what was written since it was asked. From the security review w-security-1222, 2026-12-22. Evidence: `edit_note` applied from a card does not check the note's version from when the card was drawn (reviewer's probe); Undo is offered.
-- [ ] **L-general-3833** `general` open, S: Folder and category names of a private space's chats, and its goals, show while it is locked. From the security review w-security-1222, 2026-12-22. Evidence: Reviewer's probe on `/conversations` and `/goals` with the space locked. Goals may be meant to show; say which.
 - [ ] **L-general-3834** `general` open, M: About 40 of the assistant's sentence patterns take over a second on 20,000 crafted characters. From the security review w-security-1222, 2026-12-22. Evidence: Timed by a reviewer, one pattern at a time, none reached through a route yet; a note of 80,000 line breaks took 5 to 10 s to save. The four that a route did reach were fixed under w-security-1222.
 - [ ] **L-general-3835** `general` open, S: The bundled Mermaid carries DOMPurify 3.4.12, which has open advisories. From the security review w-security-1222, 2026-12-22. Evidence: Mermaid 12.2.0; the seven advisories need options the app does not set, so nothing is reachable today. Move to the next Mermaid that updates it.
 - [ ] **L-general-3836** `general` open, S: Text read out of a private note's pictures stays readable on disk. From the security review w-security-1222, 2026-12-22. Evidence: For the private-note worker: `page_reads.regions` (and `BinnedReading.regions`) is missing from the sealed columns in `core/database.py`; reviewer's probe found the words in the file.

@@ -484,12 +484,7 @@ def _search_searxng(query: str, limit: int, base_url: str) -> list[dict]:
         # request lines are what end up in access logs and proxy history. The
         # instance is local, but "local" is not the same as "not written down".
         with fetch_deadline.within(SEARCH_DEADLINE_SECONDS):
-            response = session.post(
-                url,
-                data={"q": query, "format": "json"},
-                headers=headers,
-                timeout=REQUEST_TIMEOUT,
-            )
+            response = session.post(url, data={"q": query, "format": "json"}, headers=headers, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         payload = response.json()
     except (requests.RequestException, ValueError) as exc:
@@ -590,11 +585,7 @@ def _search_duckduckgo(query: str, limit: int) -> list[dict]:
     session = _private_session()
     try:
         with fetch_deadline.within(SEARCH_DEADLINE_SECONDS):
-            response = session.post(
-                DDG_URL,
-                data={"q": query},
-                timeout=REQUEST_TIMEOUT,
-            )
+            response = session.post(DDG_URL, data={"q": query}, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
     except requests.RequestException as exc:
         # The query itself is deliberately not logged: this is the one feature

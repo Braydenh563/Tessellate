@@ -35,6 +35,12 @@ def unless_committed(session: Session, path: Path, back_to: Path | None = None) 
     session.info.setdefault(_LANDED, []).append((Path(path), back_to, session.get_nested_transaction()))
 
 
+def put_back(session: Session, kept: Path, path: Path) -> None:
+    """Move an undone delete's file from the bin to its place, and back again unless the row commits."""
+    shutil.move(str(kept), str(path))
+    unless_committed(session, path, back_to=kept)
+
+
 def _take_away(path: Path, back_to: Path | None) -> None:
     try:
         if back_to is None:

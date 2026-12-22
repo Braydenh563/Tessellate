@@ -72,13 +72,16 @@ def test_an_undo_that_fails_can_be_tried_again(client, failing):
     assert name not in _files("media")
     mend = failing()
     try:
-        assert client.post("/media/restore", json={"token": token}).status_code >= 500
+        refused = client.post("/media/restore", json={"token": token})
+        assert refused.status_code >= 500
     except sqlalchemy.exc.OperationalError:
         pass
     mend()
     assert name not in _files("media")
-    assert client.post("/media/restore", json={"token": token}).status_code == 200
-    assert client.get(made["url"]).content == PNG
+    restored = client.post("/media/restore", json={"token": token})
+    assert restored.status_code == 200
+    shown = client.get(made["url"])
+    assert shown.content == PNG
 
 
 @pytest.mark.parametrize("end", ["commit", "rollback", "close", "savepoint undone", "savepoint kept", "savepoint kept, whole undone"])

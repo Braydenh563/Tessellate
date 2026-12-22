@@ -17,6 +17,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Private spaces: a chat folder made in one keeps its name sealed and is not listed while the space is locked, or in another space.
+- Private spaces: renaming a chat through Atlas, its follow-up suggestions, its finished actions and a picture's read text are stored sealed; they were written to the file in clear until the next unlock.
+- Guide: goals and lists belong to no space, so they show while a private space is locked. It now says so.
 - Web pages, pictures, bookmark icons, web searches and update checks: a site that sends its answer a byte at a time is given up on when the time is up (15 seconds for a clip); it could hold the fetch open for as long as it liked.
 - Backups: the copies in your second backup folder can be read by your account only, on macOS and Linux; copies already there are closed at the next backup.
 - Files: an upload that could not be saved leaves no stray file behind, and an undo that failed can be tried again.

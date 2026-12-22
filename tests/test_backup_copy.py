@@ -123,7 +123,8 @@ def test_the_setting_travels_with_no_settings_file(client, tmp_path):
     folder = tmp_path / "drive"
     folder.mkdir()
     client.put("/preferences", json={"backup_copy_dir": str(folder)})
-    assert "backup_copy_dir" not in client.get("/preferences/export").json()["preferences"]
+    exported = client.get("/preferences/export").json()["preferences"]
+    assert "backup_copy_dir" not in exported
 
 
 def test_a_backup_is_one_file_with_no_sqlite_sidecars_here_or_in_the_copy_folder(client, tmp_path):

@@ -10,7 +10,6 @@ import logging
 import mimetypes
 import os
 import re
-import shutil
 import subprocess
 import sys
 import uuid
@@ -1095,9 +1094,7 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
         raise HTTPException(status_code=409, detail="That file is already back.")
     config.uploads_dir.mkdir(parents=True, exist_ok=True)
     if "bytes" in kept and kept["bytes"].is_file():
-        target = _within(config.uploads_dir, row["stored_name"])
-        shutil.move(str(kept["bytes"]), str(target))
-        file_drop.unless_committed(session, target, back_to=kept["bytes"])
+        file_drop.put_back(session, kept["bytes"], _within(config.uploads_dir, row["stored_name"]))
     uploads_repo.restore_attachment(session, row)
     reading_bin.put_page_reads_back(session, "attachment", row["id"], payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
@@ -1841,8 +1838,7 @@ def restore_media(body: RestoreBody, session: Session = Depends(get_session)) ->
     media_dir = config.data_dir / "media"
     media_dir.mkdir(parents=True, exist_ok=True)
     if "bytes" in kept and kept["bytes"].is_file():
-        shutil.move(str(kept["bytes"]), str(media_dir / row["filename"]))
-        file_drop.unless_committed(session, media_dir / row["filename"], back_to=kept["bytes"])
+        file_drop.put_back(session, kept["bytes"], media_dir / row["filename"])
     upload = uploads_repo.restore_upload(session, row)
     reading_bin.put_page_reads_back(session, "upload", upload.id, payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})

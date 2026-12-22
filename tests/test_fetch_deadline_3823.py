@@ -1,4 +1,4 @@
-"""One limit for a whole fetch (L-general-3823).
+"""Source text: one test reads the source to find a fetch added outside the limit, which no run can show; the rest are behaviour. One limit for a whole fetch (L-general-3823).
 
 A socket timeout restarts at every byte, so a page that sends one byte now and then held a fetch
 for as long as it liked. Every reader of a page, a picture, an icon or a search runs inside
