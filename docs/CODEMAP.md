@@ -2,7 +2,7 @@
 
 Generated 2026-12-22 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10476, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33173, plan headings 683, app scripts 44, boot scripts 59, script files 677.
+Counts: frontend functions 10476, frontend ids 3118, CSS sections 555, backend routes 894, backend modules 16538, test files 5028, tests 33175, plan headings 683, app scripts 44, boot scripts 59, script files 677.
 
 ## Frontend functions (10476)
 
@@ -4866,15 +4866,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDocComplete` | frontend/js/documents-complete.js:405 |
+| `applyDocComplete` | frontend/js/documents-complete.js:408 |
 | `docBuildVocabulary` | frontend/js/documents-complete.js:15 |
 | `docCompleteAria` | frontend/js/documents-complete.js:66 |
 | `docCompleteEnabled` | frontend/js/documents-complete.js:9 |
-| `docCompleteGhostAt` | frontend/js/documents-complete.js:270 |
+| `docCompleteGhostAt` | frontend/js/documents-complete.js:273 |
 | `docCompleteIndexOf` | frontend/js/documents-complete.js:137 |
-| `docCompleteKeydown` | frontend/js/documents-complete.js:437 |
+| `docCompleteKeydown` | frontend/js/documents-complete.js:440 |
 | `docCompleteMatchWords` | frontend/js/documents-complete.js:173 |
-| `docCompletePlace` | frontend/js/documents-complete.js:387 |
+| `docCompletePlace` | frontend/js/documents-complete.js:390 |
 | `docCompleteRowsAt` | frontend/js/documents-complete.js:256 |
 | `docFillAt` | frontend/js/documents-complete.js:112 |
 | `docTuneLearn` | frontend/js/documents-complete.js:207 |
@@ -4884,7 +4884,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTuneUpdate` | frontend/js/documents-complete.js:155 |
 | `docWordFragment` | frontend/js/documents-complete.js:45 |
 | `hideDocComplete` | frontend/js/documents-complete.js:91 |
-| `renderDocComplete` | frontend/js/documents-complete.js:279 |
+| `renderDocComplete` | frontend/js/documents-complete.js:282 |
 
 ### frontend/js/documents-csvgrid.js (44)
 
@@ -40826,7 +40826,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (33173)
+## Tests (33175)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41610,7 +41610,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_lint_js.py | 7 |
 | tests/test_code_lows_2129.py | 5 |
 | tests/test_code_open_cost_292.py | 1 |
-| tests/test_code_panel_audit_1222.py | 15 |
+| tests/test_code_panel_audit_1222.py | 17 |
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_phone_polish.py | 2 |
 | tests/test_code_split_l232.py | 3 |

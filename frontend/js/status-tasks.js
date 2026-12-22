@@ -131,7 +131,7 @@ function noticeTaskTransitions(running, history) {
       endAgentRun(row, { state: "failed", detail: ended.detail || "" });
       agentActivityNotice(`Failed: ${ended.label || task.label}`, { isError: true });
     } else if (ended?.outcome === "cancelled") {
-      endAgentRun(row, { state: "stalled", detail: "cancelled" });
+      endAgentRun(row, { state: "stalled" });
       // Not an error and not an achievement, the user stopped it and already
       // knows. Recorded in the centre by recordEndings; no toast.
       continue;

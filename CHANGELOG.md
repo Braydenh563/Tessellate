@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Activity: a job you stop reads "Stopped", not "Stalled cancelled".
 - Code editor: words from your notes are no longer offered in a code file, so Tab takes the shown completion.
 - Code editor: JavaScript and TypeScript complete console, Math, JSON, document and the other standard names.
 - Packages: installing one asks with an Install button, not a red OK.

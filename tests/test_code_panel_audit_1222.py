@@ -206,3 +206,9 @@ def test_a_code_file_offers_no_words_from_the_notes():
     js = frontend_text("documents-complete.js")
     body = js[js.index("function docCompleteRowsAt") : js.index("function docCompleteGhostAt")]
     assert 'type.previewable || type.ext === "txt" || type.ext === "csv"' in body
+
+
+def test_a_stopped_job_reads_as_one_word():
+    """Source text: a job the person stopped read "Stalled cancelled", two states for one ending."""
+    assert 'if (state === "stalled") return "ph:pause-circle Stopped";' in frontend_text("agent-activity.js")
+    assert 'endAgentRun(row, { state: "stalled" });' in frontend_text("status-tasks.js")
