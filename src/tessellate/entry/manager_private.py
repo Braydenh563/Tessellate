@@ -549,7 +549,8 @@ def make_all_private(session: Session) -> list[int] | None:
     rows = session.scalars(
         select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False))
     ).all()
-    sealed = [entry for entry in rows if set_private(session, entry, True)]
+    with private_tags.forgetting_once(session):
+        sealed = [entry for entry in rows if set_private(session, entry, True)]
     for entry in sealed:
         reindex_properties(session, entry)
     return [entry.id for entry in sealed]

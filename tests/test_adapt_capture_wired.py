@@ -2,8 +2,11 @@
 
 from datetime import datetime
 
+import pytest
+
 from tessellate.ai import adapt, adapt_capture
 from tessellate.core import deps, vault
+from tessellate.entry import manager_private
 from tests._clock import SUITE_LOCAL
 
 
@@ -153,3 +156,27 @@ def test_what_an_older_version_kept_is_not_listed(client):
     adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
     adapt_capture.record_filed(deps.get_config().data_dir, None, ["ghost"], datetime.now())
     assert "ghost" not in _listed(client)
+
+
+@pytest.mark.parametrize("bulk", ["notebook", "space"])
+def test_a_bulk_seal_looks_for_shared_tags_once(client, session, monkeypatch, bulk):
+    """Review 2026-12-22: each of 100 seals read every ordinary note's tags
+    (5.0 s against 3.4 s at 3,000 notes)."""
+    from tessellate.entry import private_tags
+
+    _unlock(session)
+    space = client.post("/spaces", json={"name": "Health"}).json()["id"]
+    headers = {"X-Workspace-Id": space} if bulk == "space" else {}
+    for n in range(3):
+        client.post("/entries", json={"content": f"The clinic {n}", "tags": [f"clinic{n}"]}, headers=headers)
+    looks = []
+    real = private_tags.ordinary
+    monkeypatch.setattr(private_tags, "ordinary", lambda *args: looks.append(1) or real(*args))
+    if bulk == "space":
+        assert client.put(f"/spaces/{space}/private", json={"private": True}).status_code == 200
+    else:
+        assert len(manager_private.make_all_private(session)) == 3
+        session.commit()
+    assert len(looks) == 1
+    assert not {"clinic0", "clinic1", "clinic2"} & _stored_tags()
+    vault.close()

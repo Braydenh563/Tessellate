@@ -23,6 +23,8 @@ from __future__ import annotations
 import json
 import logging
 
+from contextlib import contextmanager
+
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
@@ -35,6 +37,8 @@ from tessellate.entry.manager import tags_from_json
 
 _log = logging.getLogger(__name__)
 
+#: `session.info`: the tags a bulk seal has collected.
+_PENDING = "tags_to_forget"
 _PAYLOAD_SIDES = ("before", "after")
 
 
@@ -104,7 +108,26 @@ def seal(session: Session, entry: Entry, key: bytes) -> None:
         sealed = _sealed_payload(row.payload, key) if isinstance(row.payload, dict) else None
         if sealed is not None:
             row.payload = sealed  # a new dict: the JSON column only notices a new value
-    forget_unshared(session, tags)
+    pending = session.info.get(_PENDING)
+    if pending is None:
+        forget_unshared(session, tags)
+    else:
+        pending.extend(tags)
+
+
+@contextmanager
+def forgetting_once(session: Session):  # noqa: ANN201
+    """Around a bulk seal: `forget_unshared` reads every ordinary note's tags,
+    so it runs once for all of them rather than once a note."""
+    if session.info.get(_PENDING) is not None:
+        yield  # already inside one
+        return
+    session.info[_PENDING] = []
+    try:
+        yield
+        forget_unshared(session, session.info[_PENDING])
+    finally:
+        del session.info[_PENDING]
 
 
 def unseal(session: Session, entry: Entry) -> None:

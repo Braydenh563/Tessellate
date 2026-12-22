@@ -302,9 +302,11 @@ def seal_space_members(session: Session, space_id: str) -> int:
     so a run cut short finishes on the next call. Returns how many it sealed."""
     entries, documents = _members(session, space_id)
     count = 0
-    for entry in entries:
-        if not entry.is_private:
-            count += int(seal_entry(session, entry))
+    private_tags = importlib.import_module("tessellate.entry.private_tags")
+    with private_tags.forgetting_once(session):
+        for entry in entries:
+            if not entry.is_private:
+                count += int(seal_entry(session, entry))
     for document in documents:
         count += int(seal_document(session, document))
     owned = _owned_rows(session, space_id)

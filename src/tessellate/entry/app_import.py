@@ -670,7 +670,7 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     `progress` (`export_folder.Progress`) is told every hundred notes and
     asked before each one whether to stop; every hundred notes are
     committed (and the rest at the end or on a stop), so a stop keeps what was written."""
-    from tessellate.entry import export_folder
+    from tessellate.entry import export_folder, private_tags
 
     progress = progress or export_folder.Progress()
     keys = [source_key(source, n.key) for n in notes]
@@ -682,28 +682,29 @@ def write(session, source: str, notes: list[Imported], progress=None, uploads_di
     named: dict[str, set[str]] = {"people": set(), "places": set()}
     stopped = False
     attached = 0
-    for done, (note, key) in enumerate(zip(notes, keys), 1):
-        if progress.stopped is not None and progress.stopped():
-            stopped = True
-            break
-        if progress.step is not None and done % progress.every == 0:
-            progress.step(done, len(notes))
-        if key in existing or key in seen:
-            already += 1
-            continue
-        seen.add(key)
-        names = people_and_places(note.body)
-        entry = _make(session, note, key, names)
-        if note.files and uploads_dir is not None:
-            session.flush()  # the id the attachment rows point at
-            export_folder._write_attachments(session, entry, note, uploads_dir)
-            attached += len(note.files)
-        for kind, found in names.items():
-            named[kind].update(found)
-        ids.append(entry.id)
-        made.append(entry)
-        if done % progress.every == 0:
-            session.commit()  # in batches, not one fsync per note
+    with private_tags.forgetting_once(session):  # one look for shared tags, however many are private
+        for done, (note, key) in enumerate(zip(notes, keys), 1):
+            if progress.stopped is not None and progress.stopped():
+                stopped = True
+                break
+            if progress.step is not None and done % progress.every == 0:
+                progress.step(done, len(notes))
+            if key in existing or key in seen:
+                already += 1
+                continue
+            seen.add(key)
+            names = people_and_places(note.body)
+            entry = _make(session, note, key, names)
+            if note.files and uploads_dir is not None:
+                session.flush()  # the id the attachment rows point at
+                export_folder._write_attachments(session, entry, note, uploads_dir)
+                attached += len(note.files)
+            for kind, found in names.items():
+                named[kind].update(found)
+            ids.append(entry.id)
+            made.append(entry)
+            if done % progress.every == 0:
+                session.commit()  # in batches, not one fsync per note
     session.commit()
     _scrub_if_sealed(session, made)
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,
